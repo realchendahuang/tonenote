@@ -1,0 +1,31 @@
+{
+  "id": "TN-000",
+  "slug": "template-item",
+  "channel": "components",
+  "title": {
+    "zh": "示例条目名称",
+    "en": "Template Entry Title"
+  },
+  "summary": {
+    "zh": "一句话说明这个组件/交互解决了 AI 默认写法的什么问题。",
+    "en": "One-sentence summary of what UI/UX flaw this entry fixes."
+  },
+  "tags": ["interaction", "feedback", "a11y"],
+  "license": "MIT",
+  "attribution": {
+    "type": "clean-room-inspired",
+    "inspiredBy": [
+      {
+        "name": "Example Reference",
+        "url": "https://example.com",
+        "note": "Inspired by interaction pacing and tactile rules"
+      }
+    ]
+  },
+  "dependencies": {
+    "npm": [],
+    "registry": []
+  },
+  "hasBeforeAfter": true,
+  "status": "draft"
+}

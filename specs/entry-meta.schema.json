@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ToneNote Registry Entry Metadata Schema (Draft v0.1)",
+  "type": "object",
+  "required": [
+    "id",
+    "slug",
+    "channel",
+    "title",
+    "summary",
+    "tags",
+    "license",
+    "attribution",
+    "dependencies",
+    "hasBeforeAfter"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^TN-[0-9]{3}$",
+      "description": "手记唯一编号，例如 TN-001"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["components", "interactions", "patterns", "styles"]
+    },
+    "title": {
+      "type": "object",
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": { "type": "string" },
+        "en": { "type": "string" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": { "type": "string" },
+        "en": { "type": "string" }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "license": {
+      "type": "string",
+      "enum": ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC"]
+    },
+    "attribution": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["original", "clean-room-inspired", "adapted-oss"],
+          "description": "original=完全原创; clean-room-inspired=基于公开设计思路洁净重写; adapted-oss=改编自宽松开源项目并保留原署名"
+        },
+        "inspiredBy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "url"],
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "sourceRepo": {
+          "type": "object",
+          "properties": {
+            "author": { "type": "string" },
+            "url": { "type": "string", "format": "uri" },
+            "originalLicense": { "type": "string" }
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "properties": {
+        "npm": { "type": "array", "items": { "type": "string" } },
+        "registry": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "hasBeforeAfter": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "published"]
+    }
+  }
+}
