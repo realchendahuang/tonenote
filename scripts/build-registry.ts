@@ -1,14 +1,27 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import type {
-  BrandManifest,
-  BrandPack,
-  ToneNoteBrandBundle,
-} from "../packages/core/src/types.ts";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { deflateRawSync } from "node:zlib";
+import {
+  buildBrandZipBytes,
+  buildDtcgTokens,
+  buildFigmaVariables,
+  renderTokensCss,
+  type BrandManifest,
+  type BrandManifestIndexEntry,
+  type BrandPack,
+  type CatalogBrandEntry,
+  type ToneNoteBrandBundle,
+  type ToneNoteCatalog,
+  type ToneNoteManifestIndex,
+} from "../packages/core/src/index.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const BRANDS_ROOT = join(ROOT, "registry/brands");
 const OUT_DIR = join(ROOT, "packages/core/src/generated");
+const PUBLIC_PACKS_DIR = join(ROOT, "apps/web/public/_packs");
+const HASH_PATH = join(OUT_DIR, ".build-hash");
+const CANONICAL_ORIGIN = "https://tonenote.cherrybook.cc";
 
 function listBrandDirs(): string[] {
   if (!existsSync(BRANDS_ROOT)) return [];
@@ -16,7 +29,6 @@ function listBrandDirs(): string[] {
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
     .map((entry) => entry.name)
     .sort((a, b) => {
-      // Order by brand.json id if available
       const aPath = join(BRANDS_ROOT, a, "brand.json");
       const bPath = join(BRANDS_ROOT, b, "brand.json");
       if (existsSync(aPath) && existsSync(bPath)) {
@@ -55,25 +67,241 @@ function readBrandPack(dirName: string): BrandPack {
   };
 }
 
+function computeContentHash(brands: BrandPack[]): string {
+  const hash = createHash("sha256");
+  // Include generator source files so changes to pack/dtcg/zip logic trigger rebuilds
+  for (const rel of [
+    "scripts/build-registry.ts",
+    "packages/core/src/pack.ts",
+    "packages/core/src/dtcg.ts",
+    "packages/core/src/zip.ts",
+    "packages/core/src/types.ts",
+  ]) {
+    const p = join(ROOT, rel);
+    if (existsSync(p)) {
+      hash.update(`__src:${rel}\n`);
+      hash.update(readFileSync(p));
+    }
+  }
+
+  for (const brand of brands) {
+    hash.update(`__brand:${brand.manifest.slug}\n`);
+    hash.update(JSON.stringify(brand.manifest));
+    hash.update(brand.skillMd);
+    hash.update(brand.designMd);
+    hash.update(brand.tokensCss);
+    hash.update(brand.primitivesCode);
+    for (const key of Object.keys(brand.examples).sort()) {
+      hash.update(`__ex:${key}\n`);
+      hash.update(brand.examples[key]);
+    }
+  }
+
+  return hash.digest("hex").slice(0, 16);
+}
+
+function writeTextIfChanged(filePath: string, content: string) {
+  mkdirSync(dirname(filePath), { recursive: true });
+  if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {
+    return;
+  }
+  writeFileSync(filePath, content, "utf-8");
+}
+
+function writeBytesIfChanged(filePath: string, bytes: Uint8Array) {
+  mkdirSync(dirname(filePath), { recursive: true });
+  if (existsSync(filePath)) {
+    const existing = readFileSync(filePath);
+    if (existing.byteLength === bytes.byteLength && existing.equals(bytes)) {
+      return;
+    }
+  }
+  writeFileSync(filePath, bytes);
+}
+
+function outputsComplete(brands: BrandPack[]): boolean {
+  const requiredGenerated = [
+    join(OUT_DIR, "catalog.ts"),
+    join(OUT_DIR, "manifest-index.ts"),
+    join(OUT_DIR, "bundle.ts"),
+  ];
+  if (requiredGenerated.some((p) => !existsSync(p))) return false;
+  if (brands.length === 0) return true;
+
+  for (const brand of brands) {
+    const slugDir = join(PUBLIC_PACKS_DIR, brand.manifest.slug);
+    for (const file of [
+      "brand.json",
+      "SKILL.md",
+      "DESIGN.md",
+      "tokens.css",
+      "tokens.json",
+      "figma-variables.json",
+      "primitives.tsx",
+      "bundle.zip",
+      "bundle-cjk.zip",
+    ]) {
+      if (!existsSync(join(slugDir, file))) return false;
+    }
+  }
+  return true;
+}
+
+function deflateRawNode(data: Uint8Array): Uint8Array {
+  const buf = deflateRawSync(data, { level: 9 });
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+}
+
 function main() {
   const brands = listBrandDirs().map(readBrandPack);
+  const contentHash = computeContentHash(brands);
+  const forceRebuild = process.argv.includes("--force");
+
+  if (
+    !forceRebuild &&
+    existsSync(HASH_PATH) &&
+    readFileSync(HASH_PATH, "utf-8").trim() === contentHash &&
+    outputsComplete(brands)
+  ) {
+    console.log(
+      `[build-registry] Up-to-date (${brands.length} brands, hash=${contentHash}); skipping rewrite.`
+    );
+    return;
+  }
+
+  const generatedAt = new Date().toISOString();
+
+  // 1. Slim catalog for homepage / about (~103 KiB raw)
+  const catalogEntries: CatalogBrandEntry[] = brands.map(({ manifest: m }) => ({
+    id: m.id,
+    slug: m.slug,
+    name: m.name,
+    tagline: m.tagline,
+    kind: m.kind ?? "brand",
+    category: m.category,
+    defaultMode: m.defaultMode,
+    supportsModes: m.supportsModes,
+    ...(m.modeProvenance ? { modeProvenance: m.modeProvenance } : {}),
+    ...(m.sourceSurface ? { sourceSurface: m.sourceSurface } : {}),
+    swatches: m.swatches,
+    signatureTraits: m.signatureTraits,
+    sceneCount: m.scenes.length,
+  }));
+
+  const catalog: ToneNoteCatalog = {
+    generatedAt,
+    contentHash,
+    brands: catalogEntries,
+  };
+
+  // 2. Slim manifest index for Worker routes, SEO, /llms.txt, /api/brands, /mcp (~139 KiB raw)
+  const manifestEntries: BrandManifestIndexEntry[] = brands.map(({ manifest: m }) => ({
+    id: m.id,
+    slug: m.slug,
+    name: m.name,
+    tagline: m.tagline,
+    kind: m.kind ?? "brand",
+    category: m.category,
+    defaultMode: m.defaultMode,
+    supportsModes: m.supportsModes,
+    ...(m.modeProvenance ? { modeProvenance: m.modeProvenance } : {}),
+    ...(m.sourceSurface ? { sourceSurface: m.sourceSurface } : {}),
+    swatches: m.swatches,
+    signatureTraits: m.signatureTraits,
+    fontImportUrls: m.fontImportUrls,
+    scenes: m.scenes.map((s) => ({
+      id: s.id,
+      file: s.file,
+      title: s.title,
+      ...(s.role ? { role: s.role } : {}),
+      ...(s.archetype ? { archetype: s.archetype } : {}),
+    })),
+  }));
+
+  const manifestIndex: ToneNoteManifestIndex = {
+    generatedAt,
+    contentHash,
+    brands: manifestEntries,
+  };
+
+  // 3. Full bundle retained strictly for @tonenote/core unit tests (never imported by web/worker)
   const bundle: ToneNoteBrandBundle = {
-    generatedAt: new Date().toISOString(),
+    generatedAt,
+    contentHash,
     brands,
   };
 
   mkdirSync(OUT_DIR, { recursive: true });
-  const outPath = join(OUT_DIR, "bundle.ts");
-  const fileContent = `/* eslint-disable */
-// Auto-generated by scripts/build-registry.ts. Do not edit manually.
-import type { ToneNoteBrandBundle } from "../types.ts";
+  writeTextIfChanged(
+    join(OUT_DIR, "catalog.ts"),
+    `/* eslint-disable */\n// Auto-generated by scripts/build-registry.ts. Do not edit manually.\nimport type { ToneNoteCatalog } from "../types.ts";\n\nexport const tonenoteCatalog: ToneNoteCatalog = ${JSON.stringify(catalog)};\n`
+  );
+  writeTextIfChanged(
+    join(OUT_DIR, "manifest-index.ts"),
+    `/* eslint-disable */\n// Auto-generated by scripts/build-registry.ts. Do not edit manually.\nimport type { ToneNoteManifestIndex } from "../types.ts";\n\nexport const tonenoteManifestIndex: ToneNoteManifestIndex = ${JSON.stringify(manifestIndex)};\n`
+  );
+  writeTextIfChanged(
+    join(OUT_DIR, "bundle.ts"),
+    `/* eslint-disable */\n// Auto-generated by scripts/build-registry.ts. Do not edit manually.\nimport type { ToneNoteBrandBundle } from "../types.ts";\n\nexport const tonenoteBundle: ToneNoteBrandBundle = ${JSON.stringify(bundle)};\n`
+  );
 
-export const tonenoteBundle: ToneNoteBrandBundle = ${JSON.stringify(bundle, null, 2)};
-`;
-  writeFileSync(outPath, fileContent, "utf-8");
+  // 4. Static pack files in apps/web/public/_packs/<slug>/ for edge ASSETS & on-demand client fetch
+  mkdirSync(PUBLIC_PACKS_DIR, { recursive: true });
+  const activeSlugs = new Set(brands.map((b) => b.manifest.slug));
+  for (const existing of readdirSync(PUBLIC_PACKS_DIR, { withFileTypes: true })) {
+    if (existing.isDirectory() && !activeSlugs.has(existing.name)) {
+      rmSync(join(PUBLIC_PACKS_DIR, existing.name), { recursive: true, force: true });
+    }
+  }
 
+  let totalZipBytes = 0;
+  for (const brand of brands) {
+    const slug = brand.manifest.slug;
+    const slugDir = join(PUBLIC_PACKS_DIR, slug);
+    mkdirSync(slugDir, { recursive: true });
+
+    writeTextIfChanged(join(slugDir, "brand.json"), `${JSON.stringify(brand.manifest, null, 2)}\n`);
+    writeTextIfChanged(join(slugDir, "SKILL.md"), brand.skillMd);
+    writeTextIfChanged(join(slugDir, "DESIGN.md"), brand.designMd);
+    writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(brand, { includeCjk: false }));
+    writeTextIfChanged(
+      join(slugDir, "tokens.json"),
+      `${JSON.stringify(buildDtcgTokens(brand), null, 2)}\n`
+    );
+    writeTextIfChanged(
+      join(slugDir, "figma-variables.json"),
+      `${JSON.stringify(buildFigmaVariables(brand), null, 2)}\n`
+    );
+    writeTextIfChanged(join(slugDir, "primitives.tsx"), brand.primitivesCode);
+
+    for (const scene of brand.manifest.scenes) {
+      if (scene.id === "primitives") continue;
+      const code = brand.examples[scene.id];
+      if (code) {
+        writeTextIfChanged(join(slugDir, scene.file), code);
+      }
+    }
+
+    const zipBytes = buildBrandZipBytes(brand, {
+      origin: CANONICAL_ORIGIN,
+      includeCjk: false,
+      compress: deflateRawNode,
+    });
+    const zipCjkBytes = buildBrandZipBytes(brand, {
+      origin: CANONICAL_ORIGIN,
+      includeCjk: true,
+      compress: deflateRawNode,
+    });
+    totalZipBytes += zipBytes.byteLength;
+    writeBytesIfChanged(join(slugDir, "bundle.zip"), zipBytes);
+    writeBytesIfChanged(join(slugDir, "bundle-cjk.zip"), zipCjkBytes);
+  }
+
+  writeFileSync(HASH_PATH, `${contentHash}\n`, "utf-8");
+
+  const avgZipKiB = brands.length > 0 ? (totalZipBytes / brands.length / 1024).toFixed(1) : "0.0";
   console.log(
-    `[build-registry] Built bundle: ${brands.length} brands (${brands.map((b) => b.manifest.slug).join(", ")}) -> packages/core/src/generated/bundle.ts`
+    `[build-registry] Built ${brands.length} brands (hash=${contentHash}, avg DEFLATE zip=${avgZipKiB} KiB) -> catalog.ts, manifest-index.ts, bundle.ts, apps/web/public/_packs/`
   );
 }
 

@@ -12,6 +12,7 @@ build/
 .turbo/
 .astro/
 packages/core/src/generated/
+apps/web/public/_packs/
 
 # Environment & Local secrets
 .env

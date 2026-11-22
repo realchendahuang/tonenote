@@ -1,26 +1,40 @@
-import type { BrandPack } from "./types.ts";
-import { createZipArchive } from "./zip.ts";
+import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
+import type { BrandManifestIndexEntry, BrandPack } from "./types.ts";
+import { createCompressedZipArchive, createZipArchive, type ZipArchiveOptions } from "./zip.ts";
 
 const CJK_CSS_GUARDRAILS = `
 /* =========================================================
  * ToneNote CJK + Latin Mixed Typography Guardrails (?cjk=1)
  * ========================================================= */
+:root {
+  --tn-cjk-sans-fallback: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --tn-cjk-serif-fallback: "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;
+}
+
 .tn-prose-cjk {
   line-height: 1.72;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.012em;
   font-variant-numeric: tabular-nums;
   text-wrap: pretty;
   overflow-wrap: break-word;
   word-break: normal;
+  font-synthesis-weight: none;
+}
+
+.tn-prose-cjk :is(p, li, blockquote) {
+  line-height: 1.74;
+  letter-spacing: 0.012em;
 }
 
 .tn-prose-cjk :is(h1, h2, h3, h4) {
-  line-height: 1.28;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
 .tn-prose-cjk :is(code, kbd, pre, .tabular-nums) {
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 `;
 
@@ -31,19 +45,41 @@ const CJK_DESIGN_SECTION = `
 
 When rendering Simplified/Traditional Chinese or Japanese alongside Latin UI copy:
 
-1. **Font Stack Fallbacks**: Append \`"PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB"\` after Latin sans-serif fonts. For modern editorial serif stacks (matching Anthropic's live \`--font-anthropic-serif\`), also fall back CJK glyphs to \`"PingFang SC", "Noto Sans SC", "Microsoft YaHei"\` so Chinese titles stay crisp across 300/400/500 weights instead of degrading into stiff legacy Songti.
-2. **Line Height & Rhythm**: Use \`1.65–1.75\` body line-height (\`.tn-prose-cjk\`) for multi-paragraph reading and \`1.25–1.35\` for headings so Chinese characters never collide vertically.
-3. **Tabular Numerals**: Apply \`font-variant-numeric: tabular-nums\` on timestamps, metrics, badges, pricing rows, and keyboard shortcuts.
-4. **Spacing Discipline**: Prefer crisp CSS spacing or natural phrasing over arbitrary double spaces; wrap prose with \`text-wrap: pretty\` and headings with \`text-wrap: balance\`.
+1. **Font Stack Fallbacks**: Append \`"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei"\` immediately after the system's primary Latin sans-serif font stack. For editorial serif headings, prefer crisp geometric or modern serif fallbacks (\`"Noto Serif SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei"\`) matched to the system's weight ladder instead of degrading into mismatched legacy system serif.
+2. **Line Height & Vertical Rhythm**: Apply \`1.68–1.75\` body line-height (\`.tn-prose-cjk\`) with \`0.01em–0.015em\` tracking for multi-paragraph CJK reading, and \`1.28–1.35\` for display/section headings so dense CJK glyphs never collide vertically.
+3. **Tabular Numerals & Monospace**: Apply \`font-variant-numeric: tabular-nums\` with \`letter-spacing: 0\` on timestamps, metrics, badges, pricing tables, and keyboard shortcuts.
+4. **Spacing & Wrapping Discipline**: Rely on CSS spacing (\`gap\`, \`padding\`, \`text-wrap: pretty\` for prose and \`text-wrap: balance\` for headings) with \`overflow-wrap: break-word; word-break: normal;\` rather than arbitrary manual spaces or hard line breaks.
 `;
+
+export function synthesizeFontImportsIntoCss(
+  tokensCss: string,
+  fontImportUrls: readonly string[]
+): string {
+  if (!fontImportUrls || fontImportUrls.length === 0) return tokensCss;
+  const missingImports = fontImportUrls.filter((url) => url && !tokensCss.includes(url));
+  if (missingImports.length === 0) return tokensCss;
+
+  const importBlock = missingImports.map((url) => `@import url("${url}");`).join("\n");
+  return `${importBlock}\n\n${tokensCss.trimStart()}`;
+}
 
 export function appendCjkRulesToCss(tokensCss: string, includeCjk: boolean): string {
   if (!includeCjk) return tokensCss;
   return `${tokensCss.trimEnd()}\n${CJK_CSS_GUARDRAILS}`;
 }
 
+export function renderTokensCss(
+  brand: Pick<BrandPack, "tokensCss"> & {
+    manifest: Pick<BrandManifestIndexEntry, "fontImportUrls">;
+  },
+  options: { includeCjk?: boolean } = {}
+): string {
+  const withFonts = synthesizeFontImportsIntoCss(brand.tokensCss, brand.manifest.fontImportUrls);
+  return appendCjkRulesToCss(withFonts, Boolean(options.includeCjk));
+}
+
 export function renderDesignMd(
-  brand: BrandPack,
+  brand: Pick<BrandPack, "designMd">,
   options: { includeCjk?: boolean } = {}
 ): string {
   if (!options.includeCjk) return brand.designMd;
@@ -51,12 +87,36 @@ export function renderDesignMd(
 }
 
 export function renderSkillMd(
-  brand: BrandPack,
+  brand: {
+    skillMd: string;
+    manifest: Pick<BrandManifestIndexEntry, "slug" | "fontImportUrls" | "scenes">;
+  },
   options: { origin?: string; includeCjk?: boolean } = {}
 ): string {
   const slug = brand.manifest.slug;
   const cjkSuffix = options.includeCjk ? "?cjk=1" : "";
   let out = brand.skillMd.trimEnd();
+
+  const missingFontUrls = (brand.manifest.fontImportUrls ?? []).filter(
+    (url) => url && !out.includes(url)
+  );
+  if (missingFontUrls.length > 0) {
+    const linkTags = missingFontUrls
+      .map((url) => `<link rel="stylesheet" href="${url}" />`)
+      .join("\n");
+    out += `
+
+---
+
+## Font Loading (Canonical Open-Source Stack)
+
+Include the stylesheet(s) below in your HTML \`<head>\` (or keep the auto-injected \`@import\` at the top of \`tokens.css\`):
+
+\`\`\`html
+${linkTags}
+\`\`\`
+`;
+  }
 
   if (options.origin) {
     const base = `${options.origin.replace(/\/+$/, "")}/packs/${slug}`;
@@ -72,8 +132,11 @@ export function renderSkillMd(
 ## Direct Online Endpoints (Served Live by ToneNote)
 
 Fetch only the files you need for the current task:
+- **Manifest Metadata (\`brand.json\`)**: ${base}/brand.json
 - **Design Bible (\`DESIGN.md\`)**: ${base}/DESIGN.md${cjkSuffix}
 - **Design Tokens & Materials (\`tokens.css\`)**: ${base}/tokens.css${cjkSuffix}
+- **W3C DTCG 2025.10 Tokens (\`tokens.json\`)**: ${base}/tokens.json
+- **Figma Variables JSON (\`figma-variables.json\`)**: ${base}/figma-variables.json
 - **Core Primitives (\`primitives.tsx\`)**: ${base}/primitives.tsx
 ${exampleLines}
 - **Full Offline Archive (\`bundle.zip\`)**: ${base}/bundle.zip${cjkSuffix}
@@ -86,7 +149,7 @@ ${exampleLines}
 ---
 
 ## Active Option: CJK + Latin Typography Guardrails
-- CJK mixed-script legibility rules are appended to \`DESIGN.md\` and \`tokens.css\` (\`.tn-prose-cjk\`, \`tabular-nums\`, calibrated Chinese font fallbacks).
+- Brand-neutral CJK mixed-script legibility rules are appended to \`DESIGN.md\` and \`tokens.css\` (\`.tn-prose-cjk\`, \`tabular-nums\`, calibrated Chinese font fallbacks).
 `;
   }
 
@@ -97,9 +160,10 @@ export function buildSingleFilePrompt(
   brand: BrandPack,
   options: { sceneIds?: string[]; includeCjk?: boolean } = {}
 ): string {
-  const selectedIds = options.sceneIds?.length
-    ? new Set(options.sceneIds)
-    : new Set(brand.manifest.scenes.map((s) => s.id));
+  const selectedIds =
+    options.sceneIds !== undefined
+      ? new Set(options.sceneIds)
+      : new Set(brand.manifest.scenes.map((s) => s.id));
 
   const includePrimitives = selectedIds.has("primitives");
   const exampleSections = brand.manifest.scenes
@@ -112,7 +176,7 @@ export function buildSingleFilePrompt(
 
   const skillText = renderSkillMd(brand, { includeCjk: options.includeCjk });
   const designText = renderDesignMd(brand, { includeCjk: options.includeCjk });
-  const cssText = appendCjkRulesToCss(brand.tokensCss, Boolean(options.includeCjk));
+  const cssText = renderTokensCss(brand, { includeCjk: options.includeCjk });
 
   return `# ToneNote Context Pack — ${brand.manifest.name.en} (${brand.manifest.slug})
 
@@ -163,15 +227,15 @@ ${exampleSections}
   }`;
 }
 
-export function buildBrandZipBytes(
+function collectBrandZipFiles(
   brand: BrandPack,
   options: { origin?: string; includeCjk?: boolean } = {}
-): Uint8Array {
+): Array<{ name: string; content: string }> {
   const prefix = brand.manifest.slug;
   const files: Array<{ name: string; content: string }> = [
     {
       name: `${prefix}/brand.json`,
-      content: JSON.stringify(brand.manifest, null, 2),
+      content: `${JSON.stringify(brand.manifest, null, 2)}\n`,
     },
     {
       name: `${prefix}/SKILL.md`,
@@ -183,7 +247,15 @@ export function buildBrandZipBytes(
     },
     {
       name: `${prefix}/tokens.css`,
-      content: appendCjkRulesToCss(brand.tokensCss, Boolean(options.includeCjk)),
+      content: renderTokensCss(brand, { includeCjk: options.includeCjk }),
+    },
+    {
+      name: `${prefix}/tokens.json`,
+      content: `${JSON.stringify(buildDtcgTokens(brand), null, 2)}\n`,
+    },
+    {
+      name: `${prefix}/figma-variables.json`,
+      content: `${JSON.stringify(buildFigmaVariables(brand), null, 2)}\n`,
     },
     {
       name: `${prefix}/primitives.tsx`,
@@ -202,7 +274,21 @@ export function buildBrandZipBytes(
     }
   }
 
-  return createZipArchive(files);
+  return files;
+}
+
+export function buildBrandZipBytes(
+  brand: BrandPack,
+  options: { origin?: string; includeCjk?: boolean } & ZipArchiveOptions = {}
+): Uint8Array {
+  return createZipArchive(collectBrandZipFiles(brand, options), { compress: options.compress });
+}
+
+export async function buildBrandZipBytesCompressed(
+  brand: BrandPack,
+  options: { origin?: string; includeCjk?: boolean } = {}
+): Promise<Uint8Array> {
+  return createCompressedZipArchive(collectBrandZipFiles(brand, options));
 }
 
 function splitSelectorsOutsideParens(selectorList: string): string[] {
@@ -235,9 +321,17 @@ function scopeSingleSelector(selector: string, slug: string): string {
   const trimmed = selector.trim();
   if (!trimmed) return trimmed;
 
-  // Handle explicit root+dark combinations first
-  if (/^(:root\.dark|html\.dark|\.dark:root)(?=($|[\s>+~.:[#]))/.test(trimmed)) {
-    return trimmed.replace(/^(:root\.dark|html\.dark|\.dark:root)/, darkAttr);
+  // Handle :root:not(.dark), html:not(.dark), body:not(.dark)
+  if (/^(:root|html|body):not\(\.dark\)(?=($|[\s>+~.:[#]))/.test(trimmed)) {
+    return trimmed.replace(
+      /^(:root|html|body):not\(\.dark\)/,
+      `${baseAttr}:not([data-tn-mode="dark"])`
+    );
+  }
+
+  // Handle explicit root/html/body + dark combinations first
+  if (/^(:root\.dark|html\.dark|body\.dark|\.dark:root)(?=($|[\s>+~.:[#]))/.test(trimmed)) {
+    return trimmed.replace(/^(:root\.dark|html\.dark|body\.dark|\.dark:root)/, darkAttr);
   }
 
   // Handle .dark or .dark <descendant>
@@ -258,7 +352,50 @@ function scopeSingleSelector(selector: string, slug: string): string {
   return `${baseAttr} ${trimmed}`;
 }
 
-function scopeCssBlock(css: string, slug: string): string {
+function sanitizeCssForStyleTag(css: string): string {
+  return css
+    .replace(/<\/style/gi, "<\\/style")
+    .replace(/javascript\s*:/gi, "blocked-js:")
+    .replace(/expression\s*\(/gi, "blocked-expr(");
+}
+
+function escapeRegExp(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function collectKeyframeRenames(css: string, slug: string): Map<string, string> {
+  const renames = new Map<string, string>();
+  const brandPrefixes = new Set<string>([slug]);
+  for (const match of css.matchAll(/--([a-z0-9]+)-/g)) {
+    brandPrefixes.add(match[1]);
+  }
+  const slugPrefix = `${slug}-`;
+  for (const match of css.matchAll(/@(?:-\w+-)?keyframes\s+([a-zA-Z0-9_-]+)/gi)) {
+    const name = match[1];
+    const hasBrandNamespace = [...brandPrefixes].some((prefix) => name.startsWith(`${prefix}-`));
+    if (!hasBrandNamespace) {
+      renames.set(name, `${slugPrefix}${name}`);
+    }
+  }
+  return renames;
+}
+
+function rewriteKeyframeAnimationRefs(body: string, renames: Map<string, string>): string {
+  if (renames.size === 0) return body;
+  return body.replace(
+    /(animation(?:-name)?\s*:\s*)([^;{}]+)/gi,
+    (full, prop: string, val: string) => {
+      let nextVal = val;
+      for (const [orig, scopedName] of renames.entries()) {
+        const tokenRe = new RegExp(`(?<![a-zA-Z0-9_-])${escapeRegExp(orig)}(?![a-zA-Z0-9_-])`, "g");
+        nextVal = nextVal.replace(tokenRe, scopedName);
+      }
+      return `${prop}${nextVal}`;
+    }
+  );
+}
+
+function scopeCssBlock(css: string, slug: string, keyframeRenames: Map<string, string>): string {
   let out = "";
   let i = 0;
   const len = css.length;
@@ -347,15 +484,22 @@ function scopeCssBlock(css: string, slug: string): string {
 
     const body = css.slice(headerEnd + 1, blockEnd - 1);
 
-    if (/^@(?:-\w+-)?keyframes\b|^@font-face\b|^@property\b/i.test(header)) {
+    if (/^@(?:-\w+-)?keyframes\b/i.test(header)) {
+      const renamedHeader = header.replace(
+        /^(@(?:-\w+-)?keyframes\s+)([a-zA-Z0-9_-]+)/i,
+        (_, prefix: string, name: string) => `${prefix}${keyframeRenames.get(name) ?? name}`
+      );
+      out += `${renamedHeader} {${body}}`;
+    } else if (/^@font-face\b|^@property\b/i.test(header)) {
       out += `${header} {${body}}`;
     } else if (/^@(?:media|supports|layer|container)\b/i.test(header)) {
-      out += `${header} {${scopeCssBlock(body, slug)}}`;
+      out += `${header} {${scopeCssBlock(body, slug, keyframeRenames)}}`;
     } else {
       const scopedSelectors = splitSelectorsOutsideParens(header)
         .map((sel) => scopeSingleSelector(sel, slug))
         .join(", ");
-      out += `${scopedSelectors} {${body}}`;
+      const rewrittenBody = rewriteKeyframeAnimationRefs(body, keyframeRenames);
+      out += `${scopedSelectors} {${rewrittenBody}}`;
     }
 
     i = blockEnd;
@@ -367,8 +511,10 @@ function scopeCssBlock(css: string, slug: string): string {
 /**
  * Isolates a brand's tokens.css strictly within `[data-tn-brand="<slug>"]`
  * and `[data-tn-brand="<slug>"][data-tn-mode="dark"]` so previewed brands never leak
- * into ToneNote's neutral gallery chrome.
+ * into ToneNote's neutral gallery chrome, while sanitizing unsafe patterns and isolating `@keyframes`.
  */
 export function scopeBrandCss(tokensCss: string, slug: string): string {
-  return scopeCssBlock(tokensCss, slug);
+  const sanitized = sanitizeCssForStyleTag(tokensCss);
+  const keyframeRenames = collectKeyframeRenames(sanitized, slug);
+  return scopeCssBlock(sanitized, slug, keyframeRenames);
 }

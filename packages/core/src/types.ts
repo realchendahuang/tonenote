@@ -8,7 +8,23 @@ export type BrandSceneId =
   | "auth-and-settings"
   | "primitives";
 
+export type BrandSceneRole = "core" | "signature" | "optional";
+
 export type BrandKind = "brand" | "movement";
+
+export type ModeProvenanceLevel = "official" | "experimental" | "extrapolated" | "unsupported";
+
+export interface ModeProvenance {
+  light?: ModeProvenanceLevel;
+  dark?: ModeProvenanceLevel;
+}
+
+export type SourceSurface =
+  | "design-system"
+  | "product-app"
+  | "marketing"
+  | "editorial"
+  | "movement";
 
 export type BrandCategory =
   | "ai-editorial"
@@ -54,6 +70,16 @@ export interface BrandSceneMeta {
   file: string;
   title: LocalizedText;
   summary: LocalizedText;
+  role?: BrandSceneRole;
+  archetype?: string;
+}
+
+export interface BrandSceneIndexEntry {
+  id: BrandSceneId;
+  file: string;
+  title: LocalizedText;
+  role?: BrandSceneRole;
+  archetype?: string;
 }
 
 export interface BrandSwatch {
@@ -70,6 +96,8 @@ export interface BrandManifest {
   category: BrandCategory;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
+  modeProvenance?: ModeProvenance;
+  sourceSurface?: SourceSurface;
   signatureTraits: {
     zh: string[];
     en: string[];
@@ -89,6 +117,57 @@ export interface BrandManifest {
   status: "published" | "draft";
 }
 
+export interface CatalogBrandEntry {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  tagline: LocalizedText;
+  kind: BrandKind;
+  category: BrandCategory;
+  defaultMode: ColorMode;
+  supportsModes: ColorMode[];
+  modeProvenance?: ModeProvenance;
+  sourceSurface?: SourceSurface;
+  swatches: BrandSwatch[];
+  signatureTraits: {
+    zh: string[];
+    en: string[];
+  };
+  sceneCount: number;
+}
+
+export interface ToneNoteCatalog {
+  generatedAt: string;
+  contentHash: string;
+  brands: CatalogBrandEntry[];
+}
+
+export interface BrandManifestIndexEntry {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  tagline: LocalizedText;
+  kind: BrandKind;
+  category: BrandCategory;
+  defaultMode: ColorMode;
+  supportsModes: ColorMode[];
+  modeProvenance?: ModeProvenance;
+  sourceSurface?: SourceSurface;
+  swatches: BrandSwatch[];
+  signatureTraits: {
+    zh: string[];
+    en: string[];
+  };
+  fontImportUrls: string[];
+  scenes: BrandSceneIndexEntry[];
+}
+
+export interface ToneNoteManifestIndex {
+  generatedAt: string;
+  contentHash: string;
+  brands: BrandManifestIndexEntry[];
+}
+
 export interface BrandPack {
   manifest: BrandManifest;
   skillMd: string;
@@ -100,5 +179,6 @@ export interface BrandPack {
 
 export interface ToneNoteBrandBundle {
   generatedAt: string;
+  contentHash?: string;
   brands: BrandPack[];
 }

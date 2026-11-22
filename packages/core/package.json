@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./generated": "./src/generated/bundle.ts"
+    "./generated": "./src/generated/bundle.ts",
+    "./catalog": "./src/generated/catalog.ts",
+    "./manifests": "./src/generated/manifest-index.ts"
   },
   "scripts": {
     "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
