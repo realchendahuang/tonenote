@@ -1,0 +1,149 @@
+{
+  "id": "TN-BRAND-006",
+  "slug": "stripe",
+  "kind": "brand",
+  "name": {
+    "zh": "Stripe",
+    "en": "Stripe"
+  },
+  "tagline": {
+    "zh": "对角流体光场、金融深蓝秩序与物理多层投影。",
+    "en": "Diagonal mesh light-fields, crisp financial navy, and layered physical optics."
+  },
+  "category": "fintech-commerce",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "双态金融视觉寄存器：标志性斜切动态 Mesh Gradient 光场（#635bff / #00d4ff / #ff7a59 / #ffcb57）与冷静 #f6f9fc 灰蓝画布及 #0a2540 深海蓝墨色形成强烈张力",
+      "实测 stripe.com 多层物理投影阶梯：采用深紫蓝着色阴影（rgba(50, 50, 93, 0.25) + 接触暗影），在亮色纸面赋予结账卡与仪表盘真实悬浮厚度",
+      "深海蓝代码与暗色金融模式：即便在亮色文档中仍以 #0a2540 代码舱呈现 API 与 Webhook，暗色模式无缝切换至 #0a1929 / #112236 午夜金融蓝",
+      "金融级排版与微动效：tabular-nums 等宽货币数字、实测 300ms ease-out-quart 悬停伸展箭头（> → →）与 1.75px 锐利金融线性图标"
+    ],
+    "en": [
+      "Dual-register financial optics: animated diagonal Mesh Gradient light-field (#635bff, #00d4ff, #ff7a59, #ffcb57) anchored by #f6f9fc alabaster canvas and #0a2540 deep navy ink",
+      "Live-measured multi-layer physical shadow ladder using navy-tinted ambient diffusion (rgba(50, 50, 93, 0.25)) paired with tight contact shadows",
+      "Midnight fintech code & dark surfaces: deep #0a2540 API consoles inside light documentation and a calibrated #0a1929 / #112236 midnight dark mode",
+      "Financial precision ergonomics: strict tabular-nums currency alignment, measured 300ms ease-out-quart morphing hover arrows, and 1.75px optical icons"
+    ]
+  },
+  "swatches": [
+    { "label": "Blurple Primary", "hex": "#635bff" },
+    { "label": "Deep Navy Ink", "hex": "#0a2540" },
+    { "label": "Alabaster Canvas", "hex": "#f6f9fc" },
+    { "label": "Electric Cyan", "hex": "#00d4ff" },
+    { "label": "Coral Flare", "hex": "#ff7a59" },
+    { "label": "Midnight Surface", "hex": "#0a1929" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px financial precision outlines)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "crisp geometric joins with clean rounded terminals matched to Plus Jakarta Sans & Inter",
+    "sizeScale": "14px (xs inline/table · 1.85px) / 16px (sm control/badge · 1.75px) / 18px (md nav/section · 1.75px) / 22px (lg feature rail · 1.6px)",
+    "activeTreatment": "Shift from muted slate (#425466) to Blurple (#635bff / #533afd) or Electric Cyan (#00d4ff) on midnight surfaces; pair with clean-room morphing hover arrows on CTAs",
+    "spotIllustration": "Clean-room isometric financial rail badges and modular payment glyphs rendered in calibrated Blurple, Cyan, and Navy accents (zero proprietary Stripe wordmarks or logos)",
+    "rationale": "Financial software demands instant scannability across dense settlement ledgers, checkout cards, and API consoles. A 1.75px stroke balances tight negative-tracked headings and crisp tabular figures."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "精密流体光感 · 锐利箭头伸展 · 零迟滞财务反馈",
+      "en": "Precision light-field drift, crisp arrow extension, zero-lag financial feedback"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 1, 0.5, 1) (--str-ease-out-quart · live stripe.com CTA) + cubic-bezier(0.45, 0.05, 0.55, 0.95) (HDS color)",
+    "springPhysics": "Taut ease-out-quart deceleration (zero rubbery overshoot) with 180ms chevron-to-arrow stem morph and subtle -1px physical card elevation",
+    "durationScale": "150ms micro-snap · 180ms arrow morph · 240ms HDS color · 300ms primary CTA · 500ms panel reveal · 16s ambient mesh drift",
+    "restraintRule": "Keep settlement ledgers, currency figures, and API payloads strictly stationary; restrict ambient animation to the diagonal hero light-field and crisp user-triggered hover arrows or checkout transitions."
+  },
+  "attribution": {
+    "inspiredBy": "Stripe Web Design Language & HDS Token Architecture (stripe.com, docs.stripe.com)",
+    "referenceUrls": [
+      "https://stripe.com/",
+      "https://docs.stripe.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of stripe.com (724 measured HDS CSS custom properties, purple-navy shadow ladder, and cubic-bezier timing curves). All brand names (Meridian Pay), geometric marks, and transaction data are fictional clean-room assets with zero proprietary Stripe logos or Söhne font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Söhne Variable (sohne-var)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Replicates Stripe's tight geometric-grotesque display authority and crisp medium/semibold weights across Latin and Simplified Chinese without legacy Songti fallback."
+      },
+      {
+        "reference": "Söhne Text / SF Pro Text",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers high x-height clarity and strict tabular-nums legibility for dense ledgers, billing tables, and checkout forms."
+      },
+      {
+        "reference": "Söhne Mono / Source Code Pro",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Crisp monospace differentiation for API keys, webhook JSON payloads, HTTP verbs, and ISO currency amounts."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "斜切动态流体光场 Hero、实时交互支付结账窗与午夜蓝 API 证明区。",
+        "en": "Diagonal mesh light-field hero, live interactive checkout widget, and midnight API showcase."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "财务台",
+        "en": "Dashboard"
+      },
+      "summary": {
+        "zh": "多币种切换、等宽数字 MRR 曲线图与可筛选清算流水账本。",
+        "en": "Multi-currency switcher, tabular-nums MRR chart, and filterable settlement ledger."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "接口文档",
+        "en": "API Docs"
+      },
+      "summary": {
+        "zh": "交互式支付 API 参数面板、多语言 SDK 代码舱与实时 Webhook 事件检视器。",
+        "en": "Interactive payment API reference, multi-SDK code console, and live webhook inspector."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "风控与认证",
+        "en": "Radar & Auth"
+      },
+      "summary": {
+        "zh": "Radar 反欺诈规则滑块与实时风控模拟器，搭配多层投影商户登录面板。",
+        "en": "Radar fraud rules engine with live transaction scorer plus elevated merchant sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "物理多层投影阶梯、伸展箭头按钮、等宽货币指标、1.75px 图标规范与贝塞尔动效赛道。",
+        "en": "Multi-layer shadow ladder, hover-arrow buttons, tabular currency figures, icons, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

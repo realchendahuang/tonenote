@@ -1,0 +1,32 @@
+{
+  "name": "tonenote",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:registry": "tsx scripts/build-registry.ts",
+    "validate:registry": "tsx scripts/validate-registry.ts",
+    "generate:assets": "node scripts/generate-brand-assets.mjs",
+    "dev": "pnpm run build:registry && pnpm --filter @tonenote/web dev",
+    "build": "pnpm run build:registry && pnpm --filter @tonenote/web build",
+    "test": "pnpm run build:registry && vitest run",
+    "typecheck": "pnpm run build:registry && pnpm --filter @tonenote/core typecheck && pnpm --filter @tonenote/web typecheck",
+    "typecheck:strict": "pnpm run build:registry && pnpm --filter @tonenote/core typecheck:strict && pnpm --filter @tonenote/web typecheck:strict",
+    "typecheck:tsc": "pnpm run build:registry && pnpm --filter @tonenote/core typecheck:tsc && pnpm --filter @tonenote/web typecheck:tsc",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
+    "deploy": "pnpm run build && pnpm --filter @tonenote/web deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
+    "tsrs": "7.1.0-beta.tsrs4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

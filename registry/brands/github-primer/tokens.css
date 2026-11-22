@@ -1,0 +1,471 @@
+:root {
+  /* ==========================================================================
+   * 1. GitHub Primer Crisp Light Palette (:root)
+   *    Grounded in live primer.style & @primer/primitives functional tokens
+   * ========================================================================== */
+  --prm-bg: #ffffff;
+  --prm-bg-subtle: #f6f8fa;
+  --prm-bg-inset: #f6f8fa;
+  --prm-bg-hover: #eff2f5;
+  --prm-bg-active: #e6eaef;
+  --prm-bg-neutral-muted: rgba(129, 139, 152, 0.12);
+
+  --prm-fg: #1f2328;
+  --prm-fg-strong: #1f2328;
+  --prm-fg-muted: #59636e;
+  --prm-fg-subtle: #656d76;
+
+  --prm-border: #d1d9e0;
+  --prm-border-muted: rgba(209, 217, 224, 0.7);
+  --prm-border-emphasis: #818b98;
+
+  /* Core Engineering Semantics */
+  --prm-green: #1f883d;
+  --prm-green-hover: #1c8139;
+  --prm-green-fg: #1a7f37;
+  --prm-green-muted: #dafbe1;
+  --prm-green-border: rgba(74, 194, 107, 0.45);
+
+  --prm-blue: #0969da;
+  --prm-blue-hover: #0550ae;
+  --prm-blue-fg: #0969da;
+  --prm-blue-muted: #ddf4ff;
+  --prm-blue-border: rgba(84, 174, 255, 0.45);
+
+  --prm-purple: #8250df;
+  --prm-purple-fg: #8250df;
+  --prm-purple-muted: #fbefff;
+  --prm-purple-border: rgba(194, 151, 255, 0.45);
+
+  --prm-red: #cf222e;
+  --prm-red-hover: #a40e26;
+  --prm-red-fg: #d1242f;
+  --prm-red-muted: #ffebe9;
+  --prm-red-border: rgba(255, 129, 130, 0.45);
+
+  --prm-amber: #9a6700;
+  --prm-amber-fg: #9a6700;
+  --prm-amber-muted: #fff8c5;
+  --prm-amber-border: rgba(212, 167, 44, 0.45);
+
+  --prm-tab-underline: #fd8c73;
+  --prm-focus: #0969da;
+
+  /* Control Surfaces */
+  --prm-btn-bg: #f6f8fa;
+  --prm-btn-hover: #eff2f5;
+  --prm-btn-border: #d1d9e0;
+  --prm-btn-shadow: 0 1px 0 rgba(31, 35, 40, 0.04);
+
+  /* Authentic Diff Blob Tokens (Light) */
+  --prm-diff-add-line: #dafbe1;
+  --prm-diff-add-gutter: #aceebb;
+  --prm-diff-add-word: #aceebb;
+  --prm-diff-add-fg: #116329;
+
+  --prm-diff-del-line: #ffebe9;
+  --prm-diff-del-gutter: #ffcecb;
+  --prm-diff-del-word: #ffcecb;
+  --prm-diff-del-fg: #82071e;
+
+  --prm-diff-hunk-bg: #ddf4ff;
+  --prm-diff-hunk-gutter: #b6e3ff;
+  --prm-diff-hunk-fg: #59636e;
+
+  /* Syntax Highlighting (Light) */
+  --prm-syn-kw: #cf222e;
+  --prm-syn-fn: #8250df;
+  --prm-syn-str: #0a3069;
+  --prm-syn-const: #0550ae;
+  --prm-syn-cmt: #59636e;
+
+  /* ==========================================================================
+   * 2. Typography, 6px Radii & Live-Measured 80ms–120ms Motion Tokens
+   * ========================================================================== */
+  --prm-font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --prm-font-sans: "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --prm-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono",
+    Menlo, monospace;
+
+  --prm-radius-sm: 4px;
+  --prm-radius: 6px;
+  --prm-radius-lg: 12px;
+  --prm-radius-pill: 9999px;
+
+  --prm-dur-fast: 80ms;
+  --prm-dur-base: 120ms;
+  --prm-dur-panel: 180ms;
+  --prm-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --prm-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* ==========================================================================
+ * 3. Dark Default (#0d1117) — Active on .dark & explicit .prm-theme-dark-default
+ * ========================================================================== */
+.dark,
+.prm-theme-dark-default {
+  color-scheme: dark;
+  --prm-bg: #0d1117;
+  --prm-bg-subtle: #161b22;
+  --prm-bg-inset: #010409;
+  --prm-bg-hover: #212830;
+  --prm-bg-active: #28313b;
+  --prm-bg-neutral-muted: rgba(110, 118, 129, 0.24);
+
+  --prm-fg: #e6edf3;
+  --prm-fg-strong: #f0f6fc;
+  --prm-fg-muted: #9198a1;
+  --prm-fg-subtle: #8b949e;
+
+  --prm-border: #30363d;
+  --prm-border-muted: rgba(61, 68, 77, 0.7);
+  --prm-border-emphasis: #656c76;
+
+  --prm-green: #238636;
+  --prm-green-hover: #2ea043;
+  --prm-green-fg: #3fb950;
+  --prm-green-muted: rgba(46, 160, 67, 0.16);
+  --prm-green-border: rgba(63, 185, 80, 0.4);
+
+  --prm-blue: #1f6feb;
+  --prm-blue-hover: #388bfd;
+  --prm-blue-fg: #58a6ff;
+  --prm-blue-muted: rgba(56, 139, 253, 0.14);
+  --prm-blue-border: rgba(56, 139, 253, 0.4);
+
+  --prm-purple: #8957e5;
+  --prm-purple-fg: #ab7df8;
+  --prm-purple-muted: rgba(163, 113, 247, 0.16);
+  --prm-purple-border: rgba(171, 125, 248, 0.42);
+
+  --prm-red: #da3633;
+  --prm-red-hover: #f85149;
+  --prm-red-fg: #f85149;
+  --prm-red-muted: rgba(248, 81, 73, 0.15);
+  --prm-red-border: rgba(248, 81, 73, 0.42);
+
+  --prm-amber: #9e6a03;
+  --prm-amber-fg: #d29922;
+  --prm-amber-muted: rgba(187, 128, 9, 0.16);
+  --prm-amber-border: rgba(210, 153, 34, 0.42);
+
+  --prm-tab-underline: #f78166;
+  --prm-focus: #2f81f7;
+
+  --prm-btn-bg: #21262d;
+  --prm-btn-hover: #30363d;
+  --prm-btn-border: #3d444d;
+  --prm-btn-shadow: 0 0 transparent;
+
+  --prm-diff-add-line: rgba(46, 160, 67, 0.16);
+  --prm-diff-add-gutter: rgba(63, 185, 80, 0.3);
+  --prm-diff-add-word: rgba(46, 160, 67, 0.42);
+  --prm-diff-add-fg: #7ee787;
+
+  --prm-diff-del-line: rgba(248, 81, 73, 0.15);
+  --prm-diff-del-gutter: rgba(248, 81, 73, 0.3);
+  --prm-diff-del-word: rgba(248, 81, 73, 0.42);
+  --prm-diff-del-fg: #ffa198;
+
+  --prm-diff-hunk-bg: rgba(56, 139, 253, 0.12);
+  --prm-diff-hunk-gutter: rgba(56, 139, 253, 0.22);
+  --prm-diff-hunk-fg: #9198a1;
+
+  --prm-syn-kw: #ff7b72;
+  --prm-syn-fn: #d2a8ff;
+  --prm-syn-str: #a5d6ff;
+  --prm-syn-const: #79c0ff;
+  --prm-syn-cmt: #8b949e;
+}
+
+/* ==========================================================================
+ * 4. Dark Dimmed (#22272e) — Soft Low-Contrast Developer Theme
+ * ========================================================================== */
+.prm-theme-dark-dimmed {
+  color-scheme: dark;
+  --prm-bg: #22272e;
+  --prm-bg-subtle: #2d333b;
+  --prm-bg-inset: #1c2128;
+  --prm-bg-hover: #373e47;
+  --prm-bg-active: #444c56;
+  --prm-bg-neutral-muted: rgba(99, 110, 123, 0.28);
+
+  --prm-fg: #cdd9e5;
+  --prm-fg-strong: #e1e8f0;
+  --prm-fg-muted: #909dab;
+  --prm-fg-subtle: #768390;
+
+  --prm-border: #444c56;
+  --prm-border-muted: rgba(68, 76, 86, 0.72);
+  --prm-border-emphasis: #636e7b;
+
+  --prm-green: #347d39;
+  --prm-green-hover: #46954a;
+  --prm-green-fg: #57ab5a;
+  --prm-green-muted: rgba(70, 149, 74, 0.18);
+  --prm-green-border: rgba(87, 171, 90, 0.42);
+
+  --prm-blue: #316dca;
+  --prm-blue-hover: #4184e4;
+  --prm-blue-fg: #539bf5;
+  --prm-blue-muted: rgba(65, 132, 228, 0.16);
+  --prm-blue-border: rgba(83, 155, 245, 0.42);
+
+  --prm-purple: #8256d0;
+  --prm-purple-fg: #b083f0;
+  --prm-purple-muted: rgba(152, 110, 226, 0.18);
+  --prm-purple-border: rgba(176, 131, 240, 0.44);
+
+  --prm-red: #c93c37;
+  --prm-red-hover: #e5534b;
+  --prm-red-fg: #f47067;
+  --prm-red-muted: rgba(229, 83, 75, 0.18);
+  --prm-red-border: rgba(244, 112, 103, 0.44);
+
+  --prm-amber: #ae7c14;
+  --prm-amber-fg: #daaa3f;
+  --prm-amber-muted: rgba(198, 144, 38, 0.18);
+  --prm-amber-border: rgba(218, 170, 63, 0.42);
+
+  --prm-tab-underline: #ec775c;
+  --prm-focus: #539bf5;
+
+  --prm-btn-bg: #373e47;
+  --prm-btn-hover: #444c56;
+  --prm-btn-border: #545d68;
+  --prm-btn-shadow: 0 0 transparent;
+
+  --prm-diff-add-line: rgba(70, 149, 74, 0.18);
+  --prm-diff-add-gutter: rgba(87, 171, 90, 0.3);
+  --prm-diff-add-word: rgba(70, 149, 74, 0.42);
+  --prm-diff-add-fg: #8ddb8c;
+
+  --prm-diff-del-line: rgba(229, 83, 75, 0.18);
+  --prm-diff-del-gutter: rgba(229, 83, 75, 0.3);
+  --prm-diff-del-word: rgba(229, 83, 75, 0.42);
+  --prm-diff-del-fg: #ff938a;
+
+  --prm-diff-hunk-bg: rgba(65, 132, 228, 0.15);
+  --prm-diff-hunk-gutter: rgba(65, 132, 228, 0.26);
+  --prm-diff-hunk-fg: #909dab;
+
+  --prm-syn-kw: #f47067;
+  --prm-syn-fn: #dcbdfb;
+  --prm-syn-str: #96d0ff;
+  --prm-syn-const: #6cb6ff;
+  --prm-syn-cmt: #909dab;
+}
+
+/* ==========================================================================
+ * 5. Dark High Contrast (#0a0c10) — WCAG AAA Accessibility Engineering Theme
+ * ========================================================================== */
+.prm-theme-dark-hc {
+  color-scheme: dark;
+  --prm-bg: #0a0c10;
+  --prm-bg-subtle: #161b22;
+  --prm-bg-inset: #010409;
+  --prm-bg-hover: #272b33;
+  --prm-bg-active: #343942;
+  --prm-bg-neutral-muted: rgba(158, 167, 179, 0.28);
+
+  --prm-fg: #ffffff;
+  --prm-fg-strong: #ffffff;
+  --prm-fg-muted: #c9d1d9;
+  --prm-fg-subtle: #b7bdc8;
+
+  --prm-border: #7a828e;
+  --prm-border-muted: #525964;
+  --prm-border-emphasis: #b7bdc8;
+
+  --prm-green: #006222;
+  --prm-green-hover: #098534;
+  --prm-green-fg: #2bd853;
+  --prm-green-muted: rgba(43, 216, 83, 0.2);
+  --prm-green-border: #2bd853;
+
+  --prm-blue: #194fb1;
+  --prm-blue-hover: #2a6ae0;
+  --prm-blue-fg: #71b7ff;
+  --prm-blue-muted: rgba(113, 183, 255, 0.2);
+  --prm-blue-border: #71b7ff;
+
+  --prm-purple: #6921d7;
+  --prm-purple-fg: #d3abff;
+  --prm-purple-muted: rgba(211, 171, 255, 0.22);
+  --prm-purple-border: #d3abff;
+
+  --prm-red: #ad0116;
+  --prm-red-hover: #d1172a;
+  --prm-red-fg: #ff9492;
+  --prm-red-muted: rgba(255, 148, 146, 0.22);
+  --prm-red-border: #ff9492;
+
+  --prm-amber: #9e6a03;
+  --prm-amber-fg: #f0b72f;
+  --prm-amber-muted: rgba(240, 183, 47, 0.22);
+  --prm-amber-border: #f0b72f;
+
+  --prm-tab-underline: #ff967d;
+  --prm-focus: #71b7ff;
+
+  --prm-btn-bg: #272b33;
+  --prm-btn-hover: #363c46;
+  --prm-btn-border: #9ea7b3;
+  --prm-btn-shadow: 0 0 transparent;
+
+  --prm-diff-add-line: rgba(43, 216, 83, 0.22);
+  --prm-diff-add-gutter: rgba(43, 216, 83, 0.42);
+  --prm-diff-add-word: rgba(43, 216, 83, 0.5);
+  --prm-diff-add-fg: #6ef78c;
+
+  --prm-diff-del-line: rgba(255, 106, 105, 0.22);
+  --prm-diff-del-gutter: rgba(255, 106, 105, 0.42);
+  --prm-diff-del-word: rgba(255, 106, 105, 0.52);
+  --prm-diff-del-fg: #ffb8b6;
+
+  --prm-diff-hunk-bg: rgba(113, 183, 255, 0.2);
+  --prm-diff-hunk-gutter: rgba(113, 183, 255, 0.34);
+  --prm-diff-hunk-fg: #d0d7de;
+
+  --prm-syn-kw: #ff9492;
+  --prm-syn-fn: #dbb7ff;
+  --prm-syn-str: #addcff;
+  --prm-syn-const: #91cbff;
+  --prm-syn-cmt: #c9d1d9;
+}
+
+/* Explicit Light Preview override if user selects Light while in Dark Mode */
+.prm-theme-light {
+  --prm-bg: #ffffff;
+  --prm-bg-subtle: #f6f8fa;
+  --prm-bg-inset: #f6f8fa;
+  --prm-bg-hover: #eff2f5;
+  --prm-bg-active: #e6eaef;
+  --prm-bg-neutral-muted: rgba(129, 139, 152, 0.12);
+
+  --prm-fg: #1f2328;
+  --prm-fg-strong: #1f2328;
+  --prm-fg-muted: #59636e;
+  --prm-fg-subtle: #656d76;
+
+  --prm-border: #d1d9e0;
+  --prm-border-muted: rgba(209, 217, 224, 0.7);
+  --prm-border-emphasis: #818b98;
+
+  --prm-green: #1f883d;
+  --prm-green-hover: #1c8139;
+  --prm-green-fg: #1a7f37;
+  --prm-green-muted: #dafbe1;
+  --prm-green-border: rgba(74, 194, 107, 0.45);
+
+  --prm-blue: #0969da;
+  --prm-blue-hover: #0550ae;
+  --prm-blue-fg: #0969da;
+  --prm-blue-muted: #ddf4ff;
+  --prm-blue-border: rgba(84, 174, 255, 0.45);
+
+  --prm-purple: #8250df;
+  --prm-purple-fg: #8250df;
+  --prm-purple-muted: #fbefff;
+  --prm-purple-border: rgba(194, 151, 255, 0.45);
+
+  --prm-red: #cf222e;
+  --prm-red-hover: #a40e26;
+  --prm-red-fg: #d1242f;
+  --prm-red-muted: #ffebe9;
+  --prm-red-border: rgba(255, 129, 130, 0.45);
+
+  --prm-amber: #9a6700;
+  --prm-amber-fg: #9a6700;
+  --prm-amber-muted: #fff8c5;
+  --prm-amber-border: rgba(212, 167, 44, 0.45);
+
+  --prm-tab-underline: #fd8c73;
+  --prm-focus: #0969da;
+
+  --prm-btn-bg: #f6f8fa;
+  --prm-btn-hover: #eff2f5;
+  --prm-btn-border: #d1d9e0;
+  --prm-btn-shadow: 0 1px 0 rgba(31, 35, 40, 0.04);
+
+  --prm-diff-add-line: #dafbe1;
+  --prm-diff-add-gutter: #aceebb;
+  --prm-diff-add-word: #aceebb;
+  --prm-diff-add-fg: #116329;
+
+  --prm-diff-del-line: #ffebe9;
+  --prm-diff-del-gutter: #ffcecb;
+  --prm-diff-del-word: #ffcecb;
+  --prm-diff-del-fg: #82071e;
+
+  --prm-diff-hunk-bg: #ddf4ff;
+  --prm-diff-hunk-gutter: #b6e3ff;
+  --prm-diff-hunk-fg: #59636e;
+
+  --prm-syn-kw: #cf222e;
+  --prm-syn-fn: #8250df;
+  --prm-syn-str: #0a3069;
+  --prm-syn-const: #0550ae;
+  --prm-syn-cmt: #59636e;
+}
+
+/* ==========================================================================
+ * 6. Utilitarian Motion & Crisp 2px Keyboard Focus Rings
+ * ========================================================================== */
+.prm-btn {
+  border-radius: var(--prm-radius);
+  transition:
+    color var(--prm-dur-fast) var(--prm-ease),
+    background-color var(--prm-dur-fast) var(--prm-ease),
+    border-color var(--prm-dur-fast) var(--prm-ease);
+}
+
+.prm-btn:focus-visible,
+.prm-focus:focus-visible {
+  outline: 2px solid var(--prm-focus);
+  outline-offset: -1px;
+}
+
+.prm-focus-ring-demo {
+  outline: 2px solid var(--prm-focus);
+  outline-offset: 2px;
+}
+
+.prm-row {
+  transition: background-color var(--prm-dur-fast) var(--prm-ease);
+}
+
+.prm-row:hover {
+  background-color: var(--prm-bg-hover);
+}
+
+.prm-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes prm-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prm-reveal {
+  animation: prm-reveal var(--prm-dur-panel) var(--prm-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prm-btn,
+  .prm-row {
+    transition-duration: 0.01ms !important;
+  }
+  .prm-reveal {
+    animation-duration: 0.01ms !important;
+  }
+}

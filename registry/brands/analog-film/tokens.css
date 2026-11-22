@@ -1,0 +1,279 @@
+/* ==========================================================================
+ * 35mm Analog Film & Darkroom Contact Sheet (TN-BRAND-048) — Design Tokens
+ * Tri-State Darkroom System:
+ *   1) Archival Lightbox White (:root)
+ *   2) Darkroom Matte Black (.dark — Default Mode)
+ *   3) Toggleable Darkroom Safelight Mode (.flm-safelight / .dark .flm-safelight)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --flm-* / .flm-* / flm-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Archival Lightbox White Palette (Light Mode) */
+  --flm-bg: #f5f3ee;
+  --flm-bg-surface: #eae6dc;
+  --flm-bg-elevated: #ffffff;
+  --flm-bg-strip: #151413;
+  --flm-on-strip: #edeae2;
+
+  /* Silver Halide Ink Hierarchy (>= 5.8:1 AA+ on #f5f3ee & #eae6dc) */
+  --flm-ink: #141413;
+  --flm-ink-secondary: #373530;
+  --flm-ink-muted: #59564e;
+
+  /* Technical Rules & Lightbox Hairlines */
+  --flm-rule: #d4cec2;
+  --flm-rule-strong: #9e9789;
+  --flm-rule-faint: #e2ddd2;
+
+  /* Iconic LCD Quartz Amber & Grease-Pencil Red (AA-calibrated >= 5.0:1 for Lightbox) */
+  --flm-amber: #ff6b2b;
+  --flm-amber-text: #a33505;
+  --flm-amber-fill: #c4440d;
+  --flm-on-amber: #ffffff;
+  --flm-amber-soft: rgba(196, 68, 13, 0.11);
+  --flm-amber-glow: none;
+
+  --flm-grease: #c82323;
+  --flm-grease-fill: #c82323;
+  --flm-grease-text: #a81818;
+  --flm-on-grease: #ffffff;
+  --flm-grease-soft: rgba(200, 35, 35, 0.1);
+  --flm-plate-grease: #ff7b72;
+
+  /* 35mm Celluloid Sprocket Perforation Colors */
+  --flm-sprocket-hole: #f5f3ee;
+  --flm-sprocket-edge: #2f2d29;
+  --flm-rebate-ink: #ff8e52;
+
+  /* 2. Optical Instrument Sans & Film Rebate Monospace (zero legacy CJK serif) */
+  --flm-font-display: "Space Grotesk", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --flm-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --flm-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Mechanical Geometry & Calibrated 1.6px Reticle Stroke */
+  --flm-radius-sharp: 2px;
+  --flm-radius-frame: 3px;
+  --flm-icon-stroke: 1.6;
+
+  /* 4. Shutter Detent & Film-Advance Motion Tokens */
+  --flm-dur-shutter: 110ms;
+  --flm-dur-advance: 220ms;
+  --flm-dur-safelight: 360ms;
+  --flm-dur-develop: 420ms;
+  --flm-ease-shutter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Darkroom Matte Black Palette (Default Mode) */
+  --flm-bg: #10100f;
+  --flm-bg-surface: #1a1917;
+  --flm-bg-elevated: #23221f;
+  --flm-bg-strip: #0a0a09;
+  --flm-on-strip: #f0ede6;
+
+  /* Silver Gelatin Paper Ink Hierarchy (>= 5.75:1 AA+ on #23221f) */
+  --flm-ink: #f0ede6;
+  --flm-ink-secondary: #cdc8be;
+  --flm-ink-muted: #a19b90;
+
+  /* Darkroom Enlarger Rules */
+  --flm-rule: #32302b;
+  --flm-rule-strong: #534f47;
+  --flm-rule-faint: #252420;
+
+  /* Quartz LCD Amber Date-Stamp & Red Grease-Pencil (>= 5.0:1 AA on dark) */
+  --flm-amber: #ff6b2b;
+  --flm-amber-text: #ff844b;
+  --flm-amber-fill: #ff6b2b;
+  --flm-on-amber: #10100f;
+  --flm-amber-soft: rgba(255, 107, 43, 0.14);
+  --flm-amber-glow: 0 0 8px rgba(255, 107, 43, 0.45);
+
+  --flm-grease: #ef4444;
+  --flm-grease-fill: #c82323;
+  --flm-grease-text: #ff7b72;
+  --flm-on-grease: #ffffff;
+  --flm-grease-soft: rgba(239, 68, 68, 0.16);
+  --flm-plate-grease: #ff7b72;
+
+  /* 35mm Celluloid Sprocket Perforation Colors */
+  --flm-sprocket-hole: #1b1a18;
+  --flm-sprocket-edge: #3a3833;
+  --flm-rebate-ink: #ff7f45;
+}
+
+/* ==========================================================================
+ * 5. Toggleable Darkroom Safelight Mode (OC-1A Amber-Crimson Lamp)
+ *    Overrides BOTH Light & Dark modes with >= 5.0:1 WCAG AA contrast!
+ * ========================================================================== */
+.flm-safelight,
+.dark .flm-safelight {
+  --flm-bg: #170707;
+  --flm-bg-surface: #240b0a;
+  --flm-bg-elevated: #30100e;
+  --flm-bg-strip: #110404;
+  --flm-on-strip: #ffd4c2;
+
+  --flm-ink: #ffd4c2;
+  --flm-ink-secondary: #f3a68e;
+  --flm-ink-muted: #d97c66;
+
+  --flm-rule: #521c18;
+  --flm-rule-strong: #7d2c25;
+  --flm-rule-faint: #3a120f;
+
+  --flm-amber: #ff6b2b;
+  --flm-amber-text: #ff9468;
+  --flm-amber-fill: #ff7a45;
+  --flm-on-amber: #170707;
+  --flm-amber-soft: rgba(255, 107, 43, 0.2);
+  --flm-amber-glow: 0 0 10px rgba(255, 90, 38, 0.55);
+
+  --flm-grease: #ff5547;
+  --flm-grease-fill: #ff5547;
+  --flm-grease-text: #ff8f80;
+  --flm-on-grease: #170707;
+  --flm-grease-soft: rgba(255, 85, 71, 0.22);
+  --flm-plate-grease: #ff8f80;
+
+  --flm-sprocket-hole: #2b0d0b;
+  --flm-sprocket-edge: #6e241e;
+  --flm-rebate-ink: #ff9468;
+}
+
+/* ==========================================================================
+ * 6. Darkroom Root Canvas & Pure-CSS 35mm Sprocket Perforation Strips
+ * ========================================================================== */
+.flm-root {
+  background-color: var(--flm-bg);
+  color: var(--flm-ink);
+  font-family: var(--flm-font-ui);
+  transition:
+    background-color var(--flm-dur-safelight) var(--flm-ease-shutter),
+    color var(--flm-dur-safelight) var(--flm-ease-shutter);
+}
+
+.flm-root.flm-safelight {
+  background-image: radial-gradient(
+    ellipse 75% 44% at 50% 0%,
+    rgba(220, 48, 28, 0.24),
+    transparent 70%
+  );
+}
+
+.flm-display {
+  font-family: var(--flm-font-display);
+  letter-spacing: -0.02em;
+}
+
+.flm-mono {
+  font-family: var(--flm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quartz Camera-Back LCD Amber Date-Stamp */
+.flm-datestamp {
+  font-family: var(--flm-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  color: var(--flm-amber);
+  text-shadow: var(--flm-amber-glow);
+}
+
+/* Pure-CSS 35mm Sprocket Perforation Rail (Top & Bottom Strip Edges) */
+.flm-sprocket-rail {
+  height: 18px;
+  width: 100%;
+  background-color: var(--flm-bg-strip);
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--flm-bg-strip) 0,
+      var(--flm-bg-strip) 3px,
+      transparent 3px,
+      transparent 15px,
+      var(--flm-bg-strip) 15px,
+      var(--flm-bg-strip) 18px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 6px,
+      var(--flm-sprocket-edge) 6px,
+      var(--flm-sprocket-edge) 7px,
+      var(--flm-sprocket-hole) 7px,
+      var(--flm-sprocket-hole) 16px,
+      var(--flm-sprocket-edge) 16px,
+      var(--flm-sprocket-edge) 17px,
+      transparent 17px,
+      transparent 24px
+    );
+}
+
+/* Subtle Optical Film Grain Texture Utility */
+.flm-grain-overlay {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 0);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+}
+
+/* Mechanical Detent Transition */
+.flm-transition {
+  transition:
+    color var(--flm-dur-shutter) var(--flm-ease-shutter),
+    background-color var(--flm-dur-shutter) var(--flm-ease-shutter),
+    border-color var(--flm-dur-shutter) var(--flm-ease-shutter),
+    transform var(--flm-dur-advance) var(--flm-ease-shutter),
+    opacity var(--flm-dur-advance) var(--flm-ease-shutter);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Darkroom & Shutter Keyframes
+ * ========================================================================== */
+@keyframes flm-develop-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.flm-develop-reveal {
+  animation: flm-develop-reveal var(--flm-dur-develop) var(--flm-ease-shutter) both;
+}
+
+@keyframes flm-safelight-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.flm-safelight-pulse {
+  animation: flm-safelight-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flm-root,
+  .flm-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .flm-develop-reveal,
+  .flm-safelight-pulse {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

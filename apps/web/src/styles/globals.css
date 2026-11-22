@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@source "../../../../registry/brands";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+ * ToneNote Neutral Museum Gallery Chrome (Restrained & Airy)
+ * ========================================================================== */
+:root {
+  --gallery-bg: #fafaf9;
+  --gallery-surface: #ffffff;
+  --gallery-subtle: #f3f2ee;
+  --gallery-ink: #111110;
+  --gallery-secondary: #4a4945;
+  --gallery-muted: #787670;
+  --gallery-faint: #a3a099;
+  --gallery-border: rgba(17, 17, 16, 0.08);
+  --gallery-border-strong: rgba(17, 17, 16, 0.14);
+  --gallery-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
+    "Microsoft YaHei", sans-serif;
+  --gallery-font-serif: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", serif;
+  --gallery-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: var(--gallery-bg);
+  color: var(--gallery-ink);
+  font-family: var(--gallery-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

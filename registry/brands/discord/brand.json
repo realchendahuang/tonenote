@@ -1,0 +1,150 @@
+{
+  "id": "TN-BRAND-034",
+  "slug": "discord",
+  "kind": "brand",
+  "name": {
+    "zh": "Discord",
+    "en": "Discord"
+  },
+  "tagline": {
+    "zh": "社区与语音优先四级深灰阶梯、Blurple 靛蓝与实时发言生态。",
+    "en": "Community & voice-first 4-tier dark slate ladder, Blurple actions, and live speaking UX."
+  },
+  "category": "productivity-workspace",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "经典四级深灰无影阶梯：#1e1f22 服务器轨 → #2b2d31 频道列表 → #313338 聊天主画布 → #383a40 输入与浮卡，同步配备清晰亮色模式（#ffffff / #f2f3f5）",
+      "标志性 Blurple（#5865f2）主操作色与 #23a55a 实时语音发言环（Live Speaking Ring），配合红/紫/绿高对比身份组标签（Admin / Maintainer / Mod）",
+      "服务器图标标志性 24px 圆形 → 16px 超椭圆变形动效与左侧未读白条、低延迟语音已连接面板（Voice Connected Dock）及麦克风/耳机实时静音开关",
+      "高密度实时消息流：可点击增减的 Emoji 表情回应胶囊、悬停快捷操作栏（回应/回复/置顶）、论坛主题拆分布局与扫码快捷登录"
+    ],
+    "en": [
+      "Authentic 4-tier shadow-free dark slate ladder (#1e1f22 Server Rail → #2b2d31 Channel List → #313338 Main Chat → #383a40 Composer) with crisp #ffffff/#f2f3f5 Light Mode",
+      "Signature Blurple (#5865f2) primary actions, #23a55a Live Speaking avatar ring, and AA-calibrated Role Pills (Admin / Maintainer / Mod)",
+      "Iconic server rail circle-to-squircle morph (24px → 16px) with left unread pill, interactive Voice Connected Dock, and live mute/deafen controls",
+      "Dense message stream with clickable emoji reactions, hover action toolbar, threaded forum discussions, and QR instant sign-in"
+    ]
+  },
+  "swatches": [
+    { "label": "Server Rail", "hex": "#1e1f22" },
+    { "label": "Channel Slate", "hex": "#2b2d31" },
+    { "label": "Chat Canvas", "hex": "#313338" },
+    { "label": "Composer Slate", "hex": "#383a40" },
+    { "label": "Blurple", "hex": "#5865f2" },
+    { "label": "Speaking Green", "hex": "#23a55a" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.85px friendly rounded geometry for channels, voice, and message actions)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "warm rounded strokeLinecap & strokeLinejoin matched to humanist chat typography",
+    "sizeScale": "14px (xs role/reaction · 1.9px) / 16px (sm channel hash/voice · 1.85px) / 18px (md dock/toolbar · 1.85px) / 20px (lg server tile · 1.8px)",
+    "activeTreatment": "Channel hashes and voice speakers brighten from muted slate (#9ea5ae) to crisp chalk (#f2f3f5) inside a rounded 6px pill; muted mic/deafen toggles tint crimson (#da373c / #f87171)",
+    "spotIllustration": "Clean-room twin-pulse community headset mark (DiscordPulseMark) and circular-to-squircle server emblems (zero proprietary Clyde logos)",
+    "rationale": "Grounded in Discord's warm community chat ergonomics: slightly bolder 1.85px rounded glyphs keep #channels, voice states, and compact hover actions friendly and scannable at high density."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "利落微弹变形 · 120ms 悬停操作栏 · 180ms 服务器超椭圆过渡",
+      "en": "Playful snappy morphs, 120ms hover action bar, and 180ms server squircle transition"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.3, 1.15) (--dsc-ease-squircle · server tile morph & reaction pop)",
+    "springPhysics": "Playful micro-overshoot exclusively on server tile radius morphs (24px → 16px) and reaction chip toggles; crisp 120ms–180ms linear/ease-out transitions on channel switching and message actions",
+    "durationScale": "120ms hover-bar · 160ms reaction-pop · 180ms squircle-morph · 220ms panel-switch · 1800ms speaking-pulse",
+    "restraintRule": "Keep the dense chat message stream rock-steady with zero row shift on hover; confine springy motion strictly to server rail icons, emoji reaction toggles, and voice speaking rings."
+  },
+  "attribution": {
+    "inspiredBy": "Discord (discord.com) community chat architecture, 4-tier dark slate system, Blurple brand grammar, and voice-first interface craft",
+    "referenceUrls": [
+      "https://discord.com/",
+      "https://discord.com/branding",
+      "https://discord.com/safety"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study grounded in live inspection of discord.com (--blurple #5865f2, #1e1f22/#2b2d31/#313338/#383a40 dark slate ladder, #23a55a speaking indicator, and humanist UI craft). Uses clean-room geometric community marks and fictional server names with zero proprietary Discord or Clyde trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "ABC Ginto Nord (discord.com marketing display)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Open-source geometric display sans with punchy 700–800 headlines paired cleanly with modern CJK sans (zero Songti)."
+      },
+      {
+        "reference": "gg sans (discord.com live UI body)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Friendly humanist-geometric proportions tuned for sustained high-density multi-column chat legibility."
+      },
+      {
+        "reference": "Monospace (code blocks & voice telemetry)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Tabular monospaced rendering for inline code blocks, WebRTC latency ms readouts, and slash commands."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "社区官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "深靛紫极光主视觉、高对比白/Blurple 双按钮与内置实时语音/文字频道预览台。",
+        "en": "Indigo-Blurple aurora hero, White & Blurple CTAs, and interactive chat/voice mini-preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "多栏社区工作台",
+        "en": "Server & Voice"
+      },
+      "summary": {
+        "zh": "完整四级深灰社区界面：服务器轨、频道切换、可点击表情回应、悬停工具栏与语音连接面板。",
+        "en": "Full 4-tier dark slate workspace with server rail, channel switcher, reactions, hover bar, and Voice Dock."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "论坛与舞台讨论",
+        "en": "Forum & Stage"
+      },
+      "summary": {
+        "zh": "社区论坛帖子列表、实时舞台发言人绿环、身份组徽章与嵌套回复输入框。",
+        "en": "Filterable forum posts, live Stage speakers with #23a55a rings, role pills, and thread composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "个人名片与语音设置",
+        "en": "Profile & Voice"
+      },
+      "summary": {
+        "zh": "自定义用户档案名片、麦克风实时绿环测试与经典双栏扫码/账号登录框。",
+        "en": "Live user profile card, voice/mic speaking ring test, and classic dual-column QR sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "四级深灰阶梯透视、服务器超椭圆变形、实时发言环、身份组胶囊与社区微动效赛道。",
+        "en": "4-tier slate ladder, server squircle morph, live speaking rings, role pills, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

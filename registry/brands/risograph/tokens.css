@@ -1,0 +1,257 @@
+/* ==========================================================================
+ * Risograph Print / Halftone Overprint — Design Tokens (TN-BRAND-028)
+ * Fonts are loaded dynamically via brand.json fontImportUrls.
+ * Strictly prefixed --rso-* / .rso-* / rso-*.
+ * ========================================================================== */
+
+:root {
+  /* 1. Uncoated Recycled Paper Substrate & Dark Soy Ink (Light Mode Default) */
+  --rso-paper: #f7f3e8;
+  --rso-surface: #fcf9f1;
+  --rso-surface-alt: #efe9d8;
+  --rso-ink: #1c1b29;
+  --rso-ink-secondary: #434156;
+  --rso-ink-muted: #5c5970;
+  --rso-rule: #1c1b29;
+  --rso-rule-subtle: rgba(28, 27, 41, 0.22);
+
+  /* 2. Authentic Soy-Ink Drum Palette (Pure Spot Pigments for Overprint & Fills) */
+  --rso-pink: #ff48b0;
+  --rso-blue: #0078bf;
+  --rso-yellow: #ffd800;
+  --rso-green: #00a95c;
+  --rso-red: #f15060;
+
+  /* 3. WCAG AA+ Calibrated Text/Label Ink Variants on Warm Paper */
+  --rso-pink-ink: #b8156b;
+  --rso-blue-ink: #005b94;
+  --rso-yellow-ink: #7d6100;
+  --rso-green-ink: #006f3b;
+  --rso-red-ink: #b52131;
+
+  /* On-Drum Fill Legibility Tokens (Verified WCAG AA/AAA) */
+  --rso-on-light-drum: #1c1b29;
+  --rso-on-blue: #ffffff;
+  --rso-on-ink: #f7f3e8;
+
+  /* 4. Live Overprint Blend Mode & Layer Opacity */
+  --rso-blend-mode: multiply;
+  --rso-plate-opacity: 0.92;
+  --rso-plate-ghost-opacity: 0.86;
+  --rso-dot-color: rgba(28, 27, 41, 0.14);
+  --rso-crop-color: rgba(28, 27, 41, 0.72);
+
+  /* 5. Typography Stacks (Crisp Sans CJK Fallback) */
+  --rso-font-display: "Syne", "Space Grotesk", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --rso-font-sans: "Space Grotesk", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --rso-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Mechanical Drum-Feed Motion Tokens */
+  --rso-dur-press: 90ms;
+  --rso-dur-step: 140ms;
+  --rso-dur-feed: 260ms;
+  --rso-dur-reveal: 420ms;
+  --rso-ease-feed: cubic-bezier(0.22, 1, 0.36, 1);
+  --rso-ease-step: steps(3, end);
+}
+
+.dark {
+  /* Midnight Press Darkroom Proofing Substrate (Dark Mode) */
+  --rso-paper: #14141c;
+  --rso-surface: #1e1e2a;
+  --rso-surface-alt: #272738;
+  --rso-ink: #f4efe2;
+  --rso-ink-secondary: #d2ccbe;
+  --rso-ink-muted: #a6a0b5;
+  --rso-rule: #f4efe2;
+  --rso-rule-subtle: rgba(244, 239, 226, 0.22);
+
+  /* Pure Spot Drum Pigments stay vibrant for luminous darkroom separation */
+  --rso-pink: #ff48b0;
+  --rso-blue: #0078bf;
+  --rso-yellow: #ffd800;
+  --rso-green: #00a95c;
+  --rso-red: #f15060;
+
+  /* High-Contrast Luminous Text Variants on Midnight Press */
+  --rso-pink-ink: #ff77c4;
+  --rso-blue-ink: #64bfff;
+  --rso-yellow-ink: #ffe14d;
+  --rso-green-ink: #47e097;
+  --rso-red-ink: #ff7c89;
+
+  --rso-on-light-drum: #14141c;
+  --rso-on-blue: #ffffff;
+  --rso-on-ink: #14141c;
+
+  /* Dark Mode switches Multiply -> Screen for luminous ink proof overlap */
+  --rso-blend-mode: screen;
+  --rso-plate-opacity: 0.9;
+  --rso-plate-ghost-opacity: 0.85;
+  --rso-dot-color: rgba(244, 239, 226, 0.1);
+  --rso-crop-color: rgba(244, 239, 226, 0.72);
+}
+
+/* ==========================================================================
+ * Paper Substrate, CSS Halftone Screens & Overprint Mechanics
+ * ========================================================================== */
+.rso-canvas {
+  background-color: var(--rso-paper);
+  color: var(--rso-ink);
+  font-family: var(--rso-font-sans);
+  /* Subtle warm uncoated pulp micro-stipple */
+  background-image:
+    radial-gradient(var(--rso-dot-color) 0.75px, transparent 0.75px),
+    radial-gradient(var(--rso-dot-color) 0.6px, transparent 0.6px);
+  background-size: 18px 18px, 11px 11px;
+  background-position: 0 0, 5px 7px;
+}
+
+.rso-isolate {
+  isolation: isolate;
+}
+
+/* Real 2-plate blend surface: Multiply in Light Mode, Screen in Dark Mode */
+.rso-overprint-layer {
+  mix-blend-mode: var(--rso-blend-mode);
+  opacity: var(--rso-plate-opacity);
+}
+
+.dark .rso-overprint-layer {
+  mix-blend-mode: screen;
+  opacity: 0.88;
+}
+
+/* Pure CSS Radial-Gradient Halftone Screens (20% / 45% / 70% / Dense) */
+.rso-halftone-20 {
+  background-image: radial-gradient(currentColor 1px, transparent 1.15px);
+  background-size: 9px 9px;
+}
+
+.rso-halftone-45 {
+  background-image: radial-gradient(currentColor 1.75px, transparent 1.9px);
+  background-size: 7px 7px;
+}
+
+.rso-halftone-70 {
+  background-image: radial-gradient(currentColor 2.3px, transparent 2.45px);
+  background-size: 6px 6px;
+}
+
+.rso-halftone-angled {
+  background-image:
+    radial-gradient(currentColor 1.5px, transparent 1.65px),
+    radial-gradient(currentColor 1.5px, transparent 1.65px);
+  background-size: 10px 10px;
+  background-position: 0 0, 5px 5px;
+}
+
+/* Technical Press Card with Crisp Ink Rule & Subtle Offset Proof Shadow */
+.rso-sheet {
+  background-color: var(--rso-surface);
+  color: var(--rso-ink);
+  border: 1.5px solid var(--rso-rule);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--rso-rule) 22%, transparent);
+}
+
+.rso-sheet-alt {
+  background-color: var(--rso-surface-alt);
+  color: var(--rso-ink);
+  border: 1.5px solid var(--rso-rule);
+}
+
+/* Tactile Press Button with Dual-Plate Misregistration Echo on Hover */
+.rso-btn {
+  border: 1.5px solid var(--rso-rule);
+  box-shadow: 3px 3px 0 var(--rso-rule);
+  transition:
+    transform var(--rso-dur-press) var(--rso-ease-feed),
+    box-shadow var(--rso-dur-press) var(--rso-ease-feed),
+    background-color var(--rso-dur-press) linear;
+}
+
+.rso-btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--rso-rule);
+}
+
+.rso-btn:active:not(:disabled),
+.rso-btn[data-active="true"] {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0 var(--rso-rule);
+}
+
+.rso-focusable:focus-visible {
+  outline: 2.5px solid var(--rso-blue);
+  outline-offset: 2px;
+}
+
+.dark .rso-focusable:focus-visible {
+  outline: 2.5px solid var(--rso-yellow);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * Prefixed Drum-Feed & Registration Motion Keyframes
+ * ========================================================================== */
+@keyframes rso-drum-feed {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rso-feed-enter {
+  animation: rso-drum-feed var(--rso-dur-feed) var(--rso-ease-feed) both;
+}
+
+@keyframes rso-reg-jolt {
+  0% {
+    transform: translate(-3px, 2px);
+  }
+  50% {
+    transform: translate(2px, -1px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.rso-jolt {
+  animation: rso-reg-jolt var(--rso-dur-step) var(--rso-ease-step) both;
+}
+
+@keyframes rso-ink-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.1) rotate(-2deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.98) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.rso-stamp-in {
+  animation: rso-ink-stamp var(--rso-dur-step) var(--rso-ease-step) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rso-btn {
+    transition-duration: 0.01ms !important;
+  }
+  .rso-feed-enter,
+  .rso-jolt,
+  .rso-stamp-in {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

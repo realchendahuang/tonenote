@@ -1,0 +1,228 @@
+/* ==========================================================================
+ * PostHog (TN-BRAND-038) — Warm Technical Paper & Playful OS Dev Analytics
+ * Light: Warm Technical Paper (#f3f4ef / #e5e7e0) + Carbon Ink (#151515)
+ * Dark: PostHog 3000 Terminal Charcoal (#151515 / #1d1f27)
+ * Signature 2px bottom-shadow tactile bordered buttons + Signal Orange & Blueprint Yellow.
+ * Grounded in live inspection of posthog.com.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Warm Technical Paper Surfaces (Live posthog.com measured) */
+  --phg-bg: #f3f4ef;
+  --phg-bg-chrome: #e5e7e0;
+  --phg-bg-card: #fdfdf8;
+  --phg-bg-elevated: #ffffff;
+  --phg-bg-hover: #eaebe4;
+  --phg-bg-active: #dfe1d8;
+
+  /* Dark Code / Telemetry Surface inside Light Docs */
+  --phg-code-bg: #1d1f27;
+  --phg-code-chrome: #15171d;
+  --phg-code-ink: #f3f4ef;
+  --phg-code-muted: #a6aab8;
+
+  /* 2. Carbon & Warm Olive Ink Hierarchy (All >= 5.7:1 AA on #f3f4ef & #e5e7e0) */
+  --phg-ink: #151515;
+  --phg-ink-secondary: #43453e;
+  --phg-ink-muted: #585a51;
+
+  /* 3. Tactile 1px Hairlines & 2px Bottom-Shadow Lip Borders */
+  --phg-border: #bfbfb8;
+  --phg-border-subtle: #d6d7cf;
+  --phg-border-strong: #8c8e83;
+  --phg-btn-lip: #bfbfb8;
+
+  /* 4. Signature Brand Accents (Calibrated WCAG AA >= 4.5:1) */
+  --phg-orange: #f54e00;
+  --phg-orange-btn: #c93f00; /* 5.01:1 contrast with #ffffff ink */
+  --phg-orange-btn-hover: #b53800;
+  --phg-orange-lip: #8f2b00;
+  --phg-orange-ink: #b53800; /* 5.3:1 on #f3f4ef */
+  --phg-orange-soft: #fcece4;
+
+  --phg-yellow: #f9bd2b; /* Strictly paired with #151515 ink (10.7:1 AAA) */
+  --phg-yellow-hover: #efb017;
+  --phg-yellow-lip: #b88208;
+  --phg-yellow-ink: #7a5500; /* 6.0:1 on #f3f4ef */
+  --phg-yellow-soft: #fef4d6;
+  --phg-ink-on-yellow: #151515;
+
+  /* 5. Live posthog.com Data Visualization Spectrum (--data-color-1..6) */
+  --phg-blue: #1490e8;
+  --phg-blue-ink: #0c62a6;
+  --phg-blue-soft: #e3f2fd;
+
+  --phg-green: #2f9e44;
+  --phg-green-ink: #1f6e2f;
+  --phg-green-soft: #e3f6e7;
+
+  --phg-purple: #6d4fff;
+  --phg-purple-ink: #4e32d6;
+  --phg-purple-soft: #ede9ff;
+
+  --phg-red: #d9383a;
+  --phg-red-ink: #a81e20;
+  --phg-red-soft: #fde8e8;
+
+  /* 6. Typography Stacks (Modern CJK Sans Parity) */
+  --phg-font-display: "Plus Jakarta Sans", "IBM Plex Sans", "PingFang SC",
+    "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --phg-font-sans: "IBM Plex Sans", "PingFang SC", "Noto Sans SC",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --phg-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Measured PostHog Radii, Hard Shadows & 150ms Technical Motion */
+  --phg-radius-xs: 4px;
+  --phg-radius-sm: 6px;
+  --phg-radius-md: 8px;
+  --phg-radius-lg: 10px;
+
+  --phg-shadow-window: 0 3px 0 #d6d7cf, 0 8px 20px -10px rgba(21, 21, 21, 0.14);
+  --phg-shadow-btn: 0 2px 0 var(--phg-btn-lip);
+  --phg-shadow-btn-hover: 0 3px 0 var(--phg-border-strong);
+
+  --phg-dur-press: 90ms;
+  --phg-dur-snap: 150ms;
+  --phg-dur-panel: 220ms;
+  --phg-dur-chart: 300ms;
+
+  --phg-ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
+  --phg-ease-press: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* PostHog 3000 Calibrated Dark Mode (#151515 canvas / #1d1f27 window card) */
+  --phg-bg: #151515;
+  --phg-bg-chrome: #232630;
+  --phg-bg-card: #1d1f27;
+  --phg-bg-elevated: #252935;
+  --phg-bg-hover: #2c303e;
+  --phg-bg-active: #34394a;
+
+  --phg-code-bg: #121318;
+  --phg-code-chrome: #1a1c24;
+  --phg-code-ink: #f3f4ef;
+  --phg-code-muted: #a6aab8;
+
+  --phg-ink: #f3f4ef;
+  --phg-ink-secondary: #d2d4cc;
+  --phg-ink-muted: #b5b8ae;
+
+  --phg-border: #3a3e4d;
+  --phg-border-subtle: #2d303d;
+  --phg-border-strong: #585e73;
+  --phg-btn-lip: #0b0c10;
+
+  --phg-orange: #ff6a26;
+  --phg-orange-btn: #c93f00; /* 5.01:1 with #ffffff */
+  --phg-orange-btn-hover: #de4804;
+  --phg-orange-lip: #7a2400;
+  --phg-orange-ink: #ff844b; /* 7.3:1 on #1d1f27 */
+  --phg-orange-soft: rgba(245, 78, 0, 0.2);
+
+  --phg-yellow: #f9bd2b;
+  --phg-yellow-hover: #ffca47;
+  --phg-yellow-lip: #966a04;
+  --phg-yellow-ink: #ffd15c; /* 12.3:1 on #1d1f27 */
+  --phg-yellow-soft: rgba(249, 189, 43, 0.18);
+  --phg-ink-on-yellow: #151515;
+
+  --phg-blue: #3aa5f5;
+  --phg-blue-ink: #72c4ff;
+  --phg-blue-soft: rgba(20, 144, 232, 0.2);
+
+  --phg-green: #47c861;
+  --phg-green-ink: #7ae68f;
+  --phg-green-soft: rgba(71, 200, 97, 0.2);
+
+  --phg-purple: #8b73ff;
+  --phg-purple-ink: #bfb0ff;
+  --phg-purple-soft: rgba(109, 79, 255, 0.22);
+
+  --phg-red: #ff5c61;
+  --phg-red-ink: #ff9497;
+  --phg-red-soft: rgba(255, 71, 77, 0.22);
+
+  --phg-shadow-window: 0 3px 0 #0b0c10, 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+  --phg-shadow-btn: 0 2px 0 #0b0c10;
+  --phg-shadow-btn-hover: 0 3px 0 #0b0c10;
+}
+
+/* ==========================================================================
+ * 8. Signature 2px Bottom-Shadow Tactile Buttons & OS Window Utilities
+ * ========================================================================== */
+.phg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.phg-tactile-btn {
+  transform: translateY(0);
+  transition:
+    transform var(--phg-dur-press) var(--phg-ease-press),
+    box-shadow var(--phg-dur-press) var(--phg-ease-press),
+    background-color var(--phg-dur-snap) var(--phg-ease-snap),
+    border-color var(--phg-dur-snap) var(--phg-ease-snap),
+    color var(--phg-dur-snap) var(--phg-ease-snap);
+}
+
+.phg-tactile-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.phg-tactile-btn:active:not(:disabled) {
+  transform: translateY(2px) !important;
+  box-shadow: 0 0 0 transparent !important;
+}
+
+.phg-paper-grid {
+  background-image: radial-gradient(var(--phg-border-subtle) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes phg-panel-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.phg-panel-pop {
+  animation: phg-panel-pop var(--phg-dur-panel) var(--phg-ease-press) both;
+}
+
+@keyframes phg-live-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.phg-live-blink {
+  animation: phg-live-blink 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phg-tactile-btn,
+  .phg-panel-pop,
+  .phg-live-blink {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .phg-tactile-btn:hover:not(:disabled),
+  .phg-tactile-btn:active:not(:disabled) {
+    transform: none !important;
+  }
+}

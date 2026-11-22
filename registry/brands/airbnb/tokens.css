@@ -1,0 +1,295 @@
+/* ==========================================================================
+ * Airbnb (TN-BRAND-019) — Hospitality Design Tokens & Editorial Restraint
+ * Pure Gallery White (#ffffff) Light & Warm Obsidian (#121212 / #1e1e1e) Dark
+ * Live-measured airbnb.com palette, radii & cubic-bezier(0.2, 0, 0, 1) motion.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  /* 1. Gallery White Canvas & Soft Warm Neutral Surfaces */
+  --abb-bg: #ffffff;
+  --abb-surface: #ffffff;
+  --abb-surface-soft: #f7f7f7;
+  --abb-surface-hover: #f2f2f2;
+  --abb-surface-pill: #ffffff;
+
+  /* 2. Warm Charcoal & Soft Slate Typography Inks (Live airbnb.com) */
+  --abb-ink: #222222;
+  --abb-ink-secondary: #484848;
+  --abb-ink-muted: #6a6a6a;
+  --abb-ink-disabled: #b0b0b0;
+
+  /* 3. Crisp 1px Hairline Borders & Strong Focus Rules */
+  --abb-border: #dddddd;
+  --abb-border-subtle: #ebebeb;
+  --abb-border-strong: #222222;
+
+  /* 4. Signature Rausch Coral Voltage & Live Official CTA Gradient */
+  --abb-rausch: #ff385c;
+  --abb-rausch-hover: #e00b41;
+  --abb-rausch-active: #da1249;
+  --abb-rausch-deep: #a21039;
+  --abb-rausch-soft: #fff0f3;
+  --abb-rausch-ink: #c81242;
+  --abb-rausch-gradient: linear-gradient(
+    to right,
+    #e61e4d 0%,
+    #e31c5f 50%,
+    #d70466 100%
+  );
+
+  /* Semantic Hospitality Accents (Verified Teal & Warm Amber) */
+  --abb-teal: #008a05;
+  --abb-teal-soft: #ecfaee;
+  --abb-teal-ink: #006b04;
+  --abb-amber: #c13515;
+  --abb-amber-soft: #fff4ed;
+  --abb-amber-ink: #9c2b10;
+
+  /* 5. Floating Elevation Shadows (Restrained — Never on Resting Listing Cards) */
+  --abb-shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --abb-shadow-pill-hover: 0 2px 4px rgba(0, 0, 0, 0.14), 0 6px 16px rgba(0, 0, 0, 0.08);
+  --abb-shadow-floating: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --abb-shadow-modal: 0 8px 28px rgba(0, 0, 0, 0.18);
+
+  /* 6. Typography Stacks (Modern CJK Sans) */
+  --abb-font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --abb-font-sans: "Inter", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --abb-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Measured Airbnb Radii & Official Standard Motion Curve */
+  --abb-radius-btn: 8px;
+  --abb-radius-card: 12px;
+  --abb-radius-modal: 16px;
+  --abb-radius-pill: 9999px;
+
+  --abb-dur-press: 150ms;
+  --abb-dur-shadow: 200ms;
+  --abb-dur-move: 250ms;
+  --abb-dur-heart: 340ms;
+  --abb-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --abb-ease-heart: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dark {
+  /* Warm Obsidian Dark Mode (#121212 canvas / #1e1e1e elevated / #2e2e2e hairline) */
+  --abb-bg: #121212;
+  --abb-surface: #1e1e1e;
+  --abb-surface-soft: #262626;
+  --abb-surface-hover: #2d2d2d;
+  --abb-surface-pill: #1e1e1e;
+
+  --abb-ink: #f7f7f7;
+  --abb-ink-secondary: #d4d4d4;
+  --abb-ink-muted: #b0b0b0;
+  --abb-ink-disabled: #6a6a6a;
+
+  --abb-border: #2e2e2e;
+  --abb-border-subtle: #262626;
+  --abb-border-strong: #f7f7f7;
+
+  --abb-rausch: #ff385c;
+  --abb-rausch-hover: #ff5272;
+  --abb-rausch-active: #e00b41;
+  --abb-rausch-deep: #ff7a92;
+  --abb-rausch-soft: #381922;
+  --abb-rausch-ink: #ff8aa0;
+  --abb-rausch-gradient: linear-gradient(
+    to right,
+    #ff385c 0%,
+    #e61e4d 50%,
+    #d70466 100%
+  );
+
+  --abb-teal: #2dd46a;
+  --abb-teal-soft: #143321;
+  --abb-teal-ink: #7aeaa0;
+  --abb-amber: #ff8c5a;
+  --abb-amber-soft: #3a2117;
+  --abb-amber-ink: #ffb08c;
+
+  --abb-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --abb-shadow-pill-hover: 0 6px 18px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --abb-shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.56);
+  --abb-shadow-modal: 0 12px 36px rgba(0, 0, 0, 0.68);
+}
+
+/* ==========================================================================
+ * 8. Hospitality Surface, Search Pill & Interactive Utility Classes
+ * ========================================================================== */
+.abb-canvas {
+  background-color: var(--abb-bg);
+  color: var(--abb-ink);
+  font-family: var(--abb-font-sans);
+}
+
+.abb-hairline-card {
+  background-color: var(--abb-surface);
+  border: 1px solid var(--abb-border);
+  border-radius: var(--abb-radius-card);
+}
+
+.abb-floating-card {
+  background-color: var(--abb-surface);
+  border: 1px solid var(--abb-border);
+  border-radius: var(--abb-radius-card);
+  box-shadow: var(--abb-shadow-floating);
+}
+
+/* Signature 3-Segment Floating Search Pill */
+.abb-search-pill {
+  background-color: var(--abb-surface-pill);
+  border: 1px solid var(--abb-border);
+  border-radius: var(--abb-radius-pill);
+  box-shadow: var(--abb-shadow-pill);
+  transition:
+    box-shadow var(--abb-dur-shadow) var(--abb-ease-standard),
+    border-color var(--abb-dur-shadow) var(--abb-ease-standard);
+}
+
+.abb-search-pill:hover {
+  box-shadow: var(--abb-shadow-pill-hover);
+}
+
+/* Primary Rausch Coral Gradient CTA & Clean Tactile Press */
+.abb-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--abb-radius-btn);
+  background-image: var(--abb-rausch-gradient);
+  color: #ffffff;
+  font-family: var(--abb-font-display);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--abb-dur-press) var(--abb-ease-standard),
+    filter var(--abb-dur-shadow) var(--abb-ease-standard),
+    box-shadow var(--abb-dur-shadow) var(--abb-ease-standard);
+}
+
+.abb-cta:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.abb-cta:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Frameless Architectural Listing Media Zoom */
+.abb-media-frame {
+  overflow: hidden;
+  border-radius: var(--abb-radius-card);
+  background-color: var(--abb-surface-soft);
+}
+
+.abb-media-zoom {
+  transition: transform 380ms var(--abb-ease-standard);
+}
+
+.group:hover .abb-media-zoom {
+  transform: scale(1.03);
+}
+
+/* Category Rail Item with Crisp 2px Active Underline */
+.abb-cat-tab {
+  position: relative;
+  color: var(--abb-ink-muted);
+  transition:
+    color var(--abb-dur-shadow) var(--abb-ease-standard),
+    opacity var(--abb-dur-shadow) var(--abb-ease-standard);
+}
+
+.abb-cat-tab:hover {
+  color: var(--abb-ink);
+}
+
+.abb-cat-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--abb-border-strong);
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform var(--abb-dur-move) var(--abb-ease-standard),
+    opacity var(--abb-dur-shadow) var(--abb-ease-standard);
+}
+
+.abb-cat-tab[data-active="true"] {
+  color: var(--abb-ink);
+}
+
+.abb-cat-tab[data-active="true"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Hide scrollbars cleanly inside horizontal category rails */
+.abb-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.abb-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+ * 9. Prefixed Hospitality Keyframes
+ * ========================================================================== */
+@keyframes abb-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.abb-heart-pop {
+  animation: abb-heart-pop var(--abb-dur-heart) var(--abb-ease-heart);
+}
+
+@keyframes abb-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.abb-fade-up {
+  animation: abb-fade-up 240ms var(--abb-ease-standard) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abb-search-pill,
+  .abb-cta,
+  .abb-media-zoom,
+  .abb-cat-tab,
+  .abb-cat-tab::after {
+    transition-duration: 0.01ms !important;
+  }
+  .abb-heart-pop,
+  .abb-fade-up {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

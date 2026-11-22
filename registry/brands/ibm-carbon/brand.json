@@ -1,0 +1,151 @@
+{
+  "id": "TN-BRAND-008",
+  "slug": "ibm-carbon",
+  "kind": "brand",
+  "name": {
+    "zh": "IBM Carbon",
+    "en": "IBM Carbon"
+  },
+  "tagline": {
+    "zh": "2x 工业网格、0px 锐利边界、四层表面体系与 Carbon for AI 可解释智能。",
+    "en": "2x industrial grid, 0px sharp geometry, 4-layer surfaces, and Carbon for AI explainability."
+  },
+  "category": "enterprise-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "严苛企业级 0px 锐利几何：按钮、输入框、表格、抽屉与通知一律 0px 直角，配 2px 高可见 IBM Blue 60 (#0f62fe) 焦点环与非对称右置图标按钮",
+      "四层无阴影表面阶梯：浅色 White (#ffffff) / Gray 10 (#f4f4f4) / Gray 20 (#e0e0e0) 与深色 Gray 100 (#161616) / Gray 90 (#262626) / Gray 80 (#393939) 逐层显影层级",
+      "Carbon for AI 可解释智能语法：蓝灰微光渐变边框 (#a6c8ff → #78a9ff)、底部光晕洗色与交互式 AI Slug 徽章及可解释性浮层",
+      "2x Grid (16px/8px) 工业节律 + 双轨确定性动效：Productive cubic-bezier(0.2, 0, 0.38, 0.9) 与 Expressive 曲线，配 1.5px 几何线框图标"
+    ],
+    "en": [
+      "Strict 0px sharp enterprise geometry: buttons, inputs, tables, modals, and drawers keep 0px corners with 2px high-visibility Blue 60 (#0f62fe) focus rings",
+      "4-layer shadowless surface ladder: White (#ffffff) / Gray 10 (#f4f4f4) / Gray 20 (#e0e0e0) light and Gray 100 (#161616) / Gray 90 (#262626) / Gray 80 (#393939) dark",
+      "Carbon for AI explainable identity: subtle blue gradient shimmer border (#a6c8ff → #78a9ff), inner aura wash, and interactive AI slug badge with explainability popover",
+      "2x Grid (16px/8px) cadence + dual-track deterministic motion: Productive cubic-bezier(0.2, 0, 0.38, 0.9) vs Expressive curves paired with 1.5px geometric UI icons"
+    ]
+  },
+  "swatches": [
+    { "label": "White Canvas", "hex": "#ffffff" },
+    { "label": "Gray 10 Layer", "hex": "#f4f4f4" },
+    { "label": "IBM Blue 60", "hex": "#0f62fe" },
+    { "label": "AI Aura Blue", "hex": "#4589ff" },
+    { "label": "Gray 90 Layer", "hex": "#262626" },
+    { "label": "Gray 100 Dark", "hex": "#161616" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to IBM Carbon 16px/20px/24px sharp geometric UI iconography)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "crisp geometric 1.5px uniform strokes aligned to the 16px / 20px / 24px / 32px Carbon grid",
+    "sizeScale": "16px (sm inline/button/table · 1.5px) / 20px (md UI shell/rail · 1.5px) / 24px (lg panel header · 1.5px) / 32px (xl feature tile · 1.4px)",
+    "activeTreatment": "Neutral Gray 70/30 icons snap cleanly to IBM Blue 60 (#0f62fe light) or Blue 40 (#78a9ff dark), paired with a 3px solid left indicator bar on active rail items",
+    "spotIllustration": "Clean-room 2x Grid architectural diagrams and orthogonal telemetry schematics drawn strictly with 1px rules and Carbon Blue/Teal/Purple accents (zero IBM 8-bar logos)",
+    "rationale": "Uniform 1.5px geometric strokes keep high-density enterprise data tables, batch selection toolbars, and IAM matrices ultra-crisp at 16px without competing with tabular IBM Plex Mono figures."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "生产力瞬时响应 · 表现力叙事转场 · 零弹性回弹",
+      "en": "Productive task precision, Expressive narrative sweeps, zero playful bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0.38, 0.9) (--cbn-ease-productive-standard · live carbondesignsystem.com)",
+    "springPhysics": "Zero spring overshoot — dual-track deterministic bezier grammar: Productive cubic-bezier(0.2, 0, 0.38, 0.9) for micro-interactions and Expressive cubic-bezier(0.4, 0.14, 0.3, 1) for structural reveals",
+    "durationScale": "70ms fast-01 · 110ms fast-02 · 150ms moderate-01 · 240ms moderate-02 · 400ms slow-01 · 700ms slow-02",
+    "restraintRule": "Keep buttons, toggles, checkboxes, and table rows on 70–150ms Productive motion with zero bounce or lift shadows; reserve 240–400ms Expressive motion strictly for drawers, hero sections, and AI explainability reveals."
+  },
+  "attribution": {
+    "inspiredBy": "IBM Carbon Design System (v11), Carbon for AI, and IBM Design Language (2x Grid & IBM Plex)",
+    "referenceUrls": [
+      "https://carbondesignsystem.com/",
+      "https://carbondesignsystem.com/guidelines/color/tokens/",
+      "https://carbondesignsystem.com/guidelines/motion/overview/",
+      "https://carbondesignsystem.com/guidelines/carbon-for-ai/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of carbondesignsystem.com (measured #f4f4f4/#ffffff/#161616/#0f62fe surfaces, 0px border-radius discipline, and 70ms/110ms/150ms cubic-bezier(0.2, 0, 0.38, 0.9) productive motion tokens) alongside @carbon/themes and Carbon for AI token specifications. Zero IBM trademarked logos or proprietary brand assets are included.",
+    "fontStrategy": [
+      {
+        "reference": "IBM Plex Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", system-ui, -apple-system, sans-serif",
+        "rationale": "Authentic open-source IBM Plex Sans for Latin headings, 14px dense UI labels, and 16px prose, falling back seamlessly to PingFang SC and Noto Sans SC for crisp modern CJK without legacy Songti."
+      },
+      {
+        "reference": "IBM Plex Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Exact tabular monospaced legibility for telemetry latencies, audit SHAs, IAM policy IDs, API tokens, and terminal/CLI documentation tabs."
+      },
+      {
+        "reference": "IBM Plex Fluid Display (300 / 400 / 600)",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Mirrors Carbon's architectural contrast between airy 300-weight large headlines and dense 600-weight 14px operational headers across both English and Simplified Chinese."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "平台门户",
+        "en": "Platform"
+      },
+      "summary": {
+        "zh": "48px 暗色 UI Shell、可切换 2x Grid 标尺英雄区、AI 预测瓦片与直角能力矩阵。",
+        "en": "48px dark UI Shell, toggleable 2x Grid hero overlay, AI forecast tile, and sharp capability matrix."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "数据控制台",
+        "en": "Telemetry"
+      },
+      "summary": {
+        "zh": "高密度可排序数据表、IBM Blue 60 批量选择栏、行展开与 Carbon 状态标签。",
+        "en": "High-density sortable DataTable, Blue 60 batch action bar, row expansion, and status tags."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "AI 助手与文档",
+        "en": "AI & Docs"
+      },
+      "summary": {
+        "zh": "Carbon for AI 蓝光渐变边框、交互式 AI Slug 可解释浮层与技术手册抽屉。",
+        "en": "Carbon for AI shimmer border, interactive AI slug explainability popover, and docs drawer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "IAM 与登录",
+        "en": "IAM & Auth"
+      },
+      "summary": {
+        "zh": "企业级 SSO 分栏登录、RBAC 权限矩阵开关、API 密钥轮换与不可变审计日志。",
+        "en": "Split enterprise SSO sign-in, RBAC policy matrix, API key rotation, and immutable audit log."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "四层主题矩阵、Carbon for AI 可解释控件、1.5px 图标规范与双轨动效实验室。",
+        "en": "4-layer theme matrix, Carbon for AI explainability lab, 1.5px icons, and dual-track Motion Lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

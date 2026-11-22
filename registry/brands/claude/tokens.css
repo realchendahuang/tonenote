@@ -1,0 +1,474 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@300;400;500;600&display=swap");
+
+:root {
+  /* ==========================================================================
+   * 1. Exact 21-Step Warm Neutral Scale
+   * Measured live from claude.com (--color-gray-*) & anthropic.com (--color-slate-*).
+   * Every step carries subtle warm yellow-taupe undertones — zero cold slate/zinc.
+   * ========================================================================== */
+  --claude-gray-000: #ffffff;
+  --claude-gray-050: #faf9f5;
+  --claude-gray-100: #f5f4ed;
+  --claude-gray-150: #f0eee6;
+  --claude-gray-200: #e8e6dc;
+  --claude-gray-250: #dedcd1;
+  --claude-gray-300: #d1cfc5;
+  --claude-gray-350: #c2c0b6;
+  --claude-gray-400: #b0aea5;
+  --claude-gray-450: #9c9a92;
+  --claude-gray-500: #87867f;
+  --claude-gray-550: #73726c;
+  --claude-gray-600: #5e5d59;
+  --claude-gray-650: #4d4c48;
+  --claude-gray-700: #3d3d3a;
+  --claude-gray-750: #30302e;
+  --claude-gray-800: #262624;
+  --claude-gray-850: #1f1e1d;
+  --claude-gray-900: #1a1918;
+  --claude-gray-950: #141413;
+  --claude-slate-1000: #0f0f0e;
+  --claude-gray-1000: #000000;
+
+  /* ==========================================================================
+   * 2. Brand & Extended Editorial Palette
+   * Grounded in claude.com & anthropic.com :root tokens + brand-guidelines skill
+   * ========================================================================== */
+  --claude-clay: #d97757;
+  --claude-clay-hover: #c6613f;
+  --claude-clay-dark: #c46849;
+  --claude-clay-emphasized: #ba5b3c;
+
+  --claude-oat: #e3dacc;
+  --claude-cactus: #bcd1ca;
+  --claude-mineral: #629987;
+  --claude-heather: #cbcadb;
+  --claude-plum: #827dbd;
+  --claude-peach: #ebc9b7;
+  --claude-sky: #6a9bcc;
+  --claude-sky-interactive: #90c3f6;
+  --claude-olive: #788c5d;
+  --claude-fig: #c46686;
+  --claude-coral: #ebcece;
+  --claude-iris: #dfdbfd;
+  --claude-iris-deep: #4a3aa7;
+  --claude-periwinkle: #cde2fb;
+  --claude-periwinkle-deep: #184f95;
+  --claude-periwinkle-interactive: #154c92;
+
+  --claude-error: #bf4d43;
+  --claude-switch-on: #2c84db;
+  --claude-focus: var(--claude-clay-dark);
+  --claude-focus-editorial: var(--claude-periwinkle-interactive);
+
+  /* Light/Dark Polarity-Aware Pastel Brand Pairs (from claude.com --theme-brand-*) */
+  --claude-brand-heather: var(--claude-heather);
+  --claude-brand-heather-inverse: var(--claude-plum);
+  --claude-brand-cactus: var(--claude-cactus);
+  --claude-brand-cactus-inverse: var(--claude-mineral);
+  --claude-brand-peach: var(--claude-peach);
+  --claude-brand-peach-inverse: var(--claude-clay);
+  --claude-brand-gray: var(--claude-gray-250);
+  --claude-brand-gray-inverse: var(--claude-gray-500);
+
+  /* ==========================================================================
+   * 3. Semantic Surface, Foreground, Border & Control Tokens (Light Mode)
+   * ========================================================================== */
+  --claude-bg: var(--claude-gray-050);
+  --claude-bg-band: var(--claude-gray-100);
+  --claude-bg-recessed: var(--claude-gray-100);
+  --claude-bg-card: var(--claude-gray-100);
+  --claude-bg-elevated: var(--claude-gray-000);
+  --claude-bg-subtle: var(--claude-gray-150);
+  --claude-bg-hover: var(--claude-gray-200);
+  --claude-input-bg: var(--claude-gray-000);
+  --claude-code-bg: var(--claude-gray-100);
+  --claude-agent-prompt-bg: color-mix(in srgb, var(--claude-periwinkle) 42%, var(--claude-gray-050));
+  --claude-agent-prompt-fg: var(--claude-periwinkle-deep);
+
+  --claude-ink: var(--claude-gray-950);
+  --claude-ink-secondary: var(--claude-gray-750);
+  --claude-ink-muted: var(--claude-gray-600);
+  --claude-ink-faint: var(--claude-gray-500);
+
+  /* 3-Tier Border Hierarchy (Measured from claude.com) */
+  --claude-border-primary: var(--claude-gray-400);
+  --claude-border-strong: var(--claude-gray-300);
+  --claude-border: var(--claude-gray-200);
+  --claude-border-subtle: var(--claude-gray-150);
+  --claude-border-hairline: rgba(20, 20, 19, 0.09);
+
+  /* Button Semantics (High-Contrast Ink/Paper Primary + WCAG #c6613f Clay) */
+  --claude-btn-primary-bg: var(--claude-gray-950);
+  --claude-btn-primary-fg: var(--claude-gray-050);
+  --claude-btn-primary-weight: 480;
+
+  --claude-btn-secondary-bg: var(--claude-gray-200);
+  --claude-btn-secondary-fg: var(--claude-gray-650);
+  --claude-btn-secondary-fg-hover: var(--claude-gray-950);
+  --claude-btn-secondary-border: var(--claude-gray-200);
+
+  --claude-btn-tertiary-bg: var(--claude-gray-100);
+  --claude-btn-tertiary-fg: var(--claude-gray-700);
+  --claude-btn-tertiary-border: var(--claude-gray-200);
+
+  --claude-btn-clay-bg: var(--claude-clay-hover);
+  --claude-btn-clay-fg: var(--claude-gray-000);
+
+  /* Switch & Segmented Tab Track Semantics */
+  --claude-switch-bg: var(--claude-gray-200);
+  --claude-switch-thumb: var(--claude-gray-000);
+  --claude-switch-primary-on: var(--claude-gray-950);
+  --claude-switch-secondary-on: var(--claude-switch-on);
+  --claude-tab-track-bg: var(--claude-gray-150);
+  --claude-tab-active-bg: var(--claude-gray-000);
+  --claude-tab-active-fg: var(--claude-gray-950);
+
+  /* ==========================================================================
+   * 4. Typography & Measured Fluid Type Scale (claude.com 15-Step Scale)
+   * Measured live from platform.claude.com & claude.ai (--font-anthropic-serif):
+   * Latin glyphs use warm humanist serif, while CJK glyphs intentionally fall back
+   * to clean modern sans ("PingFang SC", "Noto Sans SC", "Microsoft YaHei")—never
+   * legacy system Songti/SimSun serif—so 300/400/500 weights stay crisp and cohesive.
+   * ========================================================================== */
+  --claude-font-serif: "Newsreader", "Source Serif 4", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", serif;
+  --claude-font-sans: "Inter", system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  --claude-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --claude-font-opsz-display: 48;
+  --claude-font-opsz-text: 16;
+  --claude-small-caps-tracking: 0.05em;
+
+  --claude-display-1: clamp(2.625rem, 2.625rem + 30 * (100vw - 20rem) / 1120, 4.5rem);
+  --claude-display-2: clamp(2.25rem, 2.25rem + 28 * (100vw - 20rem) / 1120, 4rem);
+  --claude-headline-1: clamp(2.125rem, 2.125rem + 18 * (100vw - 20rem) / 1120, 3.25rem);
+  --claude-headline-2: clamp(1.875rem, 1.875rem + 14 * (100vw - 20rem) / 1120, 2.75rem);
+  --claude-headline-3: clamp(1.75rem, 1.75rem + 8 * (100vw - 20rem) / 1120, 2.25rem);
+  --claude-headline-4: clamp(1.4375rem, 1.4375rem + 9 * (100vw - 20rem) / 1120, 2rem);
+  --claude-headline-5: clamp(1.25rem, 1.25rem + 5 * (100vw - 20rem) / 1120, 1.5625rem);
+  --claude-headline-6: clamp(1rem, 1rem + 3 * (100vw - 20rem) / 1120, 1.1875rem);
+  --claude-body-lg: clamp(1.25rem, 1.25rem + 3 * (100vw - 20rem) / 1120, 1.4375rem);
+  --claude-body-1: clamp(1.125rem, 1.125rem + 2 * (100vw - 20rem) / 1120, 1.25rem);
+  --claude-body-2: 1.0625rem;
+  --claude-body-3: 0.9375rem;
+  --claude-caption: 0.75rem;
+  --claude-micro: 0.625rem;
+
+  --claude-leading-tight: 1;
+  --claude-leading-tighter: 1.1;
+  --claude-leading-snug: 1.2;
+  --claude-leading-normal: 1.3;
+  --claude-leading-relaxed: 1.5;
+  --claude-leading-loose: 1.6;
+  --claude-leading-looser: 1.7;
+
+  /* ==========================================================================
+   * 5. Spacing, Reading Measures, Containers, Radii & Shadows
+   * ========================================================================== */
+  --claude-sp-2: 0.125rem;
+  --claude-sp-4: 0.25rem;
+  --claude-sp-6: 0.375rem;
+  --claude-sp-8: 0.5rem;
+  --claude-sp-12: 0.75rem;
+  --claude-sp-16: 1rem;
+  --claude-sp-20: 1.25rem;
+  --claude-sp-24: 1.5rem;
+  --claude-sp-32: 2rem;
+  --claude-sp-40: 2.5rem;
+  --claude-sp-48: 3rem;
+  --claude-sp-56: 3.5rem;
+  --claude-sp-64: 4rem;
+  --claude-sp-80: 5rem;
+  --claude-sp-96: 6rem;
+  --claude-sp-128: 8rem;
+  --claude-sp-200: 12.5rem;
+
+  --claude-measure-narrow: 20ch;
+  --claude-measure-headline: 30ch;
+  --claude-measure-title: 45ch;
+  --claude-measure-body: 60ch;
+  --claude-measure-wide: 70ch;
+  --claude-measure-prose: 80ch;
+
+  --claude-max-w-narrow: 41.25rem;
+  --claude-max-w-small: 60rem;
+  --claude-max-w-medium: 74.5rem;
+  --claude-max-w-main: 90rem;
+
+  --claude-radius-media: 4px;
+  --claude-radius-sm: 6px;
+  --claude-radius-md: 8px;
+  --claude-radius-lg: 12px;
+  --claude-radius-xl: 16px;
+  --claude-radius-2xl: 24px;
+  --claude-radius-pill: 9999px;
+
+  --claude-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --claude-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --claude-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --claude-shadow-stage: 0 4px 24px rgba(0, 0, 0, 0.05);
+
+  /* ==========================================================================
+   * 6. Measured Motion & Spring Physics (claude.com + claude.ai)
+   * ========================================================================== */
+  --claude-ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+  --claude-ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --claude-ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --claude-ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+  --claude-ease-in-out-expo: cubic-bezier(1, 0, 0, 1);
+  --claude-ease-out-power2: cubic-bezier(0.25, 1, 0.5, 1);
+  --claude-ease-in-out-power2: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --claude-ease-in-out-power3: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --claude-ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  /* Legacy aliases */
+  --claude-ease-out: var(--claude-ease-out-quart);
+  --claude-ease-snap: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --claude-dur-fast: 60ms;
+  --claude-dur-snap: 120ms;
+  --claude-dur-base: 200ms;
+  --claude-dur-disclosure: 220ms;
+  --claude-dur-toast: 280ms;
+  --claude-dur-slow: 450ms;
+  --claude-dur-breathe: 2400ms;
+
+  /* ==========================================================================
+   * 6b. Iconography Optical Scale & Stroke Discipline
+   * ========================================================================== */
+  --claude-icon-xs: 14px;
+  --claude-icon-sm: 16px;
+  --claude-icon-md: 18px;
+  --claude-icon-lg: 20px;
+  --claude-icon-stroke: 1.5;
+  --claude-icon-stroke-xs: 1.65;
+  --claude-icon-stroke-emphasis: 1.75;
+  --claude-icon-art-stroke: 1.35;
+
+  --claude-btn-spring: linear(
+    0,
+    0.2459,
+    0.6526,
+    0.9468,
+    1.0764,
+    1.0915,
+    1.0585,
+    1.0219,
+    0.9993,
+    0.9914,
+    0.9921,
+    0.9957,
+    0.9988,
+    1.0004,
+    1
+  );
+}
+
+.dark {
+  /* Warm Charcoal Product Register (Measured from claude.com/product/* & /pricing) */
+  --claude-bg: var(--claude-gray-950);
+  --claude-bg-band: var(--claude-gray-800);
+  --claude-bg-recessed: var(--claude-gray-900);
+  --claude-bg-card: var(--claude-gray-850);
+  --claude-bg-elevated: var(--claude-gray-800);
+  --claude-bg-subtle: var(--claude-gray-800);
+  --claude-bg-hover: var(--claude-gray-750);
+  --claude-input-bg: var(--claude-gray-1000);
+  --claude-code-bg: var(--claude-gray-900);
+  --claude-agent-prompt-bg: #1c2638;
+  --claude-agent-prompt-fg: #9cc2f5;
+
+  --claude-ink: var(--claude-gray-050);
+  --claude-ink-secondary: var(--claude-gray-350);
+  --claude-ink-muted: var(--claude-gray-450);
+  --claude-ink-faint: var(--claude-gray-550);
+
+  --claude-border-primary: var(--claude-gray-550);
+  --claude-border-strong: var(--claude-gray-650);
+  --claude-border: var(--claude-gray-750);
+  --claude-border-subtle: var(--claude-gray-800);
+  --claude-border-hairline: rgba(250, 249, 245, 0.1);
+
+  --claude-focus-editorial: var(--claude-sky-interactive);
+
+  /* Dark-mode inverse pastel mapping */
+  --claude-brand-heather: var(--claude-plum);
+  --claude-brand-heather-inverse: var(--claude-heather);
+  --claude-brand-cactus: var(--claude-mineral);
+  --claude-brand-cactus-inverse: var(--claude-cactus);
+  --claude-brand-peach: var(--claude-clay);
+  --claude-brand-peach-inverse: var(--claude-peach);
+  --claude-brand-gray: var(--claude-gray-500);
+  --claude-brand-gray-inverse: var(--claude-gray-250);
+
+  --claude-btn-primary-bg: var(--claude-gray-050);
+  --claude-btn-primary-fg: var(--claude-gray-950);
+  --claude-btn-primary-weight: 500;
+
+  --claude-btn-secondary-bg: var(--claude-gray-700);
+  --claude-btn-secondary-fg: var(--claude-gray-050);
+  --claude-btn-secondary-fg-hover: var(--claude-gray-050);
+  --claude-btn-secondary-border: var(--claude-gray-700);
+
+  --claude-btn-tertiary-bg: var(--claude-gray-750);
+  --claude-btn-tertiary-fg: var(--claude-gray-050);
+  --claude-btn-tertiary-border: var(--claude-gray-750);
+
+  --claude-btn-clay-bg: var(--claude-clay-hover);
+  --claude-btn-clay-fg: var(--claude-gray-000);
+
+  --claude-switch-bg: var(--claude-gray-750);
+  --claude-switch-thumb: var(--claude-gray-000);
+  --claude-switch-primary-on: var(--claude-gray-550);
+  --claude-switch-secondary-on: var(--claude-switch-on);
+  --claude-tab-track-bg: var(--claude-gray-800);
+  --claude-tab-active-bg: var(--claude-gray-950);
+  --claude-tab-active-fg: var(--claude-gray-050);
+
+  --claude-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --claude-shadow-md: 0 6px 24px rgba(0, 0, 0, 0.36);
+  --claude-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.48);
+  --claude-shadow-stage: 0 10px 36px rgba(0, 0, 0, 0.42);
+}
+
+/* ==========================================================================
+ * 7. Signature Tactile & Optical Utility Classes
+ * ========================================================================== */
+.claude-spring-press {
+  transition:
+    transform var(--claude-dur-snap) var(--claude-btn-spring),
+    background-color var(--claude-dur-fast) var(--claude-ease-out-quart),
+    border-color var(--claude-dur-fast) var(--claude-ease-out-quart),
+    color var(--claude-dur-fast) var(--claude-ease-out-quart),
+    opacity var(--claude-dur-fast) var(--claude-ease-out-quart);
+}
+
+.claude-spring-press:active {
+  transform: scale(0.985) translateY(0.5px);
+}
+
+/* Restrained ambient cool-sky halo on flagship pricing tier (measured from claude.com/pricing) */
+.claude-ultra-card {
+  border-color: color-mix(in srgb, var(--claude-sky) 36%, var(--claude-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--claude-sky) 14%, transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--claude-sky) 22%, transparent);
+}
+
+.dark .claude-ultra-card {
+  border-color: color-mix(in srgb, var(--claude-sky) 42%, var(--claude-gray-750));
+  box-shadow: 0 0 26px -6px color-mix(in srgb, var(--claude-sky) 34%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--claude-sky-interactive) 16%, transparent);
+}
+
+/* Smooth zero-pop CSS Grid accordion (thinking traces, tool logs, footer sections) */
+.claude-accordion-panel {
+  display: grid;
+  transition: grid-template-rows var(--claude-dur-disclosure) var(--claude-ease-out-quart);
+}
+
+.claude-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.claude-accordion-panel[data-open="false"] {
+  grid-template-rows: 0fr;
+}
+
+/* Tactile spring thumb for ClaudeSwitch */
+.claude-switch-thumb {
+  transition: transform 180ms var(--claude-btn-spring);
+}
+
+/* Smooth sliding active thumb for ClaudeSegmentedPill */
+.claude-tab-indicator {
+  transition:
+    transform var(--claude-dur-disclosure) var(--claude-ease-out-quart),
+    width var(--claude-dur-disclosure) var(--claude-ease-out-quart);
+  will-change: transform, width;
+}
+
+/* Restrained ambient pulse for active tool traces & reasoning status dots (never strobe/ping) */
+@keyframes claude-thinking-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.claude-thinking-pulse {
+  animation: claude-thinking-pulse var(--claude-dur-breathe) var(--claude-ease-in-out-power2) infinite;
+}
+
+/* Calm rotational cadence for WarmRayMark during active model reasoning */
+@keyframes claude-ray-orbit {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: rotate(90deg) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(180deg) scale(1);
+    opacity: 0.82;
+  }
+}
+
+.claude-ray-orbit {
+  animation: claude-ray-orbit 3200ms var(--claude-ease-in-out-power2) infinite;
+}
+
+/* Gentle 8px settling entrance for floating announcement toasts */
+@keyframes claude-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.claude-toast-enter {
+  animation: claude-toast-in var(--claude-dur-toast) var(--claude-ease-out-expo) both;
+}
+
+/* Subtle 4px streaming reveal for generated prose paragraphs */
+@keyframes claude-stream-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.claude-stream-line {
+  animation: claude-stream-in 260ms var(--claude-ease-out-quart) both;
+  animation-delay: calc(var(--claude-stagger, 0) * 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claude-spring-press,
+  .claude-accordion-panel,
+  .claude-switch-thumb,
+  .claude-tab-indicator {
+    transition-duration: 1ms;
+  }
+  .claude-spring-press:active {
+    transform: none;
+  }
+  .claude-thinking-pulse,
+  .claude-ray-orbit,
+  .claude-toast-enter,
+  .claude-stream-line {
+    animation: none;
+  }
+}

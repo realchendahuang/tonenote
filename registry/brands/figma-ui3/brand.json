@@ -1,0 +1,145 @@
+{
+  "id": "TN-BRAND-017",
+  "slug": "figma-ui3",
+  "kind": "brand",
+  "name": {
+    "zh": "Figma UI3",
+    "en": "Figma UI3"
+  },
+  "tagline": {
+    "zh": "悬浮底部工具岛、无限点阵画布、240px 悬浮检查器、#0d99ff 选区蓝与 #9747ff 组件紫。",
+    "en": "Floating bottom tool dock, infinite dot-grid canvas, 240px floating panels, #0d99ff Selection Blue, and #9747ff Component Purple."
+  },
+  "category": "productivity-workspace",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性 UI3 悬浮画布架构：#1e1e1e 无限点阵画布（亮色 #f5f5f5）上悬浮 13px 圆角的 #2c2c2c 图层树、240px 属性检查器与底部居中工具岛",
+      "精准双色语义系统：#0d99ff 选区蓝专属于普通画板选框、8px 白色角点缩放手柄与主操作按钮；#9747ff 组件紫严格标识母组件 ❖、变体集虚线框与实例 ◇",
+      "超高密度 28px 数值输入槽（11px–12px 等宽数字）：支持点击微调与拖拽缩放坐标 X/Y/W/H、圆角 R、不透明度与色板十六进制，零视觉冗余",
+      "实时多人彩色光标标签与 1.25px 超锐利工具图标，配 120ms 画布即刻响应微动效（cubic-bezier(0.2, 0, 0, 1)）"
+    ],
+    "en": [
+      "Signature UI3 floating canvas architecture: 13px-radius floating #2c2c2c Layers, 240px Inspector panels, and centered bottom island tool dock over an infinite #1e1e1e dot-grid canvas (#f5f5f5 Light)",
+      "Strict dual-accent semantics: #0d99ff Selection Blue for frames, 8px corner resize handles, and primary publish actions; #9747ff Component Purple strictly for master components ❖, variant sets, and instances ◇",
+      "Ultra-compact 28px property input wells (11px–12px tabular-nums) with interactive X/Y/W/H, corner radius, opacity scrubbing, and hex color swatches",
+      "Live multiplayer colored cursor tags, 1.25px ultra-crisp vector tool icons, and snappy 120ms canvas micro-motion (cubic-bezier(0.2, 0, 0, 1))"
+    ]
+  },
+  "swatches": [
+    { "label": "Canvas Dark", "hex": "#1e1e1e" },
+    { "label": "Floating Panel", "hex": "#2c2c2c" },
+    { "label": "Input Well", "hex": "#383838" },
+    { "label": "Selection Blue", "hex": "#0d99ff" },
+    { "label": "Component Purple", "hex": "#9747ff" },
+    { "label": "Light Canvas", "hex": "#f5f5f5" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to 1.25px ultra-crisp vector tool strokes + bespoke Frame #, Component 4-diamond ❖, Instance ◇, and Auto-Layout SVG glyphs)",
+    "strokeWidth": 1.25,
+    "cornerStyle": "razor-crisp 1.25px geometric vector tool geometry optimized for 14px–16px bounding boxes",
+    "sizeScale": "12px (xs layer tree · 1.35px) / 14px (sm inspector control · 1.25px) / 16px (md bottom dock tool · 1.25px) / 18px (lg modal header · 1.3px)",
+    "activeTreatment": "Bottom island tool dock illuminates the active tool inside a 32×32px solid #0d99ff rounded 6px pill with white stroke; layer rows swap neutral gray to Selection Blue tint or Component Purple tint",
+    "spotIllustration": "Clean-room geometric vector node & Bezier handle emblem (FigmaVectorMark), 8px corner resize handles, and colored multiplayer pointer cursors (zero proprietary Figma logos)",
+    "rationale": "Grounded directly in Figma UI3's compact 240px inspector chrome: ultra-crisp 1.25px vector strokes keep 11px–12px dense coordinate and layer controls uncluttered and surgical."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "120ms 瞬时吸附 · 零延迟工具切换 · 精准指针滑行",
+      "en": "Snappy 120ms canvas snap, 60ms instant tool clicks, and fluid multiplayer cursor glides"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--fig-ease-snap) + cubic-bezier(0.22, 1.15, 0.36, 1) (--fig-ease-pin for comment pins)",
+    "springPhysics": "Strictly crisp zero-overshoot snap (60ms–120ms) on selection boxes, tool dock switches, and inspector wells; light tactile pin pop (180ms) reserved exclusively for pinned canvas comments",
+    "durationScale": "60ms tool click · 120ms selection/inspector snap · 180ms floating panel/pin pop · 260ms multiplayer cursor glide",
+    "restraintRule": "Never float or bounce inspector rows, layer items, or bounding boxes. Direct manipulation on a design canvas demands immediate, tool-grade visual certainty."
+  },
+  "attribution": {
+    "inspiredBy": "Figma UI3 collaborative canvas architecture, floating inspector craft, and design-system variables workflow (figma.com)",
+    "referenceUrls": [
+      "https://www.figma.com/",
+      "https://www.figma.com/design/",
+      "https://www.figma.com/dev-mode/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of figma.com typography scales and Figma UI3 editor architecture (#1e1e1e dot-grid canvas, #2c2c2c floating 240px panels, 13px floating radius, #0d99ff Selection Blue, #9747ff Component Purple, and 28px compact inputs). Uses clean-room geometric vector marks with zero proprietary Figma logos or trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter (Figma UI3 Editor) / Figma Sans",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
+        "rationale": "Exact UI typeface used across Figma UI3 compact 11px–12px inspector panels with tabular numerals, paired with PingFang SC / Noto Sans SC for crisp CJK (zero Songti)."
+      },
+      {
+        "reference": "Figma Mono / JetBrains Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Precision monospace for hex color values, coordinate readouts, CSS variable names, and keyboard shortcuts."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "悬浮画布主视觉",
+        "en": "Canvas Hero"
+      },
+      "summary": {
+        "zh": "UI3 无限点阵画布展示：可选中画板与 8px 缩放角点、实时圆角/填充/组件态调控卡、悬浮底部工具岛与多人光标。",
+        "en": "UI3 dot-grid canvas hero with selectable artboard, 8px corner handles, live radius/fill controls, bottom tool dock, and multiplayer cursors."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "迷你设计编辑器",
+        "en": "Design Editor"
+      },
+      "summary": {
+        "zh": "完整 UI3 编辑器工作台：240px 悬浮图层树（Frame / ❖ / ◇）、可点击选区画布与右侧实时联动属性检查器（位置/圆角/透明度/填充）。",
+        "en": "Interactive mini-design editor with floating 240px Layer Tree, live selectable Canvas nodes, and right-side Inspector updating live styles."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "多人评审与画布批注",
+        "en": "Canvas Critique"
+      },
+      "summary": {
+        "zh": "多人设计评审与画布编号批注图钉（Pins）：支持切换图钉定位、筛选未解决/已解决批注、实时回复与标记完成。",
+        "en": "Multiplayer design critique with interactive pinned canvas comments, status filters, resolve toggles, and live thread replies."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "变量发布与团队登录",
+        "en": "Variables & Auth"
+      },
+      "summary": {
+        "zh": "设计系统 Variables/Tokens 发布弹窗（Light/Dark 双列实时编辑与 Diff 发布）与点阵画布悬浮团队 SSO 登录面板。",
+        "en": "Design System Variables publish modal with live Light/Dark token editing plus a floating team workspace SSO sign-in panel."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "28px 紧凑微调输入槽、选区蓝 vs 组件紫语义对比台、1.25px 超锐利工具图标标尺与 120ms 画布微动效赛道。",
+        "en": "Compact 28px scrubbable inputs, Selection Blue vs Component Purple lab, 1.25px tool icons, and 120ms canvas motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "TN-BRAND-016",
+  "slug": "fluent-2",
+  "kind": "brand",
+  "name": {
+    "zh": "Microsoft Fluent 2",
+    "en": "Microsoft Fluent 2"
+  },
+  "tagline": {
+    "zh": "云母 Mica 材质、亚克力 Acrylic 磨砂、Shadow2–64 光影阶梯与跨平台生产力秩序。",
+    "en": "Mica cloud-tinted canvas, Acrylic frosted panels, Shadow2–64 elevation ramp, and cross-platform productivity craft."
+  },
+  "category": "os-spatial-glass",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "Mica 云母与 Acrylic 亚克力双材质体系：浅色 #f3f3f3 / 暗色 #202020 柔和环境染色基底承载不透明卡片，浮层弹出面切换为高模糊 Acrylic 磨砂玻璃",
+      "标志性通信蓝 #0f6cbd（暗色强调 #479ef5）配合 4px 控件 / 8px 卡片 / 12px 浮层圆角，以及桌面级底部斜边描边与指针跟随 Reveal 边缘高光",
+      "官方 Fluent Shadow2–Shadow64 双层物理阴影阶梯、Compound 复合按钮、Command Ribbon 命令功能区、Pivot 底部指示标签与 Presence 实时在线状态徽章",
+      "实测 fluent2.microsoft.design 标准缓动 cubic-bezier(0.33, 0, 0.67, 1) 与 Fast-Out/Slow-In 进入曲线 cubic-bezier(0.1, 0.9, 0.2, 1)，克制而流畅"
+    ],
+    "en": [
+      "Dual Mica & Acrylic material system: subtly cloud-tinted Mica canvas (#f3f3f3 Light / #202020 Dark) grounding opaque cards, paired with frosted Acrylic floating flyouts",
+      "Signature Communication Blue (#0f6cbd Light / #479ef5 Dark), crisp 4px control / 8px card / 12px dialog radii, subtle bottom-bevel strokes, and directional Reveal border highlight",
+      "Authentic Fluent Shadow2–Shadow64 dual-layer elevation ramp, Compound Buttons, Command Ribbon bar, Pivot bottom-bar tabs, and Presence Badges (Available / Busy / Away / DND)",
+      "Live-measured fluent2.microsoft.design standard curve cubic-bezier(0.33, 0, 0.67, 1) and Fast-Out/Slow-In decelerate curve cubic-bezier(0.1, 0.9, 0.2, 1)"
+    ]
+  },
+  "swatches": [
+    { "label": "Mica Canvas", "hex": "#f3f3f3" },
+    { "label": "Card Surface", "hex": "#fafafa" },
+    { "label": "Comm Blue", "hex": "#0f6cbd" },
+    { "label": "Dark Brand Blue", "hex": "#479ef5" },
+    { "label": "Dark Mica", "hex": "#202020" },
+    { "label": "Dark Card", "hex": "#292929" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to 1.5px Fluent UI System Icons Regular weight with filled active semantics + bespoke Presence SVG badges)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "clean rounded-cap 1.5px stroke matching Fluent UI System Icons 20px regular geometry",
+    "sizeScale": "14px (xs badge/meta · 1.6px) / 16px (sm ribbon/input · 1.5px) / 18px (md nav pane · 1.5px) / 22px (lg compound/tile · 1.45px)",
+    "activeTreatment": "Navigation pane swaps neutral foreground (#424242 / #d6d6d6) to Communication Blue (#0f6cbd / #479ef5) accompanied by a 3px×16px vertical rounded pill indicator on the left edge",
+    "spotIllustration": "Clean-room layered translucent prism mark (FluentPrismMark) and authentic SVG Presence Badges (Available check, Busy solid, Away clock, DND dash, Offline ring) with zero Microsoft or Windows logos",
+    "rationale": "Grounded directly in Fluent UI System Icons: friendly 1.5px rounded strokes stay legible across dense productivity ribbons, Windows-class navigation panes, and cross-platform web apps."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "敏捷出离 · 柔缓落定 · 克制桌面物理感",
+      "en": "Fast-Out/Slow-In deceleration, crisp 100ms control response, and calm desktop fluidity"
+    },
+    "primaryCurve": "cubic-bezier(0.33, 0, 0.67, 1) (--fl2-ease-standard · live fluent2.microsoft.design) + cubic-bezier(0.1, 0.9, 0.2, 1) (--fl2-ease-decelerate)",
+    "springPhysics": "Zero rubbery bounce — crisp 100ms standard state swaps, 200ms Fast-Out/Slow-In panel & Pivot indicator glides, and 300ms Acrylic flyout reveals",
+    "durationScale": "50ms ultra-fast check · 100ms button/hover · 200ms pivot/panel · 300ms dialog/flyout · 500ms connected morph",
+    "restraintRule": "Keep Mica app canvases and productivity lists steady; reserve Acrylic translucency, Reveal border lights, and 200–300ms Fast-Out/Slow-In entrances for interactive controls and transient overlays."
+  },
+  "attribution": {
+    "inspiredBy": "Microsoft Fluent 2 Design System (fluent2.microsoft.design) and Fluent UI v9 cross-platform architecture",
+    "referenceUrls": [
+      "https://fluent2.microsoft.design/",
+      "https://fluent2.microsoft.design/color",
+      "https://fluent2.microsoft.design/elevation",
+      "https://fluent2.microsoft.design/motion"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of fluent2.microsoft.design (Segoe UI type hierarchy, 0.1s cubic-bezier(0.33, 0, 0.67, 1) transitions, Shadow2–Shadow64 elevation ramp, Mica/Acrylic material model, and Fluent UI v9 color & presence semantics). Zero proprietary Microsoft, Windows, or Office logos are included.",
+    "fontStrategy": [
+      {
+        "reference": "Segoe UI Variable / Segoe UI",
+        "implementation": "\"Segoe UI Variable\", \"Segoe UI\", \"Segoe UI Web (West European)\", \"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Renders native Segoe UI Variable on Windows while falling back seamlessly to Inter and PingFang SC / Noto Sans SC on macOS, Linux, and mobile (zero Songti)."
+      },
+      {
+        "reference": "Cascadia Mono / Consolas",
+        "implementation": "\"JetBrains Mono\", \"Cascadia Mono\", ui-monospace, \"SF Mono\", Consolas, monospace",
+        "rationale": "Crisp tabular monospace for elevation tokens, CSS bezier readouts, version tags, and document metadata."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "材质展示页",
+        "en": "Showcase"
+      },
+      "summary": {
+        "zh": "跨平台 Fluent 2 主视觉、交互式 Mica vs Acrylic 材质切换台、Compound 复合按钮与 Reveal 边缘光效 Bento 卡。",
+        "en": "Cross-platform Fluent 2 showcase hero with live Mica vs Acrylic material switcher, Compound Buttons, and Reveal border Bento cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "桌面效率工作台",
+        "en": "Suite Workspace"
+      },
+      "summary": {
+        "zh": "生产力套件工作区：多标签 Command Ribbon 功能区、左侧导航栏与 3px 品牌蓝指示条、可切换 Presence 在线状态与 Pivot 文件视图。",
+        "en": "Desktop productivity suite with multi-tab Command Ribbon, Navigation Pane with 3px brand indicator, live Presence switcher, and Pivot views."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "协作文档与 Copilot",
+        "en": "Doc & Copilot"
+      },
+      "summary": {
+        "zh": "Mica 画布上的多人协同文档与可交互 Acrylic 磨砂 AI Copilot 侧边栏，支持实时在线状态与一键插入草稿。",
+        "en": "Collaborative document on Mica canvas paired with an interactive frosted Acrylic AI Copilot side pane and live Presence avatars."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "跨端同步与登录",
+        "en": "Sync & Auth"
+      },
+      "summary": {
+        "zh": "Windows/跨平台分组设置卡片、可展开同步偏好与 Shadow28 Acrylic 组织账号通行密钥登录面。",
+        "en": "Cross-platform grouped sync settings cards, expandable preferences, and a Shadow28 Acrylic work account sign-in dialog."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "Shadow2–64 阴影阶梯、Mica/Acrylic 实验室、Reveal 边框卡、Presence 徽章、1.5px 图标标尺与 Fast-Out/Slow-In 动效赛道。",
+        "en": "Shadow2–64 ladder, Mica/Acrylic lab, Reveal cards, Presence Badges, 1.5px Fluent icons, and Fast-Out/Slow-In motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

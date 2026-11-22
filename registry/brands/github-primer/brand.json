@@ -1,0 +1,144 @@
+{
+  "id": "TN-BRAND-021",
+  "slug": "github-primer",
+  "kind": "brand",
+  "name": {
+    "zh": "GitHub Primer",
+    "en": "GitHub Primer"
+  },
+  "tagline": {
+    "zh": "三档暗色主题矩阵、代码 Diff 评审引擎与 120ms 实用主义工程美学。",
+    "en": "Tri-mode dark theme matrix, authentic code diff review engine, and 120ms utilitarian engineering craft."
+  },
+  "category": "developer-tool",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "实时三档暗色主题子切换器：Dark Default（#0d1117）、Dark Dimmed（#22272e）与 Dark High Contrast（#0a0c10），叠加锐利 Light 模式（#ffffff / #f6f8fa）",
+      "全球代码协作色彩规范：6px 统一圆角、Action Green（#1f883d / #238636）、Link Blue（#0969da / #2f81f7）、Merged Purple（#8250df / #8957e5）与 Danger Red（#cf222e / #f85149）",
+      "真实代码 Diff 引擎：支持 Unified 与 Split 双视图切换、绿 + / 红 - 行号槽与词级高亮、行内评审评论线程及 Open / Merged / Closed / Draft 状态胶囊",
+      "Octicon 1.5px 校准线性图标、2px solid #0969da 键盘焦点环与 primer.style 实测 80ms–120ms 干脆无弹跳微动效（cubic-bezier(0.65, 0, 0.35, 1)）"
+    ],
+    "en": [
+      "Live 3-mode Dark Theme Sub-Switcher: Dark Default (#0d1117), Dark Dimmed (#22272e), and Dark High Contrast (#0a0c10), paired with crisp GitHub Light (#ffffff / #f6f8fa)",
+      "Global code-collaboration semantic palette: 6px radii, Action Green (#1f883d / #238636), Link Blue (#0969da / #2f81f7), Merged Purple (#8250df / #8957e5), and Danger Red (#cf222e / #f85149)",
+      "Authentic Code Diff Engine supporting live Unified vs Split toggles, green + / red - gutters, word highlights, inline review threads, and Open / Merged / Closed / Draft state pills",
+      "Octicon-calibrated 1.5px icons, crisp 2px solid #0969da keyboard focus rings, and live-measured 80ms–120ms utilitarian motion (cubic-bezier(0.65, 0, 0.35, 1))"
+    ]
+  },
+  "swatches": [
+    { "label": "Dark Default", "hex": "#0d1117" },
+    { "label": "Dark Dimmed", "hex": "#22272e" },
+    { "label": "Dark High Contrast", "hex": "#0a0c10" },
+    { "label": "Action Green", "hex": "#238636" },
+    { "label": "Link Blue", "hex": "#2f81f7" },
+    { "label": "Merged Purple", "hex": "#8957e5" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to GitHub Octicons 16px optical grid at 1.5px crisp engineering stroke)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "clean 1.5px utilitarian engineering linework sized to 16px Octicon baseline with minimal visual weight",
+    "sizeScale": "14px (xs diff/meta · 1.6px) / 16px (sm repo/tabs/buttons/state pills · 1.5px) / 18px (md headers/merge box · 1.5px) / 20px (lg empty state · 1.5px)",
+    "activeTreatment": "Underline tabs use a 2px coral-orange (#fd8c73 / #f78166) bottom indicator while icons transition from muted slate (#9198a1) to crisp primary ink (#f0f6fc / #1f2328)",
+    "spotIllustration": "Clean-room geometric git-branch fork emblem (PrimerForgeMark) with zero proprietary GitHub Octocat silhouettes or trademarks",
+    "rationale": "Grounded directly in primer.style and github.com: crisp 1.5px 16px icons remain razor-sharp inside dense file trees, diff headers, branch selectors, and CI check lists."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "80ms 按键瞬响 · 120ms 实用主义收束 · 零冗余弹性",
+      "en": "80ms live button response, 120ms utilitarian snaps, zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.65, 0, 0.35, 1) (--prm-ease · measured live on primer.style buttons) + cubic-bezier(0.33, 1, 0.68, 1) (--prm-ease-out)",
+    "springPhysics": "Strict utilitarian engineering discipline: zero overshoot or spring bounce; 80ms color/border/fill state transitions, 120ms tab/pill/diff-toggle snaps, 180ms panel reveals",
+    "durationScale": "80ms button/link hover · 120ms tab/switch/diff-mode · 180ms popover/inline comment reveal",
+    "restraintRule": "Never bounce code diffs, file trees, or merge boxes. Engineering tools earn trust through instant, predictable 80ms–120ms state changes and sharp 2px keyboard focus rings."
+  },
+  "attribution": {
+    "inspiredBy": "GitHub Primer Design System (primer.style, github.com & @primer/primitives)",
+    "referenceUrls": [
+      "https://primer.style/",
+      "https://github.com/primer/primitives"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live CSS inspection of primer.style (2,236 measured custom properties), github.com, and @primer/primitives themes (Light, Dark Default, Dark Dimmed, Dark High Contrast, and diffBlob tokens). All repository names (foundry-org/edge-runtime), commits, and users are fictional clean-room assets with zero proprietary GitHub Octocat logos.",
+    "fontStrategy": [
+      {
+        "reference": "Mona Sans / System Sans (Primer Display & UI)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "rationale": "Clean-room open-source pairing that echoes Mona Sans geometric clarity on headings and system UI crispness on 13–14px engineering chrome across Latin and CJK (zero Songti)."
+      },
+      {
+        "reference": "Monaspace / SF Mono (Code Diffs & Commit SHAs)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, monospace",
+        "rationale": "High-legibility tabular monospace for Unified/Split diffs, line gutters, git SHAs, SSH fingerprints, and keyboard hints."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "开发者平台主页",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "代码优先开发者平台主视觉、三档暗色主题切换器与可真实合并的 PR Merge Box 交互演示。",
+        "en": "Code-first developer hero with live 3-mode Dark Theme switcher and interactive PR Merge Box."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "仓库与 PR 评审台",
+        "en": "PR & Repo"
+      },
+      "summary": {
+        "zh": "完整代码仓与 Pull Request 评审台：文件树、分支选择器、Unified/Split Diff 引擎、行内评审与 Merge Queue。",
+        "en": "Repository file tree, branch selector, Unified/Split Code Diff Engine with inline review thread, Checks & Merge Queue."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "Issue 讨论线程",
+        "en": "Issues"
+      },
+      "summary": {
+        "zh": "GitHub 风格 Issue 讨论流：Markdown 排版与可勾选任务列表、Emoji 表情回应、写/预览评论器与标签侧栏。",
+        "en": "Issue discussion thread with Markdown task lists, interactive Emoji reactions, Write/Preview composer, and label sidebar."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "SSH 密钥与安全设置",
+        "en": "Security"
+      },
+      "summary": {
+        "zh": "SSH/GPG 密钥指纹管理、主分支保护规则开关、Passkey/2FA 安全策略与开发者安全登录页。",
+        "en": "SSH/GPG key manager, main branch protection rules, Passkey/2FA security settings, and developer sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "三档暗色子主题实时切换器、Diff Token 矩阵、四态 PR 胶囊、1.5px Octicon 图标、2px 焦点环与 120ms 动效赛道。",
+        "en": "3-mode Dark Theme switcher, Diff Token Matrix, State Pills, 1.5px icons, 2px focus ring tester, and 120ms motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

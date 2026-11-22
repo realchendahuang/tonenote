@@ -1,0 +1,145 @@
+{
+  "id": "TN-BRAND-007",
+  "slug": "vercel-geist",
+  "kind": "brand",
+  "name": {
+    "zh": "Vercel Geist",
+    "en": "Vercel Geist"
+  },
+  "tagline": {
+    "zh": "黑白极简几何、十字准星网格与 10 阶中性灰体系。",
+    "en": "Razor-sharp monochrome geometry, crosshair hairline grids, and 10-step neutrals."
+  },
+  "category": "developer-tool",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "极简黑白架构网格：实测 vercel.com/geist 1px 实线与虚线结构栏网，在交叉顶点精准落位 21px「+」十字准星，赋予纯黑/纯白界面建筑图纸般的工程秩序",
+      "Geist 10 阶中性灰阶（--gst-gray-100 至 1000）：暗色以 #000000 / #0a0a0a 与零模糊 1px 细线环构筑层次，亮色以 #ffffff / #fafafa 与 #171717 深墨对比呈现印刷级锐度",
+      "高克制语义状态胶囊：全站保持纯粹黑白灰主调，仅在部署状态、构建日志与语法高亮处点亮 Vercel Blue (#0070f3)、Emerald、Amber 与 Crimson 语义色",
+      "150ms 瞬时工程反馈：搭配 Geist + Geist Mono + Noto Sans SC（-0.05em 紧凑标题字距）、1.5px 锐利线性图标与零拖泥带水的 150ms 贝塞尔切变"
+    ],
+    "en": [
+      "Architectural crosshair hairline grid: live-measured 1px solid and dashed guides anchored by 21px '+' corner crosshairs at grid intersections",
+      "Geist 10-step neutral gray scale (--gst-gray-100 to 1000): pure #000000 / #0a0a0a dark canvas with zero blurry shadows (1px hairline rings only) and crisp #ffffff / #171717 light mode",
+      "Disciplined semantic pill palette: strict monochrome chrome punctuated solely by Vercel Blue (#0070f3), Emerald, Amber, and Crimson for deployment & telemetry status",
+      "Ultra-snappy 150ms engineering ergonomics: Geist + Geist Mono + Noto Sans SC typography (-0.05em tight headings), 1.5px technical icons, and zero-bounce 150ms transitions"
+    ]
+  },
+  "swatches": [
+    { "label": "Void Black", "hex": "#000000" },
+    { "label": "Surface 100", "hex": "#0a0a0a" },
+    { "label": "Guide Gray 400", "hex": "#2e2e2e" },
+    { "label": "Ink 1000", "hex": "#ededed" },
+    { "label": "Vercel Blue", "hex": "#0070f3" },
+    { "label": "Light Ink", "hex": "#171717" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.5px razor-sharp technical outlines)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "clean crisp geometric joins with minimal rounding matched to Geist Sans & Geist Mono",
+    "sizeScale": "14px (xs inline/table/log · 1.6px) / 16px (sm button/badge/cli · 1.5px) / 18px (md nav/section · 1.5px) / 20px (lg empty/tile · 1.45px)",
+    "activeTreatment": "High-contrast monochrome flip from --gst-gray-700 (#8f8f8f) to --gst-gray-1000 (#ededed dark / #171717 light); semantic dots carry status color rather than filling entire icon glyphs",
+    "spotIllustration": "Clean-room architectural crosshair grid schematics and geometric aperture marks (zero Vercel solid triangle trademarks)",
+    "rationale": "A razor-thin 1.5px stroke mirrors Geist's 1px structural hairlines and keeps developer dashboards, CLI tabs, and log tables optically crisp without visual noise."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "150ms 瞬切 · 零阴影拖影 · 精确工程阻尼",
+      "en": "150ms razor snap, zero blurry lag, calibrated engineering precision"
+    },
+    "primaryCurve": "cubic-bezier(0.4, 0, 0.2, 1) (live vercel.com/geist 150ms) + cubic-bezier(0.47, 0.09, 0, 0.91) (--fn)",
+    "springPhysics": "Zero elastic overshoot; border-color, surface step, and opacity snap in 150ms while panel disclosures settle cleanly in 200ms",
+    "durationScale": "100ms hairline ring · 150ms standard control · 150ms ease-out layout · 200ms panel (--fn) · 1800ms status beacon",
+    "restraintRule": "Never attach ambient floating bounce or glowing drop-shadows to cards; reserve motion for crisp 150ms border/fill snaps, copy-state checkmarks, and real-time build log progression."
+  },
+  "attribution": {
+    "inspiredBy": "Vercel Geist Design System (vercel.com/geist/introduction, vercel.com/geist/colors, vercel.com)",
+    "referenceUrls": [
+      "https://vercel.com/geist/introduction",
+      "https://vercel.com/geist/colors",
+      "https://vercel.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of vercel.com/geist (626 measured CSS custom properties including --ds-gray-100..1000, --guide-color, --cross-size, and 150ms transition timings). Uses fictional clean-room cloud entities (Apex Edge) and geometric aperture marks with zero proprietary Vercel triangle logos.",
+    "fontStrategy": [
+      {
+        "reference": "Geist Sans",
+        "implementation": "\"Geist\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Loads official open-source Geist variable sans directly from Google Fonts with Inter and Noto Sans SC fallbacks for clean Latin + CJK geometric parity."
+      },
+      {
+        "reference": "Geist Mono",
+        "implementation": "\"Geist Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Loads official open-source Geist Mono from Google Fonts for CLI commands, deployment SHAs, edge regions, environment secrets, and tabular telemetry."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "十字准星建筑网格 Hero、分支部署实时预览器与边缘节点延迟带。",
+        "en": "Crosshair hairline grid hero, live interactive deployment preview, and edge CLI bar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "部署台",
+        "en": "Deployments"
+      },
+      "summary": {
+        "zh": "边缘遥测指标、分支部署列表、实时构建日志终端与域名路由状态表。",
+        "en": "Edge telemetry dashboard, branch deployment logs, status pills, and domain routing table."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "开发文档",
+        "en": "MDX Docs"
+      },
+      "summary": {
+        "zh": "交互式 MDX / CLI 文档、包管理器一键复制终端与边缘响应头实时模拟器。",
+        "en": "Interactive MDX & CLI docs with package copy terminal, SDK tabs, and edge header tester."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "环境变量与认证",
+        "en": "Env & Auth"
+      },
+      "summary": {
+        "zh": "多环境加密变量管理器（即时新增/显隐）与极简黑白 Passkey / Git SSO 认证。",
+        "en": "Scoped environment variables manager with inline secret reveal and Passkey/Git SSO auth."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "Geist 10 阶中性灰阶、十字准星网格构造器、语义状态胶囊、1.5px 图标与 150ms 瞬切实验室。",
+        "en": "10-step neutral contrast scale, crosshair grid builder, status pills, 1.5px icons, and 150ms motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

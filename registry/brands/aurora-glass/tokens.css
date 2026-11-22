@@ -1,0 +1,323 @@
+:root {
+  color-scheme: light;
+
+  /* ==========================================================================
+   * 1. Aurora Glassmorphism — Airy Light Frost Mode (#f2f5ff / #ffffff)
+   * ========================================================================== */
+  --aur-bg: #f2f5ff;
+  --aur-bg-alt: #f8faff;
+
+  /* Crisp High-Contrast Dark Ink on Light Frost (All >= 4.5:1 AA) */
+  --aur-ink: #111827;
+  --aur-ink-secondary: #334155; /* ~9.5:1 on frosted white */
+  --aur-ink-muted: #475569; /* ~6.7:1 on #f2f5ff */
+  --aur-ink-on-accent: #ffffff;
+
+  /* Calibrated Accent Inks for Light Frost */
+  --aur-accent-ink: #4338ca; /* Indigo 700, 8.2:1 */
+  --aur-teal-ink: #0e7490; /* Cyan 700, 5.2:1 */
+  --aur-rose-ink: #be185d; /* Pink 700, 5.9:1 */
+
+  /* Frosted Translucent Glass Tiers (Light Frost) */
+  --aur-blur: 22px;
+  --aur-surface-rgb: 255, 255, 255;
+  --aur-glass-subtle: rgba(255, 255, 255, 0.62);
+  --aur-glass-bg: rgba(255, 255, 255, 0.76);
+  --aur-glass-strong: rgba(255, 255, 255, 0.88);
+  --aur-glass-well: rgba(242, 245, 255, 0.82);
+
+  /* Luminous 1px Top-Edge Rim & Perimeter Borders */
+  --aur-border: rgba(79, 70, 229, 0.14);
+  --aur-border-strong: rgba(79, 70, 229, 0.24);
+  --aur-rim-top: rgba(255, 255, 255, 0.96);
+  --aur-shadow-glass:
+    0 18px 42px -18px rgba(79, 70, 229, 0.18),
+    0 6px 18px -8px rgba(15, 23, 42, 0.08);
+  --aur-shadow-elevated:
+    0 24px 54px -18px rgba(124, 58, 237, 0.22),
+    0 8px 22px -10px rgba(15, 23, 42, 0.1);
+
+  /* Ambient Pastel Aurora Ribbon Palette (Light Frost) */
+  --aur-orb-1: rgba(6, 182, 212, 0.24);
+  --aur-orb-2: rgba(124, 58, 237, 0.2);
+  --aur-orb-3: rgba(79, 70, 229, 0.18);
+  --aur-orb-4: rgba(236, 72, 153, 0.16);
+  --aur-cta-grad: linear-gradient(135deg, #0e7490 0%, #4338ca 100%);
+  --aur-cta-shadow: 0 10px 24px -8px rgba(14, 116, 144, 0.42);
+
+  --aur-ok: #047857;
+  --aur-warn: #b45309;
+  --aur-err: #be123c;
+
+  /* ==========================================================================
+   * 2. Airy Geometric Sans & Telemetry Mono (Sans-Serif CJK)
+   * ========================================================================== */
+  --aur-font-display: "Plus Jakarta Sans", "Inter", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --aur-font-ui: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --aur-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ==========================================================================
+   * 3. Silky Glass Radii & Floating Drift Motion Tokens
+   * ========================================================================== */
+  --aur-radius-panel: 22px;
+  --aur-radius-card: 16px;
+  --aur-radius-pill: 9999px;
+
+  --aur-dur-lift: 200ms;
+  --aur-dur-mood: 320ms;
+  --aur-dur-drift: 12000ms;
+
+  --aur-ease-drift: cubic-bezier(0.22, 1, 0.36, 1);
+  --aur-ease-glass: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* ==========================================================================
+   * Luminous Deep Midnight Aurora Dark Mode (#070a18)
+   * ========================================================================== */
+  --aur-bg: #070a18;
+  --aur-bg-alt: #0c1229;
+
+  /* Luminous Ice-White & Cool Slate Ink (All >= 4.5:1 AA on Dark Glass) */
+  --aur-ink: #f8fafc;
+  --aur-ink-secondary: #cbd5e1;
+  --aur-ink-muted: #94a3b8; /* > 5.7:1 on dark frosted glass */
+  --aur-ink-on-accent: #ffffff;
+
+  --aur-accent-ink: #a5b4fc;
+  --aur-teal-ink: #67e8f9;
+  --aur-rose-ink: #f9a8d4;
+
+  /* Frosted Dark Translucent Panels */
+  --aur-surface-rgb: 16, 24, 50;
+  --aur-glass-subtle: rgba(14, 21, 44, 0.48);
+  --aur-glass-bg: rgba(16, 24, 50, 0.64);
+  --aur-glass-strong: rgba(20, 30, 62, 0.78);
+  --aur-glass-well: rgba(9, 14, 32, 0.72);
+
+  /* Subtle Luminous 1px Top-Edge Rim */
+  --aur-border: rgba(255, 255, 255, 0.13);
+  --aur-border-strong: rgba(255, 255, 255, 0.22);
+  --aur-rim-top: rgba(255, 255, 255, 0.28);
+  --aur-shadow-glass:
+    0 22px 48px -18px rgba(2, 6, 23, 0.72),
+    0 4px 20px -6px rgba(79, 70, 229, 0.18);
+  --aur-shadow-elevated:
+    0 28px 60px -18px rgba(2, 6, 23, 0.84),
+    0 6px 26px -6px rgba(124, 58, 237, 0.26);
+
+  /* Rich Luminous Night Aurora Ribbons */
+  --aur-orb-1: rgba(6, 182, 212, 0.34);
+  --aur-orb-2: rgba(124, 58, 237, 0.34);
+  --aur-orb-3: rgba(79, 70, 229, 0.3);
+  --aur-orb-4: rgba(236, 72, 153, 0.28);
+  --aur-cta-grad: linear-gradient(135deg, #0e7490 0%, #4f46e5 100%);
+  --aur-cta-shadow: 0 12px 28px -8px rgba(6, 182, 212, 0.44);
+
+  --aur-ok: #6ee7b7;
+  --aur-warn: #fde047;
+  --aur-err: #fda4af;
+}
+
+/* ==========================================================================
+ * 4. Live Aurora Mood Modifiers (Boreal Teal / Cosmic Violet / Dawn Rose)
+ * ========================================================================== */
+.aur-mood-boreal {
+  --aur-orb-1: rgba(6, 182, 212, 0.36);
+  --aur-orb-2: rgba(79, 70, 229, 0.28);
+  --aur-orb-3: rgba(20, 184, 166, 0.26);
+  --aur-orb-4: rgba(124, 58, 237, 0.22);
+  --aur-cta-grad: linear-gradient(135deg, #0e7490 0%, #0f766e 100%);
+  --aur-cta-shadow: 0 10px 24px -8px rgba(14, 116, 144, 0.44);
+}
+
+.aur-mood-cosmic {
+  --aur-orb-1: rgba(124, 58, 237, 0.36);
+  --aur-orb-2: rgba(79, 70, 229, 0.34);
+  --aur-orb-3: rgba(6, 182, 212, 0.22);
+  --aur-orb-4: rgba(236, 72, 153, 0.24);
+  --aur-cta-grad: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+  --aur-cta-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.46);
+}
+
+.aur-mood-dawn {
+  --aur-orb-1: rgba(236, 72, 153, 0.32);
+  --aur-orb-2: rgba(124, 58, 237, 0.3);
+  --aur-orb-3: rgba(79, 70, 229, 0.24);
+  --aur-orb-4: rgba(6, 182, 212, 0.22);
+  --aur-cta-grad: linear-gradient(135deg, #be185d 0%, #6d28d9 100%);
+  --aur-cta-shadow: 0 10px 24px -8px rgba(190, 24, 93, 0.44);
+}
+
+/* Soft pastel toning in Light Mode for all 3 moods */
+:root:not(.dark) .aur-mood-boreal {
+  --aur-orb-1: rgba(6, 182, 212, 0.26);
+  --aur-orb-2: rgba(79, 70, 229, 0.18);
+  --aur-orb-3: rgba(16, 185, 129, 0.16);
+  --aur-orb-4: rgba(124, 58, 237, 0.14);
+}
+
+:root:not(.dark) .aur-mood-cosmic {
+  --aur-orb-1: rgba(124, 58, 237, 0.22);
+  --aur-orb-2: rgba(79, 70, 229, 0.2);
+  --aur-orb-3: rgba(6, 182, 212, 0.16);
+  --aur-orb-4: rgba(236, 72, 153, 0.15);
+}
+
+:root:not(.dark) .aur-mood-dawn {
+  --aur-orb-1: rgba(236, 72, 153, 0.22);
+  --aur-orb-2: rgba(124, 58, 237, 0.18);
+  --aur-orb-3: rgba(79, 70, 229, 0.15);
+  --aur-orb-4: rgba(6, 182, 212, 0.15);
+}
+
+/* ==========================================================================
+ * 5. Root Canvas & Frosted Glass Panel Classes
+ * ========================================================================== */
+.aur-root {
+  background: linear-gradient(160deg, var(--aur-bg) 0%, var(--aur-bg-alt) 100%);
+  color: var(--aur-ink);
+  font-family: var(--aur-font-ui);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--aur-dur-mood) var(--aur-ease-drift);
+}
+
+.aur-font-display {
+  font-family: var(--aur-font-display);
+}
+
+.aur-font-mono {
+  font-family: var(--aur-font-mono);
+}
+
+.aur-glass-subtle {
+  background: var(--aur-glass-subtle);
+  border: 1px solid var(--aur-border);
+  box-shadow: inset 0 1px 0 var(--aur-rim-top);
+  backdrop-filter: blur(calc(var(--aur-blur) * 0.72)) saturate(135%);
+  -webkit-backdrop-filter: blur(calc(var(--aur-blur) * 0.72)) saturate(135%);
+}
+
+.aur-glass-base {
+  background: var(--aur-glass-bg);
+  border: 1px solid var(--aur-border);
+  box-shadow:
+    inset 0 1px 0 var(--aur-rim-top),
+    var(--aur-shadow-glass);
+  backdrop-filter: blur(var(--aur-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--aur-blur)) saturate(145%);
+}
+
+.aur-glass-elevated {
+  background: var(--aur-glass-strong);
+  border: 1px solid var(--aur-border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--aur-rim-top),
+    var(--aur-shadow-elevated);
+  backdrop-filter: blur(calc(var(--aur-blur) + 4px)) saturate(155%);
+  -webkit-backdrop-filter: blur(calc(var(--aur-blur) + 4px)) saturate(155%);
+}
+
+/* ==========================================================================
+ * 6. Frosted & Luminous Aurora Buttons
+ * ========================================================================== */
+.aur-btn-aurora {
+  background: var(--aur-cta-grad);
+  color: var(--aur-ink-on-accent);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    var(--aur-cta-shadow);
+  transition:
+    transform var(--aur-dur-lift) var(--aur-ease-glass),
+    filter var(--aur-dur-lift) var(--aur-ease-glass),
+    box-shadow var(--aur-dur-lift) var(--aur-ease-glass);
+}
+
+.aur-btn-aurora:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+}
+
+.aur-btn-glass {
+  background: var(--aur-glass-strong);
+  color: var(--aur-ink);
+  border: 1px solid var(--aur-border-strong);
+  box-shadow: inset 0 1px 0 var(--aur-rim-top);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition:
+    transform var(--aur-dur-lift) var(--aur-ease-glass),
+    border-color var(--aur-dur-lift) var(--aur-ease-glass);
+}
+
+.aur-btn-glass:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--aur-accent-ink);
+}
+
+.aur-btn-ghost {
+  background: transparent;
+  color: var(--aur-ink-secondary);
+  border: 1px solid var(--aur-border);
+  transition:
+    background-color var(--aur-dur-lift) var(--aur-ease-glass),
+    color var(--aur-dur-lift) var(--aur-ease-glass);
+}
+
+.aur-btn-ghost:hover:not(:disabled) {
+  background: var(--aur-glass-subtle);
+  color: var(--aur-ink);
+}
+
+/* ==========================================================================
+ * 7. Soft Blurred Ambient Aurora Ribbons & Slow Drift Motion
+ * ========================================================================== */
+.aur-ribbon {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  pointer-events: none;
+  will-change: transform;
+  transition: background var(--aur-dur-mood) var(--aur-ease-drift);
+}
+
+@keyframes aur-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes aur-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) scale(0.95);
+  }
+}
+
+.aur-drift-a {
+  animation: aur-drift-a var(--aur-dur-drift) ease-in-out infinite;
+}
+
+.aur-drift-b {
+  animation: aur-drift-b calc(var(--aur-dur-drift) * 1.25) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aur-drift-a,
+  .aur-drift-b {
+    animation: none !important;
+    transform: none !important;
+  }
+}

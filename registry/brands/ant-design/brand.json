@@ -1,0 +1,146 @@
+{
+  "id": "TN-BRAND-036",
+  "slug": "ant-design",
+  "kind": "brand",
+  "name": {
+    "zh": "Ant Design 5",
+    "en": "Ant Design 5"
+  },
+  "tagline": {
+    "zh": "动态 Seed Token 派生引擎、Default/Compact 双密度算法与 ProTable 企业中台标准。",
+    "en": "Dynamic Seed Token engine, Default vs Compact density algorithms, and ProTable enterprise UI."
+  },
+  "category": "enterprise-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "实时 Seed Token 动态主题引擎：支持拂晓蓝 (#1677ff)、酱紫 (#722ed1)、极光绿 (#52c41a) 与日暮橙 (#fa541c) 一键派生主色、浅底、描边与深色映射",
+      "Default / Compact 双密度算法切换：动态联动控件高度（32px→24px）、卡片内边距（20px→12px）与表格行距，兼顾清晰阅读与高密业务",
+      "经典中台视觉骨架：#f5f5f5 浅灰画布承载 #ffffff 8px 圆角卡片（深色 #141414 / #1f1f1f），完整还原 Steps 向导、ProTable 批量筛选与侧滑 Drawer 编辑抽屉",
+      "精准表单校验反馈与 AntD 5 动效曲线：success/warning/error 三态校验、Alert/Notification 通知栈及实测 cubic-bezier(0.645, 0.045, 0.355, 1) 交互曲线"
+    ],
+    "en": [
+      "Live Seed Token derivation engine: switch Daybreak Blue (#1677ff), Golden Purple (#722ed1), Polar Green (#52c41a), and Sunset Orange (#fa541c) with automatic light/dark map tokens",
+      "Default vs Compact density algorithm toggle: adapts control heights (32px→24px), card padding (20px→12px), and table row rhythm in real time",
+      "Canonical enterprise console structure: #f5f5f5 layout canvas with #ffffff 8px cards (#141414/#1f1f1f dark), Steps wizard, ProTable with status dots & pagination, and slide-over Drawer editor",
+      "Structured form feedback & AntD 5 motion grammar: success/warning/error validation states, Alert/Notification banners, and live-measured cubic-bezier(0.645, 0.045, 0.355, 1)"
+    ]
+  },
+  "swatches": [
+    { "label": "Daybreak Blue", "hex": "#1677ff" },
+    { "label": "Golden Purple", "hex": "#722ed1" },
+    { "label": "Polar Green", "hex": "#52c41a" },
+    { "label": "Sunset Orange", "hex": "#fa541c" },
+    { "label": "Layout Canvas", "hex": "#f5f5f5" },
+    { "label": "Dark Container", "hex": "#1f1f1f" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to Ant Design Icons 14px/16px outlined enterprise stroke grammar)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "clean rounded joins matching AntD 5 6px–8px border radius harmony",
+    "sizeScale": "14px (xs inline/form/table · 1.75px) / 16px (sm button/nav/alert · 1.65px) / 20px (md drawer/card header · 1.6px)",
+    "activeTreatment": "Outline icons shift cleanly from secondary ink to the active derived Seed Token (--ant-primary-text) alongside subtle tinted background pills (--ant-primary-bg)",
+    "spotIllustration": "Clean-room geometric prism emblem (AntPrismMark) dynamically tinted by the active Seed Color — zero Ant Design trademarked logos",
+    "rationale": "Enterprise middle-platform consoles combine dense 14px Chinese/Latin data tables, multi-step wizards, and validation badges; uniform 1.65px icons keep scannability effortless in both Default and Compact densities."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "自然克制 · 理性高效 · 丝滑中台响应",
+      "en": "Natural restraint, rational efficiency, and silky enterprise feedback"
+    },
+    "primaryCurve": "cubic-bezier(0.645, 0.045, 0.355, 1) (--ant-ease-in-out · live ant.design)",
+    "springPhysics": "Calibrated subtle overshoot cubic-bezier(0.12, 0.4, 0.29, 1.46) reserved strictly for popovers and notifications; buttons, tables, and drawers use clean deterministic bezier curves",
+    "durationScale": "100ms fast (hover/check) · 200ms mid (buttons/tabs/inputs) · 300ms slow (drawer/modal)",
+    "restraintRule": "Keep ProTable rows, pagination, and form inputs crisp on 200ms motionEaseInOut; reserve 300ms motionEaseOutCirc for right-docked Drawers and subtle motionEaseOutBack exclusively for floating notifications."
+  },
+  "attribution": {
+    "inspiredBy": "Ant Design 5.x (Design Token Seed/Map/Alias Architecture, Compact & Dark Algorithms, and Ant Design Pro)",
+    "referenceUrls": [
+      "https://ant.design/",
+      "https://ant.design/docs/react/customize-theme",
+      "https://ant.design/docs/spec/colors",
+      "https://ant.design/docs/spec/motion"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of ant.design (measured #f5f5f5 layout, #ffffff 8px cards, #1677ff primary seed, 14px/22px typography, 0 2px 0 rgba(5,145,255,0.1) button shadow, and cubic-bezier(0.645, 0.045, 0.355, 1) / cubic-bezier(0.08, 0.82, 0.17, 1) / cubic-bezier(0.12, 0.4, 0.29, 1.46) curves). Uses clean-room geometric prism mark and WCAG AA-calibrated derived button/text tokens with zero Ant Group trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Ant Design System UI Sans",
+        "implementation": "-apple-system, BlinkMacSystemFont, \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Matches ant.design's native 14px/22px crisp system-sans stack across macOS, Windows, and Linux with zero Songti fallback on CJK."
+      },
+      {
+        "reference": "Enterprise Tabular Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Tabular numeric alignment for ProTable IDs, release versions, Seed hex readouts, and CSS custom property inspectors."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "设计门户",
+        "en": "Portal"
+      },
+      "summary": {
+        "zh": "实时 Seed Color 切换、Default/Compact 密度切换器、8px 卡片网格与 Token 派生预览。",
+        "en": "Live Seed Color switcher, Default/Compact density toggle, 8px cards, and Seed→Map token preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "ProTable 工作台",
+        "en": "ProTable"
+      },
+      "summary": {
+        "zh": "中台 ProTable：多条件筛选、状态圆点、批量选择栏、分页器与右侧滑出 Drawer 编辑器。",
+        "en": "Enterprise ProTable with batch filters, status dots, pagination, and right-docked Drawer editor."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "Steps 向导与通知",
+        "en": "Steps & Alerts"
+      },
+      "summary": {
+        "zh": "AntD 5 Steps 分步发布向导、success/warning/error 实时表单校验与 Notification/Alert 派发中心。",
+        "en": "AntD 5 Steps release wizard, live success/warning/error validation, and Alert/Notification center."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "登录与主题配置",
+        "en": "Auth & Config"
+      },
+      "summary": {
+        "zh": "企业中台双标签登录、ConfigProvider 种子色与紧凑算法配置及权限告警策略。",
+        "en": "Tabbed enterprise sign-in, ConfigProvider seed & compact algorithm controls, and security settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "Seed Token 动态派生实验室、Default/Compact 实时密度对比、表单校验三态与 0.645 动效赛道。",
+        "en": "Seed Token engine lab, Default vs Compact density toggle, validation states, and 0.645 motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

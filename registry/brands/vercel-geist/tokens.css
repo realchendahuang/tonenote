@@ -1,0 +1,218 @@
+:root {
+  /* ==========================================================================
+   * 1. Vercel Geist Light Palette (Measured verbatim from vercel.com/geist/colors)
+   * ========================================================================== */
+  --gst-bg-100: #ffffff;
+  --gst-bg-200: #fafafa;
+
+  /* 10-Step Neutral Gray Scale (Light Mode) */
+  --gst-gray-100: #f2f2f2;
+  --gst-gray-200: #ebebeb;
+  --gst-gray-300: #e6e6e6;
+  --gst-gray-400: #dcdcdc;
+  --gst-gray-500: #c9c9c9;
+  --gst-gray-600: #a8a8a8;
+  --gst-gray-700: #8f8f8f;
+  --gst-gray-800: #7d7d7d;
+  --gst-gray-900: #666666;
+  --gst-gray-1000: #171717;
+
+  /* Structural Hairline Guides & Crosshairs */
+  --gst-border: rgba(0, 0, 0, 0.08);
+  --gst-border-strong: rgba(0, 0, 0, 0.16);
+  --gst-guide-color: #e5e5e5;
+  --gst-cross-color: #a8a8a8;
+  --gst-shadow-ring: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --gst-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.03);
+
+  /* Crisp Semantic Pill & Syntax Colors (Light Mode) */
+  --gst-blue: #0070f3;
+  --gst-blue-bg: #ebf5ff;
+  --gst-blue-border: rgba(0, 112, 243, 0.24);
+  --gst-blue-ink: #0062d6;
+
+  --gst-green: #1b9e5a;
+  --gst-green-bg: #ebfbf1;
+  --gst-green-border: rgba(27, 158, 90, 0.24);
+  --gst-green-ink: #11703e;
+
+  --gst-amber: #f5a623;
+  --gst-amber-bg: #fff7e6;
+  --gst-amber-border: rgba(245, 166, 35, 0.28);
+  --gst-amber-ink: #9a5400;
+
+  --gst-red: #e5484d;
+  --gst-red-bg: #fff0f0;
+  --gst-red-border: rgba(229, 72, 77, 0.24);
+  --gst-red-ink: #cb2a2f;
+
+  --gst-purple: #8e4ec6;
+  --gst-purple-bg: #f6eeff;
+  --gst-purple-ink: #6e2ea8;
+
+  --gst-pink: #d63384;
+  --gst-teal: #0b9d8e;
+
+  /* ==========================================================================
+   * 2. Geist Typography Stacks (Zero Songti on CJK)
+   * ========================================================================== */
+  --gst-font-sans: "Geist", "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --gst-font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, monospace;
+
+  /* ==========================================================================
+   * 3. Architectural Geometry & Live-Measured 150ms Motion
+   * ========================================================================== */
+  --gst-radius-xs: 4px;
+  --gst-radius-sm: 6px;
+  --gst-radius-md: 8px;
+  --gst-radius-lg: 12px;
+  --gst-cross-size: 19px;
+
+  --gst-dur-ring: 100ms;
+  --gst-dur-fast: 150ms;
+  --gst-dur-panel: 200ms;
+
+  --gst-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --gst-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --gst-ease-fn: cubic-bezier(0.47, 0.09, 0, 0.91);
+}
+
+.dark {
+  /* ==========================================================================
+   * Vercel Geist Dark Mode (Default Mode — Measured verbatim from vercel.com/geist)
+   * Zero blurry shadows: pure #000000 / #0a0a0a + 1px hairline rings
+   * ========================================================================== */
+  --gst-bg-100: #0a0a0a;
+  --gst-bg-200: #000000;
+
+  /* 10-Step Neutral Gray Scale (Dark Mode) */
+  --gst-gray-100: #1a1a1a;
+  --gst-gray-200: #1f1f1f;
+  --gst-gray-300: #292929;
+  --gst-gray-400: #2e2e2e;
+  --gst-gray-500: #454545;
+  --gst-gray-600: #878787;
+  --gst-gray-700: #8f8f8f;
+  --gst-gray-800: #7d7d7d;
+  --gst-gray-900: #a1a1a1;
+  --gst-gray-1000: #ededed;
+
+  --gst-border: rgba(255, 255, 255, 0.145);
+  --gst-border-strong: rgba(255, 255, 255, 0.24);
+  --gst-guide-color: #242424;
+  --gst-cross-color: #707070;
+  --gst-shadow-ring: 0 0 0 1px #2e2e2e;
+  --gst-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.145);
+
+  --gst-blue: #0070f3;
+  --gst-blue-bg: #0f1c2e;
+  --gst-blue-border: rgba(82, 168, 255, 0.28);
+  --gst-blue-ink: #52a8ff;
+
+  --gst-green: #46a758;
+  --gst-green-bg: #0d2618;
+  --gst-green-border: rgba(98, 192, 115, 0.28);
+  --gst-green-ink: #62c073;
+
+  --gst-amber: #ffb224;
+  --gst-amber-bg: #2b1d07;
+  --gst-amber-border: rgba(255, 153, 10, 0.28);
+  --gst-amber-ink: #ff990a;
+
+  --gst-red: #e5484d;
+  --gst-red-bg: #2e1114;
+  --gst-red-border: rgba(255, 97, 102, 0.28);
+  --gst-red-ink: #ff6166;
+
+  --gst-purple: #a855f7;
+  --gst-purple-bg: #241433;
+  --gst-purple-ink: #c490ff;
+
+  --gst-pink: #f759ab;
+  --gst-teal: #0ac7b4;
+}
+
+/* ==========================================================================
+ * 4. Structural Crosshair Hairline Grid & Precision Utilities
+ * ========================================================================== */
+.gst-grid-surface {
+  background-color: var(--gst-bg-200);
+  background-image:
+    linear-gradient(to right, var(--gst-guide-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--gst-guide-color) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.gst-dashed-frame {
+  border-style: dashed;
+  border-color: var(--gst-guide-color);
+}
+
+.gst-hairline-card {
+  background-color: var(--gst-bg-100);
+  box-shadow: var(--gst-shadow-card);
+  transition:
+    background-color var(--gst-dur-fast) var(--gst-ease-standard),
+    box-shadow var(--gst-dur-fast) var(--gst-ease-standard),
+    border-color var(--gst-dur-fast) var(--gst-ease-standard);
+}
+
+.gst-btn-snap {
+  transition:
+    background-color var(--gst-dur-fast) var(--gst-ease-standard),
+    color var(--gst-dur-fast) var(--gst-ease-standard),
+    border-color var(--gst-dur-fast) var(--gst-ease-standard),
+    box-shadow var(--gst-dur-ring) var(--gst-ease-standard),
+    opacity var(--gst-dur-fast) var(--gst-ease-standard);
+}
+
+.gst-btn-snap:active:not(:disabled) {
+  opacity: 0.88;
+}
+
+.gst-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes gst-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gst-panel-in {
+  animation: gst-panel-in var(--gst-dur-panel) var(--gst-ease-fn) both;
+}
+
+@keyframes gst-status-beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.gst-status-beacon {
+  animation: gst-status-beacon 1800ms var(--gst-ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gst-panel-in,
+  .gst-status-beacon {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .gst-hairline-card,
+  .gst-btn-snap {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "id": "TN-BRAND-043",
+  "slug": "y2k-chrome",
+  "name": {
+    "zh": "Y2K 酸性铬金",
+    "en": "Y2K Chrome & Acid"
+  },
+  "tagline": {
+    "zh": "千禧液态银铬渐变、全息虹彩箔、酸性荧光绿与锐利几何星芒轨道美学。",
+    "en": "Millennium metallic avant-garde: multi-stop liquid chrome, iridescent holo foil, acid lime & hyper-pink accents, and sharp SVG starburst emblems."
+  },
+  "kind": "movement",
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "多段液态银铬渐变（#ffffff → #b4c0d0 → #2e3746 → #e2e8f0）与全息虹彩箔（Iridescent Holographic Foil）双材质实时切换，呈现千禧年 CD / 金属胶囊的镜面折光",
+      "酸性荧光绿 #ccff00（严格配 #0b0c10 黑字，对比度 17.4:1）与超粉 #ff2e97 / #c8156e（配纯白或黑字满足 WCAG AA >= 4.5:1），覆盖黑曜石暗色 #0a0b0f 与拉丝银亮色 #eceef3",
+      "纯矢量锐利几何图标与千禧装饰原语：SVG 星芒 Starburst、倾斜轨道环 Orbital-Ring、序列条形码 Barcode 与铬金胶囊徽章",
+      "宽幅几何展示字体（Syne / Space Grotesk + Noto Sans SC，零宋体降级）配 180ms 极速金属扫光动效与机械折光按压反馈"
+    ],
+    "en": [
+      "Dual-material metallic craft: multi-stop Liquid Silver Chrome (#ffffff -> #b4c0d0 -> #2e3746 -> #e2e8f0) and Iridescent Holographic Foil with live surface switching",
+      "High-voltage Acid Lime #ccff00 (always paired with #0b0c10 obsidian ink, 17.4:1 AAA) and Hyper Pink #ff2e97 / #c8156e (AA-calibrated >= 4.5:1) across #0a0b0f Obsidian Dark and #eceef3 Brushed-Silver Light",
+      "Sharp clean-room geometric SVG emblems: 8-point Starbursts, tilted Orbital Rings, deterministic serial Barcodes, and beveled Liquid Chrome Pills",
+      "Wide geometric display typography (Syne / Space Grotesk + Noto Sans SC, zero Songti fallback) with crisp 180ms metallic shimmer sweep motion"
+    ]
+  },
+  "swatches": [
+    { "label": "Obsidian Dark", "hex": "#0a0b0f" },
+    { "label": "Acid Lime", "hex": "#ccff00" },
+    { "label": "Hyper Pink", "hex": "#ff2e97" },
+    { "label": "Hyper Pink AA", "hex": "#c8156e" },
+    { "label": "Liquid Chrome Mid", "hex": "#b4c0d0" },
+    { "label": "Brushed Silver", "hex": "#eceef3" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (2px crisp geometric outlines) paired with bespoke clean-room Y2K geometric SVG marks (Starburst, Orbital Ring, Barcode, Chrome Disc)",
+    "strokeWidth": 2,
+    "cornerStyle": "Sharp geometric technical caps and angular facets echoing brushed aluminum hardware and millennium vinyl sleeves",
+    "sizeScale": "14px (xs technical tag & ticker) / 16px (sm button & chrome pill) / 20px (md panel emblem) / 24px (lg studio & hero glyph)",
+    "activeTreatment": "Selected controls snap to high-contrast Acid Lime (#ccff00 with #0b0c10 ink) or Liquid Chrome bevel highlight with crisp metallic border",
+    "spotIllustration": "Clean-room procedural holographic CD/MiniDisc platter, multi-stop chrome starburst badges, tilted orbital emblems, and vector barcode strips — zero trademarked fashion or hardware logos",
+    "rationale": "Y2K Chrome & Acid merges industrial-futurist precision with rave-era graphic typography: sharp geometric icons and custom vector badges anchor dense technical readouts against liquid metallic sheen."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "180ms 极速金属扫光 · 干脆工业按压 · 光碟恒速微旋",
+      "en": "Snappy 180ms metallic shimmer sweeps, crisp tactile switch snaps, and steady holographic disc rotation"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.3, 1) (--y2k-ease-metal) + cubic-bezier(0.16, 1, 0.3, 1) (--y2k-ease-snap)",
+    "springPhysics": "Zero mushy bounce: tight industrial snap with 1px micro-press translation and instantaneous specular sheen flash across metallic pills",
+    "durationScale": "140ms tactile button snap · 180ms metallic shimmer sweep · 280ms material foil swap · 9000ms holographic disc orbit",
+    "restraintRule": "Trigger metallic shimmer sweeps on explicit focus, hover, or calibration replay; keep ticker ribbons contained inside overflow-hidden rails and pause all ambient rotation under prefers-reduced-motion."
+  },
+  "attribution": {
+    "inspiredBy": "1998–2003 Y2K Futurism, Cyber-Chrome industrial design, Tokyo & London electronic label sleeves, and contemporary Acid Graphics revival",
+    "referenceUrls": [
+      "https://aesthetics.fandom.com/wiki/Y2K",
+      "https://fonts.google.com/specimen/Syne",
+      "https://fonts.google.com/specimen/Space+Grotesk"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study interpreting Y2K Liquid Chrome, Iridescent Holographic Foil, and Acid Graphics for WCAG-compliant modern web interfaces. Zero proprietary fashion, music label, console, or hardware trademarks are included.",
+    "fontStrategy": [
+      {
+        "reference": "Wide Millennium Display (Syne / Eurostile Spirit)",
+        "implementation": "\"Syne\", \"Space Grotesk\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Wide architectural letterforms and expressive ink traps capture 2000s avant-garde sleeve headlines while keeping Simplified Chinese crisp and modern without Songti fallback."
+      },
+      {
+        "reference": "Neo-Technical UI Sans (Space Grotesk)",
+        "implementation": "\"Space Grotesk\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+        "rationale": "Geometric proportions with crisp technical terminals maintain clean legibility on obsidian chrome panels and brushed-silver cards."
+      },
+      {
+        "reference": "Catalog & Barcode Monospace (JetBrains Mono)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Delivers razor-sharp serial codes, BPM telemetry, catalog numbers, and specular angle parameters."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "千禧铬金发售",
+        "en": "Chrome Drop Hero"
+      },
+      "summary": {
+        "zh": "千禧音像与先锋胶囊发售展台：可旋转全息铬金光碟、酸性荧光滚动条与 Chrome/Holo 双材质切换。",
+        "en": "Millennium sound & fashion drop hero featuring an interactive holographic chrome disc, acid ticker, and live Chrome/Holo toggle."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "胶囊库存工坊",
+        "en": "Drop Studio"
+      },
+      "summary": {
+        "zh": "数字胶囊与限量发售后备工作台：实时 Chrome 与全息箔材质切换、SKU 金属规格检视与配额分配。",
+        "en": "Digital capsule & drop inventory studio with live Chrome vs Holographic Foil switching and SKU allocation controls."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "电音厂牌志",
+        "en": "Label Tracklist Zine"
+      },
+      "summary": {
+        "zh": "独立电子厂牌合辑曲目单、液态金属波形播放条、千禧内页折页志与乐迷留言墙。",
+        "en": "Electronic label tracklist player, acid-lime active selection, liner notes zine chapters, and rave shoutbox."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "VIP 通行证设置",
+        "en": "Cyber-Pass & Foil"
+      },
+      "summary": {
+        "zh": "VIP 千禧条形码通行证核验面板，配合全息箔折光角度、铬金反差与动效锁定校准控制台。",
+        "en": "VIP cyber-pass barcode authentication paired with interactive foil angle, chrome contrast, and shimmer calibration settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "铬金原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "液态铬金 vs 全息箔材质色板、星芒/轨道/条码 SVG 徽章库、酸性对比度检验器与 180ms 金属扫光实验室。",
+        "en": "Chrome vs Holographic Foil swatch lab, Starburst/Orbital/Barcode SVG kit, Acid contrast checker, and 180ms shimmer motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

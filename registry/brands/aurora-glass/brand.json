@@ -1,0 +1,150 @@
+{
+  "id": "TN-BRAND-044",
+  "slug": "aurora-glass",
+  "name": {
+    "zh": "极光毛玻璃",
+    "en": "Aurora Glassmorphism"
+  },
+  "tagline": {
+    "zh": "柔焦极光流动光带、22px 轻盈磨砂玻璃面板、1px 顶部微光描边与三态极光心境切换。",
+    "en": "Soft luminous ambient aurora ribbons beneath ultra-airy 22px frosted glass panels, 1px top-edge rims, and live Boreal/Cosmic/Dawn moods."
+  },
+  "kind": "movement",
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "慢速漂移柔焦极光光带（blur(64px) 环境光球，融合极光紫 #7c3aed、冰川青 #06b6d4、霞光玫红 #ec4899 与深靛蓝 #4f46e5），严格限定于背景层不遮挡文字",
+      "轻盈通透磨砂面板：backdrop-filter: blur(22px) saturate(145%) 配 1px 顶部微光高光棱边（Top-Edge Luminous Rim），与物理液态透镜和湿润水光凝胶清晰区分",
+      "实时极光心境切换器（冰川青 Boreal Teal / 宇宙紫 Cosmic Violet / 晨霞玫 Dawn Rose）与 8–32px 实时模糊景深调控",
+      "双极高可读架构：夜幕极光暗色（#070a18 + 冰白字色）与柔雾浅霜亮色（#f2f5ff / #ffffff + 柔和粉彩极光光晕与 #111827 深墨字色，全场景 >= 4.5:1 AA）"
+    ],
+    "en": [
+      "Slow-drifting soft blurred aurora ribbons (blur(64px) ambient orbs in Violet #7c3aed, Teal #06b6d4, Rose #ec4899, and Indigo #4f46e5) strictly anchored behind frosted surfaces",
+      "Ultra-airy frosted translucent panels with backdrop-filter: blur(22px) saturate(145%) and whisper-thin 1px luminous top-edge rim lighting — distinct from physical refraction lenses or wet gel buttons",
+      "Live Aurora Mood Switcher (Boreal Teal, Cosmic Violet, Dawn Rose) and interactive 8–32px frosted blur-depth and glass-opacity controls",
+      "Accessible dual polarity: luminous Midnight Aurora Dark (#070a18) and airy Light Frost (#f2f5ff / #ffffff with pastel aurora bloom and crisp #111827 ink, >= 4.5:1 AA throughout)"
+    ]
+  },
+  "swatches": [
+    { "label": "Midnight Zenith", "hex": "#070a18" },
+    { "label": "Aurora Violet", "hex": "#7c3aed" },
+    { "label": "Boreal Teal", "hex": "#06b6d4" },
+    { "label": "Dawn Rose", "hex": "#ec4899" },
+    { "label": "Cosmic Indigo", "hex": "#4f46e5" },
+    { "label": "Light Frost Canvas", "hex": "#f2f5ff" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react rendered at refined 1.5px ethereal strokeWeight inside subtle frosted circular glass wells",
+    "strokeWidth": 1.5,
+    "cornerStyle": "Smooth airy rounded stroke terminals matching translucent frosted geometry without heavy dark outlines",
+    "sizeScale": "14px (xs pill & inline metadata) / 16px (sm toolbar & button) / 18px (md card header & nav) / 22px (lg frosted icon tile)",
+    "activeTreatment": "Active controls adopt the selected Aurora Mood luminous gradient (calibrated >= 5.3:1 with white ink) and a soft ambient outer halo",
+    "spotIllustration": "Clean-room layered ambient blur ribbons, frosted glass depth cards, and luminous vector telemetry rings — zero proprietary spatial OS or cloud logos",
+    "rationale": "1.5px ethereal outlines preserve the weightless, atmospheric stillness of Aurora Glassmorphism while staying crisp over both Midnight Dark and Light Frost panels."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "极光慢速漂移 · 柔焦呼吸光晕 · 轻盈无重力浮升",
+      "en": "Weightless aurora ribbon drift, serene blur transitions, and gentle frosted card lift"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--aur-ease-drift) + cubic-bezier(0.16, 1, 0.3, 1) (--aur-ease-glass)",
+    "springPhysics": "Soft zero-overshoot deceleration: gentle -1.5px hover float and smooth 280ms frosted rim brightening with no sharp mechanical snap",
+    "durationScale": "200ms frosted hover lift · 320ms mood & blur transition · 12000ms slow ambient aurora ribbon drift",
+    "restraintRule": "Keep drifting aurora ribbons ultra-slow, deeply blurred (64px), and strictly behind frosted panels; provide an explicit Pause Drift accessibility switch alongside prefers-reduced-motion."
+  },
+  "attribution": {
+    "inspiredBy": "Contemporary Aurora UI, Ambient Mesh Gradients, and Frosted Glassmorphism across modern AI workspaces and calm cloud interfaces",
+    "referenceUrls": [
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+      "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+      "https://fonts.google.com/specimen/Inter"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring ambient mesh aurora ribbons and accessible frosted glassmorphism across Dark Night and Light Frost modes. Zero proprietary OS icons, wallpapers, or trademarks are included.",
+    "fontStrategy": [
+      {
+        "reference": "Airy Geometric Display (Plus Jakarta Sans)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Smooth open geometry conveys atmospheric modernity and spatial clarity across Latin and Simplified Chinese with zero Songti fallback."
+      },
+      {
+        "reference": "Optical Glass UI Sans (Inter)",
+        "implementation": "\"Inter\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+        "rationale": "Tall x-height and crisp counters maximize legibility over translucent 22px frosted glass in both Midnight Dark and Light Frost modes."
+      },
+      {
+        "reference": "Ambient Telemetry Mono (JetBrains Mono)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Provides calm tabular alignment for blur-radius pixels, glass opacity readouts, and cloud latency metrics."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "极光空间云",
+        "en": "Spatial Cloud Hero"
+      },
+      "summary": {
+        "zh": "极光透景 AI 与空间云展台：内置冰川青/宇宙紫/晨霞玫三态极光切换与实时模糊景深控制。",
+        "en": "Luminous AI & spatial cloud hero featuring live Aurora Mood switching and interactive frosted blur-depth controls."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "极光分析工作台",
+        "en": "Aurora Analytics"
+      },
+      "summary": {
+        "zh": "多卡片磨砂毛玻璃分析仪表盘：时间范围切换、柔光极光波段图表与专注流进度卡片。",
+        "en": "Multi-card frosted aurora analytics workspace with timeframe filters, luminous wave chart, and ambient focus streams."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "静谧极光对话",
+        "en": "Serene Glass AI"
+      },
+      "summary": {
+        "zh": "静谧毛玻璃 AI 知识流与实时对话面板：磨砂主题侧栏、引用徽章与流畅上下文回复体验。",
+        "en": "Serene AI assistant and knowledge stream resting on 22px frosted glass with interactive topics and live reply composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "悬浮登录与光学",
+        "en": "Sign-In & Optics"
+      },
+      "summary": {
+        "zh": "极光悬浮磨砂登录卡片，搭配实时模糊半径、高磨砂无障碍开关与漂移动效暂停控制台。",
+        "en": "Floating frosted sign-in card paired with live blur-depth, reduce-transparency accessibility, and drift-pause controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "极光原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "8–32px 实时模糊与透明度极光实验室、三阶微光描边层级、1.5px 轻盈图标集与漂移动效实验室。",
+        "en": "Interactive 8–32px blur, glass opacity & aurora mood lab, luminous border ladder, 1.5px ethereal icons, and drift motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

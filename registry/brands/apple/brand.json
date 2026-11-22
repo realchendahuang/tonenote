@@ -1,0 +1,151 @@
+{
+  "id": "TN-BRAND-003",
+  "slug": "apple",
+  "name": {
+    "zh": "Apple",
+    "en": "Apple"
+  },
+  "tagline": {
+    "zh": "官网展示、App Store Web 秩序与物理液态玻璃。",
+    "en": "Apple.com showcase, App Store Web craft, and physical Liquid Glass."
+  },
+  "kind": "brand",
+  "category": "os-spatial-glass",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "三栖官方寄存器：apple.com 44px 导航与扁平 #0071e3 胶囊、apps.apple.com 260px 极简侧栏与双列榜单、HIG 液态玻璃控制浮层",
+      "真实物理 Liquid Glass 引擎：基于斯涅尔折射定律（Snell's Law）动态生成超椭圆位移贴图（SVG feDisplacementMap + 可选 RGB 色散），Safari/Firefox 自动降级为官方多层 backdrop-filter",
+      "apps.apple.com 实测视觉语法：260px 侧栏 + 实心 System Blue 图标 + 淡灰选中胶囊、卡片底部 .protection-layer 模糊保护层与淡蓝灰/磨砂「查看」胶囊",
+      "1.75px SF Symbols 描边切实心语义、10 色自适应系统色板、以及实测 apple.com / App Store / SwiftUI 18 点液态弹簧动效"
+    ],
+    "en": [
+      "Tri-register architecture: apple.com 44px showcase, apps.apple.com 260px sidebar & Today shelves, and HIG Liquid Glass floating controls",
+      "Real Snell's Law Liquid Glass engine: procedural squircle SVG feDisplacementMap refraction + optional RGB dispersion in Chromium with seamless multi-layer CSS backdrop-filter fallback",
+      "Live-measured apps.apple.com craft: #151515/#282828/#2b2b2b dark tones, solid blue sidebar symbols, neutral selected pill, .protection-layer card blur, and tinted/translucent Get pills",
+      "1.75px SF Symbols outline-to-filled semantics, 10-hue adaptive system palette, and measured apple.com / App Store / 18-pt SwiftUI spring motion"
+    ]
+  },
+  "swatches": [
+    { "label": "Canvas White", "hex": "#ffffff" },
+    { "label": "Sidebar Gray", "hex": "#f5f5f7" },
+    { "label": "Deep Ink", "hex": "#1d1d1f" },
+    { "label": "System Blue", "hex": "#0071e3" },
+    { "label": "App Store Dark", "hex": "#151515" },
+    { "label": "Shelf Dark", "hex": "#2b2b2b" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (SF Symbols optical weight-matched outline-to-filled semantics)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "continuous round strokeLinecap & strokeLinejoin matched to SF Pro Medium",
+    "sizeScale": "14px (xs nav/meta · 1.9px) / 16px (sm toolbar · 1.75px) / 18px (md sidebar/dock · 1.75px) / 22px (lg control tile · 1.6px)",
+    "activeTreatment": "App Store Web sidebars use solid System Blue symbols alongside a subtle neutral pill fill (rgba(0,0,0,0.05) light / rgba(235,235,245,0.1) dark); tab docks swap inactive outline to filled active state",
+    "spotIllustration": "Clean-room concentric squircle app & OS tiles (AppleSquircleGlyph) pairing calibrated system gradients with crisp inner geometry (zero Apple logos or trademarked app icons)",
+    "rationale": "Grounded directly in apps.apple.com and Apple HIG: crisp 1.75px outlines paired with solid filled symbols for instant spatial clarity over both solid shelves and Liquid Glass surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "官网柔缓减速 · App Store 利落触发 · 液态物理弹簧",
+      "en": "Apple.com smooth deceleration, snappy App Store triggers, and SwiftUI liquid springs"
+    },
+    "primaryCurve": "cubic-bezier(0.28, 0.11, 0.32, 1) (--apple-ease-standard · live apple.com) + cubic-bezier(0.04, 0.04, 0.12, 0.96) (apps.apple.com)",
+    "springPhysics": "18-point CSS linear() SwiftUI fluid spring (420ms, ~5% damped settle) + transient droplet press stretch scale(1.24, 1.08)",
+    "durationScale": "140ms get-button · 180ms app-store snap · 240ms globalnav · 420ms liquid spring · 520ms sheet reveal",
+    "restraintRule": "Keep App Store shelves and Bento cards crisp and stationary; reserve Snell's Law lensing and fluid springs strictly for floating glass chrome, segmented pills, and transient active controls."
+  },
+  "attribution": {
+    "inspiredBy": "Apple Human Interface Guidelines (Liquid Glass, Materials, SF Symbols), Apple.com, and App Store Web (apps.apple.com)",
+    "referenceUrls": [
+      "https://apps.apple.com/cn/iphone/today",
+      "https://developer.apple.com/design/human-interface-guidelines/materials",
+      "https://www.apple.com/",
+      "https://www.apple.com/os/ios/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of apps.apple.com (538 measured CSS variables), apple.com, apple.com/os/ios/, and Apple HIG. Physical Liquid Glass refraction uses a clean-room Snell's Law SVG feDisplacementMap generator with seamless CSS backdrop-filter fallback. Zero proprietary Apple logos or trademarked app icons are included.",
+    "fontStrategy": [
+      {
+        "reference": "SF Pro Display",
+        "implementation": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
+        "rationale": "Renders native SF Pro Display on Apple devices while falling back cleanly to Plus Jakarta Sans + Noto Sans SC cross-platform."
+      },
+      {
+        "reference": "SF Pro Text",
+        "implementation": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
+        "rationale": "Matches apps.apple.com dense 13–14px UI hierarchy and apple.com 17px prose across Latin and CJK."
+      },
+      {
+        "reference": "SF Mono",
+        "implementation": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+        "rationale": "Clean tabular monospaced figures, timestamps, and optical parameter readouts."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "apple.com 44px 导航、OS 胶囊与斯涅尔定律可拖拽真折射透镜。",
+        "en": "44px global bar, OS pill nav, and draggable Snell's Law refraction lens."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "应用商店",
+        "en": "App Store"
+      },
+      "summary": {
+        "zh": "实测 apps.apple.com 260px 侧栏、Today 编辑大图保护层与双列榜单。",
+        "en": "Live-measured apps.apple.com 260px sidebar, Today protection-blur cards, and ranked shelves."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "媒体",
+        "en": "Media"
+      },
+      "summary": {
+        "zh": "Clear 液态玻璃控制中心、多曲目播放器与 35% 日光压暗。",
+        "en": "Clear Liquid Glass Control Center, multi-track player, and 35% scrim."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "设置",
+        "en": "Settings"
+      },
+      "summary": {
+        "zh": "分组列表、实时辅助光学联动开关与悬浮玻璃登录面板。",
+        "en": "Grouped lists, live accessibility optical toggles, and floating glass sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "斯涅尔物理液态玻璃实验室、App Store 按钮、SF 图标与液态弹簧赛道。",
+        "en": "Snell's Law Liquid Glass Lab, App Store controls, SF Iconography, and Fluid Motion Lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

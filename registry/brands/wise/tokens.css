@@ -1,0 +1,250 @@
+/* ==========================================================================
+ * Wise (TN-BRAND-037) — Borderless Fintech Design Tokens
+ * Bright Lime (#9fe870) + Deep Forest Green (#163300) at 11.5:1 contrast.
+ * Crisp Light (#ffffff / #f2f5f7) & Rich Forest Dark (#0d1807 / #14230c).
+ * Grounded in live inspection of wise.design & wise.com.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Surfaces & Borderless Canvases (Light Mode) */
+  --wis-bg: #ffffff;
+  --wis-bg-canvas: #f2f5f7;
+  --wis-bg-card: #ffffff;
+  --wis-bg-subtle: #e9eeea;
+  --wis-bg-hover: rgba(22, 51, 0, 0.06);
+  --wis-bg-neutral: rgba(22, 51, 0, 0.08);
+  --wis-bg-lime-soft: #e2f6d5;
+
+  /* 2. Signature Brand Polarity (Live wise.com measured) */
+  --wis-lime: #9fe870;
+  --wis-lime-hover: #80e142;
+  --wis-lime-active: #65cf21;
+  --wis-forest: #163300;
+  --wis-forest-hover: #214804;
+  --wis-forest-deep: #0e2200;
+
+  /* Strict Accessible Pairings (NEVER white-on-lime) */
+  --wis-ink-on-lime: #163300;
+  --wis-ink-on-forest: #9fe870;
+  --wis-ink-on-forest-body: #eef7e8;
+
+  /* 3. Content Ink Hierarchy (Live wise.com --color-content-*) */
+  --wis-ink: #0e0f0c;
+  --wis-ink-forest: #163300;
+  --wis-ink-secondary: #454745;
+  --wis-ink-muted: #595d58;
+
+  /* 4. Borders & Structural Hairlines */
+  --wis-border: rgba(14, 15, 12, 0.12);
+  --wis-border-strong: rgba(22, 51, 0, 0.28);
+  --wis-border-focus: #163300;
+
+  /* 5. Semantic Financial Accents (Calibrated >= 4.5:1 AA on Light) */
+  --wis-positive: #2ead4b;
+  --wis-positive-soft: #e2f6d5;
+  --wis-positive-ink: #006d13;
+
+  --wis-warning: #df8700;
+  --wis-warning-soft: #fff3d6;
+  --wis-warning-ink: #7c4f00;
+
+  --wis-negative: #e74848;
+  --wis-negative-soft: #fdecec;
+  --wis-negative-ink: #b31b1b;
+
+  --wis-info: #0097c7;
+  --wis-info-soft: #e4f6fc;
+  --wis-info-ink: #006485;
+
+  /* 6. Typography Stacks (Modern CJK Sans Parity) */
+  --wis-font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --wis-font-sans: "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --wis-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Measured wise.com Radii & Flat-Edge Shadows */
+  --wis-radius-sm: 10px;
+  --wis-radius-md: 16px;
+  --wis-radius-lg: 24px;
+  --wis-radius-xl: 32px;
+  --wis-radius-pill: 9999px;
+
+  --wis-shadow-card: 0 2px 10px rgba(14, 15, 12, 0.05),
+    0 1px 2px rgba(22, 51, 0, 0.06);
+  --wis-shadow-elevated: 0 12px 32px -8px rgba(22, 51, 0, 0.14),
+    0 2px 8px rgba(14, 15, 12, 0.06);
+  --wis-shadow-focus: 0 0 0 3px rgba(159, 232, 112, 0.55);
+
+  /* 8. Live-Measured wise.com Motion Curves */
+  --wis-dur-snap: 150ms;
+  --wis-dur-swap: 240ms;
+  --wis-dur-ring: 300ms;
+  --wis-dur-nav: 350ms;
+  --wis-dur-step: 420ms;
+
+  --wis-ease-brand: cubic-bezier(0.8, 0.05, 0.2, 0.95);
+  --wis-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --wis-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Rich Forest Dark Mode (#0d1807 canvas / #14230c elevated card) */
+  --wis-bg: #0d1807;
+  --wis-bg-canvas: #0d1807;
+  --wis-bg-card: #14230c;
+  --wis-bg-subtle: #1c3111;
+  --wis-bg-hover: rgba(159, 232, 112, 0.1);
+  --wis-bg-neutral: rgba(159, 232, 112, 0.12);
+  --wis-bg-lime-soft: rgba(159, 232, 112, 0.15);
+
+  /* Bright Lime stays electric; Deep Forest text remains 11.5:1 on Lime */
+  --wis-lime: #9fe870;
+  --wis-lime-hover: #b2ef8a;
+  --wis-lime-active: #80e142;
+  --wis-forest: #1d3a0a;
+  --wis-forest-hover: #274c0f;
+  --wis-forest-deep: #0a1405;
+
+  --wis-ink-on-lime: #163300;
+  --wis-ink-on-forest: #9fe870;
+  --wis-ink-on-forest-body: #eef7e8;
+
+  --wis-ink: #f2f7ee;
+  --wis-ink-forest: #9fe870;
+  --wis-ink-secondary: #c8d8c0;
+  --wis-ink-muted: #9eb594;
+
+  --wis-border: rgba(159, 232, 112, 0.18);
+  --wis-border-strong: rgba(159, 232, 112, 0.36);
+  --wis-border-focus: #9fe870;
+
+  --wis-positive: #4cd468;
+  --wis-positive-soft: rgba(76, 212, 104, 0.16);
+  --wis-positive-ink: #88f09d;
+
+  --wis-warning: #f5aa2b;
+  --wis-warning-soft: rgba(245, 170, 43, 0.18);
+  --wis-warning-ink: #ffd170;
+
+  --wis-negative: #f26868;
+  --wis-negative-soft: rgba(242, 104, 104, 0.18);
+  --wis-negative-ink: #ff9c9c;
+
+  --wis-info: #38c0f0;
+  --wis-info-soft: rgba(56, 192, 240, 0.18);
+  --wis-info-ink: #8ce1ff;
+
+  --wis-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(159, 232, 112, 0.12);
+  --wis-shadow-elevated: 0 18px 36px -10px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(159, 232, 112, 0.18);
+  --wis-shadow-focus: 0 0 0 3px rgba(159, 232, 112, 0.42);
+}
+
+/* ==========================================================================
+ * 9. Wise Interactive Utilities & Motion Primitives
+ * ========================================================================== */
+.wis-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.wis-display-upper {
+  font-family: var(--wis-font-display);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.wis-pill-motion {
+  transition:
+    background-color var(--wis-dur-snap) var(--wis-ease-io),
+    color var(--wis-dur-snap) var(--wis-ease-io),
+    border-color var(--wis-dur-nav) var(--wis-ease-brand),
+    transform var(--wis-dur-snap) var(--wis-ease-snap),
+    box-shadow var(--wis-dur-ring) var(--wis-ease-io);
+}
+
+.wis-pill-motion:hover:not(:disabled) {
+  transform: scale(1.018);
+}
+
+.wis-pill-motion:active:not(:disabled) {
+  transform: scale(0.982);
+}
+
+.wis-nav-glide {
+  transition:
+    color var(--wis-dur-nav) var(--wis-ease-brand),
+    background-color var(--wis-dur-nav) var(--wis-ease-brand),
+    border-color var(--wis-dur-nav) var(--wis-ease-brand);
+}
+
+.wis-input-ring {
+  transition:
+    box-shadow var(--wis-dur-ring) var(--wis-ease-io),
+    border-color var(--wis-dur-ring) var(--wis-ease-io),
+    background-color var(--wis-dur-snap) var(--wis-ease-io);
+}
+
+.wis-input-ring:focus-within {
+  border-color: var(--wis-border-focus);
+  box-shadow: var(--wis-shadow-focus);
+}
+
+.wis-swap-spin {
+  transition: transform var(--wis-dur-swap) var(--wis-ease-snap);
+}
+
+@keyframes wis-step-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wis-step-in {
+  animation: wis-step-in var(--wis-dur-step) var(--wis-ease-snap) both;
+}
+
+@keyframes wis-rate-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.wis-rate-pulse {
+  animation: wis-rate-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wis-pill-motion,
+  .wis-nav-glide,
+  .wis-input-ring,
+  .wis-swap-spin {
+    transition-duration: 0.01ms !important;
+  }
+  .wis-pill-motion:hover:not(:disabled),
+  .wis-pill-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .wis-step-in,
+  .wis-rate-pulse {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

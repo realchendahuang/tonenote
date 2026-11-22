@@ -1,0 +1,151 @@
+{
+  "id": "TN-BRAND-004",
+  "slug": "material-3",
+  "kind": "brand",
+  "name": {
+    "zh": "Google Material 3",
+    "en": "Google Material 3"
+  },
+  "tagline": {
+    "zh": "HCT 动态色调阶梯、有机形变几何与弹簧物理动效。",
+    "en": "HCT tonal elevation, organic shape morphing, and Expressive spring physics."
+  },
+  "category": "os-spatial-glass",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "五级 HCT 色调表面阶梯（Lowest / Low / Default / High / Highest）：用柔和色调差替代厚重阴影，并支持 4 组动态种子色实时派生全界面容器",
+      "M3 Expressive 有机几何与活体形变：胶囊、超椭圆、四叶草、八瓣饼干与十二瓣花朵 SVG 容器，交互按压即触发圆角与轮廓弹性形变",
+      "真实阻尼弹簧物理引擎：基于阻尼比与刚度求解的 CSS linear() 弹簧，严格区分可过冲的 Spatial 空间弹簧与零过冲的 Effects 效果弹簧",
+      "原生 Expressive 组件语法：带旋转展开的分裂按钮（Split Button）、悬浮胶囊工具栏（Floating Toolbar）、可绽放 FAB 菜单与 52×32 变径开关"
+    ],
+    "en": [
+      "5-tier HCT Tonal Surface Elevation (Lowest to Highest): layered tonal contrast replaces heavy shadows, powered by a live 4-seed Dynamic Color engine",
+      "M3 Expressive organic geometry & live shape morphing: pill, squircle, 4-leaf clover, 8-scallop cookie, and 12-petal flower containers with corner morphing on press",
+      "Physics-solved spring motion: mathematically derived CSS linear() springs separating bouncy Expressive Spatial tokens from critically damped zero-overshoot Effects tokens",
+      "Authentic Expressive component craft: Split Buttons, Floating Pill Toolbars, blooming FAB Menus, Navigation Rail active pills, and 52×32 growing-thumb switches"
+    ]
+  },
+  "swatches": [
+    { "label": "Baseline Violet", "hex": "#6750a4" },
+    { "label": "Primary Container", "hex": "#eaddff" },
+    { "label": "Surface Canvas", "hex": "#fef7ff" },
+    { "label": "Container High", "hex": "#ece6f0" },
+    { "label": "Tertiary Rose", "hex": "#7d5260" },
+    { "label": "Dark Surface", "hex": "#141218" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to Material Symbols Rounded optical weight & proportions)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "friendly rounded strokeLinecap & strokeLinejoin matching Material Symbols Rounded (opsz 24, wght 400–500)",
+    "sizeScale": "16px (xs chips/meta · 1.85px) / 18px (sm buttons · 1.8px) / 20px (md rail/toolbar · 1.75px) / 24px (lg FAB & hero · 1.65px)",
+    "activeTreatment": "Navigation Rail & Bar place active icons inside a 56×32px rounded-full secondary-container pill with high-contrast on-secondary-container ink and bold stroke emphasis",
+    "spotIllustration": "Clean-room M3 Expressive organic shape medallions (4-leaf clover, 8-scallop cookie, 12-petal flower, soft squircle) paired with primary/secondary/tertiary tonal containers (zero Google logos)",
+    "rationale": "Grounded in m3.material.io and Material Symbols Rounded: warm, approachable 1.75px rounded geometry that harmonizes with generous 24–28px surface radii and pill controls."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "富有弹性的空间弹簧 · 零过冲色彩过渡 · 交互驱动形变",
+      "en": "Playful Spatial springs, zero-overshoot Effects transitions, and gesture-responsive morphs"
+    },
+    "primaryCurve": "linear() Expressive Fast Spatial (ζ=0.6, k=800 · 380ms) + m3.material.io web curve cubic-bezier(0.42, 1.67, 0.21, 0.90)",
+    "springPhysics": "Damped harmonic oscillator CSS linear() tokens: Expressive Spatial (ζ=0.6 k=800 fast / ζ=0.8 k=380 default) vs Standard Spatial (ζ=0.9 k=1400) vs Effects (ζ=1.0 k=3800, 0% overshoot)",
+    "durationScale": "150ms effects-fast · 200ms effects-default · 320ms standard-spatial · 380ms expressive-fast · 500ms expressive-default",
+    "restraintRule": "Reserve bouncy Expressive Spatial springs (ζ=0.6–0.8) strictly for physical motion (shape morphs, FAB menus, rail pills, floating toolbars); keep color and opacity transitions strictly on zero-overshoot Effects springs."
+  },
+  "attribution": {
+    "inspiredBy": "Google Material Design 3 (M3) & Material 3 Expressive (m3.material.io)",
+    "referenceUrls": [
+      "https://m3.material.io/",
+      "https://m3.material.io/styles/color/roles",
+      "https://m3.material.io/styles/motion/overview/specs",
+      "https://m3.material.io/styles/shape/overview-principles"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study grounded in live inspection of m3.material.io and Material 3 Expressive specifications (HCT tonal surface containers, spring physics specs, and organic shape system). Uses open-source fonts (Plus Jakarta Sans, Roboto Flex, Noto Sans SC, JetBrains Mono) and clean-room geometric marks with zero proprietary Google brand logos or copyrighted assets.",
+    "fontStrategy": [
+      {
+        "reference": "Google Sans Display",
+        "implementation": "\"Plus Jakarta Sans\", \"Roboto Flex\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Captures Google Sans's warm geometric circular bowls and expressive variable display presence with open-source licensing and crisp CJK sans fallback (zero Songti)."
+      },
+      {
+        "reference": "Google Sans Text / Roboto Flex",
+        "implementation": "\"Roboto Flex\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Provides native Google open-source variable-axis optical sizing for dense M3 UI labels, chips, and readable body copy across Latin and CJK."
+      },
+      {
+        "reference": "Google Sans Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Crisp tabular monospace for HCT hex codes, spring physics readouts, and token specifications."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "官网展示",
+        "en": "Showcase"
+      },
+      "summary": {
+        "zh": "M3 Expressive 动态种子换肤首页、有机形变主视觉与五级色调 Bento 卡片。",
+        "en": "Live Dynamic Seed showcase hero, organic morphing artwork, and tonal Bento cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "工作台",
+        "en": "Workspace"
+      },
+      "summary": {
+        "zh": "80px 导航轨、可绽放 FAB 菜单、双栏色调列表与悬浮胶囊工具栏。",
+        "en": "80px Navigation Rail, blooming FAB menu, two-pane tonal workspace, and Floating Toolbar."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "助手与媒体",
+        "en": "Assistant"
+      },
+      "summary": {
+        "zh": "形变头像智能助手、色调消息气泡、悬浮编辑栏与花瓣音频播放器。",
+        "en": "Morphing-shape assistant chat, tonal bubbles, floating toolbar, and scalloped audio card."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "个性化与登录",
+        "en": "Settings"
+      },
+      "summary": {
+        "zh": "动态种子色盘与弹簧模式联动设置、52×32 变径开关与圆角登录卡片。",
+        "en": "Live Dynamic Color & Motion Scheme settings, 52×32 M3 switches, and rounded sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "动态色阶梯、有机形状形变台、分裂按钮、图标规范与阻尼弹簧赛道。",
+        "en": "Dynamic Tonal Ladder, Organic Shape Morphing Lab, Split Buttons, Icons, and Spring Physics."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,145 @@
+{
+  "id": "TN-BRAND-023",
+  "slug": "frutiger-aero",
+  "name": {
+    "zh": "千禧水光 / Aero",
+    "en": "Frutiger Aero"
+  },
+  "tagline": {
+    "zh": "晴空蔚蓝与生态草绿、50% 弧形凝胶高光反射、斜向水光玻璃窗框与浮力水泡。",
+    "en": "2004–2013 optimistic aqua gloss: 50% curved specular gel sheen, diagonal Aero glass glare, caustic bounce light, and buoyant bubbles."
+  },
+  "kind": "movement",
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "千禧人文科技乐观色域：晴空蔚蓝 #00a8ff、水晶青 #22d3ee、嫩草绿 #34d399 与晴云白 #eef9ff（亮色深海海军蓝 #082f49 超清对比）；暗色切至深海生物荧光极光 #061a29 / #0c3148",
+      "标志性 50% 弧形镜面凝胶高光（Curved Specular Gel Sheen）：每枚按钮、胶囊与水光球体顶部均具赤道弧形白光反射（rgba(255,255,255,0.75) → 0.12）与底部内发光焦散折射光",
+      "半透明 Aero 玻璃窗框与斜向玻璃反光带（Diagonal Glass-Glare Streaks）、柔和蓝绿混合弥散投影及纯 CSS 虹彩浮力水泡",
+      "人文无衬线排版（Plus Jakarta Sans / Inter + Noto Sans SC）配水下浮力缓动动效，并支持 Gloss / Soft / Flat 三档光泽强度实时调节"
+    ],
+    "en": [
+      "Radiant 2000s humanist-tech palette: cerulean sky #00a8ff, crystal aqua #22d3ee, fresh meadow #34d399, and cloud white #eef9ff with crisp #082f49 deep navy ink (Dark Mode: bioluminescent ocean-aurora #061a29 / #0c3148)",
+      "Signature 50% Curved Specular Gel Sheen: every gel pill, button, and aqua orb pairs a bright equatorial white reflection arc (rgba(255,255,255,0.75) to 0.12) with an inner bottom caustic bounce glow",
+      "Translucent Aero glass window frames with diagonal glass-glare reflection streaks, soft emerald-blue drop shadows, and buoyant pure-CSS iridescent soap bubbles",
+      "Clean humanist sans typography (Plus Jakarta Sans / Inter + Noto Sans SC), buoyant water-suspension motion, and live Gloss Intensity switching"
+    ]
+  },
+  "swatches": [
+    { "label": "Cerulean Sky", "hex": "#00a8ff" },
+    { "label": "Crystal Aqua", "hex": "#22d3ee" },
+    { "label": "Fresh Meadow", "hex": "#34d399" },
+    { "label": "Cloud White", "hex": "#eef9ff" },
+    { "label": "Deep Navy Ink", "hex": "#082f49" },
+    { "label": "Ocean Aurora Dark", "hex": "#061a29" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "Clean-room glossy 3D orb containers (FrtGlossyOrb) wrapping crisp 2px rounded lucide-react symbols with subtle optical drop shadow",
+    "strokeWidth": 2,
+    "cornerStyle": "Generous round caps and joins echoing liquid droplets and tactile glass beads",
+    "sizeScale": "14px (xs pill/meta) / 16px (sm toolbar/badge) / 20px (md glossy orb glyph) / 24px (lg dock & hero orb)",
+    "activeTreatment": "Saturated aqua or emerald gel fill with bright 50% top specular arc, luminous bottom caustic bounce, and crisp white glyph with 0 1px 2px rgba(0,40,80,0.45) shadow",
+    "spotIllustration": "Clean-room translucent glossy orbs, pure CSS iridescent soap/water bubbles, and layered procedural eco-aquarium landscapes — zero proprietary Vista/OS/messenger logos",
+    "rationale": "Frutiger Aero merges human-friendly rounded clarity with physical water optics: glowing glass spheres encapsulate clean white iconography so actions feel joyful and immediately recognizable."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "水中浮力漂浮 · 凝胶弹性回弹 · 玻璃斜向流光",
+      "en": "Buoyant bubble suspension, glossy gel-pill rebound, and gentle diagonal glass glare"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--frt-ease-water) + cubic-bezier(0.34, 1.45, 0.64, 1) (--frt-ease-gel)",
+    "springPhysics": "Gentle fluid buoyancy: soft press compression scale(0.97) rebounding cleanly to scale(1.02) on hover without jagged oscillation",
+    "durationScale": "180ms gel pill press · 320ms glass panel focus · 680ms specular shimmer sweep · 7200ms buoyant bubble drift",
+    "restraintRule": "Keep floating bubbles slow, airy, and strictly behind readable glass chrome; never animate background glare directly across dense body text or gauges."
+  },
+  "attribution": {
+    "inspiredBy": "2004–2013 Frutiger Aero & Humanist Eco-Tech visual movement (Aqua gloss gel controls, translucent glass window chrome, sunlit botanical-aquarium optimism, and humanist sans typography)",
+    "referenceUrls": [
+      "https://aesthetics.fandom.com/wiki/Frutiger_Aero",
+      "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+      "https://en.wikipedia.org/wiki/Frutiger_Aero"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study interpreting the 2004–2013 Frutiger Aero visual movement (curved specular gel buttons, diagonal Aero glass glare, eco-aquatic optimism, and dark bioluminescent aurora mode) for accessible modern web interfaces. Zero proprietary OS logos, copyrighted desktop wallpapers, or trademarked app icons are included.",
+    "fontStrategy": [
+      {
+        "reference": "Humanist Geometric Display (Frutiger / Segoe Heritage)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Open humanist counters and smooth rounded geometry mirror 2000s humanist OS typography across Latin and Simplified Chinese with zero Songti fallback."
+      },
+      {
+        "reference": "Crisp Glass UI & Telemetry Sans",
+        "implementation": "\"Inter\", \"Noto Sans SC\", \"PingFang SC\", system-ui, sans-serif",
+        "rationale": "Ensures high optical clarity over translucent Aero glass panels and tabular numeral alignment on live eco-purity gauges."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "晴空水光 OS",
+        "en": "Sky & Water Hero"
+      },
+      "summary": {
+        "zh": "晴空水光玻璃操作系统展台、实时光泽强度切换（Full / Soft / Flat）与可交互悬浮气泡球。",
+        "en": "Sky & Water Glass OS showcase hero with live Gloss Intensity toggle and interactive floating bubble orbs."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "生态水景仪表盘",
+        "en": "Eco-Aquarium Hub"
+      },
+      "summary": {
+        "zh": "阳光生态智能家居与水族监测面板：水光凝胶控制砖、实时空气/水质纯度计与悬浮 Aero 停靠栏。",
+        "en": "Sunny Eco-Smart Home & Weather Aquarium dashboard with glossy gel tiles, live air/water purity gauges, and floating Aero dock."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "水光媒体与画廊",
+        "en": "Media Orb & Gallery"
+      },
+      "summary": {
+        "zh": "水光球体媒体播放器（带经典封面镜面倒影）与可筛选的晴空/活水/生态水光画廊。",
+        "en": "Glossy Media Orb Player with authentic 2000s cover mirror reflection paired with an Aqua Photo Gallery."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "Aero 向导与登录",
+        "en": "Wizard & Login"
+      },
+      "summary": {
+        "zh": "三步式 Aero 玻璃配置向导（透明度与水泡联动）与半透明水光用户球体登录面板。",
+        "en": "3-step Aero Glass Setup Wizard with live glass optics controls paired with a translucent user orb login panel."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "水光原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "实时凝胶高光与弧度实验室、Aero 玻璃对比扁平视效、水光球体图标集与浮力水泡动效实验室。",
+        "en": "Live Gel Sheen & Specular Curvature Lab, Aero Glass vs Flat comparison, Glossy Orb Icons, and Buoyant Bubble-Float motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

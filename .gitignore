@@ -4,11 +4,14 @@ node_modules/
 
 # Build & Framework outputs
 .next/
+.wrangler/
+.dev.vars
 out/
 dist/
 build/
 .turbo/
 .astro/
+packages/core/src/generated/
 
 # Environment & Local secrets
 .env

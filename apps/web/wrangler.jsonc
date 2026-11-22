@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tonenote",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-01",
+  "routes": [
+    {
+      "pattern": "tonenote.cherrybook.cc",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/packs/*",
+      "/api/*",
+      "/llms.txt",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/",
+      "/zh",
+      "/zh/*",
+      "/en",
+      "/en/*",
+      "/brands/*"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "id": "TN-BRAND-033",
+  "slug": "raycast",
+  "kind": "brand",
+  "name": {
+    "zh": "Raycast",
+    "en": "Raycast"
+  },
+  "tagline": {
+    "zh": "极速 macOS 命令启动器、深邃黑曜石珊瑚辉光与磨砂快捷键工艺。",
+    "en": "Obsidian macOS command launcher, Coral-Crimson ambient glow, and frosted keycap craft."
+  },
+  "category": "developer-tool",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "深邃黑曜石画布（#0a0a0d / #07080a）叠加标志性珊瑚绯红（#ff6363 / #e5484d）径向氛围光，搭配清晰通透的浅色磨砂模式",
+      "原生感悬浮启动器面板：backdrop-filter: blur(20px) saturate(160%) 磨砂玻璃与 1px solid rgba(255,255,255,0.12) 极细亮边",
+      "刀锋级物理键帽语法（⌘ ⇧ K / ↵ / ⌥ Space）与实测 raycast.com 金属微光主按钮（#e6e6e6 + 外环柔光）",
+      "完整键盘优先交互：实时模糊过滤命令列表、底部 ⌘K 操作面板浮层、扩展商店网格与 AI Quick-Ask 悬浮问答"
+    ],
+    "en": [
+      "Deep #0a0a0d obsidian canvas infused with signature Coral-Crimson (#ff6363 / #e5484d) ambient glow, paired with a crisp frosted Light Mode",
+      "Native macOS floating launcher glass: backdrop-filter: blur(20px) saturate(160%) framed by razor-crisp 1px rgba(255,255,255,0.12) borders",
+      "Razor-crisp sculpted keyboard shortcut keycaps (⌘ ⇧ K, ↵) and live-measured raycast.com #e6e6e6 luminous metal primary CTAs",
+      "Real keyboard-first launcher UX: fuzzy-filterable command list, interactive ⌘K Action Panel popover, Extension Store grid, and AI Quick-Ask overlay"
+    ]
+  },
+  "swatches": [
+    { "label": "Obsidian Canvas", "hex": "#0a0a0d" },
+    { "label": "Launcher Glass", "hex": "#17181d" },
+    { "label": "Coral Crimson", "hex": "#ff6363" },
+    { "label": "Deep Crimson", "hex": "#e5484d" },
+    { "label": "Metal CTA", "hex": "#e6e6e6" },
+    { "label": "Frosted Light", "hex": "#f5f5f8" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.65px macOS utility icons + clean-room squircle extension tiles)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "crisp macOS continuous round strokeLinecap with balanced 15–16px row framing",
+    "sizeScale": "13px (xs footer/kbd · 1.75px) / 15px (sm command rows · 1.65px) / 16px (md sidebar/header · 1.65px) / 20px (lg squircle extension tiles · 1.6px)",
+    "activeTreatment": "Selected command rows highlight with translucent rgba(255,255,255,0.11) fill and crisp #f5f5f7 foreground while extension icons sit inside calibrated 24px/36px macOS squircles",
+    "spotIllustration": "Clean-room geometric radiating prism mark (RaycastPrismMark) and gradient squircle extension tiles (RaycastAppIcon) with zero proprietary Raycast logos",
+    "rationale": "Grounded directly in raycast.com and macOS command launcher ergonomics: 1.65px uniform geometry stays razor-sharp against blurred dark obsidian glass and light frosted sheets."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "瞬时启动器唤起 · 80ms 选行切换 · 160ms ⌘K 浮层落位",
+      "en": "Instant launcher summon, 80ms row selection snap, and 160ms ⌘K popover settle"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.8, 0.2, 1) (--ray-ease-out · snappy macOS launcher deceleration)",
+    "springPhysics": "Ultra-tight critically damped deceleration without rubbery bounce: 80ms row highlight, 140ms action popover, 180ms launcher modal scale(0.985 → 1), and 100ms tactile keycap press",
+    "durationScale": "80ms row-snap · 100ms keycap-press · 140ms ⌘K-popover · 180ms launcher-open · 220ms ai-overlay",
+    "restraintRule": "Keep command search results and extension grids instantly scannable without stagger delays; reserve subtle scale and backdrop-blur motion strictly for the launcher frame and ⌘K Action Panel."
+  },
+  "attribution": {
+    "inspiredBy": "Raycast (raycast.com) macOS command launcher, Extension Store, and AI Quick-Ask interface craft",
+    "referenceUrls": [
+      "https://www.raycast.com/",
+      "https://www.raycast.com/store",
+      "https://www.raycast.com/core-features/ai"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study grounded in live CSS inspection of raycast.com (#07080a/#0a0a0d obsidian scale, #ff6363 Coral-Crimson accent, #e6e6e6 luminous CTA, Inter + JetBrains Mono stacks, and frosted macOS launcher aesthetics). Uses clean-room geometric marks and fictional extension names with zero proprietary Raycast trademarks or logos.",
+    "fontStrategy": [
+      {
+        "reference": "Inter (raycast.com live --main-font)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
+        "rationale": "Matches raycast.com computed UI typography with crisp optical legibility across Latin and modern Chinese UI (zero Songti)."
+      },
+      {
+        "reference": "JetBrains Mono (raycast.com live --monospace-font)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Monaco, monospace",
+        "rationale": "Exact monospace stack observed on raycast.com for keyboard shortcuts, command aliases, code snippets, and tabular performance metrics."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "官网与光晕",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "黑曜石珊瑚绯红氛围光主视觉、实测金属微光按钮与可实时过滤的悬浮启动器舞台。",
+        "en": "Obsidian Coral-Crimson glow hero, luminous #e6e6e6 CTA, and live interactive launcher centerpiece."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "启动器与商店",
+        "en": "Launcher & Store"
+      },
+      "summary": {
+        "zh": "可模糊搜索的磨砂命令启动器、实时 ⌘K 操作面板浮层、快捷键脚标与扩展商店网格。",
+        "en": "Fuzzy-filterable frosted command launcher, live ⌘K Action Panel popover, and Extension Store grid."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "AI 快捷问答",
+        "en": "AI Quick-Ask"
+      },
+      "summary": {
+        "zh": "原生磨砂悬浮 AI Quick-Ask 对话框、模型与上下文切换、快捷指令及一键粘贴代码。",
+        "en": "Frosted floating AI Quick-Ask overlay, model/context pills, prompt chips, and instant code copy."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "快捷键与云同步",
+        "en": "Hotkeys & Sync"
+      },
+      "summary": {
+        "zh": "macOS 启动器偏好设置、可点击热键录制、扩展别名开关与磨砂加密云同步登录。",
+        "en": "macOS launcher preferences, interactive hotkey picker, alias manager, and frosted Cloud Sync sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "磨砂玻璃与珊瑚辉光实验台、物理键帽交互、Squircle 图标规范与启动器动效赛道。",
+        "en": "Frosted glass & Coral glow lab, tactile keycap tester, squircle icon spec, and launcher motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

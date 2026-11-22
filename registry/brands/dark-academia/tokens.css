@@ -1,0 +1,243 @@
+/* ==========================================================================
+ * Dark Academia / Scholarly Archive (TN-BRAND-047) — Design Tokens
+ * Dual-Polarity Reading Room: Vellum Library (:root) & Oxford Espresso (.dark)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --aca-* / .aca-* / aca-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Vellum Library Palette (Light Mode) */
+  --aca-bg: #f4ede0;
+  --aca-bg-surface: #e9dfc9;
+  --aca-bg-elevated: #fbf7ef;
+  --aca-bg-pine: #1b3022;
+  --aca-on-pine: #f4ede0;
+
+  /* Sepia & Leather Ink Hierarchy (>= 4.5:1 AA on #f4ede0 and #e9dfc9) */
+  --aca-ink: #231a14;
+  --aca-ink-secondary: #3e3026;
+  --aca-ink-muted: #5c4b3c;
+
+  /* Scholarly Accents: Burnished Brass & Deep Oxblood (>= 5.7:1 AA even on tinted linen) */
+  --aca-brass: #9a732a;
+  --aca-brass-text: #63460c;
+  --aca-brass-fill: #7a5a18;
+  --aca-on-brass: #fbf7ef;
+  --aca-brass-soft: rgba(122, 90, 24, 0.11);
+
+  --aca-oxblood: #7a2323;
+  --aca-oxblood-text: #7a2323;
+  --aca-on-oxblood: #f8f2e6;
+  --aca-oxblood-soft: rgba(122, 35, 35, 0.1);
+
+  --aca-pine: #1b3022;
+  --aca-pine-text: #1b3022;
+  --aca-pine-soft: rgba(27, 48, 34, 0.11);
+
+  /* Ledger Rules & Index Card Catalog Geometry */
+  --aca-rule: #c9bca3;
+  --aca-rule-strong: #8c7a5f;
+  --aca-rule-faint: #ddd2bc;
+  --aca-card-line: rgba(122, 90, 24, 0.22);
+  --aca-card-margin: rgba(122, 35, 35, 0.38);
+  --aca-punch-bg: #d9ccb2;
+  --aca-shadow-card: 0 2px 0 rgba(35, 26, 20, 0.08);
+
+  /* 2. Classical Serif Latin + Crisp Modern CJK Sans (zero legacy CJK serif) */
+  --aca-font-display: "Cormorant Garamond", "EB Garamond", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --aca-font-prose: "EB Garamond", "Cormorant Garamond", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --aca-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --aca-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Bookbinding Geometry & Stroke Calibration */
+  --aca-radius-folio: 2px;
+  --aca-radius-card: 3px;
+  --aca-icon-stroke: 1.4;
+
+  /* 4. Candlelight & Folio Turn Motion Tokens */
+  --aca-dur-rule: 200ms;
+  --aca-dur-drawer: 360ms;
+  --aca-dur-folio: 480ms;
+  --aca-dur-candelabra: 640ms;
+  --aca-ease-folio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Oxford Espresso & Walnut Study Palette (Default Mode) */
+  --aca-bg: #16120f;
+  --aca-bg-surface: #211b16;
+  --aca-bg-elevated: #2a221c;
+  --aca-bg-pine: #1b3022;
+  --aca-on-pine: #ece2ce;
+
+  /* Aged Parchment Ink Hierarchy (>= 5.4:1 AA+ on #2a221c and #16120f) */
+  --aca-ink: #ece2ce;
+  --aca-ink-secondary: #d2c5ad;
+  --aca-ink-muted: #a89982;
+
+  /* Antique Brass, Wax Oxblood & Hunter Pine Accents */
+  --aca-brass: #c9a25e;
+  --aca-brass-text: #d6b270;
+  --aca-brass-fill: #c9a25e;
+  --aca-on-brass: #16120f;
+  --aca-brass-soft: rgba(201, 162, 94, 0.14);
+
+  --aca-oxblood: #8e2c2c;
+  --aca-oxblood-text: #e07b72;
+  --aca-on-oxblood: #f6efe2;
+  --aca-oxblood-soft: rgba(142, 44, 44, 0.22);
+
+  --aca-pine: #1b3022;
+  --aca-pine-text: #8bc09d;
+  --aca-pine-soft: rgba(27, 48, 34, 0.55);
+
+  /* Ledger Rules & Index Card Catalog Geometry */
+  --aca-rule: #3b3026;
+  --aca-rule-strong: #63513e;
+  --aca-rule-faint: #2e251e;
+  --aca-card-line: rgba(201, 162, 94, 0.14);
+  --aca-card-margin: rgba(224, 123, 114, 0.34);
+  --aca-punch-bg: #14100d;
+  --aca-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+ * 5. Scholarly Canvas & Typography Utilities
+ * ========================================================================== */
+.aca-root {
+  background-color: var(--aca-bg);
+  color: var(--aca-ink);
+  font-family: var(--aca-font-ui);
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% 0%,
+    color-mix(in srgb, var(--aca-brass) 9%, transparent),
+    transparent 70%
+  );
+}
+
+.aca-serif {
+  font-family: var(--aca-font-display);
+  font-feature-settings: "liga" 1, "kern" 1, "onum" 1;
+}
+
+.aca-serif-italic {
+  font-family: var(--aca-font-display);
+  font-style: italic;
+}
+
+.aca-prose {
+  font-family: var(--aca-font-prose);
+}
+
+.aca-mono {
+  font-family: var(--aca-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.aca-smallcaps {
+  font-family: var(--aca-font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+ * 6. Authentic Ruled Library Index Card Surface
+ * ========================================================================== */
+.aca-ruled-card {
+  position: relative;
+  background-color: var(--aca-bg-elevated);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 28px,
+      var(--aca-card-margin) 28px,
+      var(--aca-card-margin) 29px,
+      transparent 29px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 27px,
+      var(--aca-card-line) 27px,
+      var(--aca-card-line) 28px
+    );
+  box-shadow: var(--aca-shadow-card);
+}
+
+/* Subtle Hunter Pine Library Panel (permanently dark surface -> bright antique brass tokens) */
+.aca-pine-panel {
+  background-color: var(--aca-bg-pine);
+  color: var(--aca-on-pine);
+  border-color: color-mix(in srgb, #c9a25e 45%, transparent);
+  --aca-brass: #c9a25e;
+  --aca-brass-text: #ebd19a;
+  --aca-brass-soft: rgba(201, 162, 94, 0.14);
+}
+
+/* Double Brass Folio Border Utility */
+.aca-folio-frame {
+  border: 1px solid var(--aca-rule-strong);
+  outline: 1px solid var(--aca-rule);
+  outline-offset: -5px;
+}
+
+/* Smooth Scholarly Transition */
+.aca-transition {
+  transition:
+    color var(--aca-dur-rule) var(--aca-ease-folio),
+    background-color var(--aca-dur-rule) var(--aca-ease-folio),
+    border-color var(--aca-dur-rule) var(--aca-ease-folio),
+    opacity var(--aca-dur-drawer) var(--aca-ease-folio),
+    transform var(--aca-dur-drawer) var(--aca-ease-folio);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Folio & Candlelight Keyframes
+ * ========================================================================== */
+@keyframes aca-folio-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aca-folio-settle {
+  animation: aca-folio-settle var(--aca-dur-folio) var(--aca-ease-folio) both;
+}
+
+@keyframes aca-brass-draw {
+  0% {
+    transform: scaleX(0);
+    transform-origin: center;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: center;
+  }
+}
+
+.aca-brass-draw {
+  animation: aca-brass-draw var(--aca-dur-candelabra) var(--aca-ease-folio) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aca-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .aca-folio-settle,
+  .aca-brass-draw {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

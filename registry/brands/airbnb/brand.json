@@ -1,0 +1,149 @@
+{
+  "id": "TN-BRAND-019",
+  "slug": "airbnb",
+  "kind": "brand",
+  "category": "fintech-commerce",
+  "name": {
+    "zh": "Airbnb",
+    "en": "Airbnb"
+  },
+  "tagline": {
+    "zh": "克制画廊白底、Rausch 珊瑚粉焦点、三段式搜索胶囊与无框建筑级房源卡片。",
+    "en": "Editorial gallery restraint, Rausch Coral voltage, 3-segment search pill, and frameless architectural stay cards."
+  },
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "消费级温润极简与摄影优先克制：纯白画廊底 (#ffffff) 与暖炭黑主墨 (#222222)、柔雾灰 (#6a6a6a)、1px 发丝线 (#dddddd)，仅在核心转化点注入 Rausch 珊瑚粉 (#ff385c / 渐变 #e61e4d→#d70466)；暗色切至暖炭黑 (#121212 / #1e1e1e / #2e2e2e)",
+      "标志性三段式悬浮搜索胶囊（目的地 · 日期 · 入住人数实时加减步进器 + 圆形 #ff385c 搜索键）与带 2px 底部激活下划线的横向分类图标筛选轨",
+      "无框 12px 圆角房源卡片搭配定制编辑级建筑 SVG 画面、房客口碑 / 超赞房东胶囊、弹跳收藏红心按钮与星级评分 (★ 4.96)",
+      "实测 airbnb.com 官方标准曲线 cubic-bezier(0.2, 0, 0, 1)、1.75px 旅居线性图标，以及带透明费用拆解的悬浮预订计价卡"
+    ],
+    "en": [
+      "Consumer warmth & photography-first restraint: pure gallery white (#ffffff), warm charcoal ink (#222222), soft slate (#6a6a6a), hairline #dddddd borders, and surgical Rausch Coral (#ff385c / gradient #e61e4d→#d70466) CTAs, pairing with warm obsidian Dark Mode (#121212 / #1e1e1e / #2e2e2e)",
+      "Signature floating 3-Segment Search Pill (Where · Dates · Guests with live stepper + circular #ff385c Search orb) and horizontal Category Icon Filter Rail with crisp 2px active bottom indicator",
+      "Frameless 12px rounded listing cards showcasing rich editorial architectural artwork, Guest Favorite / Superhost badges, animated Heart-Pop save buttons, and tabular star ratings (★ 4.96)",
+      "Live-measured airbnb.com motion curve cubic-bezier(0.2, 0, 0, 1), 1.75px hospitality iconography, and floating Booking Price Breakdown card with transparent fee math"
+    ]
+  },
+  "swatches": [
+    { "label": "Rausch Coral", "hex": "#ff385c" },
+    { "label": "Rausch Hover", "hex": "#e00b41" },
+    { "label": "Warm Charcoal", "hex": "#222222" },
+    { "label": "Soft Slate", "hex": "#6a6a6a" },
+    { "label": "Hairline Gray", "hex": "#dddddd" },
+    { "label": "Obsidian Dark", "hex": "#121212" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (warm 1.75px hospitality stroke weight matched to Cereal VF optical density)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded strokeLinecap & strokeLinejoin balancing crisp architectural precision with consumer warmth",
+    "sizeScale": "14px (xs inline star & rating · 2px) / 16px (sm pill & toolbar · 1.85px) / 20px (md category rail · 1.75px) / 24px (lg amenity & host badge · 1.65px)",
+    "activeTreatment": "Category rail icons shift from 0.65 muted slate to crisp 1.0 full charcoal ink paired with a 2px solid bottom rule; wishlist hearts animate with a spring pop into solid #ff385c fill with crisp white outline",
+    "spotIllustration": "Clean-room geometric Roofline & Arch hospitality mark (AbbRoofMark) plus 6 editorial SVG architectural stay vignettes (Kyoto cedar courtyard, Amalfi cliff terrace, Nordic pine A-frame, desert adobe, Lisbon loft, alpine chalet) — zero copyrighted Airbnb Bélo logos",
+    "rationale": "Hospitality interfaces let space and photography breathe; refined 1.75px strokes never fight architectural imagery while staying crisp across dense category rails and amenity matrices."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "温润克制减速 · 轻盈悬浮抬升 · 心形收藏弹性轻跳",
+      "en": "Warm measured deceleration, poised floating elevation, and playful heart-save spring pop"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--abb-ease-standard · live airbnb.com)",
+    "springPhysics": "Measured 200–250ms cubic-bezier(0.2, 0, 0, 1) on search pills, category indicators, and sticky cards; 340ms cubic-bezier(0.34, 1.56, 0.64, 1) reserved exclusively for heart-save pop micro-interaction",
+    "durationScale": "150ms button active scale(0.96) · 200ms search shadow lift · 250ms transform & tab slide · 340ms heart-pop bounce",
+    "restraintRule": "Keep listing grids, pricing breakdowns, and host calendars serene and grounded; reserve elevation shadows for floating search chrome and booking cards, and spring bounce solely for wishlist heart saves."
+  },
+  "attribution": {
+    "inspiredBy": "Airbnb Design Language System (DLS) and live inspection of airbnb.com (--palette-rausch600, --motion-standard-curve-animation-timing-function, --dls-button_border-radius)",
+    "referenceUrls": [
+      "https://www.airbnb.com/",
+      "https://airbnb.design/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of airbnb.com tokens and typography proportions. Uses open-source geometric humanist sans typography (Plus Jakarta Sans, Inter, Noto Sans SC), original architectural SVG vignettes, and a clean-room roofline mark. Zero copyrighted Airbnb Bélo logos or proprietary Cereal fonts are included.",
+    "fontStrategy": [
+      {
+        "reference": "Airbnb Cereal VF (Display & Headings)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Echoes Cereal VF's warm geometric circular counters and calm editorial weight across Latin and modern CJK (zero Songti)."
+      },
+      {
+        "reference": "Airbnb Cereal VF (Body & Meta)",
+        "implementation": "\"Inter\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, sans-serif",
+        "rationale": "Matches live airbnb.com 14px/20px body readability, hairline card titles, and transparent fee line items."
+      },
+      {
+        "reference": "Tabular Pricing & Star Metrics",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns nightly rates, occupancy percentages, fee subtotals, and rating scores without shifting."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "房源探索",
+        "en": "Stay Discovery"
+      },
+      "summary": {
+        "zh": "三段式悬浮搜索胶囊（含人数步进器）、横向 2px 下划线分类轨、无框 12px 建筑房源网格与收藏红心。",
+        "en": "Working 3-segment Search Pill with guest stepper, 2px active category rail, and frameless saveable listing grid."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "房东日历",
+        "en": "Host Pricing"
+      },
+      "summary": {
+        "zh": "房东房态日历与动态每晚调价工作台：点击日期实时调整房价、同步计算月度入住率与预期收入。",
+        "en": "Host calendar & nightly pricing workspace with clickable dates, live rate slider, and occupancy earnings forecast."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "房东沟通",
+        "en": "Messaging & Guide"
+      },
+      "summary": {
+        "zh": "房客-房东双栏消息对话、一键快捷回复，搭配右侧自助入住密码指南与悬浮预订价格明细卡。",
+        "en": "Guest-host messaging inbox with quick replies alongside self-check-in guide drawer and sticky price breakdown card."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "认证与偏好",
+        "en": "Auth & Fees"
+      },
+      "summary": {
+        "zh": "清爽登录/注册弹窗卡片、政府证件与超赞身份验证进度、以及「总价含税优先展示」透明费用偏好设置。",
+        "en": "Clean modal-style auth card, identity verification checklist, and transparent total-price fee preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语工坊",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "三段式搜索胶囊解剖台、红心弹跳微交互实验、悬浮阴影 vs 发丝线对比、1.75px 旅居图标与温润减速动效赛道。",
+        "en": "Search Pill anatomy, Heart-Pop micro-interaction lab, elevation vs hairline comparison, 1.75px icons, and warm ease-out lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
