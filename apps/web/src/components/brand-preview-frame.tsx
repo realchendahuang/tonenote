@@ -159,7 +159,7 @@ export function BrandPreviewFrame({
   className = "",
 }: BrandPreviewFrameProps) {
   const SceneComponent = getBrandSceneComponent(slug, sceneId);
-  const [rawTokensCss, setRawTokensCss] = React.useState<string | null>(null);
+  const [loadedCss, setLoadedCss] = React.useState<{ slug: string; css: string } | null>(null);
   const [cssError, setCssError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -167,7 +167,7 @@ export function BrandPreviewFrame({
     setCssError(null);
     fetchPackText(`/packs/${slug}/tokens.css`)
       .then((css) => {
-        if (active) setRawTokensCss(css);
+        if (active) setLoadedCss({ slug, css });
       })
       .catch((err: unknown) => {
         if (active) {
@@ -178,6 +178,8 @@ export function BrandPreviewFrame({
       active = false;
     };
   }, [slug]);
+
+  const rawTokensCss = loadedCss?.slug === slug ? loadedCss.css : null;
 
   const scopedCss = React.useMemo(() => {
     if (!rawTokensCss) return "";

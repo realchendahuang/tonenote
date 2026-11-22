@@ -4,6 +4,7 @@ import { tonenoteBundle } from "../generated/bundle.ts";
 import { tonenoteCatalog } from "../generated/catalog.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
+  appendCjkRulesToCss,
   buildBrandZipBytes,
   buildBrandZipBytesCompressed,
   buildDtcgTokens,
@@ -128,6 +129,13 @@ describe("@tonenote/core V3 brand pack engine", () => {
     const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
     const scopedClaude = scopeBrandCss(claude.tokensCss, "claude");
     expect(scopedClaude).toContain("@keyframes claude-thinking-pulse");
+
+    // Verify .tn-prose-cjk matches the brand root element directly (not only descendants)
+    const scopedClaudeCjk = scopeBrandCss(appendCjkRulesToCss(claude.tokensCss, true), "claude");
+    expect(scopedClaudeCjk).toContain('[data-tn-brand="claude"].tn-prose-cjk');
+    expect(scopedClaudeCjk).toContain(
+      '[data-tn-brand="claude"].tn-prose-cjk :is(p, li, blockquote)'
+    );
 
     const notion = tonenoteBundle.brands.find((b) => b.manifest.slug === "notion")!;
     const scopedNotion = scopeBrandCss(notion.tokensCss, "notion");

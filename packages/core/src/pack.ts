@@ -344,6 +344,12 @@ function scopeSingleSelector(selector: string, slug: string): string {
     return trimmed.replace(/^\[data-(?:theme|tn-mode)=["']dark["']\]/, darkAttr);
   }
 
+  // Handle .tn-prose-cjk on either the brand root element itself or any descendant
+  if (/^\.tn-prose-cjk(?=($|[\s>+~.:[#]))/.test(trimmed)) {
+    const onRoot = trimmed.replace(/^\.tn-prose-cjk/, `${baseAttr}.tn-prose-cjk`);
+    return `${onRoot}, ${baseAttr} ${trimmed}`;
+  }
+
   // Handle :root, html, or body
   if (/^(:root|html|body)(?=($|[\s>+~.:[#]))/.test(trimmed)) {
     return trimmed.replace(/^(:root|html|body)/, baseAttr);
