@@ -1,17 +1,19 @@
 /* ==========================================================================
  * Airbnb (TN-BRAND-019) — Hospitality Design Tokens & Editorial Restraint
- * Pure Gallery White (#ffffff) Light & Warm Obsidian (#121212 / #1e1e1e) Dark
- * Live-measured airbnb.com palette, radii & cubic-bezier(0.2, 0, 0, 1) motion.
+ * Official Gallery White (#ffffff) Light Mode (airbnb.com + 2025 Summer Release
+ * softer 16px/20px radii) & ToneNote Extrapolated Warm Obsidian Dark Mode.
  * Web fonts load via brand.json fontImportUrls.
  * ========================================================================== */
 
 :root {
-  /* 1. Gallery White Canvas & Soft Warm Neutral Surfaces */
+  /* 1. Gallery White Canvas & Soft Warm Neutral Surfaces (Official Light Mode) */
+  --abb-white: #ffffff;
   --abb-bg: #ffffff;
   --abb-surface: #ffffff;
   --abb-surface-soft: #f7f7f7;
   --abb-surface-hover: #f2f2f2;
   --abb-surface-pill: #ffffff;
+  --abb-backdrop: rgba(0, 0, 0, 0.52);
 
   /* 2. Warm Charcoal & Soft Slate Typography Inks (Live airbnb.com) */
   --abb-ink: #222222;
@@ -38,19 +40,21 @@
     #d70466 100%
   );
 
-  /* Semantic Hospitality Accents (Verified Teal & Warm Amber) */
+  /* Semantic Hospitality Accents (Verified Teal & Validation Error) */
   --abb-teal: #008a05;
   --abb-teal-soft: #ecfaee;
   --abb-teal-ink: #006b04;
   --abb-amber: #c13515;
   --abb-amber-soft: #fff4ed;
   --abb-amber-ink: #9c2b10;
+  --abb-error: #c13515;
+  --abb-error-soft: #fff4ed;
 
   /* 5. Floating Elevation Shadows (Restrained — Never on Resting Listing Cards) */
   --abb-shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
   --abb-shadow-pill-hover: 0 2px 4px rgba(0, 0, 0, 0.14), 0 6px 16px rgba(0, 0, 0, 0.08);
   --abb-shadow-floating: 0 6px 16px rgba(0, 0, 0, 0.12);
-  --abb-shadow-modal: 0 8px 28px rgba(0, 0, 0, 0.18);
+  --abb-shadow-modal: 0 8px 28px rgba(0, 0, 0, 0.22);
 
   /* 6. Typography Stacks (Modern CJK Sans) */
   --abb-font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC",
@@ -59,10 +63,10 @@
     -apple-system, BlinkMacSystemFont, sans-serif;
   --abb-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* 7. Measured Airbnb Radii & Official Standard Motion Curve */
+  /* 7. 2025 Summer Release Softer Radii & Official Standard Motion Curve */
   --abb-radius-btn: 8px;
-  --abb-radius-card: 12px;
-  --abb-radius-modal: 16px;
+  --abb-radius-card: 16px;
+  --abb-radius-modal: 20px;
   --abb-radius-pill: 9999px;
 
   --abb-dur-press: 150ms;
@@ -73,13 +77,18 @@
   --abb-ease-heart: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* ==========================================================================
+ * ToneNote Extrapolated Dark Mode
+ * Note: Consumer airbnb.com has no official web Dark Mode; these obsidian
+ * surface tokens are a ToneNote extrapolation preserving contrast & warmth.
+ * ========================================================================== */
 .dark {
-  /* Warm Obsidian Dark Mode (#121212 canvas / #1e1e1e elevated / #2e2e2e hairline) */
   --abb-bg: #121212;
   --abb-surface: #1e1e1e;
   --abb-surface-soft: #262626;
   --abb-surface-hover: #2d2d2d;
   --abb-surface-pill: #1e1e1e;
+  --abb-backdrop: rgba(0, 0, 0, 0.72);
 
   --abb-ink: #f7f7f7;
   --abb-ink-secondary: #d4d4d4;
@@ -109,11 +118,13 @@
   --abb-amber: #ff8c5a;
   --abb-amber-soft: #3a2117;
   --abb-amber-ink: #ffb08c;
+  --abb-error: #ff8c7a;
+  --abb-error-soft: #3a1f1b;
 
   --abb-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05);
   --abb-shadow-pill-hover: 0 6px 18px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --abb-shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.56);
-  --abb-shadow-modal: 0 12px 36px rgba(0, 0, 0, 0.68);
+  --abb-shadow-modal: 0 12px 36px rgba(0, 0, 0, 0.72);
 }
 
 /* ==========================================================================
@@ -138,6 +149,13 @@
   box-shadow: var(--abb-shadow-floating);
 }
 
+.abb-modal-sheet {
+  background-color: var(--abb-surface);
+  border: 1px solid var(--abb-border);
+  border-radius: var(--abb-radius-modal);
+  box-shadow: var(--abb-shadow-modal);
+}
+
 /* Signature 3-Segment Floating Search Pill */
 .abb-search-pill {
   background-color: var(--abb-surface-pill);
@@ -160,7 +178,7 @@
   justify-content: center;
   border-radius: var(--abb-radius-btn);
   background-image: var(--abb-rausch-gradient);
-  color: #ffffff;
+  color: var(--abb-white);
   font-family: var(--abb-font-display);
   font-weight: 600;
   cursor: pointer;
@@ -179,7 +197,12 @@
   transform: scale(0.97);
 }
 
-/* Frameless Architectural Listing Media Zoom */
+.abb-cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Frameless Architectural Listing Media Zoom (2025 Soft 16px Radius) */
 .abb-media-frame {
   overflow: hidden;
   border-radius: var(--abb-radius-card);
@@ -279,6 +302,22 @@
   animation: abb-fade-up 240ms var(--abb-ease-standard) both;
 }
 
+@keyframes abb-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.abb-skeleton {
+  background-color: var(--abb-surface-hover);
+  border-radius: var(--abb-radius-btn);
+  animation: abb-skeleton-pulse 1.5s var(--abb-ease-standard) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .abb-search-pill,
   .abb-cta,
@@ -288,7 +327,8 @@
     transition-duration: 0.01ms !important;
   }
   .abb-heart-pop,
-  .abb-fade-up {
+  .abb-fade-up,
+  .abb-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

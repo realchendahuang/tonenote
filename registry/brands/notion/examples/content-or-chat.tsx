@@ -57,33 +57,33 @@ type DocCopy = {
 const COPY: Record<DocLocale, DocCopy> = {
   en: {
     blocks: {
-      todo1: "Verify hairline border rgba(55,53,47,0.09) across light and dark canvases",
-      todo2: "Click any command in the floating / menu below to insert a block live",
+      todo1: "Finalize EU multi-region failover runbook before launch freeze",
+      todo2: "Click any command in the / menu below to insert a new section",
     },
     fontOptions: { sans: "Default", serif: "Serif", mono: "Mono" },
     fullWidth: "Full width",
-    specBadge: "Spec · 04",
+    specBadge: "RFC · 04",
     edited: "Edited just now",
-    docTitle: "Tatami Editorial Block Spec",
+    docTitle: "Q4 Platform Launch Brief",
     props: { owner: "Owner", target: "Target", status: "Status" },
-    ownerValue: "Design Systems Team",
+    ownerValue: "Core Product Team",
     targetValue: "Q4 Milestone",
-    tags: { verified: "Verified", blockEditor: "Block Editor" },
-    rhythmTitle: "Writing Rhythm & 3-Font Rule",
+    tags: { verified: "Approved", blockEditor: "Launch Brief" },
+    rhythmTitle: "Rollout Scope & Guardrails",
     rhythmBody: (
       <>
-        Keep centered prose within <code className="notion-inline-code">708px</code> (or toggle{" "}
-        <code className="notion-inline-code">Full width</code> above) and let whitespace breathe
-        instead of enclosing every paragraph in cards.
+        Start with <code className="notion-inline-code">10%</code> of enterprise workspaces in
+        canary mode before widening availability. Switch to{" "}
+        <code className="notion-inline-code">Full width</code> above when reviewing wide rollout
+        tables.
       </>
     ),
-    toggleLabel: "Why Notion popovers feel weightless",
+    toggleLabel: "Incident rollback protocol",
     toggleBody: (
       <>
-        Static blocks carry zero box-shadow; only transient floating surfaces (the{" "}
-        <code className="notion-inline-code">/</code> slash menu below) get{" "}
-        <code className="notion-inline-code">--notion-shadow-popover</code> and a{" "}
-        <code className="notion-inline-code">150ms</code> Expo Out pop-in.
+        If p99 indexing latency exceeds <code className="notion-inline-code">400ms</code> for five
+        minutes, trigger <code className="notion-inline-code">/rollback</code> from the release
+        channel and notify customer support leads immediately.
       </>
     ),
     slashToggle: "Type / or click to toggle Slash Menu",
@@ -91,12 +91,12 @@ const COPY: Record<DocLocale, DocCopy> = {
     menu: {
       heading: { title: "Heading 2", desc: "Medium section heading" },
       todo: { title: "To-do list", desc: "Track a task with checkbox" },
-      callout: { title: "Callout", desc: "Make writing stand out gently" },
+      callout: { title: "Callout", desc: "Highlight an important note" },
     },
     inserted: {
-      heading: "New Architecture Section",
-      todo: "Review dark mode #191919 contrast ratio",
-      callout: "New Tatami callout inserted directly via slash menu.",
+      heading: "Post-Launch Verification",
+      todo: "Confirm billing webhook delivery across all staging tenants",
+      callout: "Reminder: keep legacy export endpoints online for 30 days after GA.",
     },
     aiPlaceholder: "Ask Workspace AI to summarize page or draft next steps...",
     aiDrafting: "Workspace AI is drafting a structured block...",
@@ -105,32 +105,30 @@ const COPY: Record<DocLocale, DocCopy> = {
   },
   zh: {
     blocks: {
-      todo1: "校验浅色与深色画布上的发丝级描边 rgba(55,53,47,0.09)",
-      todo2: "点击下方浮层 / 菜单中的任一命令，即可实时插入区块",
+      todo1: "在发布冻结前完成欧洲多区域容灾演练手册终稿",
+      todo2: "点击下方 / 菜单中的任一命令，即可直接插入新区块",
     },
-    fontOptions: { sans: "默认 Sans", serif: "衬线 Serif", mono: "等宽 Mono" },
+    fontOptions: { sans: "默认", serif: "衬线", mono: "等宽" },
     fullWidth: "全宽页",
-    specBadge: "规格 · 04",
+    specBadge: "提案 · 04",
     edited: "刚刚编辑",
-    docTitle: "Tatami 编辑区块规范",
+    docTitle: "Q4 平台发布说明",
     props: { owner: "负责人", target: "目标", status: "状态" },
-    ownerValue: "设计系统团队",
+    ownerValue: "核心产品团队",
     targetValue: "Q4 里程碑",
-    tags: { verified: "已验证", blockEditor: "块编辑器" },
-    rhythmTitle: "行文节奏与三字体准则",
+    tags: { verified: "已通过", blockEditor: "发布计划" },
+    rhythmTitle: "灰度范围与护栏",
     rhythmBody: (
       <>
-        居中正文默认控制在 <code className="notion-inline-code">708px</code>（或点击上方切换{" "}
-        <code className="notion-inline-code">全宽页</code>），让纵向留白去呼吸，而不是把每段文字都框进卡片。
+        首批先面向 <code className="notion-inline-code">10%</code> 企业工作区开启灰度，确认稳定后再全量放开。审阅宽表格时可在上方切换{" "}
+        <code className="notion-inline-code">全宽页</code> 视图。
       </>
     ),
-    toggleLabel: "Notion 的浮层为何显得克制又轻盈",
+    toggleLabel: "异常回滚预案",
     toggleBody: (
       <>
-        静态区块不带任何 box-shadow；只有短暂出现的浮层（下方的{" "}
-        <code className="notion-inline-code">/</code> 斜杠菜单）才使用{" "}
-        <code className="notion-inline-code">--notion-shadow-popover</code> 与{" "}
-        <code className="notion-inline-code">150ms</code> Expo Out 弹出。
+        若索引 p99 延迟连续 5 分钟超过 <code className="notion-inline-code">400ms</code>，请在发布频道执行{" "}
+        <code className="notion-inline-code">/rollback</code> 并同步通知客户支持负责人。
       </>
     ),
     slashToggle: "输入 / 或点击以开关斜杠菜单",
@@ -138,12 +136,12 @@ const COPY: Record<DocLocale, DocCopy> = {
     menu: {
       heading: { title: "标题 2", desc: "中等层级的小节标题" },
       todo: { title: "待办列表", desc: "用复选框跟踪任务" },
-      callout: { title: "标注", desc: "让文字被温和地看见" },
+      callout: { title: "标注", desc: "醒目提示关键信息" },
     },
     inserted: {
-      heading: "新的架构章节",
-      todo: "检查深色模式 #191919 的对比度",
-      callout: "新的 Tatami 标注，直接从斜杠菜单插入。",
+      heading: "上线后核验项",
+      todo: "确认所有预发租户的账单回调正常送达",
+      callout: "提醒：正式发布后旧版导出接口需继续保留 30 天兼容期。",
     },
     aiPlaceholder: "让 Workspace AI 总结本页，或起草下一步……",
     aiDrafting: "Workspace AI 正在起草结构化区块……",

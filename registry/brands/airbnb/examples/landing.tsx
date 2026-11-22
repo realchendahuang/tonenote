@@ -9,6 +9,7 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Star,
   Sun,
   Trees,
@@ -165,6 +166,7 @@ export default function AirbnbLandingExample({
 }) {
   const isZh = locale === "zh";
 
+  const [activeVertical, setActiveVertical] = React.useState<"homes" | "experiences" | "services">("homes");
   const [activeCat, setActiveCat] = React.useState<CategoryId>("all");
   const [openSegment, setOpenSegment] = React.useState<SearchTab>(null);
   const [destination, setDestination] = React.useState("any");
@@ -217,17 +219,29 @@ export default function AirbnbLandingExample({
               </span>
             </div>
 
-            {/* Subtle Navigation Mode Links */}
-            <nav className="hidden items-center gap-6 text-sm font-medium text-[var(--abb-ink-muted)] md:flex">
-              <span className="font-semibold text-[var(--abb-ink)]">
-                {isZh ? "房源" : "Homes"}
-              </span>
-              <span className="cursor-default transition-colors hover:text-[var(--abb-ink)]">
-                {isZh ? "体验" : "Experiences"}
-              </span>
-              <span className="cursor-default transition-colors hover:text-[var(--abb-ink)]">
-                {isZh ? "礼宾服务" : "Services"}
-              </span>
+            {/* 2025 Icon-Paired Homes / Experiences / Services Top Navigation */}
+            <nav className="hidden items-center gap-6 text-sm font-medium md:flex" aria-label="Primary">
+              {(
+                [
+                  { id: "homes", icon: Home, zh: "房源", en: "Homes" },
+                  { id: "experiences", icon: Compass, zh: "体验", en: "Experiences" },
+                  { id: "services", icon: Sparkles, zh: "礼宾服务", en: "Services" },
+                ] as const
+              ).map((tab) => {
+                const active = activeVertical === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    data-active={active}
+                    onClick={() => setActiveVertical(tab.id)}
+                    className="abb-cat-tab inline-flex cursor-pointer items-center gap-1.5 pb-1.5 text-sm font-semibold"
+                  >
+                    <AbbIcon icon={tab.icon} size="sm" />
+                    <span>{isZh ? tab.zh : tab.en}</span>
+                  </button>
+                );
+              })}
             </nav>
 
             <div className="flex items-center gap-2">

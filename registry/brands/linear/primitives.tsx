@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Activity,
+  AlertCircle,
   Command,
   Cpu,
   Filter,
@@ -9,6 +10,7 @@ import {
   GitPullRequest,
   Inbox,
   Layers,
+  Loader2,
   Play,
   Plus,
   RotateCcw,
@@ -117,7 +119,7 @@ export function LinearStatusIcon({
           <circle cx="8" cy="8" r="6.25" fill="var(--lin-indigo)" />
           <path
             d="M5.4 8.1L7.15 9.85L10.75 6.25"
-            stroke="#ffffff"
+            stroke="var(--lin-white)"
             strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -153,8 +155,8 @@ export function LinearPriorityIcon({
     return (
       <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className="shrink-0" aria-hidden="true">
         <rect x="2" y="2" width="12" height="12" rx="3" fill="var(--lin-orange)" />
-        <path d="M8 5V8.6" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" />
-        <circle cx="8" cy="11.1" r="0.9" fill="#ffffff" />
+        <path d="M8 5V8.6" stroke="var(--lin-white)" strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="8" cy="11.1" r="0.9" fill="var(--lin-white)" />
       </svg>
     );
   }
@@ -220,12 +222,15 @@ export interface LinearButtonProps extends React.ButtonHTMLAttributes<HTMLButton
   variant?: "chalk" | "indigo" | "surface" | "ghost";
   size?: "xs" | "sm" | "md";
   pill?: boolean;
+  loading?: boolean;
 }
 
 export function LinearButton({
   variant = "surface",
   size = "sm",
   pill = false,
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -249,7 +254,7 @@ export function LinearButton({
     },
     indigo: {
       backgroundColor: "var(--lin-indigo)",
-      color: "#ffffff",
+      color: "var(--lin-white)",
       border: "1px solid rgba(255,255,255,0.12)",
       boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)",
     },
@@ -266,9 +271,13 @@ export function LinearButton({
     },
   };
 
+  const isDisabled = Boolean(disabled || loading);
+
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontWeight: 510,
         ...styleMap[variant],
@@ -291,9 +300,79 @@ export function LinearButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <Loader2 size={size === "md" ? 15 : 13} strokeWidth={1.75} className="shrink-0 animate-spin" aria-hidden="true" /> : null}
       {children}
     </button>
   );
+}
+
+export interface LinearInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
+  mono?: boolean;
+}
+
+export function LinearInput({
+  label,
+  hint,
+  error,
+  mono = false,
+  id,
+  className = "",
+  style,
+  ...props
+}: LinearInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const msgId = `${inputId}-msg`;
+
+  return (
+    <div className="w-full space-y-1.5">
+      {label ? (
+        <label htmlFor={inputId} className="block text-[11.5px] font-medium text-[var(--lin-ink-muted)]">
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? msgId : undefined}
+        style={{
+          backgroundColor: "var(--lin-bg-base)",
+          borderColor: error ? "var(--lin-red)" : "var(--lin-border)",
+          fontFamily: mono ? "var(--lin-font-mono)" : undefined,
+          ...style,
+        }}
+        className={[
+          "lin-micro h-9 w-full rounded-[7px] border px-3 text-[13px] text-[var(--lin-ink)]",
+          "placeholder:text-[var(--lin-ink-tertiary)]",
+          "focus:border-[var(--lin-indigo)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--lin-indigo)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={msgId}
+          role="alert"
+          className="flex items-center gap-1.5 text-[11.5px] text-[var(--lin-red)]"
+        >
+          <AlertCircle size={12} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={msgId} className="text-[11px] text-[var(--lin-ink-tertiary)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function LinearSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`lin-skeleton ${className}`} />;
 }
 
 export type LinearTagTone = "neutral" | "indigo" | "blue" | "green" | "amber" | "orange" | "red";
@@ -361,10 +440,11 @@ export function LinearSwitch({
     >
       <span
         style={{
+          backgroundColor: "var(--lin-white)",
           transform: checked ? "translateX(14px)" : "translateX(0px)",
           transition: "transform var(--lin-dur-quick) var(--lin-ease-quad)",
         }}
-        className="block h-3.5 w-3.5 rounded-full bg-white"
+        className="block h-3.5 w-3.5 rounded-full"
       />
     </button>
   );
@@ -423,13 +503,22 @@ const STATUS_CYCLE: LinearIssueStatus[] = ["backlog", "todo", "in-progress", "do
 export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale } = {}) {
   const isZh = locale === "zh";
 
-  // 01. Surface & Specular Elevation Lab
+  // 01. Surface, LCH Contrast & Specular Elevation Lab
   const [specularOn, setSpecularOn] = React.useState(true);
+  const [highContrast, setHighContrast] = React.useState(false);
 
-  // 02. Controls & Status Glyphs
+  // 02. Controls, Edge States & Status Glyphs
   const [demoStatus, setDemoStatus] = React.useState<LinearIssueStatus>("in-progress");
   const [demoPriority, setDemoPriority] = React.useState<LinearPriority>("high");
   const [autoAssign, setAutoAssign] = React.useState(true);
+  const [branchSlug, setBranchSlug] = React.useState("feat/invalid space");
+  const [syncLoading, setSyncLoading] = React.useState(false);
+
+  const branchError = /\s/.test(branchSlug)
+    ? isZh
+      ? "分支名不能包含空格（示例：feat/sync-v3）"
+      : "Branch slug cannot contain whitespace (e.g. feat/sync-v3)"
+    : undefined;
 
   // 03. Iconography Spec
   const [strokeCompare, setStrokeCompare] = React.useState<"linear" | "default">("linear");
@@ -479,7 +568,7 @@ export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale 
     {
       id: "instant",
       name: isZh ? "行悬停进入（Instant Hover-In）" : "Row Hover-In (Instant)",
-      spec: "0ms · --speed-highlightFadeIn",
+      spec: "0ms · --lin-dur-instant",
       durationMs: 12,
       easing: "linear",
       accent: "var(--lin-ink)",
@@ -518,11 +607,11 @@ export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale 
         backgroundColor: "var(--lin-bg)",
         color: "var(--lin-ink)",
       }}
-      className="lin-root-type min-h-full p-5 sm:p-10"
+      className={`lin-root-type min-h-full p-5 sm:p-10 ${highContrast ? "lin-high-contrast" : ""}`}
     >
       <div className="mx-auto max-w-4xl space-y-12">
         {/* ================================================================
-         * 01. Obsidian Surface Ladder & 1px Top-Edge Specular Elevation
+         * 01. Obsidian Surface Ladder, LCH Contrast & 1px Top-Edge Specular
          * ================================================================ */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -532,12 +621,12 @@ export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale 
                 className="text-[11px] uppercase tracking-wider"
               >
                 {isZh
-                  ? "01 · 黑曜石递进表面阶梯与 1px 镜面描边"
-                  : "01 · Obsidian Surface Ladder & 1px Specular Hairline"}
+                  ? "01 · 黑曜石递进表面阶梯与 LCH 高对比度"
+                  : "01 · Obsidian Surface Ladder & LCH High-Contrast"}
               </span>
               <h2
                 style={{ fontWeight: 510 }}
-                className="mt-1 text-2xl tracking-[-0.025em] sm:text-3xl"
+                className="lin-display mt-1 text-2xl tracking-[-0.025em] sm:text-3xl"
               >
                 {isZh
                   ? "用四级极暗材质与顶部 1px 高光替代糊状阴影"
@@ -545,14 +634,25 @@ export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale 
               </h2>
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--lin-ink-muted)]">
-              <LinearSwitch
-                checked={specularOn}
-                onChange={setSpecularOn}
-                ariaLabel="Toggle top specular highlight"
-              />
-              <span>{isZh ? "顶部镜面高光" : "Top Specular Edge"}</span>
-            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--lin-ink-muted)]">
+                <LinearSwitch
+                  checked={highContrast}
+                  onChange={setHighContrast}
+                  ariaLabel="Toggle LCH high contrast"
+                />
+                <span>{isZh ? "LCH 高对比度" : "LCH High Contrast"}</span>
+              </label>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--lin-ink-muted)]">
+                <LinearSwitch
+                  checked={specularOn}
+                  onChange={setSpecularOn}
+                  ariaLabel="Toggle top specular highlight"
+                />
+                <span>{isZh ? "顶部镜面高光" : "Top Specular Edge"}</span>
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -627,9 +727,16 @@ export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale 
               <LinearButton variant="chalk" pill>
                 {isZh ? "立即开始" : "Get started"}
               </LinearButton>
-              <LinearButton variant="indigo">
-                <LinearIcon icon={Plus} size="sm" />
-                {isZh ? "新建 Issue" : "New issue"}
+              <LinearButton
+                variant="indigo"
+                loading={syncLoading}
+                onClick={() => {
+                  setSyncLoading(true);
+                  window.setTimeout(() => setSyncLoading(false), 900);
+                }}
+              >
+                {!syncLoading ? <LinearIcon icon={Plus} size="sm" /> : null}
+                {syncLoading ? (isZh ? "同步中…" : "Syncing...") : isZh ? "新建 Issue" : "New issue"}
               </LinearButton>
               <LinearButton variant="surface">
                 <LinearIcon icon={SlidersHorizontal} size="xs" />
@@ -638,6 +745,23 @@ export function LinearPrimitivesDemo({ locale = "zh" }: { locale?: LinearLocale 
               <LinearButton variant="ghost">
                 {isZh ? "重置" : "Reset"}
               </LinearButton>
+            </div>
+
+            <div
+              style={{ borderColor: "var(--lin-border)" }}
+              className="space-y-3 border-t pt-4"
+            >
+              <LinearInput
+                mono
+                label={isZh ? "Git 分支校验（清空空格恢复正常态）" : "Git branch validation (remove space to clear error)"}
+                value={branchSlug}
+                onChange={(e) => setBranchSlug(e.target.value)}
+                error={branchError}
+              />
+              <div className="flex items-center gap-2">
+                <LinearSkeleton className="h-3 w-20" />
+                <LinearSkeleton className="h-3 flex-1" />
+              </div>
             </div>
 
             <div

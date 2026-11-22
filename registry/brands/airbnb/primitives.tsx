@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Building2,
   Calendar,
   Check,
@@ -9,6 +10,7 @@ import {
   Home,
   KeyRound,
   Layers,
+  Loader2,
   MapPin,
   Minus,
   Mountain,
@@ -35,21 +37,21 @@ export function AbbRoofMark({ className = "h-8 w-8" }: { className?: string }) {
     <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
       <path
         d="M5.5 16.5L18 6.5L30.5 16.5"
-        stroke="#ff385c"
+        stroke="var(--abb-rausch)"
         strokeWidth="3.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M9.5 14.5V27.5C9.5 28.6 10.4 29.5 11.5 29.5H24.5C25.6 29.5 26.5 28.6 26.5 27.5V14.5"
-        stroke="#ff385c"
+        stroke="var(--abb-rausch)"
         strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M14.5 29.5V22.5C14.5 20.6 16.1 19 18 19C19.9 19 21.5 20.6 21.5 22.5V29.5"
-        stroke="#ff385c"
+        stroke="var(--abb-rausch)"
         strokeWidth="2.6"
         strokeLinecap="round"
       />
@@ -325,11 +327,14 @@ export function AbbStayArtwork({
 export interface AbbButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "dark" | "outline" | "ghost";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function AbbButton({
   variant = "primary",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -342,14 +347,26 @@ export function AbbButton({
         ? "min-h-[48px] px-6 py-3 text-[15px] gap-2"
         : "min-h-[42px] px-5 py-2.5 text-sm gap-2";
 
+  const isDisabled = Boolean(disabled || loading);
+
   if (variant === "primary") {
     return (
       <button
         type="button"
+        disabled={isDisabled}
+        aria-busy={loading || undefined}
         style={style}
         className={`abb-cta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--abb-ink)] ${sizeClass} ${className}`}
         {...props}
       >
+        {loading ? (
+          <Loader2
+            size={size === "lg" ? 16 : 14}
+            strokeWidth={2}
+            className="shrink-0 animate-spin"
+            aria-hidden="true"
+          />
+        ) : null}
         {children}
       </button>
     );
@@ -376,6 +393,8 @@ export function AbbButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--abb-font-display)",
         borderRadius: "var(--abb-radius-btn)",
@@ -393,9 +412,85 @@ export function AbbButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <Loader2
+          size={size === "lg" ? 16 : 14}
+          strokeWidth={2}
+          className="shrink-0 animate-spin"
+          aria-hidden="true"
+        />
+      ) : null}
       {children}
     </button>
   );
+}
+
+export interface AbbInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
+}
+
+export function AbbInput({
+  label,
+  hint,
+  error,
+  id,
+  className = "",
+  style,
+  ...props
+}: AbbInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const msgId = `${inputId}-msg`;
+
+  return (
+    <div className="w-full space-y-1.5">
+      <div
+        style={{
+          backgroundColor: "var(--abb-surface)",
+          borderColor: error ? "var(--abb-error)" : "var(--abb-border)",
+          transition: "border-color 180ms var(--abb-ease-standard)",
+        }}
+        className="rounded-[10px] border px-3.5 py-2.5 focus-within:border-[var(--abb-border-strong)] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[var(--abb-ink)]"
+      >
+        {label ? (
+          <label
+            htmlFor={inputId}
+            className="block text-[10px] font-semibold tracking-wider text-[var(--abb-ink-muted)] uppercase"
+          >
+            {label}
+          </label>
+        ) : null}
+        <input
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? msgId : undefined}
+          style={{ color: "var(--abb-ink)", ...style }}
+          className={`mt-0.5 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-[var(--abb-ink-muted)] disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p
+          id={msgId}
+          role="alert"
+          className="flex items-center gap-1.5 text-xs font-medium text-[var(--abb-error)]"
+        >
+          <AlertCircle size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={msgId} className="text-[11px] leading-relaxed text-[var(--abb-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function AbbSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`abb-skeleton ${className}`} />;
 }
 
 /**
@@ -431,8 +526,8 @@ export function AbbHeartButton({
         size={22}
         strokeWidth={2}
         className={saved ? "abb-heart-pop" : ""}
-        fill={saved ? "#ff385c" : "rgba(0, 0, 0, 0.45)"}
-        stroke="#ffffff"
+        fill={saved ? "var(--abb-rausch)" : "rgba(0, 0, 0, 0.45)"}
+        stroke="var(--abb-white)"
       />
     </button>
   );
@@ -729,9 +824,17 @@ export function AirbnbPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
   const [guestCount, setGuestCount] = React.useState(2);
   const [heartSaved, setHeartSaved] = React.useState(true);
   const [heartClicks, setHeartClicks] = React.useState(1);
+  const [ctaLoading, setCtaLoading] = React.useState(false);
+  const [guestEmail, setGuestEmail] = React.useState("linnea@");
   const [slowMo, setSlowMo] = React.useState(false);
   const [raceEnd, setRaceEnd] = React.useState(true);
   const [raceRun, setRaceRun] = React.useState(0);
+
+  const emailError = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())
+    ? undefined
+    : isZh
+      ? "请输入完整的电子邮箱以接收行程确认（例如 linnea@havenstay.co）"
+      : "Enter a complete email address for trip receipts (e.g. linnea@havenstay.co)";
 
   const swatches = [
     { name: isZh ? "Rausch 珊瑚" : "Rausch Coral", hex: "#FF385C" },
@@ -739,7 +842,7 @@ export function AirbnbPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
     { name: isZh ? "暖炭黑墨" : "Charcoal Ink", hex: "#222222" },
     { name: isZh ? "柔雾灰" : "Soft Slate", hex: "#6A6A6A" },
     { name: isZh ? "发丝分割线" : "Hairline", hex: "#DDDDDD" },
-    { name: isZh ? "暖黑曜暗底" : "Obsidian Dark", hex: "#121212" },
+    { name: isZh ? "外推暗底 (非官网)" : "Extrapolated Dark", hex: "#121212" },
   ];
 
   const icons = [
@@ -787,9 +890,23 @@ export function AirbnbPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
               </p>
             </div>
 
-            <AbbButton variant="primary" size="md">
-              <AbbIcon icon={Sparkles} size="sm" />
-              {isZh ? "官方渐变主按钮" : "Rausch CTA"}
+            <AbbButton
+              variant="primary"
+              size="md"
+              loading={ctaLoading}
+              onClick={() => {
+                setCtaLoading(true);
+                window.setTimeout(() => setCtaLoading(false), 850);
+              }}
+            >
+              {!ctaLoading ? <AbbIcon icon={Sparkles} size="sm" /> : null}
+              {ctaLoading
+                ? isZh
+                  ? "锁定档期中…"
+                  : "Checking..."
+                : isZh
+                  ? "官方渐变主按钮"
+                  : "Rausch CTA"}
             </AbbButton>
           </div>
 
@@ -986,31 +1103,46 @@ export function AirbnbPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {/* Elevation Comparison */}
-            <div className="min-w-0 grid gap-3 sm:grid-cols-2">
-              <div className="min-w-0 rounded-[12px] bg-[var(--abb-surface-soft)] p-4">
-                <div className="abb-hairline-card p-3.5">
-                  <div className="text-xs font-semibold text-[var(--abb-ink)]">
-                    {isZh ? "1px 发丝线静置态" : "1px Hairline Resting"}
+            {/* Elevation Comparison + Validated Input & Skeleton States */}
+            <div className="min-w-0 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="min-w-0 rounded-[14px] bg-[var(--abb-surface-soft)] p-4">
+                  <div className="abb-hairline-card p-3.5">
+                    <div className="text-xs font-semibold text-[var(--abb-ink)]">
+                      {isZh ? "1px 发丝线静置态" : "1px Hairline Resting"}
+                    </div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[var(--abb-ink-muted)]">
+                      {isZh
+                        ? "用于房源信息分段、行程清单与设置表单，零投影干扰画面。"
+                        : "Used for calendars, fee rows, and verification lists — zero visual noise."}
+                    </p>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--abb-ink-muted)]">
-                    {isZh
-                      ? "用于房源信息分段、行程清单与设置表单，零投影干扰画面。"
-                      : "Used for calendars, fee rows, and verification lists — zero visual noise."}
-                  </p>
+                </div>
+
+                <div className="min-w-0 rounded-[14px] bg-[var(--abb-surface-soft)] p-4">
+                  <div className="abb-floating-card p-3.5">
+                    <div className="text-xs font-semibold text-[var(--abb-ink)]">
+                      {isZh ? "悬浮预订层 (6px 16px)" : "Floating Layer (0 6px 16px)"}
+                    </div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[var(--abb-ink-muted)]">
+                      {isZh
+                        ? "严格保留给三段式搜索胶囊、吸顶价格明细卡与居中登录弹窗。"
+                        : "Reserved exclusively for Search Pill, sticky Booking Card, and modals."}
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="min-w-0 rounded-[12px] bg-[var(--abb-surface-soft)] p-4">
-                <div className="abb-floating-card p-3.5">
-                  <div className="text-xs font-semibold text-[var(--abb-ink)]">
-                    {isZh ? "悬浮预订层 (6px 16px)" : "Floating Layer (0 6px 16px)"}
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--abb-ink-muted)]">
-                    {isZh
-                      ? "严格保留给三段式搜索胶囊、吸顶价格明细卡与登录浮层。"
-                      : "Reserved exclusively for Search Pill, sticky Booking Card, and modals."}
-                  </p>
+              <div className="space-y-3 rounded-[14px] border border-[var(--abb-border)] bg-[var(--abb-surface-soft)] p-4">
+                <AbbInput
+                  label={isZh ? "行程回执邮箱校验（补全域名消除报错）" : "Receipt email validation (complete domain to clear)"}
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                  error={emailError}
+                />
+                <div className="flex items-center gap-2">
+                  <AbbSkeleton className="h-3 w-24" />
+                  <AbbSkeleton className="h-3 flex-1" />
                 </div>
               </div>
             </div>
@@ -1136,8 +1268,8 @@ export function AirbnbPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
               </div>
               <p className="mt-1 leading-relaxed text-[var(--abb-ink-muted)]">
                 {isZh
-                  ? "房源卡片保持无框 12px 圆角与纯白呼吸感，分类栏采用 2px 底部黑线高亮，价格明细始终透明对齐。"
-                  : "Keep discovery cards frameless with 12px corners, highlight category rails via 2px bottom underlines, and display fees transparently."}
+                  ? "房源卡片保持无框 16px 柔润圆角与纯白呼吸感，分类栏采用 2px 底部黑线高亮，价格明细始终透明对齐。"
+                  : "Keep discovery cards frameless with soft 16px corners, highlight category rails via 2px bottom underlines, and display fees transparently."}
               </p>
             </div>
             <div

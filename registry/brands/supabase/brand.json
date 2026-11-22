@@ -11,8 +11,13 @@
     "en": "#121212/#171717/#1f1f1f obsidian canvas, #2e2e2e 1px hairlines, and #3ecf8e Postgres Emerald studio craft."
   },
   "category": "developer-tool",
+  "sourceSurface": "product-app",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "经典三阶黑曜石开发画布（#121212 侧栏 → #171717 主舞台 → #1f1f1f 面板与代码槽）配 #2e2e2e 1px 清晰结构边框，零糊状阴影，并支持 #fcfcfc/#ffffff 亮色模式",
@@ -61,24 +66,25 @@
     "inspiredBy": "Supabase Design System, Supabase Studio Dashboard, and supabase.com",
     "referenceUrls": [
       "https://supabase.com/",
+      "https://supabase.com/brand-assets",
       "https://supabase.com/docs"
     ],
-    "disclaimer": "Unofficial clean-room open-source design study grounded in live inspection of supabase.com (Manrope display + Inter UI typography, 8px button radius, 0.2s cubic-bezier(0.22, 1, 0.36, 1) button easing, layered dark/light gray scales, and #121212/#171717/#1f1f1f/#2e2e2e/#3ecf8e Studio conventions). Uses original clean-room geometry with zero proprietary Supabase logos or trademarks.",
+    "disclaimer": "Unofficial clean-room open-source design study aligned with official Supabase brand guidelines (Circular brand display, Inter Studio UI, Source Code Pro monospace; mapped cleanly to Manrope + Inter + JetBrains Mono) and live supabase.com / Studio inspection (#121212/#171717/#1f1f1f/#2e2e2e/#3ecf8e, 6px–8px radii, 0.2s cubic-bezier(0.22, 1, 0.36, 1) button easing). Uses original clean-room geometry with zero proprietary Supabase logos or trademarks.",
     "fontStrategy": [
       {
-        "reference": "Manrope (Live-Measured supabase.com Display)",
+        "reference": "Circular (Official Supabase Brand Display Font · Lineto)",
         "implementation": "\"Manrope\", \"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
-        "rationale": "Exact geometric display font observed live on supabase.com h1/h2 headings, paired with PingFang SC / Noto Sans SC for clean CJK (zero Songti)."
+        "rationale": "Supabase's official brand identity uses Circular (proprietary) for flagship display headings; Manrope delivers a warm geometric open-source equivalent paired with PingFang SC / Noto Sans SC for clean CJK (zero Songti)."
       },
       {
-        "reference": "Inter (Live-Measured supabase.com UI & Studio)",
+        "reference": "Inter (Official Supabase Studio & UI Sans)",
         "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
-        "rationale": "Matches dense 13px–14px Studio tables, RLS badge labels, and settings lists."
+        "rationale": "Matches dense 13px–14px Supabase Studio tables, RLS policy badges, and security configuration lists."
       },
       {
-        "reference": "Source Code Pro / JetBrains Mono (SQL & Postgres Data)",
+        "reference": "Source Code Pro (Official Supabase SQL & Code Monospace)",
         "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-        "rationale": "Delivers razor-sharp legibility for SQL queries, UUIDs, JSONB payloads, HTTP status codes, and latency readouts."
+        "rationale": "Official Supabase docs and Studio code blocks use Source Code Pro; JetBrains Mono serves as our high-x-height open-source monospace for SQL queries, UUIDs, JSONB payloads, and latency readouts."
       }
     ]
   },

@@ -44,7 +44,7 @@ const COPY: Record<
   }
 > = {
   en: {
-    threadTitle: "Typography and surface discipline",
+    threadTitle: "Idempotent billing queues & retry budgets",
     voiceOptions: [
       { value: "serif", label: "Serif" },
       { value: "sans", label: "Sans" },
@@ -55,9 +55,9 @@ const COPY: Record<
     emptySubtitle:
       "Start with a question, paste a code snippet, or pick a review prompt below.",
     starters: [
-      "Compare tonal surface stepping vs drop shadows in dark mode",
-      "Audit our error messages for calm, actionable UX copy",
-      "Map warm neutral gray steps for an editorial dashboard",
+      "Compare exponential backoff with jitter vs fixed retry queues",
+      "Review our billing API error responses for clear recovery steps",
+      "Draft an RFC for isolating webhook retries per tenant",
     ],
     thoughtTitle: "Thought process",
     sourcesLabel: "Sources",
@@ -66,46 +66,48 @@ const COPY: Record<
     placeholder: "Reply to Solstice...",
     effortLabel: "High",
     thinkingLabel: "Extended thinking",
-    disclaimer: "Solstice can make mistakes. Verify critical architectural and contrast values.",
+    disclaimer: "Solstice can make mistakes. Verify critical architectural and production changes.",
     initialTurns: [
       {
         id: "t1",
         role: "user",
         content:
-          "Why do most AI-generated dashboards look templated even after switching them to dark mode?",
+          "Why do background webhook workers still double-process orders during brief upstream timeouts?",
       },
       {
         id: "t2",
         role: "assistant",
         thinkingSeconds: 2.1,
         thinkingSteps: [
-          "Comparing cool Tailwind slate defaults against warm yellow-taupe charcoal surfaces.",
-          "Reviewing heading weight discipline (500/400 serif vs shouting 700 across every card).",
-          "Checking common decorative tells such as multi-stop gradients and uppercase monospace eyebrows.",
+          "Tracing retry boundaries between HTTP ingress, queue visibility timeout, and database commit.",
+          "Checking whether the deduplication key is scoped to the external event ID or regenerated per worker attempt.",
+          "Evaluating atomic upsert semantics with a bounded replay window.",
         ],
         content:
-          "Three habits immediately give away generic output: uncalibrated cold slate grays, uniform heavy headings across every card, and decorative shadows doing the job that subtle tonal surface steps should handle. Replacing pure white and slate-900 with warm parchment (#faf9f5) or espresso charcoal (#141413) lets the content breathe without visual fatigue.",
+          "Three gaps usually trigger duplicate execution: generating a fresh key inside the retry loop instead of binding to the upstream event ID, setting the queue visibility timeout shorter than the worst-case downstream latency, and acknowledging side effects before the ledger commit lands. Storing an atomic idempotency record in the same transaction removes the race.",
         codeBlock: {
-          filename: "surface-steps.css",
-          code: `/* Tonal stepping replaces heavy drop shadows */
-.editorial-card {
-  background: var(--claude-bg-card);     /* #f5f4ed light, #1f1e1d dark */
-  border: 1px solid var(--claude-border);
-  box-shadow: none;
+          filename: "idempotency-guard.ts",
+          code: `/* Atomic ledger claim prevents duplicate webhook side effects */
+export async function claimEvent(db: LedgerDb, eventId: string) {
+  const result = await db.insertIgnore("processed_events", {
+    event_id: eventId,
+    claimed_at: new Date().toISOString(),
+  });
+  return result.insertedRows === 1;
 }`,
         },
-        citations: ["tokens.css", "DESIGN.md"],
+        citations: ["ledger-spec.md", "webhook-runbook.md"],
       },
     ],
     replyThinking: [
-      "Keeping prose line measure within 64ch for comfortable scanning.",
-      "Using WCAG-verified clay (#c6613f) strictly on the active send action.",
+      "Balancing retry throughput against downstream rate limits.",
+      "Keeping dead-letter alerts actionable with replay cursors.",
     ],
     replyBody:
-      "Cap long-form prose at 60ch to 66ch, step cards gently from your base canvas rather than floating every block with shadows, and write buttons in plain active verbs so every action matches the outcome.",
+      "Cap automated retries at five attempts with full jitter, record the upstream event ID before dispatching downstream calls, and route exhausted jobs to a dead-letter queue with a one-click replay cursor.",
   },
   zh: {
-    threadTitle: "排版秩序与表面阶梯",
+    threadTitle: "幂等账单队列与重试预算",
     voiceOptions: [
       { value: "serif", label: "衬线" },
       { value: "sans", label: "无衬线" },
@@ -115,9 +117,9 @@ const COPY: Record<
     emptyTitle: "今天想一起推进什么？",
     emptySubtitle: "直接提出问题、粘贴一段代码，或从下方选择一个审查话题开始。",
     starters: [
-      "对比暗黑模式下暖灰阶梯与重阴影的层级差异",
-      "按克制直白的 UX 文案标准，审查我们的报错提示",
-      "为刊物型数据工作台规划暖中性灰阶与行宽规范",
+      "对比带抖动的指数退避与固定间隔重试队列的吞吐表现",
+      "审查账单接口报错文案，确保每条错误都给出明确修复路径",
+      "起草一份按租户隔离 Webhook 重试池的技术 RFC",
     ],
     thoughtTitle: "思考过程",
     sourcesLabel: "参考来源",
@@ -126,42 +128,44 @@ const COPY: Record<
     placeholder: "回复 Solstice...",
     effortLabel: "高推理",
     thinkingLabel: "深度思考",
-    disclaimer: "Solstice 可能会出错，请核验关键架构决策与对比度数值。",
+    disclaimer: "Solstice 可能会出错，请核验关键架构决策与生产变更。",
     initialTurns: [
       {
         id: "t1",
         role: "user",
-        content: "为什么很多 AI 生成的后台界面，即使切到暗黑模式依然显得廉价？",
+        content: "为什么上游短暂超时后，后台 Webhook 消费队列还是会出现订单重复入账？",
       },
       {
         id: "t2",
         role: "assistant",
         thinkingSeconds: 2.1,
         thinkingSteps: [
-          "对比 Tailwind 默认冷灰 slate 与暖黄灰炭黑表面阶梯。",
-          "核对标题字重纪律（500/400 衬线 vs 每张卡片都堆 700 粗体）。",
-          "排查多色柔和渐变卡片、全大写等宽眉标等典型模板破绽。",
+          "追踪 HTTP 入口、队列可见性超时与数据库事务提交之间的边界。",
+          "核查去重键是绑定上游事件 ID，还是在重试循环里被重新生成。",
+          "评估将幂等占坑记录与账本写入合并到同一原子事务的开销。",
         ],
         content:
-          "三个习惯会瞬间暴露模板感：未经校准的冷蓝灰底色、每张卡片千篇一律的 700 粗体标题，以及用厚重阴影去硬撑本该由表面明暗阶梯完成的层级。把刺眼纯白和冷 slate-900 换成暖纸色（#faf9f5）或深炭灰（#141413），内容本身就能沉稳呼吸，久看也不累眼。",
+          "常见根因有三处：一是在重试循环内生成了新幂等键而未绑定上游事件 ID；二是队列可见性超时短于下游长尾响应时间；三是外部副作用先于账本事务落盘。将事件占坑记录与业务写入放进同一事务，即可消除并发重放窗口。",
         codeBlock: {
-          filename: "surface-steps.css",
-          code: `/* Tonal stepping replaces heavy drop shadows */
-.editorial-card {
-  background: var(--claude-bg-card);     /* #f5f4ed light, #1f1e1d dark */
-  border: 1px solid var(--claude-border);
-  box-shadow: none;
+          filename: "idempotency-guard.ts",
+          code: `/* Atomic ledger claim prevents duplicate webhook side effects */
+export async function claimEvent(db: LedgerDb, eventId: string) {
+  const result = await db.insertIgnore("processed_events", {
+    event_id: eventId,
+    claimed_at: new Date().toISOString(),
+  });
+  return result.insertedRows === 1;
 }`,
         },
-        citations: ["tokens.css", "DESIGN.md"],
+        citations: ["ledger-spec.md", "webhook-runbook.md"],
       },
     ],
     replyThinking: [
-      "将正文行宽收束在 64ch 内，保证中英文混排扫读舒适。",
-      "仅在激活态发送按钮上使用通过 AA 校验的陶土色（#c6613f）。",
+      "权衡重试吞吐与下游限流阈值。",
+      "确保死信告警附带可回放游标，便于值班快速恢复。",
     ],
     replyBody:
-      "建议先把长文阅读栏控制在 60ch–66ch，用轻柔的暖石色阶与 1px 细边代替大面积投影，同时让每个按钮文案采用具体动词，与操作结果保持一致。",
+      "建议将自动重试上限设为 5 次并启用 Full Jitter 抖动退避，在调用下游前先落盘上游事件 ID，耗尽重试后统一转入死信队列并附带单键回放游标。",
   },
 };
 
@@ -209,7 +213,7 @@ export function ClaudeChatExample({ locale = "en" }: { locale?: Locale }) {
         color: "var(--claude-ink)",
         fontFamily: "var(--claude-font-sans)",
       }}
-      className="flex min-h-[660px] flex-1 flex-col justify-between"
+      className="cld-surface-app-dark flex min-h-[660px] flex-1 flex-col justify-between"
     >
       {/* Calm Minimal Thread Bar */}
       <header

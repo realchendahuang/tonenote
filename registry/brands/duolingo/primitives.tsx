@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Award,
   BookOpen,
   Check,
@@ -8,6 +9,7 @@ import {
   Headphones,
   Heart,
   Layers,
+  Loader2,
   Play,
   Shield,
   Sliders,
@@ -35,8 +37,8 @@ export type DuoTone =
 export function DuoSparkMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 44 44" fill="none" className={className} aria-hidden="true">
-      {/* Tactile rounded badge backing with bottom lip */}
-      <rect x="2" y="4" width="40" height="38" rx="13" fill="#46a302" />
+      {/* Tactile rounded badge backing with Tree Frog bottom lip */}
+      <rect x="2" y="4" width="40" height="38" rx="13" fill="#58a700" />
       <rect x="2" y="2" width="40" height="36" rx="13" fill="#58cc02" />
       {/* Glossy top-left feather sheen */}
       <rect x="7" y="6" width="16" height="4.5" rx="2.25" fill="#89e219" />
@@ -230,6 +232,7 @@ export interface DuoButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   tone?: DuoTone;
   size?: "sm" | "md" | "lg";
   forcedPressed?: boolean;
+  loading?: boolean;
 }
 
 /**
@@ -240,11 +243,14 @@ export function DuoButton({
   tone = "green",
   size = "md",
   forcedPressed = false,
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: DuoButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
   const sizeClass =
     size === "sm"
       ? "min-h-[40px] px-4 py-2 text-xs gap-1.5"
@@ -255,6 +261,8 @@ export function DuoButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       data-pressed={forcedPressed ? "true" : undefined}
       style={{
         ...DUO_BTN_STYLE[tone],
@@ -267,9 +275,84 @@ export function DuoButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.4} aria-hidden="true" /> : null}
       {children}
     </button>
   );
+}
+
+export interface DuoInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string | null;
+  hint?: string;
+}
+
+export function DuoInput({
+  label,
+  error,
+  hint,
+  id,
+  className = "",
+  style,
+  ...props
+}: DuoInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="block text-xs font-extrabold tracking-wide text-[var(--duo-ink-secondary)] uppercase"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errorId : hint ? hintId : undefined}
+        style={{
+          backgroundColor: "var(--duo-bg-subtle)",
+          borderColor: error ? "var(--duo-red)" : "var(--duo-border)",
+          color: "var(--duo-ink)",
+          fontFamily: "var(--duo-font-sans)",
+          ...style,
+        }}
+        className={[
+          "h-12 w-full rounded-2xl border-2 px-4 text-[15px] font-bold transition-colors",
+          "placeholder:font-semibold placeholder:text-[var(--duo-ink-muted)]",
+          "focus:border-[var(--duo-blue)] focus:outline-none",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--duo-blue)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <div
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--duo-red-ink)" }}
+          className="flex items-start gap-1.5 text-xs font-extrabold leading-snug"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />
+          <span>{error}</span>
+        </div>
+      ) : hint ? (
+        <p id={hintId} className="text-xs font-semibold text-[var(--duo-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function DuoSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`duo-skeleton rounded-full ${className}`} />;
 }
 
 /**
@@ -427,7 +510,7 @@ export function DuoToggle({
             transform: checked ? "translateX(22px)" : "translateX(0px)",
             transition: "transform 220ms var(--duo-ease-bounce)",
           }}
-          className="flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-xs"
+          className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--duo-white)] shadow-xs"
         >
           {checked ? (
             <Check size={12} strokeWidth={3.2} style={{ color: activeBg }} />
@@ -454,7 +537,7 @@ export function DuolingoPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
     DuoTone,
     { zh: string; en: string; faceHex: string; lipHex: string }
   > = {
-    green: { zh: "羽叶绿", en: "Feather Green", faceHex: "#58CC02", lipHex: "#46A302" },
+    green: { zh: "羽叶绿", en: "Feather Green", faceHex: "#58CC02", lipHex: "#58A700" },
     blue: { zh: "金刚鹦鹉蓝", en: "Macaw Blue", faceHex: "#1CB0F6", lipHex: "#1899D6" },
     orange: { zh: "狐狸橙", en: "Fox Orange", faceHex: "#FF9600", lipHex: "#CC7800" },
     yellow: { zh: "蜜蜂黄", en: "Bee Yellow", faceHex: "#FFC800", lipHex: "#D9A300" },
@@ -464,7 +547,7 @@ export function DuolingoPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
   };
 
   const swatches = [
-    { name: isZh ? "羽叶绿" : "Feather", hex: "#58CC02", lip: "#46A302" },
+    { name: isZh ? "羽叶绿" : "Feather", hex: "#58CC02", lip: "#58A700" },
     { name: isZh ? "鹦鹉蓝" : "Macaw", hex: "#1CB0F6", lip: "#1899D6" },
     { name: isZh ? "狐狸橙" : "Fox", hex: "#FF9600", lip: "#CC7800" },
     { name: isZh ? "蜜蜂黄" : "Bee", hex: "#FFC800", lip: "#D9A300" },

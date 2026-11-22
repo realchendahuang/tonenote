@@ -136,6 +136,7 @@ export function ClaudeAuthAndSettingsExample({ locale = "en" }: { locale?: Local
   const [view, setView] = React.useState<"auth" | "preferences">("auth");
   const [email, setEmail] = React.useState("");
   const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
   const [submittedEmail, setSubmittedEmail] = React.useState<string | null>(null);
 
   const [fontVoice, setFontVoice] = React.useState<"sans" | "serif" | "mono">("serif");
@@ -156,7 +157,11 @@ export function ClaudeAuthAndSettingsExample({ locale = "en" }: { locale?: Local
       return;
     }
     setEmailError(null);
-    setSubmittedEmail(cleaned);
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSubmittedEmail(cleaned);
+    }, 320);
   };
 
   return (
@@ -267,7 +272,7 @@ export function ClaudeAuthAndSettingsExample({ locale = "en" }: { locale?: Local
                 ) : null}
               </div>
 
-              <ClaudeButton type="submit" variant="primary" className="w-full">
+              <ClaudeButton type="submit" variant="primary" loading={submitting} className="w-full">
                 <Mail className="h-3.5 w-3.5" strokeWidth={1.65} />
                 <span>{t.continueEmail}</span>
               </ClaudeButton>
@@ -304,48 +309,73 @@ export function ClaudeAuthAndSettingsExample({ locale = "en" }: { locale?: Local
           <div
             style={{
               backgroundColor: "var(--claude-oat)",
-              color: "#141413",
+              color: "var(--claude-gray-950)",
             }}
             className="relative hidden min-h-[480px] flex-col justify-between overflow-hidden rounded-[20px] p-8 lg:flex"
           >
             <OrganicScribbleArt className="pointer-events-none absolute inset-0 h-full w-full" />
 
-            <div className="relative z-10 flex items-center justify-between text-xs font-medium text-[#4d4c48]">
+            <div
+              style={{ color: "var(--claude-gray-650)" }}
+              className="relative z-10 flex items-center justify-between text-xs font-medium"
+            >
               <span>{t.desktopBadgeLeft}</span>
               <span>{t.desktopBadgeRight}</span>
             </div>
 
             <div
               style={{
-                backgroundColor: "#faf9f5",
-                color: "#141413",
-                border: "1px solid rgba(20, 20, 19, 0.1)",
-                boxShadow: "0 12px 32px rgba(20, 20, 19, 0.08)",
+                backgroundColor: "var(--claude-gray-050)",
+                color: "var(--claude-gray-950)",
+                border: "1px solid var(--claude-border-hairline)",
+                boxShadow: "var(--claude-shadow-stage)",
               }}
               className="relative z-10 my-auto space-y-4 rounded-[14px] p-5"
             >
-              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5e5d59]">
-                <WarmRayMark className="h-3.5 w-3.5 text-[#c6613f]" />
+              <div
+                style={{ color: "var(--claude-gray-600)" }}
+                className="inline-flex items-center gap-1.5 text-xs font-medium"
+              >
+                <WarmRayMark className="h-3.5 w-3.5 text-[var(--claude-clay-hover)]" />
                 <span>{t.showcaseThought}</span>
                 <span className="font-mono text-[11px] opacity-70">1.4s</span>
               </div>
 
               <p
-                style={{ fontFamily: "var(--claude-font-serif)", fontWeight: 400 }}
-                className="text-[19px] leading-[1.55] text-[#141413]"
+                style={{
+                  fontFamily: "var(--claude-font-serif)",
+                  fontWeight: 400,
+                  color: "var(--claude-gray-950)",
+                }}
+                className="text-[19px] leading-[1.55]"
               >
                 {t.showcaseQuote}
               </p>
 
-              <div className="flex items-center justify-between border-t border-[#e8e6dc] pt-3 text-xs text-[#73726c]">
+              <div
+                style={{
+                  borderColor: "var(--claude-gray-200)",
+                  color: "var(--claude-gray-550)",
+                }}
+                className="flex items-center justify-between border-t pt-3 text-xs"
+              >
                 <span>{t.showcaseMetaLeft}</span>
-                <span className="rounded-full bg-[#e8e6dc] px-2.5 py-0.5 font-medium text-[#3d3d3a]">
+                <span
+                  style={{
+                    backgroundColor: "var(--claude-gray-200)",
+                    color: "var(--claude-gray-700)",
+                  }}
+                  className="rounded-full px-2.5 py-0.5 font-medium"
+                >
                   {t.showcaseMetaRight}
                 </span>
               </div>
             </div>
 
-            <p className="relative z-10 max-w-[40ch] text-[13px] leading-relaxed text-[#3d3d3a]">
+            <p
+              style={{ color: "var(--claude-gray-700)" }}
+              className="relative z-10 max-w-[40ch] text-[13px] leading-relaxed"
+            >
               {t.showcaseFooter}
             </p>
           </div>

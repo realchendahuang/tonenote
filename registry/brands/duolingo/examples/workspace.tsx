@@ -333,10 +333,10 @@ export default function DuolingoWorkspaceExample({
                         : "var(--duo-border-strong)";
 
                   const iconInk = isDone
-                    ? "#4a3100"
+                    ? "var(--duo-yellow-ink)"
                     : isLocked || (isChest && chestOpened)
                       ? "var(--duo-ink-disabled)"
-                      : "#ffffff";
+                      : "var(--duo-white)";
 
                   return (
                     <div

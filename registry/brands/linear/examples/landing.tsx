@@ -38,10 +38,10 @@ const COPY = {
     stageIssues: [
       { id: "ORB-412", title: "将本地同步引擎增量快照耗时降至 18ms 以内", status: "in-progress" as LinearIssueStatus, priority: "urgent" as LinearPriority, tag: "Performance", tone: "indigo" as const },
       { id: "ORB-409", title: "为 ⌘K 命令面板补齐模糊拼音与快捷键跳转", status: "done" as LinearIssueStatus, priority: "high" as LinearPriority, tag: "Command", tone: "green" as const },
-      { id: "ORB-405", title: "统一暗黑与亮色模式下的 1px 顶部镜面描边 Token", status: "todo" as LinearIssueStatus, priority: "medium" as LinearPriority, tag: "Design", tone: "blue" as const },
+      { id: "ORB-405", title: "支持跨团队项目依赖图与里程碑关键路径追踪", status: "todo" as LinearIssueStatus, priority: "medium" as LinearPriority, tag: "Roadmap", tone: "blue" as const },
       { id: "ORB-398", title: "自动关联 GitHub PR 合并事件至对应 Cycle 燃尽图", status: "backlog" as LinearIssueStatus, priority: "low" as LinearPriority, tag: "Git Sync", tone: "amber" as const },
     ],
-    bentoTitle: "为速度与 craft 而生的架构",
+    bentoTitle: "为速度与精度而生的架构",
     bentoVelocity: {
       eyebrow: "Cycles · 周期冲刺",
       title: "实时燃尽轨迹，一眼看清交付节奏",
@@ -51,7 +51,7 @@ const COPY = {
     bentoKeyboard: {
       eyebrow: "Keyboard-First · 键盘优先",
       title: "双手不离键盘完成全部流转",
-      body: "按下 ⌘K 唤起全局指令，C 秒建任务，L 贴标签，0ms 悬停反馈消除等待焦虑。",
+      body: "按下 ⌘K 唤起全局指令，C 秒建任务，L 贴标签，高频分流操作全部触手可及。",
       rows: [
         { label: "打开全局命令面板", kbd: "⌘K" },
         { label: "新建当前团队 Issue", kbd: "C" },
@@ -64,7 +64,7 @@ const COPY = {
       body: "本地 IndexedDB 增量图谱驱动界面，切换视图与筛选数千条 Issue 如原生应用般顺滑。",
       metrics: [
         { k: "P95 视图切换", v: "11ms" },
-        { k: "行高亮延迟", v: "0ms" },
+        { k: "增量同步延迟", v: "18ms" },
         { k: "离线恢复", v: "100%" },
       ],
     },
@@ -85,7 +85,7 @@ const COPY = {
     stageIssues: [
       { id: "ORB-412", title: "Cut incremental sync engine snapshot latency below 18ms", status: "in-progress" as LinearIssueStatus, priority: "urgent" as LinearPriority, tag: "Performance", tone: "indigo" as const },
       { id: "ORB-409", title: "Ship fuzzy ranking and instant jump shortcuts in ⌘K palette", status: "done" as LinearIssueStatus, priority: "high" as LinearPriority, tag: "Command", tone: "green" as const },
-      { id: "ORB-405", title: "Calibrate 1px hairline and top-edge specular highlight tokens", status: "todo" as LinearIssueStatus, priority: "medium" as LinearPriority, tag: "Design", tone: "blue" as const },
+      { id: "ORB-405", title: "Add cross-team project dependency graph and critical path milestones", status: "todo" as LinearIssueStatus, priority: "medium" as LinearPriority, tag: "Roadmap", tone: "blue" as const },
       { id: "ORB-398", title: "Link GitHub PR merge webhooks straight to active cycle scope", status: "backlog" as LinearIssueStatus, priority: "low" as LinearPriority, tag: "Git Sync", tone: "amber" as const },
     ],
     bentoTitle: "Engineered for speed and clarity",
@@ -98,7 +98,7 @@ const COPY = {
     bentoKeyboard: {
       eyebrow: "Keyboard-First · Ergonomics",
       title: "Every action within a single keystroke",
-      body: "Hit ⌘K for global commands, C to capture issues, and L to tag—with 0ms instant row feedback.",
+      body: "Hit ⌘K for global commands, C to capture issues, and L to tag—keeping every triage flow under your fingertips.",
       rows: [
         { label: "Open Command Palette", kbd: "⌘K" },
         { label: "Create team issue", kbd: "C" },
@@ -111,7 +111,7 @@ const COPY = {
       body: "A local graph cache keeps thousands of issues searchable and filterable at native frame rates.",
       metrics: [
         { k: "P95 View Switch", v: "11ms" },
-        { k: "Row Hover-In", v: "0ms" },
+        { k: "Delta Sync", v: "18ms" },
         { k: "Offline Ready", v: "100%" },
       ],
     },
@@ -143,7 +143,7 @@ export default function LinearLandingExample({ locale = "zh" }: { locale?: Linea
         backgroundColor: "var(--lin-bg)",
         color: "var(--lin-ink)",
       }}
-      className="lin-root-type lin-light-beam min-h-full"
+      className="lin-root-type min-h-full"
     >
       {/* Translucent Obsidian Global Header */}
       <header
@@ -187,7 +187,7 @@ export default function LinearLandingExample({ locale = "zh" }: { locale?: Linea
       </header>
 
       <main className="mx-auto max-w-5xl space-y-14 px-4 py-10 sm:px-8 sm:py-16">
-        {/* Ambient Light-Beam Hero */}
+        {/* Monochrome Obsidian Hero (Inter Display Optical Register) */}
         <section className="space-y-6">
           <div
             style={{
@@ -206,7 +206,7 @@ export default function LinearLandingExample({ locale = "zh" }: { locale?: Linea
 
           <h1
             style={{ fontWeight: 510 }}
-            className="max-w-[18ch] text-3xl leading-[1.08] tracking-[-0.028em] sm:text-5xl lg:text-[60px]"
+            className="lin-display max-w-[18ch] text-3xl leading-[1.08] tracking-[-0.028em] sm:text-5xl lg:text-[60px]"
           >
             {t.headline}
           </h1>

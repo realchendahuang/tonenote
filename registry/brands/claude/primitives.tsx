@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   ArrowUp,
   BookOpen,
   Check,
@@ -8,6 +9,7 @@ import {
   Copy,
   FileText,
   GitBranch,
+  Loader2,
   MessageSquare,
   Paperclip,
   Play,
@@ -311,17 +313,21 @@ export interface ClaudeButtonProps
   variant?: "primary" | "secondary" | "stone" | "outline" | "clay" | "ghost";
   size?: "sm" | "md" | "lg";
   pill?: boolean;
+  loading?: boolean;
 }
 
 export function ClaudeButton({
   variant = "primary",
   size = "md",
   pill = false,
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: ClaudeButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
   const sizeClass =
     size === "sm"
       ? "h-8.5 px-3.5 text-[13px] gap-1.5"
@@ -374,6 +380,8 @@ export function ClaudeButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--claude-font-sans)",
         ...variantStyle,
@@ -389,9 +397,88 @@ export function ClaudeButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} aria-hidden="true" /> : null}
       {children}
     </button>
   );
+}
+
+export interface ClaudeInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string | null;
+  hint?: string;
+}
+
+export function ClaudeInput({
+  label,
+  error,
+  hint,
+  id,
+  className = "",
+  style,
+  ...props
+}: ClaudeInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          style={{ color: "var(--claude-ink-secondary)" }}
+          className="block text-xs font-medium"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errorId : hint ? hintId : undefined}
+        style={{
+          backgroundColor: "var(--claude-input-bg)",
+          borderColor: error ? "var(--claude-error)" : "var(--claude-border-strong)",
+          color: "var(--claude-ink)",
+          fontFamily: "var(--claude-font-sans)",
+          ...style,
+        }}
+        className={[
+          "h-10 w-full rounded-[8px] border px-3 text-[13.5px] transition-colors",
+          "placeholder:text-[var(--claude-ink-faint)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--claude-focus)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <div
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--claude-error)" }}
+          className="flex items-start gap-1.5 text-xs leading-snug"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
+          <span>{error}</span>
+        </div>
+      ) : hint ? (
+        <p id={hintId} style={{ color: "var(--claude-ink-faint)" }} className="text-xs">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function ClaudeSkeleton({
+  className = "h-4 w-full",
+}: {
+  className?: string;
+}) {
+  return <div aria-hidden="true" className={`claude-skeleton rounded-[6px] ${className}`} />;
 }
 
 export interface ClaudeSegmentedPillProps<T extends string> {
@@ -859,17 +946,20 @@ export function ClaudeAnnouncementToast({
       <div
         style={{
           backgroundColor: "var(--claude-heather)",
-          color: "#141413",
+          color: "var(--claude-gray-950)",
         }}
         className="hidden w-24 shrink-0 items-center justify-center rounded-[12px] sm:flex"
       >
         <div
-          style={{ backgroundColor: "#faf9f5" }}
+          style={{ backgroundColor: "var(--claude-gray-050)" }}
           className="flex h-12 w-12 items-center justify-center rounded-[12px] shadow-xs"
         >
           <span
-            style={{ backgroundColor: "var(--claude-clay)" }}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[#faf9f5]"
+            style={{
+              backgroundColor: "var(--claude-clay)",
+              color: "var(--claude-gray-050)",
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-full"
           >
             <WarmRayMark className="h-4 w-4" />
           </span>
@@ -1202,6 +1292,34 @@ export function ClaudePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" }
                 <ClaudeIcon icon={Check} size="xs" emphasis />
                 {isZh ? "发送" : "Send"}
               </ClaudeButton>
+              <ClaudeButton variant="primary" loading>
+                {isZh ? "同步中" : "Syncing"}
+              </ClaudeButton>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ClaudeInput
+                label={isZh ? "工作区邮箱（错误校验态）" : "Workspace email (error state)"}
+                defaultValue="team@invalid"
+                error={
+                  isZh
+                    ? "请输入完整的邮箱地址（如 name@company.com）。"
+                    : "Enter a full email address such as name@company.com."
+                }
+              />
+              <div
+                style={{
+                  backgroundColor: "var(--claude-bg-recessed)",
+                  borderColor: "var(--claude-border)",
+                }}
+                className="space-y-2 rounded-[10px] border p-3"
+              >
+                <div style={{ color: "var(--claude-ink-muted)" }} className="text-[11px] font-medium">
+                  {isZh ? "静默骨架加载态 (.claude-skeleton)" : "Calm loading skeleton"}
+                </div>
+                <ClaudeSkeleton className="h-3.5 w-3/4" />
+                <ClaudeSkeleton className="h-3 w-full" />
+                <ClaudeSkeleton className="h-3 w-2/3" />
+              </div>
             </div>
             <div>
               <ClaudeSegmentedPill
@@ -1491,7 +1609,7 @@ export function ClaudePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" }
                   className="overflow-hidden rounded-[12px] border"
                 >
                   <div
-                    style={{ backgroundColor: glyph.bg, color: "#141413" }}
+                    style={{ backgroundColor: glyph.bg, color: "var(--claude-gray-950)" }}
                     className="flex h-20 items-center justify-center"
                   >
                     <ClaudeEditorialGlyph variant={glyph.variant} className="h-8 w-8" />
@@ -1911,8 +2029,8 @@ export function ClaudePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" }
                 <div
                   key={item.step}
                   style={{
-                    backgroundColor: item.hex,
-                    color: item.dark ? "#faf9f5" : "#141413",
+                    backgroundColor: `var(--claude-gray-${item.step})`,
+                    color: item.dark ? "var(--claude-gray-050)" : "var(--claude-gray-950)",
                     borderColor: "var(--claude-border)",
                   }}
                   className="flex flex-col justify-between rounded-[10px] border p-2.5"

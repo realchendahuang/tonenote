@@ -21,7 +21,7 @@ import {
 const COPY = {
   zh: {
     title: "变更日志与项目规范",
-    subtitle: "克制的黑曜石长文排印 · 等宽版本号 · 实时迭代进度",
+    subtitle: "工程交付时间线 · 性能回归指标 · 实时迭代进度",
     tabChangelog: "更新日志 Changelog",
     tabSpec: "项目规范 Spec",
     releases: [
@@ -34,8 +34,8 @@ const COPY = {
         summary:
           "我们重写了客户端增量快照管线，将包含 10,000 条任务的工作区冷启动恢复时间压缩至 18ms，并在 ⌘K 命令面板中引入毫秒级模糊指令排序。",
         bullets: [
-          "行悬停进入延迟锁定为 0ms，移出保持 140ms ease-out-quad 丝滑衰减",
-          "新增亮色模式 1px 描边自动校准，确保在日光环境下与黑曜石主题同等锐利",
+          "本地 IndexedDB 索引改为分段压缩写入，重连同步带宽消耗降低 62%",
+          "⌘K 命令面板支持按团队前缀、标签与负责人组合模糊检索",
           "支持在 PR 标题中自动解析 ORB-* 编号并实时推进 Cycle 进度条",
         ],
         metricLabel: "增量快照耗时",
@@ -52,7 +52,7 @@ const COPY = {
           "周期中途临时插入的紧急任务现在会以虚线标记在范围曲线上，帮助工程负责人及时识别迭代风险。",
         bullets: [
           "支持一键按 Urgent / High 优先级切分当前冲刺泳道",
-          "等宽数字（tabular-nums）全面覆盖任务编号、时间戳与完成率读数",
+          "里程碑关键路径自动同步关联子任务的延期预警与燃尽预测",
         ],
         metricLabel: "范围预测精度",
         metricBefore: "81%",
@@ -64,19 +64,19 @@ const COPY = {
     specProgress: "里程碑完成度 · 14 / 18 项任务已交付",
     specBody: [
       "核心目标是在不牺牲强一致性的前提下，让每一次状态切换、标签修改与 ⌘K 跳转都在当前渲染帧内完成乐观更新。",
-      "所有界面表面严格遵循四级黑曜石色阶（#08090a → #0f1011 → #141516 → #191a1b），仅对真正脱离文档流的浮层施加背景模糊与阴影。",
+      "写操作进入本地 WAL 日志后按逻辑时钟批量合流至服务端；断网重连时仅拉取缺失的增量事务切片，确保多端状态确定性收敛。",
     ],
     updatesTitle: "最新项目状态更新",
     initialUpdates: [
       { id: "u1", status: "On Track", time: "2h ago", text: "本地增量索引已通过 50k 压测，准备周四开启灰度。" },
-      { id: "u2", status: "Shipped", time: "2d ago", text: "完成亮色模式 1px 描边与 Inter cv01/ss03 全量回检。" },
+      { id: "u2", status: "Shipped", time: "2d ago", text: "完成离线 WAL 重放冲突检测与 WebSocket 心跳退避验证。" },
     ],
     updatePlaceholder: "发布一条简短的项目状态更新…",
     postBtn: "发布更新",
   },
   en: {
     title: "Changelog & Project Specs",
-    subtitle: "Obsidian long-form clarity · Monospace release stamps · Live cycle updates",
+    subtitle: "Engineering release timeline · Verified latency metrics · Live cycle updates",
     tabChangelog: "Changelog",
     tabSpec: "Project Spec",
     releases: [
@@ -89,8 +89,8 @@ const COPY = {
         summary:
           "We rebuilt the incremental client graph pipeline so workspaces with 10,000+ issues hydrate in 18ms, paired with instant fuzzy command ranking inside ⌘K.",
         bullets: [
-          "Locked row hover highlight-in to 0ms with a crisp 140ms ease-out-quad fade-out",
-          "Calibrated 1px hairline and status badge contrast across Light and Dark modes",
+          "Chunked IndexedDB snapshot compaction cuts reconnect payload size by 62%",
+          "⌘K command palette now ranks composite team, label, and assignee queries live",
           "Auto-link ORB-* identifiers from GitHub PR titles directly to active Cycle curves",
         ],
         metricLabel: "Snapshot Latency",
@@ -107,7 +107,7 @@ const COPY = {
           "Mid-cycle additions now plot along a distinct dashed scope baseline so engineering leads spot velocity bottlenecks immediately.",
         bullets: [
           "One-click Urgent & High priority filtering inside active sprint lanes",
-          "Strict tabular-nums typography across every ID, metric, and timestamp",
+          "Milestone timelines surface blocking child dependencies before sprint close",
         ],
         metricLabel: "Forecast Accuracy",
         metricBefore: "81%",
@@ -119,12 +119,12 @@ const COPY = {
     specProgress: "Milestone progress · 14 of 18 issues shipped",
     specBody: [
       "Every status transition, label edit, and ⌘K action resolves optimistically inside the current frame while reconciling deterministically with the server log.",
-      "Every surface steps cleanly across four obsidian tiers (#08090a → #0f1011 → #141516 → #191a1b), keeping blur and elevation shadows reserved exclusively for floating menus.",
+      "Mutations append to a local write-ahead log stamped with hybrid logical clocks so clients replay only missed delta slices on reconnect.",
     ],
     updatesTitle: "Project Status Updates",
     initialUpdates: [
       { id: "u1", status: "On Track", time: "2h ago", text: "Delta index passed 50k issue stress benchmark; staged for Thursday rollout." },
-      { id: "u2", status: "Shipped", time: "2d ago", text: "Verified Light Mode 1px hairline parity and Inter cv01/ss03 font features." },
+      { id: "u2", status: "Shipped", time: "2d ago", text: "Verified offline WAL replay conflict resolution and WebSocket backoff." },
     ],
     updatePlaceholder: "Post a concise cycle update...",
     postBtn: "Post update",

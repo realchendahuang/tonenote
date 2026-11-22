@@ -14,16 +14,17 @@
   --duo-border: #e5e5e5;
   --duo-border-strong: #cecece;
 
-  /* 2. Eel & Wolf Charcoal Typography Inks */
-  --duo-ink: #3c3c3c;
-  --duo-ink-secondary: #4b4b4b;
+  /* 2. Eel & Wolf Charcoal Typography Inks (Official design.duolingo.com) */
+  --duo-white: #ffffff;
+  --duo-ink: #4b4b4b;
+  --duo-ink-secondary: #5c5c5c;
   --duo-ink-muted: #777777;
   --duo-ink-disabled: #afafaf;
 
   /* 3. Iconic Animal-Named Gamification Palette (Face + 4px Darker Lip + Soft Banner) */
   --duo-green: #58cc02;
   --duo-green-hover: #61e002;
-  --duo-green-lip: #46a302;
+  --duo-green-lip: #58a700;
   --duo-green-highlight: #89e219;
   --duo-green-soft: #d7ffb8;
   --duo-green-ink: #3b8200;
@@ -103,7 +104,7 @@
   /* Calibrated Soft Tints & Accessible Inks on Slate-Teal Dark */
   --duo-green: #58cc02;
   --duo-green-hover: #65e008;
-  --duo-green-lip: #46a302;
+  --duo-green-lip: #58a700;
   --duo-green-highlight: #89e219;
   --duo-green-soft: #1b3617;
   --duo-green-ink: #93eb4a;
@@ -364,6 +365,21 @@
   animation: duo-bob 2200ms ease-in-out infinite;
 }
 
+@keyframes duo-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.duo-skeleton {
+  background-color: var(--duo-border);
+  animation: duo-skeleton-pulse 1500ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .duo-btn,
   .duo-tile,
@@ -374,7 +390,8 @@
   .duo-pop,
   .duo-drawer-up,
   .duo-shake,
-  .duo-bob {
+  .duo-bob,
+  .duo-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

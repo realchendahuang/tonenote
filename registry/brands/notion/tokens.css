@@ -67,9 +67,11 @@
 
   /* ==========================================================================
    * 3. Semantic Light Surface, Ink & Inline Code Tokens
+   *    Marketing Tatami sidebar (#f9f9f8) vs Notion App classic sidebar (#f7f6f3)
    * ========================================================================== */
   --notion-bg: #ffffff;
   --notion-bg-sidebar: #f9f9f8;
+  --notion-bg-sidebar-app: #f7f6f3;
   --notion-bg-recessed: #f6f5f4;
   --notion-bg-card: #ffffff;
   --notion-bg-hover: rgba(55, 53, 47, 0.05);
@@ -112,8 +114,8 @@
    * ========================================================================== */
   --notion-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
     "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --notion-font-serif: "Newsreader", "Source Serif 4", Georgia, "PingFang SC",
-    "Noto Sans SC", "Microsoft YaHei", serif;
+  --notion-font-serif: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC",
+    "Microsoft YaHei", serif;
   --notion-font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   /* ==========================================================================
@@ -166,6 +168,7 @@
 .dark {
   --notion-bg: #191919;
   --notion-bg-sidebar: #202020;
+  --notion-bg-sidebar-app: #202020;
   --notion-bg-recessed: #222221;
   --notion-bg-card: #262625;
   --notion-bg-hover: rgba(255, 255, 255, 0.06);

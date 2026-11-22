@@ -13,6 +13,7 @@ import {
 import {
   NotionButton,
   NotionIcon,
+  NotionInput,
   NotionSegmentedControl,
   NotionSwitch,
   NotionTag,
@@ -32,7 +33,9 @@ const COPY = {
     saml: "Continue with SAML SSO",
     emailLabel: "Work email",
     emailPlaceholder: "name@company.com",
+    emailError: "Enter a valid work email address (for example, name@company.com).",
     continue: "Continue",
+    sending: "Sending code...",
     codeSent: (email: string) => `Sign-in code sent to ${email}`,
     settingsHeading: "Settings",
     nav: {
@@ -83,7 +86,9 @@ const COPY = {
     saml: "使用 SAML SSO 继续",
     emailLabel: "工作邮箱",
     emailPlaceholder: "name@company.com",
+    emailError: "请输入有效的工作邮箱地址（例如 name@company.com）。",
     continue: "继续",
+    sending: "正在发送验证码…",
     codeSent: (email: string) => `登录验证码已发送至 ${email}`,
     settingsHeading: "设置",
     nav: {
@@ -131,6 +136,8 @@ export function NotionAuthAndSettingsExample({
   const copy = COPY[locale];
   const [tab, setTab] = React.useState<"auth" | "settings">("auth");
   const [email, setEmail] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
   const [sent, setSent] = React.useState(false);
 
   const [settingsTab, setSettingsTab] = React.useState<"account" | "workspace" | "security">(
@@ -194,9 +201,21 @@ export function NotionAuthAndSettingsExample({
           <p className="mt-1 text-sm text-[var(--notion-ink-muted)]">{copy.signInSubtitle}</p>
 
           <form
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              if (email.trim()) setSent(true);
+              const cleaned = email.trim();
+              if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+                setEmailError(copy.emailError);
+                setSent(false);
+                return;
+              }
+              setEmailError(null);
+              setSubmitting(true);
+              window.setTimeout(() => {
+                setSubmitting(false);
+                setSent(true);
+              }, 300);
             }}
             className="mt-8 w-full space-y-2.5 text-left"
           >
@@ -209,25 +228,20 @@ export function NotionAuthAndSettingsExample({
 
             <div className="my-3 h-px bg-[var(--notion-border)]" />
 
-            <label className="block text-xs font-medium text-[var(--notion-ink-muted)]">
-              {copy.emailLabel}
-            </label>
-            <input
+            <NotionInput
               type="email"
+              label={copy.emailLabel}
               value={email}
+              error={emailError}
               onChange={(e) => {
                 setEmail(e.target.value);
+                if (emailError) setEmailError(null);
                 if (sent) setSent(false);
               }}
               placeholder={copy.emailPlaceholder}
-              style={{
-                backgroundColor: "var(--notion-bg-card)",
-                borderColor: "var(--notion-border-strong)",
-              }}
-              className="h-9.5 w-full rounded-[6px] border px-3 text-sm placeholder:text-[var(--notion-ink-faint)] focus:border-[var(--notion-app-blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--notion-app-blue)]/30"
             />
-            <NotionButton type="submit" variant="blue" className="mt-1 w-full">
-              {copy.continue}
+            <NotionButton type="submit" variant="blue" loading={submitting} className="mt-1 w-full">
+              {submitting ? copy.sending : copy.continue}
             </NotionButton>
 
             {sent ? (

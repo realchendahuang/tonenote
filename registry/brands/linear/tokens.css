@@ -1,13 +1,22 @@
 /* ==========================================================================
- * Linear Design System Tokens (Clean-Room Spec · Live-Measured linear.app)
- * Dark-first obsidian craft (#08090a -> #0f1011 -> #141516 -> #191a1b)
- * paired with a crisp accessible Light Mode (#ffffff / #f7f8f8).
+ * Linear Design System Tokens (Clean-Room Spec · 2024+ UI Redesign Alignment)
+ * Monochrome obsidian precision (#08090a -> #0f1011 -> #141516 -> #191a1b)
+ * + LCH 3-parameter theme foundation (Base / Accent / Contrast)
+ * + Inter Display / Inter optical sizing + accessible Light Mode (#ffffff / #f7f8f8).
  * ========================================================================== */
 
 :root {
   /* ------------------------------------------------------------------------
-   * 1. Crisp Accessible Light Mode Surface Ladder
+   * 1. 2024 LCH 3-Parameter Theme Foundation (Base / Accent / Contrast)
    * ------------------------------------------------------------------------ */
+  --lin-lch-base: lch(98.5% 0.5 260);
+  --lin-lch-accent: lch(48% 52 282);
+  --lin-lch-contrast: 1;
+
+  /* ------------------------------------------------------------------------
+   * 2. Crisp Accessible Light Mode Surface Ladder
+   * ------------------------------------------------------------------------ */
+  --lin-white: #ffffff;
   --lin-bg: #ffffff;
   --lin-bg-base: #f7f8f8;
   --lin-bg-panel: #f2f3f5;
@@ -29,7 +38,7 @@
   --lin-ink-muted: #666b75;
   --lin-ink-tertiary: #8a8f98;
 
-  /* Brand Indigo & Chalk CTA Tokens */
+  /* Restrained Brand Indigo & Chalk CTA Tokens */
   --lin-indigo: #5e6ad2;
   --lin-indigo-bright: #4e5bc4;
   --lin-indigo-soft: rgba(94, 106, 210, 0.11);
@@ -45,28 +54,25 @@
   --lin-amber: #c98a12;
   --lin-orange: #e05d28;
   --lin-red: #d94343;
+  --lin-red-soft: rgba(217, 67, 67, 0.1);
   --lin-purple: #7c5cff;
 
   /* Shadows — strictly zero on resting cards, crisp elevation on floating ⌘K menus */
   --lin-shadow-card: 0 1px 2px rgba(8, 9, 10, 0.04);
   --lin-menu-bg: rgba(255, 255, 255, 0.96);
   --lin-menu-shadow: 0 16px 40px -10px rgba(8, 9, 10, 0.16), 0 0 0 1px rgba(8, 9, 10, 0.08);
-  --lin-beam-gradient: radial-gradient(
-    ellipse 70% 55% at 50% -10%,
-    rgba(94, 106, 210, 0.12) 0%,
-    rgba(113, 112, 255, 0.04) 45%,
-    transparent 75%
-  );
 
   /* ------------------------------------------------------------------------
-   * 2. Typography Stacks (Inter Variable cv01/ss03 + Noto Sans SC + JetBrains Mono)
+   * 3. Typography Stacks (Inter Display + Inter Variable cv01/ss03 + JetBrains Mono)
    * ------------------------------------------------------------------------ */
+  --lin-font-display: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
+    "Microsoft YaHei", sans-serif;
   --lin-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
     "Microsoft YaHei", sans-serif;
   --lin-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* ------------------------------------------------------------------------
-   * 3. Precision Radii & Live-Measured linear.app Motion Curves
+   * 4. Precision Radii & Live-Measured linear.app Motion Curves
    * ------------------------------------------------------------------------ */
   --lin-radius-xs: 4px;
   --lin-radius-sm: 6px;
@@ -88,9 +94,13 @@
 }
 
 /* ==========================================================================
- * Dark Mode (Default Flagship Register · Measured Live from linear.app)
+ * Dark Mode (Default Flagship Register · Monochrome Obsidian Precision)
  * ========================================================================== */
 .dark {
+  --lin-lch-base: lch(3.8% 1.2 260);
+  --lin-lch-accent: lch(54% 58 282);
+  --lin-lch-contrast: 1;
+
   --lin-bg: #08090a;
   --lin-bg-base: #0f1011;
   --lin-bg-panel: #141516;
@@ -104,7 +114,7 @@
   --lin-border-subtle: rgba(255, 255, 255, 0.055);
   --lin-border-strong: rgba(255, 255, 255, 0.14);
   --lin-specular-top: rgba(255, 255, 255, 0.12);
-  --lin-header-bg: rgba(8, 9, 10, 0.78);
+  --lin-header-bg: rgba(8, 9, 10, 0.82);
 
   /* Ink Hierarchy (Dark Obsidian) */
   --lin-ink: #f7f8f8;
@@ -112,7 +122,7 @@
   --lin-ink-muted: #8a8f98;
   --lin-ink-tertiary: #62666d;
 
-  /* Brand Indigo & Measured Chalk CTA (#e5e5e6) */
+  /* Restrained Brand Indigo & Measured Chalk CTA (#e5e5e6) */
   --lin-indigo: #5e6ad2;
   --lin-indigo-bright: #7170ff;
   --lin-indigo-soft: rgba(94, 106, 210, 0.16);
@@ -128,22 +138,40 @@
   --lin-amber: #f2c94c;
   --lin-orange: #fc7840;
   --lin-red: #eb5757;
+  --lin-red-soft: rgba(235, 87, 87, 0.14);
   --lin-purple: #9e8cfc;
 
   --lin-shadow-card: 0 0 0 transparent;
   --lin-menu-bg: rgba(16, 17, 19, 0.94);
   --lin-menu-shadow: 0 18px 48px -8px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.09);
-  --lin-beam-gradient: radial-gradient(
-    ellipse 75% 58% at 50% -14%,
-    rgba(113, 112, 255, 0.2) 0%,
-    rgba(94, 106, 210, 0.08) 38%,
-    rgba(255, 255, 255, 0.025) 60%,
-    transparent 78%
-  );
 }
 
 /* ==========================================================================
- * 4. Signature Obsidian Utility Classes & Micro-Motion Primitives
+ * LCH High-Contrast Modifier (2024 Contrast Parameter Boost)
+ * ========================================================================== */
+.lin-high-contrast {
+  --lin-lch-contrast: 1.35;
+  --lin-border: rgba(8, 9, 10, 0.22);
+  --lin-border-subtle: rgba(8, 9, 10, 0.14);
+  --lin-border-strong: rgba(8, 9, 10, 0.34);
+  --lin-ink-secondary: #22252b;
+  --lin-ink-muted: #4b5059;
+  --lin-ink-tertiary: #636872;
+}
+
+.dark .lin-high-contrast {
+  --lin-lch-contrast: 1.35;
+  --lin-border: rgba(255, 255, 255, 0.18);
+  --lin-border-subtle: rgba(255, 255, 255, 0.12);
+  --lin-border-strong: rgba(255, 255, 255, 0.28);
+  --lin-ink: #ffffff;
+  --lin-ink-secondary: #e4e8ef;
+  --lin-ink-muted: #adb2bc;
+  --lin-ink-tertiary: #8c919b;
+}
+
+/* ==========================================================================
+ * 5. Signature Obsidian Utility Classes & Micro-Motion Primitives
  * ========================================================================== */
 .lin-root-type {
   font-family: var(--lin-font-sans);
@@ -151,15 +179,19 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Inter Display optical size register for 24px+ headings */
+.lin-display {
+  font-family: var(--lin-font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 32;
+  font-feature-settings: "cv01", "ss03";
+}
+
 /* 1px Hairline Surface + Top-Edge Specular Highlight (Zero Blur Drop Shadow) */
 .lin-edge-card {
   position: relative;
   border: 1px solid var(--lin-border);
   box-shadow: inset 0 1px 0 0 var(--lin-specular-top), var(--lin-shadow-card);
-}
-
-.lin-light-beam {
-  background-image: var(--lin-beam-gradient);
 }
 
 /* Snappy 140ms Ease-Out-Quad Micro-Motion */
@@ -220,18 +252,20 @@
   animation: lin-cmd-enter var(--lin-dur-menu) var(--lin-ease-quint) both;
 }
 
-@keyframes lin-beam-pulse {
+@keyframes lin-skeleton-pulse {
   0%,
   100% {
-    opacity: 0.85;
+    opacity: 0.45;
   }
   50% {
-    opacity: 1;
+    opacity: 0.85;
   }
 }
 
-.lin-beam-pulse {
-  animation: lin-beam-pulse 6s var(--lin-ease-quad) infinite;
+.lin-skeleton {
+  background-color: var(--lin-bg-active);
+  border-radius: var(--lin-radius-sm);
+  animation: lin-skeleton-pulse 1.6s var(--lin-ease-quad) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -240,7 +274,7 @@
     transition-duration: 0.01ms !important;
   }
   .lin-cmd-enter,
-  .lin-beam-pulse {
+  .lin-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

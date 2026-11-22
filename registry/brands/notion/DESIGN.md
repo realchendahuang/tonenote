@@ -9,17 +9,18 @@
 Notion operates across two tightly coupled visual registers under one unmistakable Tatami identity:
 
 1. **Editorial Product Marketing (`notion.com`)**: Pure `#ffffff` paper canvas paired with monumental, ultra-tight **`600`/`500`-weight** display headings (`1.04` line-height, `-0.04em` tracking), signature inline status pills (`• Ship` in `#d0f4d8` + `#1aae39`), crisp `8px` blue product CTAs (`#0075de` + `#e6f3fe`), and **Active (`#ffffff` + `1px #dfdcd9`) vs. Recessed (`#f6f5f4`, borderless)** card contrast.
-2. **Whisper-Quiet Block Workspace**: Zero visual friction while thinking, writing, or querying databases. Navigation chrome sits on `#f9f9f8` (`#202020` dark), interactive controls vanish into `75ms linear` whisper washes (`rgba(55,53,47,0.05)`) until hovered, structure relies on `1px` hairlines (`rgba(55,53,47,0.09)`), and color arrives strictly via the **10-hue Tatami pastel-to-ink spectrum**.
+2. **Whisper-Quiet Block Workspace**: Zero visual friction while thinking, writing, or querying databases. Navigation chrome sits on `#f9f9f8` (`notion.com` Tatami) or `#f7f6f3` (`--notion-bg-sidebar-app` in Notion App; `#202020` in Dark Mode), interactive controls vanish into `75ms linear` whisper washes (`rgba(55,53,47,0.05)`) until hovered, structure relies on `1px` hairlines (`rgba(55,53,47,0.09)`), and color arrives strictly via the **10-hue Tatami pastel-to-ink spectrum**.
 
 ---
 
-## 2. Exact Tatami Color System (Measured from `notion.com`)
+## 2. Exact Tatami Color System (Marketing `notion.com` vs. Workspace App)
 
 ### Neutral Warm Stone Scale & Workspace Surfaces
 | Role | Light Token / Hex | Dark Token / Hex | Usage |
 | :--- | :--- | :--- | :--- |
 | **Primary Canvas** | `#ffffff` (`--notion-bg`) | `#191919` | Document body & main canvas |
-| **Sidebar Surface** | `#f9f9f8` (`--notion-gray-100`) | `#202020` | Left page tree & workspace chrome |
+| **Marketing Sidebar Surface** | `#f9f9f8` (`--notion-bg-sidebar` / `--notion-gray-100`) | `#202020` | `notion.com` Tatami navigation & marketing preview chrome |
+| **In-App Sidebar Surface** | `#f7f6f3` (`--notion-bg-sidebar-app`) | `#202020` | Classic Notion App warm-cream left page tree (subtle warmer cast than `#f9f9f8`) |
 | **Recessed Stone Card** | `#f6f5f4` (`--notion-gray-200`) | `#222221` | Inactive cards, segmented tracks, stone pills |
 | **Elevated Card / Popover** | `#ffffff` (`--notion-bg-card`) | `#262625` | Active template cards, slash menu, ⌘K dialog |
 | **Primary Text** | `#37352f` / `rgba(0,0,0,0.95)` | `#e6e6e6` / `#ffffff` | Warm charcoal ink, never sterile blue-gray |
@@ -83,7 +84,7 @@ Unlike spring-heavy OS animations or slow editorial fades, Notion's Tatami motio
 | `--notion-dur-250` | `250ms` | Mobile sidebar drawer & settings panel transition |
 | `--notion-dur-shimmer` | `1400ms` | Notion AI inline shimmer sweep while drafting (`.notion-shimmer`) |
 
-### Easing Curves (Extracted from `--tatami-motion-timing-function-*`)
+### Easing Curves (Measured from Notion's live Tatami timing system)
 - **Primary Utilitarian Curve**: `cubic-bezier(0.645, 0.045, 0.355, 1)` (`--notion-ease-in-out-cubic`) — toggles, switches, sliding segmented thumbs, border/shadow shifts.
 - **Popover Pop-In Curve**: `cubic-bezier(0.16, 1, 0.3, 1)` (`--notion-ease-expo-out`) — floating `/` slash menus and `⌘K` dialogs scale cleanly from `0.97 → 1` (`translateY(-4px → 0)`) with **zero overshoot**.
 - **Drawer & Panel Curve**: `cubic-bezier(0.76, 0, 0.24, 1)` (`--notion-ease-in-out-quart`) — structured panel reveals.
