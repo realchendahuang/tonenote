@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 export type VrgLocale = "zh" | "en";
-export type VrgBadgeTone = "mint" | "uv" | "magenta" | "neutral" | "live";
+export type VrgBadgeTone = "mint" | "uv" | "yellow" | "magenta" | "neutral" | "live";
 export type VrgPlateKind = "silicon" | "audio" | "prism" | "neural" | "optics";
 
 export interface VrgStreamItem {
@@ -65,21 +65,45 @@ export function VrgShell({
 }
 
 /**
- * Diagonal Neon Slash Divider Bar.
+ * High-Voltage Solid 4-Block Broadcast Accent Rule (Ultraviolet / Mint / Yellow / Magenta).
+ * Replaces fabricated diagonal barber-pole stripes with authentic The Verge 2022+ solid color blocks.
  */
 export function VrgSlashBar({
   height = 4,
+  accent = "spectrum",
   className = "",
 }: {
   height?: number;
+  accent?: "spectrum" | "uv" | "mint" | "yellow" | "magenta";
   className?: string;
 }) {
+  if (accent !== "spectrum") {
+    const colorMap = {
+      uv: "var(--vrg-uv)",
+      mint: "var(--vrg-mint)",
+      yellow: "var(--vrg-yellow)",
+      magenta: "var(--vrg-magenta)",
+    };
+    return (
+      <div
+        aria-hidden="true"
+        style={{ height: `${height}px`, backgroundColor: colorMap[accent] }}
+        className={`w-full ${className}`}
+      />
+    );
+  }
+
   return (
     <div
       aria-hidden="true"
       style={{ height: `${height}px` }}
-      className={`vrg-slash-stripe w-full ${className}`}
-    />
+      className={`grid w-full grid-cols-12 overflow-hidden ${className}`}
+    >
+      <span style={{ backgroundColor: "var(--vrg-uv)" }} className="col-span-5 h-full" />
+      <span style={{ backgroundColor: "var(--vrg-mint)" }} className="col-span-3 h-full" />
+      <span style={{ backgroundColor: "var(--vrg-yellow)" }} className="col-span-2 h-full" />
+      <span style={{ backgroundColor: "var(--vrg-magenta)" }} className="col-span-2 h-full" />
+    </div>
   );
 }
 
@@ -105,6 +129,11 @@ export function VrgSlashBadge({
       backgroundColor: "var(--vrg-uv)",
       color: "var(--vrg-uv-ink)",
       borderColor: "var(--vrg-uv)",
+    },
+    yellow: {
+      backgroundColor: "var(--vrg-yellow)",
+      color: "var(--vrg-yellow-ink)",
+      borderColor: "var(--vrg-yellow)",
     },
     magenta: {
       backgroundColor: "var(--vrg-magenta-solid)",
@@ -140,23 +169,59 @@ export function VrgSlashBadge({
   );
 }
 
+export function VrgSpinner({
+  size = 14,
+  className = "",
+  label = "Loading",
+}: {
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={{ width: size, height: size }}
+      className={`vrg-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+export function VrgSkeleton({
+  className = "h-4 w-full",
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`vrg-skeleton rounded-[2px] ${className}`}
+    />
+  );
+}
+
 /**
  * Razor-sharp Editorial Action Button.
  */
 export interface VrgButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "mint" | "uv" | "magenta" | "outline" | "ghost";
+  variant?: "mint" | "uv" | "yellow" | "magenta" | "outline" | "ghost";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function VrgButton({
   variant = "mint",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   style,
   ...props
 }: VrgButtonProps) {
+  const isDisabled = disabled || loading;
   const pad = size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-4 py-2 text-xs";
 
   const styleMap: Record<
@@ -172,6 +237,11 @@ export function VrgButton({
       backgroundColor: "var(--vrg-uv)",
       color: "var(--vrg-uv-ink)",
       borderColor: "var(--vrg-uv)",
+    },
+    yellow: {
+      backgroundColor: "var(--vrg-yellow)",
+      color: "var(--vrg-yellow-ink)",
+      borderColor: "var(--vrg-yellow)",
     },
     magenta: {
       backgroundColor: "var(--vrg-magenta-solid)",
@@ -193,22 +263,25 @@ export function VrgButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         ...styleMap[variant],
         transition:
           "transform var(--vrg-dur-snap) var(--vrg-ease-cut), opacity var(--vrg-dur-snap) var(--vrg-ease-cut)",
         ...style,
       }}
-      className={`vrg-mono inline-flex min-w-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-[2px] border font-bold uppercase tracking-[0.06em] whitespace-nowrap hover:opacity-90 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)] disabled:cursor-not-allowed disabled:opacity-45 ${pad} ${className}`}
+      className={`vrg-mono inline-flex min-w-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-[2px] border font-bold uppercase tracking-[0.06em] whitespace-nowrap hover:opacity-90 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)] disabled:cursor-not-allowed disabled:opacity-50 ${pad} ${className}`}
       {...props}
     >
+      {loading ? <VrgSpinner size={12} /> : null}
       {children}
     </button>
   );
 }
 
 /**
- * Signature Verge Section Header with Diagonal Slash (`SECTION / SUB-DECK`).
+ * Signature Verge Section Header with Editorial Slash (`SECTION / SUB-DECK`).
  */
 export function VrgSectionHeader({
   title,
@@ -219,14 +292,16 @@ export function VrgSectionHeader({
   title: string;
   deck?: string;
   rightSlot?: React.ReactNode;
-  accent?: "mint" | "uv" | "magenta";
+  accent?: "mint" | "uv" | "yellow" | "magenta";
 }) {
   const slashColor =
     accent === "uv"
       ? "var(--vrg-uv-text)"
-      : accent === "magenta"
-        ? "var(--vrg-magenta-text)"
-        : "var(--vrg-mint-text)";
+      : accent === "yellow"
+        ? "var(--vrg-yellow-text)"
+        : accent === "magenta"
+          ? "var(--vrg-magenta-text)"
+          : "var(--vrg-mint-text)";
 
   return (
     <div
@@ -301,7 +376,7 @@ export function VrgScorecard({
         backgroundColor: "var(--vrg-surface)",
         borderColor: "var(--vrg-border-strong)",
       }}
-      className={`vrg-slash-ribbon min-w-0 rounded-[2px] border-2 ${className}`}
+      className={`vrg-accent-rule min-w-0 rounded-[2px] border-2 ${className}`}
     >
       {/* Top Score Header Band */}
       <div
@@ -589,7 +664,7 @@ export function VrgStoryStream({
                   <button
                     type="button"
                     onClick={() => onSelectItem(item)}
-                    className="block w-full cursor-pointer text-left text-sm font-bold leading-snug text-[var(--vrg-ink)] hover:underline"
+                    className="block w-full cursor-pointer text-left text-sm font-bold leading-snug text-[var(--vrg-ink)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)]"
                   >
                     {item.headline}
                   </button>
@@ -624,7 +699,7 @@ export function VrgStoryStream({
                           ? "var(--vrg-mint-ink)"
                           : "var(--vrg-ink-muted)",
                       }}
-                      className="vrg-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-bold"
+                      className="vrg-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)]"
                     >
                       <ThumbsUp size={11} strokeWidth={2} />
                       <span>{item.likes + (isLiked ? 1 : 0)}</span>
@@ -649,7 +724,7 @@ export function VrgStoryStream({
                           ? "var(--vrg-uv-ink)"
                           : "var(--vrg-ink-muted)",
                       }}
-                      className="vrg-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-bold uppercase"
+                      className="vrg-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)]"
                     >
                       <Bookmark size={11} strokeWidth={2} />
                       <span>
@@ -727,14 +802,11 @@ export function VrgEditorialPlate({
         <rect width="400" height="220" fill="#131313" />
         <rect width="400" height="220" fill={`url(#vrg-grid-${kind})`} />
 
-        {/* Diagonal Neon Accent Slashes */}
-        <polygon points="0,220 74,0 92,0 18,220" fill="#5200ff" opacity="0.88" />
-        <polygon points="98,0 108,0 34,220 24,220" fill="#3cffd0" />
-        <polygon
-          points="332,0 356,0 282,220 258,220"
-          fill="#e5127d"
-          opacity="0.82"
-        />
+        {/* Authentic 2022+ Solid High-Voltage Editorial Color Blocks */}
+        <rect x="0" y="0" width="14" height="220" fill="#5200ff" />
+        <rect x="14" y="0" width="5" height="96" fill="#3cffd0" />
+        <rect x="348" y="0" width="52" height="24" fill="#ffea00" />
+        <rect x="372" y="160" width="28" height="60" fill="#e5127d" opacity="0.9" />
 
         {kind === "silicon" ? (
           <g>
@@ -1090,47 +1162,55 @@ export default function VrgPrimitivesDemo({
         >
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <VrgSlashBadge tone="live">TN-BRAND-039</VrgSlashBadge>
-            <VrgSlashBadge tone="mint">ACID MINT #3CFFD0</VrgSlashBadge>
             <VrgSlashBadge tone="uv">ULTRAVIOLET #5200FF</VrgSlashBadge>
+            <VrgSlashBadge tone="mint">ACID MINT #3CFFD0</VrgSlashBadge>
+            <VrgSlashBadge tone="yellow">VERGE YELLOW #FFEA00</VrgSlashBadge>
             <VrgSlashBadge tone="magenta">MAGENTA #E5127D</VrgSlashBadge>
           </div>
           <h1 className="vrg-display text-3xl font-bold uppercase tracking-tight text-[var(--vrg-ink)] sm:text-5xl">
             {isZh
-              ? "THE VERGE / 前卫科技媒体视觉原语实验室"
-              : "THE VERGE / AVANT-GARDE TECH MEDIA PRIMITIVES"}
+              ? "THE VERGE / 2022+ 高能色块与科技媒体原语实验室"
+              : "THE VERGE / 2022+ HIGH-VOLTAGE TECH MEDIA PRIMITIVES"}
           </h1>
           <p className="mt-3 max-w-[76ch] text-sm leading-relaxed text-[var(--vrg-ink-secondary)]">
             {isZh
-              ? "基于 theverge.com 实时色彩与排版结构提炼：#131313 暗黑新闻室与 #ffffff 锐利亮色模式双极校准，结合超窄压缩大标题、Live Story Stream 垂直快讯轨与交互式 8.5 / 10 硬件评测计分卡。"
-              : "Distilled from live theverge.com token discipline: #131313 dark newsroom and #ffffff crisp Light Mode calibrated for AA+ contrast, uniting ultra-condensed headlines, Live Story Stream rails, and 8.5 / 10 review scorecards."}
+              ? "对齐 theverge.com 2022+ 改版视觉语言：以 #131313 暗黑新闻室与 #ffffff 锐利亮色版面配电光紫、酸性薄荷绿、标志亮黄 (#ffea00) 与洋红实色块，结合超窄大标题、Story Stream 垂直快讯轨与 10 分制硬件评测计分卡。"
+              : "Aligned with theverge.com's 2022+ redesign: #131313 dark newsroom and crisp #ffffff Light Mode energized by solid Ultraviolet, Acid Mint, Verge Yellow (#ffea00), and Hot Magenta blocks alongside condensed headlines, Story Stream rails, and 10-point scorecards."}
           </p>
         </div>
 
         {/* 01 Dual-Polarity Neon Calibration Swatches */}
         <section className="space-y-4">
           <VrgSectionHeader
-            title={isZh ? "01 霓虹双极对比度色板" : "01 NEON POLARITY SWATCHES"}
+            title={isZh ? "01 四色高能色块与双极校准" : "01 FOUR-COLOR HIGH-VOLTAGE SWATCHES"}
             deck={
               isZh
-                ? "暗黑主舞台与亮色深薄荷校准（全员 >= 4.5:1 AA）"
-                : "Dark newsroom stage & calibrated light inks (>= 4.5:1 AA)"
+                ? "暗黑主舞台与亮色深薄荷/暗黄校准（全员 >= 5.0:1 AA）"
+                : "Dark newsroom stage & calibrated light inks (>= 5.0:1 AA)"
             }
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
               {
-                name: "ACID MINT",
-                hex: "#3CFFD0",
-                bg: "#3cffd0",
-                fg: "#0a1a16",
-                note: "14.0:1 INK",
-              },
-              {
                 name: "ULTRAVIOLET",
                 hex: "#5200FF",
                 bg: "#5200ff",
                 fg: "#ffffff",
-                note: "7.49:1 INK",
+                note: "7.49:1 AAA",
+              },
+              {
+                name: "ACID MINT",
+                hex: "#3CFFD0",
+                bg: "#3cffd0",
+                fg: "#0a1a16",
+                note: "14.0:1 AAA",
+              },
+              {
+                name: "VERGE YELLOW",
+                hex: "#FFEA00",
+                bg: "#ffea00",
+                fg: "#131313",
+                note: "16.4:1 AAA",
               },
               {
                 name: "HOT MAGENTA",
@@ -1140,13 +1220,6 @@ export default function VrgPrimitivesDemo({
                 note: "5.25:1 AA",
               },
               {
-                name: "DARK ROOM",
-                hex: "#131313",
-                bg: "#131313",
-                fg: "#ffffff",
-                note: "18.5:1 AAA",
-              },
-              {
                 name: "LIGHT MINT",
                 hex: "#006B52",
                 bg: "#006b52",
@@ -1154,11 +1227,11 @@ export default function VrgPrimitivesDemo({
                 note: "6.51:1 ON W",
               },
               {
-                name: "CRISP WHITE",
-                hex: "#FFFFFF",
-                bg: "#ffffff",
-                fg: "#131313",
-                note: "LIGHT BASE",
+                name: "DARK ROOM",
+                hex: "#131313",
+                bg: "#131313",
+                fg: "#ffffff",
+                note: "18.5:1 AAA",
               },
             ].map((sw) => (
               <div
@@ -1285,6 +1358,10 @@ export default function VrgPrimitivesDemo({
                   <Zap size={13} strokeWidth={2} />
                   <span>{isZh ? "立即订阅" : "SUBSCRIBE"}</span>
                 </VrgButton>
+                <VrgButton variant="yellow">
+                  <Sparkles size={13} strokeWidth={2} />
+                  <span>{isZh ? "选购指南" : "BUYING GUIDE"}</span>
+                </VrgButton>
                 <VrgButton variant="uv">
                   <Radio size={13} strokeWidth={2} />
                   <span>{isZh ? "直播流" : "LIVE WIRE"}</span>
@@ -1296,6 +1373,29 @@ export default function VrgPrimitivesDemo({
                 <VrgButton variant="outline">
                   <span>{isZh ? "线框按钮" : "OUTLINE"}</span>
                 </VrgButton>
+                <VrgButton variant="uv" size="sm" loading>
+                  <span>{isZh ? "拉取快讯" : "SYNCING"}</span>
+                </VrgButton>
+              </div>
+
+              {/* Loading & Skeleton Boundary Preview */}
+              <div
+                style={{
+                  borderColor: "var(--vrg-border)",
+                  backgroundColor: "var(--vrg-bg)",
+                }}
+                className="grid grid-cols-1 gap-3 rounded-[2px] border p-3 sm:grid-cols-2"
+              >
+                <div className="flex items-center gap-2 text-xs text-[var(--vrg-ink-secondary)]">
+                  <VrgSpinner size={14} />
+                  <span className="vrg-mono text-[11px] uppercase">
+                    {isZh ? "正在刷新 Story Stream…" : "FETCHING STORY STREAM..."}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <VrgSkeleton className="h-3 w-4/5" />
+                  <VrgSkeleton className="h-3 w-1/2" />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1367,10 +1467,9 @@ export default function VrgPrimitivesDemo({
               }}
               className="min-w-0 space-y-3 rounded-[2px] border p-4 md:col-span-7"
             >
-              <div
-                key={`sweep-${motionTick}`}
-                className="vrg-slash-sweep vrg-slash-stripe h-3 w-full"
-              />
+              <div key={`sweep-${motionTick}`} className="vrg-bar-sweep">
+                <VrgSlashBar height={10} />
+              </div>
               <div
                 key={`cut-${motionTick}`}
                 style={{
@@ -1431,12 +1530,12 @@ export default function VrgPrimitivesDemo({
                   style={{ color: "var(--vrg-mint-text)" }}
                   className="vrg-mono text-xs font-bold uppercase"
                 >
-                  {isZh ? "[DO] 高对比斜切与时间轨" : "[DO] SHARP SLASHES & RAILS"}
+                  {isZh ? "[DO] 高能实色块与 1px 网格" : "[DO] SOLID COLOR BLOCKS & 1PX GRIDS"}
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--vrg-ink-secondary)]">
                   {isZh
-                    ? "用 2px 紫外线/薄荷绿纵轨与斜杠标题（TITLE / DECK）组织信息，亮色模式严格采用 #006b52 深薄荷文字。"
-                    : "Anchor streams on a 2px vertical rail, pair titles with / decks, and swap light-mode mint ink to #006b52."}
+                    ? "以电光紫、薄荷绿、亮黄 (#ffea00) 与洋红实色块配 2px 纵轨和 `/` 标题组织版面，亮色文字采用 #006b52 / #7a6b00 校准。"
+                    : "Build punchy blocks with solid Ultraviolet, Mint, Verge Yellow (#ffea00), and Magenta paired with 2px rails and AA-calibrated light text."}
                 </p>
               </div>
               <div
@@ -1451,13 +1550,13 @@ export default function VrgPrimitivesDemo({
                   className="vrg-mono text-xs font-bold uppercase"
                 >
                   {isZh
-                    ? "[DON'T] 禁止浅灰软卡片与荧光白底字"
-                    : "[DON'T] NO SOFT FOG OR NEON ON WHITE"}
+                    ? "[DON'T] 禁止三色斜纹与荧光白底字"
+                    : "[DON'T] NO DIAGONAL STRIPES OR NEON ON WHITE"}
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--vrg-ink-secondary)]">
                   {isZh
-                    ? "绝不把 #3cffd0 荧光文字直接印在纯白背景上，也不使用毛玻璃模糊大圆角削弱媒体锐度。"
-                    : "Never put raw #3cffd0 text on white or soften newsroom modules into bubbly frosted-glass cards."}
+                    ? "避免理发店式三色斜纹渐变，也绝不把 #3cffd0 或 #ffea00 文字直接印在纯白背景上。"
+                    : "Avoid barber-pole diagonal stripe gradients, and never place raw #3cffd0 or #ffea00 text directly on crisp white paper."}
                 </p>
               </div>
             </div>

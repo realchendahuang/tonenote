@@ -19,7 +19,7 @@ export function HogStackMark({ className = "h-7 w-7" }: { className?: string }) 
   return (
     <svg viewBox="0 0 32 32" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
       <rect width="32" height="32" rx="7" fill="#151515" />
-      <rect x="6" y="18" width="5" height="8" rx="1.5" fill="#1490e8" />
+      <rect x="6" y="18" width="5" height="8" rx="1.5" fill="#1d4aff" />
       <rect x="13.5" y="13" width="5" height="13" rx="1.5" fill="#f9bd2b" />
       <rect x="21" y="7" width="5" height="19" rx="1.5" fill="#f54e00" />
     </svg>
@@ -56,22 +56,60 @@ export function PostHogIcon({
   );
 }
 
+export function PostHogSpinner({
+  size = 14,
+  className = "",
+  label = "Loading",
+}: {
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={{ width: size, height: size }}
+      className={`phg-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+export function PostHogSkeleton({
+  className = "h-4 w-full",
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ borderRadius: "var(--phg-radius-xs)" }}
+      className={`phg-skeleton ${className}`}
+    />
+  );
+}
+
 export interface PostHogButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "paper" | "yellow" | "orange" | "dark" | "ghost";
+  variant?: "paper" | "yellow" | "orange" | "danger" | "dark" | "ghost";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 /**
  * Signature PostHog Tactile 2px Bottom-Shadow Bordered Technical Button.
  * Translates 2px down and collapses its solid bottom shadow on press.
+ * Note: "orange" is strictly brand/CTA accent; use "danger" (--phg-red) for errors/destructive actions.
  */
 export function PostHogButton({
   variant = "paper",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
 }: PostHogButtonProps) {
+  const isDisabled = disabled || loading;
   const sizeClass =
     size === "sm"
       ? "h-8 px-3 text-xs gap-1.5"
@@ -98,6 +136,12 @@ export function PostHogButton({
       border: "1px solid var(--phg-orange-lip)",
       boxShadow: "0 2px 0 var(--phg-orange-lip)",
     },
+    danger: {
+      backgroundColor: "var(--phg-red-btn)",
+      color: "#ffffff",
+      border: "1px solid var(--phg-red-lip)",
+      boxShadow: "0 2px 0 var(--phg-red-lip)",
+    },
     dark: {
       backgroundColor: "#151515",
       color: "#f3f4ef",
@@ -115,6 +159,8 @@ export function PostHogButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--phg-font-sans)",
         borderRadius: "var(--phg-radius-sm)",
@@ -124,13 +170,14 @@ export function PostHogButton({
         variant === "ghost"
           ? "inline-flex min-w-0 select-none items-center justify-center font-semibold whitespace-nowrap cursor-pointer transition-colors duration-150 hover:bg-[var(--phg-bg-hover)]"
           : "phg-tactile-btn inline-flex min-w-0 select-none items-center justify-center font-bold whitespace-nowrap cursor-pointer",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--phg-orange)] focus-visible:ring-offset-1",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--phg-blue)] focus-visible:ring-offset-1",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? <PostHogSpinner size={size === "sm" ? 12 : 14} /> : null}
       {children}
     </button>
   );
@@ -154,7 +201,7 @@ const BADGE_TONES: Record<PostHogBadgeTone, { bg: string; color: string; border:
   blue: {
     bg: "var(--phg-blue-soft)",
     color: "var(--phg-blue-ink)",
-    border: "rgba(20, 144, 232, 0.32)",
+    border: "rgba(29, 74, 255, 0.32)",
     dot: "var(--phg-blue)",
   },
   green: {
@@ -289,7 +336,7 @@ export function PostHogWindow({
                       borderRadius: "6px 6px 0 0",
                       fontFamily: "var(--phg-font-mono)",
                     }}
-                    className={`relative -mb-px inline-flex cursor-pointer items-center gap-1.5 border border-b-0 px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                    className={`relative -mb-px inline-flex cursor-pointer items-center gap-1.5 border border-b-0 px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--phg-blue)] ${
                       active ? "z-10" : "hover:bg-[var(--phg-bg-hover)]"
                     }`}
                   >
@@ -343,7 +390,7 @@ export function PostHogSwitch({
         backgroundColor: checked ? "var(--phg-yellow)" : "var(--phg-bg-chrome)",
         borderColor: checked ? "var(--phg-yellow-lip)" : "var(--phg-border-strong)",
       }}
-      className="inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[5px] border p-0.5 transition-colors duration-150"
+      className="inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[5px] border p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--phg-blue)]"
     >
       <span
         style={{
@@ -370,12 +417,12 @@ export default function PostHogPrimitivesDemo({
   const [raceRun, setRaceRun] = React.useState(0);
 
   const dataSwatches = [
-    { name: "Paper Canvas", hex: "#f3f4ef", text: "#151515", role: isZh ? "暖工程纸底" : "Warm Paper" },
-    { name: "OS Chrome", hex: "#e5e7e0", text: "#151515", role: isZh ? "窗口标题栏" : "Window Bar" },
-    { name: "Blueprint Yellow", hex: "#f9bd2b", text: "#151515", role: "10.7:1 AAA" },
-    { name: "Signal Orange AA", hex: "#c93f00", text: "#ffffff", role: "5.01:1 AA" },
-    { name: "Data Blue", hex: "#1490e8", text: "#0c1118", role: "--data-color-1" },
-    { name: "Hog Purple", hex: "#6d4fff", text: "#ffffff", role: "--data-color-4" },
+    { name: "Lemon Canvas", hex: "#eeefe9", text: "#151515", role: isZh ? "Lemon UI 官方底" : "Lemon UI Canvas" },
+    { name: "PostHog Blue", hex: "#1d4aff", text: "#ffffff", role: isZh ? "三原色 · 主蓝" : "Primary Triad" },
+    { name: "PostHog Yellow", hex: "#f9bd2b", text: "#151515", role: "10.7:1 AAA" },
+    { name: "PostHog Orange", hex: "#f54e00", text: "#ffffff", role: isZh ? "仅品牌/链接，非报错" : "Brand Only · != Error" },
+    { name: "Danger Red", hex: "#d9383a", text: "#ffffff", role: isZh ? "专用报错/$exception" : "Errors / $exception" },
+    { name: "PostHog Dark", hex: "#1d1f27", text: "#f3f4ef", role: isZh ? "暗黑窗口卡片" : "3000 Dark Card" },
   ];
 
   const motionTracks = [
@@ -395,7 +442,7 @@ export default function PostHogPrimitivesDemo({
       name: isZh ? "OS 标签切页 · 220ms" : "OS Tab Reveal · 220ms",
       curve: "cubic-bezier(0.2, 0, 0, 1)",
       ms: 220,
-      color: "#1490e8",
+      color: "#1d4aff",
     },
     {
       name: isZh ? "漏斗柱状更新 · 300ms" : "Funnel Bar Ease · 300ms",
@@ -449,8 +496,8 @@ export default function PostHogPrimitivesDemo({
               </h1>
               <p className="text-sm leading-relaxed text-[var(--phg-ink-secondary)]">
                 {isZh
-                  ? "基于 posthog.com 实测 180+ CSS 变量构建：拒绝浮夸渐变与千篇一律暗黑风，用 #f3f4ef 暖纸、1px 硬边框与 2px 实体底影打造工程师一摸上瘾的产品分析界面。"
-                  : "Grounded in 180+ live posthog.com CSS tokens: matte #f3f4ef paper, crisp 1px lines, and 2px bottom-shadow buttons engineered for honest developer telemetry."}
+                  ? "对齐 PostHog Lemon UI 官方规范：以 #eeefe9 暖米画布、1px 硬边框、2px 实体底影与 #1d4aff / #f54e00 / #f9bd2b 三原色构建高密度产品分析界面，报错语义严格使用独立危险红。"
+                  : "Aligned with PostHog Lemon UI: matte #eeefe9 canvas, crisp 1px lines, 2px bottom-shadow buttons, and the #1d4aff / #f54e00 / #f9bd2b triad — with errors strictly isolated to Danger Red."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -502,6 +549,12 @@ export default function PostHogPrimitivesDemo({
                   <PostHogIcon icon={Code2} size="xs" />
                   <span>{isZh ? "安装 SDK" : "Install SDK"}</span>
                 </PostHogButton>
+                <PostHogButton variant="danger" size="sm" onClick={() => setPressCount((c) => c + 1)}>
+                  <span>{isZh ? "吊销密钥" : "Revoke Key"}</span>
+                </PostHogButton>
+                <PostHogButton variant="paper" size="sm" loading>
+                  <span>{isZh ? "查询中" : "Querying"}</span>
+                </PostHogButton>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 border-t border-[var(--phg-border-subtle)] pt-3.5">
@@ -509,9 +562,24 @@ export default function PostHogPrimitivesDemo({
                   {isZh ? "采集正常 14.2k/s" : "Ingesting 14.2k/s"}
                 </PostHogBadge>
                 <PostHogBadge tone="yellow">100% Rollout</PostHogBadge>
-                <PostHogBadge tone="orange">$exception</PostHogBadge>
+                <PostHogBadge tone="orange">Brand CTA</PostHogBadge>
+                <PostHogBadge tone="red">$exception</PostHogBadge>
                 <PostHogBadge tone="blue">HogQL 2.1</PostHogBadge>
                 <PostHogBadge tone="purple">A/B Stat-Sig</PostHogBadge>
+              </div>
+
+              {/* Loading & Skeleton Boundary Preview */}
+              <div className="grid gap-3 border-t border-[var(--phg-border-subtle)] pt-3.5 sm:grid-cols-2">
+                <div className="flex items-center gap-2 text-xs text-[var(--phg-ink-secondary)]">
+                  <PostHogSpinner size={14} />
+                  <span style={{ fontFamily: "var(--phg-font-mono)" }}>
+                    {isZh ? "ClickHouse 分片同步中…" : "Syncing ClickHouse shard..."}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <PostHogSkeleton className="h-3 w-4/5" />
+                  <PostHogSkeleton className="h-3 w-3/5" />
+                </div>
               </div>
             </div>
           </PostHogWindow>

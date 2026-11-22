@@ -285,7 +285,7 @@ export default function RaycastLanding({ locale = "zh" }: { locale?: RaycastLoca
               style={{
                 backgroundColor: "var(--ray-crimson-soft)",
                 borderColor: "var(--ray-crimson-border)",
-                color: "var(--ray-crimson)",
+                color: "var(--ray-crimson-text)",
               }}
               className="inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
             >
@@ -471,7 +471,7 @@ export default function RaycastLanding({ locale = "zh" }: { locale?: RaycastLoca
         <section className="space-y-6">
           <div className="space-y-1.5">
             <span
-              style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+              style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
               className="text-[11px] uppercase tracking-wider"
             >
               {t.bentoEyebrow}
@@ -511,7 +511,7 @@ export default function RaycastLanding({ locale = "zh" }: { locale?: RaycastLoca
                     </p>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ray-crimson)]">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ray-crimson-text)]">
                     <RaycastIcon icon={Command} size="xs" />
                     <span>{isZh ? "一键直达工作流" : "Trigger in one keystroke"}</span>
                   </div>

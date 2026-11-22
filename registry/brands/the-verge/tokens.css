@@ -2,7 +2,8 @@
   color-scheme: light;
 
   /* ==========================================================================
-   * 1. Crisp Light Newsroom Polarity (Live-Measured #ffffff + #131313 Ink)
+   * 1. Crisp Light Newsroom Polarity (Official #ffffff + #131313 Ink)
+   *    2022+ High-Voltage Solid Color Blocks: #5200ff, #3cffd0, #ffea00, #e5127d
    * ========================================================================== */
   --vrg-bg: #ffffff;
   --vrg-surface: #f7f7f9;
@@ -16,33 +17,29 @@
 
   /* High-Voltage Accents + WCAG AA Calibrated Text Pairs (>= 5.0:1) */
   --vrg-mint: #3cffd0;
-  --vrg-mint-ink: #0a1a16;
-  --vrg-mint-text: #006b52;
+  --vrg-mint-ink: #0a1a16; /* 14.0:1 AAA */
+  --vrg-mint-text: #006b52; /* 6.5:1 AA on #ffffff */
   --vrg-mint-soft: rgba(0, 107, 82, 0.1);
 
   --vrg-uv: #5200ff;
-  --vrg-uv-ink: #ffffff;
-  --vrg-uv-text: #5200ff;
+  --vrg-uv-ink: #ffffff; /* 7.49:1 AAA */
+  --vrg-uv-text: #5200ff; /* 7.49:1 AAA on #ffffff */
   --vrg-uv-soft: rgba(82, 0, 255, 0.09);
 
+  --vrg-yellow: #ffea00;
+  --vrg-yellow-ink: #131313; /* 16.4:1 AAA */
+  --vrg-yellow-text: #7a6b00; /* 5.35:1 AA on #ffffff */
+  --vrg-yellow-soft: rgba(255, 234, 0, 0.24);
+
   --vrg-magenta: #e5127d;
-  --vrg-magenta-solid: #d10d70;
+  --vrg-magenta-solid: #d10d70; /* 5.25:1 AA with #ffffff */
   --vrg-magenta-ink: #ffffff;
-  --vrg-magenta-text: #c80f6b;
+  --vrg-magenta-text: #c80f6b; /* 5.5:1 AA on #ffffff */
   --vrg-magenta-soft: rgba(209, 13, 112, 0.1);
 
   --vrg-border: #dcdce2;
   --vrg-border-strong: #131313;
   --vrg-rail: #5200ff;
-  --vrg-slash-bg: repeating-linear-gradient(
-    -55deg,
-    #3cffd0 0px,
-    #3cffd0 6px,
-    #5200ff 6px,
-    #5200ff 12px,
-    #e5127d 12px,
-    #e5127d 18px
-  );
 
   /* ==========================================================================
    * 2. Four-Tier Editorial Typography Stack (Clean Sans CJK Fallback)
@@ -57,10 +54,12 @@
     SFMono-Regular, Menlo, monospace;
 
   /* ==========================================================================
-   * 3. Sharp Editorial Geometry & Broadcast Cut Motion Tokens
+   * 3. Sharp Editorial Grids + Solid Color-Block Radii & Broadcast Cut Motion
    * ========================================================================== */
   --vrg-radius-none: 0px;
   --vrg-radius-xs: 2px;
+  --vrg-radius-md: 8px;
+  --vrg-radius-lg: 16px;
   --vrg-radius-pill: 9999px;
 
   --vrg-dur-snap: 110ms;
@@ -74,7 +73,7 @@
   color-scheme: dark;
 
   /* ==========================================================================
-   * Avant-Garde Dark Newsroom Polarity (Default #131313 + Electric Neon)
+   * Avant-Garde Dark Newsroom Polarity (Official Default #131313 + Solid Blocks)
    * ========================================================================== */
   --vrg-bg: #131313;
   --vrg-surface: #1b1b1f;
@@ -88,18 +87,23 @@
 
   --vrg-mint: #3cffd0;
   --vrg-mint-ink: #0a1a16;
-  --vrg-mint-text: #3cffd0;
+  --vrg-mint-text: #3cffd0; /* 13.4:1 AAA on #131313 */
   --vrg-mint-soft: rgba(60, 255, 208, 0.14);
 
   --vrg-uv: #5200ff;
   --vrg-uv-ink: #ffffff;
-  --vrg-uv-text: #b088ff;
+  --vrg-uv-text: #b088ff; /* 6.39:1 AA on #1b1b1f */
   --vrg-uv-soft: rgba(176, 136, 255, 0.16);
+
+  --vrg-yellow: #ffea00;
+  --vrg-yellow-ink: #131313; /* 16.4:1 AAA */
+  --vrg-yellow-text: #ffea00; /* 15.1:1 AAA on #1b1b1f */
+  --vrg-yellow-soft: rgba(255, 234, 0, 0.16);
 
   --vrg-magenta: #e5127d;
   --vrg-magenta-solid: #d10d70;
   --vrg-magenta-ink: #ffffff;
-  --vrg-magenta-text: #ff5ca8;
+  --vrg-magenta-text: #ff5ca8; /* 5.8:1 AA on #1b1b1f */
   --vrg-magenta-soft: rgba(255, 92, 168, 0.16);
 
   --vrg-border: #303038;
@@ -108,7 +112,7 @@
 }
 
 /* ==========================================================================
- * 4. Structural Utilities & Diagonal Neon Slash Surfaces
+ * 4. Structural Utilities, Solid Accent Rules & Loading States
  * ========================================================================== */
 .vrg-root {
   background-color: var(--vrg-bg);
@@ -133,21 +137,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.vrg-slash-stripe {
-  background-image: var(--vrg-slash-bg);
-}
-
-.vrg-slash-ribbon {
+/* Authentic solid top rule (replaces fabricated tri-color diagonal stripes) */
+.vrg-accent-rule {
   position: relative;
-  overflow: hidden;
-}
-
-.vrg-slash-ribbon::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background-image: var(--vrg-slash-bg);
+  border-top: 4px solid var(--vrg-uv);
 }
 
 .vrg-score-grid {
@@ -161,7 +154,7 @@
 }
 
 /* ==========================================================================
- * 5. Prefixed Broadcast Cut & Live Pulse Keyframes
+ * 5. Prefixed Broadcast Cut, Loading & Live Pulse Keyframes
  * ========================================================================== */
 @keyframes vrg-live-pulse {
   0%,
@@ -194,7 +187,7 @@
   animation: vrg-cut-in var(--vrg-dur-reveal) var(--vrg-ease-cut) both;
 }
 
-@keyframes vrg-slash-sweep {
+@keyframes vrg-bar-sweep {
   0% {
     clip-path: inset(0 100% 0 0);
   }
@@ -203,14 +196,45 @@
   }
 }
 
-.vrg-slash-sweep {
-  animation: vrg-slash-sweep 340ms var(--vrg-ease-cut) both;
+.vrg-bar-sweep {
+  animation: vrg-bar-sweep 320ms var(--vrg-ease-cut) both;
+}
+
+@keyframes vrg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vrg-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-top-color: currentColor;
+  animation: vrg-spin 650ms linear infinite;
+}
+
+@keyframes vrg-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.vrg-skeleton {
+  background-color: var(--vrg-surface-alt);
+  animation: vrg-skeleton-pulse 1.3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vrg-live-dot,
   .vrg-cut-in,
-  .vrg-slash-sweep {
+  .vrg-bar-sweep,
+  .vrg-spinner,
+  .vrg-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     opacity: 1 !important;

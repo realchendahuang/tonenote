@@ -94,7 +94,7 @@ const ART_PALETTES: Record<
 > = {
   emerald: {
     bg1: "#0d3b23",
-    bg2: "#1db954",
+    bg2: "#1ed760",
     ring: "#86efac",
     accent: "#062112",
     soft: "rgba(255,255,255,0.2)",
@@ -186,7 +186,7 @@ export function SpotifyAlbumArt({
 }
 
 /**
- * Signature Spotify #1db954 Circular Play / Pause Orb (#000000 glyph = 8.83:1 WCAG AAA).
+ * Signature Spotify Encore #1ed760 Circular Play / Pause Orb (#000000 glyph = 11.5:1 WCAG AAA).
  */
 export function SpotifyPlayOrb({
   playing = false,
@@ -266,19 +266,62 @@ export function SpotifyEqualizerBars({
   );
 }
 
+export function SpotifySpinner({
+  size = "sm",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  className?: string;
+}) {
+  const px = size === "xs" ? 12 : size === "md" ? 18 : 14;
+  return (
+    <svg
+      width={px}
+      height={px}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`spt-spinner shrink-0 ${className}`}
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M8 2a6 6 0 0 1 6 6"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SpotifySkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <span aria-hidden="true" className={`spt-skeleton block rounded-[6px] ${className}`} />;
+}
+
 export interface SpotifyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "green" | "chalk" | "surface" | "ghost";
   size?: "xs" | "sm" | "md";
+  loading?: boolean;
 }
 
 export function SpotifyButton({
   variant = "surface",
   size = "sm",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: SpotifyButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
   const sizeClass =
     size === "xs"
       ? "h-7 px-3 text-xs gap-1.5"
@@ -312,6 +355,8 @@ export function SpotifyButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         ...styleMap[variant],
         ...style,
@@ -330,6 +375,7 @@ export function SpotifyButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <SpotifySpinner size={size === "xs" ? "xs" : "sm"} /> : null}
       {children}
     </button>
   );
@@ -705,7 +751,7 @@ export function SpotifyPrimitivesDemo({ locale = "zh" }: { locale?: SpotifyLocal
 
       <div className="mx-auto max-w-4xl space-y-12 px-5 pt-4 pb-10 sm:px-10">
         {/* ================================================================
-         * 02. Play Orbs (#000 on #1db954), Pill Filters & Transport Scrubber
+         * 02. Play Orbs (#000 on #1ed760), Pill Filters & Transport Scrubber
          * ================================================================ */}
         <section className="grid gap-5 md:grid-cols-2">
           <div
@@ -729,7 +775,7 @@ export function SpotifyPrimitivesDemo({ locale = "zh" }: { locale?: SpotifyLocal
                 }}
                 className="spt-tabular rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
               >
-                #000 / #1db954 · 8.8:1
+                #000 / #1ed760 · 11.5:1
               </span>
             </div>
 
@@ -771,7 +817,22 @@ export function SpotifyPrimitivesDemo({ locale = "zh" }: { locale?: SpotifyLocal
                   />
                   <span>{liked ? (isZh ? "已收藏" : "Saved") : isZh ? "收藏" : "Save"}</span>
                 </SpotifyButton>
+                <SpotifyButton variant="surface" size="sm" loading>
+                  <span>{isZh ? "缓冲无损中…" : "Buffering FLAC..."}</span>
+                </SpotifyButton>
               </div>
+            </div>
+
+            <div
+              style={{ borderColor: "var(--spt-border)" }}
+              className="flex items-center gap-3 border-t pt-3"
+            >
+              <SpotifySkeleton className="h-9 w-9 shrink-0 rounded-[6px]" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <SpotifySkeleton className="h-3 w-36" />
+                <SpotifySkeleton className="h-2.5 w-24" />
+              </div>
+              <SpotifySpinner size="xs" className="text-[var(--spt-green-text)]" />
             </div>
 
             <div

@@ -78,8 +78,8 @@ const COMMANDS: LauncherCommand[] = [
     category: "clipboard",
     titleZh: "剪贴板历史 · 最近复制 48 条",
     titleEn: "Clipboard History · 48 Items",
-    subZh: "最近：backdrop-filter: blur(20px)",
-    subEn: "Latest: backdrop-filter: blur(20px)",
+    subZh: "最近：git rebase -i origin/main",
+    subEn: "Latest: git rebase -i origin/main",
     alias: "!clip",
     hotkey: ["⌥", "V"],
     typeZh: "剪贴板",
@@ -127,16 +127,16 @@ const COMMANDS: LauncherCommand[] = [
   {
     id: "cmd-color",
     category: "commands",
-    titleZh: "系统取色器 · 复制 Hex / OKLCH",
-    titleEn: "Pick Color · Copy Hex / OKLCH",
-    subZh: "上次取样：#ff6363 · Coral Crimson",
-    subEn: "Last pick: #ff6363 · Coral Crimson",
+    titleZh: "系统取色器 · 屏幕吸管",
+    titleEn: "Color Picker · Screen Loupe",
+    subZh: "上次取样：Sunset Coral · Display P3",
+    subEn: "Last pick: Sunset Coral · Display P3",
     alias: "!pick",
     hotkey: ["⇧", "⌘", "C"],
     typeZh: "核心指令",
     typeEn: "Command",
-    detailZh: "全局屏幕放大镜取色并自动归档至色板历史，支持 Hex、RGB 与 CSS 变量格式。",
-    detailEn: "Global pixel loupe picker with automatic swatch history in Hex, RGB, and CSS token formats.",
+    detailZh: "全局屏幕放大镜取色并自动归档至色板历史，支持 Hex、RGB 与 Display P3 格式复制。",
+    detailEn: "Global pixel loupe picker with automatic swatch history in Hex, RGB, and Display P3 formats.",
     latency: "8ms",
     tone: "crimson",
     icon: Palette,
@@ -219,11 +219,11 @@ const STORE_EXTENSIONS: StoreExtension[] = [
   },
   {
     id: "ext-tokens",
-    nameZh: "色彩与对比度校准",
-    nameEn: "Contrast & Swatch Pro",
+    nameZh: "屏幕取色与色板库",
+    nameEn: "Color Loupe & Swatches",
     author: "@studio-lin",
-    descZh: "屏幕取色后即时计算 WCAG AA/AAA 对比度并导出 CSS Token。",
-    descEn: "Sample any pixel, check WCAG AA/AAA contrast ratios, and copy CSS vars.",
+    descZh: "全局屏幕吸管取色、管理收藏色板并一键转换 Display P3 与 OKLCH。",
+    descEn: "Sample any pixel on screen, organize swatch collections, and copy Display P3 or OKLCH.",
     installs: "76.9k",
     category: "design",
     tone: "crimson",
@@ -632,7 +632,7 @@ export default function RaycastWorkspace({ locale = "zh" }: { locale?: RaycastLo
                         {isZh ? "快速别名" : "Command Alias"}
                       </span>
                       <span
-                        style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                        style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                         className="font-medium"
                       >
                         {activeCmd.alias}
@@ -769,7 +769,7 @@ export default function RaycastWorkspace({ locale = "zh" }: { locale?: RaycastLo
                   onClick={() => setActionsOpen((o) => !o)}
                   style={{
                     backgroundColor: actionsOpen ? "var(--ray-crimson-soft)" : "transparent",
-                    color: actionsOpen ? "var(--ray-crimson)" : "var(--ray-ink)",
+                    color: actionsOpen ? "var(--ray-crimson-text)" : "var(--ray-ink)",
                   }}
                   className="ray-micro inline-flex items-center gap-1.5 rounded-[6px] px-1.5 py-0.5 hover:bg-[var(--ray-bg-hover)]"
                 >

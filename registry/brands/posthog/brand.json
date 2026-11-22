@@ -8,43 +8,49 @@
     "en": "PostHog"
   },
   "tagline": {
-    "zh": "暖调工程纸面、2px 物理底影技术按钮与 OS 窗口式开源产品分析。",
-    "en": "Warm technical paper, 2px bottom-shadow tactile buttons, and playful OS-window dev analytics."
+    "zh": "Lemon UI 暖米画布、2px 物理底影按钮与 PostHog 三原色 OS 分析工作台。",
+    "en": "Lemon UI warm canvas, 2px bottom-shadow tactile buttons, and primary-triad OS dev analytics."
   },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "sourceSurface": "product-app",
   "signatureTraits": {
     "zh": [
-      "打破暗黑 SaaS 千篇一律的暖调工程纸面画布：亮色以 #f3f4ef 暖工程纸与 #e5e7e0 OS 桌面栏配 #151515 碳墨，暗色切入 #151515 / #1d1f27 终端深灰",
+      "打破暗黑 SaaS 千篇一律的 Lemon UI 暖纸画布：亮色以 #eeefe9 官方应用底色与 #f3f4ef 暖工程纸配 #e5e7e0 OS 窗口栏、#151515 碳墨；暗色切入 #151515 / #1d1f27 终端深灰",
       "标志性 2px 物理底影描边技术按钮（border: 1px solid #bfbfb8; box-shadow: 0 2px 0 #bfbfb8），按下时实体下沉 2px 并收起底影，呈现清脆机械键盘回弹感",
-      "高识别信号橙 (#f54e00 / 无障碍实心钮 #c93f00 配白字 >= 5.0:1) 与蓝图黄 (#f9bd2b 严格配 #151515 碳墨 10.7:1)，并集成实测 posthog.com 6 色数据可视化谱系",
-      "趣味 OS 桌面多标签窗口交互：内置实时产品转化漏斗图、可调比例的灰度开关控制台 (Feature Flags)、可拖放会话回放事件时间轴与坦诚技术文档/HogQL 沙盒"
+      "完整还原官方品牌三原色：PostHog Blue (#1d4aff)、PostHog Orange (#f54e00，严格限于品牌高亮与链接/CTA，严禁充当报错红) 与 PostHog Yellow (#f9bd2b 配 #151515 碳墨 10.7:1)；报错语义独立归属危险红 (#d9383a)",
+      "趣味复古桌面 OS 多标签窗口交互：内置实时产品转化漏斗图、可调比例的灰度开关控制台 (Feature Flags)、可拖放会话回放事件时间轴与坦诚技术文档/HogQL 沙盒"
     ],
     "en": [
-      "Breaks dark-mode SaaS monotony with Warm Technical Paper (#f3f4ef / #e5e7e0) & #151515 carbon ink in Light Mode, paired with a calibrated #151515 / #1d1f27 Dark Mode",
+      "Breaks dark-mode SaaS monotony with official Lemon UI warm canvas (#eeefe9 app backdrop, #f3f4ef marketing paper, #e5e7e0 OS chrome) & #151515 carbon ink in Light Mode, paired with a calibrated #151515 / #1d1f27 Dark Mode",
       "Signature Tactile 2px Bottom-Shadow Bordered Technical Buttons (border: 1px solid #bfbfb8; box-shadow: 0 2px 0 #bfbfb8) that physically depress 2px on click",
-      "High-contrast Signal Orange (#f54e00 graphic / #c93f00 solid AA button with white ink) and Blueprint Yellow (#f9bd2b strictly paired with #151515 ink at 10.7:1) plus live posthog.com data colors",
+      "Authentic PostHog primary triad: PostHog Blue (#1d4aff), PostHog Orange (#f54e00 strictly scoped to brand accent/links/CTAs — never errors or alerts), and PostHog Yellow (#f9bd2b paired with #151515 ink at 10.7:1); destructive/error semantics use dedicated Danger Red (#d9383a)",
       "Playful OS-window chrome with tabbed bars housing a live Product Funnel chart, interactive Feature Flag Rollout controls, scrubbable Session Replay event timeline, and candid HogQL technical docs"
     ]
   },
   "swatches": [
-    { "label": "Warm Paper", "hex": "#f3f4ef" },
+    { "label": "Lemon Canvas", "hex": "#eeefe9" },
     { "label": "OS Chrome Tan", "hex": "#e5e7e0" },
     { "label": "Carbon Ink", "hex": "#151515" },
-    { "label": "Signal Orange", "hex": "#f54e00" },
-    { "label": "Blueprint Yellow", "hex": "#f9bd2b" },
+    { "label": "PostHog Blue", "hex": "#1d4aff" },
+    { "label": "PostHog Orange", "hex": "#f54e00" },
+    { "label": "PostHog Yellow", "hex": "#f9bd2b" },
     { "label": "PostHog Dark", "hex": "#1d1f27" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    "https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Nunito:wght@700;800&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (crisp 1.85px engineering-diagram strokes paired with clean-room geometric OS controls)",
     "strokeWidth": 1.85,
     "cornerStyle": "clean technical rounded joins matching IBM Plex Sans and tactile 1px bordered frames",
     "sizeScale": "14px (xs tab/flag pill · 1.9px) / 16px (sm button & toolbar · 1.85px) / 18px (md OS nav & replay · 1.85px) / 22px (lg module tile · 1.75px)",
-    "activeTreatment": "Active OS tabs lock flush onto warm paper (#fdfdf8 / #1d1f27) with crisp 1px top/side seams; interactive icons highlight in Signal Orange (#b53800 light / #ff844b dark)",
-    "spotIllustration": "Clean-room geometric HogStack stacked telemetry emblem (HogStackMark) and window control glyphs — zero copyrighted PostHog hedgehog artwork or trademarks",
+    "activeTreatment": "Active OS tabs lock flush onto warm paper (#fdfdf8 / #1d1f27) with crisp 1px top/side seams; interactive icons highlight in PostHog Orange (#b53800 light / #ff844b dark) or PostHog Blue (#1d4aff / #94acff)",
+    "spotIllustration": "Clean-room geometric HogStack stacked telemetry emblem (HogStackMark) using the official Blue / Yellow / Orange triad — zero copyrighted PostHog hedgehog artwork or trademarks",
     "rationale": "Developer analytics tools balance playful personality with high-density engineering clarity. Consistent 1.85px strokes stay razor-sharp beside 1px technical borders, monospaced event payloads, and funnel charts."
   },
   "motionSignature": {
@@ -58,22 +64,24 @@
     "restraintRule": "Keep HogQL tables, JSON event logs, and documentation prose strictly static; concentrate physical motion on 2px tactile buttons, rollout switches, replay playheads, and funnel filter updates."
   },
   "attribution": {
-    "inspiredBy": "PostHog 3000 Design System & Live Web OS Experience (posthog.com)",
+    "inspiredBy": "PostHog 3000 / Lemon UI Design System & Brand Guidelines (posthog.com)",
     "referenceUrls": [
       "https://posthog.com/",
-      "https://posthog.com/docs"
+      "https://posthog.com/handbook/brand/assets",
+      "https://posthog.com/docs",
+      "https://github.com/PostHog/posthog"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of posthog.com (180+ measured CSS variables including #f3f4ef/#e5e7e0 warm paper tokens, #f54e00 Signal Orange, #f9bd2b Blueprint Yellow, 8px card & 6px top-tab radii, 0.15s cubic-bezier(0.4, 0, 0.2, 1) transitions, and 6 measured data-color chart hues). Uses fictional brand HogStack, clean-room geometric emblems, and open-source web fonts with zero proprietary RoundHog font binaries or PostHog hedgehog mascot artwork.",
+    "disclaimer": "Unofficial clean-room open-source study aligned with PostHog's official Brand Assets, Lemon UI (#eeefe9 warm canvas, #f3f4ef marketing paper, #1d4aff PostHog Blue, #f54e00 PostHog Orange brand accent, #f9bd2b PostHog Yellow), and live posthog.com measurements (8px card & 6px top-tab radii, 150ms cubic-bezier(0.4, 0, 0.2, 1) transitions). Uses fictional brand HogStack, clean-room geometric emblems, and open-source web fonts with zero proprietary RoundHog font binaries or PostHog hedgehog mascot artwork.",
     "fontStrategy": [
       {
-        "reference": "RoundHog (Playful Engineering Headings)",
-        "implementation": "\"Plus Jakarta Sans\", \"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, sans-serif",
-        "rationale": "Delivers approachable heavy-weight geometric display authority (-0.025em tracking) across Latin and Simplified Chinese with zero Songti fallback."
+        "reference": "RoundHog (Playful Rounded Brand Display Headings)",
+        "implementation": "\"Fredoka\", \"Nunito\", \"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, sans-serif",
+        "rationale": "Fredoka and Nunito capture RoundHog's soft, friendly rounded terminals for playful display headings while falling back cleanly to IBM Plex Sans and Noto Sans SC for Simplified Chinese with zero Songti serif."
       },
       {
-        "reference": "IBM Plex Sans (Technical Docs & Analytics UI)",
+        "reference": "IBM Plex Sans (Lemon UI & Technical Engineering Docs)",
         "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, sans-serif",
-        "rationale": "Matches PostHog 3000's unmistakable engineering-handbook readability across dense funnels, flags, and candid documentation."
+        "rationale": "Matches PostHog 3000 / Lemon UI's unmistakable engineering-handbook readability across dense funnels, feature flags, and candid documentation."
       },
       {
         "reference": "HogQL / Telemetry Monospace",
@@ -91,8 +99,8 @@
         "en": "Product OS Hero"
       },
       "summary": {
-        "zh": "暖纸面 OS 多标签窗口首屏、2px 物理底影按钮与透明开源事件计费滑块。",
-        "en": "Warm paper OS-window tabbed hero, 2px bottom-shadow CTAs, and transparent event pricing slider."
+        "zh": "Lemon UI 暖纸面 OS 多标签窗口首屏、2px 物理底影按钮与透明开源事件计费滑块。",
+        "en": "Lemon UI warm paper OS-window tabbed hero, 2px bottom-shadow CTAs, and transparent event pricing slider."
       }
     },
     {
@@ -127,8 +135,8 @@
         "en": "Privacy & Auth"
       },
       "summary": {
-        "zh": "实时联动 SDK JSON 配置的会话脱敏与数据驻留开关、API 密钥管理与开发者 SSO 登录窗。",
-        "en": "Live SDK privacy-masking config builder, project key rotation, and OS-window developer sign-in."
+        "zh": "实时联动 SDK JSON 配置的会话脱敏与数据驻留开关、API 密钥管理与带严格校验的开发者登录窗。",
+        "en": "Live SDK privacy-masking config builder, project key rotation, and validated OS-window developer sign-in."
       }
     },
     {
@@ -139,8 +147,8 @@
         "en": "Primitives Lab"
       },
       "summary": {
-        "zh": "2px 物理底影按钮按压台、OS 多标签窗口帧、暖纸面/暗色对比板与 150ms 工程动效赛道。",
-        "en": "2px bottom-shadow button lab, OS-window tab chrome, warm paper data palette, and 150ms motion lab."
+        "zh": "2px 物理底影按钮按压台、OS 多标签窗口帧、三原色与错误红语义板、加载边界态及 150ms 工程动效赛道。",
+        "en": "2px bottom-shadow button lab, OS-window tab chrome, primary-triad vs danger-red semantics, loading states, and 150ms motion lab."
       }
     }
   ],

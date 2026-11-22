@@ -36,27 +36,27 @@ const COPY = {
     eyebrow: "社区与语音优先 · 低至 22ms 空间音频",
     headline: "为同好与创造者打造的实时语音与群聊空间",
     subhead:
-      "在四级柔和深灰界面里自由穿梭文字频道、随时连麦的语音大厅与清晰身份组生态——让协作、排位和灵感讨论自然发生。",
+      "自由穿梭文字频道、随时连麦的语音大厅与清晰身份组生态——让协作、开黑与灵感讨论自然发生。",
     ctaDownload: "下载桌面端",
     ctaBrowser: "在浏览器中打开",
     previewLabel: "实时社区预览 · PixelForge HQ",
-    featuresEyebrow: "四级深灰秩序 · 语音优先体验",
+    featuresEyebrow: "多栏社区秩序 · 语音优先体验",
     featuresTitle: "把高频聊天、连麦协作与社区治理融为一体",
     features: [
       {
         badge: "22ms WebRTC",
         title: "无感切入的常驻语音频道",
-        body: "点击频道即刻加入语音频道，说话时头像亮起标志性 #23a55a 绿环，底部语音连接坞一键静音或共享屏幕。",
+        body: "点击频道即刻加入语音房，说话时头像自动亮起绿色发言光环，底部语音连接坞一键静音或共享屏幕。",
       },
       {
         badge: "Role Permissions",
         title: "彩色身份组与分层频道权限",
-        body: "用高对比 Admin / Maintainer / Mod 身份胶囊一眼识别核心贡献者，支持公告只读、论坛发帖与私密语音室。",
+        body: "用清晰可辨的管理员、维护者与版主身份徽章一眼识别核心成员，支持公告只读、论坛发帖与私密语音室。",
       },
       {
         badge: "Dense Stream",
         title: "高密度实时消息流与表情互动",
-        body: "悬停即可快速回应、回复或置顶，无需跳窗打断阅读节奏，完整适配暗黑四级深灰与清爽亮色模式。",
+        body: "悬停即可快速回应、回复或置顶，无需跳窗打断阅读节奏，并支持 Dark / Ash / Onyx 与亮色多主题切换。",
       },
     ],
   },
@@ -67,17 +67,17 @@ const COPY = {
     eyebrow: "COMMUNITY & VOICE FIRST · 22MS SPATIAL AUDIO",
     headline: "Group chat built for live voice and craft communities.",
     subhead:
-      "Move seamlessly across text channels, drop-in voice lounges, and role-based servers inside a calm 4-tier slate interface engineered for hours-long hanging out.",
+      "Move seamlessly across text channels, drop-in voice lounges, and role-based servers engineered for hours-long hanging out.",
     ctaDownload: "Download Desktop",
     ctaBrowser: "Open in Browser",
     previewLabel: "Live Server Preview · PixelForge HQ",
-    featuresEyebrow: "FOUR-TIER SLATE · VOICE-FIRST ARCHITECTURE",
+    featuresEyebrow: "MULTI-COLUMN FLOW · VOICE-FIRST ARCHITECTURE",
     featuresTitle: "High-density chat, drop-in audio, and role governance in one home",
     features: [
       {
         badge: "22ms WebRTC",
         title: "Drop-In Voice Channels Without Scheduling",
-        body: "Click into any voice room instantly. Active speakers glow with a #23a55a live ring while the bottom Voice Dock keeps Mute and Screen Share one tap away.",
+        body: "Click into any voice room instantly. Active speakers glow with a live green speaking ring while the bottom Voice Dock keeps Mute and Screen Share one tap away.",
       },
       {
         badge: "Role Permissions",
@@ -87,7 +87,7 @@ const COPY = {
       {
         badge: "Dense Stream",
         title: "Zero-Clutter Chat Stream & Live Reactions",
-        body: "Toggle emoji reaction counters, thread replies, and hover quick-actions in both authentic 4-tier dark slate and crisp daylight themes.",
+        body: "Toggle emoji reaction counters, thread replies, and hover quick-actions across Light, Ash, Dark, and OLED Onyx themes.",
       },
     ],
   },
@@ -236,7 +236,7 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
                       <p className="text-xs leading-relaxed text-[var(--dsc-ink-secondary)]">
                         {isZh
                           ? "v4.2 语音低延迟引擎已上线，欢迎点击上方「语音」标签试听实时发言绿环！"
-                          : "v4.2 low-latency voice engine just shipped — tap Voice above to test the live #23a55a speaking ring!"}
+                          : "v4.2 low-latency voice engine just shipped — tap Voice above to try the live speaking ring!"}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
                         <DiscordReactionChip

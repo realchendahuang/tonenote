@@ -102,7 +102,7 @@ export function RaycastKbd({
           ? {
               borderColor: "var(--ray-crimson-border)",
               backgroundColor: "var(--ray-crimson-soft)",
-              color: "var(--ray-crimson)",
+              color: "var(--ray-crimson-text)",
               transform: "translateY(1px) scale(0.96)",
             }
           : undefined
@@ -112,6 +112,45 @@ export function RaycastKbd({
       {children}
     </kbd>
   );
+}
+
+export function RaycastSpinner({
+  size = "sm",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  className?: string;
+}) {
+  const px = size === "xs" ? 12 : size === "md" ? 18 : 14;
+  return (
+    <svg
+      width={px}
+      height={px}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`ray-spinner shrink-0 ${className}`}
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeOpacity="0.24"
+        strokeWidth="1.75"
+      />
+      <path
+        d="M8 2a6 6 0 0 1 6 6"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function RaycastSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <span aria-hidden="true" className={`ray-skeleton block rounded-[6px] ${className}`} />;
 }
 
 export function RaycastShortcut({
@@ -141,7 +180,7 @@ const APP_ICON_TONES: Record<RaycastTone, { bg: string; border: string; fg: stri
   crimson: {
     bg: "linear-gradient(180deg, rgba(255,99,99,0.22) 0%, rgba(229,72,77,0.12) 100%)",
     border: "rgba(255,99,99,0.34)",
-    fg: "var(--ray-crimson)",
+    fg: "var(--ray-crimson-text)",
   },
   blue: {
     bg: "linear-gradient(180deg, rgba(86,194,255,0.22) 0%, rgba(9,105,218,0.12) 100%)",
@@ -215,16 +254,20 @@ export interface RaycastButtonProps extends React.ButtonHTMLAttributes<HTMLButto
    */
   variant?: "metal" | "crimson" | "glass" | "ghost";
   size?: "xs" | "sm" | "md";
+  loading?: boolean;
 }
 
 export function RaycastButton({
   variant = "glass",
   size = "sm",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: RaycastButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
   const hasHiddenClass = /\bhidden\b/.test(className);
   const sizeClass =
     size === "xs"
@@ -262,6 +305,8 @@ export function RaycastButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontWeight: 500,
         ...styleMap[variant],
@@ -281,6 +326,7 @@ export function RaycastButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <RaycastSpinner size={size === "xs" ? "xs" : "sm"} /> : null}
       {children}
     </button>
   );
@@ -311,7 +357,7 @@ export function RaycastTag({
       style={{
         backgroundColor: tone === "crimson" ? "var(--ray-crimson-soft)" : "var(--ray-bg-translucent)",
         borderColor: tone === "crimson" ? "var(--ray-crimson-border)" : "var(--ray-border-subtle)",
-        color: tone === "crimson" ? "var(--ray-crimson)" : "var(--ray-ink-secondary)",
+        color: tone === "crimson" ? "var(--ray-crimson-text)" : "var(--ray-ink-secondary)",
       }}
       className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium whitespace-nowrap ${className}`}
     >
@@ -350,10 +396,11 @@ export function RaycastSwitch({
     >
       <span
         style={{
+          backgroundColor: "#ffffff",
           transform: checked ? "translateX(16px)" : "translateX(0px)",
           transition: "transform var(--ray-dur-popover) var(--ray-ease-out)",
         }}
-        className="block h-3.5 w-3.5 rounded-full bg-white shadow-sm"
+        className="block h-3.5 w-3.5 rounded-full shadow-sm"
       />
     </button>
   );
@@ -394,7 +441,7 @@ export function RaycastSegmentedControl<T extends string>({
                 : "none",
               fontWeight: active ? 500 : 400,
             }}
-            className="ray-micro rounded-[7px] px-2.5 py-1 text-xs whitespace-nowrap"
+            className="ray-micro rounded-[7px] px-2.5 py-1 text-xs whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ray-crimson)]"
           >
             {opt.label}
           </button>
@@ -525,7 +572,7 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <span
-                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                 className="text-[11px] uppercase tracking-wider"
               >
                 {isZh
@@ -576,7 +623,7 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
                   <span>{isZh ? "实时磨砂半径实验室" : "Live Frosted Glass Calibration"}</span>
                 </div>
                 <span
-                  style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                  style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                   className="text-xs font-medium"
                 >
                   blur({blurPx}px)
@@ -673,6 +720,27 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
                 <span>{isZh ? "快捷键" : "Hotkeys"}</span>
               </RaycastButton>
               <RaycastButton variant="ghost">{isZh ? "取消" : "Cancel"}</RaycastButton>
+              <RaycastButton variant="glass" loading>
+                <span>{isZh ? "同步中…" : "Syncing..."}</span>
+              </RaycastButton>
+            </div>
+
+            <div
+              style={{ borderColor: "var(--ray-border-subtle)" }}
+              className="space-y-2 border-t pt-3"
+            >
+              <div className="flex items-center justify-between text-[11px] text-[var(--ray-ink-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <RaycastSpinner size="xs" className="text-[var(--ray-crimson-text)]" />
+                  <span>{isZh ? "索引扩展命令中…" : "Indexing extensions..."}</span>
+                </span>
+                <span style={{ fontFamily: "var(--ray-font-mono)" }}>loading</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <RaycastSkeleton className="h-3 w-full" />
+                <RaycastSkeleton className="h-3 w-4/5" />
+                <RaycastSkeleton className="h-3 w-3/5" />
+              </div>
             </div>
 
             <div
@@ -696,7 +764,7 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
                 {isZh ? "可点击键帽测试台" : "Interactive Keycap Tester"}
               </span>
               <span
-                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                 className="text-[11px]"
               >
                 #{keyLogCount} · {pressedShortcut}
@@ -741,7 +809,7 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <span
-                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                 className="text-[11px] uppercase tracking-wider"
               >
                 {isZh ? "03 · Squircle 扩展图标与 1.65px 标尺" : "03 · Squircle Extension Tiles & 1.65px Icons"}
@@ -818,7 +886,7 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
                 <span className="text-[var(--ray-ink-muted)]">· {activeExt.meta}</span>
               </div>
               <span
-                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                 className="text-[11px]"
               >
                 strokeWidth={strokeMode === "raycast" ? "1.65" : "2.0"}
@@ -837,7 +905,7 @@ export default function RaycastPrimitivesDemo({ locale = "zh" }: { locale?: Rayc
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <span
-                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                 className="text-[11px] uppercase tracking-wider"
               >
                 {isZh ? "04 · 启动器极速微动效赛道" : "04 · Launcher Micro-Motion Racetrack"}

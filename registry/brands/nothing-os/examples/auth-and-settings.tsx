@@ -311,6 +311,8 @@ export default function NothingOsAuthAndSettings({
                     </div>
 
                     <div
+                      role={authStatus === "error" ? "alert" : "status"}
+                      aria-live="polite"
                       style={{
                         fontFamily: "var(--nth-font-mono)",
                         color:
@@ -347,7 +349,7 @@ export default function NothingOsAuthAndSettings({
                           borderColor: "var(--nth-border)",
                           color: "var(--nth-ink)",
                         }}
-                        className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border text-lg font-medium hover:border-[var(--nth-border-strong)]"
+                        className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border text-lg font-medium hover:border-[var(--nth-border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
                       >
                         {d}
                       </button>
@@ -364,7 +366,7 @@ export default function NothingOsAuthAndSettings({
                         borderColor: "var(--nth-border-dotted)",
                         color: "var(--nth-ink-secondary)",
                       }}
-                      className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border border-dotted text-[10px] uppercase"
+                      className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border border-dotted text-[10px] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
                     >
                       {isZh ? "一键" : "FILL"}
                     </button>
@@ -377,7 +379,7 @@ export default function NothingOsAuthAndSettings({
                         borderColor: "var(--nth-border)",
                         color: "var(--nth-ink)",
                       }}
-                      className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border text-lg font-medium"
+                      className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border text-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
                     >
                       0
                     </button>
@@ -390,7 +392,7 @@ export default function NothingOsAuthAndSettings({
                         borderColor: "var(--nth-border)",
                         color: "var(--nth-ink)",
                       }}
-                      className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border"
+                      className="nth-snap flex h-14 min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
                     >
                       <NothingIcon icon={Delete} size="md" />
                     </button>
@@ -490,12 +492,15 @@ export default function NothingOsAuthAndSettings({
                     <NothingButton
                       variant={pairState === "paired" ? "outline" : "solid"}
                       size="lg"
+                      loading={pairState === "scanning"}
                       onClick={triggerHardwarePair}
                     >
-                      <NothingIcon
-                        icon={pairState === "paired" ? Check : KeyRound}
-                        size="sm"
-                      />
+                      {pairState !== "scanning" ? (
+                        <NothingIcon
+                          icon={pairState === "paired" ? Check : KeyRound}
+                          size="sm"
+                        />
+                      ) : null}
                       <span>
                         {pairState === "paired"
                           ? isZh
@@ -732,7 +737,7 @@ export default function NothingOsAuthAndSettings({
                         ? "var(--nth-border-strong)"
                         : "var(--nth-border)",
                     }}
-                    className="nth-snap flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-left"
+                    className="nth-snap flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
@@ -847,8 +852,8 @@ export default function NothingOsAuthAndSettings({
                   >
                     {hapticPulseCount > 0
                       ? isZh
-                        ? `脉冲 #${hapticPulseCount} · 120MS DETENT`
-                        : `PULSE #${hapticPulseCount} · 120MS DETENT`
+                        ? `脉冲 #${hapticPulseCount} · X 轴线性马达触发`
+                        : `PULSE #${hapticPulseCount} · X-AXIS HAPTIC`
                       : isZh
                         ? "按下感受微动卡点"
                         : "PRESS FOR FEEDBACK"}

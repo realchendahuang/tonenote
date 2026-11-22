@@ -2,6 +2,7 @@
   "id": "TN-BRAND-033",
   "slug": "raycast",
   "kind": "brand",
+  "sourceSurface": "product-app",
   "name": {
     "zh": "Raycast",
     "en": "Raycast"
@@ -13,6 +14,10 @@
   "category": "developer-tool",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "深邃黑曜石画布（#0a0a0d / #07080a）叠加标志性珊瑚绯红（#ff6363 / #e5484d）径向氛围光，搭配清晰通透的浅色磨砂模式",
@@ -36,7 +41,7 @@
     { "label": "Frosted Light", "hex": "#f5f5f8" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated 1.65px macOS utility icons + clean-room squircle extension tiles)",
@@ -49,8 +54,8 @@
   },
   "motionSignature": {
     "personality": {
-      "zh": "瞬时启动器唤起 · 80ms 选行切换 · 160ms ⌘K 浮层落位",
-      "en": "Instant launcher summon, 80ms row selection snap, and 160ms ⌘K popover settle"
+      "zh": "瞬时启动器唤起 · 80ms 选行切换 · 140ms ⌘K 浮层落位",
+      "en": "Instant launcher summon, 80ms row selection snap, and 140ms ⌘K popover settle"
     },
     "primaryCurve": "cubic-bezier(0.2, 0.8, 0.2, 1) (--ray-ease-out · snappy macOS launcher deceleration)",
     "springPhysics": "Ultra-tight critically damped deceleration without rubbery bounce: 80ms row highlight, 140ms action popover, 180ms launcher modal scale(0.985 → 1), and 100ms tactile keycap press",
@@ -58,23 +63,24 @@
     "restraintRule": "Keep command search results and extension grids instantly scannable without stagger delays; reserve subtle scale and backdrop-blur motion strictly for the launcher frame and ⌘K Action Panel."
   },
   "attribution": {
-    "inspiredBy": "Raycast (raycast.com) macOS command launcher, Extension Store, and AI Quick-Ask interface craft",
+    "inspiredBy": "Raycast (raycast.com) web brand system & macOS native command launcher, Extension Store, and AI Quick-Ask interface craft",
     "referenceUrls": [
       "https://www.raycast.com/",
+      "https://www.raycast.com/brand",
       "https://www.raycast.com/store",
       "https://www.raycast.com/core-features/ai"
     ],
-    "disclaimer": "Unofficial clean-room open-source design study grounded in live CSS inspection of raycast.com (#07080a/#0a0a0d obsidian scale, #ff6363 Coral-Crimson accent, #e6e6e6 luminous CTA, Inter + JetBrains Mono stacks, and frosted macOS launcher aesthetics). Uses clean-room geometric marks and fictional extension names with zero proprietary Raycast trademarks or logos.",
+    "disclaimer": "Unofficial clean-room open-source design study grounded in raycast.com web tokens (#07080a/#0a0a0d obsidian scale, #ff6363 Coral-Crimson accent, #e6e6e6 luminous CTA, Inter ss03 + Geist Mono) paired with native macOS Raycast launcher ergonomics (SF Pro / frosted vibrancy). Uses clean-room geometric marks and fictional extension names with zero proprietary Raycast trademarks or logos.",
     "fontStrategy": [
       {
-        "reference": "Inter (raycast.com live --main-font)",
+        "reference": "Inter (ss03) on raycast.com Web / SF Pro on macOS Native Launcher",
         "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
-        "rationale": "Matches raycast.com computed UI typography with crisp optical legibility across Latin and modern Chinese UI (zero Songti)."
+        "rationale": "Raycast's web properties use Inter with stylistic set ss03, whereas the native macOS desktop app renders in Apple SF Pro (-apple-system). Leading with Inter + system-ui fallback cleanly serves cross-platform web apps while honoring macOS legibility."
       },
       {
-        "reference": "JetBrains Mono (raycast.com live --monospace-font)",
-        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Monaco, monospace",
-        "rationale": "Exact monospace stack observed on raycast.com for keyboard shortcuts, command aliases, code snippets, and tabular performance metrics."
+        "reference": "Geist Mono (raycast.com Web) / SF Mono (macOS Native Launcher)",
+        "implementation": "\"Geist Mono\", \"SF Mono\", ui-monospace, Menlo, Monaco, monospace",
+        "rationale": "Matches raycast.com's crisp modern monospace typography for keyboard shortcuts, command aliases, code snippets, and tabular latency metrics, degrading seamlessly to macOS SF Mono."
       }
     ]
   },
@@ -135,8 +141,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "磨砂玻璃与珊瑚辉光实验台、物理键帽交互、Squircle 图标规范与启动器动效赛道。",
-        "en": "Frosted glass & Coral glow lab, tactile keycap tester, squircle icon spec, and launcher motion lab."
+        "zh": "磨砂玻璃与珊瑚辉光实验台、物理键帽交互、加载边界态、Squircle 图标规范与启动器动效赛道。",
+        "en": "Frosted glass & Coral glow lab, tactile keycap tester, loading boundary states, squircle icons, and motion lab."
       }
     }
   ],

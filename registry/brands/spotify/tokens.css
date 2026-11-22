@@ -1,12 +1,15 @@
 /* ==========================================================================
- * Spotify Encore Design System Tokens (Clean-Room Spec · Live open.spotify.com)
- * Dark-first charcoal audio stage (#121212 -> #181818 -> #282828) + #1db954
- * circular Play orbs + Dynamic Album-Color Hero Washes + crisp Light Mode.
+ * Spotify Encore Design System Tokens (Clean-Room Spec · open.spotify.com)
+ * Official Dark-Only consumer stage (.dark): #121212 -> #181818 -> #282828
+ * + current Encore #1ed760 Play orbs (#3be477 hover / #1abc54 active).
+ * :root Light Mode is an explicitly labeled extrapolated accessibility mode.
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* ------------------------------------------------------------------------
-   * 1. Crisp Light Mode Audio Surfaces (#f6f6f6 canvas / #ffffff cards)
+   * 1. Extrapolated Light Mode Surfaces (Non-Official Accessibility Extension)
    * ------------------------------------------------------------------------ */
   --spt-bg: #f6f6f6;
   --spt-bg-shell: #eaeaea;
@@ -27,9 +30,11 @@
   --spt-ink-muted: #565656;
   --spt-ink-subtle: #646464;
 
-  /* Signature Spotify Green & WCAG-Calibrated Text Token */
-  --spt-green: #1db954;
-  --spt-green-hover: #19a34a;
+  /* Current Official Encore Green (#1ed760) + Accessible Light Text Token */
+  --spt-green: #1ed760;
+  --spt-green-hover: #3be477;
+  --spt-green-active: #1abc54;
+  --spt-green-legacy: #1db954;
   --spt-on-green: #000000;
   --spt-green-text: #0a662b;
   --spt-green-soft: rgba(10, 102, 43, 0.1);
@@ -49,7 +54,7 @@
   --spt-orb-shadow: 0 8px 18px rgba(18, 18, 18, 0.2);
   --spt-card-shadow: 0 2px 10px rgba(18, 18, 18, 0.05);
 
-  /* Dynamic Album-Color Hero Washes (Light — airy editorial tint, dark ink AAA) */
+  /* Dynamic Album-Color Hero Washes (Extrapolated Light Tints) */
   --spt-wash-emerald: linear-gradient(180deg, #c6eed6 0%, #e4f5eb 46%, #f6f6f6 100%);
   --spt-wash-crimson: linear-gradient(180deg, #f5ccd3 0%, #fae4e8 46%, #f6f6f6 100%);
   --spt-wash-indigo: linear-gradient(180deg, #cfd6fa 0%, #e7eafd 46%, #f6f6f6 100%);
@@ -67,7 +72,7 @@
   --spt-amber: #9a4a06;
 
   /* ------------------------------------------------------------------------
-   * 2. Typography Stacks (Plus Jakarta Sans / DM Sans + PingFang SC / Noto Sans SC)
+   * 2. Typography Stacks (Spotify Mix Mapping -> Plus Jakarta Sans / DM Sans)
    * ------------------------------------------------------------------------ */
   --spt-font-display: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont,
     "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
@@ -76,7 +81,7 @@
   --spt-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* ------------------------------------------------------------------------
-   * 3. Encore Radii & Live-Measured Motion Scale
+   * 3. Encore Radii & Motion Scale
    * ------------------------------------------------------------------------ */
   --spt-radius-xs: 4px;
   --spt-radius-sm: 6px;
@@ -95,7 +100,7 @@
 }
 
 /* ==========================================================================
- * Dark Mode (Default Flagship Register · Measured Live from open.spotify.com)
+ * Dark Mode (Official Flagship Register · Live open.spotify.com Encore)
  * ========================================================================== */
 .dark {
   color-scheme: dark;
@@ -119,12 +124,14 @@
   --spt-ink-muted: #b3b3b3;
   --spt-ink-subtle: #9e9e9e;
 
-  /* Signature Spotify Green (#1db954 / #1ed760 hover, #000000 ink = 8.8:1 AAA) */
-  --spt-green: #1db954;
-  --spt-green-hover: #1ed760;
+  /* Official Encore Action Green (#1ed760, hover #3be477, active #1abc54; #000000 ink = 11.5:1 AAA) */
+  --spt-green: #1ed760;
+  --spt-green-hover: #3be477;
+  --spt-green-active: #1abc54;
+  --spt-green-legacy: #1db954;
   --spt-on-green: #000000;
   --spt-green-text: #1ed760;
-  --spt-green-soft: rgba(29, 185, 84, 0.15);
+  --spt-green-soft: rgba(30, 215, 96, 0.15);
   --spt-green-border: rgba(30, 215, 96, 0.36);
 
   /* Pill Filter & Chalk CTA Tokens (Dark) */
@@ -195,11 +202,12 @@
 
 .spt-play-orb:hover:not(:disabled) {
   transform: scale(1.05);
-  background-color: var(--spt-green-hover);
+  background-color: var(--spt-green-hover) !important;
 }
 
 .spt-play-orb:active:not(:disabled) {
   transform: scale(0.96);
+  background-color: var(--spt-green-active) !important;
 }
 
 /* Media Card Hover + Rising Play Orb */
@@ -296,19 +304,45 @@
   animation: spt-eq-bounce-3 840ms ease-in-out infinite;
 }
 
+@keyframes spt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spt-spinner {
+  animation: spt-spin 720ms linear infinite;
+}
+
+@keyframes spt-shimmer {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.spt-skeleton {
+  background-color: var(--spt-bg-highlight);
+  animation: spt-shimmer 1400ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spt-interactive,
   .spt-play-orb,
   .spt-media-card,
-  .spt-media-card .spt-card-orb,
+  .spt-card-orb,
   .spt-track-row,
-  .spt-hero-wash {
-    transition-duration: 0.01ms !important;
-  }
+  .spt-hero-wash,
   .spt-eq-bar-1,
   .spt-eq-bar-2,
-  .spt-eq-bar-3 {
-    animation: none !important;
-    transform: scaleY(0.65);
+  .spt-eq-bar-3,
+  .spt-spinner,
+  .spt-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

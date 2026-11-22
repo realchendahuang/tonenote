@@ -1,14 +1,17 @@
 /* ==========================================================================
- * Discord Design System Tokens (Clean-Room Spec · Live-Measured discord.com)
- * Authentic 4-tier Dark Slate Ladder (#1e1f22 -> #2b2d31 -> #313338 -> #383a40)
- * + Blurple (#5865f2) + Live Speaking Green (#23a55a) + Crisp Light Mode.
+ * Discord Design System Tokens (Clean-Room Spec · 2025 Desktop Refresh / Mana)
+ * Supports all 4 official free themes:
+ *   - Light (:root)          #e3e5e8 -> #f2f3f5 -> #ffffff -> #ebedef
+ *   - Dark (.dark default)   #121214 -> #16161a -> #1a1a1e -> #222327
+ *   - Ash (.dsc-theme-ash)   #1e1f22 -> #2b2d31 -> #313338 -> #383a40
+ *   - Onyx (.dsc-theme-onyx) #040405 -> #070709 -> #0c0c0f -> #141418
  * ========================================================================== */
 
 :root {
   color-scheme: light;
 
   /* ------------------------------------------------------------------------
-   * 1. Crisp Discord Light Mode 4-Tier Surface Ladder (#e3e5e8 -> #ffffff)
+   * 1. Crisp Discord Light Theme Surface Ladder (#e3e5e8 -> #ffffff)
    * ------------------------------------------------------------------------ */
   --dsc-bg-rail: #e3e5e8;
   --dsc-bg-sidebar: #f2f3f5;
@@ -64,9 +67,10 @@
   --dsc-btn-secondary-fg: #1e1f22;
 
   /* ------------------------------------------------------------------------
-   * 2. Typography Stacks (Plus Jakarta Sans + Inter + Noto Sans SC + Mono)
+   * 2. Typography Stacks (Display: ABC Ginto Nord -> Bricolage Grotesque ·
+   *    UI Body: gg sans -> Plus Jakarta Sans / Inter)
    * ------------------------------------------------------------------------ */
-  --dsc-font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont,
+  --dsc-font-display: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
     "PingFang SC", "Noto Sans SC", sans-serif;
   --dsc-font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont,
     "PingFang SC", "Noto Sans SC", sans-serif;
@@ -91,26 +95,27 @@
 }
 
 /* ==========================================================================
- * Dark Mode (Default Flagship Register · Iconic 4-Tier Dark Slate Ladder)
- * #1e1f22 Server Rail -> #2b2d31 Channel List -> #313338 Chat -> #383a40 Composer
+ * Dark Theme (2025 Desktop Refresh Default · Mana Deep Charcoal Ladder)
+ * #121214 Server Rail -> #16161a Channel List -> #1a1a1e Chat -> #222327 Composer
  * ========================================================================== */
-.dark {
+.dark,
+.dsc-theme-dark {
   color-scheme: dark;
 
-  --dsc-bg-rail: #1e1f22;
-  --dsc-bg-sidebar: #2b2d31;
-  --dsc-bg-chat: #313338;
-  --dsc-bg-composer: #383a40;
-  --dsc-bg-popout: #232428;
-  --dsc-bg-hover: rgba(78, 80, 88, 0.32);
-  --dsc-bg-selected: rgba(78, 80, 88, 0.6);
-  --dsc-bg-msg-hover: rgba(2, 2, 2, 0.1);
+  --dsc-bg-rail: #121214;
+  --dsc-bg-sidebar: #16161a;
+  --dsc-bg-chat: #1a1a1e;
+  --dsc-bg-composer: #222327;
+  --dsc-bg-popout: #111214;
+  --dsc-bg-hover: rgba(148, 155, 164, 0.14);
+  --dsc-bg-selected: rgba(148, 155, 164, 0.24);
+  --dsc-bg-msg-hover: rgba(255, 255, 255, 0.03);
 
   --dsc-border: rgba(255, 255, 255, 0.08);
-  --dsc-border-strong: rgba(255, 255, 255, 0.15);
-  --dsc-divider: #3f4147;
+  --dsc-border-strong: rgba(255, 255, 255, 0.16);
+  --dsc-divider: #2b2c32;
 
-  /* Ink Hierarchy (Dark Slate — WCAG AA >= 5.0:1 across #313338 & #2b2d31) */
+  /* Ink Hierarchy (Mana Dark — WCAG AA >= 5.6:1 across #1a1a1e & #16161a) */
   --dsc-ink: #f2f3f5;
   --dsc-ink-secondary: #dbdee1;
   --dsc-ink-muted: #a3aab4;
@@ -132,21 +137,57 @@
   --dsc-red-text: #ffb0b0;
   --dsc-fuchsia: #f9a8d4;
 
-  /* Colored Role Pill Palette (Dark — all >= 5.3:1 on tinted role pills) */
+  /* Colored Role Pill Palette (Dark — all >= 6.1:1 on tinted role pills) */
   --dsc-role-admin: #ffb0b0;
-  --dsc-role-admin-bg: rgba(248, 113, 113, 0.15);
+  --dsc-role-admin-bg: rgba(248, 113, 113, 0.16);
   --dsc-role-maintainer: #c0c6ff;
-  --dsc-role-maintainer-bg: rgba(148, 156, 247, 0.17);
+  --dsc-role-maintainer-bg: rgba(148, 156, 247, 0.18);
   --dsc-role-mod: #43d17a;
-  --dsc-role-mod-bg: rgba(67, 209, 122, 0.14);
+  --dsc-role-mod-bg: rgba(67, 209, 122, 0.15);
   --dsc-role-boost: #f9a8d4;
-  --dsc-role-boost-bg: rgba(244, 114, 182, 0.16);
+  --dsc-role-boost-bg: rgba(244, 114, 182, 0.17);
 
-  --dsc-shadow-popout: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --dsc-shadow-hoverbar: 0 4px 12px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --dsc-shadow-popout: 0 12px 32px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --dsc-shadow-hoverbar: 0 4px 12px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --dsc-hero-bg: linear-gradient(135deg, #161cbb 0%, #2b35b8 48%, #24173f 100%);
-  --dsc-btn-secondary-bg: #4e5058;
+  --dsc-btn-secondary-bg: #2e3038;
   --dsc-btn-secondary-fg: #f2f3f5;
+}
+
+/* ==========================================================================
+ * Ash Theme Variant (Official Classic Mid-Slate Dark · Formerly Pre-2025 Dark)
+ * #1e1f22 Server Rail -> #2b2d31 Channel List -> #313338 Chat -> #383a40 Composer
+ * ========================================================================== */
+.dsc-theme-ash {
+  color-scheme: dark;
+  --dsc-bg-rail: #1e1f22;
+  --dsc-bg-sidebar: #2b2d31;
+  --dsc-bg-chat: #313338;
+  --dsc-bg-composer: #383a40;
+  --dsc-bg-popout: #232428;
+  --dsc-bg-hover: rgba(78, 80, 88, 0.32);
+  --dsc-bg-selected: rgba(78, 80, 88, 0.6);
+  --dsc-bg-msg-hover: rgba(2, 2, 2, 0.1);
+  --dsc-divider: #3f4147;
+  --dsc-btn-secondary-bg: #4e5058;
+}
+
+/* ==========================================================================
+ * Onyx Theme Variant (Official 2025 Desktop Refresh OLED True-Dark Theme)
+ * #040405 Server Rail -> #070709 Channel List -> #0c0c0f Chat -> #141418 Composer
+ * ========================================================================== */
+.dsc-theme-onyx {
+  color-scheme: dark;
+  --dsc-bg-rail: #040405;
+  --dsc-bg-sidebar: #070709;
+  --dsc-bg-chat: #0c0c0f;
+  --dsc-bg-composer: #141418;
+  --dsc-bg-popout: #070709;
+  --dsc-bg-hover: rgba(255, 255, 255, 0.07);
+  --dsc-bg-selected: rgba(255, 255, 255, 0.13);
+  --dsc-bg-msg-hover: rgba(255, 255, 255, 0.025);
+  --dsc-divider: #1e1f26;
+  --dsc-btn-secondary-bg: #1e2028;
 }
 
 /* ==========================================================================
@@ -166,7 +207,7 @@
   background-image: var(--dsc-hero-bg);
 }
 
-/* Server Rail Icon: Signature 24px Circle -> 16px Squircle Morph */
+/* Server Rail Icon: Signature 24px Circle -> 14px Squircle Morph */
 .dsc-server-tile {
   border-radius: 24px;
   transition:
@@ -248,12 +289,41 @@
   transform: scale(0.92);
 }
 
+@keyframes dsc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dsc-spinner {
+  animation: dsc-spin 720ms linear infinite;
+}
+
+@keyframes dsc-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.dsc-skeleton {
+  background-color: var(--dsc-bg-selected);
+  animation: dsc-shimmer 1400ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dsc-server-tile,
   .dsc-micro,
   .dsc-msg-row,
   .dsc-hover-actions,
-  .dsc-reaction {
+  .dsc-reaction,
+  .dsc-spinner,
+  .dsc-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
   .dsc-speaking-ring {

@@ -385,24 +385,63 @@ export function DotMatrixIcon({
 }
 
 /* ============================================================================
- * 5. Hardware Buttons (<NothingButton />)
+ * 5. Hardware Loading States & Buttons (<NothingSpinner />, <NothingSkeleton />, <NothingButton />)
  * ============================================================================ */
+export function NothingSpinner({
+  size = 14,
+  className = "",
+  label = "Loading",
+}: {
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={{ width: size, height: size }}
+      className={`nth-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+export function NothingSkeleton({
+  className = "h-4 w-full",
+  rounded = "pill",
+}: {
+  className?: string;
+  rounded?: "pill" | "key" | "tile";
+}) {
+  const radiusClass =
+    rounded === "tile"
+      ? "rounded-[20px]"
+      : rounded === "key"
+        ? "rounded-[8px]"
+        : "rounded-full";
+  return <div aria-hidden="true" className={`nth-skeleton ${radiusClass} ${className}`} />;
+}
+
 export interface NothingButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "solid" | "outline" | "ghost" | "signal";
   shape?: "pill" | "key";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function NothingButton({
   variant = "solid",
   shape = "pill",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: NothingButtonProps) {
+  const isDisabled = disabled || loading;
   const sizeClass =
     size === "sm"
       ? "min-h-[36px] px-3.5 text-xs gap-1.5"
@@ -441,6 +480,8 @@ export function NothingButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--nth-font-mono)",
         ...variantStyle[variant],
@@ -463,6 +504,7 @@ export function NothingButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <NothingSpinner size={size === "sm" ? 12 : 14} /> : null}
       {children}
     </button>
   );
@@ -620,7 +662,7 @@ export function NothingSegmentedControl<T extends string>({
             style={{
               color: active ? "var(--nth-invert-ink)" : "var(--nth-ink-secondary)",
             }}
-            className={`relative z-10 cursor-pointer whitespace-nowrap rounded-full font-medium tracking-[0.04em] uppercase transition-colors duration-150 ${padClass}`}
+            className={`relative z-10 cursor-pointer whitespace-nowrap rounded-full font-medium tracking-[0.04em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)] ${padClass}`}
           >
             {opt.label}
           </button>
@@ -1616,6 +1658,29 @@ export default function NothingOsPrimitivesDemo({
                   <NothingButton variant="ghost" shape="key">
                     {isZh ? "极简幽灵" : "GHOST"}
                   </NothingButton>
+                  <NothingButton variant="solid" shape="pill" loading>
+                    {isZh ? "固件同步中" : "SYNCING"}
+                  </NothingButton>
+                </div>
+
+                {/* Loading & Skeleton Boundary States */}
+                <div className="nth-dot-divider grid gap-3 pt-3 sm:grid-cols-2">
+                  <div className="flex items-center gap-2.5">
+                    <NothingSpinner size={15} />
+                    <span
+                      style={{
+                        fontFamily: "var(--nth-font-mono)",
+                        color: "var(--nth-ink-secondary)",
+                      }}
+                      className="text-[11px] uppercase"
+                    >
+                      {isZh ? "BLE 硬件握手中…" : "BLE ENCLAVE HANDSHAKE..."}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    <NothingSkeleton className="h-3 w-3/4" rounded="pill" />
+                    <NothingSkeleton className="h-3 w-1/2" rounded="pill" />
+                  </div>
                 </div>
               </div>
 

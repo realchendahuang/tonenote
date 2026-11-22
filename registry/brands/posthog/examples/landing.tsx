@@ -311,10 +311,10 @@ export default function PostHogLandingExample({
                       <PostHogBadge tone="green">34.8% Conv</PostHogBadge>
                     </div>
                     {[
-                      { step: isZh ? "1. 访问文档页" : "1. Docs $pageview", pct: 100, count: "18,420", color: "#1490e8" },
-                      { step: isZh ? "2. 执行 CLI 安装" : "2. Run CLI wizard", pct: 68, count: "12,525", color: "#6d4fff" },
-                      { step: isZh ? "3. 上报首个事件" : "3. First $capture", pct: 49, count: "9,025", color: "#f9bd2b" },
-                      { step: isZh ? "4. 团队激活留存" : "4. Team activated", pct: 35, count: "6,410", color: "#2f9e44" },
+                      { step: isZh ? "1. 访问文档页" : "1. Docs $pageview", pct: 100, count: "18,420", color: "var(--phg-blue)" },
+                      { step: isZh ? "2. 执行 CLI 安装" : "2. Run CLI wizard", pct: 68, count: "12,525", color: "var(--phg-purple)" },
+                      { step: isZh ? "3. 上报首个事件" : "3. First $capture", pct: 49, count: "9,025", color: "var(--phg-yellow)" },
+                      { step: isZh ? "4. 团队激活留存" : "4. Team activated", pct: 35, count: "6,410", color: "var(--phg-green)" },
                     ].map((row) => (
                       <div key={row.step} className="space-y-1">
                         <div className="phg-tabular flex items-center justify-between text-xs">

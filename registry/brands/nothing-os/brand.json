@@ -1,30 +1,35 @@
 {
   "id": "TN-BRAND-009",
   "slug": "nothing-os",
+  "sourceSurface": "product-app",
   "name": {
     "zh": "Nothing OS",
     "en": "Nothing OS"
   },
   "tagline": {
-    "zh": "纯粹 OLED 极简黑白、点阵数字、信号红指示灯与透明工业硬件界面。",
-    "en": "Pure OLED radical monochrome, dot-matrix numerals, Signal Red indicators, and industrial hardware UI."
+    "zh": "纯粹 OLED 极简黑白、圆形点阵数字、Nothing OS 3.0 清晰排印与信号红指示灯。",
+    "en": "Pure OLED radical monochrome, circular dot-matrix numerals, Nothing OS 3.0 typography, and Signal Red telemetry."
   },
   "kind": "brand",
   "category": "hardware-minimal",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
-      "纯粹 OLED #000000 暗黑主画布与 #111111 / #1b1b1d / #262629 哑光硬件磁贴，辅以 #f2f2f2 建筑石白亮色模式与径向点阵背景网格",
+      "纯粹 OLED #000000 暗黑主画布与 #111111 / #1b1b1d / #262629 哑光硬件磁贴，辅以 #f4f4f4 建筑石白亮色模式与径向点阵背景网格",
       "严苛的信号红（#d71921）功能纪律：仅作为录音红点、启用中硬件开关、Glyph 实时脉冲与核心提醒指示灯，零装饰性渐变泛滥",
-      "点阵显示 + 新无衬线 + 技术等宽三轨排版（Silkscreen / DotGothic16 + Space Grotesk + Space Mono / JetBrains Mono + PingFang SC / Noto Sans SC，中文严禁宋体）",
-      "模块化圆形/胶囊/2×2 哑光小组件骨架（承袭 Teenage Engineering 48px 最小触控热区）、1.5px 工业技术线图标与机械步进卡点动效"
+      "对齐 Nothing OS 3.0 字体战略重构：主体系统 UI 全面采用官方开源 Inter；圆形点阵字体（Doto 变量字 + 5×7 LED SVG 引擎，彻底淘汰方块 8-bit Silkscreen）收敛于时钟/天气/Glyph 大数字；正确归类 NType 82 为复古数字衬线展示族（IBM Plex Serif 呼应，中文严禁宋体）",
+      "模块化圆形/胶囊/2×2 哑光小组件骨架（48px 触控热区）、1.5px 工业技术线图标与机械步进卡点动效"
     ],
     "en": [
-      "Pure OLED #000000 default canvas with #111111 / #1b1b1d / #262629 matte hardware tiles, paired with an architectural #f2f2f2 light mode and subtle radial dot-grid matrices",
+      "Pure OLED #000000 default canvas with #111111 / #1b1b1d / #262629 matte hardware tiles, paired with an architectural #f4f4f4 light mode and subtle radial dot-grid matrices",
       "Strict Signal Red (#d71921) functional discipline: reserved exclusively for REC indicators, active hardware switches, live Glyph pulses, and essential alerts—never decorative gradient bloat",
-      "Tri-register Dot-Matrix + Neo-Grotesque + Technical Mono typography (Silkscreen / DotGothic16 + Space Grotesk + Space Mono / JetBrains Mono + PingFang SC / Noto Sans SC, zero Songti on CJK)",
-      "Modular circular, pill, and 2×2 matte widget frames (48px minimum tactile hit targets from Teenage Engineering lineage), 1.5px technical iconography, and mechanical step-ease motion"
+      "Aligned with Nothing OS 3.0 typography overhaul: official Inter for crisp daily UI, circular dot-matrix Doto + 5×7 SVG LED displays restricted to clocks/widgets/Glyph headers (replacing square Silkscreen), and NType 82 accurately classified as a retro-digital serif/display family (mapped to IBM Plex Serif for Latin display with clean CJK sans fallback)",
+      "Modular circular, pill, and 2×2 matte widget frames (48px tactile hit targets), 1.5px technical iconography, and mechanical step-ease motion"
     ]
   },
   "swatches": [
@@ -32,11 +37,11 @@
     { "label": "Matte Tile", "hex": "#111111" },
     { "label": "Elevated Hardware", "hex": "#1b1b1d" },
     { "label": "Signal Red", "hex": "#d71921" },
-    { "label": "Architectural Stone", "hex": "#f2f2f2" },
+    { "label": "Architectural Stone", "hex": "#f4f4f4" },
     { "label": "Stark Ink", "hex": "#ffffff" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=IBM+Plex+Serif:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated 1.5px industrial line icons + programmatic 5×7 & 7×7 dot-matrix SVG glyphs)",
@@ -45,7 +50,7 @@
     "sizeScale": "14px (xs badge/meta · 1.65px) / 16px (sm control · 1.5px) / 18px (md tile header · 1.5px) / 22px (lg hardware toggle · 1.45px)",
     "activeTreatment": "Binary monochrome inversion (white-on-black / black-on-white) paired with a single 6px Signal Red (#d71921) hardware LED dot for live, recording, or active system toggles.",
     "spotIllustration": "Clean-room programmatic 5×7 LED displays (<DotMatrixDisplay />) and concentric geometric LED arc simulators (<GlyphRingSimulator />), containing zero proprietary Nothing wordmarks or hardware silhouettes.",
-    "rationale": "Grounded in Nothing OS and Teenage Engineering tactile hardware lineage: crisp 1.5px technical icons paired with unmistakable dot-matrix readouts maintain razor-sharp legibility on pure OLED screens."
+    "rationale": "Grounded in Nothing OS 3.0 industrial hardware craft: crisp 1.5px technical icons paired with unmistakable circular dot-matrix readouts maintain razor-sharp legibility on pure OLED screens."
   },
   "motionSignature": {
     "personality": {
@@ -58,25 +63,31 @@
     "restraintRule": "Matte widget tiles stay anchored with zero hover float or soft drop-shadows. Reserve animated light pulses and stepped blinks strictly for live telemetry: active REC indicators, Glyph LED patterns, audio level meters, and clock colons."
   },
   "attribution": {
-    "inspiredBy": "Nothing OS, Nothing.tech, and Teenage Engineering industrial hardware lineage",
+    "inspiredBy": "Nothing OS 3.0, Nothing.tech, and industrial monochrome hardware lineage",
     "referenceUrls": [
       "https://nothing.tech/",
+      "https://nothing.tech/pages/nothing-os-3",
       "https://teenage.engineering/"
     ],
-    "disclaimer": "Unofficial clean-room open-source design system study grounded in live inspection of nothing.tech and teenage.engineering industrial hardware geometry. Contains zero proprietary brand logos, Nothing wordmarks, hardware CAD silhouettes, or licensed font binaries (Ndot / NType 82 / NType 82 Mono).",
+    "disclaimer": "Unofficial clean-room open-source design system study grounded in Nothing OS 3.0 and nothing.tech monochrome industrial geometry. Replaces proprietary NDot and Colophon NType 82 binaries with open-source Google Fonts (Doto circular dot-matrix variable font, official OS 3.0 Inter, IBM Plex Serif retro-digital display reference, and Space Mono / JetBrains Mono). Contains zero proprietary Nothing wordmarks or hardware CAD silhouettes.",
     "fontStrategy": [
       {
-        "reference": "Ndot / Ndot-Bold",
-        "implementation": "\"Silkscreen\", \"DotGothic16\", \"Space Mono\", monospace (plus programmatic 5×7 SVG <DotMatrixDisplay />)",
-        "rationale": "Delivers unmistakable hardware dot-matrix display aesthetics using open-source Google Fonts alongside pixel-accurate SVG LED arrays for hero clocks, temperatures, and percentages."
+        "reference": "NDot 55 / NDot 57 (Circular dot-matrix display, selectively scoped in Nothing OS 3.0)",
+        "implementation": "\"Doto\", \"Space Mono\", ui-monospace, monospace (plus programmatic 5×7 circular-dot SVG <DotMatrixDisplay />)",
+        "rationale": "Google Fonts Doto renders genuine circular dot-matrix apertures (replacing square 8-bit Silkscreen), reserved in OS 3.0 strictly for hero clocks, weather widgets, and Glyph headlines."
       },
       {
-        "reference": "NType 82 Regular / Medium",
-        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
-        "rationale": "Matches Nothing's tight neo-grotesque technical display and UI clarity across Latin and CJK without ever falling back to Songti or editorial serif glyphs."
+        "reference": "Inter (Official Nothing OS 3.0 System UI Sans-Serif)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Nothing OS 3.0 introduced Inter as its clean, highly legible system UI typeface to replace overused dot-matrix headers in settings, menus, and daily prose."
       },
       {
-        "reference": "NType 82 Mono",
+        "reference": "NType 82 (Colophon Foundry 1980s mainframe/typewriter-inspired retro-digital serif display)",
+        "implementation": "\"IBM Plex Serif\", Georgia, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Accurately classifies NType 82 as a stylized retro-digital serif/display family (not neo-grotesque) for selective editorial/packaging headlines, while keeping CJK strictly on crisp modern sans (zero Songti)."
+      },
+      {
+        "reference": "NType 82 Mono (Technical metadata & firmware telemetry)",
         "implementation": "\"Space Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
         "rationale": "Preserves crisp tabular numerals, firmware metadata, audio timestamps, and industrial hardware specs."
       }
@@ -139,8 +150,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "交互式 5×7 点阵生成器、信号红纪律测试器、1.5px 图标规范与机械动效赛道。",
-        "en": "Interactive 5×7 dot-matrix lab, Signal Red discipline tester, 1.5px icon spec, and motion lab."
+        "zh": "交互式 5×7 点阵生成器、Doto 圆形点阵字体、信号红纪律测试器、加载边界态与机械动效赛道。",
+        "en": "Interactive 5×7 dot-matrix lab, Doto circular dot font, Signal Red tester, loading states, and motion lab."
       }
     }
   ],

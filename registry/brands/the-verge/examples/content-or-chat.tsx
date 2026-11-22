@@ -385,7 +385,7 @@ export default function VergeContentExample({
                           ? "var(--vrg-mint)"
                           : "var(--vrg-border)",
                       }}
-                      className="vrg-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-bold uppercase"
+                      className="vrg-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)]"
                     >
                       <ThumbsUp size={11} strokeWidth={2} />
                       <span>
