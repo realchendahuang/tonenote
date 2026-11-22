@@ -1,6 +1,6 @@
+import { RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
-import { RouterProvider } from "@tanstack/react-router";
 import "./styles/globals.css";
 import { router } from "./router";
 

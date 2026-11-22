@@ -42,11 +42,7 @@ export function resolveLocaleFromLocation(pathname: string, searchStr = ""): Loc
  * Rewrites any app pathname + search string to use the canonical /zh or /en prefix,
  * preserving other query parameters (scene, mode, view, cjk, embed) while stripping redundant ?lang=.
  */
-export function buildLocalizedHref(
-  pathname: string,
-  nextLocale: Locale,
-  searchStr = ""
-): string {
+export function buildLocalizedHref(pathname: string, nextLocale: Locale, searchStr = ""): string {
   const rest = stripLocalePrefix(pathname);
   const localizedPath = rest === "/" ? `/${nextLocale}` : `/${nextLocale}${rest}`;
 

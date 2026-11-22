@@ -1,11 +1,11 @@
-import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Minimize2, Moon, Sun } from "lucide-react";
 import type { BrandSceneId, ColorMode, Locale } from "@tonenote/core";
-import { tonenoteBundle } from "@tonenote/core/generated";
-import { useGallery } from "@/state/gallery-store";
-import { getGalleryCopy } from "@/lib/i18n";
+import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import { ArrowLeft, Minimize2, Moon, Sun } from "lucide-react";
+import * as React from "react";
 import { BrandPreviewFrame } from "@/components/brand-preview-frame";
+import { getGalleryCopy } from "@/lib/i18n";
+import { useGallery } from "@/state/gallery-store";
 
 export function BrandPreviewPage({
   slug,
@@ -27,7 +27,7 @@ export function BrandPreviewPage({
   const copy = getGalleryCopy(activeLocale);
 
   const brand = React.useMemo(
-    () => tonenoteBundle.brands.find((b) => b.manifest.slug === slug),
+    () => tonenoteManifestIndex.brands.find((b) => b.slug === slug),
     [slug]
   );
 
@@ -37,7 +37,7 @@ export function BrandPreviewPage({
   const [mode, setMode] = React.useState<ColorMode>(
     initialMode === "dark" || initialMode === "light"
       ? initialMode
-      : (brand?.manifest.defaultMode ?? "light")
+      : (brand?.defaultMode ?? "light")
   );
 
   React.useEffect(() => {
@@ -54,8 +54,8 @@ export function BrandPreviewPage({
     if (brand && !embedded) {
       document.title =
         activeLocale === "zh"
-          ? `${brand.manifest.name.zh} · ${activeScene} ｜ ToneNote · 氛围手册`
-          : `${brand.manifest.name.en} · ${activeScene} — ToneNote`;
+          ? `${brand.name.zh} · ${activeScene} ｜ ToneNote · 氛围手册`
+          : `${brand.name.en} · ${activeScene} — ToneNote`;
     }
   }, [brand, activeScene, activeLocale, embedded]);
 
@@ -70,45 +70,62 @@ export function BrandPreviewPage({
     );
   }
 
-  const isEmbedded =
-    embedded || (typeof window !== "undefined" && window.self !== window.top);
+  const isEmbedded = embedded || (typeof window !== "undefined" && window.self !== window.top);
   const resolvedCjk = cjkOverride ?? cjkEnabled;
+  const isDarkHud = mode === "dark";
 
   return (
     <div className="relative min-h-screen w-full">
       <BrandPreviewFrame
-        brand={brand}
+        slug={brand.slug}
+        fontImportUrls={brand.fontImportUrls}
         sceneId={activeScene}
         mode={mode}
         locale={activeLocale}
         cjkEnabled={resolvedCjk}
+        contained={false}
         className="min-h-screen"
       />
 
       {/* Compact single-row floating HUD — hidden inside embedded 390px iframe previews */}
       {!isEmbedded ? (
-        <div className="fixed right-3 bottom-3 left-3 z-50 mx-auto flex max-w-fit flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border border-black/15 bg-white/92 px-2.5 py-1.5 text-xs text-[#121211] shadow-xl backdrop-blur-md sm:right-4 sm:bottom-4 sm:left-auto">
+        <div
+          className={[
+            "fixed right-3 bottom-3 left-3 z-[999] mx-auto flex max-w-fit flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border px-2.5 py-1.5 text-xs shadow-xl backdrop-blur-md transition-colors sm:right-4 sm:bottom-4 sm:left-auto",
+            isDarkHud
+              ? "border-white/15 bg-[#161616]/88 text-white"
+              : "border-black/15 bg-white/92 text-[#121211]",
+          ].join(" ")}
+        >
           <Link
             to="/$lang"
             params={{ lang: activeLocale }}
             title={copy.actions.back}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-medium hover:bg-black/5"
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-medium ${
+              isDarkHud ? "hover:bg-white/10" : "hover:bg-black/5"
+            }`}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
 
-          <span className="h-3.5 w-px shrink-0 bg-black/15" />
+          <span className={`h-3.5 w-px shrink-0 ${isDarkHud ? "bg-white/15" : "bg-black/15"}`} />
 
-          <div className="flex shrink-0 items-center gap-0.5">
-            {brand.manifest.scenes.map((s) => (
+          <div className="flex shrink-0 items-center gap-0.5" role="tablist">
+            {brand.scenes.map((s) => (
               <button
                 key={s.id}
                 type="button"
+                role="tab"
+                aria-selected={s.id === activeScene}
                 onClick={() => setActiveScene(s.id)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 ${
+                className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors sm:px-2.5 ${
                   s.id === activeScene
-                    ? "bg-[#121211] text-white"
-                    : "text-black/65 hover:bg-black/5"
+                    ? isDarkHud
+                      ? "bg-white text-[#121211]"
+                      : "bg-[#121211] text-white"
+                    : isDarkHud
+                      ? "text-white/70 hover:bg-white/10"
+                      : "text-black/65 hover:bg-black/5"
                 }`}
               >
                 {s.title[activeLocale]}
@@ -116,13 +133,15 @@ export function BrandPreviewPage({
             ))}
           </div>
 
-          <span className="h-3.5 w-px shrink-0 bg-black/15" />
+          <span className={`h-3.5 w-px shrink-0 ${isDarkHud ? "bg-white/15" : "bg-black/15"}`} />
 
           <button
             type="button"
             onClick={() => setMode((m) => (m === "dark" ? "light" : "dark"))}
             aria-label="Toggle Light/Dark mode"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+              isDarkHud ? "hover:bg-white/10" : "hover:bg-black/5"
+            }`}
           >
             {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
@@ -131,17 +150,25 @@ export function BrandPreviewPage({
             type="button"
             onClick={() => setLocale(activeLocale === "zh" ? "en" : "zh")}
             aria-label="Toggle language"
-            className="inline-flex h-7 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-medium text-black/75 hover:bg-black/5 hover:text-black"
+            className={`inline-flex h-7 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-medium ${
+              isDarkHud
+                ? "text-white/80 hover:bg-white/10 hover:text-white"
+                : "text-black/75 hover:bg-black/5 hover:text-black"
+            }`}
           >
             {activeLocale === "zh" ? "EN" : "中"}
           </button>
 
           <Link
             to="/$lang/brands/$slug"
-            params={{ lang: activeLocale, slug: brand.manifest.slug }}
+            params={{ lang: activeLocale, slug: brand.slug }}
             search={{ view: "detail", scene: activeScene, mode }}
             title={copy.actions.minimize}
-            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-black/75 hover:bg-black/5 hover:text-black"
+            className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium ${
+              isDarkHud
+                ? "text-white/80 hover:bg-white/10 hover:text-white"
+                : "text-black/75 hover:bg-black/5 hover:text-black"
+            }`}
           >
             <Minimize2 className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{copy.actions.minimize}</span>
@@ -149,8 +176,10 @@ export function BrandPreviewPage({
 
           <button
             type="button"
-            onClick={() => openDeliveryFor(brand.manifest.slug)}
-            className="inline-flex shrink-0 whitespace-nowrap items-center rounded-full bg-[#121211] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 sm:px-3"
+            onClick={() => openDeliveryFor(brand.slug, activeScene)}
+            className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap hover:opacity-90 sm:px-3 ${
+              isDarkHud ? "bg-white text-[#121211]" : "bg-[#121211] text-white"
+            }`}
           >
             <span>{copy.actions.useWithAi}</span>
           </button>

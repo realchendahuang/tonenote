@@ -1,55 +1,143 @@
-import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, Copy, Download, ExternalLink, Terminal, X } from "lucide-react";
 import { buildSingleFilePrompt, type BrandSceneId } from "@tonenote/core";
-import { tonenoteBundle } from "@tonenote/core/generated";
-import { useGallery } from "@/state/gallery-store";
+import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import { Check, Copy, Download, ExternalLink, Terminal, X } from "lucide-react";
+import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
+import { fetchBrandPackForPrompt, fetchPackText } from "@/lib/pack-client";
+import { useGallery } from "@/state/gallery-store";
+
+type DeliveryTab = "agent" | "local" | "prompt" | "figma";
+type ShellPlatform = "unix" | "powershell";
+type TokenJsonFormat = "dtcg" | "figma";
+
+function formatTokenCount(charCount: number): string {
+  const estTokens = Math.max(1, Math.round(charCount / 4));
+  if (estTokens >= 1000) {
+    return `~${(estTokens / 1000).toFixed(1)}k tokens`;
+  }
+  return `~${estTokens} tokens`;
+}
 
 export function AiDeliveryDialog() {
-  const { locale, cjkEnabled, setCjkEnabled, deliveryBrandSlug, closeDelivery } = useGallery();
+  const {
+    locale,
+    cjkEnabled,
+    setCjkEnabled,
+    deliveryBrandSlug,
+    deliveryInitialScene,
+    closeDelivery,
+  } = useGallery();
   const copy = getGalleryCopy(locale);
-  const [tab, setTab] = React.useState<"agent" | "local" | "prompt">("agent");
+
+  const [tab, setTab] = React.useState<DeliveryTab>("agent");
+  const [shellPlatform, setShellPlatform] = React.useState<ShellPlatform>("unix");
+  const [tokenFormat, setTokenFormat] = React.useState<TokenJsonFormat>("figma");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
-  const [selectedScenes, setSelectedScenes] = React.useState<BrandSceneId[]>([
-    "primitives",
-    "landing",
-    "workspace",
-  ]);
+  const [selectedScenes, setSelectedScenes] = React.useState<BrandSceneId[]>(["landing"]);
+
+  const [promptText, setPromptText] = React.useState<string>("");
+  const [promptLoading, setPromptLoading] = React.useState<boolean>(false);
+  const [tokenJsonText, setTokenJsonText] = React.useState<string>("");
+  const [tokenJsonLoading, setTokenJsonLoading] = React.useState<boolean>(false);
 
   const brand = React.useMemo(
-    () => tonenoteBundle.brands.find((b) => b.manifest.slug === deliveryBrandSlug),
+    () => tonenoteManifestIndex.brands.find((b) => b.slug === deliveryBrandSlug),
     [deliveryBrandSlug]
   );
 
+  const activeInitialScene: BrandSceneId = React.useMemo(() => {
+    if (deliveryInitialScene && brand?.scenes.some((s) => s.id === deliveryInitialScene)) {
+      return deliveryInitialScene;
+    }
+    return brand?.scenes[0]?.id ?? "landing";
+  }, [brand, deliveryInitialScene]);
+
   React.useEffect(() => {
     if (brand) {
-      setSelectedScenes(["primitives", "landing", "workspace"]);
+      setSelectedScenes([activeInitialScene]);
       setTab("agent");
     }
-  }, [brand?.manifest.slug]);
+  }, [brand, activeInitialScene]);
+
+  // On-demand single-file prompt assembly (zero bundle.ts in client!)
+  React.useEffect(() => {
+    if (!brand || tab !== "prompt") return;
+    let active = true;
+    setPromptLoading(true);
+    fetchBrandPackForPrompt(brand.slug, selectedScenes)
+      .then((pack) => {
+        if (!active) return;
+        const text = buildSingleFilePrompt(pack, {
+          sceneIds: selectedScenes,
+          includeCjk: cjkEnabled,
+        });
+        setPromptText(text);
+        setPromptLoading(false);
+      })
+      .catch(() => {
+        if (active) {
+          setPromptText("");
+          setPromptLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [brand, tab, selectedScenes, cjkEnabled]);
+
+  // On-demand W3C DTCG / Figma Variables JSON fetch
+  React.useEffect(() => {
+    if (!brand || tab !== "figma") return;
+    let active = true;
+    setTokenJsonLoading(true);
+    const endpoint =
+      tokenFormat === "dtcg"
+        ? `/packs/${brand.slug}/tokens.json`
+        : `/packs/${brand.slug}/figma-variables.json`;
+    fetchPackText(endpoint)
+      .then((json) => {
+        if (active) {
+          setTokenJsonText(json);
+          setTokenJsonLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setTokenJsonText("");
+          setTokenJsonLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [brand, tab, tokenFormat]);
 
   if (!brand) return null;
 
-  const slug = brand.manifest.slug;
+  const slug = brand.slug;
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.cherrybook.cc";
   const cjkQuery = cjkEnabled ? "?cjk=1" : "";
 
   const skillUrl = `${origin}/packs/${slug}/SKILL.md${cjkQuery}`;
   const zipUrl = `${origin}/packs/${slug}/bundle.zip${cjkQuery}`;
+  const mcpUrl = `${origin}/mcp`;
+  const activeTokenUrl =
+    tokenFormat === "dtcg"
+      ? `${origin}/packs/${slug}/tokens.json`
+      : `${origin}/packs/${slug}/figma-variables.json`;
+  const activeTokenFilename =
+    tokenFormat === "dtcg" ? `${slug}.tokens.json` : `${slug}.figma-variables.json`;
 
   const agentPrompt =
     locale === "zh"
-      ? `请先阅读 ${brand.manifest.name.en} 设计系统的 SKILL 入口：${skillUrl}\n依目录按需查阅 DESIGN.md、tokens.css 与对应场景 examples/*.tsx，保持现有工程结构与状态逻辑不变，以同一视觉法度重构界面。`
-      : `Read ${brand.manifest.name.en}'s SKILL.md entry: ${skillUrl}\nInspect DESIGN.md, tokens.css, and the matching examples/*.tsx scenes on demand, then apply the design system cleanly within this codebase.`;
+      ? `请先阅读 ${brand.name.en} 设计系统的 SKILL 入口：${skillUrl}\n依目录按需查阅 DESIGN.md、tokens.css 与对应场景 examples/*.tsx，保持现有工程结构与状态逻辑不变，以同一视觉法度重构界面。`
+      : `Read ${brand.name.en}'s SKILL.md entry: ${skillUrl}\nInspect DESIGN.md, tokens.css, and the matching examples/*.tsx scenes on demand, then apply the design system cleanly within this codebase.`;
 
-  const localCommand = `mkdir -p .tonenote/${slug} && curl -fsSL "${zipUrl}" -o /tmp/tn-${slug}.zip && unzip -oq /tmp/tn-${slug}.zip -d .tonenote && rm -f /tmp/tn-${slug}.zip`;
-
-  const singleFilePrompt = buildSingleFilePrompt(brand, {
-    sceneIds: selectedScenes,
-    includeCjk: cjkEnabled,
-  });
+  const unixCommand = `mkdir -p .tonenote/${slug} && curl -fsSL "${zipUrl}" -o /tmp/tn-${slug}.zip && unzip -oq /tmp/tn-${slug}.zip -d .tonenote && rm -f /tmp/tn-${slug}.zip`;
+  const powershellCommand = `New-Item -ItemType Directory -Force -Path ".tonenote\\${slug}" | Out-Null; Invoke-WebRequest -Uri "${zipUrl}" -OutFile "$env:TEMP\\tn-${slug}.zip"; Expand-Archive -Force "$env:TEMP\\tn-${slug}.zip" -DestinationPath ".tonenote"; Remove-Item "$env:TEMP\\tn-${slug}.zip"`;
+  const activeLocalCommand = shellPlatform === "unix" ? unixCommand : powershellCommand;
 
   const handleCopy = async (key: string, text: string) => {
     try {
@@ -57,7 +145,7 @@ export function AiDeliveryDialog() {
       setCopiedKey(key);
       window.setTimeout(() => setCopiedKey(null), 1600);
     } catch {
-      // ignore
+      // ignore clipboard errors
     }
   };
 
@@ -67,43 +155,65 @@ export function AiDeliveryDialog() {
     );
   };
 
+  const applyPreset = (preset: "slim" | "current" | "core" | "full") => {
+    if (preset === "slim") {
+      setSelectedScenes([]);
+    } else if (preset === "current") {
+      setSelectedScenes([activeInitialScene]);
+    } else if (preset === "core") {
+      setSelectedScenes(Array.from(new Set<BrandSceneId>(["primitives", activeInitialScene])));
+    } else {
+      setSelectedScenes(brand.scenes.map((s) => s.id));
+    }
+  };
+
+  const tabItems: Array<{ id: DeliveryTab; label: string }> = [
+    { id: "agent", label: copy.delivery.tabAgent },
+    { id: "local", label: copy.delivery.tabLocal },
+    { id: "prompt", label: copy.delivery.tabPrompt },
+    { id: "figma", label: copy.delivery.tabFigma },
+  ];
+
   return (
     <Dialog.Root open={Boolean(brand)} onOpenChange={(open) => !open && closeDelivery()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[86vh] w-[min(92vw,660px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-7 text-[var(--gallery-ink)] shadow-2xl focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-[1000] bg-black/35 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-[1001] flex max-h-[86vh] w-[min(92vw,680px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-7 text-[var(--gallery-ink)] shadow-2xl focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none">
           {/* Header */}
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-base font-medium tracking-tight">
-              {brand.manifest.name[locale]}
+              {brand.name[locale]}
             </Dialog.Title>
+            <Dialog.Description className="sr-only">{copy.delivery.description}</Dialog.Description>
             <Dialog.Close asChild>
               <button
                 type="button"
                 aria-label="Close"
-                className="rounded-[6px] p-1 text-[var(--gallery-muted)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
+                className="rounded-[6px] p-1 text-[var(--gallery-muted)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none"
               >
                 <X className="h-4 w-4" />
               </button>
             </Dialog.Close>
           </div>
 
-          {/* Quiet Segmented Tabs */}
-          <div className="mt-5 flex items-center gap-5 border-b border-[var(--gallery-border)] text-xs">
-            {(
-              [
-                { id: "agent", label: copy.delivery.tabAgent },
-                { id: "local", label: copy.delivery.tabLocal },
-                { id: "prompt", label: copy.delivery.tabPrompt },
-              ] as const
-            ).map((item) => {
+          {/* ARIA Compliant Segmented Tabs */}
+          <div
+            role="tablist"
+            aria-label={brand.name[locale]}
+            className="mt-5 flex flex-wrap items-center gap-5 border-b border-[var(--gallery-border)] text-xs"
+          >
+            {tabItems.map((item) => {
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
+                  id={`tn-delivery-tab-${item.id}`}
+                  role="tab"
                   type="button"
+                  aria-selected={active}
+                  aria-controls={`tn-delivery-panel-${item.id}`}
                   onClick={() => setTab(item.id)}
-                  className={`pb-2.5 -mb-px transition-colors ${
+                  className={`-mb-px pb-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none ${
                     active
                       ? "border-b border-[var(--gallery-ink)] font-medium text-[var(--gallery-ink)]"
                       : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
@@ -116,39 +226,92 @@ export function AiDeliveryDialog() {
           </div>
 
           {/* Body */}
-          <div className="mt-6 flex-1 space-y-5 overflow-y-auto">
+          <div
+            id={`tn-delivery-panel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`tn-delivery-tab-${tab}`}
+            className="mt-6 flex-1 space-y-4 overflow-y-auto"
+          >
             {tab === "agent" ? (
-              <div className="rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4">
-                <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--gallery-secondary)]">
-                  {agentPrompt}
-                </pre>
-                <div className="mt-4 flex justify-end">
+              <div className="space-y-3">
+                <div className="rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4">
+                  <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap text-[var(--gallery-secondary)]">
+                    {agentPrompt}
+                  </pre>
+                  <div className="mt-4 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy("agent", agentPrompt)}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+                    >
+                      {copiedKey === "agent" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copiedKey === "agent" ? copy.actions.copied : copy.actions.copy}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--gallery-border)] px-4 py-3 text-xs">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-[var(--gallery-muted)]">
+                      {copy.delivery.mcpHint}
+                    </div>
+                    <code className="block truncate font-mono text-xs text-[var(--gallery-ink)]">
+                      {mcpUrl}
+                    </code>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => handleCopy("agent", agentPrompt)}
-                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+                    onClick={() => handleCopy("mcp", mcpUrl)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)]"
                   >
-                    {copiedKey === "agent" ? (
+                    {copiedKey === "mcp" ? (
                       <Check className="h-3.5 w-3.5" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
-                    <span>{copiedKey === "agent" ? copy.actions.copied : copy.actions.copy}</span>
+                    <span>{copiedKey === "mcp" ? copy.actions.copied : copy.actions.copy}</span>
                   </button>
                 </div>
               </div>
             ) : tab === "local" ? (
               <div className="space-y-3">
+                <div className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { id: "unix", label: copy.delivery.shellUnix },
+                      { id: "powershell", label: copy.delivery.shellPs },
+                    ] as const
+                  ).map((plat) => (
+                    <button
+                      key={plat.id}
+                      type="button"
+                      aria-pressed={shellPlatform === plat.id}
+                      onClick={() => setShellPlatform(plat.id)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        shellPlatform === plat.id
+                          ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
+                          : "border-[var(--gallery-border)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                      }`}
+                    >
+                      {plat.label}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-4 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Terminal className="h-4 w-4 shrink-0 text-[var(--gallery-muted)]" />
                     <code className="truncate font-mono text-xs text-[var(--gallery-secondary)]">
-                      {localCommand}
+                      {activeLocalCommand}
                     </code>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleCopy("local", localCommand)}
+                    onClick={() => handleCopy("local", activeLocalCommand)}
                     className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)]"
                   >
                     {copiedKey === "local" ? (
@@ -161,9 +324,7 @@ export function AiDeliveryDialog() {
                 </div>
 
                 <div className="flex items-center justify-between rounded-[12px] border border-[var(--gallery-border)] px-4 py-3 text-xs">
-                  <span className="font-mono text-[var(--gallery-muted)]">
-                    tonenote-{slug}.zip
-                  </span>
+                  <span className="font-mono text-[var(--gallery-muted)]">tonenote-{slug}.zip</span>
                   <a
                     href={zipUrl}
                     download={`tonenote-${slug}.zip`}
@@ -174,16 +335,50 @@ export function AiDeliveryDialog() {
                   </a>
                 </div>
               </div>
-            ) : (
-              <div className="space-y-4">
+            ) : tab === "prompt" ? (
+              <div className="space-y-3.5">
+                {/* Quick Presets */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => applyPreset("slim")}
+                    className="rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
+                  >
+                    {copy.delivery.presetSlim}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyPreset("current")}
+                    className="rounded-full border border-[var(--gallery-border)] px-2.5 py-1 text-[11px] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                  >
+                    {copy.delivery.presetCurrent}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyPreset("core")}
+                    className="rounded-full border border-[var(--gallery-border)] px-2.5 py-1 text-[11px] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                  >
+                    {copy.delivery.presetCore}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyPreset("full")}
+                    className="rounded-full border border-[var(--gallery-border)] px-2.5 py-1 text-[11px] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                  >
+                    {copy.delivery.presetFull}
+                  </button>
+                </div>
+
+                {/* Scene Checkboxes + Live Size/Token Badge + Copy */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
-                    {brand.manifest.scenes.map((scene) => {
+                    {brand.scenes.map((scene) => {
                       const checked = selectedScenes.includes(scene.id);
                       return (
                         <button
                           key={scene.id}
                           type="button"
+                          aria-pressed={checked}
                           onClick={() => toggleScene(scene.id)}
                           className={`rounded-[7px] border px-2.5 py-1 text-xs transition-colors ${
                             checked
@@ -197,22 +392,103 @@ export function AiDeliveryDialog() {
                     })}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopy("prompt", singleFilePrompt)}
-                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
-                  >
-                    {copiedKey === "prompt" ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    <span>{copiedKey === "prompt" ? copy.actions.copied : copy.actions.copy}</span>
-                  </button>
+                  <div className="flex items-center gap-2.5">
+                    {!promptLoading && promptText ? (
+                      <span className="font-mono text-[11px] text-[var(--gallery-muted)] tabular-nums">
+                        {promptText.length.toLocaleString()} chars ·{" "}
+                        {formatTokenCount(promptText.length)}
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={promptLoading || !promptText}
+                      onClick={() => handleCopy("prompt", promptText)}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85 disabled:opacity-50"
+                    >
+                      {copiedKey === "prompt" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {copiedKey === "prompt" ? copy.actions.copied : copy.actions.copy}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
-                <pre className="max-h-[34vh] overflow-auto rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4 font-mono text-[11px] leading-relaxed text-[var(--gallery-secondary)]">
-                  {singleFilePrompt}
+                <pre className="max-h-[32vh] overflow-auto rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4 font-mono text-[11px] leading-relaxed text-[var(--gallery-secondary)]">
+                  {promptLoading ? copy.delivery.loadingPayload : promptText}
+                </pre>
+              </div>
+            ) : (
+              <div className="space-y-3.5">
+                <p className="text-xs leading-relaxed text-[var(--gallery-muted)]">
+                  {copy.delivery.figmaHint}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-pressed={tokenFormat === "figma"}
+                      onClick={() => setTokenFormat("figma")}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
+                        tokenFormat === "figma"
+                          ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
+                          : "border-[var(--gallery-border)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                      }`}
+                    >
+                      {copy.delivery.formatFigma}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={tokenFormat === "dtcg"}
+                      onClick={() => setTokenFormat("dtcg")}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
+                        tokenFormat === "dtcg"
+                          ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
+                          : "border-[var(--gallery-border)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                      }`}
+                    >
+                      {copy.delivery.formatDtcg}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={tokenJsonLoading || !tokenJsonText}
+                      onClick={() => handleCopy("figma-json", tokenJsonText)}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)] disabled:opacity-50"
+                    >
+                      {copiedKey === "figma-json" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {copiedKey === "figma-json" ? copy.actions.copied : copy.actions.copy}
+                      </span>
+                    </button>
+                    <a
+                      href={activeTokenUrl}
+                      download={activeTokenFilename}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>{copy.actions.downloadJson}</span>
+                    </a>
+                  </div>
+                </div>
+
+                <pre className="max-h-[32vh] overflow-auto rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4 font-mono text-[11px] leading-relaxed text-[var(--gallery-secondary)]">
+                  {tokenJsonLoading
+                    ? copy.delivery.loadingPayload
+                    : tokenJsonText.slice(0, 14000) +
+                      (tokenJsonText.length > 14000
+                        ? "\n… (download full JSON for all tokens)"
+                        : "")}
                 </pre>
               </div>
             )}

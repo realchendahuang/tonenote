@@ -1,9 +1,9 @@
-import * as React from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useGallery } from "@/state/gallery-store";
+import * as React from "react";
 import { ToneNoteWordmark } from "@/components/tonenote-logo";
 import { getGalleryCopy } from "@/lib/i18n";
 import { stripLocalePrefix } from "@/lib/locale-url";
+import { useGallery } from "@/state/gallery-store";
 
 type NavItemId = "systems" | "about";
 
@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             to="/$lang"
             params={{ lang: locale }}
-            className="inline-flex shrink-0 items-center focus:outline-none"
+            className="inline-flex shrink-0 items-center rounded-[6px] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--gallery-bg)] focus-visible:outline-none"
           >
             <ToneNoteWordmark locale={locale} />
           </Link>
