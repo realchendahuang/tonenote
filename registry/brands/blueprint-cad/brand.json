@@ -1,0 +1,170 @@
+{
+  "id": "TN-BRAND-056",
+  "slug": "blueprint-cad",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "建筑工程蓝图",
+    "en": "Architectural Blueprint CAD"
+  },
+  "tagline": {
+    "zh": "普鲁士青晒蓝底图、双刻度 20px/100px 制图坐标网格、虚线尺寸箭头与右下角工程图签栏。",
+    "en": "Prussian cyanotype plates, dual-scale 20px/100px drafting grids, dashed CAD dimension arrows, and structured engineering Title Blocks."
+  },
+  "shortTag": {
+    "zh": "工程蓝图",
+    "en": "CAD Blueprint"
+  },
+  "tags": ["blueprint", "cad", "architecture", "drafting", "engineering", "grid", "technical"],
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "普鲁士青晒蓝深色底图（#0a2540 / #0d3b66，默认模式）与重氮白底蓝线硫酸纸浅色模式（#edf4fc 纸面配普鲁士蓝制图线条），全色阶满足 >= 4.5:1 WCAG AA 对比度",
+      "纯 CSS 双刻度制图坐标网格（20px 细网格 + 100px 主轴线）、四角十字套准标线与图纸坐标边距（A–D / 1–4），零位图依赖且在 390px 移动端稳定排版",
+      "带 CAD 30° 实心箭头的虚线尺寸标注线（1240 mm / 6400 mm）与右下角标准工程图签表格（SCALE 1:50 · REV C · Vektor Drafting Atelier）",
+      "可交互 SVG 建筑平面图与剖立面图层检视器（自由开关结构墙体、轴线网格、尺寸标注、机电风管与家具布置，并可点选 D-01 至 D-05 节点查看构造公差）"
+    ],
+    "en": [
+      "Deep Prussian cyanotype dark plate (#0a2540 / #0d3b66, default) paired with Diazo white-print vellum light mode (#edf4fc paper with crisp Prussian blue drafting lines), calibrated for >= 4.5:1 WCAG AA contrast",
+      "Pure-CSS dual-scale coordinate drafting grid (20px fine + 100px major axis lines), corner registration crosshairs, and sheet coordinate margins (A–D / 1–4) with zero raster dependencies",
+      "Dashed CAD dimension lines with sharp 30-degree arrowheads (1240 mm / 6400 mm) and structured bottom-right engineering Title Block tables (SCALE 1:50 · REV C · Vektor Drafting Atelier)",
+      "Interactive multi-layer SVG architectural floorplan & section elevation inspector (toggle Structural Walls, Grid Axes, Dimension Lines, MEP Conduit, and Furniture Plan, plus clickable D-01..D-05 structural callouts)"
+    ]
+  },
+  "swatches": [
+    { "label": "Prussian Cyanotype", "hex": "#0a2540" },
+    { "label": "Drafting Bay Blue", "hex": "#0d3b66" },
+    { "label": "CAD Vector Cyan", "hex": "#5ce1ff" },
+    { "label": "Tolerance Ochre", "hex": "#ffd166" },
+    { "label": "Engineer Redline", "hex": "#e04848" },
+    { "label": "Diazo White-Print", "hex": "#edf4fc" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.4px technical rapidograph pen stroke)",
+    "strokeWidth": 1.4,
+    "cornerStyle": "crisp orthogonal drafting geometry inspired by 0.35mm technical pens, compass dividers, and architectural CAD vector symbols",
+    "sizeScale": "14px (xs dimension & axis meta · 1.5px) / 16px (sm drafting bar · 1.4px) / 18px (md layer console · 1.4px) / 22px (lg sheet stamp · 1.3px)",
+    "activeTreatment": "CAD Vector Cyan (#5ce1ff dark / #0a4b82 light) hairline border with crisp 0–2px sharp corners — zero glossy blurs or soft pill dropshadows",
+    "spotIllustration": "Interactive multi-layer architectural SVG floorplan & section elevation plates (BlueprintFloorplanSvg) with toggleable walls, axes, dimensions (1240 mm), MEP conduit, furniture, and D-01..D-05 callout bubbles",
+    "rationale": "A disciplined 1.4px stroke echoes technical rapidograph ink weights so icons align optically with 1px coordinate grids and architectural SVG linework."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "绘图仪笔头精准落位 · 图层毫秒显隐 · 图纸正交平推",
+      "en": "Precision pen-plotter detent, crisp CAD layer snap, and orthogonal sheet settle"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.2, 1) (--bpt-ease-plotter)",
+    "springPhysics": "Zero rubbery bounce — mechanical pen-plotter positioning (100ms snap, 180ms layer visibility switch) paired with disciplined 280ms orthogonal sheet reveal",
+    "durationScale": "100ms pen snap · 180ms CAD layer toggle · 280ms blueprint plate settle · 420ms vector trace",
+    "restraintRule": "Keep floorplan vector geometry motionless during measurement inspection; reserve motion strictly for layer toggles, active callout rings, and title-block updates."
+  },
+  "attribution": {
+    "inspiredBy": "19th-century Prussian blue cyanotype architectural blueprints, mid-century diazo white-print vellum reproductions, ISO 128 technical drawing lineweights, and precision vector CAD drafting sheets",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Blueprint",
+      "https://en.wikipedia.org/wiki/ISO_128",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by historical cyanotype blueprints, diazo white-prints, and ISO technical drafting conventions. Uses the fictional studio Vektor Drafting Atelier with zero proprietary CAD vendor trademarks, copyrighted drawings, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Technical Architectural Stencil & DIN Display Sans",
+        "implementation": "\"Space Grotesk\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Evokes geometric architectural lettering stencils and engineering title-block headers while pairing cleanly with modern CJK sans-serif."
+      },
+      {
+        "reference": "Drafting Specification UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers high legibility for bilingual structural schedules, callout notes, and authorization forms across cyanotype dark and diazo light sheets."
+      },
+      {
+        "reference": "CAD Coordinate & Dimension Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Provides crisp tabular numerals for dimensions (1240 mm), scale ratios (SCALE 1:50), revision stamps (REV C), sheet codes (A-101), and tolerance readouts."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "blueprint-spec-plate",
+      "title": {
+        "zh": "蓝图制图总览",
+        "en": "Drafting Plate Overview"
+      },
+      "summary": {
+        "zh": "维工制图所（Vektor Drafting Atelier）工程蓝图总览页：双刻度坐标网格、四角套准标线、交互式平面图预览与右下角 SCALE 1:50 · REV C 工程图签栏。",
+        "en": "Vektor Drafting Atelier architectural blueprint showcase framed in a dual-scale coordinate grid with corner crosshairs, interactive floorplan preview, and bottom-right Title Block."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "drawing-sheet-registry",
+      "title": {
+        "zh": "图纸目录与版本台账",
+        "en": "Sheet & Schedule Registry"
+      },
+      "summary": {
+        "zh": "交互式 CAD 图纸目录与结构明细表：支持按专业（结构/机电/立面/详图）、版次（REV A–C）及图号（A-101）检索，含空态一键复位与实时图签检视。",
+        "en": "Interactive CAD drawing sheet & structural schedule registry with discipline filters (Structural/MEP/Elevation/Detail), revision filter, sheet-code search, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "cad-layer-inspector",
+      "title": {
+        "zh": "SVG 图层与节点检视器",
+        "en": "Floorplan Layer Inspector"
+      },
+      "summary": {
+        "zh": "核心交互式 SVG 建筑平面图与剖立面图层检视器：独立切换结构墙体、轴线网格、1240 mm 尺寸标注、机电风管与家具层，点选 D-01 至 D-05 节点检视公差与红线批注。",
+        "en": "Interactive SVG architectural floorplan & section elevation layer inspector with 5 CAD layer toggles, Plan/Elevation switcher, metric/imperial units, and clickable D-01..D-05 callout specs."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "engineer-stamp-and-plate-prefs",
+      "title": {
+        "zh": "注册工程师签章与图幅设定",
+        "en": "Drafter Stamp & Plate Prefs"
+      },
+      "summary": {
+        "zh": "注册结构/建筑制图师 VKT-* 执业印章核验表单（实时校验与错误告警）、图幅比例/单位/网格/套准标线偏好及动态实时工程图签栏预览。",
+        "en": "Licensed drafter VKT-* stamp authorization with real validation, drafting unit/scale/grid/crosshair preferences, and a live engineering Title Block stamp preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "drafting-primitives-lab",
+      "title": {
+        "zh": "制图原语实验室",
+        "en": "Drafting Primitives Lab"
+      },
+      "summary": {
+        "zh": "双刻度网格画框、虚线 CAD 尺寸标注线、工程图签表格、多图层建筑 SVG、七态交互控件与 1.4px 针管笔图标实验室。",
+        "en": "Dual-scale sheet frames, dashed CAD dimension lines, Title Block tables, multi-layer architectural SVGs, 7-state drafting controls, and 1.4px technical pen icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
