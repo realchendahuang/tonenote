@@ -1,0 +1,156 @@
+{
+  "id": "TN-BRAND-094",
+  "slug": "nike",
+  "kind": "brand",
+  "category": "fintech-commerce",
+  "sourceSurface": "marketing",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Nike",
+    "en": "Nike"
+  },
+  "tagline": {
+    "zh": "纯白与浅灰画廊商品底座、雷鸣般紧凑全大写标题、实心黑全胶囊按钮与高能荧光绿发售标签。",
+    "en": "Gallery-stark #ffffff/#f5f5f5 product plinths, thunderous condensed uppercase display headlines, solid #111111 full-pill CTAs, and kinetic Volt Lime drop accents."
+  },
+  "shortTag": {
+    "zh": "运动大字",
+    "en": "Nike Bold"
+  },
+  "tags": ["retail", "sport", "ecommerce", "editorial", "bold", "condensed", "nike"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "美术馆级纯粹商品画廊体系：亮色采用纯白 #ffffff 画布与 #f5f5f5 浅灰商品底座，暗色无缝切换至 #111111 碳黑画布与 #1d1d1f 展台底座，令鞋款配色成为绝对视觉主角",
+      "雷鸣般紧凑全大写展示排版（Anton / Oswald + Noto Sans SC 900），紧致行高与极限字重营造冲刺级运动编辑冲击力，绝不回退至宋衬线",
+      "9999px 全胶囊高对比实心主按钮（亮色 #111111 底配 #ffffff 墨，暗色反转为 #ffffff 底配 #111111 墨），搭配严格配对 #111111 墨色的动感荧光绿 Volt Lime (#ceff00) 与红外限量发售徽标 (#e11d48)",
+      "标志性运动零售交互：实时鞋款配色切换与清洁矢量轮廓预览、US/EU 尺码矩阵一键切换选择器，以及会员限量抽签倒计时发售室"
+    ],
+    "en": [
+      "Gallery-stark footwear retail architecture: pure #ffffff canvas with #f5f5f5 product plinths in light mode (#111111 / #1d1d1f in dark), letting shoe colorways command the stage",
+      "Thunderous condensed uppercase display headlines (Anton / Oswald + Noto Sans SC 900) with compressed leading for unmistakable athletic campaign impact",
+      "Full-pill 9999px high-contrast CTAs (#111111 fill / #ffffff ink in light; cleanly inverted in dark) accented with kinetic Volt Lime (#ceff00 strictly paired with #111111 ink at 17.6:1) and Infrared (#e11d48) drop badges",
+      "Flagship sneaker-drop ergonomics: live sneaker colorway switcher with clean-room carbon runner illustration, US/EU dual-unit size-grid selector, and member drop launch countdown"
+    ]
+  },
+  "swatches": [
+    { "label": "Gallery White", "hex": "#ffffff" },
+    { "label": "Product Plinth Gray", "hex": "#f5f5f5" },
+    { "label": "Pitch Black Ink", "hex": "#111111" },
+    { "label": "Kinetic Volt Lime", "hex": "#ceff00" },
+    { "label": "Infrared Drop", "hex": "#e11d48" },
+    { "label": "Dark Plinth", "hex": "#1d1d1f" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Oswald:wght@600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (decisive 2px athletic geometric strokes with crisp retail clarity)",
+    "strokeWidth": 2,
+    "cornerStyle": "sharp clean edges on product cards paired with 9999px full-pill action buttons",
+    "sizeScale": "14px (xs drop badge & size unit · 2px) / 16px (sm pill & search · 2px) / 18px (md bag & filter · 2px) / 22px (lg empty catalog & telemetry · 1.85px)",
+    "activeTreatment": "Selected size tiles lock in with a bold 2px solid primary ink border (#111111 light / #ffffff dark), while live drops spark in Volt Lime (#ceff00) with #111111 ink or Infrared (#e11d48)",
+    "spotIllustration": "Clean-room geometric StrideLabMark twin-track speed emblem and dynamic color-reactive carbon-plate running shoe SVG illustrations — zero Swoosh trademarks",
+    "rationale": "Athletic retail shoppers scan silhouettes, price callouts, and size availability in split seconds; bold 2px strokes echo the discipline of condensed display typography."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "起跑级瞬间响应 · 展台利落切换 · 倒计时零抖动走时",
+      "en": "Sprint-block snap, crisp plinth transitions, and rock-steady drop countdowns"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "springPhysics": "Decisive 140ms full-pill press (scale 0.975), 260ms colorway plinth shift with zero sluggish fade, and 380ms editorial headline reveal — crisp athletic deceleration without soft bounce",
+    "durationScale": "140ms CTA & size-tile snap · 260ms colorway plinth morph · 380ms drop card entrance · 1800ms live drop beacon pulse",
+    "restraintRule": "Keep countdown digits, SKU codes, price tags, and US/EU size grids strictly stationary in tabular-nums; reserve motion for CTA presses, colorway transitions, and live drop indicators."
+  },
+  "attribution": {
+    "inspiredBy": "Nike.com Retail & Editorial Design Language and awesome-design-md visual studies",
+    "referenceUrls": ["https://www.nike.com/", "https://github.com/VoltAgent/awesome-design-md"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Nike's bold retail and editorial design language (#ffffff / #f5f5f5 light gallery plinths, #111111 / #1d1d1f dark mode, condensed uppercase display typography, solid #111111 9999px full-pill CTAs, #ceff00 Volt Lime strictly paired with #111111 ink, and #e11d48 Infrared drop signals). Uses fictional clean-room athletic brand STRIDE LAB (疾步实验室) and open-source web fonts with zero Nike Swoosh logos, trademarks, or proprietary Futura Condensed binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Nike Futura Condensed Extra Bold (Campaign Display)",
+        "implementation": "\"Anton\", \"Oswald\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers thunderous ultra-condensed all-caps poster geometry for product drops and hero statements while pairing cleanly with Noto Sans SC 900."
+      },
+      {
+        "reference": "Helvetica Neue / Retail UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Keeps footwear specs, pricing, bag summaries, and checkout forms razor-sharp and neutral."
+      },
+      {
+        "reference": "SKU & Countdown Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns style SKUs, stack heights, drop countdowns, and US/EU sizing badges with strict tabular precision."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "运动大字官网",
+        "en": "Bold Drop Hero"
+      },
+      "summary": {
+        "zh": "雷鸣级紧凑大写首屏、实时会员发售倒计时、#f5f5f5 展台配色切换器与 US/EU 尺码矩阵。",
+        "en": "Thunderous condensed hero, live member drop countdown, #f5f5f5 colorway plinth, and US/EU size-grid selector."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "鞋款画廊墙",
+        "en": "Footwear Catalog"
+      },
+      "summary": {
+        "zh": "纯白画廊鞋款目录、运动品类与搜索过滤、单卡配色点快切、购物袋计数与零匹配空状态恢复。",
+        "en": "Gallery-stark footwear catalog wall, category and search filters, card colorway dots, bag counter, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "会员限量发售室",
+        "en": "Member Drop Room"
+      },
+      "summary": {
+        "zh": "实时发售倒计时、完整 US/EU 尺码库存矩阵、抽签入场模拟与碳板跑鞋生物力学参数表。",
+        "en": "Live member drop countdown, US/EU stock size matrix, interactive draw entry ticket, and biomechanical shoe specs."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "会员通行证与尺码偏好",
+        "en": "Member Pass & Sizing"
+      },
+      "summary": {
+        "zh": "带严格邮箱、邀请码与默认尺码无障碍报错校验的会员登录表，搭配发售提醒与自动 EU 尺码开关。",
+        "en": "Validated email, drop invite code, and shoe size form with accessible alerts plus drop alert and sizing toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "荧光绿配黑墨 17.6:1 对比校验、实心黑全胶囊按钮、配色/尺码交互原语、七态边界与起跑动效赛道。",
+        "en": "17.6:1 Volt-on-Black proof, solid pill CTAs, colorway/size primitives, 7-state boundaries, and kinetic motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

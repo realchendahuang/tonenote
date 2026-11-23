@@ -1,0 +1,156 @@
+{
+  "id": "TN-BRAND-093",
+  "slug": "revolut",
+  "kind": "brand",
+  "category": "fintech-commerce",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Revolut",
+    "en": "Revolut"
+  },
+  "tagline": {
+    "zh": "高对比黑曜石金融画布、紧凑等宽大额余额排版、反转全胶囊主按钮与金属全息虚拟卡面。",
+    "en": "Sleek obsidian neobank canvas, bold condensed tabular balance typography, inverted full-pill CTAs, and interactive metallic virtual cards."
+  },
+  "shortTag": {
+    "zh": "极简卡面",
+    "en": "Revolut Neo"
+  },
+  "tags": ["fintech", "neobank", "banking", "cards", "minimal", "dark", "revolut"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性黑曜石三阶暗色层次（#000000 纯黑底板 / #16181c 卡片表面 / #22252b 浮起控制井），搭配亮色模式极简霜灰 #f7f7f7 与纯白 #ffffff 卡片，零冗余装饰边框",
+      "高对比全胶囊反转主按钮（9999px）：暗色模式采用 #ffffff 纯白底配 #000000 黑墨（21:1 极致对比），亮色模式反转回 #191c1f 实黑底配 #ffffff 白墨，交互链接与焦点保留给电光钴蓝 #0075eb",
+      "紧凑重磅大额数字排版（Barlow Condensed + Inter + Noto Sans SC）搭配严格 tabular-nums，令多币种余额、实时汇率波动与消费入账分毫对齐",
+      "现代新银行标志性交互：Metal 拉丝金属 / Chroma 全息幻彩 / Disposable 一次性虚拟卡面实时切换、多币种资金口袋（Pockets）与实时刷卡消费流"
+    ],
+    "en": [
+      "Signature three-step obsidian dark hierarchy (#000000 canvas / #16181c card / #22252b elevated well) paired with crisp #f7f7f7 light frost and #ffffff cards with restrained hairlines",
+      "High-contrast full-pill inverted primary CTAs (9999px): pure #ffffff fill with #000000 ink in dark mode (21:1 AAA), cleanly inverted to #191c1f / #ffffff in light mode, reserving electric cobalt #0075eb for links and live interactive states",
+      "Bold condensed tabular balance display (Barlow Condensed + Inter + Noto Sans SC) ensuring rock-steady alignment across multi-currency wallets, live FX ticks, and instant spend ledgers",
+      "Flagship neobank ergonomics: interactive Metal / Chroma / Disposable virtual card finish switcher, multi-currency pockets, and real-time tap-to-pay spend notifications"
+    ]
+  },
+  "swatches": [
+    { "label": "Obsidian Canvas", "hex": "#000000" },
+    { "label": "Slate Surface", "hex": "#16181c" },
+    { "label": "Elevated Carbon", "hex": "#22252b" },
+    { "label": "Inverted Pure White", "hex": "#ffffff" },
+    { "label": "Electric Cobalt", "hex": "#0075eb" },
+    { "label": "Light Frost Canvas", "hex": "#f7f7f7" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.8px geometric strokes tailored for high-density mobile banking tiles)",
+    "strokeWidth": 1.8,
+    "cornerStyle": "clean rounded joins paired with circular action buttons and 20px rounded card hardware",
+    "sizeScale": "14px (xs badge & FX tick · 1.9px) / 16px (sm pill & field · 1.8px) / 18px (md quick action & spend row · 1.8px) / 22px (lg empty state & security · 1.75px)",
+    "activeTreatment": "Primary quick actions sit inside inverted full-pill circles (#ffffff in dark / #191c1f in light), while interactive links, active switches, and focus halos highlight cleanly in electric cobalt (#0075eb)",
+    "spotIllustration": "Clean-room geometric VeloBank Neo ribbon emblem, CSS/SVG physical-grade virtual card finishes (brushed Metal, iridescent Chroma, coral Disposable), and minimal contactless chip vectors — zero Revolut R-logo trademarks",
+    "rationale": "Mobile-first neobank controls require instant thumb recognition across balances, card freezes, and FX actions; 1.8px strokes remain effortless to scan on pure #000000 obsidian screens."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "顺滑黑曜石微弹 · 金属光泽轻掠 · 金额零抖动定锚",
+      "en": "Fluid obsidian snap, restrained metallic sheen, and motionless tabular balances"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Decisive 130ms full-pill press (scale 0.975), smooth 260ms virtual card finish transition with subtle diagonal specular sheen, and 320ms spend-feed slide-in — zero cartoonish bounce on financial commits",
+    "durationScale": "130ms pill tap · 260ms virtual card finish morph · 320ms feed item arrival · 1600ms skeleton shimmer",
+    "restraintRule": "Keep account balances, FX exchange prices, and card numbers strictly stationary in tabular-nums; confine motion to card material transitions, quick-action feedback, and incoming transaction alerts."
+  },
+  "attribution": {
+    "inspiredBy": "Revolut Web & Mobile App Design Language (revolut.com) and awesome-design-md reference patterns",
+    "referenceUrls": ["https://www.revolut.com/", "https://github.com/VoltAgent/awesome-design-md"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Revolut's sleek neobank visual system (#000000 / #16181c / #22252b obsidian dark surfaces, #f7f7f7 / #ffffff light frost mode, inverted 9999px full-pill CTAs, #0075eb electric cobalt links, condensed tabular balance typography, and interactive Metal/Chroma/Disposable virtual cards). Uses fictional clean-room neobank entity VeloBank Neo (极速新银行) and open-source web fonts with zero Revolut R-logo trademarks or proprietary Aeonik/Basier font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Aeonik Pro / Revolut Condensed Display",
+        "implementation": "\"Barlow Condensed\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Reproduces Revolut's punchy condensed hero headlines and monumental account balance readouts while keeping Simplified Chinese bold and modern without serif fallback."
+      },
+      {
+        "reference": "Basier Square / Inter UI Sans",
+        "implementation": "\"Inter\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers high-legibility clarity across transaction rows, pocket breakdowns, and compact mobile controls."
+      },
+      {
+        "reference": "Card PAN & Reference Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Separates masked card digits, IBAN routing references, CVV timers, and FX order timestamps cleanly."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "极简卡面官网",
+        "en": "Neo Card Hero"
+      },
+      "summary": {
+        "zh": "黑曜石高对比首屏、金属/全息/一次性虚拟卡面实时切换器与实时多币种刷卡动态流。",
+        "en": "Obsidian high-contrast hero, interactive Metal/Chroma/Disposable virtual card finish studio, and live spend ticker."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "多币种口袋",
+        "en": "Currency Pockets"
+      },
+      "summary": {
+        "zh": "紧凑等宽总资产概览、多币种资金口袋切换、实时消费分类过滤搜索与空状态一键恢复。",
+        "en": "Condensed tabular net-worth header, selectable multi-currency pockets, filterable spend feed, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "实时换汇与消费流",
+        "en": "FX & Spend Feed"
+      },
+      "summary": {
+        "zh": "交互式零加价换汇曲线与自动目标价触发器，联动实时刷卡入账通知模拟与零钱存入。",
+        "en": "Interactive weekday FX sparkline with auto-convert target order and live tap-to-pay spend notification stream."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "卡片风控与认证",
+        "en": "Card Security & Auth"
+      },
+      "summary": {
+        "zh": "带严格邮箱/6位安全码与限额校验的登录核验表单，配合卡片冻结、线上消费与地理围栏开关。",
+        "en": "Validated email, 6-digit passcode, and monthly cap form paired with instant card freeze and channel security switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "反转全胶囊按钮、金属/全息/一次性卡面原语、加载/禁用/报错七态边界与顺滑黑曜石动效赛道。",
+        "en": "Inverted full-pill CTAs, Metal/Chroma/Disposable card primitives, 7-state boundaries, and obsidian motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
