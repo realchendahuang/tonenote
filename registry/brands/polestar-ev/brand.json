@@ -1,0 +1,185 @@
+{
+  "id": "TN-BRAND-143",
+  "slug": "polestar-ev",
+  "kind": "brand",
+  "category": "hardware-minimal",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Polestar EV Minimal",
+    "en": "Polestar EV Minimal"
+  },
+  "tagline": {
+    "zh": "哥德堡北欧极简电动美学：画廊纯白 #FFFFFF/#F4F4F2 与建筑石墨 #101112/#1A1B1D、克制单一瑞典金 #946600/#E5B332 性能卡钳点缀、0px 零圆角发丝线参数矩阵与透明碳足迹配置体验。",
+    "en": "Gothenburg Scandinavian minimal EV web & HMI grammar: gallery white (#FFFFFF/#F4F4F2) & architectural graphite (#101112/#1A1B1D), single disciplined Swedish Gold (#946600/#E5B332) caliper accent, 0px hairline spec matrices, and transparent range telemetry."
+  },
+  "shortTag": {
+    "zh": "北欧极简电动",
+    "en": "Nordic EV Minimal"
+  },
+  "tags": ["polestar", "scandinavian", "ev", "minimal", "hardware", "zero-radius", "gothenburg"],
+  "signatureTraits": {
+    "zh": [
+      "画廊级北欧单色明暗双极：亮色采用暖石灰画布 #F4F4F2 与纯白展馆面板 #FFFFFF，暗色切换为哥德堡座舱 HMI 建筑石墨 #101112 与哑光石板 #1A1B1D，零柔和弥散投影",
+      "克制单一的瑞典金（Swedish Gold）性能点缀：仅在性能套件卡钳/安全带标示、焦点边界与核心性能徽章处出现（亮色 WCAG AA 校色 #946600 / 暗色高显 #E5B332），其余介面保持建筑无彩色纪律",
+      "严格 0px 零圆角建筑几何（--pls-radius-none: 0px）与 1px 精密发丝线参数矩阵，用网格裁切、等宽 WLTP 续航读数与生命周期 tCO2e 碳足迹账本代替花哨渐变与卡片圆角",
+      "洁净室虚构哥德堡纯电品牌 Nordstjärna Mobility（北辰电动 · NS-02 / NS-03 / NS-04），完整呈现极简选配器、电池续航遥测、供应链透明声明与座舱 HMI 偏好设置，零 Polestar 商标或星徽"
+    ],
+    "en": [
+      "Dual-polarity Gothenburg monochrome: warm gallery limestone (#F4F4F2) and pure exhibition white (#FFFFFF) in Light Mode inverting to cockpit HMI architectural graphite (#101112) and matte slate (#1A1B1D) in Dark Mode with zero decorative drop shadows",
+      "Single disciplined Swedish Gold accent reserved strictly for Performance Pack brake calipers, safety-belt indicators, and keyboard focus outlines (WCAG AA calibrated #946600 Light / #E5B332 Dark), keeping 96% of every viewport strictly achromatic",
+      "Uncompromising 0px zero-radius architectural geometry (--pls-radius-none: 0px) and 1px hairline specification matrices pairing tabular WLTP range figures and cradle-to-gate tCO2e carbon disclosures",
+      "Clean-room fictional Gothenburg EV marque Nordstjärna Mobility (NS-02 / NS-03 / NS-04) spanning minimalist configurator, range telemetry, lifecycle sustainability dossier, and HMI handover controls with zero Polestar trademarks"
+    ]
+  },
+  "swatches": [
+    { "label": "Gallery White", "hex": "#ffffff" },
+    { "label": "Limestone Canvas", "hex": "#f4f4f2" },
+    { "label": "Architectural Graphite", "hex": "#101112" },
+    { "label": "HMI Slate", "hex": "#1a1b1d" },
+    { "label": "Swedish Gold AA", "hex": "#946600" },
+    { "label": "Swedish Gold Dark", "hex": "#e5b332" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (razor-thin 1.5px Nordic architectural strokes aligned with 0px hairline borders and technical specification tables)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "sharp crisp architectural terminals matching 0px button frames and hairline cell dividers",
+    "sizeScale": "14px (xs spec datum & unit icon · 1.6px) / 16px (sm hairline button, arrow & input icon · 1.5px) / 18px (md configurator tab & HMI toggle · 1.5px) / 22px (lg telemetry pillar & handover marker · 1.35px)",
+    "activeTreatment": "Selected trims and HMI modes flip cleanly to high-contrast solid Graphite (#101112 Light / #F4F4F2 Dark) or acquire a crisp 2px Swedish Gold datum bar (--pls-gold-brand) with zero fuzzy neon glow",
+    "spotIllustration": "Clean-room NordAxisMark opposing surveyor brackets with Swedish Gold center datum dot and minimal wireframe fastback elevation schematic — zero Polestar chevron star logos or proprietary press photography",
+    "rationale": "Gothenburg hardware minimalism treats UI like museum industrial signage. Ultra-restrained 1.5px strokes keep attention locked on exterior materials, WLTP range telemetry, and lifecycle carbon transparency."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "精密机械止动 · 线性干脆切换 · 零弹性装饰回弹",
+      "en": "Instrument-grade mechanical detent, crisp linear-out settle, zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Strict non-overshooting Scandinavian industrial damping: 150ms hairline button inversion and caliper toggle detents; 240ms configurator spec matrix and HMI panel crossfades",
+    "durationScale": "150ms button/hairline/checkbox detent · 240ms configurator trim & telemetry transition · 2000ms subtle live charging-telemetry status pulse",
+    "restraintRule": "Keep WLTP range kilometers, kWh consumption figures, tCO2e carbon ledger rows, and configurator totals completely stationary with tabular-nums; animate only hairline border locks, focus rings, and quiet opacity reveals."
+  },
+  "references": [
+    {
+      "label": "Polestar Official Web Experience",
+      "url": "https://www.polestar.com/",
+      "kind": "official-docs",
+      "note": "Primary Gothenburg gallery-white web configurator, editorial typography, and hairline specification matrix reference."
+    },
+    {
+      "label": "Polestar Design & Minimalist Architecture",
+      "url": "https://www.polestar.com/global/design/",
+      "kind": "official-docs",
+      "note": "Scandinavian material honesty, zero-ornament geometric surfaces, and restrained Swedish Gold performance accent language."
+    },
+    {
+      "label": "Polestar Sustainability & Lifecycle Transparency",
+      "url": "https://www.polestar.com/global/sustainability/",
+      "kind": "official-docs",
+      "note": "Product Sustainability Declaration carbon accounting tables and traceable battery material disclosures."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Polestar Gothenburg Scandinavian Minimalist EV Web & Android Automotive HMI Design Language",
+    "referenceUrls": [
+      "https://www.polestar.com/",
+      "https://www.polestar.com/global/design/",
+      "https://www.polestar.com/global/sustainability/"
+    ],
+    "disclaimer": "Unofficial clean-room design language study inspired by Gothenburg Scandinavian minimalist EV web configurators and matte graphite cockpit HMI interfaces (#FFFFFF/#F4F4F2 gallery white, #101112/#1A1B1D architectural graphite, disciplined Swedish Gold #946600/#E5B332 performance accent, and 0px hairline matrices). Models the fictional electric marque Nordstjärna Mobility (北辰电动) with clean-room NordAxisMark geometry and open-source Inter, IBM Plex Mono, and Noto Sans SC, with zero Polestar trademarks or logos.",
+    "fontStrategy": [
+      {
+        "reference": "Unica77 / Neo-Grotesque Scandinavian Editorial Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers neutral Neo-Grotesque clarity, disciplined tight display tracking (-0.03em), and seamless pairing with Simplified Chinese sans-serif typography."
+      },
+      {
+        "reference": "Technical Spec Matrix, VIN & Carbon Telemetry Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Gives WLTP range figures (610 km), kWh/100km efficiency curves, tCO2e carbon disclosures, and vehicle spec codes museum-grade tabular precision."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "gallery-ev-flagship",
+      "title": {
+        "zh": "北欧画廊旗舰展厅",
+        "en": "Gallery EV Flagship"
+      },
+      "summary": {
+        "zh": "画廊纯白 0px 零圆角旗舰纯电展示页、发丝线参数矩阵、车漆实样切换、WLTP 续航与全生命周期碳足迹声明。",
+        "en": "Gallery-white 0px flagship showcase with 1px hairline spec matrix, exterior finish switcher, WLTP range telemetry, and lifecycle carbon transparency."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "minimalist-ev-configurator",
+      "title": {
+        "zh": "极简选配与续航遥测台",
+        "en": "Minimalist EV Configurator"
+      },
+      "summary": {
+        "zh": "哥德堡式极简纯电选配器：单/双电机与瑞典金性能套件实时切换、轮毂与环保织物内饰选择、WLTP 续航/加速/tCO2e 联动遥测与发丝线明细表。",
+        "en": "Gothenburg minimalist vehicle configurator: Single/Dual Motor & Swedish Gold Performance Pack toggles, aero wheels & bio-weave interior, live WLTP range/carbon telemetry, and hairline spec ledger."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "lifecycle-sustainability-dossier",
+      "title": {
+        "zh": "碳足迹透明档案与 OTA 日志",
+        "en": "Lifecycle Carbon & OTA Dossier"
+      },
+      "summary": {
+        "zh": "产品可持续声明（从原料到出厂 tCO2e 账本）、电池钴/锂溯源批次检索与座舱 HMI 系统 OTA 更新日志。",
+        "en": "Product Sustainability Declaration cradle-to-gate tCO2e ledger, traceable battery material batch inspector, and cockpit HMI OTA release log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hmi-cockpit-handover-settings",
+      "title": {
+        "zh": "座舱 HMI 偏好与交付预约",
+        "en": "HMI Cockpit & Handover Settings"
+      },
+      "summary": {
+        "zh": "单踏板制动与转向阻尼发丝线切换、直流充电上限与热泵预调控制，以及带无障碍校验的交付订单号/车主密钥绑定表单。",
+        "en": "One-Pedal Drive and steering-feel hairline selectors, DC charge limit & heat-pump pre-conditioning controls, plus validated handover order & VIN key pairing form."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "北欧极简原语实验室",
+        "en": "Nordic Minimal Primitives Lab"
+      },
+      "summary": {
+        "zh": "0px 零圆角石墨主按钮与瑞典金性能按钮、发丝线参数网格单元、方角开关、分段选择器、校验输入框、提示条与 7 态边界验证。",
+        "en": "0px Graphite & Swedish Gold buttons, 1px hairline spec cells, architectural switches, segmented selectors, validated VIN fields, alerts, and 7-state kit."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

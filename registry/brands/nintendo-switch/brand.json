@@ -1,0 +1,185 @@
+{
+  "id": "TN-BRAND-144",
+  "slug": "nintendo-switch",
+  "kind": "brand",
+  "category": "gaming-entertainment",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Nintendo Switch OS",
+    "en": "Nintendo Switch OS"
+  },
+  "tagline": {
+    "zh": "欢快触感混合主机桌面语法：经典基本白 #EBEBEB 与基本黑 #2D2D2D 哑光画布、Joy-Con 绯红 #CC0010/#FF5964 与水蓝 #007799/#1AD6FF 双点缀、标志性呼吸水蓝焦点环、圆角方砖游戏架与手柄按键底栏。",
+    "en": "Joyful tactile hybrid console OS launcher grammar: Basic White (#EBEBEB) & Basic Black (#2D2D2D) matte canvases, Joy-Con Crimson (#CC0010/#FF5964) & Aqua Cyan (#007799/#1AD6FF) dual accents, signature pulsing aqua focus ring, rounded-square game shelf, and controller-button footer legend."
+  },
+  "shortTag": {
+    "zh": "掌机桌游启动器",
+    "en": "Tactile Console OS"
+  },
+  "tags": ["nintendo", "switch", "console", "handheld", "gaming", "joycon", "launcher"],
+  "signatureTraits": {
+    "zh": [
+      "标志性“基本白”(#EBEBEB 哑光画布 + #FFFFFF 纯白卡片) 与“基本黑”(#2D2D2D 哑光黑画布 + #363636 卡片) 官方主机双主题，清晰纯粹、零繁杂暗影与玻璃特效",
+      "Joy-Con 双色欢快点缀系统：右轨绯红（亮色 AA #CC0010 / 暗色 #FF5964）负责商店、主操作与促销徽章，左轨水蓝（亮色 AA #007799 / 暗色 #1AD6FF）驱动标志性呼吸焦点环与系统设置选中态",
+      "经典 HOME 菜单空间布局：顶部玩家头像与电量/Wi-Fi 状态条、横向圆角方砖游戏磁贴架（聚焦磁贴上方悬浮游戏标题与呼吸水蓝外环）、下方六枚圆形系统功能键与底部 A/B/X/Y/+ 手柄按键图例栏",
+      "洁净室虚构混合掌机桌面 Kibō Pocket OS（奇博掌机桌面）与原创独立游戏库（Breeze Island / Prism Kart Turbo / Starlight Kitchen），采用圆润清晰的无衬线字体与零任天堂商标或角色版权资产"
+    ],
+    "en": [
+      "Iconic official Basic White (#EBEBEB matte canvas + #FFFFFF crisp tiles) and Basic Black (#2D2D2D matte charcoal + #363636 surfaces) dual themes with bright, glare-free handheld legibility",
+      "Dual Joy-Con accent grammar: Joy-Con Crimson (WCAG AA #CC0010 Light / #FF5964 Dark) for store actions and deal ribbons paired with Aqua Cyan (#007799 Light / #1AD6FF Dark) driving the signature pulsing focus cursor and system highlights",
+      "Authentic HOME Menu spatial grammar: top player avatar & battery/Wi-Fi status strip, horizontal rounded-square game tile shelf with floating title caption and pulsing aqua focus halo, circular system utility dock, and crisp A/B/X/Y/+ controller-button footer legend",
+      "Clean-room fictional hybrid handheld OS Kibō Pocket OS featuring original indie titles (Breeze Island, Prism Kart Turbo, Starlight Kitchen) and geometric KiboDockMark with zero Nintendo trademarks or character IP"
+    ]
+  },
+  "swatches": [
+    { "label": "Basic White Canvas", "hex": "#ebebeb" },
+    { "label": "Basic Black Canvas", "hex": "#2d2d2d" },
+    { "label": "Joy-Con Crimson AA", "hex": "#cc0010" },
+    { "label": "Joy-Con Crimson Dark", "hex": "#ff5964" },
+    { "label": "Aqua Focus Cyan AA", "hex": "#007799" },
+    { "label": "Aqua Focus Dark", "hex": "#1ad6ff" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (friendly 2.0px rounded handheld-UI strokes matching circular HOME dock icons and tactile controller button legends)",
+    "strokeWidth": 2,
+    "cornerStyle": "warm rounded caps and joins harmonized with 14px rounded-square game tiles and circular system buttons",
+    "sizeScale": "14px (xs controller legend & battery status · 2.1px) / 16px (sm button & store tag · 2px) / 20px (md circular HOME utility tray · 2px) / 24px (lg game shelf badge & grip pairing · 1.85px)",
+    "activeTreatment": "Focused game tiles, circular dock buttons, and system settings rows receive the signature 3px animated pulsing Aqua Cyan focus ring (--nsw-shadow-focus ↔ --nsw-shadow-focus-peak) with a crisp 1.03x tactile lift",
+    "spotIllustration": "Clean-room geometric KiboDockMark twin-rail grip icon and original vector cover-art badges for fictional Kibō Pocket titles — zero Nintendo Switch logo or first-party character art",
+    "rationale": "Hybrid handheld UI must feel instantly legible on a 6-inch screen at arm's length and across a living room TV. Rounded 2px strokes and high-contrast circular button glyphs make every action self-evident."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "清脆卡扣回弹 · 水蓝焦点呼吸律动 · 轻快手柄切换",
+      "en": "Crisp Joy-Con rail snap, breathing aqua focus ring, and joyful directional tile glide"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Snappy 130ms rail-click button feedback paired with 190ms tile focus scale (1.03x) and a calm 1.6s aqua focus halo breath (@keyframes nsw-aqua-pulse)",
+    "durationScale": "130ms button click & pill toggle snap · 190ms game tile focus shift · 1600ms continuous pulsing aqua focus ring",
+    "restraintRule": "Keep system clock, battery percentages, eShop prices, and storage gigabytes completely stationary in tabular-nums; confine pulsing animation strictly to the active focused tile or cursor ring."
+  },
+  "references": [
+    {
+      "label": "Nintendo Official Platform Portal",
+      "url": "https://www.nintendo.com/",
+      "kind": "official-docs",
+      "note": "Official brand color harmony, accessible storefront typography, and playful consumer gaming clarity."
+    },
+    {
+      "label": "Nintendo Switch Hardware & System Experience",
+      "url": "https://www.nintendo.com/us/switch/",
+      "kind": "official-docs",
+      "note": "Reference for hybrid handheld/docked launcher grammar, Basic White/Black themes, and dual Joy-Con accents."
+    },
+    {
+      "label": "Nintendo eShop Digital Storefront",
+      "url": "https://www.nintendo.com/us/store/",
+      "kind": "official-docs",
+      "note": "Reference for crimson category navigation, digital software discount ribbons, and wishlist card density."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Nintendo Switch Hybrid Console OS Launcher, Basic White/Black System Themes & eShop Design Grammar",
+    "referenceUrls": [
+      "https://www.nintendo.com/",
+      "https://www.nintendo.com/us/switch/",
+      "https://www.nintendo.com/us/store/"
+    ],
+    "disclaimer": "Unofficial clean-room design language study inspired by iconic hybrid handheld console OS launchers (#EBEBEB Basic White & #2D2D2D Basic Black canvases, Joy-Con Crimson #CC0010/#FF5964 & Aqua Cyan #007799/#1AD6FF dual accents, pulsing aqua focus rings, rounded-square software tiles, and A/B/X/Y controller button legends). Models the fictional handheld platform Kibō Pocket OS (奇博掌机桌面) with original indie game titles and clean-room KiboDockMark geometry, using open-source Nunito, JetBrains Mono, and Noto Sans SC with zero Nintendo trademarks or character IP.",
+    "fontStrategy": [
+      {
+        "reference": "UD Shin Go / Rounded Tactile Console System Sans",
+        "implementation": "\"Nunito\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers joyful, approachable rounded-geometric legibility across handheld and living-room distances while harmonizing smoothly with Simplified Chinese typography."
+      },
+      {
+        "reference": "System Clock, Battery, Storage & Friend Code Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Locks system time (19:42), battery percentage (86%), download sizes (4.2 GB), and SW-style friend codes into crisp, flicker-free tabular columns."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "signature",
+      "archetype": "handheld-home-launcher",
+      "title": {
+        "zh": "主机 HOME 桌面启动器",
+        "en": "Handheld HOME Launcher"
+      },
+      "summary": {
+        "zh": "经典基本白/基本黑主机桌面、玩家头像与电量状态栏、可方向键切换的呼吸水蓝焦点圆角游戏磁贴架、六枚圆形系统功能图标与手柄按键底栏。",
+        "en": "Iconic Basic White/Black HOME launcher with status bar, keyboard-navigable rounded-square game shelf with pulsing aqua focus ring, circular system dock, and controller legend."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "digital-eshop-catalog",
+      "title": {
+        "zh": "数字商店与下载队列",
+        "en": "Digital Storefront & Downloads"
+      },
+      "summary": {
+        "zh": "绯红左侧分类导航栏、支持筛选与心愿单收藏的游戏折扣卡片网格、实时软件下载进度管理与 microSD 存储占用明细表。",
+        "en": "Crimson category sidebar, filterable digital game catalog with discount ribbons and wishlist toggles, live download queue monitor, and microSD storage table."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "console-news-album-channel",
+      "title": {
+        "zh": "游戏新闻频道与相册",
+        "en": "News Channel & Capture Album"
+      },
+      "summary": {
+        "zh": "主机订阅频道公告流、双人联机赛事卡片、带剪辑与分享标记的截图相册检视器，以及版本更新补丁日程表。",
+        "en": "Subscribed console news feed, co-op tournament notices, interactive screenshot capture inspector with trim/share tags, and patch schedule table."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "console-system-settings",
+      "title": {
+        "zh": "主机系统设置与手柄配对",
+        "en": "System Settings & Grip Pairing"
+      },
+      "summary": {
+        "zh": "经典分栏系统设置（主题预览、左水蓝/右绯红分体手柄握把配对与震动测试），以及带无障碍实时校验的家长控制 PIN 与好友码表单。",
+        "en": "Authentic split-pane system settings with Basic White/Black theme inspector, Left Aqua / Right Crimson controller grip pairing, and validated Parental PIN & Friend Code form."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "掌机触感原语实验室",
+        "en": "Tactile Console Primitives Lab"
+      },
+      "summary": {
+        "zh": "Joy-Con 绯红与水蓝双主按钮、呼吸水蓝焦点环游戏磁贴、圆形系统键、A/B/X/Y/+ 手柄图例栏、胶囊开关、校验输入框与 7 态演示。",
+        "en": "Dual Joy-Con Crimson & Aqua buttons, pulsing aqua focus game tiles, circular dock buttons, A/B/X/Y/+ legend bar, capsule switches, validated inputs, and 7-state kit."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
