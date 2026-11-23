@@ -1,0 +1,156 @@
+{
+  "id": "TN-BRAND-071",
+  "slug": "uber-base",
+  "kind": "brand",
+  "category": "fintech-commerce",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Uber Base",
+    "en": "Uber Base"
+  },
+  "tagline": {
+    "zh": "极致纯粹的黑白高对比出行语言、#f6f6f6 柔灰输入井、8px 实心黑矩形按钮与克制的实时路线蓝 (#276ef1)。",
+    "en": "Radical black-and-white mobility clarity, #f6f6f6 soft gray input wells, 8px solid black CTAs, and #276ef1 strictly reserved for live routes and focus."
+  },
+  "shortTag": {
+    "zh": "黑白出行",
+    "en": "Base Mobility"
+  },
+  "tags": ["mobility", "dispatch", "monochrome", "minimal", "black-white", "maps", "baseweb"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "极端纯粹的 #000000 与 #ffffff 黑白对比体系（21:1 AAA），配合 #f6f6f6 / #eeeeee 柔灰输入井与暗色模式 #000000 / #141414 / #262626 阶梯表面，零装饰渐变",
+      "果断利落的 8px 矩形实心黑主按钮 (#000000 底配 #ffffff 墨，暗色彻底反转为 #ffffff 底配 #000000 墨)，传递即刻出发的调度确定性",
+      "唯一品牌强调色 #276ef1 严格保留给实时路线轨迹、聚焦环与活跃车辆定位，绝不滥用于营销装饰或常规按钮",
+      "标志性都市出行交互：圆点至方块垂直上车/下车路线时间轴、多车型阶梯实时估价选择器 (MetroX / Comfort / Black / Green) 与行程安全校验开关"
+    ],
+    "en": [
+      "Radical #000000 and #ffffff monochromatic contrast (21:1 AAA) paired with #f6f6f6 / #eeeeee soft gray input wells (#000000 / #141414 / #262626 in dark mode) and zero decorative gradients",
+      "Confident 8px rectangular solid black primary CTAs (#000000 fill / #ffffff ink in light; cleanly inverted #ffffff / #000000 in dark)",
+      "Signature cobalt route blue (#276ef1) strictly reserved for live route geometry, active vehicle tracking, and keyboard focus rings",
+      "Flagship mobility ergonomics: vertical pickup-to-dropoff route timeline, interactive multi-tier vehicle fare selector (MetroX / Comfort / Black / Green), and PIN ride-check controls"
+    ]
+  },
+  "swatches": [
+    { "label": "Pure Black", "hex": "#000000" },
+    { "label": "Pure White", "hex": "#ffffff" },
+    { "label": "Input Well Gray", "hex": "#f6f6f6" },
+    { "label": "Secondary Gray", "hex": "#eeeeee" },
+    { "label": "Live Route Blue", "hex": "#276ef1" },
+    { "label": "Dark Surface", "hex": "#141414" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (confident 2px geometric strokes with sharp transit clarity)",
+    "strokeWidth": 2,
+    "cornerStyle": "clean geometric joins paired with stark circle-origin and square-destination transit markers",
+    "sizeScale": "14px (xs route tag & ETA badge · 2px) / 16px (sm button & input well · 2px) / 18px (md vehicle tier & dispatch row · 2px) / 22px (lg empty state & status · 1.85px)",
+    "activeTreatment": "Selected vehicle tiers receive a crisp 2px solid primary border (#000000 light / #ffffff dark), while live map waypoints glow strictly in #276ef1",
+    "spotIllustration": "Clean-room geometric MetroRide Dispatch monogram, pure SVG city street-grid vector maps with #276ef1 route line, and minimalist vehicle silhouettes — zero Uber logos",
+    "rationale": "Riders and dispatchers check ETAs, pickup streets, and fare numbers in bright sunlight or moving vehicles; bold 2px black-and-white iconography stays legible in a single glance."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "干脆物理点按 · 零渐变硬朗切换 · 路线脉冲克制提示",
+      "en": "Crisp physical press, crisp flat transitions, and restrained live-route pulse"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 130ms rectangular button press (scale 0.985), 200ms tier selection border snap, and smooth 220ms route timeline reveal — zero squishy bounce or decorative shimmer",
+    "durationScale": "130ms button & well response · 200ms vehicle tier snap · 240ms booking confirmation slide · 2000ms live pickup beacon pulse",
+    "restraintRule": "Keep fare totals, ETA minutes, and license plates strictly motionless in tabular-nums; restrict animation to pickup beacon pings, route progress ticks, and focus rings."
+  },
+  "attribution": {
+    "inspiredBy": "Uber Base Web Design System (uber/baseweb & baseweb.design)",
+    "referenceUrls": ["https://github.com/uber/baseweb", "https://baseweb.design/"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Uber Base Web's monochrome mobility design language (#000000 / #ffffff contrast, #f6f6f6 / #eeeeee light input wells, #000000 / #141414 / #262626 dark surfaces, 8px solid black CTAs, zero decorative gradients, and #276ef1 strictly reserved for live routes and focus states). Uses fictional mobility platform MetroRide Dispatch (都市即行) and open-source web fonts with zero Uber trademarks or Uber Move font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Uber Move Display (Bold Geometric Sans)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures Base Web's bold geometric transit headlines and unmistakable fare callouts using open-source web fonts with crisp Simplified Chinese parity."
+      },
+      {
+        "reference": "Uber Move Text / System UI",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean readability for street addresses, rider instructions, and multi-tier ride comparisons."
+      },
+      {
+        "reference": "License Plate & Dispatch Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps vehicle plates, 4-digit pickup PINs, trip IDs, and tabular fare breakdowns sharply scannable."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "出行主页",
+        "en": "Mobility Hero"
+      },
+      "summary": {
+        "zh": "极致黑白首屏、柔和灰输入井快速叫车入口与含 #276ef1 实时轨迹线的矢量城市街区地图。",
+        "en": "Stark monochrome hero, soft gray pickup input wells, and a clean-room vector city map with #276ef1 live route."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "车队调度台",
+        "en": "Fleet Dispatch"
+      },
+      "summary": {
+        "zh": "实时车队行程队列、状态过滤胶囊、车牌与区域搜索以及零匹配空状态恢复。",
+        "en": "Live trip dispatch board, status filter tabs, plate and zone search, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "路线与车型估价",
+        "en": "Route & Fare Picker"
+      },
+      "summary": {
+        "zh": "标志性圆点至方块上车/下车路线时间轴、四档车型实时估价选择器与一键叫车确认。",
+        "en": "Signature pickup-dropoff route timeline, interactive 4-tier vehicle fare selector, and live dispatch confirmation."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "安全核验与偏好",
+        "en": "Safety & Rider Auth"
+      },
+      "summary": {
+        "zh": "带严格手机号/4 位上车码校验与无障碍报错的乘客认证表单、行程安全开关与企业报销档案。",
+        "en": "Validated rider phone and 4-digit pickup PIN form with accessible errors, ride-check toggles, and payment profile."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "黑白 21:1 极性校验、#f6f6f6 柔灰输入井、8px 实心矩形按钮七态边界、路线时间轴与动效赛道。",
+        "en": "21:1 monochrome contrast proof, #f6f6f6 soft input wells, 8px solid 7-state CTAs, route rails, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

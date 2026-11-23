@@ -1,0 +1,275 @@
+/* ==========================================================================
+ * PlayStation (TN-BRAND-072) — Console Spatial Cobalt Design Tokens
+ * Clean-room open-source study inspired by modern console spatial UI &
+ * community DESIGN.md analysis.
+ * - Dark (default): #090d16 obsidian + #111827 slate bathed in #0070d1 cobalt
+ *   & #00439c royal radial bloom, 2px luminous spatial focus rings, smoked-glass
+ *   16px–24px cards, Bronze/Silver/Gold/Platinum trophy badges.
+ * - Light: #f4f7fc frost console white + #ffffff cards + #0052a3 cobalt ink.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Frost Console White Surfaces (Light Polarity) */
+  --psx-bg: #f4f7fc;
+  --psx-bg-canvas: #f4f7fc;
+  --psx-bg-card: #ffffff;
+  --psx-bg-glass: rgba(255, 255, 255, 0.84);
+  --psx-bg-subtle: #e7eef9;
+  --psx-bg-hover: #dbe6f6;
+
+  /* 2. Cobalt Blue & Royal Radial Ambient Bloom */
+  --psx-cobalt: #0052a3;
+  --psx-cobalt-hover: #004080;
+  --psx-cobalt-soft: rgba(0, 82, 163, 0.11);
+  --psx-cobalt-ink: #00488f;
+  --psx-royal: #00439c;
+  --psx-ink-on-cobalt: #ffffff;
+  --psx-bloom-primary: rgba(0, 112, 209, 0.14);
+  --psx-bloom-royal: rgba(0, 67, 156, 0.08);
+
+  /* 3. Content Ink Hierarchy (WCAG AA >= 4.5:1) */
+  --psx-ink: #0b1220;
+  --psx-ink-secondary: #394861;
+  --psx-ink-muted: #52637d;
+
+  /* 4. Luminous Spatial Focus & Hairlines */
+  --psx-border: rgba(11, 18, 32, 0.11);
+  --psx-border-strong: rgba(0, 82, 163, 0.34);
+  --psx-focus-ring: #0052a3;
+  --psx-border-danger: #c62828;
+
+  /* 5. Trophy Tier Metal Badges (AA-calibrated light ink) */
+  --psx-trophy-bronze: #a05a1c;
+  --psx-trophy-bronze-soft: rgba(160, 90, 28, 0.13);
+  --psx-trophy-silver: #475569;
+  --psx-trophy-silver-soft: rgba(71, 85, 105, 0.13);
+  --psx-trophy-gold: #9a6700;
+  --psx-trophy-gold-soft: rgba(154, 103, 0, 0.15);
+  --psx-trophy-platinum: #0369a1;
+  --psx-trophy-platinum-soft: rgba(3, 105, 161, 0.13);
+
+  /* 6. Status Semantics */
+  --psx-positive: #0d7a4f;
+  --psx-positive-soft: rgba(13, 122, 79, 0.12);
+  --psx-positive-ink: #0a5e3c;
+  --psx-danger: #c62828;
+  --psx-danger-soft: rgba(198, 40, 40, 0.1);
+  --psx-danger-ink: #a31d1d;
+
+  /* 7. Typography Stacks */
+  --psx-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --psx-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --psx-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Spatial Radii & Shadows */
+  --psx-radius-sm: 10px;
+  --psx-radius-md: 16px;
+  --psx-radius-lg: 24px;
+  --psx-radius-pill: 9999px;
+
+  --psx-shadow-card: 0 4px 18px -6px rgba(11, 18, 32, 0.08), 0 1px 3px rgba(11, 18, 32, 0.05);
+  --psx-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #0052a3, 0 8px 22px -6px rgba(0, 82, 163, 0.32);
+  --psx-shadow-danger: 0 0 0 3px rgba(198, 40, 40, 0.22);
+
+  /* 9. Spatial Motion Scale */
+  --psx-dur-focus: 180ms;
+  --psx-dur-card: 280ms;
+  --psx-dur-bloom: 420ms;
+  --psx-ease-spatial: cubic-bezier(0.22, 1, 0.36, 1);
+  --psx-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Deep Cinematic Obsidian & Smoked Glass Surfaces (Dark Default) */
+  --psx-bg: #090d16;
+  --psx-bg-canvas: #090d16;
+  --psx-bg-card: #111827;
+  --psx-bg-glass: rgba(17, 24, 39, 0.72);
+  --psx-bg-subtle: rgba(255, 255, 255, 0.08);
+  --psx-bg-hover: rgba(255, 255, 255, 0.13);
+
+  /* 2. Iconic Cobalt Blue #0070d1 & Deep Royal #00439c Ambient Bloom */
+  --psx-cobalt: #0070d1;
+  --psx-cobalt-hover: #1882e0;
+  --psx-cobalt-soft: rgba(0, 112, 209, 0.22);
+  --psx-cobalt-ink: #7cc4ff;
+  --psx-royal: #00439c;
+  --psx-ink-on-cobalt: #ffffff;
+  --psx-bloom-primary: rgba(0, 112, 209, 0.34);
+  --psx-bloom-royal: rgba(0, 67, 156, 0.38);
+
+  /* 3. Content Ink Hierarchy (WCAG AA >= 4.5:1 on #090d16 & #111827) */
+  --psx-ink: #f8fafc;
+  --psx-ink-secondary: #cbd5e1;
+  --psx-ink-muted: #94a3b8;
+
+  /* 4. Luminous 2px Spatial Focus Ring & Translucent Borders */
+  --psx-border: rgba(255, 255, 255, 0.12);
+  --psx-border-strong: rgba(255, 255, 255, 0.28);
+  --psx-focus-ring: #ffffff;
+  --psx-border-danger: #f87171;
+
+  /* 5. Luminous Trophy Metal Badges (Dark Surface Calibrated) */
+  --psx-trophy-bronze: #f0a868;
+  --psx-trophy-bronze-soft: rgba(240, 168, 104, 0.16);
+  --psx-trophy-silver: #dbe4f0;
+  --psx-trophy-silver-soft: rgba(219, 228, 240, 0.15);
+  --psx-trophy-gold: #fde047;
+  --psx-trophy-gold-soft: rgba(253, 224, 71, 0.16);
+  --psx-trophy-platinum: #7dd3fc;
+  --psx-trophy-platinum-soft: rgba(125, 211, 252, 0.18);
+
+  /* 6. Dark Status Semantics */
+  --psx-positive: #34d399;
+  --psx-positive-soft: rgba(52, 211, 153, 0.16);
+  --psx-positive-ink: #6ee7b7;
+  --psx-danger: #f87171;
+  --psx-danger-soft: rgba(248, 113, 113, 0.16);
+  --psx-danger-ink: #fca5a5;
+
+  /* 7. Luminous Console Shadows */
+  --psx-shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  --psx-shadow-focus:
+    0 0 0 2px #ffffff, 0 0 0 5px rgba(0, 112, 209, 0.65), 0 12px 28px -6px rgba(0, 112, 209, 0.55);
+  --psx-shadow-danger: 0 0 0 3px rgba(248, 113, 113, 0.3);
+}
+
+/* ==========================================================================
+ * 10. Cobalt Radial Bloom, Smoked Glass, 2px Spatial Focus & Motion
+ * ========================================================================== */
+.psx-cobalt-bloom {
+  background-image:
+    radial-gradient(ellipse 72% 48% at 24% -6%, var(--psx-bloom-primary) 0%, transparent 70%),
+    radial-gradient(ellipse 64% 46% at 86% 14%, var(--psx-bloom-royal) 0%, transparent 72%);
+}
+
+.psx-smoked-glass {
+  background-color: var(--psx-bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.psx-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.psx-spatial-motion {
+  transition:
+    transform var(--psx-dur-focus) var(--psx-ease-spatial),
+    box-shadow var(--psx-dur-focus) var(--psx-ease-spatial),
+    border-color var(--psx-dur-focus) var(--psx-ease-io),
+    background-color var(--psx-dur-focus) var(--psx-ease-io);
+}
+
+.psx-spatial-motion:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.psx-spatial-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--psx-shadow-focus);
+}
+
+.psx-spatial-active {
+  border-color: var(--psx-focus-ring) !important;
+  box-shadow: var(--psx-shadow-focus);
+  transform: translateY(-2px);
+}
+
+.psx-input-shell {
+  transition:
+    border-color var(--psx-dur-focus) var(--psx-ease-io),
+    box-shadow var(--psx-dur-focus) var(--psx-ease-io);
+}
+
+.psx-input-shell:focus-within {
+  border-color: var(--psx-focus-ring);
+  box-shadow: var(--psx-shadow-focus);
+}
+
+.psx-input-error {
+  border-color: var(--psx-border-danger) !important;
+  box-shadow: var(--psx-shadow-danger);
+}
+
+@keyframes psx-card-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.psx-card-reveal {
+  animation: psx-card-reveal var(--psx-dur-card) var(--psx-ease-spatial) both;
+}
+
+@keyframes psx-ring-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.psx-ring-glow {
+  animation: psx-ring-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes psx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.psx-spinner {
+  animation: psx-spin 0.78s linear infinite;
+}
+
+@keyframes psx-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.psx-skeleton {
+  background-color: var(--psx-bg-subtle);
+  animation: psx-shimmer 1.5s var(--psx-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psx-spatial-motion,
+  .psx-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .psx-spatial-motion:active:not(:disabled),
+  .psx-spatial-active {
+    transform: none;
+  }
+  .psx-card-reveal,
+  .psx-ring-glow,
+  .psx-spinner,
+  .psx-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
