@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <a
-              href="https://github.com/tonenote"
+              href="https://github.com/realchendahuang/tonenote"
               target="_blank"
               rel="noreferrer"
               className="text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"

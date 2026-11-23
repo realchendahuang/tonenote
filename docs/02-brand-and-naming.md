@@ -53,5 +53,5 @@
 ## 五、 站点发布清单
 
 - **线上域名**：`https://tonenote.cherrybook.cc`
-- **GitHub Organization**：`https://github.com/tonenote`
+- **GitHub Repository**：`https://github.com/realchendahuang/tonenote`
 - **品牌静态资产生成**：`pnpm run generate:assets`（产出 `apps/web/public/{favicon.ico,favicon.svg,logo.svg,apple-touch-icon.png,icon-192.png,icon-512.png,og-image.png,site.webmanifest}`）

@@ -199,7 +199,7 @@ export function AboutPage() {
           </Link>
 
           <a
-            href="https://github.com/tonenote"
+            href="https://github.com/realchendahuang/tonenote"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-2 text-xs font-medium text-[var(--gallery-ink)] hover:bg-[var(--gallery-subtle)]"
