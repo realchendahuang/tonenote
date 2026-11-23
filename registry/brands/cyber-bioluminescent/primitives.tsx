@@ -536,7 +536,7 @@ export function BlmBadge({
         color: colors.fg,
         borderColor: colors.border,
       }}
-      className={`blm-mono inline-flex items-center gap-1 rounded-[var(--blm-radius-pill)] border px-2.5 py-0.5 text-[11px] font-semibold leading-tight ${className}`}
+      className={`blm-mono inline-flex items-center gap-1 rounded-[var(--blm-radius-pill)] border px-2.5 py-0.5 text-[11px] leading-tight font-semibold ${className}`}
     >
       {children}
     </span>

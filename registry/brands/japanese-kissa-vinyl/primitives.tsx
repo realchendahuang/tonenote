@@ -82,7 +82,7 @@ export function KsaObiStrip({
       className={`ksa-vertical-obi flex shrink-0 items-center justify-between gap-3 px-2 py-3 text-[11px] font-semibold select-none ${className}`}
     >
       <span className="ksa-display">{label}</span>
-      <span className="ksa-mono text-[10px] opacity-90">{catalogCode}</span>
+      <span className="ksa-mono text-[10px]">{catalogCode}</span>
     </div>
   );
 }
@@ -449,7 +449,7 @@ export function KsaObiSwitcher({
               }}
             />
             <span>{opt.label}</span>
-            <span className="ksa-mono text-[10.5px] opacity-85">{opt.code}</span>
+            <span className="ksa-mono text-[10.5px]">{opt.code}</span>
           </button>
         );
       })}
@@ -551,7 +551,7 @@ export function KsaBadge({
         color: colors.fg,
         borderColor: colors.border,
       }}
-      className={`ksa-mono inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold leading-tight ${className}`}
+      className={`ksa-mono inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 text-[11px] leading-tight font-semibold ${className}`}
     >
       {children}
     </span>
@@ -706,7 +706,7 @@ export function KsaTabs<T extends string>({
           >
             <span>{item.label}</span>
             {item.count !== undefined ? (
-              <span className="ksa-mono text-[11px] opacity-80">{item.count}</span>
+              <span className="ksa-mono text-[11px]">{item.count}</span>
             ) : null}
           </button>
         );

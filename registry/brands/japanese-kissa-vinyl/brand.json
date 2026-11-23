@@ -61,7 +61,7 @@
     "strokeWidth": 1.55,
     "cornerStyle": "restrained tactile 1.55px strokes mirroring brushed walnut cabinets, turntable tonearms, and Japanese LP sleeve typesetting",
     "sizeScale": "14px (xs obi pressing tags · 1.6px) / 16px (sm playback & catalog controls · 1.55px) / 18px (md listening booth sections · 1.5px) / 22px (lg salon emblem · 1.45px)",
-    "activeTreatment": "Active audio icons glow softly in vacuum-tube amber or aizome indigo (--ksa-accent-text) inside tactile hairline brass-walnut frames without neon glare",
+    "activeTreatment": "Active audio icons glow softly in vacuum-tube amber or aizome indigo (--ksa-obi-text) inside tactile hairline brass-walnut frames without neon glare",
     "spotIllustration": "Clean-room rotary vinyl platter & tonearm (<KsaTurntableDeck>), twin warm-amber analog needle VU meters (<KsaVuMeter>), and vertical bilingual vinyl paper Obi-strip (<KsaObiStrip>)",
     "rationale": "A 1.55px calibrated stroke echoes engraved aluminum amplifier faceplates and fine Japanese bookbinding rules, harmonizing effortlessly with Shippori Mincho and Noto Serif SC."
   },

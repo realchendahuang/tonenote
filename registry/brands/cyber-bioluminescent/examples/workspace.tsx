@@ -265,7 +265,7 @@ export default function CyberBioluminescentWorkspace({ locale = "zh" }: { locale
                               <div className="font-semibold text-[var(--blm-ink)]">
                                 {isZh ? item.commonName.zh : item.commonName.en}
                               </div>
-                              <div className="blm-mono text-[11px] italic text-[var(--blm-ink-muted)]">
+                              <div className="blm-mono text-[11px] text-[var(--blm-ink-muted)] italic">
                                 {item.taxon}
                               </div>
                             </td>
@@ -305,7 +305,7 @@ export default function CyberBioluminescentWorkspace({ locale = "zh" }: { locale
                   <h3 className="blm-display text-[19px] font-bold text-[var(--blm-ink)]">
                     {isZh ? activeSpecimen.commonName.zh : activeSpecimen.commonName.en}
                   </h3>
-                  <div className="blm-mono mt-0.5 text-[12px] italic text-[var(--blm-ink-muted)]">
+                  <div className="blm-mono mt-0.5 text-[12px] text-[var(--blm-ink-muted)] italic">
                     {activeSpecimen.taxon}
                   </div>
                 </div>
