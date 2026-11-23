@@ -1,0 +1,197 @@
+{
+  "id": "TN-BRAND-130",
+  "slug": "constructivist-agitprop",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "俄国构成主义海报",
+    "en": "Constructivist Agitprop"
+  },
+  "tagline": {
+    "zh": "强动态斜切楔形构图、牛皮新闻纸（#efe6d5）× 朱红（#c92a1d）× 碳黑（#141312）双色叠印与紧凑粗黑海报活字。",
+    "en": "Dynamic diagonal wedge tension, newsprint kraft paper (#efe6d5) + vermilion red (#c92a1d) + soot carbon black (#141312) duotone overprints, and bold geometric poster typography."
+  },
+  "shortTag": {
+    "zh": "斜轴叠印",
+    "en": "Agitprop Poster"
+  },
+  "tags": ["constructivism", "agitprop", "rodchenko", "lissitzky", "diagonal", "duotone", "poster"],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "新闻纸牛皮底（#efe6d5）与碳墨夜印（#141312）双极性画布，搭配标志性构成主义朱红（#c92a1d）与套印赭黄（#e0a526），全组合 >= 4.5:1 WCAG AA",
+      "强烈斜切楔形矢量（-18° / -30° / -45°）、倾斜醒目口号带、半色调网点与硬朗零模糊偏移影（5px 5px 0）再现 1920 年代凸版海报张力",
+      "Anton + Barlow Condensed 极粗压缩全大写海报标题，配合 Space Mono 等宽版号与现代无衬线中文兜底",
+      "内置交互式构成主义海报工坊（实时调节楔形倾角、网点叠印与标语构图）、印社版次台账与 2.2px 工程标牌图标"
+    ],
+    "en": [
+      "Dual-polarity newsprint kraft (#efe6d5) and soot carbon (#141312) press canvas paired with signature vermilion red (#c92a1d) and press ochre (#e0a526), all verified >= 4.5:1 WCAG AA",
+      "Dynamic diagonal directional wedges, angled callout bands, halftone screen textures, and hard zero-blur 5px offset shadows capturing 1920s letterpress broadsheet energy",
+      "Thunderous Anton + Barlow Condensed uppercase display lettering paired with Space Mono edition codes and clean modern CJK sans fallbacks",
+      "Interactive Agitprop Broadsheet Composer with live wedge angle & overprint controls, letterpress edition archive, and bold 2.2px stencil-calibrated iconography"
+    ]
+  },
+  "swatches": [
+    { "label": "Kraft Newsprint Paper", "hex": "#efe6d5" },
+    { "label": "Soot Carbon Black", "hex": "#141312" },
+    { "label": "Constructivist Vermilion", "hex": "#c92a1d" },
+    { "label": "Press Signal Ochre", "hex": "#e0a526" },
+    { "label": "Broadsheet Aged Cream", "hex": "#e4d8c1" },
+    { "label": "Lead Type Charcoal", "hex": "#282522" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (heavy 2.2px stencil-poster stroke)",
+    "strokeWidth": 2.2,
+    "cornerStyle": "bold 2.2px industrial print strokes locked inside 0px sharp ink blocks or diagonal wedge banners",
+    "sizeScale": "14px (xs plate code · 2.3px) / 16px (sm press control · 2.2px) / 18px (md kiosk nav · 2.2px) / 22px (lg poster emblem · 2.1px)",
+    "activeTreatment": "Active icons punch out in stark newsprint cream inside solid vermilion red or carbon-black 0px stamp frames",
+    "spotIllustration": "Six clean-room Constructivist SVG poster plates (CnvAgitPlate: red-wedge, megaphone-beam, diagonal-press, photomontage-frame, kiosk-tower, gear-axis) built strictly from wedges, circles, diagonal bars, and halftone lines",
+    "rationale": "Heavy 2.2px line weights hold ground alongside thick 3px carbon rules and condensed all-caps woodblock headlines without thinning out on textured paper."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "凸版压印顿挫 · 楔形矢量切入 · 零回弹机械冲击",
+      "en": "Letterpress strike detent, directional diagonal wedge thrust, and zero-bounce mechanical snap"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--cnv-ease-press)",
+    "springPhysics": "Hard mechanical strike — 90ms ink-press depression eliminating the 5px offset shadow, followed by decisive 210ms–360ms angular reveal",
+    "durationScale": "90ms press strike · 210ms ribbon shift · 360ms broadsheet plate reveal",
+    "restraintRule": "Reserve angular motion for poster composition changes, switch locks, and modal stamp entries; keep newsprint copy and edition tables rock-steady."
+  },
+  "attribution": {
+    "inspiredBy": "Russian Constructivist graphic design & typography (1919–1934): Alexander Rodchenko's photomontage posters, El Lissitzky's Proun & Red Wedge book geometry, and avant-garde exhibition kiosks",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Constructivism_(art)",
+      "https://www.tate.org.uk/art/art-terms/c/constructivism",
+      "https://www.moma.org/collection/terms/constructivism",
+      "https://en.wikipedia.org/wiki/Beat_the_Whites_with_the_Red_Wedge"
+    ],
+    "disclaimer": "Clean-room public-domain historical graphic movement study inspired by 1919–1934 Constructivist poster and book typography. Uses the fictional print collective Red Wedge Press 24 with cultural exhibition copy and zero political propaganda, institutional trademarks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Woodblock Condensed Poster Display",
+        "implementation": "\"Anton\", \"Barlow Condensed\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Captures the compressed, high-impact block woodtype headlines of 1920s Moscow exhibition broadsheets while resolving CJK into heavy modern sans."
+      },
+      {
+        "reference": "Avant-Garde Editorial UI Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers geometric angularity with sturdy readability for bilingual print notes, catalog entries, and narrow 390px viewports."
+      },
+      {
+        "reference": "Press Registry & Plate Monospace",
+        "implementation": "\"Space Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Gives edition run numbers (PR24-08), ink passes (2-INK), and registration offsets crisp tabular typewriter authority."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Constructivism (Art) — Wikipedia Historical Overview",
+      "url": "https://en.wikipedia.org/wiki/Constructivism_(art)",
+      "kind": "historical-archive",
+      "note": "Public-domain movement history (1919–1934) spanning Rodchenko, Lissitzky, and Stepanova."
+    },
+    {
+      "label": "Tate Art Term: Constructivism",
+      "url": "https://www.tate.org.uk/art/art-terms/c/constructivism",
+      "kind": "historical-archive",
+      "note": "Curatorial reference on diagonal geometry, photomontage, and industrial graphic communication."
+    },
+    {
+      "label": "MoMA Collection Terms: Constructivism",
+      "url": "https://www.moma.org/collection/terms/constructivism",
+      "kind": "historical-archive",
+      "note": "Archival study of Constructivist book design, exhibition kiosks, and duotone posters."
+    },
+    {
+      "label": "El Lissitzky: Red Wedge Lithograph (1919) Historical Entry",
+      "url": "https://en.wikipedia.org/wiki/Beat_the_Whites_with_the_Red_Wedge",
+      "kind": "historical-archive",
+      "note": "Canonical study of diagonal wedge vector tension and red/black/cream spatial drama."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "红楔海报展厅",
+        "en": "Agitprop Exhibition"
+      },
+      "summary": {
+        "zh": "斜切红楔首屏、倾斜口号横带、三大活字/摄影蒙太奇/展亭展次切换与双色叠印宣言。",
+        "en": "Diagonal red-wedge hero, angled callout ribbon, interactive broadsheet edition switcher, and duotone letterpress manifesto."
+      },
+      "role": "core",
+      "archetype": "agitprop-poster-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "印社版次与印版台账",
+        "en": "Press Archive"
+      },
+      "summary": {
+        "zh": "按印刷媒介与套色印次筛选的构成主义海报台账、可横滑套准规格表、空检索恢复与单版套色检视器。",
+        "en": "Filterable Constructivist print archive by medium & ink pass, responsive registration ledger, empty-state recovery, and plate inspector."
+      },
+      "role": "core",
+      "archetype": "print-press-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "斜轴海报构成工坊",
+        "en": "Broadsheet Composer"
+      },
+      "summary": {
+        "zh": "实时编辑标语与副题、切换 -18°/-30°/-45° 楔形倾角、开关新闻纸网点与朱红套印偏移，实时预览构成主义海报。",
+        "en": "Live poster composer with editable headline & sub-banner, -18°/-30°/-45° wedge angle switcher, halftone & overprint toggles, and 6 SVG motifs."
+      },
+      "role": "signature",
+      "archetype": "diagonal-poster-composer"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "印务主管登记与制版设定",
+        "en": "Press Registry"
+      },
+      "summary": {
+        "zh": "红楔印社主管凭证校验（PR24-* 编号、邮箱与口令实时验证与示例填充）及新闻纸网点、斜带与套印偏好开关。",
+        "en": "Press operator sign-in with PR24-* badge validation, demo fill, and halftone texture, angled ribbon & ink overprint preferences."
+      },
+      "role": "core",
+      "archetype": "press-operator-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "构成原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "新闻纸/朱红/碳黑/赭黄双极性色板、斜切楔形组件、七态交互矩阵、2.2px 印务图标与压印动效轨道。",
+        "en": "Newsprint/vermilion/soot/ochre dual-mode tokens, diagonal wedge components, 7-state control matrix, 2.2px stencil icons, and strike motion tracks."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

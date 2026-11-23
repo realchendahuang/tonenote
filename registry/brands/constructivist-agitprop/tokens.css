@@ -1,0 +1,211 @@
+/* ==========================================================================
+ * Constructivist Agitprop (TN-BRAND-130) — Design Tokens
+ * Modes:
+ *   1) Kraft Newsprint Paper (:root — Default Light Mode)
+ *   2) Soot Carbon Nocturne (.dark — Inverted Lithograph Dark Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --cnv-* / .cnv-* / cnv-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Kraft Newsprint & Broadsheet Paper Surfaces */
+  --cnv-bg: #efe6d5;
+  --cnv-bg-surface: #e4d8c1;
+  --cnv-bg-elevated: #f7f1e5;
+  --cnv-bg-press: #d8c8ab;
+
+  /* Soot Carbon Ink Hierarchy (>= 5.7:1 AA+ on all newsprint tiers) */
+  --cnv-ink: #141312;
+  --cnv-ink-secondary: #2f2c28;
+  --cnv-ink-muted: #575045;
+  --cnv-on-ink: #efe6d5;
+
+  /* Heavy 3px Letterpress Rules & Hairlines */
+  --cnv-rule: #141312;
+  --cnv-rule-subtle: #bfb299;
+  --cnv-rule-width: 3px;
+
+  /* Signature Vermilion Red & Signal Ochre — WCAG 2.1 AA Verified */
+  --cnv-red: #c92a1d;
+  --cnv-red-fill: #b82317;
+  --cnv-red-text: #9c1e14;
+  --cnv-on-red: #faf6ee;
+  --cnv-red-soft: rgba(201, 42, 29, 0.13);
+
+  --cnv-ochre: #e0a526;
+  --cnv-ochre-fill: #e0a526;
+  --cnv-ochre-text: #6e4c07;
+  --cnv-on-ochre: #141312;
+  --cnv-ochre-soft: rgba(224, 165, 38, 0.24);
+
+  /* Hard Letterpress Offset Shadows & Pure-CSS Paper Textures */
+  --cnv-shadow-press: 5px 5px 0 #141312;
+  --cnv-shadow-red: 5px 5px 0 #c92a1d;
+  --cnv-shadow-strike: 1px 1px 0 #141312;
+  --cnv-halftone-dot: rgba(20, 19, 18, 0.08);
+  --cnv-stripe-line: rgba(201, 42, 29, 0.14);
+
+  /* 2. Woodblock Condensed Display & Angular UI Typography */
+  --cnv-font-display:
+    "Anton", "Barlow Condensed", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --cnv-font-condensed:
+    "Barlow Condensed", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --cnv-font-ui: "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --cnv-font-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Sharp Letterpress 0px Cut Geometry */
+  --cnv-radius-cut: 0px;
+  --cnv-icon-stroke: 2.2;
+
+  /* 4. Mechanical Press Strike Motion */
+  --cnv-dur-strike: 90ms;
+  --cnv-dur-shift: 210ms;
+  --cnv-dur-plate: 360ms;
+  --cnv-ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Soot Carbon & Lead-Type Dark Press Surfaces */
+  --cnv-bg: #141312;
+  --cnv-bg-surface: #1e1c1a;
+  --cnv-bg-elevated: #282522;
+  --cnv-bg-press: #0d0c0b;
+
+  /* Warm Newsprint Ink Hierarchy (>= 5.98:1 AA+ on elevated) */
+  --cnv-ink: #efe6d5;
+  --cnv-ink-secondary: #d5cab6;
+  --cnv-ink-muted: #aca18e;
+  --cnv-on-ink: #141312;
+
+  /* Stark Newsprint Cream Press Rules on Soot Carbon */
+  --cnv-rule: #e6dcc8;
+  --cnv-rule-subtle: #433d36;
+  --cnv-rule-width: 3px;
+
+  /* Signature Vermilion Red & Signal Ochre — Dark-Mode AA Calibrated */
+  --cnv-red: #dc382b;
+  --cnv-red-fill: #c2271b;
+  --cnv-red-text: #ff7e73;
+  --cnv-on-red: #faf6ee;
+  --cnv-red-soft: rgba(220, 56, 43, 0.22);
+
+  --cnv-ochre: #e0a526;
+  --cnv-ochre-fill: #e0a526;
+  --cnv-ochre-text: #f0be4f;
+  --cnv-on-ochre: #141312;
+  --cnv-ochre-soft: rgba(224, 165, 38, 0.22);
+
+  --cnv-shadow-press: 5px 5px 0 #c92a1d;
+  --cnv-shadow-red: 5px 5px 0 #e6dcc8;
+  --cnv-shadow-strike: 1px 1px 0 #c92a1d;
+  --cnv-halftone-dot: rgba(239, 230, 213, 0.06);
+  --cnv-stripe-line: rgba(220, 56, 43, 0.2);
+}
+
+/* ==========================================================================
+ * 5. Broadsheet Newsprint, Halftone & Diagonal Wedge Utilities
+ * ========================================================================== */
+.cnv-root {
+  background-color: var(--cnv-bg);
+  color: var(--cnv-ink);
+  font-family: var(--cnv-font-ui);
+}
+
+.cnv-display {
+  font-family: var(--cnv-font-display);
+  letter-spacing: 0.02em;
+}
+
+.cnv-condensed {
+  font-family: var(--cnv-font-condensed);
+  letter-spacing: 0.04em;
+}
+
+.cnv-mono {
+  font-family: var(--cnv-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS Newsprint Lithograph Halftone Screen */
+.cnv-halftone {
+  background-image: radial-gradient(var(--cnv-halftone-dot) 1.25px, transparent 1.25px);
+  background-size: 10px 10px;
+}
+
+/* Diagonal Constructivist Warning/Exhibition Stripe Band */
+.cnv-diagonal-band {
+  background-image: repeating-linear-gradient(
+    -35deg,
+    transparent 0,
+    transparent 8px,
+    var(--cnv-stripe-line) 8px,
+    var(--cnv-stripe-line) 14px
+  );
+}
+
+/* Angled Directional Pointer Wedge */
+.cnv-wedge-right {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+}
+
+.cnv-press-frame {
+  border-style: solid;
+  border-width: var(--cnv-rule-width);
+  border-color: var(--cnv-rule);
+  border-radius: var(--cnv-radius-cut);
+}
+
+.cnv-transition {
+  transition:
+    color var(--cnv-dur-strike) var(--cnv-ease-press),
+    background-color var(--cnv-dur-strike) var(--cnv-ease-press),
+    border-color var(--cnv-dur-strike) var(--cnv-ease-press),
+    box-shadow var(--cnv-dur-strike) var(--cnv-ease-press),
+    transform var(--cnv-dur-shift) var(--cnv-ease-press);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Constructivist Motion Keyframes
+ * ========================================================================== */
+@keyframes cnv-wedge-thrust {
+  0% {
+    opacity: 0;
+    transform: translate(-10px, 6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.cnv-wedge-thrust {
+  animation: cnv-wedge-thrust var(--cnv-dur-plate) var(--cnv-ease-press) both;
+}
+
+@keyframes cnv-press-sweep {
+  0% {
+    transform: translateX(-110%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.cnv-press-sweep {
+  animation: cnv-press-sweep 1.05s var(--cnv-ease-press) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cnv-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .cnv-wedge-thrust,
+  .cnv-press-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

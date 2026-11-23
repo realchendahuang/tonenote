@@ -1,0 +1,205 @@
+{
+  "id": "TN-BRAND-131",
+  "slug": "midcentury-atomic",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "中世纪原子摩登",
+    "en": "Midcentury Atomic"
+  },
+  "tagline": {
+    "zh": "1950–60 年代棕榈泉暖柚木、牛油果绿、焦橘与松石绿星芒回旋镖剪纸美学，衔接 Art Deco 与 Memphis Pop 的黄金现代主义时代。",
+    "en": "1950s–60s Palm Springs warm teak walnut, avocado olive, burnt tangerine, and turquoise starburst/boomerang cutouts — bridging Art Deco and Memphis Pop."
+  },
+  "shortTag": {
+    "zh": "原子回旋镖",
+    "en": "Atomic Modern"
+  },
+  "tags": [
+    "midcentury-modern",
+    "atomic-age",
+    "saul-bass",
+    "palm-springs",
+    "retro-50s",
+    "boomerang",
+    "starburst"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "阳光棕榈泉暖灰泥白（#f6efe2）与胡桃木黑胶沙龙深色（#1a1410）双极性画布，融合焦橘、牛油果绿、松石绿、芥末黄与柚木褐五色中世纪色盘",
+      "八角原子星芒、回旋镖剪纸轮廓、镂空混凝土通风砖纹（.mca-breeze-grid）与 Saul Bass 风格手工纸切边缘，鲜明区别于 1920s Art Deco 与 1980s Memphis Pop",
+      "Bricolage Grotesque + Syne 俏皮有机几何标题搭配 Plus Jakarta Sans 清晰正文，所有按钮、徽章与文本均达 >= 4.5:1 WCAG 2.1 AA 标准",
+      "内置交互式 1959 黑胶封套与电影片头卡工坊、棕榈泉建筑与器物台账、俱乐部会员核验与轻快原子弹跳动效"
+    ],
+    "en": [
+      "Dual-polarity Palm Springs sunlit stucco (#f6efe2) and teak hi-fi lounge dark (#1a1410) pairing burnt tangerine, avocado olive, turquoise, mustard, and walnut ink",
+      "Eight-point atomic starbursts, boomerang cutouts, architectural breeze-block patterns (.mca-breeze-grid), and Saul Bass cut-paper geometry bridging 1920s Art Deco and 1980s Memphis",
+      "Playful organic-geometric Bricolage Grotesque + Syne display typography paired with Plus Jakarta Sans UI copy, all mathematically calibrated >= 4.5:1 WCAG 2.1 AA",
+      "Interactive 1959 Vinyl Sleeve & Title-Card Studio, Palm Springs furniture & film-title archive, club member verification, and buoyant atomic spring motion"
+    ]
+  },
+  "swatches": [
+    { "label": "Palm Springs Stucco", "hex": "#f6efe2" },
+    { "label": "Warm Teak Walnut", "hex": "#2b1d14" },
+    { "label": "Burnt Tangerine", "hex": "#d4521e" },
+    { "label": "Avocado Olive", "hex": "#5c7328" },
+    { "label": "Atomic Turquoise", "hex": "#16838c" },
+    { "label": "Sunburst Mustard", "hex": "#e3a829" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (warm 1.85px rounded-cap midcentury stroke)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "lively 1.85px strokes echoing tapered brass furniture legs, vinyl liner diagrams, and midcentury desert signage",
+    "sizeScale": "14px (xs sleeve tag · 1.95px) / 16px (sm hi-fi bar · 1.85px) / 18px (md lounge nav · 1.85px) / 22px (lg starburst mark · 1.75px)",
+    "activeTreatment": "Active icons nest inside warm kidney-pill badges or crisp 6px cut-paper turquoise/tangerine tiles framed by walnut borders",
+    "spotIllustration": "Six clean-room Midcentury Atomic SVG plates (McaAtomicMotif: starburst-clock, boomerang-lounge, breeze-block, atomic-orbit, bass-cutout, desert-pavilion) crafted from starbursts, boomerangs, trapezoids, and kidney ellipses",
+    "rationale": "A 1.85px stroke keeps icons breezy and sculptural alongside playful Bricolage Grotesque display headlines without feeling heavy or industrial."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "星芒轻旋 · 回旋镖滑入 · 轻盈乐观微弹阻尼",
+      "en": "Buoyant starburst tilt, boomerang glide, and optimistic 1959 jazz-swing settle"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1.15, 0.36, 1) (--mca-ease-atomic)",
+    "springPhysics": "Subtle optimistic 1.15 overshoot on button pops and toggle thumbs, balanced by crisp 150ms–420ms durations that never feel jittery",
+    "durationScale": "150ms button pop · 260ms palette/tab glide · 420ms cutout card reveal",
+    "restraintRule": "Keep archive tables and reading specs serene; reserve playful atomic buoyancy for title-card previews, starburst motifs, and switch controls."
+  },
+  "attribution": {
+    "inspiredBy": "1950s–1960s Midcentury Modern & Atomic Age design: Saul Bass cut-paper cinema title cards, Palm Springs desert modernism, George Nelson starburst clocks, and Blue Note / hi-fi record sleeves",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Mid-century_modern",
+      "https://en.wikipedia.org/wiki/Atomic_Age_(design)",
+      "https://en.wikipedia.org/wiki/Saul_Bass",
+      "https://www.moma.org/collection/terms/mid-century-modern"
+    ],
+    "disclaimer": "Clean-room public-domain historical design movement study inspired by 1950s–1960s Midcentury Modernism and Atomic Age graphic art. Uses the fictional studio Solstice Palm Studio 59 with zero copyrighted film posters, furniture trademarks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Playful Organic-Geometric 1950s Display",
+        "implementation": "\"Bricolage Grotesque\", \"Syne\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Bricolage Grotesque captures the witty asymmetric counters and cut-paper rhythm of 1958 movie titles while pairing cleanly with Noto Sans SC."
+      },
+      {
+        "reference": "Breezy Modernist UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Open, warm geometric legibility for bilingual furniture notes, hi-fi liner specs, and 390px mobile screens."
+      },
+      {
+        "reference": "LP Catalog & Architect Spec Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns pressing numbers (SP59-LP04), architectural dimensions, and color formulas in crisp tabular rhythm."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Mid-Century Modern — Wikipedia Historical Overview",
+      "url": "https://en.wikipedia.org/wiki/Mid-century_modern",
+      "kind": "historical-archive",
+      "note": "Postwar architectural, furniture, and graphic design movement spanning 1945–1969."
+    },
+    {
+      "label": "Atomic Age (Design) — Wikipedia Historical Archive",
+      "url": "https://en.wikipedia.org/wiki/Atomic_Age_(design)",
+      "kind": "historical-archive",
+      "note": "Historical documentation of starbursts, boomerangs, atomic orbits, and Googie motifs."
+    },
+    {
+      "label": "Saul Bass — Graphic & Title Sequence Design Archive",
+      "url": "https://en.wikipedia.org/wiki/Saul_Bass",
+      "kind": "historical-archive",
+      "note": "Cut-paper kinetic typography and bold burnt-tangerine/walnut visual storytelling."
+    },
+    {
+      "label": "MoMA Collection Terms: Mid-Century Modern",
+      "url": "https://www.moma.org/collection/terms/mid-century-modern",
+      "kind": "historical-archive",
+      "note": "Curatorial context bridging interwar modernism and postwar organic-geometric warmth."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "棕榈泉原子展廊",
+        "en": "Atomic Modern Lounge"
+      },
+      "summary": {
+        "zh": "暖灰泥底色与八角星芒回旋镖首屏、三大中世纪媒介（电影片头/沙漠宅邸/黑胶封套）切换与五色原子色带。",
+        "en": "Sunlit Palm Springs starburst & boomerang hero, interactive showcase tabs (Title Cards / Desert Pavilion / Hi-Fi Sleeves), and five-hue midcentury strip."
+      },
+      "role": "core",
+      "archetype": "atomic-lounge-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "器物与黑胶档案库",
+        "en": "Midcentury Archive"
+      },
+      "summary": {
+        "zh": "按工作室产品线与标志色系筛选的中世纪设计台账、可横滑规格清单、空检索恢复与材质尺寸检视卡。",
+        "en": "Filterable 1950s design catalog by studio line & signature hue, responsive spec ledger, empty-state recovery, and detail sheet."
+      },
+      "role": "core",
+      "archetype": "midcentury-catalog-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "1959 唱片与片头工坊",
+        "en": "Title-Card Studio"
+      },
+      "summary": {
+        "zh": "实时编排 1959 黑胶封套与 Saul Bass 风格剪纸片头卡：自由改写标题、切换 6 组原子插画、配色主题与镂空砖纹。",
+        "en": "Interactive 1959 LP Sleeve & Saul Bass Title-Card Studio with live title copy, 6 atomic SVG motifs, palette presets, and breeze-block toggle."
+      },
+      "role": "signature",
+      "archetype": "vinyl-title-card-studio"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "沙龙会员登记与偏好",
+        "en": "Club Registry"
+      },
+      "summary": {
+        "zh": "Solstice Palm 59 俱乐部会员身份校验（SP59-* 编号、邮箱与口令实时验证与示例填充）及通风砖纹、原子动效与主题色设定。",
+        "en": "Solstice Palm Club sign-in with SP59-* ID validation, demo autofill, and breeze-block texture, starburst accent & motion settings."
+      },
+      "role": "core",
+      "archetype": "club-member-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原子原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "焦橘/牛油果/松石绿/芥末黄/柚木双极性色板、星芒回旋镖 SVG 库、七态交互矩阵与轻快原子动效轨道。",
+        "en": "Tangerine/avocado/turquoise/mustard/walnut dual-mode tokens, atomic SVG library, 7-state matrix, and buoyant motion tracks."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

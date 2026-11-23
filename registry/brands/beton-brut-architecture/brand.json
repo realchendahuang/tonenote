@@ -1,0 +1,205 @@
+{
+  "id": "TN-BRAND-132",
+  "slug": "beton-brut-architecture",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "清水混凝土粗野主义",
+    "en": "Béton Brut Architecture"
+  },
+  "tagline": {
+    "zh": "柯布西耶、安藤忠雄与巴比肯式清水混凝土巨构：松木模板浇筑肌理、斜射建筑日光井、深邃阴角凹槽与美术馆级静谧克制。",
+    "en": "Le Corbusier, Tadao Ando, and Barbican architectural béton brut: board-formed raw concrete grain, diagonal daylight shafts, deep shadow recesses, and museum-grade monolithic restraint."
+  },
+  "shortTag": {
+    "zh": "清水巨构",
+    "en": "Béton Brut"
+  },
+  "tags": [
+    "beton-brut",
+    "brutalism",
+    "architecture",
+    "concrete",
+    "le-corbusier",
+    "tadao-ando",
+    "monolithic"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "与波普新粗野主义（neo-brutalism）截然相反：严禁糖果撞色、粗黑漫画描边与硬块波普阴影，以清水灰岩混凝土（#e5e3dd）与玄武岩暗窟（#141514）建立雕塑级明暗层次",
+      "纯 CSS 松木模板水平肌理与对拉螺栓孔阵（.btn-board-formed）、斜射建筑光束（.btn-sun-shaft）及内陷建筑阴角投影（--btn-shadow-recess）再现真实光影雕刻感",
+      "克制的建筑彩度：日光赭（#d19a41）、柯布西耶陶土赭红（#873523）与耐候钢板蓝（#2f4a61），浅/深双模式全部通过 >= 4.5:1 WCAG 2.1 AA 对比度校验",
+      "Antonio 纪念碑压缩建筑标识字体配 IBM Plex Sans / IBM Plex Mono 标高数字，内置交互式建筑日光与清水混凝土剖面研究台与建筑档案库"
+    ],
+    "en": [
+      "Opposite of pop neo-brutalism: zero candy colors, comic outlines, or playful offset stickers — architectural authority comes from poured limestone concrete (#e5e3dd) and twilight basalt (#141514) tonal strata",
+      "Pure-CSS pine board-formwork grain & tie-rod cone patterns (.btn-board-formed), diagonal architectural daylight shafts (.btn-sun-shaft), and deep inset shadow recesses (--btn-shadow-recess)",
+      "Museum-grade polychromy restricted to daylight ochre (#d19a41), Corbusier burnt umber (#873523), and weathering steel slate (#2f4a61), all mathematically verified >= 4.5:1 WCAG 2.1 AA",
+      "Monumental Antonio elevation signage paired with IBM Plex Sans & IBM Plex Mono metric coordinates, featuring an interactive Architectural Sunlight & Concrete Section Study"
+    ]
+  },
+  "swatches": [
+    { "label": "Poured Limestone Concrete", "hex": "#e5e3dd" },
+    { "label": "Cast Formwork Panel", "hex": "#d7d4cc" },
+    { "label": "Monolith Graphite Ink", "hex": "#1a1b19" },
+    { "label": "Daylight Shaft Ochre", "hex": "#d19a41" },
+    { "label": "Corbusier Burnt Umber", "hex": "#873523" },
+    { "label": "Twilight Basalt Concrete", "hex": "#141514" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (precise 1.55px architectural section-line stroke)",
+    "strokeWidth": 1.55,
+    "cornerStyle": "restrained 1.55px technical drafting lines echoing concrete formwork drawings, metric elevation callouts, and Barbican wayfinding signage",
+    "sizeScale": "14px (xs elevation tag · 1.65px) / 16px (sm control · 1.55px) / 18px (md gallery nav · 1.55px) / 22px (lg monument mark · 1.45px)",
+    "activeTreatment": "Active icons recess subtly into shadowed concrete coffers or sit beneath a sharp 4px architectural cornice lintel bar",
+    "spotIllustration": "Six clean-room architectural elevation & section SVG plates (BtnConcretePlate: light-cross-wall, board-form-facade, cantilever-tower, coffer-vault, sun-shaft-atrium, modulor-section) studying concrete mass and diagonal daylight",
+    "rationale": "A fine 1.55px architectural drafting stroke conveys quiet museum authority and creates deliberate scale contrast against monumental poured-concrete blocks."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "巨构沉稳平移 · 光影缓慢倾泻 · 零弹跳石材阻尼",
+      "en": "Monolithic architectural mass settle, calm daylight shaft sweep, and zero-bounce stone damping"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.1, 0.25, 1) (--btn-ease-monolith)",
+    "springPhysics": "Zero elastic overshoot — slow, weighty deceleration (220ms–540ms) matching heavy cast-concrete acoustic stillness and shifting solar angles",
+    "durationScale": "180ms joint focus · 320ms elevation panel switch · 540ms daylight shaft sweep",
+    "restraintRule": "Never bounce, jitter, or float cards; reserve slow architectural transitions solely for solar azimuth adjustments, tab lintels, and gallery reveals."
+  },
+  "attribution": {
+    "inspiredBy": "Postwar Architectural Brutalism & Béton Brut (1950s–1970s): Le Corbusier's raw board-formed Unité d'Habitation, Tadao Ando's serene concrete-and-daylight sanctuaries, and London's Barbican architectural wayfinding",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/B%C3%A9ton_brut",
+      "https://en.wikipedia.org/wiki/Brutalist_architecture",
+      "https://en.wikipedia.org/wiki/Barbican_Estate",
+      "https://en.wikipedia.org/wiki/Tadao_Ando"
+    ],
+    "disclaimer": "Clean-room public-domain architectural movement study inspired by 1950s–1970s Béton Brut concrete architecture and daylight sculpture. Uses the fictional institution Fondation Brut · Atelier Modulor 54 with zero institutional trademarks, copyrighted building photographs, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Monumental Architectural Wayfinding Condensed",
+        "implementation": "\"Antonio\", \"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Antonio provides vertical architectural proportion for exhibition signage and building elevations while pairing harmoniously with clean modern CJK sans."
+      },
+      {
+        "reference": "Monograph & Exhibition Neutral Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Engineered Swiss-technical neutrality built for long architectural essays, structural specs, and 390px mobile legibility."
+      },
+      {
+        "reference": "Elevation & Metric Coordinate Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns datum elevations (EL. +12.40M), Modulor grid dimensions (2260MM), and concrete mix ratios in crisp tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Béton Brut — Wikipedia Architectural Material History",
+      "url": "https://en.wikipedia.org/wiki/B%C3%A9ton_brut",
+      "kind": "historical-archive",
+      "note": "Origins of raw board-formed architectural concrete coined by Le Corbusier in the 1950s."
+    },
+    {
+      "label": "Brutalist Architecture — Historical Movement Archive",
+      "url": "https://en.wikipedia.org/wiki/Brutalist_architecture",
+      "kind": "historical-archive",
+      "note": "Postwar monumental civic concrete structures, honesty of materials, and exposed formwork."
+    },
+    {
+      "label": "Barbican Estate — Architectural Monograph Reference",
+      "url": "https://en.wikipedia.org/wiki/Barbican_Estate",
+      "kind": "historical-archive",
+      "note": "Bush-hammered concrete podiums, coffered soffits, and disciplined cultural complex wayfinding."
+    },
+    {
+      "label": "Tadao Ando — Concrete & Natural Daylight Studies",
+      "url": "https://en.wikipedia.org/wiki/Tadao_Ando",
+      "kind": "historical-archive",
+      "note": "Silky tie-rod formwork walls sculpted exclusively by dramatic diagonal shafts of sunlight."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "清水巨构展厅",
+        "en": "Monolith Gallery"
+      },
+      "summary": {
+        "zh": "斜射建筑日光井混凝土首屏、三大经典空间剖面切换（光之礼拜堂研究/巴比肯高台/马赛公寓挑廊）与清水建筑哲学宣言。",
+        "en": "Diagonal daylight-shaft concrete gallery hero, interactive architectural elevation switcher, board-form material manifesto, and exhibition calendar."
+      },
+      "role": "core",
+      "archetype": "monolith-architecture-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "建筑巨构与模板档案",
+        "en": "Monolith Archive"
+      },
+      "summary": {
+        "zh": "按建筑类型与模板工艺（松木模板/对拉螺栓/剁斧粗面）筛选的建筑档案库、可横滑标高台账、空态恢复与剖面图纸检视。",
+        "en": "Filterable Brutalist architectural archive by typology & formwork finish, responsive elevation ledger, empty-state recovery, and section inspector."
+      },
+      "role": "core",
+      "archetype": "architectural-archive-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "建筑日光与混凝土剖面台",
+        "en": "Daylight Section Study"
+      },
+      "summary": {
+        "zh": "实时调节太阳高度角（15° 晨光至 75° 正午）、切换四种清水混凝土空间体块、开关模板木纹与螺栓孔阵并观测阴角照度比。",
+        "en": "Interactive architectural daylight study: adjust solar azimuth (15°–75°), switch 4 concrete volumes, toggle board-form grain & tie-rod holes, and monitor luminance depth."
+      },
+      "role": "signature",
+      "archetype": "sunlight-concrete-study"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "档案研究员认证与展陈偏好",
+        "en": "Fellow Access"
+      },
+      "summary": {
+        "zh": "Fondation Brut 研究员凭证校验（FB54-* 编号、邮箱与口令实时验证与示范填充）及松木模板肌理、斜射日光与公制标高设定。",
+        "en": "Fondation Brut researcher authentication with FB54-* credential validation, demo fill, and board-formwork grain, daylight shaft & metric elevation preferences."
+      },
+      "role": "core",
+      "archetype": "archive-fellow-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "混凝土原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "灰岩/玄武岩混凝土阶梯色板、模板肌理与深凹阴角投影、七态交互矩阵、1.55px 制图图标与沉稳石材动效。",
+        "en": "Limestone/basalt concrete strata, board-form grain & inset shadow recesses, 7-state matrix, 1.55px drafting icons, and monumental stone motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
