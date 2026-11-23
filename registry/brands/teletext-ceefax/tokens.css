@@ -1,0 +1,235 @@
+/* ==========================================================================
+ * 1980s Teletext Ceefax (TN-BRAND-074) — Design Tokens
+ * Clean-Room Entity: TELEFAX 800 (电文广播 800)
+ * Dual Modes:
+ *   1) Archival Broadcast Print Mode (:root)
+ *   2) Pitch-Black 1980s CRT Broadcast Screen (.dark — Default Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --ttx-* / .ttx-* / ttx-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Archival Broadcast Print Mode Surfaces (:root) */
+  --ttx-bg: #f3f2ea;
+  --ttx-bg-surface: #e7e5da;
+  --ttx-bg-elevated: #ffffff;
+
+  /* Archival Print Ink Hierarchy (>= 5.8:1 AA+ on #f3f2ea & #e7e5da) */
+  --ttx-ink: #111217;
+  --ttx-ink-secondary: #2e313c;
+  --ttx-ink-muted: #515566;
+
+  /* Strict 0px Character-Cell Grid Rules */
+  --ttx-rule: #c5c2b4;
+  --ttx-rule-strong: #767367;
+
+  /* Authentic 8-Color Teletext Palette — AA-Calibrated for Archival Print Mode */
+  --ttx-yellow: #855c00;
+  --ttx-yellow-fill: #e0b000;
+  --ttx-on-yellow: #111217;
+  --ttx-yellow-soft: rgba(133, 92, 0, 0.12);
+
+  --ttx-cyan: #006675;
+  --ttx-cyan-fill: #007587;
+  --ttx-on-cyan: #ffffff;
+  --ttx-cyan-soft: rgba(0, 102, 117, 0.11);
+
+  --ttx-green: #0a6e24;
+  --ttx-green-fill: #0e7528;
+  --ttx-on-green: #ffffff;
+  --ttx-green-soft: rgba(10, 110, 36, 0.11);
+
+  --ttx-magenta: #99008a;
+  --ttx-magenta-fill: #9e008f;
+  --ttx-on-magenta: #ffffff;
+  --ttx-magenta-soft: rgba(153, 0, 138, 0.11);
+
+  --ttx-red: #bf1515;
+  --ttx-red-fill: #c41616;
+  --ttx-on-red: #ffffff;
+  --ttx-red-soft: rgba(191, 21, 21, 0.11);
+
+  --ttx-blue: #1440cc;
+  --ttx-blue-fill: #1440cc;
+  --ttx-on-blue: #ffffff;
+  --ttx-blue-soft: rgba(20, 64, 204, 0.11);
+
+  /* Subtle Print Raster Texture */
+  --ttx-scanline: rgba(17, 18, 23, 0.035);
+
+  /* 2. 1980s Pixel Broadcast Display & 40-Col Monospace Stack */
+  --ttx-font-pixel: "Silkscreen", "IBM Plex Mono", ui-monospace, monospace;
+  --ttx-font-mono: "IBM Plex Mono", "PingFang SC", "Noto Sans SC", ui-monospace, monospace;
+  --ttx-font-ui: "IBM Plex Mono", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", monospace;
+
+  /* 3. Strict 0px Character-Cell Geometry & 2px Chunky Icon Stroke */
+  --ttx-radius: 0px;
+  --ttx-icon-stroke: 2;
+
+  /* 4. Discrete Frame-Step Broadcast Motion Tokens */
+  --ttx-dur-step: 90ms;
+  --ttx-dur-scan: 240ms;
+  --ttx-ease-step: steps(3, end);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Pitch-Black 1980s Broadcast CRT Screen (Default Mode) */
+  --ttx-bg: #000000;
+  --ttx-bg-surface: #0d0e15;
+  --ttx-bg-elevated: #171926;
+
+  /* Crisp CRT Phosphor White Ink (>= 6.8:1 on #000000 & #0d0e15) */
+  --ttx-ink: #ffffff;
+  --ttx-ink-secondary: #d5dae5;
+  --ttx-ink-muted: #9aa3b5;
+
+  /* Teletext Cell Dividers */
+  --ttx-rule: #2e3347;
+  --ttx-rule-strong: #626b8a;
+
+  /* Authentic 8-Color Teletext CRT Broadcast Palette (>= 4.5:1 AA on #000 / #0d0e15) */
+  --ttx-yellow: #ffff00;
+  --ttx-yellow-fill: #ffff00;
+  --ttx-on-yellow: #000000;
+  --ttx-yellow-soft: rgba(255, 255, 0, 0.15);
+
+  --ttx-cyan: #00ffff;
+  --ttx-cyan-fill: #00ffff;
+  --ttx-on-cyan: #000000;
+  --ttx-cyan-soft: rgba(0, 255, 255, 0.14);
+
+  --ttx-green: #00ff00;
+  --ttx-green-fill: #00ff00;
+  --ttx-on-green: #000000;
+  --ttx-green-soft: rgba(0, 255, 0, 0.14);
+
+  --ttx-magenta: #ff5cff;
+  --ttx-magenta-fill: #ff00ff;
+  --ttx-on-magenta: #000000;
+  --ttx-magenta-soft: rgba(255, 0, 255, 0.16);
+
+  --ttx-red: #ff5555;
+  --ttx-red-fill: #cc1f1f;
+  --ttx-on-red: #ffffff;
+  --ttx-red-soft: rgba(255, 51, 51, 0.18);
+
+  --ttx-blue: #78a2ff;
+  --ttx-blue-fill: #2255ff;
+  --ttx-on-blue: #ffffff;
+  --ttx-blue-soft: rgba(34, 85, 255, 0.22);
+
+  /* Authentic PAL CRT Horizontal Scanlines */
+  --ttx-scanline: rgba(255, 255, 255, 0.045);
+}
+
+/* ==========================================================================
+ * 5. Broadcast Root Canvas, Pixel Typography & 2x3 Block-Mosaic Utilities
+ * ========================================================================== */
+.ttx-root {
+  background-color: var(--ttx-bg);
+  color: var(--ttx-ink);
+  font-family: var(--ttx-font-ui);
+}
+
+.ttx-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    var(--ttx-scanline) 2px,
+    var(--ttx-scanline) 4px
+  );
+}
+
+.ttx-pixel {
+  font-family: var(--ttx-font-pixel);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.ttx-mono {
+  font-family: var(--ttx-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ttx-step {
+  transition:
+    color var(--ttx-dur-step) var(--ttx-ease-step),
+    background-color var(--ttx-dur-step) var(--ttx-ease-step),
+    border-color var(--ttx-dur-step) var(--ttx-ease-step);
+}
+
+/* Pure-CSS 2x3 Teletext Block-Mosaic Checker Strip */
+.ttx-mosaic-strip {
+  background-image:
+    linear-gradient(45deg, var(--ttx-yellow-fill) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--ttx-yellow-fill) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--ttx-yellow-fill) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--ttx-yellow-fill) 75%);
+  background-size: 8px 8px;
+  background-position:
+    0 0,
+    0 4px,
+    4px -4px,
+    -4px 0;
+}
+
+/* ==========================================================================
+ * 6. Prefixed Broadcast Keyframes (Honoring prefers-reduced-motion)
+ * ========================================================================== */
+@keyframes ttx-flash-code {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.ttx-flash-code {
+  animation: ttx-flash-code 0.95s steps(1, end) infinite;
+}
+
+@keyframes ttx-block-seek {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.ttx-block-seek {
+  animation: ttx-block-seek 1.15s steps(8, end) infinite;
+}
+
+@keyframes ttx-page-roll {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.ttx-page-roll {
+  animation: ttx-page-roll var(--ttx-dur-scan) var(--ttx-ease-step);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttx-step {
+    transition-duration: 0.01ms !important;
+  }
+  .ttx-flash-code,
+  .ttx-block-seek,
+  .ttx-page-roll {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
