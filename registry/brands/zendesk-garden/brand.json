@@ -1,0 +1,191 @@
+{
+  "id": "TN-BRAND-111",
+  "slug": "zendesk-garden",
+  "kind": "brand",
+  "category": "productivity-workspace",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Zendesk Garden",
+    "en": "Zendesk Garden"
+  },
+  "shortTag": {
+    "zh": "北欧客服台",
+    "en": "Support Desk"
+  },
+  "tags": ["support", "helpdesk", "nordic", "calm", "workspace", "tickets", "garden"],
+  "tagline": {
+    "zh": "北欧静谧客服工作台：深羽衣甘蓝绿 #03363D、暖沙陶土点缀、低疲劳多栏工单对话与一键宏指令侧栏。",
+    "en": "Nordic calm customer-support workbench: deep kale #03363D, warm sand and terracotta accents, low-fatigue multi-pane ticket conversation, and one-click macro rail."
+  },
+  "signatureTraits": {
+    "zh": [
+      "标志性北欧深羽衣甘蓝绿 (#03363d) 侧边导航轨配暖沙纸白 (#f8f9f9 / #f6f4ef) 与陶土赭石点缀 (#983612)，将高频客服工单界面从刺眼高压转为持久低疲劳阅读体验",
+      "精准双模式色彩极性：交互主按钮使用 Garden 湛蓝 (#1f73b7 配白字 / 暗色 #66b6ee 配深杉墨色 #0a171c)，内部批注框切换为高辨识暖琥珀底 (#fff8e6 亮色 / #2b2211 暗色)，彻底避免客服误发内部备注给客户",
+      "经典全渠道客服三栏工作台文法：左侧工单属性栏、中间公开回复/内部备注双模对话流、右侧客户上下文与一键插入宏指令 (Macro) 侧栏",
+      "基于 Apache-2.0 开源组件库 zendeskgarden/react-components 进行洁净室研读，构建虚拟客服平台 HearthLine Support，采用 DM Sans + JetBrains Mono + Noto Sans SC 与原创几何叶冠徽标"
+    ],
+    "en": [
+      "Signature Nordic deep kale (#03363d) navigation chrome paired with calm paper-linen surfaces (#f8f9f9 / #f6f4ef) and warm sand/terracotta accents (#983612) engineered for low-fatigue multi-hour ticket queues",
+      "Disciplined Light/Dark polarity: interactive primary CTAs use Garden Blue (#1f73b7 with #ffffff ink in Light / #66b6ee with #0a171c ink in Dark), while Internal Note composers shift unmistakably to warm ochre (#fff8e6 Light / #2b2211 Dark) to prevent accidental customer exposure",
+      "Canonical three-pane support workbench grammar: left ticket property rail, center threaded conversation with Public Reply vs Internal Note composer, and right customer context + one-click Macro rail",
+      "Clean-room study grounded in Apache-2.0 zendeskgarden/react-components for fictional HearthLine Support, using open-source DM Sans, JetBrains Mono, Noto Sans SC, and an abstract CanopyLeafMark emblem with zero Zendesk trademarks"
+    ]
+  },
+  "swatches": [
+    { "label": "Deep Kale", "hex": "#03363d" },
+    { "label": "Garden Blue", "hex": "#1f73b7" },
+    { "label": "Dark Sky Blue", "hex": "#66b6ee" },
+    { "label": "Warm Sand", "hex": "#f4ebe1" },
+    { "label": "Terracotta Ink", "hex": "#983612" },
+    { "label": "Internal Note Ochre", "hex": "#fff8e6" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.65px calm Nordic strokes paired with clean-room CanopyLeafMark)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "gentle rounded-join utility strokes designed for quiet visual density in long customer threads",
+    "sizeScale": "14px (xs ticket tag, SLA clock & inline lock · 1.75px) / 16px (sm button, rail & composer toggle · 1.65px) / 18px (md pane header & notification · 1.65px) / 22px (lg help center topic card · 1.6px)",
+    "activeTreatment": "Active rail icons brighten against the Deep Kale rail (#03363d); Public Reply vs Internal Note mode icons switch clearly between Garden Blue and warm amber-ochre",
+    "spotIllustration": "Clean-room geometric CanopyLeafMark botanical mark only — zero Zendesk Z geometric logos or proprietary brand illustrations",
+    "rationale": "Support specialists switch rapidly between customer empathy and internal escalation; calm 1.65px icons paired with explicit status badges reduce visual noise without hiding SLA risks."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "温和克制 · 低疲劳淡入 · 宏指令瞬时落盘",
+      "en": "Nordic calm, whisper-soft pane transitions, and instant macro insertion"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--zgd-ease-calm · gentle linear-decelerating settle)",
+    "springPhysics": "Prohibited — zero bouncing bubbles or distracting notification shakes; ticket thread inserts, mode switches, and hover tints resolve quietly in 100ms–180ms",
+    "durationScale": "100ms button & composer mode switch · 150ms row hover & macro apply · 180ms side-rail reveal",
+    "restraintRule": "Keep active customer prose, SLA timers, and ticket numbers completely steady; limit motion to subtle focus rings, composer background shifts, and gentle dot loaders, collapsing to 0.01ms under prefers-reduced-motion."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/zendeskgarden/react-components",
+    "docsUrl": "https://garden.zendesk.com/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Zendesk trademarks, geometric Z logos, and proprietary marketing illustrations are excluded; this clean-room study uses an abstract CanopyLeafMark geometric emblem and open-source DM Sans, JetBrains Mono, and Noto Sans SC.",
+    "note": {
+      "zh": "洁净室研读 Apache-2.0 开源的 zendeskgarden/react-components 主题色阶（Kale / Blue / Sand / Ochre）并归一化为独立 --zgd-* 亮暗双极性变量。",
+      "en": "Clean-room study of Apache-2.0 zendeskgarden/react-components palette and calm workbench ergonomics, normalized into scoped --zgd-* Light/Dark tokens with verified WCAG 2.1 AA contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "zendeskgarden/react-components",
+      "url": "https://github.com/zendeskgarden/react-components",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official open-source React components and theming tokens for Zendesk Garden"
+    },
+    {
+      "label": "Zendesk Garden Design System",
+      "url": "https://garden.zendesk.com/",
+      "kind": "official-docs",
+      "note": "Documentation covering color palettes, calm support UI patterns, and accessibility"
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Zendesk Garden Design System (zendeskgarden/react-components)",
+    "referenceUrls": [
+      "https://garden.zendesk.com/",
+      "https://github.com/zendeskgarden/react-components"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Zendesk Garden (Apache-2.0, zendeskgarden/react-components). Models the fictional customer-support desk HearthLine Support using open-source DM Sans, JetBrains Mono, and Noto Sans SC with an abstract CanopyLeafMark emblem and zero Zendesk trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Garden Humanist Sans (System / Proxima Alternative)",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Open-source low-contrast geometric humanist sans matching Garden's warm, approachable legibility during long customer support reading sessions."
+      },
+      {
+        "reference": "Ticket ID & SLA Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Keeps ticket identifiers (#48291), SLA countdowns (00:42m), API webhook codes, and macro shortcuts crisply aligned."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "support-help-center",
+      "title": {
+        "zh": "静谧帮助中心门户",
+        "en": "Help Center & Desk Home"
+      },
+      "summary": {
+        "zh": "深羽衣甘蓝绿 #03363D 头部横幅、实时知识库检索、暖沙主题分类卡、服务健康状态条与工单自助分流预览。",
+        "en": "Deep Kale #03363D hero banner, live knowledge-base search, warm sand topic cards, service status strip, and self-service deflection preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "ticket-views-queue",
+      "title": {
+        "zh": "全渠道工单视图队列",
+        "en": "Ticket Views & Queue"
+      },
+      "summary": {
+        "zh": "深甘蓝绿侧栏视图计数（未分配 / 进行中 / SLA 预警 / 待客户回复）、可筛选工单表、批量宏指派与空状态恢复。",
+        "en": "Deep Kale sidebar view counters (Unassigned / Open / SLA Risk / Pending), filterable ticket table, bulk macro assignment, and empty recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "ticket-conversation-macro",
+      "title": {
+        "zh": "多栏工单对话与宏侧栏",
+        "en": "Ticket Conversation & Macros"
+      },
+      "summary": {
+        "zh": "标志性三栏低疲劳客服工作台：工单属性、公开回复（纯白）与内部备注（暖琥珀）双模编辑器、右侧客户档案与一键宏指令插入。",
+        "en": "Signature low-fatigue three-pane support workbench: ticket properties, Public Reply (white) vs Internal Note (warm ochre) composer, and one-click Macro rail."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "agent-desk-routing",
+      "title": {
+        "zh": "坐席认证与路由设置",
+        "en": "Agent Auth & Routing"
+      },
+      "summary": {
+        "zh": "客服坐席登录校验、全渠道并发上限与静默时段开关、SLA 升级提醒配置与宏指令权限表。",
+        "en": "Validated agent SSO sign-in, omnichannel capacity and quiet-hours switches, SLA escalation alerts, and macro governance table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "Garden 原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "甘蓝绿/湛蓝按钮矩阵、工单五态徽章（New/Open/Pending/Hold/Solved）、暖沙 Well 提示块、输入校验、开关与脉冲加载器。",
+        "en": "Kale/Blue button matrix, five-state ticket pills (New/Open/Pending/Hold/Solved), warm sand Wells, validated fields, switches, and dot loaders."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

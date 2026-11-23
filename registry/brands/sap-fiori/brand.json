@@ -1,0 +1,204 @@
+{
+  "id": "TN-BRAND-110",
+  "slug": "sap-fiori",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "SAP Fiori Horizon",
+    "en": "SAP Fiori Horizon"
+  },
+  "shortTag": {
+    "zh": "地平线 ERP",
+    "en": "Horizon ERP"
+  },
+  "tags": ["erp", "supply-chain", "enterprise", "fiori", "horizon", "analytical", "european"],
+  "tagline": {
+    "zh": "欧式 ERP 与供应链 Horizon 主题：晨雾蓝画布 / 暮色岩蓝暗黑、慷慨 12px 卡片、语义 KPI 磁贴与分析型清单表。",
+    "en": "European ERP and supply-chain Horizon theme: Morning Horizon mist-blue canvas, Evening Horizon slate-navy dark mode, 12px cards, semantic KPI tiles, and analytical tables."
+  },
+  "signatureTraits": {
+    "zh": [
+      "标志性 Morning Horizon 晨雾蓝画布 (#f5f6f7) 与纯白 12px 浮雕卡片 (#ffffff) 搭配深海岩蓝墨色 (#1d2d3e)；Evening Horizon 暗黑模式无缝切换至深岩蓝 (#12171c / #1d232a) 与天青蓝按钮 (#4db1ff 配深岩墨色 #0d1620)",
+      "慷慨亲和的 12px 卡片圆角 (--fri-radius-card) 与 8px 控件圆角 (--fri-radius-control)，搭配轻微物理双层阴影与底部深色着重条输入框，显著缓解高密度 ERP 表单疲劳",
+      "欧式供应链与财务核心 Floorplan 语法：Shell Bar 顶栏、带趋势箭头与语义色的 Numeric Content KPI 磁贴、Object Status 语义标签与可联动筛选的 Analytical List Page 分析型表格",
+      "基于 Apache-2.0 开源仓库 SAP/fundamental-styles 与 SAP/ui5-webcomponents 进行洁净室研究，构建虚拟工业供应链系统 NordWerk Supply ERP，采用 Plus Jakarta Sans + Inter + IBM Plex Mono 替代专有 72 字体"
+    ],
+    "en": [
+      "Signature Morning Horizon mist-blue canvas (#f5f6f7) framing crisp 12px white cards (#ffffff) with deep slate-navy ink (#1d2d3e); Evening Horizon dark mode shifts cleanly to #12171c / #1d232a surfaces and #4db1ff sky-blue CTAs with #0d1620 ink",
+      "Generous 12px card radii (--fri-radius-card) and 8px control radii (--fri-radius-control) paired with subtle dual-layer elevation shadows and Horizon bottom-accent inputs that soften high-density ERP fatigue",
+      "Authentic European ERP floorplan grammar: Shell Bar navigation, Semantic Numeric Content KPI tiles with delta trends, Object Status pills, and cross-filterable Analytical List Page tables",
+      "Clean-room study grounded in Apache-2.0 SAP/fundamental-styles and SAP/ui5-webcomponents for fictional NordWerk Supply ERP, using open-source Plus Jakarta Sans, Inter, IBM Plex Mono, and Noto Sans SC in place of proprietary 72 font binaries"
+    ]
+  },
+  "swatches": [
+    { "label": "Horizon Blue", "hex": "#0064d9" },
+    { "label": "Evening Sky", "hex": "#4db1ff" },
+    { "label": "Morning Canvas", "hex": "#f5f6f7" },
+    { "label": "Evening Slate", "hex": "#12171c" },
+    { "label": "Horizon Navy Ink", "hex": "#1d2d3e" },
+    { "label": "Positive Emerald", "hex": "#1e5f32" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.65px friendly-precision strokes paired with clean-room HorizonPrismMark)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "clean rounded-cap business utility strokes emphasizing approachable European enterprise legibility",
+    "sizeScale": "14px (xs object status & table indicator · 1.8px) / 16px (sm button, shell & filter bar · 1.65px) / 18px (md tile header & message strip · 1.65px) / 22px (lg launchpad KPI card · 1.6px)",
+    "activeTreatment": "Emphasized interactive icons adopt --fri-blue-ink (#0064d9 Light / #6ec1ff Dark), while semantic KPI and Object Status glyphs pair Positive, Critical, and Negative strokes with tinted containers",
+    "spotIllustration": "Clean-room geometric HorizonPrismMark emblem and semantic sparkbars only — zero SAP logos, proprietary 72 icons, or official Fiori brand assets",
+    "rationale": "Enterprise buyers, plant planners, and finance controllers scan hundreds of purchase orders daily; rounded-cap 1.65px iconography paired with explicit Object Status copy prevents misreading critical exceptions."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "温和干练 · 卡片轻盈浮现 · 零浮夸弹跳",
+      "en": "Approachable precision, smooth card reveals, and calm non-elastic business transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.61, 0.36, 1) (--fri-ease-horizon · calm Horizon deceleration)",
+    "springPhysics": "Prohibited — zero bouncy overshoots or playful parallax; KPI cross-filters, side sheets, and message strips settle smoothly in 120ms–220ms",
+    "durationScale": "120ms button & filter chip state · 180ms card hover & tab transition · 220ms detail sheet entrance",
+    "restraintRule": "Keep ledger amounts, plant codes, and delivery dates strictly stationary; limit motion to filter highlights, side-sheet entrances, and gentle busy-dot indicators, collapsing to 0.01ms under prefers-reduced-motion."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/SAP/fundamental-styles",
+    "docsUrl": "https://experience.sap.com/fiori-design-web/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "SAP trademarks, official SAP wordmarks, and proprietary SAP 72 typeface binaries are excluded; this clean-room study uses open-source Plus Jakarta Sans, Inter, IBM Plex Mono, and Noto Sans SC plus an abstract HorizonPrismMark emblem.",
+    "note": {
+      "zh": "洁净室研读 Apache-2.0 开源的 SAP/fundamental-styles 与 SAP/ui5-webcomponents Horizon 变量体系，提炼为独立 --fri-* 晨雾/暮色双极性令牌并通过全量 AA 校验。",
+      "en": "Clean-room study referencing Apache-2.0 SAP/fundamental-styles and SAP/ui5-webcomponents Horizon themes, normalized into scoped --fri-* Morning/Evening tokens with audited WCAG 2.1 AA contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "SAP/fundamental-styles",
+      "url": "https://github.com/SAP/fundamental-styles",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Open-source CSS implementation of SAP Fiori Morning & Evening Horizon themes"
+    },
+    {
+      "label": "SAP/ui5-webcomponents",
+      "url": "https://github.com/SAP/ui5-webcomponents",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Enterprise UI5 Web Components implementing Horizon shell bars, cards, and analytical patterns"
+    },
+    {
+      "label": "SAP Fiori Design Guidelines (Horizon)",
+      "url": "https://experience.sap.com/fiori-design-web/",
+      "kind": "official-docs",
+      "note": "Official floorplan specifications for Launchpad, Analytical List Page, and Object Page"
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "SAP Fiori Horizon Design System (SAP/fundamental-styles & SAP/ui5-webcomponents)",
+    "referenceUrls": [
+      "https://github.com/SAP/fundamental-styles",
+      "https://github.com/SAP/ui5-webcomponents",
+      "https://experience.sap.com/fiori-design-web/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by SAP Fiori Morning Horizon and Evening Horizon themes (Apache-2.0 SAP/fundamental-styles and SAP/ui5-webcomponents). Models the fictional European industrial ERP NordWerk Supply ERP using open-source Plus Jakarta Sans, Inter, IBM Plex Mono, and Noto Sans SC with zero SAP trademarks or proprietary 72 font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "72 Brand / Display (Proprietary SAP Typeface)",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Open-source humanist-geometric display sans delivering friendly European clarity and crisp bold weights for Fiori KPI figures, card headers, and launchpad titles."
+      },
+      {
+        "reference": "72 UI Sans (Proprietary SAP Typeface)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "High x-height utilitarian sans optimized for dense Analytical List Page tables, filter bars, and multilingual ERP forms alongside Simplified Chinese sans-serifs."
+      },
+      {
+        "reference": "Ledger & Material Code Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Ensures strict tabular vertical alignment for plant codes (DE-MUC-04), purchase orders (PO-2026-88410), EUR amounts, and OTIF percentages."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "fiori-launchpad",
+      "title": {
+        "zh": "Fiori 地平线门户",
+        "en": "Horizon Launchpad Home"
+      },
+      "summary": {
+        "zh": "Horizon Shell Bar、区域页签切换、12px 语义 KPI 磁贴网格、待办审批卡与供应链快捷入口。",
+        "en": "Horizon Shell Bar, section tabs, 12px semantic KPI tile grid, approval to-do cards, and quick supply-chain actions."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "analytical-list-page",
+      "title": {
+        "zh": "供应链分析型清单",
+        "en": "Analytical List Page"
+      },
+      "summary": {
+        "zh": "标志性 ALP 分析型页面：可联动交叉筛选的视觉 KPI 条、工厂/状态多维筛选栏、采购订单分析表与批量放行操作。",
+        "en": "Signature Analytical List Page: cross-filtering visual KPI strip, multi-facet plant/status Filter Bar, analytical PO table, and batch release."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "object-page-timeline",
+      "title": {
+        "zh": "采购合同对象页",
+        "en": "Object Page & Timeline"
+      },
+      "summary": {
+        "zh": "Fiori Object Page 布局：动态页头 KPI、锚点分页（概要 / 物料行项 / 交付时间轴）、可提交审批批注与状态变更。",
+        "en": "Fiori Object Page floorplan: dynamic header KPIs, anchor tabs (Overview / Line Items / Delivery Timeline), and interactive approval notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "erp-tenant-preferences",
+      "title": {
+        "zh": "租户认证与区域偏好",
+        "en": "Tenant SSO & Preferences"
+      },
+      "summary": {
+        "zh": "企业租户 SSO 表单校验、欧元/ISO 日期本地化设置、采购审批代理开关与合规变更审计记录。",
+        "en": "Validated enterprise tenant SSO form, EUR/ISO regional formatting controls, approval delegation switches, and compliance audit log."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "Horizon 原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "8px 按钮矩阵、Object Status 语义徽章、12px KPI 磁贴、Message Strip 消息条、Horizon 表单校验、开关与忙碌指示器。",
+        "en": "8px button matrix, Object Status pills, 12px KPI tiles, Message Strips, validated Horizon inputs, switches, and busy indicators."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
