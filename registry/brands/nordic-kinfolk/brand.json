@@ -1,0 +1,160 @@
+{
+  "id": "TN-BRAND-081",
+  "slug": "nordic-kinfolk",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "北欧素雅刊物",
+    "en": "Nordic Kinfolk"
+  },
+  "shortTag": {
+    "zh": "北欧素雅",
+    "en": "Nordic Warmth"
+  },
+  "tags": ["nordic", "scandinavian", "minimal", "kinfolk", "lifestyle", "warm", "editorial"],
+  "tagline": {
+    "zh": "暖燕麦亚麻留白、极细建筑分隔线、克制峡湾岩灰与北欧鼠尾草绿的慢生活刊物美学。",
+    "en": "Warm oat linen margins, hairline architectural rules, muted fjord slate, Nordic sage, raw clay, and unhurried editorial typography."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "暖燕麦亚麻（#f6f3ee / #ede7dd / #fcfbf8）浅色刊物画幅与熏桦木炭羊毛（#161614 / #21201d）深色冬夜模式，全套文本与语义色严格校准 >= 4.5:1 WCAG AA 对比度",
+      "极度克制的建筑级留白比例与 1px 极细发丝分隔线，搭配峡湾岩灰（#4a5560）、北欧鼠尾草（#546b5c）与素陶黏土（#8c6249）三色自然矿物色板",
+      "舒缓优雅的 Cormorant Garamond 刊物衬线与清朗 DM Sans / Inter / Noto Sans SC 混排，兼顾西文刊头呼吸感与现代简体中文清晰度",
+      "完整呈现纯净原创品牌「峡湾素舍（Fjord & Linen）」的四季物候看册、日常仪式规划台、长文茶歇阅读体验与纸本订阅设定"
+    ],
+    "en": [
+      "Warm Oat Linen (#f6f3ee / #ede7dd / #fcfbf8) Light Mode and Smoked Birch & Charcoal Wool (#161614 / #21201d) Dark Mode with every text and accent token calibrated to >= 4.5:1 WCAG AA contrast",
+      "Ultra-generous architectural margins and crisp 1px hairline rules anchored by three quiet natural pigments: Muted Fjord Slate (#4a5560), Nordic Sage (#546b5c), and Raw Clay (#8c6249)",
+      "Unhurried Cormorant Garamond editorial serif headings paired with crisp DM Sans, Inter, and Noto Sans SC body typography for calm bilingual reading rhythm",
+      "End-to-end clean-room Fjord & Linen studio suite featuring a seasonal lookbook home, calm ritual & curation workspace, slow-living essay journal, and print-edition subscriber settings"
+    ]
+  },
+  "swatches": [
+    { "label": "Warm Oat Linen", "hex": "#f6f3ee" },
+    { "label": "Stone Flax", "hex": "#ede7dd" },
+    { "label": "Muted Fjord Slate", "hex": "#4a5560" },
+    { "label": "Nordic Sage", "hex": "#546b5c" },
+    { "label": "Raw Clay", "hex": "#8c6249" },
+    { "label": "Smoked Birch", "hex": "#161614" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.35px quiet architectural drafting stroke)",
+    "strokeWidth": 1.35,
+    "cornerStyle": "restrained geometric curves and delicate open endpoints reminiscent of Scandinavian architectural blueprints and ceramic kiln marks",
+    "sizeScale": "14px (xs folio index & season tags · 1.45px) / 16px (sm ritual controls · 1.35px) / 18px (md editorial nav · 1.35px) / 22px (lg quiet vessel emblems · 1.25px)",
+    "activeTreatment": "Nordic Sage (#3d5446 light / #9ab5a3 dark) or Raw Clay (#734c36 light / #d4a88e dark) tint paired with a 1px underline or quiet hairline frame — zero neon glows or heavy shadows",
+    "spotIllustration": "Clean-room minimalist architectural and homeware SVG plates (NrdEditorialPlate: Stoneware Vessel, Birch Window Light, Fjord Horizon, Linen Loom) composed from hairline arches, muted clay silhouettes, and daylight shadows",
+    "rationale": "A slender 1.35px stroke harmonizes with Cormorant Garamond serif hairlines and generous oat-linen whitespace without introducing visual noise."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "亚麻舒展 · 晨光缓移 · 静谧落定",
+      "en": "Unhurried linen drape, shifting Nordic daylight, and quiet architectural settle"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--nrd-ease-calm)",
+    "springPhysics": "Zero elastic bounce — soft, damped deceleration (240ms tactile hover, 480ms architectural sheet settle, 700ms editorial fade-rise) mirroring turned book pages and winter light",
+    "durationScale": "180ms hairline shift · 280ms ritual toggle · 480ms sheet settle · 700ms editorial fade",
+    "restraintRule": "Keep body prose, hairline tables, and lookbook plates completely still while reading; limit motion strictly to calm opacity-and-drift transitions on intentional user selection."
+  },
+  "attribution": {
+    "inspiredBy": "Scandinavian slow-living print magazines, Copenhagen quiet homewares ateliers, Japanese-Nordic natural material minimalism, and sunlit architectural photography monographs",
+    "referenceUrls": [
+      "https://fonts.google.com/specimen/Cormorant+Garamond",
+      "https://fonts.google.com/specimen/DM+Sans",
+      "https://en.wikipedia.org/wiki/Scandinavian_design"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement pack celebrating Scandinavian slow-living print craft, warm oat-linen surfaces, and natural mineral minimalism. Uses the original clean-room studio identity Fjord & Linen with zero proprietary magazine logos, copyrighted photography, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Scandinavian Slow-Living Editorial Serif",
+        "implementation": "\"Cormorant Garamond\", Georgia, \"Times New Roman\", \"PingFang SC\", \"Noto Sans SC\", serif",
+        "rationale": "Delivers poised, high-contrast literary headings and italicized pull-quotes that evoke independent Nordic print quarterly covers."
+      },
+      {
+        "reference": "Copenhagen Quiet Interface Sans",
+        "implementation": "\"DM Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Balances clean humanist warmth with effortless bilingual legibility across generous editorial margins and ritual planning cards."
+      },
+      {
+        "reference": "Archival Folio Index Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Keeps issue numbers, ceramic kiln dimensions, ritual timers, and seasonal archive indices aligned with tabular calm."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "四季刊物首页",
+        "en": "Seasonal Lookbook"
+      },
+      "summary": {
+        "zh": "极宽建筑留白刊头、第 14 期秋陶特辑主视觉、三色矿物器物图鉴与慢生活专栏索引。",
+        "en": "Generous architectural masthead, Issue 14 Autumn & Clay hero study, tactile homewares catalog, and slow-living story index."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "日常仪式规划台",
+        "en": "Calm Ritual Planner"
+      },
+      "summary": {
+        "zh": "按晨光、茶器、晚风与阅读分类的慢生活仪式看板、器物收藏检视抽屉与空态温和恢复。",
+        "en": "Seasonal curation board and calm daily ritual planner with material filtering, object detail notes, and graceful empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "慢读长文与随笔",
+        "en": "Slow-Living Journal"
+      },
+      "summary": {
+        "zh": "双语长篇物候散文、页边建筑批注、静心沏茶呼吸计时器与可提交的读者书信栏。",
+        "en": "Long-form bilingual slow-living essay, hairline margin notes, quiet tea-and-breath ritual timer, and reader correspondence ledger."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "订阅档案与偏好",
+        "en": "Edition Account & Prefs"
+      },
+      "summary": {
+        "zh": "带完整表单校验的素舍读者登录、季刊纸张工艺与寄送节律设定及实时电子刊物藏书票。",
+        "en": "Validated subscriber sign-in, seasonal paper-stock and dispatch cadence settings, and a live digital bookplate folio card."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "暖燕麦亚麻与熏桦深色色板、七态边界控件、极细 1.35px 建筑图标、器物线描图版与缓移静谧动效。",
+        "en": "Oat-linen and smoked-birch tokens, 7-state boundary controls, 1.35px architectural icons, homeware plates, and calm motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
