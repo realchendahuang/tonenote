@@ -1,0 +1,189 @@
+/* ==========================================================================
+ * Retro VGUI Tactical / LAN-OPS 1.6 (TN-BRAND-078) — Design Tokens
+ * Dual-Mode Tactical Architecture:
+ *   1) Field Manual Khaki Paper (:root — Light Mode)
+ *   2) Classic 2000s Olive-Khaki VGUI Metal (.dark — Default Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --vgu-* / .vgu-* / vgu-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Field Manual Khaki Paper Palette (Light Mode) */
+  --vgu-bg: #d5d9cb;
+  --vgu-surface: #e6e8de;
+  --vgu-surface-alt: #d5d9cb;
+  --vgu-well: #f4f5ef;
+  --vgu-well-deep: #ecefe5;
+  --vgu-row-alt: #eaece3;
+  --vgu-row-selected: #cfd5c3;
+
+  /* Crisp 1px Field Paper Bevels & Hairline Dividers */
+  --vgu-bevel-light: #ffffff;
+  --vgu-bevel-dark: #7a8370;
+  --vgu-rule: #adb5a2;
+
+  /* High-Contrast Field Ink Hierarchy (>= 5.8:1 AA+ on #e6e8de) */
+  --vgu-ink: #1d2319;
+  --vgu-ink-secondary: #333d2d;
+  --vgu-ink-muted: #4b5743;
+
+  /* Warm Brass-Gold AA Light Ink (#6e6210 >= 4.7:1 on #e6e8de & 5.4:1 on #f4f5ef) */
+  --vgu-gold: #6e6210;
+  --vgu-gold-ink: #6e6210;
+  --vgu-on-gold: #ffffff;
+  --vgu-gold-soft: rgba(110, 98, 16, 0.12);
+
+  /* Latency & Validation Signals (AA calibrated for Khaki Paper) */
+  --vgu-green: #245c18;
+  --vgu-amber: #7a4f00;
+  --vgu-danger: #9e231a;
+  --vgu-danger-border: #a8281e;
+  --vgu-danger-bg: #f6e1de;
+
+  /* 2. Tactical Utility Sans & Latency Monospace */
+  --vgu-font-ui: "IBM Plex Sans", "Tahoma", "Verdana", "PingFang SC", "Noto Sans SC", sans-serif;
+  --vgu-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Strict 0px VGUI Geometry & 1.75px Tactical Stroke */
+  --vgu-radius: 0px;
+  --vgu-icon-stroke: 1.75;
+
+  /* 4. Zero-Bounce Stepped VGUI Motion Tokens */
+  --vgu-dur-snap: 80ms;
+  --vgu-dur-pulse: 720ms;
+  --vgu-dur-radar: 1400ms;
+  --vgu-ease-click: steps(2, end);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Classic 2000s Olive-Khaki VGUI Metal Palette (Default Mode) */
+  --vgu-bg: #2b3126;
+  --vgu-surface: #4a5942;
+  --vgu-surface-alt: #3e4637;
+  --vgu-well: #2b3126;
+  --vgu-well-deep: #21261c;
+  --vgu-row-alt: #31382c;
+  --vgu-row-selected: #4a5942;
+
+  /* Iconic 1px VGUI Raised / Sunken Bevels */
+  --vgu-bevel-light: #889180;
+  --vgu-bevel-dark: #21261c;
+  --vgu-rule: #5c6953;
+
+  /* High-Contrast Tactical Ink (>= 4.7:1 AA+ on #4a5942 & >= 8.2:1 on #2b3126) */
+  --vgu-ink: #eef2e6;
+  --vgu-ink-secondary: #d7decb;
+  --vgu-ink-muted: #c9d1be;
+
+  /* Iconic Warm Brass-Gold Headers & Indicators */
+  --vgu-gold: #c4b550;
+  --vgu-gold-ink: #e5d877;
+  --vgu-on-gold: #1c2118;
+  --vgu-gold-soft: rgba(196, 181, 80, 0.16);
+
+  /* Ping Latency & RCON Error Signals (>= 4.8:1 AA on dark olive) */
+  --vgu-green: #95e070;
+  --vgu-amber: #f2c15a;
+  --vgu-danger: #ff9485;
+  --vgu-danger-border: #d95748;
+  --vgu-danger-bg: #45231e;
+}
+
+/* ==========================================================================
+ * 5. VGUI Root Canvas, Strict 0px Raised/Sunken 1px Bevels & Press States
+ * ========================================================================== */
+.vgu-root {
+  background-color: var(--vgu-bg);
+  color: var(--vgu-ink);
+  font-family: var(--vgu-font-ui);
+}
+
+.vgu-mono {
+  font-family: var(--vgu-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.vgu-bevel-raised {
+  border-radius: var(--vgu-radius);
+  border-top: 1px solid var(--vgu-bevel-light);
+  border-left: 1px solid var(--vgu-bevel-light);
+  border-right: 1px solid var(--vgu-bevel-dark);
+  border-bottom: 1px solid var(--vgu-bevel-dark);
+}
+
+.vgu-bevel-sunken {
+  border-radius: var(--vgu-radius);
+  border-top: 1px solid var(--vgu-bevel-dark);
+  border-left: 1px solid var(--vgu-bevel-dark);
+  border-right: 1px solid var(--vgu-bevel-light);
+  border-bottom: 1px solid var(--vgu-bevel-light);
+}
+
+.vgu-btn {
+  border-radius: var(--vgu-radius);
+  border-top: 1px solid var(--vgu-bevel-light);
+  border-left: 1px solid var(--vgu-bevel-light);
+  border-right: 1px solid var(--vgu-bevel-dark);
+  border-bottom: 1px solid var(--vgu-bevel-dark);
+  transition: background-color var(--vgu-dur-snap) linear;
+}
+
+.vgu-btn:active:not(:disabled) {
+  border-top-color: var(--vgu-bevel-dark);
+  border-left-color: var(--vgu-bevel-dark);
+  border-right-color: var(--vgu-bevel-light);
+  border-bottom-color: var(--vgu-bevel-light);
+  transform: translate(1px, 1px);
+}
+
+/* ==========================================================================
+ * 6. Prefixed VGUI Tactical Keyframes
+ * ========================================================================== */
+@keyframes vgu-bar-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.vgu-bar-block-1 {
+  animation: vgu-bar-pulse var(--vgu-dur-pulse) var(--vgu-ease-click) infinite;
+}
+
+.vgu-bar-block-2 {
+  animation: vgu-bar-pulse var(--vgu-dur-pulse) var(--vgu-ease-click) 180ms infinite;
+}
+
+.vgu-bar-block-3 {
+  animation: vgu-bar-pulse var(--vgu-dur-pulse) var(--vgu-ease-click) 360ms infinite;
+}
+
+@keyframes vgu-radar-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.vgu-radar-sweep {
+  animation: vgu-radar-sweep var(--vgu-dur-radar) steps(6, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vgu-bar-block-1,
+  .vgu-bar-block-2,
+  .vgu-bar-block-3,
+  .vgu-radar-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
