@@ -1,0 +1,151 @@
+{
+  "id": "TN-BRAND-088",
+  "slug": "cursor",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Cursor",
+    "en": "Cursor"
+  },
+  "tagline": {
+    "zh": "暖炭黑曜编辑画布、暖雪花石膏字色、翠绿/玫瑰内联 Diff 丝带、悬浮 ⌘K 输入胶囊与幽灵 Tab 补全。",
+    "en": "Warm charcoal obsidian canvas, alabaster ink, emerald/rose inline diff ribbons, floating ⌘K composer pill, and ghost Tab autocomplete."
+  },
+  "shortTag": {
+    "zh": "代码光幕",
+    "en": "Cursor Editor"
+  },
+  "tags": ["ide", "editor", "ai-coding", "developer", "diff", "dark", "cursor"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "独树一帜的暖调炭黑编辑器黑曜阶梯：暗色采用 #14120b 画布、#1c1a14 面板与 #26231b 悬浮层配 #edecec 暖雪花石膏主字；亮色切换至温润典藏米白 #f7f7f4 与 #eeeee8 纸面",
+      "极净等宽内联代码 Diff 丝带：新增行采用柔和翠绿底配 2px 左槽绿条，删除行采用柔和玫瑰底配 2px 左槽红条，保持长时代码审校零视觉刺眼",
+      "贴合代码语境的快捷键微界面：行内悬浮 ⌘K 改写胶囊、半透明斜体 Tab 幽灵补全预览与紧凑 4px–8px 键盘键帽提示",
+      "核心 AI 编程工作台交互：多文件 Agent 审校面板（含文件树 +N/−M 统计与逐块 Accept/Reject）、行内 ⌘K 交互重构流及仓库隐私/模型路由配置"
+    ],
+    "en": [
+      "Distinctive warm charcoal obsidian ladder: #14120b editor backdrop, #1c1a14 sidebars, and #26231b elevated surfaces with #edecec warm alabaster ink, paired with #f7f7f4 / #eeeee8 archival cream Light Mode",
+      "Ultra-clean monospace inline code diff ribbons: soft emerald insertion bands and rose deletion bands anchored by crisp 2px gutter bars for fatigue-free code review",
+      "Keyboard-native AI editing chrome: floating ⌘K inline composer pill, muted ghost Tab-autocomplete suggestions, and crisp 4px–8px keycap badges",
+      "Flagship AI coding workflows: multi-file agent review panel with per-hunk Accept/Reject, interactive ⌘K + Tab ghost editor, and codebase indexing & privacy guardrails"
+    ]
+  },
+  "swatches": [
+    { "label": "Editor Obsidian", "hex": "#14120b" },
+    { "label": "Charcoal Panel", "hex": "#1c1a14" },
+    { "label": "Warm Elevated", "hex": "#26231b" },
+    { "label": "Alabaster Ink", "hex": "#edecec" },
+    { "label": "Archival Cream", "hex": "#f7f7f4" },
+    { "label": "Diff Insert Emerald", "hex": "#4ade80" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.65px engineering utility strokes calibrated for dense IDE panes, file trees, and inline diff controls)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "clean geometric joins matched to 6px–8px editor tabs, diff gutters, and keyboard keycaps",
+    "sizeScale": "12px (xs keycap & diff hunk action · 1.85px) / 14px (sm file tree & tab bar · 1.65px) / 16px (md floating ⌘K bar & buttons · 1.65px) / 20px (lg empty state & status · 1.55px)",
+    "activeTreatment": "Active editor tabs and selected files lift onto #26231b (#ffffff in light) with warm alabaster ink; diff decisions use crisp emerald checkmarks and rose dismiss icons",
+    "spotIllustration": "Clean-room geometric TraceMark bracketed cursor-bar emblem and monospace diff wireframes — zero Cursor 3D isometric cube logos",
+    "rationale": "Developers spend hours reading syntax-dense files and multi-hunk diffs. Restrained 1.65px strokes separate file icons, branch glyphs, and agent states without competing with code."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "键盘零延迟响应 · 幽灵补全轻盈浮现 · Diff 审校丝带干脆切换",
+      "en": "Keyboard-instant snap, whisper-light ghost completion reveal, and crisp diff ribbon settles"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Snappy 110ms tab/button feedback, 180ms floating ⌘K pill open, and 240ms emerald/rose diff hunk confirmation settle — strictly zero bounce inside code panes",
+    "durationScale": "110ms keycap & button snap · 180ms ⌘K composer reveal · 240ms diff ribbon accept/reject · 1000ms editor caret blink",
+    "restraintRule": "Keep line numbers, code characters, and +N/−M diff counters rock-steady in monospace tabular-nums; restrict motion to caret blinks, ghost text fade-in, and hunk confirmation settles."
+  },
+  "attribution": {
+    "inspiredBy": "Cursor AI Code Editor (cursor.com) & VoltAgent/awesome-design-md",
+    "referenceUrls": ["https://cursor.com/", "https://github.com/VoltAgent/awesome-design-md"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Cursor's warm charcoal AI editor aesthetic and VoltAgent/awesome-design-md (#14120b / #1c1a14 / #26231b warm obsidian dark surfaces, #f7f7f4 / #eeeee8 archival cream light surfaces, #edecec warm alabaster ink, emerald/rose inline diff ribbons, floating ⌘K composer pills, and Tab ghost autocomplete). Uses fictional editor TraceIDE (痕码编辑器), clean-room bracketed cursor marks, and open-source web fonts with zero Cursor isometric cube logos.",
+    "fontStrategy": [
+      {
+        "reference": "Cursor Gothic / Clean Humanist UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers quiet, compact precision for IDE sidebars, floating ⌘K prompts, and agent review summaries with crisp Simplified Chinese pairing."
+      },
+      {
+        "reference": "Editor & Inline Diff Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Provides unmistakable legibility across code listings, italic ghost Tab completions, gutter line numbers, and emerald/rose inline diff ribbons."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "代码光幕官网",
+        "en": "AI Editor Hero"
+      },
+      "summary": {
+        "zh": "暖炭黑曜首屏、实时可交互 Tab 幽灵补全演示窗口、悬浮 ⌘K 胶囊预览与核心工程特性卡。",
+        "en": "Warm obsidian hero, live interactive Tab ghost-completion preview, floating ⌘K showcase, and core engineering traits."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "多文件 Agent 审校台",
+        "en": "Agent Diff Review"
+      },
+      "summary": {
+        "zh": "多文件变更树（+N/−M 计量）、逐文件翠绿/玫瑰 Diff 丝带、单块 Accept/Reject 审校与零匹配空状态恢复。",
+        "en": "Multi-file agent diff tree (+N/−M counts), emerald/rose inline diff ribbons, per-hunk Accept/Reject, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "⌘K 行内改写与对话",
+        "en": "Inline ⌘K & Tab Flow"
+      },
+      "summary": {
+        "zh": "标志性悬浮 ⌘K 行内改写胶囊、实时 Tab 幽灵补全采纳/取消交互与右侧 Agent 推理对话流。",
+        "en": "Signature floating ⌘K inline composer pill, interactive Tab ghost accept/dismiss flow, and side-by-side agent thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "索引隐私与模型路由",
+        "en": "Privacy & Model Rules"
+      },
+      "summary": {
+        "zh": "带严格表单校验与无障碍报错的自定义模型端点/仓库规则表单、隐私模式开关与自动补全偏好。",
+        "en": "Validated custom model endpoint and .traceignore rule form with accessible errors, Privacy Mode switches, and Tab prefs."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "暖炭黑曜与典藏米白双极画布、翠绿/玫瑰 Diff 丝带、悬浮 ⌘K 胶囊、七态表单边界与动效测试台。",
+        "en": "Obsidian/archival cream surfaces, emerald/rose diff ribbons, floating ⌘K pill, 7-state boundaries, and editor motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
