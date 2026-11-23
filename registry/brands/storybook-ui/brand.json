@@ -1,0 +1,206 @@
+{
+  "id": "TN-BRAND-162",
+  "slug": "storybook-ui",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Storybook 组件故事工坊",
+    "en": "Storybook UI"
+  },
+  "shortTag": {
+    "zh": "珊瑚粉 · 三栏工坊",
+    "en": "Coral · Workbench"
+  },
+  "tagline": {
+    "zh": "标志性开源 UI 组件隔离开发工坊视觉体系：高辨识度 Storybook 珊瑚粉主色（亮色 AA 校准 #C41455 ↔ 暗色 #FF6B9E）与青蓝色交互辅色（#026AA7 ↔ #4DC4FF）、清爽冷蓝灰侧栏与纯白/深炭画布，以及经典三栏组件树 + 画布工具条 + 底部 Controls / Actions / A11y 插件检查器。",
+    "en": "The iconic open-source UI component workshop workbench: vibrant Storybook Coral-Pink (#C41455 Light AA / #FF6B9E Dark), Secondary Cyan-Blue (#026AA7 Light AA / #4DC4FF Dark), crisp cool-slate explorer shell, and signature 3-pane Component Tree + Canvas Toolbar + bottom Controls/Actions/A11y addon inspector."
+  },
+  "tags": ["storybook", "workbench", "coral-pink", "cyan", "controls", "a11y", "components"],
+  "signatureTraits": {
+    "zh": [
+      "双色标明工坊语言：品牌珊瑚粉（#C41455 亮色白字 5.87:1 / #FF6B9E 暗色深墨字 7.36:1）锚定品牌核心操作与主故事入口，辅助青蓝色（#026AA7 / #4DC4FF）高亮当前激活的侧栏 Story 节点、标签页下划线与工具栏聚焦态",
+      "标志性三栏组件工坊布局：左侧可折叠 Component Explorer（紫色 Component 节点 + 青蓝 Story 书签 + 文档页），顶部 Canvas 工具条（缩放比例、视口预设、网格与边界线切换），底部多标签 Addon 检查器（Controls / Actions / A11y）",
+      "隔离式画布舞台（Isolated Canvas Stage）：清爽冷蓝灰壳层（#F6F9FC 亮色 / #1B1C1D 暗色）环绕高对比度预览舞台（#FFFFFF / #161718），支持点阵标尺与边界轮廓线实时叠加验证组件几何",
+      "A11y 与 Controls 实时联动：底部 Controls 表格实时修改 staged 组件参数，Actions 面板实时追加带时间戳的事件流，A11y 面板同步输出 Pass / Incomplete / Violation 无障碍审查计数"
+    ],
+    "en": [
+      "Dual-accent workshop palette: WCAG AA calibrated Coral-Pink (#C41455 w/ #FFFFFF 5.87:1 Light; #FF6B9E w/ #16060D 7.36:1 Dark) anchors primary actions, while Secondary Cyan-Blue (#026AA7 L / #4DC4FF D) highlights active sidebar stories, addon tabs, and toolbar states",
+      "Signature 3-pane workshop architecture: collapsible Component Explorer sidebar (purple Component nodes, cyan Story bookmarks, Docs entries), Canvas toolbar (zoom, viewport, dot grid, outline), and bottom Controls / Actions / A11y addon tabs",
+      "Isolated Canvas Stage: cool blue-tinted Manager chrome (#F6F9FC Light / #1B1C1D Dark) framing a crisp preview stage (#FFFFFF / #161718) with optional blueprint dot grid and bounding-box outline overlays",
+      "Live Controls + Actions + A11y loop: edit args in Controls to mutate the staged component immediately, capture timestamped clicks in Actions, and inspect real-time WCAG audit badges in A11y"
+    ]
+  },
+  "swatches": [
+    { "label": "Storybook Coral AA Light", "hex": "#C41455" },
+    { "label": "Storybook Coral Dark", "hex": "#FF6B9E" },
+    { "label": "Secondary Cyan AA Light", "hex": "#026AA7" },
+    { "label": "Secondary Cyan Dark", "hex": "#4DC4FF" },
+    { "label": "Explorer Cool Shell Light", "hex": "#F6F9FC" },
+    { "label": "Canvas White", "hex": "#FFFFFF" },
+    { "label": "Manager Charcoal Dark", "hex": "#1B1C1D" },
+    { "label": "Addon Surface Dark", "hex": "#222425" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react tuned to crisp 1.75px workbench glyphs matching Storybook Manager toolbar & tree ergonomics",
+    "strokeWidth": 1.75,
+    "cornerStyle": "friendly yet crisp 1.75px rounded geometric strokes pairing with Nunito Sans and 4px/6px toolbar buttons",
+    "sizeScale": "13px (xs explorer tree node & addon badge · 1.75px) / 15px (sm canvas toolbar icon · 1.75px) / 16px (md button & tab · 1.75px) / 18px (lg panel header · 1.65px)",
+    "activeTreatment": "Active sidebar stories and selected toolbar toggles illuminate in --sbk-cyan-soft with --sbk-cyan-ink (#026AA7 L / #4DC4FF D); Component folders display --sbk-comp-ink purple; primary actions glow in Coral-Pink",
+    "spotIllustration": "Clean-room StoryBenchMark layered bookmark-stage SVG — zero Storybook trademarks",
+    "rationale": "Storybook's Manager UI pairs friendly humanist Nunito Sans typography with compact 14px–16px toolbar and tree icons so dense explorer trees and addon panels stay effortlessly scannable."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "工坊切换轻快利落 · 舞台参数即时响应 · 插件面板干净展开",
+      "en": "Brisk workshop switching, immediate stage arg updates, crisp addon panel reveals"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.8, 0.2, 1) (--sbk-ease-standard)",
+    "springPhysics": "Taut workbench deceleration cubic-bezier(0.2, 0.8, 0.2, 1) drives 110ms sidebar node & toolbar hovers, 150ms addon tab switches, and 180ms isolated canvas transitions",
+    "durationScale": "110ms toolbar & tree hover · 150ms addon panel reveal · 180ms stage viewport resize · 1250ms skeleton shimmer",
+    "restraintRule": "Keep Actions timestamps, Controls arg inputs, and A11y pass/fail counters strictly static in tabular-nums; confine motion to crisp panel reveals, viewport transitions, and toolbar feedback."
+  },
+  "attribution": {
+    "inspiredBy": "Storybook UI Component Workshop & @storybook/theming (storybookjs/storybook)",
+    "referenceUrls": [
+      "https://github.com/storybookjs/storybook",
+      "https://storybook.js.org/",
+      "https://storybook.js.org/docs/configure/user-interface/theming",
+      "https://storybook.js.org/docs/essentials/controls"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study inspired by the MIT-licensed Storybook UI Manager workbench and @storybook/theming architecture (Coral-Pink #C41455/#FF6B9E and Secondary Cyan-Blue #026AA7/#4DC4FF calibrated for WCAG 2.1 AA, cool #F6F9FC/#1B1C1D 3-pane explorer shell, Canvas toolbar, and Controls/Actions/A11y addon inspector). Illustrated through the fictional StoryBench (组件故事台) workshop using open-source fonts and zero Storybook trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Nunito Sans / PingFang SC / Noto Sans SC (Storybook Manager Humanist Sans)",
+        "implementation": "\"Nunito Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Honors Storybook's canonical Nunito Sans humanist clarity across sidebar trees, Autodocs prose, and addon tabs while ensuring balanced Simplified Chinese rendering."
+      },
+      {
+        "reference": "JetBrains Mono (ArgTypes, Story Source & Action Logger Monospace)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Renders Story CSF snippets, Controls prop types, Actions JSON payloads, and viewport dimensions with crisp tabular alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/storybookjs/storybook",
+    "docsUrl": "https://storybook.js.org/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "note": {
+      "zh": "基于 MIT 协议的 storybookjs/storybook 工坊界面与 @storybook/theming 公开规范进行净室重构，将原生珊瑚粉与青蓝色按 WCAG 2.1 AA 严格校准为亮色 #C41455 / #026AA7 与暗色 #FF6B9E / #4DC4FF，完整还原三栏组件树、Canvas 工具条与 Controls/Actions/A11y 插件检查器体验。",
+      "en": "Clean-room study of the MIT-licensed storybookjs/storybook Manager UI and @storybook/theming conventions, calibrating Coral-Pink (#C41455 L / #FF6B9E D) and Secondary Cyan-Blue (#026AA7 L / #4DC4FF D) to WCAG 2.1 AA across the 3-pane Explorer, Canvas toolbar, and Controls/Actions/A11y addon panels."
+    }
+  },
+  "references": [
+    {
+      "label": "storybookjs/storybook — Frontend Workshop for UI Components",
+      "url": "https://github.com/storybookjs/storybook",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository defining Storybook's 3-pane Manager UI, @storybook/theming palettes, and essential Controls/Actions/A11y addons."
+    },
+    {
+      "label": "Storybook Official Website & Documentation",
+      "url": "https://storybook.js.org/",
+      "kind": "official-docs",
+      "note": "Official portal showcasing isolated component development, Autodocs, visual testing, and accessibility workflows."
+    },
+    {
+      "label": "Storybook Theming API (@storybook/theming)",
+      "url": "https://storybook.js.org/docs/configure/user-interface/theming",
+      "kind": "official-docs",
+      "note": "Canonical theming specification for Light/Dark Manager shell surfaces, brand accents, and sidebar/bar variables."
+    },
+    {
+      "label": "Storybook Controls & ArgTypes Documentation",
+      "url": "https://storybook.js.org/docs/essentials/controls",
+      "kind": "official-docs",
+      "note": "Specification for live interactive Controls panels, ArgTypes tables, and real-time story stage prop manipulation."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "component-workshop-portal",
+      "title": {
+        "zh": "StoryBench 组件工坊门户",
+        "en": "StoryBench Workshop Portal"
+      },
+      "summary": {
+        "zh": "珊瑚粉与青蓝双色工坊首页：内嵌可点击的微缩三栏故事台预览（切换故事节点、网格与边界线）、CLI 初始化命令复制条与可筛选 Addon 生态卡片。",
+        "en": "Coral-Pink & Cyan-Blue workshop portal featuring an interactive mini 3-pane Story stage preview, CLI init bar, and filterable Controls/Actions/A11y addon cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "three-pane-story-workbench",
+      "title": {
+        "zh": "三栏组件树、画布与插件检查器",
+        "en": "3-Pane Explorer, Canvas & Addon Workbench"
+      },
+      "summary": {
+        "zh": "标志性 Storybook 三栏工坊：左侧可搜索折叠组件树（Component/Story/Docs）、顶部缩放/视口/网格/轮廓工具条、中央实时舞台，以及底部 Controls / Actions / A11y 联动插件面板。",
+        "en": "Signature Storybook 3-pane workbench: searchable collapsible Component Explorer, Zoom/Viewport/Grid/Outline Canvas toolbar, live isolated stage, and interactive Controls, Actions, and A11y bottom addon tabs."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "autodocs-mdx-and-argtypes-review",
+      "title": {
+        "zh": "Autodocs 组件文档与视觉评审流",
+        "en": "Autodocs MDX & Visual QA Thread"
+      },
+      "summary": {
+        "zh": "交互式 Autodocs 页面（内嵌 Canvas 预览与 Show Code 源码展开、完整 ArgTypes 参数规范表），右侧附带设计 QA 视觉评审流与实时评论发布器。",
+        "en": "Interactive Autodocs page with live Canvas block, Show Code drawer, and ArgTypes spec table alongside a visual QA review stream and comment composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "manager-auth-and-addon-settings",
+      "title": {
+        "zh": "工坊同步鉴权与 Manager 布局配置",
+        "en": "Workshop Sync Auth & Manager Settings"
+      },
+      "summary": {
+        "zh": "支持项目令牌/邮箱双模校验的视觉快照发布登录卡，搭配 .storybench/manager.ts 实时布局与插件开关配置（底部/右侧面板、树根展开、默认网格与 A11y 检查）。",
+        "en": "Dual-mode Project Token / Email sign-in with inline validation paired with live .storybench/manager.ts panelPosition, sidebar, grid, and A11y addon settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "Storybook UI 原语与插件实验室",
+        "en": "Storybook UI Primitives Lab"
+      },
+      "summary": {
+        "zh": "珊瑚粉/青蓝双色按钮矩阵、Component/Story/Docs 节点徽章、A11y 通过/警告/违规指示条、Controls 实时参数编辑器、画布标尺切换与骨架动效验证。",
+        "en": "Coral-Pink & Cyan-Blue button matrix, Component/Story/Docs tree pills, A11y pass/incomplete/violation alerts, Controls arg inputs, canvas dot grid, and motion track."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
