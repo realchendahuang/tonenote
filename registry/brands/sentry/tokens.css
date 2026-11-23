@@ -1,0 +1,276 @@
+/* ==========================================================================
+ * Sentry (TN-BRAND-091) — Application Monitoring & Stacktrace Design Tokens
+ * Clean-room token architecture inspired by Sentry Open-Source UI:
+ * - Signature Deep Plum-Violet (#362d59 / #2c2447) navigation rail
+ * - Crisp #faf9fb / #ffffff Light workspace & #161221 / #1f1a2e Dark workspace
+ * - Vivid Iris Purple (#6c5fc7 light / #9c8df2 dark) primary actions
+ * - Flame Coral (#e03e2f light / #ff6b5e dark) error badges & offending lines
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Persistent Deep Plum-Violet Navigation Rail */
+  --snt-rail-bg: #362d59;
+  --snt-rail-bg-deep: #2c2447;
+  --snt-rail-hover: #453a6e;
+  --snt-rail-active: #544785;
+  --snt-rail-ink: #f5f3fa;
+  --snt-rail-muted: #bdb3d9;
+  --snt-rail-border: rgba(255, 255, 255, 0.12);
+
+  /* 2. Crisp Diagnostic Workspace Surfaces (Light) */
+  --snt-bg: #faf9fb;
+  --snt-bg-canvas: #faf9fb;
+  --snt-bg-card: #ffffff;
+  --snt-bg-elevated: #ffffff;
+  --snt-bg-subtle: #f2eff8;
+  --snt-bg-hover: #ebe7f5;
+  --snt-bg-code: #f7f5fc;
+  --snt-bg-code-highlight: #fef0ee;
+
+  /* 3. Signature Iris Purple Actions */
+  --snt-iris: #6c5fc7;
+  --snt-iris-hover: #584bb3;
+  --snt-iris-active: #473b9c;
+  --snt-iris-soft: #eeebfa;
+  --snt-iris-ink: #4e41a8;
+  --snt-ink-on-iris: #ffffff;
+
+  /* 4. Content Ink Hierarchy */
+  --snt-ink: #2b2238;
+  --snt-ink-secondary: #544b66;
+  --snt-ink-muted: #756c87;
+
+  /* 5. Structural Borders & Hairlines */
+  --snt-border: #e1dce9;
+  --snt-border-strong: #c8bfd9;
+  --snt-border-focus: #6c5fc7;
+  --snt-border-danger: rgba(224, 62, 47, 0.48);
+
+  /* 6. Observability Sentiment Palette */
+  --snt-error: #e03e2f;
+  --snt-error-soft: #fdeceb;
+  --snt-error-ink: #b9261a;
+
+  --snt-warning: #d97706;
+  --snt-warning-soft: #fef5e3;
+  --snt-warning-ink: #924e04;
+
+  --snt-success: #1b8a5a;
+  --snt-success-soft: #e6f7ef;
+  --snt-success-ink: #116641;
+
+  --snt-info: #2f74c0;
+  --snt-info-soft: #eaf3fc;
+  --snt-info-ink: #1f5591;
+
+  /* 7. Typography Stacks (Rubik + Inter + JetBrains Mono + CJK Sans) */
+  --snt-font-display:
+    "Rubik", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --snt-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --snt-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Measured Diagnostic Radii & Flat Elevation */
+  --snt-radius-xs: 4px;
+  --snt-radius-sm: 6px;
+  --snt-radius-md: 8px;
+  --snt-radius-lg: 12px;
+  --snt-radius-pill: 9999px;
+
+  --snt-shadow-card: 0 1px 3px rgba(44, 36, 71, 0.06), 0 1px 2px rgba(44, 36, 71, 0.04);
+  --snt-shadow-elevated: 0 10px 28px -6px rgba(44, 36, 71, 0.14), 0 2px 6px rgba(44, 36, 71, 0.06);
+  --snt-shadow-focus: 0 0 0 3px rgba(108, 95, 199, 0.34);
+  --snt-shadow-danger: 0 0 0 3px rgba(224, 62, 47, 0.22);
+
+  /* 9. Engineering Motion Scale */
+  --snt-dur-snap: 120ms;
+  --snt-dur-frame: 200ms;
+  --snt-dur-panel: 260ms;
+  --snt-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --snt-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deepened Plum-Violet Navigation Rail (Dark) */
+  --snt-rail-bg: #231c3a;
+  --snt-rail-bg-deep: #1a152c;
+  --snt-rail-hover: #31284f;
+  --snt-rail-active: #413569;
+  --snt-rail-ink: #f5f3fa;
+  --snt-rail-muted: #b0a6cf;
+  --snt-rail-border: rgba(255, 255, 255, 0.1);
+
+  /* Dark Plum-Charcoal Workspace Surfaces */
+  --snt-bg: #161221;
+  --snt-bg-canvas: #161221;
+  --snt-bg-card: #1f1a2e;
+  --snt-bg-elevated: #27213a;
+  --snt-bg-subtle: #2a243e;
+  --snt-bg-hover: #332c4b;
+  --snt-bg-code: #181426;
+  --snt-bg-code-highlight: rgba(255, 107, 94, 0.18);
+
+  /* Lifted Iris Purple for Dark Legibility */
+  --snt-iris: #9c8df2;
+  --snt-iris-hover: #b1a4f7;
+  --snt-iris-active: #8473e8;
+  --snt-iris-soft: rgba(156, 141, 242, 0.18);
+  --snt-iris-ink: #c6bcff;
+  --snt-ink-on-iris: #161221;
+
+  /* Dark Content Ink Hierarchy */
+  --snt-ink: #f3f1f8;
+  --snt-ink-secondary: #cbc5dc;
+  --snt-ink-muted: #9a92b0;
+
+  /* Dark Structural Borders */
+  --snt-border: rgba(225, 220, 233, 0.13);
+  --snt-border-strong: rgba(225, 220, 233, 0.25);
+  --snt-border-focus: #9c8df2;
+  --snt-border-danger: rgba(255, 107, 94, 0.52);
+
+  /* Dark Observability Sentiments */
+  --snt-error: #ff6b5e;
+  --snt-error-soft: rgba(255, 107, 94, 0.18);
+  --snt-error-ink: #ffa097;
+
+  --snt-warning: #f5b942;
+  --snt-warning-soft: rgba(245, 185, 66, 0.16);
+  --snt-warning-ink: #fcd479;
+
+  --snt-success: #45c88c;
+  --snt-success-soft: rgba(69, 200, 140, 0.16);
+  --snt-success-ink: #82e3b5;
+
+  --snt-info: #6cb4ff;
+  --snt-info-soft: rgba(108, 180, 255, 0.16);
+  --snt-info-ink: #a2d0ff;
+
+  --snt-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --snt-shadow-elevated: 0 16px 34px -8px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --snt-shadow-focus: 0 0 0 3px rgba(156, 141, 242, 0.42);
+  --snt-shadow-danger: 0 0 0 3px rgba(255, 107, 94, 0.3);
+}
+
+/* ==========================================================================
+ * 10. Diagnostic Utilities, Interactive States & Motion Primitives
+ * ========================================================================== */
+.snt-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.snt-rail-surface {
+  background: linear-gradient(180deg, var(--snt-rail-bg) 0%, var(--snt-rail-bg-deep) 100%);
+  color: var(--snt-rail-ink);
+}
+
+.snt-btn-motion {
+  transition:
+    background-color var(--snt-dur-snap) var(--snt-ease-io),
+    border-color var(--snt-dur-snap) var(--snt-ease-io),
+    color var(--snt-dur-snap) var(--snt-ease-io),
+    transform var(--snt-dur-snap) var(--snt-ease-snap),
+    box-shadow var(--snt-dur-snap) var(--snt-ease-io);
+}
+
+.snt-btn-motion:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.snt-input-ring {
+  transition:
+    border-color var(--snt-dur-snap) var(--snt-ease-io),
+    box-shadow var(--snt-dur-snap) var(--snt-ease-io),
+    background-color var(--snt-dur-snap) var(--snt-ease-io);
+}
+
+.snt-input-ring:focus-within,
+.snt-input-ring:focus-visible {
+  border-color: var(--snt-border-focus);
+  box-shadow: var(--snt-shadow-focus);
+}
+
+.snt-input-error {
+  border-color: var(--snt-error) !important;
+  box-shadow: var(--snt-shadow-danger);
+}
+
+@keyframes snt-frame-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.snt-frame-in {
+  animation: snt-frame-in var(--snt-dur-frame) var(--snt-ease-snap) both;
+}
+
+@keyframes snt-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.84);
+  }
+}
+
+.snt-pulse {
+  animation: snt-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes snt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.snt-spinner {
+  animation: snt-spin 0.72s linear infinite;
+}
+
+@keyframes snt-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.snt-skeleton {
+  background-color: var(--snt-bg-subtle);
+  animation: snt-shimmer 1.45s var(--snt-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snt-btn-motion,
+  .snt-input-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .snt-btn-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .snt-frame-in,
+  .snt-pulse,
+  .snt-spinner,
+  .snt-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
