@@ -1,0 +1,212 @@
+{
+  "id": "TN-BRAND-194",
+  "slug": "ukiyo-woodblock-poster",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "浮世锦绘木刻海报",
+    "en": "Ukiyo Woodblock Poster"
+  },
+  "tagline": {
+    "zh": "江户时期广重与国芳多色锦绘木刻海报美学（鲜明区别于暗色开发配色 kanagawa-wave）：古楮和纸浅底（#f4ebd7 / #181a20）、柏林普鲁士蓝（#1b3f6e / #82b4f5）、柿朱红（#b03118 / #ff876b）、竖排朱红题签框与晕染天际色带。",
+    "en": "Edo-period Hiroshige & Kuniyoshi polychrome nishiki-e woodblock poster aesthetic (distinct from dark dev palette kanagawa-wave): aged mulberry washi paper (#f4ebd7 / #181a20), Prussian Berlin blue (#1b3f6e / #82b4f5), persimmon vermilion (#b03118 / #ff876b), vertical red cartouche title seals, and bokashi horizon bands."
+  },
+  "shortTag": {
+    "zh": "浮世锦绘",
+    "en": "Ukiyo Poster"
+  },
+  "tags": [
+    "ukiyo-e",
+    "nishiki-e",
+    "woodblock-poster",
+    "bokashi-gradient",
+    "washi-paper",
+    "cartouche-seal",
+    "art-pop"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "古楮和纸浅色默认模式（#f4ebd7 / #ebe0c7 / #faf4e6）与江户夜漆暗色模式（#181a20 / #20242d / #292e3a）官方双极性，鲜明区隔于面向代码编辑器的深色主题 kanagawa-wave，全量配对 >= 4.77:1 WCAG 2.1 AA",
+      "江户锦绘四大矿物与植物版色：柏林普鲁士蓝（#1b3f6e 浅 / #82b4f5 深）、柿朱红（#b03118 浅 / #ff876b 深）、松叶绿青（#205a40 浅 / #72d6a4 深）与黄檗赭金（#7d5308 浅 / #f0c465 深）",
+      "竖排朱红双线题签框（UkyCartoucheSeal，writing-mode: vertical-rl）、纯 CSS 拭擦晕染天际色带（.uky-bokashi-sky / .uky-bokashi-dawn / .uky-washi-grain）、见当套印角标与六幅可分版套色的纯 SVG 江户木刻海报",
+      "Shippori Mincho 雕刻明朝展示衬线配 Noto Serif SC 与 Plus Jakarta Sans 双语展册正文、IBM Plex Mono 雕版块数与大判版次编号（12-BLOCK · OBAN 39×26 CM）"
+    ],
+    "en": [
+      "Light-first Edo exhibition poster polarity pairing aged mulberry washi paper (#f4ebd7 / #ebe0c7 / #faf4e6) with nocturnal lacquer dark (#181a20 / #20242d / #292e3a) — purposefully distinct from dark developer theme kanagawa-wave — verified >= 4.77:1 WCAG 2.1 AA",
+      "Authentic Edo nishiki-e woodblock pigments: Prussian Berlin Blue (#1b3f6e light / #82b4f5 dark), Persimmon Vermilion (#b03118 light / #ff876b dark), Botanical Pine (#205a40 / #72d6a4), and Ki-hada Ochre (#7d5308 / #f0c465)",
+      "Vertical red cartouche title seals (UkyCartoucheSeal using writing-mode: vertical-rl), pure-CSS bokashi graded horizon washes (.uky-bokashi-sky, .uky-bokashi-dawn, .uky-washi-grain), kento registration bars, and six pure-SVG multi-block woodblock posters",
+      "Shippori Mincho carved serif display headings paired with Noto Serif SC, Plus Jakarta Sans catalog prose, and IBM Plex Mono block-count metadata (12-BLOCK · OBAN 39×26 CM)"
+    ]
+  },
+  "swatches": [
+    { "label": "Aged Mulberry Washi", "hex": "#f4ebd7" },
+    { "label": "Prussian Berlin Blue", "hex": "#1b3f6e" },
+    { "label": "Persimmon Vermilion", "hex": "#b03118" },
+    { "label": "Botanical Pine", "hex": "#205a40" },
+    { "label": "Ki-hada Ochre", "hex": "#7d5308" },
+    { "label": "Indigo Night Lacquer", "hex": "#181a20" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700&family=Shippori+Mincho:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (carved 1.75px sumi keyblock stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "chiseled 1.75px uniform sumi-ink woodblock strokes echoing carved sakura-wood keylines, kento notches, and vertical title cartouches",
+    "sizeScale": "14px (xs seal badge · 1.85px) / 16px (sm press control · 1.75px) / 18px (md hanmoto nav · 1.7px) / 22px (lg crest · 1.65px)",
+    "activeTreatment": "Active woodblock controls press cleanly into Prussian Berlin Blue or Persimmon Vermilion seal blocks inside crisp 2px sumi-ink borders",
+    "spotIllustration": "Six clean-room Edo polychrome SVG woodblock posters (UkyWoodblockPrint: sumida-bridge-rain, red-maple-pagoda, carp-waterfall-banner, moon-pine-harbor, lantern-street-kabuki, crane-cloud-triptych) plus UkyCartoucheSeal and UkyKentoBar",
+    "rationale": "A disciplined 1.75px sumi keyblock stroke balances Shippori Mincho and Noto Serif SC carved serifs without overwhelming delicate bokashi washes or vertical cartouches."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "马连拓印落纸 · 见当精准套准 · 晕染舒展显影",
+      "en": "Baren hand-rubbed paper press, crisp kento registration lock, and serene bokashi reveal"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.9, 0.32, 1) (--uky-ease-baren)",
+    "springPhysics": "Measured 130ms woodblock stamp press paired with calm 260ms–380ms overprint registration settle — poised, tactile, and unhurried",
+    "durationScale": "130ms seal stamp · 260ms pigment block toggle · 380ms woodblock print reveal",
+    "restraintRule": "Keep edition catalogs, block registries, and guild forms completely serene; reserve baren-press transitions for print switcher reveals and overprint studio controls."
+  },
+  "attribution": {
+    "inspiredBy": "Edo-Period Polychrome Woodblock Posters (Nishiki-e, 1830s–1860s): Utagawa Hiroshige's Prussian-blue bokashi horizons and vertical red title cartouches, Utagawa Kuniyoshi's dramatic polychrome triptych posters, and traditional kento registration craft",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Ukiyo-e",
+      "https://en.wikipedia.org/wiki/Nishiki-e",
+      "https://en.wikipedia.org/wiki/Bokashi_(printing)",
+      "https://en.wikipedia.org/wiki/Hiroshige",
+      "https://www.metmuseum.org/toah/hd/ukiy/hd_ukiy.htm"
+    ],
+    "disclaimer": "Clean-room historical printmaking study celebrating Edo-period nishiki-e woodblock poster composition, bokashi horizon shading, and vertical cartouche typography. Uses the fictional publisher Asakusa Nishiki-e Hanmoto (ANH-1856) with zero copyrighted scans or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Carved Edo Woodblock Exhibition Serif",
+        "implementation": "\"Shippori Mincho\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", serif",
+        "rationale": "Shippori Mincho's chiseled brush-and-knife terminals echo woodblock title cartouches and exhibition broadsheets with crisp readability across Latin and CJK."
+      },
+      {
+        "reference": "Modern Museum Catalog Editorial Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Clean neo-humanist counters keep edition tables, pigment provenance, and forms effortlessly legible over warm mulberry washi and dark lacquer."
+      },
+      {
+        "reference": "Block Count & Oban Print Registry Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns carved woodblock pass counts (12-BLOCK), oban dimensions (39×26 CM), and hanmoto catalog serials (ANH-1856-04) in strict tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Ukiyo-e — Edo Woodblock Printmaking Historical Overview",
+      "url": "https://en.wikipedia.org/wiki/Ukiyo-e",
+      "kind": "historical-archive",
+      "note": "Historical record of Edo collaborative publishing houses (hanmoto), woodblock carvers, and polychrome print series."
+    },
+    {
+      "label": "Nishiki-e — Polychrome Multi-Block Printing Technique",
+      "url": "https://en.wikipedia.org/wiki/Nishiki-e",
+      "kind": "historical-archive",
+      "note": "Technical lineage of kento L-notch color registration enabling 10+ separate carved cherrywood color blocks on mulberry washi."
+    },
+    {
+      "label": "Bokashi — Hand-Wiped Woodblock Horizon Gradation",
+      "url": "https://en.wikipedia.org/wiki/Bokashi_(printing)",
+      "kind": "historical-archive",
+      "note": "Artisanal technique of wiping Prussian blue and persimmon vermilion across dampened blocks for atmospheric sky and river horizons."
+    },
+    {
+      "label": "Utagawa Hiroshige — Prussian Blue & Vertical Cartouche Masters",
+      "url": "https://en.wikipedia.org/wiki/Hiroshige",
+      "kind": "historical-archive",
+      "note": "Reference on 1850s vertical oban landscape posters utilizing imported Berlin blue (bero-ai) and red-framed vertical title seals."
+    },
+    {
+      "label": "The Metropolitan Museum of Art: Woodblock Prints in the Ukiyo-e Style",
+      "url": "https://www.metmuseum.org/toah/hd/ukiy/hd_ukiy.htm",
+      "kind": "historical-archive",
+      "note": "Curatorial monograph on Edo pigment chemistry, mulberry kozo washi paper fibers, and publisher seal iconography."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "浅草锦绘版元堂展厅",
+        "en": "Asakusa Nishiki-e Poster Hall"
+      },
+      "summary": {
+        "zh": "古楮和纸晕染天际首屏、竖排朱红双线题签框、三幅江户锦绘大判海报实时切换（隅田川骤雨桥 / 红叶五重塔 / 跃鲤飞瀑锦旗）、见当套准条与木刻三法则。",
+        "en": "Aged mulberry washi bokashi hero, vertical red cartouche title seal, live 3-print Edo oban switcher, kento registration bar, and nishiki-e woodblock poster principles."
+      },
+      "role": "core",
+      "archetype": "nishikie-poster-exhibition-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "江户锦绘雕版与版次名录",
+        "en": "Woodblock Edition & Block Catalog"
+      },
+      "summary": {
+        "zh": "按主色版（柏林普鲁士蓝 / 柿朱红 / 松叶绿青 / 黄檗赭金）与刷印批次筛选的锦绘工作台、可横滑雕版台账、空态复位与竖排题签检视器。",
+        "en": "Filterable Edo publisher catalog by primary woodblock pigment and impression run, overflow-x-auto block ledger, empty-state recovery, and cartouche print inspector."
+      },
+      "role": "core",
+      "archetype": "woodblock-edition-catalog"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "锦绘多版套印与晕染工坊",
+        "en": "Nishiki-e Multi-Block Press Studio"
+      },
+      "summary": {
+        "zh": "实时切换六幅纯 SVG 江户锦绘海报、独立启闭墨线主版/柏林蓝版/柿朱红版/晕染天际色带、开关竖排朱红题签印章并实时改写大判竖题名。",
+        "en": "Live Edo woodblock press studio: switch 6 pure-SVG nishiki-e posters, toggle Sumi Keyblock, Prussian Blue, Persimmon Vermilion, and Bokashi Sky plates independently, and edit vertical cartouche seal live."
+      },
+      "role": "signature",
+      "archetype": "nishikie-overprint-workshop"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "版元堂印鉴核验与纸墨设定",
+        "en": "Hanmoto Guild Seal & Press Settings"
+      },
+      "summary": {
+        "zh": "ANH-1856 版元堂藏家印鉴核验（ANH56-* 编号、邮箱与口令报错及一键示例填充），配晕染天际带、竖排题签框、楮纸纤维底纹与见当套准标尺偏好。",
+        "en": "ANH-1856 publisher guild pass validation with live ANH56-* checks and demo fill, plus bokashi horizon wash, vertical cartouche orientation, washi paper grain, and kento mark controls."
+      },
+      "role": "core",
+      "archetype": "hanmoto-guild-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "浮世锦绘木刻原语实验室",
+        "en": "Ukiyo Woodblock Primitives Lab"
+      },
+      "summary": {
+        "zh": "古楮和纸与江户夜漆色阶、普鲁士蓝/柿朱红/松叶绿/黄檗赭颜料卡、纯 CSS 晕染天际色带、竖排朱红题签印、七态控件与六幅纯 SVG 木刻版画。",
+        "en": "Mulberry washi and night lacquer tiers, Prussian/Persimmon/Pine/Ochre pigments, pure-CSS bokashi washes, vertical red cartouche seals, 7-state controls, and 6 SVG woodblock prints."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

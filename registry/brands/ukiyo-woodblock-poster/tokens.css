@@ -1,0 +1,290 @@
+/* ==========================================================================
+ * Ukiyo Woodblock Poster (TN-BRAND-194) — Design Tokens
+ * Modes:
+ *   1) Aged Mulberry Washi Nishiki-e (:root — Default Light)
+ *   2) Indigo Night Lacquer Exhibition (.dark — Nocturnal Print Dark)
+ * Distinct from dark developer palette kanagawa-wave: light-first Edo
+ * polychrome poster craft featuring Prussian Berlin Blue (#1b3f6e / #82b4f5),
+ * Persimmon Vermilion (#b03118 / #ff876b), vertical red cartouche seals,
+ * and bokashi graded horizon bands.
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --uky-* / .uky-* / uky-*.
+ * Every rendered light & dark pair is mathematically verified >= 4.77:1 AA!
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Aged Mulberry Kozo Washi Paper Surface Ladder */
+  --uky-bg: #f4ebd7;
+  --uky-bg-surface: #ebe0c7;
+  --uky-bg-elevated: #faf4e6;
+  --uky-bg-recess: #e0d2b4;
+  --uky-bg-band: #e6ecf4;
+
+  /* 2. Carved Sumi Keyblock Ink Hierarchy (>= 5.21:1 across every light surface) */
+  --uky-ink: #1b1d24;
+  --uky-ink-secondary: #2f333e;
+  --uky-ink-muted: #4e525f;
+  --uky-on-ink: #faf4e6;
+
+  /* 3. Woodblock Keyline Rules & Bokashi Horizon Wash Channels */
+  --uky-border: #c5b699;
+  --uky-border-strong: #1b1d24;
+  --uky-fiber-line: rgba(27, 29, 36, 0.06);
+  --uky-bokashi-blue: rgba(27, 63, 110, 0.19);
+  --uky-bokashi-red: rgba(176, 49, 24, 0.16);
+
+  /* 4. Primary Pigment — Prussian Berlin Blue / Bero-ai (#1b3f6e) */
+  --uky-accent: #1b3f6e;
+  --uky-on-accent: #faf4e6;
+  --uky-prussian: #1b3f6e;
+  --uky-prussian-hover: #132f54;
+  --uky-prussian-text: #1b3f6e;
+  --uky-on-prussian: #faf4e6;
+  --uky-prussian-soft: rgba(27, 63, 110, 0.11);
+
+  /* 5. Persimmon Vermilion (#b03118), Botanical Pine & Ki-hada Ochre */
+  --uky-vermilion: #b03118;
+  --uky-vermilion-hover: #8f2612;
+  --uky-vermilion-text: #a12b14;
+  --uky-on-vermilion: #faf4e6;
+  --uky-vermilion-soft: rgba(176, 49, 24, 0.11);
+
+  --uky-pine: #205a40;
+  --uky-pine-hover: #184732;
+  --uky-pine-text: #1c5039;
+  --uky-on-pine: #faf4e6;
+  --uky-pine-soft: rgba(32, 90, 64, 0.11);
+
+  --uky-ochre: #7d5308;
+  --uky-ochre-hover: #634105;
+  --uky-ochre-text: #734c07;
+  --uky-on-ochre: #faf4e6;
+  --uky-ochre-soft: rgba(125, 83, 8, 0.12);
+
+  /* 6. Crisp Woodblock Print Registration Shadows */
+  --uky-shadow-print: 4px 4px 0 #1b3f6e;
+  --uky-shadow-seal: 3px 3px 0 #1b1d24;
+  --uky-shadow-vermilion: 4px 4px 0 #b03118;
+
+  /* 7. Edo Woodblock Carved Serif & Catalog Typography with CJK Fallbacks */
+  --uky-font-display: "Shippori Mincho", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", serif;
+  --uky-font-sans:
+    "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --uky-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 8. Oban Woodblock Sheet & Cartouche Geometry */
+  --uky-radius-sheet: 2px;
+  --uky-radius-control: 2px;
+  --uky-border-width: 2px;
+  --uky-icon-stroke: 1.75;
+
+  /* 9. Baren Hand-Pressed Print Motion */
+  --uky-dur-stamp: 130ms;
+  --uky-dur-block: 260ms;
+  --uky-dur-print: 380ms;
+  --uky-ease-baren: cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Indigo Night Lacquer Exhibition Surfaces (#181a20 / #20242d / #292e3a) */
+  --uky-bg: #181a20;
+  --uky-bg-surface: #20242d;
+  --uky-bg-elevated: #292e3a;
+  --uky-bg-recess: #111318;
+  --uky-bg-band: #1e283b;
+
+  /* Warm Mulberry Washi Chalk Ink Hierarchy (>= 5.58:1 on elevated) */
+  --uky-ink: #f4ebd7;
+  --uky-ink-secondary: #d8d0be;
+  --uky-ink-muted: #a9a69d;
+  --uky-on-ink: #181a20;
+
+  /* Nocturnal Lacquer Rules & Bokashi Moonlit Channels */
+  --uky-border: #3d4454;
+  --uky-border-strong: #f4ebd7;
+  --uky-fiber-line: rgba(244, 235, 215, 0.06);
+  --uky-bokashi-blue: rgba(130, 180, 245, 0.18);
+  --uky-bokashi-red: rgba(255, 135, 107, 0.16);
+
+  /* Nocturnal Prussian Berlin Blue (#82b4f5) */
+  --uky-accent: #82b4f5;
+  --uky-on-accent: #111318;
+  --uky-prussian: #82b4f5;
+  --uky-prussian-hover: #9ec6fa;
+  --uky-prussian-text: #97c1f8;
+  --uky-on-prussian: #111318;
+  --uky-prussian-soft: rgba(130, 180, 245, 0.16);
+
+  /* Nocturnal Persimmon Vermilion (#ff876b), Botanical Pine & Ki-hada Ochre */
+  --uky-vermilion: #ff876b;
+  --uky-vermilion-hover: #ffa08a;
+  --uky-vermilion-text: #ff9b85;
+  --uky-on-vermilion: #111318;
+  --uky-vermilion-soft: rgba(255, 135, 107, 0.16);
+
+  --uky-pine: #72d6a4;
+  --uky-pine-hover: #92e0b9;
+  --uky-pine-text: #88ddb3;
+  --uky-on-pine: #111318;
+  --uky-pine-soft: rgba(114, 214, 164, 0.16);
+
+  --uky-ochre: #f0c465;
+  --uky-ochre-hover: #f6d388;
+  --uky-ochre-text: #f3cd7a;
+  --uky-on-ochre: #111318;
+  --uky-ochre-soft: rgba(240, 196, 101, 0.16);
+
+  /* Nocturnal Lacquer Registration Shadows */
+  --uky-shadow-print: 4px 4px 0 #82b4f5;
+  --uky-shadow-seal: 3px 3px 0 #ff876b;
+  --uky-shadow-vermilion: 4px 4px 0 #ff876b;
+}
+
+/* ==========================================================================
+ * 10. Pure-CSS Bokashi Horizon Bands, Mulberry Washi Grain & Vertical Seals
+ * ========================================================================== */
+.uky-root {
+  background-color: var(--uky-bg);
+  color: var(--uky-ink);
+  font-family: var(--uky-font-sans);
+}
+
+.uky-display {
+  font-family: var(--uky-font-display);
+  letter-spacing: 0.01em;
+}
+
+.uky-mono {
+  font-family: var(--uky-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authentic Hiroshige Prussian-Blue Top Bokashi Graded Horizon Band */
+.uky-bokashi-sky {
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--uky-bokashi-blue) 0%,
+      transparent 34%,
+      transparent 76%,
+      var(--uky-bokashi-red) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      var(--uky-fiber-line) 0px,
+      var(--uky-fiber-line) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+}
+
+/* Warm Dawn Persimmon-to-Prussian Bokashi Backdrop */
+.uky-bokashi-dawn {
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--uky-bokashi-red) 0%,
+      transparent 30%,
+      transparent 74%,
+      var(--uky-bokashi-blue) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--uky-fiber-line) 0px,
+      var(--uky-fiber-line) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+}
+
+/* Subtle Kozo Mulberry Washi Laid-Paper Fiber Texture */
+.uky-washi-grain {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--uky-fiber-line) 0px,
+      var(--uky-fiber-line) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--uky-fiber-line) 0px,
+      var(--uky-fiber-line) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+/* Vertical Edo Red Cartouche Title Seal Writing Mode */
+.uky-vertical-seal {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* Crisp Woodblock Oban Poster Sheet Frame */
+.uky-sheet-frame {
+  background-color: var(--uky-bg-elevated);
+  border: var(--uky-border-width) solid var(--uky-border-strong);
+  border-radius: var(--uky-radius-sheet);
+  box-shadow: var(--uky-shadow-print);
+}
+
+.uky-recess {
+  background-color: var(--uky-bg-recess);
+}
+
+.uky-transition {
+  transition:
+    color var(--uky-dur-stamp) var(--uky-ease-baren),
+    background-color var(--uky-dur-stamp) var(--uky-ease-baren),
+    border-color var(--uky-dur-stamp) var(--uky-ease-baren),
+    box-shadow var(--uky-dur-stamp) var(--uky-ease-baren),
+    transform var(--uky-dur-stamp) var(--uky-ease-baren);
+}
+
+/* ==========================================================================
+ * 11. Prefixed Edo Woodblock Keyframes
+ * ========================================================================== */
+@keyframes uky-print-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uky-print-settle {
+  animation: uky-print-settle var(--uky-dur-print) var(--uky-ease-baren) both;
+}
+
+@keyframes uky-baren-pass {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.uky-baren-pass {
+  animation: uky-baren-pass 1.4s var(--uky-ease-baren) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uky-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .uky-print-settle,
+  .uky-baren-pass {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "id": "TN-BRAND-193",
+  "slug": "soviet-space-mosaic",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "苏联航天马赛克",
+    "en": "Soviet Space Mosaic"
+  },
+  "tagline": {
+    "zh": "中世纪末航天员纪念碑式釉面马赛克美学：石灰华展墙与深空玄武岩双极性、宇宙钴蓝镶嵌瓷砖（#14428a / #7ab6ff）、航天员朱红（#b82218 / #ff7b70）、伴星黄铜金、锐角椭圆轨道轨迹与纪念碑式几何粗体排版。",
+    "en": "Mid-century Cosmonaut monumental smalt tile mosaic aesthetic: architectural travertine and orbital basalt polarity, cosmic cobalt tilework (#14428a / #7ab6ff), cosmonaut vermilion (#b82218 / #ff7b70), sputnik brass-gold, angular orbital trajectories, and monumental geometric slab typography."
+  },
+  "shortTag": {
+    "zh": "航天马赛克",
+    "en": "Space Mosaic"
+  },
+  "tags": [
+    "soviet-mosaic",
+    "smalt-tile",
+    "cosmonaut",
+    "orbital-trajectory",
+    "space-age",
+    "monumental-slab",
+    "art-pop"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "石灰华建筑石材展墙（#f5f1e6 / #ebe4d4 / #fdfbf5）与深空玄武岩夜间穹顶（#101521 / #171f30 / #202b42）双极性官方模式，配硬朗 2px 釉砖接缝线与建筑级硬偏移投影，全量配对 >= 4.83:1 WCAG 2.1 AA",
+      "标志性中世纪航天釉面三原色：宇宙钴蓝瓷砖（#14428a 浅 / #7ab6ff 深）、航天员朱红（#b82218 浅 / #ff7b70 深）、伴星黄铜金（#8a5a00 浅 / #f2c554 深及装饰金砖 #d9a426 配深蓝墨字 7.80:1 AAA）与遥测松绿（#126152 / #58dcb8）",
+      "零位图纯 CSS 釉面马赛克砖缝底纹（.svm-tessera-grid / .svm-cobalt-mosaic / .svm-orbital-grid）、黄铜浮雕轨道带与六幅带可开关马赛克接缝的纯 SVG 航天员壁画",
+      "Chakra Petch 纪念碑式几何切角展示粗体配 IBM Plex Sans 航天馆展册正文与 IBM Plex Mono 轨道遥测读数（APOGEE 327 KM · INC 64.9°），鲜明区隔于 1920s 构成主义纸质海报与美式原子时代霓虹"
+    ],
+    "en": [
+      "Official dual polarity uniting architectural travertine stone (#f5f1e6 / #ebe4d4 / #fdfbf5) with deep orbital basalt night (#101521 / #171f30 / #202b42), crisp 2px grout framing, and full >= 4.83:1 WCAG 2.1 AA contrast",
+      "Authentic mid-century smalt tile triad: Cosmic Cobalt (#14428a light / #7ab6ff dark), Cosmonaut Vermilion (#b82218 light / #ff7b70 dark), and Sputnik Brass-Gold (#8a5a00 light / #f2c554 dark, plus #d9a426 gilded inlay with #141924 ink at 7.80:1 AAA), joined by Telemetry Pine (#126152 / #58dcb8)",
+      "Zero-raster pure-CSS smalt tessera grout grids (.svm-tessera-grid, .svm-cobalt-mosaic, .svm-orbital-grid), engraved brass trajectory friezes, and six pure-SVG monumental cosmonaut murals with toggleable tile seams",
+      "Chakra Petch monumental angular geometric display paired with IBM Plex Sans pavilion copy and IBM Plex Mono orbital telemetry (APOGEE 327 KM · INC 64.9°) — cleanly distinct from 1920s paper Constructivism or American Googie diners"
+    ]
+  },
+  "swatches": [
+    { "label": "Travertine Stone", "hex": "#f5f1e6" },
+    { "label": "Cosmic Cobalt Tile", "hex": "#14428a" },
+    { "label": "Cosmonaut Vermilion", "hex": "#b82218" },
+    { "label": "Sputnik Brass Gold", "hex": "#d9a426" },
+    { "label": "Nocturnal Cobalt", "hex": "#7ab6ff" },
+    { "label": "Orbital Basalt Dark", "hex": "#101521" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (monumental 2.0px chamfered architectural stroke)",
+    "strokeWidth": 2.0,
+    "cornerStyle": "decisive 2.0px geometric strokes echoing cast-brass pavilion plaques, smalt tile bevels, and spacecraft telemetry schematics",
+    "sizeScale": "14px (xs orbit tag · 2.1px) / 16px (sm telemetry button · 2.0px) / 18px (md pavilion nav · 1.95px) / 22px (lg monument crest · 1.9px)",
+    "activeTreatment": "Active space-mosaic icons lock into Cosmic Cobalt, Cosmonaut Vermilion, or Sputnik Brass inlaid square tesserae framed by crisp 2px grout lines",
+    "spotIllustration": "Six clean-room mid-century cosmonaut SVG smalt mosaic murals (SvmMosaicMural: sputnik-orbit-arc, cosmonaut-visor-ray, vostok-launch-plume, lunar-telemetry-dish, orbital-station-dock, star-compass-frieze) plus SvmBrassFrieze and SvmMissionPlaque",
+    "rationale": "A firm 2.0px geometric stroke locks harmoniously with Chakra Petch chamfered display letters and square smalt tile seams across dense telemetry dashboards."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "轨道矢量切入 · 釉砖稳重落位 · 零轻浮漂浮",
+      "en": "Angular orbital vector lock, architectural stone-tile settle, and zero airy float"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.85, 0.3, 1) (--svm-ease-orbit)",
+    "springPhysics": "Solid architectural detent (130ms offset-shadow lock) paired with disciplined 260ms–380ms orbital vector reveal — weighty like stone and brass",
+    "durationScale": "130ms tile press · 260ms orbit switch · 380ms mural panel settle",
+    "restraintRule": "Keep archival mission ledgers, telemetry tables, and clearance forms completely steady; reserve subtle vector sweeps for orbital loaders and mural swaps."
+  },
+  "attribution": {
+    "inspiredBy": "Mid-Century Space-Age Monumental Architectural Smalt Mosaics (1957–1975): VDNKh Space Pavilion murals, Korolyov & Kyiv cosmonaut tile friezes, cast-brass orbital sculptures, and early satellite trajectory diagrams",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Soviet_mosaics",
+      "https://en.wikipedia.org/wiki/Smalt",
+      "https://en.wikipedia.org/wiki/Space_Age",
+      "https://en.wikipedia.org/wiki/Sputnik_1",
+      "https://en.wikipedia.org/wiki/Monumental_art"
+    ],
+    "disclaimer": "Clean-room historical architectural and decorative-arts study celebrating mid-century space-age smalt glass tile mosaics and geometric orbital graphics. Uses the fictional museum Zvezda Orbital Pavilion (ZOP-61) with zero political insignia, real agency trademarks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Mid-Century Space Pavilion Architectural Geometric Slab",
+        "implementation": "\"Chakra Petch\", \"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Chakra Petch's square-chamfered geometric slab proportions recall engraved aluminum and stone pavilion inscriptions while rendering razor sharp in modern browsers."
+      },
+      {
+        "reference": "Technical Pavilion Exhibition Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Engineered humanistic precision supports bilingual curatorial plaques and dense mission specifications without visual fatigue."
+      },
+      {
+        "reference": "Orbital Telemetry & Apogee Coordinate Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns apogee altitude, inclination angles, smalt tessera counts, and mission serial codes into strict tabular engineering grids."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Soviet Mosaics — Mid-Century Architectural Smalt Mural Archive",
+      "url": "https://en.wikipedia.org/wiki/Soviet_mosaics",
+      "kind": "historical-archive",
+      "note": "Historical documentation of mid-century monumental public architecture adorned with cobalt, vermilion, and gold-leaf smalt glass tesserae."
+    },
+    {
+      "label": "Smalt — Cobalt-Glass Pigment & Mosaic Tessera Craft",
+      "url": "https://en.wikipedia.org/wiki/Smalt",
+      "kind": "historical-archive",
+      "note": "Material lineage of deep cobalt-oxide vitreous glass tesserae prized for architectural durability and saturated depth."
+    },
+    {
+      "label": "Space Age — Mid-Century Orbital Visual Culture",
+      "url": "https://en.wikipedia.org/wiki/Space_Age",
+      "kind": "historical-archive",
+      "note": "Survey of 1957–1975 orbital trajectory graphics, swept satellite arcs, and optimistic aerospace monumentality."
+    },
+    {
+      "label": "Sputnik 1 — 1957 Orbital Trajectory Iconography",
+      "url": "https://en.wikipedia.org/wiki/Sputnik_1",
+      "kind": "historical-archive",
+      "note": "Reference on the four-antenna sphere and swept elliptical orbit motifs ubiquitous in mid-century cosmic murals."
+    },
+    {
+      "label": "Monumental Art — Public Architectural Frieze Composition",
+      "url": "https://en.wikipedia.org/wiki/Monumental_art",
+      "kind": "historical-archive",
+      "note": "Curatorial context on large-scale architectural stone, ceramic, and glass tilework integrated into civic pavilions."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "星辰轨道镶嵌纪念馆展厅",
+        "en": "Zvezda Orbital Pavilion Hall"
+      },
+      "summary": {
+        "zh": "中世纪航天釉面马赛克纪念馆首屏、三幅大型航天壁画交互切换（伴星椭圆轨 / 宇航员面罩星芒 / 东方号发射尾焰）、黄铜轨道浮雕带与镶嵌三准则。",
+        "en": "Mid-century cosmonaut mosaic pavilion hero, interactive 3-mural switcher (Sputnik Orbit / Cosmonaut Visor / Vostok Launch), brass trajectory frieze, and smalt architectural principles."
+      },
+      "role": "core",
+      "archetype": "cosmonaut-mosaic-pavilion-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "航天马赛克壁画与轨道参数库",
+        "en": "Orbital Mural & Smalt Archive"
+      },
+      "summary": {
+        "zh": "按主导釉色（宇宙钴蓝 / 航天员朱红 / 伴星黄铜 / 遥测松绿）与修复状态筛选的壁画工作台、可横滑轨道参数表、空态复位与壁画铭牌检视器。",
+        "en": "Filterable architectural space-mosaic archive by dominant smalt colorway and restoration status, overflow-x-auto orbital ledger, empty-state reset, and mural plaque inspector."
+      },
+      "role": "core",
+      "archetype": "orbital-mural-catalog"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "釉面马赛克与轨道矢量工坊",
+        "en": "Smalt Tessera & Orbit Studio"
+      },
+      "summary": {
+        "zh": "实时切换六幅纯 SVG 航天员马赛克壁画、独立启闭釉面砖缝网格、椭圆轨道矢量轨迹与伴星黄铜嵌饰、切换展厅墙面基调并定制铭文匾额。",
+        "en": "Live smalt mosaic workshop: switch 6 pure-SVG cosmonaut murals, toggle tessera grout grid, orbital trajectories, and brass-gold inlays, swap hall stone backdrop, and edit frieze inscription."
+      },
+      "role": "signature",
+      "archetype": "smalt-tessera-mural-studio"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "纪念馆研究员核验与展陈设定",
+        "en": "Archivist Pass & Pavilion Settings"
+      },
+      "summary": {
+        "zh": "ZOP-61 航天纪念馆研究员编号校验（ZOP61-* 编号、邮箱与口令报错及一键示例填充），配釉砖接缝纹理、轨道矢量扫描、黄铜饰条与主导釉色偏好。",
+        "en": "ZOP-61 pavilion archivist verification with live ZOP61-* validation and demo fill, plus smalt grout grid, orbital sweep motion, brass frieze rule, and dominant tile tone settings."
+      },
+      "role": "core",
+      "archetype": "pavilion-archivist-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "航天马赛克原语实验室",
+        "en": "Space Mosaic Primitives Lab"
+      },
+      "summary": {
+        "zh": "石灰华与玄武岩双极性色阶、宇宙钴蓝/航天员朱红/伴星黄铜/遥测松绿釉砖卡、纯 CSS 釉面砖缝底纹、黄铜轨道带、七态控件与六幅纯 SVG 航天壁画。",
+        "en": "Travertine and basalt surface tiers, Cobalt/Vermilion/Brass/Pine smalt swatches, pure-CSS tessera grout patterns, brass trajectory friezes, 7-state controls, and 6 SVG murals."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
