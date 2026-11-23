@@ -1,0 +1,175 @@
+{
+  "id": "TN-BRAND-083",
+  "slug": "islamic-geometric",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "伊斯兰几何釉彩",
+    "en": "Islamic Geometric"
+  },
+  "shortTag": {
+    "zh": "釉彩星纹",
+    "en": "Moorish Tile"
+  },
+  "tags": ["geometric", "mosaic", "tilework", "ornate", "architecture", "gold", "cobalt"],
+  "tagline": {
+    "zh": "阿尔罕布拉泽利吉釉彩花砖、八芒星几何镶嵌边框、尖拱马蹄廊框与暖雪花石膏建筑美学。",
+    "en": "Alhambra zellige tilework, 8-point Khatam star tessellation borders, pointed horseshoe arches, and warm carved alabaster craft."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "暖雕刻雪花石膏浅色庭院（#faf6ee / #f0e9da）与深天际青金石夜色（#0c1726 / #132338），呈现昼夜流转的摩尔建筑光影",
+      "皇家青金蓝（#1a4b8c / #7cb3ff）、釉彩松石绿（#0e7c7b / #38d9c0）与锻磨黄铜金（#b08328 / #e6b85c）三釉色谱，所有文本色均满足 >= 4.5:1 WCAG AA 对比度",
+      "纯矢量八芒星（Khatam）几何镶嵌饰带、马蹄拱与葱形尖拱建筑画框，以及可实时调节对称阶数（6/8/10/12 瓣）的交互式几何星纹构成工坊",
+      "Cinzel 铭文大写与 Cormorant Garamond 雕版衬线混排 Plus Jakarta Sans / Noto Sans SC，完整演绎「星纹釉彩工坊（Qasr Tessera Studio）」建筑陶瓷生态"
+    ],
+    "en": [
+      "Warm Carved Alabaster light courtyard canvas (#faf6ee / #f0e9da) and Deep Celestial Lapis dark sanctuary (#0c1726 / #132338) balancing sunlit plaster with lantern-lit vaulting",
+      "Glazed ceramic triad of Royal Cobalt Lapis (#1a4b8c / #7cb3ff), Glazed Turquoise (#0e7c7b / #38d9c0), and Burnished Brass Gold (#b08328 / #e6b85c) with WCAG AA >= 4.5:1 calibrated text tokens",
+      "Clean-room SVG 8-point Khatam star tessellation friezes, pointed horseshoe and ogee architectural arch frames, and a live 6/8/10/12-fold geometric symmetry composer",
+      "Monumental Cinzel & Cormorant Garamond headings paired with Plus Jakarta Sans / Noto Sans SC inside the clean-room Qasr Tessera Studio architectural tilework atelier"
+    ]
+  },
+  "swatches": [
+    { "label": "Carved Alabaster", "hex": "#faf6ee" },
+    { "label": "Courtyard Plaster", "hex": "#f0e9da" },
+    { "label": "Royal Cobalt Lapis", "hex": "#1a4b8c" },
+    { "label": "Glazed Turquoise", "hex": "#0e7c7b" },
+    { "label": "Burnished Brass Gold", "hex": "#b08328" },
+    { "label": "Celestial Lapis Night", "hex": "#0c1726" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.5px compass-drafted brass divider stroke)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "clean mitered architectural joins echoing brass drafting dividers, stone muqarnas ribs, and zellige grout channels",
+    "sizeScale": "14px (xs symmetry indices & kiln tags · 1.6px) / 16px (sm studio buttons · 1.5px) / 18px (md arch headers · 1.5px) / 22px (lg courtyard medallions · 1.4px)",
+    "activeTreatment": "Royal Cobalt Lapis (#153e75 light / #8dc0ff dark) or Burnished Brass Gold (#7d5a12 light / #f0c975 dark) paired with fine architectural hairlines — zero neon bloom",
+    "spotIllustration": "Clean-room mathematical SVG tessellations and architectural arch frames (GeoKhatamMark, GeoKhatamBorder, GeoArchCard, GeoTessellationCanvas supporting 6/8/10/12-fold rotational stars, compass construction lines, and strapwork interlace)",
+    "rationale": "A poised 1.5px geometric stroke matches the precision of brass compass lines scored into wet plaster before cutting glazed clay tesserae."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "圆规分度精准 · 釉砖落位稳重 · 穹顶星纹静谧舒展",
+      "en": "Compass-measured precision, hand-laid ceramic tile settle, and serene rosette reveal"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--geo-ease-compass)",
+    "springPhysics": "Zero elastic bounce — measured architectural deceleration (140ms tile snap, 280ms fold symmetry transition, 460ms kiln medallion emerge)",
+    "durationScale": "140ms tile press · 280ms symmetry fold shift · 460ms courtyard arch emerge",
+    "restraintRule": "Keep dense tessellation grids calm and still during inspection; reserve rotational motion for active symmetry recalculation and compass loaders."
+  },
+  "attribution": {
+    "inspiredBy": "Nasrid Alhambra zellige glazed tilework, Fez geometric star tessellations (Khatam & Girih), and illuminated manuscript frontispieces",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Islamic_geometric_patterns",
+      "https://en.wikipedia.org/wiki/Zellige",
+      "https://fonts.google.com/specimen/Cinzel"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study celebrating historical Islamic geometric tessellations, Alhambra zellige ceramic glazing, and architectural arch craft. Presented through the fictional Qasr Tessera Studio (星纹釉彩工坊) using procedural mathematical SVGs, Google Fonts typography, and zero copyrighted artworks or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Architectural Inscription Capitals",
+        "implementation": "\"Cinzel\", \"Cormorant Garamond\", \"PingFang SC\", \"Noto Sans SC\", Georgia, serif",
+        "rationale": "Echoes carved frieze proportions and classical architectural titles above pointed arches and mosaic panels."
+      },
+      {
+        "reference": "Illuminated Folio Editorial Serif",
+        "implementation": "\"Cormorant Garamond\", \"PingFang SC\", \"Noto Sans SC\", Georgia, serif",
+        "rationale": "Provides refined calligraphic poise for historical treatise captions, exhibition subtitles, and artisan essays."
+      },
+      {
+        "reference": "Clean Bilingual Studio UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Maintains crisp geometric balance across Chinese and English forms, archive tables, and interactive symmetry controls."
+      },
+      {
+        "reference": "Compass Coordinate & Kiln Telemetry Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns fold-symmetry degrees (45° / 36° / 30°), tessera counts, grout widths, and kiln firing temperatures."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "atelier-showcase",
+      "title": {
+        "zh": "星纹釉彩工坊主页",
+        "en": "Qasr Tessera Home"
+      },
+      "summary": {
+        "zh": "八芒星几何镶嵌饰带首屏、马蹄尖拱星纹交互展台、四大经典泽利吉釉料展柜与建筑庭院定制预约。",
+        "en": "Khatam star frieze hero, interactive pointed-arch medallion showcase, four signature zellige glaze studies, and courtyard commission booking."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "pattern-archive",
+      "title": {
+        "zh": "星纹母版与釉料档案台",
+        "en": "Tessera Pattern Archive"
+      },
+      "summary": {
+        "zh": "按对称阶数与釉系检索的泽利吉星纹库、完整空态一键复原、几何分度检视面板与庭院铺贴料单。",
+        "en": "Searchable zellige motif archive with fold/glaze filters, true empty-state recovery, compass construction inspector, and courtyard tile cut list."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "symmetry-composer",
+      "title": {
+        "zh": "几何星纹对称构成工坊",
+        "en": "Symmetry Composer"
+      },
+      "summary": {
+        "zh": "交互式八芒星与吉里赫对称构成器：实时切换 6/8/10/12 瓣星纹、釉彩配方、尖拱外框、圆规辅助线与铺贴矩阵。",
+        "en": "Interactive Khatam & Girih symmetry composer: configure 6/8/10/12-fold star geometry, ceramic glazes, arch frames, compass construction overlays, and tiling density."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "artisan-guild",
+      "title": {
+        "zh": "匠师工坊账户与烧制设定",
+        "en": "Artisan Guild & Kiln Prefs"
+      },
+      "summary": {
+        "zh": "匠师行会账户登录校验（含演示凭据填充与无障碍报错）、默认对称分度与窑温偏好设置及实时金箔纹章名片。",
+        "en": "Master artisan guild sign-in with real validation, demo credentials, kiln firing & symmetry defaults, and live illuminated medallion credential."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "星纹原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "八芒星镶嵌边框、尖拱马蹄画框、交互几何构成画布、雪花石膏与青金石双模式色板、1.5px 圆规图标与动效。",
+        "en": "Khatam star borders, horseshoe/ogee arch frames, procedural symmetry canvas, alabaster & lapis palette ledger, 1.5px icons, and compass motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
