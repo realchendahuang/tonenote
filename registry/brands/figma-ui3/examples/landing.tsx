@@ -21,10 +21,10 @@ import {
 } from "../primitives";
 
 const FILL_SWATCHES = [
-  { label: "Blue", hex: "#0c8ce9" },
+  { label: "Blue", hex: "#0070e0" },
   { label: "Purple", hex: "#8a38f5" },
-  { label: "Green", hex: "#14ae5c" },
-  { label: "Coral", hex: "#f24e1e" },
+  { label: "Green", hex: "#0b8246" },
+  { label: "Coral", hex: "#c93b14" },
   { label: "Graphite", hex: "#383838" },
 ];
 
@@ -123,7 +123,7 @@ export default function FigmaLandingExample({ locale = "zh" }: { locale?: FigmaL
   const [nodeMode, setNodeMode] = React.useState<"selection" | "component">("selection");
   const [radius, setRadius] = React.useState(13);
   const [opacity, setOpacity] = React.useState(100);
-  const [fillHex, setFillHex] = React.useState("#0c8ce9");
+  const [fillHex, setFillHex] = React.useState("#0070e0");
   const [activeTool, setActiveTool] = React.useState<FigmaToolId>("move");
   const [devMode, setDevMode] = React.useState(false);
 
@@ -274,7 +274,7 @@ export default function FigmaLandingExample({ locale = "zh" }: { locale?: FigmaL
                       <span
                         style={{
                           backgroundColor: fillHex,
-                          color: "#ffffff",
+                          color: "var(--fig-on-color)",
                           borderRadius: `${Math.min(radius, 8)}px`,
                         }}
                         className="inline-flex h-7 items-center px-3 text-[11.5px] font-medium"

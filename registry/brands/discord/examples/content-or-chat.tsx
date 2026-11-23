@@ -221,7 +221,7 @@ export default function DiscordForumAndThread({ locale = "zh" }: { locale?: Disc
           <div className="flex min-w-0 items-center gap-3">
             <span
               style={{
-                backgroundColor: "rgba(35, 165, 90, 0.16)",
+                backgroundColor: "var(--dsc-green-soft)",
                 color: "var(--dsc-green-text)",
               }}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px]"

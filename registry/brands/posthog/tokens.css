@@ -24,11 +24,21 @@
   --phg-code-chrome: #15171d;
   --phg-code-ink: #f3f4ef;
   --phg-code-muted: #a6aab8;
+  --phg-code-yellow: #ffd15c;
+  --phg-code-red: #ff8a8c;
+  --phg-code-green: #7ae68f;
+  --phg-code-btn-bg: #2c303e;
+  --phg-code-btn-copied: #1f7a34;
 
   /* 2. Carbon & Warm Olive Ink Hierarchy (All >= 5.5:1 AA on #eeefe9 & #e5e7e0) */
   --phg-ink: #151515;
   --phg-ink-secondary: #43453e;
   --phg-ink-muted: #585a51;
+  --phg-on-color: #ffffff;
+  --phg-btn-dark-bg: #151515;
+  --phg-btn-dark-fg: #f3f4ef;
+  --phg-btn-dark-border: #3a3e4d;
+  --phg-btn-dark-lip: #090a0d;
 
   /* 3. Tactile 1px Hairlines & 2px Bottom-Shadow Lip Borders */
   --phg-border: #bfbfb8;
@@ -44,6 +54,7 @@
   --phg-orange-lip: #8f2b00;
   --phg-orange-ink: #b53800; /* 5.2:1 on #eeefe9 */
   --phg-orange-soft: #fcece4;
+  --phg-orange-border: rgba(245, 78, 0, 0.35);
 
   --phg-yellow: #f9bd2b; /* Strictly paired with #151515 ink (10.7:1 AAA) */
   --phg-yellow-hover: #efb017;
@@ -60,6 +71,7 @@
   --phg-green: #2f9e44;
   --phg-green-ink: #1f6e2f;
   --phg-green-soft: #e3f6e7;
+  --phg-green-border: rgba(47, 158, 68, 0.35);
 
   --phg-purple: #6d4fff;
   --phg-purple-ink: #4e32d6;
@@ -114,10 +126,20 @@
   --phg-code-chrome: #1a1c24;
   --phg-code-ink: #f3f4ef;
   --phg-code-muted: #a6aab8;
+  --phg-code-yellow: #ffd15c;
+  --phg-code-red: #ff8a8c;
+  --phg-code-green: #7ae68f;
+  --phg-code-btn-bg: #2c303e;
+  --phg-code-btn-copied: #1f7a34;
 
   --phg-ink: #f3f4ef;
   --phg-ink-secondary: #d2d4cc;
   --phg-ink-muted: #b5b8ae;
+  --phg-on-color: #ffffff;
+  --phg-btn-dark-bg: #252935;
+  --phg-btn-dark-fg: #f3f4ef;
+  --phg-btn-dark-border: #585e73;
+  --phg-btn-dark-lip: #0b0c10;
 
   --phg-border: #3a3e4d;
   --phg-border-subtle: #2d303d;
@@ -130,6 +152,7 @@
   --phg-orange-lip: #7a2400;
   --phg-orange-ink: #ff844b; /* 7.3:1 on #1d1f27 */
   --phg-orange-soft: rgba(245, 78, 0, 0.2);
+  --phg-orange-border: rgba(255, 106, 38, 0.4);
 
   --phg-yellow: #f9bd2b;
   --phg-yellow-hover: #ffca47;
@@ -145,6 +168,7 @@
   --phg-green: #47c861;
   --phg-green-ink: #7ae68f;
   --phg-green-soft: rgba(71, 200, 97, 0.2);
+  --phg-green-border: rgba(71, 200, 97, 0.38);
 
   --phg-purple: #8b73ff;
   --phg-purple-ink: #bfb0ff;

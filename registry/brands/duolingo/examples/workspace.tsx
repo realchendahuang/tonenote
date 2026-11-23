@@ -181,6 +181,7 @@ export default function DuolingoWorkspaceExample({
   const isPurple = unitTheme === 2;
   const bannerBg = isPurple ? "var(--duo-purple)" : "var(--duo-green)";
   const bannerLip = isPurple ? "var(--duo-purple-lip)" : "var(--duo-green-lip)";
+  const bannerInk = isPurple ? "var(--duo-on-purple)" : "var(--duo-on-green)";
 
   return (
     <div className="duo-canvas min-h-full w-full px-3 py-4 sm:px-5 lg:px-6">
@@ -190,7 +191,7 @@ export default function DuolingoWorkspaceExample({
           <div className="flex min-w-0 items-center gap-2.5">
             <DuoSparkMark className="h-8 w-8 shrink-0" />
             <span
-              style={{ fontFamily: "var(--duo-font-display)", color: "var(--duo-green)" }}
+              style={{ fontFamily: "var(--duo-font-display)", color: "var(--duo-green-ink)" }}
               className="truncate text-lg font-bold"
             >
               {t.brand}
@@ -273,8 +274,9 @@ export default function DuolingoWorkspaceExample({
               style={{
                 backgroundColor: bannerBg,
                 borderBottom: `4px solid ${bannerLip}`,
+                color: bannerInk,
               }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-white"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
             >
               <div className="min-w-0">
                 <div className="text-[11px] font-extrabold tracking-wider uppercase opacity-90">
@@ -292,10 +294,11 @@ export default function DuolingoWorkspaceExample({
                 type="button"
                 onClick={() => setUnitTheme((u) => (u === 1 ? 2 : 1))}
                 style={{
-                  backgroundColor: "rgba(0,0,0,0.14)",
-                  borderColor: "rgba(255,255,255,0.32)",
+                  backgroundColor: "rgba(255,255,255,0.22)",
+                  borderColor: "currentColor",
+                  color: bannerInk,
                 }}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-xs font-extrabold tracking-wider text-white uppercase transition-colors hover:bg-black/20"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-xs font-extrabold tracking-wider uppercase transition-colors hover:bg-white/30"
               >
                 <DuoIcon icon={BookOpen} size="xs" />
                 {t.guidebook}
@@ -333,10 +336,12 @@ export default function DuolingoWorkspaceExample({
                         : "var(--duo-border-strong)";
 
                   const iconInk = isDone
-                    ? "var(--duo-yellow-ink)"
+                    ? "var(--duo-on-yellow)"
                     : isLocked || (isChest && chestOpened)
                       ? "var(--duo-ink-disabled)"
-                      : "var(--duo-white)";
+                      : isChest
+                        ? "var(--duo-on-orange)"
+                        : bannerInk;
 
                   return (
                     <div
@@ -476,7 +481,7 @@ export default function DuolingoWorkspaceExample({
                 >
                   {t.questsTitle}
                 </h2>
-                <span className="text-xs font-extrabold tracking-wider text-[var(--duo-blue)] uppercase">
+                <span className="text-xs font-extrabold tracking-wider text-[var(--duo-blue-ink)] uppercase">
                   {t.questsAll}
                 </span>
               </div>

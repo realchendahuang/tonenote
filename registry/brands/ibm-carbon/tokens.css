@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   /* ==========================================================================
    * 1. IBM Carbon Core 4-Layer Surface System — Official White Theme ($white)
    *    Verified directly against @carbon/themes v11 (_themes.scss)
@@ -259,6 +260,7 @@
 
 .dark,
 .cbn-theme-g100 {
+  color-scheme: dark;
   /* ==========================================================================
    * Official Carbon Gray 100 Dark Theme ($g100)
    * Step-Up Layering: #161616 -> #262626 -> #393939 -> #525252

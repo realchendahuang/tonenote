@@ -629,7 +629,7 @@ export function AppleGetButton({
     variant === "translucent"
       ? "apple-get-translucent"
       : variant === "blue"
-        ? "apple-pill-motion bg-[var(--apple-blue)] text-white hover:opacity-92"
+        ? "apple-pill-motion bg-[var(--apple-web-blue)] text-white hover:opacity-92"
         : "apple-get-tinted";
 
   return (

@@ -440,7 +440,7 @@ export default function VergeLandingExample({
                       style={{
                         backgroundColor: "var(--vrg-mint)",
                         color: "var(--vrg-mint-ink)",
-                        borderColor: "#131313",
+                        borderColor: "var(--vrg-block-border)",
                       }}
                       className="vrg-display absolute top-3 right-3 rounded-[2px] border-2 px-2.5 py-1 text-2xl font-bold leading-none"
                     >

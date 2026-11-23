@@ -1,19 +1,21 @@
 :root {
+  color-scheme: light;
+
   /* ==========================================================================
    * 1. Vercel Geist Light Palette (Aligned verbatim to vercel.com/geist/colors)
    * ========================================================================== */
   --gst-bg-100: #ffffff;
   --gst-bg-200: #fafafa;
 
-  /* 10-Step Neutral Gray Scale (Light Mode · live vercel.com/geist/colors) */
+  /* 10-Step Neutral Gray Scale (Light Mode · WCAG AA calibrated 700/800 muted text) */
   --gst-gray-100: #f2f2f2;
   --gst-gray-200: #ebebeb;
   --gst-gray-300: #e6e6e6;
   --gst-gray-400: #ebebeb;
   --gst-gray-500: #c9c9c9;
   --gst-gray-600: #a8a8a8;
-  --gst-gray-700: #8f8f8f;
-  --gst-gray-800: #7d7d7d;
+  --gst-gray-700: #6b6b6b;
+  --gst-gray-800: #5c5c5c;
   --gst-gray-900: #4d4d4d;
   --gst-gray-1000: #171717;
 

@@ -111,8 +111,8 @@
   /* Stark OLED Ink Hierarchy */
   --nth-ink: #ffffff;
   --nth-ink-body: #e4e4e7;
-  --nth-ink-secondary: #a0a0a4;
-  --nth-ink-muted: #6b6b70;
+  --nth-ink-secondary: #b2b2b8;
+  --nth-ink-muted: #8c8c94;
 
   /* Crisp Hairlines & Dotted Rules */
   --nth-border: rgba(255, 255, 255, 0.12);

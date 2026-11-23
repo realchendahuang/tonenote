@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   /* ==========================================================================
    * 1. Stripe Official Light Register (Marketing HDS + Dashboard Sail)
    *    Grounded in live stripe.com HDS CSS & Sail financial optics
@@ -69,6 +70,8 @@
 
   /* Semantic Financial States */
   --str-green: #00a67d;
+  --str-green-fill: #007d5e;
+  --str-on-green: #ffffff;
   --str-green-soft: rgba(0, 166, 125, 0.12);
   --str-green-ink: #007458;
 
@@ -183,6 +186,8 @@
   --str-ruby: #ff477e;
 
   --str-green: #2dd4bf;
+  --str-green-fill: #2dd4bf;
+  --str-on-green: #061b31;
   --str-green-soft: rgba(45, 212, 191, 0.16);
   --str-green-ink: #5eead4;
 

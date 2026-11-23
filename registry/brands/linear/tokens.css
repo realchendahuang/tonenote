@@ -6,6 +6,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* ------------------------------------------------------------------------
    * 1. 2024 LCH 3-Parameter Theme Foundation (Base / Accent / Contrast)
    * ------------------------------------------------------------------------ */
@@ -97,6 +98,7 @@
  * Dark Mode (Default Flagship Register · Monochrome Obsidian Precision)
  * ========================================================================== */
 .dark {
+  color-scheme: dark;
   --lin-lch-base: lch(3.8% 1.2 260);
   --lin-lch-accent: lch(54% 58 282);
   --lin-lch-contrast: 1;

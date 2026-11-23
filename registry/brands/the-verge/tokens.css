@@ -39,7 +39,15 @@
 
   --vrg-border: #dcdce2;
   --vrg-border-strong: #131313;
+  --vrg-block-border: #131313;
   --vrg-rail: #5200ff;
+  --vrg-plate-bg: #131313;
+  --vrg-spotlight-card-bg: #131313;
+  --vrg-spotlight-card-ink: #ffffff;
+  --vrg-spotlight-card-muted: #d4d4d8;
+  --vrg-spotlight-card-border: rgba(255, 255, 255, 0.22);
+  --vrg-spotlight-badge-bg: #131313;
+  --vrg-spotlight-badge-fg: #ffea00;
 
   /* ==========================================================================
    * 2. Four-Tier Editorial Typography Stack (Clean Sans CJK Fallback)
@@ -108,7 +116,15 @@
 
   --vrg-border: #303038;
   --vrg-border-strong: #525260;
+  --vrg-block-border: #525260;
   --vrg-rail: #3cffd0;
+  --vrg-plate-bg: #131313;
+  --vrg-spotlight-card-bg: #1b1b1f;
+  --vrg-spotlight-card-ink: #ffffff;
+  --vrg-spotlight-card-muted: #d4d4d8;
+  --vrg-spotlight-card-border: rgba(255, 255, 255, 0.22);
+  --vrg-spotlight-badge-bg: #131313;
+  --vrg-spotlight-badge-fg: #ffea00;
 }
 
 /* ==========================================================================

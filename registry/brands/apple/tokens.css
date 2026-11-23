@@ -27,8 +27,8 @@
   --apple-store-get-fg: #0058d0;
 
   --apple-ink: #1d1d1f;
-  --apple-ink-secondary: #6e6e73;
-  --apple-ink-tertiary: #86868b;
+  --apple-ink-secondary: #5e5e63;
+  --apple-ink-tertiary: #6e6e73;
   --apple-border: rgba(0, 0, 0, 0.1);
   --apple-border-strong: #d2d2d7;
   --apple-separator: rgba(60, 60, 67, 0.16);
@@ -42,9 +42,9 @@
   /* ==========================================================================
    * 2A. Official Apple HIG System Semantic Colors (iOS / macOS Light Mode)
    * ========================================================================== */
-  --apple-sys-blue: #007aff; /* HIG systemBlue */
-  --apple-blue: #007aff;
-  --apple-blue-hover: #006ee6;
+  --apple-sys-blue: #0071e3; /* HIG accessible systemBlue (4.70:1 with #fff) */
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0066cc;
   --apple-link: #0066cc;
   --apple-focus-ring: rgba(0, 122, 255, 0.55);
   --apple-green: #34c759; /* HIG systemGreen */

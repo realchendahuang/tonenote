@@ -270,7 +270,7 @@ export default function DuolingoAuthSettingsExample({
           <div className="flex items-center gap-2.5">
             <DuoSparkMark className="h-9 w-9 shrink-0" />
             <span
-              style={{ fontFamily: "var(--duo-font-display)", color: "var(--duo-green)" }}
+              style={{ fontFamily: "var(--duo-font-display)", color: "var(--duo-green-ink)" }}
               className="text-xl font-bold tracking-[-0.02em]"
             >
               {t.brand}
@@ -433,7 +433,7 @@ export default function DuolingoAuthSettingsExample({
                               <span
                                 style={{
                                   backgroundColor: "var(--duo-blue)",
-                                  color: "var(--duo-white)",
+                                  color: "var(--duo-on-blue)",
                                 }}
                                 className="inline-flex h-6 w-6 items-center justify-center rounded-full"
                               >
@@ -549,7 +549,7 @@ export default function DuolingoAuthSettingsExample({
                                   backgroundColor: active
                                     ? "var(--duo-blue)"
                                     : "var(--duo-green-soft)",
-                                  color: active ? "var(--duo-white)" : "var(--duo-green-ink)",
+                                  color: active ? "var(--duo-on-blue)" : "var(--duo-green-ink)",
                                 }}
                                 className="inline-flex h-10 w-10 items-center justify-center rounded-2xl"
                               >

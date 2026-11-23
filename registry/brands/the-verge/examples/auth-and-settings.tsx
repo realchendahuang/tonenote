@@ -281,7 +281,7 @@ export default function VergeAuthSettingsExample({
                         ? "var(--vrg-yellow)"
                         : "var(--vrg-surface)",
                       color: active ? "var(--vrg-yellow-ink)" : "var(--vrg-ink)",
-                      borderColor: active ? "#131313" : "var(--vrg-border)",
+                      borderColor: active ? "var(--vrg-block-border)" : "var(--vrg-border)",
                     }}
                     className="cursor-pointer rounded-[4px] border-2 p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)]"
                   >

@@ -4,6 +4,8 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* 1. Calibrated Monochromatic Clay / Silicone Substrate (NEVER pure #fff) */
   --neu-bg: #e6ebf2;
   --neu-bg-subtle: #edf1f7;
@@ -28,13 +30,14 @@
   /* 2. High-Contrast Accessible Typography (>= 7:1 body on #e6ebf2) */
   --neu-ink: #2b3445; /* ~10.3:1 on #e6ebf2 */
   --neu-ink-strong: #1b2332; /* ~13.5:1 on #e6ebf2 */
-  --neu-ink-secondary: #4e5c73; /* ~5.6:1 on #e6ebf2 */
-  --neu-ink-muted: #617089; /* ~4.5:1 on #e6ebf2 */
+  --neu-ink-secondary: #435066; /* ~6.6:1 on #e6ebf2 */
+  --neu-ink-muted: #526078; /* ~5.3:1 on #e6ebf2 */
 
   /* 3. Vivid Hardware LED & Focus Accents */
-  --neu-accent: #3b6ff5;
+  --neu-accent: #2f62eb;
   --neu-accent-hi: #60a5fa;
   --neu-accent-strong: #2558e0;
+  --neu-on-accent: #ffffff;
   --neu-accent-soft: rgba(59, 111, 245, 0.14);
   --neu-accent-glow: rgba(59, 111, 245, 0.42);
   --neu-teal: #10b981;
@@ -79,6 +82,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Calibrated Dark Silicone Substrate (NEVER pure #000) */
   --neu-bg: #232730;
   --neu-bg-subtle: #282d37;
@@ -109,7 +114,8 @@
   /* Vivid Hardware LED & Focus Accents (Dark) */
   --neu-accent: #5c8dff;
   --neu-accent-hi: #8ab0ff;
-  --neu-accent-strong: #4478f6;
+  --neu-accent-strong: #4e80fa;
+  --neu-on-accent: #141926;
   --neu-accent-soft: rgba(92, 141, 255, 0.18);
   --neu-accent-glow: rgba(92, 141, 255, 0.5);
   --neu-teal: #22d399;
@@ -231,7 +237,7 @@
 /* Accent Cobalt Tactile Pill */
 .neu-accent-btn {
   background: linear-gradient(145deg, var(--neu-accent), var(--neu-accent-strong));
-  color: #ffffff;
+  color: var(--neu-on-accent);
   box-shadow:
     -4px -4px 10px var(--neu-shadow-light),
     4px 4px 12px var(--neu-shadow-dark),

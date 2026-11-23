@@ -25,6 +25,7 @@
   --pxl-red: #e52521;
   --pxl-red-ink: #ffffff;
   --pxl-red-text: #b51814;
+  --pxl-red-soft: rgba(229, 37, 33, 0.11);
 
   --pxl-gold: #fbd000;
   --pxl-gold-ink: #14121d;
@@ -88,6 +89,7 @@
   --pxl-red: #e52521;
   --pxl-red-ink: #ffffff;
   --pxl-red-text: #ff5e5a;
+  --pxl-red-soft: rgba(229, 37, 33, 0.16);
 
   --pxl-gold: #fbd000;
   --pxl-gold-ink: #14121d;
@@ -128,6 +130,7 @@
   --pxl-red: #e52521;
   --pxl-red-ink: #ffffff;
   --pxl-red-text: #ff5e5a;
+  --pxl-red-soft: rgba(229, 37, 33, 0.16);
   --pxl-gold: #fbd000;
   --pxl-gold-ink: #14121d;
   --pxl-gold-text: #fbd000;
@@ -162,6 +165,7 @@
   --pxl-red: #0f380f;
   --pxl-red-ink: #9bbc0f;
   --pxl-red-text: #0f380f;
+  --pxl-red-soft: #9bbc0f;
   --pxl-gold: #0f380f;
   --pxl-gold-ink: #9bbc0f;
   --pxl-gold-text: #0f380f;
@@ -195,6 +199,7 @@
   --pxl-red: #e52521;
   --pxl-red-ink: #ffffff;
   --pxl-red-text: #b51814;
+  --pxl-red-soft: rgba(229, 37, 33, 0.11);
   --pxl-gold: #fbd000;
   --pxl-gold-ink: #14121d;
   --pxl-gold-text: #7c5600;

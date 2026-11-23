@@ -46,7 +46,7 @@ const INITIAL_PINS: CommentPin[] = [
     number: 1,
     xPercent: 22,
     yPercent: 28,
-    color: "#0c8ce9",
+    color: "var(--fig-pin-blue)",
     targetName: "Checkout / Summary Header",
     tokenRef: "card / elevation-base",
     resolved: false,
@@ -55,7 +55,7 @@ const INITIAL_PINS: CommentPin[] = [
         id: "m1",
         author: "Maya Lin",
         initials: "ML",
-        color: "#f24e1e",
+        color: "var(--fig-pin-coral)",
         timeZh: "8 分钟前",
         timeEn: "8m ago",
         textZh: "@Kai 建议把结账卡片标题与右侧标签间距再拉开一点，避免价格折行时显挤。",
@@ -65,7 +65,7 @@ const INITIAL_PINS: CommentPin[] = [
         id: "m2",
         author: "Kai Sato",
         initials: "KS",
-        color: "#14ae5c",
+        color: "var(--fig-pin-green)",
         timeZh: "3 分钟前",
         timeEn: "3m ago",
         textZh: "已更新到自动布局变量 spacing/card，明暗双主题都核对完毕！",
@@ -78,7 +78,7 @@ const INITIAL_PINS: CommentPin[] = [
     number: 2,
     xPercent: 72,
     yPercent: 46,
-    color: "#8a38f5",
+    color: "var(--fig-pin-purple)",
     targetName: "❖ Button / Primary Variant",
     tokenRef: "component / primary-cta",
     resolved: false,
@@ -87,7 +87,7 @@ const INITIAL_PINS: CommentPin[] = [
         id: "m3",
         author: "Nora Chen",
         initials: "NC",
-        color: "#8a38f5",
+        color: "var(--fig-pin-purple)",
         timeZh: "24 分钟前",
         timeEn: "24m ago",
         textZh: "这套母组件 ❖ 和实例 ◇ 的变体结构非常清晰，开发同学切到 Dev Mode 就能直接复制变量名。",
@@ -100,7 +100,7 @@ const INITIAL_PINS: CommentPin[] = [
     number: 3,
     xPercent: 46,
     yPercent: 76,
-    color: "#14ae5c",
+    color: "var(--fig-pin-green)",
     targetName: "Order Summary Footer",
     tokenRef: "checkout / action-bar",
     resolved: true,
@@ -109,7 +109,7 @@ const INITIAL_PINS: CommentPin[] = [
         id: "m4",
         author: "Alex Park",
         initials: "AP",
-        color: "#1abcfe",
+        color: "var(--fig-pin-cyan)",
         timeZh: "1 小时前",
         timeEn: "1h ago",
         textZh: "底部确认按钮在手机端窄屏已改为自动换行对齐，没有裁切问题。",
@@ -180,7 +180,7 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
       id: `reply-${Date.now()}`,
       author: isZh ? "我 (Reviewer)" : "You (Reviewer)",
       initials: "YO",
-      color: "#0d99ff",
+      color: "var(--fig-pin-blue)",
       timeZh: "刚刚",
       timeEn: "Just now",
       textZh: clean,
@@ -265,7 +265,7 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-2">
-                  <span className="rounded-[5px] bg-[var(--fig-blue)] px-3 py-1.5 text-[11px] font-semibold text-white">
+                  <span className="rounded-[5px] bg-[var(--fig-blue)] px-3 py-1.5 text-[11px] font-semibold text-[var(--fig-blue-on-fill)]">
                     {isZh ? "确认升级" : "Confirm upgrade"}
                   </span>
                   <span
@@ -287,13 +287,13 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
                       style={{
                         left: `${pin.xPercent}%`,
                         top: `${pin.yPercent}%`,
-                        backgroundColor: pin.resolved ? "var(--fig-green)" : pin.color,
+                        backgroundColor: pin.resolved ? "var(--fig-green-fill)" : pin.color,
                         transform: isActive ? "translate(-50%, -50%) scale(1.16)" : "translate(-50%, -50%)",
                         boxShadow: isActive
                           ? "0 0 0 3px var(--fig-panel), 0 6px 14px rgba(0,0,0,0.45)"
                           : "0 4px 10px rgba(0,0,0,0.35)",
                       }}
-                      className="fig-pin-pop fig-snap absolute z-10 flex h-7 w-7 items-center justify-center rounded-t-full rounded-br-full rounded-bl-[4px] text-xs font-bold text-white"
+                      className="fig-pin-pop fig-snap absolute z-10 flex h-7 w-7 items-center justify-center rounded-t-full rounded-br-full rounded-bl-[4px] text-xs font-bold text-[var(--fig-on-color)]"
                       title={pin.targetName}
                     >
                       {pin.resolved ? <Check size={13} strokeWidth={2.5} /> : pin.number}
@@ -348,7 +348,7 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
                     >
                       <span
                         style={{ backgroundColor: pin.resolved ? "var(--fig-green)" : pin.color }}
-                        className="flex h-4 w-4 items-center justify-center rounded-full text-[9.5px] font-bold text-white"
+                        className="flex h-4 w-4 items-center justify-center rounded-full text-[9.5px] font-bold text-[var(--fig-on-color)]"
                       >
                         {pin.number}
                       </span>
@@ -398,7 +398,7 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
                       <div className="flex items-center gap-1.5">
                         <span
                           style={{ backgroundColor: m.color }}
-                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9.5px] font-bold text-white"
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9.5px] font-bold text-[var(--fig-on-color)]"
                         >
                           {m.initials}
                         </span>

@@ -1,6 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
-
 :root {
+  color-scheme: light;
+
   /* ==========================================================================
    * 1. Tatami Warm Neutral Gray Scale (Live-measured from notion.com)
    * ========================================================================== */
@@ -49,21 +49,21 @@
   --notion-brown-bg: #fcf8f5;
   --notion-brown-ink: #885d3d;
   --notion-red-bg: #fef3f1;
-  --notion-red-ink: #e32d14;
+  --notion-red-ink: #c4230e;
   --notion-orange-bg: #fff5ed;
-  --notion-orange-ink: #dd5b00;
+  --notion-orange-ink: #ad4500;
   --notion-yellow-bg: #fff5e0;
-  --notion-yellow-ink: #c78600;
+  --notion-yellow-ink: #8a5900;
   --notion-green-bg: #f0faf2;
   --notion-green-ink: #14832b;
   --notion-teal-bg: #f2fafa;
   --notion-teal-ink: #0a7b77;
   --notion-blue-bg: #f2f9ff;
-  --notion-blue-ink: #0075de;
+  --notion-blue-ink: #0065c2;
   --notion-purple-bg: #f8f5fc;
   --notion-purple-ink: #7237ae;
   --notion-pink-bg: #fff5fc;
-  --notion-pink-ink: #c04873;
+  --notion-pink-ink: #b03964;
 
   /* ==========================================================================
    * 3. Semantic Light Surface, Ink & Inline Code Tokens
@@ -80,7 +80,7 @@
   --notion-ink: #37352f;
   --notion-ink-strong: rgba(0, 0, 0, 0.95);
   --notion-ink-secondary: #615d59;
-  --notion-ink-muted: #78736f;
+  --notion-ink-muted: #6e6a66;
   --notion-ink-faint: #a39e98;
   --notion-code-bg: rgba(135, 131, 120, 0.14);
   --notion-code-ink: #c4412c;
@@ -166,6 +166,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   --notion-bg: #191919;
   --notion-bg-sidebar: #202020;
   --notion-bg-sidebar-app: #202020;
@@ -177,7 +179,7 @@
   --notion-ink: #e6e6e6;
   --notion-ink-strong: #ffffff;
   --notion-ink-secondary: #adaba7;
-  --notion-ink-muted: #8a8884;
+  --notion-ink-muted: #95938f;
   --notion-ink-faint: #666562;
   --notion-code-bg: rgba(255, 255, 255, 0.08);
   --notion-code-ink: #ff8b7c;

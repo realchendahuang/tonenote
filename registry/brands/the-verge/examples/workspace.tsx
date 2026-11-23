@@ -451,7 +451,7 @@ export default function VergeWorkspaceExample({
           style={{
             backgroundColor: "var(--vrg-yellow)",
             color: "var(--vrg-yellow-ink)",
-            borderColor: "#131313",
+            borderColor: "var(--vrg-block-border)",
             borderRadius: "var(--vrg-radius-md)",
           }}
           className="grid grid-cols-1 gap-5 border-2 p-5 lg:grid-cols-12 lg:items-center sm:p-6"
@@ -459,7 +459,10 @@ export default function VergeWorkspaceExample({
           <div className="min-w-0 space-y-2 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                style={{ backgroundColor: "#131313", color: "#ffea00" }}
+                style={{
+                  backgroundColor: "var(--vrg-spotlight-badge-bg)",
+                  color: "var(--vrg-spotlight-badge-fg)",
+                }}
                 className="vrg-mono inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-0.5 text-[11px] font-bold uppercase"
               >
                 <Sparkles size={11} strokeWidth={2.5} />
@@ -490,15 +493,15 @@ export default function VergeWorkspaceExample({
                   type="button"
                   onClick={() => setSelectedId(pick.id)}
                   style={{
-                    backgroundColor: "#131313",
-                    color: "#ffffff",
+                    backgroundColor: "var(--vrg-spotlight-card-bg)",
+                    color: "var(--vrg-spotlight-card-ink)",
                     borderColor:
-                      selectedId === pick.id ? "#3cffd0" : "rgba(255,255,255,0.22)",
+                      selectedId === pick.id ? "var(--vrg-mint)" : "var(--vrg-spotlight-card-border)",
                   }}
-                  className="flex min-w-0 cursor-pointer flex-col justify-between rounded-[4px] border-2 p-3 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5200ff]"
+                  className="flex min-w-0 cursor-pointer flex-col justify-between rounded-[4px] border-2 p-3 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-uv)]"
                 >
                   <span
-                    style={{ color: "#3cffd0" }}
+                    style={{ color: "var(--vrg-mint)" }}
                     className="vrg-mono truncate text-[10px] font-bold uppercase"
                   >
                     {isZh ? pick.guidePickZh : pick.guidePickEn}
@@ -507,8 +510,8 @@ export default function VergeWorkspaceExample({
                     {pick.name}
                   </span>
                   <div className="vrg-mono mt-2 flex items-baseline justify-between text-xs font-bold">
-                    <span style={{ color: "#ffea00" }}>{pick.score.toFixed(1)}</span>
-                    <span className="text-[10px] text-[#d4d4d8]">{pick.price}</span>
+                    <span style={{ color: "var(--vrg-yellow)" }}>{pick.score.toFixed(1)}</span>
+                    <span className="text-[10px] text-[var(--vrg-spotlight-card-muted)]">{pick.price}</span>
                   </div>
                 </button>
               ))}
@@ -659,7 +662,7 @@ export default function VergeWorkspaceExample({
                           style={{
                             backgroundColor: scoreBg,
                             color: scoreFg,
-                            borderColor: "#131313",
+                            borderColor: "var(--vrg-block-border)",
                           }}
                           className="vrg-display absolute top-2 right-2 rounded-[2px] border px-2 py-0.5 text-xl font-bold leading-none"
                         >

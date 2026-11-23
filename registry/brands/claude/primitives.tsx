@@ -307,7 +307,7 @@ export interface ClaudeButtonProps
    * Design Intent (Measured from claude.com):
    * - `primary` uses high-contrast ink/paper (#141413 light / #faf9f5 dark), weight 480/500.
    * - `stone` matches Anthropic's muted #e8e6dc secondary card CTAs with deepening hover ink.
-   * - `clay` uses WCAG-calibrated #c6613f (--claude-btn-clay-bg), reserved for active send actions.
+   * - `clay` uses WCAG-calibrated #b04e2d (--claude-btn-clay-bg), reserved for active send actions.
    * - `outline` matches claude.com 8px bordered header controls ("Contact sales").
    */
   variant?: "primary" | "secondary" | "stone" | "outline" | "clay" | "ghost";
@@ -824,7 +824,7 @@ export function ClaudeComposerShell({
                 backgroundColor: extendedThinking
                   ? "color-mix(in srgb, var(--claude-clay) 13%, transparent)"
                   : "transparent",
-                color: extendedThinking ? "var(--claude-clay)" : "var(--claude-ink-muted)",
+                color: extendedThinking ? "var(--claude-clay-ink)" : "var(--claude-ink-muted)",
                 borderColor: extendedThinking
                   ? "color-mix(in srgb, var(--claude-clay) 36%, transparent)"
                   : "var(--claude-border)",
@@ -956,8 +956,8 @@ export function ClaudeAnnouncementToast({
         >
           <span
             style={{
-              backgroundColor: "var(--claude-clay)",
-              color: "var(--claude-gray-050)",
+              backgroundColor: "var(--claude-btn-clay-bg)",
+              color: "var(--claude-btn-clay-fg)",
             }}
             className="flex h-8 w-8 items-center justify-center rounded-full"
           >
@@ -1409,7 +1409,7 @@ export function ClaudePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" }
               }
               detailLines={[
                 "read registry/brands/claude/tokens.css",
-                "check contrast --claude-btn-clay-bg (#c6613f) vs #ffffff -> 4.62:1 AA",
+                "check contrast --claude-btn-clay-bg (#b04e2d) vs #ffffff -> 5.28:1 AA",
               ]}
             />
           </div>
@@ -1547,7 +1547,7 @@ export function ClaudePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" }
                         borderColor: selected
                           ? "color-mix(in srgb, var(--claude-clay) 42%, var(--claude-border))"
                           : "var(--claude-border)",
-                        color: selected ? "var(--claude-clay)" : "var(--claude-ink-secondary)",
+                        color: selected ? "var(--claude-clay-ink)" : "var(--claude-ink-secondary)",
                       }}
                       className="claude-spring-press flex flex-col items-center justify-center gap-1.5 rounded-[10px] border px-2 py-3 text-center transition-colors hover:bg-[var(--claude-bg-subtle)] hover:text-[var(--claude-ink)]"
                     >
@@ -1742,7 +1742,7 @@ export function ClaudePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" }
                     </div>
                     <span
                       style={{
-                        color: track.accent ? "var(--claude-clay)" : "var(--claude-ink-muted)",
+                        color: track.accent ? "var(--claude-clay-ink)" : "var(--claude-ink-muted)",
                         fontFamily: "var(--claude-font-mono)",
                         fontVariantNumeric: "tabular-nums",
                       }}

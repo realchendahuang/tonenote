@@ -4,6 +4,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Newsprint Paper Substrate & Heavy Ink Frames (Light Mode) */
   --brt-bg: #fffdf5;
   --brt-surface: #ffffff;
@@ -59,6 +60,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Deep Comic Charcoal Substrate & Chalk Ink Frames (Dark Mode) */
   --brt-bg: #141413;
   --brt-surface: #1e1e1b;

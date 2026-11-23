@@ -35,15 +35,15 @@
   /* Ink Hierarchy */
   --fig-ink: #1e1e1e;
   --fig-ink-secondary: #4a4a4a;
-  --fig-ink-muted: #6e6e6e;
-  --fig-ink-tertiary: #737373;
+  --fig-ink-muted: #5c5c5c;
+  --fig-ink-tertiary: #616161;
 
-  /* Official Figma Plugin Variables (Light Mode) */
-  --fig-blue: #0d99ff; /* --figma-color-bg-brand (Light) */
-  --fig-blue-hover: #007be5;
+  /* Official Figma Plugin Variables (Light Mode · WCAG AA Calibrated Brand Blue) */
+  --fig-blue: #0070e0; /* WCAG AA 4.78:1 with #ffffff */
+  --fig-blue-hover: #005dc0;
   --fig-blue-fg: #0066cc;
-  --fig-blue-soft: rgba(13, 153, 255, 0.12);
-  --fig-blue-border: rgba(13, 153, 255, 0.44);
+  --fig-blue-soft: rgba(0, 112, 224, 0.12);
+  --fig-blue-border: rgba(0, 112, 224, 0.44);
   --fig-blue-on-fill: #ffffff;
 
   --fig-purple: #9747ff; /* --figma-color-bg-component (Light) */
@@ -54,7 +54,10 @@
   --fig-purple-on-fill: #ffffff;
 
   /* Dev Mode, Validation Error & Multiplayer Semantic Palette */
+  --fig-on-color: #ffffff;
   --fig-green: #0d8a4b;
+  --fig-green-fill: #0d8a4b;
+  --fig-green-on-fill: #ffffff;
   --fig-green-soft: rgba(15, 169, 88, 0.12);
   --fig-error: #e03e1a;
   --fig-error-fg: #c22e0e;
@@ -62,6 +65,15 @@
   --fig-coral: #e5481b;
   --fig-amber: #c27803;
   --fig-cyan: #0b8ec9;
+  --fig-pin-blue: #0070e0;
+  --fig-pin-purple: #7d30e0;
+  --fig-pin-green: #0b8246;
+  --fig-pin-coral: #c93b14;
+  --fig-pin-cyan: #0073a8;
+  --fig-card-badge-bg: rgba(255, 255, 255, 0.16);
+  --fig-card-meta-fg: rgba(255, 255, 255, 0.82);
+  --fig-dev-code-bg: rgba(0, 0, 0, 0.35);
+  --fig-dev-code-fg: #7ee7b7;
 
   /* UI3 Floating Panel Shadows (Light) */
   --fig-shadow-panel: 0 2px 10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
@@ -122,12 +134,12 @@
   --fig-ink-muted: #a6a6a6;
   --fig-ink-tertiary: #949494;
 
-  /* Official Figma Dark Mode Plugin Variables */
-  --fig-blue: #0c8ce9; /* --figma-color-bg-brand (Dark) */
-  --fig-blue-hover: #0d99ff;
+  /* Official Figma Dark Mode Plugin Variables (WCAG AA Calibrated Brand Blue) */
+  --fig-blue: #0072e5; /* WCAG AA 4.63:1 with #ffffff */
+  --fig-blue-hover: #0060c7;
   --fig-blue-fg: #7cc4fa;
-  --fig-blue-soft: rgba(12, 140, 233, 0.22);
-  --fig-blue-border: rgba(12, 140, 233, 0.6);
+  --fig-blue-soft: rgba(0, 114, 229, 0.22);
+  --fig-blue-border: rgba(0, 114, 229, 0.6);
   --fig-blue-on-fill: #ffffff;
 
   --fig-purple: #8a38f5; /* --figma-color-bg-component (Dark) */
@@ -137,7 +149,10 @@
   --fig-purple-border: rgba(138, 56, 245, 0.58);
   --fig-purple-on-fill: #ffffff;
 
+  --fig-on-color: #ffffff;
   --fig-green: #14ae5c;
+  --fig-green-fill: #0d8a4b;
+  --fig-green-on-fill: #ffffff;
   --fig-green-soft: rgba(20, 174, 92, 0.2);
   --fig-error: #f24822;
   --fig-error-fg: #ff9982;
@@ -145,6 +160,15 @@
   --fig-coral: #f24e1e;
   --fig-amber: #ffcd29;
   --fig-cyan: #1abcfe;
+  --fig-pin-blue: #0072e5;
+  --fig-pin-purple: #8a38f5;
+  --fig-pin-green: #0b8246;
+  --fig-pin-coral: #c93b14;
+  --fig-pin-cyan: #0073a8;
+  --fig-card-badge-bg: rgba(255, 255, 255, 0.16);
+  --fig-card-meta-fg: rgba(255, 255, 255, 0.82);
+  --fig-dev-code-bg: rgba(0, 0, 0, 0.35);
+  --fig-dev-code-fg: #7ee7b7;
 
   --fig-shadow-panel: 0 4px 16px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --fig-shadow-dock: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.1);

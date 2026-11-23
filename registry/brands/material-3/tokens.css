@@ -6,6 +6,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* ------------------------------------------------------------------------
    * 1. Baseline Indigo/Lavender HCT Tonal Palette (Light Mode · Seed #6750a4)
    * ------------------------------------------------------------------------ */
@@ -132,6 +133,7 @@
  * Dark Mode — Baseline Indigo/Lavender HCT Tonal Palette
  * ========================================================================== */
 .dark {
+  color-scheme: dark;
   --m3-primary: #d0bcff;
   --m3-on-primary: #381e72;
   --m3-primary-container: #4f378b;

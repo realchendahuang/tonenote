@@ -512,7 +512,7 @@ export default function PostHogWorkspaceExample({
                 <div
                   style={{
                     width: `${activeEvent.sec}%`,
-                    backgroundColor: "#f54e00",
+                    backgroundColor: "var(--phg-orange)",
                   }}
                   className="h-full transition-all duration-300"
                 />
@@ -578,18 +578,18 @@ export default function PostHogWorkspaceExample({
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ffd15c]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--phg-code-yellow)]">
                     <PostHogIcon icon={Terminal} size="xs" />
                     <span>{isZh ? "选中事件载荷检视器" : "Selected Event Payload"}</span>
                   </span>
                   <span
                     style={{ fontFamily: "var(--phg-font-mono)" }}
-                    className="phg-tabular text-[11px] text-[#a6aab8]"
+                    className="phg-tabular text-[11px] text-[var(--phg-code-muted)]"
                   >
                     #{activeEvent.id + 1} · {activeEvent.ts}
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-[#f3f4ef]">
+                <p className="text-xs leading-relaxed text-[var(--phg-code-ink)]">
                   {activeEvent.detail[locale]}
                 </p>
               </div>
@@ -600,12 +600,12 @@ export default function PostHogWorkspaceExample({
                   fontFamily: "var(--phg-font-mono)",
                   borderRadius: "var(--phg-radius-xs)",
                 }}
-                className="max-w-full overflow-x-auto p-3 text-[11px] leading-relaxed text-[#7ae68f]"
+                className="max-w-full overflow-x-auto p-3 text-[11px] leading-relaxed text-[var(--phg-code-green)]"
               >
                 <code>{activeEvent.payload}</code>
               </pre>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#a6aab8]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--phg-code-muted)]">
                 <span>{isZh ? "敏感输入字段已自动掩码" : "PII inputs auto-masked"}</span>
                 <span>rrweb · 60fps DOM</span>
               </div>

@@ -1,6 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@300;400;500;600&display=swap");
-
 :root {
+  color-scheme: light;
+
   /* ==========================================================================
    * 1. Exact 21-Step Warm Neutral Scale
    * Measured live from claude.com (--color-gray-*) & anthropic.com (--color-slate-*).
@@ -36,7 +36,8 @@
   --claude-clay: #d97757;
   --claude-clay-hover: #c6613f;
   --claude-clay-dark: #c46849;
-  --claude-clay-emphasized: #ba5b3c;
+  --claude-clay-emphasized: #b04e2d;
+  --claude-clay-ink: #b04e2d;
 
   --claude-oat: #e3dacc;
   --claude-cactus: #bcd1ca;
@@ -98,7 +99,7 @@
   --claude-border-subtle: var(--claude-gray-150);
   --claude-border-hairline: rgba(20, 20, 19, 0.09);
 
-  /* Button Semantics (High-Contrast Ink/Paper Primary + WCAG #c6613f Clay) */
+  /* Button Semantics (High-Contrast Ink/Paper Primary + WCAG AA #b04e2d Clay) */
   --claude-btn-primary-bg: var(--claude-gray-950);
   --claude-btn-primary-fg: var(--claude-gray-050);
   --claude-btn-primary-weight: 480;
@@ -112,7 +113,7 @@
   --claude-btn-tertiary-fg: var(--claude-gray-700);
   --claude-btn-tertiary-border: var(--claude-gray-200);
 
-  --claude-btn-clay-bg: var(--claude-clay-hover);
+  --claude-btn-clay-bg: var(--claude-clay-emphasized);
   --claude-btn-clay-fg: var(--claude-gray-000);
 
   /* Switch & Segmented Tab Track Semantics */
@@ -264,7 +265,10 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Warm Charcoal Product Register (claude.com #141413 marketing dark vs claude.ai #262624 app dark) */
+  --claude-clay-ink: #e48a6b;
   --claude-bg: var(--claude-gray-950);
   --cld-bg-app-dark: #262624;
   --claude-bg-band: var(--claude-gray-800);
@@ -314,7 +318,7 @@
   --claude-btn-tertiary-fg: var(--claude-gray-050);
   --claude-btn-tertiary-border: var(--claude-gray-750);
 
-  --claude-btn-clay-bg: var(--claude-clay-hover);
+  --claude-btn-clay-bg: var(--claude-clay-emphasized);
   --claude-btn-clay-fg: var(--claude-gray-000);
 
   --claude-switch-bg: var(--claude-gray-750);

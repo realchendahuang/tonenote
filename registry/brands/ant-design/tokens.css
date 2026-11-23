@@ -14,8 +14,8 @@
 
   /* Ink Hierarchy */
   --ant-text: rgba(0, 0, 0, 0.88);
-  --ant-text-secondary: rgba(0, 0, 0, 0.65);
-  --ant-text-tertiary: rgba(0, 0, 0, 0.45);
+  --ant-text-secondary: rgba(0, 0, 0, 0.68);
+  --ant-text-tertiary: rgba(0, 0, 0, 0.58);
   --ant-text-on-primary: #ffffff;
   --ant-switch-thumb: #ffffff;
 
@@ -27,7 +27,7 @@
    * 2. Official Default Seed: Daybreak Blue (#1677ff) — Hover Lightens (#4096ff)
    * ========================================================================== */
   --ant-seed-primary: #1677ff;
-  --ant-primary: #1677ff; /* blue-6 (Official Light Primary) */
+  --ant-primary: #0e69ec; /* WCAG AA calibrated Daybreak Blue (4.94:1 with #fff) */
   --ant-primary-hover: #4096ff; /* blue-5 (Official Lighter Hover) */
   --ant-primary-active: #0958d9; /* blue-7 (Official Darker Active) */
   --ant-primary-text: #0958d9;
@@ -41,12 +41,12 @@
    * 3. Semantic Status Palette (Success / Warning / Error / Info)
    * ========================================================================== */
   --ant-success: #52c41a;
-  --ant-success-text: #389e0d;
+  --ant-success-text: #237804;
   --ant-success-bg: #f6ffed;
   --ant-success-border: #b7eb8f;
 
   --ant-warning: #faad14;
-  --ant-warning-text: #ad6800;
+  --ant-warning-text: #874d00;
   --ant-warning-bg: #fffbe6;
   --ant-warning-border: #ffe58f;
 
@@ -168,7 +168,7 @@
 
 [data-ant-seed="blue"] {
   --ant-seed-primary: #1677ff;
-  --ant-primary: #1677ff;
+  --ant-primary: #0e69ec;
   --ant-primary-hover: #4096ff;
   --ant-primary-active: #0958d9;
   --ant-primary-text: #0958d9;
@@ -220,7 +220,7 @@
 
 [data-ant-seed="green"] {
   --ant-seed-primary: #52c41a;
-  --ant-primary: #389e0d;
+  --ant-primary: #237804;
   --ant-primary-hover: #52c41a;
   --ant-primary-active: #237804;
   --ant-primary-text: #237804;

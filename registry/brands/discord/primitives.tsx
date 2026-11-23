@@ -145,17 +145,17 @@ export function DiscordButton({
   const styleMap: Record<NonNullable<DiscordButtonProps["variant"]>, React.CSSProperties> = {
     blurple: {
       backgroundColor: "var(--dsc-blurple)",
-      color: "#ffffff",
+      color: "var(--dsc-on-color)",
       border: "1px solid transparent",
     },
     positive: {
       backgroundColor: "var(--dsc-green-btn)",
-      color: "#ffffff",
+      color: "var(--dsc-on-color)",
       border: "1px solid transparent",
     },
     danger: {
       backgroundColor: "var(--dsc-red)",
-      color: "#ffffff",
+      color: "var(--dsc-on-color)",
       border: "1px solid transparent",
     },
     secondary: {
@@ -164,9 +164,9 @@ export function DiscordButton({
       border: "1px solid transparent",
     },
     white: {
-      backgroundColor: "#ffffff",
-      color: "#121214",
-      border: "1px solid rgba(6,6,7,0.08)",
+      backgroundColor: "var(--dsc-btn-white-bg)",
+      color: "var(--dsc-btn-white-fg)",
+      border: "1px solid var(--dsc-btn-white-border)",
     },
     ghost: {
       backgroundColor: "transparent",
@@ -305,7 +305,7 @@ export function DiscordAvatar({
     <span className="relative inline-flex shrink-0">
       <span
         style={{ backgroundColor: accent }}
-        className={`inline-flex items-center justify-center rounded-full font-bold text-white select-none ${boxClass} ${
+        className={`inline-flex items-center justify-center rounded-full font-bold text-[var(--dsc-on-color)] select-none ${boxClass} ${
           speaking ? "dsc-speaking-ring" : ""
         }`}
       >
@@ -364,7 +364,7 @@ export function DiscordServerTile({
         onClick={onClick}
         style={{
           backgroundColor: active ? accent : "var(--dsc-bg-chat)",
-          color: active ? "#ffffff" : "var(--dsc-ink)",
+          color: active ? "var(--dsc-on-color)" : "var(--dsc-ink)",
         }}
         className="dsc-server-tile relative inline-flex h-11 w-11 items-center justify-center text-xs font-bold select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
       >
@@ -376,7 +376,7 @@ export function DiscordServerTile({
               borderColor: "var(--dsc-bg-rail)",
               fontFamily: "var(--dsc-font-mono)",
             }}
-            className="absolute -right-1 -bottom-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 px-1 text-[9.5px] font-bold text-white"
+            className="absolute -right-1 -bottom-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 px-1 text-[9.5px] font-bold text-[var(--dsc-on-color)]"
           >
             {badgeCount}
           </span>
@@ -437,14 +437,14 @@ export function DiscordSwitch({
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
       style={{
-        backgroundColor: checked ? "var(--dsc-green-btn)" : "#80848e",
+        backgroundColor: checked ? "var(--dsc-green-btn)" : "var(--dsc-switch-off-bg)",
       }}
       className="dsc-micro relative inline-flex h-6 w-10 shrink-0 items-center rounded-full p-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
     >
       <span
         style={{
-          backgroundColor: "#ffffff",
-          color: "#121214",
+          backgroundColor: "var(--dsc-switch-thumb-bg)",
+          color: "var(--dsc-switch-thumb-fg)",
           transform: checked ? "translateX(16px)" : "translateX(0px)",
           transition: "transform var(--dsc-dur-squircle) var(--dsc-ease-squircle)",
         }}
@@ -485,7 +485,7 @@ export function DiscordSegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             style={{
               backgroundColor: active ? "var(--dsc-blurple)" : "transparent",
-              color: active ? "#ffffff" : "var(--dsc-ink-muted)",
+              color: active ? "var(--dsc-on-color)" : "var(--dsc-ink-muted)",
             }}
             className="dsc-micro rounded-[6px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
           >

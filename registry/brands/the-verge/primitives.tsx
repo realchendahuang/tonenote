@@ -773,7 +773,7 @@ export function VrgEditorialPlate({
   return (
     <div
       style={{
-        backgroundColor: "#131313",
+        backgroundColor: "var(--vrg-plate-bg)",
         borderColor: "var(--vrg-border-strong)",
       }}
       className={`relative w-full overflow-hidden rounded-[2px] border ${className}`}

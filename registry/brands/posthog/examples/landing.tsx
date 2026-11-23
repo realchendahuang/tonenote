@@ -228,7 +228,7 @@ export default function PostHogLandingExample({
                   className="flex flex-wrap items-center justify-between gap-2 border px-3.5 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-2 text-xs">
-                    <span className="font-bold text-[#f9bd2b]">$</span>
+                    <span className="font-bold text-[var(--phg-code-yellow)]">$</span>
                     <code
                       style={{ fontFamily: "var(--phg-font-mono)" }}
                       className="truncate text-xs"
@@ -240,8 +240,8 @@ export default function PostHogLandingExample({
                     type="button"
                     onClick={handleCopyCli}
                     style={{
-                      backgroundColor: copiedCli ? "#2f9e44" : "#2c303e",
-                      color: "#ffffff",
+                      backgroundColor: copiedCli ? "var(--phg-code-btn-copied)" : "var(--phg-code-btn-bg)",
+                      color: "var(--phg-on-color)",
                       fontFamily: "var(--phg-font-mono)",
                     }}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[11px] font-bold"
@@ -387,9 +387,9 @@ export default function PostHogLandingExample({
                       className="space-y-1.5 p-3 text-[11px]"
                     >
                       <div>00:01.2  $pageview  /settings/billing</div>
-                      <div className="text-[#ffd15c]">00:05.8  click      button.upgrade-plan</div>
-                      <div className="text-[#ff8a8c]">00:06.1  POST /api/stripe 422 (Missing VAT)</div>
-                      <div className="text-[#7ae68f]">00:11.4  $autocapture input#vat-id (masked)</div>
+                      <div className="text-[var(--phg-code-yellow)]">00:05.8  click      button.upgrade-plan</div>
+                      <div className="text-[var(--phg-code-red)]">00:06.1  POST /api/stripe 422 (Missing VAT)</div>
+                      <div className="text-[var(--phg-code-green)]">00:11.4  $autocapture input#vat-id (masked)</div>
                     </div>
                   </div>
                 )}
@@ -486,7 +486,7 @@ export default function PostHogLandingExample({
                   </div>
                   <div
                     style={{ fontFamily: "var(--phg-font-display)", color: "var(--phg-ink-secondary)" }}
-                    className="phg-tabular mt-1 text-2xl font-extrabold line-through decoration-[#c93f00]/70"
+                    className="phg-tabular mt-1 text-2xl font-extrabold line-through decoration-[var(--phg-orange-ink)]/70"
                   >
                     ${legacyBundleCost}
                   </div>

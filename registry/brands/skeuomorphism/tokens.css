@@ -9,6 +9,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Craftsman Workbench / Linen Desk Backdrop */
   --skm-desk-bg: #dfd7c8;
   --skm-desk-bg-deep: #d0c6b3;
@@ -150,6 +151,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Dark Artisan Mastering Workbench */
   --skm-desk-bg: #171513;
   --skm-desk-bg-deep: #100f0d;

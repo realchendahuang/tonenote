@@ -5,6 +5,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Warm Cloud-Cream Canvas & Ceramic Surfaces */
   --cly-bg: #f6f3ff;
   --cly-bg-warm: #faf7f2;
@@ -127,6 +128,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Deep Plush Indigo-Slate Canvas with Velvet-Lit Dark Clay Blocks */
   --cly-bg: #1a1829;
   --cly-bg-warm: #201d33;

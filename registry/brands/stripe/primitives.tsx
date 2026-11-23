@@ -25,7 +25,7 @@ import {
 export function MeridianMark({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      <rect width="28" height="28" rx="7" fill="var(--str-accent)" />
+      <rect width="28" height="28" rx="7" fill="var(--str-accent-strong)" />
       <path
         d="M7 17.5L13.5 9.5L16.8 14L21 8.5"
         stroke="var(--str-on-color)"
@@ -122,7 +122,7 @@ export function StripeRailGlyph({
       return (
         <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
           <rect width="40" height="40" rx="10" fill="var(--str-accent-soft)" />
-          <rect x="8" y="13" width="24" height="15" rx="3.5" fill="var(--str-accent)" />
+          <rect x="8" y="13" width="24" height="15" rx="3.5" fill="var(--str-accent-strong)" />
           <path d="M8 18.5H32" stroke="var(--str-cyan)" strokeWidth="2.4" />
           <rect x="11.5" y="22.5" width="7" height="2.4" rx="1.2" fill="var(--str-on-color)" />
         </svg>

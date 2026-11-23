@@ -521,7 +521,7 @@ export function FigmaSelectionFrame({
           <span
             style={{
               backgroundColor: accent,
-              color: "#ffffff",
+              color: "var(--fig-on-color)",
               fontFamily: "var(--fig-font-mono)",
             }}
             className="rounded-[3px] px-1.5 py-0.5 text-[10px] font-medium leading-none tabular-nums"
@@ -582,7 +582,7 @@ export function FigmaToolDock({
             aria-label={`${locale === "zh" ? tool.zh : tool.en} (${tool.keycap})`}
             style={{
               backgroundColor: active ? "var(--fig-blue)" : "transparent",
-              color: active ? "#ffffff" : "var(--fig-ink-secondary)",
+              color: active ? "var(--fig-blue-on-fill)" : "var(--fig-ink-secondary)",
             }}
             className="fig-snap flex h-8 w-8 items-center justify-center rounded-[6px] hover:bg-[var(--fig-hover)] hover:text-[var(--fig-ink)]"
           >
@@ -603,8 +603,8 @@ export function FigmaToolDock({
             onClick={onToggleDevMode}
             title="Dev Mode (⇧D)"
             style={{
-              backgroundColor: devMode ? "var(--fig-green)" : "var(--fig-well)",
-              color: devMode ? "#ffffff" : "var(--fig-ink-secondary)",
+              backgroundColor: devMode ? "var(--fig-green-fill)" : "var(--fig-well)",
+              color: devMode ? "var(--fig-green-on-fill)" : "var(--fig-ink-secondary)",
             }}
             className="fig-snap inline-flex h-8 items-center gap-1.5 rounded-[6px] px-2.5 text-[11px] font-medium"
           >
@@ -643,13 +643,13 @@ export function FigmaMultiplayerCursor({
         <path
           d="M2.5 2L15 7.4L9.4 9.5L7.4 15L2.5 2Z"
           fill={color}
-          stroke="#ffffff"
+          stroke="var(--fig-on-color)"
           strokeWidth="1.25"
           strokeLinejoin="round"
         />
       </svg>
       <span
-        style={{ backgroundColor: color, color: "#ffffff" }}
+        style={{ backgroundColor: color, color: "var(--fig-on-color)" }}
         className="mt-3 -ml-1 rounded-[4px] px-1.5 py-0.5 text-[10px] font-semibold leading-none whitespace-nowrap shadow-sm"
       >
         {name}
@@ -913,7 +913,7 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                   {[
                     { name: "Canvas", hex: "#e5e5e5 / #1e1e1e", bg: "var(--fig-canvas)" },
                     { name: "Panel", hex: "#ffffff / #2c2c2c", bg: "var(--fig-panel-elevated)" },
-                    { name: "Brand Blue", hex: "#0d99ff / #0c8ce9", bg: "var(--fig-blue)" },
+                    { name: "Brand Blue", hex: "#0070e0 / #0072e5", bg: "var(--fig-blue)" },
                     { name: "Component", hex: "#9747ff / #8a38f5", bg: "var(--fig-purple)" },
                   ].map((sw) => (
                     <div
@@ -1343,7 +1343,7 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                   className="fig-pin-pop flex items-start gap-2"
                 >
                   <span
-                    style={{ backgroundColor: "var(--fig-blue)", color: "#ffffff" }}
+                    style={{ backgroundColor: "var(--fig-blue)", color: "var(--fig-blue-on-fill)" }}
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-t-full rounded-br-full rounded-bl-[4px] text-xs font-semibold shadow-md"
                   >
                     1

@@ -332,7 +332,7 @@ export default function DiscordWorkspace({ locale = "zh" }: { locale?: DiscordLo
                   onClick={() => setActiveServerId(srv.id)}
                   style={{
                     backgroundColor: active ? "var(--dsc-blurple)" : "var(--dsc-bg-chat)",
-                    color: active ? "#ffffff" : "var(--dsc-ink-secondary)",
+                    color: active ? "var(--dsc-on-color)" : "var(--dsc-ink-secondary)",
                   }}
                   className="dsc-micro rounded-[8px] px-2.5 py-1 text-xs font-bold"
                 >
@@ -395,7 +395,7 @@ export default function DiscordWorkspace({ locale = "zh" }: { locale?: DiscordLo
               aria-label={isZh ? "切换麦克风静音" : "Toggle microphone"}
               style={{
                 backgroundColor: micMuted ? "var(--dsc-red)" : "var(--dsc-bg-composer)",
-                color: micMuted ? "#ffffff" : "var(--dsc-ink)",
+                color: micMuted ? "var(--dsc-on-color)" : "var(--dsc-ink)",
               }}
               className="dsc-micro inline-flex h-7 w-7 items-center justify-center rounded-[6px]"
             >
@@ -407,7 +407,7 @@ export default function DiscordWorkspace({ locale = "zh" }: { locale?: DiscordLo
               aria-label={isZh ? "连接或断开语音" : "Connect or disconnect voice"}
               style={{
                 backgroundColor: voiceConnected ? "var(--dsc-red)" : "var(--dsc-green-btn)",
-                color: "#ffffff",
+                color: "var(--dsc-on-color)",
               }}
               className="dsc-micro inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-xs font-semibold"
             >
@@ -602,7 +602,7 @@ export default function DiscordWorkspace({ locale = "zh" }: { locale?: DiscordLo
                       backgroundColor: screenSharing
                         ? "var(--dsc-green-btn)"
                         : "var(--dsc-bg-composer)",
-                      color: screenSharing ? "#ffffff" : "var(--dsc-ink)",
+                      color: screenSharing ? "var(--dsc-on-color)" : "var(--dsc-ink)",
                     }}
                     className="dsc-micro inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[6px] py-1.5 text-[11.5px] font-semibold"
                   >
@@ -614,7 +614,7 @@ export default function DiscordWorkspace({ locale = "zh" }: { locale?: DiscordLo
                     onClick={() => setMicMuted((m) => !m)}
                     style={{
                       backgroundColor: micMuted ? "var(--dsc-red)" : "var(--dsc-bg-composer)",
-                      color: micMuted ? "#ffffff" : "var(--dsc-ink)",
+                      color: micMuted ? "var(--dsc-on-color)" : "var(--dsc-ink)",
                     }}
                     className="dsc-micro inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[6px] py-1.5 text-[11.5px] font-semibold"
                   >

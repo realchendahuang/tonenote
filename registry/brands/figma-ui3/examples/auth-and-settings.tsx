@@ -186,7 +186,7 @@ export default function FigmaAuthAndSettingsExample({ locale = "zh" }: { locale?
                           {row.kind === "color" ? (
                             <span
                               style={{ backgroundColor: row.darkVal }}
-                              className="h-3.5 w-3.5 shrink-0 rounded-[3px] border border-white/20"
+                              className="h-3.5 w-3.5 shrink-0 rounded-[3px] border border-[var(--fig-border-strong)]"
                             />
                           ) : null}
                           <input
@@ -203,7 +203,7 @@ export default function FigmaAuthAndSettingsExample({ locale = "zh" }: { locale?
                           {row.kind === "color" ? (
                             <span
                               style={{ backgroundColor: row.lightVal }}
-                              className="h-3.5 w-3.5 shrink-0 rounded-[3px] border border-black/15"
+                              className="h-3.5 w-3.5 shrink-0 rounded-[3px] border border-[var(--fig-border-strong)]"
                             />
                           ) : null}
                           <input

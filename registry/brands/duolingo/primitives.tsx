@@ -191,32 +191,32 @@ const DUO_BTN_STYLE: Record<DuoTone, React.CSSProperties> = {
   green: {
     backgroundColor: "var(--duo-green)",
     borderBottomColor: "var(--duo-green-lip)",
-    color: "#ffffff",
+    color: "var(--duo-on-green)",
   },
   blue: {
     backgroundColor: "var(--duo-blue)",
     borderBottomColor: "var(--duo-blue-lip)",
-    color: "#ffffff",
+    color: "var(--duo-on-blue)",
   },
   orange: {
     backgroundColor: "var(--duo-orange)",
     borderBottomColor: "var(--duo-orange-lip)",
-    color: "#ffffff",
+    color: "var(--duo-on-orange)",
   },
   yellow: {
     backgroundColor: "var(--duo-yellow)",
     borderBottomColor: "var(--duo-yellow-lip)",
-    color: "#4a3100",
+    color: "var(--duo-on-yellow)",
   },
   purple: {
     backgroundColor: "var(--duo-purple)",
     borderBottomColor: "var(--duo-purple-lip)",
-    color: "#ffffff",
+    color: "var(--duo-on-purple)",
   },
   red: {
-    backgroundColor: "var(--duo-red)",
+    backgroundColor: "var(--duo-red-fill)",
     borderBottomColor: "var(--duo-red-lip)",
-    color: "#ffffff",
+    color: "var(--duo-on-red)",
   },
   outline: {
     backgroundColor: "var(--duo-outline-bg)",
@@ -224,7 +224,7 @@ const DUO_BTN_STYLE: Record<DuoTone, React.CSSProperties> = {
     borderLeft: "2px solid var(--duo-outline-border)",
     borderRight: "2px solid var(--duo-outline-border)",
     borderBottomColor: "var(--duo-outline-lip)",
-    color: "var(--duo-blue)",
+    color: "var(--duo-blue-ink)",
   },
 };
 
@@ -565,14 +565,14 @@ export function DuolingoPrimitivesDemo({ locale = "zh" }: { locale?: Locale }) {
   ];
 
   const iconTiles = [
-    { icon: Flame, label: isZh ? "连胜" : "Streak", color: "var(--duo-orange)" },
-    { icon: Heart, label: isZh ? "生命" : "Lives", color: "var(--duo-red)" },
-    { icon: Gem, label: isZh ? "宝石" : "Gems", color: "var(--duo-blue)" },
+    { icon: Flame, label: isZh ? "连胜" : "Streak", color: "var(--duo-orange-ink)" },
+    { icon: Heart, label: isZh ? "生命" : "Lives", color: "var(--duo-red-ink)" },
+    { icon: Gem, label: isZh ? "宝石" : "Gems", color: "var(--duo-blue-ink)" },
     { icon: Trophy, label: isZh ? "联赛" : "League", color: "var(--duo-yellow-ink)" },
-    { icon: BookOpen, label: isZh ? "指南" : "Guide", color: "var(--duo-green)" },
-    { icon: Headphones, label: isZh ? "听力" : "Listen", color: "var(--duo-purple)" },
-    { icon: Volume2, label: isZh ? "朗读" : "Audio", color: "var(--duo-blue)" },
-    { icon: Shield, label: isZh ? "护盾" : "Shield", color: "var(--duo-green)" },
+    { icon: BookOpen, label: isZh ? "指南" : "Guide", color: "var(--duo-green-ink)" },
+    { icon: Headphones, label: isZh ? "听力" : "Listen", color: "var(--duo-purple-ink)" },
+    { icon: Volume2, label: isZh ? "朗读" : "Audio", color: "var(--duo-blue-ink)" },
+    { icon: Shield, label: isZh ? "护盾" : "Shield", color: "var(--duo-green-ink)" },
   ];
 
   const activeMeta = toneMeta[labTone];

@@ -5,6 +5,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Crisp Daylight Avionics Surfaces (High-Contrast Light Mode) */
   --hud-bg: #ebf0f5;
   --hud-bg-panel: #ffffff;
@@ -67,6 +68,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Deep Tactical Void Surfaces (Default Mode) */
   --hud-bg: #05090e;
   --hud-bg-panel: #0a121c;

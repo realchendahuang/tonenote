@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   /* ==========================================================================
    * 1. Shopify Polaris Calm Stone Admin Palette (Official Light Mode)
    *    Verified directly against @shopify/polaris-tokens (dist/css/styles.css)

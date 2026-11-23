@@ -132,21 +132,21 @@ export function PostHogButton({
     },
     orange: {
       backgroundColor: "var(--phg-orange-btn)",
-      color: "#ffffff",
+      color: "var(--phg-on-color)",
       border: "1px solid var(--phg-orange-lip)",
       boxShadow: "0 2px 0 var(--phg-orange-lip)",
     },
     danger: {
       backgroundColor: "var(--phg-red-btn)",
-      color: "#ffffff",
+      color: "var(--phg-on-color)",
       border: "1px solid var(--phg-red-lip)",
       boxShadow: "0 2px 0 var(--phg-red-lip)",
     },
     dark: {
-      backgroundColor: "#151515",
-      color: "#f3f4ef",
-      border: "1px solid #3a3e4d",
-      boxShadow: "0 2px 0 #090a0d",
+      backgroundColor: "var(--phg-btn-dark-bg)",
+      color: "var(--phg-btn-dark-fg)",
+      border: "1px solid var(--phg-btn-dark-border)",
+      boxShadow: "0 2px 0 var(--phg-btn-dark-lip)",
     },
     ghost: {
       backgroundColor: "transparent",
@@ -313,9 +313,9 @@ export function PostHogWindow({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {/* Playful OS Window Dots */}
           <div className="flex shrink-0 items-center gap-1.5 pb-2 pr-1" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#f54e00] ring-1 ring-black/15" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#f9bd2b] ring-1 ring-black/15" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#47c861] ring-1 ring-black/15" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--phg-orange)] ring-1 ring-[var(--phg-border)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--phg-yellow)] ring-1 ring-[var(--phg-border)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--phg-green)] ring-1 ring-[var(--phg-border)]" />
           </div>
 
           {tabs && tabs.length > 0 ? (
@@ -394,7 +394,7 @@ export function PostHogSwitch({
     >
       <span
         style={{
-          backgroundColor: checked ? "#151515" : "var(--phg-ink-muted)",
+          backgroundColor: checked ? "var(--phg-ink-on-yellow)" : "var(--phg-ink-muted)",
         }}
         className={`block h-4.5 w-4.5 rounded-[3px] transition-transform duration-150 ${
           checked ? "translate-x-5" : "translate-x-0"
@@ -430,25 +430,25 @@ export default function PostHogPrimitivesDemo({
       name: isZh ? "2px 物理下沉 · 90ms" : "2px Tactile Press · 90ms",
       curve: "cubic-bezier(0.2, 0, 0, 1)",
       ms: 90,
-      color: "#f9bd2b",
+      color: "var(--phg-yellow)",
     },
     {
       name: isZh ? "实测悬停变色 · 150ms" : "Live Hover Snap · 150ms",
       curve: "cubic-bezier(0.4, 0, 0.2, 1)",
       ms: 150,
-      color: "#f54e00",
+      color: "var(--phg-orange)",
     },
     {
       name: isZh ? "OS 标签切页 · 220ms" : "OS Tab Reveal · 220ms",
       curve: "cubic-bezier(0.2, 0, 0, 1)",
       ms: 220,
-      color: "#1d4aff",
+      color: "var(--phg-blue)",
     },
     {
       name: isZh ? "漏斗柱状更新 · 300ms" : "Funnel Bar Ease · 300ms",
       curve: "cubic-bezier(0.4, 0, 0.2, 1)",
       ms: 300,
-      color: "#47c861",
+      color: "var(--phg-green)",
     },
   ];
 

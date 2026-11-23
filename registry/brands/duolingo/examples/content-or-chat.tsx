@@ -450,7 +450,7 @@ export default function DuolingoQuizExample({
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span
-                    style={{ backgroundColor: "var(--duo-surface)", color: "var(--duo-green)" }}
+                    style={{ backgroundColor: "var(--duo-surface)", color: "var(--duo-green-ink)" }}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                   >
                     <DuoIcon icon={CheckCircle2} size="lg" />
@@ -481,7 +481,7 @@ export default function DuolingoQuizExample({
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span
-                    style={{ backgroundColor: "var(--duo-surface)", color: "var(--duo-red)" }}
+                    style={{ backgroundColor: "var(--duo-surface)", color: "var(--duo-red-ink)" }}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                   >
                     <DuoIcon icon={XCircle} size="lg" />

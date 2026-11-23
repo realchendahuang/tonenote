@@ -5,6 +5,8 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* 1. Chassis & Recessed Surfaces (Bead-blasted Warm Light Aluminum) */
   --ind-bg: #e9e7e2;
   --ind-bg-chassis: #e1ded7;
@@ -45,7 +47,8 @@
   /* 6. Functional Color Coding (Dieter Rams Principle — strictly functional) */
   --ind-orange: #ff4f00;
   --ind-orange-hover: #e54700;
-  --ind-orange-ink: #bf3900;
+  --ind-orange-ink: #a83200;
+  --ind-on-orange: #18191b;
   --ind-orange-tint: rgba(255, 79, 0, 0.11);
   --ind-orange-glow: rgba(255, 79, 0, 0.52);
 
@@ -122,6 +125,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Anodized Matte Gunmetal Chassis with Machined Chamfers */
   --ind-bg: #18191b;
   --ind-bg-chassis: #1e2023;
@@ -158,6 +163,7 @@
   --ind-orange: #ff550a;
   --ind-orange-hover: #ff6b29;
   --ind-orange-ink: #ff7c40;
+  --ind-on-orange: #18191b;
   --ind-orange-tint: rgba(255, 85, 10, 0.16);
   --ind-orange-glow: rgba(255, 85, 10, 0.65);
 
@@ -305,7 +311,7 @@
 
 .ind-keycap-orange {
   background-color: var(--ind-orange);
-  color: #ffffff;
+  color: var(--ind-on-orange);
   border: 1px solid rgba(155, 42, 0, 0.55);
   box-shadow: var(--ind-shadow-key-orange);
 }

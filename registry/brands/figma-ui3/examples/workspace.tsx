@@ -65,7 +65,7 @@ const INITIAL_NODES: CanvasNode[] = [
     h: 44,
     radius: 8,
     opacity: 100,
-    fill: "#0c8ce9",
+    fill: "#0070e0",
     gap: 8,
     visible: true,
     locked: false,
@@ -87,7 +87,7 @@ const INITIAL_NODES: CanvasNode[] = [
   },
 ];
 
-const SWATCH_PRESETS = ["#0c8ce9", "#8a38f5", "#14ae5c", "#f24e1e", "#2c2c2c", "#383838"];
+const SWATCH_PRESETS = ["#0070e0", "#8a38f5", "#0b8246", "#c93b14", "#2c2c2c", "#383838"];
 
 const COPY = {
   zh: {
@@ -334,25 +334,25 @@ export default function FigmaWorkspaceExample({ locale = "zh" }: { locale?: Figm
                           gap: `${node.gap}px`,
                           borderColor: "var(--fig-border-strong)",
                         }}
-                        className="flex flex-col border p-4 text-white shadow-md"
+                        className="flex flex-col border p-4 text-[var(--fig-on-color)] shadow-md"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold">{t.cardTitle}</span>
                           <span
                             style={{
                               fontFamily: "var(--fig-font-mono)",
-                              backgroundColor: "rgba(255, 255, 255, 0.15)",
+                              backgroundColor: "var(--fig-card-badge-bg)",
                             }}
                             className="rounded px-1.5 py-0.5 text-[10px]"
                           >
                             $15/mo
                           </span>
                         </div>
-                        <p className="text-[11px] text-white/75">{t.cardMeta}</p>
+                        <p className="text-[11px] text-[var(--fig-card-meta-fg)]">{t.cardMeta}</p>
                         {devMode ? (
                           <code
                             style={{ fontFamily: "var(--fig-font-mono)" }}
-                            className="rounded bg-black/35 px-2 py-1 text-[10px] text-[#7ee7b7]"
+                            className="rounded bg-[var(--fig-dev-code-bg)] px-2 py-1 text-[10px] text-[var(--fig-dev-code-fg)]"
                           >
                             radius: {node.radius}px; gap: {node.gap}px;
                           </code>
@@ -366,7 +366,7 @@ export default function FigmaWorkspaceExample({ locale = "zh" }: { locale?: Figm
                           opacity: node.opacity / 100,
                           gap: `${node.gap}px`,
                         }}
-                        className="flex h-11 w-full items-center justify-center px-4 text-xs font-semibold text-white shadow-sm"
+                        className="flex h-11 w-full items-center justify-center px-4 text-xs font-semibold text-[var(--fig-on-color)] shadow-sm"
                       >
                         <FigmaLayerGlyph kind="component" size={12} />
                         <span>{t.btnText}</span>
@@ -380,7 +380,7 @@ export default function FigmaWorkspaceExample({ locale = "zh" }: { locale?: Figm
                             opacity: node.opacity / 100,
                             gap: `${node.gap}px`,
                           }}
-                          className="inline-flex h-8 items-center px-3.5 text-[11px] font-semibold text-white"
+                          className="inline-flex h-8 items-center px-3.5 text-[11px] font-semibold text-[var(--fig-on-color)]"
                         >
                           <span>{t.badgeText}</span>
                         </div>

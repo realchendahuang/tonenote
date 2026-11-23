@@ -216,7 +216,7 @@ export default function StripeLandingExample({
                 className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[var(--str-accent)] text-white shadow-[var(--str-shadow-xs)]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[var(--str-accent-strong)] text-[var(--str-on-color)] shadow-[var(--str-shadow-xs)]">
                     <Sparkles size={15} />
                   </div>
                   <div>
@@ -277,7 +277,7 @@ export default function StripeLandingExample({
                     }}
                     className="str-panel-enter space-y-3 rounded-[10px] border p-4 text-center"
                   >
-                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--str-green)] text-white">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--str-green-fill)] text-[var(--str-on-green)]">
                       <Check size={20} strokeWidth={2.5} />
                     </div>
                     <div className="space-y-1">

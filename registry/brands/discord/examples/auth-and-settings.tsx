@@ -89,7 +89,7 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
           <div className="inline-flex items-center gap-2.5">
             <span
               style={{ backgroundColor: "var(--dsc-blurple)" }}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-white"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--dsc-on-color)]"
             >
               <DiscordPulseMark className="h-5 w-5" />
             </span>
@@ -139,8 +139,8 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
               {/* Profile Banner */}
               <div className="dsc-hero-aurora relative h-24 p-3">
                 <span
-                  style={{ backgroundColor: "rgba(0,0,0,0.42)" }}
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white"
+                  style={{ backgroundColor: "var(--dsc-banner-chip-bg)" }}
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[var(--dsc-on-color)]"
                 >
                   <DiscordIcon icon={Sparkles} size="xs" />
                   <span>{isZh ? "服务器助力者" : "Server Booster"}</span>
@@ -155,7 +155,7 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
                   >
                     <DiscordAvatar
                       initials="ME"
-                      accent="#5865f2"
+                      accent="var(--dsc-blurple)"
                       presence={presence}
                       speaking={micTestActive}
                       size="lg"
@@ -200,7 +200,7 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
                           onClick={() => setPresence(st)}
                           style={{
                             backgroundColor: active ? "var(--dsc-blurple)" : "var(--dsc-bg-chat)",
-                            color: active ? "#ffffff" : "var(--dsc-ink-secondary)",
+                            color: active ? "var(--dsc-on-color)" : "var(--dsc-ink-secondary)",
                           }}
                           className="dsc-micro rounded-[6px] px-2.5 py-1 text-xs font-semibold capitalize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
                         >
@@ -483,7 +483,7 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
                 {authStatus ? (
                   <div
                     style={{
-                      backgroundColor: "rgba(35, 165, 90, 0.14)",
+                      backgroundColor: "var(--dsc-green-soft)",
                       color: "var(--dsc-green-text)",
                     }}
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-[7px] px-3 py-2 text-xs font-semibold"
@@ -501,8 +501,8 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
               >
                 <div
                   style={{
-                    backgroundColor: "#f8f9fa",
-                    color: "#121214",
+                    backgroundColor: "var(--dsc-qr-bg)",
+                    color: "var(--dsc-qr-fg)",
                     borderColor: "var(--dsc-border-strong)",
                   }}
                   className="inline-flex h-36 w-36 items-center justify-center rounded-[12px] border p-3 shadow-sm"

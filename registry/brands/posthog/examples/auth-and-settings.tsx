@@ -272,7 +272,7 @@ export default function PostHogAuthAndSettingsExample({
                 <div
                   style={{
                     backgroundColor: "var(--phg-green-soft)",
-                    borderColor: "rgba(47, 158, 68, 0.35)",
+                    borderColor: "var(--phg-green-border)",
                     borderRadius: "var(--phg-radius-sm)",
                   }}
                   className="space-y-1.5 border p-4 text-xs"

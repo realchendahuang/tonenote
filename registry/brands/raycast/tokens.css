@@ -37,11 +37,11 @@
 
   /* Brand Coral-Crimson (#ff6363) + Dedicated WCAG AA Text & Solid Action Tokens */
   --ray-crimson: #ff6363;
-  --ray-crimson-text: #c82832;
-  --ray-crimson-deep: #b01f28;
-  --ray-crimson-solid: #c82832;
-  --ray-crimson-soft: rgba(200, 40, 50, 0.09);
-  --ray-crimson-border: rgba(200, 40, 50, 0.28);
+  --ray-crimson-text: #be202a;
+  --ray-crimson-deep: #a81c25;
+  --ray-crimson-solid: #be202a;
+  --ray-crimson-soft: rgba(190, 32, 42, 0.09);
+  --ray-crimson-border: rgba(190, 32, 42, 0.28);
 
   --ray-cta-bg: #14151a;
   --ray-cta-fg: #ffffff;

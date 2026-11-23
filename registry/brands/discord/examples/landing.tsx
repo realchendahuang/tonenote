@@ -112,9 +112,9 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
       className="dsc-root-type min-h-full overflow-x-clip"
     >
       {/* Authentic Discord Indigo-Blurple Aurora Hero */}
-      <section className="dsc-hero-aurora text-white">
+      <section className="dsc-hero-aurora text-[var(--dsc-hero-ink)]">
         <header className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="inline-flex items-center gap-2 text-sm font-extrabold tracking-tight text-white">
+          <div className="inline-flex items-center gap-2 text-sm font-extrabold tracking-tight text-[var(--dsc-hero-ink)]">
             <DiscordPulseMark className="h-6 w-6" />
             <span>{t.brand}</span>
           </div>
@@ -123,7 +123,7 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
             {t.nav.map((item) => (
               <span
                 key={item}
-                className="cursor-pointer text-[13.5px] font-semibold text-white/90 transition-opacity hover:opacity-100"
+                className="cursor-pointer text-[13.5px] font-semibold text-[var(--dsc-hero-ink-muted)] transition-opacity hover:opacity-100"
               >
                 {item}
               </span>
@@ -142,16 +142,16 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
 
         <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-16">
           <div className="min-w-0 space-y-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--dsc-hero-pill-bg)] px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-[var(--dsc-hero-ink)]">
               <DiscordIcon icon={Sparkles} size="xs" />
               <span>{t.eyebrow}</span>
             </span>
 
-            <h1 className="dsc-display-type text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl">
+            <h1 className="dsc-display-type text-3xl font-extrabold leading-[1.08] text-[var(--dsc-hero-ink)] sm:text-5xl">
               {t.headline}
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
+            <p className="max-w-xl text-sm leading-relaxed text-[var(--dsc-hero-ink-muted)] sm:text-base">
               {t.subhead}
             </p>
 
@@ -173,7 +173,7 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
               <DiscordButton
                 variant="blurple"
                 size="md"
-                style={{ border: "1px solid rgba(255,255,255,0.28)" }}
+                style={{ border: "1px solid var(--dsc-hero-btn-border)" }}
                 onClick={() => setPreviewTab((cur) => (cur === "chat" ? "voice" : "chat"))}
               >
                 <span>{t.ctaBrowser}</span>
@@ -187,7 +187,7 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
             style={{
               backgroundColor: "var(--dsc-bg-sidebar)",
               color: "var(--dsc-ink)",
-              borderColor: "rgba(255,255,255,0.16)",
+              borderColor: "var(--dsc-hero-border)",
               boxShadow: "0 24px 60px rgba(8, 10, 28, 0.45)",
             }}
             className="min-w-0 overflow-hidden rounded-[14px] border"
@@ -280,9 +280,9 @@ export default function DiscordLanding({ locale = "zh" }: { locale?: DiscordLoca
 
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { init: "KL", name: "Kael", color: "#5865f2", speak: joinedVoice },
-                      { init: "AR", name: "Aria", color: "#248046", speak: true },
-                      { init: "MS", name: "Milo", color: "#da373c", speak: false },
+                      { init: "KL", name: "Kael", color: "var(--dsc-blurple)", speak: joinedVoice },
+                      { init: "AR", name: "Aria", color: "var(--dsc-green-btn)", speak: true },
+                      { init: "MS", name: "Milo", color: "var(--dsc-red)", speak: false },
                     ].map((user) => (
                       <div
                         key={user.init}

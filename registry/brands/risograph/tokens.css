@@ -5,6 +5,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Uncoated Recycled Paper Substrate & Dark Soy Ink (Light Mode Default) */
   --rso-paper: #f7f3e8;
   --rso-surface: #fcf9f1;
@@ -56,6 +57,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Midnight Press Darkroom Proofing Substrate (Dark Mode) */
   --rso-paper: #14141c;
   --rso-surface: #1e1e2a;

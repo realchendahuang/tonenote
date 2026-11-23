@@ -5,6 +5,8 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* 1. Playful Minimalism Light Surfaces (Live-measured duolingo.com) */
   --duo-bg: #ffffff;
   --duo-bg-subtle: #f7f7f7;
@@ -18,7 +20,7 @@
   --duo-white: #ffffff;
   --duo-ink: #4b4b4b;
   --duo-ink-secondary: #5c5c5c;
-  --duo-ink-muted: #777777;
+  --duo-ink-muted: #666666;
   --duo-ink-disabled: #afafaf;
 
   /* 3. Iconic Animal-Named Gamification Palette (Face + 4px Darker Lip + Soft Banner) */
@@ -27,37 +29,44 @@
   --duo-green-lip: #58a700;
   --duo-green-highlight: #89e219;
   --duo-green-soft: #d7ffb8;
-  --duo-green-ink: #3b8200;
+  --duo-green-ink: #2f6b00;
+  --duo-on-green: #102600;
 
   --duo-blue: #1cb0f6;
   --duo-blue-hover: #2ec0ff;
   --duo-blue-lip: #1899d6;
   --duo-blue-soft: #ddf4ff;
-  --duo-blue-ink: #0f76ab;
+  --duo-blue-ink: #0a6494;
+  --duo-on-blue: #062333;
 
   --duo-orange: #ff9600;
   --duo-orange-hover: #ffa626;
   --duo-orange-lip: #cc7800;
   --duo-orange-soft: #fff0d6;
-  --duo-orange-ink: #b85d00;
+  --duo-orange-ink: #9a4b00;
+  --duo-on-orange: #2e1600;
 
   --duo-yellow: #ffc800;
   --duo-yellow-hover: #ffd333;
   --duo-yellow-lip: #d9a300;
   --duo-yellow-soft: #fff6cc;
   --duo-yellow-ink: #7a5200;
+  --duo-on-yellow: #3b2600;
 
   --duo-purple: #ce82ff;
   --duo-purple-hover: #d99bff;
   --duo-purple-lip: #a560d4;
   --duo-purple-soft: #f4e6ff;
   --duo-purple-ink: #7834a8;
+  --duo-on-purple: #260a38;
 
   --duo-red: #ff4b4b;
+  --duo-red-fill: #d42626;
   --duo-red-hover: #ff6262;
-  --duo-red-lip: #d93636;
+  --duo-red-lip: #a81c1c;
   --duo-red-soft: #ffdfe0;
   --duo-red-ink: #c42323;
+  --duo-on-red: #ffffff;
 
   /* Neutral 3D Outline Button & Tile Lip */
   --duo-outline-bg: #ffffff;
@@ -87,6 +96,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Authentic Duolingo Slate-Teal Dark Mode (#131f24 canvas / #202f36 surface) */
   --duo-bg: #131f24;
   --duo-bg-subtle: #19272e;
@@ -134,10 +145,12 @@
   --duo-purple-ink: #e2b5ff;
 
   --duo-red: #ff4b4b;
+  --duo-red-fill: #d42626;
   --duo-red-hover: #ff6969;
-  --duo-red-lip: #cc3131;
+  --duo-red-lip: #a81c1c;
   --duo-red-soft: #401c22;
   --duo-red-ink: #ff8a8a;
+  --duo-on-red: #ffffff;
 
   --duo-outline-bg: #202f36;
   --duo-outline-hover: #273942;

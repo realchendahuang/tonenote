@@ -1056,7 +1056,7 @@ export default function ArtDecoPrimitivesDemo({
                 { name: isZh ? "面板基底" : "Panel Surface", hex: "#141b1a", bg: "var(--dco-surface)", fg: "var(--dco-ink)" },
                 { name: isZh ? "香槟金" : "Champagne Gold", hex: "#d4af37", bg: "var(--dco-on-emerald-gold)", fg: "var(--dco-onyx)" },
                 { name: isZh ? "内凹岩面" : "Recessed Surface", hex: "#ebe2ce", bg: "var(--dco-surface-alt)", fg: "var(--dco-ink)" },
-                { name: isZh ? "结构金线" : "Structural Gold", hex: "#9a731c", bg: "var(--dco-gold)", fg: "var(--dco-on-gold)" },
+                { name: isZh ? "结构金线" : "Structural Gold", hex: "#a88022", bg: "var(--dco-gold)", fg: "var(--dco-on-gold)" },
               ].map((sw) => (
                 <div
                   key={sw.hex}

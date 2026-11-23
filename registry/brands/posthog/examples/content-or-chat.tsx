@@ -322,7 +322,7 @@ export default function PostHogContentOrChatExample({
                     <div
                       style={{
                         backgroundColor: "var(--phg-green-soft)",
-                        borderColor: "rgba(47, 158, 68, 0.35)",
+                        borderColor: "var(--phg-green-border)",
                         borderRadius: "var(--phg-radius-sm)",
                       }}
                       className="min-w-0 space-y-1.5 border p-3.5 text-xs"
@@ -339,7 +339,7 @@ export default function PostHogContentOrChatExample({
                     <div
                       style={{
                         backgroundColor: "var(--phg-orange-soft)",
-                        borderColor: "rgba(245, 78, 0, 0.35)",
+                        borderColor: "var(--phg-orange-border)",
                         borderRadius: "var(--phg-radius-sm)",
                       }}
                       className="min-w-0 space-y-1.5 border p-3.5 text-xs"

@@ -6,6 +6,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Gallery White Canvas & Soft Warm Neutral Surfaces (Official Light Mode) */
   --abb-white: #ffffff;
   --abb-bg: #ffffff;
@@ -83,6 +84,7 @@
  * surface tokens are a ToneNote extrapolation preserving contrast & warmth.
  * ========================================================================== */
 .dark {
+  color-scheme: dark;
   --abb-bg: #121212;
   --abb-surface: #1e1e1e;
   --abb-surface-soft: #262626;

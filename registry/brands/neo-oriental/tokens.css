@@ -5,6 +5,7 @@
  * ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* 1. Paper & Silk Architectural Surfaces (月白宣纸 / 素绢) */
   --zen-bg: #f4f1ea;
   --zen-bg-silk: #ece7dc;
@@ -68,6 +69,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Deep Inkstone & Night Slate Surfaces (玄墨 / 黛瓦) */
   --zen-bg: #131412;
   --zen-bg-silk: #1d1f1c;

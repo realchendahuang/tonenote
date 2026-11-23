@@ -148,7 +148,7 @@ export default function DuolingoLandingExample({
           <div className="flex min-w-0 items-center gap-2.5">
             <DuoSparkMark className="h-9 w-9 shrink-0" />
             <span
-              style={{ fontFamily: "var(--duo-font-display)", color: "var(--duo-green)" }}
+              style={{ fontFamily: "var(--duo-font-display)", color: "var(--duo-green-ink)" }}
               className="truncate text-xl font-bold tracking-[-0.02em]"
             >
               {t.brand}
@@ -363,7 +363,7 @@ export default function DuolingoLandingExample({
                   <span
                     style={{
                       backgroundColor: selected ? "var(--duo-blue)" : "var(--duo-bg-subtle)",
-                      color: selected ? "var(--duo-white)" : "var(--duo-ink-secondary)",
+                      color: selected ? "var(--duo-on-blue)" : "var(--duo-ink-secondary)",
                       fontFamily: "var(--duo-font-mono)",
                     }}
                     className="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold"
