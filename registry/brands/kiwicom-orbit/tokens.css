@@ -1,0 +1,272 @@
+/* ==========================================================================
+ * Kiwi.com Orbit (TN-BRAND-140) — Wayfare Transit Design Tokens
+ * Token-normalized study of kiwicom/orbit & @kiwicom/orbit-design-tokens (MIT):
+ * - Light (Default): Cloud Light #f5f7f9, Pure White #ffffff, Cloud Normal #e8edf1, Ink #252a31
+ * - Dark: Cohesive Midnight Terminal Slate #11161c / #19212a / #222d39 / #f1f5f8
+ * - Signature Kiwi Product Teal #00a58e accent + WCAG AA calibrated #007f6d (Light) / #2cd1ba (Dark)
+ * - Friendly 32px/40px/44px travel booking targets & crisp itinerary card elevation
+ * - Verified WCAG 2.1 AA (>= 4.5:1) across all text, badge, button & muted pairs
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Cloud & Card Surface Hierarchy (Light, Official Orbit) */
+  --orb-bg: #f5f7f9;
+  --orb-surface: #ffffff;
+  --orb-surface-elevated: #e8edf1;
+  --orb-surface-hover: #dce3ea;
+  --orb-surface-inset: #eef2f6;
+  --orb-surface-code: #eff3f6;
+
+  /* 2. Kiwi Product Teal & Travel Semantics (Light AA Calibrated) */
+  --orb-brand-teal: #00a58e;
+  --orb-primary: #007f6d;
+  --orb-primary-hover: #006b5c;
+  --orb-primary-soft: rgba(0, 165, 142, 0.13);
+  --orb-primary-ink: #006e5e;
+  --orb-ink-on-primary: #ffffff;
+
+  --orb-info: #0169bc;
+  --orb-info-hover: #00589e;
+  --orb-info-soft: rgba(1, 114, 203, 0.13);
+  --orb-info-ink: #015ca6;
+  --orb-ink-on-info: #ffffff;
+
+  --orb-success: #1e7c30;
+  --orb-success-hover: #186627;
+  --orb-success-soft: rgba(40, 161, 56, 0.13);
+  --orb-success-ink: #1b6e2a;
+  --orb-ink-on-success: #ffffff;
+
+  --orb-warning: #f29b1d;
+  --orb-warning-hover: #df860a;
+  --orb-warning-soft: rgba(242, 155, 29, 0.16);
+  --orb-warning-ink: #804900;
+  --orb-ink-on-warning: #1d2228;
+
+  --orb-danger: #c91c1c;
+  --orb-danger-hover: #ad1515;
+  --orb-danger-soft: rgba(210, 28, 28, 0.13);
+  --orb-danger-ink: #b01818;
+  --orb-ink-on-danger: #ffffff;
+
+  --orb-bundle: #5d3fd3;
+  --orb-bundle-soft: rgba(93, 63, 211, 0.13);
+  --orb-bundle-ink: #4c2fb8;
+
+  /* 3. Orbit Ink Hierarchy */
+  --orb-ink: #252a31;
+  --orb-ink-secondary: #455365;
+  --orb-ink-muted: #536378;
+
+  /* 4. Borders, Route Lines & Dividers */
+  --orb-border: #d6dee6;
+  --orb-border-strong: #bac7d5;
+  --orb-border-focus: #00a58e;
+  --orb-border-danger: rgba(201, 28, 28, 0.55);
+  --orb-divider: rgba(37, 42, 49, 0.1);
+
+  /* 5. Typography Stacks (Official Roboto + CJK Fallbacks) */
+  --orb-font-sans:
+    "Roboto", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --orb-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 6. Travel Control Touch Targets & Friendly Card Radii */
+  --orb-control-h-sm: 32px;
+  --orb-control-h: 40px;
+  --orb-control-h-lg: 44px;
+  --orb-radius-sm: 6px;
+  --orb-radius-md: 8px;
+  --orb-radius-lg: 12px;
+  --orb-radius-pill: 9999px;
+
+  /* 7. Itinerary Elevation & Focus Shadows */
+  --orb-shadow-card: 0 1px 4px rgba(37, 42, 49, 0.08), 0 0 1px rgba(37, 42, 49, 0.12);
+  --orb-shadow-elevated:
+    0 4px 12px rgba(37, 42, 49, 0.1), 0 12px 24px rgba(37, 42, 49, 0.06),
+    0 0 1px rgba(37, 42, 49, 0.12);
+  --orb-shadow-focus: 0 0 0 3px rgba(0, 165, 142, 0.34);
+  --orb-shadow-danger: 0 0 0 3px rgba(201, 28, 28, 0.24);
+
+  /* 8. Wayfinding Motion Scale */
+  --orb-dur-fast: 140ms;
+  --orb-dur-card: 200ms;
+  --orb-ease-orbit: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Cohesive Midnight Terminal Slate Hierarchy (Dark) */
+  --orb-bg: #11161c;
+  --orb-surface: #19212a;
+  --orb-surface-elevated: #222d39;
+  --orb-surface-hover: #2b3847;
+  --orb-surface-inset: #0d1217;
+  --orb-surface-code: #141b23;
+
+  /* Luminous Dark Product Teal & Travel Semantics (WCAG 2.1 AA) */
+  --orb-brand-teal: #00a58e;
+  --orb-primary: #2cd1ba;
+  --orb-primary-hover: #48dec9;
+  --orb-primary-soft: rgba(0, 165, 142, 0.18);
+  --orb-primary-ink: #5eead4;
+  --orb-ink-on-primary: #081f1c;
+
+  --orb-info: #0169bc;
+  --orb-info-hover: #0a78cf;
+  --orb-info-soft: rgba(45, 148, 232, 0.18);
+  --orb-info-ink: #80c5ff;
+  --orb-ink-on-info: #ffffff;
+
+  --orb-success: #1e7c30;
+  --orb-success-hover: #218434;
+  --orb-success-soft: rgba(62, 201, 88, 0.18);
+  --orb-success-ink: #7ee391;
+  --orb-ink-on-success: #ffffff;
+
+  --orb-warning: #f29b1d;
+  --orb-warning-hover: #ffa933;
+  --orb-warning-soft: rgba(242, 155, 29, 0.18);
+  --orb-warning-ink: #ffc566;
+  --orb-ink-on-warning: #11161c;
+
+  --orb-danger: #c91c1c;
+  --orb-danger-hover: #d92626;
+  --orb-danger-soft: rgba(232, 84, 84, 0.18);
+  --orb-danger-ink: #ffa1a1;
+  --orb-ink-on-danger: #ffffff;
+
+  --orb-bundle: #9c82f7;
+  --orb-bundle-soft: rgba(156, 130, 247, 0.2);
+  --orb-bundle-ink: #cfc2ff;
+
+  /* Crisp Night-Cabin Ink Hierarchy */
+  --orb-ink: #f1f5f8;
+  --orb-ink-secondary: #c4d0dc;
+  --orb-ink-muted: #98aabf;
+
+  --orb-border: #2c3947;
+  --orb-border-strong: #3e4f63;
+  --orb-border-focus: #48dec9;
+  --orb-border-danger: rgba(255, 161, 161, 0.55);
+  --orb-divider: rgba(241, 245, 248, 0.1);
+
+  --orb-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --orb-shadow-elevated:
+    0 8px 20px rgba(0, 0, 0, 0.48), 0 16px 32px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  --orb-shadow-focus: 0 0 0 3px rgba(72, 222, 201, 0.38);
+  --orb-shadow-danger: 0 0 0 3px rgba(255, 161, 161, 0.3);
+}
+
+/* ==========================================================================
+ * 9. Travel Utilities, Focus Rings, Input Shells & Motion Primitives
+ * ========================================================================== */
+.orb-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.orb-btn-motion {
+  transition:
+    background-color var(--orb-dur-fast) var(--orb-ease-orbit),
+    border-color var(--orb-dur-fast) var(--orb-ease-orbit),
+    color var(--orb-dur-fast) var(--orb-ease-orbit),
+    box-shadow var(--orb-dur-fast) var(--orb-ease-orbit);
+}
+
+.orb-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--orb-border-focus);
+  box-shadow: var(--orb-shadow-focus);
+}
+
+.orb-input-shell {
+  transition:
+    border-color var(--orb-dur-fast) var(--orb-ease-orbit),
+    box-shadow var(--orb-dur-fast) var(--orb-ease-orbit),
+    background-color var(--orb-dur-fast) var(--orb-ease-orbit);
+}
+
+.orb-input-shell:focus-within,
+.orb-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--orb-border-focus);
+  box-shadow: var(--orb-shadow-focus);
+}
+
+.orb-input-error {
+  border-color: var(--orb-danger) !important;
+  box-shadow: var(--orb-shadow-danger);
+}
+
+@keyframes orb-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.orb-card-in {
+  animation: orb-card-in var(--orb-dur-card) var(--orb-ease-orbit) both;
+}
+
+@keyframes orb-pulse-fare {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.orb-pulse-fare {
+  animation: orb-pulse-fare 1.7s ease-in-out infinite;
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orb-spinner {
+  animation: orb-spin 0.72s linear infinite;
+}
+
+@keyframes orb-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.orb-skeleton {
+  background-color: var(--orb-surface-elevated);
+  animation: orb-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-btn-motion,
+  .orb-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .orb-card-in,
+  .orb-pulse-fare,
+  .orb-spinner,
+  .orb-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
