@@ -24,6 +24,9 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "dracula-vampire",
     "charm-glam-tui",
     "monokai-classic",
+    "amiga-workbench-13",
+    "nextstep-cube-ui",
+    "one-dark-atom",
   ],
   "gaming-scifi": [
     "pixel-arcade",
@@ -40,6 +43,9 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "synthwave-outrun",
     "cyber-wireframe-vector",
     "cyber-bioluminescent",
+    "pipboy-phosphor-crt",
+    "mecha-cockpit-anime",
+    "holographic-iridescent",
   ],
   "print-editorial": [
     "swiss-international",
@@ -54,6 +60,10 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "constructivist-agitprop",
     "topographic-cartography",
     "cathedral-illuminated",
+    "letterpress-woodtype",
+    "maritime-nautical-chart",
+    "vintage-passport-stamp",
+    "astronomical-star-atlas",
   ],
   "tactile-optical": [
     "neumorphism",
@@ -68,6 +78,10 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "win7-aero-glass",
     "beton-brut-architecture",
     "spatial-vision-glass",
+    "frosted-acrylic-fluent",
+    "porcelain-celadon-glaze",
+    "brushed-titanium-watch",
+    "stained-glass-tiffany",
   ],
   "art-pop": [
     "bauhaus",
@@ -83,6 +97,10 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "midcentury-atomic",
     "pop-art-benday",
     "kinetic-swiss-poster",
+    "op-art-vasarely",
+    "psychedelic-60s-poster",
+    "soviet-space-mosaic",
+    "ukiyo-woodblock-poster",
   ],
   "calm-organic": [
     "biophilic",
@@ -98,6 +116,10 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "terracotta-mediterranean",
     "botanical-herbarium",
     "japanese-kissa-vinyl",
+    "scandinavian-hygge",
+    "kyoto-matcha-tea",
+    "desert-adobe-santa-fe",
+    "ayurveda-indigo-dye",
   ],
 };
 
@@ -420,6 +442,75 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     a: "gov-singapore",
     b: "gov-uk",
     label: { zh: "新加坡 SGDS 政务 vs 英国 GOV.UK", en: "Singapore SGDS vs GOV.UK" },
+  },
+  {
+    a: "datadog-ops",
+    b: "grafana",
+    label: { zh: "Datadog 紫韵监控 vs Grafana 暗夜大盘", en: "Datadog Ops vs Grafana Telemetry" },
+  },
+  {
+    a: "miro-whiteboard",
+    b: "notion",
+    label: { zh: "Miro 无限画布 vs Notion 暖石文档", en: "Miro Whiteboard vs Notion Workspace" },
+  },
+  {
+    a: "monocle-magazine",
+    b: "economist-print",
+    label: { zh: "Monocle 全球画报 vs 经济学人红栏", en: "Monocle Dispatch vs Economist Print" },
+  },
+  {
+    a: "audi-ui",
+    b: "porsche",
+    label: { zh: "奥迪精进座舱 vs 保时捷精密仪表", en: "Audi Progressive UI vs Porsche Precision" },
+  },
+  {
+    a: "dyson-engineering",
+    b: "teenage-engineering",
+    label: {
+      zh: "Dyson 精密气动 vs TE 合成器工业",
+      en: "Dyson Engineering vs Teenage Engineering",
+    },
+  },
+  {
+    a: "riot-valorant",
+    b: "cyberpunk-2077",
+    label: {
+      zh: "VALORANT 战术电竞 vs 赛博朋克切角",
+      en: "VALORANT Tactical HUD vs Cyberpunk 2077",
+    },
+  },
+  {
+    a: "prime-vue",
+    b: "vuetify-studio",
+    label: {
+      zh: "PrimeVue Aura 主题 vs Vuetify 3 蓝图",
+      en: "PrimeVue Aura vs Vuetify 3 Blueprint",
+    },
+  },
+  {
+    a: "kyoto-matcha-tea",
+    b: "scandinavian-hygge",
+    label: { zh: "京都宇治茶室 vs 北欧炉火织物", en: "Kyoto Matcha Tea vs Scandinavian Hygge" },
+  },
+  {
+    a: "porcelain-celadon-glaze",
+    b: "brushed-titanium-watch",
+    label: { zh: "景德青瓷冰裂釉 vs 拉丝钛金腕表", en: "Celadon Porcelain vs Brushed Titanium" },
+  },
+  {
+    a: "astronomical-star-atlas",
+    b: "maritime-nautical-chart",
+    label: { zh: "古典天体星图志 vs 海军水文航海图", en: "Astronomical Atlas vs Nautical Chart" },
+  },
+  {
+    a: "ukiyo-woodblock-poster",
+    b: "op-art-vasarely",
+    label: { zh: "浮世锦绘木刻 vs 欧普光动几何", en: "Ukiyo Woodblock vs Op Art Vasarely" },
+  },
+  {
+    a: "holographic-iridescent",
+    b: "amiga-workbench-13",
+    label: { zh: "全息薄膜虹彩 vs 阿米加工作台 1.3", en: "Holographic Iridescent vs Amiga 1.3" },
   },
 ];
 
