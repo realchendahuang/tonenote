@@ -20,10 +20,8 @@ import {
   PrimerKbd,
   PrimerLabel,
   PrimerStatePill,
-  PrimerThemeSwitcher,
   PrimerThemeWrapper,
   type PrimerPullStatus,
-  type PrimerSubTheme,
 } from "../primitives";
 
 type MergeStrategy = "merge" | "squash" | "rebase";
@@ -34,7 +32,6 @@ export default function GitHubPrimerLanding({
   locale?: "zh" | "en";
 }) {
   const isZh = locale === "zh";
-  const [subTheme, setSubTheme] = React.useState<PrimerSubTheme>("auto");
   const [prStatus, setPrStatus] = React.useState<PrimerPullStatus>("open");
   const [strategy, setStrategy] = React.useState<MergeStrategy>("squash");
   const [branchDeleted, setBranchDeleted] = React.useState(false);
@@ -71,27 +68,27 @@ export default function GitHubPrimerLanding({
       icon: Code2,
       title: isZh ? "Unified / Split 双模 Diff 引擎" : "Unified & Split Code Diff Engine",
       desc: isZh
-        ? "精准的绿 + / 红 - 行号槽、词级变更底色与行内评审线程，让千行重构一目了然。"
-        : "Precision green + / red − gutters, inline word diffs, and resolvable review threads.",
+        ? "精准的增删行号槽、词级变更高亮与行内评审线程，让千行重构一目了然。"
+        : "Precision addition/deletion gutters, inline word diffs, and resolvable review threads.",
     },
     {
       icon: ShieldCheck,
-      title: isZh ? "三档暗色与无障碍高对比" : "Tri-Mode Dark & High Contrast",
+      title: isZh ? "自动合并队列与并行 CI 门禁" : "Merge Queues & Parallel CI Gates",
       desc: isZh
-        ? "原生覆盖 Dark Default (#0d1117)、Dark Dimmed (#22272e) 与 WCAG AAA 高对比 (#0a0c10)。"
-        : "Built-in Dark Default (#0d1117), Dark Dimmed (#22272e), and Dark High Contrast (#0a0c10).",
+        ? "自动在临时分支验证最新主干合并结果，在高并发团队协作下始终保持 main 可部署。"
+        : "Validates commits against latest main in isolated batches so production stays continuously green.",
     },
     {
       icon: Lock,
       title: isZh ? "分支保护与签名提交校验" : "Branch Protection & Signed Commits",
       desc: isZh
-        ? "强制 CI 检查通过、Merge Queue 串行合入与 SSH/GPG 密钥指纹全链路可追溯。"
-        : "Enforced CI gates, automated Merge Queue serialization, and verified SSH/GPG signatures.",
+        ? "强制代码所有者评审、规则集保护与 SSH/GPG 密钥指纹全链路可追溯。"
+        : "Enforced code-owner approvals, ruleset guardrails, and verified SSH/GPG signatures.",
     },
   ];
 
   return (
-    <PrimerThemeWrapper theme={subTheme}>
+    <PrimerThemeWrapper>
       {/* Top Global Header */}
       <header
         style={{
@@ -107,16 +104,20 @@ export default function GitHubPrimerLanding({
               <span className="text-sm font-semibold text-[var(--prm-fg-strong)]">
                 ForgeHub
               </span>
-              <PrimerLabel tone="neutral">Primer v9</PrimerLabel>
+              <PrimerLabel tone="neutral">v2.4</PrimerLabel>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <PrimerThemeSwitcher
-              value={subTheme}
-              onChange={setSubTheme}
-              locale={locale}
-            />
+            <PrimerButton variant="invisible" size="sm">
+              {isZh ? "开源生态" : "Open Source"}
+            </PrimerButton>
+            <PrimerButton variant="invisible" size="sm">
+              {isZh ? "安全中心" : "Security"}
+            </PrimerButton>
+            <PrimerButton variant="default" size="sm">
+              {isZh ? "查看文档" : "Docs"}
+            </PrimerButton>
           </div>
         </div>
       </header>
@@ -128,13 +129,13 @@ export default function GitHubPrimerLanding({
           <div className="min-w-0 space-y-5 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2">
               <PrimerLabel tone="green">
-                {isZh ? "开源代码协作标准" : "Global Engineering Standard"}
+                {isZh ? "分布式代码协作平台" : "Distributed Code Platform"}
               </PrimerLabel>
               <span
                 style={{ fontFamily: "var(--prm-font-mono)" }}
                 className="text-xs text-[var(--prm-fg-muted)]"
               >
-                6px · 120ms · 2px focus
+                foundry-org/edge-runtime
               </span>
             </div>
 
@@ -143,14 +144,14 @@ export default function GitHubPrimerLanding({
               className="text-3xl leading-[1.15] font-bold tracking-[-0.025em] text-[var(--prm-fg-strong)] sm:text-4xl"
             >
               {isZh
-                ? "为代码评审、分支治理与安全发布而生的工程界面系统"
+                ? "为代码评审、分支治理与安全发布而生的工程协作平台"
                 : "Where code review, merge queues, and engineering craft converge."}
             </h1>
 
             <p className="text-[14.5px] leading-relaxed text-[var(--prm-fg-muted)]">
               {isZh
-                ? "在右侧直接体验真实 Pull Request Merge Box：切换合并策略并点击「合并拉取请求」，见证状态胶囊从 Action Green 切换为 Merged Purple。"
-                : "Test the live Pull Request Merge Box on the right: pick a merge strategy and merge #1429 to watch the state pill transition from Action Green to Merged Purple."}
+                ? "在右侧直接体验 Pull Request 合并流：选择合并策略并合入 #1429，自动完成状态流转、提交写入与源分支清理。"
+                : "Test the live Pull Request merge workflow on the right: choose a merge strategy and land #1429 cleanly onto main."}
             </p>
 
             {/* Clone Command Snippet */}
@@ -234,8 +235,8 @@ export default function GitHubPrimerLanding({
 
                 <h2 className="text-[15px] font-semibold text-[var(--prm-fg-strong)]">
                   {isZh
-                    ? "feat(diff): 支持零拷贝流式 Diff Hunk 分词与高对比边框"
-                    : "feat(diff): stream zero-copy diff hunk tokenizer & HC gutters"}
+                    ? "feat(diff): 支持零拷贝流式 Diff Hunk 分词与多字节 UTF-8 对齐"
+                    : "feat(diff): stream zero-copy diff hunk tokenizer & UTF-8 boundary alignment"}
                 </h2>
 
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--prm-fg-muted)]">
@@ -448,7 +449,7 @@ export default function GitHubPrimerLanding({
             <span>foundry-org/edge-runtime · MIT License</span>
           </div>
           <span style={{ fontFamily: "var(--prm-font-mono)" }}>
-            Primer Token Parity · 0px Overflow
+            v2.4.0 · All Systems Operational
           </span>
         </footer>
       </main>

@@ -13,18 +13,23 @@
   "category": "os-spatial-glass",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "sourceSurface": "design-system",
   "signatureTraits": {
     "zh": [
-      "五级 HCT 色调表面阶梯（Lowest / Low / Default / High / Highest）：用柔和色调差替代厚重阴影，并支持 4 组动态种子色实时派生全界面容器",
+      "五级 HCT 色调表面阶梯（Lowest / Low / Default / High / Highest）与官方三级对比度（Standard / Medium / High）：用柔和色调差替代厚重阴影，并支持 4 组动态种子色实时派生全界面容器",
       "M3 Expressive 有机几何与活体形变：胶囊、超椭圆、四叶草、八瓣饼干与十二瓣花朵 SVG 容器，交互按压即触发圆角与轮廓弹性形变",
-      "真实阻尼弹簧物理引擎：基于阻尼比与刚度求解的 CSS linear() 弹簧，严格区分可过冲的 Spatial 空间弹簧与零过冲的 Effects 效果弹簧",
-      "原生 Expressive 组件语法：带旋转展开的分裂按钮（Split Button）、悬浮胶囊工具栏（Floating Toolbar）、可绽放 FAB 菜单与 52×32 变径开关"
+      "真实阻尼弹簧物理引擎：对齐 m3.material.io 官方 350ms Fast Spatial 规格，严格区分可过冲的 Spatial 空间弹簧与零过冲的 Effects 效果弹簧",
+      "原生 Google Sans Flex 可变字体与 Expressive 组件语法：带旋转展开的分裂按钮（Split Button）、悬浮胶囊工具栏（Floating Toolbar）、可绽放 FAB 菜单与 52×32 变径开关"
     ],
     "en": [
-      "5-tier HCT Tonal Surface Elevation (Lowest to Highest): layered tonal contrast replaces heavy shadows, powered by a live 4-seed Dynamic Color engine",
+      "5-tier HCT Tonal Surface Elevation (Lowest to Highest) & official Contrast Levels (Standard / Medium / High): layered tonal contrast replaces heavy shadows, powered by a live 4-seed Dynamic Color engine",
       "M3 Expressive organic geometry & live shape morphing: pill, squircle, 4-leaf clover, 8-scallop cookie, and 12-petal flower containers with corner morphing on press",
-      "Physics-solved spring motion: mathematically derived CSS linear() springs separating bouncy Expressive Spatial tokens from critically damped zero-overshoot Effects tokens",
-      "Authentic Expressive component craft: Split Buttons, Floating Pill Toolbars, blooming FAB Menus, Navigation Rail active pills, and 52×32 growing-thumb switches"
+      "Physics-solved spring motion aligned to m3.material.io 350ms Fast Spatial specs: mathematically derived CSS linear() springs separating bouncy Expressive Spatial tokens from critically damped zero-overshoot Effects tokens",
+      "Official open-source Google Sans Flex variable typography paired with authentic Expressive components: Split Buttons, Floating Pill Toolbars, blooming FAB Menus, Navigation Rail active pills, and 52×32 growing-thumb switches"
     ]
   },
   "swatches": [
@@ -36,7 +41,7 @@
     { "label": "Dark Surface", "hex": "#141218" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated to Material Symbols Rounded optical weight & proportions)",
@@ -52,9 +57,9 @@
       "zh": "富有弹性的空间弹簧 · 零过冲色彩过渡 · 交互驱动形变",
       "en": "Playful Spatial springs, zero-overshoot Effects transitions, and gesture-responsive morphs"
     },
-    "primaryCurve": "linear() Expressive Fast Spatial (ζ=0.6, k=800 · 380ms) + m3.material.io web curve cubic-bezier(0.42, 1.67, 0.21, 0.90)",
-    "springPhysics": "Damped harmonic oscillator CSS linear() tokens: Expressive Spatial (ζ=0.6 k=800 fast / ζ=0.8 k=380 default) vs Standard Spatial (ζ=0.9 k=1400) vs Effects (ζ=1.0 k=3800, 0% overshoot)",
-    "durationScale": "150ms effects-fast · 200ms effects-default · 320ms standard-spatial · 380ms expressive-fast · 500ms expressive-default",
+    "primaryCurve": "linear() Expressive Fast Spatial (ζ=0.6, k=800 · 350ms) + m3.material.io web curve cubic-bezier(0.42, 1.67, 0.21, 0.90)",
+    "springPhysics": "Damped harmonic oscillator CSS linear() tokens: Expressive Spatial (ζ=0.6 k=800 fast · 350ms / ζ=0.8 k=380 default · 500ms) vs Standard Spatial (ζ=0.9 k=1400 · 350ms) vs Effects (ζ=1.0 k=3800 · 150ms, 0% overshoot)",
+    "durationScale": "150ms effects-fast · 200ms effects-default · 350ms standard-spatial · 350ms expressive-fast · 500ms expressive-default · 650ms expressive-slow",
     "restraintRule": "Reserve bouncy Expressive Spatial springs (ζ=0.6–0.8) strictly for physical motion (shape morphs, FAB menus, rail pills, floating toolbars); keep color and opacity transitions strictly on zero-overshoot Effects springs."
   },
   "attribution": {
@@ -65,17 +70,17 @@
       "https://m3.material.io/styles/motion/overview/specs",
       "https://m3.material.io/styles/shape/overview-principles"
     ],
-    "disclaimer": "Unofficial clean-room open-source design study grounded in live inspection of m3.material.io and Material 3 Expressive specifications (HCT tonal surface containers, spring physics specs, and organic shape system). Uses open-source fonts (Plus Jakarta Sans, Roboto Flex, Noto Sans SC, JetBrains Mono) and clean-room geometric marks with zero proprietary Google brand logos or copyrighted assets.",
+    "disclaimer": "Unofficial clean-room open-source design study grounded in live inspection of m3.material.io and Material 3 Expressive specifications (HCT tonal surface containers, Standard/Medium/High Contrast Levels, Tone 30 vibrant container ink, 350ms spring physics specs, and organic shape system). Uses official open-source Google fonts (Google Sans Flex, Roboto Flex, Noto Sans SC) plus JetBrains Mono and clean-room geometric marks with zero proprietary Google brand logos or copyrighted assets.",
     "fontStrategy": [
       {
-        "reference": "Google Sans Display",
-        "implementation": "\"Plus Jakarta Sans\", \"Roboto Flex\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
-        "rationale": "Captures Google Sans's warm geometric circular bowls and expressive variable display presence with open-source licensing and crisp CJK sans fallback (zero Songti)."
+        "reference": "Google Sans Flex / Google Sans Display",
+        "implementation": "\"Google Sans Flex\", \"Roboto Flex\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Loads Google's official open-source variable font Google Sans Flex (opsz 6..144, wght 1..1000) directly from Google Fonts for authentic M3 Expressive display geometry with crisp CJK sans fallback (zero Songti)."
       },
       {
-        "reference": "Google Sans Text / Roboto Flex",
-        "implementation": "\"Roboto Flex\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
-        "rationale": "Provides native Google open-source variable-axis optical sizing for dense M3 UI labels, chips, and readable body copy across Latin and CJK."
+        "reference": "Google Sans Flex / Roboto Flex (UI & Body)",
+        "implementation": "\"Google Sans Flex\", \"Roboto Flex\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Pairs official Google Sans Flex with Roboto Flex variable optical sizing for dense M3 UI labels, chips, and readable body copy across Latin and CJK."
       },
       {
         "reference": "Google Sans Mono",
@@ -93,8 +98,8 @@
         "en": "Showcase"
       },
       "summary": {
-        "zh": "M3 Expressive 动态种子换肤首页、有机形变主视觉与五级色调 Bento 卡片。",
-        "en": "Live Dynamic Seed showcase hero, organic morphing artwork, and tonal Bento cards."
+        "zh": "创意协作产品首页：大号展示标题、有机形变主视觉、三栏色调 Bento 卡片与悬浮工具栏。",
+        "en": "Creative suite landing page with expressive display hero, organic morphing emblem, tonal Bento cards, and Floating Toolbar."
       }
     },
     {
@@ -105,8 +110,8 @@
         "en": "Workspace"
       },
       "summary": {
-        "zh": "80px 导航轨、可绽放 FAB 菜单、双栏色调列表与悬浮胶囊工具栏。",
-        "en": "80px Navigation Rail, blooming FAB menu, two-pane tonal workspace, and Floating Toolbar."
+        "zh": "80px 导航轨、可绽放 FAB 菜单、双栏色调笔记列表与悬浮胶囊工具栏。",
+        "en": "80px Navigation Rail, blooming FAB menu, two-pane tonal notes workspace, and Floating Toolbar."
       }
     },
     {
@@ -117,8 +122,8 @@
         "en": "Assistant"
       },
       "summary": {
-        "zh": "形变头像智能助手、色调消息气泡、悬浮编辑栏与花瓣音频播放器。",
-        "en": "Morphing-shape assistant chat, tonal bubbles, floating toolbar, and scalloped audio card."
+        "zh": "形变头像智能助手、色调消息气泡、胶囊输入框与花瓣播客播放器。",
+        "en": "Morphing-shape personal assistant chat, tonal bubbles, pill composer, and scalloped podcast player."
       }
     },
     {
@@ -129,8 +134,8 @@
         "en": "Settings"
       },
       "summary": {
-        "zh": "动态种子色盘与弹簧模式联动设置、52×32 变径开关与圆角登录卡片。",
-        "en": "Live Dynamic Color & Motion Scheme settings, 52×32 M3 switches, and rounded sign-in."
+        "zh": "主题色与增强对比度设置、52×32 变径开关与带完整表单校验的圆角登录卡片。",
+        "en": "Accent color & contrast settings, 52×32 M3 switches, and validated rounded sign-in card."
       }
     },
     {
@@ -141,8 +146,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "动态色阶梯、有机形状形变台、分裂按钮、图标规范与阻尼弹簧赛道。",
-        "en": "Dynamic Tonal Ladder, Organic Shape Morphing Lab, Split Buttons, Icons, and Spring Physics."
+        "zh": "动态色与对比度阶梯、有机形状形变台、分裂按钮、表单边界态与阻尼弹簧赛道。",
+        "en": "Dynamic Tonal & Contrast Ladder, Organic Shape Morphing Lab, Split Buttons, Boundary States, and Spring Physics."
       }
     }
   ],

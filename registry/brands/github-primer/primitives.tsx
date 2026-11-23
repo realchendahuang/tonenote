@@ -141,18 +141,18 @@ export function PrimerThemeSwitcher({
       id: "dark-default",
       label: "Default #0d1117",
       swatch: "#0d1117",
-      border: "#30363d",
+      border: "#3d444d",
     },
     {
       id: "dark-dimmed",
-      label: "Dimmed #22272e",
-      swatch: "#22272e",
-      border: "#444c56",
+      label: "Dimmed #212830",
+      swatch: "#212830",
+      border: "#3d444d",
     },
     {
       id: "dark-hc",
-      label: isZh ? "高对比 #0a0c10" : "High Contrast #0a0c10",
-      swatch: "#0a0c10",
+      label: isZh ? "高对比 #010409" : "High Contrast #010409",
+      swatch: "#010409",
       border: "#b7bdc8",
     },
   ];
@@ -211,17 +211,94 @@ export function PrimerCounter({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function PrimerSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  className?: string;
+}) {
+  const dims =
+    size === "lg"
+      ? { width: 28, height: 28, borderWidth: 3 }
+      : size === "md"
+        ? { width: 18, height: 18, borderWidth: 2 }
+        : { width: 14, height: 14, borderWidth: 2 };
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={dims}
+      className={`prm-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+export function PrimerSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`prm-skeleton ${className}`} />;
+}
+
+export function PrimerInput({
+  id,
+  label,
+  helperText,
+  error,
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string;
+  label?: string;
+  helperText?: string;
+  error?: string;
+}) {
+  const errId = error ? `${id}-error` : undefined;
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label htmlFor={id} className="block text-xs font-medium text-[var(--prm-fg)]">
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={id}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={errId}
+        style={{
+          backgroundColor: "var(--prm-bg)",
+          borderColor: error ? "var(--prm-red-fg)" : "var(--prm-border)",
+          color: "var(--prm-fg-strong)",
+          fontFamily: "var(--prm-font-sans)",
+        }}
+        className={`prm-focus h-8.5 w-full rounded-[6px] border px-2.5 text-[13px] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p id={errId} role="alert" className="text-[11.5px] font-medium text-[var(--prm-red-fg)]">
+          {error}
+        </p>
+      ) : helperText ? (
+        <p className="text-[11.5px] text-[var(--prm-fg-muted)]">{helperText}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export interface PrimerButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "default" | "danger" | "invisible";
   size?: "sm" | "md" | "lg";
   count?: number;
+  loading?: boolean;
 }
 
 export function PrimerButton({
   variant = "default",
   size = "md",
   count,
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -240,7 +317,7 @@ export function PrimerButton({
   > = {
     primary: {
       backgroundColor: "var(--prm-green)",
-      color: "#ffffff",
+      color: "var(--prm-on-color)",
       borderColor: "rgba(255, 255, 255, 0.14)",
       boxShadow: "var(--prm-btn-shadow)",
     },
@@ -267,7 +344,7 @@ export function PrimerButton({
     variant === "primary"
       ? "hover:brightness-110"
       : variant === "danger"
-        ? "hover:bg-[var(--prm-red)] hover:text-white hover:border-[var(--prm-red)]"
+        ? "hover:bg-[var(--prm-red)] hover:text-[var(--prm-on-color)] hover:border-[var(--prm-red)]"
         : variant === "invisible"
           ? "hover:bg-[var(--prm-bg-hover)]"
           : "hover:bg-[var(--prm-btn-hover)]";
@@ -275,6 +352,8 @@ export function PrimerButton({
   return (
     <button
       type="button"
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--prm-font-sans)",
         ...variantStyle[variant],
@@ -289,6 +368,12 @@ export function PrimerButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <PrimerSpinner
+          size="sm"
+          className={variant === "primary" ? "!border-white/30 !border-t-white" : ""}
+        />
+      ) : null}
       {children}
       {count !== undefined ? <PrimerCounter>{count}</PrimerCounter> : null}
     </button>
@@ -333,7 +418,7 @@ export function PrimerStatePill({
       label: isZh ? "Closed · 已关闭" : "Closed",
     },
     draft: {
-      bg: "#59636e",
+      bg: "var(--prm-draft-bg)",
       border: "var(--prm-border-emphasis)",
       icon: GitPullRequestDraft,
       label: isZh ? "Draft · 草稿" : "Draft",
@@ -346,7 +431,7 @@ export function PrimerStatePill({
       style={{
         backgroundColor: s.bg,
         borderColor: s.border,
-        color: "#ffffff",
+        color: "var(--prm-on-color)",
       }}
       className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap"
     >
@@ -453,7 +538,7 @@ export function PrimerToggle({
       className="prm-btn prm-focus inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border p-0.5"
     >
       <span
-        style={{ backgroundColor: checked ? "#ffffff" : "var(--prm-fg-muted)" }}
+        style={{ backgroundColor: checked ? "var(--prm-on-color)" : "var(--prm-fg-muted)" }}
         className={`block h-3.5 w-3.5 rounded-full transition-transform duration-100 ${
           checked ? "translate-x-4" : "translate-x-0"
         }`}
@@ -981,19 +1066,19 @@ const DEMO_DIFF_LINES: PrimerDiffLine[] = [
   {
     type: "del",
     oldLine: 19,
-    text: '  return { bg: "#0d1117", focusRing: "1px solid #58a6ff" };',
-    highlight: '1px solid #58a6ff',
+    text: '  return { bg: "#0d1117", focusRing: "1px dashed currentColor" };',
+    highlight: "1px dashed currentColor",
   },
   {
     type: "add",
     newLine: 19,
     text: '  return { bg: palette.canvas, focusRing: "2px solid var(--prm-focus)" };',
-    highlight: '2px solid var(--prm-focus)',
+    highlight: "2px solid var(--prm-focus)",
   },
   {
     type: "add",
     newLine: 20,
-    text: "  // Enforces WCAG AAA borders automatically in Dark High Contrast",
+    text: "  // Aligns Dark Default (#0d1117), Dimmed (#212830), and HC (#010409)",
   },
   { type: "context", oldLine: 20, newLine: 21, text: "}" },
 ];
@@ -1087,8 +1172,8 @@ export default function GitHubPrimerPrimitivesDemo({
               </h1>
               <p className="max-w-2xl text-[13px] leading-relaxed text-[var(--prm-fg-muted)]">
                 {isZh
-                  ? "点击下方切换器，在同一页面内实时检验 Dark Default (#0d1117)、Dark Dimmed (#22272e) 与 Dark High Contrast (#0a0c10) 的画布、边框与 Diff 对比度。"
-                  : "Toggle the live switcher below to compare Dark Default (#0d1117), Dark Dimmed (#22272e), Dark High Contrast (#0a0c10), and Crisp Light in real time."}
+                  ? "点击下方切换器，在同一页面内实时检验 Dark Default (#0d1117)、Dark Dimmed (#212830) 与 Dark High Contrast (#010409) 的画布、边框与 Diff 对比度。"
+                  : "Toggle the live switcher below to compare Dark Default (#0d1117), Dark Dimmed (#212830), Dark High Contrast (#010409), and Crisp Light in real time."}
               </p>
             </div>
             <div className="shrink-0">
@@ -1428,6 +1513,60 @@ export default function GitHubPrimerPrimitivesDemo({
                 cubic-bezier(0.65, 0, 0.35, 1)
               </span>
             </div>
+          </div>
+        </section>
+
+        {/* 6. Boundary States: Loading, Skeleton & Validation Error */}
+        <section
+          style={{
+            backgroundColor: "var(--prm-bg-subtle)",
+            borderColor: "var(--prm-border)",
+          }}
+          className="grid gap-5 rounded-[6px] border p-5 md:grid-cols-2"
+        >
+          <div className="space-y-3">
+            <h2 className="text-[15px] font-semibold text-[var(--prm-fg-strong)]">
+              {isZh ? "6. 加载态、骨架屏与禁用边界" : "6. Loading, Skeleton & Disabled States"}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <PrimerButton variant="primary" loading>
+                {isZh ? "正在合并…" : "Merging…"}
+              </PrimerButton>
+              <PrimerButton variant="default" loading>
+                {isZh ? "校验 CI…" : "Checking CI…"}
+              </PrimerButton>
+              <PrimerButton variant="default" disabled>
+                {isZh ? "已锁定" : "Locked"}
+              </PrimerButton>
+            </div>
+            <div className="space-y-2 border-t border-[var(--prm-border)] pt-3">
+              <div className="flex items-center gap-2.5">
+                <PrimerSpinner size="sm" />
+                <PrimerSpinner size="md" />
+                <span className="text-xs text-[var(--prm-fg-muted)]">
+                  {isZh ? "6px 圆角代码行骨架占位" : "6px skeleton placeholders"}
+                </span>
+              </div>
+              <PrimerSkeleton className="h-3.5 w-4/5" />
+              <PrimerSkeleton className="h-3.5 w-3/5" />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="text-[15px] font-semibold text-[var(--prm-fg-strong)]">
+              {isZh ? "表单校验错误态 (aria-invalid)" : "Validation Error State (aria-invalid)"}
+            </h2>
+            <PrimerInput
+              id="prm-demo-branch"
+              label={isZh ? "保护分支匹配模式" : "Branch protection pattern"}
+              defaultValue="main..bad"
+              readOnly
+              error={
+                isZh
+                  ? "分支模式不得包含连续点号 `..` 或空白字符。"
+                  : "Branch pattern cannot contain consecutive dots `..` or whitespace."
+              }
+            />
           </div>
         </section>
       </div>

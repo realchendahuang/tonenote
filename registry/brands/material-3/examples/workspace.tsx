@@ -4,6 +4,7 @@ import {
   Calendar,
   Check,
   Clock,
+  CloudCheck,
   Edit3,
   FileText,
   FolderKanban,
@@ -25,9 +26,7 @@ import {
   M3FloatingToolbar,
   M3Icon,
   M3PrismMark,
-  M3SeedSwitcher,
   type M3Locale,
-  type M3SeedId,
 } from "../primitives";
 
 type RailTab = "inbox" | "projects" | "schedule" | "starred";
@@ -36,6 +35,7 @@ type NoteId = "n1" | "n2" | "n3" | "n4";
 const COPY = {
   zh: {
     appName: "Prism Notes",
+    syncBadge: "云端已同步",
     searchPlaceholder: "搜索笔记、标签或团队成员…",
     rail: [
       { id: "inbox" as RailTab, label: "收件箱", icon: Inbox },
@@ -45,75 +45,75 @@ const COPY = {
     ],
     filters: [
       { id: "all", label: "全部" },
-      { id: "design", label: "设计规范" },
-      { id: "motion", label: "弹簧动效" },
-      { id: "release", label: "发布计划" },
+      { id: "studio", label: "工作室" },
+      { id: "podcast", label: "播客节目" },
+      { id: "travel", label: "采风行程" },
     ],
     fabActions: [
-      { id: "note", label: "新建色调笔记", icon: FileText },
+      { id: "note", label: "新建图文笔记", icon: FileText },
       { id: "voice", label: "语音速记", icon: Mic },
-      { id: "palette", label: "生成动态色板", icon: Palette },
+      { id: "board", label: "创建灵感画板", icon: Palette },
     ],
     notes: [
       {
         id: "n1" as NoteId,
-        tag: "design",
-        tagLabel: "设计规范",
+        tag: "studio",
+        tagLabel: "工作室",
         time: "10:24",
-        title: "M3 Expressive 动态表面阶梯走查",
-        preview: "确认 5 级 surface-container 在鼠尾草青与陶土种子下的暗黑模式对比度。",
+        title: "秋季开放日场地与展陈排期",
+        preview: "确认中庭自然光时段、手冲咖啡吧台动线与来宾签到物料清点。",
         body: [
-          "所有主列表卡片使用 --m3-surface-container-low，选中项平滑切换至 --m3-secondary-container，使阅读焦点无需依赖粗重边框或深黑阴影。",
-          "在 390px 窄屏视口下，左侧 80px 导航轨自动折叠为顶部胶囊导航，确保零横向溢出与 48px 触控热区。",
+          "上午 10:00 至 12:30 东侧落地窗光线最柔和，适合安排作品册展示与摄影师交流沙龙；下午主展厅切换为暖色聚光。",
+          "入口处保留宽敞的签到与导览折页领取区，来宾扫码即可领取电子手册并订阅工作室月报。",
         ],
         checklist: [
-          "校准 4 组动态种子色的 WCAG AA 对比度",
-          "验证 56×32px 导航胶囊的弹簧宽度过渡",
-          "为底部悬浮工具栏增加鲜明 Primary 容器模式",
+          "确认印厂周四前送达 200 份折页与贴纸套装",
+          "测试现场双声道音箱与无线麦克风音量",
+          "向已报名的 45 位嘉宾发送交通与天气提醒",
         ],
       },
       {
         id: "n2" as NoteId,
-        tag: "motion",
-        tagLabel: "弹簧动效",
+        tag: "podcast",
+        tagLabel: "播客节目",
         time: "09:15",
-        title: "Spatial 空间弹簧 vs Effects 阻尼参数",
-        preview: "Fast Spatial 锁定 ζ=0.6, k=800；颜色状态层采用 ζ=1.0 零过冲。",
+        title: "声音漫步 Ep.15 访谈提纲与剪辑笔记",
+        preview: "围绕独立书店经营、纸质印刷工艺与城市夜间广播展开三段对谈。",
         body: [
-          "FAB 菜单绽放与分裂按钮旋转箭头使用 Expressive Fast Spatial（380ms linear() 弹簧），带来富有生命力的轻微回弹。",
-          "所有背景色与文字透明度过渡严格走 Effects Fast（150ms），避免高频切换时出现色相闪烁。",
+          "开场保留 18 秒雨夜街角环境音作为过渡，随后切入嘉宾介绍与第一段关于社区阅读空间的深度对话。",
+          "中段插入现场翻书声与手冲咖啡水声采样，让整期节目保持松弛自然的陪伴感。",
         ],
         checklist: [
-          "在 prefers-reduced-motion 下折叠全部弹簧位移",
-          "补齐 3× 慢放验证轨道",
+          "完成第 24 分钟处的口误剪辑与降噪处理",
+          "导出节目时间轴与精选金句图文卡片",
         ],
       },
       {
         id: "n3" as NoteId,
-        tag: "release",
-        tagLabel: "发布计划",
+        tag: "travel",
+        tagLabel: "采风行程",
         time: "昨天",
-        title: "Q4 多端组件库同步清单",
-        preview: "Compose 1.5、Flutter 与 Web CSS Tokens 同步至统一有机形状集。",
+        title: "京都深秋四日影像采风计划",
+        preview: "整理鸭川清晨、哲学之道与三家独立胶片暗房的拜访时间表。",
         body: [
-          "同步 8 瓣饼干、4 叶草与 12 瓣花朵 SVG 几何容器至跨平台设计套件，用于头像、音乐封面与状态空态。",
+          "首日轻装步行拍摄清晨市集与木质町屋细节，次日前往岚山高地记录秋叶光影，预留半天拜访本地手工装帧工作室。",
         ],
         checklist: [
-          "导出 tokens.css 与 JSON 变量表",
-          "完成中英双语排印与 Roboto Flex 字重审校",
+          "备齐 4 卷 400 度彩色负片与便携三脚架",
+          "确认手工造纸工坊的预约回执邮件",
         ],
       },
       {
         id: "n4" as NoteId,
-        tag: "design",
-        tagLabel: "设计规范",
+        tag: "studio",
+        tagLabel: "工作室",
         time: "周二",
-        title: "悬浮胶囊工具栏（Floating Toolbar）交互规则",
-        preview: "取代底部通栏，按滚动方向轻盈停靠并与主 FAB 保持 10px 视觉节奏。",
+        title: "十月阅读书单与团队共读会",
+        preview: "汇总四本建筑、摄影与产品思维精选书目，周五晚围炉分享。",
         body: [
-          "悬浮工具栏优先展示 4 个高频核心操作，激活按钮以高对比胶囊展开文案，非激活项保持简洁图标，降低视觉负担。",
+          "每位成员挑选一个章节整理三分钟口头分享与两张配图，结束后把全部读书卡片归档至共享书架。",
         ],
-        checklist: ["确认键盘 Tab 聚焦环颜色清晰可见"],
+        checklist: ["提前订购周五共读会的手工司康与冷萃茶"],
       },
     ],
     pinnedLabel: "置顶笔记",
@@ -123,6 +123,7 @@ const COPY = {
   },
   en: {
     appName: "Prism Notes",
+    syncBadge: "Synced",
     searchPlaceholder: "Search notes, tags, or teammates...",
     rail: [
       { id: "inbox" as RailTab, label: "Inbox", icon: Inbox },
@@ -132,75 +133,75 @@ const COPY = {
     ],
     filters: [
       { id: "all", label: "All" },
-      { id: "design", label: "Design Spec" },
-      { id: "motion", label: "Springs" },
-      { id: "release", label: "Release" },
+      { id: "studio", label: "Studio" },
+      { id: "podcast", label: "Podcast" },
+      { id: "travel", label: "Field Trip" },
     ],
     fabActions: [
-      { id: "note", label: "New Tonal Note", icon: FileText },
+      { id: "note", label: "New Rich Note", icon: FileText },
       { id: "voice", label: "Voice Capture", icon: Mic },
-      { id: "palette", label: "Seed Palette", icon: Palette },
+      { id: "board", label: "Moodboard", icon: Palette },
     ],
     notes: [
       {
         id: "n1" as NoteId,
-        tag: "design",
-        tagLabel: "Design Spec",
+        tag: "studio",
+        tagLabel: "Studio",
         time: "10:24",
-        title: "M3 Expressive Tonal Elevation Audit",
-        preview: "Verify all 5 surface-container tiers across Sage Teal and Terracotta dark modes.",
+        title: "Autumn Open Studio Schedule & Floorplan",
+        preview: "Confirm courtyard morning lighting, pour-over coffee bar flow, and welcome kits.",
         body: [
-          "Master list rows sit on --m3-surface-container-low while the selected item transitions cleanly into --m3-secondary-container—eliminating noisy borders and harsh elevation shadows.",
-          "At 390px mobile widths, the 80px Navigation Rail folds gracefully into a horizontal capsule strip with zero overflow.",
+          "Morning sunlight fills the east gallery from 10:00 to 12:30, making it ideal for portfolio reviews and print browsing before switching to warm afternoon lighting.",
+          "Keep the entrance table spacious for printed zines and quick QR check-in so guests can grab the digital map right away.",
         ],
         checklist: [
-          "Audit WCAG AA ink contrast across all 4 HCT seeds",
-          "Verify 56×32px Navigation Rail active indicator spring",
-          "Toggle Vibrant Primary container mode on Floating Toolbar",
+          "Confirm Thursday delivery of 200 printed booklets and sticker packs",
+          "Sound-check stereo speakers and wireless handheld mic",
+          "Send weather and transit reminder to 45 RSVP guests",
         ],
       },
       {
         id: "n2" as NoteId,
-        tag: "motion",
-        tagLabel: "Springs",
+        tag: "podcast",
+        tagLabel: "Podcast",
         time: "09:15",
-        title: "Spatial Bounce vs Critically Damped Effects",
-        preview: "Lock Fast Spatial to ζ=0.6, k=800 while keeping state layers strictly at ζ=1.0.",
+        title: "Soundwalk Ep. 15 Interview & Edit Notes",
+        preview: "Three-part conversation on neighborhood bookshops, letterpress craft, and late-night radio.",
         body: [
-          "FAB menu blooms and Split Button chevron turns run on Expressive Fast Spatial (380ms linear() spring) for tactile personality.",
-          "All background fills and opacity transitions stay on Effects Fast (150ms) so hover washes never flash.",
+          "Open with 18 seconds of rain-soaked street ambience before introducing our guest and diving into community reading rooms.",
+          "Weave short field recordings of turning pages and kettle pours between chapters to keep the episode warm and unhurried.",
         ],
         checklist: [
-          "Collapse spatial motion under prefers-reduced-motion",
-          "Verify 3× slow-motion physics racetrack",
+          "Trim brief mic bump at 24:10 and balance dialogue loudness",
+          "Export chapter markers and quote cards for show notes",
         ],
       },
       {
         id: "n3" as NoteId,
-        tag: "release",
-        tagLabel: "Release",
+        tag: "travel",
+        tagLabel: "Field Trip",
         time: "Yesterday",
-        title: "Q4 Cross-Platform Token Sync",
-        preview: "Align Compose 1.5, Flutter, and Web CSS tokens with the organic shape set.",
+        title: "Kyoto Four-Day Autumn Photo Itinerary",
+        preview: "Morning walks along the Kamo River, quiet temples, and three indie film labs.",
         body: [
-          "Sync 8-scallop Cookie, 4-leaf Clover, and 12-petal Flower containers across avatars, media art, and empty states.",
+          "Pack light on day one for early market textures and timber facades; reserve afternoon hours on day two for the handmade bookbinding workshop.",
         ],
         checklist: [
-          "Export tokens.css and JSON token bundles",
-          "Validate bilingual Latin + CJK Roboto Flex weights",
+          "Pack four rolls of ISO 400 color negative film and travel tripod",
+          "Double-check paper mill studio reservation confirmation",
         ],
       },
       {
         id: "n4" as NoteId,
-        tag: "design",
-        tagLabel: "Design Spec",
+        tag: "studio",
+        tagLabel: "Studio",
         time: "Tue",
-        title: "Floating Pill Toolbar Ergonomics",
-        preview: "Dock 4 high-frequency actions beside the primary FAB instead of full-width bars.",
+        title: "October Studio Reading Circle Picks",
+        preview: "Four essays and monographs on architecture, street photography, and craft.",
         body: [
-          "Active actions expand with a pill label while inactive peers remain crisp rounded icons to keep the reading pane airy.",
+          "Each teammate brings one favorite passage and two reference photos for Friday evening's discussion before archiving notes to the shared shelf.",
         ],
-        checklist: ["Check focus-visible outline clarity on dark surfaces"],
+        checklist: ["Pre-order pastries and cold brew for Friday's session"],
       },
     ],
     pinnedLabel: "Pinned",
@@ -212,7 +213,6 @@ const COPY = {
 
 export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: M3Locale }) {
   const t = COPY[locale];
-  const [seed, setSeed] = React.useState<M3SeedId>("sage");
   const [railTab, setRailTab] = React.useState<RailTab>("inbox");
   const [filter, setFilter] = React.useState<string>("all");
   const [query, setQuery] = React.useState("");
@@ -238,7 +238,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
 
   return (
     <div
-      data-m3-seed={seed}
+      data-m3-seed="sage"
       style={{
         backgroundColor: "var(--m3-surface)",
         color: "var(--m3-on-surface)",
@@ -247,7 +247,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
       className="min-h-full transition-colors duration-200"
     >
       <div className="flex min-h-[680px] flex-col md:flex-row">
-        {/* Authentic 80px M3 Navigation Rail (desktop) / Compact Capsule Bar (mobile) */}
+        {/* Navigation Rail (desktop) / Compact Capsule Bar (mobile) */}
         <aside
           style={{
             backgroundColor: "var(--m3-surface-container-low)",
@@ -258,7 +258,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
           <div className="flex items-center gap-2 md:flex-col md:gap-4">
             <M3PrismMark className="h-7 w-7" />
 
-            {/* Expandable Expressive FAB Menu trigger */}
+            {/* Expandable FAB Menu trigger */}
             <div className="relative">
               <button
                 type="button"
@@ -267,11 +267,13 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                 aria-label="Create new"
                 style={{
                   backgroundColor: fabOpen ? "var(--m3-primary)" : "var(--m3-primary-container)",
-                  color: fabOpen ? "var(--m3-on-primary)" : "var(--m3-on-primary-container)",
+                  color: fabOpen
+                    ? "var(--m3-on-primary)"
+                    : "var(--m3-on-primary-container-vibrant)",
                   boxShadow: "var(--m3-elev-2)",
                   borderRadius: fabOpen ? "9999px" : "16px",
                 }}
-                className="m3-state-layer inline-flex h-11 w-11 items-center justify-center md:h-14 md:w-14"
+                className="m3-state-layer m3-focus inline-flex h-11 w-11 items-center justify-center md:h-14 md:w-14"
               >
                 <M3Icon icon={fabOpen ? X : Plus} size="lg" />
               </button>
@@ -295,7 +297,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                         boxShadow: "var(--m3-elev-3)",
                         animationDelay: `${idx * 45}ms`,
                       }}
-                      className="m3-fab-item-in inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold whitespace-nowrap hover:brightness-95"
+                      className="m3-fab-item-in m3-focus inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold whitespace-nowrap hover:brightness-95"
                     >
                       <M3Icon icon={act.icon} size="sm" />
                       <span>{act.label}</span>
@@ -317,7 +319,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                   key={item.id}
                   type="button"
                   onClick={() => setRailTab(item.id)}
-                  className="flex flex-col items-center gap-1 rounded-[14px] px-1.5 py-1"
+                  className="m3-focus flex flex-col items-center gap-1 rounded-[14px] px-1.5 py-1"
                 >
                   <span
                     style={{
@@ -348,9 +350,9 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
           </nav>
         </aside>
 
-        {/* Adaptive Two-Pane Tonal Workspace */}
+        {/* Adaptive Two-Pane Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top Search Pill Bar + Live Seed Switcher */}
+          {/* Top Search Pill Bar + Cloud Sync Status */}
           <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
             <div
               style={{ backgroundColor: "var(--m3-surface-container-high)" }}
@@ -368,7 +370,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="text-[var(--m3-on-surface-variant)]"
+                  className="m3-focus rounded-full text-[var(--m3-on-surface-variant)]"
                   aria-label="Clear search"
                 >
                   <X size={15} />
@@ -376,8 +378,16 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
               ) : null}
             </div>
 
-            <div className="flex items-center gap-2">
-              <M3SeedSwitcher value={seed} onChange={setSeed} locale={locale} compact />
+            <div
+              style={{
+                backgroundColor: "var(--m3-surface-container-low)",
+                color: "var(--m3-on-surface-variant)",
+                borderColor: "var(--m3-outline-variant)",
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium"
+            >
+              <M3Icon icon={CloudCheck} size="xs" className="text-[var(--m3-primary)]" />
+              <span>{t.syncBadge}</span>
             </div>
           </header>
 
@@ -399,7 +409,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                       : "var(--m3-on-surface-variant)",
                     borderColor: active ? "transparent" : "var(--m3-outline)",
                   }}
-                  className="m3-state-layer inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium"
+                  className="m3-state-layer m3-focus inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium"
                 >
                   {active ? <Check size={13} strokeWidth={2.5} /> : null}
                   <span>{chip.label}</span>
@@ -422,7 +432,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
 
           {/* Master-Detail Split Grid */}
           <div className="grid flex-1 gap-4 px-4 pb-6 sm:px-6 lg:grid-cols-[310px_1fr]">
-            {/* Master Tonal List */}
+            {/* Master List */}
             <div className="min-w-0 space-y-2.5">
               {filteredNotes.map((note) => {
                 const selected = note.id === activeNote.id;
@@ -439,7 +449,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                         ? "var(--m3-on-secondary-container)"
                         : "var(--m3-on-surface)",
                     }}
-                    className="m3-state-layer flex w-full flex-col gap-1.5 rounded-[22px] p-4 text-left"
+                    className="m3-state-layer m3-focus flex w-full flex-col gap-1.5 rounded-[22px] p-4 text-left"
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span
@@ -473,7 +483,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
               })}
             </div>
 
-            {/* Detail Reading & Editing Surface + Docked Floating Toolbar */}
+            {/* Detail Reading & Editing Surface + Docked Toolbar */}
             <article
               style={{ backgroundColor: "var(--m3-surface-container-lowest)" }}
               className="flex min-w-0 flex-col justify-between gap-6 rounded-[28px] p-5 sm:p-7"
@@ -508,7 +518,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                     shape="cookie-8"
                     size={46}
                     fill="var(--m3-primary-container)"
-                    color="var(--m3-on-primary-container)"
+                    color="var(--m3-on-primary-container-vibrant)"
                   >
                     <M3Icon icon={Sparkles} size="sm" />
                   </M3ExpressiveShape>
@@ -539,7 +549,7 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                           onClick={() =>
                             setCheckedMap((prev) => ({ ...prev, [key]: !prev[key] }))
                           }
-                          className="flex w-full items-center gap-3 rounded-[14px] px-2.5 py-2 text-left text-[13.5px] transition-colors hover:bg-[var(--m3-state-hover)]"
+                          className="m3-focus flex w-full items-center gap-3 rounded-[14px] px-2.5 py-2 text-left text-[13.5px] transition-colors hover:bg-[var(--m3-state-hover)]"
                         >
                           <span
                             style={{
@@ -569,15 +579,23 @@ export default function Material3WorkspaceExample({ locale = "zh" }: { locale?: 
                 </div>
               </div>
 
-              {/* Docked M3 Expressive Floating Toolbar */}
+              {/* Docked Action Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <M3FloatingToolbar
                   vibrant
                   activeId={toolbarAction}
                   onSelect={(id) => {
                     setToolbarAction(id);
+                    const labelMap: Record<string, string> = {
+                      edit: t.toolbar.edit,
+                      pin: t.toolbar.pin,
+                      share: t.toolbar.share,
+                      archive: t.toolbar.archive,
+                    };
                     setStatusToast(
-                      locale === "zh" ? `工具栏切换至 ${id}` : `Toolbar active: ${id}`
+                      locale === "zh"
+                        ? `已切换至：${labelMap[id] ?? id}`
+                        : `Active mode: ${labelMap[id] ?? id}`
                     );
                   }}
                   items={[

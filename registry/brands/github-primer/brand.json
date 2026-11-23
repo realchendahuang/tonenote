@@ -2,41 +2,46 @@
   "id": "TN-BRAND-021",
   "slug": "github-primer",
   "kind": "brand",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "GitHub Primer",
     "en": "GitHub Primer"
   },
   "tagline": {
-    "zh": "三档暗色主题矩阵、代码 Diff 评审引擎与 120ms 实用主义工程美学。",
-    "en": "Tri-mode dark theme matrix, authentic code diff review engine, and 120ms utilitarian engineering craft."
+    "zh": "三档暗色主题矩阵、Mona Sans 排印、代码 Diff 评审引擎与 120ms 实用主义工程美学。",
+    "en": "Tri-mode dark theme matrix, Mona Sans typography, authentic code diff review engine, and 120ms utilitarian engineering craft."
   },
   "category": "developer-tool",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {
     "zh": [
-      "实时三档暗色主题子切换器：Dark Default（#0d1117）、Dark Dimmed（#22272e）与 Dark High Contrast（#0a0c10），叠加锐利 Light 模式（#ffffff / #f6f8fa）",
-      "全球代码协作色彩规范：6px 统一圆角、Action Green（#1f883d / #238636）、Link Blue（#0969da / #2f81f7）、Merged Purple（#8250df / #8957e5）与 Danger Red（#cf222e / #f85149）",
-      "真实代码 Diff 引擎：支持 Unified 与 Split 双视图切换、绿 + / 红 - 行号槽与词级高亮、行内评审评论线程及 Open / Merged / Closed / Draft 状态胶囊",
-      "Octicon 1.5px 校准线性图标、2px solid #0969da 键盘焦点环与 primer.style 实测 80ms–120ms 干脆无弹跳微动效（cubic-bezier(0.65, 0, 0.35, 1)）"
+      "严格对齐 @primer/primitives v8+ 四套官方主题：Dark Default（#0d1117 / #151b23 / #3d444d）、Dark Dimmed（#212830 / #262c36）、Dark High Contrast（#010409 / #b7bdc8）与 Light（#ffffff / #f6f8fa）",
+      "全球代码协作色彩规范：6px 统一圆角、Action Green（#1f883d / #238636）、Link Blue（#0969da / #4493f8）、Merged Purple（#8250df / #8957e5）与 Danger Red（#cf222e / #f85149）",
+      "官方开源 Mona Sans 几何无衬线字体与真实代码 Diff 引擎：Unified/Split 视图切换、绿 + / 红 − 行号槽、行内评审评论线程及 Open / Merged / Closed / Draft 状态胶囊",
+      "Octicon 1.5px 校准线性图标、2px solid 键盘焦点环（#0969da / #1f6feb）与 primer.style 实测 80ms–120ms 无弹跳微动效（cubic-bezier(0.65, 0, 0.35, 1)）"
     ],
     "en": [
-      "Live 3-mode Dark Theme Sub-Switcher: Dark Default (#0d1117), Dark Dimmed (#22272e), and Dark High Contrast (#0a0c10), paired with crisp GitHub Light (#ffffff / #f6f8fa)",
-      "Global code-collaboration semantic palette: 6px radii, Action Green (#1f883d / #238636), Link Blue (#0969da / #2f81f7), Merged Purple (#8250df / #8957e5), and Danger Red (#cf222e / #f85149)",
-      "Authentic Code Diff Engine supporting live Unified vs Split toggles, green + / red - gutters, word highlights, inline review threads, and Open / Merged / Closed / Draft state pills",
-      "Octicon-calibrated 1.5px icons, crisp 2px solid #0969da keyboard focus rings, and live-measured 80ms–120ms utilitarian motion (cubic-bezier(0.65, 0, 0.35, 1))"
+      "Aligned verbatim to @primer/primitives v8+ official themes: Dark Default (#0d1117 / #151b23 / #3d444d), Dark Dimmed (#212830 / #262c36), Dark High Contrast (#010409 / #b7bdc8), and Light (#ffffff / #f6f8fa)",
+      "Global code-collaboration semantic palette: 6px radii, Action Green (#1f883d / #238636), Link Blue (#0969da / #4493f8), Merged Purple (#8250df / #8957e5), and Danger Red (#cf222e / #f85149)",
+      "Official open-source Mona Sans typography paired with Unified/Split Code Diff Engine, green + / red − gutters, inline review threads, and Open / Merged / Closed / Draft state pills",
+      "Octicon-calibrated 1.5px icons, crisp 2px solid keyboard focus rings (#0969da / #1f6feb), and live-measured 80ms–120ms utilitarian motion (cubic-bezier(0.65, 0, 0.35, 1))"
     ]
   },
   "swatches": [
     { "label": "Dark Default", "hex": "#0d1117" },
-    { "label": "Dark Dimmed", "hex": "#22272e" },
-    { "label": "Dark High Contrast", "hex": "#0a0c10" },
+    { "label": "Dark Dimmed", "hex": "#212830" },
+    { "label": "Dark High Contrast", "hex": "#010409" },
     { "label": "Action Green", "hex": "#238636" },
-    { "label": "Link Blue", "hex": "#2f81f7" },
+    { "label": "Link Blue", "hex": "#4493f8" },
     { "label": "Merged Purple", "hex": "#8957e5" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated to GitHub Octicons 16px optical grid at 1.5px crisp engineering stroke)",
@@ -58,17 +63,17 @@
     "restraintRule": "Never bounce code diffs, file trees, or merge boxes. Engineering tools earn trust through instant, predictable 80ms–120ms state changes and sharp 2px keyboard focus rings."
   },
   "attribution": {
-    "inspiredBy": "GitHub Primer Design System (primer.style, github.com & @primer/primitives)",
+    "inspiredBy": "GitHub Primer Design System (primer.style, github.com & @primer/primitives v8+)",
     "referenceUrls": [
       "https://primer.style/",
       "https://github.com/primer/primitives"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live CSS inspection of primer.style (2,236 measured custom properties), github.com, and @primer/primitives themes (Light, Dark Default, Dark Dimmed, Dark High Contrast, and diffBlob tokens). All repository names (foundry-org/edge-runtime), commits, and users are fictional clean-room assets with zero proprietary GitHub Octocat logos.",
+    "disclaimer": "Unofficial clean-room open-source study grounded in @primer/primitives v8+ functional theme tokens (Light, Dark Default, Dark Dimmed, Dark High Contrast, and diffBlob scales), live primer.style motion measurements, and GitHub's official open-source Mona Sans font. All repository names (foundry-org/edge-runtime), commits, and users are fictional clean-room assets with zero proprietary GitHub Octocat logos.",
     "fontStrategy": [
       {
-        "reference": "Mona Sans / System Sans (Primer Display & UI)",
-        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-        "rationale": "Clean-room open-source pairing that echoes Mona Sans geometric clarity on headings and system UI crispness on 13–14px engineering chrome across Latin and CJK (zero Songti)."
+        "reference": "Mona Sans (GitHub Official Open-Source Display & UI Sans)",
+        "implementation": "\"Mona Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "rationale": "Uses GitHub's authentic open-source Mona Sans directly via Google Fonts for headings and engineering chrome, paired with Inter and PingFang SC / Noto Sans SC for crisp CJK legibility (zero Songti)."
       },
       {
         "reference": "Monaspace / SF Mono (Code Diffs & Commit SHAs)",
@@ -86,8 +91,8 @@
         "en": "Landing"
       },
       "summary": {
-        "zh": "代码优先开发者平台主视觉、三档暗色主题切换器与可真实合并的 PR Merge Box 交互演示。",
-        "en": "Code-first developer hero with live 3-mode Dark Theme switcher and interactive PR Merge Box."
+        "zh": "代码优先开发者平台主视觉与可真实合并的 PR Merge Box 交互演示。",
+        "en": "Code-first developer hero and interactive PR Merge Box."
       }
     },
     {
@@ -122,8 +127,8 @@
         "en": "Security"
       },
       "summary": {
-        "zh": "SSH/GPG 密钥指纹管理、主分支保护规则开关、Passkey/2FA 安全策略与开发者安全登录页。",
-        "en": "SSH/GPG key manager, main branch protection rules, Passkey/2FA security settings, and developer sign-in."
+        "zh": "SSH/GPG 密钥指纹管理、主分支保护规则开关、Passkey/2FA 安全策略与开发者校验登录页。",
+        "en": "SSH/GPG key manager, main branch protection rules, Passkey/2FA security settings, and validated developer sign-in."
       }
     },
     {
@@ -134,8 +139,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "三档暗色子主题实时切换器、Diff Token 矩阵、四态 PR 胶囊、1.5px Octicon 图标、2px 焦点环与 120ms 动效赛道。",
-        "en": "3-mode Dark Theme switcher, Diff Token Matrix, State Pills, 1.5px icons, 2px focus ring tester, and 120ms motion lab."
+        "zh": "三档暗色子主题实时切换器、Diff Token 矩阵、四态 PR 胶囊、边界态、1.5px 图标与 120ms 动效赛道。",
+        "en": "3-mode Dark Theme switcher, Diff Token Matrix, State Pills, boundary states, 1.5px icons, and 120ms motion lab."
       }
     }
   ],

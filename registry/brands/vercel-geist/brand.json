@@ -13,17 +13,22 @@
   "category": "developer-tool",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "sourceSurface": "design-system",
   "signatureTraits": {
     "zh": [
-      "极简黑白架构网格：实测 vercel.com/geist 1px 实线与虚线结构栏网，在交叉顶点精准落位 21px「+」十字准星，赋予纯黑/纯白界面建筑图纸般的工程秩序",
+      "极简黑白架构网格：实测 vercel.com/geist 1px 实线与虚线结构栏网，在交叉顶点精准落位 19px「+」十字准星，赋予纯黑/纯白界面建筑图纸般的工程秩序",
       "Geist 10 阶中性灰阶（--gst-gray-100 至 1000）：暗色以 #000000 / #0a0a0a 与零模糊 1px 细线环构筑层次，亮色以 #ffffff / #fafafa 与 #171717 深墨对比呈现印刷级锐度",
-      "高克制语义状态胶囊：全站保持纯粹黑白灰主调，仅在部署状态、构建日志与语法高亮处点亮 Vercel Blue (#0070f3)、Emerald、Amber 与 Crimson 语义色",
+      "高克制语义状态胶囊：全站保持纯粹黑白灰主调，仅在部署状态、构建日志与语法高亮处点亮 Geist Blue (#0072f5)、Emerald (#45a557)、Amber (#ffb224) 与 Crimson (#e5484d) 语义色",
       "150ms 瞬时工程反馈：搭配 Geist + Geist Mono + Noto Sans SC（-0.05em 紧凑标题字距）、1.5px 锐利线性图标与零拖泥带水的 150ms 贝塞尔切变"
     ],
     "en": [
-      "Architectural crosshair hairline grid: live-measured 1px solid and dashed guides anchored by 21px '+' corner crosshairs at grid intersections",
+      "Architectural crosshair hairline grid: live-measured 1px solid and dashed guides anchored by 19px '+' corner crosshairs at grid intersections",
       "Geist 10-step neutral gray scale (--gst-gray-100 to 1000): pure #000000 / #0a0a0a dark canvas with zero blurry shadows (1px hairline rings only) and crisp #ffffff / #171717 light mode",
-      "Disciplined semantic pill palette: strict monochrome chrome punctuated solely by Vercel Blue (#0070f3), Emerald, Amber, and Crimson for deployment & telemetry status",
+      "Disciplined semantic pill palette: strict monochrome chrome punctuated solely by Geist Blue (#0072f5), Emerald (#45a557), Amber (#ffb224), and Crimson (#e5484d) for deployment & telemetry status",
       "Ultra-snappy 150ms engineering ergonomics: Geist + Geist Mono + Noto Sans SC typography (-0.05em tight headings), 1.5px technical icons, and zero-bounce 150ms transitions"
     ]
   },
@@ -32,7 +37,7 @@
     { "label": "Surface 100", "hex": "#0a0a0a" },
     { "label": "Guide Gray 400", "hex": "#2e2e2e" },
     { "label": "Ink 1000", "hex": "#ededed" },
-    { "label": "Vercel Blue", "hex": "#0070f3" },
+    { "label": "Geist Blue 700", "hex": "#0072f5" },
     { "label": "Light Ink", "hex": "#171717" }
   ],
   "fontImportUrls": [
@@ -52,9 +57,9 @@
       "zh": "150ms 瞬切 · 零阴影拖影 · 精确工程阻尼",
       "en": "150ms razor snap, zero blurry lag, calibrated engineering precision"
     },
-    "primaryCurve": "cubic-bezier(0.4, 0, 0.2, 1) (live vercel.com/geist 150ms) + cubic-bezier(0.47, 0.09, 0, 0.91) (--fn)",
+    "primaryCurve": "cubic-bezier(0.4, 0, 0.2, 1) (--gst-ease-standard · live vercel.com/geist 150ms) + cubic-bezier(0.47, 0.09, 0, 0.91) (--gst-ease-fn)",
     "springPhysics": "Zero elastic overshoot; border-color, surface step, and opacity snap in 150ms while panel disclosures settle cleanly in 200ms",
-    "durationScale": "100ms hairline ring · 150ms standard control · 150ms ease-out layout · 200ms panel (--fn) · 1800ms status beacon",
+    "durationScale": "100ms hairline ring · 150ms standard control · 150ms ease-out layout · 200ms panel (--gst-ease-fn) · 1800ms status beacon",
     "restraintRule": "Never attach ambient floating bounce or glowing drop-shadows to cards; reserve motion for crisp 150ms border/fill snaps, copy-state checkmarks, and real-time build log progression."
   },
   "attribution": {

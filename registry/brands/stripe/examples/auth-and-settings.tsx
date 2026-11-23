@@ -15,6 +15,7 @@ import {
   StripeButton,
   StripeElevationCard,
   StripeIcon,
+  StripeInput,
   StripeMeshHeroBackdrop,
   StripeSwitch,
 } from "../primitives";
@@ -37,10 +38,67 @@ export default function StripeAuthAndSettingsExample({
   const [simScore, setSimScore] = React.useState(54);
   const [simAmount, setSimAmount] = React.useState(680);
 
-  // Auth panel state
+  // Auth panel state with full validation & loading feedback
   const [authEmail, setAuthEmail] = React.useState("ops-lead@kestrel-ai.io");
+  const [authPassword, setAuthPassword] = React.useState("meridian-live-key");
   const [authStep, setAuthStep] = React.useState<"credentials" | "2fa" | "verified">("credentials");
   const [otp, setOtp] = React.useState("482910");
+  const [authSubmitted, setAuthSubmitted] = React.useState(false);
+  const [authLoading, setAuthLoading] = React.useState<"2fa" | "passkey" | "verify" | null>(null);
+  const [authError, setAuthError] = React.useState<string | null>(null);
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authEmail.trim());
+  const passwordValid = authPassword.length >= 8;
+  const otpValid = /^\d{6}$/.test(otp.trim());
+
+  const proceedTo2fa = () => {
+    setAuthSubmitted(true);
+    if (!emailValid || !passwordValid) {
+      setAuthError(
+        isZh
+          ? "请输入有效的商户工作邮箱及至少 8 位账户密码。"
+          : "Provide a valid merchant email and a password of at least 8 characters."
+      );
+      return;
+    }
+    setAuthError(null);
+    setAuthLoading("2fa");
+    window.setTimeout(() => {
+      setAuthLoading(null);
+      setAuthStep("2fa");
+    }, 400);
+  };
+
+  const signInWithPasskey = () => {
+    setAuthSubmitted(true);
+    if (!emailValid) {
+      setAuthError(
+        isZh ? "请先输入有效的商户工作邮箱后再发起 Passkey 认证。" : "Enter a valid work email before starting Passkey verification."
+      );
+      return;
+    }
+    setAuthError(null);
+    setAuthLoading("passkey");
+    window.setTimeout(() => {
+      setAuthLoading(null);
+      setAuthStep("verified");
+    }, 450);
+  };
+
+  const verifyOtp = () => {
+    if (!otpValid) {
+      setAuthError(
+        isZh ? "请输入完整的 6 位数字动态验证码。" : "Enter a valid 6-digit numeric verification code."
+      );
+      return;
+    }
+    setAuthError(null);
+    setAuthLoading("verify");
+    window.setTimeout(() => {
+      setAuthLoading(null);
+      setAuthStep("verified");
+    }, 400);
+  };
 
   const verdict: "allow" | "review" | "block" =
     simScore >= blockThreshold
@@ -113,7 +171,7 @@ export default function StripeAuthAndSettingsExample({
                   {/* Simulated Transaction Pin */}
                   <div
                     style={{ left: `calc(${simScore}% - 3px)` }}
-                    className="absolute top-0 bottom-0 w-1.5 rounded-full bg-white shadow ring-2 ring-[#0a2540]"
+                    className="absolute top-0 bottom-0 w-1.5 rounded-full bg-[var(--str-slider-pin-bg)] shadow ring-2 ring-[var(--str-slider-pin-ring)]"
                   />
                 </div>
                 <div className="str-tabular flex justify-between text-[11px] font-semibold">
@@ -143,7 +201,7 @@ export default function StripeAuthAndSettingsExample({
                     max={blockThreshold - 5}
                     value={reviewThreshold}
                     onChange={(e) => setReviewThreshold(Number(e.target.value))}
-                    className="w-full accent-[#635bff]"
+                    className="str-focus w-full accent-[var(--str-accent)]"
                   />
                 </label>
 
@@ -160,7 +218,7 @@ export default function StripeAuthAndSettingsExample({
                     max={95}
                     value={blockThreshold}
                     onChange={(e) => setBlockThreshold(Number(e.target.value))}
-                    className="w-full accent-[#635bff]"
+                    className="str-focus w-full accent-[var(--str-accent)]"
                   />
                 </label>
               </div>
@@ -266,7 +324,7 @@ export default function StripeAuthAndSettingsExample({
                     max={99}
                     value={simScore}
                     onChange={(e) => setSimScore(Number(e.target.value))}
-                    className="mt-1 w-full accent-[#0a2540]"
+                    className="str-focus mt-1 w-full accent-[var(--str-accent)]"
                   />
                 </label>
                 <label className="text-[11px] font-medium text-[var(--str-ink-secondary)]">
@@ -278,7 +336,7 @@ export default function StripeAuthAndSettingsExample({
                     step={50}
                     value={simAmount}
                     onChange={(e) => setSimAmount(Number(e.target.value))}
-                    className="mt-1 w-full accent-[#0a2540]"
+                    className="str-focus mt-1 w-full accent-[var(--str-accent)]"
                   />
                 </label>
               </div>
@@ -292,7 +350,7 @@ export default function StripeAuthAndSettingsExample({
             <div className="relative h-24 overflow-hidden">
               <StripeMeshHeroBackdrop diagonal={false} />
               <div className="relative z-10 flex h-full items-center justify-between px-6">
-                <div className="flex items-center gap-2 text-white">
+                <div className="flex items-center gap-2 text-[var(--str-on-color)]">
                   <MeridianMark className="h-6 w-6" />
                   <span
                     style={{ fontFamily: "var(--str-font-display)" }}
@@ -301,7 +359,7 @@ export default function StripeAuthAndSettingsExample({
                     meridian
                   </span>
                 </div>
-                <span className="rounded-full bg-[#0a2540]/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                <span className="rounded-full bg-[var(--str-hero-pill-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--str-on-color)] backdrop-blur-sm">
                   SSO · FIDO2
                 </span>
               </div>
@@ -340,103 +398,164 @@ export default function StripeAuthAndSettingsExample({
                 </p>
               </div>
 
+              {authError ? (
+                <div
+                  role="alert"
+                  style={{
+                    backgroundColor: "var(--str-red-soft)",
+                    borderColor: "var(--str-red)",
+                    color: "var(--str-red-ink)",
+                  }}
+                  className="str-panel-enter rounded-[8px] border px-3 py-2 text-xs font-medium"
+                >
+                  {authError}
+                </div>
+              ) : null}
+
               {authStep === "credentials" ? (
-                <div className="space-y-3.5">
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-semibold text-[var(--str-ink-secondary)]">
-                      {isZh ? "工作邮箱" : "Work email"}
-                    </label>
-                    <input
-                      type="email"
-                      value={authEmail}
-                      onChange={(e) => setAuthEmail(e.target.value)}
-                      style={{
-                        backgroundColor: "var(--str-bg)",
-                        borderColor: "var(--str-border-strong)",
-                        color: "var(--str-ink-strong)",
-                      }}
-                      className="h-9.5 w-full rounded-[6px] border px-3 text-xs outline-none focus:border-[var(--str-accent)] focus:shadow-[var(--str-shadow-focus)]"
-                    />
-                  </div>
+                <form
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    proceedTo2fa();
+                  }}
+                  className="space-y-3.5"
+                >
+                  <StripeInput
+                    id="str-auth-email"
+                    type="email"
+                    label={isZh ? "工作邮箱" : "Work email"}
+                    value={authEmail}
+                    onChange={(e) => {
+                      setAuthEmail(e.target.value);
+                      setAuthError(null);
+                    }}
+                    error={
+                      authSubmitted && !emailValid
+                        ? isZh
+                          ? "请输入有效的企业工作邮箱地址"
+                          : "Enter a valid work email address"
+                        : undefined
+                    }
+                  />
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <label className="font-semibold text-[var(--str-ink-secondary)]">
+                      <label htmlFor="str-auth-pwd" className="font-semibold text-[var(--str-ink-secondary)]">
                         {isZh ? "账户密码" : "Password"}
                       </label>
                       <span className="font-semibold text-[var(--str-accent-ink)]">
                         {isZh ? "忘记密码？" : "Forgot?"}
                       </span>
                     </div>
-                    <input
+                    <StripeInput
+                      id="str-auth-pwd"
                       type="password"
-                      defaultValue="meridian-live-key"
-                      style={{
-                        backgroundColor: "var(--str-bg)",
-                        borderColor: "var(--str-border-strong)",
-                        color: "var(--str-ink-strong)",
+                      value={authPassword}
+                      onChange={(e) => {
+                        setAuthPassword(e.target.value);
+                        setAuthError(null);
                       }}
-                      className="h-9.5 w-full rounded-[6px] border px-3 text-xs outline-none focus:border-[var(--str-accent)] focus:shadow-[var(--str-shadow-focus)]"
+                      error={
+                        authSubmitted && !passwordValid
+                          ? isZh
+                            ? "账户密码不得少于 8 位字符"
+                            : "Password must be at least 8 characters"
+                          : undefined
+                      }
                     />
                   </div>
 
                   <StripeButton
+                    type="submit"
                     variant="blurple"
                     size="lg"
                     arrow
+                    loading={authLoading === "2fa"}
                     className="w-full"
-                    onClick={() => setAuthStep("2fa")}
                   >
-                    {isZh ? "继续前往 2FA 验证" : "Continue to 2FA"}
+                    {authLoading === "2fa"
+                      ? isZh
+                        ? "正在验证凭证…"
+                        : "Checking credentials…"
+                      : isZh
+                        ? "继续前往 2FA 验证"
+                        : "Continue to 2FA"}
                   </StripeButton>
 
                   <StripeButton
                     variant="outline"
                     size="md"
+                    loading={authLoading === "passkey"}
                     className="w-full"
-                    onClick={() => setAuthStep("verified")}
+                    onClick={signInWithPasskey}
                   >
                     <span className="inline-flex items-center gap-2">
                       <Fingerprint size={15} className="text-[var(--str-accent)]" />
-                      {isZh ? "使用通行密钥 (Passkey) 登录" : "Sign in with Passkey"}
+                      {authLoading === "passkey"
+                        ? isZh
+                          ? "等待 Passkey 触控…"
+                          : "Waiting for Passkey…"
+                        : isZh
+                          ? "使用通行密钥 (Passkey) 登录"
+                          : "Sign in with Passkey"}
                     </span>
                   </StripeButton>
-                </div>
+                </form>
               ) : authStep === "2fa" ? (
-                <div className="str-panel-enter space-y-4">
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-semibold text-[var(--str-ink-secondary)]">
-                      {isZh ? "6 位动态验证码" : "6-digit verification code"}
-                    </label>
-                    <input
-                      type="text"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value.slice(0, 6))}
-                      style={{
-                        backgroundColor: "var(--str-bg)",
-                        borderColor: "var(--str-border-strong)",
-                        color: "var(--str-ink-strong)",
-                        fontFamily: "var(--str-font-mono)",
-                      }}
-                      className="str-tabular h-11 w-full rounded-[8px] border px-3 text-center text-lg font-bold tracking-[0.4em] outline-none focus:border-[var(--str-accent)]"
-                    />
-                  </div>
+                <form
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    verifyOtp();
+                  }}
+                  className="str-panel-enter space-y-4"
+                >
+                  <StripeInput
+                    id="str-auth-otp"
+                    type="text"
+                    label={isZh ? "6 位动态验证码" : "6-digit verification code"}
+                    value={otp}
+                    onChange={(e) => {
+                      setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      setAuthError(null);
+                    }}
+                    style={{ fontFamily: "var(--str-font-mono)" }}
+                    className="str-tabular h-11 text-center text-lg font-bold tracking-[0.4em]"
+                    error={
+                      authError && !otpValid
+                        ? isZh
+                          ? "请输入 6 位数字验证码"
+                          : "Enter a 6-digit numeric code"
+                        : undefined
+                    }
+                  />
                   <StripeButton
+                    type="submit"
                     variant="blurple"
                     size="lg"
                     arrow
+                    loading={authLoading === "verify"}
                     className="w-full"
-                    onClick={() => setAuthStep("verified")}
                   >
-                    {isZh ? "验证并进入控制台" : "Verify & enter dashboard"}
+                    {authLoading === "verify"
+                      ? isZh
+                        ? "正在核验动态口令…"
+                        : "Verifying code…"
+                      : isZh
+                        ? "验证并进入控制台"
+                        : "Verify & enter dashboard"}
                   </StripeButton>
                   <button
                     type="button"
-                    onClick={() => setAuthStep("credentials")}
-                    className="w-full cursor-pointer text-center text-xs font-semibold text-[var(--str-ink-muted)] hover:text-[var(--str-ink-strong)]"
+                    onClick={() => {
+                      setAuthStep("credentials");
+                      setAuthError(null);
+                    }}
+                    className="str-focus w-full cursor-pointer rounded py-1 text-center text-xs font-semibold text-[var(--str-ink-muted)] hover:text-[var(--str-ink-strong)]"
                   >
                     {isZh ? "返回账号输入" : "Back to sign-in"}
                   </button>
-                </div>
+                </form>
               ) : (
                 <div
                   style={{

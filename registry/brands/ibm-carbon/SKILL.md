@@ -1,32 +1,62 @@
-# IBM Carbon & Carbon for AI — AI Coding Skill (`ibm-carbon`)
+# IBM Carbon & Carbon for AI — Executable Design Skill (`ibm-carbon`)
 
-Use this skill when building enterprise platforms, telemetry consoles, IAM security portals, or explainable AI workflows grounded in **IBM Carbon Design System (v11)** and **Carbon for AI**.
+Build high-density enterprise cloud consoles, telemetry tables, IAM security portals, and auditable AI workspaces aligned with **IBM Carbon Design System v11** (`@carbon/themes`, `@carbon/motion`) and **Carbon for AI (`AILabel`)**.
 
----
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-## Step 1: Read the Design Foundation First (Mandatory)
+| Role | CSS Variable | White (`:root`) | Gray 10 (`.cbn-theme-g10`) | Gray 90 (`.cbn-theme-g90`) | Gray 100 (`.dark`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Canvas | `--cbn-bg` | `#ffffff` | `#f4f4f4` | `#262626` | `#161616` |
+| Layer 01 / 02 / 03 | `--cbn-layer-01` / `02` / `03` | `#f4f4f4` / `#ffffff` / `#f4f4f4` | `#ffffff` / `#f4f4f4` / `#ffffff` | `#393939` / `#525252` / `#6f6f6f` | `#262626` / `#393939` / `#525252` |
+| Table Header / Track | `--cbn-layer-accent-01` | `#e0e0e0` | `#e0e0e0` | `#525252` | `#393939` |
+| Global UI Shell | `--cbn-shell-bg` / `--cbn-shell-ink` | `#161616` / `#f4f4f4` | `#161616` / `#f4f4f4` | `#161616` / `#f4f4f4` | `#161616` / `#f4f4f4` |
+| Ink Primary / Secondary | `--cbn-ink` / `--cbn-ink-secondary` | `#161616` / `#525252` | `#161616` / `#525252` | `#f4f4f4` / `#c6c6c6` | `#f4f4f4` / `#c6c6c6` |
+| Primary Brand Action | `--cbn-blue-60` / `--cbn-blue-60-hover` | `#0f62fe` / `#0353e9` | `#0f62fe` / `#0353e9` | `#0f62fe` / `#0353e9` | `#0f62fe` / `#0353e9` |
+| Focus Ring | `--cbn-focus` / `--cbn-focus-inset` | `#0f62fe` / `#ffffff` | `#0f62fe` / `#ffffff` | `#ffffff` / `#161616` | `#ffffff` / `#161616` |
+| Support Error / Success | `--cbn-support-error` / `--cbn-support-success` | `#da1e28` / `#24a148` | `#da1e28` / `#24a148` | `#ff8389` / `#42be65` | `#fa4d56` / `#42be65` |
+| Geometry & Fonts | `--cbn-radius`, `--cbn-font-sans`, `--cbn-font-mono` | `0px`, `IBM Plex Sans`, `IBM Plex Mono` | same | same | same |
 
-1. `DESIGN.md` — Strict `0px` sharp geometry, 2x Grid (`8px`/`16px`) cadence, 4-layer shadowless surface ladder (`#ffffff/#f4f4f4/#e0e0e0` light; `#161616/#262626/#393939` dark), Carbon for AI explainability contract, and `@carbon/motion` Productive vs Expressive tracks.
-2. `tokens.css` — All `--cbn-*` layer, IBM Blue 60 (`#0f62fe`), operational status, and Carbon for AI tokens, `.cbn-focus` 2px inset focus ring, `.cbn-ai-surface` gradient shimmer border, `.cbn-2x-grid-bg`, and motion utility classes.
+## 2. Core Primitives & 7-State Contract (`primitives.tsx`)
 
----
+Exported components: `<CarbonGridMark>`, `<CarbonIcon>`, `<CarbonButton>`, `<CarbonTag>`, `<CarbonAiLabel>`, `<CarbonAiSurface>`, `<CarbonToggle>`, `<CarbonTabs>`, `<CarbonNotification>`, `<CarbonInput>`, `<CarbonSpinner>`, `<CarbonSkeleton>`.
 
-## Step 2: Progressive Few-Shot Lookup
+| State | Required Implementation |
+| :--- | :--- |
+| **Default** | Strict `border-radius: 0px` (`--cbn-radius`), `1px` `--cbn-border-subtle` hairlines, zero drop shadow |
+| **Hover** | `70ms–110ms` (`--cbn-dur-fast-01` / `--cbn-dur-fast-02`) Productive tint shift (`--cbn-layer-hover-01` / `--cbn-blue-60-hover`) |
+| **Active / Selected** | `3px` solid `--cbn-blue-60` rail indicator, `2px` active tab rule, `--cbn-layer-selected-01` row fill |
+| **Focus-Visible** | `.cbn-focus` (`2px solid var(--cbn-focus)` with `-2px` offset + `3px` `--cbn-focus-inset` halo) |
+| **Loading** | `<CarbonButton loading>` (`aria-busy="true"` + `<CarbonSpinner size="sm" />`) and `0px` `<CarbonSkeleton>` |
+| **Error** | `<CarbonInput errorText="...">` sets `aria-invalid="true"`, `2px` `--cbn-support-error` bottom border, `role="alert"` copy |
+| **Disabled** | `disabled:opacity-45 disabled:cursor-not-allowed`, zero pointer hover transitions |
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| 4-layer matrix, AI explainability widget, 1.5px icons, dual-track motion lab | `primitives.tsx` | `<CarbonButton>` (`0px` asymmetric layout), `<CarbonAiSlug>` + `<CarbonAiSurface>` explainability popover, `<CarbonTag>`, `<CarbonToggle>`, `<CarbonTabs>`, `<CarbonNotification>`, Productive vs Expressive Motion Lab |
-| Enterprise platform portal, 2x Grid hero, seamless capability tiles | `examples/landing.tsx` | `48px` Gray 100 UI Shell, live toggleable 16-column 2x Grid overlay, Light 300-weight IBM Plex Sans hero, interactive architecture switcher with AI forecast tile, `1px`-bordered sharp tiles |
-| High-density data table, batch actions, row expansion, telemetry console | `examples/workspace.tsx` | Collapsible rail with `3px` Blue 60 active bar, sortable DataTable, compact/short/normal density switcher, solid `#0f62fe` Batch Selection Bar, `0fr→1fr` expandable rows with embedded AI diagnosis |
-| Explainable AI assistant, technical runbook & documentation drawer | `examples/content-or-chat.tsx` | `.cbn-ai-surface` runbook summary with clickable `AI` slug (model, confidence, citations, revert action), tabbed `REST/CLI/Terraform` code blocks, interactive explainable AI co-pilot drawer |
-| Enterprise SSO login, IAM RBAC policy matrix, API keys & audit log | `examples/auth-and-settings.tsx` | Split Gray 100 / Canvas enterprise SSO sign-in, bottom-bordered `0px` inputs, RBAC permission toggle matrix, masked monospace key rotation, filterable immutable audit stream |
+## 3. Do / Don't Patterns
 
----
+```tsx
+// DO: 0px sharp asymmetric primary action + Carbon for AI AILabel governance
+<CarbonAiSurface title="Capacity Forecast" meta={aiMeta}>
+  <CarbonButton variant="primary" asymmetric loading={saving} trailingIcon={<CarbonIcon icon={ArrowRight} />}>
+    Deploy plan
+  </CarbonButton>
+</CarbonAiSurface>
 
-## Step 3: Non-Negotiable IBM Carbon Execution Rules
+// DO NOT: Never round Carbon containers, add soft blur shadows, or hardcode hex colors
+// BAD: <div className="rounded-xl shadow-lg bg-white text-[#161616] hover:bg-[#0353e9]">
+```
 
-1. **Maintain strict `0px` sharp corners** on all buttons, inputs, tables, tiles, drawers, notifications, and AI popovers. Reserve rounded pills strictly for `<CarbonTag>` and `<CarbonToggle>`.
-2. **Layer with neutral tone steps, not drop shadows**: alternate `--cbn-bg` → `--cbn-layer-01` → `--cbn-layer-02` → `--cbn-layer-03` separated by `1px` `--cbn-border-subtle` hairlines.
-3. **Make every AI surface accountable**: wrap AI-generated output in `.cbn-ai-surface` and pair it with an interactive `<CarbonAiSlug>` explainability popover showing model provenance, confidence score, and source citations.
-4. **Respect Productive vs Expressive motion**: use `70–150ms cubic-bezier(0.2, 0, 0.38, 0.9)` for operational tasks and `240–400ms cubic-bezier(0.4, 0.14, 0.3, 1)` for drawers/reveals—never rubber-band springs.
-5. **Keep typography on `IBM Plex Sans` + `IBM Plex Mono` + `Noto Sans SC`** (zero Songti on CJK) and keep all marks clean-room with zero proprietary IBM logos.
+- **DO** use `--cbn-layer-accent-01` (`#e0e0e0` light / `#393939` g100) for DataTable header bars and progress tracks, while alternating `--cbn-layer-01` / `02` / `03` for nested cards and drawers.
+- **DO** keep the top global bar anchored to `--cbn-shell-bg` (`#161616`, `48px` height) across both light and dark modes.
+- **DO NOT** use deprecated `AISlug` naming or purple/pink AI gradients—always use `<CarbonAiLabel>` and `.cbn-ai-surface`.
+- **DO NOT** apply spring bounce or overshoot to enterprise tables, buttons, or notifications; stick to `--cbn-ease-productive-standard` (`70–150ms`) and `--cbn-ease-expressive-entrance` (`240–400ms`).
+
+## 4. Reference Scenes & Host Adoption Checklist
+
+- `examples/landing.tsx` — 48px dark shell, sovereign cloud portal, interactive domain matrix, AI forecast tile.
+- `examples/workspace.tsx` — Sortable DataTable, density toggle, solid `--cbn-blue-60` batch action bar, expandable AI diagnosis rows.
+- `examples/content-or-chat.tsx` — Runbook spec, `.cbn-ai-surface` executive brief with `<CarbonAiLabel>`, CLI/REST/Terraform tabs, RAG co-pilot drawer.
+- `examples/auth-and-settings.tsx` — Split SSO/FIDO2 sign-in with full email/tenant validation & loading state, RBAC toggle matrix, key rotation, audit stream.
+
+**Host Integration Checklist**:
+1. Import `tokens.css` and load `IBM Plex Sans`, `IBM Plex Mono`, and `Noto Sans SC` from `fontImportUrls`.
+2. Verify Light (`:root` or `.cbn-theme-g10`) and Dark (`.dark` / `.cbn-theme-g90` / `.cbn-theme-g100`) switches leave zero hardcoded hex or `bg-white` leaks.
+3. Confirm every interactive button, tab, input, and toggle exposes `.cbn-focus` (`:focus-visible`) and respects `prefers-reduced-motion: reduce`.

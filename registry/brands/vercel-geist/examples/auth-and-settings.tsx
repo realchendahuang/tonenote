@@ -15,6 +15,7 @@ import {
   GeistButton,
   GeistCrosshairFrame,
   GeistIcon,
+  GeistInput,
   GeistStatusPill,
 } from "../primitives";
 
@@ -65,9 +66,12 @@ export default function GeistAuthAndSettingsExample({
   const [newKey, setNewKey] = React.useState("");
   const [newVal, setNewVal] = React.useState("");
   const [newScopes, setNewScopes] = React.useState<EnvScope[]>(["Production", "Preview"]);
+  const [envKeyError, setEnvKeyError] = React.useState<string | undefined>();
+  const [envValError, setEnvValError] = React.useState<string | undefined>();
 
   // Passkey Auth state
   const [email, setEmail] = React.useState("dev@apex-labs.dev");
+  const [emailError, setEmailError] = React.useState<string | undefined>();
   const [authState, setAuthState] = React.useState<"idle" | "verifying" | "authenticated">("idle");
   const [authMethod, setAuthMethod] = React.useState<"passkey" | "git">("passkey");
 
@@ -87,7 +91,25 @@ export default function GeistAuthAndSettingsExample({
   const handleAddEnv = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanKey = newKey.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_");
-    if (!cleanKey || !newVal.trim()) return;
+    let hasErr = false;
+    if (!cleanKey) {
+      setEnvKeyError(isZh ? "请输入环境变量名（仅限大写字母、数字与下划线）" : "Enter a valid variable key");
+      hasErr = true;
+    } else if (envs.some((item) => item.key === cleanKey)) {
+      setEnvKeyError(isZh ? `变量 ${cleanKey} 已存在，请勿重复添加` : `Key ${cleanKey} already exists`);
+      hasErr = true;
+    } else {
+      setEnvKeyError(undefined);
+    }
+
+    if (!newVal.trim()) {
+      setEnvValError(isZh ? "密钥值不能为空" : "Secret value is required");
+      hasErr = true;
+    } else {
+      setEnvValError(undefined);
+    }
+    if (hasErr) return;
+
     setEnvs((prev) => [
       {
         id: `e_${Date.now()}`,
@@ -107,6 +129,14 @@ export default function GeistAuthAndSettingsExample({
   };
 
   const startAuth = (method: "passkey" | "git") => {
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError(
+        isZh ? "请输入有效的工作邮箱后再发起认证" : "Enter a valid work email before authenticating"
+      );
+      return;
+    }
+    setEmailError(undefined);
     setAuthMethod(method);
     setAuthState("verifying");
     window.setTimeout(() => setAuthState("authenticated"), 600);
@@ -141,35 +171,32 @@ export default function GeistAuthAndSettingsExample({
             {/* Add New Env Inline Form */}
             <form
               onSubmit={handleAddEnv}
+              noValidate
               style={{ borderColor: "var(--gst-guide-color)" }}
               className="space-y-3 border-b p-4 sm:p-5"
             >
               <div className="grid gap-2.5 sm:grid-cols-2">
-                <input
+                <GeistInput
                   type="text"
                   value={newKey}
-                  onChange={(e) => setNewKey(e.target.value)}
-                  placeholder={isZh ? "KEY_NAME（例如 API_TOKEN）" : "KEY_NAME (e.g. API_TOKEN)"}
-                  style={{
-                    backgroundColor: "var(--gst-bg-200)",
-                    boxShadow: "var(--gst-shadow-ring)",
-                    color: "var(--gst-gray-1000)",
-                    fontFamily: "var(--gst-font-mono)",
+                  onChange={(e) => {
+                    setNewKey(e.target.value);
+                    if (envKeyError) setEnvKeyError(undefined);
                   }}
-                  className="h-9 w-full rounded-[6px] px-3 text-xs outline-none focus:ring-1 focus:ring-[var(--gst-blue)]"
+                  placeholder={isZh ? "KEY_NAME（例如 API_TOKEN）" : "KEY_NAME (e.g. API_TOKEN)"}
+                  mono
+                  error={envKeyError}
                 />
-                <input
+                <GeistInput
                   type="text"
                   value={newVal}
-                  onChange={(e) => setNewVal(e.target.value)}
-                  placeholder={isZh ? "输入密钥值…" : "Secret value…"}
-                  style={{
-                    backgroundColor: "var(--gst-bg-200)",
-                    boxShadow: "var(--gst-shadow-ring)",
-                    color: "var(--gst-gray-1000)",
-                    fontFamily: "var(--gst-font-mono)",
+                  onChange={(e) => {
+                    setNewVal(e.target.value);
+                    if (envValError) setEnvValError(undefined);
                   }}
-                  className="h-9 w-full rounded-[6px] px-3 text-xs outline-none focus:ring-1 focus:ring-[var(--gst-blue)]"
+                  placeholder={isZh ? "输入密钥值…" : "Secret value…"}
+                  mono
+                  error={envValError}
                 />
               </div>
 
@@ -187,7 +214,7 @@ export default function GeistAuthAndSettingsExample({
                           color: active ? "var(--gst-gray-1000)" : "var(--gst-gray-700)",
                           boxShadow: "var(--gst-shadow-ring)",
                         }}
-                        className="gst-btn-snap cursor-pointer rounded-[5px] px-2.5 py-1 text-[11px] font-medium"
+                        className="gst-btn-snap gst-focus cursor-pointer rounded-[5px] px-2.5 py-1 text-[11px] font-medium"
                       >
                         {active ? "✓ " : ""}
                         {sc}
@@ -326,31 +353,29 @@ export default function GeistAuthAndSettingsExample({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-medium text-[var(--gst-gray-900)]">
-                      {isZh ? "工作邮箱" : "Work Email"}
-                    </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      style={{
-                        backgroundColor: "var(--gst-bg-200)",
-                        boxShadow: "var(--gst-shadow-ring)",
-                        color: "var(--gst-gray-1000)",
-                      }}
-                      className="h-9.5 w-full rounded-[6px] px-3 text-xs outline-none focus:ring-1 focus:ring-[var(--gst-blue)]"
-                    />
-                  </div>
+                  <GeistInput
+                    label={isZh ? "工作邮箱" : "Work Email"}
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(undefined);
+                    }}
+                    error={emailError}
+                    className="h-9.5"
+                  />
 
                   <GeistButton
                     variant="primary"
                     size="lg"
                     className="w-full"
+                    loading={authState === "verifying" && authMethod === "passkey"}
                     disabled={authState === "verifying"}
                     onClick={() => startAuth("passkey")}
                   >
-                    <Fingerprint size={15} />
+                    {!(authState === "verifying" && authMethod === "passkey") ? (
+                      <Fingerprint size={15} />
+                    ) : null}
                     <span>
                       {authState === "verifying" && authMethod === "passkey"
                         ? isZh
@@ -374,10 +399,13 @@ export default function GeistAuthAndSettingsExample({
                     variant="secondary"
                     size="md"
                     className="w-full"
+                    loading={authState === "verifying" && authMethod === "git"}
                     disabled={authState === "verifying"}
                     onClick={() => startAuth("git")}
                   >
-                    <GitBranch size={14} />
+                    {!(authState === "verifying" && authMethod === "git") ? (
+                      <GitBranch size={14} />
+                    ) : null}
                     <span>
                       {authState === "verifying" && authMethod === "git"
                         ? isZh

@@ -1,15 +1,17 @@
 :root {
   /* ==========================================================================
-   * 1. IBM Carbon Core 4-Layer Surface System (White / Gray 10 Light Theme)
-   *    Grounded in live carbondesignsystem.com + @carbon/themes v11
+   * 1. IBM Carbon Core 4-Layer Surface System — Official White Theme ($white)
+   *    Verified directly against @carbon/themes v11 (_themes.scss)
+   *    Note: White theme alternates #ffffff <-> #f4f4f4 across layer-01..03;
+   *    table headers & progress tracks use --cbn-layer-accent-01 (#e0e0e0).
    * ========================================================================== */
   --cbn-bg: #ffffff;
   --cbn-bg-subtle: #f4f4f4;
   --cbn-layer-01: #f4f4f4;
   --cbn-layer-02: #ffffff;
-  --cbn-layer-03: #e0e0e0;
+  --cbn-layer-03: #f4f4f4;
   --cbn-layer-hover-01: #e8e8e8;
-  --cbn-layer-hover-02: #f4f4f4;
+  --cbn-layer-hover-02: #e8e8e8;
   --cbn-layer-selected-01: #e0e0e0;
   --cbn-layer-accent-01: #e0e0e0;
 
@@ -108,7 +110,7 @@
   --cbn-tag-hc-ink: #ffffff;
 
   /* ==========================================================================
-   * 4. Carbon for AI Tokens (Gradient Shimmer Border, Aura Wash & AI Slug)
+   * 4. Carbon for AI Tokens (Gradient Shimmer Border, Aura Wash & AILabel)
    * ========================================================================== */
   --cbn-ai-aura-start: rgba(69, 137, 255, 0.12);
   --cbn-ai-aura-end: rgba(255, 255, 255, 0);
@@ -119,9 +121,9 @@
   --cbn-ai-inner-shadow: inset 0 -44px 64px -26px rgba(69, 137, 255, 0.16);
   --cbn-ai-popover-bg: #ffffff;
   --cbn-ai-popover-shadow: 0 8px 24px rgba(15, 98, 254, 0.14), 0 0 0 1px #78a9ff;
-  --cbn-ai-slug-bg: linear-gradient(135deg, #edf5ff 0%, #d0e2ff 100%);
-  --cbn-ai-slug-ink: #0043ce;
-  --cbn-ai-slug-border: #78a9ff;
+  --cbn-ai-label-bg: linear-gradient(135deg, #edf5ff 0%, #d0e2ff 100%);
+  --cbn-ai-label-ink: #0043ce;
+  --cbn-ai-label-border: #78a9ff;
 
   /* ==========================================================================
    * 5. Typography (IBM Plex Sans + IBM Plex Mono + Modern CJK Sans — Zero Songti)
@@ -164,9 +166,102 @@
   --cbn-ease-expressive-exit: cubic-bezier(0.4, 0.14, 1, 1);
 }
 
-.dark {
+/* ==========================================================================
+ * Official Carbon Gray 10 Light Theme Variant (.cbn-theme-g10)
+ * Canvas #f4f4f4 -> Layer 01 #ffffff -> Layer 02 #f4f4f4 -> Layer 03 #ffffff
+ * ========================================================================== */
+.cbn-theme-g10 {
+  --cbn-bg: #f4f4f4;
+  --cbn-bg-subtle: #e8e8e8;
+  --cbn-layer-01: #ffffff;
+  --cbn-layer-02: #f4f4f4;
+  --cbn-layer-03: #ffffff;
+  --cbn-layer-hover-01: #e8e8e8;
+  --cbn-layer-hover-02: #e8e8e8;
+  --cbn-layer-selected-01: #e0e0e0;
+  --cbn-layer-accent-01: #e0e0e0;
+
+  --cbn-field-01: #ffffff;
+  --cbn-field-02: #f4f4f4;
+  --cbn-field-hover-01: #e8e8e8;
+
+  --cbn-border-subtle: #c6c6c6;
+  --cbn-border-tile: #c6c6c6;
+  --cbn-border-strong: #8d8d8d;
+  --cbn-focus: #0f62fe;
+  --cbn-focus-inset: #ffffff;
+}
+
+/* ==========================================================================
+ * Official Carbon Gray 90 Dark Theme Variant (.cbn-theme-g90)
+ * Canvas #262626 -> Layer 01 #393939 -> Layer 02 #525252 -> Layer 03 #6f6f6f
+ * ========================================================================== */
+.cbn-theme-g90 {
+  --cbn-bg: #262626;
+  --cbn-bg-subtle: #333333;
+  --cbn-layer-01: #393939;
+  --cbn-layer-02: #525252;
+  --cbn-layer-03: #6f6f6f;
+  --cbn-layer-hover-01: #474747;
+  --cbn-layer-hover-02: #636363;
+  --cbn-layer-selected-01: #525252;
+  --cbn-layer-accent-01: #525252;
+
+  --cbn-field-01: #393939;
+  --cbn-field-02: #525252;
+  --cbn-field-hover-01: #474747;
+
+  --cbn-ink: #f4f4f4;
+  --cbn-ink-secondary: #c6c6c6;
+  --cbn-ink-helper: #c6c6c6;
+  --cbn-ink-placeholder: #a8a8a8;
+  --cbn-ink-disabled: #6f6f6f;
+  --cbn-ink-on-color: #ffffff;
+  --cbn-ink-inverse: #161616;
+
+  --cbn-border-subtle: #525252;
+  --cbn-border-tile: #6f6f6f;
+  --cbn-border-strong: #8d8d8d;
+  --cbn-border-inverse: #f4f4f4;
+  --cbn-border-interactive: #4589ff;
+
+  --cbn-link: #78a9ff;
+  --cbn-link-hover: #a6c8ff;
+  --cbn-btn-secondary: #6f6f6f;
+  --cbn-btn-secondary-hover: #606060;
+  --cbn-btn-secondary-ink: #ffffff;
+
+  --cbn-focus: #ffffff;
+  --cbn-focus-inset: #161616;
+
+  --cbn-support-error: #ff8389;
+  --cbn-support-error-hover: #ffb3b8;
+  --cbn-support-error-bg: rgba(255, 131, 137, 0.16);
+  --cbn-support-error-ink: #ffb3b8;
+  --cbn-support-success: #42be65;
+  --cbn-support-success-bg: rgba(66, 190, 101, 0.18);
+  --cbn-support-success-ink: #a7f0ba;
+  --cbn-support-warning: #f1c21b;
+  --cbn-support-warning-bg: rgba(241, 194, 27, 0.16);
+  --cbn-support-warning-ink: #fddc69;
+  --cbn-support-info: #4589ff;
+  --cbn-support-info-bg: rgba(69, 137, 255, 0.18);
+  --cbn-support-info-ink: #a6c8ff;
+
+  --cbn-ai-surface-bg: linear-gradient(180deg, #2b313d 0%, #262e3d 100%);
+  --cbn-ai-inner-shadow: inset 0 -48px 68px -24px rgba(69, 137, 255, 0.28);
+  --cbn-ai-popover-bg: #2e3440;
+  --cbn-ai-popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px #4589ff;
+  --cbn-ai-label-bg: linear-gradient(135deg, rgba(69, 137, 255, 0.3) 0%, rgba(15, 98, 254, 0.2) 100%);
+  --cbn-ai-label-ink: #a6c8ff;
+  --cbn-ai-label-border: #4589ff;
+}
+
+.dark,
+.cbn-theme-g100 {
   /* ==========================================================================
-   * Carbon Gray 100 Dark Theme (Step-Up Layering: #161616 -> #262626 -> #393939)
+   * Official Carbon Gray 100 Dark Theme ($g100)
+   * Step-Up Layering: #161616 -> #262626 -> #393939 -> #525252
    * ========================================================================== */
   --cbn-bg: #161616;
   --cbn-bg-subtle: #1e1e1e;
@@ -257,9 +352,9 @@
   --cbn-ai-inner-shadow: inset 0 -48px 68px -24px rgba(69, 137, 255, 0.28);
   --cbn-ai-popover-bg: #1f2530;
   --cbn-ai-popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px #4589ff;
-  --cbn-ai-slug-bg: linear-gradient(135deg, rgba(69, 137, 255, 0.3) 0%, rgba(15, 98, 254, 0.2) 100%);
-  --cbn-ai-slug-ink: #a6c8ff;
-  --cbn-ai-slug-border: #4589ff;
+  --cbn-ai-label-bg: linear-gradient(135deg, rgba(69, 137, 255, 0.3) 0%, rgba(15, 98, 254, 0.2) 100%);
+  --cbn-ai-label-ink: #a6c8ff;
+  --cbn-ai-label-border: #4589ff;
 
   --cbn-grid-line: rgba(120, 169, 255, 0.16);
   --cbn-grid-col-tint: rgba(120, 169, 255, 0.06);
@@ -320,7 +415,7 @@
     115deg,
     var(--cbn-ai-border-start) 0%,
     var(--cbn-ai-border-strong) 45%,
-    #a6c8ff 55%,
+    var(--cbn-blue-30) 55%,
     var(--cbn-ai-border-end) 100%
   );
   background-size: 220% 220%;
@@ -333,10 +428,10 @@
   pointer-events: none;
 }
 
-.cbn-ai-slug-btn {
-  background: var(--cbn-ai-slug-bg);
-  color: var(--cbn-ai-slug-ink);
-  border: 1px solid var(--cbn-ai-slug-border);
+.cbn-ai-label-btn {
+  background: var(--cbn-ai-label-bg);
+  color: var(--cbn-ai-label-ink);
+  border: 1px solid var(--cbn-ai-label-border);
   border-radius: 0px;
   transition:
     background-color var(--cbn-dur-fast-01) var(--cbn-ease-productive-standard),
@@ -344,14 +439,14 @@
     color var(--cbn-dur-fast-01) var(--cbn-ease-productive-standard);
 }
 
-.cbn-ai-slug-btn:hover {
+.cbn-ai-label-btn:hover {
   background: var(--cbn-blue-60);
-  color: #ffffff;
+  color: var(--cbn-ink-on-color);
   border-color: var(--cbn-blue-60);
 }
 
 /* ==========================================================================
- * 9. Portable Zero-Dependency Carbon Productive & Expressive Motion Classes
+ * 9. Portable Zero-Dependency Carbon Productive, Expressive & Loading Classes
  * ========================================================================== */
 
 .cbn-btn-motion {
@@ -424,17 +519,50 @@
   animation: cbn-bar-pulse 1800ms var(--cbn-ease-productive-standard) infinite;
 }
 
+@keyframes cbn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cbn-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border-style: solid;
+  border-color: var(--cbn-layer-accent-01);
+  border-top-color: var(--cbn-blue-60);
+  animation: cbn-spin 690ms linear infinite;
+}
+
+@keyframes cbn-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.cbn-skeleton {
+  border-radius: 0px;
+  background-color: var(--cbn-layer-accent-01);
+  animation: cbn-skeleton-pulse 1500ms var(--cbn-ease-productive-standard) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cbn-btn-motion,
   .cbn-row-motion,
   .cbn-disclosure,
-  .cbn-ai-slug-btn {
+  .cbn-ai-label-btn {
     transition-duration: 0.01ms !important;
   }
   .cbn-ai-surface::before,
   .cbn-popover-enter,
   .cbn-drawer-enter,
-  .cbn-bar-pulse {
+  .cbn-bar-pulse,
+  .cbn-spinner,
+  .cbn-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

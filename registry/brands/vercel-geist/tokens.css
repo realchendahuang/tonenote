@@ -1,20 +1,20 @@
 :root {
   /* ==========================================================================
-   * 1. Vercel Geist Light Palette (Measured verbatim from vercel.com/geist/colors)
+   * 1. Vercel Geist Light Palette (Aligned verbatim to vercel.com/geist/colors)
    * ========================================================================== */
   --gst-bg-100: #ffffff;
   --gst-bg-200: #fafafa;
 
-  /* 10-Step Neutral Gray Scale (Light Mode) */
+  /* 10-Step Neutral Gray Scale (Light Mode · live vercel.com/geist/colors) */
   --gst-gray-100: #f2f2f2;
   --gst-gray-200: #ebebeb;
   --gst-gray-300: #e6e6e6;
-  --gst-gray-400: #dcdcdc;
+  --gst-gray-400: #ebebeb;
   --gst-gray-500: #c9c9c9;
   --gst-gray-600: #a8a8a8;
   --gst-gray-700: #8f8f8f;
   --gst-gray-800: #7d7d7d;
-  --gst-gray-900: #666666;
+  --gst-gray-900: #4d4d4d;
   --gst-gray-1000: #171717;
 
   /* Structural Hairline Guides & Crosshairs */
@@ -25,36 +25,36 @@
   --gst-shadow-ring: 0 0 0 1px rgba(0, 0, 0, 0.08);
   --gst-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.03);
 
-  /* Crisp Semantic Pill & Syntax Colors (Light Mode) */
-  --gst-blue: #0070f3;
-  --gst-blue-bg: #ebf5ff;
-  --gst-blue-border: rgba(0, 112, 243, 0.24);
-  --gst-blue-ink: #0062d6;
+  /* Official Geist 10-Step Semantic Accents (Light Mode · 100/700/900 steps) */
+  --gst-blue: #0072f5;
+  --gst-blue-bg: #f0f7ff;
+  --gst-blue-border: rgba(0, 114, 245, 0.24);
+  --gst-blue-ink: #0068d6;
 
-  --gst-green: #1b9e5a;
-  --gst-green-bg: #ebfbf1;
-  --gst-green-border: rgba(27, 158, 90, 0.24);
-  --gst-green-ink: #11703e;
+  --gst-green: #45a557;
+  --gst-green-bg: #effbef;
+  --gst-green-border: rgba(69, 165, 87, 0.28);
+  --gst-green-ink: #297a3a;
 
-  --gst-amber: #f5a623;
-  --gst-amber-bg: #fff7e6;
-  --gst-amber-border: rgba(245, 166, 35, 0.28);
-  --gst-amber-ink: #9a5400;
+  --gst-amber: #ffb224;
+  --gst-amber-bg: #fff6e5;
+  --gst-amber-border: rgba(255, 178, 36, 0.34);
+  --gst-amber-ink: #a35200;
 
   --gst-red: #e5484d;
   --gst-red-bg: #fff0f0;
-  --gst-red-border: rgba(229, 72, 77, 0.24);
+  --gst-red-border: rgba(229, 72, 77, 0.26);
   --gst-red-ink: #cb2a2f;
 
   --gst-purple: #8e4ec6;
-  --gst-purple-bg: #f6eeff;
-  --gst-purple-ink: #6e2ea8;
+  --gst-purple-bg: #f9f0ff;
+  --gst-purple-ink: #7820bc;
 
   --gst-pink: #d63384;
   --gst-teal: #0b9d8e;
 
   /* ==========================================================================
-   * 2. Geist Typography Stacks (Zero Songti on CJK)
+   * 2. Geist Typography Stacks (Official Open-Source Geist + CJK Sans)
    * ========================================================================== */
   --gst-font-sans: "Geist", "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -80,6 +80,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* ==========================================================================
    * Vercel Geist Dark Mode (Default Mode — Measured verbatim from vercel.com/geist)
    * Zero blurry shadows: pure #000000 / #0a0a0a + 1px hairline rings
@@ -87,7 +88,7 @@
   --gst-bg-100: #0a0a0a;
   --gst-bg-200: #000000;
 
-  /* 10-Step Neutral Gray Scale (Dark Mode) */
+  /* 10-Step Neutral Gray Scale (Dark Mode · verbatim vercel.com/geist/colors) */
   --gst-gray-100: #1a1a1a;
   --gst-gray-200: #1f1f1f;
   --gst-gray-300: #292929;
@@ -106,36 +107,37 @@
   --gst-shadow-ring: 0 0 0 1px #2e2e2e;
   --gst-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.145);
 
-  --gst-blue: #0070f3;
+  /* Official Geist 10-Step Semantic Accents (Dark Mode · 100/700/900 steps) */
+  --gst-blue: #0072f5;
   --gst-blue-bg: #0f1c2e;
   --gst-blue-border: rgba(82, 168, 255, 0.28);
   --gst-blue-ink: #52a8ff;
 
-  --gst-green: #46a758;
-  --gst-green-bg: #0d2618;
+  --gst-green: #45a557;
+  --gst-green-bg: #0b2212;
   --gst-green-border: rgba(98, 192, 115, 0.28);
   --gst-green-ink: #62c073;
 
   --gst-amber: #ffb224;
-  --gst-amber-bg: #2b1d07;
-  --gst-amber-border: rgba(255, 153, 10, 0.28);
-  --gst-amber-ink: #ff990a;
+  --gst-amber-bg: #291800;
+  --gst-amber-border: rgba(242, 162, 13, 0.3);
+  --gst-amber-ink: #f2a20d;
 
   --gst-red: #e5484d;
-  --gst-red-bg: #2e1114;
+  --gst-red-bg: #2a1314;
   --gst-red-border: rgba(255, 97, 102, 0.28);
   --gst-red-ink: #ff6166;
 
-  --gst-purple: #a855f7;
-  --gst-purple-bg: #241433;
-  --gst-purple-ink: #c490ff;
+  --gst-purple: #8e4ec6;
+  --gst-purple-bg: #231528;
+  --gst-purple-ink: #bf7af0;
 
   --gst-pink: #f759ab;
   --gst-teal: #0ac7b4;
 }
 
 /* ==========================================================================
- * 4. Structural Crosshair Hairline Grid & Precision Utilities
+ * 4. Structural Crosshair Hairline Grid, Focus Rings & Loading Utilities
  * ========================================================================== */
 .gst-grid-surface {
   background-color: var(--gst-bg-200);
@@ -172,6 +174,11 @@
   opacity: 0.88;
 }
 
+.gst-focus:focus-visible {
+  outline: 2px solid var(--gst-blue);
+  outline-offset: 2px;
+}
+
 .gst-tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -205,9 +212,41 @@
   animation: gst-status-beacon 1800ms var(--gst-ease-standard) infinite;
 }
 
+@keyframes gst-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gst-spinner {
+  animation: gst-spin 700ms linear infinite;
+}
+
+@keyframes gst-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.gst-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--gst-gray-100) 25%,
+    var(--gst-gray-200) 50%,
+    var(--gst-gray-100) 75%
+  );
+  background-size: 200% 100%;
+  animation: gst-shimmer 1600ms var(--gst-ease-standard) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gst-panel-in,
-  .gst-status-beacon {
+  .gst-status-beacon,
+  .gst-spinner,
+  .gst-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

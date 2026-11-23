@@ -20,10 +20,8 @@ import {
   PrimerIcon,
   PrimerLabel,
   PrimerStatePill,
-  PrimerThemeSwitcher,
   PrimerThemeWrapper,
   type PrimerDiffLine,
-  type PrimerSubTheme,
 } from "../primitives";
 
 interface DiffFileSpec {
@@ -85,33 +83,33 @@ const DIFF_FILES: DiffFileSpec[] = [
     ],
   },
   {
-    path: "packages/diff-core/src/gutter-tokens.css",
+    path: "packages/runtime/src/http3-pool.ts",
     additions: 3,
     deletions: 1,
     lines: [
-      { type: "hunk", text: "@@ -12,4 +12,6 @@ .diff-gutter-hc {" },
-      { type: "context", oldLine: 12, newLine: 12, text: "  font-variant-numeric: tabular-nums;" },
+      { type: "hunk", text: "@@ -12,4 +12,6 @@ export function acquireQuicSlot(origin: string) {" },
+      { type: "context", oldLine: 12, newLine: 12, text: "  const pool = connectionPools.get(origin);" },
       {
         type: "del",
         oldLine: 13,
-        text: "  border-right: 1px solid #30363d;",
-        highlight: "#30363d",
+        text: "  if (!pool) return openFreshTcpSocket(origin);",
+        highlight: "openFreshTcpSocket",
       },
       {
         type: "add",
         newLine: 13,
-        text: "  border-right: 1px solid var(--prm-border);",
-        highlight: "var(--prm-border)",
+        text: "  if (!pool) return openZeroRttQuicSession(origin);",
+        highlight: "openZeroRttQuicSession",
       },
       {
         type: "add",
         newLine: 14,
-        text: "  outline-offset: -1px;",
+        text: "  pool.touchLastUsed(performance.now());",
       },
       {
         type: "add",
         newLine: 15,
-        text: "  transition: background-color 80ms cubic-bezier(0.65, 0, 0.35, 1);",
+        text: "  return pool.checkout({ idleTimeoutMs: 30_000 });",
       },
       { type: "context", oldLine: 14, newLine: 16, text: "}" },
     ],
@@ -135,17 +133,17 @@ const DIFF_FILES: DiffFileSpec[] = [
 const REPO_TREE = [
   { type: "dir", name: ".github/workflows", msgZh: "ci: 启用 Merge Queue 串行检查", msgEn: "ci: enforce merge queue serialization", age: "2h" },
   { type: "dir", name: "packages/diff-core", msgZh: "feat(diff): 零拷贝流式分词器", msgEn: "feat(diff): stream zero-copy hunk tokenizer", age: "18m" },
-  { type: "dir", name: "packages/theme-matrix", msgZh: "a11y: 强化 Dark High Contrast 边框", msgEn: "a11y: boost Dark HC structural borders", age: "5h" },
+  { type: "dir", name: "packages/runtime", msgZh: "perf(http3): 启用 QUIC 0-RTT 连接复用池", msgEn: "perf(http3): enable QUIC 0-RTT connection pool", age: "5h" },
   { type: "dir", name: "tests", msgZh: "test: 补全 UTF-8 跨分片边界测试", msgEn: "test: add UTF-8 multi-chunk boundary tests", age: "18m" },
-  { type: "file", name: "package.json", msgZh: "chore: 升级 primer primitives 依赖", msgEn: "chore: bump primer token schema", age: "2d" },
-  { type: "file", name: "README.md", msgZh: "docs: 更新三档暗色主题对照表", msgEn: "docs: document tri-mode dark themes", age: "3d" },
+  { type: "file", name: "package.json", msgZh: "chore: 升级边缘运行时核心依赖", msgEn: "chore: bump edge runtime core deps", age: "2d" },
+  { type: "file", name: "README.md", msgZh: "docs: 更新跨区域部署与压测文档", msgEn: "docs: update multi-region deployment guide", age: "3d" },
 ];
 
 const CI_CHECKS = [
   { name: "TypeScript Strict Check", duration: "14s", status: "passed", sha: "9d4e21b" },
   { name: "Diff Engine Unit Suite (142 tests)", duration: "28s", status: "passed", sha: "9d4e21b" },
-  { name: "WCAG Contrast Matrix (4 themes)", duration: "19s", status: "passed", sha: "9d4e21b" },
-  { name: "Mobile 390px Overflow Audit", duration: "22s", status: "passed", sha: "9d4e21b" },
+  { name: "QUIC 0-RTT Pool Benchmark", duration: "19s", status: "passed", sha: "9d4e21b" },
+  { name: "Edge Worker Memory Leak Audit", duration: "22s", status: "passed", sha: "9d4e21b" },
   { name: "SSH / GPG Commit Verification", duration: "4s", status: "passed", sha: "9d4e21b" },
 ];
 
@@ -157,7 +155,6 @@ export default function GitHubPrimerWorkspace({
   locale?: "zh" | "en";
 }) {
   const isZh = locale === "zh";
-  const [subTheme, setSubTheme] = React.useState<PrimerSubTheme>("auto");
   const [activeTab, setActiveTab] = React.useState<WorkspaceTab>("files");
   const [branch, setBranch] = React.useState("feat/stream-diff");
   const [branchMenuOpen, setBranchMenuOpen] = React.useState(false);
@@ -170,7 +167,7 @@ export default function GitHubPrimerWorkspace({
     DIFF_FILES.find((f) => f.path === selectedFile) ?? DIFF_FILES[0];
 
   return (
-    <PrimerThemeWrapper theme={subTheme}>
+    <PrimerThemeWrapper>
       {/* Repo Top Header */}
       <header
         style={{
@@ -196,11 +193,6 @@ export default function GitHubPrimerWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <PrimerThemeSwitcher
-                value={subTheme}
-                onChange={setSubTheme}
-                locale={locale}
-              />
               <PrimerButton
                 variant="default"
                 size="sm"
@@ -271,8 +263,8 @@ export default function GitHubPrimerWorkspace({
               <PrimerStatePill status={queued ? "merged" : "open"} locale={locale} />
               <h1 className="truncate text-lg font-semibold text-[var(--prm-fg-strong)]">
                 {isZh
-                  ? "流式 Diff 分词与 Dark HC 边框对齐"
-                  : "Stream zero-copy diff hunk tokenizer & HC borders"}
+                  ? "流式 Diff 分词与 QUIC 0-RTT 连接复用池"
+                  : "Stream zero-copy diff hunk tokenizer & QUIC 0-RTT pool"}
                 <span className="ml-1.5 font-normal text-[var(--prm-fg-muted)]">#1429</span>
               </h1>
             </div>

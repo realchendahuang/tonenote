@@ -141,12 +141,107 @@ export interface GeistButtonProps
   variant?: "primary" | "secondary" | "ghost" | "blue" | "danger";
   size?: "sm" | "md" | "lg";
   shape?: "rounded" | "pill";
+  loading?: boolean;
+}
+
+export function GeistSpinner({
+  size = 14,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`gst-spinner shrink-0 ${className}`}
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeOpacity="0.24"
+        strokeWidth="1.75"
+      />
+      <path
+        d="M14 8a6 6 0 0 0-6-6"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function GeistSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`gst-skeleton rounded-[5px] ${className}`} />;
+}
+
+export interface GeistInputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helperText?: string;
+  error?: string;
+  mono?: boolean;
+}
+
+export function GeistInput({
+  id,
+  label,
+  helperText,
+  error,
+  mono = false,
+  className = "",
+  ...props
+}: GeistInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  return (
+    <div className="min-w-0 space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="block text-[11px] font-medium text-[var(--gst-gray-900)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error)}
+        style={{
+          backgroundColor: "var(--gst-bg-200)",
+          boxShadow: error
+            ? "0 0 0 1px var(--gst-red)"
+            : "var(--gst-shadow-ring)",
+          color: "var(--gst-gray-1000)",
+          fontFamily: mono ? "var(--gst-font-mono)" : "var(--gst-font-sans)",
+        }}
+        className={`gst-btn-snap h-9 w-full rounded-[6px] px-3 text-xs outline-none placeholder:text-[var(--gst-gray-700)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--gst-blue)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p role="alert" className="text-[11px] text-[var(--gst-red-ink)]">
+          {error}
+        </p>
+      ) : helperText ? (
+        <p className="text-[11px] text-[var(--gst-gray-700)]">{helperText}</p>
+      ) : null}
+    </div>
+  );
 }
 
 export function GeistButton({
   variant = "primary",
   size = "md",
   shape = "rounded",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -188,6 +283,8 @@ export function GeistButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--gst-font-sans)",
         ...styleMap[variant],
@@ -207,6 +304,7 @@ export function GeistButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <GeistSpinner size={size === "lg" ? 15 : 13} /> : null}
       {children}
     </button>
   );
@@ -327,7 +425,7 @@ export function GeistSegmentedControl<T extends string>({
               color: active ? "var(--gst-gray-1000)" : "var(--gst-gray-900)",
               fontFamily: "var(--gst-font-sans)",
             }}
-            className="gst-btn-snap cursor-pointer rounded-[5px] px-2.5 py-1 text-xs font-medium whitespace-nowrap"
+            className="gst-btn-snap gst-focus cursor-pointer rounded-[5px] px-2.5 py-1 text-xs font-medium whitespace-nowrap"
           >
             {opt.label}
           </button>
@@ -341,12 +439,12 @@ const GRAY_SCALE = [
   { step: 100, dark: "#1a1a1a", light: "#f2f2f2", role: { zh: "柔和组件底色 / 代码胶囊", en: "Subtle component fill & code pills" } },
   { step: 200, dark: "#1f1f1f", light: "#ebebeb", role: { zh: "交互悬停态 / 分段滑块", en: "Hover fill & segmented tabs" } },
   { step: 300, dark: "#292929", light: "#e6e6e6", role: { zh: "按压态 / 细微分隔线", en: "Active pressed fill & muted lines" } },
-  { step: 400, dark: "#2e2e2e", light: "#dcdcdc", role: { zh: "1px 结构边框与网格线", en: "Default 1px hairline border & grid guide" } },
+  { step: 400, dark: "#2e2e2e", light: "#ebebeb", role: { zh: "1px 结构边框与网格线", en: "Default 1px hairline border & grid guide" } },
   { step: 500, dark: "#454545", light: "#c9c9c9", role: { zh: "悬停聚焦边框", en: "Hovered / focused border ring" } },
   { step: 600, dark: "#878787", light: "#a8a8a8", role: { zh: "「+」十字准星顶点", en: "'+' intersection crosshairs" } },
   { step: 700, dark: "#8f8f8f", light: "#8f8f8f", role: { zh: "次要图标与时间戳", en: "Muted icons & log timestamps" } },
-  { step: 800, dark: "#7d7d7d", light: "#7d7d7d", role: { zh: "辅助元数据与快捷键提示", en: "Tertiary metadata & shortcuts" } },
-  { step: 900, dark: "#a1a1a1", light: "#666666", role: { zh: "二级正文段落", en: "Secondary body paragraphs" } },
+  { step: 800, dark: "#7d7d7d", light: "#7d7d7d", role: { zh: "高对比描边槽位与快捷键提示", en: "High-contrast icon slot & shortcuts" } },
+  { step: 900, dark: "#a1a1a1", light: "#4d4d4d", role: { zh: "二级正文段落（WCAG AA+）", en: "Secondary body paragraphs (WCAG AA+)" } },
   { step: 1000, dark: "#ededed", light: "#171717", role: { zh: "主标题、主文本与反转按钮", en: "Primary ink & inverted CTA fill" } },
 ] as const;
 
@@ -364,6 +462,19 @@ export default function GeistPrimitivesDemo({
   const [slowMo, setSlowMo] = React.useState(false);
   const [raceRun, setRaceRun] = React.useState(0);
   const [raceOn, setRaceOn] = React.useState(true);
+  const [demoLoading, setDemoLoading] = React.useState(false);
+  const [domainInput, setDomainInput] = React.useState("bad domain!");
+
+  const domainError =
+    domainInput.trim().length === 0
+      ? isZh
+        ? "域名不能为空"
+        : "Domain is required"
+      : !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domainInput.trim())
+        ? isZh
+          ? "请输入有效的完整域名（例如 app.apex-cloud.dev）"
+          : "Enter a valid FQDN (e.g. app.apex-cloud.dev)"
+        : undefined;
 
   const selectedGray = GRAY_SCALE.find((g) => g.step === activeStep) ?? GRAY_SCALE[9];
 
@@ -404,7 +515,7 @@ export default function GeistPrimitivesDemo({
       accent: "var(--gst-green)",
     },
     {
-      label: isZh ? "实测 --fn 面板 · 200ms" : "Measured --fn · 200ms",
+      label: isZh ? "面板展开 · 200ms (--gst-ease-fn)" : "Panel Reveal · 200ms (--gst-ease-fn)",
       curve: "cubic-bezier(0.47, 0.09, 0, 0.91)",
       ms: 200,
       accent: "var(--gst-amber)",
@@ -711,17 +822,78 @@ export default function GeistPrimitivesDemo({
           </div>
         </section>
 
-        {/* 5. Ultra-Snappy 150ms Motion Lab */}
+        {/* 5. Boundary States: Loading, Skeleton, Form Error & Focus-Visible */}
+        <section className="grid gap-4 lg:grid-cols-2">
+          <div className="gst-hairline-card space-y-4 rounded-[8px] p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold tracking-[-0.02em]">
+                {isZh ? "5. 加载态（Spinner & Skeleton）" : "5. Loading States (Spinner & Skeleton)"}
+              </h2>
+              <GeistButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setDemoLoading((v) => !v)}
+              >
+                {demoLoading ? (isZh ? "停止加载态" : "Stop Loading") : isZh ? "切换加载态" : "Toggle Loading"}
+              </GeistButton>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <GeistButton variant="primary" loading={demoLoading}>
+                {demoLoading ? (isZh ? "正在构建…" : "Deploying…") : isZh ? "触发部署" : "Deploy"}
+              </GeistButton>
+              <GeistButton variant="secondary" loading>
+                {isZh ? "拉取日志" : "Fetching Logs"}
+              </GeistButton>
+              <GeistButton variant="secondary" disabled>
+                {isZh ? "已禁用" : "Disabled"}
+              </GeistButton>
+            </div>
+            <div
+              style={{
+                backgroundColor: "var(--gst-bg-200)",
+                boxShadow: "var(--gst-shadow-ring)",
+              }}
+              className="space-y-2.5 rounded-[6px] p-3.5"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <GeistSkeleton className="h-3.5 w-36" />
+                <GeistSkeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <GeistSkeleton className="h-3 w-full" />
+              <GeistSkeleton className="h-3 w-2/3" />
+            </div>
+          </div>
+
+          <div className="gst-hairline-card space-y-4 rounded-[8px] p-5">
+            <h2 className="text-sm font-semibold tracking-[-0.02em]">
+              {isZh ? "6. 表单错误校验与 Focus-Visible" : "6. Form Validation & Focus-Visible"}
+            </h2>
+            <GeistInput
+              label={isZh ? "自定义生产域名" : "Custom Production Domain"}
+              value={domainInput}
+              onChange={(e) => setDomainInput(e.target.value)}
+              mono
+              error={domainError}
+              helperText={
+                isZh
+                  ? "格式有效时错误框恢复 1px 细线环，Tab 聚焦触发 2px Geist Blue 焦点环。"
+                  : "Clears error ring when valid; Tab focus shows crisp 2px Geist Blue focus outline."
+              }
+            />
+          </div>
+        </section>
+
+        {/* 7. Ultra-Snappy 150ms Motion Lab */}
         <div className="gst-hairline-card space-y-4 rounded-[8px] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold tracking-[-0.02em]">
-                {isZh ? "5. 150ms 瞬切工程动效实验室" : "5. Ultra-Snappy 150ms Motion Lab"}
+                {isZh ? "7. 150ms 瞬切工程动效实验室" : "7. Ultra-Snappy 150ms Motion Lab"}
               </h2>
               <p className="text-xs text-[var(--gst-gray-900)]">
                 {isZh
-                  ? "基于 vercel.com/geist 实测 150ms cubic-bezier(0.4, 0, 0.2, 1) 与 --fn 曲线"
-                  : "Live-measured vercel.com/geist 150ms transitions & --fn reveal curve with zero bounce"}
+                  ? "基于 vercel.com/geist 实测 150ms cubic-bezier(0.4, 0, 0.2, 1) 与 --gst-ease-fn 曲线"
+                  : "Live-measured vercel.com/geist 150ms transitions & --gst-ease-fn reveal curve with zero bounce"}
               </p>
             </div>
             <div className="flex items-center gap-2">

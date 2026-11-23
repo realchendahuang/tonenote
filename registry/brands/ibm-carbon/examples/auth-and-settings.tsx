@@ -188,6 +188,9 @@ export default function IbmCarbonAuthSettingsExample({
   const [authMethod, setAuthMethod] = React.useState<"sso" | "fido">("sso");
   const [enterpriseEmail, setEnterpriseEmail] = React.useState("lin.chen@enterprise.io");
   const [tenantId, setTenantId] = React.useState("CORP-APAC-009");
+  const [ssoSubmitted, setSsoSubmitted] = React.useState(false);
+  const [ssoLoading, setSsoLoading] = React.useState(false);
+  const [ssoError, setSsoError] = React.useState<string | null>(null);
   const [ssoResult, setSsoResult] = React.useState<string | null>(null);
 
   const togglePermission = (
@@ -267,18 +270,35 @@ export default function IbmCarbonAuthSettingsExample({
     auditFilter === "all" ? true : ev.category === auditFilter
   );
 
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enterpriseEmail.trim());
+  const tenantValid = /^[A-Za-z0-9-]{4,}$/.test(tenantId.trim());
+
   const handleSsoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!enterpriseEmail.includes("@")) return;
-    setSsoResult(
-      authMethod === "sso"
-        ? isZh
-          ? `已通过 SAML 2.0 联邦身份校验（租户 ${tenantId}），正在签发 15 分钟短期硬件凭证。`
-          : `Verified SAML 2.0 federated identity for ${tenantId}; issuing 15-minute short-lived session credential.`
-        : isZh
-          ? `FIDO2 硬件安全密钥触摸握手成功（租户 ${tenantId}），已开启零信任特权会话。`
-          : `FIDO2 hardware security key attestation verified (${tenantId}); zero-trust privileged session active.`
-    );
+    setSsoSubmitted(true);
+    setSsoResult(null);
+    if (!emailValid || !tenantValid) {
+      setSsoError(
+        isZh
+          ? "请修正表单校验错误：需提供有效的企业域邮箱及至少 4 位主权租户标识符。"
+          : "Resolve validation errors: provide a valid corporate email and a tenant ID of at least 4 characters."
+      );
+      return;
+    }
+    setSsoError(null);
+    setSsoLoading(true);
+    setTimeout(() => {
+      setSsoLoading(false);
+      setSsoResult(
+        authMethod === "sso"
+          ? isZh
+            ? `已通过 SAML 2.0 联邦身份校验（租户 ${tenantId.trim()}），正在签发 15 分钟短期硬件凭证。`
+            : `Verified SAML 2.0 federated identity for ${tenantId.trim()}; issuing 15-minute short-lived session credential.`
+          : isZh
+            ? `FIDO2 硬件安全密钥触摸握手成功（租户 ${tenantId.trim()}），已开启零信任特权会话。`
+            : `FIDO2 hardware security key attestation verified (${tenantId.trim()}); zero-trust privileged session active.`
+      );
+    }, 450);
   };
 
   return (
@@ -300,10 +320,10 @@ export default function IbmCarbonAuthSettingsExample({
         className="flex h-12 items-center justify-between border-b px-4"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <CarbonGridMark className="h-5 w-5 text-white" />
+          <CarbonGridMark className="h-5 w-5 text-[var(--cbn-shell-ink)]" />
           <span className="truncate text-sm">
-            <span className="text-[#c6c6c6]">Carbon</span>{" "}
-            <span className="font-semibold text-white">
+            <span className="text-[var(--cbn-shell-ink-muted)]">Meridian</span>{" "}
+            <span className="font-semibold text-[var(--cbn-shell-ink)]">
               {isZh ? "IAM 权限控制与审计设置" : "IAM Access & Audit Control"}
             </span>
           </span>
@@ -322,8 +342,8 @@ export default function IbmCarbonAuthSettingsExample({
               onClick={() => setView(tab.id)}
               className={`cbn-btn-motion cbn-focus flex h-full cursor-pointer items-center px-3 text-xs sm:px-4 ${
                 view === tab.id
-                  ? "bg-[var(--cbn-blue-60)] font-semibold text-white"
-                  : "text-[#c6c6c6] hover:bg-[var(--cbn-shell-hover)] hover:text-white"
+                  ? "bg-[var(--cbn-blue-60)] font-semibold text-[var(--cbn-ink-on-color)]"
+                  : "text-[var(--cbn-shell-ink-muted)] hover:bg-[var(--cbn-shell-hover)] hover:text-[var(--cbn-shell-ink)]"
               }`}
             >
               {isZh ? tab.zh : tab.en}
@@ -392,7 +412,7 @@ export default function IbmCarbonAuthSettingsExample({
                   <div className="w-full overflow-x-auto border border-[var(--cbn-border-subtle)]">
                     <table className="w-full min-w-[600px] border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-03)]">
+                        <tr className="border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-accent-01)]">
                           <th className="px-4 py-3 font-semibold">{isZh ? "角色定义" : "Role"}</th>
                           <th className="px-4 py-3 font-semibold">{isZh ? "成员数" : "Principals"}</th>
                           <th className="px-4 py-3 font-semibold">{isZh ? "集群写入" : "Cluster Write"}</th>
@@ -544,7 +564,7 @@ export default function IbmCarbonAuthSettingsExample({
                   <div className="w-full overflow-x-auto border border-[var(--cbn-border-subtle)]">
                     <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-03)]">
+                        <tr className="border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-accent-01)]">
                           <th className="px-3 py-2.5 font-semibold">{isZh ? "UTC 时间戳" : "Timestamp"}</th>
                           <th className="px-3 py-2.5 font-semibold">{isZh ? "域" : "Domain"}</th>
                           <th className="px-3 py-2.5 font-semibold">{isZh ? "操作主体" : "Principal"}</th>
@@ -613,37 +633,49 @@ export default function IbmCarbonAuthSettingsExample({
         /* Split Enterprise SSO Sign-In View */
         <div className="mx-auto grid min-h-[600px] max-w-6xl lg:grid-cols-12">
           {/* Left Dark Architectural Manifesto Panel */}
-          <div className="cbn-2x-grid-bg flex flex-col justify-between bg-[#161616] p-6 text-[#f4f4f4] sm:p-10 lg:col-span-5">
+          <div className="cbn-2x-grid-bg flex flex-col justify-between bg-[var(--cbn-shell-bg)] p-6 text-[var(--cbn-shell-ink)] sm:p-10 lg:col-span-5">
             <div className="space-y-4">
-              <div className="flex items-center gap-2 text-xs text-[#78a9ff]" style={{ fontFamily: "var(--cbn-font-mono)" }}>
+              <div
+                className="flex items-center gap-2 text-xs text-[var(--cbn-blue-40)]"
+                style={{ fontFamily: "var(--cbn-font-mono)" }}
+              >
                 <CarbonIcon icon={Lock} size="sm" />
                 <span>ZERO-TRUST FEDERATED ACCESS</span>
               </div>
-              <h1 className="text-3xl font-light leading-tight text-white">
+              <h1 className="text-3xl font-light leading-tight text-[var(--cbn-shell-ink)]">
                 {isZh
                   ? "企业主权云单点登录与硬件密钥鉴权"
                   : "Sovereign Enterprise SSO & Hardware Attestation"}
               </h1>
-              <p className="text-sm leading-relaxed text-[#c6c6c6]">
+              <p className="text-sm leading-relaxed text-[var(--cbn-shell-ink-muted)]">
                 {isZh
                   ? "所有特权控制台会话均受 15 分钟短期证书与不可变审计链保护，严格符合金融级安全基线。"
                   : "Every privileged session is protected by 15-minute rotating certificates and cryptographically chained audit logs."}
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-3 gap-px border border-[#393939] bg-[#393939] text-center text-[11px]" style={{ fontFamily: "var(--cbn-font-mono)" }}>
-              <div className="bg-[#262626] px-2 py-2.5 text-[#f4f4f4]">SOC 2 II</div>
-              <div className="bg-[#262626] px-2 py-2.5 text-[#f4f4f4]">ISO 27001</div>
-              <div className="bg-[#262626] px-2 py-2.5 text-[#f4f4f4]">FIPS 140-3</div>
+            <div
+              className="mt-8 grid grid-cols-3 gap-px border border-[var(--cbn-shell-border)] bg-[var(--cbn-shell-border)] text-center text-[11px]"
+              style={{ fontFamily: "var(--cbn-font-mono)" }}
+            >
+              <div className="bg-[var(--cbn-shell-surface)] px-2 py-2.5 text-[var(--cbn-shell-ink)]">
+                SOC 2 II
+              </div>
+              <div className="bg-[var(--cbn-shell-surface)] px-2 py-2.5 text-[var(--cbn-shell-ink)]">
+                ISO 27001
+              </div>
+              <div className="bg-[var(--cbn-shell-surface)] px-2 py-2.5 text-[var(--cbn-shell-ink)]">
+                FIPS 140-3
+              </div>
             </div>
           </div>
 
-          {/* Right Crisp 0px Carbon Sign-In Form */}
+          {/* Right Crisp Sign-In Form */}
           <div className="flex items-center justify-center bg-[var(--cbn-bg)] p-6 sm:p-10 lg:col-span-7">
-            <form onSubmit={handleSsoSubmit} className="w-full max-w-md space-y-6">
+            <form onSubmit={handleSsoSubmit} noValidate className="w-full max-w-md space-y-6">
               <div className="space-y-1">
                 <h2 className="text-2xl font-normal text-[var(--cbn-ink)]">
-                  {isZh ? "登录 Carbon 企业控制台" : "Log in to Carbon Console"}
+                  {isZh ? "登录 Meridian 企业控制台" : "Log in to Meridian Console"}
                 </h2>
                 <p className="text-xs text-[var(--cbn-ink-secondary)]">
                   {isZh
@@ -657,6 +689,7 @@ export default function IbmCarbonAuthSettingsExample({
                 onChange={(v) => {
                   setAuthMethod(v);
                   setSsoResult(null);
+                  setSsoError(null);
                 }}
                 items={[
                   { value: "sso", label: isZh ? "联邦 SSO 身份" : "Federated SSO" },
@@ -670,12 +703,15 @@ export default function IbmCarbonAuthSettingsExample({
                   type="email"
                   label={isZh ? "企业工作邮箱" : "Enterprise email ID"}
                   value={enterpriseEmail}
-                  onChange={(e) => setEnterpriseEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEnterpriseEmail(e.target.value);
+                    setSsoError(null);
+                  }}
                   errorText={
-                    !enterpriseEmail.includes("@")
+                    (ssoSubmitted || enterpriseEmail.length > 0) && !emailValid
                       ? isZh
-                        ? "请输入有效的企业域邮箱地址"
-                        : "Enter a valid corporate email address"
+                        ? "请输入有效的企业域邮箱地址（如 name@corp.io）"
+                        : "Enter a valid corporate email address (e.g. name@corp.io)"
                       : undefined
                   }
                 />
@@ -683,7 +719,17 @@ export default function IbmCarbonAuthSettingsExample({
                   id="cbn-sso-tenant"
                   label={isZh ? "主权租户标识符" : "Sovereign tenant ID"}
                   value={tenantId}
-                  onChange={(e) => setTenantId(e.target.value)}
+                  onChange={(e) => {
+                    setTenantId(e.target.value);
+                    setSsoError(null);
+                  }}
+                  errorText={
+                    (ssoSubmitted || tenantId.length > 0) && !tenantValid
+                      ? isZh
+                        ? "租户 ID 需为至少 4 位字母、数字或连字符"
+                        : "Tenant ID must be at least 4 alphanumeric or hyphen characters"
+                      : undefined
+                  }
                   helperText={
                     authMethod === "fido"
                       ? isZh
@@ -695,6 +741,14 @@ export default function IbmCarbonAuthSettingsExample({
                   }
                 />
               </div>
+
+              {ssoError ? (
+                <CarbonNotification
+                  kind="error"
+                  title={isZh ? "校验未通过：" : "Validation failed:"}
+                  subtitle={ssoError}
+                />
+              ) : null}
 
               {ssoResult ? (
                 <CarbonNotification
@@ -710,18 +764,23 @@ export default function IbmCarbonAuthSettingsExample({
                   variant="primary"
                   size="lg"
                   asymmetric
+                  loading={ssoLoading}
                   className="w-full"
                   trailingIcon={
                     <CarbonIcon icon={authMethod === "fido" ? KeyRound : ArrowRight} size="sm" />
                   }
                 >
-                  {authMethod === "fido"
+                  {ssoLoading
                     ? isZh
-                      ? "触碰 FIDO2 密钥验证"
-                      : "Verify with FIDO2 key"
-                    : isZh
-                      ? "继续联邦单点登录"
-                      : "Continue with SSO"}
+                      ? "正在校验联邦凭证…"
+                      : "Verifying credentials…"
+                    : authMethod === "fido"
+                      ? isZh
+                        ? "触碰 FIDO2 密钥验证"
+                        : "Verify with FIDO2 key"
+                      : isZh
+                        ? "继续联邦单点登录"
+                        : "Continue with SSO"}
                 </CarbonButton>
                 <CarbonButton
                   variant="ghost"

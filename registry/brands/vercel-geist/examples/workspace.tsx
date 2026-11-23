@@ -280,7 +280,7 @@ export default function GeistWorkspaceExample({
                     boxShadow: "var(--gst-shadow-ring)",
                     color: "var(--gst-gray-1000)",
                   }}
-                  className="h-8 w-full rounded-[6px] pr-2.5 pl-8 text-xs outline-none focus:ring-1 focus:ring-[var(--gst-blue)]"
+                  className="gst-focus h-8 w-full rounded-[6px] pr-2.5 pl-8 text-xs outline-none focus:ring-1 focus:ring-[var(--gst-blue)]"
                 />
               </div>
               <GeistSegmentedControl

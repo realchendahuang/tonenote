@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  CarbonAiSlug,
+  CarbonAiLabel,
   CarbonButton,
   CarbonGridMark,
   CarbonIcon,
@@ -265,10 +265,10 @@ export default function IbmCarbonWorkspaceExample({
         className="flex h-12 items-center justify-between border-b px-4"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <CarbonGridMark className="h-5 w-5 text-white" />
+          <CarbonGridMark className="h-5 w-5 text-[var(--cbn-shell-ink)]" />
           <span className="truncate text-sm">
-            <span className="text-[#c6c6c6]">Carbon</span>{" "}
-            <span className="font-semibold text-white">
+            <span className="text-[var(--cbn-shell-ink-muted)]">Meridian</span>{" "}
+            <span className="font-semibold text-[var(--cbn-shell-ink)]">
               {isZh ? "遥测与集群控制台" : "Telemetry Console"}
             </span>
           </span>
@@ -332,7 +332,7 @@ export default function IbmCarbonWorkspaceExample({
                   <span className="text-[var(--cbn-ink-secondary)]">vCPU</span>
                   <span style={{ fontFamily: "var(--cbn-font-mono)" }}>62%</span>
                 </div>
-                <div className="mt-1 h-1.5 w-full bg-[var(--cbn-layer-03)]">
+                <div className="mt-1 h-1.5 w-full bg-[var(--cbn-layer-accent-01)]">
                   <div className="h-full w-[62%] bg-[var(--cbn-blue-60)]" />
                 </div>
               </div>
@@ -341,7 +341,7 @@ export default function IbmCarbonWorkspaceExample({
                   <span className="text-[var(--cbn-ink-secondary)]">GPU H100</span>
                   <span style={{ fontFamily: "var(--cbn-font-mono)" }}>84%</span>
                 </div>
-                <div className="mt-1 h-1.5 w-full bg-[var(--cbn-layer-03)]">
+                <div className="mt-1 h-1.5 w-full bg-[var(--cbn-layer-accent-01)]">
                   <div className="h-full w-[84%] bg-[var(--cbn-support-warning)]" />
                 </div>
               </div>
@@ -427,8 +427,8 @@ export default function IbmCarbonWorkspaceExample({
                 </h2>
                 <p className="text-xs text-[var(--cbn-ink-secondary)]">
                   {isZh
-                    ? "支持列头排序、勾选触发 IBM Blue 60 批量操作栏、以及点击左侧箭头展开行内 AI 诊断。"
-                    : "Click column headers to sort, check rows to trigger the Blue 60 batch bar, or expand rows for inline AI diagnostics."}
+                    ? "支持列头排序、勾选节点启用批量运维操作，点击行首箭头展开行内实时诊断。"
+                    : "Click column headers to sort, select rows for batch operations, or expand rows for inline diagnostics."}
                 </p>
               </div>
               <div className="min-w-0 max-w-full pb-0">
@@ -445,11 +445,11 @@ export default function IbmCarbonWorkspaceExample({
               </div>
             </div>
 
-            {/* Morphing Toolbar: Standard Search/Density Bar vs Solid IBM Blue 60 Batch Selection Bar */}
+            {/* Morphing Toolbar: Standard Search/Density Bar vs Solid Batch Selection Bar */}
             {selectedIds.length > 0 ? (
               <div
                 style={{ backgroundColor: "var(--cbn-blue-60)" }}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-white"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[var(--cbn-ink-on-color)]"
               >
                 <div className="flex items-center gap-3 text-sm">
                   <span style={{ fontFamily: "var(--cbn-font-mono)" }} className="font-semibold tabular-nums">
@@ -462,7 +462,7 @@ export default function IbmCarbonWorkspaceExample({
                   <button
                     type="button"
                     onClick={handleBatchRestart}
-                    className="cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs text-white hover:bg-[#0353e9]"
+                    className="cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs text-[var(--cbn-ink-on-color)] hover:bg-[var(--cbn-blue-60-hover)]"
                   >
                     <CarbonIcon icon={RefreshCw} size="sm" />
                     <span>{isZh ? "滚动重启" : "Restart"}</span>
@@ -470,7 +470,7 @@ export default function IbmCarbonWorkspaceExample({
                   <button
                     type="button"
                     onClick={handleBatchQuarantine}
-                    className="cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs text-white hover:bg-[#0353e9]"
+                    className="cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs text-[var(--cbn-ink-on-color)] hover:bg-[var(--cbn-blue-60-hover)]"
                   >
                     <CarbonIcon icon={ShieldAlert} size="sm" />
                     <span>{isZh ? "隔离维护" : "Quarantine"}</span>
@@ -484,7 +484,7 @@ export default function IbmCarbonWorkspaceExample({
                           : `Exported ${selectedIds.length} telemetry records to CSV bundle.`
                       )
                     }
-                    className="cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs text-white hover:bg-[#0353e9]"
+                    className="cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 text-xs text-[var(--cbn-ink-on-color)] hover:bg-[var(--cbn-blue-60-hover)]"
                   >
                     <CarbonIcon icon={Download} size="sm" />
                     <span>{isZh ? "导出" : "Export"}</span>
@@ -492,7 +492,7 @@ export default function IbmCarbonWorkspaceExample({
                   <button
                     type="button"
                     onClick={() => setSelectedIds([])}
-                    className="cbn-btn-motion cbn-focus ml-1 inline-flex h-8 cursor-pointer items-center gap-1 border-l border-white/30 pl-3 pr-2 text-xs text-white hover:bg-[#0353e9]"
+                    className="cbn-btn-motion cbn-focus ml-1 inline-flex h-8 cursor-pointer items-center gap-1 border-l border-white/30 pl-3 pr-2 text-xs text-[var(--cbn-ink-on-color)] hover:bg-[var(--cbn-blue-60-hover)]"
                   >
                     <CarbonIcon icon={X} size="sm" />
                     <span>{isZh ? "取消" : "Cancel"}</span>
@@ -543,7 +543,7 @@ export default function IbmCarbonWorkspaceExample({
             <div className="w-full overflow-x-auto">
               <table className="w-full min-w-[660px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-03)] text-[var(--cbn-ink)]">
+                  <tr className="border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-accent-01)] text-[var(--cbn-ink)]">
                     <th className="w-9 px-2 py-2.5" aria-label="Expand" />
                     <th className="w-9 px-2 py-2.5">
                       <input
@@ -657,7 +657,7 @@ export default function IbmCarbonWorkspaceExample({
                           </td>
                           <td className={`px-3 ${rowPadClass}`}>
                             <div className="flex items-center gap-2">
-                              <div className="h-1.5 w-14 bg-[var(--cbn-layer-03)]">
+                              <div className="h-1.5 w-14 bg-[var(--cbn-layer-accent-01)]">
                                 <div
                                   style={{
                                     width: `${row.cpu}%`,
@@ -714,7 +714,7 @@ export default function IbmCarbonWorkspaceExample({
                                       <span className="inline-flex items-center gap-1.5 text-[var(--cbn-link)]">
                                         <CarbonIcon icon={Cpu} size="sm" />
                                         <span>
-                                          {isZh ? "Carbon for AI 根因诊断" : "Carbon for AI Root Cause"}
+                                          {isZh ? "AI 根因诊断" : "AI Root-Cause Diagnosis"}
                                         </span>
                                       </span>
                                     ) : null}
@@ -726,7 +726,7 @@ export default function IbmCarbonWorkspaceExample({
 
                                 <div className="flex shrink-0 items-center gap-2">
                                   {row.aiFlag ? (
-                                    <CarbonAiSlug
+                                    <CarbonAiLabel
                                       locale={locale}
                                       meta={{
                                         model: "Granite-3.2-SRE",
@@ -747,8 +747,8 @@ export default function IbmCarbonWorkspaceExample({
                                       setSelectedIds([row.id]);
                                       setActionFeedback(
                                         isZh
-                                          ? `已选中节点 ${row.name}，可在顶部蓝色批量栏执行运维动作。`
-                                          : `Selected ${row.name}; ready for action in the Blue 60 batch bar.`
+                                          ? `已选中节点 ${row.name}，可在顶部批量操作栏执行运维动作。`
+                                          : `Selected ${row.name}; ready for action in the batch action bar.`
                                       );
                                     }}
                                   >

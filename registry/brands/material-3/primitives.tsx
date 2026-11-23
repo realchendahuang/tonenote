@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Archive,
   Bell,
   Bookmark,
@@ -28,6 +29,7 @@ import {
 
 export type M3Locale = "zh" | "en";
 export type M3SeedId = "indigo" | "sage" | "terracotta" | "rose";
+export type M3ContrastLevel = "standard" | "medium" | "high";
 export type M3ShapeKind = "pill" | "squircle" | "clover-4" | "cookie-8" | "flower-12" | "circle";
 
 export const M3_SEEDS: {
@@ -132,7 +134,7 @@ export function M3SeedSwitcher({
               backgroundColor: active ? "var(--m3-secondary-container)" : "transparent",
               color: active ? "var(--m3-on-secondary-container)" : "var(--m3-on-surface-variant)",
             }}
-            className={`m3-state-layer inline-flex items-center gap-1.5 rounded-full text-xs font-medium ${
+            className={`m3-state-layer m3-focus inline-flex items-center gap-1.5 rounded-full text-xs font-medium ${
               compact ? "px-2 py-1" : "px-2.5 py-1.5"
             }`}
             title={locale === "zh" ? s.zh : s.en}
@@ -144,7 +146,9 @@ export function M3SeedSwitcher({
               }}
               className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full"
             >
-              {active ? <Check size={9} strokeWidth={3} className="text-white" /> : null}
+              {active ? (
+                <Check size={9} strokeWidth={3} style={{ color: "var(--m3-on-swatch)" }} />
+              ) : null}
             </span>
             {!compact ? (
               <span className="whitespace-nowrap">{locale === "zh" ? s.zh : s.en}</span>
@@ -223,20 +227,136 @@ export function M3ExpressiveShape({
   );
 }
 
+export function M3Spinner({
+  size = 16,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      className={`m3-spinner shrink-0 ${className}`}
+      aria-hidden="true"
+    >
+      <circle
+        cx="10"
+        cy="10"
+        r="7.5"
+        stroke="currentColor"
+        strokeOpacity="0.24"
+        strokeWidth="2.4"
+      />
+      <path
+        d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function M3Skeleton({
+  className = "h-4 w-full",
+}: {
+  className?: string;
+}) {
+  return <div aria-hidden="true" className={`m3-skeleton ${className}`} />;
+}
+
+export interface M3TextFieldProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+  label: string;
+  error?: string;
+  helperText?: string;
+}
+
+export function M3TextField({
+  label,
+  error,
+  helperText,
+  id,
+  className = "",
+  style,
+  ...props
+}: M3TextFieldProps) {
+  const autoId = React.useId();
+  const fieldId = id ?? autoId;
+  const feedbackId = `${fieldId}-feedback`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className="space-y-1.5">
+      <label
+        htmlFor={fieldId}
+        style={{
+          color: hasError ? "var(--m3-error)" : "var(--m3-on-surface-variant)",
+        }}
+        className="block pl-1 text-xs font-medium"
+      >
+        {label}
+      </label>
+      <input
+        id={fieldId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={hasError || helperText ? feedbackId : undefined}
+        style={{
+          backgroundColor: "var(--m3-surface-container-low)",
+          borderColor: hasError ? "var(--m3-error)" : "var(--m3-outline)",
+          color: "var(--m3-on-surface)",
+          fontFamily: "var(--m3-font-body)",
+          ...style,
+        }}
+        className={[
+          "m3-focus h-12 w-full rounded-[14px] px-4 text-sm transition-colors",
+          hasError ? "border-2" : "border focus:border-2 focus:border-[var(--m3-primary)]",
+          "placeholder:text-[var(--m3-on-surface-variant)] disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {hasError ? (
+        <div
+          id={feedbackId}
+          role="alert"
+          style={{ color: "var(--m3-error)" }}
+          className="flex items-center gap-1.5 pl-1 text-xs font-medium"
+        >
+          <AlertCircle size={13} strokeWidth={2.2} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      ) : helperText ? (
+        <p id={feedbackId} className="pl-1 text-xs text-[var(--m3-on-surface-variant)]">
+          {helperText}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export interface M3ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "filled" | "tonal" | "elevated" | "outlined" | "text";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function M3Button({
   variant = "filled",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: M3ButtonProps) {
   const hasHiddenClass = /\bhidden\b/.test(className);
+  const isDisabled = Boolean(disabled || loading);
   const sizeClass =
     size === "sm"
       ? "h-8.5 px-3.5 text-xs gap-1.5"
@@ -272,6 +392,8 @@ export function M3Button({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--m3-font-body)",
         ...styleMap[variant],
@@ -279,15 +401,16 @@ export function M3Button({
       }}
       className={[
         hasHiddenClass
-          ? "m3-state-layer m3-expressive-press select-none items-center justify-center rounded-full font-medium whitespace-nowrap"
-          : "m3-state-layer m3-expressive-press inline-flex select-none items-center justify-center rounded-full font-medium whitespace-nowrap",
-        "hover:brightness-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--m3-primary)]",
+          ? "m3-state-layer m3-expressive-press m3-focus select-none items-center justify-center rounded-full font-medium whitespace-nowrap"
+          : "m3-state-layer m3-expressive-press m3-focus inline-flex select-none items-center justify-center rounded-full font-medium whitespace-nowrap",
+        "hover:brightness-[0.96]",
         "disabled:cursor-not-allowed disabled:opacity-45",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? <M3Spinner size={size === "sm" ? 14 : 16} /> : null}
       {children}
     </button>
   );
@@ -323,7 +446,7 @@ export function M3SplitButton({
         type="button"
         onClick={onPrimaryClick}
         style={{ backgroundColor: bg, color: fg, fontFamily: "var(--m3-font-body)" }}
-        className="m3-state-layer inline-flex h-10 items-center gap-2 rounded-l-full rounded-r-[6px] pl-4 pr-3.5 text-sm font-medium whitespace-nowrap hover:brightness-95 active:scale-[0.97]"
+        className="m3-state-layer m3-focus inline-flex h-10 items-center gap-2 rounded-l-full rounded-r-[6px] pl-4 pr-3.5 text-sm font-medium whitespace-nowrap hover:brightness-95 active:scale-[0.97]"
       >
         {icon}
         <span>{label}</span>
@@ -339,7 +462,7 @@ export function M3SplitButton({
           color: fg,
           borderRadius: open ? "9999px" : "6px 9999px 9999px 6px",
         }}
-        className="m3-state-layer inline-flex h-10 w-10 items-center justify-center hover:brightness-95 active:scale-95"
+        className="m3-state-layer m3-focus inline-flex h-10 w-10 items-center justify-center hover:brightness-95 active:scale-95"
       >
         <ChevronDown
           size={17}
@@ -436,7 +559,7 @@ export function M3SegmentedButtons<T extends string>({
               borderRadius: radius,
               fontFamily: "var(--m3-font-body)",
             }}
-            className={`m3-state-layer inline-flex items-center gap-1.5 font-medium whitespace-nowrap ${
+            className={`m3-state-layer m3-focus inline-flex items-center gap-1.5 font-medium whitespace-nowrap ${
               size === "sm" ? "h-8 px-3 text-xs" : "h-9.5 px-4 text-[13px]"
             }`}
           >
@@ -472,7 +595,7 @@ export function M3Switch({
         backgroundColor: checked ? "var(--m3-primary)" : "var(--m3-surface-container-highest)",
         borderColor: checked ? "var(--m3-primary)" : "var(--m3-outline)",
       }}
-      className="relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full border-2 p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--m3-primary)]"
+      className="m3-focus relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full border-2 p-0.5 transition-colors duration-200"
     >
       <span
         style={{
@@ -536,7 +659,7 @@ export function M3FloatingToolbar({
                     ? "var(--m3-on-primary-container)"
                     : "var(--m3-on-surface-variant)",
               }}
-              className="m3-state-layer inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-medium hover:bg-[var(--m3-state-hover)]"
+              className="m3-state-layer m3-focus inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-medium hover:bg-[var(--m3-state-hover)]"
             >
               <M3Icon icon={item.icon} size="sm" />
               {active ? <span className="hidden sm:inline">{item.label}</span> : null}
@@ -555,7 +678,7 @@ export function M3FloatingToolbar({
             color: "var(--m3-on-primary)",
             boxShadow: "var(--m3-elev-3)",
           }}
-          className="m3-state-layer m3-expressive-press inline-flex h-13 w-13 items-center justify-center rounded-[18px] hover:brightness-95"
+          className="m3-state-layer m3-expressive-press m3-focus inline-flex h-13 w-13 items-center justify-center rounded-[18px] hover:brightness-95"
         >
           <M3Icon icon={Plus} size="lg" />
         </button>
@@ -570,8 +693,9 @@ export function M3FloatingToolbar({
 export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale } = {}) {
   const isZh = locale === "zh";
 
-  // 01. Dynamic Seed Color
+  // 01. Dynamic Seed Color & Contrast Level
   const [seed, setSeed] = React.useState<M3SeedId>("indigo");
+  const [contrast, setContrast] = React.useState<M3ContrastLevel>("standard");
 
   // 02. Controls state
   const [density, setDensity] = React.useState<"comfortable" | "compact" | "expressive">("expressive");
@@ -594,6 +718,10 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
   const [raceActive, setRaceActive] = React.useState(true);
   const [raceRunId, setRaceRunId] = React.useState(0);
   const [morphPressed, setMorphPressed] = React.useState(false);
+
+  // 06. Boundary States Lab
+  const [demoLoading, setDemoLoading] = React.useState(true);
+  const [demoEmail, setDemoEmail] = React.useState("invalid-email");
 
   const replaySprings = React.useCallback(() => {
     setRaceActive(false);
@@ -669,7 +797,7 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
       id: "exp-fast",
       name: isZh ? "Expressive Fast Spatial（活泼回弹）" : "Expressive Fast Spatial (Bouncy)",
       spec: "ζ=0.6 · k=800 · ~9.5% overshoot",
-      durationMs: 380,
+      durationMs: 350,
       easing: "var(--m3-spring-expressive-fast)",
       color: "var(--m3-primary)",
     },
@@ -685,7 +813,7 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
       id: "std-fast",
       name: isZh ? "Standard Fast Spatial（稳健阻尼）" : "Standard Fast Spatial (Calm)",
       spec: "ζ=0.9 · k=1400 · minimal bounce",
-      durationMs: 320,
+      durationMs: 350,
       easing: "var(--m3-spring-standard-fast)",
       color: "var(--m3-secondary)",
     },
@@ -700,10 +828,21 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
   ];
 
   const speedMult = slowMo ? 3 : 1;
+  const demoEmailError =
+    demoEmail.trim().length === 0
+      ? isZh
+        ? "请输入有效的邮箱地址"
+        : "Please enter a valid email address"
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(demoEmail.trim())
+        ? isZh
+          ? "邮箱格式不正确，需包含 @ 与域名"
+          : "Enter an email with @ and a valid domain"
+        : undefined;
 
   return (
     <div
       data-m3-seed={seed}
+      data-m3-contrast={contrast}
       style={{
         backgroundColor: "var(--m3-surface)",
         color: "var(--m3-on-surface)",
@@ -713,7 +852,7 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
     >
       <div className="mx-auto max-w-4xl space-y-12">
         {/* ================================================================
-         * 01. HCT Dynamic Seed Color Switcher & 5-Tier Tonal Surface Ladder
+         * 01. HCT Dynamic Seed Color Switcher, Contrast Levels & 5-Tier Ladder
          * ================================================================ */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -723,20 +862,32 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
                 className="text-[11px] font-medium uppercase tracking-wider"
               >
                 {isZh
-                  ? "01 · HCT 动态种子色引擎与五级色调表面阶梯"
-                  : "01 · HCT Dynamic Seed Engine & 5-Tier Tonal Surface Ladder"}
+                  ? "01 · HCT 动态种子色、三级对比度与五级色调表面阶梯"
+                  : "01 · HCT Dynamic Seeds, Contrast Levels & 5-Tier Surface Ladder"}
               </span>
               <h2
                 style={{ fontFamily: "var(--m3-font-display)" }}
                 className="mt-1 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
               >
                 {isZh
-                  ? "色调即层级：点击切换 4 组动态种子色"
-                  : "Tone Creates Depth: Switch Live Dynamic Seeds"}
+                  ? "色调即层级：切换种子色与官方对比度档位"
+                  : "Tone Creates Depth: Switch Seeds & Contrast Levels"}
               </h2>
             </div>
 
-            <M3SeedSwitcher value={seed} onChange={setSeed} locale={locale} />
+            <div className="flex flex-wrap items-center gap-2">
+              <M3SeedSwitcher value={seed} onChange={setSeed} locale={locale} />
+              <M3SegmentedButtons
+                size="sm"
+                value={contrast}
+                onChange={setContrast}
+                options={[
+                  { value: "standard", label: isZh ? "标准" : "Standard" },
+                  { value: "medium", label: isZh ? "中对比" : "Medium" },
+                  { value: "high", label: isZh ? "高对比" : "High" },
+                ]}
+              />
+            </div>
           </div>
 
           {/* 5-Tier Tonal Elevation Ladder */}
@@ -778,10 +929,10 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               {
-                label: isZh ? "Primary Container" : "Primary Container",
-                sub: isZh ? "高强调容器 / 悬浮工具栏 / FAB" : "Vibrant Toolbar / Primary FAB",
+                label: isZh ? "Primary Container · Tone 30" : "Primary Container · Tone 30",
+                sub: isZh ? "鲜活容器文字 (--m3-on-primary-container-vibrant)" : "Vibrant container ink (--m3-on-primary-container-vibrant)",
                 bg: "var(--m3-primary-container)",
-                fg: "var(--m3-on-primary-container)",
+                fg: "var(--m3-on-primary-container-vibrant)",
                 dot: "var(--m3-primary)",
               },
               {
@@ -1340,9 +1491,9 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
                   ? "var(--m3-on-primary)"
                   : "var(--m3-on-secondary-container)",
                 borderRadius: morphPressed ? "14px" : "9999px",
-                transition: `border-radius ${380 * speedMult}ms var(--m3-spring-expressive-fast), transform ${380 * speedMult}ms var(--m3-spring-expressive-fast), background-color 150ms var(--m3-spring-effects-fast)`,
+                transition: `border-radius ${350 * speedMult}ms var(--m3-spring-expressive-fast), transform ${350 * speedMult}ms var(--m3-spring-expressive-fast), background-color 150ms var(--m3-spring-effects-fast)`,
               }}
-              className="inline-flex h-11 items-center gap-2 px-5 text-sm font-medium active:scale-95"
+              className="m3-focus inline-flex h-11 items-center gap-2 px-5 text-sm font-medium active:scale-95"
             >
               <M3Icon icon={morphPressed ? Star : Archive} size="sm" />
               <span>
@@ -1351,6 +1502,108 @@ export function Material3PrimitivesDemo({ locale = "zh" }: { locale?: M3Locale }
                   : isZh ? "默认态 · 9999px 胶囊" : "Resting · Pill"}
               </span>
             </button>
+          </div>
+        </section>
+
+        {/* ================================================================
+         * 06. Boundary States: Loading, Form Validation & Focus Ring
+         * ================================================================ */}
+        <section
+          style={{ backgroundColor: "var(--m3-surface-container-low)" }}
+          className="space-y-5 rounded-[28px] p-5 sm:p-7"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span
+                style={{ fontFamily: "var(--m3-font-mono)", color: "var(--m3-primary)" }}
+                className="text-[11px] font-medium uppercase tracking-wider"
+              >
+                {isZh
+                  ? "06 · 核心边界态（加载态 / 表单错误校验 / 焦点环）"
+                  : "06 · Boundary States (Loading, Error Validation & Focus Ring)"}
+              </span>
+              <h3
+                style={{ fontFamily: "var(--m3-font-display)" }}
+                className="mt-1 text-xl font-semibold tracking-[-0.015em]"
+              >
+                {isZh ? "可访问反馈与加载骨架" : "Accessible Validation & Loading Surfaces"}
+              </h3>
+            </div>
+            <M3Button
+              variant="tonal"
+              size="sm"
+              onClick={() => setDemoLoading((v) => !v)}
+            >
+              {demoLoading
+                ? isZh ? "切换为就绪态" : "Switch to Idle"
+                : isZh ? "模拟加载中" : "Simulate Loading"}
+            </M3Button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <div
+              style={{ backgroundColor: "var(--m3-surface-container-lowest)" }}
+              className="space-y-4 rounded-[22px] p-5"
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <M3Button variant="filled" loading={demoLoading}>
+                  {demoLoading
+                    ? isZh ? "正在同步…" : "Syncing..."
+                    : isZh ? "同步主题" : "Sync Theme"}
+                </M3Button>
+                <M3Button variant="outlined" disabled>
+                  {isZh ? "已禁用" : "Disabled"}
+                </M3Button>
+                <span
+                  style={{ color: "var(--m3-primary)" }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium"
+                >
+                  <M3Spinner size={15} />
+                  <span>{isZh ? "M3Spinner" : "M3Spinner"}</span>
+                </span>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <M3Skeleton className="h-4 w-2/3" />
+                <M3Skeleton className="h-3 w-full" />
+                <M3Skeleton className="h-3 w-5/6" />
+              </div>
+            </div>
+
+            <div
+              style={{ backgroundColor: "var(--m3-surface-container-lowest)" }}
+              className="space-y-3 rounded-[22px] p-5"
+            >
+              <M3TextField
+                label={isZh ? "账户邮箱（实时错误校验）" : "Account email (live validation)"}
+                value={demoEmail}
+                onChange={(e) => setDemoEmail(e.target.value)}
+                error={demoEmailError}
+                helperText={
+                  !demoEmailError
+                    ? isZh
+                      ? "邮箱格式通过校验"
+                      : "Valid email format"
+                    : undefined
+                }
+              />
+              <div className="flex flex-wrap gap-2">
+                <M3Button
+                  variant="outlined"
+                  size="sm"
+                  onClick={() => setDemoEmail("invalid-email")}
+                >
+                  {isZh ? "填入错误示例" : "Trigger error"}
+                </M3Button>
+                <M3Button
+                  variant="tonal"
+                  size="sm"
+                  onClick={() => setDemoEmail("alex@prism.studio")}
+                >
+                  {isZh ? "填入有效邮箱" : "Fill valid"}
+                </M3Button>
+              </div>
+            </div>
           </div>
         </section>
       </div>

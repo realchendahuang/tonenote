@@ -153,7 +153,7 @@ export default function GeistDocsExample({
                     color: active ? "var(--gst-gray-1000)" : "var(--gst-gray-900)",
                     boxShadow: active ? "var(--gst-shadow-ring)" : "none",
                   }}
-                  className="gst-btn-snap flex shrink-0 cursor-pointer items-center gap-2 rounded-[6px] px-3 py-2 text-left text-xs font-medium whitespace-nowrap hover:bg-[var(--gst-gray-100)]"
+                  className="gst-btn-snap gst-focus flex shrink-0 cursor-pointer items-center gap-2 rounded-[6px] px-3 py-2 text-left text-xs font-medium whitespace-nowrap hover:bg-[var(--gst-gray-100)]"
                 >
                   <GeistIcon icon={BookOpen} size="xs" />
                   <span>{item.label}</span>

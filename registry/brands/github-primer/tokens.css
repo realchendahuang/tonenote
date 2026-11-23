@@ -1,7 +1,7 @@
 :root {
   /* ==========================================================================
    * 1. GitHub Primer Crisp Light Palette (:root)
-   *    Grounded in live primer.style & @primer/primitives functional tokens
+   *    Verified directly against @primer/primitives v8+ (light.css)
    * ========================================================================== */
   --prm-bg: #ffffff;
   --prm-bg-subtle: #f6f8fa;
@@ -14,6 +14,8 @@
   --prm-fg-strong: #1f2328;
   --prm-fg-muted: #59636e;
   --prm-fg-subtle: #656d76;
+  --prm-on-color: #ffffff;
+  --prm-draft-bg: #59636e;
 
   --prm-border: #d1d9e0;
   --prm-border-muted: rgba(209, 217, 224, 0.7);
@@ -80,11 +82,11 @@
   --prm-syn-cmt: #59636e;
 
   /* ==========================================================================
-   * 2. Typography, 6px Radii & Live-Measured 80ms–120ms Motion Tokens
+   * 2. Official Open-Source Mona Sans Typography, 6px Radii & 80ms–120ms Motion
    * ========================================================================== */
-  --prm-font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC",
+  --prm-font-display: "Mona Sans", "Inter", "PingFang SC", "Noto Sans SC",
     -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --prm-font-sans: "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
+  --prm-font-sans: "Mona Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
   --prm-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono",
     Menlo, monospace;
@@ -102,42 +104,44 @@
 }
 
 /* ==========================================================================
- * 3. Dark Default (#0d1117) — Active on .dark & explicit .prm-theme-dark-default
+ * 3. Dark Default (#0d1117) — @primer/primitives v8+ (dark.css)
  * ========================================================================== */
 .dark,
 .prm-theme-dark-default {
   color-scheme: dark;
   --prm-bg: #0d1117;
-  --prm-bg-subtle: #161b22;
+  --prm-bg-subtle: #151b23;
   --prm-bg-inset: #010409;
   --prm-bg-hover: #212830;
-  --prm-bg-active: #28313b;
-  --prm-bg-neutral-muted: rgba(110, 118, 129, 0.24);
+  --prm-bg-active: #262c36;
+  --prm-bg-neutral-muted: rgba(101, 108, 118, 0.2);
 
-  --prm-fg: #e6edf3;
+  --prm-fg: #f0f6fc;
   --prm-fg-strong: #f0f6fc;
   --prm-fg-muted: #9198a1;
   --prm-fg-subtle: #8b949e;
+  --prm-on-color: #ffffff;
+  --prm-draft-bg: #656c76;
 
-  --prm-border: #30363d;
+  --prm-border: #3d444d;
   --prm-border-muted: rgba(61, 68, 77, 0.7);
   --prm-border-emphasis: #656c76;
 
   --prm-green: #238636;
-  --prm-green-hover: #2ea043;
+  --prm-green-hover: #29903b;
   --prm-green-fg: #3fb950;
   --prm-green-muted: rgba(46, 160, 67, 0.16);
   --prm-green-border: rgba(63, 185, 80, 0.4);
 
   --prm-blue: #1f6feb;
   --prm-blue-hover: #388bfd;
-  --prm-blue-fg: #58a6ff;
+  --prm-blue-fg: #4493f8;
   --prm-blue-muted: rgba(56, 139, 253, 0.14);
   --prm-blue-border: rgba(56, 139, 253, 0.4);
 
   --prm-purple: #8957e5;
   --prm-purple-fg: #ab7df8;
-  --prm-purple-muted: rgba(163, 113, 247, 0.16);
+  --prm-purple-muted: rgba(171, 125, 248, 0.16);
   --prm-purple-border: rgba(171, 125, 248, 0.42);
 
   --prm-red: #da3633;
@@ -152,10 +156,10 @@
   --prm-amber-border: rgba(210, 153, 34, 0.42);
 
   --prm-tab-underline: #f78166;
-  --prm-focus: #2f81f7;
+  --prm-focus: #1f6feb;
 
-  --prm-btn-bg: #21262d;
-  --prm-btn-hover: #30363d;
+  --prm-btn-bg: #212830;
+  --prm-btn-hover: #262c36;
   --prm-btn-border: #3d444d;
   --prm-btn-shadow: 0 0 transparent;
 
@@ -177,29 +181,31 @@
   --prm-syn-fn: #d2a8ff;
   --prm-syn-str: #a5d6ff;
   --prm-syn-const: #79c0ff;
-  --prm-syn-cmt: #8b949e;
+  --prm-syn-cmt: #9198a1;
 }
 
 /* ==========================================================================
- * 4. Dark Dimmed (#22272e) — Soft Low-Contrast Developer Theme
+ * 4. Dark Dimmed (#212830) — @primer/primitives v8+ (dark-dimmed.css)
  * ========================================================================== */
 .prm-theme-dark-dimmed {
   color-scheme: dark;
-  --prm-bg: #22272e;
-  --prm-bg-subtle: #2d333b;
-  --prm-bg-inset: #1c2128;
-  --prm-bg-hover: #373e47;
-  --prm-bg-active: #444c56;
-  --prm-bg-neutral-muted: rgba(99, 110, 123, 0.28);
+  --prm-bg: #212830;
+  --prm-bg-subtle: #262c36;
+  --prm-bg-inset: #151b23;
+  --prm-bg-hover: #2f3742;
+  --prm-bg-active: #373e47;
+  --prm-bg-neutral-muted: rgba(101, 108, 118, 0.24);
 
-  --prm-fg: #cdd9e5;
-  --prm-fg-strong: #e1e8f0;
-  --prm-fg-muted: #909dab;
+  --prm-fg: #d1d7e0;
+  --prm-fg-strong: #f0f6fc;
+  --prm-fg-muted: #9198a1;
   --prm-fg-subtle: #768390;
+  --prm-on-color: #ffffff;
+  --prm-draft-bg: #656c76;
 
-  --prm-border: #444c56;
-  --prm-border-muted: rgba(68, 76, 86, 0.72);
-  --prm-border-emphasis: #636e7b;
+  --prm-border: #3d444d;
+  --prm-border-muted: rgba(61, 68, 77, 0.72);
+  --prm-border-emphasis: #656c76;
 
   --prm-green: #347d39;
   --prm-green-hover: #46954a;
@@ -209,9 +215,9 @@
 
   --prm-blue: #316dca;
   --prm-blue-hover: #4184e4;
-  --prm-blue-fg: #539bf5;
+  --prm-blue-fg: #478be6;
   --prm-blue-muted: rgba(65, 132, 228, 0.16);
-  --prm-blue-border: rgba(83, 155, 245, 0.42);
+  --prm-blue-border: rgba(71, 139, 230, 0.42);
 
   --prm-purple: #8256d0;
   --prm-purple-fg: #b083f0;
@@ -230,11 +236,11 @@
   --prm-amber-border: rgba(218, 170, 63, 0.42);
 
   --prm-tab-underline: #ec775c;
-  --prm-focus: #539bf5;
+  --prm-focus: #316dca;
 
-  --prm-btn-bg: #373e47;
-  --prm-btn-hover: #444c56;
-  --prm-btn-border: #545d68;
+  --prm-btn-bg: #2f3742;
+  --prm-btn-hover: #373e47;
+  --prm-btn-border: #3d444d;
   --prm-btn-shadow: 0 0 transparent;
 
   --prm-diff-add-line: rgba(70, 149, 74, 0.18);
@@ -249,35 +255,37 @@
 
   --prm-diff-hunk-bg: rgba(65, 132, 228, 0.15);
   --prm-diff-hunk-gutter: rgba(65, 132, 228, 0.26);
-  --prm-diff-hunk-fg: #909dab;
+  --prm-diff-hunk-fg: #9198a1;
 
   --prm-syn-kw: #f47067;
   --prm-syn-fn: #dcbdfb;
   --prm-syn-str: #96d0ff;
   --prm-syn-const: #6cb6ff;
-  --prm-syn-cmt: #909dab;
+  --prm-syn-cmt: #9198a1;
 }
 
 /* ==========================================================================
- * 5. Dark High Contrast (#0a0c10) — WCAG AAA Accessibility Engineering Theme
+ * 5. Dark High Contrast (#010409) — @primer/primitives v8+ (dark-high-contrast.css)
  * ========================================================================== */
 .prm-theme-dark-hc {
   color-scheme: dark;
-  --prm-bg: #0a0c10;
-  --prm-bg-subtle: #161b22;
+  --prm-bg: #010409;
+  --prm-bg-subtle: #151b23;
   --prm-bg-inset: #010409;
-  --prm-bg-hover: #272b33;
-  --prm-bg-active: #343942;
-  --prm-bg-neutral-muted: rgba(158, 167, 179, 0.28);
+  --prm-bg-hover: #212830;
+  --prm-bg-active: #2f3742;
+  --prm-bg-neutral-muted: rgba(183, 189, 200, 0.24);
 
   --prm-fg: #ffffff;
   --prm-fg-strong: #ffffff;
-  --prm-fg-muted: #c9d1d9;
+  --prm-fg-muted: #b7bdc8;
   --prm-fg-subtle: #b7bdc8;
+  --prm-on-color: #ffffff;
+  --prm-draft-bg: #656c76;
 
-  --prm-border: #7a828e;
-  --prm-border-muted: #525964;
-  --prm-border-emphasis: #b7bdc8;
+  --prm-border: #b7bdc8;
+  --prm-border-muted: #7a828e;
+  --prm-border-emphasis: #ffffff;
 
   --prm-green: #006222;
   --prm-green-hover: #098534;
@@ -287,9 +295,9 @@
 
   --prm-blue: #194fb1;
   --prm-blue-hover: #2a6ae0;
-  --prm-blue-fg: #71b7ff;
-  --prm-blue-muted: rgba(113, 183, 255, 0.2);
-  --prm-blue-border: #71b7ff;
+  --prm-blue-fg: #74b9ff;
+  --prm-blue-muted: rgba(116, 185, 255, 0.2);
+  --prm-blue-border: #74b9ff;
 
   --prm-purple: #6921d7;
   --prm-purple-fg: #d3abff;
@@ -308,11 +316,11 @@
   --prm-amber-border: #f0b72f;
 
   --prm-tab-underline: #ff967d;
-  --prm-focus: #71b7ff;
+  --prm-focus: #409eff;
 
-  --prm-btn-bg: #272b33;
-  --prm-btn-hover: #363c46;
-  --prm-btn-border: #9ea7b3;
+  --prm-btn-bg: #151b23;
+  --prm-btn-hover: #262c36;
+  --prm-btn-border: #b7bdc8;
   --prm-btn-shadow: 0 0 transparent;
 
   --prm-diff-add-line: rgba(43, 216, 83, 0.22);
@@ -325,19 +333,20 @@
   --prm-diff-del-word: rgba(255, 106, 105, 0.52);
   --prm-diff-del-fg: #ffb8b6;
 
-  --prm-diff-hunk-bg: rgba(113, 183, 255, 0.2);
-  --prm-diff-hunk-gutter: rgba(113, 183, 255, 0.34);
-  --prm-diff-hunk-fg: #d0d7de;
+  --prm-diff-hunk-bg: rgba(116, 185, 255, 0.2);
+  --prm-diff-hunk-gutter: rgba(116, 185, 255, 0.34);
+  --prm-diff-hunk-fg: #d1d7e0;
 
   --prm-syn-kw: #ff9492;
   --prm-syn-fn: #dbb7ff;
   --prm-syn-str: #addcff;
   --prm-syn-const: #91cbff;
-  --prm-syn-cmt: #c9d1d9;
+  --prm-syn-cmt: #b7bdc8;
 }
 
 /* Explicit Light Preview override if user selects Light while in Dark Mode */
 .prm-theme-light {
+  color-scheme: light;
   --prm-bg: #ffffff;
   --prm-bg-subtle: #f6f8fa;
   --prm-bg-inset: #f6f8fa;
@@ -349,6 +358,8 @@
   --prm-fg-strong: #1f2328;
   --prm-fg-muted: #59636e;
   --prm-fg-subtle: #656d76;
+  --prm-on-color: #ffffff;
+  --prm-draft-bg: #59636e;
 
   --prm-border: #d1d9e0;
   --prm-border-muted: rgba(209, 217, 224, 0.7);
@@ -412,7 +423,7 @@
 }
 
 /* ==========================================================================
- * 6. Utilitarian Motion & Crisp 2px Keyboard Focus Rings
+ * 6. Utilitarian Motion, Boundary Loading States & Crisp 2px Keyboard Focus
  * ========================================================================== */
 .prm-btn {
   border-radius: var(--prm-radius);
@@ -460,12 +471,46 @@
   animation: prm-reveal var(--prm-dur-panel) var(--prm-ease-out) both;
 }
 
+@keyframes prm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.prm-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border-style: solid;
+  border-color: var(--prm-border);
+  border-top-color: var(--prm-blue-fg);
+  animation: prm-spin 720ms linear infinite;
+}
+
+@keyframes prm-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.prm-skeleton {
+  border-radius: var(--prm-radius);
+  background-color: var(--prm-bg-neutral-muted);
+  animation: prm-skeleton-pulse 1400ms var(--prm-ease) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prm-btn,
   .prm-row {
     transition-duration: 0.01ms !important;
   }
-  .prm-reveal {
+  .prm-reveal,
+  .prm-spinner,
+  .prm-skeleton {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

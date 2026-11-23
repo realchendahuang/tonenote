@@ -2,6 +2,11 @@
   "id": "TN-BRAND-008",
   "slug": "ibm-carbon",
   "kind": "brand",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "IBM Carbon",
     "en": "IBM Carbon"
@@ -16,14 +21,14 @@
   "signatureTraits": {
     "zh": [
       "严苛企业级 0px 锐利几何：按钮、输入框、表格、抽屉与通知一律 0px 直角，配 2px 高可见 IBM Blue 60 (#0f62fe) 焦点环与非对称右置图标按钮",
-      "四层无阴影表面阶梯：浅色 White (#ffffff) / Gray 10 (#f4f4f4) / Gray 20 (#e0e0e0) 与深色 Gray 100 (#161616) / Gray 90 (#262626) / Gray 80 (#393939) 逐层显影层级",
-      "Carbon for AI 可解释智能语法：蓝灰微光渐变边框 (#a6c8ff → #78a9ff)、底部光晕洗色与交互式 AI Slug 徽章及可解释性浮层",
+      "官方四大主题与四层无阴影表面阶梯：White (#ffffff / #f4f4f4 / #ffffff / #f4f4f4)、Gray 10 (#f4f4f4 起步)、Gray 90 (#262626 起步) 与 Gray 100 (#161616 / #262626 / #393939 / #525252)",
+      "Carbon for AI 可解释智能语法：蓝灰微光渐变边框 (#a6c8ff → #78a9ff)、底部光晕洗色与交互式 AILabel 徽章及可解释性浮层",
       "2x Grid (16px/8px) 工业节律 + 双轨确定性动效：Productive cubic-bezier(0.2, 0, 0.38, 0.9) 与 Expressive 曲线，配 1.5px 几何线框图标"
     ],
     "en": [
       "Strict 0px sharp enterprise geometry: buttons, inputs, tables, modals, and drawers keep 0px corners with 2px high-visibility Blue 60 (#0f62fe) focus rings",
-      "4-layer shadowless surface ladder: White (#ffffff) / Gray 10 (#f4f4f4) / Gray 20 (#e0e0e0) light and Gray 100 (#161616) / Gray 90 (#262626) / Gray 80 (#393939) dark",
-      "Carbon for AI explainable identity: subtle blue gradient shimmer border (#a6c8ff → #78a9ff), inner aura wash, and interactive AI slug badge with explainability popover",
+      "Official 4-theme shadowless surface ladder: White (#ffffff / #f4f4f4 / #ffffff / #f4f4f4), Gray 10, Gray 90 (#262626), and Gray 100 (#161616 / #262626 / #393939 / #525252)",
+      "Carbon for AI explainable identity: subtle blue gradient shimmer border (#a6c8ff → #78a9ff), inner aura wash, and interactive AILabel badge with explainability popover",
       "2x Grid (16px/8px) cadence + dual-track deterministic motion: Productive cubic-bezier(0.2, 0, 0.38, 0.9) vs Expressive curves paired with 1.5px geometric UI icons"
     ]
   },
@@ -58,14 +63,14 @@
     "restraintRule": "Keep buttons, toggles, checkboxes, and table rows on 70–150ms Productive motion with zero bounce or lift shadows; reserve 240–400ms Expressive motion strictly for drawers, hero sections, and AI explainability reveals."
   },
   "attribution": {
-    "inspiredBy": "IBM Carbon Design System (v11), Carbon for AI, and IBM Design Language (2x Grid & IBM Plex)",
+    "inspiredBy": "IBM Carbon Design System (v11), Carbon for AI (AILabel), and IBM Design Language (2x Grid & IBM Plex)",
     "referenceUrls": [
-      "https://carbondesignsystem.com/",
-      "https://carbondesignsystem.com/guidelines/color/tokens/",
-      "https://carbondesignsystem.com/guidelines/motion/overview/",
-      "https://carbondesignsystem.com/guidelines/carbon-for-ai/"
+      "https://www.carbondesignsystem.com/",
+      "https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens",
+      "https://www.carbondesignsystem.com/building-blocks/foundations/motion/overview",
+      "https://www.carbondesignsystem.com/building-blocks/foundations/carbon-for-ai"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of carbondesignsystem.com (measured #f4f4f4/#ffffff/#161616/#0f62fe surfaces, 0px border-radius discipline, and 70ms/110ms/150ms cubic-bezier(0.2, 0, 0.38, 0.9) productive motion tokens) alongside @carbon/themes and Carbon for AI token specifications. Zero IBM trademarked logos or proprietary brand assets are included.",
+    "disclaimer": "Unofficial clean-room open-source study grounded in @carbon/themes v11 (White, Gray 10, Gray 90, Gray 100 official light and dark themes), live carbondesignsystem.com specifications (0px border-radius discipline and 70ms/110ms/150ms cubic-bezier(0.2, 0, 0.38, 0.9) productive motion tokens), and Carbon for AI AILabel governance patterns. Zero IBM trademarked logos or proprietary brand assets are included.",
     "fontStrategy": [
       {
         "reference": "IBM Plex Sans",
@@ -93,8 +98,8 @@
         "en": "Platform"
       },
       "summary": {
-        "zh": "48px 暗色 UI Shell、可切换 2x Grid 标尺英雄区、AI 预测瓦片与直角能力矩阵。",
-        "en": "48px dark UI Shell, toggleable 2x Grid hero overlay, AI forecast tile, and sharp capability matrix."
+        "zh": "48px 暗色全局壳层、主权混合云架构门户、AI 预测瓦片与直角能力矩阵。",
+        "en": "48px dark global shell, sovereign hybrid cloud portal, AI forecast tile, and sharp capability matrix."
       }
     },
     {
@@ -105,8 +110,8 @@
         "en": "Telemetry"
       },
       "summary": {
-        "zh": "高密度可排序数据表、IBM Blue 60 批量选择栏、行展开与 Carbon 状态标签。",
-        "en": "High-density sortable DataTable, Blue 60 batch action bar, row expansion, and status tags."
+        "zh": "高密度可排序数据表、批量选择操作栏、行展开与 Carbon 状态标签。",
+        "en": "High-density sortable DataTable, batch action bar, row expansion, and status tags."
       }
     },
     {
@@ -117,8 +122,8 @@
         "en": "AI & Docs"
       },
       "summary": {
-        "zh": "Carbon for AI 蓝光渐变边框、交互式 AI Slug 可解释浮层与技术手册抽屉。",
-        "en": "Carbon for AI shimmer border, interactive AI slug explainability popover, and docs drawer."
+        "zh": "Carbon for AI 蓝光渐变边框、交互式 AILabel 可解释浮层与技术手册抽屉。",
+        "en": "Carbon for AI shimmer border, interactive AILabel explainability popover, and docs drawer."
       }
     },
     {
@@ -141,8 +146,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "四层主题矩阵、Carbon for AI 可解释控件、1.5px 图标规范与双轨动效实验室。",
-        "en": "4-layer theme matrix, Carbon for AI explainability lab, 1.5px icons, and dual-track Motion Lab."
+        "zh": "四大官方主题矩阵、Carbon for AI AILabel 控件、边界态、1.5px 图标与双轨动效实验室。",
+        "en": "4-theme surface matrix, Carbon for AI AILabel lab, boundary states, 1.5px icons, and dual-track Motion Lab."
       }
     }
   ],

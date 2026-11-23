@@ -12,7 +12,7 @@ import {
   Terminal,
 } from "lucide-react";
 import {
-  CarbonAiSlug,
+  CarbonAiLabel,
   CarbonAiSurface,
   CarbonButton,
   CarbonGridMark,
@@ -39,19 +39,19 @@ const CODE_SNIPPETS: Record<SnippetTab, string> = {
 carbon-ctl mesh apply \\
   --cluster prod-ledger-east-01 \\
   --tls-profile fips-140-3 \\
-  --ai-audit-slug required`,
+  --ai-audit-label required`,
   rest: `POST /v2/clusters/prod-ledger-east-01/policies
 Authorization: Bearer cbn_live_9f41...a02d
 Content-Type: application/json
 
 {
   "tlsProfile": "FIPS_140_3",
-  "aiExplainability": { "requireSlug": true, "minConfidence": 0.9 }
+  "aiExplainability": { "requireAiLabel": true, "minConfidence": 0.9 }
 }`,
   terraform: `resource "carbon_mesh_policy" "zero_trust_ledger" {
   cluster_id          = "prod-ledger-east-01"
   tls_profile         = "fips-140-3"
-  require_ai_slug     = true
+  require_ai_label    = true
   audit_retention_day = 365
 }`,
 };
@@ -102,11 +102,11 @@ const QUICK_PROMPTS = [
     zhLabel: "校验 AI 合规门禁阈值",
     enLabel: "Verify AI compliance gate",
     zhReply:
-      "当前 EU AI Act Tier-1 生产基线要求：所有自动生成的运维变更单必须满足置信度 >= 90%、附带至少 2 条知识库引用，并在 UI 中呈现可展开的 AI Slug 溯源浮层。",
+      "当前 EU AI Act Tier-1 生产基线要求：所有自动生成的运维变更单必须满足置信度 >= 90%、附带至少 2 条知识库引用，并在界面中呈现可展开的 AILabel 溯源浮层。",
     enReply:
-      "Active Tier-1 production baseline requires >= 90% grounded confidence, at least 2 verified runbook citations, and an interactive AI Slug explainability popover on every generated change ticket.",
+      "Active Tier-1 production baseline requires >= 90% grounded confidence, at least 2 verified runbook citations, and an interactive AILabel explainability popover on every generated change ticket.",
     confidence: 98,
-    sources: ["policy://ai-governance-tier1.yaml", "spec://carbon-for-ai-slug"],
+    sources: ["policy://ai-governance-tier1.yaml", "spec://carbon-for-ai-label"],
   },
   {
     id: "p3",
@@ -186,7 +186,7 @@ export default function IbmCarbonContentExample({
     setDraft("");
     pushPrompt(
       cleaned,
-      `已检索运行手册 v4.2 与遥测索引：针对「${cleaned}」，建议保持 0px 审计策略边界并验证 mTLS 证书有效期（当前剩余 14 天）。`,
+      `已检索运行手册 v4.2 与遥测索引：针对「${cleaned}」，建议保持强制准入策略边界并验证 mTLS 证书有效期（当前剩余 14 天）。`,
       `Indexed Runbook v4.2 for "${cleaned}": keep mTLS admission gates active and verify KMS certificate TTL (14 days remaining).`,
       93,
       ["runbook://zero-trust-v4.2.md", "kms://cert-ttl-monitor"]
@@ -212,10 +212,10 @@ export default function IbmCarbonContentExample({
         className="flex h-12 items-center justify-between border-b px-4"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <CarbonGridMark className="h-5 w-5 text-white" />
+          <CarbonGridMark className="h-5 w-5 text-[var(--cbn-shell-ink)]" />
           <span className="truncate text-sm">
-            <span className="text-[#c6c6c6]">Carbon for AI</span>{" "}
-            <span className="font-semibold text-white">
+            <span className="text-[var(--cbn-shell-ink-muted)]">Meridian AI</span>{" "}
+            <span className="font-semibold text-[var(--cbn-shell-ink)]">
               {isZh ? "文档与可解释助手" : "Docs & Explainable Assistant"}
             </span>
           </span>
@@ -226,8 +226,8 @@ export default function IbmCarbonContentExample({
           onClick={() => setDrawerOpen((v) => !v)}
           className={`cbn-btn-motion cbn-focus inline-flex h-8 cursor-pointer items-center gap-2 px-3 text-xs ${
             drawerOpen
-              ? "bg-[var(--cbn-blue-60)] text-white"
-              : "bg-[var(--cbn-shell-surface)] text-[#f4f4f4] hover:bg-[var(--cbn-shell-hover)]"
+              ? "bg-[var(--cbn-blue-60)] text-[var(--cbn-ink-on-color)]"
+              : "bg-[var(--cbn-shell-surface)] text-[var(--cbn-shell-ink)] hover:bg-[var(--cbn-shell-hover)]"
           }`}
         >
           <CarbonIcon icon={drawerOpen ? PanelRightClose : PanelRightOpen} size="sm" />
@@ -295,7 +295,7 @@ export default function IbmCarbonContentExample({
                     : "AUTHORED MANUAL ABSTRACT"
                   : isZh
                     ? "AI 提炼执行摘要 · 点击右上角 AI 徽章核验来源"
-                    : "AI EXECUTIVE BRIEF · CLICK AI SLUG TO VERIFY"
+                    : "AI EXECUTIVE BRIEF · CLICK AILABEL TO VERIFY"
               }
               title={
                 isZh
@@ -322,11 +322,11 @@ export default function IbmCarbonContentExample({
               <p className="text-sm leading-relaxed text-[var(--cbn-ink-secondary)]">
                 {summaryReverted
                   ? isZh
-                    ? "本规范定义多区域生产集群启用 FIPS 140-3 双向加密与 AI Slug 审计头部的标准流程，适用于所有 Tier-1 金融与政务工作负载。"
-                    : "This specification defines the standard procedure for enforcing FIPS 140-3 mutual TLS and mandatory AI Slug headers across Tier-1 regulated clusters."
+                    ? "本规范定义多区域生产集群启用 FIPS 140-3 双向加密与 AILabel 审计头部的标准流程，适用于所有 Tier-1 金融与政务工作负载。"
+                    : "This specification defines the standard procedure for enforcing FIPS 140-3 mutual TLS and mandatory AILabel provenance headers across Tier-1 regulated clusters."
                   : isZh
-                    ? "① 开启 Envoy 12h 会话复用可将 mTLS 额外延迟压低至 1.4 ms 内；② 所有自动化变更单需显式声明 `--ai-audit-slug required`；③ 若 P95 超过 30 ms，执行 `rev-2026-11` 原子回滚。"
-                    : "1) Envoy 12h session reuse caps mTLS overhead under 1.4 ms; 2) Automated rollout tickets must pass `--ai-audit-slug required`; 3) Roll back atomically to `rev-2026-11` if P95 exceeds 30 ms."}
+                    ? "① 开启 Envoy 12h 会话复用可将 mTLS 额外延迟压低至 1.4 ms 内；② 所有自动化变更单需显式声明 `--ai-audit-label required`；③ 若 P95 超过 30 ms，执行 `rev-2026-11` 原子回滚。"
+                    : "1) Envoy 12h session reuse caps mTLS overhead under 1.4 ms; 2) Automated rollout tickets must pass `--ai-audit-label required`; 3) Roll back atomically to `rev-2026-11` if P95 exceeds 30 ms."}
               </p>
             </CarbonAiSurface>
 
@@ -440,13 +440,13 @@ export default function IbmCarbonContentExample({
                 <div className="flex items-center gap-2">
                   <span
                     style={{ fontFamily: "var(--cbn-font-mono)" }}
-                    className="inline-flex h-6 items-center border border-[var(--cbn-ai-slug-border)] bg-[var(--cbn-blue-60)] px-1.5 text-[11px] font-semibold text-white"
+                    className="inline-flex h-6 items-center border border-[var(--cbn-ai-label-border)] bg-[var(--cbn-blue-60)] px-1.5 text-[11px] font-semibold text-[var(--cbn-ink-on-color)]"
                   >
                     AI
                   </span>
                   <div>
                     <div className="text-sm font-semibold text-[var(--cbn-ink)]">
-                      {isZh ? "Carbon for AI 文档副驾" : "Carbon for AI Runbook Co-Pilot"}
+                      {isZh ? "运行手册 AI 副驾" : "Runbook AI Co-Pilot"}
                     </div>
                     <div
                       style={{ fontFamily: "var(--cbn-font-mono)" }}
@@ -483,7 +483,7 @@ export default function IbmCarbonContentExample({
                           <span>{isZh ? "可解释回答" : "Explained Answer"}</span>
                         </div>
                         {msg.aiMeta ? (
-                          <CarbonAiSlug meta={msg.aiMeta} locale={locale} />
+                          <CarbonAiLabel meta={msg.aiMeta} locale={locale} />
                         ) : null}
                       </div>
                       <p className="text-[var(--cbn-ink-secondary)]">
