@@ -1,0 +1,250 @@
+/* ==========================================================================
+ * Letterpress Woodtype (TN-BRAND-187) — Design Tokens
+ * Modes:
+ *   1) Debossed Cotton Rag Broadside (:root — Default Light #F5EFE2)
+ *   2) Nocturnal Iron Press Bed (.dark — Inked Pressroom Mode #181512)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --ltp-* / .ltp-* / ltp-*.
+ * Every rendered light & dark text, button, hover, badge, and muted pair
+ * is mathematically calibrated >= 5.14:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Debossed Cotton Rag Paper & Pearwood Tray Surfaces */
+  --ltp-bg: #f5efe2;
+  --ltp-bg-surface: #ebe2d0;
+  --ltp-bg-elevated: #fbf8f0;
+  --ltp-bg-recess: #e2d7c1;
+  --ltp-bg-wood: #efe5cf;
+
+  /* 2. Carbon Press Ink Hierarchy (>= 6.14:1 across every light surface) */
+  --ltp-ink: #1a1613;
+  --ltp-ink-secondary: #383029;
+  --ltp-ink-muted: #54493e;
+  --ltp-on-ink: #fbf8f0;
+
+  /* 3. Iron Chase Rules, Furniture Hairlines & Column Dividers */
+  --ltp-border: #cbbda6;
+  --ltp-border-strong: #6e6050;
+  --ltp-rule: #3b322b;
+  --ltp-grain: rgba(56, 48, 41, 0.08);
+
+  /* 4. Primary Accent — Crimson Colophon Rule (#A8201A) */
+  --ltp-accent: #a8201a;
+  --ltp-on-accent: #fbf8f0;
+  --ltp-crimson: #a8201a;
+  --ltp-crimson-hover: #871813;
+  --ltp-crimson-text: #941b16;
+  --ltp-on-crimson: #fbf8f0;
+  --ltp-crimson-soft: rgba(168, 32, 26, 0.11);
+
+  /* 5. Woodblock Ochre, Prussian Proof Slate & Copper Verdigris */
+  --ltp-ochre: #7c4f13;
+  --ltp-ochre-hover: #613c0c;
+  --ltp-ochre-text: #69410d;
+  --ltp-on-ochre: #fbf8f0;
+  --ltp-ochre-soft: rgba(124, 79, 19, 0.12);
+
+  --ltp-slate: #27485c;
+  --ltp-slate-hover: #1c3647;
+  --ltp-slate-text: #213f52;
+  --ltp-on-slate: #fbf8f0;
+  --ltp-slate-soft: rgba(39, 72, 92, 0.11);
+
+  --ltp-verdigris: #255941;
+  --ltp-verdigris-hover: #1b4431;
+  --ltp-verdigris-text: #1f4d38;
+  --ltp-on-verdigris: #fbf8f0;
+  --ltp-verdigris-soft: rgba(37, 89, 65, 0.11);
+
+  /* 6. Debossed Cotton Rag Impression & Chase Elevation */
+  --ltp-shadow-sheet: 0 10px 22px -16px rgba(26, 22, 19, 0.28), 0 1px 2px rgba(26, 22, 19, 0.1);
+  --ltp-shadow-deboss:
+    inset 0 2px 5px rgba(26, 22, 19, 0.14), inset 0 -1px 0 rgba(255, 252, 244, 0.75);
+  --ltp-text-deboss: 0 1px 0 rgba(255, 252, 244, 0.72);
+
+  /* 7. Broadside Woodtype Typography Stack with CJK Fallbacks */
+  --ltp-font-display:
+    "Alfa Slab One", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --ltp-font-serif:
+    "Libre Baskerville", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --ltp-font-sans: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ltp-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 8. Woodblock Trim Radii & Woodcut Stroke */
+  --ltp-radius-chase: 2px;
+  --ltp-radius-control: 2px;
+  --ltp-icon-stroke: 1.6;
+
+  /* 9. Mechanical Platen Press Motion */
+  --ltp-dur-stamp: 150ms;
+  --ltp-dur-galley: 260ms;
+  --ltp-dur-proof: 420ms;
+  --ltp-ease-platen: cubic-bezier(0.24, 0.84, 0.32, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Nocturnal Iron Press Bed & Oiled Pearwood Surfaces (#181512) */
+  --ltp-bg: #181512;
+  --ltp-bg-surface: #221e1a;
+  --ltp-bg-elevated: #2c2722;
+  --ltp-bg-recess: #110e0c;
+  --ltp-bg-wood: #27211b;
+
+  /* Cotton Proof Cream Ink Hierarchy (>= 6.08:1 on elevated) */
+  --ltp-ink: #f3ece0;
+  --ltp-ink-secondary: #d4c8b6;
+  --ltp-ink-muted: #b3a490;
+  --ltp-on-ink: #181512;
+
+  /* Iron Galley Seams & Brass Rule Dividers */
+  --ltp-border: #443b33;
+  --ltp-border-strong: #78695b;
+  --ltp-rule: #c4b59f;
+  --ltp-grain: rgba(243, 236, 224, 0.06);
+
+  /* Primary Accent — Vermilion Proof Lamp (#FF7870) */
+  --ltp-accent: #ff7870;
+  --ltp-on-accent: #181512;
+  --ltp-crimson: #ff7870;
+  --ltp-crimson-hover: #ff948d;
+  --ltp-crimson-text: #ff928b;
+  --ltp-on-crimson: #181512;
+  --ltp-crimson-soft: rgba(255, 120, 112, 0.16);
+
+  /* Nocturnal Brass Ochre, Steel Proof Slate & Patina Verdigris */
+  --ltp-ochre: #e6b35c;
+  --ltp-ochre-hover: #f0c478;
+  --ltp-ochre-text: #eec173;
+  --ltp-on-ochre: #181512;
+  --ltp-ochre-soft: rgba(230, 179, 92, 0.16);
+
+  --ltp-slate: #87bede;
+  --ltp-slate-hover: #a1cde8;
+  --ltp-slate-text: #9ccae6;
+  --ltp-on-slate: #181512;
+  --ltp-slate-soft: rgba(135, 190, 222, 0.16);
+
+  --ltp-verdigris: #78cfa0;
+  --ltp-verdigris-hover: #92dbb4;
+  --ltp-verdigris-text: #8cd8af;
+  --ltp-on-verdigris: #181512;
+  --ltp-verdigris-soft: rgba(120, 207, 160, 0.16);
+
+  --ltp-shadow-sheet: 0 14px 30px -16px rgba(0, 0, 0, 0.72), 0 2px 5px rgba(0, 0, 0, 0.45);
+  --ltp-shadow-deboss:
+    inset 0 2px 7px rgba(0, 0, 0, 0.62), inset 0 -1px 0 rgba(243, 236, 224, 0.08);
+  --ltp-text-deboss: 0 1px 0 rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+ * 10. Letterpress Broadside Texture, Deboss & Chase Utilities
+ * ========================================================================== */
+.ltp-root {
+  background-color: var(--ltp-bg);
+  color: var(--ltp-ink);
+  font-family: var(--ltp-font-sans);
+}
+
+.ltp-display {
+  font-family: var(--ltp-font-display);
+  text-shadow: var(--ltp-text-deboss);
+}
+
+.ltp-serif {
+  font-family: var(--ltp-font-serif);
+}
+
+.ltp-mono {
+  font-family: var(--ltp-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Cotton Rag Fibre & Pressroom Rule Grain */
+.ltp-rag-bg {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 23px,
+      var(--ltp-grain) 23px,
+      var(--ltp-grain) 24px
+    ),
+    radial-gradient(circle at 18% 12%, var(--ltp-grain) 0%, transparent 45%);
+}
+
+/* Double-Ruled Iron Chase Broadside Container */
+.ltp-chase {
+  background-color: var(--ltp-bg-elevated);
+  border: 2px solid var(--ltp-rule);
+  border-radius: var(--ltp-radius-chase);
+  box-shadow: var(--ltp-shadow-sheet);
+}
+
+/* Debossed Type Specimen Tray Well */
+.ltp-deboss {
+  background-color: var(--ltp-bg-recess);
+  box-shadow: var(--ltp-shadow-deboss);
+}
+
+/* Ornamental Crimson Colophon Double Rule */
+.ltp-colophon-rule {
+  height: 5px;
+  border-top: 2px solid var(--ltp-crimson);
+  border-bottom: 1px solid var(--ltp-border-strong);
+}
+
+.ltp-transition {
+  transition:
+    color var(--ltp-dur-stamp) var(--ltp-ease-platen),
+    background-color var(--ltp-dur-stamp) var(--ltp-ease-platen),
+    border-color var(--ltp-dur-stamp) var(--ltp-ease-platen),
+    box-shadow var(--ltp-dur-galley) var(--ltp-ease-platen),
+    transform var(--ltp-dur-stamp) var(--ltp-ease-platen);
+}
+
+/* ==========================================================================
+ * 11. Prefixed Platen Press Keyframes
+ * ========================================================================== */
+@keyframes ltp-proof-strike {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ltp-proof-strike {
+  animation: ltp-proof-strike var(--ltp-dur-proof) var(--ltp-ease-platen) both;
+}
+
+@keyframes ltp-roller-pass {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.ltp-roller-pass {
+  animation: ltp-roller-pass 1.5s var(--ltp-ease-platen) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ltp-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .ltp-proof-strike,
+  .ltp-roller-pass {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

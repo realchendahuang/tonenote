@@ -1,0 +1,217 @@
+{
+  "id": "TN-BRAND-190",
+  "slug": "astronomical-star-atlas",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "古典天体星图志美学",
+    "en": "Astronomical Star Atlas"
+  },
+  "tagline": {
+    "zh": "17 世纪拜耳《测天图》与赫维留古典星图志美学：深午夜靛蓝星场（#0B1224 默认暗夜）与陈年天文羊皮纸浅色（#F5EEDB）、精细纯 SVG 黄道坐标环、黄铜星盘金（#8A6200 浅 / #F0C75E 深）及星等星座铜版图。",
+    "en": "17th-century Celestial Star Atlas (Uranometria / Hevelius) aesthetic: deep midnight indigo star-field (#0B1224 dark default) and aged celestial vellum light (#F5EEDB), fine ecliptic SVG coordinate rings, brass astrolabe gold (#8A6200 light / #F0C75E dark), and constellation star-magnitude plates."
+  },
+  "shortTag": {
+    "zh": "古典星图",
+    "en": "Star Atlas"
+  },
+  "tags": [
+    "star-atlas",
+    "uranometria",
+    "celestial",
+    "astrolabe",
+    "constellation",
+    "ecliptic",
+    "print-editorial"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "以 17 世纪《测天图》深午夜靛蓝星场（#0B1224 / #111C36 / #182647）为默认暗夜模式，同时完整配对陈年天文羊皮纸浅色模式（#F5EEDB / #EBE1C8），全量文本、按钮与软底星等标签均通过 >= 4.82:1 WCAG 2.1 AA 校验",
+      "黄铜星盘金（#F0C75E 深 / #8A6200 浅）配赫维留星盘靛蓝（#88B8FA / #1E376D）、黄道赤纬朱砂（#FF847C / #9C2824）与彗星历铜绿（#6DD4BF / #1F5C52）",
+      "纯 SVG 黄道赤道同心星盘（CelAstrolabeDial）、六幅古典铜版星等星座图（CelStarPlate · 含拜耳希腊字母星名与 1–6 等星径分级）及恒星时可交互星图工作台",
+      "Cinzel 古典拉丁碑铭大写、Cormorant Garamond 雕版星座斜体配 IBM Plex Sans 现代天文注记、JetBrains Mono 赤经赤纬等宽坐标（RA 05h 55m · DEC +07° 24'）及端庄中文字体栈"
+    ],
+    "en": [
+      "Deep midnight indigo star-field (#0B1224 / #111C36 / #182647) as default Dark Mode paired seamlessly with aged celestial vellum Light Mode (#F5EEDB / #EBE1C8), mathematically verified >= 4.82:1 WCAG 2.1 AA across all pairs",
+      "Brass astrolabe gold (#F0C75E dark / #8A6200 light) accented by Hevelius planisphere indigo (#88B8FA / #1E376D), ecliptic transit crimson (#FF847C / #9C2824), and comet ephemeris verdigris (#6DD4BF / #1F5C52)",
+      "Pure-SVG concentric ecliptic and equatorial astrolabe dial (CelAstrolabeDial), six copperplate constellation star-magnitude plates (CelStarPlate with Bayer Greek designations and Mag 1–6 scaling), and a live sidereal time workbench",
+      "Cinzel classical cartouche capitals and Cormorant Garamond engraved celestial italics paired with IBM Plex Sans observatory notes, JetBrains Mono RA/Dec coordinates (RA 05h 55m · DEC +07° 24'), and dignified CJK fallbacks"
+    ]
+  },
+  "swatches": [
+    { "label": "Midnight Indigo Star-Field", "hex": "#0b1224" },
+    { "label": "Planisphere Dome Chamber", "hex": "#111c36" },
+    { "label": "Brass Astrolabe Gold Dark", "hex": "#f0c75e" },
+    { "label": "Brass Astrolabe Gold Light", "hex": "#8a6200" },
+    { "label": "Aged Celestial Vellum", "hex": "#f5eedb" },
+    { "label": "Hevelius Indigo Ink", "hex": "#1e376d" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (fine 1.45px brass-engraving & celestial compass stroke)",
+    "strokeWidth": 1.45,
+    "cornerStyle": "delicate 1.45px copperplate burin strokes echoing brass armillary rings, sextant arcs, and engraved Bayer star charts",
+    "sizeScale": "14px (xs magnitude pip · 1.55px) / 16px (sm ephemeris control · 1.45px) / 18px (md folio nav · 1.45px) / 22px (lg astrolabe seal · 1.35px)",
+    "activeTreatment": "Active observatory icons illuminate cleanly in brass astrolabe gold inside double-fillet copperplate borders without glowing sci-fi neon halos",
+    "spotIllustration": "Six clean-room pure-SVG 17th-century constellation star-magnitude plates (CelStarPlate: orion-folio, ursa-major-borealis, cygnus-milky-way, cassiopeia-zenith, zodiac-ecliptic-ring, southern-hemisphere) plus CelAstrolabeDial, CelMagnitudeScale, and CelAstrolabeSeal",
+    "rationale": "A razor-fine 1.45px line weight harmonizes with hair-thin ecliptic coordinate circles and graded star-magnitude engravings across both dark star-field and light vellum folios."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "星盘黄铜齿轮缓转 · 恒星时子午平滑校准 · 零弹跳天球庄重",
+      "en": "Brass astrolabe gear rotation, smooth sidereal meridian settle, and zero-bounce celestial solemnity"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.62, 0.36, 1) (--cel-ease-celestial)",
+    "springPhysics": "Strictly zero playful overshoot — stately astronomical deceleration (180ms–500ms) evoking a precision-geared brass armillary ring aligning with the celestial meridian",
+    "durationScale": "180ms degree tick & focus · 340ms astrolabe ring rotation · 500ms constellation folio emerge",
+    "restraintRule": "Never twinkle stars erratically or pulse neon glows; limit motion strictly to smooth sidereal dial rotation, magnitude filter updates, and calm plate reveals."
+  },
+  "attribution": {
+    "inspiredBy": "17th-Century Copperplate Celestial Star Atlases: Johann Bayer's Uranometria (1603), Johannes Hevelius's Firmamentum Sobiescianum (1690), Andreas Cellarius's Harmonia Macrocosmica (1660), and classical brass astrolabe & ecliptic coordinate engraving",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Uranometria",
+      "https://en.wikipedia.org/wiki/Johannes_Hevelius",
+      "https://en.wikipedia.org/wiki/Star_chart",
+      "https://en.wikipedia.org/wiki/Astrolabe",
+      "https://en.wikipedia.org/wiki/Apparent_magnitude"
+    ],
+    "disclaimer": "Clean-room historical print-editorial movement study inspired by 17th-century celestial star atlases, Bayer star-magnitude classifications, and engraved brass astrolabes. Uses the fictional observatory Uranographia Meridian Observatory (UMO-1687) with zero copyrighted museum scans or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Engraved Celestial Cartouche Capitals",
+        "implementation": "\"Cinzel\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Brings monumental 17th-century title-page engraving poise to Latin constellation headers (ORIONIS · URSA MAJOR) alongside balanced Song/Ming CJK serif fallbacks."
+      },
+      {
+        "reference": "Astronomical Treatise & Italic Constellation Serif",
+        "implementation": "\"Cormorant Garamond\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Renders classical Latin star commentary, Bayer prose, and italic equatorial annotations with authentic baroque print contrast."
+      },
+      {
+        "reference": "Modern Observatory Catalog UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Ensures clean legibility for bilingual filters, ephemeris footnotes, and form validation down to 390px viewports."
+      },
+      {
+        "reference": "Right Ascension, Declination & Magnitude Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns Right Ascension (05h 55m 10s), Declination (+07° 24' 25\"), and apparent visual magnitudes (mV 0.42) into exact tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Uranometria (1603) — Johann Bayer's Celestial Star Atlas",
+      "url": "https://en.wikipedia.org/wiki/Uranometria",
+      "kind": "historical-archive",
+      "note": "First star atlas to cover the entire celestial sphere and introduce Greek-letter Bayer designations (Alpha, Beta, Gamma) ranked by magnitude."
+    },
+    {
+      "label": "Johannes Hevelius — Firmamentum Sobiescianum & Copperplate Star Maps",
+      "url": "https://en.wikipedia.org/wiki/Johannes_Hevelius",
+      "kind": "historical-archive",
+      "note": "17th-century Gdansk astronomer renowned for exquisite copperplate constellation folios and precision brass sextant measurements."
+    },
+    {
+      "label": "Star Chart — Historical Planisphere & Ecliptic Projections",
+      "url": "https://en.wikipedia.org/wiki/Star_chart",
+      "kind": "historical-archive",
+      "note": "Conventions of celestial meridians, ecliptic circles, and graded star-magnitude iconography across print atlases."
+    },
+    {
+      "label": "Astrolabe — Brass Coordinate Rings & Sidereal Time Measurement",
+      "url": "https://en.wikipedia.org/wiki/Astrolabe",
+      "kind": "historical-archive",
+      "note": "Engraved brass rete, ecliptic ring, and degree gradations inspiring concentric SVG coordinate dials and gold fillet dividers."
+    },
+    {
+      "label": "Apparent Magnitude — Visual Brightness Scale (Mag 1–6)",
+      "url": "https://en.wikipedia.org/wiki/Apparent_magnitude",
+      "kind": "historical-archive",
+      "note": "Classical naked-eye six-tier star brightness scale visually encoded by star-point diameter on copperplate constellation folios."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "乌拉诺格拉菲亚古典星图总馆",
+        "en": "Uranographia Celestial Star Atlas"
+      },
+      "summary": {
+        "zh": "深午夜靛蓝星场与黄铜星盘金首屏、三幅拜耳铜版星座图切换（猎户座 / 大熊座 / 天鹅座）、黄道环与连星线开关、星等标尺及天文制图准则。",
+        "en": "Midnight indigo star-field hero accented in brass astrolabe gold, 3-plate constellation switcher (Orionis / Ursa Major / Cygnus), ecliptic-ring & asterism toggles, magnitude legend, and atlas craft tenets."
+      },
+      "role": "core",
+      "archetype": "celestial-atlas-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "拜耳星表与赤经赤纬星历台账",
+        "en": "Bayer Star Catalogue & Ephemeris Ledger"
+      },
+      "summary": {
+        "zh": "按天区筛选的恒星编目库（北天/赤道/黄道/拱极）、可横滑赤经赤纬与目视星等台账（α Ori / α UMa / α Cyg）、空态复位与星座铜版检视器。",
+        "en": "Filterable Bayer star catalog by celestial region, responsive overflow-x-auto RA/Dec & visual magnitude ledger, empty-state recovery, and constellation plate inspector."
+      },
+      "role": "core",
+      "archetype": "ephemeris-catalogue-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "黄铜星盘恒星时与极限星等工作台",
+        "en": "Planisphere & Star-Magnitude Workbench"
+      },
+      "summary": {
+        "zh": "交互式 17 世纪天体星盘工作台：旋转本地恒星时（00h–23h）驱动黄道环、滑动极限目视星等（Mag 1.0–6.0）实时显隐铜版星点并观测可见恒星统计。",
+        "en": "Interactive 17th-century planisphere workbench: rotate Local Sidereal Time (00h–23h), slide limiting magnitude (Mag 1.0–6.0) to reveal fainter stars in real time, and toggle ecliptic rings & asterisms."
+      },
+      "role": "signature",
+      "archetype": "celestial-planisphere-workbench"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "皇家天文学家印契与历元校准",
+        "en": "Astronomer Charter & Epoch Calibration"
+      },
+      "summary": {
+        "zh": "UMO-1687 天文台学者证号实时校验（印契编号、天文台电邮与穹顶口令错误提示及示范填充），配星表历元（J1687 / J1900 / J2000）、拜耳字母与黄道环设定。",
+        "en": "UMO-1687 observatory charter verification with live alerts & demo fill, paired with catalog epoch (J1687 / J1900 / J2000), Bayer Greek label display, and ecliptic ring preferences."
+      },
+      "role": "core",
+      "archetype": "observatory-epoch-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "古典星图原语实验室",
+        "en": "Star Atlas Primitives Lab"
+      },
+      "summary": {
+        "zh": "午夜靛蓝星场与陈年羊皮纸色阶、纯 SVG 黄铜星盘与六阶星等标尺、星座铜版图、七态交互矩阵、1.45px 雕版图标与天球缓转动效。",
+        "en": "Midnight indigo star-field & aged vellum surface ladder, pure-SVG brass astrolabe & 6-tier magnitude scale, constellation plates, 7-state controls, 1.45px burin icons, and celestial motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

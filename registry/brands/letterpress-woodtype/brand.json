@@ -1,0 +1,217 @@
+{
+  "id": "TN-BRAND-187",
+  "slug": "letterpress-woodtype",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "木活字铅印招贴美学",
+    "en": "Letterpress Woodtype"
+  },
+  "tagline": {
+    "zh": "19 世纪大张铅印招贴与厚重埃及体木活字美学：压凹棉麻纸底（#F5EFE2 浅 / #181512 深）、浓墨碳黑、朱红尾题双线（#A8201A 浅 / #FF7870 深）与加州字盘木刻标本。",
+    "en": "19th-century broadside letterpress and heavy slab woodtype poster aesthetic: debossed cotton rag paper (#F5EFE2 light / #181512 dark), carbon press ink, crimson colophon rules (#A8201A light / #FF7870 dark), and woodcut type specimen trays."
+  },
+  "shortTag": {
+    "zh": "木活铅印",
+    "en": "Letterpress"
+  },
+  "tags": [
+    "letterpress",
+    "woodtype",
+    "broadside",
+    "cotton-rag",
+    "colophon",
+    "type-specimen",
+    "print-editorial"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "压凹棉麻手工纸底（#F5EFE2 / #EBE2D0）与暗夜铁印版床（#181512 / #221E1A）双极官方适配，全量正文、次级注记、按钮悬停与软底标签均通过 >= 5.14:1 WCAG 2.1 AA 对比度数学校验",
+      "浓墨碳黑排版（#1A1613 / #F3ECE0）配朱红尾题双线与套红首字（#A8201A 浅 / #FF7870 深）、雕版赭石木纹（#7C4F13）、普鲁士蓝校样（#27485C）与印坊铜绿（#255941）",
+      "Alfa Slab One 厚重埃及木活字展示体、Libre Baskerville 铸字标本衬线体、IBM Plex Sans 现代印坊界面体与 IBM Plex Mono 派卡/点数等宽标尺（12-LINE PICA · 144 PT）",
+      "内置双框铁模版框（LtpChaseFrame）、六幅纯 SVG 木活字与平压印刷机微缩版画（LtpSpecimenPlate）、尾题双线装饰（LtpBroadsideRule）及可交互加州木活字拣字拼版工作台"
+    ],
+    "en": [
+      "Dual official modes pairing debossed cotton rag paper (#F5EFE2 / #EBE2D0) with an inked nocturnal iron press bed (#181512 / #221E1A), mathematically verified >= 5.14:1 WCAG 2.1 AA across every rendered surface, button, hover, and soft badge",
+      "Carbon press ink hierarchy (#1A1613 / #F3ECE0) accented by crimson colophon rules (#A8201A light / #FF7870 dark), pearwood ochre (#7C4F13), Prussian proof slate (#27485C), and pressroom verdigris (#255941)",
+      "Heavy Egyptian slab display typography (Alfa Slab One) and specimen-book serif (Libre Baskerville) paired with IBM Plex Sans foundry copy, IBM Plex Mono tabular pica gauges (12-LINE PICA · 144 PT), and dignified CJK fallbacks",
+      "Double-ruled iron chase frames (LtpChaseFrame), six clean-room pure-SVG woodtype and platen press plates (LtpSpecimenPlate), crimson colophon rules (LtpBroadsideRule), and an interactive California Job Case broadside composing workbench"
+    ]
+  },
+  "swatches": [
+    { "label": "Debossed Cotton Rag", "hex": "#f5efe2" },
+    { "label": "Specimen Tray Rag", "hex": "#ebe2d0" },
+    { "label": "Carbon Press Ink", "hex": "#1a1613" },
+    { "label": "Crimson Colophon Rule", "hex": "#a8201a" },
+    { "label": "Pearwood Block Ochre", "hex": "#7c4f13" },
+    { "label": "Nocturnal Press Bed", "hex": "#181512" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.6px boxwood-engraving & brass-rule stroke)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "firm 1.6px woodcut-engraving strokes echoing end-grain boxwood cuts, iron composing chases, and brass column rules",
+    "sizeScale": "14px (xs pica mark · 1.7px) / 16px (sm press control · 1.6px) / 18px (md tray nav · 1.6px) / 22px (lg foundry colophon · 1.5px)",
+    "activeTreatment": "Active pressroom icons stamp onto crimson colophon ink or sit recessed inside a debossed specimen tray cell with crisp 2px trimmed corners",
+    "spotIllustration": "Six clean-room pure-SVG 19th-century letterpress woodcut plates (LtpSpecimenPlate: broadside-poster, woodtype-case, colophon-seal, platen-press, ornament-fleuron, point-scale-gauge) plus LtpFoundryMark and LtpBroadsideRule",
+    "rationale": "A firm 1.6px stroke carries the physical bite of relief-printed metal rules and woodcut vignettes so icons hold their weight beside heavy Egyptian slab headlines."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "平压印版沉降 · 墨辊匀速推进 · 零弹跳铸字机械感",
+      "en": "Mechanical platen strike, even ink-roller sweep, and zero-bounce iron press authority"
+    },
+    "primaryCurve": "cubic-bezier(0.24, 0.84, 0.32, 1) (--ltp-ease-platen)",
+    "springPhysics": "Strictly zero rubbery bounce — crisp mechanical impression settle (150ms–420ms) mirroring a cast-iron jobbing platen locking onto dampened cotton rag paper",
+    "durationScale": "150ms type-sort click · 260ms chase & tab switch · 420ms proof sheet strike",
+    "restraintRule": "Never float glassy panels, shimmer neon gradients, or bounce type blocks; confine motion strictly to crisp platen strikes, ink-roller sweep loaders, and clean tab swaps."
+  },
+  "attribution": {
+    "inspiredBy": "19th-Century Broadside Letterpress Posters & American/British Woodtype Specimen Books: Hamilton Wood Type & Printing Museum archives, St Bride Library London print history collections, Victorian Playbills & Broadsides, and traditional end-grain pearwood/rock-maple relief printing",
+    "referenceUrls": [
+      "https://woodtype.org/",
+      "https://sbf.org.uk/",
+      "https://en.wikipedia.org/wiki/Letterpress_printing",
+      "https://en.wikipedia.org/wiki/Wood_type",
+      "https://en.wikipedia.org/wiki/Broadside_(printing)"
+    ],
+    "disclaimer": "Clean-room historical print-editorial movement study inspired by 19th-century woodtype specimen books and relief broadside posters. Uses the fictional foundry Aldwych Woodtype & Broadside Foundry (AWB-1884) with zero trademarked museum assets, copyrighted scans, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Heavy 19th-Century Egyptian Slab Woodtype",
+        "implementation": "\"Alfa Slab One\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Captures the unmistakable bold bracketed slab serifs and dense ink coverage of 12-line pica woodtype posters alongside dignified Song/Ming CJK display fallbacks."
+      },
+      {
+        "reference": "Foundry Specimen Book & Colophon Serif",
+        "implementation": "\"Libre Baskerville\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Anchors editorial colophon prefaces, italic edition notices, and historical specimen descriptions with crisp 19th-century transitional book proportions."
+      },
+      {
+        "reference": "Archival Catalog & Pressroom UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers clean, utilitarian legibility for type-case filters, pressroom checklists, and bilingual forms without competing against slab woodtype headlines."
+      },
+      {
+        "reference": "Pica Measure, Point Body & Inventory Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks pica line sizes (12-LINE PICA), point heights (144 PT), impression pressure ratings, and press serials (AWB-1884-09) into vertical tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Hamilton Wood Type & Printing Museum — Historical Woodtype Archive",
+      "url": "https://woodtype.org/",
+      "kind": "historical-archive",
+      "note": "Primary preservation archive of 19th- and early-20th-century end-grain woodtype blocks, specimen books, and broadside poster compositions."
+    },
+    {
+      "label": "St Bride Foundation & Library — London Printing History Archive",
+      "url": "https://sbf.org.uk/",
+      "kind": "historical-archive",
+      "note": "Historic Fleet Street printing collection preserving Victorian specimen sheets, cast-iron presses, and British foundry colophons."
+    },
+    {
+      "label": "Letterpress Printing — Relief Impression & Platen Mechanics",
+      "url": "https://en.wikipedia.org/wiki/Letterpress_printing",
+      "kind": "historical-archive",
+      "note": "Technical history of movable type lockup inside iron chases, rag-paper impression debossing, and red-and-black two-pass presswork."
+    },
+    {
+      "label": "Wood Type — Pantograph Routing & Specimen Classification",
+      "url": "https://en.wikipedia.org/wiki/Wood_type",
+      "kind": "historical-archive",
+      "note": "End-grain rock maple and pearwood poster type spanning Egyptian slabs, Tuscan bifurcated display cuts, and condensed gothic broadsides."
+    },
+    {
+      "label": "Broadside Printing — Single-Sheet Poster Hierarchy & Rules",
+      "url": "https://en.wikipedia.org/wiki/Broadside_(printing)",
+      "kind": "historical-archive",
+      "note": "Traditional multi-size stacked line lockups separated by brass double rules, catchwords, and colophon printer ornaments."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "阿尔德维奇木活字招贴展厅",
+        "en": "Aldwych Broadside Foundry"
+      },
+      "summary": {
+        "zh": "压凹棉麻纸首屏与双线铁框、三幅经典木活字与平压印刷机标本版画切换、实时压凹肌理与朱红尾题线开关及铸字坊工艺准则。",
+        "en": "Debossed cotton rag broadside hero inside an iron chase frame, interactive 3-plate specimen switcher, live deboss & crimson-rule toggles, and foundry print craft tenets."
+      },
+      "role": "core",
+      "archetype": "broadside-specimen-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "木活字盘库存与派卡标本台账",
+        "en": "Woodtype Inventory & Pica Ledger"
+      },
+      "summary": {
+        "zh": "按字类（埃及粗衬线 / 托斯卡纳雕花 / 窄体哥特 / 尾题花边）与木料筛选的字盘库存库、可横滑派卡/点数规格表、空检索复位与印版检视器。",
+        "en": "Filterable woodtype fount catalog by style class and hardwood stock, responsive overflow-x-auto pica/point ledger, empty-state recovery, and galley block inspector."
+      },
+      "role": "core",
+      "archetype": "type-foundry-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "加州字盘拣字与招贴打样工作台",
+        "en": "Job Case Composing Workbench"
+      },
+      "summary": {
+        "zh": "交互式加州木活字拣字盘：点选字格拼排招贴标题、调节派卡栏宽（18–36 Picas）、切换压凹力度（轻吻/标准/深压）与套红尾题花边实时打样。",
+        "en": "Interactive California Job Case composing bench: pick woodtype compartments to assemble live broadside lines, dial pica measure (18–36 picas), switch impression depth, and preview crimson colophon proofs."
+      },
+      "role": "signature",
+      "archetype": "letterpress-composing-workbench"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "印坊匠师凭证与压版参数校准",
+        "en": "Journeyman Pass & Press Calibration"
+      },
+      "summary": {
+        "zh": "AWB-1884 印坊匠师证号实时校验（证号、工坊邮箱与暗房口令错误提示及一键示例填充），配棉纸克重（300/450/600gsm）、压凹深度与套红校样设定。",
+        "en": "AWB-1884 pressroom journeyman credential verification with live validation & demo fill, paired with cotton rag weight (300/450/600gsm), platen impression depth, and two-color ink calibration."
+      },
+      "role": "core",
+      "archetype": "pressroom-calibration-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "木活铅印原语实验室",
+        "en": "Letterpress Primitives Lab"
+      },
+      "summary": {
+        "zh": "压凹棉麻纸与暗夜铁印版床色阶、朱红尾题线与字盘格原语、七态交互矩阵、1.6px 木刻图标与平压印版沉降动效。",
+        "en": "Debossed cotton rag & nocturnal iron press surface ladder, crimson colophon rules & type-tray cells, 7-state control matrix, 1.6px woodcut icons, and platen strike motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
