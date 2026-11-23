@@ -3,12 +3,7 @@ import type { BrandCategory, BrandKind, CatalogBrandEntry, ColorMode } from "@to
 import { tonenoteCatalog } from "@tonenote/core/catalog";
 import { Moon, Search, Sun, X } from "lucide-react";
 import * as React from "react";
-import { LegacyBrandAlbumCover } from "@/components/legacy-brand-covers";
-import {
-  getLazyBrandCoverComponent,
-  LazyBrandCoverSlot,
-  SLEEVE_SHELL_CLASS,
-} from "@/lib/brand-covers";
+import { LazyBrandCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
 import { getMovementCluster, type MovementClusterId } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
@@ -21,29 +16,28 @@ type ClusterFilter = "all" | MovementClusterId;
 function BrandAlbumCover({
   brand,
   index,
+  eager,
   layoutKey,
 }: {
   brand: CatalogBrandEntry;
   index: number;
+  eager: boolean;
   layoutKey: string;
 }) {
-  const lazyCover = getLazyBrandCoverComponent(brand.slug);
-  if (lazyCover) {
-    const catalogNo = `NO. ${String(index).padStart(2, "0")}`;
-    const bgHint = brand.swatches[0]?.hex ?? "#fafaf9";
-    const accentHint = brand.swatches[2]?.hex ?? brand.swatches[1]?.hex ?? "#111110";
-    return (
-      <LazyBrandCoverSlot
-        slug={brand.slug}
-        catalogNo={catalogNo}
-        shellClass={SLEEVE_SHELL_CLASS}
-        bgHint={bgHint}
-        accentHint={accentHint}
-        layoutKey={layoutKey}
-      />
-    );
-  }
-  return <LegacyBrandAlbumCover slug={brand.slug} index={index} />;
+  const catalogNo = `NO. ${String(index).padStart(2, "0")}`;
+  const bgHint = brand.swatches[0]?.hex ?? "#fafaf9";
+  const accentHint = brand.swatches[2]?.hex ?? brand.swatches[1]?.hex ?? "#111110";
+  return (
+    <LazyBrandCoverSlot
+      slug={brand.slug}
+      catalogNo={catalogNo}
+      shellClass={SLEEVE_SHELL_CLASS}
+      bgHint={bgHint}
+      accentHint={accentHint}
+      eager={eager}
+      layoutKey={layoutKey}
+    />
+  );
 }
 
 export function HomePage() {
@@ -440,7 +434,7 @@ export function HomePage() {
       {/* Frameless Album Sleeve Cards — 3-column museum wall, whole card clickable */}
       {visibleBrands.length > 0 ? (
         <section className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
-          {visibleBrands.map(({ brand, catalogIndex }) => {
+          {visibleBrands.map(({ brand, catalogIndex }, visibleIndex) => {
             const shortTag = brand.shortTag?.[locale] ?? copy.home.shortTags[brand.slug] ?? "";
             return (
               <Link
@@ -449,7 +443,12 @@ export function HomePage() {
                 params={{ lang: locale, slug: brand.slug }}
                 className="group block min-w-0 rounded-[14px] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--gallery-bg)] focus-visible:outline-none"
               >
-                <BrandAlbumCover brand={brand} index={catalogIndex} layoutKey={filterKey} />
+                <BrandAlbumCover
+                  brand={brand}
+                  index={catalogIndex}
+                  eager={visibleIndex < 8}
+                  layoutKey={filterKey}
+                />
 
                 <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
                   <div className="flex min-w-0 items-baseline gap-2.5">

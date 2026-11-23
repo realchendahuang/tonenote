@@ -38,6 +38,7 @@ export function LazyBrandCoverSlot({
   bgHint,
   accentHint,
   layoutKey,
+  eager = false,
 }: {
   slug: string;
   catalogNo: string;
@@ -45,13 +46,19 @@ export function LazyBrandCoverSlot({
   bgHint: string;
   accentHint: string;
   layoutKey?: string;
+  eager?: boolean;
 }) {
   const LazyCover = LAZY_COVER_BY_SLUG.get(slug);
   const hostRef = React.useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = React.useState(false);
+  const [visible, setVisible] = React.useState(eager);
+  const shouldRender = eager || visible;
 
   React.useEffect(() => {
     if (visible) return;
+    if (eager) {
+      setVisible(true);
+      return;
+    }
     const node = hostRef.current;
     if (!node || typeof IntersectionObserver === "undefined") {
       setVisible(true);
@@ -73,7 +80,7 @@ export function LazyBrandCoverSlot({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [visible, layoutKey]);
+  }, [eager, visible, layoutKey]);
 
   const placeholder = (
     <div
@@ -98,7 +105,7 @@ export function LazyBrandCoverSlot({
 
   return (
     <div ref={hostRef} className="w-full">
-      {visible ? (
+      {shouldRender ? (
         <React.Suspense fallback={placeholder}>
           <LazyCover catalogNo={catalogNo} shellClass={shellClass} />
         </React.Suspense>
