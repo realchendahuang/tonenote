@@ -23,7 +23,7 @@ export default function Cover({
         </div>
 
         <div className="border-t-2 border-[#121212] pt-[3px]">
-          <div className="border-t border-[#121212] border-b border-b-[#dfdfda] py-1.5 text-center">
+          <div className="border-t border-b border-[#121212] border-b-[#dfdfda] py-1.5 text-center">
             <div
               style={{ fontFamily: '"Newsreader", Georgia, serif' }}
               className="text-[15px] leading-none font-bold tracking-[-0.02em] text-[#121212]"
