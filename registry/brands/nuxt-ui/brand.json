@@ -1,0 +1,208 @@
+{
+  "id": "TN-BRAND-163",
+  "slug": "nuxt-ui",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "defaultMode": "dark",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Nuxt UI 极光暗夜套件",
+    "en": "Nuxt UI"
+  },
+  "shortTag": {
+    "zh": "极光翠绿 · Vue",
+    "en": "Nuxt Emerald"
+  },
+  "tags": ["vue", "nuxt", "tailwind", "reka-ui", "emerald", "dark-first", "saas"],
+  "tagline": {
+    "zh": "Vue/Nuxt 生态暗夜优先 SaaS 与开发者文档设计系统：深邃午夜蓝板岩（#020420 / #0F172A / #1E293B）、标志性电光翡翠绿（暗色 #00DC82 配 #020420 11.11:1 AAA；亮色 #007A4B 配纯白 5.40:1 AA）、刀锋发丝线卡片、顶部翡翠径向极光与 Reka UI 无障碍命令面板。",
+    "en": "Vue and Nuxt dark-first SaaS and documentation design system: deep midnight slate (#020420 / #0F172A / #1E293B), electric Nuxt Emerald (#00DC82 on #020420 at 11.11:1 AAA; #007A4B Light AA), razor-crisp hairline cards, luminous radial top-glow, and Reka UI accessible command palettes."
+  },
+  "signatureTraits": {
+    "zh": [
+      "标志性午夜蓝板岩暗夜基底（#020420 画布 → #0F172A 卡片表面 → #1E293B 浮层与命令面板）叠加克制顶部径向翡翠极光，与纯黑或暖灰工作台形成强烈视觉区隔",
+      "电光翡翠绿（#00DC82）严格按极性双轨校准：暗色实心按钮与焦点标识以 #00DC82 配 #020420 深墨达成 11.11:1 AAA；亮色步进至 #007A4B 配纯白达成 5.40:1 AA",
+      "基于 Tailwind CSS v4 @theme 与 Reka UI 无头原语的六态交互变体（solid / soft / subtle / outline / ghost / danger），统一 UButton、UBadge、UPageCard 与 UCommandPalette 语义层级",
+      "以洁净室虚构边缘部署与文档平台 VerveKit Cloud（绿光棱镜 · vervekit.example）完整呈现 ⌘K 命令面板、实时主题 Token 沙箱与边缘节点监控台，零 Nuxt 商标图案"
+    ],
+    "en": [
+      "Signature deep Midnight Slate dark ladder (#020420 canvas -> #0F172A card surface -> #1E293B elevated popovers & command palette) crowned with a restrained emerald radial top-glow distinct from flat charcoal consoles",
+      "Dual-polarity calibrated Electric Nuxt Emerald: #00DC82 paired with #020420 midnight ink delivers 11.11:1 AAA in Dark, stepping to #007A4B with #FFFFFF at 5.40:1 AA in Light",
+      "Tailwind CSS v4 @theme and Reka UI composable variant grammar (solid / soft / subtle / outline / ghost / danger) unifying buttons, hairline page cards, badges, and command palettes",
+      "Demonstrated through clean-room fictional edge platform VerveKit Cloud (vervekit.example) with a live Cmd+K command palette, interactive theme studio, and edge telemetry console with zero Nuxt trademarks"
+    ]
+  },
+  "swatches": [
+    { "label": "Nuxt Emerald 400", "hex": "#00dc82" },
+    { "label": "Emerald AA Light", "hex": "#007a4b" },
+    { "label": "Midnight Canvas", "hex": "#020420" },
+    { "label": "Slate 900 Surface", "hex": "#0f172a" },
+    { "label": "Slate 800 Elevated", "hex": "#1e293b" },
+    { "label": "Emerald Soft Tint", "hex": "#ecfdf5" },
+    { "label": "Slate 50 Light Canvas", "hex": "#f8fafc" },
+    { "label": "Slate 200 Hairline", "hex": "#e2e8f0" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated at crisp 1.75px strokes harmonizing with Tailwind v4 razor hairlines",
+    "strokeWidth": 1.75,
+    "cornerStyle": "precision rounded-cap geometric strokes matching 6px control radii and 12px page cards",
+    "sizeScale": "12px (xs badge & kbd glyph · 1.85px) / 14px (sm button & command row · 1.75px) / 16px (md sidebar nav & card header · 1.75px) / 20px (lg empty state & feature mark · 1.65px)",
+    "activeTreatment": "Active sidebar items, focused command rows, and highlighted spotlight cards adopt --nux-primary-soft fill with --nux-primary-ink icons and 1px --nux-primary-border framing",
+    "spotIllustration": "Clean-room geometric VervePrismMark emerald facet icon — zero official Nuxt mountain logos or trademarks",
+    "rationale": "Dark-first SaaS dashboards and interactive documentation combine dense CLI panels, search palettes, and status badges; steady 1.75px strokes preserve optical clarity across both #020420 midnight and #FFFFFF light planes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "疾速丝滑 · 极光呼吸 · 零多余弹跳",
+      "en": "Snappy razor precision, subtle luminous fade, disciplined zero-bounce easing"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 1, 0.3, 1) (--nux-ease-standard)",
+    "springPhysics": "Decelerating Expo curve cubic-bezier(0.16, 1, 0.3, 1) drives 120ms hairline border illumination, 180ms tab switches, and 220ms command palette modal reveals without elastic overshoot",
+    "durationScale": "120ms hairline hover & control press · 180ms tab & dropdown fade · 220ms command palette reveal · 1400ms skeleton shimmer",
+    "restraintRule": "Keep edge latency readouts, build durations, and token contrast scores strictly stationary in tabular-nums; collapse all transitions and keyframes to 0.01ms under prefers-reduced-motion."
+  },
+  "attribution": {
+    "inspiredBy": "Nuxt UI v3/v4 — Vue & Nuxt Tailwind CSS v4 Design System (nuxt/ui & ui.nuxt.com, MIT)",
+    "referenceUrls": [
+      "https://github.com/nuxt/ui",
+      "https://ui.nuxt.com/",
+      "https://github.com/unovue/reka-ui",
+      "https://github.com/tailwindlabs/tailwindcss"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from the MIT-licensed Nuxt UI Tailwind CSS v4 semantic theme architecture (deep midnight slate #020420/#0F172A/#1E293B, electric Nuxt Emerald #00DC82 calibrated for WCAG 2.1 AA/AAA, razor-crisp 1px hairline cards, and Reka UI accessible palettes). Illustrated via the fictional Vue/Nuxt developer platform VerveKit Cloud (vervekit.example) with open-source fonts and zero Nuxt trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Public Sans (Nuxt UI Official Documentation Sans, OFL-1.1)",
+        "implementation": "\"Public Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches ui.nuxt.com's crisp, open-counter geometric sans aesthetic while pairing harmoniously with modern Simplified Chinese sans fallbacks."
+      },
+      {
+        "reference": "JetBrains Mono (CLI, app.config & Edge Telemetry Monospace, OFL-1.1)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Ensures unambiguous legibility for Tailwind @theme variables, nuxi commands, keyboard shortcuts, and tabular deployment latency metrics."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/nuxt/ui",
+    "docsUrl": "https://ui.nuxt.com/",
+    "spdx": "MIT",
+    "tokenSource": "tailwind-theme",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 nuxt/ui（Tailwind CSS v4 + Reka UI）语义主题体系归一化打造，完整还原午夜蓝板岩暗夜层次、电光翡翠绿双极对比度校准与顶部径向极光工艺，并以虚构 VerveKit Cloud 平台呈现全套开发者 SaaS 与文档交互。",
+      "en": "Token-normalized from the MIT-licensed nuxt/ui Tailwind CSS v4 and Reka UI semantic theming system, reproducing the midnight slate dark ladder, dual-polarity emerald contrast discipline, and luminous radial top-glow across the fictional VerveKit Cloud platform."
+    }
+  },
+  "references": [
+    {
+      "label": "nuxt/ui — The Intuitive Vue UI Library (MIT)",
+      "url": "https://github.com/nuxt/ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository housing Nuxt UI v3/v4 components, Tailwind CSS v4 semantic theme tokens, and dashboard/prose layouts."
+    },
+    {
+      "label": "Nuxt UI Official Documentation",
+      "url": "https://ui.nuxt.com/",
+      "kind": "official-docs",
+      "note": "Official interactive documentation, color theming guide, and Vue/Nuxt component showcase."
+    },
+    {
+      "label": "unovue/reka-ui — Accessible Headless Vue Primitives",
+      "url": "https://github.com/unovue/reka-ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "MIT headless WAI-ARIA primitive library underlying Nuxt UI dialogs, command palettes, tabs, switches, and popovers."
+    },
+    {
+      "label": "tailwindlabs/tailwindcss — Tailwind CSS v4",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "CSS-first @theme design token engine powering Nuxt UI's semantic color and surface variables."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "emerald-aurora-saas-portal",
+      "title": {
+        "zh": "VerveKit 极光开发者门户",
+        "en": "VerveKit Aurora Dev Portal"
+      },
+      "summary": {
+        "zh": "顶部径向翡翠极光主视觉、实时交互式 UButton 变体预览、pnpm/nuxi/bun 安装指令切换、发丝线特性卡片网格与 Nuxt Emerald 50–950 色阶标尺。",
+        "en": "Luminous radial emerald top-glow hero, live interactive button variant switcher, pnpm/nuxi/bun install tabs, hairline feature cards, and Emerald 50-950 swatch scale."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "nuxt-dashboard-command-console",
+      "title": {
+        "zh": "VerveKit 边缘控制台与 ⌘K 命令面板",
+        "en": "Edge Dashboard & Command Palette"
+      },
+      "summary": {
+        "zh": "标志性暗夜板岩多栏控制台、可一键唤起的 Reka UI 风格 ⌘K 实时模糊搜索命令面板、边缘节点发布表（支持环境筛选与空态恢复）及节点详情检视器。",
+        "en": "Signature midnight-slate dashboard with live Cmd+K fuzzy command palette modal, filterable edge deployment table with empty-state reset, and deployment detail inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "mdx-docs-theme-playground",
+      "title": {
+        "zh": "文档站与 app.config 主题演练场",
+        "en": "Docs & Theme Config Studio"
+      },
+      "summary": {
+        "zh": "ui.nuxt.com 风格技术文档与实时 app.config 令牌编辑器：交互切换按钮变体、圆角与语义色提示框，同步生成 Tailwind v4 @theme 代码块与多标签示例。",
+        "en": "Interactive technical docs paired with a live app.config theme configurator cycling button variants, radius steps, callout alerts, and generated Tailwind v4 @theme code."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "nuxt-hub-auth-config",
+      "title": {
+        "zh": "工作区鉴权与极光主题策略",
+        "en": "Workspace Auth & Theme Policy"
+      },
+      "summary": {
+        "zh": "Deploy Token / 邮箱双模校验登录表单、极光顶光与默认暗夜模式偏好开关、Reka UI 焦点环策略，以及带权限吊销交互的 API 密钥审计表。",
+        "en": "Dual-mode Deploy Token and Email sign-in with inline validation, radial-glow and polarity switches, Reka focus-ring policy, and revocable API key audit table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "Nuxt UI 原语与极光实验室",
+        "en": "Nuxt UI Primitives Lab"
+      },
+      "summary": {
+        "zh": "solid/soft/subtle/outline/ghost/danger 按钮矩阵 × 7 态、⌘K 交互命令面板演示、发丝线卡片、语义告警、表单校验、分段标签与翡翠色阶验证。",
+        "en": "Six-variant button matrix x 7 states, live Cmd+K command palette demo, hairline cards, semantic alerts, validated inputs, tabs, skeletons, and Emerald scale."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

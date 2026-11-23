@@ -1,0 +1,268 @@
+/* ==========================================================================
+ * Singapore Gov / SGDS (TN-BRAND-166) — Asian Digital-Civic Design Tokens
+ * Token-normalized from MIT GovTechSG/sgds & sgds-web-component CSS tokens:
+ * - Light (:root — official Day mode):
+ *   #FFFFFF / #F7F8FA civic paper, #EDF0F5 Masthead verification strip,
+ *   #C8102E Civic Crimson primary (#FFFFFF ink = 5.88:1 AA),
+ *   #1A2B49 Deep Civic Navy authority band (#FFFFFF ink = 14.13:1 AAA)
+ * - Dark (.dark — calibrated Night mode):
+ *   #0D1524 night navy canvas / #131F35 surface / #1B2A46 elevated,
+ *   #FF7B89 calibrated Dark Crimson (#24060B ink = 7.64:1 AAA)
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Crisp Civic Paper & Masthead Surfaces */
+  --sgv-bg: #ffffff;
+  --sgv-bg-canvas: #f7f8fa;
+  --sgv-bg-surface: #ffffff;
+  --sgv-bg-elevated: #ffffff;
+  --sgv-bg-subtle: #eef1f5;
+  --sgv-bg-hover: #e2e7ef;
+  --sgv-masthead-bg: #edf0f5;
+  --sgv-masthead-border: #d4dbe6;
+
+  /* 2. Deep Civic Navy Institutional Authority Band */
+  --sgv-navy: #1a2b49;
+  --sgv-navy-surface: #24385c;
+  --sgv-navy-ink: #1a2b49;
+  --sgv-navy-soft: #eef3fa;
+  --sgv-navy-border: #b8cae4;
+  --sgv-ink-on-navy: #ffffff;
+  --sgv-navy-muted: #cbd5e1;
+
+  /* 3. Signature Civic Crimson Primary Actions (Light Verified >= 5.88:1 AA) */
+  --sgv-crimson-anchor: #c8102e;
+  --sgv-primary: #c8102e;
+  --sgv-primary-hover: #a60d26;
+  --sgv-primary-active: #870a1e;
+  --sgv-primary-ink: #b80f2a;
+  --sgv-primary-ink-soft: #9b0c23;
+  --sgv-primary-soft: #fdf2f4;
+  --sgv-primary-soft-hover: #fce4e8;
+  --sgv-primary-border: #f5b8c2;
+  --sgv-primary-border-strong: #c8102e;
+  --sgv-ink-on-primary: #ffffff;
+
+  /* 4. Civic Action Links & Keyboard Focus Outline */
+  --sgv-link: #0f5ca8;
+  --sgv-link-hover: #0b4682;
+  --sgv-focus: #1a6fd1;
+
+  /* 5. High-Contrast Civic Inks (Light Verified >= 6.09:1 across Canvas..Hover) */
+  --sgv-ink: #1a202c;
+  --sgv-ink-secondary: #374151;
+  --sgv-ink-muted: #4b5563;
+  --sgv-ink-disabled: #94a3b8;
+
+  /* 6. Clean Structural Dividers */
+  --sgv-border: #d0d7e2;
+  --sgv-border-subtle: #e3e8f0;
+  --sgv-border-strong: #64748b;
+
+  /* 7. Semantic Civic Advisories & Status Badges (Light Verified >= 6.19:1) */
+  --sgv-success: #0d8a42;
+  --sgv-success-ink: #0a6c32;
+  --sgv-success-soft: #ecfdf3;
+  --sgv-success-border: #86efac;
+
+  --sgv-warning: #d97706;
+  --sgv-warning-ink: #8a4b08;
+  --sgv-warning-soft: #fffbeb;
+  --sgv-warning-border: #fcd34d;
+
+  --sgv-danger: #b41826;
+  --sgv-danger-ink: #b41826;
+  --sgv-danger-soft: #fef2f2;
+  --sgv-danger-border: #fca5a5;
+
+  --sgv-info: #0f71bb;
+  --sgv-info-ink: #0c548c;
+  --sgv-info-soft: #eff6ff;
+  --sgv-info-border: #93c5fd;
+
+  /* 8. SGDS v3 Inter + Bilingual Simplified Chinese Typography */
+  --sgv-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --sgv-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 9. Approachable Accessible Civic Geometry */
+  --sgv-radius-xs: 4px;
+  --sgv-radius-sm: 6px;
+  --sgv-radius-md: 8px;
+  --sgv-radius-lg: 12px;
+  --sgv-radius-pill: 9999px;
+
+  /* 10. Crisp Low-Elevation Shadows & Dual-Ring Accessibility Focus */
+  --sgv-shadow-xs: 0 1px 2px rgba(26, 43, 73, 0.06);
+  --sgv-shadow-sm: 0 2px 8px -2px rgba(26, 43, 73, 0.1), 0 1px 2px rgba(26, 43, 73, 0.05);
+  --sgv-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4.5px #1a6fd1;
+  --sgv-shadow-danger: 0 0 0 2px rgba(180, 24, 38, 0.24);
+
+  /* 11. Steady Non-Elastic Civic Motion */
+  --sgv-dur-fast: 100ms;
+  --sgv-dur-base: 160ms;
+  --sgv-dur-step: 200ms;
+  --sgv-ease-civic: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Night Civic Navy Surfaces (#0D1524 / #131F35 / #1B2A46) */
+  --sgv-bg: #0d1524;
+  --sgv-bg-canvas: #0d1524;
+  --sgv-bg-surface: #131f35;
+  --sgv-bg-elevated: #1b2a46;
+  --sgv-bg-subtle: #18253d;
+  --sgv-bg-hover: #223352;
+  --sgv-masthead-bg: #0a1220;
+  --sgv-masthead-border: #223352;
+
+  /* 2. Deep Civic Navy Night Authority Band */
+  --sgv-navy: #0a1220;
+  --sgv-navy-surface: #132038;
+  --sgv-navy-ink: #bfdbfe;
+  --sgv-navy-soft: #172742;
+  --sgv-navy-border: #2c4470;
+  --sgv-ink-on-navy: #f1f5f9;
+  --sgv-navy-muted: #b6c5db;
+
+  /* 3. Calibrated Dark Civic Crimson (#FF7B89 with #24060B ink = 7.64:1 AAA) */
+  --sgv-crimson-anchor: #c8102e;
+  --sgv-primary: #ff7b89;
+  --sgv-primary-hover: #ff9aa5;
+  --sgv-primary-active: #f26374;
+  --sgv-primary-ink: #ff8593;
+  --sgv-primary-ink-soft: #ffa3ae;
+  --sgv-primary-soft: #361119;
+  --sgv-primary-soft-hover: #471722;
+  --sgv-primary-border: #7a2335;
+  --sgv-primary-border-strong: #ff7b89;
+  --sgv-ink-on-primary: #24060b;
+
+  /* 4. Accessible Night Action Blue & Focus */
+  --sgv-link: #6cb4ff;
+  --sgv-link-hover: #93c9ff;
+  --sgv-focus: #6cb4ff;
+
+  /* 5. High-Contrast Night Inks (Verified >= 5.92:1 on #223352 hover well) */
+  --sgv-ink: #f1f5f9;
+  --sgv-ink-secondary: #cbd5e1;
+  --sgv-ink-muted: #a3b3c9;
+  --sgv-ink-disabled: #64748b;
+
+  /* 6. Night Civic Dividers */
+  --sgv-border: #253756;
+  --sgv-border-subtle: #1c2b45;
+  --sgv-border-strong: #62789c;
+
+  /* 7. Night Semantic Civic Advisories (Verified >= 7.99:1 AAA) */
+  --sgv-success: #34d399;
+  --sgv-success-ink: #6ee7a0;
+  --sgv-success-soft: #0b2a1c;
+  --sgv-success-border: #166534;
+
+  --sgv-warning: #f59e0b;
+  --sgv-warning-ink: #fcd34d;
+  --sgv-warning-soft: #2f2108;
+  --sgv-warning-border: #854d0e;
+
+  --sgv-danger: #f87171;
+  --sgv-danger-ink: #fca5a5;
+  --sgv-danger-soft: #381218;
+  --sgv-danger-border: #7f1d1d;
+
+  --sgv-info: #38bdf8;
+  --sgv-info-ink: #7cc4fa;
+  --sgv-info-soft: #0f2744;
+  --sgv-info-border: #1d4ed8;
+
+  --sgv-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --sgv-shadow-sm: 0 4px 14px -4px rgba(0, 0, 0, 0.65);
+  --sgv-shadow-focus: 0 0 0 2px #0d1524, 0 0 0 4.5px #6cb4ff;
+  --sgv-shadow-danger: 0 0 0 2px rgba(252, 165, 165, 0.34);
+}
+
+/* ==========================================================================
+ * Civic Utilities, High-Visibility Keyboard Focus & Prefixed Keyframes
+ * ========================================================================== */
+
+.sgv-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sgv-ctrl {
+  transition:
+    background-color var(--sgv-dur-fast) var(--sgv-ease-civic),
+    border-color var(--sgv-dur-fast) var(--sgv-ease-civic),
+    color var(--sgv-dur-fast) var(--sgv-ease-civic),
+    box-shadow var(--sgv-dur-base) var(--sgv-ease-civic);
+}
+
+.sgv-focus:focus-visible,
+.sgv-focus:focus-within {
+  outline: none;
+  border-color: var(--sgv-focus);
+  box-shadow: var(--sgv-shadow-focus);
+}
+
+.sgv-input-error {
+  border-color: var(--sgv-danger) !important;
+  box-shadow: var(--sgv-shadow-danger);
+}
+
+@keyframes sgv-step-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sgv-step-panel {
+  animation: sgv-step-in var(--sgv-dur-step) var(--sgv-ease-civic) both;
+}
+
+@keyframes sgv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sgv-spinner {
+  animation: sgv-spin 0.7s linear infinite;
+}
+
+@keyframes sgv-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.sgv-skeleton {
+  background-color: var(--sgv-bg-subtle);
+  animation: sgv-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sgv-ctrl {
+    transition-duration: 0.01ms !important;
+  }
+  .sgv-step-panel,
+  .sgv-spinner,
+  .sgv-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
