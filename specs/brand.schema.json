@@ -35,6 +35,13 @@
     "tagline": {
       "$ref": "#/$defs/localizedText"
     },
+    "shortTag": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
     "kind": {
       "type": "string",
       "enum": ["brand", "movement"]
@@ -49,6 +56,10 @@
         "fintech-commerce",
         "enterprise-system",
         "hardware-minimal",
+        "media-publishing",
+        "civic-public",
+        "automotive-industrial",
+        "gaming-entertainment",
         "aesthetic-movement"
       ]
     },

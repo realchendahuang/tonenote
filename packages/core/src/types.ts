@@ -34,6 +34,10 @@ export type BrandCategory =
   | "fintech-commerce"
   | "enterprise-system"
   | "hardware-minimal"
+  | "media-publishing"
+  | "civic-public"
+  | "automotive-industrial"
+  | "gaming-entertainment"
   | "aesthetic-movement";
 
 export interface LocalizedText {
@@ -92,6 +96,8 @@ export interface BrandManifest {
   slug: string;
   name: LocalizedText;
   tagline: LocalizedText;
+  shortTag?: LocalizedText;
+  tags?: string[];
   kind?: BrandKind;
   category: BrandCategory;
   defaultMode: ColorMode;
@@ -122,6 +128,8 @@ export interface CatalogBrandEntry {
   slug: string;
   name: LocalizedText;
   tagline: LocalizedText;
+  shortTag?: LocalizedText;
+  tags?: string[];
   kind: BrandKind;
   category: BrandCategory;
   defaultMode: ColorMode;
@@ -147,6 +155,8 @@ export interface BrandManifestIndexEntry {
   slug: string;
   name: LocalizedText;
   tagline: LocalizedText;
+  shortTag?: LocalizedText;
+  tags?: string[];
   kind: BrandKind;
   category: BrandCategory;
   defaultMode: ColorMode;

@@ -13,6 +13,10 @@ const VALID_CATEGORIES = new Set([
   "fintech-commerce",
   "enterprise-system",
   "hardware-minimal",
+  "media-publishing",
+  "civic-public",
+  "automotive-industrial",
+  "gaming-entertainment",
   "aesthetic-movement",
 ]);
 
@@ -98,6 +102,20 @@ function validateManifestSchema(dir: string, raw: unknown): raw is BrandManifest
     if (!loc || !isNonEmptyString(loc.zh) || !isNonEmptyString(loc.en)) {
       fail(`Brand "${dir}": "${field}" must have non-empty zh and en strings`);
     }
+  }
+
+  if (m.shortTag !== undefined) {
+    const loc = m.shortTag as Record<string, unknown> | undefined;
+    if (!loc || !isNonEmptyString(loc.zh) || !isNonEmptyString(loc.en)) {
+      fail(`Brand "${dir}": "shortTag" must have non-empty zh and en strings when provided`);
+    }
+  }
+
+  if (
+    m.tags !== undefined &&
+    (!Array.isArray(m.tags) || !m.tags.every((tag) => isNonEmptyString(tag)))
+  ) {
+    fail(`Brand "${dir}": "tags" must be an array of non-empty strings when provided`);
   }
 
   if (m.kind !== undefined && (typeof m.kind !== "string" || !VALID_KINDS.has(m.kind))) {
@@ -424,6 +442,16 @@ function main() {
         if (/@\/|@tonenote\/|@registry\//.test(src)) {
           fail(
             `Brand "${dir}/${scene.file}": must be self-contained and must not import @/, @tonenote/, or @registry/`
+          );
+        }
+      }
+
+      const coverPath = join(base, "cover.tsx");
+      if (existsSync(coverPath)) {
+        const coverSrc = readFileSync(coverPath, "utf-8");
+        if (/@\/|@tonenote\/|@registry\//.test(coverSrc)) {
+          fail(
+            `Brand "${dir}/cover.tsx": must be self-contained and must not import @/, @tonenote/, or @registry/`
           );
         }
       }

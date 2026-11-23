@@ -133,10 +133,13 @@ function filterBrands(params: {
         b.id,
         b.name.zh,
         b.name.en,
+        b.shortTag?.zh ?? "",
+        b.shortTag?.en ?? "",
         b.tagline.zh,
         b.tagline.en,
         b.category,
         b.kind,
+        ...(b.tags ?? []),
         ...b.signatureTraits.zh,
         ...b.signatureTraits.en,
       ]
@@ -532,7 +535,7 @@ const MCP_TOOLS = [
         kind: { type: "string", enum: ["all", "brand", "movement"] },
         mode: { type: "string", enum: ["all", "light", "dark"] },
         category: { type: "string" },
-        limit: { type: "number", minimum: 1, maximum: 48 },
+        limit: { type: "number", minimum: 1, maximum: 200 },
       },
     },
   },
@@ -639,8 +642,11 @@ async function executeMcpTool(
 
   if (name === "search_design_systems") {
     const query = typeof args.query === "string" ? args.query : "";
+    const maxLimit = Math.max(200, tonenoteManifestIndex.brands.length);
     const limit =
-      typeof args.limit === "number" && args.limit > 0 ? Math.min(48, Math.floor(args.limit)) : 12;
+      typeof args.limit === "number" && args.limit > 0
+        ? Math.min(maxLimit, Math.floor(args.limit))
+        : 12;
     const matches = filterBrands({
       q: query,
       kind: typeof args.kind === "string" ? args.kind : undefined,

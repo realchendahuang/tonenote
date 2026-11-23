@@ -1,10 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = join(ROOT, "apps/web/public");
+const BRANDS_DIR = join(ROOT, "registry/brands");
+const TOTAL_SYSTEMS = readdirSync(BRANDS_DIR, { withFileTypes: true }).filter(
+  (entry) => entry.isDirectory() && !entry.name.startsWith("_")
+).length;
 
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <rect width="32" height="32" rx="7.5" fill="#111110" />
@@ -79,7 +83,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
 
     <!-- Total count badge -->
     <rect x="540" y="0" width="144" height="54" rx="10" fill="#111110" />
-    <text x="612" y="32" text-anchor="middle" fill="#fafaf9" font-family="Menlo, JetBrains Mono, monospace" font-size="14" font-weight="500">48 Systems</text>
+    <text x="612" y="32" text-anchor="middle" fill="#fafaf9" font-family="Menlo, JetBrains Mono, monospace" font-size="14" font-weight="500">${TOTAL_SYSTEMS} Systems</text>
   </g>
 
   <text x="1096" y="497" text-anchor="end" fill="#787670" font-family="Menlo, JetBrains Mono, monospace" font-size="15">tonenote.cherrybook.cc</text>
