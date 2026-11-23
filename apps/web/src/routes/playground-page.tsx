@@ -277,8 +277,8 @@ function buildFallbackTokensFromIndex(entry: BrandManifestIndexEntry): Extracted
       sidebarBorder: border,
       sidebarRing: accentHex,
       charts: [accentHex, "#10b981", "#f59e0b", "#6366f1", "#ec4899"],
-      success: isDark ? "#34d399" : "#059669",
-      warning: isDark ? "#fbbf24" : "#d97706",
+      success: isDark ? "#34d399" : "#047857",
+      warning: isDark ? "#fbbf24" : "#b45309",
       shadowCard: isDark
         ? "0 1px 2px rgba(0, 0, 0, 0.32)"
         : "0 1px 2px rgba(17, 17, 16, 0.06), 0 4px 12px rgba(17, 17, 16, 0.03)",
@@ -504,6 +504,18 @@ function buildCustomTokensCss(
   );
 
   return appendCjkRulesToCss(lines.join("\n"), includeCjk);
+}
+
+function resolveReadablePillPair(
+  rawBg: string | undefined,
+  fallbackBg: string
+): { bg: string; fg: string } {
+  const bg = normalizeHexOrNull(rawBg ?? "") ?? fallbackBg;
+  const preferredFg = pickReadableForeground(bg, "#ffffff", "#09090b");
+  if (computeWcagContrast(preferredFg, bg).ratio >= 4.5) {
+    return { bg, fg: preferredFg };
+  }
+  return { bg, fg: pickReadableForeground(bg, "#ffffff", "#000000") };
 }
 
 function downloadTextFile(filename: string, content: string, mimeType: string) {
@@ -1138,41 +1150,49 @@ export function PlaygroundPage({
   }, [activeBrandEntry.swatches]);
 
   // Scoped 60fps CSS variables for the live interactive sandbox
-  const sandboxVars = React.useMemo(
-    () =>
-      ({
-        "--pg-bg": activePalette.background,
-        "--pg-surface": activePalette.card,
-        "--pg-muted": activePalette.muted,
-        "--pg-ink": activePalette.foreground,
-        "--pg-card-ink": activePalette.cardForeground,
-        "--pg-muted-ink": activePalette.mutedForeground,
-        "--pg-primary": activePalette.primary,
-        "--pg-primary-fg": activePalette.primaryForeground,
-        "--pg-secondary": activePalette.secondary,
-        "--pg-secondary-fg": activePalette.secondaryForeground,
-        "--pg-accent": activePalette.accent,
-        "--pg-accent-fg": activePalette.accentForeground,
-        "--pg-danger": activePalette.destructive,
-        "--pg-danger-fg": activePalette.destructiveForeground,
-        "--pg-success": activePalette.success ?? (mode === "dark" ? "#34d399" : "#059669"),
-        "--pg-warning": activePalette.warning ?? (mode === "dark" ? "#fbbf24" : "#d97706"),
-        "--pg-border": activePalette.border,
-        "--pg-border-strong": activePalette.borderStrong,
-        "--pg-input": activePalette.input,
-        "--pg-ring": activePalette.ring,
-        "--pg-radius-sm": effectiveTokens.radii.sm,
-        "--pg-radius-md": effectiveTokens.radii.md,
-        "--pg-radius-card": effectiveTokens.radii.card,
-        "--pg-radius-control": effectiveTokens.radii.control,
-        "--pg-radius-pill": effectiveTokens.radii.pill,
-        "--pg-font-display": effectiveTokens.typography.display,
-        "--pg-font-sans": effectiveTokens.typography.sans,
-        "--pg-font-mono": effectiveTokens.typography.mono,
-        "--pg-shadow-card": activePalette.shadowCard ?? "none",
-      }) as React.CSSProperties,
-    [activePalette, effectiveTokens.radii, effectiveTokens.typography, mode]
-  );
+  const sandboxVars = React.useMemo(() => {
+    const successPill = resolveReadablePillPair(
+      activePalette.success,
+      mode === "dark" ? "#34d399" : "#047857"
+    );
+    const warningPill = resolveReadablePillPair(
+      activePalette.warning,
+      mode === "dark" ? "#fbbf24" : "#b45309"
+    );
+    return {
+      "--pg-bg": activePalette.background,
+      "--pg-surface": activePalette.card,
+      "--pg-muted": activePalette.muted,
+      "--pg-ink": activePalette.foreground,
+      "--pg-card-ink": activePalette.cardForeground,
+      "--pg-muted-ink": activePalette.mutedForeground,
+      "--pg-primary": activePalette.primary,
+      "--pg-primary-fg": activePalette.primaryForeground,
+      "--pg-secondary": activePalette.secondary,
+      "--pg-secondary-fg": activePalette.secondaryForeground,
+      "--pg-accent": activePalette.accent,
+      "--pg-accent-fg": activePalette.accentForeground,
+      "--pg-danger": activePalette.destructive,
+      "--pg-danger-fg": activePalette.destructiveForeground,
+      "--pg-success": successPill.bg,
+      "--pg-success-fg": successPill.fg,
+      "--pg-warning": warningPill.bg,
+      "--pg-warning-fg": warningPill.fg,
+      "--pg-border": activePalette.border,
+      "--pg-border-strong": activePalette.borderStrong,
+      "--pg-input": activePalette.input,
+      "--pg-ring": activePalette.ring,
+      "--pg-radius-sm": effectiveTokens.radii.sm,
+      "--pg-radius-md": effectiveTokens.radii.md,
+      "--pg-radius-card": effectiveTokens.radii.card,
+      "--pg-radius-control": effectiveTokens.radii.control,
+      "--pg-radius-pill": effectiveTokens.radii.pill,
+      "--pg-font-display": effectiveTokens.typography.display,
+      "--pg-font-sans": effectiveTokens.typography.sans,
+      "--pg-font-mono": effectiveTokens.typography.mono,
+      "--pg-shadow-card": activePalette.shadowCard ?? "none",
+    } as React.CSSProperties;
+  }, [activePalette, effectiveTokens.radii, effectiveTokens.typography, mode]);
 
   const sandboxReleases = React.useMemo(
     () => [
@@ -1947,7 +1967,7 @@ export function PlaygroundPage({
                   >
                     <div className="flex min-w-0 items-start gap-2">
                       <AlertCircle
-                        style={{ color: "var(--pg-primary)" }}
+                        style={{ color: "var(--pg-accent-fg)" }}
                         className="mt-0.5 h-4 w-4 shrink-0"
                         aria-hidden="true"
                       />
@@ -2015,12 +2035,13 @@ export function PlaygroundPage({
                         </span>
                         <span
                           style={{
-                            backgroundColor: "var(--pg-muted)",
-                            color: "var(--pg-primary)",
+                            backgroundColor: "var(--pg-secondary)",
+                            color: "var(--pg-secondary-fg)",
+                            borderColor: "var(--pg-border)",
                             borderRadius: "var(--pg-radius-pill)",
                             fontFamily: "var(--pg-font-mono)",
                           }}
-                          className="shrink-0 px-1.5 py-0.5 text-[10px] font-medium"
+                          className="shrink-0 border px-1.5 py-0.5 text-[10px] font-medium"
                         >
                           {kpi.delta}
                         </span>
@@ -2140,7 +2161,11 @@ export function PlaygroundPage({
                                         ? "var(--pg-success)"
                                         : "var(--pg-warning)",
                                   color:
-                                    row.tone === "primary" ? "var(--pg-primary-fg)" : "#ffffff",
+                                    row.tone === "primary"
+                                      ? "var(--pg-primary-fg)"
+                                      : row.tone === "success"
+                                        ? "var(--pg-success-fg)"
+                                        : "var(--pg-warning-fg)",
                                   borderRadius: "var(--pg-radius-pill)",
                                 }}
                                 className="px-2 py-0.5 text-[10px] font-medium"
@@ -2379,7 +2404,7 @@ export function PlaygroundPage({
                           className="flex items-center gap-1.5 text-[11px]"
                         >
                           <CheckCircle2
-                            style={{ color: "var(--pg-primary)" }}
+                            style={{ color: "var(--pg-card-ink)" }}
                             className="h-3.5 w-3.5 shrink-0"
                             aria-hidden="true"
                           />
