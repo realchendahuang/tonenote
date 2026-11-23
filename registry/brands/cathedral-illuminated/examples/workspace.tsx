@@ -274,11 +274,11 @@ export default function CathedralIlluminatedWorkspace({
                         <tr
                           key={rec.id}
                           onClick={() => setSelectedId(rec.id)}
-                          style={{
-                            backgroundColor: isSelected ? "var(--ilm-bg-gloss)" : "transparent",
-                            borderColor: "var(--ilm-border)",
-                          }}
-                          className="ilm-transition cursor-pointer border-b hover:bg-[var(--ilm-bg-surface)]"
+                          className={`ilm-transition cursor-pointer border-b border-[var(--ilm-border)] ${
+                            isSelected
+                              ? "bg-[var(--ilm-bg-gloss)]"
+                              : "bg-transparent hover:bg-[var(--ilm-bg-surface)]"
+                          }`}
                         >
                           <td className="ilm-mono px-3 py-3 text-xs font-semibold text-[var(--ilm-lapis-text)]">
                             {rec.shelfmark}

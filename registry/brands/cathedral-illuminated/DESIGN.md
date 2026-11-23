@@ -37,7 +37,7 @@ When evening reading shifts from sunlit cloister carrels to the scriptorium lect
 
 ## 2. Color & Surface Hierarchy (Dual-Polarity Token Table)
 
-Both **Aged Parchment Vellum (`:root`, default Light Mode)** and **Candlelight Scriptorium Obsidian (`.dark`)** expose a synchronized 46-token vocabulary strictly under the `--ilm-*` prefix. Every single variable listed below matches `tokens.css` verbatim with zero omissions or invented aliases:
+Both **Aged Parchment Vellum (`:root`, default Light Mode)** and **Candlelight Scriptorium Obsidian (`.dark`)** expose a synchronized 48-token vocabulary strictly under the `--ilm-*` prefix. Every single variable listed below matches `tokens.css` verbatim with zero omissions or invented aliases:
 
 | Token                                                     | `:root` (Aged Parchment Vellum)                                                            | `.dark` (Candlelight Scriptorium Obsidian)                             | Codicological Material & UI Role                                 |
 | :-------------------------------------------------------- | :----------------------------------------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------- |

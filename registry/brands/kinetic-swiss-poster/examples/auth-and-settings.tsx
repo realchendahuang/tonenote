@@ -93,7 +93,7 @@ export default function KineticSwissPosterAuthSettings({
             </div>
           </div>
 
-          <KntBadge tone={confirmed ? "teal" : "vermilion"}>
+          <KntBadge tone={confirmed ? "teal" : "vermilion"} solid>
             {confirmed ? (isZh ? "席位已核验" : "PASS VERIFIED") : isZh ? "待核验" : "UNVERIFIED"}
           </KntBadge>
         </header>

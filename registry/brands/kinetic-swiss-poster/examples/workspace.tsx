@@ -183,10 +183,12 @@ export default function KineticSwissPosterWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <KntBadge tone="cobalt">
+            <KntBadge tone="cobalt" solid>
               {filtered.length} / {SCHEDULE.length} {isZh ? "场" : "CONCERTS"}
             </KntBadge>
-            <KntBadge tone="vermilion">SAISON 64</KntBadge>
+            <KntBadge tone="vermilion" solid>
+              SAISON 64
+            </KntBadge>
           </div>
         </header>
 
@@ -286,11 +288,11 @@ export default function KineticSwissPosterWorkspace({
                         <tr
                           key={item.id}
                           onClick={() => setSelectedId(item.id)}
-                          style={{
-                            backgroundColor: selected ? "var(--knt-cobalt-soft)" : "transparent",
-                            borderColor: "var(--knt-border)",
-                          }}
-                          className="knt-transition cursor-pointer border-b hover:bg-[var(--knt-bg-surface)]"
+                          className={`knt-transition cursor-pointer border-b border-[var(--knt-border)] ${
+                            selected
+                              ? "bg-[var(--knt-bg-surface)]"
+                              : "bg-transparent hover:bg-[var(--knt-bg-surface)]"
+                          }`}
                         >
                           <td className="knt-mono px-3 py-3 text-xs font-bold text-[var(--knt-cobalt-text)]">
                             {item.code}

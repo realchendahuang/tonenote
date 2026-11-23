@@ -73,7 +73,9 @@ export default function KineticSwissPosterComposer({ locale = "zh" }: { locale?:
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <KntBadge tone={accent}>AXIS -{angle}°</KntBadge>
+            <KntBadge tone={accent} solid>
+              AXIS -{angle}°
+            </KntBadge>
             <KntButton size="sm" variant="chalk" onClick={resetStudio}>
               <KntIcon icon={RotateCcw} size="xs" />
               {isZh ? "重置版式" : "RESET"}

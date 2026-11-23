@@ -596,17 +596,20 @@ export function KntInput({
 
 /**
  * AA-verified razor-cut kinetic concert badge.
+ * Use `solid` when placing a badge inside inverted `.knt-stage-band` headers.
  */
 export function KntBadge({
   tone = "cobalt",
+  solid = false,
   className = "",
   children,
 }: {
   tone?: KntAccentTone | "chalk";
+  solid?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
-  const styles: Record<KntAccentTone | "chalk", React.CSSProperties> = {
+  const softStyles: Record<KntAccentTone | "chalk", React.CSSProperties> = {
     cobalt: {
       backgroundColor: "var(--knt-cobalt-soft)",
       color: "var(--knt-cobalt-text)",
@@ -634,9 +637,37 @@ export function KntBadge({
     },
   };
 
+  const solidStyles: Record<KntAccentTone | "chalk", React.CSSProperties> = {
+    cobalt: {
+      backgroundColor: "var(--knt-cobalt)",
+      color: "var(--knt-on-cobalt)",
+      borderColor: "var(--knt-cobalt)",
+    },
+    vermilion: {
+      backgroundColor: "var(--knt-vermilion)",
+      color: "var(--knt-on-vermilion)",
+      borderColor: "var(--knt-vermilion)",
+    },
+    ochre: {
+      backgroundColor: "var(--knt-ochre)",
+      color: "var(--knt-on-ochre)",
+      borderColor: "var(--knt-ochre)",
+    },
+    teal: {
+      backgroundColor: "var(--knt-teal)",
+      color: "var(--knt-on-teal)",
+      borderColor: "var(--knt-teal)",
+    },
+    chalk: {
+      backgroundColor: "var(--knt-bg-elevated)",
+      color: "var(--knt-ink)",
+      borderColor: "var(--knt-border-strong)",
+    },
+  };
+
   return (
     <span
-      style={styles[tone]}
+      style={solid ? solidStyles[tone] : softStyles[tone]}
       className={`knt-mono inline-flex items-center gap-1 rounded-none border px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] uppercase ${className}`}
     >
       {children}

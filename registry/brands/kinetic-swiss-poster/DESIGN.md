@@ -36,7 +36,7 @@ Between 1955 and 1968, Swiss graphic design split into two distinct currents. On
 
 ## 2. Color & Surface Hierarchy (Dual-Polarity Token Table)
 
-Both **Stark Chalk White Poster Stock (`:root`, default Light Mode)** and **Stage Obsidian Concert Hall (`.dark`)** expose a synchronized 46-token design vocabulary strictly under the `--knt-*` prefix. Every single variable below matches `tokens.css` one-to-one with zero drift:
+Both **Stark Chalk White Poster Stock (`:root`, default Light Mode)** and **Stage Obsidian Concert Hall (`.dark`)** expose a synchronized 48-token design vocabulary strictly under the `--knt-*` prefix. Every single variable below matches `tokens.css` one-to-one with zero drift:
 
 | Token                                                       | `:root` (Stark Chalk White)                                                                 | `.dark` (Stage Obsidian)        | Poster Material & UI Role                                                  |
 | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------ | :------------------------------ | :------------------------------------------------------------------------- |

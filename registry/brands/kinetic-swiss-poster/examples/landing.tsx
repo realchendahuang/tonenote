@@ -159,7 +159,9 @@ export default function KineticSwissPosterLanding({ locale = "zh" }: { locale?: 
                   ? "Grid: On"
                   : "Grid: Off"}
             </KntButton>
-            <KntBadge tone="vermilion">AXIS -{angle}°</KntBadge>
+            <KntBadge tone="vermilion" solid>
+              AXIS -{angle}°
+            </KntBadge>
           </div>
         </header>
 
