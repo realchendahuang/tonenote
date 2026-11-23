@@ -211,6 +211,8 @@ Fetch only the files you need for the current task:
 - **Manifest Metadata (\`brand.json\`)**: ${base}/brand.json
 - **Design Bible (\`DESIGN.md\`)**: ${base}/DESIGN.md${cjkSuffix}
 - **Design Tokens & Materials (\`tokens.css\`)**: ${base}/tokens.css${cjkSuffix}
+- **Tailwind CSS v4 Theme (\`tailwind-v4.css\`)**: ${base}/tailwind-v4.css${cjkSuffix}
+- **shadcn/ui CSS Variables (\`shadcn-theme.css\`)**: ${base}/shadcn-theme.css${cjkSuffix}
 - **W3C DTCG 2025.10 Tokens (\`tokens.json\`)**: ${base}/tokens.json
 - **Figma Variables JSON (\`figma-variables.json\`)**: ${base}/figma-variables.json
 - **Core Primitives (\`primitives.tsx\`)**: ${base}/primitives.tsx
@@ -225,7 +227,7 @@ ${exampleLines}
 ---
 
 ## Active Option: CJK + Latin Typography Guardrails
-- Brand-neutral CJK mixed-script legibility rules are appended to \`DESIGN.md\` and \`tokens.css\` (\`.tn-prose-cjk\`, \`tabular-nums\`, calibrated Chinese font fallbacks).
+- Brand-neutral CJK mixed-script legibility rules are appended to \`DESIGN.md\` and \`tokens.css\` (\`.tn-prose-cjk\`, \`tabular-nums\`, calibrated Chinese font fallbacks), and CJK fallbacks are injected into \`tailwind-v4.css\` and \`shadcn-theme.css\`.
 `;
   }
 

@@ -160,6 +160,9 @@ export const GALLERY_COPY = {
       mcpHint: "远程 MCP 端点（Streamable HTTP JSON-RPC 2.0）",
       mcpConfigTitle: "Cursor / Claude Code / Antigravity MCP 配置片段",
       copyMcpConfig: "复制 JSON",
+      cliTitle: "ToneNote CLI（推荐 · 零依赖）",
+      cliHint: "拉取 SKILL.md、DESIGN.md、Tailwind v4、shadcn 与 DTCG/Figma Token 至 .tonenote/",
+      shellFallbackTitle: "Shell 直接拉取归档",
       shellUnix: "macOS / Linux",
       shellPs: "Windows PowerShell",
       zipContentsHint:
@@ -344,6 +347,9 @@ export const GALLERY_COPY = {
       mcpHint: "Remote MCP Endpoint (Streamable HTTP JSON-RPC 2.0)",
       mcpConfigTitle: "Cursor / Claude Code / Antigravity MCP Config",
       copyMcpConfig: "Copy JSON",
+      cliTitle: "ToneNote CLI (Recommended · Zero-Dep)",
+      cliHint: "Pulls SKILL.md, DESIGN.md, Tailwind v4, shadcn & DTCG/Figma tokens into .tonenote/",
+      shellFallbackTitle: "Direct Shell Archive",
       shellUnix: "macOS / Linux",
       shellPs: "Windows PowerShell",
       zipContentsHint:

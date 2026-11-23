@@ -213,6 +213,7 @@ export function AiDeliveryDialog() {
       ? `请先阅读 ${brand.name.en} 设计系统的 SKILL 入口：${skillUrl}\n依目录按需查阅 DESIGN.md、tokens.css 与对应场景 examples/*.tsx，保持现有工程结构与状态逻辑不变，以同一视觉法度重构界面。`
       : `Read ${brand.name.en}'s SKILL.md entry: ${skillUrl}\nInspect DESIGN.md, tokens.css, and the matching examples/*.tsx scenes on demand, then apply the design system cleanly within this codebase.`;
 
+  const cliCommand = `npx @tonenote/cli pull ${slug}${cjkEnabled ? " --cjk" : ""}`;
   const unixCommand = `mkdir -p .tonenote/${slug} && curl -fsSL "${zipUrl}" -o /tmp/tn-${slug}.zip && unzip -oq /tmp/tn-${slug}.zip -d .tonenote && rm -f /tmp/tn-${slug}.zip`;
   const powershellCommand = `New-Item -ItemType Directory -Force -Path ".tonenote\\${slug}" | Out-Null; Invoke-WebRequest -Uri "${zipUrl}" -OutFile "$env:TEMP\\tn-${slug}.zip"; Expand-Archive -Force "$env:TEMP\\tn-${slug}.zip" -DestinationPath ".tonenote"; Remove-Item "$env:TEMP\\tn-${slug}.zip"`;
   const activeLocalCommand = shellPlatform === "unix" ? unixCommand : powershellCommand;
@@ -424,49 +425,89 @@ export function AiDeliveryDialog() {
                 </div>
               </div>
             ) : tab === "local" ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-1.5">
-                  {(
-                    [
-                      { id: "unix", label: copy.delivery.shellUnix },
-                      { id: "powershell", label: copy.delivery.shellPs },
-                    ] as const
-                  ).map((plat) => (
+              <div className="space-y-4">
+                {/* One-Click ToneNote CLI Quick Pull */}
+                <div className="space-y-2 rounded-[12px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] p-4">
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-medium text-[var(--gallery-ink)]">
+                      {copy.delivery.cliTitle}
+                    </div>
+                    <div className="text-[11px] text-[var(--gallery-muted)]">
+                      {copy.delivery.cliHint}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3.5 py-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Terminal className="h-4 w-4 shrink-0 text-[var(--gallery-ink)]" />
+                      <code className="truncate font-mono text-xs text-[var(--gallery-ink)]">
+                        {cliCommand}
+                      </code>
+                    </div>
                     <button
-                      key={plat.id}
                       type="button"
-                      aria-pressed={shellPlatform === plat.id}
-                      onClick={() => setShellPlatform(plat.id)}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                        shellPlatform === plat.id
-                          ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
-                          : "border-[var(--gallery-border)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                      }`}
+                      onClick={() => handleCopy("cli", cliCommand)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
                     >
-                      {plat.label}
+                      {copiedKey === "cli" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copiedKey === "cli" ? copy.actions.copied : copy.actions.copy}</span>
                     </button>
-                  ))}
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-4 py-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <Terminal className="h-4 w-4 shrink-0 text-[var(--gallery-muted)]" />
-                    <code className="truncate font-mono text-xs text-[var(--gallery-secondary)]">
-                      {activeLocalCommand}
-                    </code>
+                {/* Direct Shell ZIP Fetch Fallback */}
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-[var(--gallery-muted)]">
+                      {copy.delivery.shellFallbackTitle}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {(
+                        [
+                          { id: "unix", label: copy.delivery.shellUnix },
+                          { id: "powershell", label: copy.delivery.shellPs },
+                        ] as const
+                      ).map((plat) => (
+                        <button
+                          key={plat.id}
+                          type="button"
+                          aria-pressed={shellPlatform === plat.id}
+                          onClick={() => setShellPlatform(plat.id)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            shellPlatform === plat.id
+                              ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
+                              : "border-[var(--gallery-border)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                          }`}
+                        >
+                          {plat.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy("local", activeLocalCommand)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)]"
-                  >
-                    {copiedKey === "local" ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    <span>{copiedKey === "local" ? copy.actions.copied : copy.actions.copy}</span>
-                  </button>
+
+                  <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-4 py-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Terminal className="h-4 w-4 shrink-0 text-[var(--gallery-muted)]" />
+                      <code className="truncate font-mono text-xs text-[var(--gallery-secondary)]">
+                        {activeLocalCommand}
+                      </code>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy("local", activeLocalCommand)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)]"
+                    >
+                      {copiedKey === "local" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copiedKey === "local" ? copy.actions.copied : copy.actions.copy}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--gallery-border)] px-4 py-3 text-xs">
@@ -479,7 +520,7 @@ export function AiDeliveryDialog() {
                   <a
                     href={zipUrl}
                     download={`tonenote-${slug}.zip`}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-ink)] hover:bg-[var(--gallery-subtle)]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>{copy.actions.downloadZip}</span>

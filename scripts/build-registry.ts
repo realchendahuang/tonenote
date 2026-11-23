@@ -7,6 +7,8 @@ import {
   buildBrandZipBytes,
   buildDtcgTokens,
   buildFigmaVariables,
+  buildShadcnCssVariables,
+  buildTailwindV4ThemeCss,
   renderTokensCss,
   type BrandManifest,
   type BrandManifestIndexEntry,
@@ -74,6 +76,7 @@ function computeContentHash(brands: BrandPack[]): string {
     "scripts/build-registry.ts",
     "packages/core/src/pack.ts",
     "packages/core/src/dtcg.ts",
+    "packages/core/src/exporters.ts",
     "packages/core/src/zip.ts",
     "packages/core/src/types.ts",
   ]) {
@@ -131,6 +134,8 @@ function outputsComplete(brands: BrandPack[]): boolean {
       "SKILL.md",
       "DESIGN.md",
       "tokens.css",
+      "tailwind-v4.css",
+      "shadcn-theme.css",
       "tokens.json",
       "figma-variables.json",
       "primitives.tsx",
@@ -244,6 +249,14 @@ function main() {
     writeTextIfChanged(join(slugDir, "SKILL.md"), brand.skillMd);
     writeTextIfChanged(join(slugDir, "DESIGN.md"), brand.designMd);
     writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(brand, { includeCjk: false }));
+    writeTextIfChanged(
+      join(slugDir, "tailwind-v4.css"),
+      buildTailwindV4ThemeCss(brand, { includeCjk: false })
+    );
+    writeTextIfChanged(
+      join(slugDir, "shadcn-theme.css"),
+      buildShadcnCssVariables(brand, { includeCjk: false })
+    );
     writeTextIfChanged(
       join(slugDir, "tokens.json"),
       `${JSON.stringify(buildDtcgTokens(brand), null, 2)}\n`

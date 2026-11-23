@@ -1,8 +1,11 @@
 import {
   appendCjkRulesToCss,
+  buildShadcnCssVariables,
+  buildTailwindV4ThemeCss,
   createCompressedZipArchive,
   renderDesignMd,
   renderSkillMd,
+  type BrandManifest,
   type BrandManifestIndexEntry,
 } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
@@ -107,6 +110,30 @@ async function readPackAssetText(c: AppContext, relPath: string): Promise<string
   const bytes = await readPackAssetBytes(c, relPath);
   if (!bytes) return null;
   return new TextDecoder().decode(bytes);
+}
+
+async function renderBrandThemeCss(
+  c: AppContext,
+  slug: string,
+  kind: "tailwind-v4" | "shadcn",
+  includeCjk: boolean
+): Promise<string | null> {
+  const staticFile = kind === "tailwind-v4" ? "tailwind-v4.css" : "shadcn-theme.css";
+  if (!includeCjk) {
+    const prebuilt = await readPackAssetText(c, `${slug}/${staticFile}`);
+    if (prebuilt) return prebuilt;
+  }
+
+  const [brandJson, tokensCss] = await Promise.all([
+    readPackAssetText(c, `${slug}/brand.json`),
+    readPackAssetText(c, `${slug}/tokens.css`),
+  ]);
+  if (!brandJson || !tokensCss) return null;
+
+  const manifest = JSON.parse(brandJson) as BrandManifest;
+  return kind === "tailwind-v4"
+    ? buildTailwindV4ThemeCss({ manifest, tokensCss }, { includeCjk })
+    : buildShadcnCssVariables({ manifest, tokensCss }, { includeCjk });
 }
 
 function filterBrands(params: {
@@ -222,6 +249,32 @@ app.get("/packs/:slug/tokens.css", async (c) => {
   );
 });
 
+app.get("/packs/:slug/tailwind-v4.css", async (c) => {
+  const brand = findBrand(c.req.param("slug"));
+  if (!brand) return c.text("Brand not found", 404);
+  const includeCjk = isCjkEnabled(c.req.query("cjk"));
+  const etag = buildEtag(`${brand.slug}-tailwind-v4-${includeCjk ? "cjk" : "base"}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const css = await renderBrandThemeCss(c, brand.slug, "tailwind-v4", includeCjk);
+  if (!css) return c.text("Pack file not found", 404);
+  return c.text(css, 200, baseHeaders("text/css; charset=utf-8", etag));
+});
+
+app.get("/packs/:slug/shadcn-theme.css", async (c) => {
+  const brand = findBrand(c.req.param("slug"));
+  if (!brand) return c.text("Brand not found", 404);
+  const includeCjk = isCjkEnabled(c.req.query("cjk"));
+  const etag = buildEtag(`${brand.slug}-shadcn-theme-${includeCjk ? "cjk" : "base"}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const css = await renderBrandThemeCss(c, brand.slug, "shadcn", includeCjk);
+  if (!css) return c.text("Pack file not found", 404);
+  return c.text(css, 200, baseHeaders("text/css; charset=utf-8", etag));
+});
+
 app.get("/packs/:slug/tokens.json", async (c) => {
   const brand = findBrand(c.req.param("slug"));
   if (!brand) return c.json({ error: "Brand not found" }, 404);
@@ -312,6 +365,7 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
       return c.text("Pack archive unavailable", 500);
     }
 
+    const manifest = JSON.parse(brandJson) as BrandManifest;
     const files: Array<{ name: string; content: string }> = [
       { name: `${brand.slug}/brand.json`, content: brandJson },
       {
@@ -323,6 +377,14 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
         content: renderDesignMd({ designMd: rawDesign }, { includeCjk }),
       },
       { name: `${brand.slug}/tokens.css`, content: appendCjkRulesToCss(baseCss, includeCjk) },
+      {
+        name: `${brand.slug}/tailwind-v4.css`,
+        content: buildTailwindV4ThemeCss({ manifest, tokensCss: baseCss }, { includeCjk }),
+      },
+      {
+        name: `${brand.slug}/shadcn-theme.css`,
+        content: buildShadcnCssVariables({ manifest, tokensCss: baseCss }, { includeCjk }),
+      },
       ...(tokensJson ? [{ name: `${brand.slug}/tokens.json`, content: tokensJson }] : []),
       ...(figmaJson ? [{ name: `${brand.slug}/figma-variables.json`, content: figmaJson }] : []),
       { name: `${brand.slug}/primitives.tsx`, content: primitives },
@@ -402,6 +464,8 @@ function handleBrandsCatalog(c: AppContext) {
           skillMd: `${origin}/packs/${b.slug}/SKILL.md`,
           designMd: `${origin}/packs/${b.slug}/DESIGN.md`,
           tokensCss: `${origin}/packs/${b.slug}/tokens.css`,
+          tailwindV4Css: `${origin}/packs/${b.slug}/tailwind-v4.css`,
+          shadcnThemeCss: `${origin}/packs/${b.slug}/shadcn-theme.css`,
           tokensJson: `${origin}/packs/${b.slug}/tokens.json`,
           figmaVariablesJson: `${origin}/packs/${b.slug}/figma-variables.json`,
           primitivesTsx: `${origin}/packs/${b.slug}/primitives.tsx`,
@@ -459,8 +523,8 @@ app.get("/llms.txt", (c) => {
 - **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)**: ${origin}/mcp
 - **Filterable Catalog JSON**: ${origin}/api/brands?q=&kind=brand|movement&mode=light|dark&category=
 - **Full Expanded Index (all scene URLs)**: ${origin}/llms-full.txt
-- **Per-System Files**: \`/packs/<slug>/{SKILL.md,DESIGN.md,tokens.css,tokens.json,figma-variables.json,brand.json,primitives.tsx,examples/<scene>.tsx,bundle.zip}\`
-- **CJK Mixed Typography Guardrails**: Append \`?cjk=1\` to \`SKILL.md\`, \`DESIGN.md\`, \`tokens.css\`, or \`bundle.zip\`.
+- **Per-System Files**: \`/packs/<slug>/{SKILL.md,DESIGN.md,tokens.css,tailwind-v4.css,shadcn-theme.css,tokens.json,figma-variables.json,brand.json,primitives.tsx,examples/<scene>.tsx,bundle.zip}\`
+- **CJK Mixed Typography Guardrails**: Append \`?cjk=1\` to \`SKILL.md\`, \`DESIGN.md\`, \`tokens.css\`, \`tailwind-v4.css\`, \`shadcn-theme.css\`, or \`bundle.zip\`.
 
 ## Brand Design Systems (${tonenoteManifestIndex.brands.filter((b) => b.kind === "brand").length})
 ${brandRows}
@@ -492,13 +556,15 @@ app.get("/llms-full.txt", (c) => {
 - Manifest Metadata: ${origin}/packs/${slug}/brand.json
 - Design Bible: ${origin}/packs/${slug}/DESIGN.md
 - Design Tokens CSS: ${origin}/packs/${slug}/tokens.css
+- Tailwind CSS v4 Theme: ${origin}/packs/${slug}/tailwind-v4.css
+- shadcn/ui CSS Variables: ${origin}/packs/${slug}/shadcn-theme.css
 - W3C DTCG 2025.10 Tokens: ${origin}/packs/${slug}/tokens.json
 - Figma Variables JSON: ${origin}/packs/${slug}/figma-variables.json
 - Signature Primitives: ${origin}/packs/${slug}/primitives.tsx
 - Full Archive ZIP: ${origin}/packs/${slug}/bundle.zip
 - Scene Examples:
 ${examples}
-- Optional CJK Mixed Typography Guardrails: append \`?cjk=1\` to SKILL.md, DESIGN.md, tokens.css, or bundle.zip.`;
+- Optional CJK Mixed Typography Guardrails: append \`?cjk=1\` to SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, or bundle.zip.`;
     })
     .join("\n\n");
 
@@ -562,7 +628,7 @@ const MCP_TOOLS = [
   {
     name: "get_system_file",
     description:
-      "Fetch a specific file from a ToneNote context pack (brand.json, SKILL.md, DESIGN.md, tokens.css, tokens.json, figma-variables.json, primitives.tsx, or examples/<scene>.tsx).",
+      "Fetch a specific file from a ToneNote context pack (brand.json, SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, primitives.tsx, or examples/<scene>.tsx).",
     inputSchema: {
       type: "object",
       required: ["slug", "file"],
@@ -571,7 +637,7 @@ const MCP_TOOLS = [
         file: {
           type: "string",
           description:
-            "File path within the pack, e.g. DESIGN.md, tokens.css, primitives.tsx, examples/landing.tsx",
+            "File path within the pack, e.g. DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, primitives.tsx, examples/landing.tsx",
         },
         cjk: { type: "boolean" },
       },
@@ -580,13 +646,17 @@ const MCP_TOOLS = [
   {
     name: "get_design_tokens",
     description:
-      "Fetch design tokens for a brand in CSS custom properties ('css'), W3C DTCG 2025.10 ('dtcg'), or Figma Variables native JSON ('figma').",
+      "Fetch design tokens for a brand in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), or Figma Variables native JSON ('figma').",
     inputSchema: {
       type: "object",
       required: ["slug"],
       properties: {
         slug: { type: "string" },
-        format: { type: "string", enum: ["css", "dtcg", "figma"], default: "css" },
+        format: {
+          type: "string",
+          enum: ["css", "tailwind-v4", "shadcn", "dtcg", "figma"],
+          default: "css",
+        },
         cjk: { type: "boolean" },
       },
     },
@@ -704,6 +774,8 @@ async function executeMcpTool(
       "SKILL.md",
       "DESIGN.md",
       "tokens.css",
+      "tailwind-v4.css",
+      "shadcn-theme.css",
       "tokens.json",
       "figma-variables.json",
       "primitives.tsx",
@@ -714,6 +786,16 @@ async function executeMcpTool(
         `File "${file}" is not available for "${slug}". Allowed: ${[...allowedStaticFiles].join(", ")}`,
         true
       );
+    }
+
+    if (file === "tailwind-v4.css" || file === "shadcn-theme.css") {
+      const css = await renderBrandThemeCss(
+        c,
+        brand.slug,
+        file === "tailwind-v4.css" ? "tailwind-v4" : "shadcn",
+        includeCjk
+      );
+      return css ? mcpTextResult(css) : mcpTextResult(`Unable to read "${slug}/${file}".`, true);
     }
 
     const text = await readPackAssetText(c, `${brand.slug}/${file}`);
@@ -739,6 +821,12 @@ async function executeMcpTool(
     const brand = findBrand(slug);
     if (!brand) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
 
+    if (format === "tailwind-v4" || format === "shadcn") {
+      const css = await renderBrandThemeCss(c, brand.slug, format, includeCjk);
+      return css
+        ? mcpTextResult(css)
+        : mcpTextResult(`${format} theme CSS unavailable for "${slug}".`, true);
+    }
     if (format === "dtcg") {
       const text = await readPackAssetText(c, `${brand.slug}/tokens.json`);
       return text

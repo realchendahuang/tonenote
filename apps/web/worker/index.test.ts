@@ -16,6 +16,8 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(skillRes.headers.get("access-control-allow-origin")).toBe("*");
     const skillText = await skillRes.text();
     expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/DESIGN.md");
+    expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css");
+    expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css");
     expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
     expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/figma-variables.json");
     expect(skillText).toContain("examples/content-or-chat.tsx");
@@ -75,6 +77,101 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     };
     expect(figma.$extensions["com.figma"].collectionName).toContain("Claude");
     expect(Object.keys(figma.color).length).toBeGreaterThan(3);
+  });
+
+  it("serves Tailwind v4 @theme and shadcn/ui CSS endpoints (default and ?cjk=1)", async () => {
+    const twRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css");
+    expect(twRes.status).toBe(200);
+    expect(twRes.headers.get("content-type")).toBe("text/css; charset=utf-8");
+    expect(twRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(twRes.headers.get("cache-control")).toContain("s-maxage=");
+    expect(twRes.headers.get("x-content-type-options")).toBe("nosniff");
+    const twEtag = twRes.headers.get("etag")!;
+    expect(twEtag).toMatch(/^"tn-.*-claude-tailwind-v4-base"$/);
+    const twCss = await twRes.text();
+    expect(twCss).toContain("@custom-variant dark");
+    expect(twCss).toContain("@theme {");
+    expect(twCss).toContain("--color-brand-bg: #faf9f5;");
+    expect(twCss).toContain("--color-brand-primary: #d97757;");
+    expect(twCss).toContain(".dark {");
+
+    const twNotMod = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css",
+      { headers: { "If-None-Match": twEtag } }
+    );
+    expect(twNotMod.status).toBe(304);
+
+    const twCjkRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css?cjk=1"
+    );
+    expect(twCjkRes.status).toBe(200);
+    expect(twCjkRes.headers.get("content-type")).toBe("text/css; charset=utf-8");
+    expect(twCjkRes.headers.get("etag")).toMatch(/^"tn-.*-claude-tailwind-v4-cjk"$/);
+    const twCjkCss = await twCjkRes.text();
+    expect(twCjkCss).toContain("@theme {");
+    expect(twCjkCss).toContain(".dark {");
+    expect(twCjkCss).toContain("PingFang SC");
+
+    const shRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css");
+    expect(shRes.status).toBe(200);
+    expect(shRes.headers.get("content-type")).toBe("text/css; charset=utf-8");
+    expect(shRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(shRes.headers.get("cache-control")).toContain("s-maxage=");
+    const shEtag = shRes.headers.get("etag")!;
+    expect(shEtag).toMatch(/^"tn-.*-claude-shadcn-theme-base"$/);
+    const shCss = await shRes.text();
+    expect(shCss).toContain(":root {");
+    expect(shCss).toContain("--background: #faf9f5;");
+    expect(shCss).toContain("--primary: #d97757;");
+    expect(shCss).toContain(".dark {");
+    expect(shCss).toContain("@theme inline {");
+
+    const shNotMod = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css",
+      { headers: { "If-None-Match": shEtag } }
+    );
+    expect(shNotMod.status).toBe(304);
+
+    const shCjkRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css?cjk=1"
+    );
+    expect(shCjkRes.status).toBe(200);
+    expect(shCjkRes.headers.get("content-type")).toBe("text/css; charset=utf-8");
+    expect(shCjkRes.headers.get("etag")).toMatch(/^"tn-.*-claude-shadcn-theme-cjk"$/);
+    const shCjkCss = await shCjkRes.text();
+    expect(shCjkCss).toContain(":root {");
+    expect(shCjkCss).toContain(".dark {");
+    expect(shCjkCss).toContain("PingFang SC");
+
+    // Verify ?cjk=1 actively injects CJK fallbacks when base sans/display stacks omit them
+    const tuiBaseRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/retro-terminal/tailwind-v4.css"
+    );
+    const tuiCjkRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/retro-terminal/tailwind-v4.css?cjk=1"
+    );
+    expect(tuiBaseRes.status).toBe(200);
+    expect(tuiCjkRes.status).toBe(200);
+    const tuiBaseCss = await tuiBaseRes.text();
+    const tuiCjkCss = await tuiCjkRes.text();
+    expect(tuiBaseCss).not.toContain("PingFang SC");
+    expect(tuiCjkCss).toContain("PingFang SC");
+
+    const tuiShCjkRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/retro-terminal/shadcn-theme.css?cjk=1"
+    );
+    expect(tuiShCjkRes.status).toBe(200);
+    expect(await tuiShCjkRes.text()).toContain("PingFang SC");
+
+    // Unknown brand returns 404
+    const missingTw = await app.request(
+      "https://tonenote.cherrybook.cc/packs/nonexistent-brand/tailwind-v4.css"
+    );
+    expect(missingTw.status).toBe(404);
+    const missingSh = await app.request(
+      "https://tonenote.cherrybook.cc/packs/nonexistent-brand/shadcn-theme.css"
+    );
+    expect(missingSh.status).toBe(404);
   });
 
   it("enforces security guards: blocks prototype lookup, unknown /packs & /api 404, and origin spoofing", async () => {
@@ -143,6 +240,8 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(brandsJson.total).toBe(150);
     expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(80);
     expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(70);
+    expect(brandsJson.brands[0].endpoints.tailwindV4Css).toContain("/tailwind-v4.css");
+    expect(brandsJson.brands[0].endpoints.shadcnThemeCss).toContain("/shadcn-theme.css");
     expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
     expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
 
@@ -214,6 +313,7 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsRes.headers.get("cache-control")).toContain("s-maxage=");
     const llmsText = await llmsRes.text();
     expect(llmsText).toContain("# ToneNote · 氛围手册");
+    expect(llmsText).toContain("tailwind-v4.css,shadcn-theme.css");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/mcp");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/claude/SKILL.md");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/financial-times/SKILL.md");
@@ -241,6 +341,8 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsFullRes.status).toBe(200);
     expect(llmsFullRes.headers.get("access-control-allow-origin")).toBe("*");
     const llmsFullText = await llmsFullRes.text();
+    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css");
+    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css");
     expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
     expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/analog-film/SKILL.md");
   });
@@ -301,6 +403,33 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       result: { content: Array<{ text: string }> };
     };
     expect(tokensJson.result.content[0].text).toContain("w3c-dtcg-2025.10");
+
+    const twMcpRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 41,
+      method: "tools/call",
+      params: { name: "get_design_tokens", arguments: { slug: "claude", format: "tailwind-v4" } },
+    });
+    expect(twMcpRes.status).toBe(200);
+    const twMcpJson = (await twMcpRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(twMcpJson.result.content[0].text).toContain("@theme {");
+
+    const shMcpRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 42,
+      method: "tools/call",
+      params: {
+        name: "get_system_file",
+        arguments: { slug: "claude", file: "shadcn-theme.css", cjk: true },
+      },
+    });
+    expect(shMcpRes.status).toBe(200);
+    const shMcpJson = (await shMcpRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(shMcpJson.result.content[0].text).toContain("@theme inline {");
 
     const skillCallRes = await rpcPost({
       jsonrpc: "2.0",

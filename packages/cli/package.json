@@ -1,0 +1,29 @@
+{
+  "name": "@tonenote/cli",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI to browse, search, inspect, and pull ToneNote UI design system context packs.",
+  "license": "MIT",
+  "bin": {
+    "tonenote": "./bin/tonenote.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/cli.mjs",
+    "src/cli.d.mts"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/cli.d.mts",
+      "default": "./src/cli.mjs"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
+    "typecheck:strict": "tsrs -p tsconfig.json --noEmit",
+    "typecheck:tsc": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
