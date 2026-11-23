@@ -1,0 +1,170 @@
+{
+  "id": "TN-BRAND-051",
+  "slug": "lcars-starship",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "星舰弯管控制台",
+    "en": "LCARS Starship Console"
+  },
+  "tagline": {
+    "zh": "纯黑舰桥底板、非对称大圆角弯管框架、蜜桃琥珀薰衣草色段与高密度等宽遥测矩阵。",
+    "en": "Pitch-black bridge void, asymmetric swept L-elbow frames, vivid peach-amber-lavender pill rails, and tabular starship telemetry."
+  },
+  "shortTag": {
+    "zh": "星舰弯管",
+    "en": "LCARS Console"
+  },
+  "tags": ["scifi", "lcars", "starship", "console", "retro-futurism", "telemetry", "dark"],
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "纯黑 #000000 舰桥控制台深色主模式与暖象牙白 #f4efe6 日间舰桥星图浅色模式，全套蜜桃橙 #ff9966、琥珀黄 #ffaa00、薰衣草紫 #cc99cc、天际蓝 #99ccff 与警报红 #cc4444 均配有 WCAG AA (>= 4.5:1) 文本校准色",
+      "纯 CSS 非对称 L 形大圆角弯管框架（外圆角 36px 搭配内凹反圆角裁切），由左侧胶囊脊柱与上下分段色条完整框定每个控制台视窗",
+      "一键切换全舰戒备状态（Normal 常规巡航 / Yellow Alert 黄色戒备 / Red Alert 红色警报），联动弯管主色、警报呼吸灯与战术状态栏",
+      "压缩全大写 Antonio / Oswald 舰桥标题与 IBM Plex Mono 等宽遥测数字矩阵，支持实时星图扇区扫描、曲速核心配电与舰员权限核验"
+    ],
+    "en": [
+      "Pitch-Black #000000 LCARS Bridge Console (Default) paired with Daylight Bridge Chart #f4efe6 Light Mode, calibrating vivid Peach #ff9966, Amber #ffaa00, Lavender #cc99cc, Sky #99ccff, and Crimson #cc4444 with >= 4.5:1 WCAG AA text variants",
+      "Pure-CSS Asymmetric L-Shaped Swept Elbow Frames (36px outer sweep with concave inner cutout fillets), segmented pill rails, and half-cap terminal bars framing every panel",
+      "Live Shipboard Alert Condition Switcher (Normal / Yellow Alert / Red Alert) re-skinning L-elbow geometry, telemetry indicators, and bridge alert strips on the fly",
+      "Condensed all-caps Antonio / Oswald headers paired with IBM Plex Mono tabular telemetry matrices, interactive sector starchart scans, warp EPS power allocation, and officer clearance verification"
+    ]
+  },
+  "swatches": [
+    { "label": "Bridge Void Black", "hex": "#000000" },
+    { "label": "LCARS Peach", "hex": "#ff9966" },
+    { "label": "Telemetry Amber", "hex": "#ffaa00" },
+    { "label": "Subspace Lavender", "hex": "#cc99cc" },
+    { "label": "Sensor Sky", "hex": "#99ccff" },
+    { "label": "Red Alert Crimson", "hex": "#cc4444" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px illuminated bridge instrumentation stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean geometric instrument glyphs paired with flat capacitive pill blocks and asymmetric L-elbow rails",
+    "sizeScale": "14px (xs pill badges & inline readouts · 1.85px) / 16px (sm console buttons · 1.75px) / 18px (md bridge navigation · 1.75px) / 22px (lg tactical headers · 1.65px)",
+    "activeTreatment": "High-contrast pitch-black ink (#000000) directly inside solid vivid Peach, Amber, Lavender, or Sky pill bars; pure white (#ffffff) on Crimson Red Alert controls",
+    "spotIllustration": "Clean-room geometric meridian-compass vessel mark and interactive SVG Subspace Sector Starchart with bearing rings, warp corridors, and anomaly reticles",
+    "rationale": "A steady 1.75px stroke stays sharp against pitch-black optical glass and warm daylight charts without competing with bold LCARS elbow color blocks."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "电容触控瞬时响应 · 遥测光条线性展开 · 舰桥警报节律脉冲",
+      "en": "Instant capacitive panel latch, linear telemetry bar sweep, and rhythmic bridge alert pulse"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.85, 0.3, 1) (--lcr-ease-lcars)",
+    "springPhysics": "Zero elastic bounce — solid-state isolinear computer cadence (90ms touch snap, 220ms segmented rail sweep, 340ms alert condition shift)",
+    "durationScale": "90ms capacitive latch · 220ms telemetry sweep · 340ms alert condition shift · 1800ms sensor scan cycle",
+    "restraintRule": "Keep L-elbow structural frames rock-steady; confine continuous animation to active sensor sweeps, numeric telemetry refresh ticks, and Red/Yellow Alert beacons."
+  },
+  "attribution": {
+    "inspiredBy": "Retro-futurist starship library computer interfaces (LCARS), joernweissenborn/lcars, and mttaggart/lcars-css asymmetric elbow panel architecture",
+    "referenceUrls": [
+      "https://github.com/joernweissenborn/lcars",
+      "https://github.com/mttaggart/lcars-css",
+      "https://fonts.google.com/specimen/Antonio"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring retro-futurist starship computer consoles, swept L-elbow layout frames, and high-density tabular telemetry. Features the original fictional vessel USS Meridian NCC-407 with zero proprietary franchise trademarks, copyrighted emblems, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Condensed Bridge Display Sans",
+        "implementation": "\"Antonio\", \"Oswald\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Captures the unmistakable tall, narrow all-caps proportions of classic starship computer rails while pairing smoothly with clean modern CJK sans-serif."
+      },
+      {
+        "reference": "Clean Bilingual Console UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Maintains effortless readability across multi-line shipboard logs, engineering notices, and bilingual zh/en operational directives."
+      },
+      {
+        "reference": "Tabular Starship Telemetry Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Enforces zero-jitter tabular numerals for stardates, sector coordinates, EPS conduit metrics, and multi-column random numeric readouts."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "子午号主舰桥终端",
+        "en": "Main Bridge Console"
+      },
+      "summary": {
+        "zh": "子午号星舰 NCC-407 主舰桥弯管框架总览、全舰子系统遥测光条、动态数字矩阵与三级戒备状态切换。",
+        "en": "USS Meridian NCC-407 main bridge L-elbow command frame, ship subsystem telemetry bars, live numeric matrix, and bridge alert switcher."
+      },
+      "role": "core",
+      "archetype": "starship-bridge-overview"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "甲板子系统遥测目录",
+        "en": "Deck Telemetry Directory"
+      },
+      "summary": {
+        "zh": "按甲板层级、核心系统与戒备状态筛选星舰子系统，含实时遥测读数、快速隔离控制与空结果恢复面板。",
+        "en": "Interactive fleet subsystem & deck telemetry directory with deck/system/status filters, live readouts, and empty-state recovery."
+      },
+      "role": "core",
+      "archetype": "subsystem-telemetry-directory"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "舰载电脑查询与星图诊断",
+        "en": "Computer Query & Sensor Deck"
+      },
+      "summary": {
+        "zh": "可交互子空间星图扇区扫描、曲速核心与护盾配电滑块预设，以及结构化舰载图书馆电脑指令查询流。",
+        "en": "Interactive subspace sector SVG starchart scanner, live warp/EPS power allocation console, and structured library computer query stream."
+      },
+      "role": "signature",
+      "archetype": "tactical-sensor-query-console"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "舰桥权限核验与终端校准",
+        "en": "Bridge Clearance & Calibration"
+      },
+      "summary": {
+        "zh": "NCC-407 舰员指令编码与密令校验登录、控制台戒备模式与遥测密度校准，以及实时舰员 PADD 凭证铭牌。",
+        "en": "NCC-407 command authorization with real validation, LCARS console calibration controls, and live officer PADD credential plate."
+      },
+      "role": "core",
+      "archetype": "officer-clearance-calibration"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "非对称弯管框架、胶囊色段按钮、动态遥测数字矩阵、三级警报开关、7 态边界校验与等线性动效演示。",
+        "en": "Asymmetric L-elbow frames, segmented pill controls, live telemetry matrices, alert condition switches, 7-state boundaries, and motion lab."
+      },
+      "role": "optional",
+      "archetype": "primitives-specimen-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
