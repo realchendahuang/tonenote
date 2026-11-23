@@ -1,0 +1,212 @@
+{
+  "id": "TN-BRAND-169",
+  "slug": "cyber-bioluminescent",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "深渊生物荧光遥测",
+    "en": "Cyber Bioluminescent"
+  },
+  "shortTag": {
+    "zh": "深海荧光",
+    "en": "Bioluminescent"
+  },
+  "tags": [
+    "bioluminescent",
+    "bathypelagic",
+    "deep-sea",
+    "telemetry",
+    "sonar",
+    "cyan-violet",
+    "scifi"
+  ],
+  "tagline": {
+    "zh": "深渊海沟靛蓝（#040C17 / #091728 / #10243D）上的水母荧光青（#2CF6DF）与浮游紫（#B185FF）、有机波动等深膜曲线、声呐压力仪表与日照浅礁双极海洋遥测美学。",
+    "en": "Bathypelagic trench indigo (#040C17 / #091728 / #10243D) illuminated by luminous jellyfish cyan (#2CF6DF) and pelagic violet (#B185FF), undulating organic contour-membrane glows, deep-ocean sonar gauges, and sunlit coastal-reef pelagic light polarity."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "深渊海沟三阶靛蓝基底（#040C17 海沟渊底 / #091728 舱板 / #10243D 遥测层）叠加冷光水母青（#2CF6DF · 472 nm）与浮游紫（#B185FF · 418 nm）双荧光通道实时切换",
+      "纯 SVG 有机波动等深线膜纹理（<BlmContourBackdrop>）与深海环状声呐/静水压仪表（<BlmSonarGauge>），以柔软生物膜韵律区别于生硬切角机甲 HUD",
+      "浅色模式精准映射为日照浅礁远洋白昼态（#F2F8FA 海面雾光 / #FFFFFF 珊瑚观测卡配深海青 #086963 与远洋靛紫 #3D2F9E），全双极组合均达 WCAG 2.1 AA >= 5.25:1",
+      "通过净室虚构深海科研与生物荧光遥测平台「深渊浮光四号（PELAGOS-IV / PLG-04）」完整交付观测主页、深海标本与潜次台账、荧光光谱实验室与潜水器校验终端"
+    ],
+    "en": [
+      "Three-step bathypelagic trench indigo strata (#040C17 abyssal void / #091728 hull card / #10243D telemetry deck) lit by switchable Jellyfish Cyan (#2CF6DF · 472 nm) and Pelagic Violet (#B185FF · 418 nm) photophore channels",
+      "Pure-SVG undulating organic contour-membrane waves (<BlmContourBackdrop>) and circular deep-ocean sonar & hydrostatic pressure gauges (<BlmSonarGauge>) with living fluid poise rather than rigid chamfered military chrome",
+      "Sunlit Coastal-Reef Pelagic Light mode (#F2F8FA reef mist / #FFFFFF lab card inked in deep marine teal #086963 and ocean indigo #3D2F9E), mathematically verified >= 5.25:1 WCAG 2.1 AA across all rendered tokens and soft washes",
+      "Delivered through the clean-room PELAGOS-IV (PLG-04) bathypelagic ROV & bioluminescence observatory spanning mission deck, specimen dive ledger, photophore spectrum workbench, and pilot dive calibration"
+    ]
+  },
+  "swatches": [
+    { "label": "Abyssal Trench Indigo", "hex": "#040c17" },
+    { "label": "Bathypelagic Hull Deck", "hex": "#091728" },
+    { "label": "Jellyfish Cyan 472nm", "hex": "#2cf6df" },
+    { "label": "Pelagic Violet 418nm", "hex": "#b185ff" },
+    { "label": "Marine Teal Reef", "hex": "#086963" },
+    { "label": "Coastal Pelagic Mist", "hex": "#f2f8fa" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (fluid 1.6px bathypelagic telemetry instrument stroke)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "smoothly rounded 1.6px organic telemetry strokes mirroring jellyfish bells, acoustic sonar rings, and contoured bathymetry lines",
+    "sizeScale": "14px (xs photophore wavelength tags · 1.65px) / 16px (sm sonar controls & ledger badges · 1.6px) / 18px (md deck cards · 1.55px) / 22px (lg ROV medallions · 1.5px)",
+    "activeTreatment": "Active telemetry icons illuminate into the active photophore channel (--blm-channel-text) seated inside a soft translucent bioluminescent membrane wash (--blm-channel-soft) with subtle outer halo (--blm-channel-halo)",
+    "spotIllustration": "Clean-room translucent medusa photophore emblem (<BlmMedusaMark>), undulating bathymetric contour-membrane wave backdrop (<BlmContourBackdrop>), and live acoustic sonar & hydrostatic pressure gauge (<BlmSonarGauge>)",
+    "rationale": "A smooth 1.6px rounded line weight harmonizes with organic SVG contour curves and Syne display geometry while staying crisp at 14px inside abyssal trench dark and sunlit coastal light surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "深海浮游缓荡 · 声呐同心涟漪 · 冷光脉动静谧悬浮",
+      "en": "Buoyant bathypelagic drift, concentric acoustic sonar ripples, and calm bioluminescent photophore pulse"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--blm-ease-pelagic)",
+    "springPhysics": "Fluid deep-water buoyancy with gentle hydrodynamic damping — zero metallic clatter or harsh jitter; 140ms hover glow, 260ms depth-layer transition, 3.4s sonar sweep, and 7.2s slow membrane drift",
+    "durationScale": "140ms photophore hover · 260ms channel & depth switch · 3.4s sonar ping ripple · 7.2s organic contour drift",
+    "restraintRule": "Keep depth ledgers, spectral tables, and dive-key inputs completely still during inspection; confine ambient drift strictly to decorative sonar ripples and photophore beacons while honoring prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "MBARI — Bioluminescence Overview",
+      "url": "https://www.mbari.org/know-your-ocean/bioluminescence/",
+      "kind": "official-docs",
+      "note": "Monterey Bay Aquarium Research Institute scientific reference documenting how 76% of deep-sea water-column organisms emit blue-cyan cold light."
+    },
+    {
+      "label": "MBARI — Bioluminescence and Fluorescence Research",
+      "url": "https://www.mbari.org/research/projects/bioluminescence-and-fluorescence/",
+      "kind": "historical-archive",
+      "note": "Deep-ocean ROV photophore imaging and spectral wavelength (418–490 nm) research archive."
+    },
+    {
+      "label": "NOAA Ocean Service — What is Bioluminescence?",
+      "url": "https://oceanservice.noaa.gov/facts/biolum.html",
+      "kind": "official-docs",
+      "note": "Luciferin-luciferase cold light chemistry and bathypelagic optical adaptation reference."
+    },
+    {
+      "label": "Smithsonian Ocean — Bioluminescence in the Deep Sea",
+      "url": "https://ocean.si.edu/ocean-life/fish/bioluminescence",
+      "kind": "historical-archive",
+      "note": "Catalog of deep-sea medusae, siphonophores, ctenophores, and abyssal photophore morphology."
+    },
+    {
+      "label": "Bathypelagic Zone — Deep-Ocean Pressure & Depth Reference",
+      "url": "https://en.wikipedia.org/wiki/Bathypelagic_zone",
+      "kind": "historical-archive",
+      "note": "Oceanographic reference for the 1,000 m – 4,000 m midnight zone where hydrostatic pressure and cold bioluminescence dominate."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "MBARI deep-sea ROV bioluminescence surveys, bathypelagic medusa & siphonophore photophores, oceanographic sonar bathymetry, and sunlit coastal-reef optical telemetry",
+    "referenceUrls": [
+      "https://www.mbari.org/know-your-ocean/bioluminescence/",
+      "https://www.mbari.org/research/projects/bioluminescence-and-fluorescence/",
+      "https://oceanservice.noaa.gov/facts/biolum.html",
+      "https://ocean.si.edu/ocean-life/fish/bioluminescence",
+      "https://en.wikipedia.org/wiki/Bathypelagic_zone"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by bathypelagic marine bioluminescence, MBARI deep-sea telemetry, and sunlit coastal reef optics. Delivered through the fictional PELAGOS-IV (深渊浮光四号 / PLG-04) observatory with original WCAG 2.1 AA dual-polarity tokens, inline SVG contour membranes, and zero institutional logos or proprietary media.",
+    "fontStrategy": [
+      {
+        "reference": "Organic Pelagic Display Sans",
+        "implementation": "\"Syne\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Wide, undulating geometric proportions in Syne mirror translucent jellyfish bells and topographic wave membranes alongside crisp Simplified Chinese."
+      },
+      {
+        "reference": "Oceanic Telemetry Humanist Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Smooth rounded terminals keep bilingual species notes, dive reports, and lab controls calm and legible across abyssal dark and reef light canvases."
+      },
+      {
+        "reference": "Bathymetric Depth & Spectral Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Guarantees strict tabular alignment for ocean depths (3,840 m), hydrostatic pressures (38.9 MPa), emission wavelengths (472 nm), and ROV coordinates."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "bathypelagic-observatory-deck",
+      "title": {
+        "zh": "深渊浮光四号遥测主页",
+        "en": "PELAGOS-IV Observatory Deck"
+      },
+      "summary": {
+        "zh": "深渊海沟靛蓝画布上的有机波动等深膜光晕、实时声呐压力仪表、水母荧光青/浮游紫双光谱切换与深潜任务三层跃迁卡。",
+        "en": "Abyssal trench indigo telemetry hero with undulating contour-membrane glows, live sonar pressure gauge, Jellyfish Cyan/Pelagic Violet spectrum switcher, and pelagic depth-zone briefings."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "pelagic-specimen-sonar-ledger",
+      "title": {
+        "zh": "深海发光生物与潜次台账",
+        "en": "Pelagic Specimen & Dive Ledger"
+      },
+      "summary": {
+        "zh": "按水层深度（中层带/深层带/深渊带）与光谱波段检索的生物荧光样本台账，含可横滑静水压记录表、空态复位与有机膜轮廓检视卡。",
+        "en": "Filterable bathypelagic bioluminescence ledger by depth zone and emission band, overflow-x-auto pressure telemetry table, empty-state reset, and live photophore specimen inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "photophore-spectrum-sonar-lab",
+      "title": {
+        "zh": "生物冷光光谱与声呐回波实验室",
+        "en": "Photophore Spectrum & Sonar Lab"
+      },
+      "summary": {
+        "zh": "交互式调节潜深（200 m 至 4,800 m）、切换四类深海发光生物（冠水母/管水母/栉水母/深海鮟鱇）、实时联动声呐回波、静水压读数与光谱脉冲日志。",
+        "en": "Interactive deep-ocean workbench: scrub dive depth (200 m – 4,800 m), switch 4 bioluminescent organisms, inspect live acoustic sonar echo, hydrostatic MPa pressure, and emission logs."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "rov-pilot-auth-and-calibration",
+      "title": {
+        "zh": "潜航员密钥与声呐传感器校准",
+        "en": "ROV Pilot Auth & Sonar Calibration"
+      },
+      "summary": {
+        "zh": "PLG04-* 潜航员密匙实时校验（含示范一键填入与无障碍行内报错），以及等深膜辉光、声呐心跳、光谱通道与遥测 JSON 配置实时预览。",
+        "en": "Validated PLG04-* ROV pilot key access with demo autofill and accessible alert feedback, paired with contour glow, sonar pulse, photophore channel, and live telemetry JSON config preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "bioluminescent-telemetry-primitives",
+      "title": {
+        "zh": "深海荧光原语实验室",
+        "en": "Bioluminescent Primitives Lab"
+      },
+      "summary": {
+        "zh": "海沟暗色与浅礁亮色双极色阶、水母青/浮游紫通道切换器、实时声呐压力仪、有机膜容器、七态交互控件与 1.6px 深海遥测图标体系。",
+        "en": "Abyssal dark & sunlit coastal-reef swatch ladder, cyan/violet photophore switcher, live sonar pressure gauge, organic membrane cards, 7-state controls, and 1.6px telemetry icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
