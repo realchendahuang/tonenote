@@ -6,9 +6,15 @@ import { join, resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = join(ROOT, "apps/web/public");
 const BRANDS_DIR = join(ROOT, "registry/brands");
-const TOTAL_SYSTEMS = readdirSync(BRANDS_DIR, { withFileTypes: true }).filter(
+const BRAND_DIRS = readdirSync(BRANDS_DIR, { withFileTypes: true }).filter(
   (entry) => entry.isDirectory() && !entry.name.startsWith("_")
-).length;
+);
+const TOTAL_SYSTEMS = BRAND_DIRS.length;
+const BRAND_COUNT = BRAND_DIRS.filter((entry) => {
+  const manifest = JSON.parse(readFileSync(join(BRANDS_DIR, entry.name, "brand.json"), "utf-8"));
+  return (manifest.kind ?? "brand") === "brand";
+}).length;
+const MOVEMENT_COUNT = TOTAL_SYSTEMS - BRAND_COUNT;
 
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <rect width="32" height="32" rx="7.5" fill="#111110" />
@@ -93,7 +99,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
 const SITE_WEBMANIFEST = {
   name: "ToneNote · 氛围手册",
   short_name: "ToneNote",
-  description: "收藏顶级界面美学，写成 AI 读得懂的氛围手册。开源 UI 设计系统与美学图鉴。",
+  description: `收藏顶级界面美学，写成 AI 读得懂的氛围手册。收录 ${TOTAL_SYSTEMS} 套开源 UI 设计系统与美学流派（${BRAND_COUNT} 品牌 + ${MOVEMENT_COUNT} 流派）。`,
   start_url: "/",
   display: "standalone",
   background_color: "#fafaf9",
@@ -190,7 +196,7 @@ function main() {
     renderPngFromSvg(ogSvgPath, join(PUBLIC_DIR, "og-image.png"), 1200, 630);
 
     console.log(
-      `[generate-brand-assets] Generated public assets in ${PUBLIC_DIR} (favicon.ico=${icoBuf.length}B).`
+      `[generate-brand-assets] Generated public assets for ${TOTAL_SYSTEMS} Systems (${BRAND_COUNT} Brands + ${MOVEMENT_COUNT} Movements) in ${PUBLIC_DIR} (favicon.ico=${icoBuf.length}B).`
     );
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });

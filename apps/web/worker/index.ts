@@ -995,6 +995,9 @@ function resolvePageMeta(url: URL): {
     };
   }
 
+  const totalCount = tonenoteManifestIndex.brands.length;
+  const brandCount = tonenoteManifestIndex.brands.filter((b) => b.kind === "brand").length;
+  const movementCount = totalCount - brandCount;
   const zhAlternateUrl = `${seoOrigin}/zh`;
   const enAlternateUrl = `${seoOrigin}/en`;
   return {
@@ -1006,8 +1009,8 @@ function resolvePageMeta(url: URL): {
         : "ToneNote · 氛围手册 — 开源 UI 设计系统与美学图鉴",
     description:
       locale === "en"
-        ? `Curating iconic UI aesthetics into context packs coding agents actually follow. ${tonenoteManifestIndex.brands.length} open-source brand design systems and visual movements (SKILL.md + DESIGN.md + tokens.css + React).`
-        : `收藏顶级界面美学，写成 AI 读得懂的氛围手册。收录 ${tonenoteManifestIndex.brands.length} 套精选开源品牌设计系统与视觉美学流派（SKILL.md + DESIGN.md + tokens.css + React 源码）。`,
+        ? `Curating iconic UI aesthetics into context packs coding agents actually follow. ${totalCount} open-source design systems (${brandCount} brands + ${movementCount} visual movements: SKILL.md + DESIGN.md + tokens.css + React).`
+        : `收藏顶级界面美学，写成 AI 读得懂的氛围手册。收录 ${totalCount} 套精选开源设计系统（${brandCount} 品牌系统 + ${movementCount} 视觉流派：SKILL.md + DESIGN.md + tokens.css + React 源码）。`,
     canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
     zhAlternateUrl,
     enAlternateUrl,

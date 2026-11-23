@@ -165,10 +165,42 @@ const EXPECTED_SLUGS = [
   "swiss-post",
   "semi-design",
   "tesla",
+  "adobe-spectrum",
+  "aws-cloudscape",
+  "atlassian-ads",
+  "salesforce-lightning",
+  "palantir-blueprint",
+  "hashicorp-helios",
+  "mongodb-leafygreen",
+  "twilio-paste",
+  "redhat-patternfly",
+  "sap-fiori",
+  "zendesk-garden",
+  "uswds-civic",
+  "bbc-gel",
+  "arco-design",
+  "tencent-tdesign",
+  "wechat-weui",
+  "nord-arctic",
+  "rose-pine",
+  "everforest-moss",
+  "kanagawa-wave",
+  "solarized-precision",
+  "gruvbox-retro",
+  "dracula-vampire",
+  "tokyo-night",
+  "win7-aero-glass",
+  "arwes-scifi-frame",
+  "monospace-grid-web",
+  "charm-glam-tui",
+  "de-stijl-neoplastic",
+  "constructivist-agitprop",
+  "midcentury-atomic",
+  "beton-brut-architecture",
 ] as const;
 
 describe("@tonenote/core V3 brand pack engine", () => {
-  it("bundles all 100 flagship packs and generates lightweight catalog & manifest-index layers", () => {
+  it("bundles all 132 flagship packs and generates lightweight catalog & manifest-index layers", () => {
     expect(tonenoteBundle.brands.map((b) => b.manifest.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteCatalog.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteManifestIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
@@ -177,8 +209,9 @@ describe("@tonenote/core V3 brand pack engine", () => {
 
     const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
     const movementCount = tonenoteCatalog.brands.filter((b) => b.kind === "movement").length;
-    expect(brandCount).toBe(50);
-    expect(movementCount).toBe(50);
+    expect(brandCount).toBe(66);
+    expect(movementCount).toBe(66);
+    expect(tonenoteCatalog.brands.filter((b) => b.openSource).length).toBeGreaterThanOrEqual(74);
 
     for (const brand of tonenoteBundle.brands) {
       expect(brand.skillMd.length).toBeGreaterThan(400);
@@ -316,7 +349,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(partialPrompt).not.toContain("### Reference Example: `examples/workspace.tsx`");
   });
 
-  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 100 brands", () => {
+  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 132 brands", () => {
     for (const brand of tonenoteBundle.brands) {
       const dtcg = buildDtcgTokens(brand);
       expect(dtcg.$schema).toBe("https://www.designtokens.org/tr/2025.10/format/");
@@ -395,7 +428,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(storeText).toContain("--card-foreground:");
   });
 
-  it("generates deterministic Tailwind CSS v4 @theme and shadcn/ui CSS presets across all 100 packs", () => {
+  it("generates deterministic Tailwind CSS v4 @theme and shadcn/ui CSS presets across all 132 packs", () => {
     const requiredTailwindVars = [
       "--color-brand-bg:",
       "--color-brand-surface:",

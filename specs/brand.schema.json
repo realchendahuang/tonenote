@@ -9,6 +9,9 @@
     "slug",
     "name",
     "tagline",
+    "shortTag",
+    "tags",
+    "kind",
     "category",
     "defaultMode",
     "supportsModes",
@@ -40,6 +43,8 @@
     },
     "tags": {
       "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 }
     },
     "kind": {
@@ -239,10 +244,11 @@
     },
     "scenes": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 5,
+      "maxItems": 5,
       "items": {
         "type": "object",
-        "required": ["id", "file", "title", "summary"],
+        "required": ["id", "file", "title", "summary", "role", "archetype"],
         "properties": {
           "id": {
             "type": "string",

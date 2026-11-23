@@ -1313,7 +1313,7 @@ export function BrandDetailPage({
 
               <div className="grid gap-4 sm:grid-cols-3">
                 {related.map((rel) => {
-                  const relTag = rel.shortTag?.[locale] ?? copy.home.shortTags[rel.slug] ?? "";
+                  const relTag = rel.shortTag?.[locale] ?? "";
                   return (
                     <div
                       key={rel.slug}

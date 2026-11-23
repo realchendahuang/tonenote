@@ -140,9 +140,9 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
     };
-    expect(brandsJson.total).toBe(100);
-    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(50);
-    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(50);
+    expect(brandsJson.total).toBe(132);
+    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(66);
+    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(66);
     expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
     expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
 
@@ -166,8 +166,9 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string }>;
     };
-    expect(mediaJson.total).toBe(4);
+    expect(mediaJson.total).toBe(5);
     expect(mediaJson.brands.map((b) => b.slug).sort()).toEqual([
+      "bbc-gel",
       "financial-times",
       "mozilla-protocol",
       "the-guardian",
@@ -187,7 +188,12 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/lcars-starship/SKILL.md");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/bloomberg-quant/SKILL.md");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/tesla/SKILL.md");
-    expect(llmsText.length).toBeLessThan(34_000);
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/adobe-spectrum/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/nord-arctic/SKILL.md");
+    expect(llmsText).toContain(
+      "https://tonenote.cherrybook.cc/packs/beton-brut-architecture/SKILL.md"
+    );
+    expect(llmsText.length).toBeLessThan(42_000);
 
     // Expanded /llms-full.txt with CORS
     const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");

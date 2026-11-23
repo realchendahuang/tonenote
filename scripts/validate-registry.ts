@@ -1,5 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import {
+  CURATED_COMPARE_PAIRS,
+  MOVEMENT_CLUSTER_GROUPS,
+} from "../apps/web/src/lib/style-discovery.ts";
+import { buildShadcnCssVariables } from "../packages/core/src/exporters.ts";
 import type { BrandManifest } from "../packages/core/src/types.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -30,13 +35,19 @@ const VALID_SURFACES = new Set([
   "editorial",
   "movement",
 ]);
-const VALID_SCENE_IDS = new Set([
+const REQUIRED_SCENE_IDS = [
+  "primitives",
   "landing",
   "workspace",
   "content-or-chat",
   "auth-and-settings",
-  "primitives",
-]);
+] as const;
+const VALID_SCENE_IDS = new Set<string>(REQUIRED_SCENE_IDS);
+const CJK_FONT_FALLBACK_RE =
+  /Noto Sans SC|Noto Serif SC|PingFang SC|Hiragino Sans|Microsoft YaHei/i;
+const MARKDOWN_TABLE_RE = /^\s*\|.+\|\s*\n\s*\|[\s:|-]+\|/m;
+const WCAG_MENTION_RE = /wcag|contrast|对比度/i;
+const ANTI_SLOP_RE = /anti-slop/i;
 const VALID_SCENE_ROLES = new Set(["core", "signature", "optional"]);
 const VALID_OPEN_SOURCE_TOKEN_SOURCES = new Set([
   "w3c-dtcg",
@@ -125,6 +136,46 @@ function formatVal(val: unknown): string {
   return typeof val === "string" ? val : JSON.stringify(val);
 }
 
+function parseHexRgb(hex: string): [number, number, number] | null {
+  const match = hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!match) return null;
+  let digits = match[1];
+  if (digits.length === 3) {
+    digits = digits
+      .split("")
+      .map((ch) => ch + ch)
+      .join("");
+  }
+  return [
+    Number.parseInt(digits.slice(0, 2), 16),
+    Number.parseInt(digits.slice(2, 4), 16),
+    Number.parseInt(digits.slice(4, 6), 16),
+  ];
+}
+
+function linearizeChannel(channel: number): number {
+  const s = channel / 255;
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  return 0.2126 * linearizeChannel(r) + 0.7152 * linearizeChannel(g) + 0.0722 * linearizeChannel(b);
+}
+
+function contrastRatio(hexA: string, hexB: string): number | null {
+  const rgbA = parseHexRgb(hexA);
+  const rgbB = parseHexRgb(hexB);
+  if (!rgbA || !rgbB) return null;
+  const lumA = relativeLuminance(rgbA);
+  const lumB = relativeLuminance(rgbB);
+  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+}
+
+function extractThemeVar(block: string, varName: string): string {
+  const match = block.match(new RegExp(`^\\s*--${varName}:\\s*([^;]+);`, "m"));
+  return match?.[1]?.trim() ?? "";
+}
+
 function validateManifestSchema(dir: string, raw: unknown): raw is BrandManifest {
   if (!raw || typeof raw !== "object") {
     fail(`Brand "${dir}": brand.json must be a JSON object`);
@@ -148,22 +199,23 @@ function validateManifestSchema(dir: string, raw: unknown): raw is BrandManifest
     }
   }
 
-  if (m.shortTag !== undefined) {
-    const loc = m.shortTag as Record<string, unknown> | undefined;
-    if (!loc || !isNonEmptyString(loc.zh) || !isNonEmptyString(loc.en)) {
-      fail(`Brand "${dir}": "shortTag" must have non-empty zh and en strings when provided`);
-    }
+  const shortTag = m.shortTag as Record<string, unknown> | undefined;
+  if (!shortTag || !isNonEmptyString(shortTag.zh) || !isNonEmptyString(shortTag.en)) {
+    fail(`Brand "${dir}": "shortTag" is required and must have non-empty zh and en strings`);
   }
 
   if (
-    m.tags !== undefined &&
-    (!Array.isArray(m.tags) || !m.tags.every((tag) => isNonEmptyString(tag)))
+    !Array.isArray(m.tags) ||
+    m.tags.length < 4 ||
+    !m.tags.every((tag) => isNonEmptyString(tag))
   ) {
-    fail(`Brand "${dir}": "tags" must be an array of non-empty strings when provided`);
+    fail(`Brand "${dir}": "tags" is required and must contain at least 4 non-empty strings`);
+  } else if (new Set(m.tags).size !== m.tags.length) {
+    fail(`Brand "${dir}": "tags" must not contain duplicate entries`);
   }
 
-  if (m.kind !== undefined && (typeof m.kind !== "string" || !VALID_KINDS.has(m.kind))) {
-    fail(`Brand "${dir}": invalid kind "${formatVal(m.kind)}"`);
+  if (typeof m.kind !== "string" || !VALID_KINDS.has(m.kind)) {
+    fail(`Brand "${dir}": invalid or missing kind "${formatVal(m.kind)}"`);
   }
   if (typeof m.category !== "string" || !VALID_CATEGORIES.has(m.category)) {
     fail(`Brand "${dir}": invalid category "${formatVal(m.category)}"`);
@@ -379,26 +431,32 @@ function validateManifestSchema(dir: string, raw: unknown): raw is BrandManifest
   }
 
   if (!Array.isArray(m.scenes) || m.scenes.length < 1) {
-    fail(`Brand "${dir}": manifest.scenes must declare at least 1 scene`);
+    fail(`Brand "${dir}": manifest.scenes must declare all 5 required scenes`);
   } else {
+    const seenSceneIds = new Set<string>();
     for (const scene of m.scenes as Array<Record<string, unknown>>) {
       if (typeof scene?.id !== "string" || !VALID_SCENE_IDS.has(scene.id)) {
         fail(`Brand "${dir}": invalid scene.id "${String(scene?.id)}"`);
+      } else if (seenSceneIds.has(scene.id)) {
+        fail(`Brand "${dir}": duplicate scene.id "${scene.id}"`);
+      } else {
+        seenSceneIds.add(scene.id);
       }
       if (!isNonEmptyString(scene?.file)) {
         fail(`Brand "${dir}": scene "${String(scene?.id)}" missing file path`);
       }
-      if (
-        scene?.role !== undefined &&
-        (typeof scene.role !== "string" || !VALID_SCENE_ROLES.has(scene.role))
-      ) {
+      if (typeof scene?.role !== "string" || !VALID_SCENE_ROLES.has(scene.role)) {
         fail(
-          `Brand "${dir}": scene "${formatVal(scene?.id)}" has invalid role "${formatVal(scene.role)}"`
+          `Brand "${dir}": scene "${formatVal(scene?.id)}" requires a valid role (got "${formatVal(scene?.role)}")`
         );
       }
-      if (scene?.archetype !== undefined && !isNonEmptyString(scene.archetype)) {
-        fail(`Brand "${dir}": scene "${String(scene?.id)}" archetype must be a non-empty string`);
+      if (!isNonEmptyString(scene?.archetype)) {
+        fail(`Brand "${dir}": scene "${String(scene?.id)}" requires a non-empty archetype`);
       }
+    }
+    const missingSceneIds = REQUIRED_SCENE_IDS.filter((id) => !seenSceneIds.has(id));
+    if (missingSceneIds.length > 0) {
+      fail(`Brand "${dir}": missing required scene(s): ${missingSceneIds.join(", ")}`);
     }
   }
 
@@ -434,9 +492,18 @@ function main() {
       fail("No brand directories found under registry/brands");
     }
 
-    const requiredFiles = ["brand.json", "SKILL.md", "DESIGN.md", "tokens.css", "primitives.tsx"];
+    const requiredFiles = [
+      "brand.json",
+      "SKILL.md",
+      "DESIGN.md",
+      "tokens.css",
+      "primitives.tsx",
+      "cover.tsx",
+    ];
     const seenIds = new Map<string, string>();
     const seenKeyframes = new Map<string, string>();
+    const allSlugs = new Set<string>();
+    const movementSlugs = new Set<string>();
     let totalVarDrifts = 0;
     let brandsWithVarDrift = 0;
     let ciLeakCount = 0;
@@ -460,6 +527,10 @@ function main() {
 
       if (!validateManifestSchema(dir, parsedJson)) continue;
       const manifest = parsedJson;
+      allSlugs.add(manifest.slug);
+      if (manifest.kind === "movement") {
+        movementSlugs.add(manifest.slug);
+      }
 
       if (seenIds.has(manifest.id)) {
         fail(
@@ -484,12 +555,27 @@ function main() {
         if (design.trim().length <= 1500) {
           fail(`Brand "${dir}": DESIGN.md must be > 1500 characters`);
         }
+        if (!MARKDOWN_TABLE_RE.test(design)) {
+          fail(`Brand "${dir}": DESIGN.md must include a markdown design-token table`);
+        }
+        if (!WCAG_MENTION_RE.test(design)) {
+          fail(`Brand "${dir}": DESIGN.md must document WCAG/contrast requirements`);
+        }
+        if (!ANTI_SLOP_RE.test(design)) {
+          fail(`Brand "${dir}": DESIGN.md must include Anti-Slop Redlines guidance`);
+        }
       }
 
+      let definedVars = new Set<string>();
       if (existsSync(join(base, "tokens.css"))) {
         css = readFileSync(join(base, "tokens.css"), "utf-8");
+        definedVars = new Set([...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]));
+
         if (!css.includes(":root")) {
           fail(`Brand "${dir}": tokens.css must define :root scope`);
+        }
+        if (!/color-scheme\s*:\s*light\b/i.test(css)) {
+          fail(`Brand "${dir}": tokens.css must declare explicit "color-scheme: light"`);
         }
         const requiresDark =
           Array.isArray(manifest.supportsModes) && manifest.supportsModes.includes("dark");
@@ -500,6 +586,19 @@ function main() {
         if (requiresDark && !hasDarkScope) {
           fail(
             `Brand "${dir}": supportsModes includes "dark" so tokens.css must define a .dark scope`
+          );
+        }
+        if (requiresDark && !/color-scheme\s*:\s*dark\b/i.test(css)) {
+          fail(`Brand "${dir}": tokens.css must declare explicit "color-scheme: dark"`);
+        }
+        if (/@import\s+url\s*\(/i.test(css)) {
+          fail(
+            `Brand "${dir}": tokens.css must not contain redundant @import url(...) (fonts are auto-injected from brand.json fontImportUrls)`
+          );
+        }
+        if (!CJK_FONT_FALLBACK_RE.test(css)) {
+          fail(
+            `Brand "${dir}": tokens.css should include a CJK fallback font family (e.g. Noto Sans SC / PingFang SC)`
           );
         }
 
@@ -521,6 +620,68 @@ function main() {
             );
           } else {
             seenKeyframes.set(kfName, dir);
+          }
+        }
+
+        // WCAG AA contrast & light/dark polarity luminance gate
+        const shadcnCss = buildShadcnCssVariables({ manifest, tokensCss: css });
+        const rootBlock = shadcnCss.match(/:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
+        const darkBlock = shadcnCss.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
+        const modeChecks: Array<readonly [string, string]> = requiresDark
+          ? [
+              ["light", rootBlock],
+              ["dark", darkBlock],
+            ]
+          : [["light", rootBlock]];
+
+        for (const [modeLabel, block] of modeChecks) {
+          const bg = extractThemeVar(block, "background");
+          const fg = extractThemeVar(block, "foreground");
+          const card = extractThemeVar(block, "card");
+          const cardFg = extractThemeVar(block, "card-foreground");
+          const mutedFg = extractThemeVar(block, "muted-foreground");
+          const primary = extractThemeVar(block, "primary");
+          const primaryFg = extractThemeVar(block, "primary-foreground");
+
+          const bgFgRatio = contrastRatio(bg, fg);
+          if (bgFgRatio !== null && bgFgRatio < 4.5) {
+            fail(
+              `Brand "${dir}" (${modeLabel}): background/foreground contrast ${bgFgRatio.toFixed(2)}:1 < 4.5:1 (${fg} on ${bg})`
+            );
+          }
+          const cardFgRatio = contrastRatio(card, cardFg);
+          if (cardFgRatio !== null && cardFgRatio < 4.5) {
+            fail(
+              `Brand "${dir}" (${modeLabel}): surface/foreground contrast ${cardFgRatio.toFixed(2)}:1 < 4.5:1 (${cardFg} on ${card})`
+            );
+          }
+          const mutedRatio = contrastRatio(bg, mutedFg);
+          if (mutedRatio !== null && mutedRatio < 4.5) {
+            fail(
+              `Brand "${dir}" (${modeLabel}): muted-foreground/background contrast ${mutedRatio.toFixed(2)}:1 < 4.5:1 (${mutedFg} on ${bg})`
+            );
+          }
+          const primaryRatio = contrastRatio(primary, primaryFg);
+          if (primaryRatio !== null && primaryRatio < 3.0) {
+            fail(
+              `Brand "${dir}" (${modeLabel}): primary/primary-foreground contrast ${primaryRatio.toFixed(2)}:1 < 3.0:1 (${primaryFg} on ${primary})`
+            );
+          }
+        }
+
+        if (requiresDark) {
+          const lightBg = extractThemeVar(rootBlock, "background");
+          const darkBg = extractThemeVar(darkBlock, "background");
+          const lightRgb = parseHexRgb(lightBg);
+          const darkRgb = parseHexRgb(darkBg);
+          if (lightRgb && darkRgb) {
+            const lightLum = relativeLuminance(lightRgb);
+            const darkLum = relativeLuminance(darkRgb);
+            if (lightLum <= darkLum || lightLum - darkLum < 0.2) {
+              fail(
+                `Brand "${dir}": light/dark background luminance separation too small or inverted (light=${lightBg} L=${lightLum.toFixed(3)}, dark=${darkBg} L=${darkLum.toFixed(3)})`
+              );
+            }
           }
         }
       }
@@ -549,7 +710,6 @@ function main() {
 
       // Backticked --var drift check between DESIGN.md / SKILL.md and tokens.css
       if (css) {
-        const definedVars = new Set([...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]));
         const docVars = new Set<string>();
         for (const text of [skill, design]) {
           for (const m of text.matchAll(/`(--[a-zA-Z0-9_-]+)`/g)) {
@@ -578,6 +738,20 @@ function main() {
             `Brand "${dir}/${scene.file}": must be self-contained and must not import @/, @tonenote/, or @registry/`
           );
         }
+        // Static TSX var(--...) drift gate against tokens.css
+        if (definedVars.size > 0) {
+          const missingTsxVars = new Set<string>();
+          for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
+            if (!definedVars.has(m[1])) {
+              missingTsxVars.add(m[1]);
+            }
+          }
+          if (missingTsxVars.size > 0) {
+            fail(
+              `Brand "${dir}/${scene.file}": references undefined CSS variable(s) not declared in tokens.css (${[...missingTsxVars].join(", ")})`
+            );
+          }
+        }
       }
 
       const coverPath = join(base, "cover.tsx");
@@ -588,6 +762,52 @@ function main() {
             `Brand "${dir}/cover.tsx": must be self-contained and must not import @/, @tonenote/, or @registry/`
           );
         }
+        if (/\bvar\(\s*--/.test(coverSrc)) {
+          fail(
+            `Brand "${dir}/cover.tsx": must not reference CSS custom properties var(--...) because covers render outside brand scope`
+          );
+        }
+      }
+    }
+
+    // Cross-check MOVEMENT_CLUSTER_GROUPS & CURATED_COMPARE_PAIRS against registry
+    const clusteredMovements = new Map<string, string>();
+    for (const [clusterId, slugs] of Object.entries(MOVEMENT_CLUSTER_GROUPS)) {
+      for (const slug of slugs) {
+        if (clusteredMovements.has(slug)) {
+          fail(
+            `style-discovery.ts: movement "${slug}" is duplicated across clusters "${clusteredMovements.get(slug)}" and "${clusterId}"`
+          );
+        } else {
+          clusteredMovements.set(slug, clusterId);
+        }
+        if (!allSlugs.has(slug)) {
+          fail(
+            `style-discovery.ts: MOVEMENT_CLUSTER_GROUPS["${clusterId}"] references unknown slug "${slug}"`
+          );
+        } else if (!movementSlugs.has(slug)) {
+          fail(
+            `style-discovery.ts: MOVEMENT_CLUSTER_GROUPS["${clusterId}"] lists "${slug}" which is not kind="movement"`
+          );
+        }
+      }
+    }
+    const orphanMovements = [...movementSlugs].filter((slug) => !clusteredMovements.has(slug));
+    if (orphanMovements.length > 0) {
+      fail(
+        `style-discovery.ts: ${orphanMovements.length} movement pack(s) missing from MOVEMENT_CLUSTER_GROUPS (${orphanMovements.join(", ")})`
+      );
+    }
+
+    for (const pair of CURATED_COMPARE_PAIRS) {
+      if (!allSlugs.has(pair.a)) {
+        fail(`style-discovery.ts: CURATED_COMPARE_PAIRS references unknown slug "${pair.a}"`);
+      }
+      if (!allSlugs.has(pair.b)) {
+        fail(`style-discovery.ts: CURATED_COMPARE_PAIRS references unknown slug "${pair.b}"`);
+      }
+      if (pair.a === pair.b) {
+        fail(`style-discovery.ts: CURATED_COMPARE_PAIRS has self-pair "${pair.a}"`);
       }
     }
 

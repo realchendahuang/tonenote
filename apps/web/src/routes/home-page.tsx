@@ -253,8 +253,6 @@ export function HomePage() {
       tonenoteCatalog.brands.map((brand, idx) => {
         const zhShortTag = brand.shortTag?.zh ?? "";
         const enShortTag = brand.shortTag?.en ?? "";
-        const fallbackZhShortTag = GALLERY_COPY.zh.home.shortTags[brand.slug] ?? "";
-        const fallbackEnShortTag = GALLERY_COPY.en.home.shortTags[brand.slug] ?? "";
         const zhCategory = GALLERY_COPY.zh.home.categories[brand.category] ?? "";
         const enCategory = GALLERY_COPY.en.home.categories[brand.category] ?? "";
         const cluster = brand.kind === "movement" ? getMovementCluster(brand.slug) : undefined;
@@ -278,8 +276,6 @@ export function HomePage() {
           ...tags.map((tag) => tag.replaceAll("-", " ")),
           zhShortTag,
           enShortTag,
-          fallbackZhShortTag,
-          fallbackEnShortTag,
           brand.tagline.zh,
           brand.tagline.en,
           ...brand.signatureTraits.zh,
@@ -618,7 +614,7 @@ export function HomePage() {
           </label>
         </div>
 
-        {/* Movement Family Sub-Cluster Strip (when browsing 50 Aesthetic Movements) */}
+        {/* Movement Family Sub-Cluster Strip (when browsing Aesthetic Movements) */}
         {filter === "movement" && availableClusters.length > 1 ? (
           <div
             role="group"
@@ -721,7 +717,7 @@ export function HomePage() {
       {visibleBrands.length > 0 ? (
         <section className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
           {visibleBrands.map(({ brand, catalogIndex }, visibleIndex) => {
-            const shortTag = brand.shortTag?.[locale] ?? copy.home.shortTags[brand.slug] ?? "";
+            const shortTag = brand.shortTag?.[locale] ?? "";
             return (
               <Link
                 key={brand.slug}

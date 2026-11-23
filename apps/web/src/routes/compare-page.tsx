@@ -181,7 +181,7 @@ export function ComparePage({
               {copy.compare.title}
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--gallery-muted)] sm:text-[13px]">
-              {copy.compare.subtitle}
+              {copy.compare.subtitle(tonenoteManifestIndex.brands.length)}
             </p>
           </div>
 
@@ -212,16 +212,14 @@ export function ComparePage({
               <optgroup label={`${copy.home.filters.brand} (${brandGroup.length})`}>
                 {brandGroup.map((b) => (
                   <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} ·{" "}
-                    {b.shortTag?.[locale] ?? copy.home.shortTags[b.slug] ?? b.slug}
+                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
                   </option>
                 ))}
               </optgroup>
               <optgroup label={`${copy.home.filters.movement} (${movementGroup.length})`}>
                 {movementGroup.map((b) => (
                   <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} ·{" "}
-                    {b.shortTag?.[locale] ?? copy.home.shortTags[b.slug] ?? b.slug}
+                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
                   </option>
                 ))}
               </optgroup>
@@ -252,16 +250,14 @@ export function ComparePage({
               <optgroup label={`${copy.home.filters.brand} (${brandGroup.length})`}>
                 {brandGroup.map((b) => (
                   <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} ·{" "}
-                    {b.shortTag?.[locale] ?? copy.home.shortTags[b.slug] ?? b.slug}
+                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
                   </option>
                 ))}
               </optgroup>
               <optgroup label={`${copy.home.filters.movement} (${movementGroup.length})`}>
                 {movementGroup.map((b) => (
                   <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} ·{" "}
-                    {b.shortTag?.[locale] ?? copy.home.shortTags[b.slug] ?? b.slug}
+                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
                   </option>
                 ))}
               </optgroup>
@@ -377,7 +373,7 @@ export function ComparePage({
       {/* Split Live Interactive Comparison Stage */}
       <section className="grid gap-5 xl:grid-cols-2">
         {panels.map(({ key, brand, mode }) => {
-          const shortTag = brand.shortTag?.[locale] ?? copy.home.shortTags[brand.slug] ?? "";
+          const shortTag = brand.shortTag?.[locale] ?? "";
           const iframeSrc = `/${locale}/brands/${brand.slug}/preview/${sceneId}?mode=${mode}&embed=1&cjk=${cjkEnabled ? "1" : "0"}`;
           return (
             <div

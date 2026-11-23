@@ -194,7 +194,9 @@ export function AboutPage() {
             params={{ lang: locale }}
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
           >
-            <span>{locale === "zh" ? `浏览 ${stats.total} 套氛围` : "Browse Systems"}</span>
+            <span>
+              {locale === "zh" ? `浏览 ${stats.total} 套氛围` : `Browse ${stats.total} Systems`}
+            </span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 

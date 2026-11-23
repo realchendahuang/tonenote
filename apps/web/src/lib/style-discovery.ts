@@ -8,7 +8,7 @@ export type MovementClusterId =
   | "art-pop"
   | "calm-organic";
 
-const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
+export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
   "retro-computing": [
     "retro-os",
     "classic-mac-1bit",
@@ -20,6 +20,9 @@ const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
     "e-ink",
     "winamp-hi-fi",
     "split-flap",
+    "gruvbox-retro",
+    "dracula-vampire",
+    "charm-glam-tui",
   ],
   "gaming-scifi": [
     "pixel-arcade",
@@ -31,6 +34,8 @@ const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
     "cyberpunk-2077",
     "cassette-futurism",
     "vaporwave",
+    "tokyo-night",
+    "arwes-scifi-frame",
   ],
   "print-editorial": [
     "swiss-international",
@@ -41,6 +46,8 @@ const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
     "dark-academia",
     "blueprint-cad",
     "punk-zine",
+    "monospace-grid-web",
+    "constructivist-agitprop",
   ],
   "tactile-optical": [
     "neumorphism",
@@ -52,6 +59,8 @@ const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
     "tactile-industrial",
     "analog-film",
     "paper-origami",
+    "win7-aero-glass",
+    "beton-brut-architecture",
   ],
   "art-pop": [
     "bauhaus",
@@ -63,8 +72,21 @@ const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
     "kawaii-pastel",
     "hand-drawn",
     "islamic-geometric",
+    "de-stijl-neoplastic",
+    "midcentury-atomic",
   ],
-  "calm-organic": ["biophilic", "solarpunk", "neo-oriental", "nordic-kinfolk", "catppuccin-pastel"],
+  "calm-organic": [
+    "biophilic",
+    "solarpunk",
+    "neo-oriental",
+    "nordic-kinfolk",
+    "catppuccin-pastel",
+    "nord-arctic",
+    "rose-pine",
+    "everforest-moss",
+    "kanagawa-wave",
+    "solarized-precision",
+  ],
 };
 
 const MOVEMENT_CLUSTER_BY_SLUG = new Map<string, MovementClusterId>();
@@ -226,6 +248,46 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     a: "pinterest-gestalt",
     b: "blueprint-cad",
     label: { zh: "灵感瀑布 vs 工程蓝图", en: "Pinterest Masonry vs Blueprint CAD" },
+  },
+  {
+    a: "beton-brut-architecture",
+    b: "neo-brutalism",
+    label: { zh: "清水混凝土 vs 新粗野涂鸦", en: "Béton Brut vs Neo-Brutalism" },
+  },
+  {
+    a: "arco-design",
+    b: "tencent-tdesign",
+    label: { zh: "字节 Arco vs 腾讯 TDesign", en: "Arco Design vs TDesign" },
+  },
+  {
+    a: "win7-aero-glass",
+    b: "winxp-luna",
+    label: { zh: "Win7 折射玻璃 vs XP 千禧蓝绿", en: "Win7 Aero Glass vs XP Luna" },
+  },
+  {
+    a: "nord-arctic",
+    b: "gruvbox-retro",
+    label: { zh: "北欧极地 vs 复古槽带", en: "Nord Arctic vs Gruvbox Retro" },
+  },
+  {
+    a: "de-stijl-neoplastic",
+    b: "bauhaus",
+    label: { zh: "风格派三原色 vs 包豪斯几何", en: "De Stijl Grid vs Bauhaus" },
+  },
+  {
+    a: "adobe-spectrum",
+    b: "figma-ui3",
+    label: { zh: "Adobe 创意套件 vs Figma 画布", en: "Adobe Spectrum vs Figma UI3" },
+  },
+  {
+    a: "mongodb-leafygreen",
+    b: "supabase",
+    label: { zh: "MongoDB 绿叶 vs Supabase 翡翠", en: "MongoDB LeafyGreen vs Supabase" },
+  },
+  {
+    a: "wechat-weui",
+    b: "apple",
+    label: { zh: "微信 WeUI vs 苹果液态玻璃", en: "WeChat WeUI vs Apple Liquid Glass" },
   },
 ];
 

@@ -1,6 +1,6 @@
-# ToneNote V3 演进路线图与百套图鉴里程碑
+# ToneNote V3 演进路线图与 132 套图鉴里程碑
 
-> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已上线 100 套精选设计系统（50 套全球品牌设计系统 + 50 套视觉美学流派，共 500 个同源可交互场景）**。
+> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 132 套精选设计系统（66 套全球品牌设计系统 + 66 套视觉美学流派，共 660 个同源可交互场景，74 套关联上游 GitHub 开源仓库与 SPDX 溯源）**。
 
 ---
 
@@ -14,17 +14,41 @@
 - [x] 轻量化核心包 `@tonenote/core`：自动 CSS 作用域隔离与 XSS 加固、DEFLATE ZIP 打包、按需 `?cjk=1` 中英文混排护栏、W3C DTCG 2025.10 (`tokens.json`) 与 Figma Variables (`figma-variables.json`) 原生导出
 - [x] Cloudflare Workers + Hono 边缘分发：`/packs/*`、`/api/brands`、`/llms.txt`、`/llms-full.txt`、`/sitemap.xml` 与无状态 Streamable HTTP Remote MCP (`/mcp`)
 
-### Phase 3 · 百套广度扩容与发现体验升级（当前）
-- [x] **百套级承载底座**：拆离 `registry/brands/<slug>/cover.tsx` 视口懒加载封套、移除 15 MB 测试产物 `bundle.ts`、新增 `shortTag` / `tags` / 4 大跨行业分类与流派六大谱系筛选
-- [x] **广度翻倍（48 → 72 → 100 套）**：
-  - **50 套全球品牌设计系统**：覆盖 AI 与编辑、开发者与可观测性、金融与出行、效率协作、操作系统、企业中台、传媒出版（FT / Guardian / Wikipedia / Mozilla）、公共与轨交（GOV.UK / France DSFR / Japan Digital Agency / Deutsche Bahn / Swiss Post）、航天与汽车工业（Astro UXDS / Porsche / Siemens iX / Tesla）与主机娱乐（PlayStation）
-  - **50 套视觉美学流派**：覆盖复古计算与终端（Classic Mac 1-Bit / WinXP Luna / MS-DOS / Teletext / Bloomberg Quant / Solari Split-Flap / Winamp）、游戏与科幻（LCARS / Cyberpunk / Fantasy RPG / PS1 JRPG / CS1.6 VGUI / Cassette Futurism）、出版与学术（Tufte / LaTeX / Blueprint CAD / Risograph / Punk Zine）、材质光学（Liquid Glass / Frutiger Aero / Paper Origami / 35mm Analog Film）、艺术波普（Bauhaus / Art Nouveau / Art Deco / Manga Halftone / Kawaii Pastel / Moorish Tile）与自然静谧（Solarpunk / Biophilic / Nordic Kinfolk / Neo-Oriental / Catppuccin）
-- [x] **站内发现与对比**：上线 `/compare` 双风格同屏交互对比台、详情页相似风格推荐、以及弹窗内一键复制 Cursor / Claude Code / Antigravity `mcpServers` JSON 配置
+### Phase 3 · 百套广度扩容与发现体验升级
+- [x] **百套级承载底座**：拆离 `registry/brands/<slug>/cover.tsx` 视口懒加载封套、移除 15 MB 测试产物 `bundle.ts`、补齐全部 `shortTag` / `tags` / `scenes[].role` / `scenes[].archetype` 元数据、4 大跨行业分类与流派六大谱系筛选
+- [x] **广度翻倍（48 → 72 → 100 套）**：覆盖 50 套全球品牌设计系统与 50 套视觉美学流派，上线 `/compare` 双风格同屏交互对比台、详情页相似风格推荐、以及弹窗内一键复制 Cursor / Claude Code / Antigravity `mcpServers` JSON 配置
+
+### Phase 4 · 132 套开源生态广度扩容、多格式 CSS 导出与质量门禁硬化（当前）
+- [x] **全量 132 套封面拆离**：首批 48 个历史封面全部迁移至各自 `registry/brands/<slug>/cover.tsx`（132/132 覆盖、0 `var(--...)` 依赖），首屏 JS 体积保持极简
+- [x] **Tailwind CSS v4 & shadcn/ui 原生导出器**：在 `@tonenote/core` 新增 `buildTailwindV4ThemeCss`（`@theme` + `@custom-variant dark`）与 `buildShadcnCssVariables`（`:root` / `.dark` / `@theme inline`），集成至交付抽屉与 `bundle.zip`，132/132 全量通过确定性测试
+- [x] **发现体验升级**：首页筛选器支持 URL 查询参数双向同步（`?kind=` / `?category=` / `?cluster=` / `?polarity=` / `?q=`）与 `/` 快捷键聚焦搜索；`CURATED_COMPARE_PAIRS` 扩充至 **36 组**精选反差组合；六大流派谱系 **66/66 零孤儿**全覆盖
+- [x] **GitHub 开源生态溯源（74+ 套 OSS-backed 体系）**：在 `specs/brand.schema.json`、详情页、`/api/brands`、`/mcp`、`SKILL.md` 与单文件 Prompt 中结构化透出 `openSource`（`repoUrl` / `docsUrl` / `spdx` / `tokenSource` / `relationship` / `assetRestrictions`）与 `references`
+- [x] **全仓 WCAG AA 对比度整治与 8 项校验门禁硬化**：升级 `scripts/validate-registry.ts` + `specs/brand.schema.json` 强制门禁：
+  1. 强制 `cover.tsx` 存在且禁止使用 `var(--...)`
+  2. 强制 `shortTag`、`tags`（`>= 4` 且无重复）、`kind`、`scenes[].role` 与 `scenes[].archetype`
+  3. 强制 5 个唯一 `scene.id`（`primitives` / `landing` / `workspace` / `content-or-chat` / `auth-and-settings`）
+  4. TSX 静态 `var(--...)` 漂移检测（所有场景引用变量必须在 `tokens.css` 声明）
+  5. 强制 `color-scheme: light` / `color-scheme: dark`、禁止 `tokens.css` 冗余 `@import url(...)` 并检查 CJK 回退字体
+  6. WCAG AA 对比度（`bg/fg`、`surface/fg`、`muted-foreground/bg` `>= 4.5:1`，`primary/primary-foreground` `>= 3.0:1`）与明暗极性亮度差门禁
+  7. 跨文件校验 `MOVEMENT_CLUSTER_GROUPS`（66/66 零孤儿、零重复）与 `CURATED_COMPARE_PAIRS` 引用完整性
+  8. `DESIGN.md` 结构完整性门禁（Markdown Token 表、WCAG/对比度章节、Anti-Slop 红线）
+- [x] **新增 32 套精品设计系统（`TN-BRAND-101`..`132`）**：
+  - **16 套开源品牌设计系统（`101`..`116`，品牌总数 50 → 66）**：
+    - 企业级设计与云平台：`adobe-spectrum` (Adobe Spectrum)、`aws-cloudscape` (AWS Cloudscape)、`atlassian-ads` (Atlassian Design System)、`salesforce-lightning` (Salesforce Lightning)、`redhat-patternfly` (Red Hat PatternFly)、`sap-fiori` (SAP Fiori Horizon)、`zendesk-garden` (Zendesk Garden)
+    - 开发者数据与基础设施：`palantir-blueprint` (Palantir Blueprint)、`hashicorp-helios` (HashiCorp Helios)、`mongodb-leafygreen` (MongoDB LeafyGreen)、`twilio-paste` (Twilio Paste)
+    - 公共政务、广播媒体与中文标杆生态：`uswds-civic` (USWDS Civic)、`bbc-gel` (BBC GEL)、`arco-design` (ByteDance Arco Design)、`tencent-tdesign` (Tencent TDesign)、`wechat-weui` (WeChat WeUI)
+  - **16 套开源色板、极客终端与历史艺术流派（`117`..`132`，流派总数 50 → 66）**：
+    - 自然与静谧（`calm-organic` 10 套）：新增 `nord-arctic`、`rose-pine`、`everforest-moss`、`kanagawa-wave`、`solarized-precision`
+    - 复古系统与终端（`retro-computing` 13 套）：新增 `gruvbox-retro`、`dracula-vampire`、`charm-glam-tui`
+    - 游戏与科幻（`gaming-scifi` 11 套）：新增 `tokyo-night`、`arwes-scifi-frame`
+    - 材质与光学（`tactile-optical` 11 套）：新增 `win7-aero-glass`、`beton-brut-architecture`
+    - 出版与学术（`print-editorial` 10 套）：新增 `monospace-grid-web`、`constructivist-agitprop`
+    - 艺术运动与波普（`art-pop` 11 套）：新增 `de-stijl-neoplastic`、`midcentury-atomic`
 
 ---
 
-## 二、 下一阶段规划（Phase 4）
+## 二、 下一阶段规划（Phase 5）
 
 - [ ] 补厚 `hardware-minimal`（Teenage Engineering / Leica / Polestar）与 `gaming-entertainment`（Nintendo Switch / Steam Deck / Xbox / Twitch）两个细分行业槽位
 - [ ] 发布零依赖轻量 CLI（`npx tonenote pull <slug> [--cjk]`）直接落盘至项目 `.tonenote/`
-- [ ] 将首批 48 个历史封面迁移至各自 `registry/brands/<slug>/cover.tsx`，进一步降低首屏 JS 体积
+- [ ] 扩展交互式 Token Playground 与多主题对比导出工作流
