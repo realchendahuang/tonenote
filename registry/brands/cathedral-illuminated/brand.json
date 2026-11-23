@@ -1,0 +1,217 @@
+{
+  "id": "TN-BRAND-167",
+  "slug": "cathedral-illuminated",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "哥特泥金抄本美学",
+    "en": "Cathedral Illuminated"
+  },
+  "tagline": {
+    "zh": "中世纪教堂泥金手抄本与朱批羊皮纸美学：温润陈年羊皮纸底、青金石群青、朱砂首字墨、鎏金赭石花边、历史纹饰首字下沉、纯 SVG 哥特边饰插图、学者边注批语与烛光抄经室暗夜模式。",
+    "en": "Medieval illuminated manuscript and rubricated folio aesthetic: warm aged parchment vellum, lapis ultramarine, vermilion rubric initial ink, burnished ochre-gold border fillets, historiated drop-caps, pure-SVG Gothic border illuminations, scholarly marginalia glosses, and candlelight scriptorium dark mode."
+  },
+  "shortTag": {
+    "zh": "泥金抄本",
+    "en": "Illuminated"
+  },
+  "tags": [
+    "illuminated-manuscript",
+    "medieval",
+    "rubrication",
+    "vellum",
+    "lapis-gold",
+    "marginalia",
+    "print-editorial"
+  ],
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "陈年羊皮纸基底（#f7f0df / #efe5ce）与烛光抄经室黑曜暗夜模式（#171310 / #211c17）双轨官方适配，全量浅/深正文、按钮、悬停态与柔和批注标签严格通过 >= 4.5:1 WCAG 2.1 AA 对比度校验",
+      "哥特抄本矿物颜料色阶：青金石群青（#1b3b82 浅 / #8ab4ff 深）、朱砂首字红（#a62119 浅 / #ff7b70 深）、鎏金赭石花边线（#b58932 / #d9ad52）与修道院铜绿（#1f5c4a）",
+      "历史纹饰首字下沉（IlmDropCap）、鎏金双线哥特卷帧（.ilm-folio）、六幅纯 SVG 教堂彩绘边饰微缩图（玫瑰窗、抄经台、星盘、茛苕藤蔓、中殿拱顶、徽章瑞兽）与互动学者边注批语（¶）",
+      "Cinzel 碑铭大写与 Cormorant Garamond 抄本衬线排版，配 IBM Plex Sans 现代学术界面体、JetBrains Mono 卷号标尺（MS. 1348 · FOL. 14r）及端庄中文字体栈"
+    ],
+    "en": [
+      "Dual official modes pairing warm aged parchment vellum (#f7f0df / #efe5ce) with candlelight scriptorium obsidian dark (#171310 / #211c17), with every light & dark text, button, hover, and soft gloss badge pair mathematically verified >= 4.5:1 WCAG 2.1 AA",
+      "Authentic medieval mineral pigment canon: lapis ultramarine (#1b3b82 light / #8ab4ff dark), vermilion rubric initial ink (#a62119 light / #ff7b70 dark), burnished ochre-gold border fillets (#b58932 / #d9ad52), and cloister verdigris (#1f5c4a)",
+      "Decorative historiated drop-caps (IlmDropCap), gilded Gothic folio frames (.ilm-folio), six clean-room pure-SVG architectural & foliate border miniatures (rose window, scriptorium lectern, astrolabe, acanthus vine, cathedral nave, heraldic bestiary), and interactive scholarly marginalia glosses",
+      "Cinzel uncial display capitals and Cormorant Garamond rubricated book serif paired with IBM Plex Sans scholarly UI notes, JetBrains Mono shelfmarks (MS. 1348 · FOL. 14r), and dignified Song/Ming CJK serif fallbacks"
+    ]
+  },
+  "swatches": [
+    { "label": "Aged Parchment Vellum", "hex": "#f7f0df" },
+    { "label": "Folio Margin Vellum", "hex": "#efe5ce" },
+    { "label": "Lapis Ultramarine", "hex": "#1b3b82" },
+    { "label": "Vermilion Rubric Ink", "hex": "#a62119" },
+    { "label": "Burnished Ochre-Gold", "hex": "#b58932" },
+    { "label": "Candlelight Obsidian", "hex": "#171310" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (fine 1.45px quill-pen & burnished compass engraving stroke)",
+    "strokeWidth": 1.45,
+    "cornerStyle": "delicate 1.45px calligraphic strokes echoing iron-gall quill nibs, Gothic lancet tracery, and gilded scriptorium compass dividers",
+    "sizeScale": "14px (xs folio shelfmark · 1.55px) / 16px (sm rubric control · 1.45px) / 18px (md lectern nav · 1.45px) / 22px (lg cathedral seal · 1.35px)",
+    "activeTreatment": "Active scriptorium icons shift cleanly to lapis ultramarine or vermilion rubric inside a gold-fillet double border without glossy drop shadows or neon glow",
+    "spotIllustration": "Six clean-room pure-SVG Gothic border illuminations & folio miniatures (IlmMiniaturePlate: rose-window, scriptorium-lectern, celestial-astrolabe, acanthus-vine, cathedral-nave, heraldic-bestiary) plus IlmDropCap and IlmCathedralSeal",
+    "rationale": "A restrained 1.45px stroke matches hand-ruled vellum framing and quill penwork so UI glyphs feel inked beside gilded acanthus vines rather than stamped in heavy modern chrome."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "羊皮纸卷缓展 · 烛火沉静阻尼 · 零弹跳圣殿庄严",
+      "en": "Vellum leaf turn, candlelight scriptorium damping, and zero-bounce cathedral solemnity"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.44, 0.36, 0.96) (--ilm-ease-vellum)",
+    "springPhysics": "Strictly zero spring bounce or arcade snap — unhurried, ceremonial parchment deceleration (180ms–520ms) evoking heavy calfskin codex leaves turning on an oak lectern",
+    "durationScale": "180ms quill & border shift · 320ms rubric tab & gloss focus · 520ms illuminated plate reveal",
+    "restraintRule": "Never bounce, pulse-neon, or jitter folio frames; confine motion to solemn folio reveals, marginalia cross-reference highlights, and slow burnished gold-leaf indexing sweeps."
+  },
+  "attribution": {
+    "inspiredBy": "High Medieval Gothic Illuminated Manuscripts & Rubricated Codices: British Library Digitised Manuscripts (Lindisfarne Gospels, Sherborne Missal, Luttrell Psalter), Digital Bodleian Oxford medieval manuscripts, Parisian Books of Hours, and medieval scriptorium rubrication and marginalia gloss traditions",
+    "referenceUrls": [
+      "https://www.bl.uk/subjects/digitised-manuscripts-and-archives",
+      "https://digital.bodleian.ox.ac.uk/",
+      "https://digital.bodleian.ox.ac.uk/collections/",
+      "https://en.wikipedia.org/wiki/Illuminated_manuscript",
+      "https://en.wikipedia.org/wiki/Rubrication"
+    ],
+    "disclaimer": "Clean-room historical editorial movement study inspired by 13th- to 15th-century Gothic illuminated manuscripts, rubrication, and scholarly marginalia. Uses the fictional institution Alden Abbey Scriptorium & Codex Archive (AASC · MS. 1348) with zero copyrighted manuscript scans, museum trademarks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Gothic Inscribed Uncial & Historiated Initial Display",
+        "implementation": "\"Cinzel\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Conveys monumental cathedral stonework and classical lapidary proportions for historiated drop-caps, rubric titles, and chapter incipits while keeping CJK headings upright and balanced."
+      },
+      {
+        "reference": "Rubricated Codex Body & Marginalia Gloss Serif",
+        "implementation": "\"Cormorant Garamond\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Pairs high-contrast Renaissance/medieval book-hand elegance and expressive scholarly italics for Latin incipits and marginal glosses with classical Song/Ming CJK serif fallbacks."
+      },
+      {
+        "reference": "Modern Curatorial UI & Archival Notes Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Maintains crisp legibility for filter bars, conservation metadata, form validation, and bilingual archive tables down to 390px viewports."
+      },
+      {
+        "reference": "Folio Shelfmark & Quire Collation Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns manuscript shelfmarks (AASC MS. 1348), folio recto/verso indices (FOL. 14r), pigment ratios, and quire collations into exact tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "British Library — Digitised Manuscripts and Archives",
+      "url": "https://www.bl.uk/subjects/digitised-manuscripts-and-archives",
+      "kind": "historical-archive",
+      "note": "Primary research portal for medieval illuminated manuscripts including the Luttrell Psalter, Sherborne Missal, and gothic rubricated codices."
+    },
+    {
+      "label": "Digital Bodleian — Oxford Medieval & Illuminated Manuscripts",
+      "url": "https://digital.bodleian.ox.ac.uk/",
+      "kind": "historical-archive",
+      "note": "University of Oxford Bodleian Libraries digitized codices showcasing lapis ultramarine miniatures, gold-leaf fillets, and two-column glossed pages."
+    },
+    {
+      "label": "Digital Bodleian — Manuscript & Rare Book Collections",
+      "url": "https://digital.bodleian.ox.ac.uk/collections/",
+      "kind": "historical-archive",
+      "note": "Curated codicological collections spanning Western medieval manuscripts, psalters, chronicles, and scholarly marginalia apparatus."
+    },
+    {
+      "label": "Illuminated Manuscript — Codicology, Pigments & Border Illumination",
+      "url": "https://en.wikipedia.org/wiki/Illuminated_manuscript",
+      "kind": "historical-archive",
+      "note": "Historical overview of vellum preparation, lapis lazuli ultramarine, cinnabar vermilion, gold leaf burnishing, and historiated initials."
+    },
+    {
+      "label": "Rubrication — Vermilion Initials & Scriptorium Structural Hierarchy",
+      "url": "https://en.wikipedia.org/wiki/Rubrication",
+      "kind": "historical-archive",
+      "note": "Medieval scribal convention using red-lead and vermilion rubric ink to mark incipits, pilcrows, chapter breaks, and scholarly cross-references."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "奥尔登修道院泥金抄本大展",
+        "en": "Alden Abbey Illuminated Folio"
+      },
+      "summary": {
+        "zh": "陈年羊皮纸泥金首屏、历史纹饰首字下沉、三幅纯 SVG 哥特微缩彩绘切换（大教堂玫瑰窗 / 抄经室讲台 / 天体星盘）、朱砂批语与泥金抄本准则。",
+        "en": "Aged parchment illuminated folio hero, historiated drop-caps, interactive 3-plate Gothic miniature switcher (Cathedral Rose Window / Scriptorium Lectern / Celestial Astrolabe), vermilion rubrication, and codex craft tenets."
+      },
+      "role": "core",
+      "archetype": "illuminated-folio-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "抄经室馆藏编目与颜料台账",
+        "en": "Scriptorium Catalogue & Quire Ledger"
+      },
+      "summary": {
+        "zh": "按抄本门类与颜料状态筛选的羊皮纸卷宗索引、可横滑书帖编目表（AASC MS. 1348-* 卷号/抄经人/金箔成色/修护状态）、空检索复位与单页对勘检视器。",
+        "en": "Filterable scriptorium codex catalog by manuscript class and pigment state, responsive overflow-x-auto collation ledger, empty-state recovery, and folio inspector drawer."
+      },
+      "role": "core",
+      "archetype": "scriptorium-codex-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "朱批泥金抄本与学者边注对读台",
+        "en": "Rubricated Folio & Marginalia Reader"
+      },
+      "summary": {
+        "zh": "左右两栏泥金正文与编号学者边注（¶ 1–¶ 4）联动高亮、可切换历史纹饰首字与六幅哥特边饰微缩图、朱砂裁切标线开关及手抄本批注撰录。",
+        "en": "Two-column illuminated codex reader linking historiated drop-caps and rubricated paragraphs to numbered marginalia glosses (¶ 1–¶ 4), switchable Gothic border plates, red-lead ruling toggle, and live gloss annotation."
+      },
+      "role": "signature",
+      "archetype": "rubricated-marginalia-reader"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "典藏室准入印契与抄本阅览设定",
+        "en": "Treasury Charter & Scriptorium Settings"
+      },
+      "summary": {
+        "zh": "AASC-1348 学者典藏印契号实时校验（印契编号、学术邮箱与密库口令报错及一键示例填充），配羊皮纸朱砂格线、鎏金边饰密度与烛光暗夜模式偏好。",
+        "en": "AASC-1348 treasury reader charter verification with live seal validation & demo fill, paired with red-lead ruling grid, gold fillet ornament density, marginalia display, and candlelight scriptorium preferences."
+      },
+      "role": "core",
+      "archetype": "scriptorium-charter-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "泥金抄本原语实验室",
+        "en": "Illuminated Codex Primitives Lab"
+      },
+      "summary": {
+        "zh": "陈年羊皮纸与烛光黑曜色阶、青金石群青/朱砂/鎏金赭石/修道院铜绿语义令牌、历史纹饰首字下沉、学者边注卡、七态控件、1.45px 鹅毛笔图标与缓展动效。",
+        "en": "Aged parchment & candlelight obsidian surface ladder, lapis/vermilion/ochre-gold/verdigris semantic tokens, historiated drop-caps, marginalia gloss cards, 7-state controls, 1.45px quill icons, and vellum motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

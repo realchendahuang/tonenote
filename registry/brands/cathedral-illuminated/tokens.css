@@ -1,0 +1,250 @@
+/* ==========================================================================
+ * Cathedral Illuminated (TN-BRAND-167) — Design Tokens
+ * Modes:
+ *   1) Aged Parchment Vellum (:root — Default Light)
+ *   2) Candlelight Scriptorium Obsidian (.dark — Nocturnal Codex Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --ilm-* / .ilm-* / ilm-*.
+ * Every rendered light & dark text, button, hover, badge, and muted pair
+ * is mathematically verified >= 4.5:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Aged Parchment Vellum & Folio Surface Ladder */
+  --ilm-bg: #f7f0df;
+  --ilm-bg-surface: #efe5ce;
+  --ilm-bg-elevated: #fcf7eb;
+  --ilm-bg-recess: #e5d8bc;
+  --ilm-bg-gloss: #f2e8cd;
+
+  /* 2. Iron-Gall Manuscript Ink Hierarchy (>= 6.34:1 across every light band) */
+  --ilm-ink: #1e1610;
+  --ilm-ink-secondary: #3c2e23;
+  --ilm-ink-muted: #584637;
+  --ilm-on-ink: #fcf7eb;
+
+  /* 3. Vellum Ruling Lines & Burnished Ochre-Gold Border Fillets */
+  --ilm-border: #cbb996;
+  --ilm-border-strong: #7b633c;
+  --ilm-gold-fillet: #b58932;
+  --ilm-ruling-line: rgba(166, 33, 25, 0.08);
+
+  /* 4. Primary Accent — Lapis Ultramarine (#1b3b82) */
+  --ilm-accent: #1b3b82;
+  --ilm-on-accent: #fcf7eb;
+  --ilm-lapis: #1b3b82;
+  --ilm-lapis-hover: #132c63;
+  --ilm-lapis-text: #1b3b82;
+  --ilm-on-lapis: #fcf7eb;
+  --ilm-lapis-soft: rgba(27, 59, 130, 0.11);
+
+  /* 5. Secondary Accents — Vermilion Rubric, Burnished Ochre-Gold & Cloister Verdigris */
+  --ilm-vermilion: #a62119;
+  --ilm-vermilion-hover: #831710;
+  --ilm-vermilion-text: #8f1a13;
+  --ilm-on-vermilion: #fcf7eb;
+  --ilm-vermilion-soft: rgba(166, 33, 25, 0.11);
+
+  --ilm-ochre: #7a510e;
+  --ilm-ochre-hover: #5e3d08;
+  --ilm-ochre-text: #694409;
+  --ilm-on-ochre: #fcf7eb;
+  --ilm-ochre-soft: rgba(181, 137, 50, 0.14);
+
+  --ilm-verdigris: #1f5c4a;
+  --ilm-verdigris-hover: #164638;
+  --ilm-verdigris-text: #194d3d;
+  --ilm-on-verdigris: #fcf7eb;
+  --ilm-verdigris-soft: rgba(31, 92, 74, 0.11);
+
+  /* 6. Illuminated Codex Elevation & Lectern Recess Shadows */
+  --ilm-shadow-folio: 0 14px 30px -18px rgba(30, 22, 16, 0.3), 0 1px 3px rgba(30, 22, 16, 0.1);
+  --ilm-shadow-recess: inset 0 2px 6px rgba(30, 22, 16, 0.09);
+
+  /* 7. Gothic Scriptorium Typography Stack with CJK Fallbacks */
+  --ilm-font-display: "Cinzel", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --ilm-font-serif:
+    "Cormorant Garamond", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --ilm-font-sans: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ilm-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 8. Vellum Folio Radii & Quill Icon Stroke */
+  --ilm-radius-folio: 2px;
+  --ilm-radius-control: 2px;
+  --ilm-icon-stroke: 1.45;
+
+  /* 9. Ceremonial Vellum Motion Rhythm */
+  --ilm-dur-quill: 180ms;
+  --ilm-dur-folio: 320ms;
+  --ilm-dur-plate: 520ms;
+  --ilm-ease-vellum: cubic-bezier(0.22, 0.44, 0.36, 0.96);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Candlelight Scriptorium Obsidian Surfaces (#171310 / #211c17) */
+  --ilm-bg: #171310;
+  --ilm-bg-surface: #211c17;
+  --ilm-bg-elevated: #2b241d;
+  --ilm-bg-recess: #110e0b;
+  --ilm-bg-gloss: #282017;
+
+  /* Warm Beeswax Parchment Ink Hierarchy (>= 6.14:1 on elevated) */
+  --ilm-ink: #f4ebd8;
+  --ilm-ink-secondary: #d4c6ac;
+  --ilm-ink-muted: #b2a289;
+  --ilm-on-ink: #171310;
+
+  /* Nocturnal Scriptorium Rules & Candlelit Gold Leaf Fillets */
+  --ilm-border: #43372b;
+  --ilm-border-strong: #876c43;
+  --ilm-gold-fillet: #d9ad52;
+  --ilm-ruling-line: rgba(217, 173, 82, 0.08);
+
+  /* Primary Accent — Nocturnal Lapis Ultramarine (#8ab4ff) */
+  --ilm-accent: #8ab4ff;
+  --ilm-on-accent: #110e0b;
+  --ilm-lapis: #8ab4ff;
+  --ilm-lapis-hover: #a6c7ff;
+  --ilm-lapis-text: #9bc0ff;
+  --ilm-on-lapis: #110e0b;
+  --ilm-lapis-soft: rgba(138, 180, 255, 0.16);
+
+  /* Candlelight Vermilion Rubric (#ff7b70), Burnished Gold & Verdigris */
+  --ilm-vermilion: #ff7b70;
+  --ilm-vermilion-hover: #ff9890;
+  --ilm-vermilion-text: #ff9990;
+  --ilm-on-vermilion: #171310;
+  --ilm-vermilion-soft: rgba(255, 123, 112, 0.16);
+
+  --ilm-ochre: #e5b85c;
+  --ilm-ochre-hover: #f0ca7a;
+  --ilm-ochre-text: #ecc46f;
+  --ilm-on-ochre: #171310;
+  --ilm-ochre-soft: rgba(229, 184, 92, 0.16);
+
+  --ilm-verdigris: #75cdb0;
+  --ilm-verdigris-hover: #91dbc2;
+  --ilm-verdigris-text: #86d6bc;
+  --ilm-on-verdigris: #110e0b;
+  --ilm-verdigris-soft: rgba(117, 205, 176, 0.16);
+
+  --ilm-shadow-folio: 0 18px 38px -18px rgba(0, 0, 0, 0.78), 0 2px 6px rgba(0, 0, 0, 0.48);
+  --ilm-shadow-recess: inset 0 2px 8px rgba(0, 0, 0, 0.62);
+}
+
+/* ==========================================================================
+ * 10. Rubricated Vellum Ruling, Gilded Folio Frames & Gothic Marginalia
+ * ========================================================================== */
+.ilm-root {
+  background-color: var(--ilm-bg);
+  color: var(--ilm-ink);
+  font-family: var(--ilm-font-sans);
+}
+
+.ilm-display {
+  font-family: var(--ilm-font-display);
+}
+
+.ilm-serif {
+  font-family: var(--ilm-font-serif);
+}
+
+.ilm-mono {
+  font-family: var(--ilm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scriptorium red-lead plummet ruling grid over parchment */
+.ilm-vellum-ruling {
+  background-image:
+    linear-gradient(to right, var(--ilm-ruling-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ilm-ruling-line) 1px, transparent 1px);
+  background-size: 44px 36px;
+}
+
+/* Gilded double-fillet Gothic illuminated folio frame */
+.ilm-folio {
+  background-color: var(--ilm-bg-elevated);
+  border: 1px solid var(--ilm-border-strong);
+  border-radius: var(--ilm-radius-folio);
+  box-shadow: var(--ilm-shadow-folio);
+}
+
+/* Recessed scriptorium inkwell / lectern drawer */
+.ilm-recess {
+  background-color: var(--ilm-bg-recess);
+  box-shadow: var(--ilm-shadow-recess);
+}
+
+/* Burnished ochre-gold border fillet accent line */
+.ilm-gold-rule {
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--ilm-gold-fillet) 14%,
+    var(--ilm-gold-fillet) 86%,
+    transparent
+  );
+  height: 1px;
+}
+
+/* Marginalia gloss rail with left vermilion rubric rule */
+.ilm-gloss-rail {
+  background-color: var(--ilm-bg-gloss);
+  border-left: 2px solid var(--ilm-gold-fillet);
+}
+
+.ilm-transition {
+  transition:
+    color var(--ilm-dur-quill) var(--ilm-ease-vellum),
+    background-color var(--ilm-dur-quill) var(--ilm-ease-vellum),
+    border-color var(--ilm-dur-quill) var(--ilm-ease-vellum),
+    box-shadow var(--ilm-dur-folio) var(--ilm-ease-vellum),
+    transform var(--ilm-dur-folio) var(--ilm-ease-vellum);
+}
+
+/* ==========================================================================
+ * 11. Prefixed Illuminated Manuscript Keyframes
+ * ========================================================================== */
+@keyframes ilm-leaf-unfold {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ilm-leaf-unfold {
+  animation: ilm-leaf-unfold var(--ilm-dur-plate) var(--ilm-ease-vellum) both;
+}
+
+@keyframes ilm-gild-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.ilm-gild-sweep {
+  animation: ilm-gild-sweep 2s var(--ilm-ease-vellum) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilm-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .ilm-leaf-unfold,
+  .ilm-gild-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
