@@ -214,10 +214,10 @@ export function VsnOrnamentBar({
               type="button"
               onClick={() => onSelect(item.id)}
               aria-pressed={isActive}
-              className={`vsn-gaze-focus inline-flex items-center gap-2 rounded-[var(--vsn-radius-pill)] px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vsn-accent)] ${
+              className={`inline-flex items-center gap-2 rounded-[var(--vsn-radius-pill)] px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vsn-accent)] ${
                 isActive
-                  ? "bg-[var(--vsn-neutral-fill)] text-[var(--vsn-on-neutral)] shadow-sm"
-                  : "text-[var(--vsn-ink-sub)] hover:bg-[var(--vsn-glass-elevated)] hover:text-[var(--vsn-ink)]"
+                  ? "vsn-transition bg-[var(--vsn-neutral-fill)] text-[var(--vsn-on-neutral)] shadow-sm hover:opacity-92"
+                  : "vsn-gaze-focus text-[var(--vsn-ink-sub)] hover:bg-[var(--vsn-glass-elevated)] hover:text-[var(--vsn-ink)]"
               }`}
             >
               <VsnIcon icon={item.icon} size="sm" />

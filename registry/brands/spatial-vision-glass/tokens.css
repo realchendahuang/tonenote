@@ -238,6 +238,7 @@
 
 .vsn-gaze-focus {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   transition:
     transform var(--vsn-dur-gaze) var(--vsn-ease-spatial),
@@ -250,6 +251,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   background-image: var(--vsn-gaze-glow);
   opacity: 0;
   pointer-events: none;

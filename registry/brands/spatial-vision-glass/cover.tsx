@@ -53,13 +53,13 @@ export default function Cover({
             aria-hidden="true"
             style={{
               background:
-                "radial-gradient(ellipse 80% 48% at 24% 0%, rgba(255, 255, 255, 0.22), transparent 70%)",
+                "radial-gradient(ellipse 80% 48% at 24% 0%, rgba(255, 255, 255, 0.14), transparent 70%)",
             }}
             className="pointer-events-none absolute inset-0"
           />
 
           <div className="relative flex items-center justify-between">
-            <span className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[8.5px] tracking-[0.1em] text-[#d0d8e2]">
+            <span className="rounded-full border border-white/22 bg-[#161c24]/80 px-2 py-0.5 font-mono text-[8.5px] tracking-[0.1em] text-[#e6edf5]">
               Z1 · SPACE
             </span>
             <span className="h-2 w-2 rounded-full bg-[#5ee2b4] shadow-[0_0_8px_rgba(94,226,180,0.75)]" />
@@ -71,14 +71,14 @@ export default function Cover({
           >
             Spatial Vision
           </div>
-          <div className="relative mt-0.5 text-[10px] text-[#aeb9c9]">
+          <div className="relative mt-0.5 text-[10px] text-[#c5d0df]">
             1px Specular Rim · Gaze Glow
           </div>
 
           {/* Z2 Nested Optical Platter */}
           <div
             style={{
-              backgroundColor: "rgba(62, 74, 92, 0.54)",
+              backgroundColor: "rgba(50, 60, 74, 0.62)",
               border: "1px solid rgba(255, 255, 255, 0.16)",
               borderTopColor: "rgba(255, 255, 255, 0.38)",
               borderRadius: "14px",
@@ -86,7 +86,7 @@ export default function Cover({
             className="relative mt-3 flex items-center justify-between px-3 py-2"
           >
             <div>
-              <div className="font-mono text-[8.5px] tracking-[0.08em] text-[#aeb9c9]">
+              <div className="font-mono text-[8.5px] tracking-[0.08em] text-[#c5d0df]">
                 DEPTH PLANE
               </div>
               <div className="font-mono text-[11px] font-semibold text-[#f5f7fa]">1.85 m</div>
