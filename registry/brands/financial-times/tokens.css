@@ -1,0 +1,239 @@
+/* ==========================================================================
+ * Financial Times Origami (TN-BRAND-061) — Broadsheet Editorial Design Tokens
+ * Inspired by Financial Times Origami (github.com/Financial-Times/origami):
+ * - Light (:root): Iconic #fff1e5 salmon paper, #f2dfce wheat tint, #e6d9ce rules,
+ *   #0d7680 FT Oxford Teal, #990f3d Claret kickers, #33302e broadsheet charcoal ink
+ * - Dark (.dark): Late-Edition Slate #1a1d21 / #24282e with warm #fff1e5 highlights
+ * - Geometry: Uncompromising 0px sharp broadsheet corners
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Broadsheet Newsprint Paper Surfaces */
+  --fto-bg: #fff1e5;
+  --fto-bg-paper: #fff1e5;
+  --fto-bg-tint: #f2dfce;
+  --fto-bg-card: #fff7f0;
+  --fto-bg-white: #ffffff;
+  --fto-bg-slate: #262a33;
+  --fto-bg-hover: rgba(51, 48, 46, 0.06);
+
+  /* 2. Broadsheet Charcoal Ink Hierarchy */
+  --fto-ink: #33302e;
+  --fto-ink-strong: #1a1817;
+  --fto-ink-secondary: #4d4845;
+  --fto-ink-muted: #66605c;
+  --fto-ink-on-slate: #fff1e5;
+  --fto-ink-on-slate-muted: #d4c7bc;
+
+  /* 3. Signature Origami Accents: FT Oxford Teal & Claret */
+  --fto-teal: #0d7680;
+  --fto-teal-hover: #0a5c66;
+  --fto-teal-soft: rgba(13, 118, 128, 0.12);
+  --fto-ink-on-teal: #ffffff;
+
+  --fto-claret: #990f3d;
+  --fto-claret-hover: #7a0c31;
+  --fto-claret-soft: rgba(153, 15, 61, 0.1);
+  --fto-ink-on-claret: #ffffff;
+
+  --fto-oxford: #0f5499;
+
+  /* 4. Financial Sentiment & Validation Semantics (WCAG AA >= 4.5:1) */
+  --fto-jade: #006f51;
+  --fto-jade-soft: rgba(0, 111, 81, 0.11);
+
+  --fto-crimson: #b31b2c;
+  --fto-crimson-soft: rgba(179, 27, 44, 0.1);
+
+  --fto-mandarin: #9c4c00;
+  --fto-mandarin-soft: rgba(156, 76, 0, 0.12);
+
+  /* 5. Structural Broadsheet Column Rules & Focus */
+  --fto-border: #e6d9ce;
+  --fto-border-strong: #ccc1b7;
+  --fto-border-ink: #33302e;
+  --fto-border-focus: #0d7680;
+  --fto-border-danger: #b31b2c;
+
+  /* 6. Editorial Typography Stacks */
+  --fto-font-serif: "Playfair Display", "Newsreader", "PingFang SC", "Noto Sans SC", Georgia, serif;
+  --fto-font-body-serif: "Newsreader", "PingFang SC", "Noto Sans SC", Georgia, serif;
+  --fto-font-sans: "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --fto-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Strict 0px Broadsheet Geometry & Press Focus Rings */
+  --fto-radius-none: 0px;
+  --fto-radius-hairline: 1px;
+
+  --fto-shadow-focus: 0 0 0 2px #fff1e5, 0 0 0 4px #0d7680;
+  --fto-shadow-danger: 0 0 0 2px #fff1e5, 0 0 0 4px #b31b2c;
+
+  /* 8. Measured Press-Room Motion Tokens */
+  --fto-dur-press: 100ms;
+  --fto-dur-tab: 160ms;
+  --fto-dur-ticker: 260ms;
+  --fto-ease-press: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Late-Edition Slate Surfaces Retaining Warm Paper Highlights */
+  --fto-bg: #1a1d21;
+  --fto-bg-paper: #1a1d21;
+  --fto-bg-tint: #24282e;
+  --fto-bg-card: #20242a;
+  --fto-bg-white: #14171a;
+  --fto-bg-slate: #111417;
+  --fto-bg-hover: rgba(255, 241, 229, 0.08);
+
+  /* Warm Paper-Tinted Dark-Mode Ink */
+  --fto-ink: #f3e6da;
+  --fto-ink-strong: #fff1e5;
+  --fto-ink-secondary: #d4c7bc;
+  --fto-ink-muted: #a89d94;
+  --fto-ink-on-slate: #fff1e5;
+  --fto-ink-on-slate-muted: #b8aea6;
+
+  /* Calibrated Dark-Mode FT Teal & Claret */
+  --fto-teal: #45b8c2;
+  --fto-teal-hover: #66ccd5;
+  --fto-teal-soft: rgba(69, 184, 194, 0.16);
+  --fto-ink-on-teal: #0c2024;
+
+  --fto-claret: #f26b91;
+  --fto-claret-hover: #ff8aa9;
+  --fto-claret-soft: rgba(242, 107, 145, 0.16);
+  --fto-ink-on-claret: #240610;
+
+  --fto-oxford: #6eb3ff;
+
+  /* Dark-Mode Market & Validation Semantics */
+  --fto-jade: #4dd6a4;
+  --fto-jade-soft: rgba(77, 214, 164, 0.15);
+
+  --fto-crimson: #ff7a85;
+  --fto-crimson-soft: rgba(255, 122, 133, 0.16);
+
+  --fto-mandarin: #f5b864;
+  --fto-mandarin-soft: rgba(245, 184, 100, 0.15);
+
+  /* Dark Broadsheet Hairline Rules */
+  --fto-border: #323740;
+  --fto-border-strong: #474e5a;
+  --fto-border-ink: #fff1e5;
+  --fto-border-focus: #45b8c2;
+  --fto-border-danger: #ff7a85;
+
+  --fto-shadow-focus: 0 0 0 2px #1a1d21, 0 0 0 4px #45b8c2;
+  --fto-shadow-danger: 0 0 0 2px #1a1d21, 0 0 0 4px #ff7a85;
+}
+
+/* ==========================================================================
+ * 9. Broadsheet Typography, Hairline Rules & Motion Utilities
+ * ========================================================================== */
+.fto-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fto-double-rule {
+  border-top: 2px solid var(--fto-border-ink);
+  border-bottom: 1px solid var(--fto-border-strong);
+}
+
+.fto-press-motion {
+  transition:
+    background-color var(--fto-dur-press) var(--fto-ease-press),
+    color var(--fto-dur-press) var(--fto-ease-press),
+    border-color var(--fto-dur-tab) var(--fto-ease-press),
+    box-shadow var(--fto-dur-press) var(--fto-ease-press);
+}
+
+.fto-input-ring {
+  transition:
+    border-color var(--fto-dur-tab) var(--fto-ease-press),
+    box-shadow var(--fto-dur-tab) var(--fto-ease-press);
+}
+
+.fto-input-ring:focus,
+.fto-input-ring:focus-visible {
+  border-color: var(--fto-border-focus);
+  box-shadow: var(--fto-shadow-focus);
+}
+
+.fto-input-error {
+  border-color: var(--fto-border-danger) !important;
+  box-shadow: var(--fto-shadow-danger);
+}
+
+@keyframes fto-ticker-flash {
+  0% {
+    background-color: var(--fto-teal-soft);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.fto-ticker-flash {
+  animation: fto-ticker-flash var(--fto-dur-ticker) var(--fto-ease-press) both;
+}
+
+@keyframes fto-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.fto-live-dot {
+  animation: fto-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes fto-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fto-spinner {
+  animation: fto-spin 0.72s linear infinite;
+}
+
+@keyframes fto-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.fto-skeleton {
+  background-color: var(--fto-bg-tint);
+  animation: fto-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fto-press-motion,
+  .fto-input-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .fto-ticker-flash,
+  .fto-live-dot,
+  .fto-spinner,
+  .fto-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "id": "TN-BRAND-061",
+  "slug": "financial-times",
+  "kind": "brand",
+  "category": "media-publishing",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Financial Times Origami",
+    "en": "Financial Times Origami"
+  },
+  "tagline": {
+    "zh": "经典三文鱼粉新闻纸、牛津青绿与酒红栏标、0px 锐利大报分栏与实时债汇行情带。",
+    "en": "Iconic salmon-pink broadsheet paper, FT Oxford teal & claret kickers, 0px editorial rules, and live bond & FX tickers."
+  },
+  "shortTag": {
+    "zh": "三文鱼报纸",
+    "en": "FT Broadsheet"
+  },
+  "tags": ["media", "newspaper", "finance", "editorial", "origami", "broadsheet", "salmon"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "不可混淆的三文鱼粉新闻纸基底 (#fff1e5) 与暖麦色分栏底 (#f2dfce)，辅以 #e6d9ce 精细分栏线与 #33302e 暖炭黑墨字；暗色模式切换至晚报石板灰 (#1a1d21 / #24282e) 并保留三文鱼暖纸高亮标题",
+      "标志性牛津青绿 (#0d7680) 主按钮与正文中链接、酒红 (#990f3d) 专栏栏标与评论角标，全站坚持 0px 锐利大报几何切角，杜绝一切 SaaS 胶囊圆角与浮夸阴影",
+      "权威大报排印阶梯：Playfair Display / Newsreader 衬线头版大标题配 Inter 无衬线导语与 IBM Plex Mono 等宽债汇/股指行情数字（tabular-nums）",
+      "核心金融新闻工作流：多栏头版与实时债汇行情带、可筛选金融研究简报与自选观察台（含空状态恢复）、交互式深度市场分析文章与实时国债收益率曲线、以及分级数字订阅与晚报简报偏好设置"
+    ],
+    "en": [
+      "Unmistakable FT salmon-pink newsprint paper (#fff1e5) layered with warm wheat tint (#f2dfce), #e6d9ce hairline column rules, and #33302e charcoal ink; Dark Mode shifts to late-edition slate (#1a1d21 / #24282e) retaining warm paper highlights",
+      "Signature FT Oxford Teal (#0d7680) primary CTAs & editorial links paired with Claret (#990f3d) section kickers and Opinion tags inside uncompromising 0px sharp broadsheet geometry",
+      "Authoritative broadsheet typography ladder: Playfair Display & Newsreader editorial display serifs, crisp Inter UI copy (modern CJK sans parity), and IBM Plex Mono tabular bond & FX tickers",
+      "Flagship financial journalism workflows: multi-column frontpage with live bond/FX ribbon, filterable Markets Briefing Desk with empty-state recovery, interactive Sovereign Yield & Analysis reader, and tiered digital subscription settings"
+    ]
+  },
+  "swatches": [
+    { "label": "FT Salmon Paper", "hex": "#fff1e5" },
+    { "label": "Warm Wheat Tint", "hex": "#f2dfce" },
+    { "label": "FT Oxford Teal", "hex": "#0d7680" },
+    { "label": "Claret Kicker", "hex": "#990f3d" },
+    { "label": "Broadsheet Ink", "hex": "#33302e" },
+    { "label": "Late-Edition Slate", "hex": "#1a1d21" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (restrained 1.65px editorial hairline strokes honoring printed broadsheet economy)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "crisp hairline terminals aligned to 0px print rules and tabular market strips",
+    "sizeScale": "13px (xs kicker & ticker arrow · 1.8px) / 15px (sm button & toolbar · 1.65px) / 18px (md masthead & desk nav · 1.65px) / 20px (lg dossier & alert · 1.5px)",
+    "activeTreatment": "Active editorial markers switch cleanly to FT Teal (#0d7680 light / #45b8c2 dark) or Claret (#990f3d light / #f26b91 dark) with bottom 2px rules rather than glowing pills",
+    "spotIllustration": "Clean-room geometric Meridian Ledger masthead monogram (MeridianLedgerMark) and crisp SVG sovereign yield / FX sparkline plates — zero Financial Times trademarks or logos",
+    "rationale": "Financial broadsheets prioritize scannable typographic hierarchy and data integrity over decorative icon clutter. Sparse 1.65px strokes reinforce bookmark, audio-edition, and live-market actions cleanly."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "印务版面沉稳利落 · 行情数字克制刷新 · 零浮躁弹性动画",
+      "en": "Measured press-room restraint, calm tabular market ticks, zero bouncy SaaS springs"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--fto-ease-press · crisp broadsheet state transition)",
+    "springPhysics": "Intentionally flat and deterministic — 100ms button press darkening, 160ms section rule glide, and 260ms market ticker highlight flash with zero elastic overshoot",
+    "durationScale": "100ms button detent · 160ms section tab rule · 260ms live market tick flash · 1500ms skeleton pulse",
+    "restraintRule": "Keep serif headlines, multi-column stories, and yield-curve tables strictly stationary during reading; confine animation to subtle ticker deltas, loading indicators, and rule underlines."
+  },
+  "attribution": {
+    "inspiredBy": "Financial Times Origami Design System (github.com/Financial-Times/origami & origami.ft.com)",
+    "referenceUrls": [
+      "https://github.com/Financial-Times/origami",
+      "https://origami.ft.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the Financial Times Origami Design System (#fff1e5 salmon paper, #f2dfce wheat tint, #e6d9ce hairline rules, #0d7680 teal, #990f3d claret, 0px sharp broadsheet rules, and late-edition dark slate #1a1d21 / #24282e). Uses fictional clean-room publication The Meridian Ledger (子午财经报) and open-source web fonts (Playfair Display, Newsreader, Inter, IBM Plex Mono, Noto Sans SC) with zero Financial Times logos or proprietary Financier / Metric font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Financier Display & Financier Text (Proprietary FT Serif)",
+        "implementation": "\"Playfair Display\", \"Newsreader\", \"PingFang SC\", \"Noto Sans SC\", Georgia, serif",
+        "rationale": "Captures the sharp high-contrast editorial authority of classic London financial broadsheets in Latin headlines and long-form prose while rendering CJK crisply without legacy Songti."
+      },
+      {
+        "reference": "MetricWeb (Proprietary FT UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean neutral legibility for section kickers, navigation bars, subscription controls, and bilingual UI metadata."
+      },
+      {
+        "reference": "Market Tape & Bond Yield Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Guarantees rock-steady tabular alignment for sovereign bond yields, basis-point spreads, FX spot rates, and dispatch timestamps."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "broadsheet-frontpage",
+      "title": {
+        "zh": "财经头版",
+        "en": "Broadsheet Frontpage"
+      },
+      "summary": {
+        "zh": "三文鱼粉大报头版、实时债汇行情带、三栏主次要闻与酒红深度评论栏目。",
+        "en": "Salmon-paper broadsheet frontpage, live bond & FX ribbon, multi-column lead stories, and claret Opinion column."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "markets-briefing-desk",
+      "title": {
+        "zh": "研报与市场观察台",
+        "en": "Markets Briefing Desk"
+      },
+      "summary": {
+        "zh": "可按板块与地域筛选的深度研报档案、自选保存清单、行情速览及空状态一键恢复。",
+        "en": "Filterable macro & sector briefing desk, saved reading portfolio, live watchlist strip, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "sovereign-yield-reader",
+      "title": {
+        "zh": "深度报道与收益率曲线",
+        "en": "Long-Form & Yield Lab"
+      },
+      "summary": {
+        "zh": "大报深度长文阅读器、可切换周期的交互式主权债收益率对比图及编辑部注释边栏。",
+        "en": "Editorial long-form feature reader with interactive multi-tenor sovereign yield curve comparator and desk annotations."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "subscriber-pass-settings",
+      "title": {
+        "zh": "订阅通行证与晚报设置",
+        "en": "Subscriber Pass & Alerts"
+      },
+      "summary": {
+        "zh": "标准版/机构版订阅切换、实时邮箱与机构域名校验表单及定制早晚报推送开关。",
+        "en": "Standard vs. Institutional subscription switcher, live validated subscriber sign-in form, and briefing delivery switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "三文鱼粉纸阶对比验证、0px 牛津青绿/酒红按钮矩阵、加载与表单校验边界态及行情刷新动效。",
+        "en": "Salmon-paper surface calibration, 0px Teal & Claret buttons, loading & error boundaries, and market tick motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
