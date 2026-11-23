@@ -13,6 +13,7 @@ import {
   VaporButton,
   VaporChromeCard,
   VaporIcon,
+  VaporInput,
   VaporMark,
   VaporSegmented,
   VaporSwitch,
@@ -22,6 +23,8 @@ import {
 type AuthLocale = "zh" | "en";
 type MemberTier = "vip" | "producer" | "driver";
 type ScanlineDensity = "off" | "subtle" | "retro";
+
+const HANDLE_RE = /^[A-Za-z0-9_-]{3,24}$/;
 
 export default function VaporwaveClubPassExample({
   locale = "zh",
@@ -33,8 +36,10 @@ export default function VaporwaveClubPassExample({
   // Neon Club Pass Auth State
   const [handle, setHandle] = React.useState("MIAMI_SYNTH_87");
   const [passkey, setPasskey] = React.useState("OUTRUN-1987");
+  const [handleError, setHandleError] = React.useState<string | null>(null);
+  const [passkeyError, setPasskeyError] = React.useState<string | null>(null);
   const [tier, setTier] = React.useState<MemberTier>("vip");
-  const [authStatus, setAuthStatus] = React.useState<"idle" | "verified" | "error">("verified");
+  const [authStatus, setAuthStatus] = React.useState<"idle" | "loading" | "verified" | "error">("verified");
 
   // VHS / CRT Console Settings State
   const [scanDensity, setScanDensity] = React.useState<ScanlineDensity>("subtle");
@@ -46,11 +51,43 @@ export default function VaporwaveClubPassExample({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!handle.trim() || passkey.trim().length < 4) {
+    if (authStatus === "loading") return;
+
+    const cleanHandle = handle.trim();
+    const cleanPass = passkey.trim();
+    let hasErr = false;
+
+    if (!HANDLE_RE.test(cleanHandle)) {
+      setHandleError(
+        isZh
+          ? "代号需为 3-24 位字母、数字、下划线或连字符（如 MIAMI_SYNTH_87）。"
+          : "Handle must be 3-24 letters, digits, underscores, or hyphens."
+      );
+      hasErr = true;
+    } else {
+      setHandleError(null);
+    }
+
+    if (cleanPass.length < 6) {
+      setPasskeyError(
+        isZh
+          ? "通行密钥至少需要 6 位字符（如 OUTRUN-1987）。"
+          : "Club passkey must be at least 6 characters long."
+      );
+      hasErr = true;
+    } else {
+      setPasskeyError(null);
+    }
+
+    if (hasErr) {
       setAuthStatus("error");
       return;
     }
-    setAuthStatus("verified");
+
+    setAuthStatus("loading");
+    window.setTimeout(() => {
+      setAuthStatus("verified");
+    }, 380);
   };
 
   const TIER_META: Record<
@@ -79,7 +116,7 @@ export default function VaporwaveClubPassExample({
                 {isZh ? "霓虹俱乐部通行证与 VHS 视觉控制台" : "NEON CLUB PASS & VHS VISUAL CONSOLE"}
               </h1>
               <div className="vap-mono text-[11px] text-[var(--vap-ink-muted)]">
-                CHROME ACCESS TERMINAL · DUAL-POLARITY AA+ CALIBRATED
+                CHROME ACCESS TERMINAL · FM 88.4 MEMBER PORTAL
               </div>
             </div>
           </div>
@@ -143,7 +180,7 @@ export default function VaporwaveClubPassExample({
                     </div>
                   </div>
 
-                  {/* Clean-room Vector Barcode */}
+                  {/* Vector Member Barcode */}
                   <svg
                     viewBox="0 0 110 34"
                     className="h-9 w-28 shrink-0"
@@ -173,48 +210,32 @@ export default function VaporwaveClubPassExample({
                 <span>{isZh ? "签发 / 验证霓虹会员通行证" : "ISSUE / VERIFY NEON CLUB PASS"}</span>
               </h2>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="vap-handle"
-                    className="vap-mono mb-1.5 block text-[11px] font-semibold uppercase text-[var(--vap-ink-secondary)]"
-                  >
-                    {isZh ? "街机代号 (HANDLE)" : "ARCADE HANDLE"}
-                  </label>
-                  <input
-                    id="vap-handle"
-                    type="text"
-                    value={handle}
-                    onChange={(e) => setHandle(e.target.value)}
-                    style={{
-                      backgroundColor: "var(--vap-inset)",
-                      borderColor: "var(--vap-border-strong)",
-                      color: "var(--vap-ink)",
-                    }}
-                    className="vap-mono w-full rounded-[4px] border-[1.5px] px-3 py-2 text-xs outline-none focus:border-[var(--vap-cyan-border)]"
-                  />
-                </div>
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <VaporInput
+                  id="vap-handle"
+                  type="text"
+                  label={isZh ? "街机代号 (HANDLE)" : "ARCADE HANDLE"}
+                  value={handle}
+                  onChange={(e) => {
+                    setHandle(e.target.value);
+                    if (handleError) setHandleError(null);
+                  }}
+                  placeholder="MIAMI_SYNTH_87"
+                  error={handleError}
+                />
 
-                <div>
-                  <label
-                    htmlFor="vap-passkey"
-                    className="vap-mono mb-1.5 block text-[11px] font-semibold uppercase text-[var(--vap-ink-secondary)]"
-                  >
-                    {isZh ? "通行密钥 (PASSKEY)" : "CLUB PASSKEY"}
-                  </label>
-                  <input
-                    id="vap-passkey"
-                    type="password"
-                    value={passkey}
-                    onChange={(e) => setPasskey(e.target.value)}
-                    style={{
-                      backgroundColor: "var(--vap-inset)",
-                      borderColor: "var(--vap-border-strong)",
-                      color: "var(--vap-ink)",
-                    }}
-                    className="vap-mono w-full rounded-[4px] border-[1.5px] px-3 py-2 text-xs outline-none focus:border-[var(--vap-cyan-border)]"
-                  />
-                </div>
+                <VaporInput
+                  id="vap-passkey"
+                  type="password"
+                  label={isZh ? "通行密钥 (PASSKEY)" : "CLUB PASSKEY"}
+                  value={passkey}
+                  onChange={(e) => {
+                    setPasskey(e.target.value);
+                    if (passkeyError) setPasskeyError(null);
+                  }}
+                  placeholder="OUTRUN-1987"
+                  error={passkeyError}
+                />
 
                 <div className="space-y-1.5">
                   <div className="vap-mono text-[11px] font-semibold uppercase text-[var(--vap-ink-secondary)]">
@@ -233,6 +254,7 @@ export default function VaporwaveClubPassExample({
 
                 {authStatus === "error" ? (
                   <div
+                    role="alert"
                     style={{
                       backgroundColor: "var(--vap-magenta-tint)",
                       borderColor: "var(--vap-magenta-border)",
@@ -241,13 +263,14 @@ export default function VaporwaveClubPassExample({
                     className="rounded-[4px] border px-3 py-2 text-xs font-semibold"
                   >
                     {isZh
-                      ? "请输入有效的街机代号与至少 4 位通行密钥。"
-                      : "Please enter a valid club handle and a passkey of at least 4 characters."}
+                      ? "核验未通过：请修正上方标红字段后重试。"
+                      : "Verification rejected — fix the highlighted fields above and retry."}
                   </div>
                 ) : null}
 
                 {authStatus === "verified" ? (
                   <div
+                    role="status"
                     style={{
                       backgroundColor: "var(--vap-cyan-tint)",
                       borderColor: "var(--vap-cyan-border)",
@@ -265,14 +288,31 @@ export default function VaporwaveClubPassExample({
                 ) : null}
 
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <VaporButton type="submit" variant="magenta" className="flex-1">
-                    <VaporIcon icon={Shield} size="xs" />
-                    <span>{isZh ? "刷新会员通行证" : "ACTIVATE CLUB PASS"}</span>
+                  <VaporButton
+                    type="submit"
+                    variant="magenta"
+                    loading={authStatus === "loading"}
+                    className="flex-1"
+                  >
+                    {authStatus !== "loading" ? <VaporIcon icon={Shield} size="xs" /> : null}
+                    <span>
+                      {authStatus === "loading"
+                        ? isZh
+                          ? "正在核验磁带密钥…"
+                          : "VERIFYING PASS…"
+                        : isZh
+                          ? "刷新会员通行证"
+                          : "ACTIVATE CLUB PASS"}
+                    </span>
                   </VaporButton>
                   <VaporButton
                     type="button"
                     variant="chrome"
-                    onClick={() => setAuthStatus("idle")}
+                    onClick={() => {
+                      setAuthStatus("idle");
+                      setHandleError(null);
+                      setPasskeyError(null);
+                    }}
                   >
                     <span>{isZh ? "注销" : "LOCK"}</span>
                   </VaporButton>
@@ -303,7 +343,7 @@ export default function VaporwaveClubPassExample({
                       {isZh ? "CRT 扫描线强度" : "CRT Scanline Density"}
                     </div>
                     <div className="vap-mono text-[11px] text-[var(--vap-ink-muted)]">
-                      {isZh ? "保持低透明度以确保 AA 文字锐利" : "Capped opacity to preserve AA text contrast"}
+                      {isZh ? "柔化显像管扫描纹，兼顾复古质感与画面通透" : "Softens CRT scanlines while keeping deck telemetry crisp"}
                     </div>
                   </div>
                   <VaporSegmented

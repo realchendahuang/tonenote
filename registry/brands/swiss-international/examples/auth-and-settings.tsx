@@ -1,69 +1,126 @@
 import * as React from "react";
-import { ArrowRight, Check, KeyRound, Printer } from "lucide-react";
+import { ArrowRight, Calendar, Check, Globe, Ticket } from "lucide-react";
 import {
   SwissButton,
   SwissCallout,
+  SwissField,
   SwissIcon,
   SwissIndexBadge,
+  SwissLoadingBar,
   SwissMark,
   SwissRuleSwitch,
   SwissSegmentedTabs,
 } from "../primitives";
 
 type SettingsLocale = "zh" | "en";
-type DinFormat = "A4" | "A3" | "A1";
-type GridMod = "6" | "8" | "12";
-type MetricUnit = "MM" | "PT" | "PX";
+type ProgramSlot = "10:00" | "14:00" | "17:30";
+type GuideLang = "DE" | "EN" | "ZH";
+type DinGuide = "A4" | "A5" | "A1";
+type GridColumns = "6" | "8" | "12";
 
-export default function SwissColophonSettingsExample({
+const PROGRAM_PASSES = [
+  {
+    id: "main" as const,
+    code: "HALL A · 01",
+    zh: "国际主义平面双年展通票",
+    en: "Typographic Biennial Day Pass",
+    price: "CHF 22",
+  },
+  {
+    id: "lecture" as const,
+    code: "AUDITORIUM · 02",
+    zh: "通票 + 晚间网格设计专题讲座",
+    en: "Day Pass + Evening Grid Symposium",
+    price: "CHF 38",
+  },
+];
+
+export default function SwissTicketingPreferencesExample({
   locale = "zh",
 }: {
   locale?: SettingsLocale;
 }) {
   const isZh = locale === "zh";
 
-  // Colophon Auth State
-  const [archivistId, setArchivistId] = React.useState("ZH-ARCH-042");
-  const [accessKey, setAccessKey] = React.useState("GRID-1958-OBJ");
-  const [authStatus, setAuthStatus] = React.useState<"signed-out" | "signed-in" | "error">(
-    "signed-out"
-  );
+  // Exhibition Ticketing Booking State
+  const [passId, setPassId] = React.useState<"main" | "lecture">("main");
+  const [slot, setSlot] = React.useState<ProgramSlot>("14:00");
+  const [visitorName, setVisitorName] = React.useState(isZh ? "林见山" : "Lukas Weber");
+  const [visitorEmail, setVisitorEmail] = React.useState("lukas.weber@zurich-design.ch");
+  const [nameError, setNameError] = React.useState<string | null>(null);
+  const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [bookingState, setBookingState] = React.useState<"idle" | "loading" | "confirmed">("idle");
 
-  // Print-Spec Preferences State
-  const [dinFormat, setDinFormat] = React.useState<DinFormat>("A1");
-  const [gridMod, setGridMod] = React.useState<GridMod>("12");
-  const [unit, setUnit] = React.useState<MetricUnit>("MM");
-  const [exposedHairlines, setExposedHairlines] = React.useState(true);
-  const [tabularNums, setTabularNums] = React.useState(true);
-  const [highContrastInk, setHighContrastInk] = React.useState(true);
-  const [reduceMotion, setReduceMotion] = React.useState(false);
+  // Exhibition Guide, Grid & Language Preferences
+  const [guideLang, setGuideLang] = React.useState<GuideLang>(isZh ? "ZH" : "EN");
+  const [dinGuide, setDinGuide] = React.useState<DinGuide>("A5");
+  const [gridColumns, setGridColumns] = React.useState<GridColumns>("12");
+  const [showColumnRules, setShowColumnRules] = React.useState(true);
+  const [audioTranscript, setAudioTranscript] = React.useState(true);
+  const [tabularSchedules, setTabularSchedules] = React.useState(true);
+  const [reducedMotion, setReducedMotion] = React.useState(false);
 
-  const DIN_SPECS: Record<DinFormat, { mm: string; pt: string; px: string }> = {
-    A4: { mm: "210 × 297 MM", pt: "595 × 842 PT", px: "794 × 1123 PX" },
-    A3: { mm: "297 × 420 MM", pt: "842 × 1191 PT", px: "1123 × 1587 PX" },
-    A1: { mm: "594 × 841 MM", pt: "1684 × 2384 PT", px: "2245 × 3178 PX" },
+  const activePass = PROGRAM_PASSES.find((p) => p.id === passId) ?? PROGRAM_PASSES[0];
+
+  const DIN_MAP: Record<DinGuide, string> = {
+    A5: "148 × 210 MM · POCKET GUIDE",
+    A4: "210 × 297 MM · GALLERY FOLIO",
+    A1: "594 × 841 MM · FOLDED POSTER",
   };
 
-  const activeDimensions =
-    unit === "MM"
-      ? DIN_SPECS[dinFormat].mm
-      : unit === "PT"
-        ? DIN_SPECS[dinFormat].pt
-        : DIN_SPECS[dinFormat].px;
-
-  const handleAuthSubmit = (e: React.FormEvent) => {
+  const handleBookTicket = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!archivistId.trim() || accessKey.trim().length < 4) {
-      setAuthStatus("error");
+    let hasErr = false;
+
+    if (visitorName.trim().length < 2) {
+      setNameError(
+        isZh ? "请填写至少 2 个字符的参观者姓名。" : "Enter a visitor name with at least 2 characters."
+      );
+      hasErr = true;
+    } else {
+      setNameError(null);
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(visitorEmail.trim())) {
+      setEmailError(
+        isZh
+          ? "请输入有效的电子票接收邮箱（如 name@domain.ch）。"
+          : "Enter a valid email address for ticket delivery (e.g. name@domain.ch)."
+      );
+      hasErr = true;
+    } else {
+      setEmailError(null);
+    }
+
+    if (hasErr) {
+      setBookingState("idle");
       return;
     }
-    setAuthStatus("signed-in");
+
+    setBookingState("loading");
+    window.setTimeout(() => {
+      setBookingState("confirmed");
+    }, 520);
+  };
+
+  const simulateValidationError = () => {
+    setVisitorName("");
+    setVisitorEmail("bad-email");
+    setNameError(
+      isZh ? "请填写至少 2 个字符的参观者姓名。" : "Enter a visitor name with at least 2 characters."
+    );
+    setEmailError(
+      isZh
+        ? "请输入有效的电子票接收邮箱（如 name@domain.ch）。"
+        : "Enter a valid email address for ticket delivery (e.g. name@domain.ch)."
+    );
+    setBookingState("idle");
   };
 
   return (
     <div className="sws-root min-h-full w-full overflow-x-hidden">
       <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8">
-        {/* Masthead */}
+        {/* Exhibition Masthead */}
         <header
           style={{ borderColor: "var(--sws-rule)" }}
           className="mb-8 flex flex-wrap items-center justify-between gap-3 border-t-2 border-b-2 py-4"
@@ -72,24 +129,22 @@ export default function SwissColophonSettingsExample({
             <SwissMark className="h-6 w-6" />
             <div>
               <h1 className="text-base font-black uppercase tracking-[-0.02em] sm:text-lg">
-                {isZh ? "印制规格设置与版权通行认证" : "PRINT-SPEC SETTINGS & COLOPHON AUTH"}
+                {isZh ? "苏黎世双年展票务预订与导览偏好" : "KUNSTHALLE ZÜRICH · TICKETING & GUIDE PREFERENCES"}
               </h1>
               <div className="sws-mono text-[10px] uppercase text-[var(--sws-ink-muted)]">
-                ISO 216 · DIN STANDARD · ZERO-RADIUS FORM SPEC
+                LIMMATSTRASSE 270 · OCT 14 — DEC 20 · PROGRAM BOOKING
               </div>
             </div>
           </div>
           <SwissIndexBadge
             index={
-              authStatus === "signed-in"
+              bookingState === "confirmed"
                 ? isZh
-                  ? "已验证 // ARCHIVIST"
-                  : "VERIFIED // ARCHIVIST"
-                : isZh
-                  ? "未登录 // GUEST"
-                  : "LOCKED // GUEST"
+                  ? "已出票 // ZH-0412"
+                  : "ISSUED // ZH-0412"
+                : `${slot} · ${activePass.price}`
             }
-            tone={authStatus === "signed-in" ? "cobalt" : "outline"}
+            tone={bookingState === "confirmed" ? "cobalt" : "red"}
           />
         </header>
 
@@ -98,7 +153,7 @@ export default function SwissColophonSettingsExample({
           style={{ borderColor: "var(--sws-rule)" }}
           className="grid grid-cols-1 border-2 lg:grid-cols-12"
         >
-          {/* Left 5-Col: Minimalist Colophon Archivist Auth */}
+          {/* Left 5-Col: Exhibition Time-Slot Ticket Reservation */}
           <section
             style={{
               borderColor: "var(--sws-rule)",
@@ -108,281 +163,314 @@ export default function SwissColophonSettingsExample({
           >
             <div>
               <div className="mb-4 flex items-center justify-between">
-                <SwissIndexBadge index="01 AUTH" tone="red" />
-                <SwissIcon icon={KeyRound} size="sm" />
+                <SwissIndexBadge index="01 TICKETS" tone="red" />
+                <SwissIcon icon={Ticket} size="sm" />
               </div>
               <h2 className="sws-display text-2xl font-black uppercase tracking-[-0.03em]">
-                {isZh ? "档案员版权通行证" : "ARCHIVIST COLOPHON PASS"}
+                {isZh ? "分时段展演门票预订" : "TIMED EXHIBITION ENTRY"}
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-[var(--sws-ink-secondary)]">
                 {isZh
-                  ? "输入机构档案编号与印制密钥以解锁母版 DIN A1 导出与展厅调度权限。"
-                  : "Enter institutional archivist ID and press key to unlock master DIN A1 export and exhibition scheduling."}
+                  ? "选择展厅入场时段并填写接收邮箱，系统将即时生成带编号的电子入场券与导览册领取码。"
+                  : "Reserve an exhibition entry window to receive your numbered digital pass and gallery guide voucher."}
               </p>
 
-              <form onSubmit={handleAuthSubmit} className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="sws-archivist-id"
-                    className="sws-mono mb-1.5 block text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sws-ink-muted)]"
-                  >
-                    {isZh ? "档案员编号 / ARCHIVIST ID" : "ARCHIVIST ID"}
-                  </label>
-                  <input
-                    id="sws-archivist-id"
-                    type="text"
-                    value={archivistId}
-                    onChange={(e) => {
-                      setArchivistId(e.target.value);
-                      if (authStatus === "error") setAuthStatus("signed-out");
-                    }}
-                    style={{
-                      borderColor: "var(--sws-rule)",
-                      backgroundColor: "var(--sws-bg)",
-                      borderRadius: "0px",
-                    }}
-                    className="sws-mono w-full border-[1.5px] px-3 py-2.5 text-xs font-semibold text-[var(--sws-ink)] outline-none focus:border-[var(--sws-red)]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="sws-access-key"
-                    className="sws-mono mb-1.5 block text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sws-ink-muted)]"
-                  >
-                    {isZh ? "印制通行密钥 / PRESS KEY" : "PRESS ACCESS KEY"}
-                  </label>
-                  <input
-                    id="sws-access-key"
-                    type="password"
-                    value={accessKey}
-                    onChange={(e) => {
-                      setAccessKey(e.target.value);
-                      if (authStatus === "error") setAuthStatus("signed-out");
-                    }}
-                    style={{
-                      borderColor: "var(--sws-rule)",
-                      backgroundColor: "var(--sws-bg)",
-                      borderRadius: "0px",
-                    }}
-                    className="sws-mono w-full border-[1.5px] px-3 py-2.5 text-xs font-semibold text-[var(--sws-ink)] outline-none focus:border-[var(--sws-red)]"
-                  />
-                </div>
-
-                {authStatus === "error" ? (
-                  <SwissCallout
-                    code="ERR 401"
-                    title={isZh ? "密钥长度不足" : "Invalid Credentials"}
-                    accent="red"
-                  >
-                    {isZh
-                      ? "请填写完整档案编号及至少 4 位印制通行密钥。"
-                      : "Provide a valid Archivist ID and a press key of at least 4 characters."}
-                  </SwissCallout>
-                ) : null}
-
-                {authStatus === "signed-in" ? (
-                  <SwissCallout
-                    code="OK 200"
-                    title={isZh ? "通行证已核验" : "Session Verified"}
-                    accent="cobalt"
-                  >
-                    {isZh
-                      ? `已签发临时母版印制令牌：${archivistId.toUpperCase()} · 权限 LEVEL 03。`
-                      : `Issued master press token for ${archivistId.toUpperCase()} · Clearance LEVEL 03.`}
-                  </SwissCallout>
-                ) : null}
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <SwissButton type="submit" variant="signal" className="flex-1">
-                    {authStatus === "signed-in" ? (
-                      <>
-                        <SwissIcon icon={Check} size="xs" />
-                        <span>{isZh ? "已核验通行" : "AUTHENTICATED"}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{isZh ? "核验并签发" : "VERIFY & SIGN IN"}</span>
-                        <SwissIcon icon={ArrowRight} size="xs" />
-                      </>
-                    )}
-                  </SwissButton>
-                  {authStatus === "signed-in" ? (
-                    <SwissButton
-                      variant="outline"
-                      onClick={() => setAuthStatus("signed-out")}
+              {/* Pass Tier Picker */}
+              <div className="mt-5 space-y-2">
+                {PROGRAM_PASSES.map((p) => {
+                  const active = p.id === passId;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setPassId(p.id);
+                        setBookingState("idle");
+                      }}
+                      style={{
+                        borderColor: active ? "var(--sws-red)" : "var(--sws-rule)",
+                        backgroundColor: active ? "var(--sws-ink)" : "var(--sws-bg)",
+                        color: active ? "var(--sws-bg)" : "var(--sws-ink)",
+                      }}
+                      className="sws-snap flex w-full cursor-pointer items-center justify-between gap-2 border-[1.5px] px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sws-red)]"
                     >
-                      <span>{isZh ? "注销" : "SIGN OUT"}</span>
-                    </SwissButton>
-                  ) : null}
+                      <div className="min-w-0">
+                        <div className="sws-mono text-[10px] uppercase opacity-75">{p.code}</div>
+                        <div className="mt-0.5 text-xs font-bold">{isZh ? p.zh : p.en}</div>
+                      </div>
+                      <span className="sws-mono shrink-0 text-xs font-bold">{p.price}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Entry Slot Tabs */}
+              <div className="mt-4 space-y-1.5">
+                <div className="sws-mono flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sws-ink-muted)]">
+                  <SwissIcon icon={Calendar} size="xs" />
+                  <span>{isZh ? "入场时段 / ENTRY SLOT" : "ENTRY TIME SLOT"}</span>
+                </div>
+                <SwissSegmentedTabs
+                  value={slot}
+                  onChange={(v) => {
+                    setSlot(v as ProgramSlot);
+                    setBookingState("idle");
+                  }}
+                  options={[
+                    { value: "10:00", label: "10:00 AM" },
+                    { value: "14:00", label: "14:00 PM" },
+                    { value: "17:30", label: "17:30 LATE" },
+                  ]}
+                />
+              </div>
+
+              <form onSubmit={handleBookTicket} noValidate className="mt-5 space-y-4">
+                <SwissField
+                  id="sws-visitor-name"
+                  label={isZh ? "参观者姓名 / VISITOR NAME" : "VISITOR FULL NAME"}
+                  value={visitorName}
+                  error={nameError}
+                  onChange={(e) => {
+                    setVisitorName(e.target.value);
+                    if (nameError) setNameError(null);
+                    setBookingState("idle");
+                  }}
+                />
+
+                <SwissField
+                  id="sws-visitor-email"
+                  type="email"
+                  label={isZh ? "电子票接收邮箱 / TICKET EMAIL" : "TICKET DELIVERY EMAIL"}
+                  value={visitorEmail}
+                  error={emailError}
+                  onChange={(e) => {
+                    setVisitorEmail(e.target.value);
+                    if (emailError) setEmailError(null);
+                    setBookingState("idle");
+                  }}
+                />
+
+                {bookingState === "loading" ? (
+                  <SwissLoadingBar
+                    label={isZh ? "正在核验场次余票并生成编号…" : "ALLOCATING TIMED ENTRY PASS…"}
+                  />
+                ) : null}
+
+                {bookingState === "confirmed" ? (
+                  <div className="sws-index-shift">
+                    <SwissCallout
+                      code="PASS #0412"
+                      title={isZh ? "展演电子票已签发" : "Exhibition Pass Issued"}
+                      accent="cobalt"
+                    >
+                      {isZh
+                        ? `${visitorName} · ${slot} 入场 · ${activePass.zh}（${guideLang} 语导览册）已发送至 ${visitorEmail}。`
+                        : `${visitorName} · ${slot} entry · ${activePass.en} (${guideLang} guide) dispatched to ${visitorEmail}.`}
+                    </SwissCallout>
+                  </div>
+                ) : null}
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <SwissButton
+                    type="submit"
+                    variant="signal"
+                    loading={bookingState === "loading"}
+                    className="flex-1"
+                  >
+                    <SwissIcon icon={bookingState === "confirmed" ? Check : ArrowRight} size="xs" />
+                    <span>
+                      {bookingState === "loading"
+                        ? isZh
+                          ? "签发中…"
+                          : "ISSUING…"
+                        : bookingState === "confirmed"
+                          ? isZh
+                            ? "重新发送电子票"
+                            : "RE-SEND TICKET"
+                          : isZh
+                            ? `确认预订 · ${activePass.price}`
+                            : `RESERVE PASS · ${activePass.price}`}
+                    </span>
+                  </SwissButton>
+
+                  <SwissButton type="button" variant="outline" size="sm" onClick={simulateValidationError}>
+                    {isZh ? "校验测试" : "TEST ERR"}
+                  </SwissButton>
                 </div>
               </form>
             </div>
 
             <div
               style={{ borderColor: "var(--sws-rule-subtle)" }}
-              className="sws-mono mt-8 border-t pt-4 text-[10px] uppercase text-[var(--sws-ink-muted)]"
+              className="sws-mono mt-6 border-t pt-3 text-[10px] uppercase text-[var(--sws-ink-muted)]"
             >
               {isZh
-                ? "零圆角表单契约 · 1.5PX 锐利边框 · 焦点红线指示"
-                : "0PX FORM CONTRACT · 1.5PX SHARP FRAMES · SIGNAL RED FOCUS"}
+                ? "免预约改签：开场前 2 小时内可免费调整场次"
+                : "FLEXIBLE ENTRY: RESCHEDULE FREE UP TO 2 HOURS BEFORE SLOT"}
             </div>
           </section>
 
-          {/* Right 7-Col: Print-Spec Settings & Live Colophon Receipt */}
-          <section className="min-w-0 p-6 lg:col-span-7">
-            <div className="mb-5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <SwissIndexBadge index="02 SPEC" tone="ink" />
-                <h2 className="text-base font-extrabold uppercase tracking-[-0.02em]">
-                  {isZh ? "DIN 印制与排印参数" : "DIN Print & Typography Specification"}
-                </h2>
+          {/* Right 7-Col: Exhibition Program Language & Grid Reading Preferences */}
+          <section className="flex min-w-0 flex-col justify-between p-6 lg:col-span-7">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <SwissIndexBadge index="02 PROGRAM & GRID PREFS" tone="ink" />
+                <SwissIcon icon={Globe} size="sm" />
               </div>
-              <SwissIcon icon={Printer} size="sm" />
-            </div>
 
-            {/* Segmented Selectors */}
-            <div
-              style={{ borderColor: "var(--sws-rule-subtle)" }}
-              className="space-y-4 border-b pb-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-bold">{isZh ? "国际纸张幅面 (ISO 216)" : "Paper Format (ISO 216)"}</div>
-                  <div className="sws-mono text-[11px] text-[var(--sws-ink-muted)]">
-                    {activeDimensions}
-                  </div>
+              {/* Catalog Language Edition */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="sws-mono text-[11px] font-bold uppercase tracking-[0.08em]">
+                    {isZh ? "展册与导览语言 / GUIDE LANGUAGE" : "EXHIBITION GUIDE LANGUAGE"}
+                  </span>
+                  <span className="sws-mono text-[11px] text-[var(--sws-red)]">
+                    EDITION · {guideLang}
+                  </span>
                 </div>
                 <SwissSegmentedTabs
-                  value={dinFormat}
-                  onChange={(v) => setDinFormat(v as DinFormat)}
+                  value={guideLang}
+                  onChange={(v) => setGuideLang(v as GuideLang)}
                   options={[
-                    { value: "A4", label: "DIN A4" },
-                    { value: "A3", label: "DIN A3" },
-                    { value: "A1", label: "DIN A1" },
+                    { value: "DE", label: "DEUTSCH (DE)" },
+                    { value: "EN", label: "ENGLISH (EN)" },
+                    { value: "ZH", label: "简体中文 (ZH)" },
                   ]}
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-bold">{isZh ? "基础栅格栏数" : "Base Column Grid"}</div>
-                  <div className="sws-mono text-[11px] text-[var(--sws-ink-muted)]">
-                    {isZh ? `当前采用 ${gridMod} 栏非对称分割` : `${gridMod}-column asymmetrical division`}
+              {/* DIN Program Brochure Size & Modular Grid Density */}
+              <div
+                style={{ borderColor: "var(--sws-rule-subtle)" }}
+                className="grid grid-cols-1 gap-5 border-t pt-5 sm:grid-cols-2"
+              >
+                <div className="space-y-2">
+                  <span className="sws-mono block text-[11px] font-bold uppercase tracking-[0.08em]">
+                    {isZh ? "纸质展册开本 / BROCHURE DIN" : "PRINTED PROGRAM FORMAT"}
+                  </span>
+                  <SwissSegmentedTabs
+                    value={dinGuide}
+                    onChange={(v) => setDinGuide(v as DinGuide)}
+                    options={[
+                      { value: "A5", label: "DIN A5" },
+                      { value: "A4", label: "DIN A4" },
+                      { value: "A1", label: "DIN A1" },
+                    ]}
+                  />
+                  <div className="sws-mono text-[10px] text-[var(--sws-ink-muted)]">
+                    {DIN_MAP[dinGuide]}
                   </div>
                 </div>
-                <SwissSegmentedTabs
-                  value={gridMod}
-                  onChange={(v) => setGridMod(v as GridMod)}
-                  options={[
-                    { value: "6", label: "6 COL" },
-                    { value: "8", label: "8 COL" },
-                    { value: "12", label: "12 COL" },
-                  ]}
-                />
-              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-bold">{isZh ? "度量单位制" : "Metric Unit System"}</div>
-                  <div className="sws-mono text-[11px] text-[var(--sws-ink-muted)]">
-                    {isZh ? "影响标尺坐标与纸张尺寸读数" : "Controls drafting coordinates and format metrics"}
+                <div className="space-y-2">
+                  <span className="sws-mono block text-[11px] font-bold uppercase tracking-[0.08em]">
+                    {isZh ? "数字目录栏数 / CATALOG GRID" : "DIGITAL CATALOG COLUMNS"}
+                  </span>
+                  <SwissSegmentedTabs
+                    value={gridColumns}
+                    onChange={(v) => setGridColumns(v as GridColumns)}
+                    options={[
+                      { value: "6", label: "6-COL" },
+                      { value: "8", label: "8-COL" },
+                      { value: "12", label: "12-COL" },
+                    ]}
+                  />
+                  <div className="sws-mono text-[10px] text-[var(--sws-ink-muted)]">
+                    {isZh ? `当前排期表按 ${gridColumns} 栏对齐` : `Schedules aligned on ${gridColumns}-column grid`}
                   </div>
                 </div>
-                <SwissSegmentedTabs
-                  value={unit}
-                  onChange={(v) => setUnit(v as MetricUnit)}
-                  options={[
-                    { value: "MM", label: "MM" },
-                    { value: "PT", label: "PT" },
-                    { value: "PX", label: "PX" },
-                  ]}
-                />
               </div>
-            </div>
 
-            {/* Mechanical [0/1] Switches */}
-            <div
-              style={{ borderColor: "var(--sws-rule-subtle)" }}
-              className="divide-y border-b"
-            >
-              {[
-                {
-                  id: "hairlines",
-                  label: isZh ? "暴露 1px / 2px 建筑分割线" : "Exposed 1px / 2px Architectural Hairlines",
-                  sub: isZh ? "禁用阴影，以明确线条切分所有模块" : "Replace shadows with crisp hairline divisions",
-                  checked: exposedHairlines,
-                  onChange: setExposedHairlines,
-                },
-                {
-                  id: "tabular",
-                  label: isZh ? "强制等宽对齐数字 (tabular-nums)" : "Enforce Tabular Monospace Numerals",
-                  sub: isZh ? "锁定索引编号、日期与坐标垂直基线" : "Lock index columns, dates, and coordinates",
-                  checked: tabularNums,
-                  onChange: setTabularNums,
-                },
-                {
-                  id: "ink",
-                  label: isZh ? "纯黑高反差油墨 (K100)" : "Pure Archival Ink Contrast (K100)",
-                  sub: isZh ? "维持文字与纸面高于 14:1 的阅读对比" : "Preserve >14:1 ink-to-paper legibility",
-                  checked: highContrastInk,
-                  onChange: setHighContrastInk,
-                },
-                {
-                  id: "motion",
-                  label: isZh ? "瞬时 0ms 零动画模式" : "Instant 0ms Motion Collapse",
-                  sub: isZh ? "关闭 90ms/140ms 线性标尺过渡，仅保留瞬切" : "Collapse linear transitions into 0ms polarity flips",
-                  checked: reduceMotion,
-                  onChange: setReduceMotion,
-                },
-              ].map((item) => (
-                <div
-                  key={item.id}
-                  style={{ borderColor: "var(--sws-rule-subtle)" }}
-                  className="flex items-center justify-between gap-4 py-3.5"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--sws-ink)]">{item.label}</div>
-                    <div className="text-[11px] text-[var(--sws-ink-muted)]">{item.sub}</div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2.5">
-                    <span className="sws-mono text-[10px] font-bold text-[var(--sws-ink-muted)]">
-                      [{item.checked ? "1" : "0"}]
-                    </span>
+              {/* Mechanical [0/1] Reading & Accessibility Toggles */}
+              <div
+                style={{ borderColor: "var(--sws-rule-subtle)" }}
+                className="divide-y divide-[var(--sws-rule-subtle)] border-t border-b"
+              >
+                {[
+                  {
+                    label: isZh ? "显示展期辅助网格参考线" : "Display Schedule Grid Guides",
+                    desc: isZh
+                      ? "在展演排期与馆藏清单中显示细分割标尺，便于跨栏检索时间与展厅。"
+                      : "Show fine dividing rules across exhibition timetables for quick cross-hall scanning.",
+                    checked: showColumnRules,
+                    onChange: setShowColumnRules,
+                  },
+                  {
+                    label: isZh ? "同步开启语音导览逐字稿" : "Enable Audio Tour Transcripts",
+                    desc: isZh
+                      ? "扫码收听策展人解说时自动展开双语文字稿与展品编号索引。"
+                      : "Display synchronized bilingual transcripts and catalog numbers during audio tours.",
+                    checked: audioTranscript,
+                    onChange: setAudioTranscript,
+                  },
+                  {
+                    label: isZh ? "场次时间表等宽数字对齐" : "Tabular Timetable Numerals",
+                    desc: isZh
+                      ? "保持场次时刻、展厅编号与票价纵向对齐，方便快速比对。"
+                      : "Keep start times, gallery hall codes, and ticket rates vertically aligned.",
+                    checked: tabularSchedules,
+                    onChange: setTabularSchedules,
+                  },
+                  {
+                    label: isZh ? "精简页面切换动效" : "Reduce Interface Transitions",
+                    desc: isZh
+                      ? "切换展期标签与票务面板时直接瞬时呈现，减少视觉位移。"
+                      : "Snap instantly between program panels and booking steps without transitions.",
+                    checked: reducedMotion,
+                    onChange: setReducedMotion,
+                  },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-4 py-3.5">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--sws-ink)]">{row.label}</div>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--sws-ink-muted)]">
+                        {row.desc}
+                      </p>
+                    </div>
                     <SwissRuleSwitch
-                      checked={item.checked}
-                      onChange={item.onChange}
-                      ariaLabel={item.label}
+                      checked={row.checked}
+                      onChange={row.onChange}
+                      ariaLabel={row.label}
                     />
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            {/* Live Colophon Specification Receipt */}
-            <div
-              style={{
-                borderColor: "var(--sws-rule)",
-                backgroundColor: "var(--sws-bg-surface)",
-              }}
-              className="mt-5 border-2 p-4"
-            >
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="sws-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sws-red)]">
-                  {isZh ? "实时版权规格清单 // LIVE COLOPHON SPEC" : "LIVE COLOPHON SPECIFICATION"}
-                </span>
-                <span className="sws-mono text-[10px] font-semibold text-[var(--sws-ink-muted)]">
-                  RADIUS: 0PX · SHADOW: NONE
-                </span>
+            {/* Live Program Pass Summary Bar */}
+            <div className="mt-6 space-y-2">
+              <div
+                style={{ backgroundColor: "var(--sws-rule)" }}
+                className="sws-rule-reveal h-[2px] w-full"
+              />
+              <div
+                style={{
+                  borderColor: "var(--sws-rule)",
+                  backgroundColor: "var(--sws-bg-surface)",
+                }}
+                className="sws-mono grid grid-cols-2 gap-3 border p-4 text-[11px] sm:grid-cols-4"
+              >
+                <div>
+                  <div className="text-[9px] text-[var(--sws-ink-muted)]">SLOT</div>
+                  <div className="mt-0.5 font-bold">{slot}</div>
+                </div>
+                <div>
+                  <div className="text-[9px] text-[var(--sws-ink-muted)]">GUIDE</div>
+                  <div className="mt-0.5 font-bold">
+                    {guideLang} · {dinGuide}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[9px] text-[var(--sws-ink-muted)]">GRID</div>
+                  <div className="mt-0.5 font-bold">{gridColumns} COL</div>
+                </div>
+                <div>
+                  <div className="text-[9px] text-[var(--sws-ink-muted)]">STATUS</div>
+                  <div className="mt-0.5 font-bold text-[var(--sws-red)]">
+                    {bookingState === "confirmed" ? "CONFIRMED" : "READY"}
+                  </div>
+                </div>
               </div>
-              <pre className="sws-mono overflow-x-auto text-[11px] leading-relaxed text-[var(--sws-ink)]">
-{`EDITION     : SWISS-INTERNATIONAL / TN-BRAND-012
-FORMAT      : DIN ${dinFormat} (${activeDimensions})
-GRID        : ${gridMod}-COLUMN ASYMMETRIC · HAIRLINES=${exposedHairlines ? "ON" : "OFF"}
-TYPOGRAPHY  : HELVETICA NEUE / INTER / NOTO SANS SC · TABULAR=${tabularNums ? "1" : "0"}
-INK PROFILE : ${highContrastInk ? "K100 + PMS 485C SIGNAL RED" : "STANDARD ARCHIVAL"}
-MOTION      : ${reduceMotion ? "0MS INSTANT POLARITY" : "90MS LINEAR / 140MS ARCHITECTURAL (0% BOUNCE)"}`}
-              </pre>
             </div>
           </section>
         </div>

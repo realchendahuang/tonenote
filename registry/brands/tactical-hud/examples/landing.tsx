@@ -101,8 +101,8 @@ const COPY = {
     pillars: [
       {
         code: "SYS-01",
-        title: "45° 切角双层视框",
-        body: "所有核心视窗采用同步内外 clip-path 45° 斜切多边形，斜角边缘依然保有锐利完整的 1px 航电边界。",
+        title: "45° 切角航电舱框",
+        body: "全舱战术视窗采用 45° 斜切模块结构，在密集轨道遥测数据中清晰隔离每个子系统视窗。",
         specimen: "chamfer-frame" as HudSpecimenKind,
       },
       {
@@ -113,8 +113,8 @@ const COPY = {
       },
       {
         code: "SYS-03",
-        title: "深空虚空 / 昼间航电双极",
-        body: "暗色深空模式释放高能青/琥珀/绯红；切换浅色模式自动校准为高对比度昼间座舱航电配色。",
+        title: "全天候昼夜航电显色",
+        body: "夜间深空航段保持低眩光仪表视觉，强日照座舱环境下自动切入高清晰昼间航电面板。",
         specimen: "altitude-ladder" as HudSpecimenKind,
       },
     ],
@@ -141,8 +141,8 @@ const COPY = {
     pillars: [
       {
         code: "SYS-01",
-        title: "Edged 45° Chamfer Frames",
-        body: "Synchronized outer border shells and clipped polygon surfaces preserve crisp 1px avionics seams around every 45° diagonal bevel.",
+        title: "45° Beveled Cockpit Bays",
+        body: "Machined 45° chamfered enclosures isolate mission-critical flight telemetry across every orbital sector without visual bleed.",
         specimen: "chamfer-frame" as HudSpecimenKind,
       },
       {
@@ -153,8 +153,8 @@ const COPY = {
       },
       {
         code: "SYS-03",
-        title: "Void & Daylight Avionics",
-        body: "Deep Tactical Void dark mode shifts cleanly into high-contrast Daylight Avionics with calibrated signal inks for sunlit cockpits.",
+        title: "All-Weather Cockpit Optics",
+        body: "Shifts smoothly between low-glare deep-orbit night telemetry and sunlit cockpit optics calibrated for direct glare.",
         specimen: "altitude-ladder" as HudSpecimenKind,
       },
     ],

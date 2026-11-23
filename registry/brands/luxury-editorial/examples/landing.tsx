@@ -170,8 +170,8 @@ const DISPATCHES: DispatchItem[] = [
       en: "Botanical Engravings & Twentieth-Century Rag Paper",
     },
     excerpt: {
-      zh: "在无酸纯棉纸上印制单色发丝线稿，百年后依然保持温润象牙色泽与清晰墨缘。",
-      en: "Hairline copper engravings pulled on acid-free cotton rag hold warm ivory luster and crisp ink edges for a century.",
+      zh: "在无酸纯棉纸上印制单色铜版线稿，百年后依然保持温润象牙色泽与清晰墨缘。",
+      en: "Fine copperplate engravings pulled on acid-free cotton rag hold warm ivory luster and crisp ink edges for a century.",
     },
     detail: {
       zh: "对比四种欧洲传统手工造纸厂的纤维长度与吸墨曲线，揭示为何大开本季刊始终坚持 220gsm 无涂布棉纸。",

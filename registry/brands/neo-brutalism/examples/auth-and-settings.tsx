@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertTriangle,
   Check,
   CreditCard,
   Download,
@@ -33,9 +34,11 @@ export default function NeoBrutalismAuthBillingExample({
 
   // High-Contrast Sign-In State
   const [email, setEmail] = React.useState("maker@zinepress.studio");
-  const [password, setPassword] = React.useState("hard-shadow-0px");
+  const [password, setPassword] = React.useState("zine-press-2026");
   const [showPwd, setShowPwd] = React.useState(false);
   const [signedIn, setSignedIn] = React.useState(false);
+  const [verifying, setVerifying] = React.useState(false);
+  const [errors, setErrors] = React.useState<{ email?: string; password?: string }>({});
 
   // Bold Billing & Payout Preferences State
   const [tier, setTier] = React.useState<BillingTier>("pro");
@@ -53,7 +56,34 @@ export default function NeoBrutalismAuthBillingExample({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSignedIn(true);
+    const nextErr: { email?: string; password?: string } = {};
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErr.email = isZh
+        ? "请输入有效的创作者邮箱（含 @ 与域名）。"
+        : "Enter a valid creator email with @ and a domain.";
+    }
+    if (password.trim().length < 8) {
+      nextErr.password = isZh
+        ? "账户密钥长度不能少于 8 位字符。"
+        : "Password must be at least 8 characters long.";
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setErrors(nextErr);
+      setSignedIn(false);
+      return;
+    }
+    setErrors({});
+    setVerifying(true);
+    window.setTimeout(() => {
+      setVerifying(false);
+      setSignedIn(true);
+    }, 260);
+  };
+
+  const applyValidCreds = () => {
+    setEmail("maker@zinepress.studio");
+    setPassword("zine-press-2026");
+    setErrors({});
   };
 
   const triggerDownload = (id: string) => {
@@ -73,12 +103,12 @@ export default function NeoBrutalismAuthBillingExample({
                 style={{ fontFamily: "var(--brt-font-display)" }}
                 className="text-xl font-extrabold uppercase sm:text-2xl"
               >
-                {isZh ? "高对比账户与粗野主义账单台" : "High-Contrast Account & Bold Billing"}
+                {isZh ? "独立创作者账户与结算台" : "Creator Account & Payout Desk"}
               </h1>
               <p className="text-xs font-semibold text-[var(--brt-ink-secondary)]">
                 {isZh
-                  ? "酸性黄聚焦输入、硬边方案切换、PAID 盖章账单与机械拨动开关。"
-                  : "Acid Yellow focus states, hard-pressed tier switches, and PAID-stamped invoices."}
+                  ? "管理创作者直卖收款、订阅方案、自动税票与历史结算收据。"
+                  : "Manage creator payouts, subscription plans, VAT invoices, and settled receipts."}
               </p>
             </div>
           </div>
@@ -92,7 +122,7 @@ export default function NeoBrutalismAuthBillingExample({
           {/* LEFT: High-Contrast Creator Sign-In Card */}
           <BrtCard tone="surface" shadow="lg" className="overflow-hidden p-0 lg:col-span-5">
             <div
-              style={{ backgroundColor: "var(--brt-yellow)", color: "#111111" }}
+              style={{ backgroundColor: "var(--brt-yellow)", color: "var(--brt-on-pop)" }}
               className="flex items-center justify-between border-b-[3px] border-[var(--brt-border-ink)] px-5 py-3.5"
             >
               <span
@@ -105,9 +135,32 @@ export default function NeoBrutalismAuthBillingExample({
             </div>
 
             <div className="space-y-5 p-5 sm:p-6">
+              {errors.email || errors.password ? (
+                <div
+                  role="alert"
+                  style={{ backgroundColor: "var(--brt-coral)", color: "var(--brt-on-pop)" }}
+                  className="brt-box-sm brt-stamp-enter flex flex-wrap items-center justify-between gap-2 rounded-[4px] p-3 text-xs font-extrabold"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <AlertTriangle size={15} strokeWidth={2.6} className="shrink-0" />
+                    <span>
+                      {isZh ? "登录校验未通过，请修正标红项。" : "FIX HIGHLIGHTED FIELDS BEFORE SIGN-IN."}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={applyValidCreds}
+                    className="cursor-pointer underline underline-offset-2 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--brt-cyan)]"
+                  >
+                    {isZh ? "一键填入有效凭据" : "FILL VALID DEMO"}
+                  </button>
+                </div>
+              ) : null}
+
               {signedIn ? (
                 <div
-                  style={{ backgroundColor: "var(--brt-mint)", color: "#111111" }}
+                  role="status"
+                  style={{ backgroundColor: "var(--brt-mint)", color: "var(--brt-on-pop)" }}
                   className="brt-box-sm brt-stamp-enter flex items-center justify-between gap-2 rounded-[4px] p-3.5"
                 >
                   <div className="flex items-center gap-2 text-xs font-extrabold">
@@ -126,17 +179,22 @@ export default function NeoBrutalismAuthBillingExample({
                 </div>
               ) : null}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <BrtInput
                   label={isZh ? "创作者邮箱" : "CREATOR EMAIL"}
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+                  error={errors.email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setSignedIn(false);
+                    if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
+                  }}
                 />
 
                 <div className="space-y-1.5">
                   <label
+                    htmlFor="brt-auth-pwd"
                     style={{ fontFamily: "var(--brt-font-mono)" }}
                     className="block text-xs font-extrabold uppercase tracking-wider"
                   >
@@ -144,12 +202,22 @@ export default function NeoBrutalismAuthBillingExample({
                   </label>
                   <div className="flex items-center gap-2">
                     <input
+                      id="brt-auth-pwd"
                       type={showPwd ? "text" : "password"}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      aria-invalid={Boolean(errors.password) || undefined}
+                      aria-describedby={errors.password ? "brt-auth-pwd-err" : undefined}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setSignedIn(false);
+                        if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
+                      }}
                       aria-label={isZh ? "账户密钥" : "Password"}
-                      style={{ backgroundColor: "var(--brt-surface)", color: "var(--brt-ink)" }}
-                      className="brt-box-sm w-full min-w-0 rounded-[4px] px-3.5 py-2.5 text-sm font-semibold focus:bg-[var(--brt-yellow)] focus:text-[#111111] focus:outline-none"
+                      style={{
+                        backgroundColor: errors.password ? "var(--brt-coral)" : "var(--brt-surface)",
+                        color: errors.password ? "var(--brt-on-pop)" : "var(--brt-ink)",
+                      }}
+                      className="brt-box-sm w-full min-w-0 rounded-[4px] px-3.5 py-2.5 text-sm font-semibold focus:bg-[var(--brt-yellow)] focus:text-[var(--brt-on-pop)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--brt-cyan)]"
                     />
                     <BrtButton
                       size="md"
@@ -162,17 +230,36 @@ export default function NeoBrutalismAuthBillingExample({
                       {showPwd ? <EyeOff size={16} strokeWidth={2.25} /> : <Eye size={16} strokeWidth={2.25} />}
                     </BrtButton>
                   </div>
+                  {errors.password ? (
+                    <p
+                      id="brt-auth-pwd-err"
+                      role="alert"
+                      style={{
+                        backgroundColor: "var(--brt-coral)",
+                        color: "var(--brt-on-pop)",
+                        fontFamily: "var(--brt-font-mono)",
+                      }}
+                      className="brt-box-sm brt-stamp-enter flex items-start gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[11px] font-extrabold"
+                    >
+                      <AlertTriangle size={13} strokeWidth={2.6} className="mt-0.5 shrink-0" />
+                      <span>{errors.password}</span>
+                    </p>
+                  ) : null}
                 </div>
 
-                <BrtButton type="submit" size="lg" variant="yellow" className="w-full">
+                <BrtButton type="submit" size="lg" variant="yellow" loading={verifying} className="w-full">
                   <BrtIcon icon={Zap} size="sm" />
-                  {signedIn
+                  {verifying
                     ? isZh
-                      ? "重新验证会话"
-                      : "REFRESH SESSION"
-                    : isZh
-                      ? "立即进入造物后台"
-                      : "ENTER CREATOR DESK"}
+                      ? "正在核验身份..."
+                      : "VERIFYING..."
+                    : signedIn
+                      ? isZh
+                        ? "重新验证会话"
+                        : "REFRESH SESSION"
+                      : isZh
+                        ? "立即进入造物后台"
+                        : "ENTER CREATOR DESK"}
                 </BrtButton>
               </form>
 
@@ -243,7 +330,7 @@ export default function NeoBrutalismAuthBillingExample({
                               ? "var(--brt-cyan)"
                               : "var(--brt-mint)"
                           : "var(--brt-bg)",
-                        color: active ? "#111111" : "var(--brt-ink)",
+                        color: active ? "var(--brt-on-pop)" : "var(--brt-ink)",
                       }}
                       className="brt-pressable-sm brt-focusable flex cursor-pointer flex-col items-start gap-1 rounded-[4px] p-3.5 text-left"
                     >

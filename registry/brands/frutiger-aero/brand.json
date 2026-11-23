@@ -10,6 +10,11 @@
     "en": "2004–2013 optimistic aqua gloss: 50% curved specular gel sheen, diagonal Aero glass glare, caustic bounce light, and buoyant bubbles."
   },
   "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -87,8 +92,8 @@
         "en": "Sky & Water Hero"
       },
       "summary": {
-        "zh": "晴空水光玻璃操作系统展台、实时光泽强度切换（Full / Soft / Flat）与可交互悬浮气泡球。",
-        "en": "Sky & Water Glass OS showcase hero with live Gloss Intensity toggle and interactive floating bubble orbs."
+        "zh": "晴空水光玻璃操作系统展台、沉浸式生态顶栏与可交互悬浮气泡球模块。",
+        "en": "Sky & Water Glass OS showcase hero with immersive eco header and interactive floating bubble orbs."
       }
     },
     {

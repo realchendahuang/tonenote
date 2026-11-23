@@ -310,6 +310,10 @@
   animation: vap-reel-spin 4.2s linear infinite;
 }
 
+.vap-loader-spin {
+  animation: vap-reel-spin 1s linear infinite;
+}
+
 .vap-snap {
   transition:
     background-color var(--vap-dur-snap) var(--vap-ease-synth),
@@ -321,7 +325,8 @@
 @media (prefers-reduced-motion: reduce) {
   .vap-grid-cruise,
   .vap-grid-turbo,
-  .vap-reel-spin {
+  .vap-reel-spin,
+  .vap-loader-spin {
     animation: none !important;
   }
   .vap-snap {

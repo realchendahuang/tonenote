@@ -30,15 +30,25 @@ Unlike smooth digital CMYK or glossy UI gradients, a real **Risograph stencil du
 
 ### Authentic Soy-Ink Drum Palette & WCAG Contrast Discipline
 
-Pure spot drums are preserved at exact hex values for plates, overprint artwork, halftones, and solid fills. Dedicated `*-ink` tokens enforce **WCAG AA+ (`>= 4.8:1`)** contrast whenever a spot color is used as small UI text on Light or Dark substrates:
+Pure spot drums are preserved at exact hex values for plates, overprint artwork, halftones, and solid fills:
 
-| Soy-Ink Drum | Spot Hex | Text On Solid Drum | Small Text on Light Paper | Small Text on Dark Press |
-| :--- | :--- | :--- | :--- | :--- |
-| **Fluorescent Pink** | `#ff48b0` | `#1c1b29` (`5.5:1 AA`) | `#b8156b` (`--rso-pink-ink`) | `#ff77c4` (`--rso-pink-ink`) |
-| **Risograph Cobalt** | `#0078bf` | `#fcf9f1` (`4.8:1 AA`) | `#005b94` (`--rso-blue-ink`) | `#64bfff` (`--rso-blue-ink`) |
-| **Sunflower Yellow** | `#ffd800` | `#1c1b29` (`12.4:1 AAA`) | `#7d6100` (`--rso-yellow-ink`) | `#ffe14d` (`--rso-yellow-ink`) |
-| **Kelly Green** | `#00a95c` | `#1c1b29` (`5.5:1 AA`) | `#006f3b` (`--rso-green-ink`) | `#47e097` (`--rso-green-ink`) |
-| **Bright Red** | `#f15060` | `#1c1b29` (`4.9:1 AA`) | `#b52131` (`--rso-red-ink`) | `#ff7c89` (`--rso-red-ink`) |
+| Soy-Ink Drum | Token | Spot Hex | Text On Solid Drum |
+| :--- | :--- | :--- | :--- |
+| **Fluorescent Pink** | `--rso-pink` | `#ff48b0` | `#1c1b29` (`--rso-on-light-drum`, `5.5:1 AA`) |
+| **Risograph Cobalt** | `--rso-blue` | `#0078bf` | `#ffffff` (`--rso-on-blue`, `4.8:1 AA`) |
+| **Sunflower Yellow** | `--rso-yellow` | `#ffd800` | `#1c1b29` (`--rso-on-light-drum`, `12.4:1 AAA`) |
+| **Kelly Green** | `--rso-green` | `#00a95c` | `#1c1b29` (`--rso-on-light-drum`, `5.5:1 AA`) |
+| **Bright Red** | `--rso-red` | `#f15060` | `#1c1b29` (`--rso-on-light-drum`, `4.9:1 AA`) |
+
+Dedicated `*-ink` tokens enforce **WCAG AA+ (`>= 4.8:1`)** contrast whenever a spot color is used as small UI text on Light or Dark substrates:
+
+| Text Ink Token | Light Paper (`:root`) | Dark Press (`.dark`) | Usage |
+| :--- | :--- | :--- | :--- |
+| `--rso-pink-ink` | `#b8156b` | `#ff77c4` | Pink metadata labels & links |
+| `--rso-blue-ink` | `#005b94` | `#64bfff` | Cobalt proof specs & active states |
+| `--rso-yellow-ink` | `#7d6100` | `#ffe14d` | Warm accent notes on uncoated paper |
+| `--rso-green-ink` | `#006f3b` | `#47e097` | Approved proof & eco-ink badges |
+| `--rso-red-ink` | `#b52131` | `#ff7c89` | Validation alerts & urgent press stamps |
 
 ---
 

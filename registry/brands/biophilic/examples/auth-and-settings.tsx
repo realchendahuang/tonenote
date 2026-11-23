@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Bell,
   Check,
   CloudSun,
@@ -17,6 +18,7 @@ import {
   BioButton,
   BioCard,
   BioIcon,
+  BioInput,
   BioToggle,
 } from "../primitives";
 
@@ -34,7 +36,13 @@ const COPY = {
     passPlaceholder: "••••••••",
     letterOpt: "每季仅接收一封《季候草本纸信》",
     signInBtn: "步入植物空间",
+    submittingBtn: "正在同步温室节律...",
     signedInMsg: "欢迎归来 · 今日林隙微气候已同步",
+    errEmptyEmail: "请先填写电子邮箱地址。",
+    errInvalidEmail: "邮箱格式不正确，需包含 @ 与有效域名。",
+    errShortPass: "静心密语至少需要 8 位字符。",
+    errBanner: "提交前请先修正下方标红的输入项。",
+    quickFixBtn: "一键填入有效示例",
     settingsBadge: "正念通知与昼夜节律",
     settingsTitle: "顺应日照的温柔提醒",
     phaseLabel: "昼夜光感阶段预览",
@@ -56,14 +64,20 @@ const COPY = {
   en: {
     authBadge: "Sanctuary Member Pass",
     authTitle: "Return to your quiet rhythm",
-    authDesc: "Zero tracking pixels, zero urgent feeds. Sync your plant care, breathing log, and seasonal notes peacefully.",
+    authDesc: "Zero ad trackers, zero urgent feeds. Sync your plant care, breathing log, and seasonal notes peacefully.",
     emailLabel: "Email Address",
     emailPlaceholder: "clara@silvan.earth",
     passLabel: "Passphrase",
     passPlaceholder: "••••••••",
     letterOpt: "Receive one seasonal botanical letter per quarter",
     signInBtn: "Enter Sanctuary",
+    submittingBtn: "Syncing conservatory rhythm...",
     signedInMsg: "Welcome back · Conservatory rhythm synced",
+    errEmptyEmail: "Please enter your email address.",
+    errInvalidEmail: "Enter a valid email containing @ and a domain.",
+    errShortPass: "Passphrase must be at least 8 characters long.",
+    errBanner: "Please resolve the highlighted fields before continuing.",
+    quickFixBtn: "Fill Valid Credentials",
     settingsBadge: "Mindful Notification & Circadian Settings",
     settingsTitle: "Gentle Daylight-Aligned Preferences",
     phaseLabel: "Circadian Phase Preview",
@@ -95,6 +109,8 @@ export default function BiophilicAuthAndSettingsExample({
   const [pass, setPass] = React.useState("botanical-calm");
   const [letter, setLetter] = React.useState(true);
   const [signedIn, setSignedIn] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [errors, setErrors] = React.useState<{ email?: string; pass?: string }>({});
 
   const [phase, setPhase] = React.useState<CircadianPhase>("dawn");
   const [quietIdx, setQuietIdx] = React.useState(1);
@@ -105,6 +121,7 @@ export default function BiophilicAuthAndSettingsExample({
 
   React.useEffect(() => {
     setEmail(COPY[locale].emailPlaceholder);
+    setErrors({});
   }, [locale]);
 
   const activeCount = [sunsetMode, breathCue, digestOnly, calmMotion].filter(Boolean).length;
@@ -112,7 +129,33 @@ export default function BiophilicAuthAndSettingsExample({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSignedIn(true);
+    const nextErrors: { email?: string; pass?: string } = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      nextErrors.email = t.errEmptyEmail;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextErrors.email = t.errInvalidEmail;
+    }
+    if (pass.trim().length < 8) {
+      nextErrors.pass = t.errShortPass;
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setSignedIn(false);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSignedIn(true);
+    }, 320);
+  };
+
+  const applyValidSample = () => {
+    setEmail(t.emailPlaceholder);
+    setPass("botanical-calm");
+    setErrors({});
   };
 
   return (
@@ -141,37 +184,58 @@ export default function BiophilicAuthAndSettingsExample({
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--bio-ink-secondary)]">
-                    <BioIcon icon={Mail} size="xs" />
-                    {t.emailLabel}
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-2xl border border-[var(--bio-border-strong)] bg-[var(--bio-surface-alt)] px-3.5 py-2.5 text-sm text-[var(--bio-ink)] focus:border-[var(--bio-sage)] focus:outline-none"
-                  />
-                </div>
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {errors.email || errors.pass ? (
+                  <div
+                    role="alert"
+                    className="bio-stone flex flex-wrap items-center justify-between gap-2 border border-[var(--bio-terracotta)] bg-[var(--bio-terracotta-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--bio-terracotta-ink)]"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <BioIcon icon={AlertCircle} size="xs" />
+                      <span>{t.errBanner}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={applyValidSample}
+                      className="cursor-pointer underline decoration-[var(--bio-terracotta)] underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--bio-sage)]"
+                    >
+                      {t.quickFixBtn}
+                    </button>
+                  </div>
+                ) : null}
 
-                <div className="space-y-1.5">
-                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--bio-ink-secondary)]">
-                    <BioIcon icon={Lock} size="xs" />
-                    {t.passLabel}
-                  </label>
-                  <input
-                    type="password"
-                    value={pass}
-                    onChange={(e) => setPass(e.target.value)}
-                    className="w-full rounded-2xl border border-[var(--bio-border-strong)] bg-[var(--bio-surface-alt)] px-3.5 py-2.5 text-sm text-[var(--bio-ink)] focus:border-[var(--bio-sage)] focus:outline-none"
-                  />
-                </div>
+                <BioInput
+                  type="email"
+                  label={t.emailLabel}
+                  icon={<BioIcon icon={Mail} size="xs" />}
+                  value={email}
+                  placeholder={t.emailPlaceholder}
+                  error={errors.email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    if (signedIn) setSignedIn(false);
+                  }}
+                />
+
+                <BioInput
+                  type="password"
+                  label={t.passLabel}
+                  icon={<BioIcon icon={Lock} size="xs" />}
+                  value={pass}
+                  placeholder={t.passPlaceholder}
+                  error={errors.pass}
+                  onChange={(e) => {
+                    setPass(e.target.value);
+                    if (errors.pass) setErrors((prev) => ({ ...prev, pass: undefined }));
+                    if (signedIn) setSignedIn(false);
+                  }}
+                />
 
                 <button
                   type="button"
                   onClick={() => setLetter((v) => !v)}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--bio-border)] bg-[var(--bio-surface-alt)] px-3.5 py-2.5 text-left text-xs font-medium text-[var(--bio-ink-secondary)]"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--bio-border)] bg-[var(--bio-surface-alt)] px-3.5 py-2.5 text-left text-xs font-medium text-[var(--bio-ink-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--bio-sage)]"
                 >
                   <span
                     style={{
@@ -185,13 +249,16 @@ export default function BiophilicAuthAndSettingsExample({
                   <span className="min-w-0 leading-snug">{t.letterOpt}</span>
                 </button>
 
-                <BioButton type="submit" size="lg" tone="sage" className="w-full">
+                <BioButton type="submit" size="lg" tone="sage" loading={submitting} className="w-full">
                   <BioIcon icon={Wind} size="sm" />
-                  {t.signInBtn}
+                  {submitting ? t.submittingBtn : t.signInBtn}
                 </BioButton>
 
                 {signedIn ? (
-                  <div className="bio-stone flex items-center gap-2 border border-[var(--bio-border)] bg-[var(--bio-sage-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--bio-sage-ink)]">
+                  <div
+                    role="status"
+                    className="bio-stone flex items-center gap-2 border border-[var(--bio-border)] bg-[var(--bio-sage-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--bio-sage-ink)]"
+                  >
                     <BioIcon icon={Check} size="xs" />
                     <span>{t.signedInMsg}</span>
                   </div>
@@ -260,7 +327,10 @@ export default function BiophilicAuthAndSettingsExample({
                   })}
                 </div>
 
-                <div className="bio-oat-surface bio-stone px-4 py-3 text-xs leading-relaxed text-[var(--bio-ink-secondary)]">
+                <div
+                  style={{ transition: "background-color var(--bio-dur-circadian) var(--bio-ease-breathe)" }}
+                  className="bio-oat-surface bio-stone px-4 py-3 text-xs leading-relaxed text-[var(--bio-ink-secondary)]"
+                >
                   <span className="font-semibold text-[var(--bio-ink)]">{activePhase.name} · </span>
                   {activePhase.note}
                 </div>

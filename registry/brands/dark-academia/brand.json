@@ -11,6 +11,11 @@
     "en": "Heritage university libraries, ruled index card catalogs, Roman numeral folios, and antique brass scholarly craft."
   },
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {
@@ -124,12 +129,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "馆员凭证与书斋",
-        "en": "Archivist Fellow"
+        "zh": "文献借阅与批注",
+        "en": "Lending & Marginalia"
       },
       "summary": {
-        "zh": "学者馆员阅览证登录、书斋阅读偏好开关与实时生成的火漆藏书票通行证。",
-        "en": "Archivist Fellow sign-in ledger, study desk reading toggles, and live wax-seal Ex-Libris admission charter."
+        "zh": "大学研究院图书馆文献借阅账户、闭架书库调卷借阅单、在借续借清单与学术注释批注偏好。",
+        "en": "University research library lending account, closed-stack borrowing slip, active loan renewals, and marginalia annotation preferences."
       }
     },
     {

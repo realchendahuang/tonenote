@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertOctagon,
   Cpu,
   Disc3,
   FolderOpen,
@@ -238,12 +239,15 @@ export interface RosButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   size?: "xs" | "sm" | "md";
   pressed?: boolean;
   defaultAction?: boolean;
+  loading?: boolean;
 }
 
 export function RosButton({
   size = "md",
   pressed = false,
   defaultAction = false,
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -258,8 +262,11 @@ export function RosButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={[
         "ros-btn inline-flex cursor-pointer select-none items-center justify-center font-bold tracking-[0.02em] whitespace-nowrap",
+        "focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--ros-ink)]",
         pressed ? "ros-btn-pressed" : "",
         defaultAction ? "ros-btn-default" : "",
         "disabled:cursor-not-allowed disabled:opacity-55",
@@ -269,9 +276,99 @@ export function RosButton({
       {...props}
     >
       <span className="ros-btn-inner inline-flex items-center justify-center gap-1.5">
+        {loading ? (
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: "var(--ros-selection)" }}
+            className="ros-led-blink inline-block h-2.5 w-2.5"
+          />
+        ) : null}
         {children}
       </span>
     </button>
+  );
+}
+
+/**
+ * Classic 95 Stepped Block Sweep Loading Meter (uses .ros-block-sweep).
+ */
+export function RosLoader({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-live="polite" className={`min-w-0 space-y-1 ${className}`}>
+      {label ? (
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--ros-ink)]">
+          <span
+            style={{ backgroundColor: "var(--ros-selection)" }}
+            className="ros-led-blink inline-block h-2 w-2 shrink-0"
+          />
+          <span className="truncate">{label}</span>
+        </div>
+      ) : null}
+      <div className="ros-bevel-sunken h-4 w-full overflow-hidden p-[2px]">
+        <div
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(90deg, var(--ros-selection) 0px, var(--ros-selection) 8px, transparent 8px, transparent 10px)",
+          }}
+          className="ros-block-sweep h-full"
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Classic 90s Sunken Bevel Text Input with accessible validation error alert.
+ */
+export interface RosInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+}
+
+export function RosInput({
+  id,
+  label,
+  error,
+  className = "",
+  ...props
+}: RosInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+
+  return (
+    <div className="min-w-0 space-y-1">
+      {label ? (
+        <label htmlFor={inputId} className="block text-[11px] font-bold text-[var(--ros-ink)]">
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        style={error ? { outline: "1px solid var(--ros-err)" } : undefined}
+        className={`ros-bevel-sunken w-full min-w-0 px-2 py-1 text-xs text-[var(--ros-ink)] placeholder:text-[var(--ros-ink-muted)] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ros-ink)] disabled:cursor-not-allowed disabled:opacity-55 ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--ros-err)" }}
+          className="inline-flex items-start gap-1 text-[11px] font-bold"
+        >
+          <RosIcon icon={AlertOctagon} size={12} className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -431,7 +528,7 @@ export function RosWindow({
               backgroundColor: "var(--ros-chrome)",
               borderColor: "var(--ros-pinstripe-frame)",
             }}
-            className="flex h-3.5 w-3.5 shrink-0 cursor-pointer items-center justify-center border"
+            className="flex h-3.5 w-3.5 shrink-0 cursor-pointer items-center justify-center border focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-[var(--ros-ink)]"
           >
             <span className="sr-only">Close</span>
           </button>
@@ -488,7 +585,7 @@ export function RosWindow({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="ros-btn inline-flex h-4 w-4 cursor-pointer items-center justify-center text-[10px] leading-none font-bold"
+              className="ros-btn inline-flex h-4 w-4 cursor-pointer items-center justify-center text-[10px] leading-none font-bold focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-[var(--ros-ink)]"
             >
               <span className="ros-btn-inner">×</span>
             </button>
@@ -537,7 +634,7 @@ export function RosDesktopIcon({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-[78px] cursor-pointer flex-col items-center gap-1 p-1 text-center focus:outline-none"
+      className="flex w-[78px] cursor-pointer flex-col items-center gap-1 p-1 text-center focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-[var(--ros-selection-ink)]"
     >
       <div className={selected ? "opacity-90 brightness-90" : ""}>
         <RosPixelGlyph kind={icon} size={32} />
@@ -651,7 +748,7 @@ export function RosTaskbar({
                 key={item.id}
                 type="button"
                 onClick={item.onClick}
-                className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[11px] font-bold text-[var(--ros-ink)] hover:bg-[var(--ros-selection)] hover:text-[var(--ros-selection-ink)]"
+                className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[11px] font-bold text-[var(--ros-ink)] hover:bg-[var(--ros-selection)] hover:text-[var(--ros-selection-ink)] focus-visible:bg-[var(--ros-selection)] focus-visible:text-[var(--ros-selection-ink)] focus-visible:outline-1 focus-visible:outline-dotted"
               >
                 <RosPixelGlyph kind={item.icon} size={16} />
                 <span className="truncate">{item.label}</span>
@@ -949,15 +1046,16 @@ export function RosPrimitivesDemo({ locale = "zh" }: { locale?: RosLocale } = {}
                           ? "锁定按压态"
                           : "Lock Pressed"}
                     </RosButton>
+                    <RosButton loading>
+                      {isZh ? "读取软盘中" : "Reading..."}
+                    </RosButton>
                     <RosButton disabled>{isZh ? "禁用态" : "Disabled"}</RosButton>
                   </div>
 
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <input
-                      type="text"
+                    <RosInput
                       aria-label={isZh ? "经典凹陷输入框" : "Classic sunken text input"}
                       defaultValue={isZh ? "C:\\STUDIO\\README.TXT" : "C:\\STUDIO\\README.TXT"}
-                      className="ros-bevel-sunken w-full min-w-0 px-2 py-1 text-xs text-[var(--ros-ink)] focus:outline-none"
                     />
                     <label className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-[var(--ros-ink)]">
                       <button
@@ -965,7 +1063,9 @@ export function RosPrimitivesDemo({ locale = "zh" }: { locale?: RosLocale } = {}
                         role="checkbox"
                         aria-checked={checkedDither}
                         onClick={() => setCheckedDither((v) => !v)}
-                        className="ros-bevel-sunken flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center text-[10px] font-bold text-[var(--ros-ink)]"
+                        className={`ros-bevel-sunken flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center text-[10px] font-bold text-[var(--ros-ink)] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-[var(--ros-ink)] ${
+                          checkedDither ? "ros-dotted-focus" : ""
+                        }`}
                       >
                         {checkedDither ? "✓" : ""}
                       </button>
@@ -973,6 +1073,22 @@ export function RosPrimitivesDemo({ locale = "zh" }: { locale?: RosLocale } = {}
                         {isZh ? "启用 1px 点状焦点框" : "Show 1px dotted focus"}
                       </span>
                     </label>
+                  </div>
+
+                  <div className="space-y-2.5 border-t border-[var(--ros-bevel-lo-1)] pt-2.5">
+                    <RosLoader
+                      label={isZh ? "正在装载驱动模块 SYSTEM_96.DLL..." : "Loading driver module SYSTEM_96.DLL..."}
+                    />
+                    <RosInput
+                      label={isZh ? "工作组口令校验（Error 态示例）" : "Workgroup Password (Error State)"}
+                      value="12"
+                      readOnly
+                      error={
+                        isZh
+                          ? "口令长度不足：请输入至少 6 位登录密码。"
+                          : "Password too short: enter at least 6 characters."
+                      }
+                    />
                   </div>
                 </div>
               </RosGroupBox>

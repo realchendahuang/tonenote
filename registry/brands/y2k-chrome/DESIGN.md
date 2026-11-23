@@ -32,12 +32,14 @@ Acid Lime and Hyper Pink are notorious for accessibility failures when misused. 
 | `--y2k-ink` | `#f4f7fb` | `#0b0c10` | Primary headlines & body (`> 16:1` AAA) |
 | `--y2k-ink-secondary` | `#cad4e4` | `#272f3f` | Secondary descriptions (`> 10:1` AAA) |
 | `--y2k-ink-muted` | `#98a6bc` | `#475266` | Technical captions & labels (`> 6.1:1` AA+) |
-| `--y2k-acid` + ink | `#ccff00` + `#0b0c10` | `#ccff00` + `#0b0c10` | **17.4:1 AAA** — NEVER white ink on acid! |
+| `--y2k-acid` | `#ccff00` | `#ccff00` | High-voltage acid lime surface fill (`17.4:1 AAA` with `--y2k-ink-on-acid`) |
+| `--y2k-ink-on-acid` | `#0b0c10` | `#0b0c10` | Mandatory obsidian black ink on acid fills — NEVER white ink |
 | `--y2k-acid-ink` | `#ccff00` (on dark) | `#3c5900` (on light) | **15.5:1 Dark / 7.1:1 Light** AA+ |
-| `--y2k-pink-deep` + ink | `#c8156e` + `#ffffff` | `#c8156e` + `#ffffff` | **5.54:1 AA** solid filled pink buttons |
+| `--y2k-pink-deep` | `#c8156e` | `#c8156e` | **5.54:1 AA** solid filled pink button background |
+| `--y2k-ink-on-pink` | `#ffffff` | `#ffffff` | Pure white foreground ink on `--y2k-pink-deep` buttons |
 | `--y2k-pink-ink` | `#ff77be` (on dark) | `#b01060` (on light) | **7.1:1 Dark / 6.4:1 Light** AA+ |
 
-> **Non-Negotiable Acid Rule**: On `#ccff00` Acid Lime buttons, tickers, or badges, ink MUST ALWAYS be `#0b0c10` obsidian black. In Light Mode, never set `#ccff00` as body or label text directly over `#eceef3` silver — always use `--y2k-acid-ink` (`#3c5900`).
+> **Non-Negotiable Acid Rule**: Pair every `--y2k-acid` surface strictly with `--y2k-ink-on-acid`. On Brushed-Silver Light surfaces, never set raw neon lime as body or label text — always use `--y2k-acid-ink` (`#3c5900`).
 
 ---
 

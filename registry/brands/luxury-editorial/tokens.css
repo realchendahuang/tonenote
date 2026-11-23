@@ -234,13 +234,27 @@
   animation: lux-curtain-lift var(--lux-dur-curtain) var(--lux-ease-velvet) both;
 }
 
+@keyframes lux-folio-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.lux-loading-bar {
+  animation: lux-folio-sweep 1400ms var(--lux-ease-silk) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lux-velvet-transition {
     transition-duration: 0.01ms !important;
   }
   .lux-velvet-fade,
   .lux-rule-draw,
-  .lux-curtain-lift {
+  .lux-curtain-lift,
+  .lux-loading-bar {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

@@ -313,11 +313,14 @@ export function ZenInkDivider({
 export interface ZenActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "ink" | "paper" | "seal" | "ghost";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function ZenActionButton({
   variant = "paper",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -340,9 +343,11 @@ export function ZenActionButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={[
-        "zen-btn inline-flex min-w-0 items-center justify-center rounded-[2px] font-medium",
-        "focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--zen-seal)]",
+        "zen-btn inline-flex min-w-0 cursor-pointer items-center justify-center rounded-[2px] font-medium",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zen-seal)]",
         "disabled:cursor-not-allowed disabled:opacity-45",
         variantStyles[variant],
         sizeStyles[size],
@@ -350,8 +355,109 @@ export function ZenActionButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-1">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-55" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Hairline Xuan-paper input field with built-in cinnabar validation alert state.
+ */
+export interface ZenFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helper?: string;
+  error?: string;
+}
+
+export function ZenField({
+  label,
+  helper,
+  error,
+  className = "",
+  id,
+  ...props
+}: ZenFieldProps) {
+  const autoId = React.useId();
+  const fieldId = id ?? autoId;
+  const feedbackId = `${fieldId}-feedback`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className="min-w-0 w-full space-y-1.5">
+      {label ? (
+        <label htmlFor={fieldId} className="block text-xs text-[var(--zen-ink-secondary)]">
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={fieldId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={error || helper ? feedbackId : undefined}
+        className={[
+          "w-full min-w-0 rounded-[2px] border bg-[var(--zen-bg)] px-3 py-2 text-sm text-[var(--zen-ink)] placeholder:text-[var(--zen-ink-faint)]",
+          "transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zen-seal)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          hasError
+            ? "border-[var(--zen-seal)] bg-[var(--zen-seal-tint)]"
+            : "border-[var(--zen-rule-strong)] focus:border-[var(--zen-celadon)]",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={feedbackId}
+          role="alert"
+          className="text-[11px] font-medium text-[var(--zen-seal-ink)]"
+        >
+          {error}
+        </p>
+      ) : helper ? (
+        <p id={feedbackId} className="text-[11px] text-[var(--zen-ink-wash)]">
+          {helper}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Unhurried Ink-Breath loading strip for contemplative async feedback.
+ */
+export function ZenBreathLoader({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`zen-card min-w-0 space-y-2 px-3.5 py-2.5 ${className}`}
+    >
+      {label ? (
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--zen-ink-secondary)]">
+          <span className="truncate">{label}</span>
+          <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--zen-celadon-ink)] uppercase">
+            SYNCING
+          </span>
+        </div>
+      ) : null}
+      <div className="relative h-1 w-full overflow-hidden bg-[var(--zen-bg-inset)]">
+        <span
+          aria-hidden="true"
+          className="zen-breath-bar absolute inset-y-0 left-0 block w-1/3 bg-[var(--zen-celadon)]"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -983,9 +1089,38 @@ export default function NeoOrientalPrimitivesDemo({
                   <ZenActionButton variant="paper" size="sm">
                     {isZh ? "素纸查阅" : "Inspect Folio"}
                   </ZenActionButton>
-                  <ZenActionButton variant="ghost" size="sm">
-                    {isZh ? "留白说明" : "Margin Notes"}
+                  <ZenActionButton variant="seal" size="sm" loading>
+                    {isZh ? "钤印落款" : "Sealing"}
                   </ZenActionButton>
+                  <ZenActionButton variant="paper" size="sm" disabled>
+                    {isZh ? "已封存" : "Sealed"}
+                  </ZenActionButton>
+                </div>
+
+                <div className="grid gap-3 border-t border-[var(--zen-rule)] pt-4 sm:grid-cols-2">
+                  <ZenField
+                    label={isZh ? "器物编号校验（示例边界态）" : "Accession Field (Validation Demo)"}
+                    value={sealText}
+                    onChange={(e) => setSealText(e.target.value)}
+                    error={
+                      sealText.trim().length < 2
+                        ? isZh
+                          ? "印文至少保留 2 字方可成印"
+                          : "Provide at least 2 characters for seal carving"
+                        : undefined
+                    }
+                    helper={
+                      isZh
+                        ? "清空至 1 字即呈现朱砂告警边框与 role=alert 提示。"
+                        : "Shorten below 2 chars to preview cinnabar validation alert."
+                    }
+                  />
+                  <ZenBreathLoader
+                    label={
+                      isZh ? "宣纸墨韵静默同步 · 零跳变加载条" : "Ink-Breath calm sync loader"
+                    }
+                    className="self-end"
+                  />
                 </div>
               </div>
             </div>

@@ -2,6 +2,7 @@
   "id": "TN-BRAND-010",
   "slug": "neumorphism",
   "kind": "movement",
+  "sourceSurface": "movement",
   "name": {
     "zh": "新拟态 / Soft UI",
     "en": "Neumorphism (Soft UI)"
@@ -13,6 +14,10 @@
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "严格校准的单色软塑基底：浅色 #e6ebf2（左上光 #ffffff / 右下影 #c5cedb）与深色 #232730（左上光 #2d323e / 右下影 #171a20），永不使用纯白或纯黑以保留双侧光影余量",

@@ -2,12 +2,10 @@ import * as React from "react";
 import {
   RosBevelWell,
   RosButton,
-  RosEraToolbar,
   RosGroupBox,
   RosPixelGlyph,
   RosShell,
   RosWindow,
-  type RosEraMode,
   type RosLocale,
 } from "../primitives";
 
@@ -86,7 +84,6 @@ const INITIAL_CANVAS: string[] = [
 export default function RetroOsMediaExample({ locale = "zh" }: { locale?: RosLocale }) {
   const isZh = locale === "zh";
 
-  const [era, setEra] = React.useState<RosEraMode>("win95");
   const [trackIndex, setTrackIndex] = React.useState(0);
   const [playing, setPlaying] = React.useState(true);
   const [volume, setVolume] = React.useState(78);
@@ -94,7 +91,7 @@ export default function RetroOsMediaExample({ locale = "zh" }: { locale?: RosLoc
   const [brushColor, setBrushColor] = React.useState<string>("#000080");
   const [pixels, setPixels] = React.useState<string[]>(INITIAL_CANVAS);
   const [noteText, setNoteText] = React.useState(
-    "1996-08-24 STUDIO LOG\n---------------------\n- Checked 4-edge 2px bevel contrast\n- Exported 16-color VGA palette\n- Recording Track 01 on Tape Deck A"
+    "1996-08-24 STUDIO LOG\n---------------------\n- Calibrated Tape Deck A input level\n- Exported 16-color album cover art\n- Recording Track 01 on Tape Deck A"
   );
 
   const activeTrack = TRACKS[trackIndex] ?? TRACKS[0];
@@ -118,19 +115,10 @@ export default function RetroOsMediaExample({ locale = "zh" }: { locale?: RosLoc
   return (
     <RosShell wallpaper="dither" className="min-h-[680px]">
       <div className="mx-auto max-w-[1240px] space-y-4 p-3 sm:p-5">
-        <RosEraToolbar
-          era={era}
-          onEraChange={setEra}
-          locale={locale}
-          desktopLabel={
-            isZh ? "MEDIA_DECK 96 // 音频电台与像素画板" : "MEDIA_DECK 96 // CD SYNTH & PIXEL PAINT"
-          }
-        />
-
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* LEFT: Retro Audio CD / Synth Radio Player */}
           <RosWindow
-            era={era}
+            era="win95"
             icon="cd"
             title={
               isZh
@@ -174,14 +162,14 @@ export default function RetroOsMediaExample({ locale = "zh" }: { locale?: RosLoc
                 </div>
 
                 {/* Live Stepped 12-Band Pixel Equalizer */}
-                <div className="border-t border-[#1e3d24] pt-2.5">
+                <div className="border-t border-[var(--ros-lcd-rule)] pt-2.5">
                   <div className="mb-1 flex items-center justify-between text-[10px] opacity-80">
                     <span>SPECTRUM EQ // 60HZ — 16KHZ</span>
                     <span>{playing ? "SIGNAL LOCK" : "STANDBY"}</span>
                   </div>
                   <div className="flex h-12 items-end gap-1.5">
                     {[60, 140, 260, 80, 320, 190, 40, 280, 120, 210, 350, 95].map((delay, idx) => (
-                      <div key={idx} className="flex h-full flex-1 items-end bg-[#0f2414]">
+                      <div key={idx} className="flex h-full flex-1 items-end bg-[var(--ros-lcd-well)]">
                         <div
                           style={{
                             backgroundColor:
@@ -282,7 +270,7 @@ export default function RetroOsMediaExample({ locale = "zh" }: { locale?: RosLoc
 
           {/* RIGHT: Interactive VGA Pixel Paint & Classic Notepad */}
           <RosWindow
-            era={era}
+            era="win95"
             icon="notepad"
             title={
               padTab === "paint"
@@ -370,7 +358,7 @@ export default function RetroOsMediaExample({ locale = "zh" }: { locale?: RosLoc
                         aria-label={`Pixel ${idx + 1}`}
                         onClick={() => handlePaintCell(idx)}
                         style={{ backgroundColor: hex }}
-                        className="aspect-square w-full cursor-crosshair border border-[#808080]/30"
+                        className="aspect-square w-full cursor-crosshair border border-[var(--ros-grid-cell-line)]"
                       />
                     ))}
                   </div>

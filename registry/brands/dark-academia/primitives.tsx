@@ -93,7 +93,7 @@ export function AcademiaOrnamentalRule({
   className?: string;
 }) {
   return (
-    <div className={`flex w-full items-center gap-3 ${className}`} aria-hidden="true">
+    <div className={`aca-brass-draw flex w-full items-center gap-3 ${className}`} aria-hidden="true">
       <div className="min-w-0 flex-1 space-y-[3px]">
         <div style={{ backgroundColor: "var(--aca-rule-strong)" }} className="h-[1px] w-full" />
         <div style={{ backgroundColor: "var(--aca-brass)" }} className="h-[1px] w-full opacity-55" />
@@ -118,11 +118,14 @@ export function AcademiaOrnamentalRule({
 export interface AcademiaButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "brass" | "pine" | "oxblood" | "vellum" | "footnote";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function AcademiaButton({
   variant = "brass",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -148,6 +151,8 @@ export function AcademiaButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         borderRadius: variant === "footnote" ? "0px" : "var(--aca-radius-folio)",
       }}
@@ -161,8 +166,117 @@ export function AcademiaButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-1">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-55" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Archival Ledger Input Field with Oxblood validation alert & ARIA bindings.
+ */
+export interface AcademiaFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helper?: string;
+  error?: string;
+}
+
+export function AcademiaField({
+  label,
+  helper,
+  error,
+  className = "",
+  id,
+  ...props
+}: AcademiaFieldProps) {
+  const autoId = React.useId();
+  const fieldId = id ?? autoId;
+  const feedbackId = `${fieldId}-feedback`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className="min-w-0 w-full space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={fieldId}
+          className="aca-smallcaps block text-[10px] text-[var(--aca-ink-muted)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={fieldId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={error || helper ? feedbackId : undefined}
+        style={{
+          borderColor: hasError ? "var(--aca-oxblood)" : "var(--aca-rule-strong)",
+          backgroundColor: hasError ? "var(--aca-oxblood-soft)" : "var(--aca-bg)",
+          color: "var(--aca-ink)",
+        }}
+        className={[
+          "aca-transition h-10 w-full min-w-0 rounded-[2px] border px-3 text-sm placeholder:text-[var(--aca-ink-muted)]",
+          "focus:border-[var(--aca-brass)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aca-brass)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={feedbackId}
+          role="alert"
+          className="text-[11px] font-medium text-[var(--aca-oxblood-text)]"
+        >
+          ✦ {error}
+        </p>
+      ) : helper ? (
+        <p id={feedbackId} className="text-[11px] text-[var(--aca-ink-muted)]">
+          {helper}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Quiet Brass Shelf-Retrieval Loading Bar for library catalog & lending actions.
+ */
+export function AcademiaLoadingBar({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-live="polite" className={`min-w-0 space-y-1.5 ${className}`}>
+      {label ? (
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <span className="truncate text-[var(--aca-ink-secondary)]">{label}</span>
+          <span className="aca-mono shrink-0 text-[10px] text-[var(--aca-brass-text)]">
+            RETRIEVING
+          </span>
+        </div>
+      ) : null}
+      <div
+        style={{
+          borderColor: "var(--aca-rule)",
+          backgroundColor: "var(--aca-bg)",
+        }}
+        className="relative h-1.5 w-full overflow-hidden rounded-[2px] border"
+      >
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--aca-brass-fill)" }}
+          className="aca-loading-bar absolute inset-y-0 left-0 block w-1/3"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -857,7 +971,7 @@ export function DarkAcademiaPrimitivesDemo({
                   ? "卷三 · 论手稿索引抽屉与书页留白秩序"
                   : "Liber III · On Catalog Drawers & Archival Margins"}
               </p>
-              <p className="mt-4 text-sm leading-[1.9] text-[var(--aca-ink-secondary)]">
+              <p className="aca-prose mt-4 text-sm leading-[1.9] text-[var(--aca-ink-secondary)]">
                 {isZh ? (
                   <>
                     十九世纪大学图书馆以栎木抽屉与横线硬卡维系百万卷典籍的检索秩序。每张卡片下方均钻有黄铜锁杆圆孔
@@ -983,22 +1097,37 @@ export function DarkAcademiaPrimitivesDemo({
                     <AcademiaIcon icon={BookOpen} size="xs" />
                     <span>{isZh ? "调阅孤本" : "Request Folio"}</span>
                   </AcademiaButton>
-                  <AcademiaButton variant="pine">
-                    <AcademiaIcon icon={Library} size="xs" />
-                    <span>{isZh ? "进入阅览室" : "Reading Room"}</span>
+                  <AcademiaButton variant="pine" loading>
+                    <span>{isZh ? "调卷中" : "Retrieving"}</span>
                   </AcademiaButton>
                   <AcademiaButton variant="oxblood">
                     <AcademiaIcon icon={Stamp} size="xs" />
                     <span>{isZh ? "火漆封缄" : "Seal Entry"}</span>
                   </AcademiaButton>
-                  <AcademiaButton variant="vellum">
-                    <AcademiaIcon icon={Search} size="xs" />
-                    <span>{isZh ? "查检书目" : "Search Index"}</span>
+                  <AcademiaButton variant="vellum" disabled>
+                    <span>{isZh ? "馆内禁借" : "Vault Only"}</span>
                   </AcademiaButton>
                   <AcademiaButton variant="footnote" size="sm">
                     <span>{isZh ? "查看脚注" : "View Footnotes"}</span>
                     <AcademiaIcon icon={ArrowRight} size="xs" />
                   </AcademiaButton>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <AcademiaField
+                    label={isZh ? "索书号校验（边界态示例）" : "Call Number (Validation Demo)"}
+                    defaultValue="408"
+                    className="aca-mono text-xs"
+                    error={
+                      isZh
+                        ? "请以 MS. 或 CODEX 开头（如 MS. 408.B）"
+                        : "Shelf mark must begin with MS. or CODEX (e.g. MS. 408.B)"
+                    }
+                  />
+                  <AcademiaLoadingBar
+                    label={isZh ? "闭架书库调卷队列同步中" : "Syncing closed-stack call slip"}
+                    className="self-end pb-1"
+                  />
                 </div>
 
                 <div

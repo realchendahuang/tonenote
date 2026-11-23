@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Award,
   Bell,
   BookOpen,
@@ -32,20 +33,20 @@ export function ClayBrandOrb({ className = "h-8 w-8" }: { className?: string }) 
     <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
       <defs>
         <radialGradient id={`cly-orb-a-${uid}`} cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#c4bbff" />
-          <stop offset="52%" stopColor="#8b7cf6" />
-          <stop offset="100%" stopColor="#5e4cd4" />
+          <stop offset="0%" stopColor="var(--cly-lavender-hi)" />
+          <stop offset="52%" stopColor="var(--cly-lavender)" />
+          <stop offset="100%" stopColor="var(--cly-lavender-deep)" />
         </radialGradient>
         <radialGradient id={`cly-orb-b-${uid}`} cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#ffc5b5" />
-          <stop offset="55%" stopColor="#ff8a70" />
-          <stop offset="100%" stopColor="#d9583c" />
+          <stop offset="0%" stopColor="var(--cly-peach-hi)" />
+          <stop offset="55%" stopColor="var(--cly-peach)" />
+          <stop offset="100%" stopColor="var(--cly-peach-deep)" />
         </radialGradient>
       </defs>
       <circle cx="17" cy="21" r="13" fill={`url(#cly-orb-a-${uid})`} />
-      <ellipse cx="13" cy="14.5" rx="4.5" ry="2.6" transform="rotate(-24 13 14.5)" fill="#ffffff" opacity="0.52" />
+      <ellipse cx="13" cy="14.5" rx="4.5" ry="2.6" transform="rotate(-24 13 14.5)" fill="var(--cly-specular)" opacity="0.52" />
       <circle cx="27" cy="14.5" r="8.2" fill={`url(#cly-orb-b-${uid})`} />
-      <ellipse cx="24.5" cy="10.8" rx="2.8" ry="1.6" transform="rotate(-20 24.5 10.8)" fill="#ffffff" opacity="0.6" />
+      <ellipse cx="24.5" cy="10.8" rx="2.8" ry="1.6" transform="rotate(-20 24.5 10.8)" fill="var(--cly-specular)" opacity="0.6" />
     </svg>
   );
 }
@@ -98,12 +99,12 @@ export function ClaySpotToken({
   const uid = React.useId().replace(/:/g, "");
 
   const paletteMap: Record<ClaySpotKind, { light: string; mid: string; deep: string }> = {
-    flame: { light: "#ffc7b8", mid: "#ff8a70", deep: "#d65539" },
-    sprout: { light: "#a6f0df", mid: "#4cc9b0", deep: "#218f78" },
-    trophy: { light: "#ffebb0", mid: "#ffd166", deep: "#cf9619" },
-    spark: { light: "#cbc3ff", mid: "#8b7cf6", deep: "#5d4bd6" },
-    cloud: { light: "#e5e0ff", mid: "#b3a8fa", deep: "#796be0" },
-    heart: { light: "#ffc4e3", mid: "#f472b6", deep: "#c73c85" },
+    flame: { light: "var(--cly-peach-hi)", mid: "var(--cly-peach)", deep: "var(--cly-peach-deep)" },
+    sprout: { light: "var(--cly-mint-hi)", mid: "var(--cly-mint)", deep: "var(--cly-mint-deep)" },
+    trophy: { light: "var(--cly-butter-hi)", mid: "var(--cly-butter)", deep: "var(--cly-butter-deep)" },
+    spark: { light: "var(--cly-lavender-hi)", mid: "var(--cly-lavender)", deep: "var(--cly-lavender-deep)" },
+    cloud: { light: "var(--cly-lavender-soft)", mid: "var(--cly-lavender-hi)", deep: "var(--cly-lavender)" },
+    heart: { light: "var(--cly-rose-hi)", mid: "var(--cly-rose)", deep: "var(--cly-rose-deep)" },
   };
 
   const p = paletteMap[kind];
@@ -133,21 +134,21 @@ export function ClaySpotToken({
         rx="7"
         ry="3.2"
         transform="rotate(-18 16 12.5)"
-        fill="#ffffff"
+        fill="var(--cly-specular)"
         opacity="0.44"
       />
       {/* Sculpted center relief symbol */}
       {kind === "flame" ? (
         <path
           d="M24.5 14C24.5 14 31 19.2 31 25.4C31 29.6 27.9 33 24 33C20.1 33 17 29.6 17 25.4C17 22.8 18.6 20.5 20.2 19.2C20.1 21 21 22.3 22 22.7C21.8 19.6 23.1 16.2 24.5 14Z"
-          fill="#ffffff"
+          fill="var(--cly-on-accent)"
           opacity="0.95"
         />
       ) : null}
       {kind === "sprout" ? (
         <path
           d="M24 33V23M24 25C24 20.2 27.6 17 32.5 17C32.5 21.8 29.2 25 24 25ZM24 27C24 22.4 20.5 19.5 15.8 19.5C15.8 24 19 27 24 27Z"
-          stroke="#ffffff"
+          stroke="var(--cly-on-accent)"
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -156,7 +157,7 @@ export function ClaySpotToken({
       {kind === "trophy" ? (
         <path
           d="M17.5 16.5H30.5V21C30.5 24.6 27.6 27.5 24 27.5C20.4 27.5 17.5 24.6 17.5 21V16.5ZM24 27.5V32.5M19.5 32.5H28.5M17.5 18.5H14.5C14.5 21.5 15.8 23.2 17.8 23.5M30.5 18.5H33.5C33.5 21.5 32.2 23.2 30.2 23.5"
-          stroke="#332300"
+          stroke="var(--cly-on-butter)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -165,21 +166,21 @@ export function ClaySpotToken({
       {kind === "spark" ? (
         <path
           d="M24 13.5L26.8 21.2L34.5 24L26.8 26.8L24 34.5L21.2 26.8L13.5 24L21.2 21.2L24 13.5Z"
-          fill="#ffffff"
+          fill="var(--cly-on-accent)"
           opacity="0.96"
         />
       ) : null}
       {kind === "cloud" ? (
         <path
           d="M18 30.5H30.5C33 30.5 35 28.6 35 26.2C35 23.9 33.2 22 30.9 21.9C30.3 18.6 27.4 16.2 24 16.2C20.8 16.2 18.1 18.4 17.3 21.4C14.9 21.7 13 23.7 13 26.1C13 28.6 15.2 30.5 18 30.5Z"
-          fill="#ffffff"
+          fill="var(--cly-on-accent)"
           opacity="0.95"
         />
       ) : null}
       {kind === "heart" ? (
         <path
           d="M24 32.5C24 32.5 15 27.1 15 21C15 17.9 17.4 15.8 20.1 15.8C21.8 15.8 23.3 16.7 24 18.1C24.7 16.7 26.2 15.8 27.9 15.8C30.6 15.8 33 17.9 33 21C33 27.1 24 32.5 24 32.5Z"
-          fill="#ffffff"
+          fill="var(--cly-on-accent)"
           opacity="0.95"
         />
       ) : null}
@@ -238,18 +239,29 @@ export function ClayCard({
   style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
-  const radiusClass =
+  const radiusVar =
     radius === "xl"
-      ? "rounded-[32px]"
+      ? "var(--cly-radius-xl)"
       : radius === "md"
-        ? "rounded-[22px]"
-        : "rounded-[28px]";
+        ? "var(--cly-radius-md)"
+        : "var(--cly-radius-lg)";
 
   if (recessed) {
     return (
       <div
-        style={style}
-        className={`cly-tray ${radiusClass} ${className}`}
+        style={{ borderRadius: radiusVar, ...style }}
+        className={`cly-tray ${className}`}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  if (tone === "cream") {
+    return (
+      <div
+        style={{ borderRadius: radiusVar, ...style }}
+        className={`cly-card ${className}`}
       >
         {children}
       </div>
@@ -258,8 +270,8 @@ export function ClayCard({
 
   return (
     <div
-      style={{ ...CARD_TONE_STYLE[tone], ...style }}
-      className={`border ${radiusClass} ${className}`}
+      style={{ borderRadius: radiusVar, ...CARD_TONE_STYLE[tone], ...style }}
+      className={`border ${className}`}
     >
       {children}
     </div>
@@ -267,37 +279,38 @@ export function ClayCard({
 }
 
 /**
- * Squishy 3D inflated matte-clay button with calibrated WCAG ink contrast.
+ * Squishy 3D inflated matte-clay button with calibrated WCAG ink contrast and loading state.
  */
 export interface ClayButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: ClayTone;
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 const BUTTON_TONE_STYLE: Record<ClayTone, React.CSSProperties> = {
   lavender: {
     background: "linear-gradient(145deg, var(--cly-lavender) 0%, var(--cly-lavender-deep) 100%)",
-    color: "#ffffff",
+    color: "var(--cly-on-accent)",
     boxShadow: "var(--cly-shadow-lavender)",
   },
   peach: {
     background: "linear-gradient(145deg, var(--cly-peach) 0%, var(--cly-peach-deep) 100%)",
-    color: "#ffffff",
+    color: "var(--cly-on-accent)",
     boxShadow: "var(--cly-shadow-peach)",
   },
   mint: {
-    background: "linear-gradient(145deg, #62d9c1 0%, var(--cly-mint-deep) 100%)",
-    color: "#122b26",
+    background: "linear-gradient(145deg, var(--cly-mint-hi) 0%, var(--cly-mint-deep) 100%)",
+    color: "var(--cly-on-mint)",
     boxShadow: "var(--cly-shadow-mint)",
   },
   butter: {
-    background: "linear-gradient(145deg, #ffdc82 0%, var(--cly-butter-deep) 100%)",
-    color: "#2e2100",
+    background: "linear-gradient(145deg, var(--cly-butter-hi) 0%, var(--cly-butter-deep) 100%)",
+    color: "var(--cly-on-butter)",
     boxShadow: "var(--cly-shadow-butter)",
   },
   rose: {
     background: "linear-gradient(145deg, var(--cly-rose) 0%, var(--cly-rose-deep) 100%)",
-    color: "#ffffff",
+    color: "var(--cly-on-accent)",
     boxShadow: "var(--cly-shadow-rose)",
   },
   cream: {
@@ -311,6 +324,8 @@ const BUTTON_TONE_STYLE: Record<ClayTone, React.CSSProperties> = {
 export function ClayButton({
   tone = "lavender",
   size = "md",
+  loading = false,
+  disabled = false,
   className = "",
   style,
   children,
@@ -318,30 +333,150 @@ export function ClayButton({
 }: ClayButtonProps) {
   const sizeClass =
     size === "sm"
-      ? "min-h-[38px] px-4 py-1.5 text-xs rounded-[18px] gap-1.5"
+      ? "min-h-[38px] px-4 py-1.5 text-xs gap-1.5"
       : size === "lg"
-        ? "min-h-[50px] px-6 py-3 text-[15px] rounded-[24px] gap-2.5"
-        : "min-h-[44px] px-5 py-2.5 text-sm rounded-[20px] gap-2";
+        ? "min-h-[50px] px-6 py-3 text-[15px] gap-2.5"
+        : "min-h-[44px] px-5 py-2.5 text-sm gap-2";
+
+  const radiusVar =
+    size === "sm"
+      ? "var(--cly-radius-sm)"
+      : size === "lg"
+        ? "var(--cly-radius-md)"
+        : "20px";
 
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--cly-font-display)",
+        borderRadius: radiusVar,
         ...BUTTON_TONE_STYLE[tone],
         ...style,
       }}
       className={[
         "cly-squish inline-flex cursor-pointer select-none items-center justify-center font-extrabold tracking-[-0.01em]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cly-lavender)]",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-current opacity-95 cly-float" />
+          <span className="h-2 w-2 rounded-full bg-current opacity-70 cly-float-delayed" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Playful matte-clay 3-bead pillow loader with status announcement.
+ */
+export function ClaySpinner({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`inline-flex items-center gap-3 text-xs font-extrabold text-[var(--cly-ink-secondary)] ${className}`}
+    >
+      <span
+        style={{ backgroundColor: "var(--cly-surface-cream)", boxShadow: "var(--cly-shadow-tray)" }}
+        className="inline-flex items-center gap-1.5 rounded-full px-3 py-2"
+      >
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--cly-lavender)", boxShadow: "var(--cly-shadow-lavender)" }}
+          className="cly-float h-2.5 w-2.5 rounded-full"
+        />
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--cly-peach)", boxShadow: "var(--cly-shadow-peach)" }}
+          className="cly-float-delayed h-2.5 w-2.5 rounded-full"
+        />
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--cly-mint)", boxShadow: "var(--cly-shadow-mint)" }}
+          className="cly-float h-2.5 w-2.5 rounded-full"
+        />
+      </span>
+      {label ? <span>{label}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * Recessed matte-clay input tray with focus-visible halo and Peach Coral error alert.
+ */
+export interface ClayInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  icon?: React.ReactNode;
+}
+
+export function ClayInput({
+  label,
+  error,
+  icon,
+  id,
+  className = "",
+  ...props
+}: ClayInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="block text-xs font-extrabold text-[var(--cly-ink-secondary)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{
+          borderRadius: "var(--cly-radius-sm)",
+          backgroundColor: error ? "var(--cly-peach-soft)" : "var(--cly-surface-soft)",
+          boxShadow: "var(--cly-shadow-tray)",
+          borderColor: error ? "var(--cly-peach)" : "transparent",
+        }}
+        className="flex items-center gap-2.5 border-2 px-3.5 py-2.5 transition-all focus-within:border-[var(--cly-lavender)] focus-within:ring-2 focus-within:ring-[var(--cly-lavender-soft)]"
+      >
+        {icon ? <span className="shrink-0 text-[var(--cly-ink-muted)]">{icon}</span> : null}
+        <input
+          id={inputId}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? errId : undefined}
+          className={`w-full min-w-0 bg-transparent text-sm font-bold text-[var(--cly-ink)] outline-none placeholder:text-[var(--cly-ink-muted)] disabled:cursor-not-allowed disabled:opacity-55 ${className}`}
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          className="flex items-start gap-1.5 text-xs font-extrabold text-[var(--cly-peach-ink)]"
+        >
+          <ClayIcon icon={AlertCircle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -455,7 +590,7 @@ export function ClayToggle({
           style={{
             transform: checked ? "translateX(24px)" : "translateX(0px)",
             transition: "transform 340ms var(--cly-ease-squish)",
-            backgroundColor: "#ffffff",
+            backgroundColor: "var(--cly-on-accent)",
             boxShadow:
               "0 4px 8px rgba(38, 33, 61, 0.22), inset 2px 2px 4px rgba(255,255,255,0.95), inset -2px -2px 5px rgba(145, 132, 204, 0.28)",
           }}
@@ -1051,6 +1186,56 @@ export function ClaymorphismPrimitivesDemo({ locale = "zh" }: { locale?: Locale 
                   : "Never cast muddy gray/black drop shadows on pastel clay, never use neon candy colors, and never place white text on Butter Yellow or pale Mint blocks."}
               </p>
             </ClayCard>
+          </div>
+        </ClayCard>
+
+        {/* Section 4: Boundary States — Loading, Error & Disabled */}
+        <ClayCard tone="cream" radius="xl" className="space-y-4 p-5 sm:p-6">
+          <div>
+            <ClayBadge tone="peach">
+              <ClayIcon icon={Sliders} size="xs" />
+              {isZh ? "04 · 交互边界态（加载 / 报错 / 禁用）" : "04 · INTERACTION STATES (LOADING / ERROR / DISABLED)"}
+            </ClayBadge>
+            <h2
+              style={{ fontFamily: "var(--cly-font-display)" }}
+              className="mt-2 text-xl font-extrabold text-[var(--cly-ink)]"
+            >
+              {isZh ? "软陶加载豆、蜜桃表单报错与禁用态" : "Clay Bead Loader, Peach Validation & Disabled"}
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="cly-tray min-w-0 space-y-4 rounded-[24px] p-4">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ClayButton tone="lavender" size="sm" loading>
+                  {isZh ? "保存连胜中..." : "Saving streak..."}
+                </ClayButton>
+                <ClayButton tone="cream" size="sm" disabled>
+                  {isZh ? "未解锁" : "Locked"}
+                </ClayButton>
+              </div>
+              <ClaySpinner
+                label={isZh ? "正在塑形今日微习惯卡片..." : "Sculpting today's habit cards..."}
+              />
+              <div
+                style={{ fontFamily: "var(--cly-font-mono)" }}
+                className="text-[11px] font-bold text-[var(--cly-ink-muted)] tabular-nums"
+              >
+                {isZh ? "加载提示自动播报 aria-live=polite" : "Status announced via aria-live=polite"}
+              </div>
+            </div>
+
+            <div className="cly-tray min-w-0 rounded-[24px] p-4">
+              <ClayInput
+                label={isZh ? "昵称校验示例" : "Nickname Validation Specimen"}
+                defaultValue="!"
+                error={
+                  isZh
+                    ? "昵称至少需要 2 个字符，才能为你塑形专属软陶名牌。"
+                    : "Please enter at least 2 characters for your clay studio badge."
+                }
+              />
+            </div>
           </div>
         </ClayCard>
 

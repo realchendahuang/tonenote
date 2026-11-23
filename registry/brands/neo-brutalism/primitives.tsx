@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertTriangle,
   ArrowUpRight,
   Bolt,
   Check,
@@ -61,8 +62,8 @@ export function BrtMark({ className = "h-8 w-8" }: { className?: string }) {
       />
       <path
         d="M16.5 8.5L10.5 16.5H15.5L14 23L20.5 14.5H15.5L16.5 8.5Z"
-        fill="#111111"
-        stroke="#111111"
+        fill="var(--brt-on-pop)"
+        stroke="var(--brt-on-pop)"
         strokeWidth="1.2"
         strokeLinejoin="miter"
       />
@@ -121,7 +122,7 @@ export function BrtSticker({
   kind: BrtStickerKind;
   className?: string;
 }) {
-  const ink = "#111111";
+  const ink = "var(--brt-on-pop)";
   switch (kind) {
     case "starburst":
       return (
@@ -174,7 +175,7 @@ export function BrtSticker({
             strokeWidth="2.5"
             strokeLinejoin="miter"
           />
-          <rect x="14" y="7" width="16" height="12" fill="#ffffff" stroke={ink} strokeWidth="2.5" />
+          <rect x="14" y="7" width="16" height="12" fill="var(--brt-sticker-paper)" stroke={ink} strokeWidth="2.5" />
           <rect x="23" y="10" width="4" height="6" fill={ink} />
           <rect x="14" y="25" width="21" height="16" fill="var(--brt-yellow)" stroke={ink} strokeWidth="2.5" />
           <path d="M18 31H31M18 36H27" stroke={ink} strokeWidth="2.2" />
@@ -195,7 +196,7 @@ export function BrtSticker({
     case "barcode":
       return (
         <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-          <rect x="6" y="12" width="36" height="24" fill="#ffffff" stroke={ink} strokeWidth="2.5" />
+          <rect x="6" y="12" width="36" height="24" fill="var(--brt-sticker-paper)" stroke={ink} strokeWidth="2.5" />
           <path
             d="M11 16V32M15 16V32M18 16V32M23 16V32M26 16V32M31 16V32M34 16V32M37 16V32"
             stroke={ink}
@@ -212,6 +213,7 @@ export interface BrtButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   size?: "sm" | "md" | "lg";
   shadowSize?: "sm" | "md" | "lg";
   pressed?: boolean;
+  loading?: boolean;
 }
 
 export function BrtButton({
@@ -219,6 +221,8 @@ export function BrtButton({
   size = "md",
   shadowSize = "md",
   pressed = false,
+  loading = false,
+  disabled = false,
   className = "",
   style,
   children,
@@ -242,24 +246,75 @@ export function BrtButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       data-pressed={pressed ? "true" : undefined}
       style={{
         backgroundColor: palette.bg,
         color: palette.color,
         fontFamily: "var(--brt-font-sans)",
+        borderRadius: "var(--brt-radius-sm)",
         ...style,
       }}
       className={[
-        "brt-focusable inline-flex cursor-pointer select-none items-center justify-center rounded-[4px] font-bold tracking-tight whitespace-nowrap",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "brt-focusable inline-flex cursor-pointer select-none items-center justify-center font-bold tracking-tight whitespace-nowrap",
+        "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--brt-cyan)]",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         pressClass,
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-0.5">
+          <span className="brt-stamp-enter inline-block h-2.5 w-2 border-[1.5px] border-current bg-current" />
+          <span className="inline-block h-2.5 w-2 border-[1.5px] border-current opacity-60" />
+          <span className="inline-block h-2.5 w-2 border-[1.5px] border-current opacity-30" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Hard-bordered stepped Neo-Brutalist block loader with zero blur.
+ */
+export function BrtSpinner({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        backgroundColor: "var(--brt-surface)",
+        color: "var(--brt-ink)",
+        borderRadius: "var(--brt-radius-sm)",
+      }}
+      className={`brt-box-sm inline-flex items-center gap-2.5 px-3.5 py-2 text-xs font-extrabold uppercase ${className}`}
+    >
+      <span aria-hidden="true" className="inline-flex items-center gap-1">
+        <span
+          style={{ backgroundColor: "var(--brt-yellow)", borderColor: "var(--brt-border-ink)" }}
+          className="brt-stamp-enter inline-block h-3 w-3 border-2"
+        />
+        <span
+          style={{ backgroundColor: "var(--brt-cyan)", borderColor: "var(--brt-border-ink)" }}
+          className="inline-block h-3 w-3 border-2"
+        />
+        <span
+          style={{ backgroundColor: "var(--brt-coral)", borderColor: "var(--brt-border-ink)" }}
+          className="inline-block h-3 w-3 border-2"
+        />
+      </span>
+      {label ? <span style={{ fontFamily: "var(--brt-font-mono)" }}>{label}</span> : null}
+    </div>
   );
 }
 
@@ -339,15 +394,17 @@ export function BrtStickerTag({
 }
 
 /**
- * High-contrast thick-bordered Neo-Brutalist input with yellow focus fill.
+ * High-contrast thick-bordered Neo-Brutalist input with yellow focus fill and coral error stamp.
  */
 export interface BrtInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
+  error?: string;
 }
 
-export function BrtInput({ label, className = "", id, ...props }: BrtInputProps) {
+export function BrtInput({ label, error, className = "", id, ...props }: BrtInputProps) {
   const autoId = React.useId();
   const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
   return (
     <div className="w-full space-y-1.5">
       {label ? (
@@ -361,14 +418,38 @@ export function BrtInput({ label, className = "", id, ...props }: BrtInputProps)
       ) : null}
       <input
         id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errId : undefined}
         style={{
           fontFamily: "var(--brt-font-sans)",
-          backgroundColor: "var(--brt-surface)",
-          color: "var(--brt-ink)",
+          backgroundColor: error ? "var(--brt-coral)" : "var(--brt-surface)",
+          color: error ? "var(--brt-on-pop)" : "var(--brt-ink)",
+          borderRadius: "var(--brt-radius-sm)",
         }}
-        className={`brt-box-sm w-full min-w-0 rounded-[4px] px-3.5 py-2.5 text-sm font-semibold placeholder:text-[var(--brt-ink-muted)] transition-colors duration-75 focus:bg-[var(--brt-yellow)] focus:text-[#111111] focus:placeholder:text-[#444440] focus:outline-none ${className}`}
+        className={[
+          "brt-box-sm w-full min-w-0 px-3.5 py-2.5 text-sm font-semibold placeholder:text-[var(--brt-ink-muted)] transition-colors duration-75",
+          "focus:bg-[var(--brt-yellow)] focus:text-[var(--brt-on-pop)] focus:placeholder:text-[var(--brt-on-pop-muted)] focus:outline-none",
+          "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--brt-cyan)]",
+          "disabled:cursor-not-allowed disabled:opacity-55",
+          className,
+        ].join(" ")}
         {...props}
       />
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          style={{
+            backgroundColor: "var(--brt-coral)",
+            color: "var(--brt-on-pop)",
+            fontFamily: "var(--brt-font-mono)",
+          }}
+          className="brt-box-sm brt-stamp-enter flex items-start gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[11px] font-extrabold"
+        >
+          <BrtIcon icon={AlertTriangle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -403,12 +484,13 @@ export function BrtSwitch({
       onClick={() => onChange(!checked)}
       style={{
         backgroundColor: checked ? activeBg : "var(--brt-surface-alt)",
+        borderRadius: "var(--brt-radius-sm)",
       }}
-      className="brt-box-sm brt-focusable relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-[4px] p-0.5 transition-colors duration-75"
+      className="brt-box-sm brt-focusable relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center p-0.5 transition-colors duration-75 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--brt-cyan)]"
     >
       <span
         style={{
-          backgroundColor: checked ? "#111111" : "var(--brt-ink)",
+          backgroundColor: checked ? "var(--brt-on-pop)" : "var(--brt-ink)",
         }}
         className={`block h-5 w-5 rounded-[2px] transition-transform duration-75 ${
           checked ? "translate-x-6" : "translate-x-0"
@@ -822,14 +904,19 @@ export function NeoBrutalismPrimitivesDemo({ locale = "zh" }: { locale?: BrtLoca
                   key={sw.hex}
                   style={{
                     backgroundColor: TONE_STYLE_MAP[sw.tone].bg,
-                    color: "#111111",
+                    color: "var(--brt-on-pop)",
                   }}
                   className="brt-box-sm flex flex-wrap items-center justify-between gap-2 rounded-[4px] px-3.5 py-2.5"
                 >
                   <div className="flex items-center gap-2.5">
                     <span
-                      style={{ fontFamily: "var(--brt-font-mono)" }}
-                      className="rounded-[2px] border-2 border-[#111111] bg-[#fffdf5] px-1.5 py-0.5 text-[11px] font-extrabold text-[#111111]"
+                      style={{
+                        fontFamily: "var(--brt-font-mono)",
+                        borderColor: "var(--brt-on-pop)",
+                        backgroundColor: "var(--brt-chip-paper)",
+                        color: "var(--brt-on-pop)",
+                      }}
+                      className="rounded-[2px] border-2 px-1.5 py-0.5 text-[11px] font-extrabold"
                     >
                       {sw.hex}
                     </span>
@@ -1087,8 +1174,8 @@ export function NeoBrutalismPrimitivesDemo({ locale = "zh" }: { locale?: BrtLoca
                       className="h-full w-full"
                     >
                       <span
-                        style={{ backgroundColor: tr.bg }}
-                        className="block h-full w-8 rounded-[2px] border-2 border-[#111111]"
+                        style={{ backgroundColor: tr.bg, borderColor: "var(--brt-on-pop)" }}
+                        className="block h-full w-8 rounded-[2px] border-2"
                       />
                     </div>
                   </div>
@@ -1102,7 +1189,7 @@ export function NeoBrutalismPrimitivesDemo({ locale = "zh" }: { locale?: BrtLoca
                 key={stampKey}
                 style={{
                   backgroundColor: TONE_STYLE_MAP[currentStamp.tone].bg,
-                  color: "#111111",
+                  color: "var(--brt-on-pop)",
                   fontFamily: "var(--brt-font-mono)",
                 }}
                 className="brt-box brt-stamp-enter rounded-[4px] px-4 py-2.5 text-sm font-extrabold uppercase tracking-wider"
@@ -1126,10 +1213,44 @@ export function NeoBrutalismPrimitivesDemo({ locale = "zh" }: { locale?: BrtLoca
             </div>
           </div>
 
+          {/* Boundary States: Loading, Coral Validation & Disabled */}
+          <div className="grid gap-4 rounded-[6px] border-2 border-[var(--brt-border-ink)] bg-[var(--brt-bg)] p-4 sm:grid-cols-2 sm:p-5">
+            <div className="min-w-0 space-y-3">
+              <div
+                style={{ fontFamily: "var(--brt-font-mono)" }}
+                className="text-xs font-extrabold uppercase text-[var(--brt-ink)]"
+              >
+                {isZh ? "机械加载块、禁用态与焦点环" : "STEPPED LOADING, DISABLED & FOCUS RING"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <BrtButton variant="yellow" size="sm" shadowSize="sm" loading>
+                  {isZh ? "盖章结算中..." : "SETTLING..."}
+                </BrtButton>
+                <BrtButton variant="paper" size="sm" shadowSize="sm" disabled>
+                  {isZh ? "已冻结" : "FROZEN"}
+                </BrtButton>
+              </div>
+              <BrtSpinner
+                label={isZh ? "正在校对分账单据..." : "VERIFYING PAYOUT LEDGER..."}
+              />
+            </div>
+            <div className="min-w-0">
+              <BrtInput
+                label={isZh ? "热珊瑚表单报错示例" : "HOT CORAL VALIDATION SPECIMEN"}
+                defaultValue="broken-email"
+                error={
+                  isZh
+                    ? "请输入有效创作者邮箱（含 @ 与域名）。"
+                    : "ENTER A VALID CREATOR EMAIL WITH @ AND DOMAIN."
+                }
+              />
+            </div>
+          </div>
+
           {/* Do / Don't Guardrails */}
           <div className="grid gap-4 text-xs sm:grid-cols-2">
             <div
-              style={{ backgroundColor: "var(--brt-mint)", color: "#111111" }}
+              style={{ backgroundColor: "var(--brt-mint)", color: "var(--brt-on-pop)" }}
               className="brt-box-sm space-y-1 rounded-[4px] p-4"
             >
               <div className="flex items-center gap-1.5 font-extrabold uppercase">
@@ -1138,12 +1259,12 @@ export function NeoBrutalismPrimitivesDemo({ locale = "zh" }: { locale?: BrtLoca
               </div>
               <p className="font-semibold leading-relaxed">
                 {isZh
-                  ? "使用 2–3px 实线粗墨框 + 0px 模糊硬偏移阴影；按压时位移直接压入阴影；65% 以上留给暖米白或漫画炭黑基底，高饱和色块统一配 #111111 黑墨字。"
-                  : "Use 2–3px solid ink borders + 0px blur shadows, translate press states directly into the shadow, anchor 65%+ on cream/charcoal, and lock #111111 ink on vivid fills."}
+                  ? "使用 2–3px 实线粗墨框 + 0px 模糊硬偏移阴影；按压时位移直接压入阴影；65% 以上留给暖米白或漫画炭黑基底，高饱和色块统一配 --brt-on-pop 黑墨字。"
+                  : "Use 2–3px solid ink borders + 0px blur shadows, translate press states directly into the shadow, anchor 65%+ on cream/charcoal, and lock --brt-on-pop ink on vivid fills."}
               </p>
             </div>
             <div
-              style={{ backgroundColor: "var(--brt-coral)", color: "#111111" }}
+              style={{ backgroundColor: "var(--brt-coral)", color: "var(--brt-on-pop)" }}
               className="brt-box-sm space-y-1 rounded-[4px] p-4"
             >
               <div className="font-extrabold uppercase">

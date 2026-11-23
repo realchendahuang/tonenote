@@ -257,6 +257,53 @@ export function VaporHorizonBackdrop({
 }
 
 /**
+ * Synthwave Neon Turntable / Tape Spool Loading Indicator (prefers-reduced-motion safe).
+ */
+export function VaporLoader({
+  size = "sm",
+  label,
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const px = size === "xs" ? 13 : size === "md" ? 20 : 16;
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`vap-mono inline-flex shrink-0 items-center gap-1.5 ${className}`}
+    >
+      <svg
+        width={px}
+        height={px}
+        viewBox="0 0 24 24"
+        fill="none"
+        className="vap-loader-spin shrink-0"
+        aria-hidden="true"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeOpacity="0.25"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M12 3a9 9 0 0 1 8.49 6"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="square"
+        />
+      </svg>
+      {label ? <span className="text-[11px] font-semibold uppercase">{label}</span> : null}
+    </span>
+  );
+}
+
+/**
  * WCAG AA+ Calibrated Synthwave Button:
  * - magenta: deep #c81766 / #b8115c fill + #ffffff text (>= 5.57:1)
  * - cyan: electric #00f0ff fill + #0d0221 dark text (13.8:1)
@@ -266,11 +313,14 @@ export function VaporHorizonBackdrop({
 export interface VaporButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "magenta" | "cyan" | "gold" | "chrome";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function VaporButton({
   variant = "magenta",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -306,6 +356,8 @@ export function VaporButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={styleMap[variant]}
       className={[
         "vap-snap vap-mono inline-flex cursor-pointer select-none items-center justify-center rounded-[4px] border-[1.5px] font-bold uppercase whitespace-nowrap",
@@ -317,8 +369,73 @@ export function VaporButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <VaporLoader size="xs" /> : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Chrome-bordered Synthwave Text Input with accessible validation error & focus-visible ring.
+ */
+export interface VaporInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helper?: string;
+  error?: string | null;
+}
+
+export function VaporInput({
+  id,
+  label,
+  helper,
+  error,
+  className = "",
+  ...props
+}: VaporInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-err`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className={`min-w-0 ${className}`}>
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="vap-mono mb-1.5 block text-[11px] font-semibold uppercase text-[var(--vap-ink-secondary)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={hasError ? errId : undefined}
+        style={{
+          backgroundColor: "var(--vap-inset)",
+          borderColor: hasError ? "var(--vap-magenta)" : "var(--vap-border-strong)",
+          color: "var(--vap-ink)",
+        }}
+        className="vap-mono w-full rounded-[4px] border-[1.5px] px-3 py-2 text-xs placeholder:text-[var(--vap-ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vap-cyan-text)] disabled:cursor-not-allowed disabled:opacity-50"
+        {...props}
+      />
+      {hasError ? (
+        <p
+          id={errId}
+          role="alert"
+          style={{
+            backgroundColor: "var(--vap-magenta-tint)",
+            borderColor: "var(--vap-magenta-border)",
+            color: "var(--vap-magenta-text)",
+          }}
+          className="vap-mono mt-1.5 rounded-[4px] border px-2.5 py-1 text-[11px] font-semibold"
+        >
+          {error}
+        </p>
+      ) : helper ? (
+        <p className="vap-mono mt-1 text-[10px] text-[var(--vap-ink-muted)]">{helper}</p>
+      ) : null}
+    </div>
   );
 }
 
@@ -477,7 +594,7 @@ export function VaporSegmented<T extends string>({
                     color: "var(--vap-ink-secondary)",
                   }
             }
-            className="vap-snap vap-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[11px] font-semibold uppercase whitespace-nowrap"
+            className="vap-snap vap-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[11px] font-semibold uppercase whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vap-cyan-text)]"
           >
             {opt.label}
           </button>
@@ -532,9 +649,11 @@ export function VaporwavePrimitivesDemo({ locale = "zh" }: { locale?: VaporLocal
   const [scanlines, setScanlines] = React.useState(true);
   const [osdMode, setOsdMode] = React.useState<VhsMode>("PLAY");
 
-  // 2. Hardware Switches
+  // 2. Hardware Switches & Boundary State Demo
   const [dolbyNr, setDolbyNr] = React.useState(true);
   const [chromeBevel, setChromeBevel] = React.useState(true);
+  const [demoLoading, setDemoLoading] = React.useState(false);
+  const [demoFreqInput, setDemoFreqInput] = React.useState("FM-");
 
   // 3. Motion Lab
   const [motionFire, setMotionFire] = React.useState(false);
@@ -810,6 +929,66 @@ export function VaporwavePrimitivesDemo({ locale = "zh" }: { locale?: VaporLocal
               </p>
             </VaporChromeCard>
           </div>
+
+          {/* Boundary States Showcase: Loading, Disabled, Validation Error */}
+          <VaporChromeCard accent="none" className="mt-5 p-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="min-w-0 space-y-3 lg:col-span-6">
+                <div className="vap-mono text-[11px] font-semibold uppercase text-[var(--vap-ink-muted)]">
+                  {isZh ? "加载与禁用边界态 · LOADING & DISABLED" : "LOADING & DISABLED BOUNDARY STATES"}
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <VaporButton
+                    size="sm"
+                    variant="cyan"
+                    loading={demoLoading}
+                    onClick={() => {
+                      setDemoLoading(true);
+                      window.setTimeout(() => setDemoLoading(false), 1200);
+                    }}
+                  >
+                    <span>
+                      {demoLoading
+                        ? isZh
+                          ? "调频锁定中…"
+                          : "TUNING…"
+                        : isZh
+                          ? "触发调频加载态"
+                          : "TRIGGER LOADING"}
+                    </span>
+                  </VaporButton>
+                  <VaporButton size="sm" variant="magenta" loading>
+                    <span>{isZh ? "读取磁带中" : "BUFFERING"}</span>
+                  </VaporButton>
+                  <VaporButton size="sm" variant="chrome" disabled>
+                    <span>{isZh ? "禁用锁定" : "DISABLED"}</span>
+                  </VaporButton>
+                  <VaporLoader
+                    size="sm"
+                    label={isZh ? "同步中" : "SYNC"}
+                    className="text-[var(--vap-cyan-text)]"
+                  />
+                </div>
+              </div>
+
+              <div className="min-w-0 lg:col-span-6">
+                <VaporInput
+                  label={isZh ? "FM 频段输入校验态 (ERROR STATE)" : "FM FREQUENCY VALIDATION"}
+                  value={demoFreqInput}
+                  onChange={(e) => setDemoFreqInput(e.target.value)}
+                  placeholder="FM-88.4"
+                  error={
+                    !/^FM-\d{2,3}\.\d$/.test(demoFreqInput.trim())
+                      ? isZh
+                        ? "格式需为 FM-88.4（含小数频段）"
+                        : "Use FM-88.4 format (band with decimal)"
+                      : null
+                  }
+                  helper={isZh ? "频段格式有效：已锁定立体声载波" : "Valid FM carrier frequency"}
+                />
+              </div>
+            </div>
+          </VaporChromeCard>
         </section>
 
         {/* SECTION 03: Iconography & Synth Motion Lab */}

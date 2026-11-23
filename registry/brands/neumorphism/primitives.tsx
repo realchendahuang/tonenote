@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Activity,
+  AlertCircle,
   Check,
   Copy,
   Disc3,
@@ -187,6 +188,7 @@ export interface NeuButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   size?: "sm" | "md" | "lg";
   pressed?: boolean;
   iconOnly?: boolean;
+  loading?: boolean;
 }
 
 export function NeuButton({
@@ -194,6 +196,8 @@ export function NeuButton({
   size = "md",
   pressed = false,
   iconOnly = false,
+  loading = false,
+  disabled = false,
   className = "",
   children,
   ...props
@@ -222,10 +226,13 @@ export function NeuButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       data-pressed={pressed ? "true" : undefined}
       style={{ fontFamily: "var(--neu-font-sans)" }}
       className={[
         "neu-focusable inline-flex cursor-pointer select-none items-center justify-center font-semibold whitespace-nowrap",
+        "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--neu-accent)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
         variantClass,
         sizeClass,
@@ -233,8 +240,46 @@ export function NeuButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span
+          aria-hidden="true"
+          className="neu-led-pulse inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-current"
+        />
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Molded Silicone Concentric Loading Dial with orbiting arc and status LED.
+ */
+export function NeuSpinner({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`neu-inset-sm inline-flex items-center gap-3 rounded-[16px] px-3.5 py-2 text-xs font-semibold text-[var(--neu-ink-secondary)] ${className}`}
+    >
+      <span className="neu-convex relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
+        <span
+          aria-hidden="true"
+          style={{
+            borderColor: "var(--neu-accent-soft)",
+            borderTopColor: "var(--neu-accent)",
+          }}
+          className="neu-disc-spinning absolute inset-0.5 rounded-full border-2"
+        />
+        <NeuLedDot tone="accent" pulse size="xs" />
+      </span>
+      {label ? <span>{label}</span> : null}
+    </div>
   );
 }
 
@@ -259,7 +304,7 @@ export function NeuToggle({
       aria-checked={checked}
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
-      className="neu-inset-sm neu-focusable relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 transition-all duration-200"
+      className="neu-inset-sm neu-focusable relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--neu-accent)]"
     >
       <span
         className="pointer-events-none absolute left-2.5 transition-opacity duration-200"
@@ -314,10 +359,10 @@ export function NeuSlider({
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min || 1)) * 100));
   const fillBg =
     tone === "teal"
-      ? "linear-gradient(90deg, var(--neu-teal), #34d399)"
+      ? "linear-gradient(90deg, var(--neu-teal), var(--neu-teal-hi))"
       : tone === "amber"
-        ? "linear-gradient(90deg, var(--neu-amber), #fbbf24)"
-        : "linear-gradient(90deg, var(--neu-accent), #60a5fa)";
+        ? "linear-gradient(90deg, var(--neu-amber), var(--neu-amber-hi))"
+        : "linear-gradient(90deg, var(--neu-accent), var(--neu-accent-hi))";
 
   return (
     <div className="w-full space-y-2">
@@ -361,16 +406,18 @@ export function NeuSlider({
 }
 
 /**
- * Debossed Recessed Text Input with accessible 1px edge whisper and cobalt focus ring.
+ * Debossed Recessed Text Input with accessible edge whisper, cobalt focus ring, and coral LED alert.
  */
 export interface NeuInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   icon?: React.ReactNode;
+  error?: string;
 }
 
-export function NeuInput({ label, icon, className = "", id, ...props }: NeuInputProps) {
+export function NeuInput({ label, icon, error, className = "", id, ...props }: NeuInputProps) {
   const autoId = React.useId();
   const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
   return (
     <div className="w-full space-y-1.5">
       {label ? (
@@ -381,15 +428,33 @@ export function NeuInput({ label, icon, className = "", id, ...props }: NeuInput
           {label}
         </label>
       ) : null}
-      <div className="neu-inset-sm flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[var(--neu-accent)]">
+      <div
+        style={{
+          borderColor: error ? "var(--neu-coral)" : undefined,
+        }}
+        className="neu-inset-sm flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[var(--neu-accent)]"
+      >
         {icon ? <span className="shrink-0 text-[var(--neu-ink-muted)]">{icon}</span> : null}
         <input
           id={inputId}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? errId : undefined}
           style={{ fontFamily: "var(--neu-font-sans)" }}
-          className={`w-full min-w-0 bg-transparent text-sm font-medium text-[var(--neu-ink-strong)] placeholder:text-[var(--neu-ink-muted)] focus:outline-none ${className}`}
+          className={`w-full min-w-0 bg-transparent text-sm font-medium text-[var(--neu-ink-strong)] placeholder:text-[var(--neu-ink-muted)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
           {...props}
         />
+        {error ? <NeuLedDot tone="coral" size="xs" /> : null}
       </div>
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          className="neu-panel-enter flex items-start gap-1.5 text-xs font-semibold text-[var(--neu-coral)]"
+        >
+          <AlertCircle size={13} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -422,7 +487,7 @@ export function NeuSegmentedControl<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`neu-focusable cursor-pointer rounded-[12px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-180 ${
+            className={`neu-focusable cursor-pointer rounded-[12px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-180 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--neu-accent)] ${
               active
                 ? "neu-flat-sm text-[var(--neu-accent)]"
                 : "text-[var(--neu-ink-secondary)] hover:text-[var(--neu-ink-strong)]"
@@ -1160,6 +1225,37 @@ export function NeumorphismPrimitivesDemo({ locale = "zh" }: { locale?: NeuLocal
                   ? `已触发触觉阻尼按压 ${pressCount} 次 · 松手平滑恢复凸起`
                   : `Triggered ${pressCount} tactile presses · Smooth zero-bounce settle`}
               </div>
+            </div>
+          </div>
+
+          {/* Boundary States: Loading, Coral Validation & Disabled */}
+          <div className="grid gap-4 rounded-[20px] p-5 sm:grid-cols-2 neu-flat-sm">
+            <div className="min-w-0 space-y-3.5">
+              <div className="text-xs font-bold text-[var(--neu-ink-strong)]">
+                {isZh ? "阻尼加载、禁用与键盘焦点态" : "Silicone Loading, Disabled & Focus States"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <NeuButton variant="accent" size="sm" loading>
+                  {isZh ? "正在校准中枢..." : "Calibrating..."}
+                </NeuButton>
+                <NeuButton variant="flat" size="sm" disabled>
+                  {isZh ? "休眠锁定" : "Locked"}
+                </NeuButton>
+              </div>
+              <NeuSpinner
+                label={isZh ? "正在同步房间声学节点..." : "Syncing acoustic room nodes..."}
+              />
+            </div>
+            <div className="min-w-0">
+              <NeuInput
+                label={isZh ? "凹陷输入框校验报错示例" : "Debossed Validation Specimen"}
+                defaultValue="invalid-email"
+                error={
+                  isZh
+                    ? "请输入有效中枢账户邮箱（含 @ 与域名）。"
+                    : "Enter a valid bridge email containing @ and domain."
+                }
+              />
             </div>
           </div>
 

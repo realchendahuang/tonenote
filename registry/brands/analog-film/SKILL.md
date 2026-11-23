@@ -1,31 +1,70 @@
 # 35mm Analog Film & Darkroom — AI Coding Skill (`analog-film`)
 
-Use this skill when building **analog photography portfolios, 35mm contact sheet lightboxes, darkroom processing timers, film stock archives, and community lab member tools**.
+Use this skill to build **analog photography portfolios, 35mm contact sheet lightboxes, darkroom processing timers, film stock archives, and film lab member portals** grounded in darkroom matte black, archival white lightboxes, and toggleable OC-1A safelight benches.
 
 ---
 
-## Step 1: Read the Foundation First (Mandatory)
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-1. `DESIGN.md` — Darkroom Matte Black (`#10100f` / `#1a1917`), Archival Lightbox White (`#f5f3ee` / `#eae6dc`), Toggleable Darkroom Safelight Mode (`.flm-safelight`), Pure-CSS 35mm Sprocket Perforation Strips, Quartz LCD Amber Date-Stamp (`#ff6b2b`), Red Grease-Pencil select rings, `Space Grotesk` + `IBM Plex Mono` + modern CJK sans, and mechanical shutter motion.
-2. `tokens.css` — All `--flm-*` tokens across `:root`, `.dark` (`color-scheme: dark`), and `.flm-safelight` / `.dark .flm-safelight`, plus `.flm-sprocket-rail`, `.flm-datestamp`, `.flm-grain-overlay`, and `@keyframes flm-*`.
+All surfaces, ink, and dark-strip plate elements resolve through `:root` (Archival Lightbox), `.dark` (Darkroom Matte Black — default), and `.flm-safelight` (OC-1A Crimson-Amber Lamp):
+
+| Token | `:root` (Lightbox) | `.dark` (Darkroom) | `.flm-safelight` | Role |
+| :--- | :--- | :--- | :--- | :--- |
+| `--flm-bg` | `#f5f3ee` | `#10100f` | `#170707` | Primary canvas / enlarger baseboard |
+| `--flm-bg-surface` | `#eae6dc` | `#1a1917` | `#240b0a` | Bench cards, toolbars, archive tiles |
+| `--flm-bg-elevated` | `#ffffff` | `#23221f` | `#30100e` | Focused loupe panels & form cards |
+| `--flm-bg-strip` | `#151413` | `#0a0a09` | `#110404` | Physical 35mm celluloid strip frame |
+| `--flm-ink` | `#141413` | `#f0ede6` | `#ffd4c2` | Primary headings & timer readouts |
+| `--flm-ink-secondary` | `#373530` | `#cdc8be` | `#f3a68e` | Body descriptions & lab notes |
+| `--flm-ink-muted` | `#59564e` | `#a19b90` | `#d97c66` | EXIF labels & secondary metadata |
+| `--flm-amber` | `#ff6b2b` | `#ff6b2b` | `#ff6b2b` | Quartz date-stamp & LED indicator |
+| `--flm-amber-text` | `#a33505` | `#ff844b` | `#ff9468` | AA-calibrated amber text on surface |
+| `--flm-amber-fill` | `#c4440d` | `#ff6b2b` | `#ff7a45` | Primary shutter CTA fill (`--flm-on-amber`) |
+| `--flm-grease` | `#c82323` | `#ef4444` | `#ff5547` | Grease-pencil select rings & error borders |
+| `--flm-grease-text` | `#a81818` | `#ff7b72` | `#ff8f80` | Validation alert & select ring copy |
+| `--flm-plate-ink` | `#f0ede6` | `#f0ede6` | `#ffd4c2` | Legible ink inside dark filmstrip plates |
+| `--flm-dur-shutter` | `110ms` | `110ms` | `110ms` | Detent snap (`--flm-ease-shutter`) |
+
+Typography: `--flm-font-display` (`Space Grotesk` + CJK sans), `--flm-font-ui` (`Inter`), `--flm-font-mono` (`IBM Plex Mono`, `tabular-nums`). Utilities: `.flm-root`, `.flm-safelight`, `.flm-sprocket-rail`, `.flm-datestamp`, `.flm-grain-overlay`, `.flm-spool-spin`.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Pure-CSS 35mm sprocket strips, Safelight switch, Quartz LCD date-stamp, grease-pencil exposure frames, shutter motion lab | `primitives.tsx` | `<FilmSprocketStrip>`, `<FilmSafelightSwitch>`, `<FilmDateStamp>`, `<FilmExposureFrame>`, `<FilmButton>`, `<FilmBadge>`, `<FilmDialTabs>`, `<FilmIcon>` (`1.6px`) |
-| Analog lab landing page, hero 35mm filmstrip, film stock archive | `examples/landing.tsx` | Live Safelight toggle bar, interactive 35mm sprocket hero filmstrip (`24A · 25A · 26A · ISO 400`), quartz date-stamp preview, 4-stock archive (`SILVER-400`, `AMBER-200`, `TUNGSTEN-800`, `CHROME-100`) |
-| Contact sheet lightbox, proofing table, EXIF loupe inspector | `examples/workspace.tsx` | Clickable 8-frame contact sheet inside sprocket strips, Red Grease-Pencil select circles, EXIF metadata (`35mm · f/2.0 · 1/250s`), filterable selects & enlarger print queue |
-| Darkroom chemical bath timer, push/pull calculator, processing log | `examples/content-or-chat.tsx` | Live interactive countdown timer (Developer / Stop / Fixer / Wash) with agitation cues, push-process stop calculator (`Box / +1 / +2`), Safelight toggle, and editable roll lab log |
-| Darkroom member keycard sign-in, bench preferences, DX canister pass | `examples/auth-and-settings.tsx` | Member keycard login, live Safelight & Quartz date-stamp format toggles, and live 35mm DX-coded film canister pass preview |
+Exported components: `<FilmApertureMark>`, `<FilmIcon>`, `<FilmDateStamp>`, `<FilmLoader>`, `<FilmInput>`, `<FilmSprocketStrip>`, `<FilmButton>`, `<FilmBadge>`, `<FilmSafelightSwitch>`, `<FilmToggle>`, `<FilmDialTabs>`, `<FilmExposureFrame>`.
+
+1. **Default / Hover / Active**: Crisp `2px` mechanical radius (`--flm-radius-sharp`) and `110ms` shutter transitions via `.flm-transition`. Never apply bouncy elastic springs.
+2. **Focus-Visible**: Every interactive button, switch, tab, input, and clickable exposure frame uses `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]`.
+3. **Disabled**: `disabled:cursor-not-allowed disabled:opacity-45` on `<FilmButton>` and `<FilmInput>`.
+4. **Loading**: Pass `loading` to `<FilmButton>` (sets `aria-busy` + `<FilmLoader size="xs" />`), or render `<FilmLoader label="..." />` for bath circulation / scan progress. Honors `prefers-reduced-motion`.
+5. **Error**: `<FilmInput error="..." />` switches border to `var(--flm-grease)`, sets `aria-invalid={true}`, and prints an accessible `role="alert"` message in `var(--flm-grease-text)`.
+6. **Empty**: Provide clear darkroom recovery actions inside a bordered `--flm-bg-surface` panel (see `examples/workspace.tsx` empty filter state).
 
 ---
 
-## Step 3: Non-Negotiable Execution Rules
+## 3. Movement-Specific Do / Don't Examples
 
-1. **Frame Strips with Pure-CSS 35mm Sprocket Rails**: Use `.flm-sprocket-rail` (`<FilmSprocketStrip>`) with tabular edge rebates (`24A · 25A · 26A · ISO 400`) and `overflow-hidden` so strips stay crisp across all viewport widths.
-2. **Keep Darkroom Safelight Mode Accessible**: Apply `.flm-safelight` onto `.flm-root` via `<FilmSafelightSwitch>` — every token inside `.flm-safelight` maintains >= 5.0:1 WCAG AA contrast.
-3. **Separate Visual Amber from Lightbox Ink**: Use `--flm-amber` (`#ff6b2b`) on dark film strips and LED accents, and `--flm-amber-text` (`#a33505` light / `#ff844b` dark) for readable copy.
-4. **Enforce Clean-Room & Responsive Discipline**: Zero proprietary camera/film brand marks, zero legacy CJK serif on Chinese UI, `min-w-0` on every grid child, and `inline-flex items-center gap-1.5` on every icon+text badge or button.
+```tsx
+// DO: Use semantic plate tokens inside dark filmstrips so Safelight mode adapts cleanly
+<FilmSprocketStrip stockLabel="SILVER-400 · ISO 400" rebateCodes={["24A", "25A"]}>
+  <p className="flm-mono text-xs text-[var(--flm-plate-ink-secondary)]">35mm · f/2.0 · 1/250s</p>
+  <FilmDateStamp date="'26 11 22" onDarkPlate />
+</FilmSprocketStrip>
+
+// DON'T: Hardcode raw hex colors or put bright #ff6b2b copy on a white lightbox surface
+<div className="bg-[#0c0c0b] text-[#f0ede6]"> {/* breaks .flm-safelight tinting */}
+  <span className="text-[#ff6b2b]">Low-contrast label on #f5f3ee</span>
+</div>
+```
+
+- **Do** keep `examples/` copy 100% in-world (chemical baths, ISO/EXIF, enlarger bays, pickup rolls).
+- **Don't** embed proprietary camera/film brand logos, legacy CJK serif fonts, or meta design-system jargon.
+
+---
+
+## 4. Host Integration & Anti-Breakage Checklist
+
+- Wrap the view root in `<div className="flm-root min-h-full w-full overflow-x-hidden">` and toggle `.flm-safelight` on that same container so all `--flm-*` and `--flm-plate-*` variables cascade together.
+- Load `Space Grotesk`, `Inter`, `IBM Plex Mono`, and `Noto Sans SC` via the URLs in `brand.json`.
+- Put `min-w-0` on every grid/flex child and `overflow-hidden` on `<FilmSprocketStrip>` so 35mm rails never cause horizontal overflow at `390px`.
+- Always validate forms before transitioning auth state (see `examples/auth-and-settings.tsx` email, `SLV-*` member ID, and password length checks).

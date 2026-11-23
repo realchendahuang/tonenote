@@ -1,9 +1,10 @@
 import * as React from "react";
 import {
+  AlertTriangle,
   Bell,
+  Calendar,
   Check,
   Crown,
-  KeyRound,
   Lock,
   ShieldCheck,
   Sparkles,
@@ -17,13 +18,48 @@ import {
   DcoFrame,
   DcoIcon,
   DcoInput,
+  DcoLoadingBar,
   DcoMark,
   DcoSunburst,
   DcoSwitch,
   type DcoLocale,
 } from "../primitives";
 
-type CardFinish = "emerald" | "onyx" | "foil";
+interface BoxOption {
+  id: string;
+  code: string;
+  title: { zh: string; en: string };
+  seats: { zh: string; en: string };
+  tariff: number;
+  view: { zh: string; en: string };
+}
+
+const THEATER_BOXES: BoxOption[] = [
+  {
+    id: "royal-center",
+    code: "BOX 01 · GRAND TIER",
+    title: { zh: "正中皇家包厢", en: "Grand Center Loge" },
+    seats: { zh: "4 席丝绒包厢", en: "4 Velvet Seats" },
+    tariff: 680,
+    view: { zh: "直面金色主幕与乐池指挥台", en: "Direct axis to proscenium & orchestra pit" },
+  },
+  {
+    id: "emerald-wing",
+    code: "BOX 04 · EAST LOGE",
+    title: { zh: "祖母绿东翼包厢", en: "Emerald East Box" },
+    seats: { zh: "2 席私密观演", en: "2 Private Seats" },
+    tariff: 440,
+    view: { zh: "紧邻中场香槟露台直通廊", en: "Direct doorway to champagne terrace" },
+  },
+  {
+    id: "mezzanine-crest",
+    code: "BOX 09 · CROWN BALCONY",
+    title: { zh: "穹顶乐声楼座", en: "Crown Acoustic Box" },
+    seats: { zh: "6 席贵宾雅座", en: "6 Patron Seats" },
+    tariff: 920,
+    view: { zh: "交响声场黄金焦点与独立衣帽间", en: "Prime acoustic sweet spot & private cloakroom" },
+  },
+];
 
 export default function ArtDecoAuthAndSettingsExample({
   locale = "zh",
@@ -32,23 +68,96 @@ export default function ArtDecoAuthAndSettingsExample({
 }) {
   const isZh = locale === "zh";
 
-  // Live Salon Keycard & Auth State
-  const [memberName, setMemberName] = React.useState(isZh ? "CLARA VANCE · 温斯夫人" : "CLARA VANCE");
-  const [suiteCode, setSuiteCode] = React.useState("SUITE 4201");
-  const [passcode, setPasscode] = React.useState("AURELIA-1928");
-  const [cardFinish, setCardFinish] = React.useState<CardFinish>("emerald");
-  const [unlocked, setUnlocked] = React.useState(false);
+  // Left Column: Grand Theater Box Reservation vs Patron Account Sign-In
+  const [panelMode, setPanelMode] = React.useState<"reserve" | "patron">("reserve");
+  const [selectedBoxId, setSelectedBoxId] = React.useState("royal-center");
+  const [performance, setPerformance] = React.useState<"gala" | "symphony">("gala");
+  const [guestName, setGuestName] = React.useState(isZh ? "温斯夫人 · Clara Vance" : "Clara Vance");
+  const [guestEmail, setGuestEmail] = React.useState("clara.vance@aurelia-patrons.org");
+  const [patronPin, setPatronPin] = React.useState("AURELIA-1928");
 
-  // Concierge Preferences State
-  const [turndown, setTurndown] = React.useState(true);
-  const [chauffeur, setChauffeur] = React.useState(true);
-  const [sommelier, setSommelier] = React.useState(true);
-  const [curtainMotion, setCurtainMotion] = React.useState(true);
-  const [scent, setScent] = React.useState<"amber" | "cedar" | "bergamot">("amber");
+  const [errors, setErrors] = React.useState<{
+    name?: string;
+    email?: string;
+    pin?: string;
+  }>({});
+  const [submitting, setSubmitting] = React.useState(false);
+  const [bookingRef, setBookingRef] = React.useState<string | null>(null);
 
-  const handleUnlock = (e: React.FormEvent) => {
+  // Right Column: Hotel Concierge & Patron Benefit Preferences
+  const [intermissionChampagne, setIntermissionChampagne] = React.useState(true);
+  const [chauffeurDispatch, setChauffeurDispatch] = React.useState(true);
+  const [printedProgram, setPrintedProgram] = React.useState(true);
+  const [lateCheckout, setLateCheckout] = React.useState(true);
+  const [loungePour, setLoungePour] = React.useState<"vintage" | "negroni" | "darjeeling">("vintage");
+
+  const activeBox =
+    THEATER_BOXES.find((b) => b.id === selectedBoxId) ?? THEATER_BOXES[0];
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setUnlocked(true);
+    const nextErrors: typeof errors = {};
+    const emailTrim = guestEmail.trim();
+
+    if (!emailTrim || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
+      nextErrors.email = isZh
+        ? "请输入有效的贵宾礼宾联系邮箱（如 guest@domain.org）"
+        : "Enter a valid concierge contact email (e.g. guest@domain.org)";
+    }
+
+    if (panelMode === "reserve") {
+      if (guestName.trim().length < 2) {
+        nextErrors.name = isZh
+          ? "请填写至少 2 个字符的包厢预约贵宾姓名"
+          : "Enter the patron name (at least 2 characters)";
+      }
+    } else if (patronPin.trim().length < 8) {
+      nextErrors.pin = isZh
+        ? "剧院会员礼遇密码须不少于 8 位字符"
+        : "Patron passcode must be at least 8 characters";
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setBookingRef(null);
+      return;
+    }
+
+    setSubmitting(true);
+    setBookingRef(null);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setBookingRef(
+        panelMode === "reserve"
+          ? `BOX-${selectedBoxId.slice(0, 2).toUpperCase()}-1928`
+          : "PATRON-42F-OK"
+      );
+    }, 520);
+  };
+
+  const triggerErrorDemo = () => {
+    setBookingRef(null);
+    setGuestEmail("clara-invalid");
+    if (panelMode === "reserve") {
+      setGuestName("");
+      setErrors({
+        name: isZh ? "预约贵宾姓名不能为空" : "Patron name is required",
+        email: isZh ? "邮箱格式无效：请包含 @ 与完整域名" : "Invalid email address format",
+      });
+    } else {
+      setPatronPin("1928");
+      setErrors({
+        email: isZh ? "邮箱格式无效：请包含 @ 与完整域名" : "Invalid email address format",
+        pin: isZh ? "会员礼遇密码不足 8 位，无法核验" : "Passcode too short (min 8 characters)",
+      });
+    }
+  };
+
+  const restoreValidDemo = () => {
+    setGuestName(isZh ? "温斯夫人 · Clara Vance" : "Clara Vance");
+    setGuestEmail("clara.vance@aurelia-patrons.org");
+    setPatronPin("AURELIA-1928");
+    setErrors({});
   };
 
   return (
@@ -63,179 +172,300 @@ export default function ArtDecoAuthAndSettingsExample({
                 style={{ fontFamily: "var(--dco-font-display)" }}
                 className="truncate text-xl font-semibold tracking-[0.12em] uppercase sm:text-2xl"
               >
-                {isZh ? "会员专属沙龙金钥与礼宾偏好" : "MEMBERS-ONLY SALON KEYCARD & PREFERENCES"}
+                {isZh ? "大剧院包厢礼宾预订与会员礼遇偏好" : "GRAND THEATER BOX RESERVATION & PATRON PREFS"}
               </h1>
               <div className="dco-meta text-[10px] font-semibold text-[var(--dco-gold-ink)]">
-                MAISON AURELIA · PRIVATE KEYCARD REGISTRY
+                THEATRE AURELIA · CONCIERGE BOX OFFICE &amp; HOTEL DESK
               </div>
             </div>
           </div>
 
-          <DcoBadge tone={unlocked ? "foil" : "emerald"}>
-            <DcoIcon icon={unlocked ? ShieldCheck : Lock} size="xs" />
-            {unlocked
+          <DcoBadge tone={bookingRef ? "foil" : "emerald"}>
+            <DcoIcon icon={bookingRef ? ShieldCheck : Crown} size="xs" />
+            {bookingRef
               ? isZh
-                ? "金钥已激活 · 42F 通行"
-                : "KEYCARD ACTIVE · 42F"
-              : isZh
-                ? "待验证私人密令"
-                : "AWAITING PASSCODE"}
+                ? `已确认 · ${bookingRef}`
+                : `CONFIRMED · ${bookingRef}`
+              : activeBox.code}
           </DcoBadge>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* LEFT: Interactive Brushed Gold Keycard & Auth Form */}
+          {/* LEFT: Theater Box Reservation & Patron Verification */}
           <div className="min-w-0 space-y-5 lg:col-span-6">
             <DcoFrame
               variant="chamfered"
-              eyebrow={isZh ? "私密沙龙通行金钥验证" : "SALON KEYCARD AUTHENTICATION"}
+              eyebrow={
+                panelMode === "reserve"
+                  ? isZh
+                    ? "歌剧院包厢席位预订"
+                    : "THEATER BOX CONCIERGE BOOKING"
+                  : isZh
+                    ? "大饭店尊享会员登录"
+                    : "PATRON CIRCLE SIGN-IN"
+              }
               className="space-y-5"
             >
-              {/* Card Finish Selector */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="dco-meta text-[10px] font-semibold text-[var(--dco-gold-ink)]">
-                  ◆ {isZh ? "房卡材质工艺" : "KEYCARD FINISH"}
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      { id: "emerald", zh: "祖母绿", en: "Emerald" },
-                      { id: "onyx", zh: "黑曜石", en: "Onyx" },
-                      { id: "foil", zh: "拉丝纯金", en: "Gold Foil" },
-                    ] as const
-                  ).map((fin) => (
-                    <DcoButton
-                      key={fin.id}
-                      size="sm"
-                      variant={cardFinish === fin.id ? "foil" : "outline"}
-                      onClick={() => setCardFinish(fin.id)}
-                    >
-                      {isZh ? fin.zh : fin.en}
-                    </DcoButton>
-                  ))}
-                </div>
+              {/* Mode Switch */}
+              <div className="grid grid-cols-2 gap-2">
+                <DcoButton
+                  size="sm"
+                  variant={panelMode === "reserve" ? "foil" : "outline"}
+                  onClick={() => {
+                    setPanelMode("reserve");
+                    setErrors({});
+                    setBookingRef(null);
+                  }}
+                >
+                  <DcoIcon icon={Calendar} size="xs" />
+                  {isZh ? "包厢预订" : "BOOK BOX"}
+                </DcoButton>
+                <DcoButton
+                  size="sm"
+                  variant={panelMode === "patron" ? "foil" : "outline"}
+                  onClick={() => {
+                    setPanelMode("patron");
+                    setErrors({});
+                    setBookingRef(null);
+                  }}
+                >
+                  <DcoIcon icon={Lock} size="xs" />
+                  {isZh ? "会员礼遇登录" : "PATRON LOGIN"}
+                </DcoButton>
               </div>
 
-              {/* LIVE METALLIC KEYCARD PREVIEW */}
-              <div
-                style={{
-                  backgroundColor:
-                    cardFinish === "onyx"
-                      ? "#0d0f12"
-                      : cardFinish === "emerald"
-                        ? "#09221d"
-                        : undefined,
-                  color: cardFinish === "foil" ? "#121413" : "#f4eedd",
-                  borderColor: cardFinish === "foil" ? "#6b4c0b" : "#d4af37",
-                }}
-                className={`dco-chamfer relative overflow-hidden border p-5 sm:p-6 ${
-                  cardFinish === "foil" ? "dco-gold-foil" : ""
-                }`}
-              >
-                {cardFinish !== "foil" ? <DcoSunburst variant="top" intensity={0.9} /> : null}
-                <div className="relative z-10 flex flex-col justify-between gap-6">
+              {/* Box Tier Selector */}
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {THEATER_BOXES.map((box) => {
+                  const selected = box.id === selectedBoxId;
+                  return (
+                    <button
+                      key={box.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedBoxId(box.id);
+                        setBookingRef(null);
+                      }}
+                      style={{
+                        backgroundColor: selected ? "var(--dco-emerald)" : "var(--dco-surface-alt)",
+                        color: selected ? "var(--dco-on-emerald)" : "var(--dco-ink)",
+                        borderColor: selected
+                          ? "var(--dco-on-emerald-gold)"
+                          : "var(--dco-border-subtle)",
+                      }}
+                      className="dco-focusable flex min-w-0 cursor-pointer flex-col justify-between gap-1.5 border p-3 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]"
+                    >
+                      <span
+                        style={{
+                          fontFamily: "var(--dco-font-mono)",
+                          color: selected ? "var(--dco-on-emerald-gold-ink)" : "var(--dco-gold-ink)",
+                        }}
+                        className="truncate text-[9px] font-semibold tracking-wider uppercase"
+                      >
+                        {box.seats[locale]}
+                      </span>
+                      <span className="truncate text-xs font-semibold">{box.title[locale]}</span>
+                      <span
+                        style={{ fontFamily: "var(--dco-font-mono)" }}
+                        className="text-xs font-semibold tabular-nums opacity-85"
+                      >
+                        ${box.tariff}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Live Chrysler Emerald Box Voucher Preview */}
+              <div className="dco-emerald-panel dco-chamfer relative overflow-hidden border border-[var(--dco-on-emerald-gold)] p-5">
+                <DcoSunburst variant="top" intensity={0.8} />
+                <div className="relative z-10 space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div
-                        style={{ color: cardFinish === "foil" ? "#121413" : "#e8c968" }}
-                        className="dco-meta text-[9px] font-bold"
-                      >
-                        MAISON AURELIA · EST. 1928
+                      <div className="dco-meta text-[9px] font-bold text-[var(--dco-on-emerald-gold-ink)]">
+                        {performance === "gala"
+                          ? isZh
+                            ? "周六 20:00 · 秋季歌剧首演夜"
+                            : "SAT 20:00 · AUTUMN OPERA PREMIERE"
+                          : isZh
+                            ? "周日 19:30 · 午夜爵士交响专场"
+                            : "SUN 19:30 · MIDNIGHT JAZZ SYMPHONY"}
                       </div>
                       <div
                         style={{ fontFamily: "var(--dco-font-display)" }}
-                        className="mt-1 text-base font-semibold tracking-[0.14em]"
+                        className="mt-1 truncate text-base font-semibold tracking-[0.12em] text-[var(--dco-on-emerald)]"
                       >
-                        {isZh ? "私人沙龙金钥" : "SALON KEYCARD"}
+                        {activeBox.title[locale]}
                       </div>
+                      <p className="mt-1 text-[11px] text-[var(--dco-on-emerald-muted)]">
+                        {activeBox.view[locale]}
+                      </p>
                     </div>
-                    <DcoEmblem kind="salon-key" className="h-10 w-10 shrink-0" />
+                    <DcoEmblem kind="fan-arch" className="h-10 w-10 shrink-0" />
                   </div>
 
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-t border-current/25 pt-3.5">
-                    <div className="min-w-0">
-                      <div className="dco-meta text-[8px] opacity-75">
-                        {isZh ? "持卡尊客" : "MEMBER"}
-                      </div>
-                      <div
-                        style={{ fontFamily: "var(--dco-font-display)" }}
-                        className="mt-0.5 truncate text-sm font-semibold tracking-wider sm:text-base"
-                      >
-                        {memberName || "HONORED GUEST"}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="dco-meta text-[8px] opacity-75">
-                        {isZh ? "私属套房" : "RESIDENCE"}
-                      </div>
-                      <div
-                        style={{ fontFamily: "var(--dco-font-mono)" }}
-                        className="mt-0.5 text-xs font-bold tracking-widest"
-                      >
-                        {suiteCode || "SUITE 4201"}
-                      </div>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--dco-on-emerald-border)] pt-3 text-[11px]">
+                    <span className="truncate text-[var(--dco-on-emerald-muted)]">
+                      {guestName || (isZh ? "待填写预约贵宾" : "Awaiting Guest Name")}
+                    </span>
+                    <span
+                      style={{ fontFamily: "var(--dco-font-mono)" }}
+                      className="font-semibold tabular-nums text-[var(--dco-on-emerald-gold-hi)]"
+                    >
+                      {activeBox.code} · ${activeBox.tariff}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Auth Form */}
-              <form onSubmit={handleUnlock} className="space-y-4">
-                <DcoInput
-                  label={isZh ? "宾客铭牌姓名" : "ENGRAVED MEMBER NAME"}
-                  value={memberName}
-                  onChange={(e) => {
-                    setMemberName(e.target.value);
-                    setUnlocked(false);
-                  }}
-                />
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="min-w-0">
-                    <DcoInput
-                      label={isZh ? "套房编号" : "SUITE NUMERAL"}
-                      value={suiteCode}
-                      onChange={(e) => {
-                        setSuiteCode(e.target.value);
-                        setUnlocked(false);
-                      }}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <DcoInput
-                      type="password"
-                      label={isZh ? "沙龙私人密令" : "SALON PASSCODE"}
-                      value={passcode}
-                      onChange={(e) => {
-                        setPasscode(e.target.value);
-                        setUnlocked(false);
-                      }}
-                    />
+              {/* Performance Switcher */}
+              {panelMode === "reserve" ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="dco-meta text-[10px] font-semibold text-[var(--dco-gold-ink)]">
+                    ◆ {isZh ? "观演场次" : "PERFORMANCE"}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    <DcoButton
+                      size="sm"
+                      variant={performance === "gala" ? "foil" : "outline"}
+                      onClick={() => setPerformance("gala")}
+                    >
+                      {isZh ? "周六歌剧首演" : "SAT OPERA"}
+                    </DcoButton>
+                    <DcoButton
+                      size="sm"
+                      variant={performance === "symphony" ? "foil" : "outline"}
+                      onClick={() => setPerformance("symphony")}
+                    >
+                      {isZh ? "周日爵士交响" : "SUN SYMPHONY"}
+                    </DcoButton>
                   </div>
                 </div>
+              ) : null}
 
-                <DcoButton type="submit" variant="foil" size="lg" className="w-full">
-                  <DcoIcon icon={unlocked ? Check : KeyRound} size="sm" />
-                  {unlocked
+              {/* Reservation / Patron Form with Real Validation */}
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {panelMode === "reserve" ? (
+                  <DcoInput
+                    label={isZh ? "包厢预约贵宾姓名" : "PATRON RESERVATION NAME"}
+                    value={guestName}
+                    onChange={(e) => {
+                      setGuestName(e.target.value);
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                      setBookingRef(null);
+                    }}
+                    error={errors.name}
+                    placeholder={isZh ? "请输入贵宾姓名" : "Enter full name"}
+                  />
+                ) : null}
+
+                <DcoInput
+                  type="email"
+                  label={isZh ? "礼宾确认函接收邮箱" : "CONCIERGE CONFIRMATION EMAIL"}
+                  value={guestEmail}
+                  onChange={(e) => {
+                    setGuestEmail(e.target.value);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    setBookingRef(null);
+                  }}
+                  error={errors.email}
+                  placeholder="clara.vance@aurelia-patrons.org"
+                />
+
+                {panelMode === "patron" ? (
+                  <DcoInput
+                    type="password"
+                    label={isZh ? "会员礼遇账户密码（至少 8 位）" : "PATRON CIRCLE PASSCODE (MIN 8 CHARS)"}
+                    value={patronPin}
+                    onChange={(e) => {
+                      setPatronPin(e.target.value);
+                      if (errors.pin) setErrors((prev) => ({ ...prev, pin: undefined }));
+                      setBookingRef(null);
+                    }}
+                    error={errors.pin}
+                    helper={
+                      isZh
+                        ? "登录同步您的年度演出包厢优先权与大饭店礼宾偏好。"
+                        : "Syncs your seasonal theater priority and hotel concierge dossier."
+                    }
+                  />
+                ) : null}
+
+                {submitting ? (
+                  <DcoLoadingBar
+                    label={
+                      panelMode === "reserve"
+                        ? isZh
+                          ? "礼宾台正在锁定包厢席位与香槟服务"
+                          : "Confirming theater box & intermission table"
+                        : isZh
+                          ? "正在核验尊享会员档案"
+                          : "Verifying Patron Circle credentials"
+                    }
+                  />
+                ) : null}
+
+                <DcoButton
+                  type="submit"
+                  variant="foil"
+                  size="lg"
+                  loading={submitting}
+                  className="w-full"
+                >
+                  {!submitting ? <DcoIcon icon={bookingRef ? Check : Crown} size="sm" /> : null}
+                  {submitting
                     ? isZh
-                      ? "金钥已核验 · 欢迎莅临沙龙"
-                      : "KEYCARD VERIFIED · WELCOME"
-                    : isZh
-                      ? "核验并签发今夜金钥"
-                      : "AUTHENTICATE SALON KEYCARD"}
+                      ? "礼宾席位锁席中..."
+                      : "PROCESSING RESERVATION..."
+                    : panelMode === "reserve"
+                      ? isZh
+                        ? "确认锁定今夜包厢席位"
+                        : "CONFIRM THEATER BOX BOOKING"
+                      : isZh
+                        ? "核验会员身份并同步礼遇"
+                        : "VERIFY PATRON ACCOUNT"}
                 </DcoButton>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={triggerErrorDemo}
+                    style={{ color: "var(--dco-danger-ink)" }}
+                    className="dco-focusable inline-flex cursor-pointer items-center gap-1 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]"
+                  >
+                    <DcoIcon icon={AlertTriangle} size="xs" />
+                    {isZh ? "测试字段校验报错" : "Test validation alert"}
+                  </button>
+                  {Object.keys(errors).length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={restoreValidDemo}
+                      className="dco-focusable cursor-pointer font-semibold text-[var(--dco-gold-ink)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]"
+                    >
+                      {isZh ? "恢复有效样例" : "Restore valid input"}
+                    </button>
+                  ) : null}
+                </div>
               </form>
 
-              {unlocked ? (
-                <div className="dco-curtain-enter flex items-start gap-2.5 border border-[#d4af37] bg-[var(--dco-emerald)] p-3.5 text-xs text-[#f4eedd]">
-                  <DcoIcon icon={Crown} size="sm" className="mt-0.5 text-[#f3d98b]" />
+              {bookingRef ? (
+                <div className="dco-emerald-panel dco-curtain-enter flex items-start gap-2.5 border border-[var(--dco-on-emerald-gold)] p-3.5 text-xs">
+                  <DcoIcon icon={Crown} size="sm" className="mt-0.5 text-[var(--dco-on-emerald-gold-hi)]" />
                   <div className="min-w-0">
-                    <div className="dco-meta text-[10px] font-bold text-[#e8c968]">
-                      ◆ {isZh ? "42F 电梯与酒廊通道已开启" : "42F CROWN ACCESS GRANTED"}
+                    <div className="dco-meta text-[10px] font-bold text-[var(--dco-on-emerald-gold-ink)]">
+                      ◆{" "}
+                      {panelMode === "reserve"
+                        ? isZh
+                          ? `包厢席位已留席 · ${bookingRef}`
+                          : `BOX RESERVATION LOCKED · ${bookingRef}`
+                        : isZh
+                          ? `尊享礼遇档案已同步 · ${bookingRef}`
+                          : `PATRON BENEFITS SYNCED · ${bookingRef}`}
                     </div>
-                    <p className="mt-1 text-[#cfc6b2]">
+                    <p className="mt-1 text-[var(--dco-on-emerald-muted)]">
                       {isZh
-                        ? `尊贵的 ${memberName}，您的 ${suiteCode} 礼宾偏好已同步至值班管家团队。`
-                        : `Welcome back, ${memberName}. Your concierge dossier for ${suiteCode} is live with our butler desk.`}
+                        ? `${guestName}，${activeBox.title.zh} 确认函与中场酒廊安排已发送至 ${guestEmail}。`
+                        : `Confirmation for ${activeBox.title.en} and intermission service has been dispatched to ${guestEmail}.`}
                     </p>
                   </div>
                 </div>
@@ -243,50 +473,50 @@ export default function ArtDecoAuthAndSettingsExample({
             </DcoFrame>
           </div>
 
-          {/* RIGHT: Concierge Suite Preferences */}
+          {/* RIGHT: Hotel Concierge & Patron Benefit Preferences */}
           <div className="min-w-0 space-y-5 lg:col-span-6">
             <DcoFrame
               variant="stepped"
-              eyebrow={isZh ? "私人套房礼宾偏好设定" : "CONCIERGE & SUITE PREFERENCES"}
+              eyebrow={isZh ? "剧院与大饭店会员礼遇偏好" : "THEATER & HOTEL PATRON BENEFITS"}
               className="space-y-5"
             >
               <div className="space-y-3">
                 {[
                   {
-                    id: "turndown",
-                    title: isZh ? "晚间丝绒夜床仪式（20:00）" : "Evening Velvet Turndown (20:00)",
+                    id: "champagne",
+                    title: isZh ? "中场休息专属香槟预留" : "Intermission Champagne Table",
                     desc: isZh
-                      ? "拉合遮光丝绒帷幔、点亮床畔琥珀台灯并备好温热洋甘菊花茶"
-                      : "Draw velvet drapes, set amber bedside lamps, and prepare chamomile service",
-                    checked: turndown,
-                    onChange: setTurndown,
+                      ? "第一幕落幕前于东翼露台备好冰镇白中白香槟，免排队直入露台雅座"
+                      : "Chilled Blanc de Blancs staged at the East Terrace before the curtain falls",
+                    checked: intermissionChampagne,
+                    onChange: setIntermissionChampagne,
                   },
                   {
                     id: "chauffeur",
-                    title: isZh ? "劳斯莱斯礼宾专车随时待命" : "Standby Chauffeur Dispatch",
+                    title: isZh ? "礼宾专车剧院门廊往返接送" : "Portico-to-Theater Chauffeur Transfer",
                     desc: isZh
-                      ? "提前 15 分钟于北翼大理石门廊备车，直达歌剧院与私人画廊"
-                      : "15-minute notice limousine staging at the North Marble Portico",
-                    checked: chauffeur,
-                    onChange: setChauffeur,
+                      ? "开演前 20 分钟于酒店大理石门廊发车，散场后直达私属电梯厅"
+                      : "Departs the hotel portico 20 minutes prior with private post-curtain pickup",
+                    checked: chauffeurDispatch,
+                    onChange: setChauffeurDispatch,
                   },
                   {
-                    id: "sommelier",
-                    title: isZh ? "侍酒师年份香槟入室礼遇" : "In-Suite Sommelier Vintage Pairing",
+                    id: "program",
+                    title: isZh ? "烫金典藏节目册与望远镜备妥" : "Gilded Libretto & Opera Glasses",
                     desc: isZh
-                      ? "抵达前 30 分钟冰镇 1996 年份白中白香槟与手工水晶郁金香杯"
-                      : "Chill 1996 Blanc de Blancs with hand-blown crystal 30 minutes prior to arrival",
-                    checked: sommelier,
-                    onChange: setSommelier,
+                      ? "入席前在包厢丝绒栏杆旁备好双语烫金剧目册与珍珠母贝观剧镜"
+                      : "Bilingual foil-stamped playbill and mother-of-pearl opera glasses staged at your seat",
+                    checked: printedProgram,
+                    onChange: setPrintedProgram,
                   },
                   {
-                    id: "curtain",
-                    title: isZh ? "庄重幕布展开过渡（480ms）" : "Stately Curtain Transitions (480ms)",
+                    id: "checkout",
+                    title: isZh ? "观演次日延迟至 15:00 退房礼遇" : "Next-Day 15:00 Late Suite Departure",
                     desc: isZh
-                      ? "保持装饰艺术从容节奏，禁用急促闪烁与弹性抖动"
-                      : "Preserve unhurried 480ms architectural reveals across suite controls",
-                    checked: curtainMotion,
-                    onChange: setCurtainMotion,
+                      ? "凡预订晚场歌剧或爵士专场的会员，次日自动保留延迟退房与早餐入室"
+                      : "Complimentary 15:00 checkout and morning in-suite breakfast following evening performances",
+                    checked: lateCheckout,
+                    onChange: setLateCheckout,
                   },
                 ].map((pref, idx) => (
                   <div
@@ -310,23 +540,23 @@ export default function ArtDecoAuthAndSettingsExample({
                 ))}
               </div>
 
-              <DcoDivider label={isZh ? "室内香氛定制" : "SUITE FRAGRANCE"} />
+              <DcoDivider label={isZh ? "中场酒廊迎宾饮品" : "INTERMISSION POUR"} />
 
-              {/* Suite Fragrance Selector */}
+              {/* Intermission Drink Selector */}
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
-                      { id: "amber", zh: "琥珀广藿香", en: "Amber & Fig" },
-                      { id: "cedar", zh: "阿特拉斯雪松", en: "Atlas Cedar" },
-                      { id: "bergamot", zh: "佛手柑白茶", en: "Bergamot Tea" },
+                      { id: "vintage", zh: "1996 年份香槟", en: "1996 Vintage Brut" },
+                      { id: "negroni", zh: "陈年木桶尼格罗尼", en: "Barrel Negroni" },
+                      { id: "darjeeling", zh: "大吉岭初摘冰茶", en: "First-Flush Darjeeling" },
                     ] as const
                   ).map((item) => (
                     <DcoButton
                       key={item.id}
                       size="sm"
-                      variant={scent === item.id ? "foil" : "outline"}
-                      onClick={() => setScent(item.id)}
+                      variant={loungePour === item.id ? "foil" : "outline"}
+                      onClick={() => setLoungePour(item.id)}
                     >
                       {isZh ? item.zh : item.en}
                     </DcoButton>
@@ -336,12 +566,17 @@ export default function ArtDecoAuthAndSettingsExample({
                 <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--dco-border-subtle)] bg-[var(--dco-surface-alt)] px-4 py-3 text-xs">
                   <span className="inline-flex items-center gap-1.5 text-[var(--dco-ink-secondary)]">
                     <DcoIcon icon={Bell} size="xs" className="text-[var(--dco-gold-ink)]" />
-                    {isZh ? "礼宾部已同步 4 项套房定制" : "Active suite profile synced"}
+                    {isZh
+                      ? `礼宾部已生效 ${[intermissionChampagne, chauffeurDispatch, printedProgram, lateCheckout].filter(Boolean).length} 项尊享礼遇`
+                      : `${[intermissionChampagne, chauffeurDispatch, printedProgram, lateCheckout].filter(Boolean).length} patron privileges active`}
                   </span>
                   <span className="inline-flex items-center gap-2 text-[var(--dco-gold-ink)]">
-                    <DcoIcon icon={sommelier ? Wine : Sparkles} size="xs" />
-                    <span style={{ fontFamily: "var(--dco-font-mono)" }} className="text-[11px] font-semibold">
-                      {scent.toUpperCase()}
+                    <DcoIcon icon={intermissionChampagne ? Wine : Sparkles} size="xs" />
+                    <span
+                      style={{ fontFamily: "var(--dco-font-mono)" }}
+                      className="text-[11px] font-semibold"
+                    >
+                      {loungePour.toUpperCase()}
                     </span>
                   </span>
                 </div>

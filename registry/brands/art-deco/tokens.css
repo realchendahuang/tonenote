@@ -16,7 +16,14 @@
   --dco-ink: #121413;
   --dco-ink-secondary: #393c38;
   --dco-ink-muted: #5a5547;
+  --dco-onyx: #0d0f12;
   --dco-on-emerald: #f4eedd;
+  --dco-on-emerald-muted: #cfc6b2;
+  --dco-on-emerald-gold: #d4af37;
+  --dco-on-emerald-gold-ink: #e8c968;
+  --dco-on-emerald-gold-hi: #f3d98b;
+  --dco-on-emerald-border: rgba(212, 175, 55, 0.42);
+  --dco-on-emerald-well: rgba(13, 15, 18, 0.45);
 
   /* 2. High-Contrast Burnished Antique Gold on Light Cream (WCAG AA+) */
   --dco-gold: #9a731c;
@@ -24,8 +31,13 @@
   --dco-gold-hi: #c89f3c;
   --dco-gold-deep: #6b4c0b;
   --dco-on-gold: #121413;
+  --dco-on-gold-rule: rgba(18, 20, 19, 0.4);
+  --dco-on-gold-chip: rgba(18, 20, 19, 0.1);
   --dco-border: rgba(154, 115, 28, 0.56);
   --dco-border-subtle: rgba(154, 115, 28, 0.28);
+  --dco-danger: #a62b2b;
+  --dco-danger-ink: #8f1f1f;
+  --dco-danger-bg: rgba(166, 43, 43, 0.09);
 
   /* Brushed Champagne Foil Surface (pairs strictly with #121413 Obsidian Ink -> 9.1:1 AAA) */
   --dco-foil-gradient: linear-gradient(
@@ -64,7 +76,14 @@
   --dco-ink: #f4eedd;
   --dco-ink-secondary: #cfc6b2;
   --dco-ink-muted: #9e9684;
+  --dco-onyx: #0d0f12;
   --dco-on-emerald: #f4eedd;
+  --dco-on-emerald-muted: #cfc6b2;
+  --dco-on-emerald-gold: #d4af37;
+  --dco-on-emerald-gold-ink: #e8c968;
+  --dco-on-emerald-gold-hi: #f3d98b;
+  --dco-on-emerald-border: rgba(212, 175, 55, 0.42);
+  --dco-on-emerald-well: rgba(13, 15, 18, 0.45);
 
   /* Brushed Champagne Gold on Deep Onyx & Emerald (WCAG AAA) */
   --dco-gold: #d4af37;
@@ -72,8 +91,13 @@
   --dco-gold-hi: #f3d98b;
   --dco-gold-deep: #98771e;
   --dco-on-gold: #0d0f12;
+  --dco-on-gold-rule: rgba(18, 20, 19, 0.4);
+  --dco-on-gold-chip: rgba(18, 20, 19, 0.1);
   --dco-border: rgba(212, 175, 55, 0.52);
   --dco-border-subtle: rgba(212, 175, 55, 0.24);
+  --dco-danger: #e06c6c;
+  --dco-danger-ink: #f49797;
+  --dco-danger-bg: rgba(224, 108, 108, 0.14);
 
   --dco-foil-gradient: linear-gradient(
     135deg,

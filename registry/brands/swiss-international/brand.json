@@ -2,6 +2,7 @@
   "id": "TN-BRAND-012",
   "slug": "swiss-international",
   "kind": "movement",
+  "sourceSurface": "movement",
   "name": {
     "zh": "瑞士国际主义",
     "en": "Swiss International"
@@ -13,6 +14,10 @@
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "纯粹数学客观性：全站严格 0px 圆角、零投影、零渐变，以裸露的 1px / 2px 建筑标尺分割线构建非对称 12 栏海报结构",
@@ -119,12 +124,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "版权与印制",
-        "en": "Colophon"
+        "zh": "展演票务与偏好",
+        "en": "Ticketing & Prefs"
       },
       "summary": {
-        "zh": "档案员通行证认证、DIN 印制规格开关与动态实时版权页清单。",
-        "en": "Archivist pass sign-in, DIN print-spec controls, mechanical [0/1] toggles, and live colophon sheet."
+        "zh": "苏黎世双年展分时段票务预订与表单校验，搭配多语导览册、DIN 规格与排版阅读网格偏好。",
+        "en": "Exhibition time-slot ticket reservation with form validation, paired with multilingual guide, DIN format, and grid reading preferences."
       }
     },
     {

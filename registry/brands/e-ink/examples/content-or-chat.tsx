@@ -71,18 +71,18 @@ const BOOK_PAGES: BookPage[] = [
     readMinsLeft: 9,
     paragraphs: [
       {
-        zh: "当设计师被禁止使用蓝色的超链接、绿色的成功胶囊与柔和的高斯投影，界面上多余的装饰便瞬间坍塌。剩下的只有碳黑与暖纸白之间的反差、精准的行距、以及恰如其分的页边距。",
-        en: "When a designer gives up blue links, emerald pills, and soft drop shadows, decorative clutter collapses immediately. What survives is pure proportion: contrast between carbon ink and warm paper, calibrated leading, and breathable margins.",
+        zh: "当书页褪去五彩斑斓的弹窗、红点提醒与浮躁装饰，版式的力量便瞬间显现。剩下的只有碳黑与暖纸白之间的沉静反差、舒展的行距，以及恰如其分的页边距。",
+        en: "When a reading device lets go of colored banners, glowing badges, and restless chrome, clarity returns at once. What survives is pure proportion: carbon ink on warm matte stock, measured leading, and breathable margins.",
       },
       {
-        zh: "这也是电子纸界面格外耐看的原因。一条 1.5px 实线框比十层模糊阴影更有力量，一次干脆的黑白反相选区比任何霓虹高亮都更容易在正午阳光下被一眼辨认。",
-        en: "That discipline explains why e-paper interfaces age so gracefully. A single 1.5px carbon rule carries more clarity than layered blur cards, and stark monochrome inversion stays legible even in direct afternoon sunlight.",
+        zh: "这也是电子纸书页格外耐看的原因。一道利落的碳黑边线比层层叠叠的装饰更有力量，一次干脆的黑白反相选区在正午阳光下也能被一眼辨认。",
+        en: "That restraint explains why matte paper pages age so gracefully. A single crisp carbon rule carries more clarity than ornate frames, and stark monochrome selection stays legible even in direct afternoon sunlight.",
       },
     ],
     highlight: {
       quote: {
-        zh: "一条 1.5px 实线框比十层模糊阴影更有力量。",
-        en: "A single 1.5px carbon rule carries more clarity than layered blur cards.",
+        zh: "一道利落的碳黑边线比层层叠叠的装饰更有力量。",
+        en: "A single crisp carbon rule carries more clarity than ornate frames.",
       },
       note: {
         zh: "读者批注 · 09:42：与瑞士网格精神相通，但多了哑光纸纤维的温润触感。",

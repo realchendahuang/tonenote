@@ -26,10 +26,18 @@ Rather than locking developers into a single dark skin, `pixel-arcade` adapts na
 | `--pxl-ink` | `#f8f5e4` (`15.36:1` AAA) | `#0f380f` (`5.03:1`–`6.02:1` AA+) | `#181622` (`14.67:1`–`16.29:1` AAA) |
 | `--pxl-border` | `#f8f5e4` | `#0f380f` | `#181622` |
 | `--pxl-bevel-shadow` | `#0d0b14` | `#306230` (DMG Mid-Dark Shade) | `#cfc6a6` |
-| `--pxl-red` / `-text` | `#e52521` (`#ffffff` ink) / `#ff5e5a` | `#0f380f` (`#9bbc0f` ink) / `#0f380f` | `#e52521` (`#ffffff` ink) / `#b51814` |
-| `--pxl-gold` / `-text` | `#fbd000` (`#14121d` ink) / `#fbd000` | `#0f380f` (`#9bbc0f` ink) / `#0f380f` | `#fbd000` (`#14121d` ink) / `#7c5600` |
-| `--pxl-green` / `-text` | `#43b047` (`#14121d` ink) / `#56d35a` | `#0f380f` (`#9bbc0f` ink) / `#0f380f` | `#43b047` (`#14121d` ink) / `#1a6b1f` |
-| `--pxl-blue` / `-text` | `#049cd8` (`#14121d` ink) / `#4cc3ff` | `#0f380f` (`#9bbc0f` ink) / `#0f380f` | `#049cd8` (`#14121d` ink) / `#005a84` |
+| `--pxl-red` | `#e52521` | `#0f380f` | `#e52521` |
+| `--pxl-red-ink` | `#ffffff` | `#9bbc0f` | `#ffffff` |
+| `--pxl-red-text` | `#ff5e5a` | `#0f380f` | `#b51814` |
+| `--pxl-gold` | `#fbd000` | `#0f380f` | `#fbd000` |
+| `--pxl-gold-ink` | `#14121d` | `#9bbc0f` | `#14121d` |
+| `--pxl-gold-text` | `#fbd000` | `#0f380f` | `#7c5600` |
+| `--pxl-green` | `#43b047` | `#0f380f` | `#43b047` |
+| `--pxl-green-ink` | `#14121d` | `#9bbc0f` | `#14121d` |
+| `--pxl-green-text` | `#56d35a` | `#0f380f` | `#1a6b1f` |
+| `--pxl-blue` | `#049cd8` | `#0f380f` | `#049cd8` |
+| `--pxl-blue-ink` | `#14121d` | `#9bbc0f` | `#14121d` |
+| `--pxl-blue-text` | `#4cc3ff` | `#0f380f` | `#005a84` |
 
 ### Why DMG-01 Passes Strict WCAG AA
 Authentic Game Boy LCD hardware only has four olive values (`#0f380f`, `#306230`, `#8bac0f`, `#9bbc0f`). Mid-dark `#306230` fails text contrast against both `#0f380f` and `#9bbc0f`, so `.pxl-cart-dmg` strictly reserves `#306230` for structural pixel bevels and borders while keeping every readable character in `#0f380f` on `#9bbc0f`/`#8bac0f` (`6.02:1` / `5.03:1`) or inverted `#9bbc0f` on `#0f380f` HUD bars (`6.02:1`).
@@ -58,5 +66,5 @@ Authentic Game Boy LCD hardware only has four olive values (`#0f380f`, `#306230`
 - **Permitted Motion**: `steps(1, end)` cursor blink (`1000ms`), `steps(2, end)` 4px sprite bob (`880ms`), `steps(12, end)` meter/text reveal, and `0ms` tactile button press. Every keyframe collapses cleanly under `prefers-reduced-motion: reduce`.
 - **Anti-Slop Redlines**:
   - **DO NOT** mix `border-radius > 0px`, frosted glass blur, or soft drop shadows into pixel layouts.
-  - **DO NOT** put white text on `#049cd8` blue (`3.11:1` fail!) or raw `#fbd000` gold text on `#f8f5e4` Light Manual paper — always pair `#14121d` dark ink on `#049cd8`/`#fbd000`/`#43b047` fills and use `--pxl-*-text` tokens for colored labels.
+  - **DO NOT** put white text on `#049cd8` blue (`3.11:1` fail!) or raw `#fbd000` gold text on `#f8f5e4` Light Manual paper — always pair `--pxl-blue-ink`/`--pxl-gold-ink`/`--pxl-green-ink` on solid fills and use `--pxl-red-text`/`--pxl-gold-text`/`--pxl-green-text`/`--pxl-blue-text` for colored labels.
   - **DO NOT** set oversized `Press Start 2P` unbroken strings that blow past `390px` mobile screens.

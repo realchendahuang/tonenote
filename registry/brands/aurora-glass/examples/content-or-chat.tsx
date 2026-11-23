@@ -1,63 +1,83 @@
 import * as React from "react";
 import {
+  AlertCircle,
   BookOpen,
+  Camera,
   Compass,
-  Feather,
   FileText,
   Send,
   Sparkles,
 } from "lucide-react";
 import {
   AurButton,
+  AurCrestMark,
   AurGlassPanel,
+  AurIcon,
   AurLuminousBadge,
-  AurMoodToolbar,
   AurShell,
   type AurLocale,
   type AurMood,
 } from "../primitives";
 
-interface KnowledgeNote {
+interface SkyBriefing {
   id: string;
   tag: string;
+  mood: AurMood;
   titleZh: string;
   titleEn: string;
   summaryZh: string;
   summaryEn: string;
   promptZh: string;
   promptEn: string;
+  answerZh: string;
+  answerEn: string;
 }
 
-const KNOWLEDGE_STREAM: KnowledgeNote[] = [
+const SKY_BRIEFINGS: SkyBriefing[] = [
   {
-    id: "k1",
-    tag: "OPTICS · 01",
-    titleZh: "22px 磨砂模糊与背景光带分离原则",
-    titleEn: "Separating 22px Frosted Panels from 64px Ribbons",
-    summaryZh: "通过深层 64px 羽化极光与 1px 顶部微光边，在不干扰阅读的前提下建立空间纵深。",
-    summaryEn: "Deeply blurred 64px ribbons behind 1px top-rimmed frosted glass build serene depth without visual noise.",
-    promptZh: "总结极光毛玻璃保持高可读性的三条关键法则",
-    promptEn: "Summarize three key rules for readable Aurora glassmorphism",
+    id: "b1",
+    tag: "SOLAR · 25",
+    mood: "boreal",
+    titleZh: "第 25 太阳周期高纬磁暴观测窗口",
+    titleEn: "Solar Cycle 25 High-Latitude Storm Windows",
+    summaryZh: "结合冕洞高速流与日冕物质抛射抵达时刻，锁定未来 72 小时高发亚暴时段。",
+    summaryEn: "Coronal hole streams and arriving CME fronts point to prime substorm windows over the next 72 hours.",
+    promptZh: "今晚特罗姆瑟最值得守候的亚暴爆发时段是什么时候？",
+    promptEn: "When is the highest-probability substorm window over Tromsø tonight?",
+    answerZh:
+      "根据 DSCOVR 卫星监测，南向磁场 Bz 在 22:10 前后进入 -7 nT 区间，叠加 550 km/s 太阳风速，预计 22:30 至 01:45 为特罗姆瑟最活跃的主弧与冠冕爆发窗口，建议优先前往峡湾北岸避开城郊光污染。",
+    answerEn:
+      "DSCOVR readings show southward Bz dipping near -7 nT around 22:10 alongside 550 km/s solar wind. Expect peak active arcs and overhead corona breaks between 22:30 and 01:45 — head toward the northern fjord shore for clear low-horizon views.",
   },
   {
-    id: "k2",
-    tag: "POLARITY · 02",
-    titleZh: "亮色浅霜 #f2f5ff 与深夜极光双极映射",
-    titleEn: "Light Frost #f2f5ff vs Midnight Aurora Polarity",
-    summaryZh: "亮色模式使用粉彩柔光与 #111827 深墨字色，暗色模式无缝切换至冰白与冷灰阶。",
-    summaryEn: "Light Frost pairs pastel ambient bloom with #111827 ink, while Dark Mode glides into luminous midnight.",
-    promptZh: "如何在亮色浅霜模式下避免毛玻璃发灰？",
-    promptEn: "How does Light Frost avoid muddy gray cards?",
+    id: "b2",
+    tag: "OPTICS · ISO",
+    mood: "cosmic",
+    titleZh: "动态极光垂幕与星空低光曝光参考",
+    titleEn: "Fast Aurora Curtain Exposure & Focus Field Guide",
+    summaryZh: "针对不同运动速率的绿弧与洋红极光，平衡快门时长、光圈与感光度以保留锐利星点。",
+    summaryEn: "Balance shutter speed, wide aperture, and ISO across calm green arcs vs fast-dancing violet curtains.",
+    promptZh: "拍摄快速跳动的极光垂幕应该怎么设定快门和 ISO？",
+    promptEn: "What shutter speed and ISO keep fast-dancing aurora curtains crisp?",
+    answerZh:
+      "当极光垂幕快速舞动时，建议采用 14–24mm f/1.4–f/2.0 广角镜头，快门控制在 2–4 秒（避免超过 6 秒把垂幕纹理糊成绿雾），ISO 设为 1600–3200，白平衡手动锁定在 3600K–4000K 还原自然冷青色调。",
+    answerEn:
+      "For fast-moving curtains, use a wide 14–24mm f/1.4–f/2.0 lens with a 2–4s shutter (longer than 6s blurs curtain pillars into haze), ISO 1600–3200, and manual white balance near 3600K–4000K to keep emerald and violet layers crisp.",
   },
   {
-    id: "k3",
-    tag: "MOTION · 03",
-    titleZh: "无重力极光慢漂与无障碍降级策略",
-    titleEn: "Weightless Ribbon Drift & Accessibility Fallbacks",
-    summaryZh: "12 秒缓慢呼吸漂移自动响应 prefers-reduced-motion，并支持一键高磨砂模式。",
-    summaryEn: "12-second ambient ribbon drift respects prefers-reduced-motion and pairs with a High-Frost toggle.",
-    promptZh: "为动效敏感用户设计极光界面的无障碍选项",
-    promptEn: "Suggest accessibility toggles for motion-sensitive users",
+    id: "b3",
+    tag: "FJORD · MAP",
+    mood: "dawn",
+    titleZh: "阿比斯库与峡湾谷地晴空微气候简报",
+    titleEn: "Abisko Rain-Shadow & Fjord Clear-Sky Brief",
+    summaryZh: "西风越过斯堪的纳维亚山脉形成背风坡晴空洞，是海滨阴云天气下的经典备选路线。",
+    summaryEn: "Westerly flow over the Scandinavian ridge opens a reliable clear pocket even when coastal towns overcast.",
+    promptZh: "海滨站多云时，向内陆迁移到哪个谷地最容易遇到晴空？",
+    promptEn: "If coastal skies cloud over, which inland valley holds the clearest microclimate?",
+    answerZh:
+      "当特罗姆瑟沿海云量高于 70% 时，向东南驱车至 Skibotn 谷地或越境前往阿比斯库湖畔通常可将云量降至 15% 以下；出发前请核对实时全天鱼眼画面与山地阵风播报。",
+    answerEn:
+      "When coastal cloud cover rises above 70%, driving southeast toward Skibotn valley or across to Lake Torneträsk in Abisko typically drops cloud cover below 15%. Always check the live all-sky horizon feed before departing.",
   },
 ];
 
@@ -74,55 +94,78 @@ const INITIAL_CHAT: ChatTurn[] = [
     id: "c1",
     role: "assistant",
     textZh:
-      "欢迎来到极光知识流助手。你可以点击左侧磨砂笔记直接提问，或输入任何关于极光毛玻璃光学、排版与空间交互的问题。",
+      "你好，我是 Solis 极夜观测顾问。点击左侧实况简报，或直接询问今夜地磁趋势、晴空路线与低光拍摄参数。",
     textEn:
-      "Welcome to the Serene Glass Assistant. Pick a frosted knowledge card on the left or ask anything about Aurora optics, readability, and calm spatial UI.",
-    citation: "OPTICS · 01",
+      "Welcome to the Solis Sky Advisor. Select a live polar briefing on the left or ask about tonight's substorm timing, clear valleys, and camera settings.",
+    citation: "SOLAR · 25",
   },
   {
     id: "c2",
     role: "user",
-    textZh: "极光毛玻璃与传统湿润凝胶高光有什么本质区别？",
-    textEn: "What sets Aurora Glassmorphism apart from glossy wet-gel interfaces?",
+    textZh: "为什么有时 Kp 只有 3，在北极圈依然能看到强烈的头顶极光？",
+    textEn: "Why can overhead aurora still erupt at Arctic latitudes even when Kp reads 3?",
   },
   {
     id: "c3",
     role: "assistant",
     textZh:
-      "核心在于「哑光柔雾 + 底层环境光」：极光毛玻璃去掉了 50% 湿润塑料高光盖和水泡，改用背后 64px 慢速漂移的紫/青/玫极光光带，以及面板顶部仅 1px 的微光描边，让界面保持轻盈、克制且极具现代 AI 空间感。",
+      "Kp 是全球 3 小时平均地磁指数，而北纬 68°–70° 正好位于极光椭圆带正下方。只要本地 Bz 短时南偏并触发局部亚暴，即便全局 Kp 仅 2–3，特罗姆瑟与阿比斯库头顶依然会出现明亮的翠绿与紫红冠冕。",
     textEn:
-      "The difference lies in matte diffusion over ambient light: Aurora Glassmorphism omits glossy 50% top-half gel reflections and droplets in favor of deeply blurred 64px Violet/Teal/Rose ribbons beneath clean 22px frosted glass edged with a whisper-thin 1px luminous top rim.",
-    citation: "POLARITY · 02",
+      "Kp is a 3-hour global planetary average, whereas 68°–70° N sits directly beneath the auroral oval. A brief local southward Bz turn can trigger bright overhead emerald and violet substorms even at planetary Kp 2–3.",
+    citation: "SOLAR · 25",
   },
 ];
 
 export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: AurLocale }) {
   const isZh = locale === "zh";
 
-  const [mood, setMood] = React.useState<AurMood>("boreal");
-  const [selectedNoteId, setSelectedNoteId] = React.useState<string>("k1");
+  const [selectedId, setSelectedId] = React.useState<string>("b1");
   const [messages, setMessages] = React.useState<ChatTurn[]>(INITIAL_CHAT);
   const [draft, setDraft] = React.useState<string>("");
+  const [inputError, setInputError] = React.useState<string | null>(null);
+  const [replying, setReplying] = React.useState<boolean>(false);
 
-  const sendMessage = (promptText: string, citationTag?: string) => {
+  const activeBrief = SKY_BRIEFINGS.find((b) => b.id === selectedId) ?? SKY_BRIEFINGS[0];
+
+  const sendMessage = (promptText: string, brief?: SkyBriefing) => {
     const clean = promptText.trim();
-    if (!clean) return;
+    if (!clean) {
+      setInputError(
+        isZh
+          ? "请输入想咨询的极光预报或拍摄问题。"
+          : "Enter a forecast or astrophotography question before sending."
+      );
+      return;
+    }
+    setInputError(null);
     const now = Date.now();
-    const replyZh = `已结合知识流「${citationTag ?? "AURORA CORE"}」整理建议：保持面板 22px 模糊与 64%–86% 磨砂遮罩，在亮色浅霜使用 #111827 深墨字色，暗色极光使用 #f8fafc 冰白字色，即可兼顾通透光感与 AA+ 清晰阅读体验。`;
-    const replyEn = `Synthesized from ${citationTag ?? "AURORA CORE"}: Pair 22px frosted blur with 64%–86% translucent surface tint, #111827 ink in Light Frost, and #f8fafc ink in Midnight Dark so luminous aurora glow never compromises AA+ clarity.`;
-
     setMessages((prev) => [
       ...prev,
       { id: `u-${now}`, role: "user", textZh: clean, textEn: clean },
-      {
-        id: `a-${now + 1}`,
-        role: "assistant",
-        textZh: replyZh,
-        textEn: replyEn,
-        citation: citationTag ?? "AURORA CORE",
-      },
     ]);
     setDraft("");
+    setReplying(true);
+
+    window.setTimeout(() => {
+      const replyZh =
+        brief?.answerZh ??
+        "已结合最新卫星太阳风与高空红外云图评估：未来两小时北极圈核心观测带地磁维持活跃，建议优先选择视野向北开阔且无路灯遮挡的高地，并留意午夜前后的 Bz 南偏峰值。";
+      const replyEn =
+        brief?.answerEn ??
+        "Cross-checked with current L1 solar wind and infrared cloud charts: auroral oval activity remains steady over the next two hours. Favor an unobstructed north-facing ridge away from town lights around midnight.";
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${now + 1}`,
+          role: "assistant",
+          textZh: replyZh,
+          textEn: replyEn,
+          citation: brief?.tag ?? "SOLIS LIVE",
+        },
+      ]);
+      setReplying(false);
+    }, 360);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -131,43 +174,35 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
   };
 
   return (
-    <AurShell mood={mood} className="min-h-[680px]">
-      <div className="mx-auto max-w-[1240px] space-y-5 px-3 py-4 sm:px-6 sm:py-6">
-        <AurMoodToolbar
-          mood={mood}
-          onMoodChange={setMood}
-          locale={locale}
-          title={
-            isZh ? "LUMINA STREAM // 静谧极光对话与知识流" : "LUMINA STREAM // SERENE GLASS AI"
-          }
-        />
-
+    <AurShell mood={activeBrief.mood} className="min-h-[700px]">
+      <div className="mx-auto max-w-[1240px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left: Frosted Knowledge Stream Sidebar (4 cols) */}
+          {/* Left: Polar Field Briefings Sidebar (4 cols) */}
           <AurGlassPanel tier="base" className="min-w-0 space-y-3.5 p-4 sm:p-5 lg:col-span-4">
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2">
-                <BookOpen size={16} strokeWidth={1.5} className="text-[var(--aur-teal-ink)]" />
-                <h2 className="aur-font-display text-sm font-bold text-[var(--aur-ink)]">
-                  {isZh ? "磨砂知识流卡片" : "Frosted Knowledge Stream"}
-                </h2>
+                <AurIcon icon={BookOpen} size="sm" className="text-[var(--aur-teal-ink)]" />
+                <h1 className="aur-font-display text-sm font-bold text-[var(--aur-ink)]">
+                  {isZh ? "今夜观测简报" : "Tonight's Field Briefings"}
+                </h1>
               </div>
-              <AurLuminousBadge tone="teal">{KNOWLEDGE_STREAM.length}</AurLuminousBadge>
+              <AurLuminousBadge tone="teal">{SKY_BRIEFINGS.length}</AurLuminousBadge>
             </div>
 
             <div className="space-y-2.5">
-              {KNOWLEDGE_STREAM.map((note) => {
-                const active = note.id === selectedNoteId;
+              {SKY_BRIEFINGS.map((note) => {
+                const active = note.id === selectedId;
                 return (
                   <button
                     key={note.id}
                     type="button"
                     onClick={() => {
-                      setSelectedNoteId(note.id);
-                      sendMessage(isZh ? note.promptZh : note.promptEn, note.tag);
+                      setSelectedId(note.id);
+                      sendMessage(isZh ? note.promptZh : note.promptEn, note);
                     }}
                     className={[
                       "w-full cursor-pointer rounded-2xl border p-3.5 text-left transition-all duration-200",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aur-accent-ink)]",
                       active
                         ? "aur-glass-elevated border-[var(--aur-accent-ink)]"
                         : "aur-glass-subtle border-[var(--aur-border)] hover:border-[var(--aur-border-strong)]",
@@ -177,7 +212,7 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
                       <span className="aur-font-mono text-[10px] font-semibold text-[var(--aur-accent-ink)]">
                         {note.tag}
                       </span>
-                      <Feather size={13} strokeWidth={1.5} className="text-[var(--aur-ink-muted)]" />
+                      <AurIcon icon={Camera} size="xs" className="text-[var(--aur-ink-muted)]" />
                     </div>
                     <div className="aur-font-display mt-1.5 text-xs font-bold text-[var(--aur-ink)]">
                       {isZh ? note.titleZh : note.titleEn}
@@ -191,28 +226,31 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
             </div>
           </AurGlassPanel>
 
-          {/* Right: Serene Frosted AI Assistant Canvas (8 cols) */}
+          {/* Right: Observatory Sky Advisor Stream (8 cols) */}
           <AurGlassPanel
             tier="base"
+            prism
             className="flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-8"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--aur-border)] pb-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="aur-glass-elevated inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--aur-accent-ink)]">
-                  <Sparkles size={17} strokeWidth={1.5} />
+                <span className="aur-glass-elevated inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--aur-teal-ink)]">
+                  <AurCrestMark className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
                   <div className="aur-font-display truncate text-sm font-bold text-[var(--aur-ink)]">
-                    {isZh ? "Lumina 极光研究助手" : "Lumina Serene Assistant"}
+                    {isZh ? "Solis 极夜观测顾问" : "Solis Polar Sky Advisor"}
                   </div>
                   <div className="truncate text-[11px] text-[var(--aur-ink-muted)]">
-                    {isZh ? "22px 磨砂透景对话 · 实时引用知识流" : "22px frosted conversation · live stream citations"}
+                    {isZh
+                      ? "实时接入北极圈地磁监测与云图简报"
+                      : "Connected to Arctic magnetometers & cloud-break briefings"}
                   </div>
                 </div>
               </div>
               <AurLuminousBadge tone="indigo">
-                <Compass size={12} strokeWidth={1.5} />
-                <span>{mood.toUpperCase()}</span>
+                <AurIcon icon={Compass} size="xs" />
+                <span>{activeBrief.tag}</span>
               </AurLuminousBadge>
             </div>
 
@@ -229,7 +267,7 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
                       className={[
                         "max-w-[92%] rounded-2xl px-4 py-3 text-xs leading-relaxed sm:max-w-[82%]",
                         isUser
-                          ? "aur-btn-aurora text-white"
+                          ? "aur-btn-aurora text-[var(--aur-ink-on-accent)]"
                           : "aur-glass-elevated text-[var(--aur-ink)]",
                       ].join(" ")}
                     >
@@ -237,7 +275,7 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
                       {msg.citation ? (
                         <div className="mt-2">
                           <span className="aur-font-mono inline-flex items-center gap-1.5 rounded-full border border-[var(--aur-border)] bg-[var(--aur-glass-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--aur-teal-ink)]">
-                            <FileText size={11} strokeWidth={1.5} />
+                            <AurIcon icon={FileText} size="xs" />
                             <span>{msg.citation}</span>
                           </span>
                         </div>
@@ -253,21 +291,21 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
               <div className="flex flex-wrap gap-1.5">
                 {[
                   {
-                    zh: "优化亮色浅霜对比度",
-                    en: "Refine Light Frost contrast",
+                    zh: "今晚手机手持夜景模式能拍清极光吗？",
+                    en: "Can a smartphone capture tonight's aurora on a tripod?",
                   },
                   {
-                    zh: "生成 22px 磨砂令牌",
-                    en: "Generate 22px glass tokens",
+                    zh: "推荐一处距特罗姆瑟 40 分钟内的晴空峡湾",
+                    en: "Suggest a clear fjord within 40 min of Tromsø",
                   },
                 ].map((chip) => (
                   <AurButton
                     key={chip.en}
                     size="sm"
                     variant="glass"
-                    onClick={() => sendMessage(isZh ? chip.zh : chip.en, "QUICK PROMPT")}
+                    onClick={() => sendMessage(isZh ? chip.zh : chip.en)}
                   >
-                    <Sparkles size={12} strokeWidth={1.5} />
+                    <AurIcon icon={Sparkles} size="xs" />
                     <span>{isZh ? chip.zh : chip.en}</span>
                   </AurButton>
                 ))}
@@ -277,19 +315,30 @@ export default function AuroraGlassContentExample({ locale = "zh" }: { locale?: 
                 <input
                   type="text"
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    if (inputError) setInputError(null);
+                  }}
+                  aria-invalid={inputError ? true : undefined}
                   placeholder={
                     isZh
-                      ? "在磨砂玻璃画布上继续提问..."
-                      : "Ask a calm follow-up question..."
+                      ? "输入你想查询的站点天气、地磁窗口或镜头参数…"
+                      : "Ask about station clouds, substorm windows, or lens settings…"
                   }
-                  className="min-w-0 flex-1 rounded-full border border-[var(--aur-border-strong)] bg-[var(--aur-glass-strong)] px-4 py-2 text-xs text-[var(--aur-ink)] placeholder:text-[var(--aur-ink-muted)] focus:outline-2 focus:outline-[var(--aur-accent-ink)]"
+                  style={inputError ? { borderColor: "var(--aur-err-border)" } : undefined}
+                  className="min-w-0 flex-1 rounded-full border border-[var(--aur-border-strong)] bg-[var(--aur-glass-strong)] px-4 py-2 text-xs text-[var(--aur-ink)] placeholder:text-[var(--aur-ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aur-accent-ink)]"
                 />
-                <AurButton type="submit" size="md" variant="aurora">
-                  <Send size={13} strokeWidth={1.5} />
-                  <span>{isZh ? "发送" : "Send"}</span>
+                <AurButton type="submit" size="md" variant="aurora" loading={replying}>
+                  {!replying ? <AurIcon icon={Send} size="xs" /> : null}
+                  <span>{replying ? (isZh ? "研判中" : "Thinking") : isZh ? "发送" : "Send"}</span>
                 </AurButton>
               </div>
+              {inputError ? (
+                <p role="alert" className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--aur-err)]">
+                  <AurIcon icon={AlertCircle} size="xs" />
+                  <span>{inputError}</span>
+                </p>
+              ) : null}
             </form>
           </AurGlassPanel>
         </div>

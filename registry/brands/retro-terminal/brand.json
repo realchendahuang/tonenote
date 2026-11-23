@@ -2,6 +2,11 @@
   "id": "TN-BRAND-013",
   "slug": "retro-terminal",
   "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "复古终端 / TUI",
     "en": "Retro Terminal (TUI)"

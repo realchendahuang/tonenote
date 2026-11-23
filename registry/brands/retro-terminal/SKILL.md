@@ -1,32 +1,66 @@
 # Retro Terminal / Phosphor CRT TUI — AI Coding Skill (`retro-terminal`)
 
-Use this skill when building authentic **Character-Cell Terminal UIs (TUI)**: `0px` corners, Unicode box-drawing borders (`┌─┐│└─┘`, `╔═╗`), monospace-everywhere alignment, live-switchable **P31 Green / P3 Amber / VT Cyan** phosphor modes, optional subtle CRT scanlines, and a crisp **Retro Paper-Terminal (Greenbar Fanfold)** Light Mode.
+Use this skill to build **POSIX character-cell TUIs, tmux/htop telemetry consoles, streaming log viewers, SSH handshake flows, and developer CLIs** spanning dark phosphor CRT emulsions (`P31 Green`, `P3 Amber`, `VT Cyan`) and dot-matrix greenbar fanfold light paper.
 
 ---
 
-## Step 1: Read the Design Foundation First (Mandatory)
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-1. `DESIGN.md` — Character-cell grid laws, P31/P3/VT Dark CRT + Fanfold Light Paper color tokens, ANSI SGR 7 reverse-video states, mobile `390px` ASCII overflow safety, and discrete `steps()` motion rules.
-2. `tokens.css` — Scoped `--tui-*` tokens (`:root` fanfold paper + `.dark` CRT chassis + `.tui-phosphor-{green,amber,cyan}` overrides), `.tui-scanlines`, `.tui-reverse`, `.tui-cursor-blink`, and prefixed `@keyframes tui-*`.
+| Token | `.dark` (P31 Green CRT) | `.dark .tui-phosphor-amber` | `.dark .tui-phosphor-cyan` | `:root` (Fanfold Paper) | Role |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `--tui-bg` | `#070a08` | `#0b0804` | `#050a0d` | `#f3f2ea` | Terminal chassis / fanfold paper |
+| `--tui-bg-alt` | `#0c120e` | `#140f07` | `#0a141a` | `#e7ebe1` | Alternating zebra row band |
+| `--tui-bg-panel` | `#090e0b` | `#0f0b05` | `#081015` | `#faf9f3` | Boxed `.TuiBox` body surface |
+| `--tui-bg-header` | `#101a14` | `#1c1409` | `#0d1c24` | `#dfe5d9` | Pane title & tmux bar backdrop |
+| `--tui-ink` | `#cffad8` | `#ffe7ad` | `#d4f8ff` | `#112217` | Primary readable terminal ink |
+| `--tui-ink-muted` | `#659e75` | `#b0893d` | `#5da3b5` | `#496051` | Timestamps & secondary metadata |
+| `--tui-accent` | `#33ff66` | `#ffb000` | `#38e8ff` | `#0b7a3b` | Reverse-video fill & prompts |
+| `--tui-accent-ink` | `#070a08` | `#0b0804` | `#050a0d` | `#faf9f3` | Text over `--tui-accent` block |
+| `--tui-ok` / `--tui-warn` / `--tui-err` | `#33ff66` / `#ffb000` / `#ff5c5c` | `#33ff66` / `#ffb000` / `#ff5c5c` | `#33ff66` / `#ffb000` / `#ff5c5c` | `#0b7a3b` / `#9a5200` / `#b91c1c` | Log severity badges & alerts |
+| `--tui-radius` / `--tui-dur-snap` | `0px` / `0ms` | `0px` / `0ms` | `0px` / `0ms` | `0px` / `0ms` | Zero corners & instant invert |
+
+Typography: `--tui-font-mono` (`JetBrains Mono`, `IBM Plex Mono`, `Noto Sans SC`, `tabular-nums`). Utilities: `.tui-root`, `.tui-phosphor-green` / `.tui-phosphor-amber` / `.tui-phosphor-cyan`, `.tui-scanlines`, `.tui-glow`, `.tui-reverse`, `.tui-zebra-row`, `.tui-icon-mono`, `.tui-cursor-blink`, `.tui-typewriter-reveal`, `.tui-raster-bar`.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Phosphor switcher, CRT scanline toggle, Unicode boxes, ASCII meters/spinners, `steps()` motion lab | `primitives.tsx` | `<TuiShell>`, `<TuiPhosphorToolbar>`, `<TuiBox variant="single\|double">`, `<TuiButton>`, `<TuiProgressBar>`, `<TuiSpinner>`, `<TuiTag>`, `<TuiAsciiGlyph>`, `steps()` Motion Lab |
-| CLI / systems toolkit landing page | `examples/landing.tsx` | Responsive `overflow-x-auto` ASCII banner, live interactive prompt (`help`, `status`, `ls`, `theme`, `scanlines`, `clear`), copyable install snippet tabs |
-| `tmux` / `htop` multi-pane dashboard & process telemetry | `examples/workspace.tsx` | `tmux` header bar, CPU/MEM/GPU ASCII meters & live sparklines, sortable/selectable process table, interactive `[F1] HELP [F2] THEME [Q] RESET` footer |
-| Terminal log stream & Agent REPL session | `examples/content-or-chat.tsx` | Filterable `[INFO] [WARN] [ERR] [OK]` severity log stream with expandable payload frames + interactive Agent REPL prompt |
-| SSH key handshake, `[Y/n]` prompt, `.tuirc` settings | `examples/auth-and-settings.tsx` | Interactive `[Y/n]` SSH fingerprint challenge, phosphor/cursor/scanline toggles, live-generated `config.toml` readout |
+Exported components: `<TuiShell>`, `<TuiPhosphorToolbar>` (design-system showcase only; replace with a natural TTY/tmux session header on app screens), `<TuiIcon>`, `<TuiBox>`, `<TuiButton>`, `<TuiInput>`, `<TuiTag>`, `<TuiProgressBar>`, `<TuiSpinner>`, `<TuiAsciiGlyph>`, `<TuiKeyHint>`.
+
+1. **Default / Hover / Active**: `<TuiButton>` snaps in `0ms` to ANSI SGR 7 reverse-video (`--tui-accent` fill + `--tui-accent-ink` text).
+2. **Focus-Visible**: Every interactive button, toolbar toggle, and `<TuiInput>` uses `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tui-accent)]`.
+3. **Disabled**: `disabled:cursor-not-allowed disabled:opacity-45`.
+4. **Loading**: Pass `loading` to `<TuiButton>` (renders inline `<TuiSpinner inheritColor />` + `aria-busy`), or mount `<TuiSpinner variant="braille" | "ascii" | "blocks" />` (`120ms` discrete steps).
+5. **Error**: `<TuiInput error="..." />` borders the cell in `var(--tui-err)`, sets `aria-invalid={true}`, and outputs a `role="alert"` `[ERR]` diagnostic line.
+6. **Empty**: Display explicit bracketed empty feedback (e.g. `(0 matching log lines)`) inside bordered `--tui-bg` panes.
 
 ---
 
-## Step 3: Non-Negotiable Retro Terminal Execution Rules
+## 3. Movement-Specific Do / Don't Examples
 
-1. **Zero Radius & Monospace Everywhere**: Keep `border-radius: 0px` across every box, button, badge, and input, and set all copy in `--tui-font-mono` with `tabular-nums`.
-2. **Support All 3 Phosphors + Fanfold Light Mode**: Wrap views in `<TuiShell phosphor={...} scanlines={...}>` so P31 Green (`#33ff66`), P3 Amber (`#ffb000`), VT Cyan (`#38e8ff`), and Light Fanfold Paper (`#f3f2ea` + `#112217`) all hold AA+ contrast.
-3. **Protect Mobile `390px` Zero Overflow**: Always place wide `<pre>` ASCII art, code lines, and `htop` tables inside `overflow-x-auto max-w-full` containers.
-4. **Reverse-Video & Discrete `steps()` Only**: Highlight active controls with solid `--tui-accent` / `--tui-accent-ink` inversion (`0ms` snap) and animate cursors/spinners strictly via `steps()`, never CSS springs.
-5. **Tasteful Scanlines**: Keep scanlines subtle and user-toggleable (`opacity: 0.55`, `pointer-events: none`) so dense monospace text remains effortless to read.
+```tsx
+// DO: Use Unicode box panes, calibrated phosphor ink, and validated terminal inputs
+<TuiBox variant="double" active title="SSH AUTH">
+  <TuiInput prefix="key>" type="password" value={pass} error={passError} />
+  <TuiButton type="submit" variant="primary" loading={verifying}>[ UNLOCK ]</TuiButton>
+</TuiBox>
+
+// DON'T: Use raw neon #00ff00 body text, rounded pills, or uncontained wide <pre> blocks
+<div className="rounded-full shadow-lg bg-black text-[#00ff00]">
+  <pre>80-column banner without overflow-x-auto breaks 390px viewports</pre>
+</div>
+```
+
+- **Do** wrap every `<pre>` ASCII banner and `htop` table in `w-full overflow-x-auto`.
+- **Don't** place `<TuiPhosphorToolbar>` across the top of production CLI/monitoring screens or leak design-system meta copy into terminal logs.
+
+---
+
+## 4. Host Integration & Anti-Breakage Checklist
+
+- **Few-Shot Reference Scenes**: CLI Landing (`examples/landing.tsx`), tmux Telemetry & `htop` Console (`examples/workspace.tsx`), Streaming Log Viewer (`examples/content-or-chat.tsx`), SSH Handshake & `rc` Config (`examples/auth-and-settings.tsx`), Primitives Lab (`primitives.tsx`).
+- Wrap screens in `<TuiShell phosphor="green" scanlines>` so `.tui-root`, `.tui-scanlines`, and `overflow-x-hidden` stay self-contained.
+- Load `JetBrains Mono`, `IBM Plex Mono`, and `Noto Sans SC` from `brand.json`, keeping `0px` border radius and `tabular-nums` alignment across every pane.
+- Always validate interactive CLI prompts (`[Y/n]`, SSH passphrases) with `<TuiInput error={...} />` and `role="alert"` diagnostics before transitioning session state.
+- Apply `min-w-0` on every grid child and `overflow-x-auto` on wide ASCII tables so narrow viewports never clip.
+- Honor `prefers-reduced-motion: reduce` on `.tui-cursor-blink`, `.tui-typewriter-reveal`, and `.tui-raster-bar`.

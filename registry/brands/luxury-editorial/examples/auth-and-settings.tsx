@@ -1,10 +1,12 @@
 import * as React from "react";
-import { Check, KeyRound, Mail, ShieldCheck } from "lucide-react";
+import { AlertCircle, BookOpen, Check, Globe, Mail, Package, ShieldCheck } from "lucide-react";
 import {
   LuxuryButton,
   LuxuryCrestMark,
   LuxuryDoubleRule,
+  LuxuryField,
   LuxuryIcon,
+  LuxuryLoadingRule,
   LuxuryRuleToggle,
   LuxurySegmentedRail,
   LuxurySmallCapsTag,
@@ -12,6 +14,7 @@ import {
 
 type AuthLocale = "zh" | "en";
 type EditionTier = "collector" | "broadsheet" | "digital";
+type DispatchHub = "milan" | "paris" | "shanghai";
 
 export default function LuxuryEditorialAuthSettings({
   locale = "zh",
@@ -20,17 +23,31 @@ export default function LuxuryEditorialAuthSettings({
 }) {
   const isZh = locale === "zh";
 
-  // Private Patron Auth State
-  const [memberEmail, setMemberEmail] = React.useState("clara.moretti@maisonfolio.org");
-  const [folioCode, setFolioCode] = React.useState("MF-XLII-0108");
-  const [signedIn, setSignedIn] = React.useState(false);
+  // Left Panel: Digital Subscriber Account vs Print Dispatch Address
+  const [accountTab, setAccountTab] = React.useState<"subscriber" | "shipping">("subscriber");
+  const [subscriberEmail, setSubscriberEmail] = React.useState("clara.moretti@maisonfolio.org");
+  const [subscriberId, setSubscriberId] = React.useState("MF-2042");
+  const [recipientName, setRecipientName] = React.useState(isZh ? "林砚秋 · Elena Moretti" : "Elena Moretti");
+  const [shippingAddress, setShippingAddress] = React.useState(
+    isZh ? "上海市黄浦区中山东一路 18 号 6 楼" : "Via Brera 28, 20121 Milano MI"
+  );
+  const [dispatchHub, setDispatchHub] = React.useState<DispatchHub>("milan");
 
-  // Print Edition Subscription Settings
+  const [errors, setErrors] = React.useState<{
+    email?: string;
+    subId?: string;
+    recipient?: string;
+    address?: string;
+  }>({});
+  const [submitting, setSubmitting] = React.useState(false);
+  const [confirmedMsg, setConfirmedMsg] = React.useState<string | null>(null);
+
+  // Right Panel: Couture Quarterly Edition Tier & Archival Dispatch Settings
   const [tier, setTier] = React.useState<EditionTier>("collector");
   const [linenSlipcase, setLinenSlipcase] = React.useState(true);
   const [numberedColophon, setNumberedColophon] = React.useState(true);
   const [bilingualInsert, setBilingualInsert] = React.useState(true);
-  const [salonInvites, setSalonInvites] = React.useState(false);
+  const [courierAlert, setCourierAlert] = React.useState(true);
 
   const TIERS: Record<
     EditionTier,
@@ -42,12 +59,12 @@ export default function LuxuryEditorialAuthSettings({
     }
   > = {
     collector: {
-      name: { zh: "典藏亚麻精装辑", en: "Collector Linen Hardcover" },
+      name: { zh: "典藏亚麻精装年订", en: "Collector Linen Annual" },
       price: "€160 / yr",
       stock: { zh: "220gsm 无酸纯棉纸 · 麻线锁装", en: "220gsm Acid-Free Cotton · Smyth-Sewn" },
       desc: {
-        zh: "全年四辑手工编号精装本，附赠布面书盒与私人沙龙预展入场礼遇。",
-        en: "Four numbered hardcover issues yearly with linen slipcase and private salon previews.",
+        zh: "全年四辑手工编号精装本全球直邮，附赠亚麻书盒与全部 42 辑数字档案查阅权限。",
+        en: "Four numbered hardcover issues dispatched worldwide with linen slipcase plus full 42-issue digital archive.",
       },
     },
     broadsheet: {
@@ -55,26 +72,105 @@ export default function LuxuryEditorialAuthSettings({
       price: "€110 / yr",
       stock: { zh: "160gsm 暖象牙艺术纸 · 平摊装帧", en: "160gsm Warm Ivory Uncoated · Lay-Flat" },
       desc: {
-        zh: "全年四辑无涂布纸质大开本直邮，保留完整原尺寸铜版图页与双语别册。",
-        en: "Four seasonal print broadsheets dispatched worldwide with full-scale engraving spreads.",
+        zh: "全年四辑无涂布纸质大开本直邮，保留完整原尺寸铜版图页与双语翻译别册。",
+        en: "Four seasonal uncoated broadsheets delivered worldwide with full-scale engraving spreads.",
       },
     },
     digital: {
-      name: { zh: "档案馆数字通票", en: "Digital Reading Room Pass" },
+      name: { zh: "数字阅览室年订", en: "Digital Archive Subscription" },
       price: "€64 / yr",
-      stock: { zh: "全 42 辑高分辨率图版与边注档案", en: "Full 42-Issue Digital Folio & Footnotes" },
+      stock: { zh: "全 42 辑高清图版与多栏边注特稿", en: "Full 42-Issue Digital Folio & Footnotes" },
       desc: {
-        zh: "即时查阅创刊以来全部长篇特稿、双栏阅读模式与馆藏图版出处检索。",
-        en: "Complete access to every monograph, two-column reading room, and provenance index.",
+        zh: "即时解锁创刊以来全部长篇评论、双栏阅读器、可检索建筑图版与离线 PDF 典藏卷。",
+        en: "Instant access to every long-form essay, two-column broadsheet reader, and searchable plate index.",
       },
     },
+  };
+
+  const HUB_LABELS: Record<DispatchHub, { zh: string; en: string; eta: { zh: string; en: string } }> = {
+    milan: { zh: "米兰印厂直发", en: "Milan Press Hub", eta: { zh: "3–5 个工作日", en: "3–5 business days" } },
+    paris: { zh: "巴黎左岸书库", en: "Paris Left Bank", eta: { zh: "2–4 个工作日", en: "2–4 business days" } },
+    shanghai: { zh: "上海外滩分拨", en: "Shanghai Bund Desk", eta: { zh: "2–3 个工作日", en: "2–3 business days" } },
   };
 
   const activeTier = TIERS[tier];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSignedIn(true);
+    const nextErrors: typeof errors = {};
+    const emailTrim = subscriberEmail.trim();
+
+    if (!emailTrim || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
+      nextErrors.email = isZh
+        ? "请输入有效的订户邮箱地址（如 reader@domain.org）"
+        : "Enter a valid subscriber email address (e.g. reader@domain.org)";
+    }
+
+    if (accountTab === "subscriber") {
+      if (!/^MF-\d{4}$/i.test(subscriberId.trim())) {
+        nextErrors.subId = isZh
+          ? "订户编号格式应为 MF- 加 4 位数字（例如 MF-2042）"
+          : "Subscriber ID must match MF-XXXX (e.g. MF-2042)";
+      }
+    } else {
+      if (recipientName.trim().length < 2) {
+        nextErrors.recipient = isZh ? "请填写至少 2 个字符的收件人姓名" : "Enter recipient name (min 2 chars)";
+      }
+      if (shippingAddress.trim().length < 8) {
+        nextErrors.address = isZh
+          ? "请填写完整街道与门牌地址（至少 8 个字符）"
+          : "Enter a complete street address (at least 8 characters)";
+      }
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setConfirmedMsg(null);
+      return;
+    }
+
+    setSubmitting(true);
+    setConfirmedMsg(null);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setConfirmedMsg(
+        accountTab === "subscriber"
+          ? isZh
+            ? `订户 ${subscriberId.toUpperCase()}（${emailTrim}）已验证，${activeTier.name.zh} 权限与全部 42 辑档案已激活。`
+            : `Subscriber ${subscriberId.toUpperCase()} (${emailTrim}) verified; ${activeTier.name.en} and all 42 issues active.`
+          : isZh
+            ? `第 XLIII 辑典藏邮寄地址已登记（${HUB_LABELS[dispatchHub].zh}），物流追踪函将发往 ${emailTrim}。`
+            : `Issue XLIII archival dispatch registered via ${HUB_LABELS[dispatchHub].en}; tracking notice sent to ${emailTrim}.`
+      );
+    }, 520);
+  };
+
+  const triggerErrorDemo = () => {
+    setConfirmedMsg(null);
+    setSubscriberEmail("not-an-email");
+    if (accountTab === "subscriber") {
+      setSubscriberId("42");
+      setErrors({
+        email: isZh ? "邮箱格式无效：缺少 @ 与域名" : "Invalid email format",
+        subId: isZh ? "订户编号格式错误：应为 MF-2042" : "Invalid format: expected MF-XXXX",
+      });
+    } else {
+      setRecipientName("");
+      setShippingAddress("Milan");
+      setErrors({
+        email: isZh ? "邮箱格式无效：缺少 @ 与域名" : "Invalid email format",
+        recipient: isZh ? "收件人姓名不能为空" : "Recipient name is required",
+        address: isZh ? "邮寄地址过于简略，请补充街道与邮编" : "Address too short; include street & postal code",
+      });
+    }
+  };
+
+  const restoreValidDemo = () => {
+    setSubscriberEmail("clara.moretti@maisonfolio.org");
+    setSubscriberId("MF-2042");
+    setRecipientName(isZh ? "林砚秋 · Elena Moretti" : "Elena Moretti");
+    setShippingAddress(isZh ? "上海市黄浦区中山东一路 18 号 6 楼" : "Via Brera 28, 20121 Milano MI");
+    setErrors({});
   };
 
   return (
@@ -84,25 +180,25 @@ export default function LuxuryEditorialAuthSettings({
         <header className="mb-12">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="lux-smallcaps text-[var(--lux-gold-text)]">
-              {isZh ? "MAISON FOLIO · 私人赞助人与印制室" : "MAISON FOLIO · PATRON SALON & PRINT DESK"}
+              {isZh ? "MAISON FOLIO · 订户管理与全球发行部" : "MAISON FOLIO · SUBSCRIBER & CIRCULATION DESK"}
             </span>
             <span className="lux-mono text-[11px] text-[var(--lux-ink-muted)]">
-              EDITION XLII · DISPATCH REGISTRY
+              EDITION XLII · ARCHIVAL DISPATCH
             </span>
           </div>
           <LuxuryDoubleRule variant="classic" className="mb-6" />
           <h1 className="lux-serif text-[clamp(2rem,4.5vw,3.3rem)] leading-[1.08] font-normal text-[var(--lux-ink)]">
-            {isZh ? "私人沙龙会员与纸质特刊订阅" : "Private Patron Access & Print Edition Settings"}
+            {isZh ? "高定季刊数字订户管理与典藏配送偏好" : "Digital Subscriber Account & Archival Print Dispatch"}
           </h1>
           <p className="lux-serif-italic mt-2 text-base text-[var(--lux-ink-muted)]">
             {isZh
-              ? "验证您的会员编号，并定制每一辑限量纸质画册的纸张、装帧与寄送偏好。"
-              : "Verify your patron folio pass and configure paper stock, binding, and seasonal dispatch preferences."}
+              ? "管理您的年度订户档案、海外邮寄分拨中心，以及每辑限量纸质特刊的装帧与包装偏好。"
+              : "Manage your annual subscriber credentials, regional dispatch hub, and bespoke print binding preferences."}
           </p>
         </header>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* LEFT: Private Patron Salon Sign-In */}
+          {/* LEFT: Subscriber Account & Shipping Dispatch Form */}
           <section className="min-w-0 lg:col-span-5">
             <div
               style={{
@@ -113,91 +209,194 @@ export default function LuxuryEditorialAuthSettings({
             >
               <LuxuryDoubleRule variant="gold" className="mb-6" />
 
-              <div className="mb-6 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <LuxuryCrestMark className="h-6 w-6" />
-                  <div>
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <LuxuryCrestMark className="h-6 w-6 shrink-0" />
+                  <div className="min-w-0">
                     <div className="lux-smallcaps text-[10px] text-[var(--lux-gold-text)]">
-                      {isZh ? "私人会员验证" : "PATRON VERIFICATION"}
+                      {accountTab === "subscriber"
+                        ? isZh
+                          ? "数字订户身份"
+                          : "SUBSCRIBER DESK"
+                        : isZh
+                          ? "典藏纸刊寄送"
+                          : "ARCHIVAL SHIPPING"}
                     </div>
-                    <h2 className="lux-serif text-xl font-normal text-[var(--lux-ink)]">
-                      {isZh ? "步入阅览室" : "Enter the Salon"}
+                    <h2 className="lux-serif truncate text-xl font-normal text-[var(--lux-ink)]">
+                      {accountTab === "subscriber"
+                        ? isZh
+                          ? "订户档案登录"
+                          : "Subscriber Sign-In"
+                        : isZh
+                          ? "更新配送地址"
+                          : "Dispatch Address"}
                     </h2>
                   </div>
                 </div>
-                <LuxurySmallCapsTag tone={signedIn ? "bordeaux" : "muted"}>
-                  {signedIn ? (isZh ? "已核验" : "VERIFIED") : isZh ? "待验证" : "GUEST"}
+                <LuxurySmallCapsTag tone={confirmedMsg ? "bordeaux" : "muted"}>
+                  {confirmedMsg ? (isZh ? "已同步" : "SYNCED") : subscriberId || "MF-2042"}
                 </LuxurySmallCapsTag>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="lux-patron-email"
-                    className="lux-smallcaps mb-2 block text-[10px] text-[var(--lux-ink-muted)]"
-                  >
-                    {isZh ? "会员登记邮箱" : "REGISTERED EMAIL"}
-                  </label>
-                  <div
-                    style={{ borderColor: "var(--lux-rule)" }}
-                    className="flex items-center gap-2.5 border-b pb-2.5"
-                  >
-                    <LuxuryIcon icon={Mail} size="xs" className="text-[var(--lux-ink-muted)]" />
-                    <input
-                      id="lux-patron-email"
-                      type="email"
-                      value={memberEmail}
-                      onChange={(e) => {
-                        setMemberEmail(e.target.value);
-                        setSignedIn(false);
-                      }}
-                      className="w-full min-w-0 bg-transparent text-sm text-[var(--lux-ink)] focus:outline-none"
-                    />
-                  </div>
-                </div>
+              <div className="mb-6">
+                <LuxurySegmentedRail
+                  value={accountTab}
+                  onChange={(v) => {
+                    setAccountTab(v);
+                    setErrors({});
+                    setConfirmedMsg(null);
+                  }}
+                  options={[
+                    { value: "subscriber", numeral: "I.", label: isZh ? "订户登录" : "Account" },
+                    { value: "shipping", numeral: "II.", label: isZh ? "邮寄地址" : "Dispatch" },
+                  ]}
+                />
+              </div>
 
-                <div>
-                  <label
-                    htmlFor="lux-folio-code"
-                    className="lux-smallcaps mb-2 block text-[10px] text-[var(--lux-ink-muted)]"
-                  >
-                    {isZh ? "藏书票会员编号" : "EX-LIBRIS FOLIO NUMBER"}
-                  </label>
-                  <div
-                    style={{ borderColor: "var(--lux-rule)" }}
-                    className="flex items-center gap-2.5 border-b pb-2.5"
-                  >
-                    <LuxuryIcon icon={KeyRound} size="xs" className="text-[var(--lux-ink-muted)]" />
-                    <input
-                      id="lux-folio-code"
-                      type="text"
-                      value={folioCode}
-                      onChange={(e) => {
-                        setFolioCode(e.target.value);
-                        setSignedIn(false);
-                      }}
-                      className="lux-mono w-full min-w-0 bg-transparent text-sm text-[var(--lux-ink)] focus:outline-none"
-                    />
-                  </div>
-                </div>
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <LuxuryField
+                  type="email"
+                  label={isZh ? "订户登记邮箱" : "SUBSCRIBER EMAIL"}
+                  value={subscriberEmail}
+                  onChange={(e) => {
+                    setSubscriberEmail(e.target.value);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    setConfirmedMsg(null);
+                  }}
+                  error={errors.email}
+                  placeholder="clara.moretti@maisonfolio.org"
+                />
 
-                <div className="pt-2">
-                  <LuxuryButton type="submit" variant="obsidian" className="w-full">
-                    <LuxuryIcon icon={signedIn ? Check : ShieldCheck} size="xs" />
-                    <span>
-                      {signedIn
+                {accountTab === "subscriber" ? (
+                  <LuxuryField
+                    label={isZh ? "年度订户编号（MF-XXXX）" : "ANNUAL SUBSCRIBER ID (MF-XXXX)"}
+                    value={subscriberId}
+                    onChange={(e) => {
+                      setSubscriberId(e.target.value);
+                      if (errors.subId) setErrors((prev) => ({ ...prev, subId: undefined }));
+                      setConfirmedMsg(null);
+                    }}
+                    error={errors.subId}
+                    helper={
+                      isZh
+                        ? "印于每辑封底条码上方，可用于同步数字阅览室与续订状态。"
+                        : "Printed above the back-cover colophon to sync digital archive & renewals."
+                    }
+                    className="lux-mono"
+                  />
+                ) : (
+                  <>
+                    <LuxuryField
+                      label={isZh ? "收件人姓名" : "RECIPIENT FULL NAME"}
+                      value={recipientName}
+                      onChange={(e) => {
+                        setRecipientName(e.target.value);
+                        if (errors.recipient) setErrors((prev) => ({ ...prev, recipient: undefined }));
+                        setConfirmedMsg(null);
+                      }}
+                      error={errors.recipient}
+                    />
+                    <LuxuryField
+                      label={isZh ? "典藏纸刊寄送地址" : "ARCHIVAL DELIVERY ADDRESS"}
+                      value={shippingAddress}
+                      onChange={(e) => {
+                        setShippingAddress(e.target.value);
+                        if (errors.address) setErrors((prev) => ({ ...prev, address: undefined }));
+                        setConfirmedMsg(null);
+                      }}
+                      error={errors.address}
+                    />
+
+                    <div className="space-y-2">
+                      <div className="lux-smallcaps text-[10px] text-[var(--lux-ink-muted)]">
+                        {isZh ? "区域印厂分拨中心" : "REGIONAL DISPATCH HUB"}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(["milan", "paris", "shanghai"] as DispatchHub[]).map((hub) => {
+                          const active = dispatchHub === hub;
+                          return (
+                            <button
+                              key={hub}
+                              type="button"
+                              onClick={() => setDispatchHub(hub)}
+                              style={{
+                                borderColor: active ? "var(--lux-ink)" : "var(--lux-rule-subtle)",
+                                backgroundColor: active ? "var(--lux-ink)" : "transparent",
+                                color: active ? "var(--lux-bg)" : "var(--lux-ink-secondary)",
+                              }}
+                              className="lux-velvet-transition cursor-pointer border px-2 py-2 text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-gold)]"
+                            >
+                              {HUB_LABELS[hub][locale].split(" ")[0]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {submitting ? (
+                  <LuxuryLoadingRule
+                    label={
+                      accountTab === "subscriber"
                         ? isZh
-                          ? "会员凭证已激活"
-                          : "Patron Credentials Active"
+                          ? "正在核验订户档案与续订周期"
+                          : "Verifying subscriber ledger & renewal cycle"
                         : isZh
-                          ? "核验会员通行证"
-                          : "Verify Patron Pass"}
+                          ? "正在登记下辑典藏配送路由"
+                          : "Updating Issue XLIII archival dispatch route"
+                    }
+                  />
+                ) : null}
+
+                <div className="pt-1">
+                  <LuxuryButton
+                    type="submit"
+                    variant="obsidian"
+                    loading={submitting}
+                    className="w-full"
+                  >
+                    {!submitting ? (
+                      <LuxuryIcon icon={confirmedMsg ? Check : accountTab === "subscriber" ? ShieldCheck : Package} size="xs" />
+                    ) : null}
+                    <span>
+                      {submitting
+                        ? isZh
+                          ? "档案同步中..."
+                          : "Synchronizing..."
+                        : accountTab === "subscriber"
+                          ? isZh
+                            ? "验证并同步订户权益"
+                            : "Verify Subscriber Account"
+                          : isZh
+                            ? "保存第 XLIII 辑邮寄地址"
+                            : "Save Dispatch Address"}
                     </span>
                   </LuxuryButton>
                 </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={triggerErrorDemo}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[var(--lux-bordeaux-text)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-gold)]"
+                  >
+                    <LuxuryIcon icon={AlertCircle} size="xs" />
+                    {isZh ? "测试字段校验报错" : "Test validation alert"}
+                  </button>
+                  {Object.keys(errors).length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={restoreValidDemo}
+                      className="cursor-pointer text-[var(--lux-gold-text)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-gold)]"
+                    >
+                      {isZh ? "恢复有效样例" : "Restore valid input"}
+                    </button>
+                  ) : null}
+                </div>
               </form>
 
-              {signedIn ? (
+              {confirmedMsg ? (
                 <div
                   style={{
                     borderColor: "var(--lux-gold)",
@@ -206,27 +405,29 @@ export default function LuxuryEditorialAuthSettings({
                   className="lux-velvet-fade mt-6 border-l-2 p-4"
                 >
                   <div className="lux-smallcaps text-[10px] text-[var(--lux-bordeaux-text)]">
-                    {isZh ? "欢迎归来" : "WELCOME BACK"}
+                    {isZh ? "发行部已确认" : "CIRCULATION CONFIRMED"}
                   </div>
                   <p className="lux-serif-italic mt-1 text-sm text-[var(--lux-ink)]">
-                    {isZh
-                      ? `编号 ${folioCode} 已关联至米兰与上海阅览室权限，可随时调阅全部 42 辑典藏版。`
-                      : `Pass ${folioCode} unlocked for Milan & Shanghai reading rooms across all 42 archival volumes.`}
+                    {confirmedMsg}
                   </p>
                 </div>
               ) : (
-                <p className="lux-serif-italic mt-6 text-xs leading-relaxed text-[var(--lux-ink-muted)]">
-                  {isZh
-                    ? "提示：点击上方按钮即可模拟私人赞助人通行证核验，无需真实账户。"
-                    : "Note: Submit the form to preview verified patron status with clean-room demo credentials."}
-                </p>
+                <div
+                  style={{ borderColor: "var(--lux-rule-faint)" }}
+                  className="mt-6 flex items-center justify-between gap-2 border-t pt-4 text-xs text-[var(--lux-ink-muted)]"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <LuxuryIcon icon={Mail} size="xs" />
+                    {isZh ? "下辑发刊：2026 年 12 月 05 日" : "Next Dispatch: 05 Dec 2026"}
+                  </span>
+                  <span className="lux-mono">VOL. XLIII</span>
+                </div>
               )}
             </div>
           </section>
 
-          {/* RIGHT: Print Edition Subscription & Live Colophon Certificate */}
+          {/* RIGHT: Subscription Tier & Archival Dispatch Preferences */}
           <section className="min-w-0 space-y-8 lg:col-span-7">
-            {/* Edition Tier Selector */}
             <div
               style={{
                 borderColor: "var(--lux-rule-subtle)",
@@ -237,7 +438,7 @@ export default function LuxuryEditorialAuthSettings({
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="lux-smallcaps text-[10px] text-[var(--lux-gold-text)]">
-                    {isZh ? "纸质版本规格" : "PRINT EDITION TIER"}
+                    {isZh ? "年度订阅版本" : "ANNUAL EDITION TIER"}
                   </span>
                   <h2 className="lux-serif mt-0.5 text-2xl font-normal text-[var(--lux-ink)]">
                     {isZh ? activeTier.name.zh : activeTier.name.en}
@@ -254,7 +455,7 @@ export default function LuxuryEditorialAuthSettings({
                 options={[
                   { value: "collector", numeral: "I.", label: isZh ? "典藏精装" : "Collector" },
                   { value: "broadsheet", numeral: "II.", label: isZh ? "大开本季刊" : "Broadsheet" },
-                  { value: "digital", numeral: "III.", label: isZh ? "数字阅览室" : "Digital" },
+                  { value: "digital", numeral: "III.", label: isZh ? "数字档案" : "Digital" },
                 ]}
               />
 
@@ -269,28 +470,28 @@ export default function LuxuryEditorialAuthSettings({
               >
                 {[
                   {
-                    label: isZh ? "手工亚麻布面书盒" : "Archival Linen Slipcase",
-                    sub: isZh ? "每辑配以定制保护套盒寄送" : "Protective woven slipcase for every issue",
+                    label: isZh ? "手工亚麻布面典藏书盒" : "Archival Linen Slipcase",
+                    sub: isZh ? "每辑配备防潮瓦楞内衬与亚麻保护盒寄送" : "Moisture-sealed rigid liner and woven slipcase",
                     checked: linenSlipcase,
                     set: setLinenSlipcase,
                   },
                   {
-                    label: isZh ? "手写版次编号藏书票" : "Hand-Numbered Colophon Stamp",
-                    sub: isZh ? "扉页加盖限量编号与个人姓名缩写" : "Numbered edition seal with patron initials",
+                    label: isZh ? "扉页手写版次与订户姓名缩写" : "Hand-Numbered Colophon Initials",
+                    sub: isZh ? "印厂封装前于版次页加盖限量编号与个人缩写" : "Numbered edition seal stamped with your initials",
                     checked: numberedColophon,
                     set: setNumberedColophon,
                   },
                   {
-                    label: isZh ? "附赠中英双语注释别册" : "Bilingual Supplement Booklet",
-                    sub: isZh ? "随刊夹附完整双语脚注与建筑测绘表" : "Sewn translation pamphlet with architectural tables",
+                    label: isZh ? "随刊夹附中英双语注释别册" : "Bilingual Supplement Booklet",
+                    sub: isZh ? "附赠独立线装双语脚注与建筑测绘折叠图" : "Sewn translation pamphlet with fold-out elevations",
                     checked: bilingualInsert,
                     set: setBilingualInsert,
                   },
                   {
-                    label: isZh ? "接收季度私人沙龙纸质请柬" : "Printed Salon Invitation Cards",
-                    sub: isZh ? "米兰、巴黎与上海线下预展邀请函" : "Letterpress RSVP cards for Milan, Paris & Shanghai",
-                    checked: salonInvites,
-                    set: setSalonInvites,
+                    label: isZh ? "国际专递发运邮件提醒" : "Courier Dispatch Notifications",
+                    sub: isZh ? "离厂清关与派送当日发送单号通知至订户邮箱" : "Receive customs & doorstep courier updates via email",
+                    checked: courierAlert,
+                    set: setCourierAlert,
                   },
                 ].map((pref) => (
                   <div
@@ -314,7 +515,7 @@ export default function LuxuryEditorialAuthSettings({
               </div>
             </div>
 
-            {/* Live Colophon Subscription Certificate */}
+            {/* Live Archival Dispatch Manifest */}
             <div
               style={{
                 borderColor: "var(--lux-rule)",
@@ -323,11 +524,12 @@ export default function LuxuryEditorialAuthSettings({
               className="border p-6"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="lux-smallcaps text-[10px] text-[var(--lux-gold-text)]">
-                  {isZh ? "实时藏书票与印制清单" : "LIVE COLOPHON SUBSCRIPTION CERTIFICATE"}
+                <span className="lux-smallcaps inline-flex items-center gap-1.5 text-[10px] text-[var(--lux-gold-text)]">
+                  <LuxuryIcon icon={BookOpen} size="xs" />
+                  {isZh ? "下辑典藏配送清单 · ISSUE XLIII" : "NEXT DISPATCH MANIFEST · ISSUE XLIII"}
                 </span>
                 <span className="lux-mono text-[11px] text-[var(--lux-ink-muted)]">
-                  {folioCode || "MF-UNASSIGNED"}
+                  {HUB_LABELS[dispatchHub][locale]} · {HUB_LABELS[dispatchHub].eta[locale]}
                 </span>
               </div>
 
@@ -337,7 +539,7 @@ export default function LuxuryEditorialAuthSettings({
               >
                 <div className="min-w-0">
                   <div className="lux-smallcaps text-[9px] text-[var(--lux-ink-muted)]">
-                    {isZh ? "订阅版本" : "EDITION"}
+                    {isZh ? "订阅版本" : "EDITION TIER"}
                   </div>
                   <div className="lux-serif mt-0.5 text-base text-[var(--lux-ink)]">
                     {isZh ? activeTier.name.zh : activeTier.name.en}
@@ -345,7 +547,7 @@ export default function LuxuryEditorialAuthSettings({
                 </div>
                 <div className="min-w-0">
                   <div className="lux-smallcaps text-[9px] text-[var(--lux-ink-muted)]">
-                    {isZh ? "纸张规格" : "PAPER STOCK"}
+                    {isZh ? "纸张与装帧" : "PAPER & BINDING"}
                   </div>
                   <div className="mt-1 text-[var(--lux-ink-secondary)]">
                     {isZh ? activeTier.stock.zh : activeTier.stock.en}
@@ -362,7 +564,7 @@ export default function LuxuryEditorialAuthSettings({
                   ) : null}
                   {numberedColophon ? (
                     <LuxurySmallCapsTag tone="bordeaux">
-                      {isZh ? "编号藏书票" : "NUMBERED"}
+                      {isZh ? "限量编号" : "NUMBERED"}
                     </LuxurySmallCapsTag>
                   ) : null}
                   {bilingualInsert ? (
@@ -370,9 +572,10 @@ export default function LuxuryEditorialAuthSettings({
                       {isZh ? "双语别册" : "BILINGUAL"}
                     </LuxurySmallCapsTag>
                   ) : null}
-                  {salonInvites ? (
+                  {courierAlert ? (
                     <LuxurySmallCapsTag tone="obsidian">
-                      {isZh ? "沙龙请柬" : "SALON RSVP"}
+                      <LuxuryIcon icon={Globe} size="xs" className="mr-1" />
+                      {isZh ? "追踪通知" : "TRACKED"}
                     </LuxurySmallCapsTag>
                   ) : null}
                 </div>

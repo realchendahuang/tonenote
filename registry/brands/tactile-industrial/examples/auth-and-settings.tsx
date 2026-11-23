@@ -12,6 +12,7 @@ import {
 import {
   IndChassisMark,
   IndIcon,
+  IndInput,
   IndKeycap,
   IndLcdScreen,
   IndLedPip,
@@ -19,6 +20,7 @@ import {
   IndRotaryDial,
   IndSilkLabel,
   IndSpeakerGrille,
+  IndSpinner,
 } from "../primitives";
 
 type Locale = "zh" | "en";
@@ -32,10 +34,15 @@ const COPY = {
     title: "仪器校准、固件诊断与按键锁",
     pinTitle: "物理 4 位 PIN 码认证面板",
     pinHint: "出厂校准码: 1968",
+    pinInputLabel: "键盘直录 PIN 码",
+    pinInputPlaceholder: "输入 4 位数字",
     locked: "已锁定 LOCKED",
     unlocked: "已解锁 ARMED",
-    invalidPin: "校验失败 · 请重试 (1968)",
-    readyPin: "输入 4 位工程锁码",
+    shortPin: "位数不足 · 请完整输入 4 位工程锁码",
+    invalidPin: "校验失败 · 校准码与机身记录不符（出厂码 1968）",
+    fillDemoPin: "填入出厂码 1968",
+    verifyingPin: "校验中…",
+    readyPin: "输入 4 位工程锁码或使用下方实体键",
     unlockedMsg: "硬件写保护已解除 · 允许刷新固件",
     clr: "清除",
     ent: "确认",
@@ -53,7 +60,7 @@ const COPY = {
       { id: "log" as EncoderCurve, label: "对数 LOG" },
       { id: "stepped" as EncoderCurve, label: "步进 STEP" },
     ],
-    contrastLabel: "LCD 对比度",
+    contrastLabel: "LCD 显示反差",
     fwTitle: "固件自检与校验和 · FW v2.4.18",
     fwRun: "运行硬件自检",
     fwRunning: "自检扫描中…",
@@ -66,10 +73,15 @@ const COPY = {
     title: "Calibration, Firmware & Pinpad Lock",
     pinTitle: "Physical 4-Digit PIN Keypad",
     pinHint: "FACTORY CODE: 1968",
+    pinInputLabel: "DIRECT KEYBOARD PIN",
+    pinInputPlaceholder: "4 numeric digits",
     locked: "LOCKED",
     unlocked: "UNLOCKED",
-    invalidPin: "INVALID CODE · TRY 1968",
-    readyPin: "ENTER 4-DIGIT SERVICE PIN",
+    shortPin: "INCOMPLETE PIN · ENTER ALL 4 DIGITS",
+    invalidPin: "AUTH REJECTED · MISMATCH WITH FACTORY CODE 1968",
+    fillDemoPin: "LOAD FACTORY 1968",
+    verifyingPin: "VERIFYING…",
+    readyPin: "ENTER 4-DIGIT SERVICE PIN OR USE KEYPAD",
     unlockedMsg: "Write-protect disengaged · Calibration unlocked",
     clr: "CLR",
     ent: "ENT",
@@ -87,7 +99,7 @@ const COPY = {
       { id: "log" as EncoderCurve, label: "LOG" },
       { id: "stepped" as EncoderCurve, label: "STEPPED" },
     ],
-    contrastLabel: "LCD CONTRAST",
+    contrastLabel: "LCD LEGIBILITY",
     fwTitle: "Firmware Diagnostics · FW v2.4.18",
     fwRun: "RUN SELF-TEST",
     fwRunning: "SCANNING BUS…",
@@ -107,7 +119,8 @@ export default function TactileIndustrialSettingsExample({
   // Physical PIN Keypad state
   const [pin, setPin] = React.useState("");
   const [unlocked, setUnlocked] = React.useState(false);
-  const [pinError, setPinError] = React.useState(false);
+  const [pinVerifying, setPinVerifying] = React.useState(false);
+  const [pinErrorKind, setPinErrorKind] = React.useState<"none" | "short" | "invalid">("none");
 
   // Rocker Calibration state
   const [phantom, setPhantom] = React.useState(false);
@@ -121,20 +134,42 @@ export default function TactileIndustrialSettingsExample({
   const [diagStage, setDiagStage] = React.useState<"idle" | "running" | "pass">("idle");
   const [passedCount, setPassedCount] = React.useState(0);
 
+  const pinError = pinErrorKind !== "none";
+  const pinErrorMsg =
+    pinErrorKind === "short"
+      ? t.shortPin
+      : pinErrorKind === "invalid"
+        ? t.invalidPin
+        : undefined;
+
   const pressDigit = (d: string) => {
-    if (unlocked) return;
-    setPinError(false);
+    if (unlocked || pinVerifying) return;
+    setPinErrorKind("none");
     setPin((prev) => (prev.length < 4 ? prev + d : prev));
   };
 
-  const submitPin = () => {
-    if (pin === FACTORY_PIN) {
-      setUnlocked(true);
-      setPinError(false);
-    } else {
-      setPinError(true);
-      setPin("");
+  const submitPin = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (unlocked || pinVerifying) return;
+    if (pin.length < 4) {
+      setPinErrorKind("short");
+      return;
     }
+    if (pin !== FACTORY_PIN) {
+      setPinErrorKind("invalid");
+      return;
+    }
+    setPinErrorKind("none");
+    setPinVerifying(true);
+    window.setTimeout(() => {
+      setPinVerifying(false);
+      setUnlocked(true);
+    }, 360);
+  };
+
+  const loadFactoryPin = () => {
+    setPin(FACTORY_PIN);
+    setPinErrorKind("none");
   };
 
   const runSelfTest = () => {
@@ -199,16 +234,26 @@ export default function TactileIndustrialSettingsExample({
               {/* Recessed 4-Slot LCD PIN Readout */}
               <IndLcdScreen
                 title="AUTH GATE · UNIT 014"
-                status={unlocked ? t.unlocked : t.locked}
+                status={unlocked ? t.unlocked : pinVerifying ? t.verifyingPin : t.locked}
                 statusTone={unlocked ? "olive" : pinError ? "orange" : "ochre"}
               >
-                <div className="grid grid-cols-4 gap-2 py-2">
+                <div
+                  role="group"
+                  aria-label={t.pinTitle}
+                  aria-invalid={pinError || undefined}
+                  className="grid grid-cols-4 gap-2 py-2"
+                >
                   {[0, 1, 2, 3].map((slot) => {
                     const char = unlocked ? FACTORY_PIN[slot] : pin[slot];
                     return (
                       <div
                         key={slot}
-                        className="flex h-11 items-center justify-center rounded-[4px] border border-[rgba(215,229,198,0.16)] bg-[var(--ind-lcd-surface)] font-mono text-lg font-bold text-[var(--ind-lcd-ink)] tabular-nums"
+                        style={{
+                          borderColor: pinError
+                            ? "var(--ind-lcd-orange)"
+                            : "rgba(215,229,198,0.16)",
+                        }}
+                        className="flex h-11 items-center justify-center rounded-[4px] border bg-[var(--ind-lcd-surface)] font-mono text-lg font-bold text-[var(--ind-lcd-ink)] tabular-nums"
                       >
                         {char ? (unlocked ? char : "•") : "_"}
                       </div>
@@ -225,56 +270,89 @@ export default function TactileIndustrialSettingsExample({
                   }}
                   className="pt-1 text-[10px]"
                 >
-                  {unlocked ? t.unlockedMsg : pinError ? t.invalidPin : t.readyPin}
+                  {unlocked
+                    ? t.unlockedMsg
+                    : pinErrorMsg
+                      ? pinErrorMsg
+                      : pinVerifying
+                        ? t.verifyingPin
+                        : t.readyPin}
                 </div>
               </IndLcdScreen>
 
-              {/* Tactile 3x4 Bone/Charcoal/Orange Keypad */}
-              <div className="ind-well grid grid-cols-3 gap-2 rounded-[7px] p-3">
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+              {/* Keyboard-accessible Service PIN Input synced with keypad */}
+              <form onSubmit={submitPin} noValidate className="space-y-2.5">
+                <IndInput
+                  label={t.pinInputLabel}
+                  unit="4-DIGIT"
+                  inputMode="numeric"
+                  maxLength={4}
+                  disabled={unlocked || pinVerifying}
+                  value={unlocked ? FACTORY_PIN : pin}
+                  placeholder={t.pinInputPlaceholder}
+                  error={pinErrorMsg}
+                  onChange={(e) => {
+                    setPinErrorKind("none");
+                    setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+                  }}
+                />
+
+                {pinError && !unlocked ? (
+                  <div className="flex items-center justify-end">
+                    <IndKeycap size="sm" variant="charcoal" onClick={loadFactoryPin}>
+                      {t.fillDemoPin}
+                    </IndKeycap>
+                  </div>
+                ) : null}
+
+                {/* Tactile 3x4 Bone/Charcoal/Orange Keypad */}
+                <div className="ind-well grid grid-cols-3 gap-2 rounded-[7px] p-3">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+                    <IndKeycap
+                      key={digit}
+                      variant="bone"
+                      disabled={unlocked || pinVerifying}
+                      onClick={() => pressDigit(digit)}
+                      className="min-h-[42px] text-sm"
+                    >
+                      {digit}
+                    </IndKeycap>
+                  ))}
+
                   <IndKeycap
-                    key={digit}
+                    variant="charcoal"
+                    disabled={unlocked || pinVerifying}
+                    onClick={() => {
+                      setPin("");
+                      setPinErrorKind("none");
+                    }}
+                    className="min-h-[42px]"
+                  >
+                    <IndIcon icon={Delete} size="xs" />
+                    {t.clr}
+                  </IndKeycap>
+
+                  <IndKeycap
                     variant="bone"
-                    disabled={unlocked}
-                    onClick={() => pressDigit(digit)}
+                    disabled={unlocked || pinVerifying}
+                    onClick={() => pressDigit("0")}
                     className="min-h-[42px] text-sm"
                   >
-                    {digit}
+                    0
                   </IndKeycap>
-                ))}
 
-                <IndKeycap
-                  variant="charcoal"
-                  disabled={unlocked}
-                  onClick={() => {
-                    setPin("");
-                    setPinError(false);
-                  }}
-                  className="min-h-[42px]"
-                >
-                  <IndIcon icon={Delete} size="xs" />
-                  {t.clr}
-                </IndKeycap>
-
-                <IndKeycap
-                  variant="bone"
-                  disabled={unlocked}
-                  onClick={() => pressDigit("0")}
-                  className="min-h-[42px] text-sm"
-                >
-                  0
-                </IndKeycap>
-
-                <IndKeycap
-                  variant="orange"
-                  disabled={unlocked}
-                  onClick={submitPin}
-                  className="min-h-[42px]"
-                >
-                  <IndIcon icon={KeyRound} size="xs" />
-                  {t.ent}
-                </IndKeycap>
-              </div>
+                  <IndKeycap
+                    type="submit"
+                    variant="orange"
+                    disabled={unlocked}
+                    loading={pinVerifying}
+                    className="min-h-[42px]"
+                  >
+                    <IndIcon icon={KeyRound} size="xs" />
+                    {pinVerifying ? t.verifyingPin : t.ent}
+                  </IndKeycap>
+                </div>
+              </form>
             </div>
 
             {unlocked ? (
@@ -400,7 +478,7 @@ export default function TactileIndustrialSettingsExample({
                 <IndKeycap
                   size="sm"
                   variant="orange"
-                  disabled={diagStage === "running"}
+                  loading={diagStage === "running"}
                   onClick={runSelfTest}
                 >
                   <IndIcon icon={ShieldCheck} size="xs" />
@@ -409,6 +487,9 @@ export default function TactileIndustrialSettingsExample({
               </div>
 
               <div className="ind-well space-y-2 rounded-[7px] p-3">
+                {diagStage === "running" ? (
+                  <IndSpinner tone="ochre" label={`${t.fwRunning} (${passedCount}/4)`} />
+                ) : null}
                 <div className="grid gap-2 sm:grid-cols-2">
                   {t.fwChecks.map((chk, idx) => {
                     const done = passedCount > idx;

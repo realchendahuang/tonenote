@@ -270,13 +270,33 @@
   animation: zen-seal-imprint var(--zen-dur-seal) var(--zen-ease-breath) both;
 }
 
+@keyframes zen-ink-diffuse {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0.4;
+  }
+}
+
+.zen-breath-bar {
+  animation: zen-ink-diffuse 1600ms var(--zen-ease-breath) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zen-btn,
   .zen-seal-stamp {
     transition-duration: 0.01ms !important;
   }
   .zen-ink-breath,
-  .zen-seal-imprint {
+  .zen-seal-imprint,
+  .zen-breath-bar {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

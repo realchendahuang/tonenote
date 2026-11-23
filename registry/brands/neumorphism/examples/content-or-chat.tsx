@@ -49,7 +49,7 @@ const TRACKS: TrackItem[] = [
     bitrate: "24-bit / 96kHz",
     chapters: [
       { sec: 12, zh: "00:12 为什么人手偏爱温润倒角", en: "00:12 Why human hands prefer soft radii" },
-      { sec: 88, zh: "01:28 光影余量与对比度平衡", en: "01:28 Luminance headroom & WCAG contrast" },
+      { sec: 88, zh: "01:28 软硅胶外壳的声学吸振结构", en: "01:28 Silicone chassis acoustic damping" },
       { sec: 176, zh: "02:56 硬件 LED 指示灯的克制哲学", en: "02:56 Hardware LED restraint" },
     ],
   },

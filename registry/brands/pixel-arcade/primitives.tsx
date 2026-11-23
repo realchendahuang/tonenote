@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertTriangle,
   Disc3,
   Gamepad2,
   Heart,
@@ -33,6 +34,13 @@ export type PxlSpriteKind =
   | "sage"
   | "forge";
 
+const CARTRIDGE_CLASS: Record<PxlCartridge, string> = {
+  auto: "",
+  nes: "pxl-cart-nes",
+  dmg: "pxl-cart-dmg",
+  manual: "pxl-cart-manual",
+};
+
 /**
  * Root 8-Bit Pixel Arcade Shell.
  * When cartridge="auto", Light Mode renders Light Pixel Manual (#f8f5e4)
@@ -49,7 +57,7 @@ export function PxlShell({
   children: React.ReactNode;
   className?: string;
 }) {
-  const cartClass = cartridge === "auto" ? "" : `pxl-cart-${cartridge}`;
+  const cartClass = CARTRIDGE_CLASS[cartridge];
 
   return (
     <div
@@ -58,6 +66,98 @@ export function PxlShell({
       } relative min-h-full w-full overflow-x-hidden ${className}`}
     >
       <div className="relative z-10 min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Discrete 4-pip 8-bit cartridge loading indicator (strict steps(1, end)).
+ */
+export function PxlLoader({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`pxl-ui inline-flex items-center gap-2 text-[11px] font-bold uppercase text-[var(--pxl-gold-text)] ${className}`}
+    >
+      <span className="inline-flex items-center gap-1" aria-hidden="true">
+        {[0, 160, 320, 480].map((delay) => (
+          <span
+            key={delay}
+            style={{ animationDelay: `${delay}ms` }}
+            className="pxl-load-pip inline-block h-2 w-2 bg-current"
+          />
+        ))}
+      </span>
+      {label ? <span>{label}</span> : null}
+    </span>
+  );
+}
+
+/**
+ * 0px Pixel Border Form Input with accessible error feedback (aria-invalid & role="alert").
+ */
+export interface PxlInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  hint?: string;
+}
+
+export function PxlInput({
+  id,
+  label,
+  error,
+  hint,
+  className = "",
+  ...props
+}: PxlInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="min-w-0 space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="pxl-ui block text-[11px] font-bold uppercase text-[var(--pxl-ink-secondary)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : hint ? hintId : undefined}
+        style={{
+          backgroundColor: "var(--pxl-surface)",
+          borderColor: error ? "var(--pxl-red)" : "var(--pxl-border)",
+          color: "var(--pxl-ink)",
+        }}
+        className={`pxl-display w-full border-2 px-2.5 py-2 text-xs font-bold uppercase placeholder:text-[var(--pxl-ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pxl-gold)] disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          className="pxl-ui inline-flex items-start gap-1.5 text-[11px] font-bold uppercase text-[var(--pxl-red-text)]"
+        >
+          <AlertTriangle size={13} strokeWidth={2} className="pxl-icon-crisp mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="text-[11px] text-[var(--pxl-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -328,7 +428,7 @@ export function PxlCartridgeBar({
                     ? "var(--pxl-gold)"
                     : "var(--pxl-hud-ink)",
                 }}
-                className="pxl-ui inline-flex cursor-pointer items-center gap-1.5 border-2 px-2 py-0.5 text-[10px] font-bold uppercase"
+                className="pxl-ui inline-flex cursor-pointer items-center gap-1.5 border-2 px-2 py-0.5 text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pxl-gold)]"
               >
                 <span
                   style={{
@@ -350,7 +450,7 @@ export function PxlCartridgeBar({
                 color: dotGrid ? "var(--pxl-green-ink)" : "var(--pxl-hud-ink)",
                 borderColor: dotGrid ? "var(--pxl-green)" : "var(--pxl-hud-ink)",
               }}
-              className="pxl-ui cursor-pointer border-2 px-2 py-0.5 text-[10px] font-bold uppercase"
+              className="pxl-ui cursor-pointer border-2 px-2 py-0.5 text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pxl-gold)]"
             >
               {isZh ? `点阵:${dotGrid ? "开" : "关"}` : `GRID:${dotGrid ? "ON" : "OFF"}`}
             </button>
@@ -428,11 +528,14 @@ export interface PxlButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "red" | "gold" | "green" | "blue" | "outline";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function PxlButton({
   variant = "gold",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   style,
@@ -469,10 +572,13 @@ export function PxlButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{ ...colorStyles[variant], ...style }}
-      className={`pxl-btn pxl-ui inline-flex min-w-0 cursor-pointer select-none items-center justify-center gap-1.5 font-bold uppercase tracking-[0.04em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pxl-gold)] disabled:cursor-not-allowed disabled:opacity-45 ${pad} ${className}`}
+      className={`pxl-btn pxl-ui pxl-icon-crisp inline-flex min-w-0 cursor-pointer select-none items-center justify-center gap-1.5 font-bold uppercase tracking-[0.04em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pxl-gold)] disabled:cursor-not-allowed disabled:opacity-45 ${pad} ${className}`}
       {...props}
     >
+      {loading ? <PxlLoader className="text-current" /> : null}
       {children}
     </button>
   );
@@ -833,6 +939,26 @@ export default function PxlPrimitivesDemo({
                 <PxlButton variant="outline">
                   <span>{isZh ? "取消" : "BACK"}</span>
                 </PxlButton>
+                <PxlButton variant="gold" loading>
+                  <span>{isZh ? "读取中" : "LOADING"}</span>
+                </PxlButton>
+                <PxlButton variant="outline" disabled>
+                  <span>{isZh ? "已锁定" : "LOCKED"}</span>
+                </PxlButton>
+              </div>
+
+              <div className="space-y-2.5">
+                <PxlLoader label={isZh ? "正在读取卡带 SRAM..." : "READING SRAM CARTRIDGE..."} />
+                <PxlInput
+                  label={isZh ? "勇者代号校验（Error 态示例）" : "HERO NAME CHECK (ERROR STATE)"}
+                  value="!"
+                  readOnly
+                  error={
+                    isZh
+                      ? "代号不合法：请输入 2-6 位英文字母或数字。"
+                      : "INVALID TAG: USE 2-6 LETTERS OR DIGITS."
+                  }
+                />
               </div>
 
               {/* Interactive Blinking ▶ Cursor Menu */}

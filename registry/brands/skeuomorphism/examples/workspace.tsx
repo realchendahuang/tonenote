@@ -58,8 +58,8 @@ const INITIAL_TASKS: StudioTask[] = [
   },
   {
     id: "t3",
-    titleZh: "核验拉丝精钢面板凹印字体明暗对比度",
-    titleEn: "Audit brushed-steel letterpress contrast across Light & Dark",
+    titleZh: "校调模拟压缩器拉丝面板表头归零刻度",
+    titleEn: "Zero analog compressor VU meter needle on brushed faceplate",
     tagZh: "精钢",
     tagEn: "STEEL",
     stampType: "wax",
@@ -348,11 +348,11 @@ export default function SkeuomorphismWorkspaceExample({
                   boxShadow:
                     "0 4px 8px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,248,224,0.8)",
                 }}
-                className="-mt-1 flex h-6 w-24 items-center justify-center rounded-[5px] border border-[#67440f]"
+                className="-mt-1 flex h-6 w-24 items-center justify-center rounded-[5px] border border-[var(--skm-brass-border)]"
               >
                 <span
                   style={{ fontFamily: "var(--skm-font-mono)" }}
-                  className="text-[9px] font-extrabold tracking-[0.18em] text-[#2a1a05]"
+                  className="text-[9px] font-extrabold tracking-[0.18em] text-[var(--skm-brass-ink)]"
                 >
                   BRASS CLIP
                 </span>
@@ -416,7 +416,7 @@ export default function SkeuomorphismWorkspaceExample({
                         type="button"
                         onClick={() => toggleTask(task.id)}
                         aria-label={isZh ? task.titleZh : task.titleEn}
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border transition-colors ${
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)] ${
                           task.done
                             ? "border-[var(--skm-emerald-ink)] bg-[var(--skm-emerald)] text-white"
                             : "border-[var(--skm-paper-border)] bg-transparent hover:border-[var(--skm-paper-ink-secondary)]"

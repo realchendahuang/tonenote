@@ -316,16 +316,18 @@ export default function AnalogFilmWorkspace({
                               onClick={() => setFocusedId(frame.id)}
                             />
                             <div className="mt-1.5 flex items-center justify-between gap-2 px-0.5 text-[10px]">
-                              <span className="flm-mono text-[#cdc8be]">
+                              <span className="flm-mono text-[var(--flm-plate-ink-secondary)]">
                                 {frame.focal} · {frame.aperture} · {frame.shutter}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => toggleGreaseSelect(frame.id)}
                                 style={{
-                                  color: marked ? "#ff7b72" : "#a19b90",
+                                  color: marked
+                                    ? "var(--flm-plate-grease)"
+                                    : "var(--flm-plate-ink-muted)",
                                 }}
-                                className="flm-mono cursor-pointer font-semibold uppercase hover:text-[#ff844b]"
+                                className="flm-mono cursor-pointer font-semibold uppercase hover:text-[var(--flm-plate-amber)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]"
                               >
                                 {marked ? (isZh ? "● 已圈选" : "● SELECT") : isZh ? "○ 圈选" : "○ MARK"}
                               </button>
@@ -358,16 +360,18 @@ export default function AnalogFilmWorkspace({
                               onClick={() => setFocusedId(frame.id)}
                             />
                             <div className="mt-1.5 flex items-center justify-between gap-2 px-0.5 text-[10px]">
-                              <span className="flm-mono text-[#cdc8be]">
+                              <span className="flm-mono text-[var(--flm-plate-ink-secondary)]">
                                 {frame.focal} · {frame.aperture} · {frame.shutter}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => toggleGreaseSelect(frame.id)}
                                 style={{
-                                  color: marked ? "#ff7b72" : "#a19b90",
+                                  color: marked
+                                    ? "var(--flm-plate-grease)"
+                                    : "var(--flm-plate-ink-muted)",
                                 }}
-                                className="flm-mono cursor-pointer font-semibold uppercase hover:text-[#ff844b]"
+                                className="flm-mono cursor-pointer font-semibold uppercase hover:text-[var(--flm-plate-amber)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]"
                               >
                                 {marked ? (isZh ? "● 已圈选" : "● SELECT") : isZh ? "○ 圈选" : "○ MARK"}
                               </button>

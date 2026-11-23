@@ -139,15 +139,6 @@
     width var(--sws-dur-slide) var(--sws-ease-architectural);
 }
 
-.sws-disclosure {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--sws-dur-slide) var(--sws-ease-architectural);
-}
-.sws-disclosure[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-
 /* ==========================================================================
  * 6. Prefixed Architectural Keyframes (Zero Overshoot)
  * ========================================================================== */
@@ -183,21 +174,20 @@
 
 @keyframes sws-track-sweep {
   0% {
-    transform: translateX(0%);
+    transform: translateX(-100%);
   }
   100% {
-    transform: translateX(100%);
+    transform: translateX(300%);
   }
 }
 
 .sws-track-sweep {
-  animation: sws-track-sweep var(--sws-dur-reveal) var(--sws-ease-linear) both;
+  animation: sws-track-sweep 900ms var(--sws-ease-linear) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sws-snap,
-  .sws-slide-rule,
-  .sws-disclosure {
+  .sws-slide-rule {
     transition-duration: 0.01ms !important;
   }
   .sws-rule-reveal,

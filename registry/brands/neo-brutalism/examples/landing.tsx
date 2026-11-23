@@ -44,13 +44,13 @@ export default function NeoBrutalismLandingExample({
   const tickerText = isZh
     ? [
         "★ 保留 95% 创作净收入",
-        "⚡ 0px 模糊硬核排版",
+        "⚡ 零隐形抽成 · 即时分账",
         "💥 三分钟上架数字志与代码套件",
         "🔥 零中间商废话",
       ]
     : [
         "★ KEEP 95% CREATOR PAYOUT",
-        "⚡ ZERO BLUR · ZERO FLUFF",
+        "⚡ INSTANT PAYOUTS · ZERO FLUFF",
         "💥 SHIP ZINES, FONTS & CODE IN 3 MIN",
         "🔥 NO PLATFORM GATEKEEPING",
       ];
@@ -72,7 +72,7 @@ export default function NeoBrutalismLandingExample({
       tone: "surface",
       tag: isZh ? "零月费" : "FREE FOREVER",
       perks: isZh
-        ? ["无限上传电子志 / 模板 / 字体包", "5% 成交技术服务费，无隐藏账单", "内置硬核粗野风独立收银页"]
+        ? ["无限上传电子志 / 模板 / 字体包", "5% 成交技术服务费，无隐藏账单", "内置高转化独立直卖收银页"]
         : ["Unlimited zines, templates & code drops", "Flat 5% per sale, zero monthly rent", "Built-in bold checkout & license keys"],
     },
     {
@@ -128,7 +128,7 @@ export default function NeoBrutalismLandingExample({
                 <button
                   key={navItem}
                   type="button"
-                  className="brt-focusable cursor-pointer rounded-[4px] border-2 border-transparent px-3 py-1.5 text-sm font-bold hover:border-[var(--brt-border-ink)] hover:bg-[var(--brt-yellow)] hover:text-[#111111]"
+                  className="brt-focusable cursor-pointer rounded-[4px] border-2 border-transparent px-3 py-1.5 text-sm font-bold hover:border-[var(--brt-border-ink)] hover:bg-[var(--brt-yellow)] hover:text-[var(--brt-on-pop)]"
                 >
                   {navItem}
                 </button>
@@ -158,7 +158,7 @@ export default function NeoBrutalismLandingExample({
 
       {/* Full-Bleed Overflow-Safe Linear Manifesto Ticker */}
       <div
-        style={{ backgroundColor: "var(--brt-yellow)", color: "#111111" }}
+        style={{ backgroundColor: "var(--brt-yellow)", color: "var(--brt-on-pop)" }}
         className="w-full overflow-hidden border-b-[3px] border-[var(--brt-border-ink)] py-2"
       >
         <div
@@ -197,7 +197,7 @@ export default function NeoBrutalismLandingExample({
                   造出尖锐的作品，
                   <br />
                   <span
-                    style={{ backgroundColor: "var(--brt-yellow)", color: "#111111" }}
+                    style={{ backgroundColor: "var(--brt-yellow)", color: "var(--brt-on-pop)" }}
                     className="mt-1 inline-block border-[3px] border-[var(--brt-border-ink)] px-2.5 py-0.5"
                   >
                     直接卖给同频的人。
@@ -208,7 +208,7 @@ export default function NeoBrutalismLandingExample({
                   Make Loud Things.
                   <br />
                   <span
-                    style={{ backgroundColor: "var(--brt-yellow)", color: "#111111" }}
+                    style={{ backgroundColor: "var(--brt-yellow)", color: "var(--brt-on-pop)" }}
                     className="mt-1 inline-block border-[3px] border-[var(--brt-border-ink)] px-2.5 py-0.5"
                   >
                     Keep 95% Instantly.
@@ -219,7 +219,7 @@ export default function NeoBrutalismLandingExample({
 
             <p className="max-w-xl text-base font-medium leading-relaxed text-[var(--brt-ink-secondary)]">
               {isZh
-                ? "不用写臃肿的电商后台，也不必向算法低头。上传你的设计包、独立电子志、开源插件或音乐采样，3 分钟生成极具辨识度的粗野主义直卖主页。"
+                ? "不用写臃肿的电商后台，也不必向算法低头。上传你的设计包、独立电子志、开源插件或音乐采样，3 分钟生成极具辨识度的独立创作者直卖主页。"
                 : "Skip bloated checkout funnels and algorithmic begging. Upload your design pack, digital zine, indie tool, or synth kit—publish a high-voltage storefront in 3 minutes."}
             </p>
 
@@ -250,7 +250,7 @@ export default function NeoBrutalismLandingExample({
           <div className="lg:col-span-5">
             <BrtCard tone="surface" shadow="lg" className="overflow-hidden p-0">
               <div
-                style={{ backgroundColor: "var(--brt-cyan)", color: "#111111" }}
+                style={{ backgroundColor: "var(--brt-cyan)", color: "var(--brt-on-pop)" }}
                 className="flex items-center justify-between gap-2 border-b-[3px] border-[var(--brt-border-ink)] px-5 py-3"
               >
                 <span
@@ -313,7 +313,7 @@ export default function NeoBrutalismLandingExample({
 
                 {/* Result Box in Mint Lime */}
                 <div
-                  style={{ backgroundColor: "var(--brt-mint)", color: "#111111" }}
+                  style={{ backgroundColor: "var(--brt-mint)", color: "var(--brt-on-pop)" }}
                   className="brt-box-sm space-y-1.5 rounded-[4px] p-4"
                 >
                   <div
@@ -394,7 +394,7 @@ export default function NeoBrutalismLandingExample({
                         : feat.tone === "mint"
                           ? "var(--brt-mint)"
                           : "var(--brt-violet)",
-                  color: "#111111",
+                  color: "var(--brt-on-pop)",
                 }}
                 className="flex items-center justify-between border-b-[2.5px] border-[var(--brt-border-ink)] px-4 py-3"
               >
@@ -477,7 +477,14 @@ export default function NeoBrutalismLandingExample({
                     <ul className="space-y-2.5 border-t-2 border-current pt-4 text-sm font-bold">
                       {plan.perks.map((perk) => (
                         <li key={perk} className="flex items-start gap-2">
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border-2 border-[#111111] bg-[#fffdf5] text-[#111111]">
+                          <span
+                            style={{
+                              borderColor: "var(--brt-on-pop)",
+                              backgroundColor: "var(--brt-chip-paper)",
+                              color: "var(--brt-on-pop)",
+                            }}
+                            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border-2"
+                          >
                             <Check size={12} strokeWidth={3} />
                           </span>
                           <span>{perk}</span>

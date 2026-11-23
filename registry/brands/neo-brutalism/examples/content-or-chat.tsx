@@ -47,9 +47,9 @@ const INITIAL_COMMENTS: CommentEntry[] = [
     timeZh: "14 分钟前",
     timeEn: "14m ago",
     bodyZh:
-      "把按钮按下时真正位移 (4px, 4px) 压进硬阴影的设计太爽了！以前很多仿粗野主义只画了黑框，但忘了机械手感才是灵魂。",
+      "把每一期独立印刷志直接连同源文件打包直卖太爽了！以前总被平台算法藏在折叠页里，现在读者点进来一眼就能支持创作者。",
     bodyEn:
-      "Translating buttons (4px, 4px) flush into the hard shadow on click is the secret sauce. Most imitations draw black borders and forget the mechanical snap.",
+      "Bundling every indie zine issue with raw source files for direct checkout is huge. Instead of fighting algorithmic feeds, readers can back makers in one click.",
   },
   {
     id: "c2",
@@ -63,9 +63,9 @@ const INITIAL_COMMENTS: CommentEntry[] = [
     timeZh: "9 分钟前",
     timeEn: "9m ago",
     bodyZh:
-      "回复 @kiraprint：非常赞同！另外我们把亮色块上的字全部强制锁定为 #111111，这样就算切换到暗色漫画炭黑主题，酸性黄和薄荷绿依然清晰锐利。",
+      "回复 @kiraprint：非常赞同！下周起我们还会开放实体小志与数字礼包联合发货，创作者可在后台一键导出印厂清单。",
     bodyEn:
-      "Replying to @kiraprint: 100%! We also locked text on vivid fills strictly to #111111 so Acid Yellow and Mint stay razor-sharp even in Dark Comic Charcoal mode.",
+      "Replying to @kiraprint: 100%! Next week we are opening hybrid print + digital drop bundles so indie presses can export print-house manifests in one click.",
   },
   {
     id: "c3",
@@ -78,9 +78,9 @@ const INITIAL_COMMENTS: CommentEntry[] = [
     timeZh: "32 分钟前",
     timeEn: "32m ago",
     bodyZh:
-      "希望下期能聊聊 65% 留白纪律：怎么在暖米白纸底上克制地使用电光青和热珊瑚，避免整页变成游乐场传单。",
+      "希望下期专刊能聊聊独立发行定价策略：怎么平衡早鸟贴纸福利、限量实体版与数字订阅的收入结构。",
     bodyEn:
-      "Would love next issue to break down the 65% paper rule—how to pace Electric Cyan and Hot Coral so a dashboard feels editorial instead of chaotic.",
+      "Would love next issue to unpack indie pricing tiers—how small studios balance early-bird drops, limited print runs, and recurring reader clubs.",
   },
 ];
 
@@ -178,7 +178,7 @@ export default function NeoBrutalismZineExample({
           <BrtCard tone="surface" shadow="lg" className="overflow-hidden p-0">
             {/* Issue Stamp Header Strip */}
             <div
-              style={{ backgroundColor: "var(--brt-yellow)", color: "#111111" }}
+              style={{ backgroundColor: "var(--brt-yellow)", color: "var(--brt-on-pop)" }}
               className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[var(--brt-border-ink)] px-5 py-3.5 sm:px-7"
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -220,11 +220,11 @@ export default function NeoBrutalismZineExample({
                   data-pressed={articleVoted ? "true" : undefined}
                   style={{
                     backgroundColor: articleVoted ? "var(--brt-mint)" : "var(--brt-yellow)",
-                    color: "#111111",
+                    color: "var(--brt-on-pop)",
                   }}
                   className="brt-pressable brt-focusable flex shrink-0 cursor-pointer flex-row items-center justify-center gap-2 rounded-[6px] px-4 py-3 sm:flex-col sm:min-w-[84px]"
                 >
-                  <ArrowBigUp size={24} strokeWidth={2.5} fill={articleVoted ? "#111111" : "none"} />
+                  <ArrowBigUp size={24} strokeWidth={2.5} fill={articleVoted ? "var(--brt-on-pop)" : "none"} />
                   <span
                     style={{ fontFamily: "var(--brt-font-mono)" }}
                     className="text-lg font-extrabold tabular-nums"
@@ -238,13 +238,13 @@ export default function NeoBrutalismZineExample({
               <div className="space-y-4 text-[15px] font-medium leading-relaxed text-[var(--brt-ink)]">
                 <p>
                   {isZh
-                    ? "过去十年，无数产品仪表盘收敛成了同一种安全模板：1px 浅灰描边、模糊弥散的投影、淡紫微蓝的渐变按钮。它看起来礼貌、体面，但也让人在关掉标签页三秒后彻底忘却。"
-                    : "Over the past decade, software converged into one polite default: whisper-thin gray borders, cloudy shadows, and safe lavender gradients. Polite—and completely forgettable three seconds after closing the tab."}
+                    ? "过去十年，无数创作者把作品交给千篇一律的大平台模板：温和、客套，却让人在关掉页面三秒后彻底忘却作者是谁。独立出版物正在把辨识度重新夺回自己手里。"
+                    : "Over the past decade, independent work was squeezed into polite, identical feed templates—safe enough to ignore three seconds after closing the tab. Indie publishers are taking voice and identity back."}
                 </p>
 
                 {/* Bold Acid Yellow Pull Quote */}
                 <blockquote
-                  style={{ backgroundColor: "var(--brt-yellow)", color: "#111111" }}
+                  style={{ backgroundColor: "var(--brt-yellow)", color: "var(--brt-on-pop)" }}
                   className="brt-box-sm rounded-[4px] p-4 sm:p-5"
                 >
                   <p
@@ -252,15 +252,15 @@ export default function NeoBrutalismZineExample({
                     className="text-base font-extrabold leading-snug sm:text-lg"
                   >
                     {isZh
-                      ? "「真正的新粗野主义不是杂乱无章，而是把结构、边界与操作反馈毫无掩饰地摊开在阳光下——你一眼就知道哪里能按、按下有多干脆。」"
-                      : "“Real Neo-Brutalism isn’t visual chaos—it is radical structural honesty. Every boundary is unmistakable, and every press snaps cleanly into its own shadow.”"}
+                      ? "「真正有力的独立作品不是刻意喧哗，而是把态度、价格与创作者署名坦诚地摆在读者眼前——一眼就能记住你。」"
+                      : "“Unmistakable indie publishing isn’t noise—it is radical honesty. Readers know who made it, why it matters, and how to back it directly.”"}
                   </p>
                 </blockquote>
 
                 <p className="text-[var(--brt-ink-secondary)]">
                   {isZh
-                    ? "关键秘诀藏在比例里：用 65% 的暖米白新闻纸或漫画炭黑稳住视觉呼吸，再把酸性黄、电光青与薄荷绿当成贴纸盖章在关键决策点上。"
-                    : "The discipline lives in proportion: let 65% warm newsprint or comic charcoal carry calm reading rhythm, then stamp Acid Yellow, Electric Cyan, and Mint only where action matters."}
+                    ? "秘诀在于克制而精准的编排：留足呼吸感让故事好读，把最亮眼的撞色贴纸与行动按钮留给真正值得点击的瞬间。"
+                    : "The craft lives in pacing: give the story room to breathe on honest paper stock, then reserve loud color stamps for moments that earn real attention."}
                 </p>
               </div>
 
@@ -369,11 +369,11 @@ export default function NeoBrutalismZineExample({
                 onChange={(e) => setDraftText(e.target.value)}
                 placeholder={
                   isZh
-                    ? "写下你对新粗野主义界面手感的真实体验…"
-                    : "Drop your unfiltered feedback on Neo-Brutalist UI craft…"
+                    ? "写下你对本期独立创作者专刊的真实想法…"
+                    : "Drop your unfiltered take on this indie zine issue…"
                 }
                 style={{ backgroundColor: "var(--brt-bg)", color: "var(--brt-ink)" }}
-                className="brt-box-sm w-full resize-none rounded-[4px] p-3 text-sm font-semibold placeholder:text-[var(--brt-ink-muted)] focus:bg-[var(--brt-yellow)] focus:text-[#111111] focus:placeholder:text-[#444440] focus:outline-none"
+                className="brt-box-sm w-full resize-none rounded-[4px] p-3 text-sm font-semibold placeholder:text-[var(--brt-ink-muted)] focus:bg-[var(--brt-yellow)] focus:text-[var(--brt-on-pop)] focus:placeholder:text-[var(--brt-on-pop-muted)] focus:outline-none"
               />
 
               <div className="flex items-center justify-between gap-3">
@@ -412,7 +412,7 @@ export default function NeoBrutalismZineExample({
                                 : item.avatarTone === "mint"
                                   ? "var(--brt-mint)"
                                   : "var(--brt-violet)",
-                          color: "#111111",
+                          color: "var(--brt-on-pop)",
                           fontFamily: "var(--brt-font-display)",
                         }}
                         className="brt-box-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] text-base font-extrabold"
@@ -452,7 +452,7 @@ export default function NeoBrutalismZineExample({
                       <ArrowBigUp
                         size={15}
                         strokeWidth={2.5}
-                        fill={item.voted ? "#111111" : "none"}
+                        fill={item.voted ? "var(--brt-on-pop)" : "none"}
                       />
                       <span
                         style={{ fontFamily: "var(--brt-font-mono)" }}

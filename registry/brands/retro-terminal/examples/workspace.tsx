@@ -3,13 +3,11 @@ import {
   TuiBox,
   TuiButton,
   TuiKeyHint,
-  TuiPhosphorToolbar,
   TuiProgressBar,
   TuiShell,
   TuiSpinner,
   TuiTag,
   type TuiLocale,
-  type TuiPhosphorMode,
 } from "../primitives";
 
 type ProcState = "RUN" | "WAIT" | "STOP";
@@ -102,8 +100,6 @@ function toSparkline(values: number[]): string {
 
 export default function TuiWorkspaceExample({ locale = "zh" }: { locale?: TuiLocale }) {
   const isZh = locale === "zh";
-  const [phosphor, setPhosphor] = React.useState<TuiPhosphorMode>("green");
-  const [scanlines, setScanlines] = React.useState(true);
   const [paused, setPaused] = React.useState(false);
   const [showHelp, setShowHelp] = React.useState(false);
   const [stateFilter, setStateFilter] = React.useState<"ALL" | ProcState>("ALL");
@@ -135,8 +131,8 @@ export default function TuiWorkspaceExample({ locale = "zh" }: { locale?: TuiLoc
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const cyclePhosphor = () => {
-    setPhosphor((p) => (p === "green" ? "amber" : p === "amber" ? "cyan" : "green"));
+  const cycleSort = () => {
+    setSortBy((s) => (s === "cpu" ? "mem" : s === "mem" ? "pid" : "cpu"));
   };
 
   const visibleProcs = React.useMemo(() => {
@@ -183,15 +179,28 @@ export default function TuiWorkspaceExample({ locale = "zh" }: { locale?: TuiLoc
   const memPct = Math.min(98, Math.round((totalMem / 4096) * 100));
 
   return (
-    <TuiShell phosphor={phosphor} scanlines={scanlines}>
-      <TuiPhosphorToolbar
-        phosphor={phosphor}
-        onPhosphorChange={setPhosphor}
-        scanlines={scanlines}
-        onScanlinesToggle={() => setScanlines((v) => !v)}
-        locale={locale}
-        sessionTitle="[0] sysmon*  1:agents  2:net-io"
-      />
+    <TuiShell phosphor="green" scanlines>
+      {/* Authentic tmux Session Header Strip */}
+      <header
+        style={{
+          backgroundColor: "var(--tui-bg-header)",
+          borderColor: "var(--tui-border)",
+        }}
+        className="border-b px-3 py-2 text-[11px]"
+      >
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 font-bold">
+            <span className="tui-reverse px-1.5 py-0.5 uppercase">[0] SYSMON*</span>
+            <span className="truncate text-[var(--tui-ink-secondary)]">
+              1:agents  2:net-io  3:journald
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-[var(--tui-ink-muted)]">
+            <span>HOST node01-eu</span>
+            <span>LOAD 1.42</span>
+          </div>
+        </div>
+      </header>
 
       <div className="mx-auto max-w-[1280px] space-y-4 px-3 py-4 sm:px-5">
         {/* Top Telemetry Meters + Live ASCII Sparklines */}
@@ -274,7 +283,7 @@ export default function TuiWorkspaceExample({ locale = "zh" }: { locale?: TuiLoc
           >
             <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
               <div>[F1] {isZh ? "展开 / 关闭帮助面板" : "Toggle help reference"}</div>
-              <div>[F2] {isZh ? "循环切换 P31/P3/VT 磷光" : "Cycle P31/P3/VT phosphor"}</div>
+              <div>[F2] {isZh ? "轮换进程排序列 (CPU/MEM/PID)" : "Cycle process sort (CPU/MEM/PID)"}</div>
               <div>[F5] {isZh ? "暂停 / 恢复实时遥测采样" : "Pause / resume telemetry"}</div>
             </div>
           </TuiBox>
@@ -469,14 +478,18 @@ export default function TuiWorkspaceExample({ locale = "zh" }: { locale?: TuiLoc
           />
           <TuiKeyHint
             keyLabel="F2"
-            actionLabel={isZh ? "磷光色" : "THEME"}
-            onClick={cyclePhosphor}
+            actionLabel={isZh ? `排序:${sortBy.toUpperCase()}` : `SORT:${sortBy.toUpperCase()}`}
+            onClick={cycleSort}
           />
           <TuiKeyHint
             keyLabel="F3"
-            actionLabel={isZh ? "扫描线" : "CRT"}
-            active={scanlines}
-            onClick={() => setScanlines((v) => !v)}
+            actionLabel={isZh ? `筛选:${stateFilter}` : `FILTER:${stateFilter}`}
+            active={stateFilter !== "ALL"}
+            onClick={() =>
+              setStateFilter((f) =>
+                f === "ALL" ? "RUN" : f === "RUN" ? "WAIT" : f === "WAIT" ? "STOP" : "ALL"
+              )
+            }
           />
           <TuiKeyHint
             keyLabel="F5"

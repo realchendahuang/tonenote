@@ -327,8 +327,8 @@ export function RsoCropFrame({
 
   return (
     <div
-      style={{ backgroundColor: bg }}
-      className={`rso-sheet relative min-w-0 rounded-[2px] p-4 sm:p-6 ${className}`}
+      style={tone === "paper" ? { backgroundColor: bg } : undefined}
+      className={`${tone === "alt" ? "rso-sheet-alt" : "rso-sheet"} relative min-w-0 rounded-[2px] p-4 sm:p-6 ${className}`}
       {...props}
     >
       {/* Four Inset Technical Crop Brackets (never overflow container) */}
@@ -512,12 +512,15 @@ export interface RsoButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   tone?: RsoButtonTone;
   size?: "sm" | "md" | "lg";
   active?: boolean;
+  loading?: boolean;
 }
 
 export function RsoButton({
   tone = "pink",
   size = "md",
   active = false,
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -540,6 +543,8 @@ export function RsoButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       data-active={active ? "true" : undefined}
       style={{
         backgroundColor: palette.bg,
@@ -549,14 +554,56 @@ export function RsoButton({
       }}
       className={[
         "rso-btn rso-focusable inline-flex cursor-pointer select-none items-center justify-center rounded-[2px] font-bold tracking-tight whitespace-nowrap",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rso-blue)] dark:focus-visible:outline-[var(--rso-yellow)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-0.5">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-70" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-40" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Mechanical Drum-Feed Loading Bar for stencil master-cutting & proof sync.
+ */
+export function RsoLoadingBar({
+  label,
+  drum = "pink",
+  className = "",
+}: {
+  label?: string;
+  drum?: RsoDrumId;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-live="polite" className={`min-w-0 space-y-1.5 ${className}`}>
+      {label ? (
+        <div
+          style={{ fontFamily: "var(--rso-font-mono)" }}
+          className="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-[var(--rso-ink-muted)]"
+        >
+          <span className="truncate">⊕ {label}</span>
+          <span style={{ color: RSO_DRUMS[drum].inkTextVar }}>FEEDING</span>
+        </div>
+      ) : null}
+      <div className="relative h-2 w-full overflow-hidden rounded-[2px] border border-[var(--rso-rule)] bg-[var(--rso-surface-alt)]">
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: RSO_DRUMS[drum].cssVar }}
+          className="rso-loading-bar absolute inset-y-0 left-0 block w-1/3 border-r border-[var(--rso-rule)]"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -641,11 +688,15 @@ export function RsoBadge({
 export interface RsoInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   helper?: string;
+  error?: string;
 }
 
-export function RsoInput({ label, helper, className = "", id, ...props }: RsoInputProps) {
+export function RsoInput({ label, helper, error, className = "", id, ...props }: RsoInputProps) {
   const autoId = React.useId();
   const inputId = id ?? autoId;
+  const feedbackId = `${inputId}-feedback`;
+  const hasError = Boolean(error);
+
   return (
     <div className="min-w-0 w-full space-y-1.5">
       {label ? (
@@ -659,16 +710,37 @@ export function RsoInput({ label, helper, className = "", id, ...props }: RsoInp
       ) : null}
       <input
         id={inputId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={error || helper ? feedbackId : undefined}
         style={{
           fontFamily: "var(--rso-font-sans)",
           backgroundColor: "var(--rso-paper)",
           color: "var(--rso-ink)",
         }}
-        className={`rso-focusable w-full min-w-0 rounded-[2px] border-[1.5px] border-[var(--rso-rule)] px-3 py-2 text-sm font-medium placeholder:text-[var(--rso-ink-muted)] ${className}`}
+        className={[
+          "rso-focusable w-full min-w-0 rounded-[2px] border-[1.5px] px-3 py-2 text-sm font-medium placeholder:text-[var(--rso-ink-muted)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rso-blue)] dark:focus-visible:outline-[var(--rso-yellow)]",
+          "disabled:cursor-not-allowed disabled:opacity-55",
+          hasError
+            ? "border-[var(--rso-red)] shadow-[2px_2px_0_var(--rso-red)]"
+            : "border-[var(--rso-rule)]",
+          className,
+        ].join(" ")}
         {...props}
       />
-      {helper ? (
-        <p className="text-[11px] font-medium text-[var(--rso-ink-muted)]">{helper}</p>
+      {error ? (
+        <p
+          id={feedbackId}
+          role="alert"
+          style={{ color: "var(--rso-red-ink)", fontFamily: "var(--rso-font-mono)" }}
+          className="rso-jolt text-[11px] font-extrabold"
+        >
+          ✕ {error}
+        </p>
+      ) : helper ? (
+        <p id={feedbackId} className="text-[11px] font-medium text-[var(--rso-ink-muted)]">
+          {helper}
+        </p>
       ) : null}
     </div>
   );
@@ -1130,10 +1202,19 @@ export default function RisographPrimitivesDemo({
                   <RsoIcon icon={Layers} size="xs" />
                   {isZh ? "钴蓝分色" : "Cobalt Plate"}
                 </RsoButton>
-                <RsoButton tone="yellow">{isZh ? "黄版打样" : "Yellow Proof"}</RsoButton>
-                <RsoButton tone="green">{isZh ? "已烘干" : "Dried OK"}</RsoButton>
+                <RsoButton tone="yellow" loading>
+                  {isZh ? "制版中" : "Cutting"}
+                </RsoButton>
+                <RsoButton tone="green" disabled>
+                  {isZh ? "滚筒锁定" : "Locked"}
+                </RsoButton>
                 <RsoButton tone="ink">{isZh ? "大豆黑墨" : "Soy Black"}</RsoButton>
               </div>
+
+              <RsoLoadingBar
+                drum={plateA}
+                label={isZh ? "蜡纸热敏制版走纸中 · 70 LPI" : "Thermal master-cutting · 70 LPI"}
+              />
 
               <div className="space-y-3 rounded-[2px] border border-[var(--rso-rule)] bg-[var(--rso-paper)] p-3.5">
                 <div className="flex items-center justify-between gap-3">
@@ -1164,10 +1245,17 @@ export default function RisographPrimitivesDemo({
                 label={isZh ? "版次印记编号 (Colophon Edition Stamp)" : "Colophon Edition Stamp"}
                 value={editionInput}
                 onChange={(e) => setEditionInput(e.target.value)}
+                error={
+                  editionInput.trim().length < 4
+                    ? isZh
+                      ? "版次编号至少 4 位字符（例如 ED. 042 / 150）"
+                      : "Edition code must be at least 4 characters (e.g. ED. 042 / 150)"
+                    : undefined
+                }
                 helper={
                   isZh
-                    ? "正文与表单严格保持 0px 错位，仅在主标题与图形上使用叠印偏移。"
-                    : "Keep forms and prose at strictly 0px offset; reserve misregistration for headlines and art."
+                    ? "清空即可触发错误态；正文与表单严格保持 0px 错位，仅主标题使用叠印偏移。"
+                    : "Clear field to preview error state; forms stay at 0px alignment."
                 }
               />
             </div>
@@ -1175,7 +1263,7 @@ export default function RisographPrimitivesDemo({
             {/* Live Colophon Footer Strip */}
             <div
               style={{ fontFamily: "var(--rso-font-mono)" }}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[var(--rso-rule)] bg-[var(--rso-surface-alt)] px-3 py-2 text-[11px] font-bold"
+              className="rso-feed-enter flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[var(--rso-rule)] bg-[var(--rso-surface-alt)] px-3 py-2 text-[11px] font-bold"
             >
               <span>⊕ {editionInput || "ED. 001 / 150"}</span>
               <span className="text-[var(--rso-blue-ink)]">

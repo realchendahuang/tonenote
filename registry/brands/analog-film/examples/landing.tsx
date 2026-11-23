@@ -279,20 +279,20 @@ export default function AnalogFilmLanding({
               </div>
 
               {/* Hero Frame Metadata + 3-Frame Filmstrip Selector */}
-              <div className="flex min-w-0 flex-col justify-between gap-4 py-1 text-[#f0ede6] lg:col-span-5">
+              <div className="flex min-w-0 flex-col justify-between gap-4 py-1 text-[var(--flm-plate-ink)] lg:col-span-5">
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="flm-mono text-[11px] font-semibold tracking-[0.12em] text-[#ff844b]">
+                    <span className="flm-mono text-[11px] font-semibold tracking-[0.12em] text-[var(--flm-plate-amber)]">
                       FRAME {activeFrame.frameNumber} · {activeFrame.lens}
                     </span>
-                    <span className="flm-mono text-[10px] text-[#cdc8be]">
+                    <span className="flm-mono text-[10px] text-[var(--flm-plate-ink-secondary)]">
                       {isZh ? activeFrame.location.zh : activeFrame.location.en}
                     </span>
                   </div>
-                  <h2 className="flm-display text-xl font-bold text-[#f5f3ee] sm:text-2xl">
+                  <h2 className="flm-display text-xl font-bold text-[var(--flm-plate-ink-strong)] sm:text-2xl">
                     {isZh ? activeFrame.title.zh : activeFrame.title.en}
                   </h2>
-                  <p className="mt-2 text-xs leading-[1.75] text-[#cdc8be]">
+                  <p className="mt-2 text-xs leading-[1.75] text-[var(--flm-plate-ink-secondary)]">
                     {isZh ? activeFrame.caption.zh : activeFrame.caption.en}
                   </p>
 
@@ -329,7 +329,7 @@ export default function AnalogFilmLanding({
 
                 {/* Mini 3-Frame Filmstrip Selector */}
                 <div>
-                  <div className="flm-mono mb-2 text-[10px] tracking-[0.12em] uppercase text-[#a19b90]">
+                  <div className="flm-mono mb-2 text-[10px] tracking-[0.12em] uppercase text-[var(--flm-plate-ink-muted)]">
                     {isZh ? "点击底片帧切换预览" : "SELECT FRAME ON STRIP"}
                   </div>
                   <div className="grid grid-cols-3 gap-2">

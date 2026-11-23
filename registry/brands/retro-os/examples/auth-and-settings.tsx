@@ -2,8 +2,9 @@ import * as React from "react";
 import {
   RosBevelWell,
   RosButton,
-  RosEraToolbar,
   RosGroupBox,
+  RosInput,
+  RosLoader,
   RosPixelGlyph,
   RosProgressBlocks,
   RosShell,
@@ -43,11 +44,17 @@ export default function RetroOsAuthSettingsExample({ locale = "zh" }: { locale?:
   const [baudRate, setBaudRate] = React.useState("56600");
   const [dialProgress, setDialProgress] = React.useState(0);
 
-  // 95 Network Logon state
+  // 95 Network Logon state with real validation
   const [username, setUsername] = React.useState("OPERATOR_96");
-  const [password, setPassword] = React.useState("••••••••");
+  const [password, setPassword] = React.useState("");
   const [domain, setDomain] = React.useState("STUDIO_LAN");
   const [restoreDrives, setRestoreDrives] = React.useState(true);
+  const [logonErrors, setLogonErrors] = React.useState<{
+    username?: string;
+    password?: string;
+    domain?: string;
+  }>({});
+  const [loggingOn, setLoggingOn] = React.useState(false);
   const [logonState, setLogonState] = React.useState<"idle" | "ok" | "cancelled">("idle");
 
   const handleTestSound = () => {
@@ -62,25 +69,39 @@ export default function RetroOsAuthSettingsExample({ locale = "zh" }: { locale?:
 
   const handleLogonSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLogonState("ok");
+    const nextErr: { username?: string; password?: string; domain?: string } = {};
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username.trim())) {
+      nextErr.username = isZh
+        ? "用户名须为 3-20 位字母、数字或下划线（如 OPERATOR_96）。"
+        : "User name must be 3-20 letters, digits, or underscores.";
+    }
+    if (password.trim().length < 6) {
+      nextErr.password = isZh
+        ? "请输入至少 6 位局域网登录密码（可点「演示口令」自动填入）。"
+        : "Enter a network password of at least 6 characters.";
+    }
+    if (domain.trim().length < 2) {
+      nextErr.domain = isZh
+        ? "请指定要挂载的工作组域名称（如 STUDIO_LAN）。"
+        : "Specify a valid workgroup domain (e.g. STUDIO_LAN).";
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setLogonErrors(nextErr);
+      setLogonState("idle");
+      return;
+    }
+
+    setLogonErrors({});
+    setLoggingOn(true);
+    window.setTimeout(() => {
+      setLoggingOn(false);
+      setLogonState("ok");
+    }, 340);
   };
 
   return (
     <RosShell wallpaper={wallpaper} className="min-h-[680px]">
       <div className="mx-auto max-w-[1240px] space-y-4 p-3 sm:p-5">
-        <RosEraToolbar
-          era={era}
-          onEraChange={setEra}
-          wallpaper={wallpaper}
-          onWallpaperChange={setWallpaper}
-          locale={locale}
-          desktopLabel={
-            isZh
-              ? "CONTROL.EXE // 控制面板与 95 网络登录"
-              : "CONTROL.EXE // CONTROL PANEL & NETWORK LOGON"
-          }
-        />
-
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* LEFT: Classic Tabbed Control Panel Dialog (Display / Sound / Modem) */}
           <RosWindow
@@ -400,7 +421,7 @@ export default function RetroOsAuthSettingsExample({ locale = "zh" }: { locale?:
                   : "Enter Network Password — 95 Logon"
               }
             >
-              <form onSubmit={handleLogonSubmit} className="space-y-4">
+              <form onSubmit={handleLogonSubmit} noValidate className="space-y-4">
                 <div className="flex items-start gap-3">
                   <div className="ros-bevel-tray shrink-0 p-2">
                     <RosPixelGlyph kind="globe" size={32} />
@@ -412,60 +433,62 @@ export default function RetroOsAuthSettingsExample({ locale = "zh" }: { locale?:
                   </p>
                 </div>
 
+                {Object.keys(logonErrors).length > 0 ? (
+                  <div
+                    role="alert"
+                    style={{
+                      backgroundColor: "var(--ros-err-bg)",
+                      borderColor: "var(--ros-err)",
+                      color: "var(--ros-err)",
+                    }}
+                    className="border p-2 text-[11px] font-bold"
+                  >
+                    {isZh
+                      ? "× 网络凭据核验未通过，请修正下方标红项目。"
+                      : "× Network logon rejected. Correct the highlighted fields below."}
+                  </div>
+                ) : null}
+
                 <div className="space-y-2.5 text-xs">
-                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:items-center">
-                    <label
-                      htmlFor="ros-user"
-                      className="font-bold text-[var(--ros-ink)] sm:col-span-4"
-                    >
-                      {isZh ? "用户名(U):" : "User name:"}
-                    </label>
-                    <input
-                      id="ros-user"
-                      type="text"
-                      value={username}
-                      onChange={(e) => {
-                        setUsername(e.target.value);
-                        setLogonState("idle");
-                      }}
-                      className="ros-bevel-sunken w-full min-w-0 px-2 py-1 text-xs text-[var(--ros-ink)] sm:col-span-8 focus:outline-none"
-                    />
-                  </div>
+                  <RosInput
+                    id="ros-user"
+                    type="text"
+                    label={isZh ? "用户名 (U):" : "User name:"}
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      setLogonState("idle");
+                      if (logonErrors.username) setLogonErrors((p) => ({ ...p, username: undefined }));
+                    }}
+                    error={logonErrors.username}
+                  />
 
-                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:items-center">
-                    <label
-                      htmlFor="ros-pass"
-                      className="font-bold text-[var(--ros-ink)] sm:col-span-4"
-                    >
-                      {isZh ? "密码(P):" : "Password:"}
-                    </label>
-                    <input
-                      id="ros-pass"
-                      type="password"
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        setLogonState("idle");
-                      }}
-                      className="ros-bevel-sunken w-full min-w-0 px-2 py-1 text-xs text-[var(--ros-ink)] sm:col-span-8 focus:outline-none"
-                    />
-                  </div>
+                  <RosInput
+                    id="ros-pass"
+                    type="password"
+                    label={isZh ? "密码 (P):" : "Password:"}
+                    value={password}
+                    placeholder={isZh ? "至少 6 位字符（留空提交可测报错）" : "Min. 6 chars (submit empty to test alert)"}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setLogonState("idle");
+                      if (logonErrors.password) setLogonErrors((p) => ({ ...p, password: undefined }));
+                    }}
+                    error={logonErrors.password}
+                  />
 
-                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:items-center">
-                    <label
-                      htmlFor="ros-domain"
-                      className="font-bold text-[var(--ros-ink)] sm:col-span-4"
-                    >
-                      {isZh ? "工作组(D):" : "Domain:"}
-                    </label>
-                    <input
-                      id="ros-domain"
-                      type="text"
-                      value={domain}
-                      onChange={(e) => setDomain(e.target.value)}
-                      className="ros-bevel-sunken w-full min-w-0 px-2 py-1 text-xs text-[var(--ros-ink)] sm:col-span-8 focus:outline-none"
-                    />
-                  </div>
+                  <RosInput
+                    id="ros-domain"
+                    type="text"
+                    label={isZh ? "工作组 (D):" : "Domain:"}
+                    value={domain}
+                    onChange={(e) => {
+                      setDomain(e.target.value);
+                      setLogonState("idle");
+                      if (logonErrors.domain) setLogonErrors((p) => ({ ...p, domain: undefined }));
+                    }}
+                    error={logonErrors.domain}
+                  />
                 </div>
 
                 <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--ros-ink)]">
@@ -481,6 +504,12 @@ export default function RetroOsAuthSettingsExample({ locale = "zh" }: { locale?:
                       : "Reconnect mapped network drives at logon"}
                   </span>
                 </label>
+
+                {loggingOn ? (
+                  <RosLoader
+                    label={isZh ? "正在校验 STUDIO_LAN 域控制器..." : "Verifying STUDIO_LAN domain controller..."}
+                  />
+                ) : null}
 
                 {logonState !== "idle" ? (
                   <RosBevelWell className="p-2.5 text-xs font-bold">
@@ -501,10 +530,26 @@ export default function RetroOsAuthSettingsExample({ locale = "zh" }: { locale?:
                 ) : null}
 
                 <div className="flex flex-wrap justify-end gap-2 pt-1">
-                  <RosButton type="submit" defaultAction>
-                    {isZh ? "确定登录" : "OK"}
+                  <RosButton
+                    size="sm"
+                    onClick={() => {
+                      setUsername("OPERATOR_96");
+                      setPassword("studio-1996");
+                      setDomain("STUDIO_LAN");
+                      setLogonErrors({});
+                    }}
+                  >
+                    {isZh ? "演示口令" : "Demo Key"}
                   </RosButton>
-                  <RosButton onClick={() => setLogonState("cancelled")}>
+                  <RosButton type="submit" defaultAction loading={loggingOn}>
+                    {loggingOn ? (isZh ? "核验中..." : "Checking...") : isZh ? "确定登录" : "OK"}
+                  </RosButton>
+                  <RosButton
+                    onClick={() => {
+                      setLogonErrors({});
+                      setLogonState("cancelled");
+                    }}
+                  >
                     {isZh ? "脱机取消" : "Cancel"}
                   </RosButton>
                 </div>

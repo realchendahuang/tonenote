@@ -68,37 +68,37 @@ export default function SkeuomorphismLandingExample({
     {
       key: "leather",
       title: isZh ? "缝线栗棕鞍革" : "Stitched Saddle Leather",
-      spec: "#6a4326 → #4a2c17",
+      spec: isZh ? "3.2mm 植鞣头层革" : "3.2mm Full-Grain Hide",
       detail: isZh
         ? "温润油光渐层叠加米白双股虚线缝线与压印烫金字样，赋予顶栏与封面厚重手艺感。"
-        : "Burnished chestnut hide gradient, inset cream dashed stitching, and gold-foil debossed lettering.",
+        : "Burnished chestnut hide finish, inset cream saddle stitching, and gold-foil debossed lettering.",
       specimen: "saddle-stitch",
     },
     {
       key: "steel",
       title: isZh ? "拉丝阳极精钢" : "Brushed Stainless Steel",
-      spec: "#eef0f3 → #cfd4da",
+      spec: isZh ? "316L 142° 阳极拉丝" : "316L 142° Satin Steel",
       detail: isZh
-        ? "142° 定向金属拉丝发丝纹、1px 亮部凹印文字阴影与四角开槽机牙螺钉。"
-        : "Directional 142° satin sheen, 2px hairline grain, letterpress bevel text, and slotted corner screws.",
+        ? "定向金属拉丝发丝纹、浅刻凹印铭牌字样与四角开槽机牙螺钉，呈现厚实面板工艺。"
+        : "Directional 142° satin grain, fine brushed striations, stamped bevel lettering, and slotted corner screws.",
       specimen: "brushed-bevel",
     },
     {
       key: "paper",
       title: isZh ? "横线棉麻纸张" : "Warm Ruled Ivory Paper",
-      spec: "#fdfbf3 · 32px Grid",
+      spec: isZh ? "120gsm 棉麻横纹纸" : "120gsm Ruled Cotton",
       detail: isZh
         ? "暖白棉质纸面、蓝灰横线与双红页边线，搭配黄铜活页环与四层真实书页叠影。"
-        : "Archival cotton sheet with 32px slate ruling, double crimson margins, brass rings, and 4-layer page stacks.",
+        : "Archival cotton sheet with fine slate ruling, double crimson margins, brass rings, and 4-layer page stacks.",
       specimen: "ruled-folio",
     },
     {
       key: "glass",
       title: isZh ? "嵌入式高光玻璃" : "Recessed Glossy Glass",
-      spec: "inset 0 2px 6px",
+      spec: isZh ? "4.0mm 烟熏矿石玻璃" : "4.0mm Smoked Mineral Glass",
       detail: isZh
-        ? "深邃烟熏黑曜玻璃槽、44% 顶部弧面高光反光与宝石级琥珀/翠绿发光仪表。"
-        : "Deep sunken obsidian well with 44% curved top glare housing illuminated amber & emerald jewel meters.",
+        ? "深邃烟熏黑曜玻璃槽、弧面高光折射层与宝石级琥珀/翠绿发光仪表。"
+        : "Deep sunken obsidian well with curved top glare housing illuminated amber & emerald jewel meters.",
       specimen: "glass-dome",
     },
   ];
@@ -252,8 +252,8 @@ export default function SkeuomorphismLandingExample({
                       <p className="mt-1.5 text-xs leading-6 text-[var(--skm-paper-ink-secondary)]">
                         {journalOpen
                           ? isZh
-                            ? "每一处凹印边缘、黄铜滚花刻度与横线纸边叠影，皆以纯 CSS 与轻量 SVG 手工雕琢，无需任何外部位图贴图即可在浅色与深色工坊桌面自然呼吸。"
-                            : "Every letterpress shadow, knurled brass dial, and multi-layered page edge is synthesized in pure CSS & inline SVG — zero external raster assets, balanced across daylight and nighttime studios."
+                            ? "每一处凹印边缘、黄铜滚花刻度与横线纸边叠影，皆遵循工坊传统装帧与模拟音频仪表工序，伴随日间自然光与夜间台灯温润呈现。"
+                            : "Every stamped bezel, knurled brass dial, and multi-layered cotton folio follows studio bookbinding and analog mastering craft — balanced from morning skylight to late-night desk lamps."
                           : isZh
                             ? "点击「解开书扣」展开完整横线棉纸手记与工艺说明……"
                             : "Click 'Unfasten Clasp' to unfold the archival ruled ivory sheet inside..."}
@@ -443,7 +443,7 @@ export default function SkeuomorphismLandingExample({
                   key={item.key}
                   type="button"
                   onClick={() => setActiveMat(item.key)}
-                  className={`skm-btn flex min-w-0 cursor-pointer items-center gap-3 rounded-[11px] p-3 text-left ${
+                  className={`skm-btn flex min-w-0 cursor-pointer items-center gap-3 rounded-[11px] p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)] ${
                     selected ? "skm-btn-gloss" : "skm-btn-steel"
                   }`}
                 >
@@ -500,8 +500,8 @@ export default function SkeuomorphismLandingExample({
                 </h2>
                 <p className="text-xs leading-relaxed text-[var(--skm-paper-ink-secondary)] sm:text-sm">
                   {isZh
-                    ? "包含完整 CSS 物理材质令牌、黄铜/精钢旋钮原语、横线手账阅读器以及双模深浅配色规范。"
-                    : "Includes all four pure-CSS physical materials, rotary brass/steel primitives, ruled paper reader, and Light/Dark desk calibration."}
+                    ? "包含手缝马鞍革护套、MK-IV 拉丝精钢声学前级、120gsm 横线棉纸手账簿与黄铜校调套件。"
+                    : "Includes the hand-stitched saddle leather cover, MK-IV brushed-steel audio console, ruled cotton folio, and brass calibration kit."}
                 </p>
 
                 <div className="flex flex-wrap gap-2.5 pt-2">
@@ -509,12 +509,12 @@ export default function SkeuomorphismLandingExample({
                     [
                       {
                         id: "atelier",
-                        name: isZh ? "工坊标准版 · $0 MIT" : "Atelier Core · $0 MIT",
+                        name: isZh ? "工坊标准版 · 手账 + 音台" : "Atelier Core · Folio & Deck",
                         icon: Disc,
                       },
                       {
                         id: "master",
-                        name: isZh ? "大师全套包 · 含 5 场景" : "Master Suite · All 5 Scenes",
+                        name: isZh ? "大师全套包 · 含完整机架" : "Master Suite · Full Studio Rack",
                         icon: KeyRound,
                       },
                     ] as const
@@ -556,7 +556,7 @@ export default function SkeuomorphismLandingExample({
                       : `Issued craft docket #030-A for the ${edition === "master" ? "Master Suite" : "Atelier Core"}.`
                     : isZh
                       ? "点击火漆印章或按钮，立即在棉纸账页加盖确认印记。"
-                      : "Stamp the crimson wax seal to log your open-source craft reservation."}
+                      : "Stamp the crimson wax seal to log your bespoke studio reservation."}
                 </p>
                 <SkmButton
                   variant={reserved ? "gloss" : "brass"}

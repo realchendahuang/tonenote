@@ -4,7 +4,6 @@ import {
   RosBevelWell,
   RosButton,
   RosDesktopIcon,
-  RosEraToolbar,
   RosGroupBox,
   RosIcon,
   RosPixelGlyph,
@@ -12,13 +11,12 @@ import {
   RosShell,
   RosTaskbar,
   RosWindow,
-  type RosEraMode,
   type RosGlyphKind,
   type RosLocale,
   type RosWallpaperMode,
 } from "../primitives";
 
-type HeroTabId = "overview" | "bevel" | "fonts";
+type HeroTabId = "suite" | "hardware" | "audio";
 
 interface DesktopShortcut {
   id: string;
@@ -33,8 +31,8 @@ const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
     icon: "notepad",
     label: { zh: "README.TXT", en: "README.TXT" },
     note: {
-      zh: "复古 90s 桌面规范：4 边 2px 斜角 + 0px 直角 + 0ms 瞬切反馈。",
-      en: "Retro 90s Spec: 4-edge 2px pixel bevels, 0px corners, 0ms instant snap.",
+      zh: "Sunset-96 个人工作站发行说明：内含合成器电台、磁盘维护与拨号上网套件。",
+      en: "Sunset-96 Workstation release notes: bundled synth radio, disk tools, and dial-up suite.",
     },
   },
   {
@@ -69,10 +67,9 @@ const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
 export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosLocale }) {
   const isZh = locale === "zh";
 
-  const [era, setEra] = React.useState<RosEraMode>("win95");
   const [wallpaper, setWallpaper] = React.useState<RosWallpaperMode>("teal");
   const [selectedIconId, setSelectedIconId] = React.useState<string>("readme");
-  const [activeTab, setActiveTab] = React.useState<HeroTabId>("overview");
+  const [activeTab, setActiveTab] = React.useState<HeroTabId>("suite");
   const [startMenuOpen, setStartMenuOpen] = React.useState(false);
   const [showDialog, setShowDialog] = React.useState(false);
   const [copiedCmd, setCopiedCmd] = React.useState(false);
@@ -80,29 +77,15 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
   const selectedShortcut =
     DESKTOP_SHORTCUTS.find((s) => s.id === selectedIconId) ?? DESKTOP_SHORTCUTS[0];
 
-  const handleCopySpec = () => {
+  const handleCopyInvite = () => {
     setCopiedCmd(true);
     window.setTimeout(() => setCopiedCmd(false), 1600);
   };
 
   return (
     <RosShell wallpaper={wallpaper} className="flex min-h-[680px] flex-col justify-between">
-      {/* Top Era Bar (acts like Classic Desktop Switcher) */}
-      <div className="p-2 sm:p-3">
-        <RosEraToolbar
-          era={era}
-          onEraChange={setEra}
-          wallpaper={wallpaper}
-          onWallpaperChange={setWallpaper}
-          locale={locale}
-          desktopLabel={
-            isZh ? "POOL-96 STUDIO // 复古桌面展台" : "POOL-96 STUDIO // 90S DESKTOP SHOWCASE"
-          }
-        />
-      </div>
-
-      {/* Main Desktop Stage */}
-      <div className="mx-auto flex w-full max-w-[1220px] flex-1 flex-col gap-4 px-3 py-2 sm:px-5 lg:flex-row lg:items-start">
+      {/* Main Desktop Stage (No toy skin toolbar blocking above-the-fold) */}
+      <div className="mx-auto flex w-full max-w-[1220px] flex-1 flex-col gap-4 px-3 pt-4 pb-2 sm:px-5 lg:flex-row lg:items-start">
         {/* Selectable Desktop Icons Column */}
         <aside className="flex min-w-0 shrink-0 flex-row flex-wrap gap-2 lg:w-[92px] lg:flex-col">
           {DESKTOP_SHORTCUTS.map((sc) => (
@@ -121,38 +104,40 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
 
         {/* Floating Interactive Windows Grid */}
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Primary Showcase Window */}
+          {/* Primary Workstation Welcome Window */}
           <RosWindow
-            era={era}
+            era="win95"
             icon="computer"
             title={
               isZh
-                ? "SUNSET_96.EXE — 复古 90s 桌面设计系统"
-                : "SUNSET_96.EXE — RETRO 90S DESKTOP DESIGN SYSTEM"
+                ? "SUNSET_96.EXE — 海岸线个人工作站套件"
+                : "SUNSET_96.EXE — COASTLINE WORKSTATION SUITE"
             }
             className="min-w-0 lg:col-span-8"
             menuBar={
               <>
                 <button
                   type="button"
-                  onClick={() => setEra((e) => (e === "win95" ? "sys7" : "win95"))}
-                  className="cursor-pointer font-bold hover:underline"
+                  onClick={() => setActiveTab("suite")}
+                  className="cursor-pointer font-bold hover:underline focus-visible:outline-1 focus-visible:outline-dotted"
                 >
-                  {isZh ? "切换标题栏纪元" : "Toggle Era Chrome"}
+                  {isZh ? "应用套件" : "Suite"}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setWallpaper((w) => (w === "teal" ? "dither" : w === "dither" ? "checker" : "teal"))}
-                  className="cursor-pointer hover:underline"
+                  onClick={() =>
+                    setWallpaper((w) => (w === "teal" ? "dither" : w === "dither" ? "checker" : "teal"))
+                  }
+                  className="cursor-pointer hover:underline focus-visible:outline-1 focus-visible:outline-dotted"
                 >
-                  {isZh ? "更换桌面底纹" : "Cycle Wallpaper"}
+                  {isZh ? "桌面壁纸" : "Wallpaper"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowDialog(true)}
-                  className="cursor-pointer hover:underline"
+                  className="cursor-pointer hover:underline focus-visible:outline-1 focus-visible:outline-dotted"
                 >
-                  {isZh ? "关于系统..." : "About System..."}
+                  {isZh ? "安装向导..." : "Setup..."}
                 </button>
               </>
             }
@@ -162,7 +147,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                   {isZh ? selectedShortcut.note.zh : selectedShortcut.note.en}
                 </div>
                 <div className="ros-bevel-tray shrink-0 px-2 py-0.5">
-                  {era === "win95" ? "95-GRADIENT" : "SYS7-PINSTRIPE"}
+                  COASTLINE 96 · VER 4.1
                 </div>
               </>
             }
@@ -185,66 +170,61 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                       VGA 256-COLOR
                     </span>
                     <span className="ros-bevel-tray px-2 py-0.5 text-[10px] font-bold">
-                      0PX RADIUS
+                      16-BIT STEREO
                     </span>
                   </div>
 
                   <h1 className="ros-font-pixel text-xl leading-snug font-bold text-[var(--ros-ink)] sm:text-3xl">
                     {isZh
-                      ? "让每个像素边界都发出清脆机械回响。"
-                      : "PIXEL-BEVEL SOFTWARE WITH ZERO BLUR."}
+                      ? "重返 1996 海岸线数字工作台。"
+                      : "COASTLINE 96 PERSONAL WORKSTATION."}
                   </h1>
 
                   <p className="mt-2.5 max-w-[60ch] text-xs leading-relaxed text-[var(--ros-ink-secondary)]">
                     {isZh
-                      ? "重温个人计算机最迷人的黄金年代：经典青绿 #008080 桌面、战舰灰 #c0c0c0 立体斜角窗口、一键切换的经典细条纹 / 95 深蓝标题栏，以及零延迟机械按压手感。"
-                      : "Relive the tactile golden era of personal computing: #008080 teal desktop canvas, #c0c0c0 4-edge pixel-bevel windows, live Pinstripe vs 95 Navy titlebars, and crisp 0ms mechanical clicks."}
+                      ? "一台开机即用的复古个人电脑工作站：内置本地磁盘资源管理器、16 位合成器广播电台、VGA 像素画板与 56k 拨号网络控制面板。"
+                      : "A ready-to-boot 1996 desktop environment bundling local disk management, 16-bit synth FM radio, VGA pixel paint, and 56k dial-up networking."}
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <RosButton defaultAction onClick={() => setShowDialog(true)}>
+                      <RosPixelGlyph kind="floppy" size={14} />
+                      <span>{isZh ? "安装系统软盘" : "Run Floppy Setup"}</span>
+                    </RosButton>
                     <RosButton
-                      defaultAction
-                      onClick={() => setEra((e) => (e === "win95" ? "sys7" : "win95"))}
+                      onClick={() =>
+                        setActiveTab((t) =>
+                          t === "suite" ? "hardware" : t === "hardware" ? "audio" : "suite"
+                        )
+                      }
                     >
                       <RosIcon icon={Sparkles} size={13} />
-                      <span>
-                        {era === "win95"
-                          ? isZh
-                            ? "切至经典细条纹标题栏"
-                            : "Switch to Classic Pinstripe"
-                          : isZh
-                            ? "切至 95 深蓝渐变标题栏"
-                            : "Switch to 95 Navy Gradient"}
-                      </span>
+                      <span>{isZh ? "浏览工作站模块" : "Explore Modules"}</span>
                     </RosButton>
-                    <RosButton onClick={() => setShowDialog(true)}>
-                      <RosPixelGlyph kind="floppy" size={14} />
-                      <span>{isZh ? "运行安装向导" : "Launch Setup Dialog"}</span>
-                    </RosButton>
-                    <RosButton onClick={handleCopySpec}>
+                    <RosButton onClick={handleCopyInvite}>
                       <RosIcon icon={copiedCmd ? Check : Copy} size={13} />
                       <span>
                         {copiedCmd
                           ? isZh
-                            ? "已复制规范指令"
-                            : "Copied Token Spec"
+                            ? "已复制局域网地址"
+                            : "Copied LAN Address"
                           : isZh
-                            ? "复制规范"
-                            : "Copy Tokens"}
+                            ? "复制共享路径"
+                            : "Copy Share Path"}
                       </span>
                     </RosButton>
                   </div>
                 </div>
               </div>
 
-              {/* Interactive Classic Feature Tabs */}
+              {/* Interactive Workstation Suite Tabs */}
               <div className="min-w-0">
                 <div className="flex flex-wrap gap-0.5 pl-1">
                   {(
                     [
-                      { id: "overview", zh: "桌面特性", en: "Desktop Craft" },
-                      { id: "bevel", zh: "斜角参数", en: "4-Edge Bevel" },
-                      { id: "fonts", zh: "字体栈", en: "Pixel Fonts" },
+                      { id: "suite", zh: "工作站套件", en: "Workstation Suite" },
+                      { id: "hardware", zh: "硬件配置", en: "Hardware Bus" },
+                      { id: "audio", zh: "广播声卡", en: "Audio Deck" },
                     ] as const
                   ).map((tab) => {
                     const active = activeTab === tab.id;
@@ -255,7 +235,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                         onClick={() => setActiveTab(tab.id)}
                         className={`${
                           active ? "ros-bevel-raised relative z-10 -mb-[2px] pb-2" : "ros-btn opacity-90"
-                        } cursor-pointer px-3 py-1 text-[11px] font-bold text-[var(--ros-ink)]`}
+                        } cursor-pointer px-3 py-1 text-[11px] font-bold text-[var(--ros-ink)] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-[var(--ros-ink)]`}
                       >
                         {isZh ? tab.zh : tab.en}
                       </button>
@@ -264,29 +244,29 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                 </div>
 
                 <div className="ros-bevel-raised p-3">
-                  {activeTab === "overview" && (
+                  {activeTab === "suite" && (
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       {[
                         {
-                          glyph: "computer" as RosGlyphKind,
-                          titleZh: "双纪元标题栏",
-                          titleEn: "Dual-Era Chrome",
-                          descZh: "95 渐变蓝与 System 7 细条纹实时互换。",
-                          descEn: "Live toggle between 95 Navy Gradient and System 7 Pinstripes.",
-                        },
-                        {
                           glyph: "folder" as RosGlyphKind,
-                          titleZh: "白色凹槽列表",
-                          titleEn: "Sunken Listboxes",
-                          descZh: "2px 反转斜角槽位配 #000080 反白高亮。",
-                          descEn: "Reversed 2px sunken wells with #000080 navy focus fill.",
+                          titleZh: "本地与软盘管理",
+                          titleEn: "Disk & Floppy Tree",
+                          descZh: "浏览 C:\\ 工程目录与 3.5 英寸软盘归档，一键校验扇区健康。",
+                          descEn: "Browse C:\\ studio folders and 3.5-inch floppy backups with sector checks.",
                         },
                         {
-                          glyph: "speaker" as RosGlyphKind,
-                          titleZh: "0ms 瞬切回弹",
-                          titleEn: "0ms Instant Snap",
-                          descZh: "按压 1px 右下偏移与 1px 点状虚线焦点框。",
-                          descEn: "Zero-transition 1px press shift and dotted inner focus rect.",
+                          glyph: "cd" as RosGlyphKind,
+                          titleZh: "海岸线电台",
+                          titleEn: "Coastline Synth FM",
+                          descZh: "内置 44.1kHz 立体声光盘播放器与 12 段硬件频谱指示灯。",
+                          descEn: "Built-in 44.1kHz stereo CD deck with live 12-band spectrum readout.",
+                        },
+                        {
+                          glyph: "modem" as RosGlyphKind,
+                          titleZh: "56k 拨号工作组",
+                          titleEn: "56k Workgroup LAN",
+                          descZh: "支持 COM 串口握手诊断与 STUDIO_LAN 共享磁盘挂载。",
+                          descEn: "Serial COM handshake diagnostics and shared STUDIO_LAN drive mounting.",
                         },
                       ].map((card) => (
                         <RosBevelWell key={card.titleEn} className="p-2.5">
@@ -304,49 +284,48 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                     </div>
                   )}
 
-                  {activeTab === "bevel" && (
+                  {activeTab === "hardware" && (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <RosBevelWell className="p-2.5 text-xs">
                         <div className="font-bold text-[var(--ros-ink)]">
-                          {isZh ? "亮色 Raised 凸起斜角" : "Light Mode Raised Bevel"}
+                          {isZh ? "主板与存储控制器" : "Mainboard & Storage"}
                         </div>
                         <div className="mt-1 space-y-0.5 text-[11px] text-[var(--ros-ink-secondary)]">
-                          <div>TOP/LEFT OUTER: #ffffff</div>
-                          <div>TOP/LEFT INNER: #dfdfdf</div>
-                          <div>BOTTOM/RIGHT INNER: #808080</div>
-                          <div>BOTTOM/RIGHT OUTER: #000000</div>
+                          <div>CPU: P5-133 MHz · L2 256 KB</div>
+                          <div>RAM: 640 KB Base + 32 MB EDO</div>
+                          <div>HDD C:\: 1.2 GB IDE (FAT16)</div>
+                          <div>FDD A:\: 1.44 MB 3.5&quot; HD</div>
                         </div>
                       </RosBevelWell>
                       <RosBevelWell className="p-2.5 text-xs">
                         <div className="font-bold text-[var(--ros-ink)]">
-                          {isZh ? "暗色 Cool-Bevel 午夜斜角" : "Dark Mode Cool Bevel"}
+                          {isZh ? "图形与扩展端口" : "Graphics & I/O Ports"}
                         </div>
                         <div className="mt-1 space-y-0.5 text-[11px] text-[var(--ros-ink-secondary)]">
-                          <div>DESKTOP: #1a202c · CHROME: #2b303a</div>
-                          <div>WELL: #141820 · INK: #eef2f7</div>
-                          <div>HI-EDGE: #5b6578 / #414958</div>
-                          <div>LO-EDGE: #181c24 / #090b0f</div>
+                          <div>VIDEO: SVGA 800×600 · 256C</div>
+                          <div>SOUND: SB-16 IRQ 5 · DMA 1</div>
+                          <div>MODEM: COM2 · V.90 56,600 BPS</div>
+                          <div>LAN: NE2000 STUDIO_LAN</div>
                         </div>
                       </RosBevelWell>
                     </div>
                   )}
 
-                  {activeTab === "fonts" && (
+                  {activeTab === "audio" && (
                     <RosBevelWell className="space-y-2 p-3 text-xs">
                       <div className="ros-font-pixel text-sm font-bold text-[var(--ros-ink)]">
-                        SILKSCREEN — {isZh ? "像素标题与徽章字体" : "Pixel Display & Badges"}
+                        COASTLINE 96 — {isZh ? "16 位波表合成器音频卡" : "16-Bit Wavetable Synth Card"}
                       </div>
                       <div className="text-xs font-medium text-[var(--ros-ink-secondary)]">
-                        IBM Plex Mono + Noto Sans SC —{" "}
                         {isZh
-                          ? "高清晰等宽界面与无宋体中文回退（0px 模糊）"
-                          : "Crisp tabular dialogs and bilingual CJK fallback"}
+                          ? "支持双通道 CD-Audio 直通、MIDI 合成器混音与系统事件和弦音效。"
+                          : "Supports dual-channel CD-Audio pass-through, MIDI synth mixing, and desktop chimes."}
                       </div>
                       <div
                         style={{ backgroundColor: "var(--ros-lcd-bg)", color: "var(--ros-lcd-ink)" }}
                         className="ros-font-lcd inline-block px-2 py-0.5 text-lg tracking-[0.06em]"
                       >
-                        VT323 LCD READOUT // 56,600 BPS · 44.1 KHZ
+                        STEREO DAC READY // 44.1 KHZ · 16-BIT PCM
                       </div>
                     </RosBevelWell>
                   )}
@@ -358,7 +337,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
           {/* Companion Telemetry & Radio Status Window */}
           <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
             <RosWindow
-              era={era}
+              era="win95"
               icon="chip"
               active={false}
               title={isZh ? "SYS_INFO.EXE — 系统状态" : "SYS_INFO.EXE — HARDWARE MONITOR"}
@@ -375,7 +354,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                       <dd className="font-bold text-[var(--ros-ink)]">640 KB + 32 MB</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-[var(--ros-ink-muted)]">{isZh ? "显示模式" : "Display"}</dt>
+                      <dt className="text-[var(--ros-ink-muted)]">{isZh ? "显示输出" : "Display"}</dt>
                       <dd className="font-bold text-[var(--ros-ink)]">800×600 · 256C</dd>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -394,7 +373,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
             </RosWindow>
 
             <RosWindow
-              era={era}
+              era="win95"
               icon="cd"
               active={false}
               title={isZh ? "COAST_FM.WAV — 迷你电台" : "COAST_FM.WAV — MINI RADIO"}
@@ -445,7 +424,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
             {/* Optional Interactive Dialog Alert */}
             {showDialog ? (
               <RosWindow
-                era={era}
+                era="win95"
                 icon="floppy"
                 title={isZh ? "安装就绪 — SETUP.EXE" : "SETUP.EXE — READY"}
                 onClose={() => setShowDialog(false)}
@@ -455,8 +434,8 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
                     <RosPixelGlyph kind="floppy" size={28} />
                     <p className="min-w-0 leading-relaxed text-[var(--ros-ink)]">
                       {isZh
-                        ? "已将 Retro 90s Desktop 令牌写入 C:\\TONENOTE\\TOKENS.CSS，零圆角与双模式校验通过。"
-                        : "Retro 90s Desktop tokens staged in C:\\TONENOTE\\TOKENS.CSS. Zero-radius and dual-mode checks passed."}
+                        ? "已将 Sunset-96 声卡与拨号驱动写入 C:\\SUNSET96\\SYSTEM.INI，软盘镜像校验全部通过。"
+                        : "Sunset-96 audio and dial-up drivers staged in C:\\SUNSET96\\SYSTEM.INI. Floppy integrity check passed."}
                     </p>
                   </div>
                   <div className="flex justify-end gap-2">
@@ -488,25 +467,18 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
           onToggleStartMenu={() => setStartMenuOpen((o) => !o)}
           startMenuItems={[
             {
-              id: "era",
+              id: "suite",
               icon: "computer",
-              label:
-                era === "win95"
-                  ? isZh
-                    ? "切至经典细条纹 (Sys7)"
-                    : "Switch to Pinstripe (Sys7)"
-                  : isZh
-                    ? "切至 95 深蓝渐变"
-                    : "Switch to 95 Navy",
+              label: isZh ? "查看工作站套件" : "Open Workstation Suite",
               onClick: () => {
-                setEra((e) => (e === "win95" ? "sys7" : "win95"));
+                setActiveTab("suite");
                 setStartMenuOpen(false);
               },
             },
             {
               id: "dither",
               icon: "notepad",
-              label: isZh ? "切换棋盘抖动壁纸" : "Cycle Dither Wallpaper",
+              label: isZh ? "切换桌面底纹" : "Cycle Desktop Pattern",
               onClick: () => {
                 setWallpaper((w) => (w === "teal" ? "dither" : w === "dither" ? "checker" : "teal"));
                 setStartMenuOpen(false);
@@ -515,7 +487,7 @@ export default function RetroOsLandingExample({ locale = "zh" }: { locale?: RosL
             {
               id: "setup",
               icon: "floppy",
-              label: isZh ? "打开安装确认框..." : "Open Setup Dialog...",
+              label: isZh ? "运行软盘安装向导..." : "Run Floppy Setup...",
               onClick: () => {
                 setShowDialog(true);
                 setStartMenuOpen(false);

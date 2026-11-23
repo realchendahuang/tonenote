@@ -170,7 +170,7 @@ export function Y2kBarcodeStrip({
 
   return (
     <div
-      className={`inline-flex max-w-full flex-col gap-1 rounded-md border border-[var(--y2k-border-strong)] bg-white px-2.5 py-1.5 text-[#0b0c10] ${className}`}
+      className={`inline-flex max-w-full flex-col gap-1 rounded-md border border-[var(--y2k-border-strong)] bg-[var(--y2k-barcode-bg)] px-2.5 py-1.5 text-[var(--y2k-barcode-ink)] ${className}`}
     >
       <svg
         viewBox="0 0 160 28"
@@ -178,10 +178,17 @@ export function Y2kBarcodeStrip({
         aria-hidden="true"
       >
         {bars.map((bar, idx) => (
-          <rect key={idx} x={bar.x} y={1} width={bar.w} height={26} fill="#0b0c10" />
+          <rect
+            key={idx}
+            x={bar.x}
+            y={1}
+            width={bar.w}
+            height={26}
+            fill="var(--y2k-barcode-ink)"
+          />
         ))}
       </svg>
-      <span className="y2k-font-mono truncate text-center text-[10px] font-bold tracking-[0.16em] text-[#0b0c10]">
+      <span className="y2k-font-mono truncate text-center text-[10px] font-bold tracking-[0.16em] text-[var(--y2k-barcode-ink)]">
         {code}
       </span>
     </div>
@@ -229,12 +236,12 @@ export function Y2kChromeDisc({
           boxShadow:
             "inset 0 0 0 2px rgba(255,255,255,0.85), inset 0 0 24px rgba(11,12,16,0.38), 0 18px 36px -12px rgba(11,12,16,0.55)",
         }}
-        className="y2k-disc-spin relative flex h-full w-full items-center justify-center rounded-full border-2 border-[#0b0c10]"
+        className="y2k-disc-spin relative flex h-full w-full items-center justify-center rounded-full border-2 border-[var(--y2k-obsidian)]"
       >
         {/* Micro Data Grooves */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 rounded-full border border-[#0b0c10]/20"
+          className="pointer-events-none absolute inset-3 rounded-full border border-[var(--y2k-obsidian-groove)]"
         />
         <span
           aria-hidden="true"
@@ -242,16 +249,16 @@ export function Y2kChromeDisc({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-9 rounded-full border border-[#0b0c10]/20"
+          className="pointer-events-none absolute inset-9 rounded-full border border-[var(--y2k-obsidian-groove)]"
         />
         {/* Inner Clamping Hub */}
-        <div className="flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-[#0b0c10] bg-[#0b0c10]/85 shadow-inner">
+        <div className="flex h-[38%] w-[38%] items-center justify-center rounded-full border-2 border-[var(--y2k-obsidian)] bg-[var(--y2k-obsidian-hub)] shadow-inner">
           <div className="flex h-[46%] w-[46%] items-center justify-center rounded-full border border-white/75 bg-[var(--y2k-bg)]" />
         </div>
       </div>
 
       {/* Stationary Center Stamp Pill */}
-      <div className="pointer-events-none absolute bottom-2 rounded-full border border-[#0b0c10] bg-[#ccff00] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#0b0c10] shadow-sm">
+      <div className="pointer-events-none absolute bottom-2 rounded-full border border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[var(--y2k-ink-on-acid)] shadow-sm">
         <span className="y2k-font-mono">{label}</span>
       </div>
     </div>
@@ -327,16 +334,66 @@ export function Y2kChromeFrame({
 }
 
 /**
+ * Liquid-Chrome Orbital Loading Spinner (prefers-reduced-motion safe).
+ */
+export function Y2kLoader({
+  size = "sm",
+  label,
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const px = size === "xs" ? 13 : size === "md" ? 20 : 16;
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`y2k-font-mono inline-flex shrink-0 items-center gap-1.5 ${className}`}
+    >
+      <svg
+        width={px}
+        height={px}
+        viewBox="0 0 24 24"
+        fill="none"
+        className="y2k-loader-spin shrink-0"
+        aria-hidden="true"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeOpacity="0.25"
+          strokeWidth="2.6"
+        />
+        <path
+          d="M12 3a9 9 0 0 1 8.49 6"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+      </svg>
+      {label ? <span className="text-[11px] font-bold uppercase">{label}</span> : null}
+    </span>
+  );
+}
+
+/**
  * Signature Y2K Action Button with strict inline-flex alignment & AA+ contrast.
  */
 export interface Y2kButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "acid" | "chrome" | "holo" | "pink" | "ghost";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function Y2kButton({
   variant = "acid",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -362,6 +419,8 @@ export function Y2kButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={[
         variantCls,
         "inline-flex cursor-pointer select-none items-center justify-center gap-1.5 rounded-full font-bold tracking-[0.02em] whitespace-nowrap",
@@ -372,8 +431,65 @@ export function Y2kButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <Y2kLoader size="xs" /> : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * High-Contrast Metallic Input Field with accessible validation error & focus-visible ring.
+ */
+export interface Y2kInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helper?: string;
+  error?: string | null;
+}
+
+export function Y2kInput({
+  id,
+  label,
+  helper,
+  error,
+  className = "",
+  ...props
+}: Y2kInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-err`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className={`min-w-0 space-y-1.5 ${className}`}>
+      {label ? (
+        <label htmlFor={inputId} className="block text-xs font-bold text-[var(--y2k-ink)]">
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={hasError ? errId : undefined}
+        className={[
+          "y2k-font-mono w-full rounded-lg border bg-[var(--y2k-surface-elevated)] px-3 py-2 text-xs font-bold text-[var(--y2k-ink)] placeholder:text-[var(--y2k-ink-muted)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--y2k-acid)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          hasError ? "border-[var(--y2k-err)]" : "border-[var(--y2k-border-strong)]",
+        ].join(" ")}
+        {...props}
+      />
+      {hasError ? (
+        <p
+          id={errId}
+          role="alert"
+          className="y2k-font-mono rounded-lg border border-[var(--y2k-err)] bg-[var(--y2k-err-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--y2k-err)]"
+        >
+          {error}
+        </p>
+      ) : helper ? (
+        <p className="text-[11px] text-[var(--y2k-ink-muted)]">{helper}</p>
+      ) : null}
+    </div>
   );
 }
 
@@ -391,11 +507,11 @@ export function Y2kPillBadge({
 }) {
   const cls =
     variant === "acid"
-      ? "border border-[#0b0c10] bg-[#ccff00] text-[#0b0c10]"
+      ? "border border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)] text-[var(--y2k-ink-on-acid)]"
       : variant === "pink"
-        ? "border border-white/30 bg-[#c8156e] text-white"
+        ? "border border-white/30 bg-[var(--y2k-pink-deep)] text-[var(--y2k-ink-on-pink)]"
         : variant === "holo"
-          ? "y2k-surface-holo border border-[#0b0c10]/40 text-[#0b0c10]"
+          ? "y2k-surface-holo border border-[var(--y2k-obsidian)]/40 text-[var(--y2k-ink-on-chrome)]"
           : variant === "outline"
             ? "border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface-elevated)] text-[var(--y2k-ink)]"
             : "y2k-btn-chrome";
@@ -421,7 +537,7 @@ export function Y2kAcidTicker({
 }) {
   const doubled = [...items, ...items];
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-[#0b0c10] bg-[#ccff00] py-1.5 text-[#0b0c10] shadow-[var(--y2k-shadow-acid)]">
+    <div className="w-full overflow-hidden rounded-lg border border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)] py-1.5 text-[var(--y2k-ink-on-acid)] shadow-[var(--y2k-shadow-acid)]">
       <div
         style={{ animationPlayState: paused ? "paused" : "running" }}
         className="y2k-ticker-track items-center gap-6 px-3"
@@ -429,7 +545,7 @@ export function Y2kAcidTicker({
         {doubled.map((item, idx) => (
           <span
             key={idx}
-            className="y2k-font-mono inline-flex shrink-0 items-center gap-2 text-[11px] font-bold tracking-[0.09em] uppercase text-[#0b0c10]"
+            className="y2k-font-mono inline-flex shrink-0 items-center gap-2 text-[11px] font-bold tracking-[0.09em] uppercase text-[var(--y2k-ink-on-acid)]"
           >
             <Zap size={12} strokeWidth={2.4} />
             <span>{item}</span>
@@ -509,6 +625,8 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
   const [shimmerRunId, setShimmerRunId] = React.useState<number>(0);
   const [discSpinning, setDiscSpinning] = React.useState<boolean>(true);
   const [serialIdx, setSerialIdx] = React.useState<number>(0);
+  const [demoLoading, setDemoLoading] = React.useState<boolean>(false);
+  const [demoCatalogCode, setDemoCatalogCode] = React.useState<string>("CA-");
 
   const SERIALS = ["Y2K-043-2000", "CHRM-88-HOLO", "ACID-99-CLUB"];
   const activeSerial = SERIALS[serialIdx];
@@ -640,12 +758,12 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
                 <div className="min-w-0 space-y-2 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] p-3">
                   <div
                     style={{ background: liveChromeCss }}
-                    className="flex h-24 items-end justify-between rounded-lg border border-[#0b0c10] p-2.5 shadow-inner"
+                    className="flex h-24 items-end justify-between rounded-lg border border-[var(--y2k-obsidian)] p-2.5 shadow-inner"
                   >
-                    <span className="y2k-font-mono rounded bg-[#0b0c10] px-2 py-0.5 text-[10px] font-bold text-white">
+                    <span className="y2k-font-mono rounded bg-[var(--y2k-obsidian)] px-2 py-0.5 text-[10px] font-bold text-white">
                       LIQUID CHROME
                     </span>
-                    <span className="y2k-font-mono rounded bg-[#ccff00] px-1.5 py-0.5 text-[10px] font-bold text-[#0b0c10]">
+                    <span className="y2k-font-mono rounded bg-[var(--y2k-acid)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--y2k-ink-on-acid)]">
                       {angle}°
                     </span>
                   </div>
@@ -662,12 +780,12 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
                 <div className="min-w-0 space-y-2 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] p-3">
                   <div
                     style={{ background: liveHoloCss }}
-                    className="flex h-24 items-end justify-between rounded-lg border border-[#0b0c10] p-2.5 shadow-inner"
+                    className="flex h-24 items-end justify-between rounded-lg border border-[var(--y2k-obsidian)] p-2.5 shadow-inner"
                   >
-                    <span className="y2k-font-mono rounded bg-[#0b0c10] px-2 py-0.5 text-[10px] font-bold text-[#ccff00]">
+                    <span className="y2k-font-mono rounded bg-[var(--y2k-obsidian)] px-2 py-0.5 text-[10px] font-bold text-[var(--y2k-acid)]">
                       HOLO FOIL
                     </span>
-                    <span className="y2k-font-mono rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#0b0c10]">
+                    <span className="y2k-font-mono rounded bg-[var(--y2k-plate-card-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--y2k-ink-on-chrome)]">
                       {angle}°
                     </span>
                   </div>
@@ -803,11 +921,11 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
                   <div
                     key={pair.id}
                     style={{ background: pair.bg, color: pair.fg }}
-                    className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#0b0c10] p-3"
+                    className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-[var(--y2k-obsidian)] p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-extrabold">{isZh ? pair.zh : pair.en}</span>
-                      <span className="y2k-font-mono shrink-0 rounded bg-[#0b0c10] px-1.5 py-0.5 text-[10px] font-bold text-[#ccff00]">
+                      <span className="y2k-font-mono shrink-0 rounded bg-[var(--y2k-obsidian)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--y2k-acid)]">
                         {pair.ratio}
                       </span>
                     </div>
@@ -858,7 +976,7 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
           >
             <div className="space-y-4">
               {/* Shimmer Strip */}
-              <div className="relative overflow-hidden rounded-xl border border-[#0b0c10] bg-gradient-to-r from-[#1a1f2d] via-[#2e3746] to-[#12151e] p-4 text-white">
+              <div className="y2k-shimmer-stage relative overflow-hidden rounded-xl border border-[var(--y2k-obsidian)] p-4">
                 <span
                   key={shimmerRunId}
                   aria-hidden="true"
@@ -866,7 +984,7 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
                 />
                 <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="y2k-font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[#ccff00]">
+                    <div className="y2k-font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--y2k-acid)]">
                       METALLIC SPECULAR FLASH · 180MS
                     </div>
                     <div className="y2k-font-display mt-1 text-sm font-extrabold text-white">
@@ -920,6 +1038,74 @@ export default function Y2kChromePrimitivesDemo({ locale = "zh" }: { locale?: Y2
             </div>
           </Y2kChromeFrame>
         </div>
+
+        {/* SECTION 05: Boundary States Showcase (Loading, Disabled, Validation Error) */}
+        <Y2kChromeFrame
+          code="LAB // 05"
+          title={
+            isZh
+              ? "05 加载、禁用与表单错误边界态"
+              : "05 Loading, Disabled & Input Validation States"
+          }
+          material={material}
+        >
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="min-w-0 space-y-3 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-4 lg:col-span-6">
+              <div className="y2k-font-mono text-[11px] font-bold uppercase text-[var(--y2k-ink-muted)]">
+                {isZh ? "加载与禁用按钮态" : "LOADING & DISABLED CONTROLS"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Y2kButton
+                  size="sm"
+                  variant="acid"
+                  loading={demoLoading}
+                  onClick={() => {
+                    setDemoLoading(true);
+                    window.setTimeout(() => setDemoLoading(false), 1200);
+                  }}
+                >
+                  <span>
+                    {demoLoading
+                      ? isZh
+                        ? "光碟烧录中…"
+                        : "Mastering…"
+                      : isZh
+                        ? "触发加载态"
+                        : "Trigger Loading"}
+                  </span>
+                </Y2kButton>
+                <Y2kButton size="sm" variant="pink" loading>
+                  <span>{isZh ? "校验条码中" : "Verifying"}</span>
+                </Y2kButton>
+                <Y2kButton size="sm" variant="chrome" disabled>
+                  <span>{isZh ? "已锁定禁用" : "Disabled"}</span>
+                </Y2kButton>
+                <Y2kLoader
+                  size="sm"
+                  label={isZh ? "同步母带" : "SYNCING"}
+                  className="text-[var(--y2k-pink-ink)]"
+                />
+              </div>
+            </div>
+
+            <div className="min-w-0 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-4 lg:col-span-6">
+              <Y2kInput
+                label={isZh ? "厂牌发行目录号校验态 (Error State)" : "Catalog Serial Validation"}
+                value={demoCatalogCode}
+                onChange={(e) => setDemoCatalogCode(e.target.value)}
+                placeholder="CA-2000"
+                error={
+                  !/^CA-\d{4}$/.test(demoCatalogCode.trim())
+                    ? isZh
+                      ? "格式须为 CA- 加 4 位数字（例如 CA-2000）"
+                      : "Format must match CA-#### (e.g. CA-2000)"
+                    : null
+                }
+                helper={isZh ? "目录号格式有效：已匹配实体压制档" : "Valid pressing catalog serial"}
+              />
+            </div>
+          </div>
+        </Y2kChromeFrame>
       </div>
     </Y2kShell>
   );

@@ -3,6 +3,11 @@
   "slug": "neo-oriental",
   "kind": "movement",
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "东方宋式 / 侘寂",
     "en": "Neo-Oriental Zen"
@@ -123,12 +128,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "雅集与印装",
-        "en": "Salon & Print"
+        "zh": "器物订阅与排印",
+        "en": "Curation & Prefs"
       },
       "summary": {
-        "zh": "茶寮雅集定制名帖验印，以及纸张克重、墨色浓度与包装印制规格设置。",
-        "en": "Salon member pass with custom seal verification alongside paper, ink, and packaging spec controls."
+        "zh": "茶器与造物策展订阅、节气刊物投递设置，以及宣纸底纹与阅读排印偏好。",
+        "en": "Tea vessel & craft curation subscription, solar-term dispatch schedule, and reading typography preferences."
       }
     },
     {

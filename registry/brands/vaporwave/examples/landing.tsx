@@ -260,7 +260,7 @@ export default function VaporwaveLandingExample({
             </div>
           </VaporChromeCard>
 
-          {/* Right Column: Live Pure-CSS 3D Horizon Viewport + Telemetry Strip */}
+          {/* Right Column: Live 3D Horizon Viewport + Telemetry Strip */}
           <VaporChromeCard accent="cyan" className="flex min-w-0 flex-col justify-between p-4 sm:p-5 lg:col-span-6">
             <VaporHorizonBackdrop
               speed={activeStation.speed}
@@ -328,8 +328,8 @@ export default function VaporwaveLandingExample({
               code: "01",
               zhTitle: "3D 透视激光网格",
               enTitle: "3D Laser Grid",
-              zhDesc: "纯 CSS perspective 与 rotateX(60deg) 渲染的无限高速地平线，零 WebGL 负担。",
-              enDesc: "Pure CSS perspective horizon grid scrolling smoothly without heavy canvas overhead.",
+              zhDesc: "沿着 60° 无限延伸的品红激光公路极速巡航，重现 1987 午夜街机片头氛围。",
+              enDesc: "Infinite 60-degree magenta laser highway scrolling smoothly beneath twin wireframe peaks.",
             },
             {
               icon: Flame,
@@ -353,10 +353,10 @@ export default function VaporwaveLandingExample({
               icon: Sparkles,
               tone: "violet" as const,
               code: "04",
-              zhTitle: "Mallsoft 浅色双极模式",
-              enTitle: "Mallsoft Light Mode",
-              zhDesc: "浅色切换至薰衣草奶油 #faf2fb 与深李紫 #240842 排版，保持 16:1 清晰对比。",
-              enDesc: "Pastel lavender-cream daylight paired with deep plum ink for effortless AA+ reading.",
+              zhTitle: "Mallsoft 霓虹中庭",
+              enTitle: "Mallsoft Atrium Plaza",
+              zhDesc: "午后玻璃穹顶、柔和薰衣草大理石柱廊与漫反射混响萨克斯音色循环。",
+              enDesc: "Sunlit 1980s atrium skylines, pastel lavender marble corridors, and slow-reverb synth loops.",
             },
           ].map((item) => (
             <VaporChromeCard key={item.code} accent="none" className="min-w-0 p-4">

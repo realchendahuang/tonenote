@@ -1,19 +1,21 @@
 import * as React from "react";
 import {
+  BellRing,
   CheckCircle2,
+  Disc3,
   KeyRound,
   Lock,
-  RotateCcw,
+  Radio,
   ShieldCheck,
-  Sliders,
   Sparkles,
+  Truck,
   Zap,
 } from "lucide-react";
 import {
   Y2kBarcodeStrip,
   Y2kButton,
   Y2kChromeFrame,
-  Y2kMaterialToolbar,
+  Y2kInput,
   Y2kOrbitalSvg,
   Y2kPillBadge,
   Y2kShell,
@@ -22,145 +24,218 @@ import {
   type Y2kMaterial,
 } from "../primitives";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function Y2kChromeAuthSettingsExample({ locale = "zh" }: { locale?: Y2kLocale }) {
   const isZh = locale === "zh";
 
-  const [material, setMaterial] = React.useState<Y2kMaterial>("chrome");
-  const [handle, setHandle] = React.useState<string>("NOVA-2000");
-  const [tier, setTier] = React.useState<"chrome" | "holo" | "acid">("chrome");
-  const [accessKey, setAccessKey] = React.useState<string>("Y2K-043-VIP");
+  // Label Member Account Sign-In State
+  const [email, setEmail] = React.useState<string>("nova2000@chromeaudio.jp");
+  const [password, setPassword] = React.useState<string>("CA-VINYL-2000");
+  const [tier, setTier] = React.useState<Y2kMaterial>("chrome");
+  const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [passwordError, setPasswordError] = React.useState<string | null>(null);
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState<boolean>(false);
   const [verified, setVerified] = React.useState<boolean>(false);
 
-  // Foil Calibration Settings
-  const [foilAngle, setFoilAngle] = React.useState<number>(135);
-  const [specularContrast, setSpecularContrast] = React.useState<number>(85);
-  const [shimmerLock, setShimmerLock] = React.useState<boolean>(false);
-  const [acidHighContrast, setAcidHighContrast] = React.useState<boolean>(true);
-  const [shimmerTick, setShimmerTick] = React.useState<number>(0);
+  // Drop Delivery & Audio Archive Preferences
+  const [hubCity, setHubCity] = React.useState<"tokyo" | "london" | "shanghai">("tokyo");
+  const [quarterlyCap, setQuarterlyCap] = React.useState<number>(3);
+  const [dropAlerts, setDropAlerts] = React.useState<boolean>(true);
+  const [losslessVault, setLosslessVault] = React.useState<boolean>(true);
+  const [holoSleeve, setHoloSleeve] = React.useState<boolean>(true);
+  const [calmStage, setCalmStage] = React.useState<boolean>(false);
+  const [savedNotice, setSavedNotice] = React.useState<boolean>(false);
 
-  const sanitizedSerial = (handle.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "") || "GUEST-00").slice(
-    0,
-    12
-  );
+  const memberPrefix = (
+    email
+      .trim()
+      .split("@")[0]
+      ?.toUpperCase()
+      .replace(/[^A-Z0-9-]/g, "") || "MEMBER-00"
+  ).slice(0, 12);
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    setVerified(true);
-    setShimmerTick((t) => t + 1);
+    if (submitting) return;
+
+    const cleanEmail = email.trim();
+    const cleanPass = password.trim();
+    let hasErr = false;
+
+    if (!EMAIL_RE.test(cleanEmail)) {
+      setEmailError(
+        isZh
+          ? "请输入有效的厂牌会员邮箱（例如 nova2000@chromeaudio.jp）。"
+          : "Enter a valid member email (e.g. nova2000@chromeaudio.jp)."
+      );
+      hasErr = true;
+    } else {
+      setEmailError(null);
+    }
+
+    if (cleanPass.length < 6) {
+      setPasswordError(
+        isZh
+          ? "账户密码至少需要 6 位字符才能解锁限量抽签权限。"
+          : "Password must be at least 6 characters to unlock drop access."
+      );
+      hasErr = true;
+    } else {
+      setPasswordError(null);
+    }
+
+    if (hasErr) {
+      setVerified(false);
+      setFormError(
+        isZh
+          ? "会员核验未通过：请修正上方标红字段后重试。"
+          : "Sign-in rejected — fix the highlighted fields above and retry."
+      );
+      return;
+    }
+
+    setFormError(null);
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setVerified(true);
+    }, 420);
   };
 
-  const calibratedPreviewBg =
-    material === "holo"
-      ? `linear-gradient(${foilAngle}deg, #e9d5ff 0%, #bae6fd 26%, #a5f3fc 48%, #d9f99d 74%, #fbcfe8 100%)`
-      : `linear-gradient(${foilAngle}deg, #ffffff 0%, #b4c0d0 ${Math.round(
-          24 + (100 - specularContrast) * 0.1
-        )}%, #2e3746 52%, #e2e8f0 78%, #ffffff 100%)`;
-
   const TIERS = [
-    { id: "chrome" as const, zh: "铬金 VIP", en: "Chrome VIP" },
-    { id: "holo" as const, zh: "全息媒体", en: "Holo Press" },
-    { id: "acid" as const, zh: "酸性创始", en: "Acid Founder" },
+    { id: "chrome" as const, zh: "银碟标准会员", en: "Silver Collector" },
+    { id: "holo" as const, zh: "全息黑胶订阅", en: "Holo Vinyl Club" },
+    { id: "acid" as const, zh: "创始限量档案", en: "Founder Archive" },
+  ];
+
+  const HUBS = [
+    { id: "tokyo" as const, zh: "东京涩谷仓", en: "Tokyo Hub" },
+    { id: "london" as const, zh: "伦敦东区仓", en: "London Hub" },
+    { id: "shanghai" as const, zh: "上海静安仓", en: "Shanghai Hub" },
   ];
 
   return (
     <Y2kShell className="min-h-[680px]">
       <div className="mx-auto max-w-[1220px] space-y-5 px-3 py-4 sm:px-6 sm:py-6">
-        <Y2kMaterialToolbar
-          material={material}
-          onMaterialChange={setMaterial}
-          locale={locale}
-          title={
-            isZh
-              ? "CYBER-PASS // VIP 通行证核验与全息箔校准"
-              : "CYBER-PASS // VIP BARCODE AUTH & FOIL CALIBRATION"
-          }
-        />
+        {/* Immersive Label Account Masthead */}
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] px-4 py-3 shadow-[var(--y2k-shadow-chrome)]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Y2kOrbitalSvg size={30} />
+            <div className="min-w-0">
+              <div className="y2k-font-display truncate text-xs font-extrabold tracking-[0.04em] uppercase text-[var(--y2k-ink)] sm:text-sm">
+                {isZh
+                  ? "CHROME AUDIO // 厂牌会员与发售订阅中心"
+                  : "CHROME AUDIO // LABEL MEMBER & DROP ACCOUNT"}
+              </div>
+              <div className="y2k-font-mono truncate text-[10px] font-semibold uppercase text-[var(--y2k-ink-muted)]">
+                {isZh
+                  ? "限量压制黑胶 · 编号条码会籍 · 全球直邮偏好"
+                  : "NUMBERED VINYL PRESSINGS · MEMBER BARCODE · DISPATCH HUB"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Y2kPillBadge variant={verified ? "acid" : "outline"}>
+              <ShieldCheck size={11} />
+              <span>
+                {verified
+                  ? isZh
+                    ? "会籍已登录"
+                    : "SIGNED IN"
+                  : isZh
+                    ? "待身份验证"
+                    : "SIGN IN REQUIRED"}
+              </span>
+            </Y2kPillBadge>
+          </div>
+        </header>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left: VIP Cyber-Pass Barcode Auth (5 cols) */}
+          {/* Left: Label Member Account Sign-In & Serialized Card (5 cols) */}
           <Y2kChromeFrame
-            code="AUTH // VIP"
-            title={isZh ? "VIP 千禧条形码通行证核验" : "VIP Cyber-Pass Barcode Auth"}
+            code="ACCT // MEM"
+            title={isZh ? "厂牌会员账户登录与会籍卡" : "Label Member Sign-In & Card"}
             material={tier}
             className="min-w-0 lg:col-span-5"
           >
             <div className="space-y-4">
-              {/* Live Cyber-Pass Card */}
+              {/* Live Serialized Member Pressing Card */}
               <div
                 className={[
-                  "rounded-xl border border-[#0b0c10] p-4 shadow-md",
+                  "rounded-xl border border-[var(--y2k-obsidian)] p-4 shadow-md",
                   tier === "holo"
-                    ? "y2k-surface-holo text-[#0b0c10]"
+                    ? "y2k-surface-holo text-[var(--y2k-ink-on-chrome)]"
                     : tier === "acid"
-                      ? "bg-[#ccff00] text-[#0b0c10]"
-                      : "y2k-surface-chrome text-[#0b0c10]",
+                      ? "bg-[var(--y2k-acid)] text-[var(--y2k-ink-on-acid)]"
+                      : "y2k-surface-chrome text-[var(--y2k-ink-on-chrome)]",
                 ].join(" ")}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="y2k-font-mono rounded bg-[#0b0c10] px-2 py-0.5 text-[10px] font-bold text-[#ccff00]">
-                    PASS // {tier.toUpperCase()}
+                  <span className="y2k-font-mono rounded bg-[var(--y2k-obsidian)] px-2 py-0.5 text-[10px] font-bold text-[var(--y2k-acid)]">
+                    CLUB // {tier.toUpperCase()}
                   </span>
                   <Y2kOrbitalSvg size={28} />
                 </div>
 
-                <div className="mt-3 rounded-lg border border-[#0b0c10] bg-white/95 p-3 text-[#0b0c10]">
+                <div className="mt-3 rounded-lg border border-[var(--y2k-obsidian)] bg-[var(--y2k-plate-card-bg)] p-3 text-[var(--y2k-ink-on-chrome)]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="y2k-font-display truncate text-sm font-extrabold">
-                      {sanitizedSerial}
+                      {memberPrefix}
                     </span>
-                    <span className="y2k-font-mono shrink-0 text-[10px] font-bold text-[#c8156e]">
-                      {verified ? (isZh ? "已核验" : "VERIFIED") : isZh ? "待扫描" : "PENDING"}
+                    <span className="y2k-font-mono shrink-0 text-[10px] font-bold text-[var(--y2k-pink-deep)]">
+                      {verified
+                        ? isZh
+                          ? "会籍已激活"
+                          : "ACTIVE"
+                        : isZh
+                          ? "待验证"
+                          : "UNVERIFIED"}
                     </span>
                   </div>
                   <div className="mt-2.5 flex justify-center">
-                    <Y2kBarcodeStrip code={`VIP-${sanitizedSerial}`} compact />
+                    <Y2kBarcodeStrip code={`CA-MEM-${memberPrefix}`} compact />
                   </div>
                 </div>
               </div>
 
-              {/* Auth Form */}
-              <form onSubmit={handleVerify} className="space-y-3">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="y2k-handle"
-                    className="block text-xs font-bold text-[var(--y2k-ink)]"
-                  >
-                    {isZh ? "会员代号 (Cyber Handle)" : "Cyber Handle"}
-                  </label>
-                  <input
-                    id="y2k-handle"
-                    type="text"
-                    value={handle}
-                    onChange={(e) => {
-                      setHandle(e.target.value);
-                      setVerified(false);
-                    }}
-                    className="y2k-font-mono w-full rounded-lg border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface-elevated)] px-3 py-2 text-xs font-bold text-[var(--y2k-ink)] focus:outline-2 focus:outline-[var(--y2k-acid)]"
-                  />
-                </div>
+              {/* Member Auth Form with Real Validation */}
+              <form onSubmit={handleSignIn} noValidate className="space-y-3">
+                <Y2kInput
+                  id="y2k-member-email"
+                  type="email"
+                  label={isZh ? "会员注册邮箱" : "Member Email"}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setVerified(false);
+                    if (emailError) setEmailError(null);
+                    if (formError) setFormError(null);
+                  }}
+                  placeholder="nova2000@chromeaudio.jp"
+                  error={emailError}
+                />
 
-                <div className="space-y-1">
-                  <label
-                    htmlFor="y2k-key"
-                    className="block text-xs font-bold text-[var(--y2k-ink)]"
-                  >
-                    {isZh ? "条码访问密钥 (Pass Key)" : "Barcode Pass Key"}
-                  </label>
-                  <input
-                    id="y2k-key"
-                    type="password"
-                    value={accessKey}
-                    onChange={(e) => {
-                      setAccessKey(e.target.value);
-                      setVerified(false);
-                    }}
-                    className="y2k-font-mono w-full rounded-lg border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface-elevated)] px-3 py-2 text-xs font-bold text-[var(--y2k-ink)] focus:outline-2 focus:outline-[var(--y2k-acid)]"
-                  />
-                </div>
+                <Y2kInput
+                  id="y2k-member-pass"
+                  type="password"
+                  label={isZh ? "账户登录密码" : "Account Password"}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setVerified(false);
+                    if (passwordError) setPasswordError(null);
+                    if (formError) setFormError(null);
+                  }}
+                  placeholder="••••••••"
+                  error={passwordError}
+                />
 
                 <div className="space-y-1.5">
                   <span className="block text-xs font-bold text-[var(--y2k-ink)]">
-                    {isZh ? "通行证材质等级" : "Pass Tier Finish"}
+                    {isZh ? "订阅会籍等级" : "Membership Plan"}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {TIERS.map((t) => (
@@ -170,7 +245,7 @@ export default function Y2kChromeAuthSettingsExample({ locale = "zh" }: { locale
                         variant={tier === t.id ? t.id : "ghost"}
                         onClick={() => {
                           setTier(t.id);
-                          setMaterial(t.id);
+                          setSavedNotice(false);
                         }}
                       >
                         <KeyRound size={12} />
@@ -180,169 +255,260 @@ export default function Y2kChromeAuthSettingsExample({ locale = "zh" }: { locale
                   </div>
                 </div>
 
-                <Y2kButton type="submit" size="lg" variant="acid" className="w-full">
-                  {verified ? <CheckCircle2 size={15} /> : <Lock size={15} />}
+                {formError ? (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-[var(--y2k-err)] bg-[var(--y2k-err-bg)] px-3 py-2 text-xs font-bold text-[var(--y2k-err)]"
+                  >
+                    {formError}
+                  </div>
+                ) : null}
+
+                {verified ? (
+                  <div
+                    role="status"
+                    className="flex items-center gap-2 rounded-lg border border-[var(--y2k-ok)] bg-[var(--y2k-ok-bg)] px-3 py-2 text-xs font-bold text-[var(--y2k-ok)]"
+                  >
+                    <CheckCircle2 size={14} className="shrink-0" />
+                    <span>
+                      {isZh
+                        ? `欢迎回来 ${email.trim()} · 2000 限量抽签与无损下载已解锁。`
+                        : `Signed in as ${email.trim()} — drop raffle & lossless vault unlocked.`}
+                    </span>
+                  </div>
+                ) : null}
+
+                <Y2kButton
+                  type="submit"
+                  size="lg"
+                  variant="acid"
+                  loading={submitting}
+                  className="w-full"
+                >
+                  {!submitting ? (
+                    verified ? (
+                      <CheckCircle2 size={15} />
+                    ) : (
+                      <Lock size={15} />
+                    )
+                  ) : null}
                   <span>
-                    {verified
+                    {submitting
                       ? isZh
-                        ? "VIP 通行证已通过条码核验"
-                        : "VIP Pass Verified"
-                      : isZh
-                        ? "扫描并签发 VIP 通行证"
-                        : "Authenticate Cyber-Pass"}
+                        ? "正在验证厂牌会籍…"
+                        : "Verifying Membership…"
+                      : verified
+                        ? isZh
+                          ? "会籍已验证 · 重新核对"
+                          : "Verified · Re-Check Account"
+                        : isZh
+                          ? "登录并激活厂牌会籍"
+                          : "Sign In & Activate Pass"}
                   </span>
                 </Y2kButton>
               </form>
             </div>
           </Y2kChromeFrame>
 
-          {/* Right: Foil Calibration & Accessibility Settings (7 cols) */}
+          {/* Right: Vinyl Pressing & Delivery Subscription Preferences (7 cols) */}
           <Y2kChromeFrame
-            code="CAL // FOIL"
-            title={isZh ? "金属折光与全息箔校准控制台" : "Foil Calibration & Specular Settings"}
-            material={material}
+            code="PREF // DROP"
+            title={isZh ? "实体发售直邮与听音订阅偏好" : "Vinyl Dispatch & Drop Preferences"}
+            material="chrome"
             headerRight={
               <Y2kButton
                 size="sm"
                 variant="pink"
-                onClick={() => setShimmerTick((t) => t + 1)}
+                onClick={() => setSavedNotice(true)}
               >
-                <RotateCcw size={12} />
-                <span>{isZh ? "测试扫光" : "Test Shimmer"}</span>
+                <Sparkles size={12} />
+                <span>{savedNotice ? (isZh ? "偏好已保存" : "Saved") : isZh ? "保存偏好" : "Save Prefs"}</span>
               </Y2kButton>
             }
             className="min-w-0 lg:col-span-7"
           >
             <div className="space-y-4">
-              {/* Live Calibrated Foil Preview Banner */}
-              <div
-                style={{ background: calibratedPreviewBg }}
-                className="relative overflow-hidden rounded-xl border border-[#0b0c10] p-4 text-[#0b0c10]"
-              >
-                {!shimmerLock ? (
-                  <span
-                    key={shimmerTick}
-                    aria-hidden="true"
-                    className="y2k-shimmer-sweep pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-white/85 to-transparent"
-                  />
-                ) : null}
-                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#0b0c10] bg-white/92 p-3">
+              {/* Active Dispatch Summary Plaque */}
+              <div className="y2k-surface-chrome rounded-xl border border-[var(--y2k-obsidian)] p-4 text-[var(--y2k-ink-on-chrome)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--y2k-obsidian)] bg-[var(--y2k-plate-card-bg)] p-3">
                   <div className="min-w-0">
-                    <div className="y2k-font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[#c8156e]">
-                      LIVE SPECULAR CALIBRATION · {foilAngle}°
-                    </div>
-                    <div className="y2k-font-display mt-0.5 text-sm font-extrabold text-[#0b0c10]">
+                    <div className="y2k-font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--y2k-pink-deep)]">
                       {isZh
-                        ? `当前折光反差 ${specularContrast}% · ${shimmerLock ? "动效已锁定" : "180ms 扫光激活"}`
-                        : `Specular Contrast ${specularContrast}% · ${shimmerLock ? "Shimmer Locked" : "180ms Shimmer Active"}`}
+                        ? `直邮仓储：${HUBS.find((h) => h.id === hubCity)?.zh} · 每季 ${quarterlyCap} 张`
+                        : `DISPATCH HUB: ${HUBS.find((h) => h.id === hubCity)?.en.toUpperCase()} · ${quarterlyCap}/QTR`}
+                    </div>
+                    <div className="y2k-font-display mt-0.5 text-sm font-extrabold text-[var(--y2k-ink-on-chrome)]">
+                      {isZh
+                        ? `防伪全息封套${holoSleeve ? "已选" : "关闭"} · 发售提醒${dropAlerts ? "开启" : "静音"}`
+                        : `Holo Pressing Sleeve ${holoSleeve ? "Included" : "Off"} · Drop Alerts ${dropAlerts ? "On" : "Muted"}`}
                     </div>
                   </div>
-                  <Y2kStarburstSvg size={28} variant={acidHighContrast ? "acid" : "chrome"} />
+                  <Y2kStarburstSvg size={28} variant={holoSleeve ? "acid" : "chrome"} />
                 </div>
               </div>
 
-              {/* Calibration Sliders */}
+              {/* Dispatch Hub & Quarterly Pressing Quota */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="min-w-0 space-y-1.5 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5 text-xs">
+                <div className="min-w-0 space-y-2 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5 text-xs">
+                  <div className="inline-flex items-center gap-1.5 font-bold text-[var(--y2k-ink)]">
+                    <Truck size={13} />
+                    <span>{isZh ? "优先发货仓储节点" : "Preferred Dispatch Hub"}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {HUBS.map((h) => (
+                      <Y2kButton
+                        key={h.id}
+                        size="sm"
+                        variant={hubCity === h.id ? "chrome" : "ghost"}
+                        onClick={() => {
+                          setHubCity(h.id);
+                          setSavedNotice(false);
+                        }}
+                      >
+                        <span>{isZh ? h.zh : h.en}</span>
+                      </Y2kButton>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-2 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <label
-                      htmlFor="y2k-foil-angle"
+                      htmlFor="y2k-quarterly-cap"
                       className="inline-flex items-center gap-1.5 font-bold text-[var(--y2k-ink)]"
                     >
-                      <Sliders size={13} />
-                      <span>{isZh ? "全息箔入射角" : "Foil Angle"}</span>
+                      <Disc3 size={13} />
+                      <span>{isZh ? "每季自动留货上限" : "Quarterly Hold Quota"}</span>
                     </label>
                     <span className="y2k-font-mono font-bold text-[var(--y2k-acid-ink)]">
-                      {foilAngle}°
+                      {quarterlyCap} {isZh ? "张" : "LPs"}
                     </span>
                   </div>
                   <input
-                    id="y2k-foil-angle"
+                    id="y2k-quarterly-cap"
                     type="range"
-                    min={0}
-                    max={360}
-                    value={foilAngle}
-                    onChange={(e) => setFoilAngle(Number(e.target.value))}
-                    style={{ accentColor: "#c8156e" }}
+                    min={1}
+                    max={6}
+                    value={quarterlyCap}
+                    onChange={(e) => {
+                      setQuarterlyCap(Number(e.target.value));
+                      setSavedNotice(false);
+                    }}
+                    style={{ accentColor: "var(--y2k-pink-deep)" }}
                     className="w-full cursor-pointer"
                   />
-                </div>
-
-                <div className="min-w-0 space-y-1.5 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="y2k-foil-contrast"
-                      className="inline-flex items-center gap-1.5 font-bold text-[var(--y2k-ink)]"
-                    >
-                      <Sparkles size={13} />
-                      <span>{isZh ? "银铬反差深度" : "Chrome Depth"}</span>
-                    </label>
-                    <span className="y2k-font-mono font-bold text-[var(--y2k-pink-ink)]">
-                      {specularContrast}%
-                    </span>
+                  <div className="y2k-font-mono text-[10px] text-[var(--y2k-ink-muted)]">
+                    {isZh
+                      ? "按每季限量压制批次自动为会籍预留首版编号"
+                      : "Reserves numbered first-pressing stock each quarter"}
                   </div>
-                  <input
-                    id="y2k-foil-contrast"
-                    type="range"
-                    min={40}
-                    max={100}
-                    value={specularContrast}
-                    onChange={(e) => setSpecularContrast(Number(e.target.value))}
-                    style={{ accentColor: "#c8156e" }}
-                    className="w-full cursor-pointer"
-                  />
                 </div>
               </div>
 
-              {/* Accessibility Toggle Rows */}
+              {/* Subscription & Playback Toggle Rows */}
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5">
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-extrabold text-[var(--y2k-ink)]">
-                      {isZh ? "酸性黑字高对比锁 (WCAG AAA 17.4:1)" : "Acid Black-Ink Lock (WCAG AAA 17.4:1)"}
+                      {isZh ? "新批次开售前 15 分钟抢先提醒" : "15-Minute Early Drop Reminder"}
                     </div>
                     <p className="mt-0.5 text-[11px] text-[var(--y2k-ink-secondary)]">
                       {isZh
-                        ? "强制所有 #ccff00 酸性荧光元素绑定 #0b0c10 黑曜石字色与外描边。"
-                        : "Enforces #0b0c10 obsidian ink and sharp dark borders on every #ccff00 element."}
+                        ? "在限量 MiniDisc 与 180g 黑胶抽签窗口开启前向注册邮箱推送专属通道。"
+                        : "Emails a direct priority raffle link 15 minutes before numbered drops open."}
                     </p>
                   </div>
                   <Y2kButton
                     size="sm"
-                    variant={acidHighContrast ? "acid" : "ghost"}
-                    onClick={() => setAcidHighContrast((v) => !v)}
+                    variant={dropAlerts ? "acid" : "ghost"}
+                    onClick={() => {
+                      setDropAlerts((v) => !v);
+                      setSavedNotice(false);
+                    }}
                   >
-                    <ShieldCheck size={13} />
-                    <span>{acidHighContrast ? (isZh ? "已锁定" : "LOCKED") : isZh ? "开启" : "OFF"}</span>
+                    <BellRing size={13} />
+                    <span>{dropAlerts ? (isZh ? "已开启" : "ON") : isZh ? "已静音" : "MUTED"}</span>
                   </Y2kButton>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5">
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-extrabold text-[var(--y2k-ink)]">
-                      {isZh ? "静态金属保护（关闭 180ms 扫光）" : "Static Metal Mode (Pause 180ms Shimmer)"}
+                      {isZh ? "随单附赠 24-bit WAV 无损母带直链" : "Auto-Unlock 24-Bit WAV Masters"}
                     </div>
                     <p className="mt-0.5 text-[11px] text-[var(--y2k-ink-secondary)]">
                       {isZh
-                        ? "对动效敏感用户关闭扫光动画，保留完整的液态银铬与全息箔静态层次。"
-                        : "Disables metallic sweep flashes while preserving full static chrome & holo foil depth."}
+                        ? "实体黑胶发货同时，自动把无损分轨与 DJ 扩展混音同步到会员曲库。"
+                        : "Syncs lossless digital stems and club extended mixes as soon as vinyl ships."}
                     </p>
                   </div>
                   <Y2kButton
                     size="sm"
-                    variant={shimmerLock ? "pink" : "chrome"}
-                    onClick={() => setShimmerLock((v) => !v)}
+                    variant={losslessVault ? "chrome" : "ghost"}
+                    onClick={() => {
+                      setLosslessVault((v) => !v);
+                      setSavedNotice(false);
+                    }}
                   >
-                    <Zap size={13} />
-                    <span>{shimmerLock ? (isZh ? "已静音动效" : "STATIC") : isZh ? "180ms 开启" : "ACTIVE"}</span>
+                    <Radio size={13} />
+                    <span>{losslessVault ? (isZh ? "自动同步" : "SYNCED") : isZh ? "仅实体" : "PHYSICAL"}</span>
                   </Y2kButton>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border)] bg-[var(--y2k-surface)] p-3.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-extrabold text-[var(--y2k-ink)]">
+                      {isZh ? "全息激光防伪外封 + 柔和视觉保护" : "Holo Collector Sleeve & Calm Motion"}
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[var(--y2k-ink-secondary)]">
+                      {isZh
+                        ? "出库加装防静电内袋与全息封印；勾选静谧模式可暂停现场频闪与滚条动画。"
+                        : "Adds anti-static inner sleeves and lets you pause continuous ticker & disc animation."}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Y2kButton
+                      size="sm"
+                      variant={holoSleeve ? "holo" : "ghost"}
+                      onClick={() => {
+                        setHoloSleeve((v) => !v);
+                        setSavedNotice(false);
+                      }}
+                    >
+                      <ShieldCheck size={13} />
+                      <span>{holoSleeve ? (isZh ? "全息封印" : "HOLO SEAL") : isZh ? "标准封套" : "STANDARD"}</span>
+                    </Y2kButton>
+                    <Y2kButton
+                      size="sm"
+                      variant={calmStage ? "pink" : "ghost"}
+                      onClick={() => {
+                        setCalmStage((v) => !v);
+                        setSavedNotice(false);
+                      }}
+                    >
+                      <Zap size={13} />
+                      <span>{calmStage ? (isZh ? "静谧浏览" : "CALM ON") : isZh ? "标准动效" : "MOTION ON"}</span>
+                    </Y2kButton>
+                  </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Y2kPillBadge variant="outline">ANGLE: {foilAngle}°</Y2kPillBadge>
-                <Y2kPillBadge variant="outline">CONTRAST: {specularContrast}%</Y2kPillBadge>
-                <Y2kPillBadge variant="acid">AA+ VERIFIED</Y2kPillBadge>
+                <Y2kPillBadge variant="outline">
+                  HUB: {hubCity.toUpperCase()}
+                </Y2kPillBadge>
+                <Y2kPillBadge variant="outline">
+                  QUOTA: {quarterlyCap}/QTR
+                </Y2kPillBadge>
+                <Y2kPillBadge variant={savedNotice ? "acid" : "chrome"}>
+                  {savedNotice
+                    ? isZh
+                      ? "订阅配置已同步"
+                      : "PREFS SYNCED"
+                    : isZh
+                      ? "实时生效"
+                      : "READY"}
+                </Y2kPillBadge>
               </div>
             </div>
           </Y2kChromeFrame>

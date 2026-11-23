@@ -38,7 +38,7 @@ const COPY = {
     eyebrow: "少，但更好 · 功能主义硬件界面",
     headline: "精密如实体的桌面信号仪器。",
     subhead:
-      "拒绝装饰性渐变与浮夸微交互。用喷砂阳极铝机壳、2px 实体斜切键帽、离散刻度旋钮与内嵌深色 LCD，让每一次参数调节都清晰可触。",
+      "拒绝多余装饰与空洞特效。用喷砂阳极铝机壳、2.0mm 行程斜切键帽、离散刻度旋钮与内嵌深色 LCD，让每一次参数调节都清晰可触。",
     primaryCta: "启动音频引擎",
     stopCta: "停止输出",
     secondaryCta: "查看技术规格",
@@ -61,13 +61,13 @@ const COPY = {
       {
         code: "01 / CHASSIS",
         title: "喷砂暖铝与枪灰机壳",
-        body: "浅色模式还原经典德系喷砂铝外壳 (#e9e7e2)，暗色模式切换为阳极氧化哑光枪灰 (#18191b) 与 1px 机加工倒角接缝。",
+        body: "整块 6061-T6 铝合金经微珠喷砂与阳极氧化工艺成型，提供经典暖银铝与哑光枪灰双色机壳，搭配精密机加工倒角接缝。",
         specimen: "speaker-grille" as const,
       },
       {
         code: "02 / ACTUATION",
-        title: "2px 实体键程与棘轮刻度",
-        body: "三维斜切键帽按压即刻下陷 2px，旋钮按离散机械棘轮步进，全部采用 140ms 零回弹阻尼曲线。",
+        title: "2.0mm 机械键程与棘轮刻度",
+        body: "三维斜切键帽按压即刻触发 2.0mm 机械行程，旋钮按 24 档离散棘轮步进，每次拨动干脆落位、零松垮虚位。",
         specimen: "rotary-encoder" as const,
       },
       {
@@ -80,8 +80,8 @@ const COPY = {
     specSummary: [
       { k: "CHASSIS", v: "CNC 6061 阳极氧化铝" },
       { k: "KEY TRAVEL", v: "2.0 mm 机械微动开关" },
-      { k: "DISPLAY", v: "内嵌高对比单色矩阵 LCD" },
-      { k: "COLOR RULE", v: "#FF4F00 / #2E8B57 / #D99B00" },
+      { k: "DISPLAY", v: "内嵌高反差单色矩阵 LCD" },
+      { k: "INDICATOR LED", v: "信号橙 · 橄榄绿 · 警示赭" },
     ],
   },
   en: {
@@ -95,7 +95,7 @@ const COPY = {
     eyebrow: "LESS, BUT BETTER · FUNCTIONALIST HARDWARE UI",
     headline: "Software machined like a precision instrument.",
     subhead:
-      "Zero decorative gradients or weightless bounce. Bead-blasted anodized aluminum, 2px-travel beveled keycaps, discrete knurled encoders, and recessed dark LCD glass bring physical clarity to every parameter.",
+      "Zero decorative excess. Bead-blasted anodized aluminum, 2.0mm-travel beveled keycaps, discrete knurled encoders, and recessed dark LCD glass bring physical clarity to every parameter.",
     primaryCta: "ENGAGE ENGINE",
     stopCta: "HALT ENGINE",
     secondaryCta: "SPEC SHEET",
@@ -118,13 +118,13 @@ const COPY = {
       {
         code: "01 / CHASSIS",
         title: "Anodized Aluminum & Gunmetal",
-        body: "Light Mode renders warm bead-blasted aluminum (#e9e7e2); Dark Mode shifts to matte gunmetal (#18191b) framed by crisp 1px machined chamfer seams.",
+        body: "CNC-milled 6061-T6 aluminum finished in bead-blasted silver or matte gunmetal anodizing, framed by tight machined chamfer seams.",
         specimen: "speaker-grille" as const,
       },
       {
         code: "02 / ACTUATION",
-        title: "2px Keycap Travel & Detents",
-        body: "Beveled keycaps visibly depress 2px on press while knurled encoders click cleanly between detents on a zero-overshoot 140ms damping curve.",
+        title: "2.0mm Keycap Travel & Detents",
+        body: "Beveled keycaps actuate across a crisp 2.0mm mechanical throw while knurled encoders click cleanly between 24 positive detents with zero play.",
         specimen: "rotary-encoder" as const,
       },
       {
@@ -137,8 +137,8 @@ const COPY = {
     specSummary: [
       { k: "CHASSIS", v: "CNC 6061 Anodized Aluminum" },
       { k: "KEY TRAVEL", v: "2.0 mm Tactile Micro-Switch" },
-      { k: "DISPLAY", v: "Recessed High-Contrast Matrix LCD" },
-      { k: "COLOR RULE", v: "#FF4F00 / #2E8B57 / #D99B00" },
+      { k: "DISPLAY", v: "Recessed Matrix LCD Glass" },
+      { k: "INDICATOR LED", v: "SIGNAL ORANGE · OLIVE · OCHRE" },
     ],
   },
 };

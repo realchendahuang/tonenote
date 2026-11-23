@@ -343,28 +343,28 @@ export default function HandDrawnLanding({
               title={isZh ? "零压迫感的共创氛围" : "Zero-Pressure Co-Creation"}
             >
               {isZh
-                ? "微颤的 2px 手绘边界天然消除完美主义焦虑，让产品经理、工程师与设计师愿意在同一块白板上涂画。"
-                : "Wobbly 2px borders dissolve perfection anxiety so designers, engineers, and writers sketch side by side."}
+                ? "自然随性的手绘边框天然消除完美主义焦虑，让产品经理、工程师与设计师愿意在同一块白板上自由涂画。"
+                : "Loose hand-sketched frames dissolve perfection anxiety so designers, engineers, and writers map ideas side by side."}
             </SketchStickyNote>
 
             <SketchStickyNote
               color="coral"
               tilt="1.5deg"
-              title={isZh ? "浅色手账 × 深色黑板" : "Cream Paper × Dark Chalkboard"}
+              title={isZh ? "日间手账 × 夜间黑板" : "Daylight Paper × Evening Chalkboard"}
             >
               {isZh
-                ? "日光下是温润的 #fcfaf2 点阵奶油纸，夜读时一键切换 #1c1e24 石板黑板与柔和粉笔荧光色。"
-                : "Warm #fcfaf2 dot-grid paper by day, switching effortlessly to #1c1e24 slate chalkboard and soft chalk ink at night."}
+                ? "白天像摊开温润的点阵奶油手账纸，夜晚切作沉静石板黑板配柔和粉笔荧光色，久写依旧舒适。"
+                : "Warm dot-grid cream paper by day, switching effortlessly to calm slate chalkboard and soft chalk ink at night."}
             </SketchStickyNote>
 
             <SketchStickyNote
               color="sky"
               tilt="-1deg"
-              title={isZh ? "纯代码轻量化手绘工艺" : "Pure CSS & Clean-Room SVG"}
+              title={isZh ? "即开即画的轻快画板" : "Feather-Light Instant Canvas"}
             >
               {isZh
-                ? "无须沉重位图纹理，用双轴不规则圆角、CSS 点阵渐变与轻量 SVG 箭头即可实现丝滑响应。"
-                : "No bloated raster textures—pure dual-axis border radii, CSS paper grids, and crisp vector arrows stay feather-light."}
+                ? "打开纸页即可落笔勾勒流程图、贴上和纸胶带便签，轻巧顺滑零等待，让灵感趁热落纸。"
+                : "Open a fresh sheet to sketch flows and pin taped notes immediately—zero heavy downloads, zero friction."}
             </SketchStickyNote>
           </div>
         </section>

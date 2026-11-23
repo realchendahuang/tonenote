@@ -48,14 +48,14 @@ export function LuxuryDoubleRule({
   const thinColor =
     variant === "gold" ? "var(--lux-rule)" : variant === "inverted" ? "var(--lux-gold)" : "var(--lux-rule)";
 
+  if (variant === "classic") {
+    return <div className={`lux-double-rule-top lux-rule-draw w-full ${className}`} aria-hidden="true" />;
+  }
+
   return (
     <div className={`w-full ${className}`} aria-hidden="true">
       {variant === "inverted" ? (
-        <>
-          <div style={{ height: "1px", backgroundColor: thinColor }} className="w-full" />
-          <div className="h-[3px]" />
-          <div style={{ height: "3px", backgroundColor: heavyColor }} className="w-full" />
-        </>
+        <div className="lux-double-rule-bottom w-full" />
       ) : (
         <>
           <div style={{ height: "3px", backgroundColor: heavyColor }} className="w-full" />
@@ -250,11 +250,14 @@ export function LuxuryEditorialPlate({
 export interface LuxuryButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "obsidian" | "bordeaux" | "outline" | "hairline";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function LuxuryButton({
   variant = "obsidian",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -278,6 +281,8 @@ export function LuxuryButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         borderRadius: variant === "hairline" ? "0px" : "var(--lux-radius-razor)",
         boxShadow: "none",
@@ -285,15 +290,123 @@ export function LuxuryButton({
       className={[
         "lux-velvet-transition inline-flex cursor-pointer select-none items-center justify-center font-medium uppercase whitespace-nowrap",
         variantClass[variant],
-        "focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-gold)]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-gold)]",
         "disabled:cursor-not-allowed disabled:opacity-45",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-1">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current opacity-55" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Hairline Editorial Field with Bordeaux validation alert & accessible error binding.
+ */
+export interface LuxuryFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helper?: string;
+  error?: string;
+}
+
+export function LuxuryField({
+  label,
+  helper,
+  error,
+  className = "",
+  id,
+  ...props
+}: LuxuryFieldProps) {
+  const autoId = React.useId();
+  const fieldId = id ?? autoId;
+  const feedbackId = `${fieldId}-feedback`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className="min-w-0 w-full space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={fieldId}
+          className="lux-smallcaps block text-[10px] text-[var(--lux-ink-muted)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={fieldId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={error || helper ? feedbackId : undefined}
+        style={{
+          borderColor: hasError ? "var(--lux-bordeaux)" : "var(--lux-rule)",
+          backgroundColor: hasError ? "var(--lux-bordeaux-soft)" : "transparent",
+          borderRadius: "0px",
+        }}
+        className={[
+          "lux-velvet-transition w-full min-w-0 border-b px-1.5 py-2 text-sm text-[var(--lux-ink)] placeholder:text-[var(--lux-ink-muted)]",
+          "focus:border-[var(--lux-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-gold)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={feedbackId}
+          role="alert"
+          className="text-[11px] font-medium text-[var(--lux-bordeaux-text)]"
+        >
+          {error}
+        </p>
+      ) : helper ? (
+        <p id={feedbackId} className="lux-serif-italic text-xs text-[var(--lux-ink-muted)]">
+          {helper}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Minimalist Silk Loading Rule for archival subscription & dispatch sync.
+ */
+export function LuxuryLoadingRule({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-live="polite" className={`min-w-0 space-y-1.5 ${className}`}>
+      {label ? (
+        <div className="flex items-center justify-between gap-2">
+          <span className="lux-smallcaps truncate text-[10px] text-[var(--lux-gold-text)]">
+            {label}
+          </span>
+          <span className="lux-mono shrink-0 text-[10px] text-[var(--lux-ink-muted)]">
+            SYNCING
+          </span>
+        </div>
+      ) : null}
+      <div
+        style={{ backgroundColor: "var(--lux-rule-faint)" }}
+        className="relative h-[2px] w-full overflow-hidden"
+      >
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--lux-gold)" }}
+          className="lux-loading-bar absolute inset-y-0 left-0 block w-1/3"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -467,8 +580,12 @@ export function LuxuryDropCap({
   return (
     <p className={`text-[15px] leading-[1.9] text-[var(--lux-ink-secondary)] ${className}`}>
       <span
-        style={capStyle}
-        className="lux-serif float-left text-[3.4rem] font-normal text-[var(--lux-ink)]"
+        style={variant === "classical" ? undefined : capStyle}
+        className={
+          variant === "classical"
+            ? "lux-dropcap-letter"
+            : "lux-serif float-left text-[3.4rem] font-normal text-[var(--lux-ink)]"
+        }
       >
         {leadChar}
       </span>
@@ -875,7 +992,7 @@ export function LuxuryEditorialPrimitivesDemo({
             {/* Interactive 6-Plate Specimen Selector */}
             <div className="min-w-0 lg:col-span-7">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-12">
-                <div className="min-w-0 sm:col-span-6">
+                <div key={currentPlate.kind} className="lux-curtain-lift min-w-0 sm:col-span-6">
                   <LuxuryEditorialPlate
                     kind={currentPlate.kind}
                     aspect="portrait"
@@ -982,17 +1099,31 @@ export function LuxuryEditorialPrimitivesDemo({
                   <span>{isZh ? "阅览特刊" : "Read Issue"}</span>
                   <LuxuryIcon icon={ArrowRight} size="xs" />
                 </LuxuryButton>
-                <LuxuryButton variant="bordeaux">
-                  <span>{isZh ? "典藏订阅" : "Patron Edition"}</span>
+                <LuxuryButton variant="bordeaux" loading>
+                  <span>{isZh ? "同步订阅" : "Syncing"}</span>
                 </LuxuryButton>
-                <LuxuryButton variant="outline">
-                  <span>{isZh ? "馆藏目录" : "Archive"}</span>
+                <LuxuryButton variant="outline" disabled>
+                  <span>{isZh ? "已绝版" : "Out of Print"}</span>
                 </LuxuryButton>
                 <LuxuryButton variant="hairline" size="sm">
                   <span>{isZh ? "脚注索引" : "Footnotes"}</span>
                   <LuxuryIcon icon={ArrowUpRight} size="xs" />
                 </LuxuryButton>
               </div>
+
+              <LuxuryLoadingRule
+                label={isZh ? "典藏印刷清单实时同步中" : "Syncing Archival Print Dispatch"}
+              />
+
+              <LuxuryField
+                label={isZh ? "订户档案校验（边界态演示）" : "Subscriber Code (Validation Demo)"}
+                defaultValue="MF"
+                error={
+                  isZh
+                    ? "订户编号需以 MF- 开头并含 4 位数字（如 MF-2042）"
+                    : "Subscriber code must follow MF-XXXX format (e.g. MF-2042)"
+                }
+              />
 
               <div
                 style={{ borderColor: "var(--lux-rule-faint)" }}

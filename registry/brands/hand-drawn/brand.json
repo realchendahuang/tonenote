@@ -2,6 +2,7 @@
   "id": "TN-BRAND-025",
   "slug": "hand-drawn",
   "kind": "movement",
+  "sourceSurface": "movement",
   "name": {
     "zh": "手绘草图 / 涂鸦",
     "en": "Hand-Drawn Sketch"
@@ -13,6 +14,10 @@
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "暖奶油手账纸 #fcfaf2 搭配可实时切换的点阵纸 / 方格纸 / 素白纸底纹；深色模式切换为石板黑板 #1c1e24 与粉笔白墨 #f4f2ea，保持高可读性",

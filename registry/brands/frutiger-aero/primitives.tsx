@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   CloudSun,
   Compass,
   Droplets,
@@ -61,6 +62,12 @@ export function FrtBubbleField({ active = true }: { active?: boolean }) {
   );
 }
 
+const GLOSS_CLASS: Record<FrtGlossLevel, string> = {
+  full: "frt-gloss-full",
+  soft: "frt-gloss-soft",
+  flat: "frt-gloss-flat",
+};
+
 /**
  * Root Frutiger Aero Sky / Bioluminescent Ocean Canvas Shell.
  */
@@ -77,10 +84,121 @@ export function FrtShell({
 }) {
   return (
     <div
-      className={`frt-root frt-gloss-${gloss} relative min-h-full w-full overflow-x-hidden ${className}`}
+      className={`frt-root ${GLOSS_CLASS[gloss]} relative min-h-full w-full overflow-x-hidden ${className}`}
     >
       <FrtBubbleField active={bubbles} />
       <div className="relative z-10 min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Aqua Droplet Ripple Loading Indicator (honors prefers-reduced-motion).
+ */
+export function FrtLoader({
+  size = "sm",
+  label,
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "xs" ? "h-3.5 w-3.5" : size === "md" ? "h-5 w-5" : "h-4 w-4";
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`inline-flex items-center gap-2 text-xs font-semibold text-[var(--frt-ink-secondary)] ${className}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className={`frt-ripple-spin shrink-0 ${dim}`}
+        aria-hidden="true"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeOpacity="0.25"
+          strokeWidth="2.4"
+        />
+        <path
+          d="M12 3a9 9 0 0 1 8.485 6"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      </svg>
+      {label ? <span>{label}</span> : null}
+    </span>
+  );
+}
+
+/**
+ * Translucent Aero Glass Input Field with accessible validation error state.
+ */
+export interface FrtInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  hint?: string;
+  rightSlot?: React.ReactNode;
+}
+
+export function FrtInput({
+  id,
+  label,
+  error,
+  hint,
+  rightSlot,
+  className = "",
+  ...props
+}: FrtInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="min-w-0 space-y-1.5">
+      {label ? (
+        <label htmlFor={inputId} className="block text-xs font-bold text-[var(--frt-ink)]">
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{
+          backgroundColor: "var(--frt-well-bg)",
+          borderColor: error ? "var(--frt-err)" : "var(--frt-well-border)",
+        }}
+        className="flex items-center gap-2 rounded-full border px-3.5 py-2 shadow-inner focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--frt-accent)]"
+      >
+        <input
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : hint ? hintId : undefined}
+          className={`w-full min-w-0 bg-transparent text-xs font-medium text-[var(--frt-ink)] placeholder:text-[var(--frt-ink-muted)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          {...props}
+        />
+        {rightSlot}
+      </div>
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--frt-err)" }}
+          className="inline-flex items-start gap-1.5 text-xs font-semibold"
+        >
+          <AlertCircle size={13} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="text-[11px] text-[var(--frt-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -91,11 +209,14 @@ export function FrtShell({
 export interface FrtGelButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "aqua" | "meadow" | "pearl";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function FrtGelButton({
   variant = "aqua",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -117,6 +238,8 @@ export function FrtGelButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={[
         variantCls,
         "inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full font-semibold tracking-[0.01em] whitespace-nowrap",
@@ -128,6 +251,7 @@ export function FrtGelButton({
       {...props}
     >
       <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+        {loading ? <FrtLoader size="xs" className="text-current" /> : null}
         {children}
       </span>
     </button>
@@ -262,7 +386,10 @@ export function FrtAeroWindow({
           {headerRight}
           {/* Clean-room Translucent Aero Glass Window Capsules */}
           <div aria-hidden="true" className="hidden items-center gap-1 sm:flex">
-            <span className="h-3 w-5 rounded-full border border-white/70 bg-white/45 shadow-inner" />
+            <span
+              style={{ backgroundColor: "var(--frt-glass-capsule)" }}
+              className="h-3 w-5 rounded-full border border-white/70 shadow-inner"
+            />
             <span className="h-3 w-5 rounded-full border border-white/70 bg-cyan-300/45 shadow-inner" />
             <span className="h-3 w-6 rounded-full border border-white/80 bg-gradient-to-b from-sky-400 to-sky-600 shadow-sm" />
           </div>
@@ -666,7 +793,10 @@ export function FrtPrimitivesDemo({ locale = "zh" }: { locale?: FrtLocale } = {}
                       <span className="frt-font-display text-xs font-bold text-[var(--frt-ink)]">
                         {isZh ? "真 Aero 玻璃" : "Authentic Aero"}
                       </span>
-                      <span className="rounded-full bg-[#047857] px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span
+                        style={{ backgroundColor: "var(--frt-ok-fill)" }}
+                        className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
+                      >
                         AA+ 13.2:1
                       </span>
                     </div>
@@ -710,7 +840,8 @@ export function FrtPrimitivesDemo({ locale = "zh" }: { locale?: FrtLocale } = {}
                     <button
                       type="button"
                       onClick={() => setGloss((g) => (g === "flat" ? "full" : "flat"))}
-                      className="cursor-pointer rounded-full bg-[#0369a1] px-3.5 py-1.5 text-xs font-semibold text-white"
+                      style={{ backgroundColor: "var(--frt-flat-btn)" }}
+                      className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]"
                     >
                       {gloss === "flat"
                         ? isZh
@@ -724,7 +855,7 @@ export function FrtPrimitivesDemo({ locale = "zh" }: { locale?: FrtLocale } = {}
                 </div>
               </div>
 
-              {/* Liquid Tube Gauges Specimen */}
+              {/* Liquid Tube Gauges & Interactive Boundary States Specimen */}
               <FrtGlassCard className="space-y-3">
                 <FrtPurityGauge
                   label={isZh ? "晴空透明纯度 (Sky Clarity)" : "Sky Optical Clarity"}
@@ -738,6 +869,33 @@ export function FrtPrimitivesDemo({ locale = "zh" }: { locale?: FrtLocale } = {}
                   percent={94.2}
                   tone="meadow"
                 />
+                <div
+                  style={{ borderColor: "var(--frt-well-border)" }}
+                  className="space-y-3 border-t pt-3"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <FrtGelButton size="sm" variant="aqua" loading>
+                      <span>{isZh ? "水光同步中" : "Syncing..."}</span>
+                    </FrtGelButton>
+                    <FrtGelButton size="sm" variant="pearl" disabled>
+                      <span>{isZh ? "休眠锁定" : "Locked"}</span>
+                    </FrtGelButton>
+                    <FrtLoader
+                      size="sm"
+                      label={isZh ? "检测水质纯度..." : "Sampling purity..."}
+                    />
+                  </div>
+                  <FrtInput
+                    label={isZh ? "生态节点密钥校验（Error 态示例）" : "NODE PASSKEY (ERROR STATE)"}
+                    value="abc"
+                    readOnly
+                    error={
+                      isZh
+                        ? "通行密钥长度不足：请至少输入 6 位字母或数字。"
+                        : "Passkey too short: enter at least 6 characters."
+                    }
+                  />
+                </div>
               </FrtGlassCard>
             </div>
           </FrtAeroWindow>
@@ -808,7 +966,10 @@ export function FrtPrimitivesDemo({ locale = "zh" }: { locale?: FrtLocale } = {}
           >
             <div className="space-y-4">
               {/* Interactive Glass Glare Sweep Bar + Buoyant Tank */}
-              <div className="relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-r from-[#0369a1] via-[#0284c7] to-[#047857] p-4 text-white shadow-lg">
+              <div
+                style={{ background: "var(--frt-hero-band)" }}
+                className="relative overflow-hidden rounded-2xl border border-white/70 p-4 text-white shadow-lg"
+              >
                 <span
                   key={glareRunId}
                   aria-hidden="true"
@@ -858,8 +1019,9 @@ export function FrtPrimitivesDemo({ locale = "zh" }: { locale?: FrtLocale } = {}
                       style={{
                         animationDelay: item.delay,
                         animationPlayState: floatActive ? "running" : "paused",
+                        backgroundColor: "var(--frt-glass-chip)",
                       }}
-                      className="frt-bubble-float flex h-11 w-11 items-center justify-center rounded-full border border-white/75 bg-white/25 backdrop-blur-md"
+                      className="frt-bubble-float flex h-11 w-11 items-center justify-center rounded-full border border-white/75 backdrop-blur-md"
                     >
                       <item.icon size={18} />
                     </div>

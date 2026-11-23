@@ -43,7 +43,15 @@
   --frt-well-border: rgba(2, 132, 199, 0.26);
   --frt-track-bg: rgba(8, 47, 73, 0.1);
   --frt-ok: #047857;
+  --frt-ok-fill: #047857;
   --frt-err: #be123c;
+  --frt-err-soft: rgba(190, 18, 60, 0.1);
+  --frt-hero-band: linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #047857 100%);
+  --frt-orb-stage-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.22) 0%, rgba(34, 211, 238, 0.18) 50%, rgba(52, 211, 153, 0.24) 100%);
+  --frt-eq-gradient: linear-gradient(0deg, #0284c7 0%, #22d3ee 55%, #34d399 100%);
+  --frt-glass-chip: rgba(255, 255, 255, 0.22);
+  --frt-glass-capsule: rgba(255, 255, 255, 0.45);
+  --frt-flat-btn: #0369a1;
 
   /* ==========================================================================
    * 2. Clean Humanist Sans Typography (Zero Songti on CJK)
@@ -111,7 +119,15 @@
   --frt-well-border: rgba(125, 211, 252, 0.32);
   --frt-track-bg: rgba(186, 230, 253, 0.14);
   --frt-ok: #6ee7b7;
+  --frt-ok-fill: #059669;
   --frt-err: #fda4af;
+  --frt-err-soft: rgba(253, 164, 175, 0.14);
+  --frt-hero-band: linear-gradient(135deg, #083358 0%, #0369a1 52%, #065f46 100%);
+  --frt-orb-stage-bg: linear-gradient(135deg, rgba(14, 116, 144, 0.28) 0%, rgba(12, 74, 110, 0.32) 50%, rgba(6, 95, 70, 0.28) 100%);
+  --frt-eq-gradient: linear-gradient(0deg, #0284c7 0%, #38e8ff 55%, #34d399 100%);
+  --frt-glass-chip: rgba(186, 238, 255, 0.16);
+  --frt-glass-capsule: rgba(186, 238, 255, 0.28);
+  --frt-flat-btn: #0284c7;
 }
 
 /* ==========================================================================
@@ -375,10 +391,21 @@
   animation: frt-droplet-pulse 1100ms ease-in-out infinite;
 }
 
+@keyframes frt-ripple-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.frt-ripple-spin {
+  animation: frt-ripple-spin 850ms linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .frt-bubble-float,
   .frt-glare-sweep,
-  .frt-droplet-bar {
+  .frt-droplet-bar,
+  .frt-ripple-spin {
     animation: none !important;
     transform: none !important;
   }

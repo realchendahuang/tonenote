@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Bookmark,
   Check,
   Compass,
@@ -166,6 +167,7 @@ export function SketchUnderline({
         stroke={color}
         strokeWidth="2.4"
         strokeLinecap="round"
+        className="skt-stroke-draw"
       />
       <path
         d="M12 11.8C64 9.2 126 12.4 206 9.2"
@@ -394,18 +396,21 @@ export function SketchTape({
 }
 
 /**
- * Wobbly Hand-Drawn Button with crisp hard offset ink shadow and physical tap press.
+ * Wobbly Hand-Drawn Button with crisp hard offset ink shadow, physical tap press, and loading state.
  */
 export interface SketchButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "ink" | "paper" | HighlighterColor;
   size?: "sm" | "md";
   roughness?: SketchRoughness;
+  loading?: boolean;
 }
 
 export function SketchButton({
   variant = "yellow",
   size = "md",
   roughness = "sketchy",
+  loading = false,
+  disabled = false,
   className = "",
   children,
   ...props
@@ -434,6 +439,8 @@ export function SketchButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         ...colorStyle,
         boxShadow: "var(--skt-shadow-sm)",
@@ -449,8 +456,121 @@ export function SketchButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path
+            d="M4 12C6 6 11 4 15 8C17 10 15 15 10 15C7 15 5 13 6 10"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            className="skt-stroke-draw"
+          />
+        </svg>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Hand-drawn pencil-scribble loading indicator with live status announcement.
+ */
+export function SketchSpinner({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        backgroundColor: "var(--skt-bg-elevated)",
+        boxShadow: "var(--skt-shadow-sm)",
+      }}
+      className={`skt-wobble-neat inline-flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[var(--skt-ink)] ${className}`}
+    >
+      <span
+        style={{ backgroundColor: "var(--skt-accent)", color: "var(--skt-accent-ink)" }}
+        className="skt-wiggle inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+      >
+        <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
+          <path
+            d="M4 13C6.5 6 11.5 5 15 8.5C17 10.5 14.5 15.5 9.5 15C6.5 14.8 5 12 7 9.5"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="skt-stroke-draw"
+          />
+        </svg>
+      </span>
+      {label ? <span className="skt-hand text-sm">{label}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * Wobbly notebook input field with focus-visible accent outline and red-pen error correction mark.
+ */
+export interface SketchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  icon?: React.ReactNode;
+}
+
+export function SketchInput({
+  label,
+  error,
+  icon,
+  id,
+  className = "",
+  ...props
+}: SketchInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="skt-hand block text-sm font-bold text-[var(--skt-ink)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{
+          borderColor: error ? "var(--skt-pen-red)" : "var(--skt-stroke)",
+          backgroundColor: error ? "var(--skt-hl-coral)" : "var(--skt-bg-surface)",
+        }}
+        className="skt-wobble-neat flex items-center gap-2 px-3 py-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--skt-accent)]"
+      >
+        {icon ? <span className="shrink-0 text-[var(--skt-ink-muted)]">{icon}</span> : null}
+        <input
+          id={inputId}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? errId : undefined}
+          style={{ color: error ? "var(--skt-hl-coral-ink)" : "var(--skt-ink)" }}
+          className={`w-full min-w-0 bg-transparent text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          style={{ color: "var(--skt-pen-red)" }}
+          className="skt-wiggle flex items-start gap-1.5 text-xs font-semibold"
+        >
+          <SketchIcon icon={AlertCircle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -1201,6 +1321,44 @@ export function HandDrawnPrimitivesDemo({
                 </div>
               );
             })}
+          </div>
+
+          {/* Boundary States: Loading, Red-Pen Error & Disabled */}
+          <div
+            style={{
+              backgroundColor: "var(--skt-bg-elevated)",
+              boxShadow: "var(--skt-shadow)",
+            }}
+            className="skt-wobble mb-6 grid grid-cols-1 gap-5 p-5 md:grid-cols-2"
+          >
+            <div className="min-w-0 space-y-3.5">
+              <div className="skt-display text-sm font-bold text-[var(--skt-ink)]">
+                {isZh ? "手绘加载与禁用边界态" : "Sketch Loading & Disabled States"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <SketchButton variant="yellow" size="sm" loading>
+                  {isZh ? "正在贴上便签..." : "Pinning note..."}
+                </SketchButton>
+                <SketchButton variant="paper" size="sm" disabled>
+                  {isZh ? "已封存页" : "Archived"}
+                </SketchButton>
+              </div>
+              <SketchSpinner
+                label={isZh ? "铅笔正在描摹草稿线框..." : "Sketching notebook layout..."}
+              />
+            </div>
+
+            <div className="min-w-0">
+              <SketchInput
+                label={isZh ? "红笔批改校验示例" : "Red-Pen Validation Specimen"}
+                defaultValue="bad-email"
+                error={
+                  isZh
+                    ? "手账邮箱缺少 @ 与域名，请补全后再盖章。"
+                    : "Email needs @ and a domain before stamping the slip."
+                }
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

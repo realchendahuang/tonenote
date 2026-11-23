@@ -14,7 +14,7 @@ import {
   Y2kBarcodeStrip,
   Y2kButton,
   Y2kChromeFrame,
-  Y2kMaterialToolbar,
+  Y2kOrbitalSvg,
   Y2kPillBadge,
   Y2kShell,
   Y2kStarburstSvg,
@@ -136,14 +136,30 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
   return (
     <Y2kShell className="min-h-[680px]">
       <div className="mx-auto max-w-[1240px] space-y-5 px-3 py-4 sm:px-6 sm:py-6">
-        <Y2kMaterialToolbar
-          material={material}
-          onMaterialChange={setMaterial}
-          locale={locale}
-          title={
-            isZh ? "CAPSULE STUDIO // 数字胶囊库存工坊" : "CAPSULE STUDIO // DROP INVENTORY"
-          }
-        />
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] px-4 py-3 shadow-[var(--y2k-shadow-chrome)]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Y2kOrbitalSvg size={30} />
+            <div className="min-w-0">
+              <div className="y2k-font-display truncate text-xs font-extrabold tracking-[0.04em] uppercase text-[var(--y2k-ink)] sm:text-sm">
+                {isZh ? "CAPSULE STUDIO // 数字胶囊库存工坊" : "CAPSULE STUDIO // DROP INVENTORY"}
+              </div>
+              <div className="y2k-font-mono truncate text-[10px] font-semibold uppercase text-[var(--y2k-ink-muted)]">
+                {isZh ? "2000 秋冬限量批次 · 实时配额控制" : "BATCH 2000-AW · LIVE STOCK ALLOCATION"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Y2kPillBadge variant="outline">
+              <Box size={11} />
+              <span>{totalUnits} / {totalCap}</span>
+            </Y2kPillBadge>
+            <Y2kPillBadge variant={published ? "acid" : "chrome"}>
+              <Sparkles size={11} />
+              <span>{published ? (isZh ? "批次已上线" : "BATCH LIVE") : isZh ? "校验待发布" : "STAGED"}</span>
+            </Y2kPillBadge>
+          </div>
+        </header>
 
         {/* Top KPI Telemetry Strip */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -220,9 +236,9 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                     type="button"
                     onClick={() => setSelectedId(item.id)}
                     className={[
-                      "w-full cursor-pointer rounded-xl border p-3.5 text-left transition-all",
+                      "w-full cursor-pointer rounded-xl border p-3.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--y2k-acid)]",
                       isSelected
-                        ? "border-[#0b0c10] bg-[#ccff00] text-[#0b0c10] shadow-[var(--y2k-shadow-acid)]"
+                        ? "border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)] text-[var(--y2k-ink-on-acid)] shadow-[var(--y2k-shadow-acid)]"
                         : "border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] text-[var(--y2k-ink)] hover:border-[var(--y2k-pink)]",
                     ].join(" ")}
                   >
@@ -233,7 +249,7 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                             className={[
                               "y2k-font-mono rounded px-1.5 py-0.5 text-[10px] font-bold",
                               isSelected
-                                ? "bg-[#0b0c10] text-[#ccff00]"
+                                ? "bg-[var(--y2k-obsidian)] text-[var(--y2k-acid)]"
                                 : "border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface-elevated)] text-[var(--y2k-ink)]",
                             ].join(" ")}
                           >
@@ -242,7 +258,7 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                           <span
                             className={[
                               "y2k-font-mono text-[10px] font-bold uppercase",
-                              isSelected ? "text-[#0b0c10]" : "text-[var(--y2k-ink-muted)]",
+                              isSelected ? "text-[var(--y2k-ink-on-acid)]" : "text-[var(--y2k-ink-muted)]",
                             ].join(" ")}
                           >
                             {item.holoSeal
@@ -260,7 +276,7 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                         <div
                           className={[
                             "mt-0.5 truncate text-xs",
-                            isSelected ? "text-[#1e2430]" : "text-[var(--y2k-ink-secondary)]",
+                            isSelected ? "text-[var(--y2k-obsidian-sub)]" : "text-[var(--y2k-ink-secondary)]",
                           ].join(" ")}
                         >
                           {isZh ? item.finishZh : item.finishEn}
@@ -274,7 +290,7 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                         <div
                           className={[
                             "y2k-font-mono text-[11px] font-bold",
-                            isSelected ? "text-[#0b0c10]" : "text-[var(--y2k-ink-secondary)]",
+                            isSelected ? "text-[var(--y2k-ink-on-acid)]" : "text-[var(--y2k-ink-secondary)]",
                           ].join(" ")}
                         >
                           {item.stock}/{item.cap}
@@ -287,7 +303,7 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                       className={[
                         "mt-3 h-2 w-full overflow-hidden rounded-full border",
                         isSelected
-                          ? "border-[#0b0c10] bg-[#0b0c10]/20"
+                          ? "border-[var(--y2k-obsidian)] bg-[var(--y2k-obsidian-soft)]"
                           : "border-[var(--y2k-border)] bg-[var(--y2k-surface-recessed)]",
                       ].join(" ")}
                     >
@@ -296,10 +312,10 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
                         className={[
                           "h-full rounded-full transition-all duration-200",
                           isSelected
-                            ? "bg-[#0b0c10]"
+                            ? "bg-[var(--y2k-obsidian)]"
                             : material === "holo"
                               ? "y2k-surface-holo"
-                              : "bg-[#c8156e]",
+                              : "bg-[var(--y2k-pink-deep)]",
                         ].join(" ")}
                       />
                     </div>
@@ -320,25 +336,25 @@ export default function Y2kChromeWorkspaceExample({ locale = "zh" }: { locale?: 
               {/* Live Material Specimen Swatch */}
               <div
                 className={[
-                  "flex flex-col justify-between gap-4 rounded-xl border border-[#0b0c10] p-4",
+                  "flex flex-col justify-between gap-4 rounded-xl border border-[var(--y2k-obsidian)] p-4",
                   material === "holo"
-                    ? "y2k-surface-holo text-[#0b0c10]"
+                    ? "y2k-surface-holo text-[var(--y2k-ink-on-chrome)]"
                     : material === "acid"
-                      ? "bg-[#ccff00] text-[#0b0c10]"
-                      : "y2k-surface-chrome text-[#0b0c10]",
+                      ? "bg-[var(--y2k-acid)] text-[var(--y2k-ink-on-acid)]"
+                      : "y2k-surface-chrome text-[var(--y2k-ink-on-chrome)]",
                 ].join(" ")}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="y2k-font-mono rounded bg-[#0b0c10] px-2 py-0.5 text-[10px] font-bold text-[#ccff00]">
+                  <span className="y2k-font-mono rounded bg-[var(--y2k-obsidian)] px-2 py-0.5 text-[10px] font-bold text-[var(--y2k-acid)]">
                     {activeSku.sku}
                   </span>
                   <Y2kStarburstSvg size={26} variant={material === "holo" ? "pink" : "chrome"} />
                 </div>
-                <div className="rounded-lg border border-[#0b0c10] bg-white/92 p-3 text-[#0b0c10]">
+                <div className="rounded-lg border border-[var(--y2k-obsidian)] bg-[var(--y2k-plate-card-bg)] p-3 text-[var(--y2k-ink-on-chrome)]">
                   <div className="y2k-font-display text-sm font-extrabold">
                     {isZh ? activeSku.nameZh : activeSku.nameEn}
                   </div>
-                  <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#272f3f]">
+                  <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--y2k-plate-card-sub)]">
                     <Tag size={13} />
                     <span>{isZh ? activeSku.finishZh : activeSku.finishEn}</span>
                   </div>

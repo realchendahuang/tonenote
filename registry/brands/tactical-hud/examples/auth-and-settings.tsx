@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   Fingerprint,
   Lock,
@@ -13,6 +14,7 @@ import {
   HudButton,
   HudChamferPanel,
   HudIcon,
+  HudInput,
   HudRadarScope,
   HudReticleMark,
   HudTelemetryBar,
@@ -33,8 +35,10 @@ export default function TacticalHudAuthAndSettingsExample({
   // Biometric Clearance Auth state
   const [tier, setTier] = React.useState<ClearanceTier>("TIER-4");
   const [callsign, setCallsign] = React.useState("CDR-KESTREL-09");
+  const [authPin, setAuthPin] = React.useState("409-AEGIS");
   const [scanState, setScanState] = React.useState<"locked" | "scanning" | "granted">("locked");
   const [scanProgress, setScanProgress] = React.useState(0);
+  const [errors, setErrors] = React.useState<{ callsign?: string; authPin?: string }>({});
 
   // Live HUD Calibration Controls
   const [reticleDensity, setReticleDensity] = React.useState<ReticleDensity>("standard");
@@ -65,8 +69,33 @@ export default function TacticalHudAuthAndSettingsExample({
       setScanProgress(0);
       return;
     }
+    const nextErr: { callsign?: string; authPin?: string } = {};
+    const cleanCall = callsign.trim().toUpperCase();
+    if (cleanCall.length < 4 || !/^[A-Z0-9-]+$/.test(cleanCall)) {
+      nextErr.callsign = isZh
+        ? "呼号需至少 4 位字母/数字/连字符组合（如 CDR-KESTREL-09）。"
+        : "Callsign must be >= 4 alphanumeric/hyphen chars (e.g. CDR-KESTREL-09).";
+    }
+    if (authPin.trim().length < 6) {
+      nextErr.authPin = isZh
+        ? "动态授权口令至少需要 6 位字符。"
+        : "Authorization key must be at least 6 characters.";
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setErrors(nextErr);
+      setScanState("locked");
+      setScanProgress(0);
+      return;
+    }
+    setErrors({});
     setScanProgress(15);
     setScanState("scanning");
+  };
+
+  const loadValidOperator = () => {
+    setCallsign("CDR-KESTREL-09");
+    setAuthPin("409-AEGIS");
+    setErrors({});
   };
 
   return (
@@ -195,7 +224,28 @@ export default function TacticalHudAuthAndSettingsExample({
               </div>
 
               {/* Clearance Form */}
-              <form onSubmit={startBiometricScan} className="space-y-3.5">
+              <form onSubmit={startBiometricScan} noValidate className="space-y-3.5">
+                {errors.callsign || errors.authPin ? (
+                  <div
+                    role="alert"
+                    className="hud-lock-in flex flex-wrap items-center justify-between gap-2 border border-[var(--hud-crimson-border)] bg-[var(--hud-crimson-tint)] px-3 py-2 font-mono text-[10px] font-semibold text-[var(--hud-crimson-ink)]"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <HudIcon icon={AlertTriangle} size="xs" />
+                      <span>
+                        {isZh ? "权鉴拒绝 · 请核对下方高亮字段" : "CLEARANCE REJECTED · CHECK FIELDS"}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={loadValidOperator}
+                      className="cursor-pointer underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hud-cyan)]"
+                    >
+                      {isZh ? "一键填入有效呼号" : "LOAD VALID"}
+                    </button>
+                  </div>
+                ) : null}
+
                 <div className="space-y-1.5">
                   <div className="font-mono text-[10px] tracking-[0.14em] text-[var(--hud-ink-muted)] uppercase">
                     {isZh ? "权限密级" : "CLEARANCE TIER"}
@@ -207,7 +257,7 @@ export default function TacticalHudAuthAndSettingsExample({
                         type="button"
                         onClick={() => setTier(tOption)}
                         className={[
-                          "hud-btn min-w-0 border py-1.5 font-mono text-[10px] font-bold uppercase",
+                          "hud-btn min-w-0 cursor-pointer border py-1.5 font-mono text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hud-cyan)]",
                           tier === tOption
                             ? "border-[var(--hud-cyan)] bg-[var(--hud-cyan-tint)] text-[var(--hud-cyan-ink)]"
                             : "border-[var(--hud-border-soft)] bg-[var(--hud-bg-inset)] text-[var(--hud-ink-muted)]",
@@ -219,36 +269,49 @@ export default function TacticalHudAuthAndSettingsExample({
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label
-                    htmlFor="hud-callsign"
-                    className="block font-mono text-[10px] tracking-[0.14em] text-[var(--hud-ink-muted)] uppercase"
-                  >
-                    {isZh ? "操作员呼号" : "OPERATOR CALLSIGN"}
-                  </label>
-                  <input
-                    id="hud-callsign"
-                    type="text"
-                    value={callsign}
-                    onChange={(e) => setCallsign(e.target.value)}
-                    className="w-full border border-[var(--hud-border)] bg-[var(--hud-bg-inset)] px-3 py-2 font-mono text-xs text-[var(--hud-ink)] uppercase focus:border-[var(--hud-cyan)] focus:outline-none"
-                  />
-                </div>
+                <HudInput
+                  id="hud-callsign"
+                  type="text"
+                  label={isZh ? "操作员呼号" : "OPERATOR CALLSIGN"}
+                  value={callsign}
+                  error={errors.callsign}
+                  onChange={(e) => {
+                    setCallsign(e.target.value);
+                    if (errors.callsign) setErrors((p) => ({ ...p, callsign: undefined }));
+                  }}
+                />
+
+                <HudInput
+                  id="hud-auth-pin"
+                  type="password"
+                  label={isZh ? "动态授权密钥" : "AUTHORIZATION KEY"}
+                  value={authPin}
+                  error={errors.authPin}
+                  onChange={(e) => {
+                    setAuthPin(e.target.value);
+                    if (errors.authPin) setErrors((p) => ({ ...p, authPin: undefined }));
+                  }}
+                />
 
                 <HudButton
                   type="submit"
                   size="lg"
                   variant={scanState === "granted" ? "ghost" : "primary"}
+                  loading={scanState === "scanning"}
                   className="w-full"
                 >
                   <HudIcon icon={scanState === "granted" ? Lock : Scan} size="sm" />
-                  {scanState === "granted"
+                  {scanState === "scanning"
                     ? isZh
-                      ? "注销并重新锁定座舱"
-                      : "RE-LOCK COCKPIT TERMINAL"
-                    : isZh
-                      ? "启动生物特征扫描"
-                      : "INITIATE BIOMETRIC SCAN"}
+                      ? "正在进行虹膜比对..."
+                      : "SCANNING BIOMETRICS..."
+                    : scanState === "granted"
+                      ? isZh
+                        ? "注销并重新锁定座舱"
+                        : "RE-LOCK COCKPIT TERMINAL"
+                      : isZh
+                        ? "启动生物特征扫描"
+                        : "INITIATE BIOMETRIC SCAN"}
                 </HudButton>
               </form>
 
@@ -349,8 +412,8 @@ export default function TacticalHudAuthAndSettingsExample({
                   {
                     label: isZh ? "座舱背景坐标网格" : "Cockpit Coordinate Grid Overlay",
                     desc: isZh
-                      ? "在深空虚空与昼间航电底层渲染 20px / 100px 精密坐标线。"
-                      : "Renders 20px / 100px technical coordinate grid across viewport.",
+                      ? "在指挥视窗底层叠加主副比例航电方位坐标格线。"
+                      : "Overlays primary and minor azimuth coordinate gridlines across the flight viewport.",
                     checked: gridOverlay,
                     onToggle: () => setGridOverlay((v) => !v),
                   },
@@ -409,7 +472,7 @@ export default function TacticalHudAuthAndSettingsExample({
                   CAL :: RETICLE={reticleDensity.toUpperCase()} · SWEEP={scanSweep ? "ON" : "OFF"} ·
                   AUDIO={alertAudio.toUpperCase()}
                 </span>
-                <span>GRID={gridOverlay ? "20/100PX" : "OFF"}</span>
+                <span>GRID={gridOverlay ? "AZIMUTH" : "OFF"}</span>
               </div>
             </HudChamferPanel>
           </div>

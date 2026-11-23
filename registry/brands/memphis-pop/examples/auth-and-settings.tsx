@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Check,
   Grid2x2,
   Palette,
@@ -15,6 +16,7 @@ import {
   MemButton,
   MemCard,
   MemIcon,
+  MemInput,
   MemSquiggleDivider,
   MemToggle,
   MemZebraRibbon,
@@ -40,7 +42,12 @@ const COPY = {
       vip: { label: "工作室 VIP", tone: "royal" as MemTone, seat: "FRONT ROW" },
     },
     claimBtn: "生成我的波普电子票",
+    claimingBtn: "正在核验电子票...",
     activatedMsg: "电子票已激活 · 扫码即可入场集章",
+    errShortName: "观众昵称至少需要 2 个字符。",
+    errBadCode: "票面核验码需至少 6 位且含连字符（如 MILAN-1981-86）。",
+    errBanner: "激活前请先修正下方标红信息。",
+    quickFixBtn: "一键填入有效票号",
     customBadge: "纹理与波普主题定制器",
     customTitle: "调配你的专属孟菲斯配色台",
     patternLabel: "实时背景图案",
@@ -80,7 +87,12 @@ const COPY = {
       vip: { label: "Studio VIP", tone: "royal" as MemTone, seat: "FRONT ROW" },
     },
     claimBtn: "Activate Ticket Pass",
+    claimingBtn: "Verifying pass...",
     activatedMsg: "Pass Activated · Ready for Gate & Booth Stamps",
+    errShortName: "Pass holder name must be at least 2 characters.",
+    errBadCode: "Enter a serial code of at least 6 chars with a dash (e.g. MILAN-1981-86).",
+    errBanner: "Please resolve the highlighted ticket fields first.",
+    quickFixBtn: "Fill Valid Pass",
     customBadge: "Pattern-Theme Customizer",
     customTitle: "Mix Your Memphis Graphic Kit",
     patternLabel: "Live Poster Pattern",
@@ -134,6 +146,8 @@ export default function MemphisPopAuthAndSettingsExample({
   const [code, setCode] = React.useState(t.codeDefault);
   const [tier, setTier] = React.useState<PassTier>("creator");
   const [activated, setActivated] = React.useState(false);
+  const [claiming, setClaiming] = React.useState(false);
+  const [errors, setErrors] = React.useState<{ holder?: string; code?: string }>({});
 
   const [pattern, setPattern] = React.useState<Exclude<MemPattern, "squiggle">>("terrazzo");
   const [accent, setAccent] = React.useState<"yellow" | "coral" | "teal" | "royal" | "tangerine">("yellow");
@@ -144,13 +158,38 @@ export default function MemphisPopAuthAndSettingsExample({
 
   React.useEffect(() => {
     setHolder(COPY[locale].nameDefault);
+    setErrors({});
   }, [locale]);
 
   const activeTier = t.tiers[tier];
 
   const handleActivate = (e: React.FormEvent) => {
     e.preventDefault();
-    setActivated(true);
+    const nextErr: { holder?: string; code?: string } = {};
+    if (holder.trim().length < 2) {
+      nextErr.holder = t.errShortName;
+    }
+    const cleanCode = code.trim().toUpperCase();
+    if (cleanCode.length < 6 || !cleanCode.includes("-")) {
+      nextErr.code = t.errBadCode;
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setErrors(nextErr);
+      setActivated(false);
+      return;
+    }
+    setErrors({});
+    setClaiming(true);
+    window.setTimeout(() => {
+      setClaiming(false);
+      setActivated(true);
+    }, 280);
+  };
+
+  const applySampleTicket = () => {
+    setHolder(t.nameDefault);
+    setCode(t.codeDefault);
+    setErrors({});
   };
 
   return (
@@ -215,32 +254,57 @@ export default function MemphisPopAuthAndSettingsExample({
               </div>
 
               {/* Ticket Auth Form */}
-              <form onSubmit={handleActivate} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--mem-ink-secondary)]">
-                    <MemIcon icon={User} size="xs" />
-                    {t.nameLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={holder}
-                    onChange={(e) => setHolder(e.target.value)}
-                    className="w-full rounded-xl border-2 border-[var(--mem-border)] bg-[var(--mem-surface-alt)] px-3.5 py-2 text-sm font-bold text-[var(--mem-ink)] focus:outline-2 focus:outline-[var(--mem-royal)]"
-                  />
-                </div>
+              <form onSubmit={handleActivate} noValidate className="space-y-4">
+                {errors.holder || errors.code ? (
+                  <div
+                    role="alert"
+                    style={{
+                      backgroundColor: "var(--mem-coral-soft)",
+                      borderColor: "var(--mem-coral)",
+                      color: "var(--mem-coral-ink)",
+                    }}
+                    className="mem-pop-in flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-2.5 text-xs font-extrabold"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <MemIcon icon={AlertCircle} size="xs" />
+                      <span>{t.errBanner}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={applySampleTicket}
+                      className="cursor-pointer underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mem-royal)]"
+                    >
+                      {t.quickFixBtn}
+                    </button>
+                  </div>
+                ) : null}
 
-                <div className="space-y-1.5">
-                  <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--mem-ink-secondary)]">
-                    <MemIcon icon={Zap} size="xs" />
-                    {t.codeLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    className="w-full rounded-xl border-2 border-[var(--mem-border)] bg-[var(--mem-surface-alt)] px-3.5 py-2 font-mono text-sm font-bold text-[var(--mem-ink)] focus:outline-2 focus:outline-[var(--mem-royal)]"
-                  />
-                </div>
+                <MemInput
+                  type="text"
+                  label={t.nameLabel}
+                  icon={<MemIcon icon={User} size="xs" />}
+                  value={holder}
+                  error={errors.holder}
+                  onChange={(e) => {
+                    setHolder(e.target.value);
+                    setActivated(false);
+                    if (errors.holder) setErrors((p) => ({ ...p, holder: undefined }));
+                  }}
+                />
+
+                <MemInput
+                  type="text"
+                  label={t.codeLabel}
+                  icon={<MemIcon icon={Zap} size="xs" />}
+                  value={code}
+                  error={errors.code}
+                  className="font-mono"
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    setActivated(false);
+                    if (errors.code) setErrors((p) => ({ ...p, code: undefined }));
+                  }}
+                />
 
                 <div className="space-y-2">
                   <div className="text-xs font-extrabold text-[var(--mem-ink-secondary)]">
@@ -260,13 +324,14 @@ export default function MemphisPopAuthAndSettingsExample({
                   </div>
                 </div>
 
-                <MemButton type="submit" size="lg" tone="royal" className="w-full">
+                <MemButton type="submit" size="lg" tone="royal" loading={claiming} className="w-full">
                   <MemIcon icon={Sparkles} size="sm" />
-                  {t.claimBtn}
+                  {claiming ? t.claimingBtn : t.claimBtn}
                 </MemButton>
 
                 {activated ? (
                   <div
+                    role="status"
                     style={{
                       backgroundColor: "var(--mem-teal)",
                       color: "var(--mem-on-teal)",
@@ -357,7 +422,7 @@ export default function MemphisPopAuthAndSettingsExample({
                     {t.patterns[pattern]} × {t.accents[accent]}
                   </MemBadge>
                   <MemBadge tone="paper" className="font-mono text-[10px]">
-                    2px INK LOCK
+                    MILAN &apos;86
                   </MemBadge>
                 </div>
               </div>

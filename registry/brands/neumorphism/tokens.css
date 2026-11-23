@@ -33,13 +33,16 @@
 
   /* 3. Vivid Hardware LED & Focus Accents */
   --neu-accent: #3b6ff5;
+  --neu-accent-hi: #60a5fa;
   --neu-accent-strong: #2558e0;
   --neu-accent-soft: rgba(59, 111, 245, 0.14);
   --neu-accent-glow: rgba(59, 111, 245, 0.42);
   --neu-teal: #10b981;
+  --neu-teal-hi: #34d399;
   --neu-teal-soft: rgba(16, 185, 129, 0.14);
   --neu-teal-glow: rgba(16, 185, 129, 0.45);
   --neu-amber: #d97706;
+  --neu-amber-hi: #fbbf24;
   --neu-amber-glow: rgba(217, 119, 6, 0.38);
   --neu-coral: #e11d48;
   --neu-coral-glow: rgba(225, 29, 72, 0.38);
@@ -105,13 +108,16 @@
 
   /* Vivid Hardware LED & Focus Accents (Dark) */
   --neu-accent: #5c8dff;
+  --neu-accent-hi: #8ab0ff;
   --neu-accent-strong: #4478f6;
   --neu-accent-soft: rgba(92, 141, 255, 0.18);
   --neu-accent-glow: rgba(92, 141, 255, 0.5);
   --neu-teal: #22d399;
+  --neu-teal-hi: #5eead4;
   --neu-teal-soft: rgba(34, 211, 153, 0.18);
   --neu-teal-glow: rgba(34, 211, 153, 0.5);
   --neu-amber: #f59e0b;
+  --neu-amber-hi: #fcd34d;
   --neu-amber-glow: rgba(245, 158, 11, 0.45);
   --neu-coral: #fb7185;
   --neu-coral-glow: rgba(251, 113, 133, 0.45);
@@ -252,6 +258,7 @@
 .neu-focusable:focus-visible {
   outline: 2px solid var(--neu-accent);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--neu-focus-ring);
 }
 
 /* Range Slider Reset Inside Recessed Trough */
@@ -332,7 +339,7 @@
 }
 
 .neu-panel-enter {
-  animation: neu-panel-enter 220ms var(--neu-ease-press) both;
+  animation: neu-panel-enter var(--neu-dur-settle) var(--neu-ease-press) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -31,9 +31,11 @@ Before flat cards, Gaussian blur, and 24px rounded pills existed, 1990s operatin
 | `--ros-chrome` | `#c0c0c0` | `#2b303a` | Window body, toolbars, buttons, taskbar |
 | `--ros-well` | `#ffffff` | `#141820` | Sunken listboxes, inputs, Notepad & Explorer canvas |
 | `--ros-ink` | `#000000` | `#eef2f7` | Primary UI ink (`>11:1` on chrome & wells) |
-| `--ros-ink-muted` | `#3a3a3a` | `#a8b3c4` | Secondary hints (`>5.5:1` WCAG AA — never `#808080` on `#c0c0c0`) |
-| `--ros-bevel-hi-1` / `hi-2` | `#ffffff` / `#dfdfdf` | `#5b6578` / `#414958` | Top & left 2px highlight bevels |
-| `--ros-bevel-lo-1` / `lo-2` | `#808080` / `#000000` | `#181c24` / `#090b0f` | Bottom & right 2px shadow bevels |
+| `--ros-ink-muted` | `#3a3a3a` | `#a8b3c4` | Secondary hints (`>5.5:1` WCAG AA) |
+| `--ros-bevel-hi-1` | `#ffffff` | `#5b6578` | Top & left outer 1px highlight bevel |
+| `--ros-bevel-hi-2` | `#dfdfdf` | `#414958` | Top & left inner 1px highlight bevel |
+| `--ros-bevel-lo-1` | `#808080` | `#181c24` | Bottom & right inner 1px shadow bevel |
+| `--ros-bevel-lo-2` | `#000000` | `#090b0f` | Bottom & right outer 1px shadow bevel |
 | `--ros-selection` | `#000080` | `#1e40af` | Active folder/row selection & Start menu banner |
 
 > **Contrast Rule**: On `#008080` Teal desktop wallpaper, desktop icon captions use `#ffffff` with a crisp `1px 1px 0 #000000` pixel shadow (and switch to solid `#000080` navy fill + dotted focus border when selected). Never place `#808080` shadow gray text directly over `#c0c0c0` chrome for readable metadata.

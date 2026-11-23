@@ -11,8 +11,13 @@
   },
   "kind": "movement",
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "多段液态银铬渐变（#ffffff → #b4c0d0 → #2e3746 → #e2e8f0）与全息虹彩箔（Iridescent Holographic Foil）双材质实时切换，呈现千禧年 CD / 金属胶囊的镜面折光",
@@ -92,8 +97,8 @@
         "en": "Chrome Drop Hero"
       },
       "summary": {
-        "zh": "千禧音像与先锋胶囊发售展台：可旋转全息铬金光碟、酸性荧光滚动条与 Chrome/Holo 双材质切换。",
-        "en": "Millennium sound & fashion drop hero featuring an interactive holographic chrome disc, acid ticker, and live Chrome/Holo toggle."
+        "zh": "千禧音像与先锋胶囊发售展台：可旋转全息铬金光碟、酸性荧光滚动条与多版本限量配额选择。",
+        "en": "Millennium sound & fashion drop hero featuring an interactive holographic chrome disc, acid ticker, and numbered edition selector."
       }
     },
     {
@@ -104,8 +109,8 @@
         "en": "Drop Studio"
       },
       "summary": {
-        "zh": "数字胶囊与限量发售后备工作台：实时 Chrome 与全息箔材质切换、SKU 金属规格检视与配额分配。",
-        "en": "Digital capsule & drop inventory studio with live Chrome vs Holographic Foil switching and SKU allocation controls."
+        "zh": "数字胶囊与限量发售库存工作台：SKU 金属涂装打样检视、防伪全息标控制与批次配额分配。",
+        "en": "Digital capsule & drop inventory studio with SKU finish proofing, holo seal controls, and batch allocation."
       }
     },
     {
@@ -124,12 +129,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "VIP 通行证设置",
-        "en": "Cyber-Pass & Foil"
+        "zh": "厂牌会员账户",
+        "en": "Member Account"
       },
       "summary": {
-        "zh": "VIP 千禧条形码通行证核验面板，配合全息箔折光角度、铬金反差与动效锁定校准控制台。",
-        "en": "VIP cyber-pass barcode authentication paired with interactive foil angle, chrome contrast, and shimmer calibration settings."
+        "zh": "独立电音厂牌会员邮箱登录、条形码会籍卡核验与实体限量发售订阅偏好控制台。",
+        "en": "Independent label member email sign-in, serialized barcode card verification, and vinyl drop delivery preferences."
       }
     },
     {

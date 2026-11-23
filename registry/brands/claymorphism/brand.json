@@ -2,6 +2,7 @@
   "id": "TN-BRAND-015",
   "slug": "claymorphism",
   "kind": "movement",
+  "sourceSurface": "movement",
   "category": "aesthetic-movement",
   "name": {
     "zh": "黏土拟态 / 软拟物",
@@ -13,6 +14,10 @@
   },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "三层立体塑形阴影（左上柔和内高光 inset 4px 4px 10px + 右下同色系内深度阴影 inset -6px -6px 14px + 底部彩色环境漂浮投影），呈现温润可触的哑光陶瓷 / 软黏土质感",

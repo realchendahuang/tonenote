@@ -11,8 +11,13 @@
     "en": "3D perspective laser horizons, segmented Outrun sunsets, VHS OSD stamps, and neon chrome."
   },
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
   "defaultMode": "dark",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "双极复古未来主义：深色默认采用午夜李紫 #0d0221 / #170736 / #220b4d 搭配霓虹品红 #ff2a85、电光青 #00f0ff 与落日金 #ffbe0b；浅色切换为柔和购物广场 Mallsoft 薰衣草奶油 #faf2fb + 深李紫 #240842 锐利高反差排版",
@@ -36,7 +41,7 @@
     { "label": "Mallsoft Cream", "hex": "#faf2fb" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated 1.75px electric neon outline glyphs with crisp chrome framing)",

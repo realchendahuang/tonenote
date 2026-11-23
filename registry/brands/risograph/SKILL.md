@@ -1,35 +1,71 @@
-# Risograph Print / Halftone Overprint — AI Coding Skill (`risograph`)
+# Risograph Print / Halftone Overprint — AI Execution Skill (`risograph`)
 
-Use this skill when building independent art-book fair showcases, print-studio job workspaces, zine editorial spreads, or tactile analog-print web apps grounded in **Risograph stencil-duplicator craft (`TN-BRAND-028`)**.
-
----
-
-## Step 1: Read the Design Foundation First (Mandatory)
-
-1. `DESIGN.md` — Uncoated warm recycled paper (`#f7f3e8`) & Midnight Press (`#14141c`), 5 authentic soy-ink drums (`#ff48b0`, `#0078bf`, `#ffd800`, `#00a95c`, `#f15060`), Light `multiply` vs Dark `screen` overprint chemistry, WCAG `*-ink` text rules, and Anti-Slop redlines.
-2. `tokens.css` — All `--rso-*` tokens, `.rso-canvas` paper stipple, `.rso-overprint-layer`, `.rso-halftone-20/45/70/angled` pure CSS radial-gradient screens, `.rso-btn` press physics, and `@keyframes rso-*`.
+Apply this protocol whenever generating independent art-book fair showcases, print-studio order workflows, zine spreads, or analog-print web interfaces grounded in **Risograph stencil-duplicator craft (`risograph`)**.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 1. Verified Token Quick-Reference (`tokens.css`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Overprint lab, misregistration slider, crop frames, halftone swatches, drum pills, 2px icons & motion lab | `primitives.tsx` | `<RsoCropFrame>`, `<RsoOverprintText>`, `<RsoMisregSlider>`, `<RsoDrumPill>`, `<RsoButton>`, `<RsoSwitch>`, `<RsoIcon>` (`2px`), 6 dual-plate `<RsoStamp>` graphics, Interactive Overprint & Misregistration Lab (`0–6px`), Drum-Feed Motion Lab |
-| Art book fair / zine press landing page with live ink customization | `examples/landing.tsx` | Interactive 2-Drum Ink Switcher (Plate A + Plate B with live overprint hue name), real-time `0px–6px` Misregistration Slider shifting hero typography & halftone poster art, crop-marked zine edition cards |
-| Print studio job queue, drum inventory & press estimator | `examples/workspace.tsx` | Clickable Soy-Ink Drum Cartridges (mount into Slot A / Slot B with live ml level), interactive Print-Run Cost & Sheet Estimator, halftone proof queue cards with clickable production stage cycling |
-| Zine spread & poster proof showcase with layer separation | `examples/content-or-chat.tsx` | Illustrated dual-plate zine spread + essay with live **Plate Isolation Switcher** (`Plate A` / `Plate B` / `Overprint`), real-time misregistration control, and pressroom reader annotations |
-| Pre-press specs, paper stock swatches & member sign-in | `examples/auth-and-settings.tsx` | Interactive Paper Stock Selector (Munken 120g / Recycled Kraft 150g / Cotton Rag 240g / Newsprint 80g), pre-press halftone & trapping toggles, crop-marked Studio Member Sign-In card |
+Import `tokens.css` once at your app root and rely strictly on `--rso-*` CSS variables (never hardcode Tailwind hex classes like `border-[#1c1b29]` that break in `.dark`):
+
+| Semantic Token | Light (`:root` Recycled Stock) | Dark (`.dark` Midnight Press) | Role |
+| :--- | :--- | :--- | :--- |
+| `--rso-paper` | `#f7f3e8` | `#14141c` | Full-page uncoated stippled substrate (`.rso-canvas`) |
+| `--rso-surface` | `#fcf9f1` | `#1e1e2a` | Primary proof sheet cards (`.rso-sheet`) |
+| `--rso-surface-alt` | `#efe9d8` | `#272738` | Secondary trays & pre-press spec panels (`.rso-sheet-alt`) |
+| `--rso-ink` / `--rso-ink-muted` | `#1c1b29` / `#5c5970` | `#f4efe2` / `#a6a0b5` | Primary soy ink & colophon captions |
+| `--rso-rule` / `--rso-rule-subtle` | `#1c1b29` / `rgba(28,27,41,0.22)` | `#f4efe2` / `rgba(244,239,226,0.22)` | `1.5px` sheet rules, button shadows & dashed dividers |
+| `--rso-pink` / `--rso-blue` / `--rso-yellow` | `#ff48b0` / `#0078bf` / `#ffd800` | `#ff48b0` / `#0078bf` / `#ffd800` | Pure spot drum fills, halftones & overprint layers |
+| `--rso-green` / `--rso-red` | `#00a95c` / `#f15060` | `#00a95c` / `#f15060` | Approved proof fills & urgent/error ink borders |
+| `--rso-pink-ink` / `--rso-blue-ink` / `--rso-red-ink` | `#b8156b` / `#005b94` / `#b52131` | `#ff77c4` / `#64bfff` / `#ff7c89` | WCAG AA+ calibrated small text on paper/press |
+| `--rso-on-light-drum` / `--rso-on-blue` | `#1c1b29` / `#ffffff` | `#14141c` / `#ffffff` | High-contrast ink locked onto solid drum fills |
+| `--rso-blend-mode` | `multiply` | `screen` | Automatic dual-mode overprint chemistry |
+| `--rso-ease-feed` / `--rso-ease-step` | `cubic-bezier(0.22, 1, 0.36, 1)` / `steps(3, end)` | same | Sheet feed (`260ms`) & mechanical stamp (`140ms`) |
 
 ---
 
-## Step 3: Non-Negotiable Risograph Execution Rules
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-1. **Real Dual-Mode Overprint**: Always wrap overlapping ink elements in `.rso-isolate` and apply `.rso-overprint-layer` (`mix-blend-mode: multiply` in Light Mode, auto-switching to `screen` in `.dark`). Never fake overprint with flat muddy grays.
-2. **Respect Misregistration Boundaries**: Use live `0px–6px` plate offsets on display headlines, poster geometry, and proof labs; keep paragraphs, inputs, and tabular figures crisp at `0px`.
-3. **Enforce WCAG Soy-Ink Legibility**:
-   - On solid Fluorescent Pink `#ff48b0`, Sunflower Yellow `#ffd800`, Kelly Green `#00a95c`, and Bright Red `#f15060`, lock button/tag ink to `--rso-on-light-drum` (`#1c1b29` / `#14141c`).
-   - On solid Risograph Cobalt `#0078bf`, use crisp paper white `--rso-on-blue` (`#fcf9f1`).
-   - For small colored labels on paper backgrounds, use `--rso-*-ink` tokens (`>= 4.8:1` contrast).
-4. **Pure CSS Halftones & Crop Marks**: Build dot textures with CSS `radial-gradient` (`.rso-halftone-*`) and trim marks with clean SVG/CSS — zero external bitmap URLs and zero mobile `390px` overflow (`min-w-0` on every grid child).
-5. **Typography & Clean-Room Craft**: Use `Syne` + `Space Grotesk` + `JetBrains Mono` + `Noto Sans SC` (zero Songti on CJK) and zero proprietary printer brand logos.
+Compose layouts from the verified exports in `primitives.tsx`:
+- **Structure & Overprint**: `<RsoCropFrame tone="surface"|"alt"|"paper">`, `<RsoOverprintText plateA plateB offset={0..6}>`, `<RsoMisregSlider>`, `<RsoMark>`, `<RsoStamp>` (6 dual-plate stamps), `<RsoIcon>` (`2px` stroke).
+- **Actions & Form Controls**: `<RsoButton tone="pink"|"blue"|"yellow"|"green"|"red"|"paper"|"ink" loading>`, `<RsoDrumPill>`, `<RsoBadge>`, `<RsoInput error helper>`, `<RsoSwitch>`, `<RsoLoadingBar>`.
+- **Mandatory 7-State Coverage**:
+  1. **Default / Hover / Active**: `.rso-btn` carries a `3px 3px 0 var(--rso-rule)` press shadow, depresses `1px` on hover, and snaps flush (`3px, 3px`, `0px` shadow) on `:active` or `data-active="true"`.
+  2. **Focus-Visible**: Every interactive control combines `.rso-focusable` + explicit `focus-visible:outline-2 focus-visible:outline-offset-2` (`--rso-blue` light / `--rso-yellow` dark).
+  3. **Disabled**: Apply `disabled:opacity-50 disabled:cursor-not-allowed`; never let disabled press buttons shift on hover.
+  4. **Loading**: Pass `loading` to `<RsoButton>` (sets `aria-busy` & animated ink dots) and pair async proof/form operations with `<RsoLoadingBar>`.
+  5. **Error**: Validate forms client-side before submission; render `<RsoInput error={msg}>` with `aria-invalid`, `role="alert"`, `--rso-red` border + `2px` red shadow, and `--rso-red-ink` copy.
+  6. **Empty / Ready**: Provide explicit pressroom empty/standby guidance with quick-reset actions rather than blank grids.
+
+---
+
+## 3. Movement-Specific Do / Don't Code Examples
+
+**DO — Isolate dual-plate overprint layers and use WCAG `*-ink` tokens for small text:**
+```tsx
+<div className="rso-isolate relative overflow-hidden">
+  <RsoOverprintText text="AUTUMN ZINE" plateA="pink" plateB="blue" offset={3} />
+  <p style={{ color: "var(--rso-blue-ink)" }} className="text-xs font-bold">70 LPI · Uncoated 120 GSM</p>
+</div>
+```
+
+**DON'T — Never use raw spot yellow as small text, hardcode dark-breaking hex, or keep `multiply` in dark mode:**
+```tsx
+{/* FORBIDDEN: low-contrast yellow text + hardcoded hex border + broken dark blend */}
+<div className="border-[#1c1b29] text-[#ffd800] mix-blend-multiply">Hard to read in light & invisible in dark</div>
+```
+
+**DO — Keep misregistration strictly on display art, never on body copy or form inputs (`0px` aligned):**
+```tsx
+<RsoInput label="Studio Email" error={errors.email} value={email} onChange={onChange} />
+```
+
+---
+
+## 4. Host-App Integration & Anti-Breakage Checklist
+
+- [ ] Wrap root pages in `.rso-canvas min-w-0 overflow-x-hidden` and place `min-w-0` on every flex/grid child so shifted plates and crop marks produce **0px horizontal overflow at 390px**.
+- [ ] Load `Syne`, `Space Grotesk`, `JetBrains Mono`, and `Noto Sans SC` via Google Fonts or local CSS; never fall back to legacy Songti (`SimSun` / `STSong`) for CJK headlines.
+- [ ] Wrap every overlapping `.rso-overprint-layer` inside `.rso-isolate` (`isolation: isolate`) so blend modes composite strictly against the paper sheet rather than the host shell.
+- [ ] Keep zero glassmorphism blurs (`backdrop-filter`), zero smooth neon gradients, and zero rubbery spring bounce curves; honor `@media (prefers-reduced-motion: reduce)`.
+- [ ] Keep user-facing page copy immersed in real publishing/printmaking workflows (editions, paper GSM, ink drums, proofs) — never leak design-system specs into product UI copy.

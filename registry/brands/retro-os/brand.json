@@ -10,6 +10,11 @@
     "en": "Classic 1990s 4-edge 3D pixel-bevel GUI, live Pinstripe vs 95 Navy titlebars, dither textures, and 0ms snap controls."
   },
   "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -92,8 +97,8 @@
         "en": "90s Desktop Hero"
       },
       "summary": {
-        "zh": "Poolsuite 级复古桌面展台、可交互主窗口、实时双纪元标题栏切换器与工作开始菜单。",
-        "en": "Poolsuite-grade 90s desktop showcase with interactive window, live Era Titlebar Switcher, and Start Menu taskbar."
+        "zh": "复古个人工作站桌面展台、可交互主窗口、硬件监控、迷你电台与开始菜单任务栏。",
+        "en": "Retro personal workstation desktop showcase with interactive main window, hardware monitor, mini radio, and Start Menu taskbar."
       }
     },
     {

@@ -1,31 +1,65 @@
 # Vaporwave & 80s Synthwave — AI Coding Skill (`vaporwave`)
 
-Use this skill when designing **1980s Synthwave / Outrun and Mallsoft Vaporwave** interfaces: deep Midnight Plum (`#0d0221`) Dark Mode paired with Pastel Mallsoft Lavender-Cream (`#faf2fb`) Light Mode, pure CSS 3D perspective laser horizons, segmented horizontal-stripe Outrun sunsets, VHS OSD stamps, neon chrome panels, and verified WCAG AA contrast.
+Build **1980s Synthwave / Outrun nocturnal neon** and **Mallsoft lavender-cream daylight** interfaces featuring pure CSS 3D perspective laser horizons, horizontal-stripe Outrun sunsets, VHS OSD timestamps, chrome-rimmed deck panels, and mathematically verified contrast across `.dark` and `:root`. Read `DESIGN.md` and `tokens.css` before authoring components.
 
 ---
 
-## Step 1: Read the Design Foundation First (Mandatory)
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-1. `DESIGN.md` — Dual-polarity Midnight Plum & Mallsoft palette, WCAG AA neon contrast rules (`#0d0221` ink on cyan/gold, `#ffffff` ink on deep magenta `#c81766`), pure CSS 3D laser grid construction, and VHS OSD typographic scale.
-2. `tokens.css` — Scoped `--vap-*` tokens (`:root` + `.dark` with `color-scheme`), `.vap-sun-disc`, `.vap-grid-stage` / `.vap-grid-plane`, `.vap-chrome-panel`, `.vap-scanlines`, and `@keyframes vap-grid-scroll` / `vap-reel-spin`.
+| Semantic Token | Light (`:root` Mallsoft) | Dark (`.dark` Midnight Plum) | Surface / Pairing Role |
+| :--- | :--- | :--- | :--- |
+| `--vap-bg` | `#faf2fb` | `#0d0221` | Primary canvas backdrop (`.vap-root`) |
+| `--vap-surface` / `--vap-elevated` | `#ffffff` / `#f3e6f7` | `#170736` / `#220b4d` | Chrome deck panel & elevated control bay |
+| `--vap-inset` | `#ead9f0` | `#080115` | Recessed VHS OSD badge, sequencer pad, input well |
+| `--vap-ink` / `--vap-ink-muted` | `#240842` / `#5d3685` | `#f8f0ff` / `#b59fde` | Primary body copy & secondary telemetry ink |
+| `--vap-magenta-fill` / `--vap-on-magenta` | `#b8115c` / `#ffffff` | `#c81766` / `#ffffff` | Primary magenta action fill & foreground ink |
+| `--vap-magenta-text` | `#a60c52` | `#ff6eb4` | Inline magenta accents, alerts & validation copy |
+| `--vap-cyan-fill` / `--vap-on-cyan` | `#00f0ff` / `#0d0221` | `#00f0ff` / `#0d0221` | Electric cyan trigger fill & mandatory dark ink |
+| `--vap-cyan-text` | `#005a6b` | `#3cf5ff` | Inline cyan telemetry, borders & focus rings |
+| `--vap-gold-fill` / `--vap-on-gold` | `#ffbe0b` / `#0d0221` | `#ffbe0b` / `#0d0221` | Sunset gold trophy/badge fill & dark ink |
+| `--vap-gold-text` | `#7a4800` | `#ffd24d` | Inline gold highlights & clock indicators |
+| `--vap-border` / `--vap-border-strong` | `rgba(36, 8, 66, 0.24)` / `#5d3685` | `rgba(181, 159, 222, 0.28)` / `rgba(0, 240, 255, 0.56)` | Hairline divider & chrome panel border |
+| `--vap-font-display` / `--vap-font-mono` | `"Orbitron", ...` / `"JetBrains Mono", ...` | Same | Squared arcade display & tabular VHS OSD numerals |
+| `--vap-dur-snap` / `--vap-ease-synth` | `80ms` / `cubic-bezier(0.22, 1, 0.36, 1)` | Same | Instant arcade detent trigger response |
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| 3D Laser Horizon lab, AA+ neon contrast buttons/badges, VHS OSD, synth motion | `primitives.tsx` | `<VaporHorizonBackdrop>`, `<VaporVhsOsd>`, `<VaporButton>`, `<VaporBadge>`, `<VaporChromeCard>`, `<VaporSegmented>`, `<VaporSwitch>`, `<VaporIcon>` |
-| Retro-futurist landing page, festival poster, synthwave showcase | `examples/landing.tsx` | Animated 3D laser grid & segmented Outrun sunset hero, VHS timestamp (`PLAY ▶ 1987-11-22`), interactive FM station switcher, filterable format release list |
-| Arcade dashboard, drum machine, telemetry workspace | `examples/workspace.tsx` | 4 neon KPI telemetry cards, interactive 8-step synth pattern sequencer (`KICK / SNARE / ARP / BASS`) with live BPM & presets, filterable arcade leaderboard |
-| Synthwave cassette deck, FM radio player, listener shoutbox | `examples/content-or-chat.tsx` | Animated twin-reel cassette deck with Side A/B flip, 12-band spectrum EQ, 5-track mixtape queue, and interactive timestamped radio listener feed |
-| Holographic member pass auth, CRT/VHS configuration console | `examples/auth-and-settings.tsx` | Neon Club Pass login with live chrome member card & barcode preview, VHS tracking slider, scanline density & horizon speed settings |
+- **Atmosphere & Chrome**: `<VaporHorizonBackdrop>` (pure CSS `.vap-grid-stage` + `.vap-grid-plane` + `.vap-sun-disc`), `<VaporVhsOsd>`, `<VaporChromeCard accent="magenta|cyan|gold|none">`, `<VaporMark>`, `<VaporIcon>` (`1.75px` calibrated stroke).
+- **Interactive Controls**: `<VaporButton variant="magenta|cyan|gold|chrome" loading?>`, `<VaporInput>`, `<VaporLoader>`, `<VaporBadge>`, `<VaporSegmented>`, `<VaporSwitch>`.
+- **7 Required States**:
+  1. **Default**: Crisp `1.5px` chrome/neon border with `inset 0 1px 0 var(--vap-chrome-edge)` rim.
+  2. **Hover**: `hover:brightness-105` on buttons without breaking foreground contrast.
+  3. **Active**: `active:translate-y-[1px]` mechanical key press detent.
+  4. **Focus-Visible**: Mandatory `2px solid var(--vap-cyan-text)` outline (`outline-offset: 2px`) on buttons, tabs, switches, inputs, and sequencer pads.
+  5. **Disabled**: `disabled:opacity-45 disabled:cursor-not-allowed`.
+  6. **Loading**: Pass `loading` to `<VaporButton>` (`aria-busy` + `<VaporLoader size="xs" />` running `.vap-loader-spin`) or standalone `<VaporLoader role="status" />`.
+  7. **Error**: `<VaporInput error={msg}>` switches border to `var(--vap-magenta)`, sets `aria-invalid`, and displays a `role="alert"` magenta-tinted banner.
 
 ---
 
-## Step 3: Non-Negotiable Vaporwave Execution Rules
+## 3. Do / Don't Code Contrast
 
-1. **Enforce WCAG AA (`>= 4.5:1`) on Every Neon Pair**: Always pair `--vap-cyan-fill` (`#00f0ff`) and `--vap-gold-fill` (`#ffbe0b`) with `#0d0221` dark ink, and pair `--vap-magenta-fill` (`#c81766` dark / `#b8115c` light) with `#ffffff` ink. Use `--vap-*-text` tokens for inline text so Mallsoft Light Mode stays razor-sharp.
-2. **Keep 3D Horizon Contained (`overflow-hidden`)**: Wrap `.vap-grid-plane` inside a strictly bounded `.vap-grid-stage` so perspective transforms never trigger horizontal overflow at `390px`.
-3. **Never Degrade Text Over the Sunset**: Keep hero copy on contrasted surfaces or dedicated dark/light chrome frames separate from bright sunset stripes, and cap `.vap-scanlines` opacity at `<= 0.065`.
-4. **Honest Motion & Accessibility**: Respect `prefers-reduced-motion: reduce` on grid scrolling and cassette reels, apply `min-w-0` on every grid child, and use `inline-flex items-center gap-1.5` on every icon+text control.
+```tsx
+// ✅ DO: Pair neon fills with their verified --vap-on-* ink and use <VaporInput> validation
+<VaporChromeCard accent="cyan" className="p-5">
+  <VaporInput label="ARCADE HANDLE" value={handle} onChange={onHandle} error={handleErr} />
+  <VaporButton variant="cyan" loading={submitting}>ACTIVATE PASS</VaporButton>
+</VaporChromeCard>
+
+// ❌ DON'T: Put white text on #00f0ff / #ffbe0b or render uncontained 3D grids
+<button className="bg-[#00f0ff] text-white">LAUNCH</button>
+<div className="vap-grid-plane" /> // Missing overflow-hidden .vap-grid-stage causes horizontal scroll
+```
+
+---
+
+## 4. Host Integration & Anti-Breakage Checklist
+
+- **Few-Shot Reference Scenes**: Outrun Horizon Landing (`examples/landing.tsx`), Arcade Sequencer Workspace (`examples/workspace.tsx`), Cassette Deck & FM Radio (`examples/content-or-chat.tsx`), Neon Club Pass & VHS Console (`examples/auth-and-settings.tsx`), Primitives Lab (`primitives.tsx`).
+- **Dual-Mode Parity**: Rely exclusively on `--vap-*` tokens — Mallsoft Light (`:root`) uses `#240842`, `#a60c52`, `#005a6b`, and `#7a4800` text tokens so neon accents stay sharp in daylight.
+- **Typography Loading**: Load `Orbitron`, `Space Grotesk`, `Inter`, `JetBrains Mono`, and `Noto Sans SC` via `brand.json`, keeping `tabular-nums` on every VHS timestamp, BPM clock, and arcade score.
+- **Zero Uncontained Perspective / Zero Meta Copy**: Always wrap `.vap-grid-plane` inside `.vap-grid-stage` (`overflow: hidden`), keep `.vap-scanlines` capped at `<= 0.065` opacity, and never write CSS specs or mode jargon in business copy.
+- **Form Validation Integrity**: Use `<VaporInput>` with `aria-invalid` and `role="alert"` banners on authentication flows, gating pass activation behind real handle/passkey checks and `<VaporButton loading>`.
+- **Mobile & Reduced Motion**: Apply `min-w-0` on every grid child and `overflow-x-hidden` on `.vap-root` for `0px` horizontal overflow at `390px`. Honor `@media (prefers-reduced-motion: reduce)` across `.vap-grid-cruise`, `.vap-grid-turbo`, `.vap-reel-spin`, and `.vap-loader-spin`.

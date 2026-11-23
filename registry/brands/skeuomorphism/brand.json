@@ -11,8 +11,13 @@
     "en": "Stitched saddle leather, brushed stainless steel, ruled ivory stationery, and recessed glossy hardware."
   },
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "四大纯 CSS + 轻量内联 SVG 物理材质合成（零外部位图依赖）：缝线栗棕鞍革顶栏、拉丝阳极精钢面板与凹印字母阴影、横线棉麻纸张多层页边厚影与黄铜活页环、嵌入式暗色高光仪表玻璃槽",
@@ -30,10 +35,10 @@
   "swatches": [
     { "label": "Saddle Chestnut", "hex": "#6a4326" },
     { "label": "Deep Espresso Hide", "hex": "#4a2c17" },
-    { "label": "Brushed Steel", "hex": "#d7dce1" },
+    { "label": "Brushed Steel", "hex": "#cfd4da" },
     { "label": "Ivory Linen Paper", "hex": "#fdfbf3" },
-    { "label": "Recessed Obsidian Glass", "hex": "#14181d" },
-    { "label": "Amber Jewel Glow", "hex": "#e5941a" }
+    { "label": "Recessed Obsidian Glass", "hex": "#15181d" },
+    { "label": "Amber Jewel Glow", "hex": "#f5a623" }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"

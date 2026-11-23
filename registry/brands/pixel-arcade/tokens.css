@@ -351,10 +351,25 @@
   animation: pxl-flash-bar 900ms steps(12, end) both;
 }
 
+@keyframes pxl-load-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pxl-load-pip {
+  animation: pxl-load-pulse 640ms steps(1, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pxl-blink,
   .pxl-bob,
-  .pxl-step-reveal {
+  .pxl-step-reveal,
+  .pxl-load-pip {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     opacity: 1 !important;

@@ -16,10 +16,8 @@ import {
   FrtAeroWindow,
   FrtGelButton,
   FrtGlassCard,
-  FrtGlossToolbar,
   FrtGlossyOrb,
   FrtShell,
-  type FrtGlossLevel,
   type FrtLocale,
 } from "../primitives";
 
@@ -92,7 +90,7 @@ const PHOTOS: AquaPhoto[] = [
     location: { zh: "生态云港 · 10:15", en: "Eco Cloudport · 10:15" },
     gradient: "linear-gradient(160deg, #0284c7 0%, #38bdf8 55%, #bae6fd 100%)",
     orbColor: "rgba(255,255,255,0.65)",
-    lensNote: { zh: "高光折射 50% 弧面 · 晴空曝光", en: "50% specular sky bounce · daylight clarity" },
+    lensNote: { zh: "穹顶晴空折光 · 日间广角实拍", en: "Canopy sky refraction · daylight wide lens" },
   },
   {
     id: "p2",
@@ -101,7 +99,7 @@ const PHOTOS: AquaPhoto[] = [
     location: { zh: "浅海观测站 · 14:20", en: "Reef Observatory · 14:20" },
     gradient: "linear-gradient(160deg, #0369a1 0%, #06b6d4 52%, #67e8f9 100%)",
     orbColor: "rgba(165,243,252,0.75)",
-    lensNote: { zh: "水下焦散网纹 · 18px 折射散景", en: "Underwater caustic bounce · 18px optical bokeh" },
+    lensNote: { zh: "水下光斑折射 · 清透浅景深", en: "Underwater caustic shimmer · crisp macro depth" },
   },
   {
     id: "p3",
@@ -110,7 +108,7 @@ const PHOTOS: AquaPhoto[] = [
     location: { zh: "玻璃温室 · 07:40", en: "Glass Conservatory · 07:40" },
     gradient: "linear-gradient(160deg, #047857 0%, #10b981 55%, #6ee7b7 100%)",
     orbColor: "rgba(209,250,229,0.78)",
-    lensNote: { zh: "微距水珠高光 · 生态草绿基调", en: "Macro water-bead sheen · fresh meadow spectrum" },
+    lensNote: { zh: "微距水珠晨光 · 生态植物园记录", en: "Macro morning dew · conservatory botanical record" },
   },
   {
     id: "p4",
@@ -119,15 +117,13 @@ const PHOTOS: AquaPhoto[] = [
     location: { zh: "深海馆 · 21:05", en: "Deep Lagoon · 21:05" },
     gradient: "linear-gradient(160deg, #061a29 0%, #0284c7 52%, #10b981 100%)",
     orbColor: "rgba(56,232,255,0.65)",
-    lensNote: { zh: "暗色生物荧光水光 · 低眩光护眼", en: "Dark bioluminescent aqua · eye-safe luminous contrast" },
+    lensNote: { zh: "深海夜礁微光 · 长曝光生态影像", en: "Deep night reef bioluminescence · long exposure" },
   },
 ];
 
 export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: FrtLocale }) {
   const isZh = locale === "zh";
 
-  const [gloss, setGloss] = React.useState<FrtGlossLevel>("full");
-  const [bubbles, setBubbles] = React.useState(true);
   const [trackIdx, setTrackIdx] = React.useState(0);
   const [playing, setPlaying] = React.useState(true);
   const [progress, setProgress] = React.useState(44);
@@ -141,42 +137,50 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
     PHOTOS.find((p) => p.id === selectedPhotoId) ?? PHOTOS[0];
 
   return (
-    <FrtShell gloss={gloss} bubbles={bubbles} className="min-h-[680px]">
+    <FrtShell gloss="full" bubbles className="min-h-[680px]">
       <div className="mx-auto max-w-[1260px] space-y-5 px-3 py-4 sm:px-6 sm:py-5">
-        <FrtGlossToolbar
-          gloss={gloss}
-          onGlossChange={setGloss}
-          bubbles={bubbles}
-          onBubblesToggle={() => setBubbles((b) => !b)}
-          locale={locale}
-          title={
-            isZh
-              ? "CrystalWave // 水光球体播放器与生态画廊"
-              : "CrystalWave // Glossy Media Orb & Aqua Gallery"
-          }
-        />
+        {/* Immersive CrystalWave Media Header */}
+        <header className="frt-aero-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <FrtGlossyOrb icon={Music} tone="aqua" size="sm" />
+            <div className="min-w-0">
+              <div className="frt-font-display truncate text-sm font-extrabold text-[var(--frt-ink)]">
+                CrystalWave Media
+              </div>
+              <div className="truncate text-[11px] font-medium text-[var(--frt-ink-muted)]">
+                {isZh ? "无损生态声景电台与晴空摄影画廊" : "Lossless Eco Acoustics & Aqua Panorama Gallery"}
+              </div>
+            </div>
+          </div>
+
+          <span className="frt-gel-aqua inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
+            <Volume2 size={13} className="relative z-10" />
+            <span className="relative z-10">
+              {playing ? (isZh ? "正在播放" : "NOW PLAYING") : isZh ? "已暂停" : "PAUSED"} · 24-BIT
+            </span>
+          </span>
+        </header>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* LEFT: Glossy Media Orb Player with Authentic 2000s Cover Mirror Reflection */}
           <FrtAeroWindow
-            title={isZh ? "CrystalWave 水光媒体播放器" : "CrystalWave Glossy Orb Player"}
+            title={isZh ? "CrystalWave 声景播放器" : "CrystalWave Orb Player"}
             subtitle={
               isZh
-                ? "封面镜面倒影 · 水光播控球 · 液滴频谱"
-                : "Cover Mirror Reflection · Glossy Orb Controls · Droplet Spectrum"
+                ? "高清封面倒影 · 水光播控球 · 实时声波"
+                : "Cover Reflection · Orb Transport · Live Spectrum"
             }
             icon={Music}
             orbTone="aqua"
             className="min-w-0 lg:col-span-5"
           >
             <div className="space-y-4">
-              {/* Album Cover + Authentic 2000s Floor Reflection */}
+              {/* Album Cover + Floor Reflection */}
               <div className="flex flex-col items-center">
                 <div
                   style={{ background: activeTrack.gradient }}
                   className="relative flex h-44 w-44 flex-col justify-between overflow-hidden rounded-2xl border border-white/80 p-4 text-white shadow-[0_14px_30px_-8px_rgba(2,132,199,0.55)]"
                 >
-                  {/* Curved top glass sheen on album art */}
                   <span
                     aria-hidden="true"
                     style={{
@@ -185,7 +189,6 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                     }}
                     className="pointer-events-none absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-white/55 to-white/5"
                   />
-                  {/* Decorative glossy bubble sphere inside cover */}
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: activeTrack.accentDot }}
@@ -197,7 +200,7 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                   </div>
                   <div className="relative z-10">
                     <div
-                      style={{ textShadow: "0 1px 3px rgba(0,40,80,0.65)" }}
+                      style={{ textShadow: "var(--frt-gel-text-shadow)" }}
                       className="frt-font-display text-base font-extrabold leading-tight"
                     >
                       {isZh ? activeTrack.title.zh : activeTrack.title.en}
@@ -208,7 +211,7 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                   </div>
                 </div>
 
-                {/* Authentic 2000s Mirror Cover Reflection below the cover */}
+                {/* Floor Reflection */}
                 <div
                   aria-hidden="true"
                   style={{
@@ -238,8 +241,9 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                       style={{
                         animationDelay: `${d}ms`,
                         animationPlayState: playing ? "running" : "paused",
+                        background: "var(--frt-eq-gradient)",
                       }}
-                      className="frt-droplet-bar h-full w-1.5 rounded-full bg-gradient-to-t from-[#0284c7] via-[#22d3ee] to-[#34d399]"
+                      className="frt-droplet-bar h-full w-1.5 rounded-full"
                     />
                   ))}
                 </div>
@@ -278,7 +282,7 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                   type="button"
                   aria-label={playing ? "Pause" : "Play"}
                   onClick={() => setPlaying((p) => !p)}
-                  className="frt-gel-aqua flex h-14 w-14 cursor-pointer items-center justify-center rounded-full"
+                  className="frt-gel-aqua flex h-14 w-14 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]"
                 >
                   {playing ? (
                     <Pause size={22} className="relative z-10" />
@@ -311,7 +315,7 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                       }}
                       className={`${
                         active ? "frt-gel-aqua" : "frt-aero-card"
-                      } flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold`}
+                      } flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]`}
                     >
                       <span className="relative z-10 flex min-w-0 items-center gap-2">
                         <Volume2 size={13} className="shrink-0" />
@@ -327,11 +331,11 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
 
           {/* RIGHT: Filterable Aqua Photo Gallery & Glass Lightbox Inspector */}
           <FrtAeroWindow
-            title={isZh ? "晴空与活水水光画廊" : "Aqua Photo & Panorama Gallery"}
+            title={isZh ? "晴空与活水生态画廊" : "Aqua Photo & Panorama Gallery"}
             subtitle={
               isZh
-                ? "程序化水光风景卡片 · 分类筛选胶囊 · 高对比玻璃题注"
-                : "Procedural Aero Landscapes · Category Gel Pills · Crisp Glass Captions"
+                ? "晴空、活水与玻璃温室实景精选 · 按地貌主题筛选浏览"
+                : "Curated Sky, Reef & Conservatory Panoramas · Filter by Habitat"
             }
             icon={Camera}
             orbTone="meadow"
@@ -372,13 +376,12 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                       style={{
                         borderColor: active ? "var(--frt-accent)" : "var(--frt-glass-border)",
                       }}
-                      className="group relative min-w-0 cursor-pointer overflow-hidden rounded-2xl border-2 text-left shadow-md transition-transform hover:-translate-y-0.5"
+                      className="group relative min-w-0 cursor-pointer overflow-hidden rounded-2xl border-2 text-left shadow-md transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]"
                     >
                       <div
                         style={{ background: photo.gradient }}
                         className="relative h-36 w-full overflow-hidden p-3"
                       >
-                        {/* Decorative optical water bubbles inside scene */}
                         <span
                           aria-hidden="true"
                           style={{ backgroundColor: photo.orbColor }}
@@ -389,14 +392,14 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                           style={{ backgroundColor: photo.orbColor }}
                           className="pointer-events-none absolute top-10 right-14 h-6 w-6 rounded-full border border-white/75 opacity-75"
                         />
-                        {/* Diagonal glass sheen streak */}
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 left-6 w-12 -skew-x-12 bg-white/20"
+                          style={{ backgroundColor: "var(--frt-glare-band)" }}
+                          className="pointer-events-none absolute inset-y-0 left-6 w-12 -skew-x-12"
                         />
                       </div>
 
-                      {/* High-Contrast Aero Glass Caption Bar */}
+                      {/* Aero Glass Caption Bar */}
                       <div
                         style={{ backgroundColor: "var(--frt-glass-strong)" }}
                         className="px-3.5 py-2.5 backdrop-blur-md"
@@ -439,7 +442,7 @@ export default function FrutigerAeroMediaExample({ locale = "zh" }: { locale?: F
                   }}
                 >
                   <Sparkles size={13} />
-                  <span>{isZh ? "下一幅水光" : "Next Frame"}</span>
+                  <span>{isZh ? "下一幅实景" : "Next Frame"}</span>
                 </FrtGelButton>
               </FrtGlassCard>
             </div>

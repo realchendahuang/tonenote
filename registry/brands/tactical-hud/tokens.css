@@ -24,6 +24,7 @@
   --hud-ink-muted: #4f6982;
   --hud-on-accent: #ffffff;
   --hud-on-amber: #ffffff;
+  --hud-on-danger: #ffffff;
 
   /* 4. Daylight-Calibrated Tactical Signals (WCAG AA+ on #ffffff / #ebf0f5) */
   --hud-cyan: #0077b6;
@@ -85,6 +86,7 @@
   --hud-ink-muted: #7093a8;
   --hud-on-accent: #041018;
   --hud-on-amber: #131103;
+  --hud-on-danger: #ffffff;
 
   /* Disciplined High-Energy Tactical Signals */
   --hud-cyan: #00f0ff;
@@ -141,34 +143,34 @@
  * ========================================================================== */
 .hud-chamfer {
   clip-path: polygon(
-    12px 0,
+    var(--hud-chamfer-md) 0,
     100% 0,
-    100% calc(100% - 12px),
-    calc(100% - 12px) 100%,
+    100% calc(100% - var(--hud-chamfer-md)),
+    calc(100% - var(--hud-chamfer-md)) 100%,
     0 100%,
-    0 12px
+    0 var(--hud-chamfer-md)
   );
 }
 
 .hud-chamfer-sm {
   clip-path: polygon(
-    8px 0,
+    var(--hud-chamfer-sm) 0,
     100% 0,
-    100% calc(100% - 8px),
-    calc(100% - 8px) 100%,
+    100% calc(100% - var(--hud-chamfer-sm)),
+    calc(100% - var(--hud-chamfer-sm)) 100%,
     0 100%,
-    0 8px
+    0 var(--hud-chamfer-sm)
   );
 }
 
 .hud-chamfer-lg {
   clip-path: polygon(
-    18px 0,
+    var(--hud-chamfer-lg) 0,
     100% 0,
-    100% calc(100% - 18px),
-    calc(100% - 18px) 100%,
+    100% calc(100% - var(--hud-chamfer-lg)),
+    calc(100% - var(--hud-chamfer-lg)) 100%,
     0 100%,
-    0 18px
+    0 var(--hud-chamfer-lg)
   );
 }
 

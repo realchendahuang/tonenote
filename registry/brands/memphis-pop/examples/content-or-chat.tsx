@@ -47,20 +47,20 @@ const QUIZ_ITEMS: QuizQuestion[] = [
   },
   {
     id: "q2",
-    qZh: "在孟菲斯波普界面中，金丝雀黄 (#ffd23f) 与薄荷青 (#2ec4b6) 按钮应配什么文字色？",
-    qEn: "Which text ink pairs with Canary Yellow (#ffd23f) & Teal Mint (#2ec4b6) for WCAG AA+?",
-    optionsZh: ["纯白文字 (#ffffff)", "深墨文字 (#181828)", "浅灰文字 (#999999)"],
-    optionsEn: ["Pure White (#ffffff)", "Crisp Dark Ink (#181828)", "Pale Gray (#999999)"],
-    answerIdx: 1,
-    factZh: "完美！深墨 #181828 在金丝雀黄上可达 12.1:1 对比度，在薄荷青上可达 8.1:1，爽脆又护眼。",
-    factEn: "Nailed it! Crisp #181828 ink delivers 12.1:1 on Canary Yellow and 8.1:1 on Teal Mint.",
+    qZh: "孟菲斯设计小组 1981 年首展最具代表性的图腾式撞色家具是哪一件？",
+    qEn: "Which iconic 1981 Memphis Milano piece stacked slanted color-blocked shelves like a totem?",
+    optionsZh: ["卡尔顿书架 (Carlton Room Divider)", "瓦西里钢管扶手椅", "维多利亚雕花书柜"],
+    optionsEn: ["The Carlton Room Divider", "Wassily tubular steel chair", "Victorian carved oak cabinet"],
+    answerIdx: 0,
+    factZh: "答对了！索特萨斯设计的 Carlton 书架用缤纷层压板与倾斜隔层，成了 80 年代米兰后现代精神的象征。",
+    factEn: "Nailed it! Ettore Sottsass's Carlton divider turned colorful plastic laminate into a playful sculptural landmark.",
   },
   {
     id: "q3",
     qZh: "以下哪组材质纹理最能代表 80 年代孟菲斯波普视觉语言？",
     qEn: "Which graphic texture combo defines classic 1980s Memphis Pop craft?",
-    optionsZh: ["磨砂玻璃 + 弥散高斯阴影", "波浪线 + 波点 + 斑马纹 + 水磨石彩屑", "做旧羊皮纸 + 衬线花体"],
-    optionsEn: ["Frosted glass + Gaussian blur", "Squiggles + Polka Dots + Zebra Stripes + Terrazzo", "Aged parchment + Blackletter"],
+    optionsZh: ["冷峻清水混凝土 + 纯黑钢架", "波浪线 + 波点 + 斑马纹 + 水磨石彩屑", "做旧羊皮纸 + 哥特花体"],
+    optionsEn: ["Raw brutalist concrete + matte steel", "Squiggles + Polka Dots + Zebra Stripes + Terrazzo", "Aged parchment + Blackletter"],
     answerIdx: 1,
     factZh: "没错！纳塔莉·杜·帕斯奎尔绘制的层压板波点、斑马纹与水磨石彩屑正是孟菲斯的标志性基因。",
     factEn: "Correct! Nathalie Du Pasquier's laminate polka dots, zebra stripes, and terrazzo patterns define the movement.",
@@ -75,12 +75,12 @@ const COPY = {
     qa: [
       {
         q: "为什么 40 多年过去，孟菲斯波普依然能让人瞬间嘴角上扬？",
-        a: "因为它打破了“好产品必须冷峻无色”的刻板规则。当你用 2px 爽脆墨线把金丝雀黄、薄荷青与珊瑚红稳稳框住，界面立刻拥有像黑胶唱片封面一样的生命力。",
+        a: "因为它打破了“好设计必须冷峻克制”的刻板规则。当你用爽脆黑墨轮廓把金丝雀黄、薄荷青与珊瑚红稳稳框住，作品立刻拥有像 80 年代黑胶唱片封面一样的生命力。",
         tone: "yellow" as MemTone,
       },
       {
-        q: "如何避免波普纹理让页面变得眼花缭乱？",
-        a: "秘诀是“框外狂欢，框内利落”。让水磨石、波点和斑马斜纹活跃在角带、横幅与背景层，而阅读正文永远安放在高对比度的纯色 2px 描边卡片里。",
+        q: "如何避免波普纹理让海报或画册变得眼花缭乱？",
+        a: "秘诀是“框外狂欢，框内利落”。让水磨石、波点和斑马斜纹活跃在角带、横幅与背景边栏，而文字内容安放在清透利落的实色卡片里。",
         tone: "teal" as MemTone,
       },
     ],
@@ -90,7 +90,7 @@ const COPY = {
     quizTitle: "测测你的 80 年代孟菲斯雷达",
     scoreLabel: "当前得分",
     resetQuiz: "再玩一次",
-    wrongHint: "再试试看！提示：想想 1981 米兰后现代与高对比度墨线法则。",
+    wrongHint: "再试试看！提示：想想 1981 年米兰首展上的层压板家具与波普图案。",
   },
   en: {
     badge: "Creator Interview × Pop-Art Quiz Feed",
@@ -99,12 +99,12 @@ const COPY = {
     qa: [
       {
         q: "Why does Memphis Pop still spark instant joy more than four decades later?",
-        a: "Because it rejects the myth that useful software must look sterile and monochrome. Frame Canary Yellow, Teal Mint, and Coral Pop inside razor-sharp 2px ink borders and the whole screen sings like an 80s vinyl sleeve.",
+        a: "Because it rejects the myth that useful objects must look sterile and monochrome. Frame Canary Yellow, Teal Mint, and Coral Pop inside crisp ink outlines and the whole poster sings like an 80s vinyl sleeve.",
         tone: "yellow" as MemTone,
       },
       {
-        q: "How do you keep terrazzo, polka dots, and zebra stripes readable in real UI?",
-        a: "Party in the margins, stay crisp inside the frame. Let pure CSS patterns energize ribbons, headers, and poster edges while body copy rests cleanly inside solid high-contrast paper cards.",
+        q: "How do you keep terrazzo, polka dots, and zebra stripes balanced on an exhibition poster?",
+        a: "Party in the margins, stay crisp inside the frame. Let lively patterns energize ribbons, headers, and poster edges while stories rest cleanly inside solid paper cards.",
         tone: "teal" as MemTone,
       },
     ],
@@ -114,7 +114,7 @@ const COPY = {
     quizTitle: "Test Your 1980s Memphis Radar",
     scoreLabel: "Score",
     resetQuiz: "Play Again",
-    wrongHint: "Not quite! Hint: think 1981 Milan postmodernism and crisp AA ink contrast.",
+    wrongHint: "Not quite! Hint: think 1981 Milan exhibition furniture and bold geometric laminates.",
   },
 };
 

@@ -4,11 +4,9 @@ import {
   TuiBox,
   TuiButton,
   TuiIcon,
-  TuiPhosphorToolbar,
   TuiShell,
   TuiTag,
   type TuiLocale,
-  type TuiPhosphorMode,
   type TuiTagTone,
 } from "../primitives";
 
@@ -41,8 +39,8 @@ const LOG_ENTRIES: LogEntry[] = [
     level: "INFO",
     unit: "agent-repl",
     message: {
-      zh: "已挂载工作区只读快照 /srv/repo/tonenote@main",
-      en: "Mounted read-only workspace snapshot /srv/repo/tonenote@main",
+      zh: "已挂载工作区只读快照 /srv/repo/krnl-cluster@main",
+      en: "Mounted read-only workspace snapshot /srv/repo/krnl-cluster@main",
     },
     detail: "files=142 checksum=sha256:9f8a4b21c041 latency=1.8ms",
   },
@@ -74,10 +72,10 @@ const LOG_ENTRIES: LogEntry[] = [
     level: "INFO",
     unit: "vec-indexd",
     message: {
-      zh: "完成 12 个设计系统包索引校验，零冲突",
-      en: "Indexed 12 design packs cleanly with zero token collisions",
+      zh: "完成 12 个集群节点配置校验，零漂移",
+      en: "Verified 12 cluster node manifests with zero drift",
     },
-    detail: "scope=data-tn-brand css_rules=614 collisions=0 duration=38ms",
+    detail: "scope=eu-west-mesh rules=614 drift=0 duration=38ms",
   },
   {
     id: "L-106",
@@ -85,10 +83,10 @@ const LOG_ENTRIES: LogEntry[] = [
     level: "OK",
     unit: "eval-pipe",
     message: {
-      zh: "移动端 390px 视口横向溢出检测通过 (scrollWidth <= clientWidth)",
-      en: "Mobile 390px viewport overflow audit passed (scrollWidth <= clientWidth)",
+      zh: "边缘网关节点延迟巡检通过 (p99 <= 12ms)",
+      en: "Edge gateway p99 latency check passed (p99 <= 12ms)",
     },
-    detail: "viewport=390x844 overflow_px=0 contrast_min=5.4:1",
+    detail: "region=ap-east p99_ms=8.4 packet_loss=0.00%",
   },
 ];
 
@@ -108,8 +106,6 @@ const LEVEL_TONE: Record<LogSeverity, TuiTagTone> = {
 
 export default function TuiLogAndReplExample({ locale = "zh" }: { locale?: TuiLocale }) {
   const isZh = locale === "zh";
-  const [phosphor, setPhosphor] = React.useState<TuiPhosphorMode>("green");
-  const [scanlines, setScanlines] = React.useState(true);
 
   // Log Stream State
   const [levelFilter, setLevelFilter] = React.useState<"ALL" | LogSeverity>("ALL");
@@ -183,15 +179,24 @@ export default function TuiLogAndReplExample({ locale = "zh" }: { locale?: TuiLo
   };
 
   return (
-    <TuiShell phosphor={phosphor} scanlines={scanlines}>
-      <TuiPhosphorToolbar
-        phosphor={phosphor}
-        onPhosphorChange={setPhosphor}
-        scanlines={scanlines}
-        onScanlinesToggle={() => setScanlines((v) => !v)}
-        locale={locale}
-        sessionTitle={isZh ? "tty1 // 日志流与 Agent REPL 会话" : "tty1 // LOG STREAM & AGENT REPL"}
-      />
+    <TuiShell phosphor="green" scanlines>
+      <header
+        style={{
+          backgroundColor: "var(--tui-bg-header)",
+          borderColor: "var(--tui-border)",
+        }}
+        className="border-b px-3 py-2 text-[11px]"
+      >
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 font-bold">
+            <span className="tui-reverse px-1.5 py-0.5 uppercase">TTY1</span>
+            <span className="truncate text-[var(--tui-ink)]">
+              {isZh ? "/var/log/krnl.log // 实时日志与 Agent REPL" : "/var/log/krnl.log // LIVE LOGS & AGENT REPL"}
+            </span>
+          </div>
+          <TuiTag tone="ok">STREAMING</TuiTag>
+        </div>
+      </header>
 
       <div className="mx-auto max-w-[1280px] px-3 py-5 sm:px-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

@@ -231,16 +231,16 @@ export default function ArtDecoWorkspaceExample({
                     onClick={() => setSelectedSuite(s.id)}
                     style={{
                       backgroundColor: active ? "var(--dco-emerald)" : "var(--dco-surface-alt)",
-                      color: active ? "#f4eedd" : "var(--dco-ink)",
-                      borderColor: active ? "#d4af37" : "var(--dco-border-subtle)",
+                      color: active ? "var(--dco-on-emerald)" : "var(--dco-ink)",
+                      borderColor: active ? "var(--dco-on-emerald-gold)" : "var(--dco-border-subtle)",
                     }}
-                    className="dco-focusable flex min-w-0 cursor-pointer flex-col items-center gap-2.5 border p-3.5 text-center transition-all duration-300"
+                    className="dco-focusable flex min-w-0 cursor-pointer flex-col items-center gap-2.5 border p-3.5 text-center transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]"
                   >
                     <DcoEmblem kind={s.emblem} className="h-10 w-10" />
                     <div
                       style={{
                         fontFamily: "var(--dco-font-mono)",
-                        color: active ? "#e8c968" : "var(--dco-gold-ink)",
+                        color: active ? "var(--dco-on-emerald-gold-ink)" : "var(--dco-gold-ink)",
                       }}
                       className="text-[10px] font-semibold tracking-widest"
                     >
@@ -323,22 +323,22 @@ export default function ArtDecoWorkspaceExample({
                 ))}
               </div>
 
-              <div className="border border-[#d4af37]/40 bg-[#0d0f12]/45 p-3.5 text-xs leading-relaxed text-[#cfc6b2]">
-                <div className="dco-meta mb-1 text-[10px] font-semibold text-[#e8c968]">
+              <div className="border border-[var(--dco-on-emerald-border)] bg-[var(--dco-on-emerald-well)] p-3.5 text-xs leading-relaxed text-[var(--dco-on-emerald-muted)]">
+                <div className="dco-meta mb-1 text-[10px] font-semibold text-[var(--dco-on-emerald-gold-ink)]">
                   ◆ {tierPrivileges[vipTier].label[locale]}
                 </div>
                 {tierPrivileges[vipTier].perk[locale]}
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#d4af37]/40 pt-4">
-              <div className="flex items-center justify-between text-xs text-[#cfc6b2]">
+            <div className="space-y-2 border-t border-[var(--dco-on-emerald-border)] pt-4">
+              <div className="flex items-center justify-between text-xs text-[var(--dco-on-emerald-muted)]">
                 <span>{isZh ? `${suite.name.zh} × ${nights} 晚` : `${suite.name.en} × ${nights} nights`}</span>
                 <span style={{ fontFamily: "var(--dco-font-mono)" }} className="tabular-nums">
                   ${totalTariff.toLocaleString()}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-[#e8c968]">
+              <div className="flex items-center justify-between text-xs text-[var(--dco-on-emerald-gold-ink)]">
                 <span>{isZh ? "沙龙礼宾签账礼金" : "Complimentary Salon Credit"}</span>
                 <span style={{ fontFamily: "var(--dco-font-mono)" }} className="tabular-nums">
                   +${tierPrivileges[vipTier].credit}
@@ -346,12 +346,12 @@ export default function ArtDecoWorkspaceExample({
               </div>
               <DcoDivider tone="emerald" />
               <div className="flex items-baseline justify-between">
-                <span className="dco-meta text-[10px] text-[#e8c968]">
+                <span className="dco-meta text-[10px] text-[var(--dco-on-emerald-gold-ink)]">
                   {isZh ? "账簿预计总额" : "LEDGER ESTIMATE"}
                 </span>
                 <span
                   style={{ fontFamily: "var(--dco-font-mono)" }}
-                  className="text-2xl font-semibold tabular-nums text-[#f4eedd]"
+                  className="text-2xl font-semibold tabular-nums text-[var(--dco-on-emerald)]"
                 >
                   ${totalTariff.toLocaleString()}
                 </span>

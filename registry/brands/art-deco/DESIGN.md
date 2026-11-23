@@ -29,8 +29,9 @@ Dark Mode is the signature default (`defaultMode: "dark"`), while Light Mode tra
 | **Secondary Text** | `#cfc6b2` (`11.2:1`) | `#393c38` (`9.8:1`) | Prose paragraphs, concierge descriptions |
 | **Muted Metadata** | `#9e9684` (`6.3:1`) | `#5a5547` (`6.4:1`) | Captions, table labels, timestamps |
 | **Structural Gold** | `#d4af37` (Brushed Champagne Gold) | `#9a731c` (Burnished Antique Gold) | Double-line stepped borders, sunburst rays, emblems |
-| **Small Gold Text** | `#e8c968` (`11.5:1 AAA` on Onyx) | `#7a580e` (`5.8:1 AA+` on Cream) | Wide-tracked `0.22em` metadata, badges, accent links |
-| **Gold Foil CTA** | `--dco-foil-gradient` + `#0d0f12` ink (`8.9:1`) | `--dco-foil-gradient` + `#121413` ink (`9.1:1`) | Primary chamfered buttons & VIP keycard accents |
+| **Small Gold Text** | `#e8c968` (`--dco-gold-ink`, `11.5:1 AAA`) | `#7a580e` (`--dco-gold-ink`, `5.8:1 AA+`) | Wide-tracked `0.22em` metadata, badges, accent links |
+| **Gold Foil Surface** | `--dco-foil-gradient` (`#b68e22` → `#f3d98b`) | `--dco-foil-gradient` (`#c8a035` → `#f1d88a`) | Primary chamfered buttons & gilded plaque fills |
+| **Ink on Gold Foil** | `#0d0f12` (`--dco-on-gold`, `8.9:1 AAA`) | `#121413` (`--dco-on-gold`, `9.1:1 AAA`) | High-contrast text locked onto brushed gold fills |
 
 ---
 

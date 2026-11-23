@@ -4,7 +4,6 @@ import {
   TuiBox,
   TuiButton,
   TuiIcon,
-  TuiPhosphorToolbar,
   TuiShell,
   TuiSpinner,
   TuiTag,
@@ -148,14 +147,29 @@ export default function TuiLandingExample({ locale = "zh" }: { locale?: TuiLocal
 
   return (
     <TuiShell phosphor={phosphor} scanlines={scanlines}>
-      <TuiPhosphorToolbar
-        phosphor={phosphor}
-        onPhosphorChange={setPhosphor}
-        scanlines={scanlines}
-        onScanlinesToggle={() => setScanlines((v) => !v)}
-        locale={locale}
-        sessionTitle={isZh ? "krnl-ctl v4.2 // 零依赖 POSIX 系统工具链" : "krnl-ctl v4.2 // ZERO-DEP POSIX TOOLKIT"}
-      />
+      {/* Natural Immersive TTY Session Status Line */}
+      <header
+        style={{
+          backgroundColor: "var(--tui-bg-header)",
+          borderColor: "var(--tui-border)",
+        }}
+        className="border-b px-3 py-2 text-[11px]"
+      >
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="tui-reverse px-1.5 py-0.5 font-bold uppercase">TTY0</span>
+            <span className="truncate font-semibold text-[var(--tui-ink)]">
+              {isZh
+                ? "krnl-ctl v4.2 // ops@node01-eu"
+                : "krnl-ctl v4.2 // ops@node01-eu"}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase text-[var(--tui-ink-muted)]">
+            <span>UPTIME 48D 12:04</span>
+            <TuiTag tone="ok">6/6 AGENTS</TuiTag>
+          </div>
+        </div>
+      </header>
 
       <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         {/* ASCII Banner Hero Frame */}
@@ -356,10 +370,10 @@ export default function TuiLandingExample({ locale = "zh" }: { locale?: TuiLocal
             },
             {
               code: "MOD-03",
-              title: isZh ? "亮暗双极终端可读性" : "DUAL-POLARITY LEGIBILITY",
+              title: isZh ? "ED25519 零信任集群隧道" : "ED25519 CLUSTER TUNNEL",
               body: isZh
-                ? "暗色模式还原三色阴极磷光，亮色模式适配点阵绿条连续纸，强光机房与深夜运维同样锐利。"
-                : "Phosphor CRT dark modes paired with greenbar fanfold light mode keep dense logs effortless anywhere.",
+                ? "内置双向密钥握手与硬件指纹白名单，支持跨机房毫秒级远程巡检与安全指令分发。"
+                : "Built-in mutual key handshakes and host allowlists for millisecond remote fleet audits.",
             },
           ].map((spec) => (
             <TuiBox key={spec.code} title={spec.code} rightMeta={<span>OK</span>}>

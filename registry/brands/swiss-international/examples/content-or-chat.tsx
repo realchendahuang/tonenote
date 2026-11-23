@@ -158,10 +158,10 @@ const CHAPTERS: Record<ChapterId, ChapterData> = {
       {
         id: "n5",
         refNo: "[05]",
-        title: { zh: "暗色展厅反相", en: "Charcoal Inversion" },
+        title: { zh: "暗底展板反印", en: "Charcoal Plate Print" },
         body: {
-          zh: "在深色模式下，信号红提亮至 #ff2a22 并配纯黑前景色 #0e0e0e，保证高于 5.1:1 的 AA 可读对比度。",
-          en: "In Dark Mode, Signal Red lifts to #ff2a22 paired with deep #0e0e0e ink to preserve >5.1:1 AA contrast.",
+          zh: "夜间展厅的反白印版采用高亮朱红搭配深炭黑底纸，使远距离导视标牌依然锐利清晰。",
+          en: "Evening exhibition plates pair luminous vermilion ink over deep charcoal stock so gallery wayfinding remains sharp at distance.",
         },
       },
     ],

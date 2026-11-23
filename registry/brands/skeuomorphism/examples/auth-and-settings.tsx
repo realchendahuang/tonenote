@@ -16,12 +16,14 @@ import {
   SkmFaderSlider,
   SkmGlassWell,
   SkmIcon,
+  SkmInput,
   SkmJewelLed,
   SkmScrewHead,
   type SkmLocale,
 } from "../primitives";
 
 const TARGET_CODE = [4, 2, 7] as const;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SkeuomorphismAuthSettingsExample({
   locale = "zh",
@@ -33,8 +35,11 @@ export default function SkeuomorphismAuthSettingsExample({
   // Brushed-Steel Safe / 3-Tumbler Brass Combination Lock State
   const [tumblers, setTumblers] = React.useState<[number, number, number]>([4, 1, 7]);
   const [operatorId, setOperatorId] = React.useState("atelier-030@craftdesk.io");
+  const [operatorError, setOperatorError] = React.useState<string | null>(null);
   const [vaultUnlocked, setVaultUnlocked] = React.useState(false);
+  const [unlocking, setUnlocking] = React.useState(false);
   const [lockMessage, setLockMessage] = React.useState<string | null>(null);
+  const [lockHasError, setLockHasError] = React.useState(false);
 
   // Physical Rack Toggle Preferences State
   const [hapticDetent, setHapticDetent] = React.useState(true);
@@ -55,6 +60,7 @@ export default function SkeuomorphismAuthSettingsExample({
   const stepTumbler = (index: 0 | 1 | 2, delta: number) => {
     setVaultUnlocked(false);
     setLockMessage(null);
+    setLockHasError(false);
     setTumblers((prev) => {
       const next: [number, number, number] = [...prev] as [number, number, number];
       next[index] = (next[index] + delta + 10) % 10;
@@ -64,25 +70,55 @@ export default function SkeuomorphismAuthSettingsExample({
 
   const handleVaultSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (unlocking) return;
     if (vaultUnlocked) {
       setVaultUnlocked(false);
+      setLockHasError(false);
       setLockMessage(isZh ? "黄铜锁舌已重新落锁。" : "Brass deadbolt engaged and locked.");
       return;
     }
-    if (codeMatches) {
-      setVaultUnlocked(true);
+
+    const trimmedEmail = operatorId.trim();
+    if (!EMAIL_RE.test(trimmedEmail)) {
+      const msg = isZh
+        ? "请输入有效的工坊技师邮箱（例如 atelier-030@craftdesk.io）。"
+        : "Enter a valid studio email address (e.g. atelier-030@craftdesk.io).";
+      setOperatorError(msg);
+      setLockHasError(true);
       setLockMessage(
         isZh
-          ? "3 组黄铜弹子精准对齐，精钢保险库已解锁！"
-          : "All 3 brass tumblers aligned — brushed-steel vault unlocked!"
+          ? "身份核验未通过：技师邮箱格式无效，锁芯拒绝释放。"
+          : "Verification rejected: invalid craftsman email format."
       );
-    } else {
+      return;
+    }
+    setOperatorError(null);
+
+    if (!codeMatches) {
+      setLockHasError(true);
       setLockMessage(
         isZh
           ? "密码未对齐：请拨动黄铜拨轮至 4 - 2 - 7 后开启。"
           : "Pin mismatch: align brass tumblers to 4 - 2 - 7 to release bolt."
       );
+      return;
     }
+
+    setUnlocking(true);
+    setLockHasError(false);
+    setLockMessage(
+      isZh ? "正在校对黄铜弹子与技师铭牌凭证……" : "Verifying brass tumblers and badge credentials..."
+    );
+    window.setTimeout(() => {
+      setUnlocking(false);
+      setVaultUnlocked(true);
+      setLockHasError(false);
+      setLockMessage(
+        isZh
+          ? `3 组黄铜弹子已对齐，欢迎技师 ${trimmedEmail} 进入精钢保险库。`
+          : `All 3 brass tumblers aligned — welcome ${trimmedEmail}, vault unlocked.`
+      );
+    }, 420);
   };
 
   const activeToggleCount = [
@@ -182,7 +218,7 @@ export default function SkeuomorphismAuthSettingsExample({
                     className={`flex h-10 w-10 items-center justify-center rounded-full border ${
                       vaultUnlocked
                         ? "border-[var(--skm-emerald)] bg-[rgba(38,184,100,0.18)] text-[var(--skm-emerald)]"
-                        : "border-[var(--skm-amber)]/40 bg-white/5 text-[var(--skm-amber)]"
+                        : "border-[var(--skm-amber)]/40 bg-[var(--skm-glass-chip-bg)] text-[var(--skm-amber)]"
                     }`}
                   >
                     <SkmIcon icon={vaultUnlocked ? LockOpen : Lock} size="md" depth="none" />
@@ -190,7 +226,7 @@ export default function SkeuomorphismAuthSettingsExample({
                   <div className="min-w-0">
                     <div
                       style={{ fontFamily: "var(--skm-font-mono)" }}
-                      className="text-sm font-bold tracking-[0.22em] text-[#f8e1af] tabular-nums"
+                      className="text-sm font-bold tracking-[0.22em] text-[var(--skm-glass-gold)] tabular-nums"
                     >
                       {tumblers[0]} - {tumblers[1]} - {tumblers[2]}
                     </div>
@@ -269,7 +305,7 @@ export default function SkeuomorphismAuthSettingsExample({
                             boxShadow:
                               "inset 0 2px 3px rgba(255,250,226,0.68), inset 0 -3px 5px rgba(52,30,4,0.68), 0 3px 6px rgba(0,0,0,0.38)",
                           }}
-                          className="flex h-14 w-full cursor-pointer flex-col items-center justify-center rounded-[8px] border border-[#5a3b0b] text-[#281703]"
+                          className="flex h-14 w-full cursor-pointer flex-col items-center justify-center rounded-[8px] border border-[var(--skm-brass-border)] text-[var(--skm-brass-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)]"
                         >
                           <span
                             style={{ fontFamily: "var(--skm-font-mono)" }}
@@ -305,32 +341,34 @@ export default function SkeuomorphismAuthSettingsExample({
               </div>
 
               {/* Operator Identifier Recessed Input */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="skm-operator-id"
-                  className="skm-letterpress block text-xs font-bold"
-                >
-                  {isZh ? "工坊技师铭牌 ID" : "Craftsman Badge ID"}
-                </label>
-                <div className="skm-glass-well flex items-center gap-2.5 rounded-[9px] px-3.5 py-2.5">
-                  <KeyRound size={15} className="relative z-10 shrink-0 text-[var(--skm-amber)]" />
-                  <input
-                    id="skm-operator-id"
-                    type="text"
-                    value={operatorId}
-                    onChange={(e) => setOperatorId(e.target.value)}
-                    style={{ fontFamily: "var(--skm-font-mono)" }}
-                    className="relative z-10 w-full min-w-0 bg-transparent text-xs font-semibold text-[var(--skm-glass-ink)] placeholder:text-[var(--skm-glass-ink-muted)] focus:outline-none sm:text-[13px]"
-                  />
-                </div>
-              </div>
+              <SkmInput
+                id="skm-operator-id"
+                type="email"
+                label={isZh ? "工坊技师铭牌邮箱" : "Craftsman Badge Email"}
+                value={operatorId}
+                onChange={(e) => {
+                  setOperatorId(e.target.value);
+                  if (operatorError) setOperatorError(null);
+                  if (lockHasError) {
+                    setLockHasError(false);
+                    setLockMessage(null);
+                  }
+                }}
+                leadingIcon={<KeyRound size={15} className="text-[var(--skm-amber)]" />}
+                placeholder="atelier-030@craftdesk.io"
+                error={operatorError}
+              />
 
               {lockMessage ? (
                 <div
+                  role={lockHasError ? "alert" : "status"}
+                  aria-live={lockHasError ? "assertive" : "polite"}
                   className={`skm-paper flex items-center gap-2 rounded-[9px] px-3.5 py-2.5 text-xs font-semibold ${
-                    vaultUnlocked
-                      ? "text-[var(--skm-emerald-ink)]"
-                      : "text-[var(--skm-ruby-ink)]"
+                    lockHasError
+                      ? "border-[var(--skm-ruby)] text-[var(--skm-ruby-ink)]"
+                      : vaultUnlocked
+                        ? "text-[var(--skm-emerald-ink)]"
+                        : "text-[var(--skm-amber-ink)]"
                   }`}
                 >
                   <SkmIcon icon={vaultUnlocked ? Check : ShieldCheck} size="xs" depth="none" />
@@ -344,17 +382,24 @@ export default function SkeuomorphismAuthSettingsExample({
                   type="submit"
                   variant={vaultUnlocked ? "gloss" : "brass"}
                   size="lg"
+                  loading={unlocking}
                   led={vaultUnlocked ? "emerald" : codeMatches ? "amber" : "ruby"}
                   className="flex-1"
                 >
-                  <SkmIcon icon={vaultUnlocked ? Lock : LockOpen} size="sm" depth="none" />
-                  {vaultUnlocked
+                  {!unlocking ? (
+                    <SkmIcon icon={vaultUnlocked ? Lock : LockOpen} size="sm" depth="none" />
+                  ) : null}
+                  {unlocking
                     ? isZh
-                      ? "重新落锁精钢保险柜"
-                      : "Re-Lock Steel Vault"
-                    : isZh
-                      ? "拉动锁杆 · 解锁保险柜"
-                      : "Release Deadbolt & Unlock"}
+                      ? "正在校验锁芯与铭牌…"
+                      : "Verifying Tumblers…"
+                    : vaultUnlocked
+                      ? isZh
+                        ? "重新落锁精钢保险柜"
+                        : "Re-Lock Steel Vault"
+                      : isZh
+                        ? "拉动锁杆 · 解锁保险柜"
+                        : "Release Deadbolt & Unlock"}
                 </SkmButton>
               </div>
             </form>
@@ -418,8 +463,8 @@ export default function SkeuomorphismAuthSettingsExample({
                     label={isZh ? "鞍革双股虚线缝线" : "Saddle-Leather Cream Stitching"}
                     subLabel={
                       isZh
-                        ? "渲染内凹针脚微阴影与顶部油光边缘"
-                        : "Render inset cream thread dashes & oil edge sheen"
+                        ? "启用工坊标准鞍革外框与米白双股针脚饰边"
+                        : "Enable hand-stitched saddle-leather frame & burnished trim"
                     }
                     tone="emerald"
                   />

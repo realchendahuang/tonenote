@@ -1,32 +1,69 @@
-# Claymorphism / Soft-3D Tactile UI — AI Coding Skill (`claymorphism`)
+# Claymorphism / Soft-3D Matte Clay — Executable AI Skill (`claymorphism`)
 
-Use this skill when designing playful, warm, touchable **Claymorphism & Soft-3D Skeuomorphic** interfaces — featuring inflated `20px–32px` pillow corners, triple-layer volumetric shadows (top-left specular highlight + bottom-right tinted inner depth + colored ambient float), editorial pastel-clay hues, chunky `2.25px` rounded icons, and squishy elastic spring interactions.
-
----
-
-## Step 1: Read the Design Foundation First (Mandatory)
-
-1. `DESIGN.md` — Triple-layer volumetric shadow architecture, Light Cloud-Cream (`#f6f3ff` / `#faf7f2`) vs Dark Velvet-Indigo (`#1a1829` / `#25223a`) polarity, contrast pairings for Lavender/Peach/Mint/Butter/Rose clay blocks, chunky `2.25px` iconography, and Anti-Slop redlines.
-2. `tokens.css` — All `--cly-*` tokens across `:root` and `.dark`, `.cly-card`, `.cly-tray`, `.cly-pill`, `.cly-squish` press compression, and prefixed keyframes (`cly-float`, `cly-pop`, `cly-wiggle`).
+Use this skill when crafting habit studios, friendly onboarding, micro-learning flashcards, or playful companion apps in the **Claymorphism** movement: inflated matte-ceramic blocks shaped by triple-layer shadows, pillow corners (`18px–32px`), editorial pastel glazes over Cloud Cream (`#f6f3ff`) or Velvet Indigo (`#1a1829`), and squishy spring physics.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Clay surfaces, squishy buttons, toggles, progress rings, Depth & Cushion Lab, elastic motion lab | `primitives.tsx` | `<ClayCard>`, `<ClayButton>`, `<ClayBadge>`, `<ClayToggle>`, `<ClayProgressRing>`, `<ClayIcon>` (`2.25px`), 6 `<ClaySpotToken>` 3D emblems, live **Clay Depth & Cushion Lab** |
-| Playful habit/learning hero, floating 3D clay badges, squishy CTA | `examples/landing.tsx` | Floating clay streak/focus/level badges (`cly-float`), interactive mini daily check-in widget, pillow nav capsule, 3 pastel-clay feature cards |
-| Habit & quest dashboard, clickable streak tiles, reward shelf | `examples/workspace.tsx` | 6 clickable color-coded clay streak tiles wired to a live bubbly `<ClayProgressRing>`, XP pill, 7-day rhythm tray, and unlockable 3D trophy shelf |
-| Micro-lesson, flashcard coach, interactive quiz pills | `examples/content-or-chat.tsx` | 4-card interactive flashcard deck with squishy answer pills, instant Mint celebratory pop / Peach gentle retry feedback, hint toggle, and bookmarking |
-| Friendly onboarding, 3D clay avatar customizer, sensory settings | `examples/auth-and-settings.tsx` | Soft clay welcome form in recessed `.cly-tray` inputs, live 3D Clay Buddy glaze & expression customizer, plump `<ClayToggle>` switches, and pace cushion picker |
+| CSS Variable | Light (`:root`) | Dark (`.dark`) | Role |
+| :--- | :--- | :--- | :--- |
+| `--cly-bg` / `--cly-bg-warm` | `#f6f3ff` / `#faf7f2` | `#1a1829` / `#201d33` | Gradient canvas backdrop (`.cly-canvas`) |
+| `--cly-surface` / `--cly-surface-soft` | `#ffffff` / `#efeafd` | `#25223a` / `#1e1b30` | Inflated `.cly-card` & recessed `.cly-tray` |
+| `--cly-ink` / `--cly-ink-secondary` / `--cly-ink-muted` | `#26213d` / `#514a70` / `#68608a` | `#f5f2ff` / `#cac3e6` / `#a89fcb` | Warm plum-slate ink hierarchy |
+| `--cly-lavender` / `--cly-lavender-deep` / `--cly-lavender-soft` | `#8b7cf6` / `#6b5ae0` / `#ece8ff` | `#8b7cf6` / `#6b5ae0` / `#312b54` | Primary CTA clay glaze & soft surface |
+| `--cly-peach` / `--cly-peach-deep` / `--cly-peach-soft` / `--cly-peach-ink` | `#ff8a70` / `#e36246` / `#ffeae4` / `#9c341d` | `#ff8a70` / `#e06348` / `#4a2d31` / `#ffd4ca` | Streak nudges & form validation alerts |
+| `--cly-mint` / `--cly-mint-deep` / `--cly-mint-soft` / `--cly-mint-ink` | `#4cc9b0` / `#2ea890` / `#def7f1` / `#136353` | `#4cc9b0` / `#2ea890` / `#204244` / `#b6f5e8` | Completion states & progress ring fill |
+| `--cly-butter` / `--cly-butter-deep` / `--cly-butter-soft` | `#ffd166` / `#e2ac2c` / `#fff4d6` | `#ffd166` / `#dca428` / `#483d24` | XP badges & reward highlights |
+| `--cly-on-accent` / `--cly-on-mint` / `--cly-on-butter` | `#ffffff` / `#122b26` / `#2e2100` | Same | Polarity-safe foreground inks on clay fills |
+| `--cly-shadow-card` / `--cly-shadow-pill` / `--cly-shadow-tray` | 3-layer specular + tinted inset + float | Velvet-rim dark 3-layer stack | Volumetric clay elevation & concave trays |
+| `--cly-radius-sm` / `--cly-radius-md` / `--cly-radius-lg` / `--cly-radius-xl` | `18px` / `22px` / `28px` / `32px` | Same | Generous pillow corner scale |
+| `--cly-dur-press` / `--cly-dur-spring` / `--cly-ease-squish` | `120ms` / `380ms` / `cubic-bezier(0.34,1.56,0.64,1)` | Same | Polymer compression & elastic rebound |
 
 ---
 
-## Step 3: Non-Negotiable Execution Rules
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-1. **Always Build Triple-Layer Volumetric Shadows**: Pair every inflated clay block with (a) colored ambient shadow underneath, (b) top-left bright inner highlight (`inset 4px 4px 10px`), and (c) bottom-right tinted inner depth (`inset -6px -6px 14px`). Never drop muddy gray shadows onto pastel clay.
-2. **Keep Corners Pillowy (`20px–32px`) & Icons Chunky (`2.25px`)**: Use `<ClayCard>` (`22px–32px`) and `<ClayIcon>` (`2.25px` rounded stroke) so geometry and iconography feel cohesive.
-3. **Respect Contrast on Pastel Clay**: Pair solid Butter Yellow (`#ffd166`) and Sky Mint (`#4cc9b0`) blocks with deep plum ink (`#26213d`); pair rich Lavender, Peach, and Rose buttons with bold `#ffffff` text.
-4. **Use Squishy Elastic Rebound Selectively**: Apply `.cly-squish` (`cubic-bezier(0.34, 1.56, 0.64, 1)`) to buttons, habit tiles, and quiz options while keeping body prose and form containers calmly grounded.
-5. **Clean-Room & CJK-Safe**: Use `Nunito` / `Plus Jakarta Sans` + `Noto Sans SC` (zero Songti on CJK) and zero proprietary mascots or brand logos.
+Exported components: `<ClayBrandOrb>`, `<ClayIcon>`, `<ClaySpotToken>`, `<ClayCard>`, `<ClayButton>`, `<ClayBadge>`, `<ClayToggle>`, `<ClayInput>`, `<ClaySpinner>`, `<ClayProgressRing>`.
+
+| State | Required Claymorphism Implementation |
+| :--- | :--- |
+| **Default** | Inflated `.cly-card` / `<ClayCard>` (`22–32px` radius) with triple-layer shadow and chunky `2.25px` `<ClayIcon>`. |
+| **Hover** | `.cly-squish` floats upward gently (`translateY(-2px) scale(1.015)`) over `--cly-dur-lift`. |
+| **Active** | Tactile clay squish (`translateY(2px) scale(0.955, 0.925)`) in `120ms` (`--cly-dur-press`). |
+| **Focus-Visible** | Mandatory `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cly-lavender)]` on buttons/toggles and `focus-within:border-[var(--cly-lavender)]` on `<ClayInput>`. |
+| **Disabled** | `disabled:opacity-55 disabled:cursor-not-allowed`; hover/active compression suppressed via `:not(:disabled)`. |
+| **Loading** | `<ClayButton loading>` marks `aria-busy="true"` with floating clay beads; standalone waits render `<ClaySpinner role="status" />`. |
+| **Error** | `<ClayInput error="..." />` sets `aria-invalid="true"`, tints the recessed tray to `--cly-peach-soft` + `--cly-peach` border, and renders a `role="alert"` message in `--cly-peach-ink` (optionally paired with `.cly-wiggle`). |
+
+---
+
+## 3. Movement Do / Don't Code Examples
+
+### DO: Semantic clay variables, concave inputs & deep ink on bright pastels
+```tsx
+<ClayCard tone="cream" radius="xl" className="space-y-4 p-5">
+  <ClayInput label="Nickname" value={name} error={nameError} onChange={...} />
+  <ClayButton tone="butter" loading={saving}>
+    <ClayIcon icon={Sparkles} size="sm" /> Claim Streak
+  </ClayButton>
+</ClayCard>
+```
+
+### DON'T: Muddy gray drop shadows, sharp borders, or white text on Butter Yellow
+```tsx
+// WRONG: loses 3D clay volume, fails contrast on pastel yellow, breaks dark mode
+<div className="rounded-md bg-[#ffffff] shadow-[0_8px_16px_rgba(0,0,0,0.35)]">
+  <button className="bg-[#ffd166] text-white">Save</button>
+</div>
+```
+
+---
+
+## 4. Host Integration & Anti-Breakage Checklist
+
+1. **Three-Layer Shadow Integrity**: Always apply `.cly-card`, `.cly-pill`, `.cly-tray`, or `--cly-shadow-card` / `--cly-shadow-pill` / `--cly-shadow-tray` variables so both Light and `.dark` automatically switch between sunlit white specular rims and subtle velvet highlights.
+2. **Ink Contrast Lock**: Never place white ink on `--cly-butter` or `--cly-mint-hi`; bind foreground text to `--cly-on-butter`, `--cly-on-mint`, and `--cly-on-accent`.
+3. **Fonts**: Import `Nunito`, `Plus Jakarta Sans`, `JetBrains Mono`, and `Noto Sans SC` from `brand.json`; keep CJK prose in modern sans (no Songti).
+4. **Reduced Motion**: Respect `@media (prefers-reduced-motion: reduce)` in `tokens.css` so `.cly-float`, `.cly-pop`, and `.cly-wiggle` settle immediately for sensitive users.
+5. **Product Copy Discipline**: Keep quizzes, flashcards, and habit cards focused on real daily habits and learning topics rather than CSS shadow or contrast theory.
