@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./catalog": "./src/generated/catalog.ts",
+    "./gallery": "./src/generated/gallery-index.ts",
     "./manifests": "./src/generated/manifest-index.ts"
   },
   "scripts": {

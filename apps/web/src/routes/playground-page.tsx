@@ -9,16 +9,16 @@ import {
   normalizeHexOrNull,
   pickReadableForeground,
   type BrandManifest,
-  type BrandManifestIndexEntry,
   type ColorMode,
   type ExtractedBrandTokens,
+  type GalleryBrandEntry,
   type ModePalette,
   type RadiusTokens,
   type ThemeExportMeta,
   type TypographyTokens,
   type WcagContrastAudit,
 } from "@tonenote/core";
-import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -42,7 +42,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
-import { fetchBrandManifest, fetchPackText } from "@/lib/pack-client";
+import { loadBrandPack } from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
 
 type RadiusPresetId = "base" | "0" | "4" | "8" | "14" | "22";
@@ -182,16 +182,14 @@ function buildFontPresetTypography(
 }
 
 function resolveBrandSlug(candidate: string | undefined): string {
-  if (candidate && tonenoteManifestIndex.brands.some((b) => b.slug === candidate)) {
+  if (candidate && tonenoteGalleryIndex.brands.some((b) => b.slug === candidate)) {
     return candidate;
   }
   return "claude";
 }
 
-function findBrandEntry(slug: string): BrandManifestIndexEntry {
-  return (
-    tonenoteManifestIndex.brands.find((b) => b.slug === slug) ?? tonenoteManifestIndex.brands[0]
-  );
+function findBrandEntry(slug: string): GalleryBrandEntry {
+  return tonenoteGalleryIndex.brands.find((b) => b.slug === slug) ?? tonenoteGalleryIndex.brands[0];
 }
 
 function resolveModeParam(candidate: string | undefined, fallback: ColorMode): ColorMode {
@@ -234,7 +232,7 @@ function parseFontParam(candidate: string | undefined): FontPresetId {
   return "base";
 }
 
-function buildFallbackTokensFromIndex(entry: BrandManifestIndexEntry): ExtractedBrandTokens {
+function buildFallbackTokensFromIndex(entry: GalleryBrandEntry): ExtractedBrandTokens {
   const accentHex = normalizeHexOrNull(entry.swatches[0]?.hex ?? "#2563eb") ?? "#2563eb";
   const accentFg = pickReadableForeground(accentHex);
 
@@ -710,8 +708,8 @@ export function PlaygroundPage({
   React.useEffect(() => {
     let active = true;
     setLoadingPack(true);
-    Promise.all([fetchBrandManifest(baseSlug), fetchPackText(`/packs/${baseSlug}/tokens.css`)])
-      .then(([manifest, tokensCss]) => {
+    loadBrandPack(baseSlug)
+      .then(({ manifest, tokensCss }) => {
         if (!active) return;
         setLoadedPack({ slug: baseSlug, manifest, tokensCss });
         setLoadingPack(false);
@@ -726,11 +724,15 @@ export function PlaygroundPage({
     };
   }, [baseSlug]);
 
+  const activeFontImportUrls = React.useMemo(
+    () => (loadedPack && loadedPack.slug === baseSlug ? loadedPack.manifest.fontImportUrls : []),
+    [baseSlug, loadedPack]
+  );
+
   // Dynamically inject the active base pack's web fonts so the live preview reflects authentic type
   React.useEffect(() => {
     if (typeof document === "undefined") return;
-    const urls = activeBrandEntry.fontImportUrls ?? [];
-    for (const url of urls) {
+    for (const url of activeFontImportUrls) {
       if (!url) continue;
       const existing = document.querySelector(`link[rel="stylesheet"][href="${url}"]`);
       if (existing) continue;
@@ -740,7 +742,7 @@ export function PlaygroundPage({
       link.dataset.tnPlaygroundFont = "1";
       document.head.appendChild(link);
     }
-  }, [activeBrandEntry.fontImportUrls]);
+  }, [activeFontImportUrls]);
 
   // Extract normalized base tokens (falls back seamlessly during initial 20ms fetch)
   const baseTokens = React.useMemo<ExtractedBrandTokens>(() => {
@@ -1026,7 +1028,7 @@ export function PlaygroundPage({
   // Export meta + generated strings
   const exportMeta = React.useMemo<ThemeExportMeta>(() => {
     const fontImportUrls =
-      fontPreset === "base" ? activeBrandEntry.fontImportUrls : GOOGLE_FONT_PRESET_URLS[fontPreset];
+      fontPreset === "base" ? activeFontImportUrls : GOOGLE_FONT_PRESET_URLS[fontPreset];
     return {
       name: activeBrandEntry.name,
       slug: activeBrandEntry.slug,
@@ -1034,7 +1036,7 @@ export function PlaygroundPage({
       supportsModes: ["light", "dark"],
       fontImportUrls,
     };
-  }, [activeBrandEntry, fontPreset, mode]);
+  }, [activeBrandEntry, activeFontImportUrls, fontPreset, mode]);
 
   const exportOutput = React.useMemo(() => {
     if (exportFormat === "tailwind-v4") {
@@ -1095,9 +1097,9 @@ export function PlaygroundPage({
   // Searchable system lists
   const filteredBrands = React.useMemo(() => {
     const q = systemQuery.trim().toLowerCase();
-    if (!q) return tonenoteManifestIndex.brands;
+    if (!q) return tonenoteGalleryIndex.brands;
     const tokens = q.split(/\s+/).filter(Boolean);
-    return tonenoteManifestIndex.brands.filter((b) => {
+    return tonenoteGalleryIndex.brands.filter((b) => {
       const hay = [
         b.slug,
         b.name.zh,
@@ -1125,8 +1127,8 @@ export function PlaygroundPage({
   const quickPresets = React.useMemo(
     () =>
       QUICK_PRESET_SLUGS.map((slug) =>
-        tonenoteManifestIndex.brands.find((b) => b.slug === slug)
-      ).filter((b): b is BrandManifestIndexEntry => Boolean(b)),
+        tonenoteGalleryIndex.brands.find((b) => b.slug === slug)
+      ).filter((b): b is GalleryBrandEntry => Boolean(b)),
     []
   );
 
@@ -1264,7 +1266,7 @@ export function PlaygroundPage({
               </span>
             </div>
             <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[var(--gallery-muted)] sm:text-[13px]">
-              {copy.playground.subtitle(tonenoteManifestIndex.brands.length)}
+              {copy.playground.subtitle(tonenoteGalleryIndex.brands.length)}
             </p>
           </div>
 
@@ -1312,7 +1314,7 @@ export function PlaygroundPage({
             >
               <span>{copy.playground.baseSystemLabel}</span>
               <span>
-                {filteredBrands.length} / {tonenoteManifestIndex.brands.length}
+                {filteredBrands.length} / {tonenoteGalleryIndex.brands.length}
               </span>
             </label>
             <div className="relative">

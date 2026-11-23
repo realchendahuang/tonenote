@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { tonenoteCatalog } from "../generated/catalog.ts";
+import { tonenoteGalleryIndex } from "../generated/gallery-index.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
   appendCjkRulesToCss,
@@ -12,6 +13,7 @@ import {
   buildDtcgTokens,
   buildDualThemeComparisonCss,
   buildFigmaVariables,
+  buildGalleryEntry,
   buildShadcnCssVariables,
   buildSingleFilePrompt,
   buildTailwindV4ThemeCss,
@@ -245,8 +247,10 @@ describe("@tonenote/core V3 brand pack engine", () => {
   it("bundles all 170 flagship packs and generates lightweight catalog & manifest-index layers", () => {
     expect(tonenoteBundle.brands.map((b) => b.manifest.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteCatalog.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
+    expect(tonenoteGalleryIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteManifestIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteCatalog.contentHash).toMatch(/^[a-f0-9]{16}$/);
+    expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteCatalog.contentHash);
     expect(tonenoteManifestIndex.contentHash).toBe(tonenoteCatalog.contentHash);
 
     const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
@@ -853,5 +857,56 @@ describe("@tonenote/core V3 brand pack engine", () => {
 
     expect(pickReadableForeground("#08090a")).toBe("#ffffff");
     expect(pickReadableForeground("#fcee0a")).toBe("#0a0a0a");
+  });
+
+  it("generates slim gallery-index (< 260 kB) with zero drift against catalog", () => {
+    expect(tonenoteGalleryIndex.brands.length).toBe(tonenoteCatalog.brands.length);
+    expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteCatalog.contentHash);
+
+    const serializedBytes = Buffer.byteLength(JSON.stringify(tonenoteGalleryIndex), "utf-8");
+    expect(serializedBytes).toBeLessThan(260 * 1024);
+
+    for (let i = 0; i < tonenoteCatalog.brands.length; i += 1) {
+      const gallery = tonenoteGalleryIndex.brands[i];
+      const catalog = tonenoteCatalog.brands[i];
+
+      expect(gallery.id).toBe(catalog.id);
+      expect(gallery.slug).toBe(catalog.slug);
+      expect(gallery.name).toEqual(catalog.name);
+      expect(gallery.shortTag).toEqual(catalog.shortTag);
+      expect(gallery.tagline).toEqual(catalog.tagline);
+      expect(gallery.kind).toBe(catalog.kind);
+      expect(gallery.category).toBe(catalog.category);
+      expect(gallery.defaultMode).toBe(catalog.defaultMode);
+      expect(gallery.supportsModes).toEqual(catalog.supportsModes);
+      expect(gallery.tags).toEqual(catalog.tags);
+      expect(gallery.swatches).toEqual(catalog.swatches);
+      expect(gallery.sceneCount).toBe(catalog.sceneCount);
+      expect(gallery.hasOpenSource).toBe(Boolean(catalog.openSource));
+      expect(gallery.openSourceSpdx).toBe(catalog.openSource?.spdx);
+
+      // Must omit heavy manifest/catalog fields to keep client SPA bundles slim
+      expect("signatureTraits" in gallery).toBe(false);
+      expect("references" in gallery).toBe(false);
+      expect("scenes" in gallery).toBe(false);
+      expect("attribution" in gallery).toBe(false);
+      expect("fontImportUrls" in gallery).toBe(false);
+    }
+
+    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const plainGallery = buildGalleryEntry(claude.manifest);
+    expect(plainGallery.hasOpenSource).toBe(false);
+    expect(plainGallery.openSourceSpdx).toBeUndefined();
+
+    const ossGallery = buildGalleryEntry({
+      ...claude.manifest,
+      openSource: {
+        repoUrl: "https://github.com/example/tokens",
+        spdx: "MIT",
+        relationship: "clean-room-study",
+      },
+    });
+    expect(ossGallery.hasOpenSource).toBe(true);
+    expect(ossGallery.openSourceSpdx).toBe("MIT");
   });
 });

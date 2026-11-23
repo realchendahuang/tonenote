@@ -5,13 +5,21 @@ import {
   buildTailwindV4ThemeCss,
   renderDesignMd,
   renderTokensCss,
+  type BrandManifest,
   type BrandSceneId,
 } from "@tonenote/core";
-import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Check, Copy, Download, ExternalLink, Terminal, X } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
-import { fetchBrandManifest, fetchBrandPackForPrompt, fetchPackText } from "@/lib/pack-client";
+import {
+  DEFAULT_BRAND_SCENES,
+  fetchBrandPackForPrompt,
+  fetchPackText,
+  getCachedBrandManifest,
+  loadBrandManifest,
+  loadBrandPack,
+} from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
 
 type DeliveryTab = "agent" | "local" | "prompt" | "css" | "figma";
@@ -66,16 +74,46 @@ export function AiDeliveryDialog() {
   const [tokenJsonLoading, setTokenJsonLoading] = React.useState<boolean>(false);
 
   const brand = React.useMemo(
-    () => tonenoteManifestIndex.brands.find((b) => b.slug === deliveryBrandSlug),
+    () => tonenoteGalleryIndex.brands.find((b) => b.slug === deliveryBrandSlug),
     [deliveryBrandSlug]
   );
 
+  const [manifest, setManifest] = React.useState<BrandManifest | null>(() =>
+    deliveryBrandSlug ? getCachedBrandManifest(deliveryBrandSlug) : null
+  );
+
+  React.useEffect(() => {
+    if (!brand) {
+      setManifest(null);
+      return;
+    }
+    const cached = getCachedBrandManifest(brand.slug);
+    if (cached) {
+      setManifest(cached);
+      return;
+    }
+    let active = true;
+    loadBrandManifest(brand.slug)
+      .then((loaded) => {
+        if (active) setManifest(loaded);
+      })
+      .catch(() => {
+        if (active) setManifest(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [brand]);
+
+  const activeManifest = brand && manifest?.slug === brand.slug ? manifest : null;
+  const brandScenes = activeManifest?.scenes ?? DEFAULT_BRAND_SCENES;
+
   const activeInitialScene: BrandSceneId = React.useMemo(() => {
-    if (deliveryInitialScene && brand?.scenes.some((s) => s.id === deliveryInitialScene)) {
+    if (deliveryInitialScene && brandScenes.some((s) => s.id === deliveryInitialScene)) {
       return deliveryInitialScene;
     }
-    return brand?.scenes[0]?.id ?? "landing";
-  }, [brand, deliveryInitialScene]);
+    return brandScenes[0]?.id ?? "landing";
+  }, [brandScenes, deliveryInitialScene]);
 
   React.useEffect(() => {
     if (brand) {
@@ -122,17 +160,20 @@ export function AiDeliveryDialog() {
         const designMd = await fetchPackText(`/packs/${brand.slug}/DESIGN.md`);
         return renderDesignMd({ designMd }, { includeCjk: cjkEnabled });
       }
-      const [manifest, tokensCss] = await Promise.all([
-        fetchBrandManifest(brand.slug),
-        fetchPackText(`/packs/${brand.slug}/tokens.css`),
-      ]);
+      const { manifest: loadedManifest, tokensCss } = await loadBrandPack(brand.slug);
       if (cssFormat === "tailwind-v4") {
-        return buildTailwindV4ThemeCss({ manifest, tokensCss }, { includeCjk: cjkEnabled });
+        return buildTailwindV4ThemeCss(
+          { manifest: loadedManifest, tokensCss },
+          { includeCjk: cjkEnabled }
+        );
       }
       if (cssFormat === "shadcn") {
-        return buildShadcnCssVariables({ manifest, tokensCss }, { includeCjk: cjkEnabled });
+        return buildShadcnCssVariables(
+          { manifest: loadedManifest, tokensCss },
+          { includeCjk: cjkEnabled }
+        );
       }
-      return renderTokensCss({ manifest, tokensCss }, { includeCjk: cjkEnabled });
+      return renderTokensCss({ manifest: loadedManifest, tokensCss }, { includeCjk: cjkEnabled });
     };
 
     load()
@@ -242,7 +283,7 @@ export function AiDeliveryDialog() {
     } else if (preset === "core") {
       setSelectedScenes(Array.from(new Set<BrandSceneId>(["primitives", activeInitialScene])));
     } else {
-      setSelectedScenes(brand.scenes.map((s) => s.id));
+      setSelectedScenes(brandScenes.map((s) => s.id));
     }
   };
 
@@ -564,7 +605,7 @@ export function AiDeliveryDialog() {
                 {/* Scene Checkboxes + Live Size/Token Badge + Copy */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
-                    {brand.scenes.map((scene) => {
+                    {brandScenes.map((scene) => {
                       const checked = selectedScenes.includes(scene.id);
                       return (
                         <button

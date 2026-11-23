@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { tonenoteCatalog } from "@tonenote/core/catalog";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
@@ -14,10 +14,10 @@ export function AboutPage() {
   }, [locale]);
 
   const stats = React.useMemo(() => {
-    const total = tonenoteCatalog.brands.length;
-    const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
+    const total = tonenoteGalleryIndex.brands.length;
+    const brandCount = tonenoteGalleryIndex.brands.filter((b) => b.kind === "brand").length;
     const movementCount = total - brandCount;
-    const totalScenes = tonenoteCatalog.brands.reduce((acc, b) => acc + b.sceneCount, 0);
+    const totalScenes = tonenoteGalleryIndex.brands.reduce((acc, b) => acc + b.sceneCount, 0);
     return { total, brandCount, movementCount, totalScenes };
   }, []);
 

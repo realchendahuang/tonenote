@@ -182,7 +182,7 @@ export interface CatalogBrandEntry {
   openSource?: BrandOpenSourceProvenance;
   references?: BrandReferenceLink[];
   swatches: BrandSwatch[];
-  signatureTraits: {
+  signatureTraits?: {
     zh: string[];
     en: string[];
   };
@@ -193,6 +193,29 @@ export interface ToneNoteCatalog {
   generatedAt: string;
   contentHash: string;
   brands: CatalogBrandEntry[];
+}
+
+export interface GalleryBrandEntry {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  shortTag?: LocalizedText;
+  tagline: LocalizedText;
+  tags?: string[];
+  kind: BrandKind;
+  category: BrandCategory;
+  defaultMode: ColorMode;
+  supportsModes: ColorMode[];
+  swatches: BrandSwatch[];
+  sceneCount: number;
+  hasOpenSource: boolean;
+  openSourceSpdx?: string;
+}
+
+export interface ToneNoteGalleryIndex {
+  generatedAt: string;
+  contentHash: string;
+  brands: GalleryBrandEntry[];
 }
 
 export interface BrandManifestIndexEntry {

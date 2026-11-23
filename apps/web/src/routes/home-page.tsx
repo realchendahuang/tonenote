@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import type { BrandCategory, BrandKind, CatalogBrandEntry, ColorMode } from "@tonenote/core";
-import { tonenoteCatalog } from "@tonenote/core/catalog";
+import type { BrandCategory, BrandKind, ColorMode, GalleryBrandEntry } from "@tonenote/core";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Moon, RotateCcw, Search, Sun, X } from "lucide-react";
 import * as React from "react";
 import { LazyBrandCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
@@ -55,7 +55,7 @@ const VALID_CATEGORIES: ReadonlySet<string> = new Set<BrandCategory>([
   "automotive-industrial",
   "gaming-entertainment",
   "aesthetic-movement",
-  ...tonenoteCatalog.brands.map((brand) => brand.category),
+  ...tonenoteGalleryIndex.brands.map((brand) => brand.category),
 ]);
 
 function parseDiscoveryStateFromSearch(search: string): DiscoveryFilterState {
@@ -162,7 +162,7 @@ function BrandAlbumCover({
   eager,
   layoutKey,
 }: {
-  brand: CatalogBrandEntry;
+  brand: GalleryBrandEntry;
   index: number;
   eager: boolean;
   layoutKey: string;
@@ -250,7 +250,7 @@ export function HomePage() {
 
   const indexedBrands = React.useMemo(
     () =>
-      tonenoteCatalog.brands.map((brand, idx) => {
+      tonenoteGalleryIndex.brands.map((brand, idx) => {
         const zhShortTag = brand.shortTag?.zh ?? "";
         const enShortTag = brand.shortTag?.en ?? "";
         const zhCategory = GALLERY_COPY.zh.home.categories[brand.category] ?? "";
@@ -278,8 +278,7 @@ export function HomePage() {
           enShortTag,
           brand.tagline.zh,
           brand.tagline.en,
-          ...brand.signatureTraits.zh,
-          ...brand.signatureTraits.en,
+          brand.openSourceSpdx ?? "",
           ...brand.swatches.map((swatch) => swatch.label),
         ]
           .join(" ")

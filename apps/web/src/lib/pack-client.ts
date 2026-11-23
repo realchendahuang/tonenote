@@ -1,7 +1,29 @@
-import type { BrandManifest, BrandPack, BrandSceneId } from "@tonenote/core";
+import type { BrandManifest, BrandPack, BrandSceneId, BrandSceneIndexEntry } from "@tonenote/core";
+
+export const DEFAULT_BRAND_SCENES: readonly BrandSceneIndexEntry[] = [
+  { id: "landing", file: "examples/landing.tsx", title: { zh: "落地页", en: "Landing" } },
+  { id: "workspace", file: "examples/workspace.tsx", title: { zh: "工作台", en: "Workspace" } },
+  {
+    id: "content-or-chat",
+    file: "examples/content-or-chat.tsx",
+    title: { zh: "核心交互", en: "Core Scene" },
+  },
+  {
+    id: "auth-and-settings",
+    file: "examples/auth-and-settings.tsx",
+    title: { zh: "登录与设置", en: "Auth & Settings" },
+  },
+  { id: "primitives", file: "primitives.tsx", title: { zh: "原语实验室", en: "Primitives" } },
+];
+
+export interface LoadedBrandTokenPack {
+  manifest: BrandManifest;
+  tokensCss: string;
+}
 
 const textCache = new Map<string, Promise<string>>();
 const manifestCache = new Map<string, Promise<BrandManifest>>();
+const manifestValueCache = new Map<string, BrandManifest>();
 
 export function fetchPackText(url: string): Promise<string> {
   const existing = textCache.get(url);
@@ -23,7 +45,11 @@ export function fetchPackText(url: string): Promise<string> {
   return req;
 }
 
-export function fetchBrandManifest(slug: string): Promise<BrandManifest> {
+export function getCachedBrandManifest(slug: string): BrandManifest | null {
+  return manifestValueCache.get(slug) ?? null;
+}
+
+export function loadBrandManifest(slug: string): Promise<BrandManifest> {
   const existing = manifestCache.get(slug);
   if (existing) return existing;
 
@@ -33,7 +59,9 @@ export function fetchBrandManifest(slug: string): Promise<BrandManifest> {
       if (!res.ok) {
         throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`);
       }
-      return (await res.json()) as BrandManifest;
+      const manifest = (await res.json()) as BrandManifest;
+      manifestValueCache.set(slug, manifest);
+      return manifest;
     })
     .catch((err) => {
       manifestCache.delete(slug);
@@ -44,12 +72,22 @@ export function fetchBrandManifest(slug: string): Promise<BrandManifest> {
   return req;
 }
 
+export const fetchBrandManifest = loadBrandManifest;
+
+export async function loadBrandPack(slug: string): Promise<LoadedBrandTokenPack> {
+  const [manifest, tokensCss] = await Promise.all([
+    loadBrandManifest(slug),
+    fetchPackText(`/packs/${slug}/tokens.css`),
+  ]);
+  return { manifest, tokensCss };
+}
+
 export async function fetchBrandPackForPrompt(
   slug: string,
   sceneIds: readonly BrandSceneId[]
 ): Promise<BrandPack> {
   const selectedSet = new Set(sceneIds);
-  const manifest = await fetchBrandManifest(slug);
+  const manifest = await loadBrandManifest(slug);
 
   const [skillMd, designMd, tokensCss, primitivesCode] = await Promise.all([
     fetchPackText(`/packs/${slug}/SKILL.md`),

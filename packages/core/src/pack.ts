@@ -5,6 +5,7 @@ import type {
   BrandManifestIndexEntry,
   BrandPack,
   CatalogBrandEntry,
+  GalleryBrandEntry,
 } from "./types.ts";
 import { createCompressedZipArchive, createZipArchive, type ZipArchiveOptions } from "./zip.ts";
 
@@ -29,6 +30,25 @@ export function buildBrandSummary(manifest: BrandManifest): CatalogBrandEntry {
     swatches: manifest.swatches,
     signatureTraits: manifest.signatureTraits,
     sceneCount: manifest.scenes.length,
+  };
+}
+
+export function buildGalleryEntry(manifest: BrandManifest): GalleryBrandEntry {
+  return {
+    id: manifest.id,
+    slug: manifest.slug,
+    name: manifest.name,
+    ...(manifest.shortTag ? { shortTag: manifest.shortTag } : {}),
+    tagline: manifest.tagline,
+    ...(manifest.tags && manifest.tags.length > 0 ? { tags: manifest.tags } : {}),
+    kind: manifest.kind ?? "brand",
+    category: manifest.category,
+    defaultMode: manifest.defaultMode,
+    supportsModes: manifest.supportsModes,
+    swatches: manifest.swatches.map((s) => ({ label: s.label, hex: s.hex })),
+    sceneCount: manifest.scenes.length,
+    hasOpenSource: Boolean(manifest.openSource),
+    ...(manifest.openSource?.spdx ? { openSourceSpdx: manifest.openSource.spdx } : {}),
   };
 }
 

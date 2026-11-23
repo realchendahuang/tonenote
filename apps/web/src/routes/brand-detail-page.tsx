@@ -8,8 +8,7 @@ import type {
   ColorMode,
   Locale,
 } from "@tonenote/core";
-import { tonenoteCatalog } from "@tonenote/core/catalog";
-import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -36,9 +35,16 @@ import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { BrandPreviewFrame } from "@/components/brand-preview-frame";
 import { getGalleryCopy } from "@/lib/i18n";
-import { fetchBrandManifest, fetchPackText } from "@/lib/pack-client";
+import {
+  DEFAULT_BRAND_SCENES,
+  fetchPackText,
+  getCachedBrandManifest,
+  loadBrandManifest,
+} from "@/lib/pack-client";
 import { getDefaultComparePartner, getRelatedBrands } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
+
+const EMPTY_FONT_IMPORT_URLS: readonly string[] = [];
 
 const VALID_SCENES: BrandSceneId[] = [
   "landing",
@@ -419,11 +425,13 @@ export function BrandDetailPage({
   const copy = getGalleryCopy(locale);
 
   const brand = React.useMemo(
-    () => tonenoteManifestIndex.brands.find((b) => b.slug === slug),
+    () => tonenoteGalleryIndex.brands.find((b) => b.slug === slug),
     [slug]
   );
 
-  const [fullManifest, setFullManifest] = React.useState<BrandManifest | null>(null);
+  const [fullManifest, setFullManifest] = React.useState<BrandManifest | null>(() =>
+    getCachedBrandManifest(slug)
+  );
   const [isFullscreen, setIsFullscreen] = React.useState<boolean>(initialView !== "detail");
   const [activeScene, setActiveScene] = React.useState<BrandSceneId>(() =>
     resolveSceneId(initialScene)
@@ -504,11 +512,19 @@ export function BrandDetailPage({
     );
   }, [brand, initialView, initialScene, initialMode]);
 
-  // Fetch full manifest (attribution, iconStrategy, motionSignature) only in Detail view
+  // Lazily hydrate full BrandManifest (scenes, fontImportUrls, openSource, references, attribution)
   React.useEffect(() => {
-    if (!brand || isFullscreen) return;
+    if (!brand) {
+      setFullManifest(null);
+      return;
+    }
+    const cached = getCachedBrandManifest(brand.slug);
+    if (cached) {
+      setFullManifest(cached);
+      return;
+    }
     let active = true;
-    fetchBrandManifest(brand.slug)
+    loadBrandManifest(brand.slug)
       .then((manifest) => {
         if (active) setFullManifest(manifest);
       })
@@ -518,7 +534,11 @@ export function BrandDetailPage({
     return () => {
       active = false;
     };
-  }, [brand, isFullscreen]);
+  }, [brand]);
+
+  const activeManifest = brand && fullManifest?.slug === brand.slug ? fullManifest : null;
+  const brandScenes = activeManifest?.scenes ?? DEFAULT_BRAND_SCENES;
+  const fontImportUrls = activeManifest?.fontImportUrls ?? EMPTY_FONT_IMPORT_URLS;
 
   React.useEffect(() => {
     if (brand) {
@@ -539,14 +559,17 @@ export function BrandDetailPage({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [deliveryBrandSlug, handleSetFullscreen, isFullscreen]);
 
-  const activeSceneMeta = brand?.scenes.find((s) => s.id === activeScene) ?? brand?.scenes[0];
+  const activeSceneMeta = brand
+    ? (brandScenes.find((s) => s.id === activeScene) ?? brandScenes[0])
+    : undefined;
+  const activeSceneFile = activeSceneMeta?.file;
 
   // Fetch scene source on demand only when "Source" tab is active
   React.useEffect(() => {
-    if (!brand || isFullscreen || stageTab !== "source" || !activeSceneMeta) return;
+    if (!brand || isFullscreen || stageTab !== "source" || !activeSceneFile) return;
     let active = true;
     setSceneSourceLoading(true);
-    fetchPackText(`/packs/${brand.slug}/${activeSceneMeta.file}`)
+    fetchPackText(`/packs/${brand.slug}/${activeSceneFile}`)
       .then((text) => {
         if (active) {
           setSceneSourceText(text);
@@ -562,7 +585,7 @@ export function BrandDetailPage({
     return () => {
       active = false;
     };
-  }, [brand, isFullscreen, stageTab, activeSceneMeta]);
+  }, [brand, isFullscreen, stageTab, activeSceneFile]);
 
   const packFileEntries = React.useMemo(() => {
     if (!brand) return [];
@@ -575,24 +598,25 @@ export function BrandDetailPage({
       { path: "figma-variables.json", rawUrl: `/packs/${brand.slug}/figma-variables.json` },
       { path: "brand.json", rawUrl: `/packs/${brand.slug}/brand.json` },
       { path: "primitives.tsx", rawUrl: `/packs/${brand.slug}/primitives.tsx` },
-      ...brand.scenes
+      ...brandScenes
         .filter((s) => s.id !== "primitives")
         .map((s) => ({
           path: s.file,
           rawUrl: `/packs/${brand.slug}/${s.file}`,
         })),
     ];
-  }, [brand, cjkEnabled]);
+  }, [brand, brandScenes, cjkEnabled]);
 
   const activePackEntry =
     packFileEntries.find((f) => f.path === selectedPackFile) ?? packFileEntries[0];
+  const activePackRawUrl = activePackEntry?.rawUrl;
 
   // Fetch selected context pack file on demand in Detail view
   React.useEffect(() => {
-    if (!brand || isFullscreen || !activePackEntry) return;
+    if (!brand || isFullscreen || !activePackRawUrl) return;
     let active = true;
     setPackFileLoading(true);
-    fetchPackText(activePackEntry.rawUrl)
+    fetchPackText(activePackRawUrl)
       .then((text) => {
         if (active) {
           setPackFileText(text);
@@ -608,7 +632,7 @@ export function BrandDetailPage({
     return () => {
       active = false;
     };
-  }, [brand, isFullscreen, activePackEntry]);
+  }, [brand, isFullscreen, activePackRawUrl]);
 
   if (!brand || !activeSceneMeta) {
     return (
@@ -660,7 +684,7 @@ export function BrandDetailPage({
         ) : (
           <BrandPreviewFrame
             slug={brand.slug}
-            fontImportUrls={brand.fontImportUrls}
+            fontImportUrls={fontImportUrls}
             sceneId={activeScene}
             mode={previewMode}
             locale={locale}
@@ -701,7 +725,7 @@ export function BrandDetailPage({
             aria-label={locale === "zh" ? "场景切换" : "Scene switcher"}
             className="flex shrink-0 items-center gap-0.5"
           >
-            {brand.scenes.map((s) => {
+            {brandScenes.map((s) => {
               const active = s.id === activeScene;
               return (
                 <button
@@ -852,7 +876,7 @@ export function BrandDetailPage({
                 params={{ lang: locale }}
                 search={{
                   a: brand.slug,
-                  b: getDefaultComparePartner(brand.slug, tonenoteCatalog.brands),
+                  b: getDefaultComparePartner(brand.slug, tonenoteGalleryIndex.brands),
                   scene: activeScene,
                 }}
                 className="inline-flex h-8.5 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3.5 text-xs text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
@@ -893,7 +917,7 @@ export function BrandDetailPage({
               aria-label={locale === "zh" ? "示例场景" : "Example scenes"}
               className="flex flex-wrap items-center gap-5"
             >
-              {brand.scenes.map((scene) => {
+              {brandScenes.map((scene) => {
                 const active = scene.id === activeScene;
                 return (
                   <button
@@ -1035,7 +1059,7 @@ export function BrandDetailPage({
               <div className="overflow-x-clip rounded-[16px] border border-[var(--gallery-border)] bg-transparent">
                 <BrandPreviewFrame
                   slug={brand.slug}
-                  fontImportUrls={brand.fontImportUrls}
+                  fontImportUrls={fontImportUrls}
                   sceneId={activeScene}
                   mode={previewMode}
                   locale={locale}
@@ -1162,141 +1186,120 @@ export function BrandDetailPage({
         ) : null}
 
         {/* Open-Source Provenance & References */}
-        {(() => {
-          const activeManifest = fullManifest?.slug === brand.slug ? fullManifest : null;
-          return (
-            <>
-              <BrandProvenanceCard
-                openSource={activeManifest?.openSource ?? brand.openSource}
-                references={
-                  activeManifest?.references && activeManifest.references.length > 0
-                    ? activeManifest.references
-                    : brand.references
-                }
-                referenceUrls={activeManifest?.attribution.referenceUrls}
-                inspiredBy={activeManifest?.attribution.inspiredBy}
-                locale={locale}
-                copy={copy}
-              />
+        <BrandProvenanceCard
+          openSource={activeManifest?.openSource}
+          references={activeManifest?.references}
+          referenceUrls={activeManifest?.attribution.referenceUrls}
+          inspiredBy={activeManifest?.attribution.inspiredBy}
+          locale={locale}
+          copy={copy}
+        />
 
-              {/* Quiet Editorial Colophon (Loaded on demand from /packs/<slug>/brand.json) */}
-              {activeManifest ? (
-                <section className="space-y-6 border-t border-[var(--gallery-border)] pt-10">
-                  <div className="space-y-1.5">
-                    <h2 className="text-xs font-medium text-[var(--gallery-ink)]">
-                      {copy.detail.attributionTitle}
-                    </h2>
-                    <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
-                      {activeManifest.attribution.disclaimer}
-                    </p>
-                  </div>
+        {/* Quiet Editorial Colophon (Loaded on demand from /packs/<slug>/brand.json) */}
+        {activeManifest ? (
+          <section className="space-y-6 border-t border-[var(--gallery-border)] pt-10">
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-medium text-[var(--gallery-ink)]">
+                {copy.detail.attributionTitle}
+              </h2>
+              <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
+                {activeManifest.attribution.disclaimer}
+              </p>
+            </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[var(--gallery-border)] text-[var(--gallery-muted)]">
-                          <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
-                          <th className="py-2 pr-6 font-medium">{copy.detail.colImplementation}</th>
-                          <th className="py-2 font-medium">{copy.detail.colRationale}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activeManifest.attribution.fontStrategy.map((row) => (
-                          <tr
-                            key={row.reference}
-                            className="border-b border-[var(--gallery-border)]/70 last:border-b-0"
-                          >
-                            <td className="py-2.5 pr-6 text-[var(--gallery-ink)]">
-                              {row.reference}
-                            </td>
-                            <td className="py-2.5 pr-6 font-mono text-[11px] text-[var(--gallery-secondary)]">
-                              {row.implementation}
-                            </td>
-                            <td className="py-2.5 text-[var(--gallery-muted)]">{row.rationale}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--gallery-border)] text-[var(--gallery-muted)]">
+                    <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
+                    <th className="py-2 pr-6 font-medium">{copy.detail.colImplementation}</th>
+                    <th className="py-2 font-medium">{copy.detail.colRationale}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeManifest.attribution.fontStrategy.map((row) => (
+                    <tr
+                      key={row.reference}
+                      className="border-b border-[var(--gallery-border)]/70 last:border-b-0"
+                    >
+                      <td className="py-2.5 pr-6 text-[var(--gallery-ink)]">{row.reference}</td>
+                      <td className="py-2.5 pr-6 font-mono text-[11px] text-[var(--gallery-secondary)]">
+                        {row.implementation}
+                      </td>
+                      <td className="py-2.5 text-[var(--gallery-muted)]">{row.rationale}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                  {activeManifest.iconStrategy || activeManifest.motionSignature ? (
-                    <div className="space-y-3 border-t border-[var(--gallery-border)]/70 pt-6">
-                      <h3 className="text-xs font-medium text-[var(--gallery-ink)]">
-                        {copy.detail.iconMotionTitle}
-                      </h3>
-                      <div className="grid gap-6 md:grid-cols-2">
-                        {activeManifest.iconStrategy ? (
-                          <dl className="space-y-2.5 text-xs">
-                            <div className="grid grid-cols-[110px_1fr] gap-3">
-                              <dt className="text-[var(--gallery-muted)]">
-                                {copy.detail.iconLibrary}
-                              </dt>
-                              <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
-                                {activeManifest.iconStrategy.library} ·{" "}
-                                {activeManifest.iconStrategy.strokeWidth}px (
-                                {activeManifest.iconStrategy.sizeScale})
-                              </dd>
-                            </div>
-                            <div className="grid grid-cols-[110px_1fr] gap-3">
-                              <dt className="text-[var(--gallery-muted)]">
-                                {copy.detail.iconActive}
-                              </dt>
-                              <dd className="text-[var(--gallery-secondary)]">
-                                {activeManifest.iconStrategy.activeTreatment}
-                              </dd>
-                            </div>
-                            <div className="grid grid-cols-[110px_1fr] gap-3">
-                              <dt className="text-[var(--gallery-muted)]">
-                                {copy.detail.iconSpot}
-                              </dt>
-                              <dd className="text-[var(--gallery-secondary)]">
-                                {activeManifest.iconStrategy.spotIllustration}
-                              </dd>
-                            </div>
-                          </dl>
-                        ) : null}
-
-                        {activeManifest.motionSignature ? (
-                          <dl className="space-y-2.5 text-xs">
-                            <div className="grid grid-cols-[110px_1fr] gap-3">
-                              <dt className="text-[var(--gallery-muted)]">
-                                {copy.detail.motionPersonality}
-                              </dt>
-                              <dd className="font-medium text-[var(--gallery-ink)]">
-                                {activeManifest.motionSignature.personality[locale]}
-                              </dd>
-                            </div>
-                            <div className="grid grid-cols-[110px_1fr] gap-3">
-                              <dt className="text-[var(--gallery-muted)]">
-                                {copy.detail.motionCurves}
-                              </dt>
-                              <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
-                                {activeManifest.motionSignature.primaryCurve} ·{" "}
-                                {activeManifest.motionSignature.springPhysics}
-                              </dd>
-                            </div>
-                            <div className="grid grid-cols-[110px_1fr] gap-3">
-                              <dt className="text-[var(--gallery-muted)]">
-                                {copy.detail.motionRestraint}
-                              </dt>
-                              <dd className="text-[var(--gallery-secondary)]">
-                                {activeManifest.motionSignature.restraintRule}
-                              </dd>
-                            </div>
-                          </dl>
-                        ) : null}
+            {activeManifest.iconStrategy || activeManifest.motionSignature ? (
+              <div className="space-y-3 border-t border-[var(--gallery-border)]/70 pt-6">
+                <h3 className="text-xs font-medium text-[var(--gallery-ink)]">
+                  {copy.detail.iconMotionTitle}
+                </h3>
+                <div className="grid gap-6 md:grid-cols-2">
+                  {activeManifest.iconStrategy ? (
+                    <dl className="space-y-2.5 text-xs">
+                      <div className="grid grid-cols-[110px_1fr] gap-3">
+                        <dt className="text-[var(--gallery-muted)]">{copy.detail.iconLibrary}</dt>
+                        <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                          {activeManifest.iconStrategy.library} ·{" "}
+                          {activeManifest.iconStrategy.strokeWidth}px (
+                          {activeManifest.iconStrategy.sizeScale})
+                        </dd>
                       </div>
-                    </div>
+                      <div className="grid grid-cols-[110px_1fr] gap-3">
+                        <dt className="text-[var(--gallery-muted)]">{copy.detail.iconActive}</dt>
+                        <dd className="text-[var(--gallery-secondary)]">
+                          {activeManifest.iconStrategy.activeTreatment}
+                        </dd>
+                      </div>
+                      <div className="grid grid-cols-[110px_1fr] gap-3">
+                        <dt className="text-[var(--gallery-muted)]">{copy.detail.iconSpot}</dt>
+                        <dd className="text-[var(--gallery-secondary)]">
+                          {activeManifest.iconStrategy.spotIllustration}
+                        </dd>
+                      </div>
+                    </dl>
                   ) : null}
-                </section>
-              ) : null}
-            </>
-          );
-        })()}
+
+                  {activeManifest.motionSignature ? (
+                    <dl className="space-y-2.5 text-xs">
+                      <div className="grid grid-cols-[110px_1fr] gap-3">
+                        <dt className="text-[var(--gallery-muted)]">
+                          {copy.detail.motionPersonality}
+                        </dt>
+                        <dd className="font-medium text-[var(--gallery-ink)]">
+                          {activeManifest.motionSignature.personality[locale]}
+                        </dd>
+                      </div>
+                      <div className="grid grid-cols-[110px_1fr] gap-3">
+                        <dt className="text-[var(--gallery-muted)]">{copy.detail.motionCurves}</dt>
+                        <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                          {activeManifest.motionSignature.primaryCurve} ·{" "}
+                          {activeManifest.motionSignature.springPhysics}
+                        </dd>
+                      </div>
+                      <div className="grid grid-cols-[110px_1fr] gap-3">
+                        <dt className="text-[var(--gallery-muted)]">
+                          {copy.detail.motionRestraint}
+                        </dt>
+                        <dd className="text-[var(--gallery-secondary)]">
+                          {activeManifest.motionSignature.restraintRule}
+                        </dd>
+                      </div>
+                    </dl>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
 
         {/* Related & Neighboring Aesthetics */}
         {(() => {
-          const related = getRelatedBrands(brand.slug, tonenoteCatalog.brands, 3);
+          const related = getRelatedBrands(brand.slug, tonenoteGalleryIndex.brands, 3);
           if (related.length === 0) return null;
           return (
             <section className="space-y-4 border-t border-[var(--gallery-border)] pt-10">

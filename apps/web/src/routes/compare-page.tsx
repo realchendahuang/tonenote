@@ -9,7 +9,7 @@ import {
   type ColorMode,
   type ExtractedBrandTokens,
 } from "@tonenote/core";
-import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
   ArrowLeftRight,
   Check,
@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
-import { fetchBrandManifest, fetchPackText } from "@/lib/pack-client";
+import { loadBrandPack } from "@/lib/pack-client";
 import { CURATED_COMPARE_PAIRS } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
@@ -48,7 +48,7 @@ const SCENE_LABELS: Record<BrandSceneId, { zh: string; en: string }> = {
 };
 
 function resolveBrandSlug(candidate: string | undefined, fallback: string): string {
-  if (candidate && tonenoteManifestIndex.brands.some((b) => b.slug === candidate)) {
+  if (candidate && tonenoteGalleryIndex.brands.some((b) => b.slug === candidate)) {
     return candidate;
   }
   return fallback;
@@ -130,12 +130,12 @@ export function ComparePage({
 
   const brandA = React.useMemo(
     () =>
-      tonenoteManifestIndex.brands.find((b) => b.slug === slugA) ?? tonenoteManifestIndex.brands[0],
+      tonenoteGalleryIndex.brands.find((b) => b.slug === slugA) ?? tonenoteGalleryIndex.brands[0],
     [slugA]
   );
   const brandB = React.useMemo(
     () =>
-      tonenoteManifestIndex.brands.find((b) => b.slug === slugB) ?? tonenoteManifestIndex.brands[1],
+      tonenoteGalleryIndex.brands.find((b) => b.slug === slugB) ?? tonenoteGalleryIndex.brands[1],
     [slugB]
   );
 
@@ -201,11 +201,11 @@ export function ComparePage({
   };
 
   const brandGroup = React.useMemo(
-    () => tonenoteManifestIndex.brands.filter((b) => b.kind === "brand"),
+    () => tonenoteGalleryIndex.brands.filter((b) => b.kind === "brand"),
     []
   );
   const movementGroup = React.useMemo(
-    () => tonenoteManifestIndex.brands.filter((b) => b.kind === "movement"),
+    () => tonenoteGalleryIndex.brands.filter((b) => b.kind === "movement"),
     []
   );
 
@@ -223,17 +223,12 @@ export function ComparePage({
   React.useEffect(() => {
     let active = true;
     setDiffLoading(true);
-    Promise.all([
-      fetchBrandManifest(slugA),
-      fetchPackText(`/packs/${slugA}/tokens.css`),
-      fetchBrandManifest(slugB),
-      fetchPackText(`/packs/${slugB}/tokens.css`),
-    ])
-      .then(([manifestA, tokensCssA, manifestB, tokensCssB]) => {
+    Promise.all([loadBrandPack(slugA), loadBrandPack(slugB)])
+      .then(([leftPack, rightPack]) => {
         if (!active) return;
         setPackPair({
-          left: { slug: slugA, manifest: manifestA, tokensCss: tokensCssA },
-          right: { slug: slugB, manifest: manifestB, tokensCss: tokensCssB },
+          left: { slug: slugA, manifest: leftPack.manifest, tokensCss: leftPack.tokensCss },
+          right: { slug: slugB, manifest: rightPack.manifest, tokensCss: rightPack.tokensCss },
         });
         setDiffLoading(false);
       })
@@ -290,7 +285,7 @@ export function ComparePage({
               {copy.compare.title}
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--gallery-muted)] sm:text-[13px]">
-              {copy.compare.subtitle(tonenoteManifestIndex.brands.length)}
+              {copy.compare.subtitle(tonenoteGalleryIndex.brands.length)}
             </p>
           </div>
 

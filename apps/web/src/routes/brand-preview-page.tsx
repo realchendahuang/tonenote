@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { BrandSceneId, ColorMode, Locale } from "@tonenote/core";
-import { tonenoteManifestIndex } from "@tonenote/core/manifests";
+import type { BrandManifest, BrandSceneId, ColorMode, Locale } from "@tonenote/core";
 import { ArrowLeft, Minimize2, Moon, Sun } from "lucide-react";
 import * as React from "react";
 import { BrandPreviewFrame } from "@/components/brand-preview-frame";
 import { getGalleryCopy } from "@/lib/i18n";
+import { getCachedBrandManifest, loadBrandManifest } from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
 
 export function BrandPreviewPage({
@@ -26,18 +26,18 @@ export function BrandPreviewPage({
   const activeLocale = langOverride ?? locale;
   const copy = getGalleryCopy(activeLocale);
 
-  const brand = React.useMemo(
-    () => tonenoteManifestIndex.brands.find((b) => b.slug === slug),
-    [slug]
+  const [manifest, setManifest] = React.useState<BrandManifest | null>(() =>
+    getCachedBrandManifest(slug)
   );
+  const [notFound, setNotFound] = React.useState<boolean>(false);
 
   const [activeScene, setActiveScene] = React.useState<BrandSceneId>(
     (scene as BrandSceneId) || "landing"
   );
-  const [mode, setMode] = React.useState<ColorMode>(
+  const [mode, setMode] = React.useState<ColorMode>(() =>
     initialMode === "dark" || initialMode === "light"
       ? initialMode
-      : (brand?.defaultMode ?? "light")
+      : (getCachedBrandManifest(slug)?.defaultMode ?? "light")
   );
 
   React.useEffect(() => {
@@ -51,6 +51,41 @@ export function BrandPreviewPage({
   }, [initialMode]);
 
   React.useEffect(() => {
+    let active = true;
+    setNotFound(false);
+    const cached = getCachedBrandManifest(slug);
+    if (cached) {
+      setManifest(cached);
+      if (initialMode !== "dark" && initialMode !== "light") {
+        setMode(cached.defaultMode);
+      }
+      return;
+    }
+
+    setManifest(null);
+    loadBrandManifest(slug)
+      .then((loaded) => {
+        if (!active) return;
+        setManifest(loaded);
+        if (initialMode !== "dark" && initialMode !== "light") {
+          setMode(loaded.defaultMode);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setManifest(null);
+          setNotFound(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug, initialMode]);
+
+  const brand = manifest?.slug === slug ? manifest : null;
+
+  React.useEffect(() => {
     if (brand && !embedded) {
       document.title =
         activeLocale === "zh"
@@ -59,13 +94,35 @@ export function BrandPreviewPage({
     }
   }, [brand, activeScene, activeLocale, embedded]);
 
-  if (!brand) {
+  if (notFound) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--gallery-bg)] text-sm">
         <span>Brand not found: {slug}</span>
         <Link to="/$lang" params={{ lang: activeLocale }} className="underline">
           {copy.actions.back}
         </Link>
+      </div>
+    );
+  }
+
+  if (!brand) {
+    return (
+      <div
+        role="status"
+        aria-label={activeLocale === "zh" ? "正在加载预览" : "Loading preview"}
+        className={[
+          "flex min-h-screen w-full items-center justify-center p-8 font-mono text-xs tracking-wider",
+          mode === "dark"
+            ? "bg-[#0d0d0d] text-white/45"
+            : "bg-[var(--gallery-bg)] text-[var(--gallery-muted)]",
+        ].join(" ")}
+      >
+        <span className="inline-flex items-center gap-2">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+          <span>
+            {slug}/{activeScene}
+          </span>
+        </span>
       </div>
     );
   }
