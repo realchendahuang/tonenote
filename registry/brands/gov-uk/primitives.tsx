@@ -15,7 +15,6 @@ import {
   Lock,
   Play,
   RotateCcw,
-  ShieldCheck,
 } from "lucide-react";
 
 export type GovLocale = "zh" | "en";
@@ -32,13 +31,13 @@ export function GovCrestMark({ className = "h-6 w-7" }: { className?: string }) 
       <rect x="12.25" y="7" width="3.5" height="10" fill="currentColor" />
       <rect x="20.5" y="10" width="3.5" height="7" fill="currentColor" />
       <path d="M5.75 7.5L14 2.5L22.25 7.5" stroke="currentColor" strokeWidth="2.2" />
-      <rect x="12.5" y="2" width="3" height="3" fill="var(--gov-focus)" />
+      <rect x="12.5" y="2" width="3" height="3" fill="var(--gov-header-accent)" />
     </svg>
   );
 }
 
 /**
- * High-legibility utilitarian icon wrapper tuned for WCAG 2.2 low-vision clarity.
+ * High-legibility utilitarian icon wrapper tuned for low-vision clarity.
  */
 export function GovIcon({
   icon: Icon,
@@ -55,18 +54,50 @@ export function GovIcon({
 }
 
 /**
+ * High-contrast loading spinner (respects prefers-reduced-motion).
+ */
+export function GovSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "md" ? "h-5 w-5" : "h-4 w-4";
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={`gov-spinner shrink-0 ${dim} ${className}`}
+    />
+  );
+}
+
+/**
+ * Strict 0px sharp-corner skeleton placeholder for delayed civic data loads.
+ */
+export function GovSkeleton({ className = "h-5 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`gov-skeleton ${className}`} />;
+}
+
+/**
  * Authentic GOV.UK 0px Button with 2px solid bottom shadow & tactile depress.
  */
 export interface GovButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "start" | "secondary" | "warning" | "inverse";
   size?: "md" | "lg";
+  loading?: boolean;
   forceFocusPreview?: boolean;
 }
 
 export function GovButton({
   variant = "primary",
   size = "md",
+  loading = false,
   forceFocusPreview = false,
+  disabled,
   className = "",
   children,
   style,
@@ -101,19 +132,22 @@ export function GovButton({
       shadow: "0 2px 0 var(--gov-red-shadow)",
     },
     inverse: {
-      bg: "bg-white",
-      hover: "hover:bg-[#f3f2f1]",
-      fg: "text-[#0b0c0c]",
-      shadow: "0 2px 0 #144e81",
+      bg: "bg-[var(--gov-btn-inverse-bg)]",
+      hover: "hover:bg-[var(--gov-btn-inverse-hover)]",
+      fg: "text-[var(--gov-btn-inverse-ink)]",
+      shadow: "0 2px 0 var(--gov-btn-inverse-shadow)",
     },
   };
 
   const p = palette[variant];
   const isStart = variant === "start";
+  const isDisabled = Boolean(disabled || loading);
 
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--gov-font-sans)",
         boxShadow: p.shadow,
@@ -121,7 +155,7 @@ export function GovButton({
         ...style,
       }}
       className={[
-        "gov-btn inline-flex items-center justify-center gap-1.5 cursor-pointer select-none whitespace-nowrap font-bold leading-tight disabled:cursor-not-allowed disabled:opacity-50",
+        "gov-btn inline-flex items-center justify-center gap-1.5 cursor-pointer select-none whitespace-nowrap font-bold leading-tight disabled:cursor-not-allowed disabled:opacity-60",
         isStart || size === "lg" ? "px-4 py-2.5 text-lg sm:text-xl" : "px-3.5 py-2 text-base",
         p.bg,
         p.hover,
@@ -131,8 +165,9 @@ export function GovButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <GovSpinner size="sm" /> : null}
       <span>{children}</span>
-      {isStart ? <GovIcon icon={ChevronRight} size="md" className="ml-0.5" /> : null}
+      {isStart && !loading ? <GovIcon icon={ChevronRight} size="md" className="ml-0.5" /> : null}
     </button>
   );
 }
@@ -266,56 +301,46 @@ export function GovPhaseBanner({
 }
 
 /**
- * Authentic GOV.UK Global Black Service Bar + 10px #1d70b8 Civic Blue Divider.
+ * Authentic govuk-frontend v6 Global Brand Blue Header (#1d70b8 + #00ffe0 accent dot)
+ * paired with the #f4f8fb (blue.tint-95) Service Navigation Strip.
  */
 export function GovGlobalHeader({
   serviceName,
-  locale = "zh",
   rightSlot,
 }: {
   serviceName: string;
   locale?: GovLocale;
   rightSlot?: React.ReactNode;
 }) {
-  const isZh = locale === "zh";
   return (
     <header className="w-full">
       <div className="bg-[var(--gov-header-bg)] text-[var(--gov-header-ink)]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-white">
-              <GovCrestMark className="h-6 w-7 shrink-0 text-white" />
-              <span>GOV.UK</span>
+          <span className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+            <GovCrestMark className="h-6 w-7 shrink-0 text-white" />
+            <span>
+              GOV
+              <span style={{ color: "var(--gov-header-accent)" }}>.</span>
+              UK
             </span>
-            <span
-              aria-hidden="true"
-              className="hidden h-5 w-px bg-white/30 sm:inline-block"
-            />
-            <span className="min-w-0 break-words text-base font-bold text-white sm:text-lg">
-              {serviceName}
-            </span>
-          </div>
-          {rightSlot ? (
-            <div className="shrink-0">{rightSlot}</div>
-          ) : (
-            <span
-              style={{ fontFamily: "var(--gov-font-mono)" }}
-              className="inline-flex items-center gap-1.5 border border-white/25 px-2 py-0.5 text-xs text-white/90"
-            >
-              <GovIcon icon={ShieldCheck} size="sm" />
-              <span>{isZh ? "WCAG 2.2 AA" : "WCAG 2.2 AA"}</span>
-            </span>
-          )}
+          </span>
+          {rightSlot ? <div className="shrink-0">{rightSlot}</div> : null}
         </div>
       </div>
-      {/* Iconic 10px GOV Blue brand bar */}
-      <div className="h-[10px] w-full bg-[var(--gov-header-border)]" />
+      {/* v6 Light-Blue Service Navigation Transition Band (#f4f8fb) */}
+      <div className="border-b border-[var(--gov-header-border)] bg-[var(--gov-template-bg)] text-[var(--gov-ink)]">
+        <div className="mx-auto max-w-5xl px-4 py-2.5 sm:px-6">
+          <span className="min-w-0 break-words text-base font-bold text-[var(--gov-ink)] sm:text-lg">
+            {serviceName}
+          </span>
+        </div>
+      </div>
     </header>
   );
 }
 
 /**
- * Authentic GOV.UK Error Summary Banner (5px solid #d4351c border + anchor-focus items).
+ * Authentic GOV.UK Error Summary Banner (5px solid #ca3535 border + anchor-focus items).
  */
 export interface GovErrorItem {
   fieldId: string;
@@ -667,6 +692,7 @@ export default function GovUkPrimitivesDemo({
   const [lockFocusPreview, setLockFocusPreview] = React.useState(true);
   const [phaseMode, setPhaseMode] = React.useState<"BETA" | "ALPHA">("BETA");
   const [showErrorDemo, setShowErrorDemo] = React.useState(true);
+  const [loadingDemo, setLoadingDemo] = React.useState(false);
   const [postcode, setPostcode] = React.useState("SW1A");
   const [clickNote, setClickNote] = React.useState("");
   const [disclosureOpen, setDisclosureOpen] = React.useState(true);
@@ -712,20 +738,20 @@ export default function GovUkPrimitivesDemo({
         <section className="border-b border-[var(--gov-border)] py-8">
           <div className="flex flex-wrap items-center gap-2">
             <GovTag tone="solid-blue" uppercase>
-              {isZh ? "无障碍基准" : "WCAG 2.2 AA+"}
+              {isZh ? "govuk-frontend v6" : "govuk-frontend v6"}
             </GovTag>
             <GovTag tone="grey">0px Sharp Geometry</GovTag>
             <GovTag tone="yellow">#ffdd00 Focus Yellow</GovTag>
           </div>
           <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-[var(--gov-ink)] sm:text-5xl">
             {isZh
-              ? "GOV.UK 原语规范与高可见焦点实验室"
-              : "GOV.UK Primitives & High-Visibility Focus Lab"}
+              ? "GOV.UK v6 原语规范与高可见焦点实验室"
+              : "GOV.UK v6 Primitives & High-Visibility Focus Lab"}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--gov-ink-secondary)] sm:text-lg">
             {isZh
-              ? "还原 GOV.UK Frontend v5 的核心无障碍基础设施：#ffdd00 焦点黄配 4px 对比底线、0px 直角与 2px 底阴影触感按钮、5px 红边错误摘要、Phase Banner 与零炫技确定性动效。"
-              : "Authentic GOV.UK Frontend v5 accessibility primitives: #ffdd00 Focus Yellow with 4px contrasting underline, 0px buttons with 2px bottom shadows, 5px Error Summary frames, Phase Banners, and zero-flourish motion."}
+              ? "对齐 govuk-frontend v6（2025 品牌改版）：#1d70b8 品牌蓝顶栏与 #f4f8fb 浅蓝服务带、#0f7a52 起步绿、#ca3535 错误红、#ffdd00 4px 黑底焦点黄、0px 直角与加载/校验边界态。（注：GDS 尚未发布官方 Dark Mode，深色态为 ToneNote 非官方预览外推。）"
+              : "Aligned to govuk-frontend v6 (2025 Brand Refresh): #1d70b8 Brand Blue header with #f4f8fb service strip, #0f7a52 Start Green, #ca3535 Error Red, #ffdd00 4px focus highlight, 0px geometry, and loading/error states. (Note: GDS has not shipped an official Dark Mode; .dark is an unofficial ToneNote preview extrapolation.)"}
           </p>
           {clickNote ? (
             <div className="mt-4 border-l-[5px] border-[var(--gov-blue-solid)] bg-[var(--gov-surface)] px-4 py-2.5 text-sm text-[var(--gov-ink)]">
@@ -890,8 +916,8 @@ export default function GovUkPrimitivesDemo({
               onClick={() =>
                 setClickNote(
                   isZh
-                    ? "Start 按钮：#00703c 绿底配 2px #002d18 实体底影与右向箭头。"
-                    : "Start button: #00703c green with 2px #002d18 bottom shadow and chevron."
+                    ? "Start 按钮：v6 新绿 #0f7a52 配 2px #083d29 实体底影与右向箭头。"
+                    : "Start button: v6 green #0f7a52 with 2px #083d29 bottom shadow and chevron."
                 )
               }
             >
@@ -899,13 +925,32 @@ export default function GovUkPrimitivesDemo({
             </GovButton>
             <GovButton
               variant="primary"
+              loading={loadingDemo}
               onClick={() =>
                 setClickNote(
                   isZh ? "主操作提交：点击下沉 2px。" : "Primary submit depressed 2px on active."
                 )
               }
             >
-              {isZh ? "提交申请" : "Save and continue"}
+              {loadingDemo
+                ? isZh
+                  ? "正在提交…"
+                  : "Submitting..."
+                : isZh
+                  ? "提交申请"
+                  : "Save and continue"}
+            </GovButton>
+            <GovButton
+              variant="secondary"
+              onClick={() => setLoadingDemo((v) => !v)}
+            >
+              {loadingDemo
+                ? isZh
+                  ? "恢复按钮常态"
+                  : "Reset loading state"
+                : isZh
+                  ? "预览提交加载态"
+                  : "Preview loading state"}
             </GovButton>
             <GovButton
               variant="secondary"
@@ -922,8 +967,8 @@ export default function GovUkPrimitivesDemo({
               onClick={() =>
                 setClickNote(
                   isZh
-                    ? "警示按钮保留给不可逆操作（如撤销申请或删除草稿）。"
-                    : "Warning buttons are reserved strictly for destructive public actions."
+                    ? "警示按钮使用 v6 #ca3535 红底，保留给不可逆操作。"
+                    : "Warning buttons use v6 #ca3535 and are reserved strictly for destructive actions."
                 )
               }
             >
@@ -931,15 +976,30 @@ export default function GovUkPrimitivesDemo({
             </GovButton>
           </div>
 
-          {/* Color & Contrast Swatches */}
+          {loadingDemo ? (
+            <div className="mt-4 border-2 border-[var(--gov-border)] bg-[var(--gov-surface)] p-4 space-y-2.5">
+              <div className="inline-flex items-center gap-2 text-sm font-bold text-[var(--gov-ink)]">
+                <GovSpinner size="sm" />
+                <span>
+                  {isZh
+                    ? "正在核验公民档案（0px 骨架占位与禁用重复提交）"
+                    : "Checking civic record (0px sharp skeleton & duplicate-submit lock)"}
+                </span>
+              </div>
+              <GovSkeleton className="h-4 w-2/3" />
+              <GovSkeleton className="h-4 w-1/2" />
+            </div>
+          ) : null}
+
+          {/* Color & Contrast Swatches (govuk-frontend v6) */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { name: isZh ? "焦点黄" : "Focus Yellow", hex: "#ffdd00", ratio: "15.1:1" },
-              { name: isZh ? "起步绿" : "Start Green", hex: "#00703c", ratio: "6.13:1" },
-              { name: isZh ? "政务蓝" : "GOV Blue", hex: "#1d70b8", ratio: "5.15:1" },
-              { name: isZh ? "错误红" : "Error Red", hex: "#d4351c", ratio: "5.05:1" },
-              { name: isZh ? "墨黑正文" : "GDS Black", hex: "#0b0c0c", ratio: "19.6:1" },
-              { name: isZh ? "次级灰板" : "Light Grey", hex: "#f3f2f1", ratio: "17.5:1" },
+              { name: isZh ? "品牌蓝" : "Brand Blue", hex: "#1d70b8", token: "--gov-header-bg" },
+              { name: isZh ? "浅蓝过渡" : "Blue Tint 95", hex: "#f4f8fb", token: "--gov-template-bg" },
+              { name: isZh ? "焦点黄" : "Focus Yellow", hex: "#ffdd00", token: "--gov-focus" },
+              { name: isZh ? "v6 起步绿" : "Start Green", hex: "#0f7a52", token: "--gov-green" },
+              { name: isZh ? "v6 错误红" : "Error Red", hex: "#ca3535", token: "--gov-red" },
+              { name: isZh ? "墨黑正文" : "GDS Black", hex: "#0b0c0c", token: "--gov-ink" },
             ].map((sw) => (
               <div
                 key={sw.hex}
@@ -958,7 +1018,6 @@ export default function GovUkPrimitivesDemo({
                     className="mt-0.5 flex items-center justify-between gap-1 text-xs text-[var(--gov-ink-secondary)]"
                   >
                     <span>{sw.hex}</span>
-                    <span>{sw.ratio}</span>
                   </div>
                 </div>
               </div>
@@ -1053,7 +1112,7 @@ export default function GovUkPrimitivesDemo({
 
               <div className="border border-[var(--gov-border)] bg-[var(--gov-surface)] p-4">
                 <div className="text-sm font-bold text-[var(--gov-ink)]">
-                  {isZh ? "GDS v5 语义状态标签" : "GDS v5 Semantic Tags"}
+                  {isZh ? "govuk-frontend v6 语义状态标签" : "govuk-frontend v6 Semantic Tags"}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <GovTag tone="solid-blue" uppercase>BETA</GovTag>

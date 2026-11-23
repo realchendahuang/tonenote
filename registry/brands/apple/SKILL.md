@@ -1,36 +1,87 @@
-# Apple Tri-Register & Liquid Glass — AI Coding Skill (`apple`)
+# Apple Tri-Register & Liquid Glass — Agent Execution Protocol (`apple`)
 
-Use this skill when building interfaces grounded in **Apple's three real design registers**: `apple.com` product showcase, `apps.apple.com` official web app craft, and **Apple HIG Liquid Glass** (with real Snell's Law SVG refraction + graceful CSS fallback).
-
----
-
-## Step 1: Read the Design Foundation First (Mandatory)
-
-1. `DESIGN.md` — Tri-register separation (`apple.com` vs `apps.apple.com` vs HIG Liquid Glass), Snell's Law convex lens displacement vs CSS fallback, measured `apps.apple.com` dark surfaces (`#151515 / #1f1f21 / #242426`), SF Symbols semantics, and Anti-Slop redlines.
-2. `tokens.css` — All `--apple-*` showcase, grouped settings, and `--apple-store-*` App Store Web tokens, `.apple-lg-regular`, `.apple-lg-clear`, `.apple-protection-layer`, `.apple-get-translucent`, `.apple-get-tinted`, and live-measured Apple motion curves.
+> **Use when**: Building iOS/macOS HIG interfaces, Apple-grade product showcases, App Store-style media catalogs, or **Liquid Glass** overlays with real Snell's Law refraction and cross-browser CSS fallbacks.
+> **Mode provenance**: Both Light and Dark modes are official across Apple HIG, `apple.com`, and `apps.apple.com`.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Snell's Law Liquid Glass engine, sliding glass pills, App Store pills, SF icons, motion lab | `primitives.tsx` | `<LiquidGlassSurface refraction="snell" chromaticAberration>` (real Canvas RG Snell displacement map + Safari/Firefox fallback), `<AppleGetButton>`, `<AppleIcon filled>`, 6 `<AppleSquircleGlyph>` tiles, 4-track Motion Lab |
-| Product showcase hero, OS pill bar, draggable physical lens, solid Bento cards | `examples/landing.tsx` | `44px` frosted nav, dynamic OS 27 pill nav, flat `#0071e3` pills (zero shadow), draggable Snell's Law refraction lens, solid Bento cards |
-| Official Apple Web App (`apps.apple.com` Today layout, sidebar, editorial cards, ranked lists) | `examples/workspace.tsx` | `260px` flat sidebar + `0.5px` keyline + solid blue SF icons + subtle neutral active pill, Today 2-card hero with `.apple-protection-layer` + translucent `Get` pills, dual-column ranked shelves with `.apple-get-tinted` |
-| Media player, photo overlay, Control Center, spatial HUD | `examples/content-or-chat.tsx` | `clear` Liquid Glass over coastal/midnight artwork + `35%` bright-backdrop scrim, multi-track player, Focus & Control Center tiles |
-| Settings screens, live accessibility optics, floating sign-in sheet | `examples/auth-and-settings.tsx` | Grouped inset rows (`#ffffff`/`#1c1c1e` on `#f5f5f7`/`#000`), live functional `Reduce Transparency` / `Reduce Motion` preview, `.apple-sheet-enter` sign-in sheet |
+| Register / Role | CSS Variable | Light (`:root`) | Dark (`.dark`) |
+| :--- | :--- | :--- | :--- |
+| **HIG System Blue** | `--apple-sys-blue` / `--apple-blue` | `#007aff` | `#0a84ff` |
+| **HIG System Red / Orange** | `--apple-red` / `--apple-orange` | `#ff3b30` / `#ff9500` | `#ff453a` / `#ff9f0a` |
+| **HIG Grouped BG / Card** | `--apple-grouped-bg` / `--apple-grouped-card` | `#f2f2f7` / `#ffffff` | `#000000` / `#1c1c1e` |
+| **`apple.com` Marketing Blue** | `--apple-web-blue` / `--apple-web-blue-hover` | `#0071e3` / `#0077ed` | `#0071e3` / `#0077ed` |
+| **App Store Canvas / Sidebar / Shelf** | `--apple-store-bg` / `-sidebar` / `-shelf` | `#ffffff` / `#f5f5f7` / `#ffffff` | `#151515` / `#282828` / `#2b2b2b` |
+| **Primary / Secondary Ink** | `--apple-ink` / `--apple-ink-secondary` | `#1d1d1f` / `#6e6e73` | `#f5f5f7` / `#98989d` |
+| **Focus Ring** | `--apple-focus-ring` | `rgba(0,122,255,0.55)` | `rgba(10,132,255,0.65)` |
+| **Concentric Radii** | `--apple-radius-sm` / `-md` / `-lg` / `-xl` | `10px` / `14px` / `20px` / `26px` | Same |
+| **Motion Primitives** | `--apple-ease-standard` / `--apple-spring-fluid` | `cubic-bezier(0.28,0.11,0.32,1)` / 18-pt `linear()` | Same |
 
 ---
 
-## Step 3: Non-Negotiable Apple Execution Rules
+## 2. Reusable Primitives & Reference Scenes
 
-1. **Pick the right register — never mix them sloppily**:
-   - *Web Apps (like `apps.apple.com`)*: Calm `260px` flat sidebar (`0.5px` keyline, solid blue symbols, neutral selected pill), `#151515` dark canvas / `#242426` opaque shelves, `.apple-protection-layer` over editorial card bottoms, and quiet `.apple-get-tinted` / `.apple-get-translucent` pills. No fake macOS traffic lights.
-   - *Showcase (`apple.com`)*: `44px` nav, bold tight display type, flat `#0071e3` pills (zero shadow), solid Bento cards.
-   - *Liquid Glass Chrome (HIG)*: Strictly floating toolbars, lenses, media HUDs, segmented capsules, and transient active thumbs — never on plain prose or stacked glass-on-glass.
-2. **Real Snell's Law Refraction with Graceful Fallback**:
-   - Pass `refraction="snell"` on hero lenses or floating glass chrome to generate a physical convex squircle SVG `feDisplacementMap` in Chromium while falling back cleanly to Apple's production CSS `backdrop-filter` in Safari and Firefox.
-3. **Never spam solid `#0071e3` buttons on every list row**: use `.apple-get-tinted` inside solid shelves and `.apple-get-translucent` over photography.
-4. **Calibrate SF Symbols (`AppleIcon`, `1.75px`)** and avoid Thin/Ultralight (`100`–`300`) font weights.
-5. **Keep all assets clean-room**: zero proprietary Apple logos or trademarked app icons.
+- **Core primitives (`primitives.tsx`)**: `<LiquidGlassSurface>` (`regular | clear`, `refraction="css" | "snell"`, `dimScrim`, `chromaticAberration`), `<ApplePillButton>` (`blue | web-blue | outline-blue | glass | monochrome`, supports `loading`), `<AppleGetButton>` (`tinted | translucent | blue`), `<AppleTextField>` (with `error` & `aria-invalid`), `<AppleSpinner>`, `<AppleSkeleton>`, `<LiquidGlassToggle>`, `<LiquidGlassSlider>`, `<LiquidGlassSegmentedControl>`, `<AppleIcon>`, `<AppleSquircleGlyph>`, `<AppleApertureMark>`.
+- **Reference compositions**:
+  - Product Showcase (`apple.com`): `examples/landing.tsx` (`44px` frosted global bar, `--apple-web-blue` CTAs, draggable Snell lens, opaque Bento cards).
+  - App Store Web (`apps.apple.com`): `examples/workspace.tsx` (`260px` sidebar `#282828` dark, `#2b2b2b` shelves, `.apple-protection-layer`, `.apple-get-tinted`).
+  - Media & Control Center: `examples/content-or-chat.tsx` (`clear` Liquid Glass + `dimScrim`, playback & Control Center tiles).
+  - HIG Settings & Sign-In Sheet: `examples/auth-and-settings.tsx` (`#f2f2f7` / `#1c1c1e` grouped rows, accessibility optics toggles, validated glass sign-in sheet).
+
+---
+
+## 3. Interaction & Boundary State Rules
+
+1. **Choose the Exact Color Register**: Use `--apple-web-blue` (`#0071e3`) for `apple.com` marketing hero pills; use `--apple-blue` / `--apple-sys-blue` (`#007aff` light / `#0a84ff` dark) for OS toggles, sidebar icons, active tabs, and sheet buttons.
+2. **Liquid Glass Restraint**: Reserve `<LiquidGlassSurface>` strictly for floating navigation chrome, lenses, segmented controls, media HUDs, and transient modal sheets—keep primary reading lists and grouped Settings cards opaque. Always enable `dimScrim` when placing `variant="clear"` over bright daylight imagery.
+3. **Loading, Error & Focus States**: Use `<ApplePillButton loading>` (embedded `<AppleSpinner>`) and `<AppleSkeleton>` for async states; render `<AppleTextField error="..." />` (`--apple-red` border + inline hint + `aria-invalid`) on invalid submission; keep `.apple-focus` rings visible on keyboard traversal.
+4. **Reduced Motion**: All `.apple-pill-motion`, `.apple-segmented-thumb`, `.apple-sheet-enter`, `.apple-spinner`, and `.apple-skeleton` animations honor `@media (prefers-reduced-motion: reduce)`.
+
+---
+
+## 4. Do / Don't Anti-Examples
+
+### 1) HIG System Colors vs. Marketing Accents
+```tsx
+// DON'T: use apple.com marketing #0071e3 or #f5f5f7 for iOS grouped Settings
+<div className="bg-[#f5f5f7]"><button className="bg-[#0071e3]">Save</button></div>
+
+// DO: use HIG grouped surfaces (--apple-grouped-bg #f2f2f7) & HIG systemBlue (--apple-blue #007aff/#0a84ff)
+<div style={{ backgroundColor: "var(--apple-grouped-bg)" }}>
+  <ApplePillButton variant="blue">Save</ApplePillButton>
+</div>
+```
+
+### 2) Liquid Glass Placement
+```tsx
+// DON'T: wrap standard scrollable content rows in blurred Liquid Glass or stack glass on glass
+<LiquidGlassSurface variant="clear">
+  <ul className="divide-y">{/* scrolling settings rows */}</ul>
+</LiquidGlassSurface>
+
+// DO: keep content layers solid (--apple-grouped-card) and float glass only on chrome/sheets
+<div style={{ backgroundColor: "var(--apple-grouped-card)" }} className="rounded-[18px] border">
+  <ul className="divide-y">{/* scrolling settings rows */}</ul>
+</div>
+```
+
+### 3) App Store Ranked Shelf Actions
+```tsx
+// DON'T: spam heavy solid blue buttons on every list item
+{apps.map(app => <ApplePillButton variant="blue">Get</ApplePillButton>)}
+
+// DO: use quiet tinted pills inside solid shelves and translucent pills over artwork
+{apps.map(app => <AppleGetButton variant="tinted">Get</AppleGetButton>)}
+```
+
+---
+
+## 5. Host Project Adoption Checklist
+
+- [ ] Load `Inter`, `Plus Jakarta Sans`, `JetBrains Mono`, and `Noto Sans SC` from `fontImportUrls` (system `-apple-system` / `SF Pro` activates automatically on Apple OS).
+- [ ] Import `tokens.css` once globally (do not add duplicate `@import` rules inside CSS files).
+- [ ] Verify Dark Mode surfaces align cleanly: HIG Settings `#000000`/`#1c1c1e`, App Store `#151515`/`#282828`/`#2b2b2b`, zero hardcoded `bg-white` leaks.
+- [ ] Verify `refraction="snell"` falls back gracefully to CSS `backdrop-filter` in Safari/Firefox and respects `Reduce Transparency` / `Reduce Motion`.
+- [ ] Verify empty or malformed sign-in input blocks submission and displays an inline `--apple-red` error message.

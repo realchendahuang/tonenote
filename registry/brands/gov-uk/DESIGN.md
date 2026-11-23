@@ -1,67 +1,71 @@
-# DESIGN.md — GOV.UK Design System (Global Accessibility Benchmark Spec)
+# DESIGN.md — GOV.UK Design System (`govuk-frontend v6` Benchmark Spec)
 
-> Unofficial clean-room study grounded in live inspection of **`design-system.service.gov.uk`** and **GOV.UK Frontend v5** (measured `#ffffff` canvas, `#0b0c0c` primary ink, `#f3f2f1` secondary panel, `#ffdd00` Focus Yellow with `box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c`, `#00703c` Start Green with `2px` `#002d18` shadow, `#1d70b8` GOV Blue links with `1px → 3px` hover underline thickness, and `5px` `#d4351c` error frames).
+> Unofficial clean-room study aligned to **`govuk-frontend v6`** (post-June 2025 Brand Refresh on `design-system.service.gov.uk`): `#1d70b8` Brand Blue global header with `#00ffe0` accent dot, `#f4f8fb` light-blue service navigation transition, `#ffffff` page canvas, `#f3f3f3` light grey surface, `#cecece` border, `#484949` secondary text, `#0f7a52` Start/Submit green (`2px` `#083d29` shadow), `#ca3535` error red (`5px` frames), `#54319f` visited link purple, `#ffdd00` Focus Yellow (`box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c`), and `0px` sharp geometry.
+
+> **Dark Mode Provenance Notice (`modeProvenance: { light: "official", dark: "extrapolated" }`)**:
+> As of `govuk-frontend v6`, the UK Government Digital Service (GDS) has **NOT** published an official GOV.UK Dark Mode. The Light Mode (`:root`) faithfully implements official `govuk-frontend v6` tokens. The `.dark` token set in `tokens.css` is an **unofficial ToneNote high-contrast preview extrapolation** provided solely so multi-theme preview environments stay readable with zero white-surface leaks. Production civic services targeting strict GDS conformance should default to Light Mode (`:root`) and respect OS Forced Colors (`forced-colors: active`).
 
 ---
 
 ## 1. Public Service Philosophy: "Do Less, Include Everyone"
 
-The GOV.UK Design System is the world's most rigorously tested civic accessibility standard. Unlike commercial SaaS interfaces that compete for visual novelty, GOV.UK strips away every decorative distraction so citizens under stress, on slow connections, using screen readers, keyboard-only navigation, or 400% screen magnification can complete essential public tasks on the first try:
+The GOV.UK Design System is the global accessibility benchmark for public services. It removes every decorative distraction so citizens under stress, on low-bandwidth connections, using screen readers, keyboard-only navigation, or 400% screen magnification can complete critical tasks reliably:
 
-1. **Uncompromising `0px` Sharp Corners (`--gov-radius: 0px`)**: Every button, text input, radio box, phase banner tag, error summary, notification banner, and summary list row stays strictly square. Clarity comes from bold typography, clear borders, and predictable alignment—never decorative pill shapes or frosted glass.
-2. **Signature High-Visibility Focus Yellow (`#ffdd00`) + `4px` Bottom Black Underline**: Standard subtle browser focus rings disappear against busy layouts or for users with low vision. GOV.UK turns focused links and buttons solid **`#ffdd00`** with **`#0b0c0c`** text and a heavy **`4px`** contrasting bottom underline (`box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c` in Light; `0 4px #ffffff` in Dark), while text inputs combine a **`3px` solid `#ffdd00` outer outline** with an **`inset 0 0 0 2px #0b0c0c` double border**.
-3. **One Thing Per Page (Question Page Pattern)**: Complex multi-field civic forms are split into focused single-question screens (`Step 1 of 4`) followed by an auditable **Check your answers** `Summary List` and an unmistakable solid **`#00703c` Confirmation Panel**.
-4. **Honest Tactile Affordance Without Drop Shadows**: Primary Start/Submit buttons (`#00703c`) sit on a crisp **`2px` `#002d18` bottom edge (`box-shadow: 0 2px 0 #002d18`)** that depresses `2px` on `:active`. All other elevation is flat and border-driven.
+1. **`govuk-frontend v6` Brand Refresh Chrome**: The legacy black global bar (`#0b0c0c`) + `10px` blue divider has been replaced by a unified **`#1d70b8` Brand Blue header** (`--gov-header-bg`) featuring the `#00ffe0` wordmark accent dot (`--gov-header-accent`), paired with a **`#f4f8fb` light-blue service navigation strip** (`--gov-template-bg`, `blue.tint-95`).
+2. **Uncompromising `0px` Sharp Corners (`--gov-radius: 0px`)**: Every button, input, radio box, phase banner tag, error summary, notification banner, skeleton placeholder, and summary list stays strictly square.
+3. **Signature High-Visibility Focus Yellow (`#ffdd00`) + `4px` Contrasting Bottom Underline**: Focused links and buttons snap instantaneously (`0ms`) to solid **`#ffdd00`** with **`#0b0c0c`** text and a **`4px`** bottom underline (`box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c` in Light; `0 4px #ffffff` in Dark preview). Text inputs pair a **`3px` solid `#ffdd00` outer outline** with an **`inset 0 0 0 2px #0b0c0c`** inner border.
+4. **One Thing Per Page & Tactile `2px` Buttons**: Multi-field forms split into focused single-question steps followed by a **Check your answers** `Summary List` and a solid **`#0f7a52`** Confirmation Panel. Buttons sit on a solid `2px` bottom shadow (`box-shadow: 0 2px 0 var(--gov-green-shadow)`) that depresses `2px` on `:active`.
 
 ---
 
-## 2. Color System & Guaranteed WCAG AA/AAA Contrast
+## 2. Color System (`govuk-frontend v6` Light vs. Extrapolated Dark Preview)
 
-Every foreground/background pair is mathematically verified to exceed WCAG 2.2 AA (`>= 4.5:1`), with core reading text exceeding AAA (`>= 7:1`):
+Every Light Mode pair is grounded in `govuk-frontend v6` and meets or exceeds WCAG 2.2 AA (`>= 4.5:1`), with body ink exceeding AAA (`19.6:1`):
 
-| Semantic Token | Light Mode (`:root`) | Dark Mode (`.dark`) | Role & Verified Contrast |
+| Semantic Token | Light Mode (`:root`, Official v6) | Dark Preview (`.dark`, Unofficial Extrapolation) | Role |
 | :--- | :--- | :--- | :--- |
-| **`--gov-bg`** | `#ffffff` | `#0b0c0c` | Primary stark page canvas |
-| **`--gov-surface`** | `#f3f2f1` | `#16181a` | Secondary panel, footer, summary cards |
-| **`--gov-ink`** | `#0b0c0c` | `#ffffff` | Body text & headings (`19.6:1` AAA) |
-| **`--gov-ink-secondary`** | `#505a5f` | `#c2c7cc` | Hints, captions, metadata (`7.0:1` Light / `11.5:1` Dark) |
-| **`--gov-focus`** | `#ffdd00` + `#0b0c0c` ink | `#ffdd00` + `#0b0c0c` ink | Global keyboard focus highlight (`15.1:1` AAA) |
-| **`--gov-green`** | `#00703c` (`shadow #002d18`) | `#00703c` (`shadow #00381e`) | Start / Submit CTA & Confirmation Panel (`6.13:1` with white) |
-| **`--gov-blue`** | `#1d70b8` (`hover #003078`) | `#6cb4ee` (`hover #a5d3f8`) | Underlined links & brand chrome (`5.15:1` Light / `9.4:1` Dark) |
-| **`--gov-red`** | `#d4351c` | `#ff7a66` (`solid #c42d15`) | `5px` Error Summary border, invalid inputs & messages (`5.05:1` / `7.7:1`) |
+| **`--gov-bg`** | `#ffffff` | `#0b0c0c` | Primary page canvas |
+| **`--gov-template-bg`** | `#f4f8fb` | `#111820` | v6 light-blue service nav & footer wash (`blue.tint-95`) |
+| **`--gov-surface`** | `#f3f3f3` | `#16181a` | Secondary cards & light grey panels (`black.tint-95`) |
+| **`--gov-header-bg`** | `#1d70b8` | `#144e81` | Global header chrome (paired with `#00ffe0` `--gov-header-accent`) |
+| **`--gov-ink`** | `#0b0c0c` | `#ffffff` | Headings & primary body ink (`19.6:1`) |
+| **`--gov-ink-secondary`** | `#484949` | `#c2c7cc` | Hints, metadata, captions (`black.tint-25`) |
+| **`--gov-border`** | `#cecece` | `#485056` | Structural dividers & inset borders (`black.tint-80`) |
+| **`--gov-focus`** | `#ffdd00` (`#0b0c0c` ink) | `#ffdd00` (`#0b0c0c` ink) | Global `0ms` keyboard focus highlight |
+| **`--gov-green`** | `#0f7a52` (`shadow #083d29`) | `#0f7a52` (`shadow #083d29`) | v6 Start / Submit CTA & Confirmation Panel (`hover #0b5c3e`) |
+| **`--gov-blue`** | `#1d70b8` (`visited #54319f`) | `#6cb4ee` (`visited #c8aff7`) | Underlined links & service navigation (`hover #003078`) |
+| **`--gov-red`** | `#ca3535` (`shadow #651b1b`) | `#ff8585` (`solid #ca3535`) | v6 `5px` Error Summary border, invalid inputs & inline errors |
 
-### Link Underline Craft (Live Measured)
-- Default state: `text-decoration: underline; text-decoration-thickness: max(1px, 0.0625rem); text-underline-offset: 0.1578em; text-decoration-skip-ink: none;`
-- Hover state: `text-decoration-thickness: max(3px, 0.1875rem, 0.12em);` — thickening the underline rather than removing it guarantees color-blind users always perceive interactivity.
-- Focus state: underline disappears cleanly and is replaced by `#ffdd00` block fill + `4px` solid underline bar.
-
----
-
-## 3. Error Recovery Architecture (`Error Summary` + `5px` Left Rail)
-
-When validation fails in a GOV.UK service, errors are never hidden inside fleeting toasts:
-1. **Top-of-page `Error Summary` (`5px solid var(--gov-red)`)**: Renders immediately above the H1 with `role="alert"` and `tabIndex={-1}`, listing every error in page order as bold underlined anchor links.
-2. **Direct Anchor Focus Jump**: Clicking any link in the Error Summary scrolls to and programmatically `.focus()`es the offending input so the `#ffdd00` focus halo immediately locks onto the field to fix.
-3. **Inline Field Error Group (`5px` Left Border)**: Each invalid question wraps in `.gov-form-group-error` (`border-left: 5px solid var(--gov-red); padding-left: 15px;`), displaying an explicit plain-language error message (`Error: Enter your full name`) directly between the hint text and the `2px` red-bordered control.
+### Link Underline Craft
+- Default: `text-decoration: underline; text-decoration-thickness: max(1px, 0.0625rem); text-underline-offset: 0.1578em; text-decoration-skip-ink: none;`
+- Hover: `text-decoration-thickness: max(3px, 0.1875rem, 0.12em);` — thickening rather than removing underlines guarantees color-blind discoverability.
+- Focus: switches immediately to `#ffdd00` block fill + `4px` bottom bar (`box-shadow: 0 -2px var(--gov-focus), 0 4px var(--gov-focus-underline)`).
 
 ---
 
-## 4. Typography & Reading-Level Clarity
+## 3. Error Recovery & Boundary States
 
-- **Latin Sans (`Atkinson Hyperlegible`)**: Clean-room open-source substitute for GDS Transport, crafted by the Braille Institute for unmistakable glyph differentiation (`I / l / 1`, `O / 0`) and generous x-height.
-- **Modern CJK Pairing (`PingFang SC`, `Noto Sans SC`, `Microsoft YaHei`)**: Ensures crisp Simplified Chinese civic legibility with zero legacy Songti fallback.
-- **Monospace (`IBM Plex Mono`)**: Used strictly for reference codes (`HDJ2123F`), postcodes, security OTPs, and accessibility audit specifications.
-- **Line Measure Discipline**: Body prose constrains to `<= 66ch` (`2/3` column on desktop) with generous `1.5` line height and `19px` desktop / `16px` mobile reading comfort.
+1. **Top-of-page `GovErrorSummary` (`5px solid var(--gov-red)`)**: Renders directly above `<h1>` with `role="alert"` and `tabIndex={-1}`, listing every validation error as bold underlined anchor links that programmatically `.focus()` each offending input.
+2. **Inline Field Error Rail (`.gov-form-group-error`)**: Wraps invalid fields in `border-left: 5px solid var(--gov-red); padding-left: 15px;` with plain-language inline error text and a `2px` `--gov-red` input border (`.gov-input-error`).
+3. **Loading Boundary States (`GovSpinner` & `GovSkeleton`)**: Async submissions disable duplicate submits via `aria-busy` and render crisp square (`0px`) `.gov-skeleton` placeholders or a high-contrast `.gov-spinner` indicator, pausing animation automatically under `@media (prefers-reduced-motion: reduce)`.
 
 ---
 
-## 5. Restrained Utilitarian Motion & Anti-Slop Redlines
+## 4. Typography & Reading-Level Discipline
 
-GOV.UK treats superfluous motion as a vestibular accessibility barrier:
+- **Latin Sans (`Atkinson Hyperlegible`)**: Clean-room open-source substitute for GDS Transport, designed by the Braille Institute for unmistakable glyph disambiguation (`1 / I / l`, `0 / O`).
+- **Modern CJK Pairing (`PingFang SC`, `Noto Sans SC`, `Microsoft YaHei`)**: Crisp Simplified Chinese legibility with zero Songti fallback.
+- **Monospace (`IBM Plex Mono`)**: Strictly for reference codes (`HDJ2123F`), postcodes, security codes, and tabular schedules.
+- **Line Measure**: Constrain main prose column to `2/3` desktop width (`<= 66ch`) with generous `1.5` line height.
+
+---
+
+## 5. Restrained Motion & Anti-Slop Redlines
+
 - **Focus State**: `0ms` instantaneous snap (`#ffdd00`) — never ease or fade keyboard focus.
-- **Button Press**: `80ms` color transition + deterministic `2px` vertical depress on `:active`.
-- **Disclosures (`Details` / `Accordion`)**: Instant or `<= 140ms` opacity reveal, disabled automatically under `@media (prefers-reduced-motion: reduce)`.
-- **DO NOT** round GOV.UK buttons, inputs, or error summaries into SaaS pills.
-- **DO NOT** replace inline `Error Summary` banners with disappearing corner toast notifications.
-- **DO NOT** remove underlines from body links or rely solely on color to signal links or form errors.
-- **DO NOT** use proprietary UK Royal Crown emblems or unlicensed GDS Transport binary font files.
+- **Button Press**: `80ms` (`--gov-dur-fast`) background transition + `2px` downward `:active` shift.
+- **Disclosures (`GovDetails` / Accordion)**: `140ms` (`--gov-dur-normal`) subtle opacity reveal (`.gov-reveal`), clamped to `0.01ms` under `prefers-reduced-motion: reduce`.
+- **DO NOT** mix legacy v5 colors (`#00703c`, `#d4351c`, `#f3f2f1`, `#505a5f`, `#b1b4b6`, black header + `10px` blue bar) with v6 tokens.
+- **DO NOT** round GOV.UK controls into pills or replace `GovErrorSummary` with ephemeral toast notifications.
+- **DO NOT** claim GDS has an official Dark Mode; document `.dark` honestly as an extrapolated preview.
+- **DO NOT** use UK Royal Crown trademarks or unlicensed GDS Transport font files.

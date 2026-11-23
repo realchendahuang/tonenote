@@ -65,7 +65,7 @@ const INITIAL_NODES: CanvasNode[] = [
     h: 44,
     radius: 8,
     opacity: 100,
-    fill: "#0d99ff",
+    fill: "#0c8ce9",
     gap: 8,
     visible: true,
     locked: false,
@@ -80,18 +80,18 @@ const INITIAL_NODES: CanvasNode[] = [
     h: 34,
     radius: 99,
     opacity: 96,
-    fill: "#9747ff",
+    fill: "#8a38f5",
     gap: 6,
     visible: true,
     locked: false,
   },
 ];
 
-const SWATCH_PRESETS = ["#0d99ff", "#9747ff", "#14ae5c", "#f24e1e", "#2c2c2c", "#383838"];
+const SWATCH_PRESETS = ["#0c8ce9", "#8a38f5", "#14ae5c", "#f24e1e", "#2c2c2c", "#383838"];
 
 const COPY = {
   zh: {
-    fileTitle: "ToneNote Design System · UI3",
+    fileTitle: "VectorCanvas UI Kit · v3",
     pageName: "Page 1 · 组件画板",
     layersTab: "图层",
     assetsTab: "组件库",
@@ -111,7 +111,7 @@ const COPY = {
     badgeText: "❖ Token Sync Active",
   },
   en: {
-    fileTitle: "ToneNote Design System · UI3",
+    fileTitle: "VectorCanvas UI Kit · v3",
     pageName: "Page 1 · Components",
     layersTab: "Layers",
     assetsTab: "Assets",
@@ -159,7 +159,7 @@ export default function FigmaWorkspaceExample({ locale = "zh" }: { locale?: Figm
   };
 
   return (
-    <div className="fig-root fig-canvas-grid min-h-[700px] p-3 sm:p-4">
+    <div className="fig-root fig-canvas min-h-[700px] p-3 sm:p-4">
       {/* Main 3-Column Floating UI3 Layout (Stacks cleanly on mobile 390px) */}
       <div className="mx-auto grid max-w-[1280px] gap-3 lg:grid-cols-[240px_1fr_240px]">
         {/* ================================================================
@@ -339,8 +339,11 @@ export default function FigmaWorkspaceExample({ locale = "zh" }: { locale?: Figm
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold">{t.cardTitle}</span>
                           <span
-                            style={{ fontFamily: "var(--fig-font-mono)" }}
-                            className="rounded bg-white/15 px-1.5 py-0.5 text-[10px]"
+                            style={{
+                              fontFamily: "var(--fig-font-mono)",
+                              backgroundColor: "rgba(255, 255, 255, 0.15)",
+                            }}
+                            className="rounded px-1.5 py-0.5 text-[10px]"
                           >
                             $15/mo
                           </span>

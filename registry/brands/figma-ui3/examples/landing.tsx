@@ -21,8 +21,8 @@ import {
 } from "../primitives";
 
 const FILL_SWATCHES = [
-  { label: "Blue", hex: "#0d99ff" },
-  { label: "Purple", hex: "#9747ff" },
+  { label: "Blue", hex: "#0c8ce9" },
+  { label: "Purple", hex: "#8a38f5" },
   { label: "Green", hex: "#14ae5c" },
   { label: "Coral", hex: "#f24e1e" },
   { label: "Graphite", hex: "#383838" },
@@ -37,37 +37,37 @@ const COPY = {
     pill: "UI3 悬浮画布 · 空间优先协作体验",
     headline: "把画布还给创意，让工具轻盈悬浮。",
     subhead:
-      "在无限点阵画布之上，以 240px 悬浮检查器、28px 可拖拽数值槽与居中底部工具岛，实时协同构建设计系统与生产级代码。",
+      "在纯净无干扰的设计画布之上，以轻盈悬浮的图层与属性检查器、紧凑可拖拽数值槽与居中底部工具岛，实时协同构建产品界面与设计系统。",
     ctaPrimary: "打开在线画布",
     ctaSecondary: "查看 Dev Mode",
     artboardTitle: "Pricing Hero · Auto Layout",
-    artboardSub: "点击下方右侧属性槽实时调节圆角、填充与组件态",
+    artboardSub: "在右侧属性面板实时调节圆角、填充与组件状态",
     cardTag: "Pro Plan",
     cardHeading: "多人实时画布与变量引擎",
-    cardDesc: "支持多主题 Color / Radius 变量一键切换并同步至代码仓库。",
+    cardDesc: "支持多主题颜色与尺寸变量一键切换并同步至研发代码库。",
     cardBtn: "立即发布",
     inspectorTitle: "实时属性检查器",
-    modeLabel: "节点类型",
-    modeFrame: "画板 #0d99ff",
-    modeComp: "组件 #9747ff",
+    modeLabel: "图层类型",
+    modeFrame: "普通画板",
+    modeComp: "母组件 ❖",
     radiusLabel: "圆角",
     opacityLabel: "不透明度",
     fillLabel: "主填充色",
-    devHint: "Dev Mode 已开启：显示实时 CSS 令牌",
+    devHint: "Dev Mode 已开启：正在检视实时样式代码",
     pillars: [
       {
         title: "悬浮底部工具岛",
         desc: "常用 6 大矢量工具（V / F / R / P / T / C）与 Dev Mode 开关集中在底部悬浮岛，最大化画布视野。",
-        badge: "13px Floating",
+        badge: "Floating Dock",
       },
       {
-        title: "选区蓝 vs 组件紫",
-        desc: "普通画板用 #0d99ff 与 8px 白色角点标注；母组件 ❖、变体与变量绑定严格以 #9747ff 区分。",
-        badge: "Dual Semantics",
+        title: "画板与组件清晰分层",
+        desc: "普通画板以蓝色边界与角点缩放控制；母组件 ❖、变体集与变量绑定则以紫色语义清晰区分。",
+        badge: "Component System",
       },
       {
         title: "实时多人协作光标",
-        desc: "毫秒级同步团队成员的彩色指针、选区与画布批注图钉，零等待完成跨职能设计评审。",
+        desc: "实时同步团队成员的彩色指针、选区与画布批注图钉，零等待完成跨职能设计评审。",
         badge: "Multiplayer",
       },
     ],
@@ -80,7 +80,7 @@ const COPY = {
     pill: "UI3 Floating Canvas · Spatial Collaboration",
     headline: "More room for the canvas. Chrome that floats.",
     subhead:
-      "Craft design systems and production specs on an infinite dot-grid canvas with floating 240px panels, 28px scrubbable wells, and a centered bottom tool dock.",
+      "Craft product interfaces and design systems on a clean neutral canvas with floating inspector panels, compact scrubbable wells, and a centered bottom tool dock.",
     ctaPrimary: "Launch canvas",
     ctaSecondary: "Explore Dev Mode",
     artboardTitle: "Pricing Hero · Auto Layout",
@@ -90,9 +90,9 @@ const COPY = {
     cardDesc: "Switch Light and Dark variable modes live and publish diffs straight to code.",
     cardBtn: "Publish changes",
     inspectorTitle: "Live Mini-Inspector",
-    modeLabel: "Node Semantics",
-    modeFrame: "Frame #0d99ff",
-    modeComp: "Component #9747ff",
+    modeLabel: "Layer Mode",
+    modeFrame: "Frame",
+    modeComp: "Component ❖",
     radiusLabel: "Radius",
     opacityLabel: "Opacity",
     fillLabel: "Accent Fill",
@@ -101,16 +101,16 @@ const COPY = {
       {
         title: "Floating Bottom Tool Dock",
         desc: "Core tools (V / F / R / P / T / C) and the Dev Mode toggle anchor into a compact floating island for maximum canvas space.",
-        badge: "13px Floating",
+        badge: "Floating Dock",
       },
       {
-        title: "Selection Blue vs Component Purple",
-        desc: "#0d99ff frames standard layers with 8px corner handles, while #9747ff strictly identifies master components ❖ and tokens.",
-        badge: "Dual Semantics",
+        title: "Frames vs. Components",
+        desc: "Standard frames highlight in Selection Blue with corner handles, while master components ❖, variants, and variables stand out in Component Purple.",
+        badge: "Component System",
       },
       {
         title: "Live Multiplayer Cursors",
-        desc: "Glide colored collaborator pointers and numbered critique pins across shared artboards with snappy 120ms feedback.",
+        desc: "Track collaborator pointers, live selections, and numbered critique pins across shared artboards in real time.",
         badge: "Multiplayer",
       },
     ],
@@ -123,12 +123,12 @@ export default function FigmaLandingExample({ locale = "zh" }: { locale?: FigmaL
   const [nodeMode, setNodeMode] = React.useState<"selection" | "component">("selection");
   const [radius, setRadius] = React.useState(13);
   const [opacity, setOpacity] = React.useState(100);
-  const [fillHex, setFillHex] = React.useState("#0d99ff");
+  const [fillHex, setFillHex] = React.useState("#0c8ce9");
   const [activeTool, setActiveTool] = React.useState<FigmaToolId>("move");
   const [devMode, setDevMode] = React.useState(false);
 
   return (
-    <div className="fig-root fig-canvas-grid min-h-full">
+    <div className="fig-root fig-canvas min-h-full">
       {/* Floating Compact Top Bar */}
       <header className="sticky top-0 z-20 px-4 pt-3 sm:px-8">
         <div className="fig-panel mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4">

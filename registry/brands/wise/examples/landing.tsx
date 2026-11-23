@@ -38,6 +38,7 @@ export default function WiseLandingExample({
   const [payRail, setPayRail] = React.useState<"bank" | "card">("bank");
   const [swapTicks, setSwapTicks] = React.useState(0);
   const [sentRef, setSentRef] = React.useState<string | null>(null);
+  const [amountError, setAmountError] = React.useState<string | null>(null);
 
   const parsedAmount = Number.parseFloat(sendRaw.replace(/,/g, "")) || 0;
   const baseQuote = computeWiseQuote(parsedAmount, fromCur, toCur);
@@ -71,6 +72,16 @@ export default function WiseLandingExample({
   };
 
   const handleSendNow = () => {
+    if (parsedAmount < 10) {
+      setAmountError(
+        isZh
+          ? `最低汇出金额为 ${WISE_CURRENCIES[fromCur].symbol}10 ${fromCur}`
+          : `Minimum transfer amount is ${WISE_CURRENCIES[fromCur].symbol}10 ${fromCur}`
+      );
+      setSentRef(null);
+      return;
+    }
+    setAmountError(null);
     setSentRef(`FR-${fromCur}${toCur}-${Math.floor(100000 + (parsedAmount % 899999))}`);
   };
 
@@ -540,6 +551,15 @@ export default function WiseLandingExample({
               </div>
 
               {/* Primary Bright Lime Full-Pill CTA */}
+              {amountError ? (
+                <p
+                  role="alert"
+                  style={{ color: "var(--wis-negative-ink)" }}
+                  className="text-xs font-bold"
+                >
+                  {amountError}
+                </p>
+              ) : null}
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <WiseButton variant="lime" size="lg" className="w-full flex-1" onClick={handleSendNow}>
                   <span>{isZh ? "立即锁定汇率汇款" : "Send money now"}</span>
@@ -549,14 +569,13 @@ export default function WiseLandingExample({
 
               {sentRef ? (
                 <div
-                  style={{
-                    backgroundColor: "#163300",
-                    color: "#eef7e8",
-                    borderRadius: "var(--wis-radius-md)",
-                  }}
-                  className="wis-step-in flex flex-wrap items-center justify-between gap-2 p-3.5 text-xs"
+                  style={{ borderRadius: "var(--wis-radius-md)" }}
+                  className="wis-surface-forest wis-step-in flex flex-wrap items-center justify-between gap-2 p-3.5 text-xs"
                 >
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[#9fe870]">
+                  <span
+                    style={{ color: "var(--wis-ink-on-forest)" }}
+                    className="inline-flex items-center gap-1.5 font-bold"
+                  >
                     <WiseIcon icon={CheckCircle2} size="sm" />
                     <span>
                       {isZh
@@ -564,7 +583,10 @@ export default function WiseLandingExample({
                         : `Rate locked · Transfer ref ${sentRef}`}
                     </span>
                   </span>
-                  <span className="wis-tabular text-[#d4e8c9]">
+                  <span
+                    style={{ color: "var(--wis-ink-on-forest-muted)" }}
+                    className="wis-tabular"
+                  >
                     {WISE_CURRENCIES[toCur].symbol}
                     {formatWiseMoney(recipientGets, toCur)} {toCur}
                   </span>
@@ -578,24 +600,26 @@ export default function WiseLandingExample({
       {/* Deep Forest Transparency Guarantee Band */}
       <section className="px-4 py-10 sm:px-6 lg:px-8">
         <div
-          style={{
-            backgroundColor: "#163300",
-            color: "#eef7e8",
-            borderRadius: "var(--wis-radius-xl)",
-          }}
-          className="mx-auto max-w-6xl space-y-8 p-6 sm:p-10"
+          style={{ borderRadius: "var(--wis-radius-xl)" }}
+          className="wis-surface-forest mx-auto max-w-6xl space-y-8 p-6 sm:p-10"
         >
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="min-w-0 max-w-2xl space-y-2.5">
               <span
-                style={{ backgroundColor: "#9fe870", color: "#163300" }}
+                style={{
+                  backgroundColor: "var(--wis-lime)",
+                  color: "var(--wis-ink-on-lime)",
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold"
               >
                 <WiseIcon icon={Building2} size="xs" />
                 <span>{isZh ? "告别隐藏汇差" : "NO HIDDEN FEES"}</span>
               </span>
               <h2
-                style={{ fontFamily: "var(--wis-font-display)", color: "#ffffff" }}
+                style={{
+                  fontFamily: "var(--wis-font-display)",
+                  color: "var(--wis-ink-on-forest-strong)",
+                }}
                 className="wis-display-upper text-2xl font-extrabold uppercase sm:text-4xl"
               >
                 {isZh
@@ -614,24 +638,36 @@ export default function WiseLandingExample({
               <div
                 key={item.title}
                 style={{
-                  backgroundColor: "#214804",
+                  backgroundColor: "var(--wis-forest-elevated)",
+                  borderColor: "var(--wis-border-on-forest)",
                   borderRadius: "var(--wis-radius-lg)",
                 }}
-                className="min-w-0 space-y-3 border border-[#9fe870]/20 p-5"
+                className="min-w-0 space-y-3 border p-5"
               >
                 <div
-                  style={{ backgroundColor: "#9fe870", color: "#163300" }}
+                  style={{
+                    backgroundColor: "var(--wis-lime)",
+                    color: "var(--wis-ink-on-lime)",
+                  }}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full"
                 >
                   <WiseIcon icon={item.icon} size="md" />
                 </div>
                 <h3
-                  style={{ fontFamily: "var(--wis-font-display)", color: "#ffffff" }}
+                  style={{
+                    fontFamily: "var(--wis-font-display)",
+                    color: "var(--wis-ink-on-forest-strong)",
+                  }}
                   className="text-sm font-extrabold uppercase tracking-[-0.01em]"
                 >
                   {item.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-[#d4e8c9]">{item.desc}</p>
+                <p
+                  style={{ color: "var(--wis-ink-on-forest-body)" }}
+                  className="text-xs leading-relaxed"
+                >
+                  {item.desc}
+                </p>
               </div>
             ))}
           </div>

@@ -93,52 +93,72 @@ export function FluentIcon({
 }
 
 /**
- * Pointer-tracked Directional Reveal Border Card (.fl2-reveal-card).
+ * Fluent 2 Stroke-Layered Card (.fl2-card / .fl2-card-interactive).
+ * Uses calm neutral hover + crisp Stroke border hierarchy (zero deprecated Fluent 1 Reveal).
  */
-export function FluentRevealCard({
+export function FluentCard({
   children,
   className = "",
   style,
   elevation = "2",
+  interactive = false,
 }: {
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
   elevation?: FluentElevation;
+  interactive?: boolean;
 }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--fl2-mx", `${Math.round(e.clientX - rect.left)}px`);
-    el.style.setProperty("--fl2-my", `${Math.round(e.clientY - rect.top)}px`);
-  };
-
   return (
     <div
-      ref={ref}
-      onPointerMove={handlePointerMove}
       style={{
         boxShadow: `var(--fl2-shadow-${elevation})`,
         ...style,
       }}
-      className={`fl2-reveal-card min-w-0 ${className}`}
+      className={`${interactive ? "fl2-card-interactive" : "fl2-card"} min-w-0 ${className}`}
     >
-      <div className="relative z-10 min-w-0">{children}</div>
+      {children}
     </div>
   );
+}
+
+/**
+ * Fluent 2 Loading Spinner & Skeleton Placeholders (prefers-reduced-motion safe).
+ */
+export function FluentSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "md" ? "h-5 w-5" : size === "xs" ? "h-3.5 w-3.5" : "h-4 w-4";
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={`fl2-spinner shrink-0 ${dim} ${className}`}
+    />
+  );
+}
+
+export function FluentSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`fl2-skeleton ${className}`} />;
 }
 
 export interface FluentButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "outline" | "subtle" | "transparent";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function FluentButton({
   variant = "secondary",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -160,7 +180,7 @@ export function FluentButton({
       borderBottomColor: "rgba(0, 0, 0, 0.22)",
     },
     secondary: {
-      backgroundColor: "var(--fl2-surface-1)",
+      backgroundColor: "var(--fl2-surface-2)",
       color: "var(--fl2-ink-1)",
       border: "1px solid var(--fl2-stroke-1)",
       borderBottomColor: "var(--fl2-stroke-control-bottom)",
@@ -194,6 +214,8 @@ export function FluentButton({
   return (
     <button
       type="button"
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
       style={{
         borderRadius: "var(--fl2-radius-md)",
         fontWeight: 600,
@@ -206,12 +228,13 @@ export function FluentButton({
           : "fl2-control inline-flex select-none items-center justify-center whitespace-nowrap",
         hoverClass,
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fl2-stroke-focus)]",
-        "disabled:cursor-not-allowed disabled:opacity-45",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? <FluentSpinner size="xs" /> : null}
       {children}
     </button>
   );
@@ -246,7 +269,7 @@ export function FluentCompoundButton({
           ? "var(--fl2-brand)"
           : variant === "subtle"
             ? "transparent"
-            : "var(--fl2-surface-1)",
+            : "var(--fl2-surface-2)",
         color: isPrimary ? "var(--fl2-brand-on-fill)" : "var(--fl2-ink-1)",
         border: isPrimary
           ? "1px solid transparent"
@@ -259,13 +282,13 @@ export function FluentCompoundButton({
             ? "transparent"
             : "var(--fl2-stroke-control-bottom)",
       }}
-      className={`fl2-control inline-flex min-w-0 items-center gap-3 px-3.5 py-2.5 text-left ${
+      className={`fl2-control fl2-focus inline-flex min-w-0 items-center gap-3 px-3.5 py-2.5 text-left ${
         isPrimary ? "hover:bg-[var(--fl2-brand-hover)]" : "hover:bg-[var(--fl2-surface-hover)]"
-      } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fl2-stroke-focus)] ${className}`}
+      } ${className}`}
     >
       <span
         style={{
-          color: isPrimary ? "#ffffff" : "var(--fl2-brand-fg)",
+          color: isPrimary ? "var(--fl2-brand-on-fill)" : "var(--fl2-brand-fg)",
         }}
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px]"
       >
@@ -299,7 +322,7 @@ export function FluentPresenceBadge({
   withRing?: boolean;
 }) {
   const ringStyle: React.CSSProperties = withRing
-    ? { boxShadow: "0 0 0 2px var(--fl2-surface-1)" }
+    ? { boxShadow: "0 0 0 2px var(--fl2-surface-2)" }
     : {};
 
   return (
@@ -341,7 +364,7 @@ export function FluentPresenceBadge({
           </>
         ) : (
           <>
-            <circle cx="8" cy="8" r="6" fill="var(--fl2-surface-1)" stroke="var(--fl2-presence-offline)" strokeWidth="1.8" />
+            <circle cx="8" cy="8" r="6" fill="var(--fl2-surface-2)" stroke="var(--fl2-presence-offline)" strokeWidth="1.8" />
             <path
               d="M5.8 5.8L10.2 10.2M10.2 5.8L5.8 10.2"
               stroke="var(--fl2-presence-offline)"
@@ -409,9 +432,9 @@ export function FluentPersona({
 }
 
 /**
- * Fluent 2 Pivot TabList with iconic 3px Communication Blue bottom selection pill.
+ * Official Fluent 2 TabList with iconic 3px Communication Blue bottom selection bar.
  */
-export function FluentPivot<T extends string>({
+export function FluentTabList<T extends string>({
   items,
   value,
   onChange,
@@ -441,13 +464,13 @@ export function FluentPivot<T extends string>({
               color: active ? "var(--fl2-ink-1)" : "var(--fl2-ink-3)",
               fontWeight: active ? 600 : 400,
             }}
-            className="fl2-control relative inline-flex items-center gap-1.5 rounded-t-[4px] px-3 py-2 text-[13px] whitespace-nowrap hover:bg-[var(--fl2-surface-subtle-hover)] hover:text-[var(--fl2-ink-1)]"
+            className="fl2-control fl2-focus relative inline-flex items-center gap-1.5 rounded-t-[4px] px-3 py-2 text-[13px] whitespace-nowrap hover:bg-[var(--fl2-surface-subtle-hover)] hover:text-[var(--fl2-ink-1)]"
           >
             <span>{item.label}</span>
             {typeof item.count === "number" ? (
               <span
                 style={{
-                  backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-3)",
+                  backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-4)",
                   color: active ? "var(--fl2-brand-fg)" : "var(--fl2-ink-3)",
                   fontFamily: "var(--fl2-font-mono)",
                 }}
@@ -488,7 +511,7 @@ export function FluentBadge({
       borderColor: "var(--fl2-brand-stroke)",
     },
     neutral: {
-      backgroundColor: "var(--fl2-surface-3)",
+      backgroundColor: "var(--fl2-surface-4)",
       color: "var(--fl2-ink-2)",
       borderColor: "var(--fl2-stroke-2)",
     },
@@ -542,11 +565,11 @@ export function FluentSwitch({
         backgroundColor: checked ? "var(--fl2-brand)" : "transparent",
         borderColor: checked ? "var(--fl2-brand)" : "var(--fl2-ink-3)",
       }}
-      className="fl2-control inline-flex h-[20px] w-[40px] shrink-0 items-center rounded-full border px-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fl2-stroke-focus)]"
+      className="fl2-control fl2-focus inline-flex h-[20px] w-[40px] shrink-0 items-center rounded-full border px-[3px]"
     >
       <span
         style={{
-          backgroundColor: checked ? "#ffffff" : "var(--fl2-ink-3)",
+          backgroundColor: checked ? "var(--fl2-brand-on-fill)" : "var(--fl2-ink-3)",
           transform: checked ? "translateX(19px)" : "translateX(0px)",
           transition: "transform var(--fl2-dur-normal) var(--fl2-ease-decelerate)",
         }}
@@ -557,9 +580,12 @@ export function FluentSwitch({
 }
 
 /**
- * Fluent 2 Text Input with 2px animated bottom Communication Blue accent bar.
+ * Fluent 2 Text Input with 2px animated bottom Communication Blue accent bar and validation state.
  */
 export function FluentInput({
+  id,
+  label,
+  error,
   value,
   onChange,
   placeholder,
@@ -567,6 +593,9 @@ export function FluentInput({
   type = "text",
   className = "",
 }: {
+  id?: string;
+  label?: string;
+  error?: string;
   value: string;
   onChange: (val: string) => void;
   placeholder?: string;
@@ -574,18 +603,55 @@ export function FluentInput({
   type?: string;
   className?: string;
 }) {
-  return (
-    <div className={`fl2-input-shell flex h-8 min-w-0 items-center gap-2 px-2.5 ${className}`}>
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hasError = Boolean(error);
+
+  const field = (
+    <div
+      className={`fl2-input-shell flex h-8 min-w-0 items-center gap-2 px-2.5 ${
+        hasError ? "fl2-input-error" : ""
+      } ${label || error ? "" : className}`}
+    >
       {leadingIcon ? (
         <FluentIcon icon={leadingIcon} size="xs" className="text-[var(--fl2-ink-3)]" />
       ) : null}
       <input
+        id={inputId}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-invalid={hasError || undefined}
+        aria-describedby={hasError ? errorId : undefined}
         className="w-full min-w-0 bg-transparent text-[13px] text-[var(--fl2-ink-1)] placeholder:text-[var(--fl2-ink-4)] focus:outline-none"
       />
+    </div>
+  );
+
+  if (!label && !error) {
+    return field;
+  }
+
+  return (
+    <div className={`min-w-0 space-y-1 ${className}`}>
+      {label ? (
+        <label htmlFor={inputId} className="block text-xs font-semibold text-[var(--fl2-ink-2)]">
+          {label}
+        </label>
+      ) : null}
+      {field}
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--fl2-danger-fg)" }}
+          className="text-[11.5px] leading-snug font-medium"
+        >
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -611,7 +677,7 @@ export function FluentRibbonBar({
   return (
     <div
       style={{
-        backgroundColor: "var(--fl2-surface-1)",
+        backgroundColor: "var(--fl2-surface-2)",
         borderColor: "var(--fl2-stroke-2)",
         boxShadow: "var(--fl2-shadow-2)",
       }}
@@ -644,7 +710,7 @@ export function FluentRibbonBar({
                       ? "var(--fl2-brand-on-fill)"
                       : "var(--fl2-ink-2)",
                 }}
-                className="fl2-control inline-flex h-7 items-center gap-1.5 rounded-[4px] px-2 text-xs font-medium whitespace-nowrap hover:bg-[var(--fl2-surface-subtle-hover)]"
+                className="fl2-control fl2-focus inline-flex h-7 items-center gap-1.5 rounded-[4px] px-2 text-xs font-medium whitespace-nowrap hover:bg-[var(--fl2-surface-subtle-hover)]"
               >
                 <FluentIcon icon={act.icon} size="xs" />
                 <span>{act.label}</span>
@@ -676,11 +742,12 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
   const [activeShadow, setActiveShadow] = React.useState<FluentElevation>("16");
   const [materialMode, setMaterialMode] = React.useState<"mica" | "acrylic">("acrylic");
 
-  // 02. Controls, Compound Buttons & Presence
+  // 02. Controls, Compound Buttons, Presence & Boundary States
   const [presence, setPresence] = React.useState<FluentPresenceStatus>("available");
-  const [pivotTab, setPivotTab] = React.useState<"overview" | "tokens" | "devices">("overview");
+  const [activeTab, setActiveTab] = React.useState<"overview" | "tokens" | "devices">("overview");
   const [micaSync, setMicaSync] = React.useState(true);
   const [searchVal, setSearchVal] = React.useState("");
+  const [demoLoading, setDemoLoading] = React.useState(false);
 
   // 03. Iconography Spec
   const [strokeCompare, setStrokeCompare] = React.useState<"fluent" | "default">("fluent");
@@ -738,7 +805,7 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
     },
     {
       id: "normal",
-      name: isZh ? "Pivot 指示条与面板展开（Fast-Out/Slow-In）" : "Pivot Indicator & Panel (Fast-Out/Slow-In)",
+      name: isZh ? "TabList 指示条与面板展开（Fast-Out/Slow-In）" : "TabList Indicator & Panel (Fast-Out/Slow-In)",
       spec: "200ms · cubic-bezier(0.1, 0.9, 0.2, 1)",
       durationMs: 200,
       easing: "var(--fl2-ease-decelerate)",
@@ -746,7 +813,7 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
     },
     {
       id: "slow",
-      name: isZh ? "Acrylic 弹出层与 Copilot 侧栏进入" : "Acrylic Flyout & Copilot Reveal",
+      name: isZh ? "Acrylic 弹出层与 Copilot 侧栏进入" : "Acrylic Flyout & Copilot Entrance",
       spec: "300ms · cubic-bezier(0.1, 0.9, 0.2, 1)",
       durationMs: 300,
       easing: "var(--fl2-ease-decelerate)",
@@ -866,11 +933,11 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
                       type="button"
                       onClick={() => setActiveShadow(s.level)}
                       style={{
-                        backgroundColor: "var(--fl2-surface-1)",
+                        backgroundColor: "var(--fl2-surface-2)",
                         borderColor: active ? "var(--fl2-brand-fg)" : "var(--fl2-stroke-2)",
                         boxShadow: `var(--fl2-shadow-${s.level})`,
                       }}
-                      className="fl2-control flex min-w-0 flex-col justify-between rounded-[8px] border p-3 text-left"
+                      className="fl2-control fl2-focus flex min-w-0 flex-col justify-between rounded-[8px] border p-3 text-left"
                     >
                       <span
                         style={{
@@ -893,31 +960,45 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
         </section>
 
         {/* ================================================================
-         * 02. Reveal Border Cards, Compound Buttons, Presence & Pivot
+         * 02. Stroke-Layered Cards, Compound Buttons, Presence & TabList
          * ================================================================ */}
         <section className="grid gap-5 md:grid-cols-2">
-          <FluentRevealCard className="p-5">
+          <FluentCard interactive className="p-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span
                   style={{ fontFamily: "var(--fl2-font-mono)" }}
                   className="text-[11px] font-medium uppercase tracking-wider text-[var(--fl2-ink-3)]"
                 >
-                  {isZh ? "02 · Reveal 边框光效与复合按钮" : "02 · Reveal Card & Compound Buttons"}
+                  {isZh
+                    ? "02 · Fluent 2 描边层级卡片与复合按钮"
+                    : "02 · Stroke-Layered Cards & Compound Buttons"}
                 </span>
                 <FluentBadge tone="brand">4px · 8px</FluentBadge>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <FluentButton variant="primary">
-                  <FluentIcon icon={Sparkles} size="xs" />
-                  {isZh ? "新建协作空间" : "Create workspace"}
+                <FluentButton
+                  variant="primary"
+                  loading={demoLoading}
+                  onClick={() => setDemoLoading((v) => !v)}
+                >
+                  {!demoLoading ? <FluentIcon icon={Sparkles} size="xs" /> : null}
+                  {demoLoading
+                    ? isZh
+                      ? "同步中…"
+                      : "Syncing..."
+                    : isZh
+                      ? "新建协作空间"
+                      : "Create workspace"}
                 </FluentButton>
                 <FluentButton variant="secondary">
                   <FluentIcon icon={Share2} size="xs" />
                   {isZh ? "共享" : "Share"}
                 </FluentButton>
-                <FluentButton variant="subtle">{isZh ? "重置" : "Reset"}</FluentButton>
+                <FluentButton variant="subtle" onClick={() => setDemoLoading(false)}>
+                  {isZh ? "重置" : "Reset"}
+                </FluentButton>
               </div>
 
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -937,35 +1018,51 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
 
               <div
                 style={{ borderColor: "var(--fl2-stroke-2)" }}
-                className="flex flex-wrap items-center justify-between gap-3 border-t pt-3.5"
+                className="space-y-3 border-t pt-3.5"
               >
-                <FluentInput
-                  value={searchVal}
-                  onChange={setSearchVal}
-                  leadingIcon={Search}
-                  placeholder={isZh ? "聚焦查看 2px 底部品牌蓝线…" : "Focus for 2px brand underline..."}
-                  className="flex-1"
-                />
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--fl2-ink-2)]">
-                  <FluentSwitch
-                    checked={micaSync}
-                    onChange={setMicaSync}
-                    ariaLabel="Toggle Mica tint sync"
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <FluentInput
+                    value={searchVal}
+                    onChange={setSearchVal}
+                    leadingIcon={Search}
+                    placeholder={
+                      isZh ? "聚焦查看 2px 底部品牌蓝线…" : "Focus for 2px brand underline..."
+                    }
+                    className="flex-1"
                   />
-                  <span>{isZh ? "主题跟随" : "Mica tint"}</span>
-                </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--fl2-ink-2)]">
+                    <FluentSwitch
+                      checked={micaSync}
+                      onChange={setMicaSync}
+                      ariaLabel="Toggle Mica tint sync"
+                    />
+                    <span>{isZh ? "主题跟随" : "Mica tint"}</span>
+                  </label>
+                </div>
+
+                <FluentInput
+                  id="fl2-demo-validation"
+                  label={isZh ? "表单校验错误态" : "Validation Error State"}
+                  value="invalid-tenant"
+                  onChange={() => {}}
+                  error={
+                    isZh
+                      ? "请输入有效的组织邮箱格式（底部高亮危险红线与错误提示）。"
+                      : "Enter a valid organization email address (danger bottom stroke + inline alert)."
+                  }
+                />
               </div>
             </div>
-          </FluentRevealCard>
+          </FluentCard>
 
-          <FluentRevealCard className="p-5">
+          <FluentCard interactive className="p-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span
                   style={{ fontFamily: "var(--fl2-font-mono)" }}
                   className="text-[11px] font-medium uppercase tracking-wider text-[var(--fl2-ink-3)]"
                 >
-                  {isZh ? "Presence 在线状态与 Pivot 标签" : "Presence Badges & Pivot Tabs"}
+                  {isZh ? "Presence 在线状态与 TabList 标签" : "Presence Badges & TabList"}
                 </span>
                 <FluentPersona
                   initials="SL"
@@ -985,11 +1082,11 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
                       type="button"
                       onClick={() => setPresence(p.id)}
                       style={{
-                        backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-2)",
+                        backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-3)",
                         borderColor: active ? "var(--fl2-brand-stroke)" : "var(--fl2-stroke-2)",
                         color: active ? "var(--fl2-ink-1)" : "var(--fl2-ink-2)",
                       }}
-                      className="fl2-control inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-medium"
+                      className="fl2-control fl2-focus inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-medium"
                     >
                       <FluentPresenceBadge status={p.id} size={13} />
                       <span>{isZh ? p.zh : p.en}</span>
@@ -998,9 +1095,9 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
                 })}
               </div>
 
-              <FluentPivot
-                value={pivotTab}
-                onChange={setPivotTab}
+              <FluentTabList
+                value={activeTab}
+                onChange={setActiveTab}
                 items={[
                   { value: "overview", label: isZh ? "概览" : "Overview", count: 4 },
                   { value: "tokens", label: isZh ? "令牌" : "Tokens", count: 18 },
@@ -1009,20 +1106,46 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
               />
 
               <p className="text-xs leading-relaxed text-[var(--fl2-ink-3)]">
-                {pivotTab === "overview"
+                {activeTab === "overview"
                   ? isZh
-                    ? "Pivot 使用 3px 品牌蓝圆角底条平滑切换，兼容高密度桌面工作区与移动端标签页。"
-                    : "Pivot tabs glide a 3px rounded Communication Blue bar across sibling views with zero layout shift."
-                  : pivotTab === "tokens"
+                    ? "Fluent 2 官方 TabList 使用 3px 品牌蓝圆角底条平滑切换，取代 v8 时代 Pivot，兼容高密度桌面工作区与移动端标签页。"
+                    : "Official Fluent 2 TabList glides a 3px rounded Communication Blue bar across sibling views with zero layout shift."
+                  : activeTab === "tokens"
                     ? isZh
-                      ? "通信蓝在浅色使用 #0f6cbd 填充，暗色自动切换 #115ea3 按钮填充配 #479ef5 高亮前景色。"
-                      : "Communication Blue pairs #0f6cbd light fills with dark #115ea3 buttons and #479ef5 foreground accents."
+                      ? "暗色模式严格遵循 @fluentui/tokens 随高度单调变亮（#1f1f1f → #292929 → #333333 → #3d3d3d），通信蓝自动切换 #115ea3 填充配 #479ef5 前景色。"
+                      : "Dark theme follows @fluentui/tokens monotonic lightening (#1f1f1f → #292929 → #333333 → #3d3d3d), pairing #115ea3 fills with #479ef5 accents."
                     : isZh
-                      ? "支持 Windows 11、Web、macOS 与移动端跨平台一致的 4px/8px 控件语言。"
-                      : "Consistent 4px/8px structural geometry synced across Windows 11, Web, macOS, and mobile."}
+                      ? "支持 Windows 11、Web、macOS 与移动端跨平台一致的 4px/8px 描边控件语言。"
+                      : "Consistent 4px/8px stroke-layered control geometry synced across Windows 11, Web, macOS, and mobile."}
               </p>
+
+              {/* Loading Boundary Preview (Spinner + Skeleton) */}
+              <div
+                style={{
+                  backgroundColor: "var(--fl2-surface-3)",
+                  borderColor: "var(--fl2-stroke-2)",
+                }}
+                className="space-y-2.5 rounded-[6px] border p-3"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-2 font-medium text-[var(--fl2-ink-2)]">
+                    <FluentSpinner size="xs" />
+                    <span>{isZh ? "加载边界态：Spinner 与 Skeleton" : "Loading Boundary: Spinner & Skeleton"}</span>
+                  </span>
+                  <span
+                    style={{ fontFamily: "var(--fl2-font-mono)" }}
+                    className="text-[10.5px] text-[var(--fl2-ink-3)]"
+                  >
+                    720ms / 1400ms
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <FluentSkeleton className="h-2.5 w-3/4" />
+                  <FluentSkeleton className="h-2.5 w-1/2" />
+                </div>
+              </div>
             </div>
-          </FluentRevealCard>
+          </FluentCard>
         </section>
 
         {/* ================================================================
@@ -1080,7 +1203,7 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
                   <div
                     key={row.k}
                     style={{
-                      backgroundColor: "var(--fl2-surface-2)",
+                      backgroundColor: "var(--fl2-surface-3)",
                       borderColor: "var(--fl2-stroke-2)",
                     }}
                     className="flex items-center justify-between rounded-[6px] border px-2.5 py-2"
@@ -1120,11 +1243,11 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
                       type="button"
                       onClick={() => setSelectedIconId(item.id)}
                       style={{
-                        backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-2)",
+                        backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-3)",
                         borderColor: active ? "var(--fl2-brand-stroke)" : "var(--fl2-stroke-2)",
                         color: active ? "var(--fl2-brand-fg)" : "var(--fl2-ink-2)",
                       }}
-                      className="fl2-control flex min-w-0 flex-col items-center gap-1.5 rounded-[6px] border px-2 py-2.5 text-center"
+                      className="fl2-control fl2-focus flex min-w-0 flex-col items-center gap-1.5 rounded-[6px] border px-2 py-2.5 text-center"
                     >
                       <FluentIcon
                         icon={item.icon}
@@ -1139,7 +1262,7 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
 
               <div
                 style={{
-                  backgroundColor: "var(--fl2-surface-2)",
+                  backgroundColor: "var(--fl2-surface-3)",
                   borderColor: "var(--fl2-stroke-2)",
                 }}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-xs"
@@ -1228,7 +1351,7 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
                     </div>
                     <div
                       style={{
-                        backgroundColor: "var(--fl2-surface-2)",
+                        backgroundColor: "var(--fl2-surface-3)",
                         borderColor: "var(--fl2-stroke-2)",
                       }}
                       className="h-7 rounded-[4px] border px-1.5 py-1.5"
@@ -1266,7 +1389,7 @@ export default function FluentPrimitivesDemo({ locale = "zh" }: { locale?: Fluen
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-xs font-semibold">
-                    {isZh ? "Acrylic 弹出层进入（300ms）" : "Acrylic Flyout Reveal (300ms)"}
+                    {isZh ? "Acrylic 弹出层进入（300ms）" : "Acrylic Flyout Entrance (300ms)"}
                   </div>
                   <div className="text-[11px] text-[var(--fl2-ink-3)]">
                     cubic-bezier(0.1, 0.9, 0.2, 1)

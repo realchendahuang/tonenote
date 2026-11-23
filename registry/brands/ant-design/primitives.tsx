@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 export type AntLocale = "zh" | "en";
-export type AntSeedId = "blue" | "purple" | "green" | "orange";
+export type AntSeedId = "blue" | "purple" | "green" | "volcano";
 export type AntDensity = "default" | "compact";
 
 export const ANT_SEED_PRESETS: {
@@ -51,10 +51,10 @@ export const ANT_SEED_PRESETS: {
     tokenName: "green-6",
   },
   {
-    id: "orange",
+    id: "volcano",
     hex: "#fa541c",
-    zhName: "日暮橙",
-    enName: "Sunset Orange",
+    zhName: "火山红",
+    enName: "Volcano",
     tokenName: "volcano-6",
   },
 ];
@@ -195,7 +195,7 @@ export function AntSeedToolbar({
           style={{ fontFamily: "var(--ant-font-mono)" }}
           className="hidden text-[11px] text-[var(--ant-text-tertiary)] md:inline"
         >
-          {activeSeed.tokenName} · {density === "compact" ? "26px" : "32px"}
+          {activeSeed.tokenName} · {density === "compact" ? "28px / 12px" : "32px / 14px"}
         </span>
         <div
           className="inline-flex rounded-[6px] border border-[var(--ant-border)] bg-[var(--ant-bg-spotlight)] p-0.5"
@@ -233,17 +233,49 @@ export function AntSeedToolbar({
 }
 
 /**
+ * Ant Design 5 Loading Spinner (respects prefers-reduced-motion).
+ */
+export function AntSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "md" ? "h-5 w-5" : size === "xs" ? "h-3.5 w-3.5" : "h-4 w-4";
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={`ant-spinner shrink-0 ${dim} ${className}`}
+    />
+  );
+}
+
+/**
+ * Ant Design 5 Skeleton placeholder bar (4px radius, reduced-motion safe).
+ */
+export function AntSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`ant-skeleton ${className}`} />;
+}
+
+/**
  * Authentic Ant Design 5 Button responding to Seed Color & Compact Density.
  */
 export interface AntButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "default" | "dashed" | "text" | "danger";
   size?: "md" | "lg";
+  loading?: boolean;
   icon?: React.ReactNode;
 }
 
 export function AntButton({
   variant = "default",
   size = "md",
+  loading = false,
+  disabled,
   icon,
   className = "",
   children,
@@ -260,12 +292,14 @@ export function AntButton({
     text:
       "border border-transparent bg-transparent text-[var(--ant-primary-text)] hover:bg-[var(--ant-primary-bg)]",
     danger:
-      "border border-transparent bg-[var(--ant-error-solid)] text-white hover:opacity-90",
+      "border border-transparent bg-[var(--ant-error-solid)] text-white hover:bg-[var(--ant-error-hover)]",
   };
 
   return (
     <button
       type="button"
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
       style={{
         height: size === "lg" ? "var(--ant-control-h-lg)" : "var(--ant-control-h)",
         paddingInline: "var(--ant-control-px)",
@@ -275,13 +309,13 @@ export function AntButton({
         ...style,
       }}
       className={[
-        "ant-btn-motion ant-focus inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-medium disabled:cursor-not-allowed disabled:opacity-45",
+        "ant-btn-motion ant-focus inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-medium disabled:cursor-not-allowed disabled:opacity-55",
         styles[variant],
         className,
       ].join(" ")}
       {...props}
     >
-      {icon ? <span className="shrink-0">{icon}</span> : null}
+      {loading ? <AntSpinner size="xs" /> : icon ? <span className="shrink-0">{icon}</span> : null}
       <span>{children}</span>
     </button>
   );
@@ -507,6 +541,7 @@ export function AntInputField({
       <div className="relative flex items-center">
         <input
           id={id}
+          aria-invalid={status === "error" || undefined}
           style={{
             height: "var(--ant-control-h)",
             borderColor: s.border,
@@ -666,6 +701,7 @@ export default function AntDesignPrimitivesDemo({
 
   const [seed, setSeed] = React.useState<AntSeedId>("blue");
   const [density, setDensity] = React.useState<AntDensity>("default");
+  const [loadingDemo, setLoadingDemo] = React.useState(false);
 
   // Interactive Validation Playground
   const [serviceCode, setServiceCode] = React.useState("ant-billing-v5");
@@ -827,8 +863,8 @@ export default function AntDesignPrimitivesDemo({
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ant-text-secondary)]">
                 {isZh
-                  ? "点击顶部 4 组经典种子色（拂晓蓝、酱紫、极光绿、日暮橙）或切换 Default / Compact 密度，观察按钮高度、卡片留白、表单状态、状态圆点与动效曲线实时联动。"
-                  : "Switch among Daybreak Blue, Golden Purple, Polar Green, and Sunset Orange or toggle Default vs Compact density above to inspect real-time Seed→Map derivation across every control."}
+                  ? "点击顶部 4 组官方种子色（拂晓蓝、酱紫、极光绿、火山红）或切换 Default / Compact 密度（32px/14px ↔ 28px/12px），观察按钮高度、悬停提亮、卡片留白、加载态与动效曲线实时联动。"
+                  : "Switch among Daybreak Blue, Golden Purple, Polar Green, and Volcano or toggle Default vs Compact density (32px/14px ↔ 28px/12px) to inspect real-time Seed→Map derivation across every control."}
               </p>
             </div>
 
@@ -855,13 +891,13 @@ export default function AntDesignPrimitivesDemo({
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-[var(--ant-text-tertiary)]">controlHeight</dt>
                   <dd className="font-semibold text-[var(--ant-text)]">
-                    {density === "compact" ? "26px" : "32px"}
+                    {density === "compact" ? "28px" : "32px"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-[var(--ant-text-tertiary)]">cardPadding</dt>
+                  <dt className="text-[var(--ant-text-tertiary)]">fontSize</dt>
                   <dd className="font-semibold text-[var(--ant-text)]">
-                    {density === "compact" ? "12px" : "20px"}
+                    {density === "compact" ? "12px" : "14px"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
@@ -899,15 +935,28 @@ export default function AntDesignPrimitivesDemo({
             <div className="flex flex-wrap items-center gap-2">
               <AntButton
                 variant="primary"
+                loading={loadingDemo}
                 onClick={() => pushNotice("success")}
               >
-                {isZh ? "主按钮 Primary" : "Primary"}
+                {loadingDemo
+                  ? isZh
+                    ? "提交中..."
+                    : "Submitting..."
+                  : isZh
+                    ? "主按钮 Primary"
+                    : "Primary"}
               </AntButton>
               <AntButton
                 variant="default"
-                onClick={() => pushNotice("info")}
+                onClick={() => setLoadingDemo((v) => !v)}
               >
-                {isZh ? "默认 Default" : "Default"}
+                {loadingDemo
+                  ? isZh
+                    ? "恢复按钮常态"
+                    : "Reset Loading"
+                  : isZh
+                    ? "预览加载态"
+                    : "Preview Loading"}
               </AntButton>
               <AntButton
                 variant="dashed"
@@ -928,6 +977,21 @@ export default function AntDesignPrimitivesDemo({
                 {isZh ? "危险 Danger" : "Danger"}
               </AntButton>
             </div>
+
+            {loadingDemo ? (
+              <div className="rounded-[6px] border border-[var(--ant-border-secondary)] bg-[var(--ant-bg-spotlight)] p-3 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ant-text-secondary)]">
+                  <AntSpinner size="xs" />
+                  <span>
+                    {isZh
+                      ? "正在同步服务元数据（Spinner + Skeleton 占位态）"
+                      : "Syncing service metadata (Spinner + Skeleton loading state)"}
+                  </span>
+                </div>
+                <AntSkeleton className="h-3.5 w-3/4" />
+                <AntSkeleton className="h-3.5 w-1/2" />
+              </div>
+            ) : null}
 
             <div className="border-t border-[var(--ant-border-secondary)] pt-3">
               <div className="mb-2 text-xs font-medium text-[var(--ant-text-secondary)]">

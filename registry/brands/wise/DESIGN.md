@@ -1,44 +1,46 @@
 # DESIGN.md — Wise Borderless Fintech Design System (2026 Full-Spec)
 
-> Unofficial clean-room study grounded in live inspection of **`wise.design`** and **`wise.com`** (180+ measured CSS variables including `#9fe870` Bright Lime, `#163300` Deep Forest Green, `#0e0f0c` primary ink, `10px–32px` & `9999px` radii, and `0.35s cubic-bezier(0.8, 0.05, 0.2, 0.95)` navigation transitions). All fictional brand marks (`FastRail`) and transfer accounts are clean-room open-source assets.
+> Unofficial clean-room study grounded in live inspection of **`wise.design`** and **`wise.com`** (`.np-theme-personal` Light, `.np-theme-personal--dark` Olive Charcoal Dark, and `.np-theme-personal--forest-green` Accent surfaces; `#9fe870` Bright Lime, `#163300` Deep Forest Green, `#0e0f0c` primary ink, `10px–32px` & `9999px` radii, and `0.35s cubic-bezier(0.8, 0.05, 0.2, 0.95)` navigation transitions). All fictional brand marks (`FastRail`) and transfer accounts are clean-room open-source assets.
 
 ---
 
 ## 1. Philosophy: Radical Transparency Meets Electric Nature
 
-Wise intentionally rejects traditional corporate banking blue, gold filigree, and opaque fine print. Its visual language communicates **speed, radical fee honesty, and global movement** through three unmistakable structural pillars:
+Wise intentionally rejects legacy corporate banking blue, gold filigree, and opaque fine print. Its visual language communicates **speed, radical fee honesty, and global movement** through three unmistakable structural pillars:
 
-1. **Electric Bright Lime (`#9fe870`) + Deep Forest Green (`#163300`)**: The single highest-recognition polarity pair in modern fintech. Bright Lime brings unmistakable kinetic optimism, while Deep Forest Green grounds every primary action in AAA-grade legibility (**`11.5:1`** contrast ratio).
-2. **Zero Hidden Math (Calculator-First Craft)**: Every monetary workflow surfaces the exact arithmetic upfront — gross send amount, itemized percentage + fixed fee, guaranteed mid-market exchange rate, and exact recipient arrival — linked visually by a crisp vertical breakdown rail.
-3. **Full-Pill Generosity & Geometric Confidence**: Primary buttons always resolve to `9999px` pills; containers use warm, generous `16px–32px` radii; display statements command attention in heavy uppercase geometric sans (`Plus Jakarta Sans` / `Inter` + `Noto Sans SC`).
+1. **Electric Bright Lime (`#9fe870`) + Deep Forest Green (`#163300`)**: The single highest-recognition polarity pair in modern fintech. Bright Lime brings kinetic clarity, while Deep Forest Green grounds every primary action in AAA-grade legibility (**`11.5:1`** contrast ratio).
+2. **Three Distinct Official Surfaces (`Light`, `Dark`, and `Forest Accent`)**: Live `wise.com` separates normal **Light Mode** (`#ffffff` screen + `rgba(22, 51, 0, 0.08)` neutral tint), official **Dark Mode** (`#121511` olive charcoal screen + `#1e211d` elevated cards), and standalone **Forest Accent** section bands (`.wis-surface-forest` — `#163300` backdrop + `#223d0d` elevated card) used for high-impact guarantees and active selections.
+3. **Zero Hidden Math & Full-Pill Generosity**: Every monetary workflow surfaces gross amount, itemized fee, guaranteed mid-market exchange rate, and exact recipient arrival upfront. Primary buttons always resolve to `9999px` full pills; cards use warm `16px–32px` radii; display statements command attention in bold uppercase geometric sans.
 
 ---
 
-## 2. Exact Color Architecture (`:root` + `.dark`)
+## 2. Exact Color Architecture (`:root` + `.dark` + `.wis-surface-forest`)
 
-| Semantic Role | Light Mode (`:root`) | Dark Mode (`.dark`) | Verified Contrast & Usage |
+| Semantic Role | Light Mode (`:root`) | Dark Mode (`.dark`) | Live Official Usage |
 | :--- | :--- | :--- | :--- |
-| **Screen / Canvas** | `#ffffff` / `#f2f5f7` | `#0d1807` | Crisp Light fintech canvas; rich Forest Dark backdrop |
-| **Elevated Card** | `#ffffff` (`--wis-bg-card`) | `#14230c` | Transfer calculator, Balance Jars, tracker cards |
-| **Subtle Neutral Panel** | `#e9eeea` (`--wis-bg-subtle`) | `#1c3111` | Fee rails, segmented tabs, local IBAN boxes |
-| **Bright Lime Primary** | `#9fe870` (`--wis-lime`) | `#9fe870` | Primary CTA fill, active milestones, Eco Debit Card |
-| **Deep Forest Ink / CTA** | `#163300` (`--wis-forest`) | `#1d3a0a` | **MANDATORY ink on Bright Lime (`11.5:1`)** & inverted dark CTA |
-| **Primary Content Ink** | `#0e0f0c` (`--wis-ink`) | `#f2f7ee` | Live-measured warm olive-charcoal (`19.2:1` Light / `16.5:1` Dark) |
-| **Secondary Ink** | `#454745` (`--wis-ink-secondary`) | `#c8d8c0` | Body prose, corridor descriptions (`9.3:1` Light / `11.6:1` Dark) |
-| **Muted Metadata Ink** | `#595d58` (`--wis-ink-muted`) | `#9eb594` | Timestamps, IBAN labels (`>= 6.0:1` across Light & Dark) |
-| **Semantic Status** | Positive `#006d13` · Warn `#7c4f00` · Neg `#b31b1b` | `#88f09d` · `#ffd170` · `#ff9c9c` | Rate locks, delays, frozen cards, verification checks |
+| **Screen / Canvas (`--wis-bg-canvas`)** | `#ffffff` | `#121511` | `.np-theme-personal` pure white; `.np-theme-personal--dark` deep olive charcoal |
+| **Elevated Card (`--wis-bg-elevated` / `--wis-bg-card`)** | `#ffffff` | `#1e211d` | Transfer calculator, Balance Jars, tracker cards |
+| **Subtle Neutral Panel (`--wis-bg-subtle`)** | `rgba(22, 51, 0, 0.08)` | `rgba(255, 255, 255, 0.1)` | Fee rails, segmented pills, local IBAN boxes |
+| **Bright Lime Primary (`--wis-lime`)** | `#9fe870` (hover `#80e142`) | `#9fe870` (hover `#b2ef8a`) | Primary CTA fill, active milestones, Eco Debit Card |
+| **Forest Accent Surface (`.wis-surface-forest`)** | `#163300` (elevated `#223d0d`) | `#163300` (elevated `#223d0d`) | Standalone Forest guarantee banners, active jar card, `#9fe870` ink (`11.5:1`) |
+| **Primary Content Ink (`--wis-ink`)** | `#0e0f0c` | `#f3f5f1` | Live Wise primary content ink (`19.2:1` Light / `17.4:1` Dark) |
+| **Secondary Ink (`--wis-ink-secondary`)** | `#454745` | `#e8ebe6` | Live Wise secondary ink for prose & corridor descriptions |
+| **Tertiary / Muted Ink (`--wis-ink-muted`)** | `#6a6c6a` | `#cacfc7` | Live Wise tertiary ink for timestamps, IBAN & field labels |
+| **Sentiment Positive (`--wis-positive`)** | `#054d28` | `#bae5a0` | Live Wise positive sentiment for arrivals, rate locks, savings |
+| **Sentiment Warning (`--wis-warning`)** | `#ffd11a` (`--wis-warning-ink: #5c4800`) | `#fadc65` | Live Wise warning sentiment for clearing delays & threshold alerts |
+| **Sentiment Negative (`--wis-negative`)** | `#cb272f` | `#ffa8ad` | Live Wise negative sentiment for frozen cards & form validation errors |
 
 ### The Ironclad Lime Contrast Law
 - **ALWAYS** render `#163300` (`--wis-ink-on-lime`) on `#9fe870`, `#80e142`, and `#65cf21` surfaces (`11.5:1` AAA).
 - **NEVER** place `#ffffff` white text or muted gray icons onto `#9fe870` (fails WCAG at `1.4:1`).
-- Inverted hero or secondary pills use `#9fe870` (`--wis-ink-on-forest`) text on `#163300` (`--wis-forest`) fills — preserving the exact same `11.5:1` contrast ratio.
+- Forest Accent bands (`.wis-surface-forest`) render `#ffffff` headlines, `#e8ebe6` body copy, and `#9fe870` (`--wis-ink-on-forest`) accents on `#163300` (`--wis-forest`) fills.
 
 ---
 
 ## 3. Typography & Tabular Financial Precision
 
 - **Display Stack (`--wis-font-display`)**: `"Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif`. English display headlines use heavy `800` weight, uppercase transformation, tight tracking (`-0.03em`), and compact `0.98–1.05` line-height. Simplified Chinese uses `800–900` modern sans-serif with comfortable `1.12–1.2` leading and **zero Songti serif fallback**.
-- **UI & Body Stack (`--wis-font-sans`)**: `"Inter", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif` — matches `wise.com`'s live measured `Noto Sans SC` + `Inter` pairing.
+- **UI & Body Stack (`--wis-font-sans`)**: `"Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif` — matches `wise.com`'s live `Inter` + `Noto Sans SC` pairing.
 - **Account & Reference Stack (`--wis-font-mono`)**: `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace` — used strictly for IBANs, SWIFT/BIC codes, ACH routing numbers, and transfer reference IDs.
 - **Tabular Currency Rule (`.wis-tabular`)**: Every calculator figure, mid-market exchange rate, fee deduction, Jar balance, and ETA countdown MUST apply `font-variant-numeric: tabular-nums` so numbers stay rock-steady during live edits.
 
@@ -51,7 +53,7 @@ Directly measured from `wise.com` CSS custom properties:
 - `--wis-radius-sm`: **`10px`** — inputs, currency dropdowns, inline breakdown badges
 - `--wis-radius-md`: **`16px`** — Balance Jar cards, activity rows, debit card body
 - `--wis-radius-lg`: **`24px`** — primary Transfer Calculator shell, tracker timeline panel
-- `--wis-radius-xl`: **`32px`** — hero feature containers and Forest Green guarantee banners
+- `--wis-radius-xl`: **`32px`** — hero feature containers and Forest Accent guarantee banners
 - `--wis-radius-pill`: **`9999px`** — EVERY primary, secondary, and filter button
 
 ---
@@ -70,18 +72,19 @@ All animations collapse cleanly under `@media (prefers-reduced-motion: reduce)`.
 
 ---
 
-## 6. Iconography & Clean-Room Currency Emblems
+## 6. Iconography, Interactive States & Clean-Room Emblems
 
 - **1.85px Calibrated Utility Icons (`WiseIcon` over `lucide-react`)**: Crisp rounded-cap icons at `14px`, `16px`, `18px`, and `22px`, always paired via `inline-flex items-center gap-1.5` inside buttons and status pills.
-- **Geometric Currency Circles (`WiseCurrencyEmblem`)**: Clean minimal circular SVG color-field emblems for `USD`, `EUR`, `GBP`, `JPY`, `CNY`, and `SGD` so multi-currency calculators and Balance Jars stay crisp across OSes without inconsistent platform emoji flags.
-- **Zero Proprietary Marks**: Uses clean-room geometric `FastRailMark` twin-chevron icon — zero Wise trademarks or copyrighted assets.
+- **Core Interactive & Boundary States**: Every control supports keyboard `:focus-visible` rings (`--wis-border-focus`), loading feedback (`WiseButton loading`, `WiseSpinner`, `WiseSkeleton`), and inline negative validation (`WiseTextField` with `.wis-input-error` and `aria-invalid`).
+- **Geometric Currency Circles (`WiseCurrencyEmblem`)**: Minimal circular SVG emblems for `USD`, `EUR`, `GBP`, `JPY`, `CNY`, and `SGD` plus clean-room `FastRailMark` (zero Wise trademarks).
 
 ---
 
 ## 7. Anti-Slop Redlines (Strictly Forbidden)
 
-- **NEVER** put white text (`#ffffff`) on Bright Lime (`#9fe870` / `#80e142`). Always enforce `#163300` Deep Forest Green ink.
-- **NEVER** fall back to generic corporate banking blue (`#0052cc` / `#1d4ed8`) for primary CTAs or dark mode neutral `#111111` charcoal — anchor Dark Mode in Wise's Forest Green soil (`#0d1807` / `#14230c`).
+- **NEVER** put white text (`#ffffff`) on Bright Lime (`#9fe870` / `#80e142`). Always enforce `#163300` Deep Forest Green ink (`--wis-ink-on-lime`).
+- **NEVER** confuse Wise's official Dark Mode (`#121511` / `#1e211d` olive charcoal) with its standalone Forest Accent section surface (`.wis-surface-forest`, `#163300` / `#223d0d`) — keep app canvases grounded in `#121511` in `.dark`, and reserve `#163300` for intentional Forest accent blocks.
+- **NEVER** revert Light Mode canvases to legacy pre-2023 cool blue-gray banking tints or corporate banking blue (`#0052cc` / `#1d4ed8`) CTAs.
 - **NEVER** hide transfer fees inside an inflated exchange rate — always show explicit fee deduction + mid-market rate lines.
 - **NEVER** use sharp `0px–4px` corporate rectangular buttons — primary actions belong in full `9999px` capsules.
 - **NEVER** let Simplified Chinese headlines fall back to Songti serif.

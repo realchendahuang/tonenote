@@ -237,7 +237,7 @@ export default function GovUkLandingDemo({
                               [item.key]: !prev[item.key],
                             }))
                           }
-                          className="gov-control-focus mt-0.5 h-5 w-5 shrink-0 accent-[#0b0c0c]"
+                          className="gov-control-focus mt-0.5 h-5 w-5 shrink-0 accent-[var(--gov-ink)]"
                         />
                         <span className="min-w-0 text-sm font-bold text-[var(--gov-ink)] sm:text-base">
                           {isZh ? item.zh : item.en}
@@ -251,8 +251,8 @@ export default function GovUkLandingDemo({
                     <GovIcon icon={CheckCircle2} size="sm" />
                     <span>
                       {isZh
-                        ? "全部条件已核验完成，请切换至「一页一事表单」场景体验完整申办流。"
-                        : "All prerequisites confirmed. Open the Service Form scene to complete the full multi-step journey."}
+                        ? "全部条件已核对完毕，现在可以开始填写在线申请表。"
+                        : "All prerequisites confirmed. You are ready to begin your online application."}
                     </span>
                   </div>
                 ) : null}
@@ -351,31 +351,31 @@ export default function GovUkLandingDemo({
             <div className="mt-6 border border-[var(--gov-border)] bg-[var(--gov-surface)] p-4">
               <div className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--gov-ink)]">
                 <GovIcon icon={ShieldCheck} size="sm" className="text-[var(--gov-green-ink)]" />
-                <span>{isZh ? "公开无障碍审计指标" : "Published Accessibility Audit"}</span>
+                <span>{isZh ? "办理时效与收费摘要" : "Service summary"}</span>
               </div>
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--gov-border)] pb-1.5">
                   <dt className="text-[var(--gov-ink-secondary)]">
-                    {isZh ? "键盘可达性" : "Keyboard navigation"}
+                    {isZh ? "标准审核周期" : "Standard processing"}
                   </dt>
-                  <dd style={{ fontFamily: "var(--gov-font-mono)" }} className="font-bold">
-                    100%
+                  <dd className="font-bold text-[var(--gov-ink)]">
+                    {isZh ? "3 个工作日" : "3 working days"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--gov-border)] pb-1.5">
                   <dt className="text-[var(--gov-ink-secondary)]">
-                    {isZh ? "最低对比度" : "Min text contrast"}
+                    {isZh ? "在线换发费用" : "Online renewal fee"}
                   </dt>
                   <dd style={{ fontFamily: "var(--gov-font-mono)" }} className="font-bold">
-                    5.05:1 AA+
+                    £88.50
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-[var(--gov-ink-secondary)]">
-                    {isZh ? "400% 缩放重排" : "400% zoom reflow"}
+                    {isZh ? "无障碍协助通道" : "Assisted support"}
                   </dt>
-                  <dd style={{ fontFamily: "var(--gov-font-mono)" }} className="font-bold">
-                    {isZh ? "零溢出" : "0px overflow"}
+                  <dd className="font-bold text-[var(--gov-green-ink)]">
+                    {isZh ? "免费提供" : "Free"}
                   </dd>
                 </div>
               </dl>
@@ -384,8 +384,8 @@ export default function GovUkLandingDemo({
         </div>
       </div>
 
-      {/* Authentic #f3f2f1 GOV.UK Footer */}
-      <footer className="border-t border-[var(--gov-border)] bg-[var(--gov-surface)] py-8 text-sm text-[var(--gov-ink-secondary)]">
+      {/* Authentic govuk-frontend v6 #f4f8fb Footer */}
+      <footer className="border-t border-[var(--gov-border)] bg-[var(--gov-template-bg)] py-8 text-sm text-[var(--gov-ink-secondary)]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap gap-x-5 gap-y-1.5">

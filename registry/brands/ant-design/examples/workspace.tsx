@@ -2,6 +2,8 @@ import * as React from "react";
 import {
   CheckCircle2,
   Edit3,
+  Maximize2,
+  Minimize2,
   Plus,
   RefreshCw,
   Search,
@@ -14,13 +16,11 @@ import {
   AntIcon,
   AntInputField,
   AntPrismMark,
-  AntSeedToolbar,
   AntStatusDot,
   AntTag,
   AntThemeScope,
   type AntDensity,
   type AntLocale,
-  type AntSeedId,
   type AntStatusKind,
 } from "../primitives";
 
@@ -105,7 +105,6 @@ export default function AntDesignWorkspaceDemo({
 }) {
   const isZh = locale === "zh";
 
-  const [seed, setSeed] = React.useState<AntSeedId>("blue");
   const [density, setDensity] = React.useState<AntDensity>("default");
 
   const [rows, setRows] = React.useState<ServiceRecord[]>(INITIAL_ROWS);
@@ -230,9 +229,9 @@ export default function AntDesignWorkspaceDemo({
         : "success";
 
   return (
-    <AntThemeScope seed={seed} density={density}>
+    <AntThemeScope seed="blue" density={density}>
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6">
-        {/* Top Bar + Live Seed/Density Switcher */}
+        {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <AntPrismMark className="h-6 w-6 shrink-0" />
@@ -247,15 +246,7 @@ export default function AntDesignWorkspaceDemo({
           </AntTag>
         </div>
 
-        <AntSeedToolbar
-          seed={seed}
-          onSeedChange={setSeed}
-          density={density}
-          onDensityChange={setDensity}
-          locale={locale}
-        />
-
-        {/* KPI Cards responding to Compact Density */}
+        {/* KPI Cards */}
         <div
           style={{ gap: "var(--ant-section-gap)" }}
           className="grid grid-cols-2 lg:grid-cols-4"
@@ -284,15 +275,15 @@ export default function AntDesignWorkspaceDemo({
                 rows.filter((r) => r.status === "warning" || r.status === "error").length
               ),
               tone: "error" as const,
-              subZh: "需抽屉巡检",
-              subEn: "Needs review",
+              subZh: "待值班处理",
+              subEn: "Needs attention",
             },
             {
               zh: "聚合实时 QPS",
               en: "Aggregate QPS",
               value: rows.reduce((acc, r) => acc + r.qps, 0).toLocaleString(),
               tone: "default" as const,
-              subZh: "动态密度自适应",
+              subZh: "全集群汇总",
               subEn: "Live telemetry",
             },
           ].map((kpi) => (
@@ -391,6 +382,26 @@ export default function AntDesignWorkspaceDemo({
             <div className="flex shrink-0 items-center gap-2">
               <AntButton
                 variant="default"
+                icon={
+                  <AntIcon
+                    icon={density === "compact" ? Maximize2 : Minimize2}
+                    size="xs"
+                  />
+                }
+                onClick={() =>
+                  setDensity((d) => (d === "default" ? "compact" : "default"))
+                }
+              >
+                {density === "compact"
+                  ? isZh
+                    ? "标准行高"
+                    : "Default Rows"
+                  : isZh
+                    ? "紧凑行高"
+                    : "Compact Rows"}
+              </AntButton>
+              <AntButton
+                variant="default"
                 icon={<AntIcon icon={RefreshCw} size="xs" />}
                 onClick={() => {
                   setSearch("");
@@ -405,7 +416,7 @@ export default function AntDesignWorkspaceDemo({
                 icon={<AntIcon icon={Plus} size="xs" />}
                 onClick={() => openEditor(rows[0])}
               >
-                {isZh ? "快速编辑抽屉" : "Quick Drawer Edit"}
+                {isZh ? "编辑服务" : "Edit Service"}
               </AntButton>
             </div>
           </div>
@@ -642,13 +653,13 @@ export default function AntDesignWorkspaceDemo({
             type="info"
             message={
               isZh
-                ? "侧滑抽屉保持表格上下文不跳转"
-                : "Slide-over drawer preserves ProTable context"
+                ? "在线修改生产服务参数"
+                : "Update production service parameters"
             }
             description={
               isZh
-                ? "修改以下字段并点击保存，将实时回写至表格行。"
-                : "Edits below commit immediately back into the live ProTable state."
+                ? "保存后的配额与状态将立即生效并同步至治理列表。"
+                : "Saved quotas and operational status apply immediately to the service registry."
             }
           />
 

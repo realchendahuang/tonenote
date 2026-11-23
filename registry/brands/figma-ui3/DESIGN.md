@@ -1,72 +1,59 @@
-# DESIGN.md — Figma UI3 Precision Design-Tool System (Full-Spec)
+# DESIGN.md — Figma UI3 Precision Design-Tool System (Official Alignment Spec)
 
-> Unofficial clean-room study grounded in live inspection of **`figma.com`** typography tokens and **Figma UI3**'s signature spatial workspace architecture: infinite `#1e1e1e` dot-grid canvas (`#f5f5f5` Light), floating `13px`-radius `240px` `#2c2c2c` panels (`#ffffff` Light), centered floating bottom island tool dock, ultra-compact `28px` scrubbable `11px–12px` input wells, `#0d99ff` Selection Blue bounding boxes with `8px` corner handles, `#9747ff` Component Variant Purple semantics, and snappy `120ms` canvas micro-motion.
-
----
-
-## 1. Design Philosophy: Maximize the Canvas, Float the Chrome
-
-Figma UI3 fundamentally rethinks creative tool ergonomics by detaching inspector chrome from viewport edges so the canvas breathes underneath:
-
-1. **Floating Panels Over an Infinite Dot-Grid Canvas**:
-   - Instead of wall-to-wall docked sidebars, UI3 floats the `240px` Left Layers panel, `240px` Right Properties Inspector, and bottom-center **Tool Dock Island** (`border-radius: 13px`) slightly inset over the `#1e1e1e` dark dot-grid canvas (`#f5f5f5` in Light Mode).
-   - Every floating container receives a crisp dual-part elevation (`--fig-shadow-panel`: soft dark lift + `1px` crisp rim ring) so panels never bleed into dark artboards.
-2. **Strict Dual-Accent Color Grammar (`#0d99ff` vs `#9747ff`)**:
-   - **Selection Blue (`#0d99ff`)** signals *geometry and action*: regular Frames, vector bounding boxes, `8px × 8px` white-filled corner resize handles, bottom dimension pills (`320 × 200`), active tool dock buttons, and primary Publish CTAs.
-   - **Component Purple (`#9747ff`)** signals *reusable system entities*: Master Components (`❖` 4-diamond glyph), Component Variant containers (dashed `1px` purple frame `.fig-variant-box`), linked Instances (`◇` hollow diamond), and Variable/Token badges. Never mix these two hues arbitrarily!
-3. **Ultra-Compact Precision Instrument Density**:
-   - Properties live inside `28px`-tall inset input wells (`.fig-input-well`, `#383838` Dark / `#f0f0f0` Light, `5px` radius) displaying `11px–12px` `Inter` tabular numerals (`font-variant-numeric: tabular-nums`) prefixed with crisp single-letter micro-labels (`X`, `Y`, `W`, `H`, `R`, `%`).
-   - Clicking or dragging the prefix label scrubs numeric values directly, echoing direct manipulation across the canvas.
+> Unofficial clean-room study grounded in **Figma UI3**, **Figma Plugin CSS Variables** (`figma.com/plugin-docs/css-variables/`), and **Figma Simple Design System (SDS)**: clean solid neutral Figma Design canvas (`#1e1e1e` Dark / `#e5e5e5` Light — never a FigJam dot-grid), floating `13px`-radius `240px` `#2c2c2c` panels (`#ffffff` Light), centered floating bottom island tool dock, signature **`24px`** compact controls & scrubbable property wells, official dual-accent variables (Dark `#0c8ce9` / `#8a38f5`; Light `#0d99ff` / `#9747ff`), and snappy `120ms` canvas micro-motion.
 
 ---
 
-## 2. Exact Surface, Selection & Multiplayer Token Reference
+## 1. Design Philosophy: Maximize the Clean Canvas, Float the Chrome
 
-| Role Token | Dark Mode (Default) | Light Mode | Usage |
+Figma UI3 separates editor chrome from viewport walls so design artboards occupy maximum visual area:
+
+1. **Pure Solid Neutral Canvas (No FigJam Dot-Grid)**:
+   - Figma Design uses a calm, distraction-free **solid neutral canvas** (`.fig-canvas`: **`#1e1e1e`** in Dark Mode, **`#e5e5e5`** in Light Mode). Dot grids belong exclusively to FigJam whiteboards—never apply radial dots to Figma Design editors.
+   - The `240px` Left Layers panel, `240px` Right Properties Inspector, and bottom-center **Tool Dock Island** (`border-radius: 13px`) float cleanly over the canvas via `--fig-shadow-panel` / `--fig-shadow-dock`.
+2. **Official Dual-Accent Plugin Variable Semantics**:
+   - **Selection / Brand Blue (`--fig-blue`)**: **`#0d99ff`** (Light) / **`#0c8ce9`** (Dark) signals *geometry and primary actions*—regular Frames, vector bounding boxes, `8px × 8px` white-filled (`--fig-handle-bg`) corner resize handles, bottom dimension pills, active tool dock buttons, and primary Publish CTAs.
+   - **Component Purple (`--fig-purple`)**: **`#9747ff`** (Light) / **`#8a38f5`** (Dark) signals *reusable system entities*—Master Components (`❖` 4-diamond glyph), Component Variant containers (dashed `1px` purple frame `.fig-variant-box`), linked Instances (`◇`), and Variable/Token bindings.
+3. **Signature `24px` Instrument Density (`--fig-control-h: 24px`)**:
+   - UI3's hallmark density lives in **`24px`-tall** inset input wells (`.fig-input-well`, `#383838` Dark / `#f0f0f0` Light, `5px` radius) and compact `24px` inspector buttons displaying `11px` tabular numerals (`font-variant-numeric: tabular-nums`) prefixed with draggable axis labels (`X`, `Y`, `W`, `H`, `R`, `%`).
+
+---
+
+## 2. Exact Surface, Variable & Semantic Token Reference
+
+| Role Token | Dark Mode (Default) | Light Mode | Official Figma Variable / Role |
 | :--- | :--- | :--- | :--- |
-| `--fig-canvas` | `#1e1e1e` | `#f5f5f5` | Infinite dot-grid artboard canvas |
-| `--fig-panel` | `#2c2c2c` | `#ffffff` | Floating 240px Layers, Inspector & bottom Tool Dock |
-| `--fig-well` | `#383838` | `#f0f0f0` | Compact `28px` property inputs, segmented wells |
-| `--fig-well-hover` | `#444444` | `#e8e8e8` | Hover state for compact inspector controls |
-| `--fig-ink` / `secondary` / `muted` | `#ffffff` / `#d9d9d9` / `#a6a6a6` | `#1e1e1e` / `#4a4a4a` / `#6e6e6e` | Panel headers, property values, axis labels |
-| `--fig-blue` / `fg` | `#0d99ff` / `#66beff` | `#0d99ff` / `#0066cc` | Selection frames, 8px handles, active tool pill |
-| `--fig-purple` / `fg` | `#9747ff` / `#c699ff` | `#8638e5` / `#7227cf` | Master Components `❖`, Variants, Instances `◇` |
-| **Multiplayer Cursors** | Coral `#f24e1e` · Green `#14ae5c` · Amber `#ffcd29` · Cyan `#1abcfe` | Darkened accessible Light equivalents | Live collaborator cursor pointers & pinned comment badges |
+| **`--fig-canvas`** | `#1e1e1e` | `#e5e5e5` | Pure solid Figma Design artboard canvas |
+| **`--fig-panel`** | `#2c2c2c` | `#ffffff` | Floating 240px Layers, Inspector & bottom Tool Dock |
+| **`--fig-well`** | `#383838` | `#f0f0f0` | Compact **`24px`** property inputs & segmented tracks |
+| **`--fig-well-hover`** | `#444444` | `#e8e8e8` | Hover state for `24px` inspector controls |
+| **`--fig-ink` / `secondary` / `muted`** | `#ffffff` / `#d9d9d9` / `#a6a6a6` | `#1e1e1e` / `#4a4a4a` / `#6e6e6e` | Panel headers, property values, axis labels |
+| **`--fig-blue` / `fg`** | **`#0c8ce9`** / `#7cc4fa` | **`#0d99ff`** / `#0066cc` | Official plugin `figma-color-bg-brand` (frames, 8px handles, active tool) |
+| **`--fig-purple` / `fg`** | **`#8a38f5`** / `#d1a8ff` | **`#9747ff`** / `#7227cf` | Official plugin `figma-color-bg-component` (`❖` masters, variants, `◇` instances) |
+| **`--fig-error` / `fg`** | `#f24822` / `#ff9982` | `#e03e1a` / `#c22e0e` | Form validation errors & destructive alerts |
+| **`--fig-control-h`** | `24px` | `24px` | Default UI3 inspector button & input well height |
 
 ---
 
-## 3. Geometry, Typography & `1.25px` Tool Iconography
+## 3. Typography, Boundary States & `120ms` Canvas Motion
 
-- **Type Stack (`--fig-font-sans`)**: `"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif` paired with `--fig-font-mono` (`"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace`) for hex colors, coordinates, and CSS variables (zero Songti on CJK).
-- **UI3 Precision Type Scale**:
-  - Canvas Hero Headline (Marketing/Landing): `36px–56px / 1.08`, weight `600`, tracking `-0.03em`
-  - Panel Section Title: `11px`–`12px`, weight `600`, color `--fig-ink`
-  - Inspector Input / Layer Row: `11.5px` (`--fig-ink`), `tabular-nums`, line-height `1.3`
-  - Micro Coordinates / Shortcuts / Dimension Pills: `10.5px`–`11px`, monospace
-- **Radius Ladder**:
-  - `5px` (`--fig-radius-control`): `28px` input wells, compact buttons, layer row selections
-  - `6px` (`--fig-radius-tool`): Active `32×32px` tool dock buttons, component variant boxes
-  - `13px` (`--fig-radius-panel`): Floating Layers, Inspector, and Bottom Island Tool Dock
-  - `16px` (`--fig-radius-modal`): Design System Variables / Publish modals and Team Auth dialogs
-- **Iconography (`1.25px`)**: `<FigmaIcon>` calibrates `lucide-react` vector tools to `1.25px` stroke width (`14px` inspector / `16px` dock), accompanied by authentic custom SVG `<FigmaLayerGlyph>` (`frame`, `component`, `instance`, `auto-layout`, `text`, `vector`).
+- **Typeface Strategy**: Figma UI3 introduced proprietary **Figma Sans** for editor chrome. This clean-room study uses open-source **`Inter`** (`--fig-font-sans`) paired with `PingFang SC` / `Noto Sans SC` (zero Songti) and **`JetBrains Mono`** (`--fig-font-mono`) for hex codes, coordinates, and variable paths.
+- **Boundary States**:
+  - **Loading**: `<FigmaButton loading>` embeds `<FigmaSpinner>` (`aria-busy="true"`); `<FigmaSkeleton>` renders `5px`-radius muted inspector bars.
+  - **Validation Error**: `<FigmaTextField error="..." />` applies `.fig-input-well-error` (`--fig-error` border + `1px` crisp ring), `aria-invalid`, and inline error text.
+  - **Focus Ring**: `.fig-focus:focus-visible` renders a crisp `2px solid var(--fig-blue)` focus ring.
+- **Motion Tokens**:
+  - `--fig-dur-instant`: `60ms cubic-bezier(0.2, 0, 0, 1)` — tool dock clicks & row hovers.
+  - `--fig-dur-snap`: `120ms cubic-bezier(0.2, 0, 0, 1)` — selection frames, `24px` input focus, switches.
+  - `--fig-dur-panel`: `180ms cubic-bezier(0.22, 1.15, 0.36, 1)` — pinned canvas comments (`.fig-pin-pop`).
+  - `--fig-dur-cursor`: `260ms cubic-bezier(0.2, 0, 0, 1)` — multiplayer cursor glides.
 
 ---
 
-## 4. Snappy `120ms` Canvas Micro-Motion
+## 4. Anti-Slop Redlines
 
-| Token | Value | Role |
-| :--- | :--- | :--- |
-| `--fig-dur-instant` | `60ms cubic-bezier(0.2, 0, 0, 1)` | Tool dock clicks, layer row hover highlight |
-| `--fig-dur-snap` | `120ms cubic-bezier(0.2, 0, 0, 1)` | Selection bounding box focus, inspector well border, toggle switches |
-| `--fig-dur-panel` | `180ms cubic-bezier(0.22, 1.15, 0.36, 1)` | Pinned canvas comment pop (`.fig-pin-pop`), modal entrance |
-| `--fig-dur-cursor` | `260ms cubic-bezier(0.2, 0, 0, 1)` | Smooth multiplayer cursor pointer interpolation |
-
----
-
-## 5. Anti-Slop Redlines (Strictly Forbidden)
-
-- **DO NOT** bloat inspector inputs to `44px` consumer heights — Figma UI3's unmistakable instrument identity relies on compact `28px` input wells with `11px–12px` tabular numerals.
-- **DO NOT** confuse Selection Blue (`#0d99ff`) with Component Purple (`#9747ff`) — regular artboards and action buttons use Blue; Components (`❖`), Variants, and Variable bindings use Purple.
-- **DO NOT** drop floating panel borders or shadows on `#1e1e1e` — every floating panel needs crisp `1px` edge definition (`--fig-shadow-panel`) so it lifts cleanly off the dot-grid canvas.
-- **DO NOT** let `240px` sidebars break `390px` mobile viewports — stack floating panels vertically with `min-w-0` on narrow screens so horizontal overflow remains strictly `0px`.
-- **DO NOT** include proprietary Figma logos or Songti fonts on CJK copy.
+- **DO NOT** paint a FigJam dot-grid behind Figma Design editors—keep `.fig-canvas` solid `#1e1e1e` (Dark) or `#e5e5e5` (Light).
+- **DO NOT** bloat default inspector inputs or buttons to `28px`–`40px`—Figma UI3's unmistakable craft comes from **`24px`** (`--fig-control-h`) compact controls and `11px` tabular numerals.
+- **DO NOT** reuse Light `#0d99ff`/`#9747ff` blindly in Dark Mode—use official Dark variables `#0c8ce9` (`--fig-blue`) and `#8a38f5` (`--fig-purple`).
+- **DO NOT** hardcode Tailwind `bg-white` on handles or switches; consume `--fig-handle-bg` and `--fig-switch-thumb`.
+- **DO NOT** embed proprietary Figma logos or Figma Sans font binaries.

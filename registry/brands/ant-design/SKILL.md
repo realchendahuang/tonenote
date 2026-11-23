@@ -1,32 +1,88 @@
-# Ant Design 5 — AI Coding Skill (`ant-design`)
+# Ant Design 5 — Agent Execution Protocol (`ant-design`)
 
-Use this skill when building enterprise middle-platform consoles, CRUD ProTables, multi-step release wizards, or dynamically themed admin workspaces grounded in **Ant Design 5.x**.
-
----
-
-## Step 1: Read the Design Foundation First (Mandatory)
-
-1. `DESIGN.md` — Seed → Map → Alias token architecture, 4 flagship Seed presets (`#1677ff`, `#722ed1`, `#52c41a`, `#fa541c`), Default vs Compact density algorithms, `#f5f5f5`/`#ffffff` (`#141414`/`#1f1f1f` dark) 8px card hierarchy, and live-measured `cubic-bezier(0.645, 0.045, 0.355, 1)` motion grammar.
-2. `tokens.css` — All `--ant-*` neutral, semantic, `[data-ant-seed="blue|purple|green|orange"]` light & `.dark` (`color-scheme: dark`) scopes, `[data-ant-density="compact"]` overrides, `.ant-card`, `.ant-input`, `.ant-drawer-enter`, and `.ant-status-processing`.
+> **Use when**: Building enterprise middle-platform consoles, ProTable CRUD tools, multi-step release wizards, or dynamically themed admin systems aligned to **Ant Design v5**.
+> **Mode provenance**: Both Light (`defaultAlgorithm`) and Dark (`darkAlgorithm`) modes are official Ant Design v5 palettes.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Seed Token engine, Compact toggle, validation states, Motion Lab | `primitives.tsx` | `<AntThemeScope>`, `<AntSeedToolbar>` (4 Seed colors + Default/Compact toggle), `<AntButton>`, `<AntSteps>`, `<AntInputField>` (`success`/`warning`/`error`), `<AntAlert>`, `<AntStatusDot>`, `<AntDrawer>`, `0.645` Motion Lab |
-| Enterprise platform portal with live Seed & Density switcher | `examples/landing.tsx` | `64px` navbar, Seed Token live preview hero, derived token matrix, `8px` capability cards over `#f5f5f5`/`#141414` canvas |
-| High-density ProTable with batch filters, status dots & Drawer editor | `examples/workspace.tsx` | Multi-filter query bar, batch selection alert bar, animated `Processing` & semantic Status Dots, working Pagination, right-docked Slide-over `<AntDrawer>` live row editor |
-| Multi-step release wizard, form validation & Notification center | `examples/content-or-chat.tsx` | Interactive 4-step `<AntSteps>` wizard, live `success`/`warning`/`error` form fields, Alert stack & interactive Notification dispatcher |
-| Enterprise tabbed login & ConfigProvider theme settings | `examples/auth-and-settings.tsx` | Account/OTP tabbed sign-in with validation feedback, Seed & Compact algorithm settings console, RBAC switches & alert rules |
+| Role | CSS Variable | Light (`:root`) | Dark (`.dark`) |
+| :--- | :--- | :--- | :--- |
+| Layout Canvas | `--ant-bg-layout` | `#f5f5f5` | `#141414` |
+| Container Card | `--ant-bg-container` | `#ffffff` | `#1f1f1f` |
+| Elevated Drawer / Popup | `--ant-bg-elevated` | `#ffffff` | `#262626` |
+| Spotlight / Table Header | `--ant-bg-spotlight` | `#fafafa` | `#1a1a1a` |
+| Primary Ink / Secondary | `--ant-text` / `--ant-text-secondary` | `rgba(0,0,0,0.88)` / `rgba(0,0,0,0.65)` | `rgba(255,255,255,0.88)` / `rgba(255,255,255,0.65)` |
+| Primary Action (`blue-6`) | `--ant-primary` | `#1677ff` | `#1668dc` |
+| Primary Hover (`blue-5`) | `--ant-primary-hover` | `#4096ff` | `#3c89e8` |
+| Primary Active (`blue-7`) | `--ant-primary-active` | `#0958d9` | `#1554ad` |
+| Primary Tint / Border | `--ant-primary-bg` / `--ant-primary-border` | `#e6f4ff` / `#91caff` | `#111a2c` / `#15395b` |
+| Borders | `--ant-border` / `--ant-border-secondary` | `#d9d9d9` / `#f0f0f0` | `#424242` / `#303030` |
+| Control Height (Default / Compact) | `--ant-control-h` / `--ant-control-h-lg` | `32px` / `40px` (`28px` / `36px` compact) | Same |
+| Base Font (Default / Compact) | `--ant-font-base` | `14px` (`12px` compact) | Same |
+| Radii | `--ant-radius-sm` / `--ant-radius` / `--ant-radius-lg` | `4px` / `6px` / `8px` | Same |
+| Primary Motion Curve | `--ant-ease-in-out` / `--ant-dur-mid` | `cubic-bezier(0.645, 0.045, 0.355, 1)` / `200ms` | Same |
+
+Seed scopes (`[data-ant-seed="..."]`): `blue` (`#1677ff` Daybreak Blue), `purple` (`#722ed1` Golden Purple), `green` (`#52c41a` Polar Green), `volcano` (`#fa541c` Volcano).
 
 ---
 
-## Step 3: Non-Negotiable Ant Design 5 Execution Rules
+## 2. Reusable Primitives & Reference Scenes
 
-1. **Drive every interactive accent from CSS variables** (`--ant-primary`, `--ant-primary-text`, `--ant-primary-bg`, `--ant-primary-border`) inside `<AntThemeScope>` so switching among `#1677ff`, `#722ed1`, `#52c41a`, and `#fa541c` cascades instantaneously across the entire scene.
-2. **Honor Default vs Compact density everywhere**: bind button height (`var(--ant-control-h)`), card padding (`var(--ant-card-pad)`), and table cell spacing (`var(--ant-cell-py)`) to density variables.
-3. **Preserve WCAG AA (`>= 4.5:1`) contrast across all 4 Seed presets in Light & Dark**: display raw Seed hexes in swatches/status dots while applying calibrated derived action/text tokens to text and buttons.
-4. **Use `cubic-bezier(0.645, 0.045, 0.355, 1)`** for primary transitions (`200ms`), `motionEaseOutCirc` (`300ms`) for slide-over Drawers, and `motionEaseOutBack` for Notification cards.
-5. **Keep all visuals clean-room**: use `<AntPrismMark>` (zero Ant Group trademarks) and modern system/Inter/Noto Sans SC sans-serif typography (zero Songti on CJK).
+- **Core primitives (`primitives.tsx`)**: `<AntThemeScope>`, `<AntSeedToolbar>` (for lab/config contexts), `<AntButton>` (`primary | default | dashed | text | danger`, supports `loading`), `<AntTag>`, `<AntStatusDot>`, `<AntAlert>`, `<AntInputField>` (`default | success | warning | error`), `<AntSteps>`, `<AntDrawer>`, `<AntSpinner>`, `<AntSkeleton>`, `<AntPrismMark>`.
+- **Reference compositions**:
+  - Enterprise Portal: `examples/landing.tsx` (`64px` navbar, cluster status card, `8px` capability grid).
+  - ProTable Console: `examples/workspace.tsx` (query filters, built-in table density toggle, status dots, batch bar, pagination, `<AntDrawer>`).
+  - Release Steps Wizard: `examples/content-or-chat.tsx` (`<AntSteps>`, live validation, notification stack).
+  - Auth & Tenant Governance: `examples/auth-and-settings.tsx` (tabbed sign-in with real validation errors, tenant accent picker, security switches).
+
+---
+
+## 3. Interaction & Boundary State Rules
+
+1. **Hover Brightening Rule**: Primary buttons in Ant Design v5 lighten on `:hover` (`#1677ff → #4096ff` in Light; `#1668dc → #3c89e8` in Dark) and deepen on `:active` (`#0958d9` / `#1554ad`).
+2. **Compact Density Coupling**: Always size buttons, inputs, pagination controls, cards, and table cells via `--ant-control-h`, `--ant-card-pad`, `--ant-cell-py`, and `--ant-font-base` so toggling `[data-ant-density="compact"]` smoothly transitions to `28px` / `12px`.
+3. **Loading & Validation**: Use `<AntButton loading>` (embedded `<AntSpinner>`, `aria-busy`) during async submissions, `<AntSkeleton>` for delayed card/table loads, and `<AntInputField status="error" feedback="..." />` paired with `<AntAlert type="error" />` on submit failure.
+4. **Focus Ring**: Apply `.ant-focus` to all custom interactive controls for consistent keyboard focus visibility (`2px solid var(--ant-primary-border)` + `3px var(--ant-primary-ring)`).
+
+---
+
+## 4. Do / Don't Anti-Examples
+
+### 1) Primary Hover Direction & Light/Dark Separation
+```css
+/* DON'T: use Dark #1668dc in Light mode or darken primary buttons on hover */
+:root { --ant-primary: #1668dc; --ant-primary-hover: #0958d9; }
+
+/* DO: use official Light #1677ff with lighter hover #4096ff */
+:root { --ant-primary: #1677ff; --ant-primary-hover: #4096ff; --ant-primary-active: #0958d9; }
+```
+
+### 2) Official Compact Control Height
+```css
+/* DON'T: invent 24px or 26px compact control heights */
+[data-ant-density="compact"] { --ant-control-h: 26px; --ant-font-base: 13px; }
+
+/* DO: align to official AntD v5 compactAlgorithm (28px / 12px) */
+[data-ant-density="compact"] { --ant-control-h: 28px; --ant-font-base: 12px; }
+```
+
+### 3) Immersion on End-User Business Pages
+```tsx
+// DON'T: slap a floating Seed/Density theme-switcher toolbar on top of a business dashboard
+<AntSeedToolbar seed={seed} onSeedChange={setSeed} density={density} onDensityChange={setDensity} />
+
+// DO: keep business consoles clean; place table density inside the table toolbar and brand color in tenant settings
+<button onClick={() => setDensity(d => d === "default" ? "compact" : "default")}>Compact rows</button>
+```
+
+---
+
+## 5. Host Project Adoption Checklist
+
+- [ ] Load `Inter`, `JetBrains Mono`, and `Noto Sans SC` from `fontImportUrls`.
+- [ ] Import `tokens.css` once globally and wrap tenant workspaces in `<AntThemeScope seed="blue" density="default">`.
+- [ ] Verify Light primary buttons render `#1677ff` resting and `#4096ff` on hover, and Dark primary buttons render `#1668dc` resting and `#3c89e8` on hover.
+- [ ] Verify `[data-ant-density="compact"]` sets control height to `28px` and base font to `12px` with zero clipped labels.
+- [ ] Verify form submission with invalid credentials blocks navigation and surfaces both inline field errors and an `<AntAlert type="error">` summary.

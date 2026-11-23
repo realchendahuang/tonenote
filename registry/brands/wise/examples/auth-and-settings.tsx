@@ -20,6 +20,7 @@ import {
   WiseCard,
   WiseIcon,
   WiseSwitch,
+  WiseTextField,
 } from "../primitives";
 
 type CardStyle = "lime" | "forest" | "virtual";
@@ -47,6 +48,7 @@ export default function WiseAuthAndSettingsExample({
 
   // Passkey & Account Auth state
   const [email, setEmail] = React.useState("lin.wei@studio-kestrel.com");
+  const [emailError, setEmailError] = React.useState<string | null>(null);
   const [authStep, setAuthStep] = React.useState<"sign-in" | "passkey" | "signed-in">("sign-in");
 
   const toggleChannel = (key: keyof typeof channels) => {
@@ -56,26 +58,26 @@ export default function WiseAuthAndSettingsExample({
   const cardTheme =
     cardStyle === "lime"
       ? {
-          bg: "#9fe870",
-          fg: "#163300",
-          sub: "#214804",
-          chipBg: "#163300",
-          chipFg: "#9fe870",
+          bg: "var(--wis-lime)",
+          fg: "var(--wis-ink-on-lime)",
+          sub: "var(--wis-ink-on-lime-sub)",
+          chipBg: "var(--wis-forest)",
+          chipFg: "var(--wis-lime)",
         }
       : cardStyle === "forest"
         ? {
-            bg: "#163300",
-            fg: "#ffffff",
-            sub: "#9fe870",
-            chipBg: "#9fe870",
-            chipFg: "#163300",
+            bg: "var(--wis-forest)",
+            fg: "var(--wis-ink-on-forest-strong)",
+            sub: "var(--wis-ink-on-forest)",
+            chipBg: "var(--wis-lime)",
+            chipFg: "var(--wis-ink-on-lime)",
           }
         : {
-            bg: "#0e1e26",
-            fg: "#eef7e8",
-            sub: "#9fe870",
-            chipBg: "#9fe870",
-            chipFg: "#163300",
+            bg: "var(--wis-card-virtual-bg)",
+            fg: "var(--wis-card-virtual-fg)",
+            sub: "var(--wis-lime)",
+            chipBg: "var(--wis-lime)",
+            chipFg: "var(--wis-ink-on-lime)",
           };
 
   const controlRows: {
@@ -239,13 +241,16 @@ export default function WiseAuthAndSettingsExample({
               {frozen ? (
                 <div
                   style={{
-                    backgroundColor: "rgba(14, 15, 12, 0.86)",
-                    color: "#ffffff",
+                    backgroundColor: "var(--wis-scrim)",
+                    color: "var(--wis-ink-on-forest-strong)",
                   }}
                   className="absolute inset-0 flex flex-col items-center justify-center gap-2 backdrop-blur-[2px]"
                 >
                   <div
-                    style={{ backgroundColor: "#9fe870", color: "#163300" }}
+                    style={{
+                      backgroundColor: "var(--wis-lime)",
+                      color: "var(--wis-ink-on-lime)",
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold"
                   >
                     <WiseIcon icon={Snowflake} size="xs" />
@@ -380,18 +385,17 @@ export default function WiseAuthAndSettingsExample({
             ) : authStep === "passkey" ? (
               <div className="wis-step-in space-y-4">
                 <div
-                  style={{
-                    backgroundColor: "#163300",
-                    color: "#eef7e8",
-                    borderRadius: "var(--wis-radius-md)",
-                  }}
-                  className="space-y-3 p-4"
+                  style={{ borderRadius: "var(--wis-radius-md)" }}
+                  className="wis-surface-forest space-y-3 p-4"
                 >
-                  <div className="inline-flex items-center gap-2 text-sm font-extrabold text-[#9fe870]">
+                  <div
+                    style={{ color: "var(--wis-ink-on-forest)" }}
+                    className="inline-flex items-center gap-2 text-sm font-extrabold"
+                  >
                     <WiseIcon icon={Fingerprint} size="md" />
                     <span>{isZh ? "轻触设备完成通行密钥确认" : "Confirm with your device Passkey"}</span>
                   </div>
-                  <p className="text-xs text-[#d4e8c9]">
+                  <p style={{ color: "var(--wis-ink-on-forest-body)" }} className="text-xs">
                     {isZh
                       ? `账户 ${email} 正在请求登录权限（新加坡 · Chrome）。`
                       : `Account ${email} is requesting approval from MacBook Pro · Singapore.`}
@@ -419,8 +423,27 @@ export default function WiseAuthAndSettingsExample({
               </div>
             ) : (
               <form
+                noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
+                  const trimmed = email.trim();
+                  if (!trimmed) {
+                    setEmailError(
+                      isZh
+                        ? "请输入您的注册邮箱地址。"
+                        : "Enter the email address registered with your account."
+                    );
+                    return;
+                  }
+                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+                    setEmailError(
+                      isZh
+                        ? "邮箱格式不正确，请检查是否缺少 @ 或域名。"
+                        : "That does not look like a valid email address — include @ and a domain."
+                    );
+                    return;
+                  }
+                  setEmailError(null);
                   setAuthStep("passkey");
                 }}
                 className="space-y-4"
@@ -439,27 +462,18 @@ export default function WiseAuthAndSettingsExample({
                   </p>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="wise-auth-email"
-                    className="block text-xs font-bold text-[var(--wis-ink-secondary)]"
-                  >
-                    {isZh ? "工作或个人邮箱" : "Your email address"}
-                  </label>
-                  <input
-                    id="wise-auth-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                      backgroundColor: "var(--wis-bg)",
-                      borderColor: "var(--wis-border-strong)",
-                      borderRadius: "var(--wis-radius-sm)",
-                      color: "var(--wis-ink)",
-                    }}
-                    className="wis-input-ring w-full border px-3.5 py-2.5 text-sm font-medium outline-none"
-                  />
-                </div>
+                <WiseTextField
+                  id="wise-auth-email"
+                  type="email"
+                  label={isZh ? "工作或个人邮箱" : "Your email address"}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setEmailError(null);
+                  }}
+                  error={emailError}
+                  placeholder="name@company.com"
+                />
 
                 <WiseButton type="submit" variant="lime" size="lg" className="w-full">
                   <WiseIcon icon={KeyRound} size="sm" />

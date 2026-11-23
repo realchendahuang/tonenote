@@ -163,7 +163,7 @@ const COPY = {
     storyOne: {
       eyebrow: "编辑挚爱 APP",
       title: "创作工具，如何克制地呈现光学纵深",
-      subtitle: "用柔和的底部模糊保护层承托文字，把舞台彻底留给内容本身。",
+      subtitle: "探索现代创意应用如何让画面成为主角，呈现克制优雅的视觉层次。",
       appId: "story-1",
       appName: "流光 RAW 相机",
       appDesc: "专业摄影、光学滤镜与色彩工作流",
@@ -500,9 +500,18 @@ export function AppleWorkspaceExample({ locale = "en" }: { locale?: Locale }) {
                   className="pointer-events-none absolute top-14 right-6 left-6 flex justify-center opacity-90"
                 >
                   <div className="relative h-32 w-40">
-                    <div className="absolute top-2 left-4 h-24 w-28 -rotate-6 rounded-[16px] bg-white/85 shadow-lg" />
-                    <div className="absolute top-5 right-3 h-24 w-28 rotate-6 rounded-[16px] bg-white/95 shadow-xl" />
-                    <div className="absolute top-12 right-5 left-5 h-16 rounded-[14px] bg-white/75 backdrop-blur-md" />
+                    <div
+                      style={{ backgroundColor: "rgba(255, 255, 255, 0.85)" }}
+                      className="absolute top-2 left-4 h-24 w-28 -rotate-6 rounded-[16px] shadow-lg"
+                    />
+                    <div
+                      style={{ backgroundColor: "rgba(255, 255, 255, 0.95)" }}
+                      className="absolute top-5 right-3 h-24 w-28 rotate-6 rounded-[16px] shadow-xl"
+                    />
+                    <div
+                      style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+                      className="absolute top-12 right-5 left-5 h-16 rounded-[14px] backdrop-blur-md"
+                    />
                   </div>
                 </div>
 

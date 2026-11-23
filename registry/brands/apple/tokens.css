@@ -1,20 +1,20 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap");
-
 :root {
+  color-scheme: light;
+
   /* ==========================================================================
-   * 1. Apple System Colors (Live apple.com + apps.apple.com + HIG)
+   * 1. Neutral Surfaces: Showcase Web vs. Apple HIG Grouped vs. App Store Web
    * ========================================================================== */
   --apple-bg: #ffffff;
   --apple-bg-secondary: #fafafc;
   --apple-bg-tertiary: #f5f5f7;
   --apple-bg-quaternary: #e8e8ed;
 
-  /* Authentic iOS/macOS Grouped Polarity */
-  --apple-grouped-bg: #f5f5f7;
-  --apple-grouped-card: #ffffff;
+  /* Official Apple HIG iOS / macOS Grouped Surfaces */
+  --apple-grouped-bg: #f2f2f7; /* HIG systemGroupedBackground */
+  --apple-grouped-card: #ffffff; /* HIG secondarySystemGroupedBackground */
   --apple-grouped-card-selected: #f0f6ff;
 
-  /* Live-Measured apps.apple.com Web App Surfaces */
+  /* Live-Measured apps.apple.com Web App Surfaces (Light Mode) */
   --apple-store-bg: #ffffff;
   --apple-store-sidebar: #f5f5f7;
   --apple-store-shelf: #ffffff;
@@ -35,23 +35,38 @@
   --apple-hover-fill: rgba(0, 0, 0, 0.055);
   --apple-active-fill: rgba(0, 0, 0, 0.09);
 
-  /* 10 Official HIG System Interactive Accents (Light Mode) */
-  --apple-blue: #0071e3;
-  --apple-blue-hover: #0077ed;
-  --apple-link: #0066cc;
-  --apple-focus-ring: rgba(0, 125, 250, 0.6);
-  --apple-green: #34c759;
-  --apple-orange: #f56300;
-  --apple-red: #e30000;
-  --apple-indigo: #5856d6;
-  --apple-purple: #af52de;
-  --apple-pink: #ff2d55;
-  --apple-teal: #30b0c7;
-  --apple-cyan: #32ade6;
-  --apple-yellow: #ffcc00;
+  /* High-contrast media control disc over rich artwork */
+  --apple-play-btn-bg: #ffffff;
+  --apple-play-btn-ink: #1d1d1f;
 
   /* ==========================================================================
-   * 2. Typography Stacks (System SF Pro first -> Open-source geometric + CJK)
+   * 2A. Official Apple HIG System Semantic Colors (iOS / macOS Light Mode)
+   * ========================================================================== */
+  --apple-sys-blue: #007aff; /* HIG systemBlue */
+  --apple-blue: #007aff;
+  --apple-blue-hover: #006ee6;
+  --apple-link: #0066cc;
+  --apple-focus-ring: rgba(0, 122, 255, 0.55);
+  --apple-green: #34c759; /* HIG systemGreen */
+  --apple-orange: #ff9500; /* HIG systemOrange */
+  --apple-red: #ff3b30; /* HIG systemRed */
+  --apple-indigo: #5856d6; /* HIG systemIndigo */
+  --apple-purple: #af52de; /* HIG systemPurple */
+  --apple-pink: #ff2d55; /* HIG systemPink */
+  --apple-teal: #30b0c7; /* HIG systemTeal */
+  --apple-cyan: #32ade6; /* HIG systemCyan */
+  --apple-yellow: #ffcc00; /* HIG systemYellow */
+
+  /* ==========================================================================
+   * 2B. Official apple.com Web Marketing Accent Colors (Distinct from HIG OS)
+   * ========================================================================== */
+  --apple-web-blue: #0071e3; /* apple.com primary pill CTA */
+  --apple-web-blue-hover: #0077ed;
+  --apple-web-orange: #f56300;
+  --apple-web-red: #e30000;
+
+  /* ==========================================================================
+   * 3. Typography Stacks (System SF Pro first -> Open-source geometric + CJK)
    * ========================================================================== */
   --apple-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans",
     "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
@@ -60,7 +75,7 @@
   --apple-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
   /* ==========================================================================
-   * 3. Liquid Glass Optical Surfaces (CSS Baseline + Snell's Law Companion)
+   * 4. Liquid Glass Optical Surfaces (CSS Baseline + Snell's Law Companion)
    * ========================================================================== */
   --apple-lg-regular-bg: linear-gradient(
     180deg,
@@ -96,7 +111,7 @@
   --apple-globalnav-bg: rgba(245, 245, 247, 0.8);
 
   /* ==========================================================================
-   * 4. Concentric Radii & SF Symbols Iconography Tokens
+   * 5. Concentric Radii & SF Symbols Iconography Tokens
    * ========================================================================== */
   --apple-radius-sm: 10px;
   --apple-radius-md: 14px;
@@ -112,7 +127,7 @@
   --apple-icon-stroke-lg: 1.6;
 
   /* ==========================================================================
-   * 5. Live-Measured Apple Motion (apple.com + apps.apple.com + SwiftUI)
+   * 6. Live-Measured Apple Motion (apple.com + apps.apple.com + SwiftUI)
    * ========================================================================== */
   --apple-dur-get: 140ms;
   --apple-dur-snap: 150ms;
@@ -158,19 +173,22 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   --apple-bg: #000000;
   --apple-bg-secondary: #161617;
   --apple-bg-tertiary: #1c1c1e;
   --apple-bg-quaternary: #2c2c2e;
 
+  /* Official Apple HIG Dark Grouped Surfaces */
   --apple-grouped-bg: #000000;
   --apple-grouped-card: #1c1c1e;
   --apple-grouped-card-selected: #24262b;
 
   /* Live-Measured apps.apple.com Dark Tokens (--pageBg #151515, --navSidebarBG #282828, --opaqueShelfBG #2b2b2b) */
   --apple-store-bg: #151515;
-  --apple-store-sidebar: #1f1f21;
-  --apple-store-shelf: #242426;
+  --apple-store-sidebar: #282828;
+  --apple-store-shelf: #2b2b2b;
   --apple-store-nav-selected: rgba(235, 235, 245, 0.1);
   --apple-store-keyline: rgba(255, 255, 255, 0.1);
   --apple-store-search-bg: rgba(255, 255, 255, 0.04);
@@ -188,9 +206,15 @@
   --apple-hover-fill: rgba(255, 255, 255, 0.08);
   --apple-active-fill: rgba(255, 255, 255, 0.14);
 
+  --apple-play-btn-bg: #f5f5f7;
+  --apple-play-btn-ink: #1d1d1f;
+
+  /* Official Apple HIG System Semantic Colors (Dark Mode) */
+  --apple-sys-blue: #0a84ff;
   --apple-blue: #0a84ff;
   --apple-blue-hover: #409cff;
   --apple-link: #409cff;
+  --apple-focus-ring: rgba(10, 132, 255, 0.65);
   --apple-green: #30d158;
   --apple-orange: #ff9f0a;
   --apple-red: #ff453a;
@@ -200,6 +224,12 @@
   --apple-teal: #40c8e0;
   --apple-cyan: #64d2ff;
   --apple-yellow: #ffd60a;
+
+  /* Official apple.com Web Marketing Accent Colors (Dark Showcase) */
+  --apple-web-blue: #0071e3;
+  --apple-web-blue-hover: #0077ed;
+  --apple-web-orange: #ff9f0a;
+  --apple-web-red: #ff453a;
 
   --apple-lg-regular-bg: linear-gradient(
     180deg,
@@ -235,7 +265,7 @@
 }
 
 /* ==========================================================================
- * 6. Core Liquid Glass Material Classes + App Store Protection Layers
+ * 7. Core Liquid Glass Material Classes + App Store Protection Layers
  * ========================================================================== */
 .apple-lg-regular,
 .apple-lg-clear {
@@ -368,7 +398,50 @@
 }
 
 /* ==========================================================================
- * 7. Portable Zero-Dependency Apple Motion Primitives
+ * 8. Boundary States (Loading Spinner, Skeleton, Field Error, Focus Ring)
+ * ========================================================================== */
+.apple-focus:focus-visible {
+  outline: 2px solid var(--apple-focus-ring);
+  outline-offset: 2px;
+}
+
+.apple-input-error {
+  border-color: var(--apple-red) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--apple-red) 20%, transparent);
+}
+
+@keyframes apple-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.apple-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: apple-spin 720ms linear infinite;
+}
+
+@keyframes apple-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.apple-skeleton {
+  border-radius: var(--apple-radius-sm);
+  background-color: var(--apple-active-fill);
+  animation: apple-skeleton-pulse 1500ms var(--apple-ease-standard) infinite;
+}
+
+/* ==========================================================================
+ * 9. Portable Zero-Dependency Apple Motion Primitives
  * ========================================================================== */
 .apple-pill-motion {
   transition:
@@ -440,6 +513,8 @@
     transition-duration: 0.01ms !important;
   }
   .apple-sheet-enter,
+  .apple-spinner,
+  .apple-skeleton,
   .apple-halo-breathe::before {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

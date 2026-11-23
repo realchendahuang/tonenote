@@ -644,21 +644,102 @@ export function AppleGetButton({
   );
 }
 
+/**
+ * Apple HIG Activity Spinner & Skeleton Placeholders (prefers-reduced-motion safe).
+ */
+export function AppleSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "md" ? "h-5 w-5" : size === "xs" ? "h-3.5 w-3.5" : "h-4 w-4";
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={`apple-spinner shrink-0 ${dim} ${className}`}
+    />
+  );
+}
+
+export function AppleSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`apple-skeleton ${className}`} />;
+}
+
+/**
+ * Apple HIG Grouped Text Field with inline validation error & focus ring.
+ */
+export function AppleTextField({
+  id,
+  label,
+  error,
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string;
+  label?: string;
+  error?: string;
+}) {
+  return (
+    <div className="space-y-1.5 text-left">
+      {label ? (
+        <label
+          htmlFor={id}
+          style={{ color: "var(--apple-ink-secondary)" }}
+          className="block px-1 text-xs font-medium"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={id}
+        aria-invalid={Boolean(error) || undefined}
+        style={{
+          backgroundColor: "var(--apple-grouped-card)",
+          borderColor: error ? "var(--apple-red)" : "var(--apple-border-strong)",
+          color: "var(--apple-ink)",
+        }}
+        className={`h-11 w-full rounded-[14px] border px-4 text-[15px] placeholder:text-[var(--apple-ink-tertiary)] focus:border-[var(--apple-blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--apple-focus-ring)] ${
+          error ? "apple-input-error" : ""
+        } ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p
+          role="alert"
+          style={{ color: "var(--apple-red)" }}
+          className="px-1 text-xs font-medium leading-snug"
+        >
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export interface ApplePillButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "blue" | "outline-blue" | "glass" | "monochrome";
+  variant?: "blue" | "web-blue" | "outline-blue" | "glass" | "monochrome";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function ApplePillButton({
   variant = "blue",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
 }: ApplePillButtonProps) {
   const hasHiddenClass = /\bhidden\b/.test(className);
   const displayClass = hasHiddenClass ? "" : "inline-flex";
+  const isDisabled = Boolean(disabled || loading);
   const sizeClass =
     size === "sm"
       ? "h-8 px-3.5 text-[13px] gap-1.5"
@@ -670,12 +751,14 @@ export function ApplePillButton({
     return (
       <button
         type="button"
+        disabled={isDisabled}
+        aria-busy={loading || undefined}
         style={{
           fontFamily: "var(--apple-font-text)",
           color: "var(--apple-ink)",
         }}
         className={[
-          "apple-lg-regular apple-pill-motion select-none items-center justify-center rounded-full font-medium whitespace-nowrap",
+          "apple-lg-regular apple-pill-motion select-none items-center justify-center rounded-full font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60",
           displayClass,
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--apple-focus-ring)]",
           sizeClass,
@@ -683,6 +766,7 @@ export function ApplePillButton({
         ].join(" ")}
         {...props}
       >
+        {loading ? <AppleSpinner size="xs" /> : null}
         {children}
       </button>
     );
@@ -696,10 +780,14 @@ export function ApplePillButton({
       backgroundColor: "var(--apple-blue)",
       color: "#ffffff",
     },
+    "web-blue": {
+      backgroundColor: "var(--apple-web-blue)",
+      color: "#ffffff",
+    },
     "outline-blue": {
       backgroundColor: "transparent",
       color: "var(--apple-link)",
-      border: "1px solid var(--apple-blue)",
+      border: "1px solid var(--apple-web-blue)",
     },
     monochrome: {
       backgroundColor: "var(--apple-ink)",
@@ -710,12 +798,14 @@ export function ApplePillButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--apple-font-text)",
         ...styleMap[variant],
       }}
       className={[
-        "apple-pill-motion select-none items-center justify-center rounded-full font-medium whitespace-nowrap hover:opacity-92",
+        "apple-pill-motion select-none items-center justify-center rounded-full font-medium whitespace-nowrap hover:opacity-92 disabled:cursor-not-allowed disabled:opacity-60",
         displayClass,
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--apple-focus-ring)]",
         sizeClass,
@@ -723,6 +813,7 @@ export function ApplePillButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <AppleSpinner size="xs" /> : null}
       {children}
     </button>
   );
@@ -1007,11 +1098,13 @@ export function ApplePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" })
   const [draggingLens, setDraggingLens] = React.useState(false);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
 
-  // Controls state
+  // Controls & boundary states
   const [toggleA, setToggleA] = React.useState(true);
   const [toggleB, setToggleB] = React.useState(false);
   const [sliderVal, setSliderVal] = React.useState(64);
   const [gotDemo, setGotDemo] = React.useState(false);
+  const [loadingDemo, setLoadingDemo] = React.useState(false);
+  const [demoField, setDemoField] = React.useState("invalid-id");
 
   // Iconography spec state
   const [iconState, setIconState] = React.useState<"filled" | "outline">("filled");
@@ -1050,16 +1143,16 @@ export function ApplePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" })
   }, []);
 
   const systemColors = [
-    { name: "Blue", token: "--apple-blue", light: "#0071e3" },
-    { name: "Green", token: "--apple-green", light: "#34c759" },
-    { name: "Orange", token: "--apple-orange", light: "#f56300" },
-    { name: "Red", token: "--apple-red", light: "#e30000" },
-    { name: "Indigo", token: "--apple-indigo", light: "#5856d6" },
-    { name: "Purple", token: "--apple-purple", light: "#af52de" },
-    { name: "Pink", token: "--apple-pink", light: "#ff2d55" },
-    { name: "Teal", token: "--apple-teal", light: "#30b0c7" },
-    { name: "Cyan", token: "--apple-cyan", light: "#32ade6" },
-    { name: "Yellow", token: "--apple-yellow", light: "#ffcc00" },
+    { name: "HIG Blue", token: "--apple-sys-blue", light: "#007aff / #0a84ff" },
+    { name: "HIG Green", token: "--apple-green", light: "#34c759 / #30d158" },
+    { name: "HIG Orange", token: "--apple-orange", light: "#ff9500 / #ff9f0a" },
+    { name: "HIG Red", token: "--apple-red", light: "#ff3b30 / #ff453a" },
+    { name: "HIG Indigo", token: "--apple-indigo", light: "#5856d6 / #5e5ce6" },
+    { name: "HIG Purple", token: "--apple-purple", light: "#af52de / #bf5af2" },
+    { name: "HIG Pink", token: "--apple-pink", light: "#ff2d55 / #ff375f" },
+    { name: "HIG Teal", token: "--apple-teal", light: "#30b0c7 / #40c8e0" },
+    { name: "HIG Cyan", token: "--apple-cyan", light: "#32ade6 / #64d2ff" },
+    { name: "Web CTA Blue", token: "--apple-web-blue", light: "apple.com #0071e3" },
   ];
 
   const sfIcons = [
@@ -1388,15 +1481,63 @@ export function ApplePrimitivesDemo({ locale = "en" }: { locale?: "zh" | "en" })
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <ApplePillButton variant="blue">{isZh ? "进一步了解" : "Learn more"}</ApplePillButton>
-              <ApplePillButton variant="outline-blue">
-                {isZh ? "选购 Studio" : "Shop Studio"}
+              <ApplePillButton variant="web-blue" loading={loadingDemo}>
+                {loadingDemo
+                  ? isZh
+                    ? "同步中..."
+                    : "Syncing..."
+                  : isZh
+                    ? "apple.com 胶囊"
+                    : "apple.com CTA"}
+              </ApplePillButton>
+              <ApplePillButton
+                variant="blue"
+                onClick={() => setLoadingDemo((v) => !v)}
+              >
+                {loadingDemo
+                  ? isZh
+                    ? "结束加载态"
+                    : "Reset Loading"
+                  : isZh
+                    ? "HIG 加载态"
+                    : "Preview Loading"}
               </ApplePillButton>
               <AppleGetButton variant="tinted" onClick={() => setGotDemo((v) => !v)}>
                 {gotDemo ? (isZh ? "打开" : "Open") : isZh ? "查看" : "Get"}
               </AppleGetButton>
               <ApplePillButton variant="glass">{isZh ? "玻璃操作" : "Glass"}</ApplePillButton>
             </div>
+
+            {loadingDemo ? (
+              <div
+                style={{
+                  backgroundColor: "var(--apple-grouped-card)",
+                  borderColor: "var(--apple-border)",
+                }}
+                className="space-y-2 rounded-[14px] border p-3"
+              >
+                <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--apple-ink-secondary)]">
+                  <AppleSpinner size="xs" />
+                  <span>{isZh ? "正在刷新设备同步列表" : "Refreshing synced devices"}</span>
+                </div>
+                <AppleSkeleton className="h-3.5 w-3/4" />
+                <AppleSkeleton className="h-3.5 w-1/2" />
+              </div>
+            ) : (
+              <AppleTextField
+                id="apple-prim-error-field"
+                label={isZh ? "表单校验边界态（输入有效邮箱清除报错）" : "Field Validation Boundary State"}
+                value={demoField}
+                onChange={(e) => setDemoField(e.target.value)}
+                error={
+                  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(demoField.trim())
+                    ? undefined
+                    : isZh
+                      ? "请输入有效的电子邮箱地址（--apple-red #ff3b30 / #ff453a）。"
+                      : "Enter a valid email address (--apple-red #ff3b30 / #ff453a)."
+                }
+              />
+            )}
 
             <div
               style={{

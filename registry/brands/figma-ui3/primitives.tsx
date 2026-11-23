@@ -174,14 +174,91 @@ export function FigmaLayerGlyph({
   }
 }
 
+/**
+ * Compact UI3 Loading Spinner & Skeleton Placeholders (prefers-reduced-motion safe).
+ */
+export function FigmaSpinner({
+  size = "xs",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "xs" | "sm";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "sm" ? "h-4 w-4" : "h-3 w-3";
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      className={`fig-spinner shrink-0 ${dim} ${className}`}
+    />
+  );
+}
+
+export function FigmaSkeleton({ className = "h-3.5 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`fig-skeleton ${className}`} />;
+}
+
+/**
+ * Compact UI3 24px / 28px Text Field with inline validation error & focus ring.
+ */
+export function FigmaTextField({
+  id,
+  label,
+  error,
+  size = "sm",
+  className = "",
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> & {
+  id: string;
+  label?: string;
+  error?: string;
+  size?: "sm" | "md";
+}) {
+  return (
+    <div className="min-w-0 space-y-1">
+      {label ? (
+        <label
+          htmlFor={id}
+          className="block text-[11px] font-medium text-[var(--fig-ink-muted)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{ height: size === "md" ? "var(--fig-control-h-lg)" : "var(--fig-control-h)" }}
+        className={`fig-input-well flex items-center px-2.5 ${
+          error ? "fig-input-well-error" : ""
+        } ${className}`}
+      >
+        <input
+          id={id}
+          aria-invalid={Boolean(error) || undefined}
+          className="w-full min-w-0 bg-transparent text-[11.5px] text-[var(--fig-ink)] placeholder:text-[var(--fig-ink-tertiary)] focus:outline-none"
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="text-[10.5px] font-medium text-[var(--fig-error-fg)]">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export interface FigmaButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "blue" | "purple" | "secondary" | "ghost";
   size?: "xs" | "sm" | "md";
+  loading?: boolean;
 }
 
 export function FigmaButton({
   variant = "secondary",
   size = "sm",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -192,8 +269,8 @@ export function FigmaButton({
     size === "xs"
       ? "h-6 px-2 text-[11px] gap-1"
       : size === "md"
-        ? "h-8 px-3 text-xs gap-1.5"
-        : "h-7 px-2.5 text-[11.5px] gap-1.5";
+        ? "h-7 px-3 text-[11.5px] gap-1.5"
+        : "h-6 px-2.5 text-[11px] gap-1.5";
 
   const styleMap: Record<NonNullable<FigmaButtonProps["variant"]>, React.CSSProperties> = {
     blue: {
@@ -221,6 +298,8 @@ export function FigmaButton({
   return (
     <button
       type="button"
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
       style={{
         borderRadius: "var(--fig-radius-control)",
         fontWeight: 500,
@@ -239,12 +318,13 @@ export function FigmaButton({
               ? "hover:bg-[var(--fig-well-hover)]"
               : "hover:bg-[var(--fig-hover)] hover:text-[var(--fig-ink)]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fig-blue)]",
-        "disabled:cursor-not-allowed disabled:opacity-45",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? <FigmaSpinner size="xs" /> : null}
       {children}
     </button>
   );
@@ -293,7 +373,7 @@ export function FigmaBadge({
 }
 
 /**
- * Compact 28px UI3 Scrubbable Numeric Input Well (drag prefix label horizontally to scrub!).
+ * Compact 24px UI3 Scrubbable Numeric Input Well (drag prefix label horizontally to scrub!).
  */
 export function FigmaScrubInput({
   label,
@@ -426,8 +506,9 @@ export function FigmaSelectionFrame({
                 aria-hidden="true"
                 style={{
                   borderColor: accent,
+                  backgroundColor: "var(--fig-handle-bg)",
                 }}
-                className={`pointer-events-none absolute h-2 w-2 rounded-[1.5px] border-[1.5px] bg-white ${pos}`}
+                className={`pointer-events-none absolute h-2 w-2 rounded-[1.5px] border-[1.5px] ${pos}`}
               />
             ))}
           </>
@@ -600,10 +681,11 @@ export function FigmaSwitch({
     >
       <span
         style={{
+          backgroundColor: "var(--fig-switch-thumb)",
           transform: checked ? "translateX(12px)" : "translateX(0px)",
           transition: "transform var(--fig-dur-snap) var(--fig-ease-snap)",
         }}
-        className="block h-3 w-3 rounded-full bg-white"
+        className="block h-3 w-3 rounded-full"
       />
     </button>
   );
@@ -657,13 +739,15 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
   // 01. Selection Blue vs Component Purple Lab
   const [boxMode, setBoxMode] = React.useState<"selection" | "component">("selection");
 
-  // 02. Compact 28px Scrubbable Inputs & Bottom Island Tool Dock
+  // 02. Compact 24px Scrubbable Inputs, Loading/Error Boundary & Bottom Island Tool Dock
   const [posX, setPosX] = React.useState(128);
   const [posY, setPosY] = React.useState(64);
   const [radius, setRadius] = React.useState(12);
   const [opacity, setOpacity] = React.useState(100);
   const [activeTool, setActiveTool] = React.useState<FigmaToolId>("move");
   const [devMode, setDevMode] = React.useState(false);
+  const [publishing, setPublishing] = React.useState(false);
+  const [tokenSlug, setTokenSlug] = React.useState("bad token!");
 
   // 03. 1.25px Tool Icon Calibration
   const [strokeMode, setStrokeMode] = React.useState<"ui3" | "default">("ui3");
@@ -713,7 +797,7 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
     },
     {
       id: "snap",
-      name: isZh ? "画布选区与 28px 槽聚焦（Core Snap）" : "Canvas Selection & Well Focus",
+      name: isZh ? "画布选区与 24px 槽聚焦（Core Snap）" : "Canvas Selection & 24px Well Focus",
       spec: "120ms · cubic-bezier(0.2, 0, 0, 1)",
       durationMs: 120,
       easing: "var(--fig-ease-snap)",
@@ -740,10 +824,10 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
   const speedMult = slowMo ? 3 : 1;
 
   return (
-    <div className="fig-root fig-canvas-grid min-h-full p-5 sm:p-10">
+    <div className="fig-root fig-canvas min-h-full p-5 sm:p-10">
       <div className="mx-auto max-w-4xl space-y-12">
         {/* ================================================================
-         * 01. Selection Blue (#0d99ff) vs Component Purple (#9747ff) Lab
+         * 01. Selection Blue (#0d99ff / #0c8ce9) vs Component Purple (#9747ff / #8a38f5)
          * ================================================================ */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -753,8 +837,8 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                 className="text-[11px] font-medium uppercase tracking-wider"
               >
                 {isZh
-                  ? "01 · 选区蓝 #0d99ff vs 组件紫 #9747ff 双语义对比"
-                  : "01 · Selection Blue (#0d99ff) vs Component Purple (#9747ff)"}
+                  ? "01 · 选区蓝 (#0d99ff / #0c8ce9) vs 组件紫 (#9747ff / #8a38f5)"
+                  : "01 · Selection Blue (#0d99ff / #0c8ce9) vs Component Purple (#9747ff / #8a38f5)"}
               </span>
               <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
                 {isZh
@@ -767,8 +851,8 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
               value={boxMode}
               onChange={setBoxMode}
               options={[
-                { value: "selection", label: isZh ? "普通画板 #0d99ff" : "Frame #0d99ff" },
-                { value: "component", label: isZh ? "组件母版 #9747ff" : "Component #9747ff" },
+                { value: "selection", label: isZh ? "普通画板 · Brand" : "Frame · Brand" },
+                { value: "component", label: isZh ? "组件母版 · Component" : "Component · Purple" },
               ]}
             />
           </div>
@@ -827,10 +911,10 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { name: "Canvas", hex: "#1e1e1e", bg: "var(--fig-canvas)" },
-                    { name: "Panel", hex: "#2c2c2c", bg: "var(--fig-panel-elevated)" },
-                    { name: "Selection", hex: "#0d99ff", bg: "var(--fig-blue)" },
-                    { name: "Component", hex: "#9747ff", bg: "var(--fig-purple)" },
+                    { name: "Canvas", hex: "#e5e5e5 / #1e1e1e", bg: "var(--fig-canvas)" },
+                    { name: "Panel", hex: "#ffffff / #2c2c2c", bg: "var(--fig-panel-elevated)" },
+                    { name: "Brand Blue", hex: "#0d99ff / #0c8ce9", bg: "var(--fig-blue)" },
+                    { name: "Component", hex: "#9747ff / #8a38f5", bg: "var(--fig-purple)" },
                   ].map((sw) => (
                     <div
                       key={sw.name}
@@ -873,7 +957,7 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
         </section>
 
         {/* ================================================================
-         * 02. Compact 28px Scrubbable Inputs, Tool Dock & Layer Glyphs
+         * 02. Compact 24px Scrubbable Inputs, Loading/Error & Tool Dock
          * ================================================================ */}
         <section className="grid gap-5 md:grid-cols-2">
           <div className="fig-panel min-w-0 space-y-4 p-5">
@@ -882,9 +966,9 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                 style={{ fontFamily: "var(--fig-font-mono)" }}
                 className="text-[11px] font-medium uppercase tracking-wider text-[var(--fig-ink-muted)]"
               >
-                {isZh ? "02 · 28px 可拖拽微调输入槽" : "02 · 28px Scrubbable Property Wells"}
+                {isZh ? "02 · 24px 可拖拽微调输入槽" : "02 · 24px Scrubbable Property Wells"}
               </span>
-              <FigmaBadge tone="blue">11.5px · tabular</FigmaBadge>
+              <FigmaBadge tone="blue">24px · tabular</FigmaBadge>
             </div>
 
             <p className="text-[11.5px] text-[var(--fig-ink-muted)]">
@@ -904,8 +988,26 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
               style={{ borderColor: "var(--fig-divider)" }}
               className="flex flex-wrap items-center gap-2 border-t pt-3.5"
             >
-              <FigmaButton variant="blue">
-                {isZh ? "发布变量库" : "Publish library"}
+              <FigmaButton variant="blue" loading={publishing}>
+                {publishing
+                  ? isZh
+                    ? "发布中..."
+                    : "Publishing..."
+                  : isZh
+                    ? "发布变量库"
+                    : "Publish library"}
+              </FigmaButton>
+              <FigmaButton
+                variant="secondary"
+                onClick={() => setPublishing((v) => !v)}
+              >
+                {publishing
+                  ? isZh
+                    ? "恢复常态"
+                    : "Reset loading"
+                  : isZh
+                    ? "预览加载态"
+                    : "Preview loading"}
               </FigmaButton>
               <FigmaButton variant="purple">
                 <FigmaLayerGlyph kind="component" size={12} />
@@ -916,6 +1018,34 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                 {isZh ? "属性" : "Props"}
               </FigmaButton>
             </div>
+
+            {publishing ? (
+              <div
+                style={{ backgroundColor: "var(--fig-well)" }}
+                className="space-y-2 rounded-[6px] p-2.5"
+              >
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--fig-ink-secondary)]">
+                  <FigmaSpinner size="xs" />
+                  <span>{isZh ? "正在校验 24 个变量差异" : "Checking 24 variable diffs"}</span>
+                </div>
+                <FigmaSkeleton className="h-3 w-4/5" />
+                <FigmaSkeleton className="h-3 w-3/5" />
+              </div>
+            ) : (
+              <FigmaTextField
+                id="fig-prim-token-slug"
+                label={isZh ? "变量键名校验（输入 slug/name 清除报错）" : "Variable key validation"}
+                value={tokenSlug}
+                onChange={(e) => setTokenSlug(e.target.value)}
+                error={
+                  /^[a-z0-9/-]+$/.test(tokenSlug.trim())
+                    ? undefined
+                    : isZh
+                      ? "仅允许小写字母、数字、斜杠与连字符（如 color/bg/brand）。"
+                      : "Use lowercase letters, digits, slashes, or hyphens (e.g. color/bg/brand)."
+                }
+              />
+            )}
           </div>
 
           <div className="fig-panel flex min-w-0 flex-col justify-between gap-4 p-5">
@@ -1206,7 +1336,7 @@ export default function FigmaPrimitivesDemo({ locale = "zh" }: { locale?: FigmaL
                 </FigmaButton>
               </div>
 
-              <div className="fig-canvas-grid flex min-h-[120px] items-center justify-center rounded-[8px] border border-[var(--fig-border)] p-4">
+              <div className="fig-canvas flex min-h-[120px] items-center justify-center rounded-[8px] border border-[var(--fig-border)] p-4">
                 <div
                   key={pinKey}
                   style={{ animationDuration: `${180 * speedMult}ms` }}
