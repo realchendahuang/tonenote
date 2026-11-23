@@ -55,6 +55,21 @@ function resolveSceneId(input?: string): BrandSceneId {
   return "landing";
 }
 
+function formatCompactUrlLabel(hostname: string, cleanPath: string, maxPathLen = 32): string {
+  if (!cleanPath) return hostname;
+  if (cleanPath.length <= maxPathLen) return `${hostname}/${cleanPath}`;
+  const segments = cleanPath.split("/").filter(Boolean);
+  if (segments.length >= 2) {
+    const lastTwo = `${segments[segments.length - 2]}/${segments[segments.length - 1]}`;
+    if (lastTwo.length <= 24) {
+      return `${hostname}/…/${lastTwo}`;
+    }
+  }
+  const last = segments[segments.length - 1] ?? cleanPath;
+  const compactLast = last.length > 24 ? `${last.slice(0, 23)}…` : last;
+  return `${hostname}/…/${compactLast}`;
+}
+
 function parseRepoDisplay(url: string): {
   host: "GitHub" | "GitLab" | "Bitbucket" | null;
   label: string;
@@ -72,7 +87,7 @@ function parseRepoDisplay(url: string): {
     if (hostname === "bitbucket.org") {
       return { host: "Bitbucket", label: path || hostname };
     }
-    return { host: null, label: path && path.length <= 36 ? `${hostname}/${path}` : hostname };
+    return { host: null, label: formatCompactUrlLabel(hostname, path, 36) };
   } catch {
     return { host: null, label: url };
   }
@@ -102,7 +117,7 @@ function inferFallbackReference(url: string): {
     ) {
       return {
         url,
-        label: cleanPath && cleanPath.length <= 36 ? `${hostname}/${cleanPath}` : hostname,
+        label: formatCompactUrlLabel(hostname, cleanPath, 36),
         kind: "token-package",
       };
     }
@@ -115,13 +130,13 @@ function inferFallbackReference(url: string): {
     ) {
       return {
         url,
-        label: cleanPath && cleanPath.length <= 36 ? `${hostname}/${cleanPath}` : hostname,
+        label: formatCompactUrlLabel(hostname, cleanPath, 36),
         kind: "historical-archive",
       };
     }
     return {
       url,
-      label: cleanPath && cleanPath.length <= 32 ? `${hostname}/${cleanPath}` : hostname,
+      label: formatCompactUrlLabel(hostname, cleanPath, 32),
       kind: "official-docs",
     };
   } catch {
@@ -346,6 +361,7 @@ function BrandProvenanceCard({
                   href={ref.url}
                   target="_blank"
                   rel="noreferrer"
+                  title={ref.url}
                   className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
                 >
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">

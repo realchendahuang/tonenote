@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import {
+  buildBrandSummary,
   buildBrandZipBytes,
   buildDtcgTokens,
   buildFigmaVariables,
@@ -167,23 +168,7 @@ function main() {
   const generatedAt = new Date().toISOString();
 
   // 1. Slim catalog for homepage / about (~103 KiB raw)
-  const catalogEntries: CatalogBrandEntry[] = brands.map(({ manifest: m }) => ({
-    id: m.id,
-    slug: m.slug,
-    name: m.name,
-    tagline: m.tagline,
-    ...(m.shortTag ? { shortTag: m.shortTag } : {}),
-    ...(m.tags && m.tags.length > 0 ? { tags: m.tags } : {}),
-    kind: m.kind ?? "brand",
-    category: m.category,
-    defaultMode: m.defaultMode,
-    supportsModes: m.supportsModes,
-    ...(m.modeProvenance ? { modeProvenance: m.modeProvenance } : {}),
-    ...(m.sourceSurface ? { sourceSurface: m.sourceSurface } : {}),
-    swatches: m.swatches,
-    signatureTraits: m.signatureTraits,
-    sceneCount: m.scenes.length,
-  }));
+  const catalogEntries: CatalogBrandEntry[] = brands.map(({ manifest: m }) => buildBrandSummary(m));
 
   const catalog: ToneNoteCatalog = {
     generatedAt,
@@ -205,6 +190,8 @@ function main() {
     supportsModes: m.supportsModes,
     ...(m.modeProvenance ? { modeProvenance: m.modeProvenance } : {}),
     ...(m.sourceSurface ? { sourceSurface: m.sourceSurface } : {}),
+    ...(m.openSource ? { openSource: m.openSource } : {}),
+    ...(m.references && m.references.length > 0 ? { references: m.references } : {}),
     swatches: m.swatches,
     signatureTraits: m.signatureTraits,
     fontImportUrls: m.fontImportUrls,
