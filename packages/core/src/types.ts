@@ -91,6 +91,47 @@ export interface BrandSwatch {
   hex: string;
 }
 
+export type BrandTokenSource =
+  | "w3c-dtcg"
+  | "css-variables"
+  | "tailwind-theme"
+  | "base16-yaml"
+  | "design-md"
+  | "scss-less"
+  | "manual-study";
+
+export type BrandOpenSourceRelationship =
+  | "clean-room-study"
+  | "token-normalized"
+  | "palette-inspired"
+  | "aesthetic-reference";
+
+export interface BrandOpenSourceProvenance {
+  repoUrl: string;
+  docsUrl?: string;
+  spdx: string;
+  tokenSource?: BrandTokenSource;
+  relationship: BrandOpenSourceRelationship;
+  assetRestrictions?: string;
+  note?: LocalizedText;
+}
+
+export type BrandReferenceKind =
+  | "github-repo"
+  | "token-package"
+  | "official-docs"
+  | "design-md"
+  | "css-framework"
+  | "historical-archive";
+
+export interface BrandReferenceLink {
+  label: string;
+  url: string;
+  kind: BrandReferenceKind;
+  spdx?: string;
+  note?: string;
+}
+
 export interface BrandManifest {
   id: string;
   slug: string;
@@ -118,6 +159,8 @@ export interface BrandManifest {
     disclaimer: string;
     fontStrategy: FontStrategyEntry[];
   };
+  openSource?: BrandOpenSourceProvenance;
+  references?: BrandReferenceLink[];
   scenes: BrandSceneMeta[];
   license: "MIT";
   status: "published" | "draft";
@@ -136,6 +179,8 @@ export interface CatalogBrandEntry {
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;
   sourceSurface?: SourceSurface;
+  openSource?: BrandOpenSourceProvenance;
+  references?: BrandReferenceLink[];
   swatches: BrandSwatch[];
   signatureTraits: {
     zh: string[];
@@ -163,6 +208,8 @@ export interface BrandManifestIndexEntry {
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;
   sourceSurface?: SourceSurface;
+  openSource?: BrandOpenSourceProvenance;
+  references?: BrandReferenceLink[];
   swatches: BrandSwatch[];
   signatureTraits: {
     zh: string[];

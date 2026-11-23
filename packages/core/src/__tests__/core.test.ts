@@ -6,6 +6,7 @@ import { tonenoteCatalog } from "../generated/catalog.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
   appendCjkRulesToCss,
+  buildBrandSummary,
   buildBrandZipBytes,
   buildBrandZipBytesCompressed,
   buildDtcgTokens,
@@ -19,7 +20,9 @@ import {
   renderTokensCss,
   scopeBrandCss,
   type BrandManifest,
+  type BrandOpenSourceProvenance,
   type BrandPack,
+  type BrandReferenceLink,
 } from "../index.ts";
 
 function loadAllBrandPacksFromDisk(): BrandPack[] {
@@ -588,5 +591,125 @@ describe("@tonenote/core V3 brand pack engine", () => {
     const cjkShadcn = buildShadcnCssVariables(syntheticLatinPack, { includeCjk: true });
     expect(cjkShadcn).toContain("PingFang SC");
     expect(cjkShadcn).toContain("--radius: 10px;");
+  });
+
+  it("supports optional openSource provenance & structured references across schema, summary, ZIP & SKILL.md", () => {
+    const schemaPath = resolve(import.meta.dirname, "../../../../specs/brand.schema.json");
+    const schema = JSON.parse(readFileSync(schemaPath, "utf-8")) as {
+      required: string[];
+      properties: {
+        openSource: {
+          required: string[];
+          additionalProperties: boolean;
+          properties: {
+            repoUrl: { pattern: string };
+            relationship: { enum: string[] };
+            tokenSource: { enum: string[] };
+          };
+        };
+        references: {
+          items: {
+            required: string[];
+            additionalProperties: boolean;
+            properties: {
+              kind: { enum: string[] };
+            };
+          };
+        };
+      };
+    };
+
+    expect(schema.required).not.toContain("openSource");
+    expect(schema.required).not.toContain("references");
+    expect(schema.properties.openSource.additionalProperties).toBe(false);
+    expect(schema.properties.openSource.required).toEqual(["repoUrl", "spdx", "relationship"]);
+    expect(schema.properties.openSource.properties.relationship.enum).toEqual([
+      "clean-room-study",
+      "token-normalized",
+      "palette-inspired",
+      "aesthetic-reference",
+    ]);
+    expect(schema.properties.openSource.properties.tokenSource.enum).toEqual([
+      "w3c-dtcg",
+      "css-variables",
+      "tailwind-theme",
+      "base16-yaml",
+      "design-md",
+      "scss-less",
+      "manual-study",
+    ]);
+    expect(schema.properties.references.items.additionalProperties).toBe(false);
+    expect(schema.properties.references.items.required).toEqual(["label", "url", "kind"]);
+    expect(schema.properties.references.items.properties.kind.enum).toEqual([
+      "github-repo",
+      "token-package",
+      "official-docs",
+      "design-md",
+      "css-framework",
+      "historical-archive",
+    ]);
+
+    const openSource: BrandOpenSourceProvenance = {
+      repoUrl: "https://github.com/adobe/spectrum-design-data",
+      docsUrl: "https://spectrum.adobe.com/",
+      spdx: "Apache-2.0",
+      tokenSource: "w3c-dtcg",
+      relationship: "token-normalized",
+      assetRestrictions: "Adobe brand logos and Adobe Clean fonts are excluded.",
+      note: {
+        zh: "基于 Spectrum 公开 W3C DTCG 令牌进行净室归一化。",
+        en: "Clean-room normalized from Spectrum public W3C DTCG design data.",
+      },
+    };
+    const references: BrandReferenceLink[] = [
+      {
+        label: "adobe/spectrum-design-data",
+        url: "https://github.com/adobe/spectrum-design-data",
+        kind: "token-package",
+        spdx: "Apache-2.0",
+        note: "Canonical W3C DTCG token JSON",
+      },
+      {
+        label: "Spectrum Documentation",
+        url: "https://spectrum.adobe.com/",
+        kind: "official-docs",
+      },
+    ];
+
+    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const baseSummary = buildBrandSummary(claude.manifest);
+    expect(baseSummary.openSource).toBeUndefined();
+    expect(baseSummary.references).toBeUndefined();
+    expect(renderSkillMd(claude)).not.toContain("## Open-Source Provenance");
+
+    const enrichedManifest: BrandManifest = {
+      ...claude.manifest,
+      openSource,
+      references,
+    };
+    const enrichedSummary = buildBrandSummary(enrichedManifest);
+    expect(enrichedSummary.openSource).toEqual(openSource);
+    expect(enrichedSummary.references).toEqual(references);
+
+    const enrichedPack: BrandPack = {
+      ...claude,
+      manifest: enrichedManifest,
+    };
+    const skillWithProvenance = renderSkillMd(enrichedPack);
+    expect(skillWithProvenance).toContain("## Open-Source Provenance & References");
+    expect(skillWithProvenance).toContain("https://github.com/adobe/spectrum-design-data");
+    expect(skillWithProvenance).toContain("`Apache-2.0`");
+    expect(skillWithProvenance).toContain("`token-normalized`");
+    expect(skillWithProvenance).toContain("`w3c-dtcg`");
+    expect(skillWithProvenance).toContain("Adobe brand logos and Adobe Clean fonts are excluded.");
+    expect(skillWithProvenance).toContain("[adobe/spectrum-design-data]");
+
+    const promptWithProvenance = buildSingleFilePrompt(enrichedPack, { sceneIds: [] });
+    expect(promptWithProvenance).toContain("## Open-Source Provenance & References");
+
+    const zipText = new TextDecoder().decode(buildBrandZipBytes(enrichedPack));
+    expect(zipText).toContain('"openSource"');
+    expect(zipText).toContain('"token-normalized"');
+    expect(zipText).toContain('"adobe/spectrum-design-data"');
   });
 });

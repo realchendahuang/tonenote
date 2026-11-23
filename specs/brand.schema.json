@@ -175,6 +175,68 @@
         }
       }
     },
+    "openSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repoUrl", "spdx", "relationship"],
+      "properties": {
+        "repoUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://(github\\.com|gitlab\\.com|bitbucket\\.org)/"
+        },
+        "docsUrl": { "type": "string", "format": "uri" },
+        "spdx": { "type": "string", "minLength": 1 },
+        "tokenSource": {
+          "type": "string",
+          "enum": [
+            "w3c-dtcg",
+            "css-variables",
+            "tailwind-theme",
+            "base16-yaml",
+            "design-md",
+            "scss-less",
+            "manual-study"
+          ]
+        },
+        "relationship": {
+          "type": "string",
+          "enum": [
+            "clean-room-study",
+            "token-normalized",
+            "palette-inspired",
+            "aesthetic-reference"
+          ]
+        },
+        "assetRestrictions": { "type": "string" },
+        "note": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "url", "kind"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "format": "uri" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "github-repo",
+              "token-package",
+              "official-docs",
+              "design-md",
+              "css-framework",
+              "historical-archive"
+            ]
+          },
+          "spdx": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
     "scenes": {
       "type": "array",
       "minItems": 1,

@@ -140,6 +140,11 @@ function filterBrands(params: {
         b.category,
         b.kind,
         ...(b.tags ?? []),
+        b.openSource?.spdx ?? "",
+        b.openSource?.repoUrl ?? "",
+        b.openSource?.relationship ?? "",
+        b.openSource?.tokenSource ?? "",
+        ...(b.references?.map((r) => `${r.label} ${r.kind} ${r.spdx ?? ""}`) ?? []),
         ...b.signatureTraits.zh,
         ...b.signatureTraits.en,
       ]
@@ -387,6 +392,8 @@ function handleBrandsCatalog(c: AppContext) {
         supportsModes: b.supportsModes,
         ...(b.modeProvenance ? { modeProvenance: b.modeProvenance } : {}),
         ...(b.sourceSurface ? { sourceSurface: b.sourceSurface } : {}),
+        ...(b.openSource ? { openSource: b.openSource } : {}),
+        ...(b.references && b.references.length > 0 ? { references: b.references } : {}),
         swatches: b.swatches,
         signatureTraits: b.signatureTraits,
         scenes: b.scenes,
@@ -635,6 +642,8 @@ async function executeMcpTool(
       defaultMode: b.defaultMode,
       supportsModes: b.supportsModes,
       tagline: b.tagline,
+      ...(b.openSource ? { openSource: b.openSource } : {}),
+      ...(b.references && b.references.length > 0 ? { references: b.references } : {}),
       skillUrl: `${origin}/packs/${b.slug}/SKILL.md`,
     }));
     return mcpTextResult(JSON.stringify({ total: items.length, systems: items }, null, 2));
@@ -662,6 +671,8 @@ async function executeMcpTool(
         defaultMode: b.defaultMode,
         tagline: b.tagline,
         signatureTraits: b.signatureTraits.en,
+        ...(b.openSource ? { openSource: b.openSource } : {}),
+        ...(b.references && b.references.length > 0 ? { references: b.references } : {}),
         skillUrl: `${origin}/packs/${b.slug}/SKILL.md`,
       }));
     return mcpTextResult(

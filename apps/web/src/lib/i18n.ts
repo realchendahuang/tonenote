@@ -1,4 +1,9 @@
-import type { Locale } from "@tonenote/core";
+import type {
+  BrandOpenSourceRelationship,
+  BrandReferenceKind,
+  BrandTokenSource,
+  Locale,
+} from "@tonenote/core";
 
 export const GALLERY_COPY = {
   zh: {
@@ -142,6 +147,42 @@ export const GALLERY_COPY = {
       loadingSource: "正在按需加载文件…",
       relatedTitle: "相似与相邻氛围推荐",
       relatedSubtitle: "继续逛同谱系或相邻视觉语言",
+      provenanceTitle: "开源生态溯源与参考",
+      provenanceSubtitle:
+        "基于公开资料与开源上游项目的净室（Clean-Room）研究与归一化，原始资产版权归原项目所有。",
+      provenanceReferenceFallbackSubtitle:
+        "以下链接指向本套系统研读所参考的公开文档、规范或原始出处。",
+      provenanceUpstreamRepo: "上游仓库",
+      provenanceOfficialDocs: "官方文档",
+      provenanceSpdxLabel: "上游协议",
+      provenanceTokenSourceLabel: "Token 来源",
+      provenanceAssetRestrictions: "素材与商标限制",
+      provenanceReferencesLabel: "结构化参考资料",
+      provenanceFallbackReferencesLabel: "参考来源链接",
+      provenanceInspiredByLabel: "灵感与研究对象",
+      provenanceRelationships: {
+        "clean-room-study": "净室研读",
+        "token-normalized": "Token 归一化",
+        "palette-inspired": "色板启发",
+        "aesthetic-reference": "美学参考",
+      } as Record<BrandOpenSourceRelationship, string>,
+      provenanceTokenSources: {
+        "w3c-dtcg": "W3C DTCG",
+        "css-variables": "CSS 变量",
+        "tailwind-theme": "Tailwind 主题",
+        "base16-yaml": "Base16 YAML",
+        "design-md": "DESIGN.md",
+        "scss-less": "SCSS / Less",
+        "manual-study": "人工研读",
+      } as Record<BrandTokenSource, string>,
+      provenanceReferenceKinds: {
+        "github-repo": "开源仓库",
+        "token-package": "Token 包",
+        "official-docs": "官方文档",
+        "design-md": "DESIGN.md",
+        "css-framework": "CSS 框架",
+        "historical-archive": "历史档案",
+      } as Record<BrandReferenceKind, string>,
     },
     compare: {
       title: "双风格同屏对比",
@@ -340,6 +381,42 @@ export const GALLERY_COPY = {
       loadingSource: "Loading pack file on demand…",
       relatedTitle: "Related Aesthetics",
       relatedSubtitle: "Explore neighboring systems sharing traits or lineage",
+      provenanceTitle: "Open-Source Provenance & References",
+      provenanceSubtitle:
+        "Studied and normalized via clean-room methodology from upstream open-source projects; original trademarks and restricted assets remain with their owners.",
+      provenanceReferenceFallbackSubtitle:
+        "Public specifications, official documentation, and primary references consulted for this clean-room study.",
+      provenanceUpstreamRepo: "Upstream Repo",
+      provenanceOfficialDocs: "Official Docs",
+      provenanceSpdxLabel: "Upstream License",
+      provenanceTokenSourceLabel: "Token Source",
+      provenanceAssetRestrictions: "Asset Restrictions",
+      provenanceReferencesLabel: "Structured References",
+      provenanceFallbackReferencesLabel: "Reference Links",
+      provenanceInspiredByLabel: "Studied Reference",
+      provenanceRelationships: {
+        "clean-room-study": "Clean-Room Study",
+        "token-normalized": "Token Normalized",
+        "palette-inspired": "Palette Inspired",
+        "aesthetic-reference": "Aesthetic Reference",
+      } as Record<BrandOpenSourceRelationship, string>,
+      provenanceTokenSources: {
+        "w3c-dtcg": "W3C DTCG",
+        "css-variables": "CSS Variables",
+        "tailwind-theme": "Tailwind Theme",
+        "base16-yaml": "Base16 YAML",
+        "design-md": "DESIGN.md",
+        "scss-less": "SCSS / Less",
+        "manual-study": "Manual Study",
+      } as Record<BrandTokenSource, string>,
+      provenanceReferenceKinds: {
+        "github-repo": "GitHub Repo",
+        "token-package": "Token Package",
+        "official-docs": "Official Docs",
+        "design-md": "DESIGN.md",
+        "css-framework": "CSS Framework",
+        "historical-archive": "Historical Archive",
+      } as Record<BrandReferenceKind, string>,
     },
     compare: {
       title: "Side-by-Side Compare",

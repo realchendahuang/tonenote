@@ -38,6 +38,40 @@ const VALID_SCENE_IDS = new Set([
   "primitives",
 ]);
 const VALID_SCENE_ROLES = new Set(["core", "signature", "optional"]);
+const VALID_OPEN_SOURCE_TOKEN_SOURCES = new Set([
+  "w3c-dtcg",
+  "css-variables",
+  "tailwind-theme",
+  "base16-yaml",
+  "design-md",
+  "scss-less",
+  "manual-study",
+]);
+const VALID_OPEN_SOURCE_RELATIONSHIPS = new Set([
+  "clean-room-study",
+  "token-normalized",
+  "palette-inspired",
+  "aesthetic-reference",
+]);
+const VALID_OPEN_SOURCE_KEYS = new Set([
+  "repoUrl",
+  "docsUrl",
+  "spdx",
+  "tokenSource",
+  "relationship",
+  "assetRestrictions",
+  "note",
+]);
+const VALID_REFERENCE_KINDS = new Set([
+  "github-repo",
+  "token-package",
+  "official-docs",
+  "design-md",
+  "css-framework",
+  "historical-archive",
+]);
+const VALID_REFERENCE_KEYS = new Set(["label", "url", "kind", "spdx", "note"]);
+const OPEN_SOURCE_REPO_URL_RE = /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org)\/.+/;
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -59,6 +93,16 @@ function isValidUrl(val: unknown): boolean {
   try {
     const parsed = new URL(val);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function isValidHttpsUrl(val: unknown): val is string {
+  if (typeof val !== "string") return false;
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === "https:";
   } catch {
     return false;
   }
@@ -241,6 +285,96 @@ function validateManifestSchema(dir: string, raw: unknown): raw is BrandManifest
     }
     if (!Array.isArray(attr.fontStrategy) || attr.fontStrategy.length < 1) {
       fail(`Brand "${dir}": attribution.fontStrategy must have at least 1 entry`);
+    }
+  }
+
+  if (m.openSource !== undefined) {
+    if (!m.openSource || typeof m.openSource !== "object" || Array.isArray(m.openSource)) {
+      fail(`Brand "${dir}": openSource must be a JSON object when provided`);
+    } else {
+      const os = m.openSource as Record<string, unknown>;
+      for (const key of Object.keys(os)) {
+        if (!VALID_OPEN_SOURCE_KEYS.has(key)) {
+          fail(`Brand "${dir}": unknown openSource property "${key}"`);
+        }
+      }
+      if (!isValidHttpsUrl(os.repoUrl) || !OPEN_SOURCE_REPO_URL_RE.test(os.repoUrl)) {
+        fail(
+          `Brand "${dir}": openSource.repoUrl must be a valid https:// GitHub, GitLab, or Bitbucket repository URL`
+        );
+      }
+      if (os.docsUrl !== undefined && !isValidHttpsUrl(os.docsUrl)) {
+        fail(`Brand "${dir}": openSource.docsUrl must be a valid https:// URL when provided`);
+      }
+      if (!isNonEmptyString(os.spdx)) {
+        fail(`Brand "${dir}": openSource.spdx must be a non-empty SPDX license string`);
+      }
+      if (
+        typeof os.relationship !== "string" ||
+        !VALID_OPEN_SOURCE_RELATIONSHIPS.has(os.relationship)
+      ) {
+        fail(`Brand "${dir}": invalid openSource.relationship "${formatVal(os.relationship)}"`);
+      }
+      if (
+        os.tokenSource !== undefined &&
+        (typeof os.tokenSource !== "string" || !VALID_OPEN_SOURCE_TOKEN_SOURCES.has(os.tokenSource))
+      ) {
+        fail(`Brand "${dir}": invalid openSource.tokenSource "${formatVal(os.tokenSource)}"`);
+      }
+      if (os.assetRestrictions !== undefined && !isNonEmptyString(os.assetRestrictions)) {
+        fail(
+          `Brand "${dir}": openSource.assetRestrictions must be a non-empty string when provided`
+        );
+      }
+      if (os.note !== undefined) {
+        const note = os.note as Record<string, unknown> | null;
+        if (
+          !note ||
+          typeof note !== "object" ||
+          Array.isArray(note) ||
+          !isNonEmptyString(note.zh) ||
+          !isNonEmptyString(note.en)
+        ) {
+          fail(
+            `Brand "${dir}": openSource.note must have non-empty zh and en strings when provided`
+          );
+        }
+      }
+    }
+  }
+
+  if (m.references !== undefined) {
+    if (!Array.isArray(m.references)) {
+      fail(`Brand "${dir}": references must be an array when provided`);
+    } else {
+      for (let idx = 0; idx < m.references.length; idx++) {
+        const entry = m.references[idx];
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+          fail(`Brand "${dir}": references[${idx}] must be an object`);
+          continue;
+        }
+        const ref = entry as Record<string, unknown>;
+        for (const key of Object.keys(ref)) {
+          if (!VALID_REFERENCE_KEYS.has(key)) {
+            fail(`Brand "${dir}": unknown references[${idx}] property "${key}"`);
+          }
+        }
+        if (!isNonEmptyString(ref.label)) {
+          fail(`Brand "${dir}": references[${idx}].label must be a non-empty string`);
+        }
+        if (!isValidHttpsUrl(ref.url)) {
+          fail(`Brand "${dir}": references[${idx}].url must be a valid https:// URL`);
+        }
+        if (typeof ref.kind !== "string" || !VALID_REFERENCE_KINDS.has(ref.kind)) {
+          fail(`Brand "${dir}": invalid references[${idx}].kind "${formatVal(ref.kind)}"`);
+        }
+        if (ref.spdx !== undefined && !isNonEmptyString(ref.spdx)) {
+          fail(`Brand "${dir}": references[${idx}].spdx must be a non-empty string when provided`);
+        }
+        if (ref.note !== undefined && !isNonEmptyString(ref.note)) {
+          fail(`Brand "${dir}": references[${idx}].note must be a non-empty string when provided`);
+        }
+      }
     }
   }
 

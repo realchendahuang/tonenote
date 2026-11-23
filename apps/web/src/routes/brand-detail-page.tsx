@@ -1,17 +1,34 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import type { BrandManifest, BrandSceneId, ColorMode } from "@tonenote/core";
+import type {
+  BrandManifest,
+  BrandOpenSourceProvenance,
+  BrandReferenceKind,
+  BrandReferenceLink,
+  BrandSceneId,
+  ColorMode,
+  Locale,
+} from "@tonenote/core";
 import { tonenoteCatalog } from "@tonenote/core/catalog";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowLeftRight,
+  BookOpen,
   Check,
   Copy,
   ExternalLink,
+  FileText,
+  GitBranch,
+  Landmark,
+  Layers,
   Maximize2,
   Minimize2,
   Monitor,
   Moon,
+  Package,
+  Scale,
+  ShieldCheck,
   Smartphone,
   Sun,
 } from "lucide-react";
@@ -36,6 +53,317 @@ function resolveSceneId(input?: string): BrandSceneId {
     return input as BrandSceneId;
   }
   return "landing";
+}
+
+function parseRepoDisplay(url: string): {
+  host: "GitHub" | "GitLab" | "Bitbucket" | null;
+  label: string;
+} {
+  try {
+    const parsed = new URL(url);
+    const hostname = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    const path = parsed.pathname.replace(/^\/+|\/+$/g, "");
+    if (hostname === "github.com") {
+      return { host: "GitHub", label: path || hostname };
+    }
+    if (hostname === "gitlab.com") {
+      return { host: "GitLab", label: path || hostname };
+    }
+    if (hostname === "bitbucket.org") {
+      return { host: "Bitbucket", label: path || hostname };
+    }
+    return { host: null, label: path && path.length <= 36 ? `${hostname}/${path}` : hostname };
+  } catch {
+    return { host: null, label: url };
+  }
+}
+
+function inferFallbackReference(url: string): {
+  url: string;
+  label: string;
+  kind: BrandReferenceKind;
+} {
+  try {
+    const parsed = new URL(url);
+    const hostname = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, "");
+
+    if (hostname === "github.com" || hostname === "gitlab.com" || hostname === "bitbucket.org") {
+      return {
+        url,
+        label: cleanPath || hostname,
+        kind: "github-repo",
+      };
+    }
+    if (
+      hostname === "npmjs.com" ||
+      hostname === "unpkg.com" ||
+      hostname.includes("designtokens.org")
+    ) {
+      return {
+        url,
+        label: cleanPath && cleanPath.length <= 36 ? `${hostname}/${cleanPath}` : hostname,
+        kind: "token-package",
+      };
+    }
+    if (
+      hostname.endsWith("wikipedia.org") ||
+      hostname === "archive.org" ||
+      hostname.includes("moma.org") ||
+      hostname.includes("tate.org.uk") ||
+      hostname.includes("si.edu")
+    ) {
+      return {
+        url,
+        label: cleanPath && cleanPath.length <= 36 ? `${hostname}/${cleanPath}` : hostname,
+        kind: "historical-archive",
+      };
+    }
+    return {
+      url,
+      label: cleanPath && cleanPath.length <= 32 ? `${hostname}/${cleanPath}` : hostname,
+      kind: "official-docs",
+    };
+  } catch {
+    return { url, label: url, kind: "official-docs" };
+  }
+}
+
+function ReferenceKindIcon({ kind }: { kind: BrandReferenceKind }) {
+  switch (kind) {
+    case "github-repo":
+      return <GitBranch className="h-3 w-3 shrink-0" />;
+    case "token-package":
+      return <Package className="h-3 w-3 shrink-0" />;
+    case "design-md":
+      return <FileText className="h-3 w-3 shrink-0" />;
+    case "css-framework":
+      return <Layers className="h-3 w-3 shrink-0" />;
+    case "historical-archive":
+      return <Landmark className="h-3 w-3 shrink-0" />;
+    default:
+      return <BookOpen className="h-3 w-3 shrink-0" />;
+  }
+}
+
+function BrandProvenanceCard({
+  openSource,
+  references,
+  referenceUrls,
+  inspiredBy,
+  locale,
+  copy,
+}: {
+  openSource?: BrandOpenSourceProvenance;
+  references?: BrandReferenceLink[];
+  referenceUrls?: string[];
+  inspiredBy?: string;
+  locale: Locale;
+  copy: ReturnType<typeof getGalleryCopy>;
+}) {
+  const hasStructuredRefs = Boolean(references && references.length > 0);
+  const fallbackRefs = React.useMemo(() => {
+    if (hasStructuredRefs || !referenceUrls || referenceUrls.length === 0) return [];
+    const seen = new Set<string>();
+    if (openSource?.repoUrl) seen.add(openSource.repoUrl.replace(/\/+$/, ""));
+    if (openSource?.docsUrl) seen.add(openSource.docsUrl.replace(/\/+$/, ""));
+    return referenceUrls
+      .filter((u) => {
+        const normalized = u.replace(/\/+$/, "");
+        if (!normalized || seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      })
+      .map(inferFallbackReference);
+  }, [hasStructuredRefs, openSource?.docsUrl, openSource?.repoUrl, referenceUrls]);
+
+  if (!openSource && !hasStructuredRefs && fallbackRefs.length === 0) {
+    return null;
+  }
+
+  const repoInfo = openSource ? parseRepoDisplay(openSource.repoUrl) : null;
+  const subtitle =
+    openSource?.note?.[locale] ??
+    (openSource ? copy.detail.provenanceSubtitle : copy.detail.provenanceReferenceFallbackSubtitle);
+
+  return (
+    <section
+      aria-labelledby="provenance-heading"
+      className="space-y-4 border-t border-[var(--gallery-border)] pt-10"
+    >
+      <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h2
+              id="provenance-heading"
+              className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]"
+            >
+              {copy.detail.provenanceTitle}
+            </h2>
+            <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
+              {subtitle}
+            </p>
+          </div>
+
+          {openSource ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                title={copy.detail.provenanceSpdxLabel}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--gallery-ink)]"
+              >
+                <Scale className="h-3 w-3 text-[var(--gallery-muted)]" />
+                <span>{openSource.spdx}</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-secondary)]">
+                <ShieldCheck className="h-3 w-3 text-[var(--gallery-muted)]" />
+                <span>{copy.detail.provenanceRelationships[openSource.relationship]}</span>
+              </span>
+
+              {openSource.tokenSource ? (
+                <span
+                  title={copy.detail.provenanceTokenSourceLabel}
+                  className="inline-flex items-center rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--gallery-muted)]"
+                >
+                  {copy.detail.provenanceTokenSources[openSource.tokenSource]}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        {openSource && repoInfo ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-4 py-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <span className="text-[11px] font-medium text-[var(--gallery-muted)]">
+                {copy.detail.provenanceUpstreamRepo}
+              </span>
+              <a
+                href={openSource.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex max-w-full items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-1 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:border-[var(--gallery-ink)]/30"
+              >
+                <GitBranch className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-muted)]" />
+                {repoInfo.host ? (
+                  <span className="shrink-0 text-[11px] text-[var(--gallery-muted)]">
+                    {repoInfo.host}
+                  </span>
+                ) : null}
+                {repoInfo.host ? (
+                  <span className="text-[var(--gallery-border-strong)]">/</span>
+                ) : null}
+                <span className="truncate font-mono text-[11px]">{repoInfo.label}</span>
+                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+              </a>
+            </div>
+
+            {openSource.docsUrl ? (
+              <a
+                href={openSource.docsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-1 text-xs text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
+              >
+                <BookOpen className="h-3 w-3" />
+                <span>{copy.detail.provenanceOfficialDocs}</span>
+                <ExternalLink className="h-3 w-3 text-[var(--gallery-faint)]" />
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+
+        {openSource?.assetRestrictions ? (
+          <div
+            role="note"
+            className="flex items-start gap-2.5 rounded-[10px] border border-amber-900/15 bg-amber-50/75 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <p>
+              <span className="font-medium">{copy.detail.provenanceAssetRestrictions}: </span>
+              <span>{openSource.assetRestrictions}</span>
+            </p>
+          </div>
+        ) : null}
+
+        {!openSource && inspiredBy ? (
+          <p className="text-xs text-[var(--gallery-secondary)]">
+            <span className="text-[var(--gallery-muted)]">
+              {copy.detail.provenanceInspiredByLabel}:{" "}
+            </span>
+            <span className="font-medium text-[var(--gallery-ink)]">{inspiredBy}</span>
+          </p>
+        ) : null}
+
+        {hasStructuredRefs && references ? (
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-medium text-[var(--gallery-muted)]">
+              {copy.detail.provenanceReferencesLabel}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {references.map((ref) => (
+                <a
+                  key={`${ref.kind}:${ref.url}`}
+                  href={ref.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={ref.note ?? ref.url}
+                  className="group inline-flex max-w-full flex-col gap-0.5 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-2 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
+                      <ReferenceKindIcon kind={ref.kind} />
+                      <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
+                    </span>
+                    <span className="truncate font-medium text-[var(--gallery-ink)]">
+                      {ref.label}
+                    </span>
+                    {ref.spdx ? (
+                      <span className="shrink-0 font-mono text-[10px] text-[var(--gallery-faint)]">
+                        {ref.spdx}
+                      </span>
+                    ) : null}
+                    <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+                  </span>
+                  {ref.note ? (
+                    <span className="line-clamp-1 text-[11px] text-[var(--gallery-muted)]">
+                      {ref.note}
+                    </span>
+                  ) : null}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : fallbackRefs.length > 0 ? (
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-medium text-[var(--gallery-muted)]">
+              {copy.detail.provenanceFallbackReferencesLabel}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {fallbackRefs.map((ref) => (
+                <a
+                  key={ref.url}
+                  href={ref.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+                >
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
+                    <ReferenceKindIcon kind={ref.kind} />
+                    <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
+                  </span>
+                  <span className="truncate font-mono text-[11px] text-[var(--gallery-ink)]">
+                    {ref.label}
+                  </span>
+                  <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
 }
 
 function isBrandOverlayOrInputFocused(): boolean {
@@ -817,132 +1145,138 @@ export function BrandDetailPage({
           </section>
         ) : null}
 
-        {/* Quiet Editorial Colophon (Loaded on demand from /packs/<slug>/brand.json) */}
-        {fullManifest ? (
-          <section className="space-y-6 border-t border-[var(--gallery-border)] pt-10">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1.5">
-                <h2 className="text-xs font-medium text-[var(--gallery-ink)]">
-                  {copy.detail.attributionTitle}
-                </h2>
-                <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
-                  {fullManifest.attribution.disclaimer}
-                </p>
-              </div>
+        {/* Open-Source Provenance & References */}
+        {(() => {
+          const activeManifest = fullManifest?.slug === brand.slug ? fullManifest : null;
+          return (
+            <>
+              <BrandProvenanceCard
+                openSource={activeManifest?.openSource ?? brand.openSource}
+                references={
+                  activeManifest?.references && activeManifest.references.length > 0
+                    ? activeManifest.references
+                    : brand.references
+                }
+                referenceUrls={activeManifest?.attribution.referenceUrls}
+                inspiredBy={activeManifest?.attribution.inspiredBy}
+                locale={locale}
+                copy={copy}
+              />
 
-              <div className="flex flex-wrap gap-4 text-xs text-[var(--gallery-muted)]">
-                {fullManifest.attribution.referenceUrls.map((url) => {
-                  let label = url;
-                  try {
-                    label = new URL(url).hostname;
-                  } catch {
-                    // keep raw fallback
-                  }
-                  return (
-                    <a
-                      key={url}
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-[var(--gallery-ink)]"
-                    >
-                      <span>{label}</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
+              {/* Quiet Editorial Colophon (Loaded on demand from /packs/<slug>/brand.json) */}
+              {activeManifest ? (
+                <section className="space-y-6 border-t border-[var(--gallery-border)] pt-10">
+                  <div className="space-y-1.5">
+                    <h2 className="text-xs font-medium text-[var(--gallery-ink)]">
+                      {copy.detail.attributionTitle}
+                    </h2>
+                    <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
+                      {activeManifest.attribution.disclaimer}
+                    </p>
+                  </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[var(--gallery-border)] text-[var(--gallery-muted)]">
-                    <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
-                    <th className="py-2 pr-6 font-medium">{copy.detail.colImplementation}</th>
-                    <th className="py-2 font-medium">{copy.detail.colRationale}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fullManifest.attribution.fontStrategy.map((row) => (
-                    <tr
-                      key={row.reference}
-                      className="border-b border-[var(--gallery-border)]/70 last:border-b-0"
-                    >
-                      <td className="py-2.5 pr-6 text-[var(--gallery-ink)]">{row.reference}</td>
-                      <td className="py-2.5 pr-6 font-mono text-[11px] text-[var(--gallery-secondary)]">
-                        {row.implementation}
-                      </td>
-                      <td className="py-2.5 text-[var(--gallery-muted)]">{row.rationale}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--gallery-border)] text-[var(--gallery-muted)]">
+                          <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
+                          <th className="py-2 pr-6 font-medium">{copy.detail.colImplementation}</th>
+                          <th className="py-2 font-medium">{copy.detail.colRationale}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activeManifest.attribution.fontStrategy.map((row) => (
+                          <tr
+                            key={row.reference}
+                            className="border-b border-[var(--gallery-border)]/70 last:border-b-0"
+                          >
+                            <td className="py-2.5 pr-6 text-[var(--gallery-ink)]">
+                              {row.reference}
+                            </td>
+                            <td className="py-2.5 pr-6 font-mono text-[11px] text-[var(--gallery-secondary)]">
+                              {row.implementation}
+                            </td>
+                            <td className="py-2.5 text-[var(--gallery-muted)]">{row.rationale}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
-            {fullManifest.iconStrategy || fullManifest.motionSignature ? (
-              <div className="space-y-3 border-t border-[var(--gallery-border)]/70 pt-6">
-                <h3 className="text-xs font-medium text-[var(--gallery-ink)]">
-                  {copy.detail.iconMotionTitle}
-                </h3>
-                <div className="grid gap-6 md:grid-cols-2">
-                  {fullManifest.iconStrategy ? (
-                    <dl className="space-y-2.5 text-xs">
-                      <div className="grid grid-cols-[110px_1fr] gap-3">
-                        <dt className="text-[var(--gallery-muted)]">{copy.detail.iconLibrary}</dt>
-                        <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
-                          {fullManifest.iconStrategy.library} ·{" "}
-                          {fullManifest.iconStrategy.strokeWidth}px (
-                          {fullManifest.iconStrategy.sizeScale})
-                        </dd>
+                  {activeManifest.iconStrategy || activeManifest.motionSignature ? (
+                    <div className="space-y-3 border-t border-[var(--gallery-border)]/70 pt-6">
+                      <h3 className="text-xs font-medium text-[var(--gallery-ink)]">
+                        {copy.detail.iconMotionTitle}
+                      </h3>
+                      <div className="grid gap-6 md:grid-cols-2">
+                        {activeManifest.iconStrategy ? (
+                          <dl className="space-y-2.5 text-xs">
+                            <div className="grid grid-cols-[110px_1fr] gap-3">
+                              <dt className="text-[var(--gallery-muted)]">
+                                {copy.detail.iconLibrary}
+                              </dt>
+                              <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                                {activeManifest.iconStrategy.library} ·{" "}
+                                {activeManifest.iconStrategy.strokeWidth}px (
+                                {activeManifest.iconStrategy.sizeScale})
+                              </dd>
+                            </div>
+                            <div className="grid grid-cols-[110px_1fr] gap-3">
+                              <dt className="text-[var(--gallery-muted)]">
+                                {copy.detail.iconActive}
+                              </dt>
+                              <dd className="text-[var(--gallery-secondary)]">
+                                {activeManifest.iconStrategy.activeTreatment}
+                              </dd>
+                            </div>
+                            <div className="grid grid-cols-[110px_1fr] gap-3">
+                              <dt className="text-[var(--gallery-muted)]">
+                                {copy.detail.iconSpot}
+                              </dt>
+                              <dd className="text-[var(--gallery-secondary)]">
+                                {activeManifest.iconStrategy.spotIllustration}
+                              </dd>
+                            </div>
+                          </dl>
+                        ) : null}
+
+                        {activeManifest.motionSignature ? (
+                          <dl className="space-y-2.5 text-xs">
+                            <div className="grid grid-cols-[110px_1fr] gap-3">
+                              <dt className="text-[var(--gallery-muted)]">
+                                {copy.detail.motionPersonality}
+                              </dt>
+                              <dd className="font-medium text-[var(--gallery-ink)]">
+                                {activeManifest.motionSignature.personality[locale]}
+                              </dd>
+                            </div>
+                            <div className="grid grid-cols-[110px_1fr] gap-3">
+                              <dt className="text-[var(--gallery-muted)]">
+                                {copy.detail.motionCurves}
+                              </dt>
+                              <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                                {activeManifest.motionSignature.primaryCurve} ·{" "}
+                                {activeManifest.motionSignature.springPhysics}
+                              </dd>
+                            </div>
+                            <div className="grid grid-cols-[110px_1fr] gap-3">
+                              <dt className="text-[var(--gallery-muted)]">
+                                {copy.detail.motionRestraint}
+                              </dt>
+                              <dd className="text-[var(--gallery-secondary)]">
+                                {activeManifest.motionSignature.restraintRule}
+                              </dd>
+                            </div>
+                          </dl>
+                        ) : null}
                       </div>
-                      <div className="grid grid-cols-[110px_1fr] gap-3">
-                        <dt className="text-[var(--gallery-muted)]">{copy.detail.iconActive}</dt>
-                        <dd className="text-[var(--gallery-secondary)]">
-                          {fullManifest.iconStrategy.activeTreatment}
-                        </dd>
-                      </div>
-                      <div className="grid grid-cols-[110px_1fr] gap-3">
-                        <dt className="text-[var(--gallery-muted)]">{copy.detail.iconSpot}</dt>
-                        <dd className="text-[var(--gallery-secondary)]">
-                          {fullManifest.iconStrategy.spotIllustration}
-                        </dd>
-                      </div>
-                    </dl>
+                    </div>
                   ) : null}
-
-                  {fullManifest.motionSignature ? (
-                    <dl className="space-y-2.5 text-xs">
-                      <div className="grid grid-cols-[110px_1fr] gap-3">
-                        <dt className="text-[var(--gallery-muted)]">
-                          {copy.detail.motionPersonality}
-                        </dt>
-                        <dd className="font-medium text-[var(--gallery-ink)]">
-                          {fullManifest.motionSignature.personality[locale]}
-                        </dd>
-                      </div>
-                      <div className="grid grid-cols-[110px_1fr] gap-3">
-                        <dt className="text-[var(--gallery-muted)]">{copy.detail.motionCurves}</dt>
-                        <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
-                          {fullManifest.motionSignature.primaryCurve} ·{" "}
-                          {fullManifest.motionSignature.springPhysics}
-                        </dd>
-                      </div>
-                      <div className="grid grid-cols-[110px_1fr] gap-3">
-                        <dt className="text-[var(--gallery-muted)]">
-                          {copy.detail.motionRestraint}
-                        </dt>
-                        <dd className="text-[var(--gallery-secondary)]">
-                          {fullManifest.motionSignature.restraintRule}
-                        </dd>
-                      </div>
-                    </dl>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-          </section>
-        ) : null}
+                </section>
+              ) : null}
+            </>
+          );
+        })()}
 
         {/* Related & Neighboring Aesthetics */}
         {(() => {

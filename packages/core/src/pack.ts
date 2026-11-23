@@ -1,7 +1,36 @@
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
 import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
-import type { BrandManifestIndexEntry, BrandPack } from "./types.ts";
+import type {
+  BrandManifest,
+  BrandManifestIndexEntry,
+  BrandPack,
+  CatalogBrandEntry,
+} from "./types.ts";
 import { createCompressedZipArchive, createZipArchive, type ZipArchiveOptions } from "./zip.ts";
+
+export function buildBrandSummary(manifest: BrandManifest): CatalogBrandEntry {
+  return {
+    id: manifest.id,
+    slug: manifest.slug,
+    name: manifest.name,
+    tagline: manifest.tagline,
+    ...(manifest.shortTag ? { shortTag: manifest.shortTag } : {}),
+    ...(manifest.tags && manifest.tags.length > 0 ? { tags: manifest.tags } : {}),
+    kind: manifest.kind ?? "brand",
+    category: manifest.category,
+    defaultMode: manifest.defaultMode,
+    supportsModes: manifest.supportsModes,
+    ...(manifest.modeProvenance ? { modeProvenance: manifest.modeProvenance } : {}),
+    ...(manifest.sourceSurface ? { sourceSurface: manifest.sourceSurface } : {}),
+    ...(manifest.openSource ? { openSource: manifest.openSource } : {}),
+    ...(manifest.references && manifest.references.length > 0
+      ? { references: manifest.references }
+      : {}),
+    swatches: manifest.swatches,
+    signatureTraits: manifest.signatureTraits,
+    sceneCount: manifest.scenes.length,
+  };
+}
 
 const CJK_CSS_GUARDRAILS = `
 /* =========================================================
@@ -90,7 +119,10 @@ export function renderDesignMd(
 export function renderSkillMd(
   brand: {
     skillMd: string;
-    manifest: Pick<BrandManifestIndexEntry, "slug" | "fontImportUrls" | "scenes">;
+    manifest: Pick<
+      BrandManifestIndexEntry,
+      "slug" | "fontImportUrls" | "scenes" | "openSource" | "references"
+    >;
   },
   options: { origin?: string; includeCjk?: boolean } = {}
 ): string {
@@ -116,6 +148,49 @@ Include the stylesheet(s) below in your HTML \`<head>\` (or keep the auto-inject
 \`\`\`html
 ${linkTags}
 \`\`\`
+`;
+  }
+
+  const { openSource, references } = brand.manifest;
+  if (
+    (openSource || (references && references.length > 0)) &&
+    !out.includes("## Open-Source Provenance")
+  ) {
+    const provenanceLines: string[] = [];
+    if (openSource) {
+      provenanceLines.push(
+        `- **Upstream Repository**: ${openSource.repoUrl} (\`${openSource.spdx}\`)`
+      );
+      if (openSource.docsUrl) {
+        provenanceLines.push(`- **Official Documentation**: ${openSource.docsUrl}`);
+      }
+      provenanceLines.push(`- **Clean-Room Relationship**: \`${openSource.relationship}\``);
+      if (openSource.tokenSource) {
+        provenanceLines.push(`- **Token Source**: \`${openSource.tokenSource}\``);
+      }
+      if (openSource.assetRestrictions) {
+        provenanceLines.push(`- **Asset Restrictions**: ${openSource.assetRestrictions}`);
+      }
+      if (openSource.note?.en) {
+        provenanceLines.push(`- **Provenance Note**: ${openSource.note.en}`);
+      }
+    }
+    if (references && references.length > 0) {
+      provenanceLines.push("- **References**:");
+      for (const ref of references) {
+        const meta = ref.spdx ? `\`${ref.kind}\`, \`${ref.spdx}\`` : `\`${ref.kind}\``;
+        const suffix = ref.note ? ` — ${ref.note}` : "";
+        provenanceLines.push(`  - [${ref.label}](${ref.url}) (${meta})${suffix}`);
+      }
+    }
+
+    out += `
+
+---
+
+## Open-Source Provenance & References
+
+${provenanceLines.join("\n")}
 `;
   }
 
