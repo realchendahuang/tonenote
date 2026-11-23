@@ -1,0 +1,204 @@
+{
+  "id": "TN-BRAND-147",
+  "slug": "synthwave-outrun",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "落日合成波 '84",
+    "en": "SynthWave '84 Outrun"
+  },
+  "shortTag": {
+    "zh": "84 合成落日",
+    "en": "Outrun '84"
+  },
+  "tags": ["synthwave", "outrun", "1984", "neon", "twilight", "developer", "audio"],
+  "tagline": {
+    "zh": "深暮靛紫画布（#262335 / #1B1728）、落日洋红（#FF7EDB）、地平线激光青（#36F9F6）与镀铬金（#FEDE5D），融合透视落日网格与复古落日纸浅色模式。",
+    "en": "Deep twilight indigo (#262335 / #1B1728), sunset magenta (#FF7EDB), horizon laser cyan (#36F9F6), and chrome gold (#FEDE5D) with a perspective sun-grid and retro sunset-paper light mode."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性 1984 暮色靛紫五阶暗色架构（#1B1728 深机架 / #241B2F 卡片 / #262335 主画布 / #34294F 抬升面板 / #3E315D 激活轨）配对清爽复古落日纸浅色模式（#FCF5EE 主画布 / #F3E6DA 凹槽 / #FFFFFF 纯卡与 #241938 深暮紫墨）",
+      "四通道可实时切换的合成器霓虹光谱：落日洋红（#FF7EDB / #A81977）、地平线激光青（#36F9F6 / #095F73）、镀铬落日金（#FEDE5D / #854A06）与信号薄荷绿（#72F1B8 / #0E694A），双模式全量文本与按钮均达 >= 4.5:1 WCAG AA",
+      "纯 CSS 透视地平线落日网格（<SynHorizonGrid>）、6px 硬件合成器机架倒角与镀铬顶缘高光，搭配 Oxanium 几何合成器标题与 JetBrains Mono DSP/主题代码监视器",
+      "通过虚构 1984 合成器与音频代码工作站「落日八四（Solstice '84）」呈现多声部音色库、实时地平线着色器实验室、SynthWave '84 语法检视台与机架许可证校准"
+    ],
+    "en": [
+      "Five-step 1984 twilight-indigo dark architecture (#1B1728 deep rack / #241B2F card / #262335 main canvas / #34294F elevated deck / #3E315D active rail) paired with crisp retro sunset-paper light mode (#FCF5EE canvas / #F3E6DA well / #FFFFFF card with #241938 twilight ink)",
+      "Live 4-channel synth neon spectrum — Sunset Magenta (#FF7EDB / #A81977), Horizon Laser Cyan (#36F9F6 / #095F73), Chrome Gold (#FEDE5D / #854A06), and Signal Mint (#72F1B8 / #0E694A) — verified >= 4.5:1 WCAG 2.1 AA across both polarities",
+      "Pure-CSS perspective horizon sun-grid (<SynHorizonGrid>), crisp 6px studio rack geometry with hairline chrome specular seams, Oxanium synth display lettering, and JetBrains Mono DSP monitors",
+      "Delivered through the clean-room Solstice '84 (落日八四) analog synth & code workstation featuring polyphonic patch banks, a live horizon shader playground, SynthWave '84 CSS inspectors, and studio deck calibration"
+    ]
+  },
+  "swatches": [
+    { "label": "Twilight Indigo", "hex": "#262335" },
+    { "label": "Deep Rack Night", "hex": "#1b1728" },
+    { "label": "Sunset Magenta", "hex": "#ff7edb" },
+    { "label": "Horizon Laser Cyan", "hex": "#36f9f6" },
+    { "label": "Chrome Gold", "hex": "#fede5d" },
+    { "label": "Signal Mint", "hex": "#72f1b8" },
+    { "label": "Sunset Paper Light", "hex": "#fcf5ee" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.7px backlit hardware-panel stroke)",
+    "strokeWidth": 1.7,
+    "cornerStyle": "clean squared-off 1984 studio synthesizer front-panel silkscreen strokes with crisp active LED contrast",
+    "sizeScale": "14px (xs patch & MIDI badges · 1.8px) / 16px (sm rack buttons & switches · 1.7px) / 18px (md console headers · 1.7px) / 22px (lg horizon medallions · 1.6px)",
+    "activeTreatment": "Active neon channel (--syn-accent-text) over translucent indigo/apricot wash (--syn-accent-soft) framed by a sharp 1px neon rule — zero muddy text-shadow blur on body copy",
+    "spotIllustration": "Clean-room segmented Outrun sun emblem (<SynSunMark>), pure-CSS perspective laser horizon grid (<SynHorizonGrid>), 4-channel neon selector (<SynChannelPicker>), and DSP code monitor (<SynRackMonitor>)",
+    "rationale": "A steady 1.7px stroke pairs naturally with Oxanium synth headings and JetBrains Mono DSP readouts while remaining crisp on both twilight indigo and warm sunset paper."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "地平线匀速激光巡航 · 硬件按键 110ms 清脆锁定 · 零弹性漂浮",
+      "en": "Steady horizon-grid laser glide, crisp 110ms hardware detent snap, and zero mushy bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--syn-ease-synth)",
+    "springPhysics": "Analog synth push-button detent with decisive deceleration and zero elastic overshoot (110ms detent, 200ms channel cross-fade, 300ms rack reveal)",
+    "durationScale": "110ms hardware switch detent · 200ms neon channel & polarity fade · 300ms telemetry banner slide · 6.4s horizon cruise loop",
+    "restraintRule": "Keep DSP tables, patch code buffers, and license forms motionless during inspection; confine continuous motion strictly to the optional perspective horizon grid and audio transport pulse, both halting cleanly under prefers-reduced-motion."
+  },
+  "attribution": {
+    "inspiredBy": "Robb Owen's open-source SynthWave '84 VS Code theme (robb0wen/synthwave-vscode) and 1984 Outrun neon-chrome studio aesthetics",
+    "referenceUrls": [
+      "https://github.com/robb0wen/synthwave-vscode",
+      "https://fonts.google.com/specimen/Oxanium",
+      "https://fonts.google.com/specimen/JetBrains+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by Robb Owen's MIT-licensed SynthWave '84 palette (#262335 twilight indigo, #FF7EDB sunset magenta, #36F9F6 horizon cyan, #FEDE5D chrome gold). Presented through the fictional Solstice '84 (落日八四) synth & code workstation with original WCAG AA calibrated primitives, Google Fonts typography, and zero trademarked album art or proprietary fonts.",
+    "fontStrategy": [
+      {
+        "reference": "1984 Outrun Chrome Display",
+        "implementation": "\"Oxanium\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers squared-off 1980s synthesizer silkscreen display geometry distinct from rounded mallsoft fonts while pairing cleanly with Simplified Chinese sans-serif."
+      },
+      {
+        "reference": "Crisp Studio Workstation UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Ensures clean geometric readability across dense patch banks, modulation sliders, and sunset-paper light cards in both Chinese and English."
+      },
+      {
+        "reference": "DSP Telemetry & SynthWave CSS Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks Hz frequencies, millisecond DSP latencies, hex tokens, and GLSL/CSS shader buffers into strict tabular columns."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/robb0wen/synthwave-vscode",
+    "docsUrl": "https://github.com/robb0wen/synthwave-vscode#readme",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "palette-inspired",
+    "note": {
+      "zh": "基于 MIT 开源项目 robb0wen/synthwave-vscode 的暮色靛紫（#262335 / #1B1728）与洋红/激光青/镀铬金色板净室构建，并补齐复古落日纸浅色模式及明暗双极全量 WCAG 2.1 AA（>= 4.5:1）校准。",
+      "en": "Clean-room web design system inspired by MIT-licensed robb0wen/synthwave-vscode (#262335 twilight indigo with magenta, laser cyan, and chrome gold), extended with a crisp retro sunset-paper light mode calibrated >= 4.5:1 WCAG 2.1 AA throughout."
+    }
+  },
+  "references": [
+    {
+      "label": "robb0wen/synthwave-vscode (GitHub)",
+      "url": "https://github.com/robb0wen/synthwave-vscode",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Canonical SynthWave '84 VS Code color theme and neon-glow CSS inspiration."
+    },
+    {
+      "label": "SynthWave '84 README & Neon Dreams Guide",
+      "url": "https://github.com/robb0wen/synthwave-vscode#readme",
+      "kind": "official-docs",
+      "spdx": "MIT",
+      "note": "Official documentation describing the twilight indigo palette and optional neon bloom discipline."
+    },
+    {
+      "label": "Oxanium Typeface Specimen (Google Fonts)",
+      "url": "https://fonts.google.com/specimen/Oxanium",
+      "kind": "official-docs",
+      "note": "Open-source geometric squared display typeface anchoring 1984 synth console titles."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "outrun-synth-workstation-home",
+      "title": {
+        "zh": "落日八四合成工作站主页",
+        "en": "Solstice '84 Synth Home"
+      },
+      "summary": {
+        "zh": "透视地平线落日网格舞台、四通道霓虹主色调切换、六声部合成器首屏配置窗、机架模块卡与一键预设安装条。",
+        "en": "Perspective horizon sun-grid hero, live 4-channel neon picker, 6-voice synth config monitor, studio rack cards, and copyable preset strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "patch-bank-and-dsp-matrix",
+      "title": {
+        "zh": "音色库与 DSP 遥测矩阵",
+        "en": "Patch Bank & DSP Matrix"
+      },
+      "summary": {
+        "zh": "可检索筛选的合成器音色与主题变量工作台（含空态复位、等宽 DSP 耗时排序表、实时滤波调制器与代码检视窗）。",
+        "en": "Searchable synth patch & theme token matrix with empty-state reset, tabular DSP latency sorting, live filter controls, and code inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "outrun-shader-and-patch-lab",
+      "title": {
+        "zh": "地平线着色器与语法试音室",
+        "en": "Horizon Shader & Synth Lab"
+      },
+      "summary": {
+        "zh": "在 synthwave84.css、horizonGrid.glsl 与 polyVoice.ts 间切换检视，支持实时调节地平线巡航速度、微辉光开关与模拟渲染诊断。",
+        "en": "Inspect synthwave84.css, horizonGrid.glsl, and polyVoice.ts buffers with live horizon speed, restrained neon halo toggle, and runnable render diagnostics."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "studio-deck-auth-and-calibration",
+      "title": {
+        "zh": "机架许可证与霓虹校准",
+        "en": "Studio Deck Auth & Calibration"
+      },
+      "summary": {
+        "zh": "落日八四工作站 SOL84-* 密钥登录校验（含示例一键填入与行内告警）、网格动画/落日纸自动切换设定及实时配置导出。",
+        "en": "Validated SOL84-* workstation license activation with demo autofill, horizon/halo/sunset-paper toggles, and live solstice84.config.json export."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "合成波 '84 原语实验室",
+        "en": "SynthWave '84 Primitives Lab"
+      },
+      "summary": {
+        "zh": "暮色靛紫与复古落日纸双极色板账本、透视地平线落日舞台、四通道霓虹切换器、七态机架控件、1.7px 图标与巡航动效。",
+        "en": "Twilight indigo & sunset-paper swatch ledger, perspective horizon grid stage, 4-channel neon picker, 7-state rack controls, 1.7px icons, and glide motion."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

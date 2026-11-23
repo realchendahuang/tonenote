@@ -1,0 +1,335 @@
+/* ==========================================================================
+ * SynthWave '84 Outrun — Solstice '84 Workstation (TN-BRAND-147) — Design Tokens
+ * 1984 Twilight-Indigo Neon Chrome + Crisp Retro Sunset-Paper Light System:
+ *   1) Retro Sunset-Paper Light (:root — #FCF5EE / #F6ECE2 Warm Apricot Ivory)
+ *   2) SynthWave '84 Twilight Dark (.dark — #262335 / #1B1728 / #34294F Default)
+ *   3) Live 4-Channel Neon Modifiers (.syn-accent-magenta / -cyan / -gold / -mint)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --syn-* / .syn-* / syn-*.
+ * All foreground/background, button, and soft-badge pairs verified >= 4.5:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Retro Sunset-Paper Surface Ladder (Light Mode) */
+  --syn-bg: #fcf5ee;
+  --syn-bg-deep: #f3e6da;
+  --syn-bg-card: #ffffff;
+  --syn-bg-surface: #f6ece2;
+  --syn-bg-active: #ede0d4;
+
+  /* Deep Twilight-Indigo Ink Hierarchy (>= 6.24:1 even on #ede0d4) */
+  --syn-ink: #241938;
+  --syn-ink-sub: #3e2f59;
+  --syn-ink-muted: #584875;
+
+  /* Crisp Sunset-Paper Studio Hairlines */
+  --syn-border: #decbbf;
+  --syn-border-strong: #bca2b5;
+  --syn-border-faint: #ebdcd0;
+
+  /* Calibrated Sunset-Paper Accents (>= 4.85:1 including soft badges on #ede0d4) */
+  --syn-magenta: #d42b9a;
+  --syn-magenta-text: #a81977;
+  --syn-magenta-fill: #a81977;
+  --syn-on-magenta: #ffffff;
+  --syn-magenta-soft: rgba(168, 25, 119, 0.1);
+
+  --syn-cyan: #0891b2;
+  --syn-cyan-text: #095f73;
+  --syn-cyan-fill: #095f73;
+  --syn-on-cyan: #ffffff;
+  --syn-cyan-soft: rgba(9, 95, 115, 0.1);
+
+  --syn-gold: #b45309;
+  --syn-gold-text: #854a06;
+  --syn-gold-fill: #854a06;
+  --syn-on-gold: #ffffff;
+  --syn-gold-soft: rgba(133, 74, 6, 0.1);
+
+  --syn-mint: #0f8a5f;
+  --syn-mint-text: #0e694a;
+  --syn-mint-fill: #0e694a;
+  --syn-on-mint: #ffffff;
+  --syn-mint-soft: rgba(14, 105, 74, 0.1);
+
+  --syn-coral: #d92b3a;
+  --syn-coral-text: #b01c2a;
+  --syn-coral-fill: #b01c2a;
+  --syn-on-coral: #ffffff;
+  --syn-coral-soft: rgba(176, 28, 42, 0.1);
+
+  --syn-violet: #7c3aed;
+  --syn-violet-text: #622bc4;
+  --syn-violet-fill: #622bc4;
+  --syn-on-violet: #ffffff;
+  --syn-violet-soft: rgba(98, 43, 196, 0.1);
+
+  /* Live 4-Channel Neon Accent Aliases (Default = Sunset Magenta) */
+  --syn-accent: var(--syn-magenta);
+  --syn-accent-text: var(--syn-magenta-text);
+  --syn-accent-fill: var(--syn-magenta-fill);
+  --syn-on-accent: var(--syn-on-magenta);
+  --syn-accent-soft: var(--syn-magenta-soft);
+
+  /* Horizon Grid & Sunset Disc Decorative Tokens (Non-text chrome art) */
+  --syn-grid-line: rgba(168, 25, 119, 0.24);
+  --syn-grid-horizon: rgba(9, 95, 115, 0.34);
+  --syn-sun-top: #f59e0b;
+  --syn-sun-mid: #e11d74;
+  --syn-sun-bot: #7c3aed;
+  --syn-glow-ring: 0 0 0 1px rgba(168, 25, 119, 0.22);
+
+  /* 2. 1984 Synth Console Typography Stack (with CJK Fallbacks) */
+  --syn-font-display: "Oxanium", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --syn-font-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --syn-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Studio Rack Geometry & Hardware Stroke */
+  --syn-radius-card: 6px;
+  --syn-radius-ctrl: 4px;
+  --syn-radius-pill: 999px;
+  --syn-icon-stroke: 1.7;
+
+  /* 4. Outrun Horizon Motion Tokens */
+  --syn-dur-detent: 110ms;
+  --syn-dur-channel: 200ms;
+  --syn-dur-slide: 300ms;
+  --syn-dur-cruise: 6.4s;
+  --syn-ease-synth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* SynthWave '84 Twilight-Indigo Surface Ladder (Default Mode) */
+  --syn-bg: #262335;
+  --syn-bg-deep: #1b1728;
+  --syn-bg-card: #241b2f;
+  --syn-bg-surface: #34294f;
+  --syn-bg-active: #3e315d;
+
+  /* Crisp Starlight Ink Hierarchy (>= 5.36:1 even on #3e315d) */
+  --syn-ink: #f7f2ff;
+  --syn-ink-sub: #d7ccef;
+  --syn-ink-muted: #b7a9d6;
+
+  /* Twilight Chrome Hairline Borders */
+  --syn-border: #40345f;
+  --syn-border-strong: #5c4c85;
+  --syn-border-faint: #31274a;
+
+  /* SynthWave '84 Neon Spectrum (All AA >= 4.85:1 across all tiers & soft badges) */
+  --syn-magenta: #ff7edb;
+  --syn-magenta-text: #ff99e5;
+  --syn-magenta-fill: #ff7edb;
+  --syn-on-magenta: #1b1728;
+  --syn-magenta-soft: rgba(255, 126, 219, 0.13);
+
+  --syn-cyan: #36f9f6;
+  --syn-cyan-text: #36f9f6;
+  --syn-cyan-fill: #36f9f6;
+  --syn-on-cyan: #1b1728;
+  --syn-cyan-soft: rgba(54, 249, 246, 0.13);
+
+  --syn-gold: #fede5d;
+  --syn-gold-text: #fede5d;
+  --syn-gold-fill: #fede5d;
+  --syn-on-gold: #1b1728;
+  --syn-gold-soft: rgba(254, 222, 93, 0.14);
+
+  --syn-mint: #72f1b8;
+  --syn-mint-text: #72f1b8;
+  --syn-mint-fill: #72f1b8;
+  --syn-on-mint: #1b1728;
+  --syn-mint-soft: rgba(114, 241, 184, 0.13);
+
+  --syn-coral: #fe4450;
+  --syn-coral-text: #ff8a92;
+  --syn-coral-fill: #ff727c;
+  --syn-on-coral: #1b1728;
+  --syn-coral-soft: rgba(254, 68, 80, 0.14);
+
+  --syn-violet: #c792ea;
+  --syn-violet-text: #d4a8f2;
+  --syn-violet-fill: #c792ea;
+  --syn-on-violet: #1b1728;
+  --syn-violet-soft: rgba(199, 146, 234, 0.14);
+
+  /* Live 4-Channel Neon Accent Aliases (Default = Sunset Magenta) */
+  --syn-accent: var(--syn-magenta);
+  --syn-accent-text: var(--syn-magenta-text);
+  --syn-accent-fill: var(--syn-magenta-fill);
+  --syn-on-accent: var(--syn-on-magenta);
+  --syn-accent-soft: var(--syn-magenta-soft);
+
+  /* Horizon Grid & Sunset Disc Decorative Tokens */
+  --syn-grid-line: rgba(255, 126, 219, 0.34);
+  --syn-grid-horizon: rgba(54, 249, 246, 0.56);
+  --syn-sun-top: #fede5d;
+  --syn-sun-mid: #ff7edb;
+  --syn-sun-bot: #fe4450;
+  --syn-glow-ring: 0 0 18px -6px rgba(255, 126, 219, 0.48);
+}
+
+/* ==========================================================================
+ * 5. Live 4-Channel Neon Modifiers
+ * ========================================================================== */
+.syn-accent-magenta {
+  --syn-accent: var(--syn-magenta);
+  --syn-accent-text: var(--syn-magenta-text);
+  --syn-accent-fill: var(--syn-magenta-fill);
+  --syn-on-accent: var(--syn-on-magenta);
+  --syn-accent-soft: var(--syn-magenta-soft);
+}
+
+.syn-accent-cyan {
+  --syn-accent: var(--syn-cyan);
+  --syn-accent-text: var(--syn-cyan-text);
+  --syn-accent-fill: var(--syn-cyan-fill);
+  --syn-on-accent: var(--syn-on-cyan);
+  --syn-accent-soft: var(--syn-cyan-soft);
+}
+
+.syn-accent-gold {
+  --syn-accent: var(--syn-gold);
+  --syn-accent-text: var(--syn-gold-text);
+  --syn-accent-fill: var(--syn-gold-fill);
+  --syn-on-accent: var(--syn-on-gold);
+  --syn-accent-soft: var(--syn-gold-soft);
+}
+
+.syn-accent-mint {
+  --syn-accent: var(--syn-mint);
+  --syn-accent-text: var(--syn-mint-text);
+  --syn-accent-fill: var(--syn-mint-fill);
+  --syn-on-accent: var(--syn-on-mint);
+  --syn-accent-soft: var(--syn-mint-soft);
+}
+
+/* ==========================================================================
+ * 6. Root Canvas, Studio Rack Panels & Horizon Perspective Grid Utilities
+ * ========================================================================== */
+.syn-root {
+  background-color: var(--syn-bg);
+  color: var(--syn-ink);
+  font-family: var(--syn-font-ui);
+  background-image:
+    radial-gradient(ellipse 68% 34% at 18% 0%, var(--syn-accent-soft), transparent 64%),
+    radial-gradient(ellipse 56% 32% at 86% 6%, var(--syn-cyan-soft), transparent 62%);
+  transition:
+    background-color var(--syn-dur-channel) var(--syn-ease-synth),
+    color var(--syn-dur-channel) var(--syn-ease-synth);
+}
+
+.syn-display {
+  font-family: var(--syn-font-display);
+  letter-spacing: -0.015em;
+}
+
+.syn-mono {
+  font-family: var(--syn-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.syn-card {
+  background-color: var(--syn-bg-card);
+  border: 1px solid var(--syn-border);
+  border-radius: var(--syn-radius-card);
+}
+
+.syn-deck {
+  background-color: var(--syn-bg-surface);
+  border: 1px solid var(--syn-border);
+  border-radius: var(--syn-radius-card);
+}
+
+.syn-transition {
+  transition:
+    color var(--syn-dur-detent) var(--syn-ease-synth),
+    background-color var(--syn-dur-channel) var(--syn-ease-synth),
+    border-color var(--syn-dur-channel) var(--syn-ease-synth),
+    box-shadow var(--syn-dur-channel) var(--syn-ease-synth),
+    transform var(--syn-dur-detent) var(--syn-ease-synth),
+    opacity var(--syn-dur-channel) var(--syn-ease-synth);
+}
+
+.syn-horizon-plane {
+  background-image:
+    linear-gradient(to right, var(--syn-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--syn-grid-line) 1px, transparent 1px);
+  background-size: 28px 20px;
+  transform: perspective(260px) rotateX(62deg);
+  transform-origin: 50% 0%;
+}
+
+/* ==========================================================================
+ * 7. Prefixed Outrun Horizon & Transport Keyframes
+ * ========================================================================== */
+@keyframes syn-horizon-cruise {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 40px;
+  }
+}
+
+.syn-horizon-cruise {
+  animation: syn-horizon-cruise var(--syn-dur-cruise) linear infinite;
+}
+
+@keyframes syn-led-pulse {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.28;
+  }
+}
+
+.syn-led-pulse {
+  animation: syn-led-pulse 1.15s steps(1, end) infinite;
+}
+
+@keyframes syn-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.syn-orbit-spin {
+  animation: syn-orbit-spin 0.9s linear infinite;
+}
+
+@keyframes syn-rack-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.syn-rack-slide {
+  animation: syn-rack-slide var(--syn-dur-slide) var(--syn-ease-synth) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syn-root,
+  .syn-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .syn-horizon-cruise,
+  .syn-led-pulse,
+  .syn-orbit-spin,
+  .syn-rack-slide {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

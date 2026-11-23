@@ -1,0 +1,292 @@
+/* ==========================================================================
+ * Monokai Classic — TextCraft Studio (TN-BRAND-148) — Design Tokens
+ * Wimer Hazenberg's 2006 Warm Charcoal Syntax Palette + Crisp Monokai Light:
+ *   1) Monokai Light Paper (:root — #FAFAFA / #F0F0EC Drafting Paper Light)
+ *   2) Monokai Classic Dark (.dark — #272822 / #1E1F1C / #3E3D32 Default Mode)
+ *   3) Live 4-Hue Spectrum Modifiers (.mnk-accent-lime / -magenta / -cyan / -amber)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --mnk-* / .mnk-* / mnk-*.
+ * All foreground/background, button, and soft-badge pairs verified >= 4.5:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Monokai Light Paper Surface Ladder (Light Mode) */
+  --mnk-bg: #fafafa;
+  --mnk-bg-deep: #f0f0ec;
+  --mnk-bg-card: #ffffff;
+  --mnk-bg-surface: #f3f3ef;
+  --mnk-bg-active: #e7e7e0;
+
+  /* Deep Charcoal Ink Hierarchy (>= 5.55:1 even on #e7e7e0) */
+  --mnk-ink: #272822;
+  --mnk-ink-sub: #414239;
+  --mnk-ink-muted: #5a5b50;
+
+  /* Precision Drafting Paper Hairlines */
+  --mnk-border: #d8d8cf;
+  --mnk-border-strong: #b6b6aa;
+  --mnk-border-faint: #e8e8e0;
+
+  /* Deepened Monokai Light Syntax Accents (>= 4.55:1 including soft badges on #e7e7e0) */
+  --mnk-lime: #659112;
+  --mnk-lime-text: #436606;
+  --mnk-lime-fill: #436606;
+  --mnk-on-lime: #ffffff;
+  --mnk-lime-soft: rgba(67, 102, 6, 0.1);
+
+  --mnk-magenta: #d9165c;
+  --mnk-magenta-text: #b0124b;
+  --mnk-magenta-fill: #b0124b;
+  --mnk-on-magenta: #ffffff;
+  --mnk-magenta-soft: rgba(176, 18, 75, 0.1);
+
+  --mnk-cyan: #0e859c;
+  --mnk-cyan-text: #0b677a;
+  --mnk-cyan-fill: #0b677a;
+  --mnk-on-cyan: #ffffff;
+  --mnk-cyan-soft: rgba(11, 103, 122, 0.1);
+
+  --mnk-amber: #b85c00;
+  --mnk-amber-text: #8c4500;
+  --mnk-amber-fill: #8c4500;
+  --mnk-on-amber: #ffffff;
+  --mnk-amber-soft: rgba(140, 69, 0, 0.1);
+
+  --mnk-violet: #6e42c1;
+  --mnk-violet-text: #5b32a8;
+  --mnk-violet-fill: #5b32a8;
+  --mnk-on-violet: #ffffff;
+  --mnk-violet-soft: rgba(91, 50, 168, 0.1);
+
+  --mnk-straw: #8a6d0b;
+  --mnk-straw-text: #6e5504;
+  --mnk-straw-fill: #6e5504;
+  --mnk-on-straw: #ffffff;
+  --mnk-straw-soft: rgba(110, 85, 4, 0.1);
+
+  /* Live 4-Hue Monokai Accent Aliases (Default = Vivid Lime) */
+  --mnk-accent: var(--mnk-lime);
+  --mnk-accent-text: var(--mnk-lime-text);
+  --mnk-accent-fill: var(--mnk-lime-fill);
+  --mnk-on-accent: var(--mnk-on-lime);
+  --mnk-accent-soft: var(--mnk-lime-soft);
+
+  /* 2. Native Code Editor Typography Stack (with CJK Fallbacks) */
+  --mnk-font-display:
+    "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --mnk-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --mnk-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Sharp Native Editor Geometry & Stroke */
+  --mnk-radius-card: 6px;
+  --mnk-radius-ctrl: 4px;
+  --mnk-radius-pill: 999px;
+  --mnk-icon-stroke: 1.65;
+
+  /* 4. Zero-Latency Native Editor Motion Tokens */
+  --mnk-dur-snap: 90ms;
+  --mnk-dur-spectrum: 170ms;
+  --mnk-dur-toast: 260ms;
+  --mnk-ease-native: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Monokai Classic Warm Olive-Charcoal Surface Ladder (Default Mode) */
+  --mnk-bg: #272822;
+  --mnk-bg-deep: #1e1f1c;
+  --mnk-bg-card: #2d2e27;
+  --mnk-bg-surface: #36372f;
+  --mnk-bg-active: #3e3d32;
+
+  /* Alabaster Ink Hierarchy (>= 5.12:1 even on #3e3d32) */
+  --mnk-ink: #f8f8f2;
+  --mnk-ink-sub: #d8d8cc;
+  --mnk-ink-muted: #b4b2a1;
+
+  /* Olive-Slate Hairline Borders */
+  --mnk-border: #434237;
+  --mnk-border-strong: #5c5b4d;
+  --mnk-border-faint: #33342c;
+
+  /* Iconic Monokai Syntax Spectrum (All AA >= 4.62:1 across every tier & soft badge) */
+  --mnk-lime: #a6e22e;
+  --mnk-lime-text: #a6e22e;
+  --mnk-lime-fill: #a6e22e;
+  --mnk-on-lime: #1e1f1c;
+  --mnk-lime-soft: rgba(166, 226, 46, 0.12);
+
+  --mnk-magenta: #f92672;
+  --mnk-magenta-text: #ff8ab3;
+  --mnk-magenta-fill: #c91456;
+  --mnk-on-magenta: #ffffff;
+  --mnk-magenta-soft: rgba(249, 38, 114, 0.13);
+
+  --mnk-cyan: #66d9ef;
+  --mnk-cyan-text: #66d9ef;
+  --mnk-cyan-fill: #66d9ef;
+  --mnk-on-cyan: #1e1f1c;
+  --mnk-cyan-soft: rgba(102, 217, 239, 0.12);
+
+  --mnk-amber: #fd971f;
+  --mnk-amber-text: #ffad47;
+  --mnk-amber-fill: #fd971f;
+  --mnk-on-amber: #1e1f1c;
+  --mnk-amber-soft: rgba(253, 151, 31, 0.12);
+
+  --mnk-violet: #ae81ff;
+  --mnk-violet-text: #ccb0ff;
+  --mnk-violet-fill: #ae81ff;
+  --mnk-on-violet: #1e1f1c;
+  --mnk-violet-soft: rgba(174, 129, 255, 0.13);
+
+  --mnk-straw: #e6db74;
+  --mnk-straw-text: #e6db74;
+  --mnk-straw-fill: #e6db74;
+  --mnk-on-straw: #1e1f1c;
+  --mnk-straw-soft: rgba(230, 219, 116, 0.12);
+
+  /* Live 4-Hue Monokai Accent Aliases (Default = Vivid Lime) */
+  --mnk-accent: var(--mnk-lime);
+  --mnk-accent-text: var(--mnk-lime-text);
+  --mnk-accent-fill: var(--mnk-lime-fill);
+  --mnk-on-accent: var(--mnk-on-lime);
+  --mnk-accent-soft: var(--mnk-lime-soft);
+}
+
+/* ==========================================================================
+ * 5. Live 4-Hue Monokai Spectrum Modifiers
+ * ========================================================================== */
+.mnk-accent-lime {
+  --mnk-accent: var(--mnk-lime);
+  --mnk-accent-text: var(--mnk-lime-text);
+  --mnk-accent-fill: var(--mnk-lime-fill);
+  --mnk-on-accent: var(--mnk-on-lime);
+  --mnk-accent-soft: var(--mnk-lime-soft);
+}
+
+.mnk-accent-magenta {
+  --mnk-accent: var(--mnk-magenta);
+  --mnk-accent-text: var(--mnk-magenta-text);
+  --mnk-accent-fill: var(--mnk-magenta-fill);
+  --mnk-on-accent: var(--mnk-on-magenta);
+  --mnk-accent-soft: var(--mnk-magenta-soft);
+}
+
+.mnk-accent-cyan {
+  --mnk-accent: var(--mnk-cyan);
+  --mnk-accent-text: var(--mnk-cyan-text);
+  --mnk-accent-fill: var(--mnk-cyan-fill);
+  --mnk-on-accent: var(--mnk-on-cyan);
+  --mnk-accent-soft: var(--mnk-cyan-soft);
+}
+
+.mnk-accent-amber {
+  --mnk-accent: var(--mnk-amber);
+  --mnk-accent-text: var(--mnk-amber-text);
+  --mnk-accent-fill: var(--mnk-amber-fill);
+  --mnk-on-accent: var(--mnk-on-amber);
+  --mnk-accent-soft: var(--mnk-amber-soft);
+}
+
+/* ==========================================================================
+ * 6. Root Canvas, Native Editor Panes & Typography Utilities
+ * ========================================================================== */
+.mnk-root {
+  background-color: var(--mnk-bg);
+  color: var(--mnk-ink);
+  font-family: var(--mnk-font-ui);
+  transition:
+    background-color var(--mnk-dur-spectrum) var(--mnk-ease-native),
+    color var(--mnk-dur-spectrum) var(--mnk-ease-native);
+}
+
+.mnk-display {
+  font-family: var(--mnk-font-display);
+  letter-spacing: -0.02em;
+}
+
+.mnk-mono {
+  font-family: var(--mnk-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mnk-card {
+  background-color: var(--mnk-bg-card);
+  border: 1px solid var(--mnk-border);
+  border-radius: var(--mnk-radius-card);
+}
+
+.mnk-tray {
+  background-color: var(--mnk-bg-surface);
+  border: 1px solid var(--mnk-border);
+  border-radius: var(--mnk-radius-card);
+}
+
+.mnk-transition {
+  transition:
+    color var(--mnk-dur-snap) var(--mnk-ease-native),
+    background-color var(--mnk-dur-spectrum) var(--mnk-ease-native),
+    border-color var(--mnk-dur-spectrum) var(--mnk-ease-native),
+    transform var(--mnk-dur-snap) var(--mnk-ease-native),
+    opacity var(--mnk-dur-spectrum) var(--mnk-ease-native);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Native Caret & Benchmark Keyframes
+ * ========================================================================== */
+@keyframes mnk-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.mnk-caret-blink {
+  animation: mnk-caret-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes mnk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mnk-spin {
+  animation: mnk-spin 0.85s linear infinite;
+}
+
+@keyframes mnk-status-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mnk-status-reveal {
+  animation: mnk-status-reveal var(--mnk-dur-toast) var(--mnk-ease-native) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnk-root,
+  .mnk-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .mnk-caret-blink,
+  .mnk-spin,
+  .mnk-status-reveal {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
