@@ -1,0 +1,303 @@
+/* ==========================================================================
+ * Revolut Neo (TN-BRAND-093) — Obsidian Neobank Design Tokens
+ * Clean-room study of sleek neobank visual architecture:
+ * - Dark (.dark, default): #000000 canvas, #16181c card, #22252b elevated well,
+ *   inverted #ffffff full-pill primary CTA with #000000 ink
+ * - Light (:root): #f7f7f7 frost canvas, #ffffff card, #eceef2 subtle well,
+ *   inverted #191c1f full-pill primary CTA with #ffffff ink
+ * - Electric Cobalt (#0075eb) strictly for interactive links, focus & live states
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Surfaces & Frost Light Hierarchy */
+  --rvl-bg: #f7f7f7;
+  --rvl-bg-canvas: #f7f7f7;
+  --rvl-bg-card: #ffffff;
+  --rvl-bg-elevated: #ffffff;
+  --rvl-bg-subtle: #eceef2;
+  --rvl-bg-hover: #e1e4eb;
+
+  /* 2. Inverted Full-Pill Primary CTA Polarity */
+  --rvl-cta-bg: #191c1f;
+  --rvl-cta-bg-hover: #000000;
+  --rvl-cta-ink: #ffffff;
+  --rvl-secondary-bg: #e7eaef;
+  --rvl-secondary-ink: #191c1f;
+
+  /* 3. Electric Cobalt Interactive Accent */
+  --rvl-cobalt: #0075eb;
+  --rvl-cobalt-hover: #005ec0;
+  --rvl-cobalt-soft: rgba(0, 117, 235, 0.11);
+  --rvl-cobalt-ink: #0066cc;
+
+  /* 4. Virtual Card Hardware Finishes (Physical Surfaces in Both Modes) */
+  --rvl-metal-bg: linear-gradient(135deg, #1b1e24 0%, #343a46 44%, #101216 100%);
+  --rvl-chroma-bg: linear-gradient(135deg, #0075eb 0%, #5b5bf7 48%, #00c9b7 100%);
+  --rvl-disposable-bg: linear-gradient(135deg, #ff3d7f 0%, #ff7a45 55%, #ffb830 100%);
+  --rvl-card-ink: #ffffff;
+  --rvl-card-muted: rgba(255, 255, 255, 0.72);
+  --rvl-card-border: rgba(255, 255, 255, 0.18);
+
+  /* 5. Content Ink Hierarchy */
+  --rvl-ink: #191c1f;
+  --rvl-ink-secondary: #515861;
+  --rvl-ink-muted: #757d87;
+
+  /* 6. Borders & Structural Hairlines */
+  --rvl-border: rgba(25, 28, 31, 0.09);
+  --rvl-border-strong: rgba(25, 28, 31, 0.18);
+  --rvl-border-focus: #0075eb;
+  --rvl-border-danger: rgba(220, 38, 38, 0.42);
+
+  /* 7. Semantic Telemetry Palette */
+  --rvl-positive: #00a86b;
+  --rvl-positive-soft: rgba(0, 168, 107, 0.12);
+  --rvl-positive-ink: #007a4d;
+
+  --rvl-warning: #d97706;
+  --rvl-warning-soft: rgba(217, 119, 6, 0.12);
+  --rvl-warning-ink: #92400e;
+
+  --rvl-negative: #dc2626;
+  --rvl-negative-soft: rgba(220, 38, 38, 0.11);
+  --rvl-negative-ink: #b91c1c;
+
+  /* 8. Typography Stacks (Condensed Balance Display + Modern CJK Sans) */
+  --rvl-font-display:
+    "Barlow Condensed", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --rvl-font-sans:
+    "Inter", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --rvl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 9. Geometry Radii & Clean Elevation */
+  --rvl-radius-sm: 12px;
+  --rvl-radius-md: 18px;
+  --rvl-radius-lg: 24px;
+  --rvl-radius-card: 20px;
+  --rvl-radius-pill: 9999px;
+
+  --rvl-shadow-card: 0 2px 10px rgba(25, 28, 31, 0.04), 0 1px 2px rgba(25, 28, 31, 0.05);
+  --rvl-shadow-elevated: 0 18px 40px -12px rgba(25, 28, 31, 0.14), 0 2px 8px rgba(25, 28, 31, 0.06);
+  --rvl-shadow-focus: 0 0 0 3px rgba(0, 117, 235, 0.34);
+  --rvl-shadow-danger: 0 0 0 3px rgba(220, 38, 38, 0.22);
+
+  /* 10. Motion Curves */
+  --rvl-dur-press: 130ms;
+  --rvl-dur-card: 260ms;
+  --rvl-dur-sheet: 320ms;
+  --rvl-ease-neo: cubic-bezier(0.22, 1, 0.36, 1);
+  --rvl-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Obsidian Three-Step Neobank Hierarchy */
+  --rvl-bg: #000000;
+  --rvl-bg-canvas: #000000;
+  --rvl-bg-card: #16181c;
+  --rvl-bg-elevated: #22252b;
+  --rvl-bg-subtle: #22252b;
+  --rvl-bg-hover: #2d3139;
+
+  /* Inverted Pure White Pill CTA on Obsidian */
+  --rvl-cta-bg: #ffffff;
+  --rvl-cta-bg-hover: #e6e8ec;
+  --rvl-cta-ink: #000000;
+  --rvl-secondary-bg: #22252b;
+  --rvl-secondary-ink: #ffffff;
+
+  /* Electric Cobalt Luminous Link Accent */
+  --rvl-cobalt: #0075eb;
+  --rvl-cobalt-hover: #298ef5;
+  --rvl-cobalt-soft: rgba(0, 117, 235, 0.22);
+  --rvl-cobalt-ink: #5cb0ff;
+
+  --rvl-metal-bg: linear-gradient(135deg, #21252d 0%, #3d4352 44%, #121418 100%);
+  --rvl-chroma-bg: linear-gradient(135deg, #0075eb 0%, #6862ff 48%, #00d9c0 100%);
+  --rvl-disposable-bg: linear-gradient(135deg, #ff3d7f 0%, #ff7a45 55%, #ffc233 100%);
+  --rvl-card-ink: #ffffff;
+  --rvl-card-muted: rgba(255, 255, 255, 0.76);
+  --rvl-card-border: rgba(255, 255, 255, 0.2);
+
+  /* High-Contrast Dark Ink Hierarchy */
+  --rvl-ink: #ffffff;
+  --rvl-ink-secondary: #a4acb8;
+  --rvl-ink-muted: #78808d;
+
+  --rvl-border: rgba(255, 255, 255, 0.1);
+  --rvl-border-strong: rgba(255, 255, 255, 0.2);
+  --rvl-border-focus: #3b9eff;
+  --rvl-border-danger: rgba(255, 107, 107, 0.48);
+
+  --rvl-positive: #2ee59d;
+  --rvl-positive-soft: rgba(46, 229, 157, 0.15);
+  --rvl-positive-ink: #52f0b2;
+
+  --rvl-warning: #fbbf24;
+  --rvl-warning-soft: rgba(251, 191, 36, 0.16);
+  --rvl-warning-ink: #fcd34d;
+
+  --rvl-negative: #ff6b6b;
+  --rvl-negative-soft: rgba(255, 107, 107, 0.16);
+  --rvl-negative-ink: #ff8e8e;
+
+  --rvl-shadow-card: 0 2px 14px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --rvl-shadow-elevated: 0 22px 46px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --rvl-shadow-focus: 0 0 0 3px rgba(59, 158, 255, 0.42);
+  --rvl-shadow-danger: 0 0 0 3px rgba(255, 107, 107, 0.3);
+}
+
+/* ==========================================================================
+ * 11. Revolut Neo Utilities, Specular Card Sheen & Keyframes
+ * ========================================================================== */
+.rvl-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.rvl-balance-display {
+  font-family: var(--rvl-font-display);
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+  font-variant-numeric: tabular-nums;
+}
+
+.rvl-pill-motion {
+  transition:
+    background-color var(--rvl-dur-press) var(--rvl-ease-snap),
+    color var(--rvl-dur-press) var(--rvl-ease-snap),
+    border-color var(--rvl-dur-press) var(--rvl-ease-snap),
+    transform var(--rvl-dur-press) var(--rvl-ease-neo),
+    box-shadow var(--rvl-dur-card) var(--rvl-ease-snap);
+}
+
+.rvl-pill-motion:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.rvl-pill-motion:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.rvl-input-ring {
+  transition:
+    border-color var(--rvl-dur-press) var(--rvl-ease-snap),
+    box-shadow var(--rvl-dur-card) var(--rvl-ease-snap),
+    background-color var(--rvl-dur-press) var(--rvl-ease-snap);
+}
+
+.rvl-input-ring:focus-within,
+.rvl-input-ring:focus-visible {
+  border-color: var(--rvl-border-focus);
+  box-shadow: var(--rvl-shadow-focus);
+}
+
+.rvl-input-error {
+  border-color: var(--rvl-negative) !important;
+  box-shadow: var(--rvl-shadow-danger);
+}
+
+@keyframes rvl-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.rvl-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: rvl-sheen 4.2s var(--rvl-ease-neo) infinite;
+  pointer-events: none;
+}
+
+@keyframes rvl-feed-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rvl-feed-in {
+  animation: rvl-feed-in var(--rvl-dur-sheet) var(--rvl-ease-neo) both;
+}
+
+@keyframes rvl-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.rvl-live-pulse {
+  animation: rvl-pulse 2s ease-in-out infinite;
+}
+
+@keyframes rvl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rvl-spinner {
+  animation: rvl-spin 0.72s linear infinite;
+}
+
+@keyframes rvl-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.rvl-skeleton {
+  background-color: var(--rvl-bg-subtle);
+  animation: rvl-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rvl-pill-motion,
+  .rvl-input-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .rvl-pill-motion:hover:not(:disabled),
+  .rvl-pill-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .rvl-card-sheen::after,
+  .rvl-feed-in,
+  .rvl-live-pulse,
+  .rvl-spinner,
+  .rvl-skeleton {
+    animation: none !important;
+  }
+}
