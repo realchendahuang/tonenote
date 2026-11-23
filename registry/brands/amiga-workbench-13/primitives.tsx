@@ -407,14 +407,17 @@ export function AmgAccentPicker({
             aria-checked={active}
             onClick={() => onChange(opt.id)}
             style={{
-              borderColor: active ? "var(--amg-border-strong)" : "var(--amg-border)",
-              backgroundColor: active ? "var(--amg-accent-soft)" : "var(--amg-bg-surface)",
-              color: active ? "var(--amg-accent-text)" : "var(--amg-ink-sub)",
+              borderColor: active ? "var(--amg-chrome-ink)" : "var(--amg-border)",
+              backgroundColor: active ? "var(--amg-accent-fill)" : "var(--amg-bg-surface)",
+              color: active ? "var(--amg-on-accent)" : "var(--amg-ink-sub)",
             }}
             className="amg-mono amg-transition inline-flex cursor-pointer items-center gap-2 border-2 px-2.5 py-1 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amg-accent)]"
           >
             <span
-              style={{ backgroundColor: opt.dotVar, borderColor: "var(--amg-border-strong)" }}
+              style={{
+                backgroundColor: opt.dotVar,
+                borderColor: active ? "var(--amg-chrome-ink)" : "var(--amg-border-strong)",
+              }}
               className="h-3 w-3 shrink-0 border"
               aria-hidden="true"
             />
