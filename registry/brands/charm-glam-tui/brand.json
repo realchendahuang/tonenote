@@ -1,0 +1,199 @@
+{
+  "id": "TN-BRAND-128",
+  "slug": "charm-glam-tui",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "现代丝绒终端",
+    "en": "Charm Glam TUI"
+  },
+  "tagline": {
+    "zh": "圆角 Unicode 盒框（╭──╮）、兰花紫红至薄荷青渐变进度条、左竖线列表光标（┃ ▸）与底部快捷键提示条。",
+    "en": "2020s Glamorous CLI aesthetic with rounded Unicode frames (╭──╮), vivid orchid-to-mint gradient progress bars, ┃ ▸ active cursors, and keycap help footers."
+  },
+  "shortTag": {
+    "zh": "丝绒终端",
+    "en": "Glam CLI TUI"
+  },
+  "tags": ["tui", "cli", "lipgloss", "bubbletea", "terminal", "gradient", "modern"],
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性圆角 Unicode 盒框（╭──╮ / │ / ╰──╯）与内嵌丝绒紫红标签头，彻底告别 1980 年代 DOS 蓝屏硬框与复古绿屏扫线",
+      "兰花洋红（#ff6bc4）→ 电子紫（#a06dff）→ 赛博薄荷（#35e5a8）真彩渐变进度条（--chm-grad-bar）搭配盲文旋转加载符（⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏）",
+      "交互式 Bubbletea 底部快捷键帮助栏（↑/↓ navigate • enter select • / filter • ? help • q quit）与左双线高亮列表光标（┃ ▸）",
+      "深度还原 Lipgloss AdaptiveColor 双极语义：深色默认呈现曜石梅紫终端（#111019），浅色切换为柔薰纸白终端（#faf8ff + 梅红 #a61b74），双极均超 4.5:1 AA"
+    ],
+    "en": [
+      "Signature rounded Unicode box-drawing borders (╭──╮ / │ / ╰──╯) with inline Lipgloss header badges — worlds apart from 1980s DOS blue-screen boxes",
+      "Vivid truecolor orchid-magenta (#ff6bc4) to violet (#a06dff) to cyber-mint (#35e5a8) gradient progress bars (--chm-grad-bar) paired with animated Braille spinners",
+      "Interactive Bubbletea keycap help footers (↑/↓ navigate • enter select • / filter • ? help • q quit) and active vertical-bar list indicators (┃ ▸)",
+      "Authentic Lipgloss AdaptiveColor dual polarity shifting between Obsidian-Plum truecolor dark (#111019) and Alabaster-Lilac light (#faf8ff + plum #a61b74) with full WCAG AA compliance"
+    ]
+  },
+  "swatches": [
+    { "label": "Obsidian Plum Canvas", "hex": "#111019" },
+    { "label": "Orchid Magenta Pop", "hex": "#ff6bc4" },
+    { "label": "Electric Violet Frame", "hex": "#a06dff" },
+    { "label": "Cyber Mint Progress", "hex": "#35e5a8" },
+    { "label": "Warm Peach Accent", "hex": "#ffb86c" },
+    { "label": "Adaptive Alabaster Light", "hex": "#faf8ff" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px playful modern CLI stroke paired with Unicode glyphs ╭ ╰ ┃ ▸ • ⠋)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "soft rounded-terminal geometry harmonized with ╭──╮ Unicode corner arcs and pill-shaped CLI status tags",
+    "sizeScale": "14px (xs help footer & inline badges · 1.85px) / 16px (sm list items & command tabs · 1.75px) / 18px (md pane headers · 1.75px) / 20px (lg empty-state beacons · 1.6px)",
+    "activeTreatment": "Vivid Orchid Magenta (--chm-orchid-text) paired with a 3px solid vertical cursor rail (┃) and subtle lavender-plum active row wash",
+    "spotIllustration": "Clean-room Lipgloss rounded-frame CLI monogram (╭V╮ VelvetCLI) and multi-stop ANSI gradient block progress bars",
+    "rationale": "Mixing literal Unicode terminal markers (▸, ┃, •, ⠋) with crisp 1.75px icons reproduces the unmistakable joy of modern Go truecolor TUI utilities."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "盲文微光帧进 · 渐变光带流转 · 键盘焦点干脆跳转",
+      "en": "Rhythmic Braille spinner ticks, smooth orchid-to-mint progress glide, and snappy keyboard cursor hops"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--chm-ease-tea)",
+    "springPhysics": "Snappy Bubbletea event-loop responsiveness — 100ms cursor highlight hop, 200ms panel reveal, and smooth 160ms progress spring ease without sluggishness",
+    "durationScale": "100ms cursor hop · 180ms tab & drawer transition · 240ms bar spring fill · 1600ms gradient shimmer",
+    "restraintRule": "Keep markdown prose, code fences, and fuzzy list rows rock-steady while scanning; limit continuous animation to active Braille spinners and running progress pipelines."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/charmbracelet/lipgloss",
+    "docsUrl": "https://github.com/charmbracelet/lipgloss#readme",
+    "spdx": "MIT",
+    "tokenSource": "manual-study",
+    "relationship": "aesthetic-reference",
+    "note": {
+      "zh": "净室研学 charmbracelet/lipgloss 与 charmbracelet/bubbletea 现代终端样式生态，以独立 MIT 令牌体系提炼圆角 Unicode 盒模型与 AdaptiveColor 双极色阶。",
+      "en": "Clean-room aesthetic study inspired by charmbracelet/lipgloss and charmbracelet/bubbletea, distilling rounded Unicode boxes, orchid-mint gradients, and AdaptiveColor duality."
+    }
+  },
+  "references": [
+    {
+      "label": "charmbracelet/lipgloss",
+      "url": "https://github.com/charmbracelet/lipgloss",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary reference for declarative terminal borders (RoundedBorder ╭─╮), padding/margin box layout, and AdaptiveColor light/dark palettes."
+    },
+    {
+      "label": "charmbracelet/bubbletea",
+      "url": "https://github.com/charmbracelet/bubbletea",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Elm-architecture TUI framework pioneering interactive fuzzy lists, Braille spinners, gradient progress bars, and keycap help footers."
+    },
+    {
+      "label": "charmbracelet/huh",
+      "url": "https://github.com/charmbracelet/huh",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Glamorous interactive CLI form & validation UX reference informing auth-and-settings scene ergonomics."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Modern 2020s Glamorous CLI ecosystem pioneered by charmbracelet/lipgloss (MIT), charmbracelet/bubbletea (MIT), and charmbracelet/huh (MIT)",
+    "referenceUrls": [
+      "https://github.com/charmbracelet/lipgloss",
+      "https://github.com/charmbracelet/bubbletea",
+      "https://github.com/charmbracelet/huh"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study celebrating modern 2020s truecolor terminal user interfaces with rounded Unicode frames, orchid-to-mint gradients, and keycap help bars. Uses the fictional clean-room CLI identity VelvetCLI Studio with zero Charmbracelet logos or copied code.",
+    "fontStrategy": [
+      {
+        "reference": "JetBrains Mono Truecolor Terminal Grid",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", monospace",
+        "rationale": "Renders rounded Unicode box glyphs (╭ ╮ ╰ ╯), Braille spinners, keycap footers, and CJK terminal strings with crisp alignment."
+      },
+      {
+        "reference": "Space Grotesk Glam CLI Sticker Banner",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Provides playful geometric display energy for top-level VelvetCLI hero headers while keeping terminal panes strictly monospace."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "charm-glam-cli-showcase",
+      "title": {
+        "zh": "丝绒终端交互主页",
+        "en": "VelvetCLI Glam Showcase"
+      },
+      "summary": {
+        "zh": "圆角 Unicode 终端主框（╭──╮）、可切换功能页签、兰花紫红至薄荷青渐变进度条、盲文旋转器与交互式底部快捷键帮助栏。",
+        "en": "Rounded Unicode Lipgloss viewport with interactive tabs, orchid-to-mint gradient progress bar, live Braille spinner, and keycap help footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "charm-bubbletea-list-view",
+      "title": {
+        "zh": "模糊检索列表与流水线",
+        "en": "Bubbletea Fuzzy List Runner"
+      },
+      "summary": {
+        "zh": "双栏现代 TUI 工作区：左侧 ┃ ▸ 高亮光标与 / 即时过滤列表、右侧圆角详情盒与可滚动构建矩阵表、渐变进度触发及空态恢复。",
+        "en": "Split-pane glam TUI with ┃ ▸ active-cursor fuzzy list, / instant filter bar, rounded detail pane, responsive build matrix table, and empty reset."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "charm-glamour-markdown-viewer",
+      "title": {
+        "zh": "终端 Markdown 与指令流",
+        "en": "Glamour Markdown & Prompt Stream"
+      },
+      "summary": {
+        "zh": "致敬现代 CLI Markdown 渲染与终端 AI 问答流：高亮代码块、圆角引用提示盒、模式切换以及实时交互式命令行追加回复。",
+        "en": "Modern terminal Markdown reader & interactive CLI prompt stream featuring tinted code fences, rounded callouts, and live prompt dispatch."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "charm-huh-form-and-theme",
+      "title": {
+        "zh": "交互式终端表单与主题",
+        "en": "Huh CLI Form & AdaptiveColor"
+      },
+      "summary": {
+        "zh": "Huh 风格多步骤终端认证表单（含 VELVET-* 令牌校验与告警）以及实时切换边框造型（╭╮ / ┏┓ / ┌┐）、渐变色带与帮助栏密度的设置台。",
+        "en": "Huh-inspired validated terminal auth form (VELVET-* token checks) paired with a live border style (╭╮/┏┓/┌┐) and gradient theme studio."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "charm-lipgloss-primitives-lab",
+      "title": {
+        "zh": "丝绒终端原语实验室",
+        "en": "Lipgloss Primitives Lab"
+      },
+      "summary": {
+        "zh": "圆角 Unicode 盒、AdaptiveColor 双极色卡、紫红至薄荷渐变进度条、盲文旋转器、底部快捷键提示条与七态输入实验室。",
+        "en": "Rounded Unicode frames, AdaptiveColor swatches, orchid-to-mint gradient bars, Braille spinners, keycap footers, and 7-state CLI inputs."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

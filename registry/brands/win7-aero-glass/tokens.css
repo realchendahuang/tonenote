@@ -1,0 +1,420 @@
+/* ==========================================================================
+ * Win7 Aero Glass — PrismGlass 7 (TN-BRAND-125) — Design Tokens
+ * Dual-Polarity Architectural Desktop Glass System:
+ *   1) Daylit Sky-Aurora Glass (:root — Default Light Mode)
+ *   2) Midnight Slate Glass (.dark — Dark Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --w7a-* / .w7a-* / w7a-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Desktop Aurora Backdrop & Crisp Client Surfaces */
+  --w7a-bg: #dbe9f6;
+  --w7a-bg-surface: #eef4fa;
+  --w7a-bg-client: #ffffff;
+  --w7a-bg-sunken: #f5f8fc;
+  --w7a-aurora-top: #1a66b3;
+  --w7a-aurora-mid: #3a92d8;
+  --w7a-aurora-low: #174c8c;
+
+  /* Translucent Diagonal-Glint Aero Glass Window Frame */
+  --w7a-glass-frame: rgba(164, 206, 240, 0.78);
+  --w7a-glass-frame-solid: #b7d7f2;
+  --w7a-glass-titlebar: linear-gradient(
+    180deg,
+    rgba(229, 243, 255, 0.92) 0%,
+    rgba(176, 214, 245, 0.84) 48%,
+    rgba(146, 194, 236, 0.88) 52%,
+    rgba(173, 212, 245, 0.86) 100%
+  );
+  --w7a-glass-glint: linear-gradient(
+    125deg,
+    transparent 12%,
+    rgba(255, 255, 255, 0.44) 24%,
+    rgba(255, 255, 255, 0.08) 32%,
+    transparent 44%,
+    rgba(255, 255, 255, 0.34) 58%,
+    transparent 68%
+  );
+  --w7a-glass-border: #3d6d99;
+  --w7a-glass-inner-rim: rgba(255, 255, 255, 0.82);
+  --w7a-glass-shadow:
+    0 14px 34px rgba(10, 38, 72, 0.24), 0 3px 10px rgba(10, 38, 72, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  --w7a-title-ink: #0c1d30;
+  --w7a-title-halo: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.95);
+
+  /* High-Contrast Ink Hierarchy (>= 5.7:1 AA+ on #ffffff & #eef4fa) */
+  --w7a-ink: #111c29;
+  --w7a-ink-secondary: #2c3e52;
+  --w7a-ink-muted: #495d72;
+
+  /* Caption Buttons & Signature Glowing Ruby Close Cluster */
+  --w7a-cap-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(218, 235, 250, 0.45) 48%,
+    rgba(168, 202, 232, 0.52) 52%,
+    rgba(202, 226, 247, 0.56) 100%
+  );
+  --w7a-cap-ink: #14283d;
+  --w7a-cap-border: rgba(34, 72, 110, 0.55);
+  --w7a-close-bg: linear-gradient(180deg, #ee8d83 0%, #d64538 46%, #b61e14 52%, #cb3a2e 100%);
+  --w7a-close-hover: linear-gradient(180deg, #ff9d93 0%, #e54335 46%, #bf170c 52%, #e04032 100%);
+  --w7a-close-ink: #ffffff;
+  --w7a-close-glow: 0 0 10px rgba(220, 42, 30, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  /* Explorer Metallic Command Bar & Smoked Glass Superbar */
+  --w7a-cmdbar-bg: linear-gradient(180deg, #fafcfe 0%, #e7f0fa 50%, #d8e6f5 52%, #e6f0fb 100%);
+  --w7a-superbar-bg: linear-gradient(
+    180deg,
+    rgba(24, 52, 82, 0.88) 0%,
+    rgba(14, 34, 58, 0.94) 50%,
+    rgba(10, 24, 44, 0.96) 100%
+  );
+  --w7a-superbar-border: rgba(182, 220, 252, 0.48);
+  --w7a-superbar-ink: #f3f9ff;
+  --w7a-orb-bg: radial-gradient(
+    circle at 50% 24%,
+    #8be0ff 0%,
+    #1f8ce6 44%,
+    #0a4f96 78%,
+    #062c59 100%
+  );
+
+  /* Split-Bevel Aero Push Buttons & Semantic Accent Tokens (WCAG AA Verified) */
+  --w7a-btn-bg: linear-gradient(180deg, #f8fbfe 0%, #eaf0f7 48%, #d7e2ee 52%, #e4edf7 100%);
+  --w7a-btn-hover: linear-gradient(180deg, #eef8ff 0%, #d8f0ff 48%, #b7e2fc 52%, #cdebfc 100%);
+  --w7a-btn-border: #6d859e;
+  --w7a-btn-hover-border: #267ec4;
+  --w7a-btn-primary-bg: linear-gradient(180deg, #3fa2f5 0%, #1772c9 48%, #0c5aa8 52%, #156cc2 100%);
+  --w7a-btn-primary-border: #0a498a;
+  --w7a-btn-primary-ink: #ffffff;
+
+  --w7a-accent: #0c5ea8;
+  --w7a-accent-text: #0a5296;
+  --w7a-accent-soft: #e2f1fc;
+  --w7a-emerald: #0b7a38;
+  --w7a-emerald-text: #09662f;
+  --w7a-emerald-soft: #dff5e8;
+  --w7a-amber: #a85600;
+  --w7a-amber-text: #8a4600;
+  --w7a-amber-soft: #fcf0dc;
+  --w7a-ruby: #c42318;
+  --w7a-ruby-text: #a11910;
+  --w7a-ruby-soft: #fde8e6;
+
+  --w7a-rule: #c5d4e4;
+  --w7a-rule-strong: #89a3bd;
+  --w7a-focus: #0c5ea8;
+
+  /* 2. Typography Stack (Humanist Glass UI Sans & Telemetry Mono) */
+  --w7a-font-ui:
+    "Inter", "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --w7a-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Architectural Glass Geometry & Stroke */
+  --w7a-radius-window: 7px;
+  --w7a-radius-card: 5px;
+  --w7a-radius-btn: 3px;
+  --w7a-icon-stroke: 1.75;
+
+  /* 4. DWM Compositor Motion Tokens */
+  --w7a-dur-glow: 110ms;
+  --w7a-dur-reveal: 180ms;
+  --w7a-dur-window: 220ms;
+  --w7a-dur-sheen: 2200ms;
+  --w7a-ease-dwm: cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Midnight Slate Glass Backdrop & Surfaces */
+  --w7a-bg: #0b121c;
+  --w7a-bg-surface: #121c29;
+  --w7a-bg-client: #172333;
+  --w7a-bg-sunken: #0f1722;
+  --w7a-aurora-top: #07192d;
+  --w7a-aurora-mid: #103252;
+  --w7a-aurora-low: #061321;
+
+  /* Smoked Midnight Aero Glass Frame */
+  --w7a-glass-frame: rgba(24, 42, 64, 0.84);
+  --w7a-glass-frame-solid: #1c314a;
+  --w7a-glass-titlebar: linear-gradient(
+    180deg,
+    rgba(66, 98, 134, 0.78) 0%,
+    rgba(30, 50, 74, 0.86) 48%,
+    rgba(19, 34, 52, 0.92) 52%,
+    rgba(31, 52, 76, 0.88) 100%
+  );
+  --w7a-glass-glint: linear-gradient(
+    125deg,
+    transparent 12%,
+    rgba(165, 218, 255, 0.16) 24%,
+    rgba(165, 218, 255, 0.04) 32%,
+    transparent 44%,
+    rgba(165, 218, 255, 0.12) 58%,
+    transparent 68%
+  );
+  --w7a-glass-border: #4d78a6;
+  --w7a-glass-inner-rim: rgba(186, 224, 255, 0.34);
+  --w7a-glass-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(186, 224, 255, 0.28);
+  --w7a-title-ink: #f0f7ff;
+  --w7a-title-halo: 0 1px 4px rgba(0, 0, 0, 0.85);
+
+  /* High-Contrast Midnight Ink Hierarchy (>= 5.8:1 AA+ on #172333) */
+  --w7a-ink: #edf5ff;
+  --w7a-ink-secondary: #c5d6ea;
+  --w7a-ink-muted: #93adc9;
+
+  /* Smoked Caption Buttons & Luminous Ruby Close */
+  --w7a-cap-bg: linear-gradient(
+    180deg,
+    rgba(130, 172, 214, 0.34) 0%,
+    rgba(62, 92, 126, 0.32) 48%,
+    rgba(28, 46, 68, 0.5) 52%,
+    rgba(48, 76, 108, 0.44) 100%
+  );
+  --w7a-cap-ink: #edf6ff;
+  --w7a-cap-border: rgba(154, 198, 240, 0.38);
+  --w7a-close-bg: linear-gradient(180deg, #f07c70 0%, #d6372a 46%, #ad170d 52%, #c73024 100%);
+  --w7a-close-hover: linear-gradient(180deg, #ff988d 0%, #e84235 46%, #c2190e 52%, #e03c2f 100%);
+  --w7a-close-ink: #ffffff;
+  --w7a-close-glow: 0 0 12px rgba(242, 72, 58, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  /* Dark Metallic Command Bar & Superbar */
+  --w7a-cmdbar-bg: linear-gradient(180deg, #25364c 0%, #1b2a3d 50%, #152232 52%, #1d2d42 100%);
+  --w7a-superbar-bg: linear-gradient(
+    180deg,
+    rgba(20, 36, 56, 0.9) 0%,
+    rgba(10, 20, 34, 0.96) 50%,
+    rgba(6, 14, 24, 0.98) 100%
+  );
+  --w7a-superbar-border: rgba(114, 176, 232, 0.42);
+  --w7a-superbar-ink: #eef6ff;
+  --w7a-orb-bg: radial-gradient(
+    circle at 50% 24%,
+    #7edaff 0%,
+    #1a82db 44%,
+    #0b4585 78%,
+    #052042 100%
+  );
+
+  /* Dark Split-Bevel Buttons & Calibrated Luminous Accents */
+  --w7a-btn-bg: linear-gradient(180deg, #32465e 0%, #24354a 48%, #1b293b 52%, #24364c 100%);
+  --w7a-btn-hover: linear-gradient(180deg, #3c5f82 0%, #294969 48%, #1d3957 52%, #2a4f73 100%);
+  --w7a-btn-border: #557394;
+  --w7a-btn-hover-border: #68c4ff;
+  --w7a-btn-primary-bg: linear-gradient(180deg, #56b6ff 0%, #2484d9 48%, #1566b8 52%, #1f7ad1 100%);
+  --w7a-btn-primary-border: #76c8ff;
+  --w7a-btn-primary-ink: #ffffff;
+
+  --w7a-accent: #5cbfff;
+  --w7a-accent-text: #7ccdff;
+  --w7a-accent-soft: #142f4a;
+  --w7a-emerald: #34d67c;
+  --w7a-emerald-text: #6ee8a4;
+  --w7a-emerald-soft: #103324;
+  --w7a-amber: #f5ae42;
+  --w7a-amber-text: #fbc670;
+  --w7a-amber-soft: #362610;
+  --w7a-ruby: #f56c63;
+  --w7a-ruby-text: #ff9c94;
+  --w7a-ruby-soft: #3c181a;
+
+  --w7a-rule: #2c4057;
+  --w7a-rule-strong: #496787;
+  --w7a-focus: #68c4ff;
+}
+
+/* ==========================================================================
+ * 5. PrismGlass 7 Shell, Translucent Glint Chrome & Controls
+ * ========================================================================== */
+.w7a-root {
+  background-color: var(--w7a-bg);
+  color: var(--w7a-ink);
+  font-family: var(--w7a-font-ui);
+}
+
+.w7a-mono {
+  font-family: var(--w7a-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.w7a-glass-window {
+  position: relative;
+  background-color: var(--w7a-glass-frame);
+  background-image: var(--w7a-glass-glint);
+  border: 1px solid var(--w7a-glass-border);
+  border-radius: var(--w7a-radius-window);
+  box-shadow: var(--w7a-glass-shadow);
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+}
+
+.w7a-glass-titlebar {
+  background-image: var(--w7a-glass-titlebar);
+  color: var(--w7a-title-ink);
+  text-shadow: var(--w7a-title-halo);
+}
+
+.w7a-client-pane {
+  background-color: var(--w7a-bg-client);
+  border: 1px solid var(--w7a-rule-strong);
+  box-shadow: 0 0 0 1px var(--w7a-glass-inner-rim);
+}
+
+.w7a-cmdbar {
+  background-image: var(--w7a-cmdbar-bg);
+  border-bottom: 1px solid var(--w7a-rule);
+}
+
+.w7a-cap-btn {
+  background-image: var(--w7a-cap-bg);
+  color: var(--w7a-cap-ink);
+  border: 1px solid var(--w7a-cap-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition:
+    box-shadow var(--w7a-dur-glow) var(--w7a-ease-dwm),
+    filter var(--w7a-dur-glow) var(--w7a-ease-dwm);
+}
+
+.w7a-cap-btn:hover:not(:disabled) {
+  box-shadow:
+    0 0 8px rgba(92, 191, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  filter: brightness(1.06);
+}
+
+.w7a-close-btn {
+  background-image: var(--w7a-close-bg);
+  color: var(--w7a-close-ink);
+  border: 1px solid rgba(110, 16, 10, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  transition:
+    box-shadow var(--w7a-dur-glow) var(--w7a-ease-dwm),
+    background-image var(--w7a-dur-glow) var(--w7a-ease-dwm);
+}
+
+.w7a-close-btn:hover:not(:disabled) {
+  background-image: var(--w7a-close-hover);
+  box-shadow: var(--w7a-close-glow);
+}
+
+.w7a-btn {
+  background-image: var(--w7a-btn-bg);
+  color: var(--w7a-ink);
+  border: 1px solid var(--w7a-btn-border);
+  border-radius: var(--w7a-radius-btn);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition:
+    border-color var(--w7a-dur-glow) var(--w7a-ease-dwm),
+    box-shadow var(--w7a-dur-glow) var(--w7a-ease-dwm),
+    background-image var(--w7a-dur-glow) var(--w7a-ease-dwm);
+}
+
+.w7a-btn:hover:not(:disabled) {
+  background-image: var(--w7a-btn-hover);
+  border-color: var(--w7a-btn-hover-border);
+  box-shadow:
+    0 0 6px rgba(60, 168, 245, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.w7a-btn-primary {
+  background-image: var(--w7a-btn-primary-bg);
+  color: var(--w7a-btn-primary-ink);
+  border: 1px solid var(--w7a-btn-primary-border);
+  border-radius: var(--w7a-radius-btn);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 1px 3px rgba(10, 42, 82, 0.22);
+  transition:
+    filter var(--w7a-dur-glow) var(--w7a-ease-dwm),
+    box-shadow var(--w7a-dur-glow) var(--w7a-ease-dwm);
+}
+
+.w7a-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow:
+    0 0 10px rgba(63, 162, 245, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.w7a-superbar {
+  background-image: var(--w7a-superbar-bg);
+  border-top: 1px solid var(--w7a-superbar-border);
+  color: var(--w7a-superbar-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(14px);
+}
+
+.w7a-start-orb {
+  background-image: var(--w7a-orb-bg);
+  border: 1px solid rgba(186, 232, 255, 0.75);
+  box-shadow:
+    0 0 12px rgba(40, 160, 250, 0.55),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  transition:
+    box-shadow var(--w7a-dur-glow) var(--w7a-ease-dwm),
+    filter var(--w7a-dur-glow) var(--w7a-ease-dwm);
+}
+
+.w7a-start-orb:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow:
+    0 0 16px rgba(96, 206, 255, 0.82),
+    inset 0 2px 4px rgba(255, 255, 255, 0.82);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Aero Glass Keyframes
+ * ========================================================================== */
+@keyframes w7a-window-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.w7a-window-appear {
+  animation: w7a-window-appear var(--w7a-dur-window) var(--w7a-ease-dwm) both;
+}
+
+@keyframes w7a-progress-sheen {
+  0% {
+    transform: translateX(-115%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.w7a-progress-sheen {
+  animation: w7a-progress-sheen var(--w7a-dur-sheen) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w7a-btn,
+  .w7a-btn-primary,
+  .w7a-cap-btn,
+  .w7a-close-btn,
+  .w7a-start-orb {
+    transition-duration: 0.01ms !important;
+  }
+  .w7a-window-appear,
+  .w7a-progress-sheen {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

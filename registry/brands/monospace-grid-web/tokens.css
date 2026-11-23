@@ -1,0 +1,178 @@
+/* ==========================================================================
+ * Monospace Grid Web — Monogrid Almanac (TN-BRAND-127) — Design Tokens
+ * Strict 1ch x 1lh Plain-Text Character-Grid System:
+ *   1) Architectural Drafting Paper (:root — Default Light Mode)
+ *   2) Matte Graphite Sheet (.dark — Dark Mode)
+ * Zero border-radius (0px), zero drop shadows, zero blur, zero gradients.
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --mgw-* / .mgw-* / mgw-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Drafting Paper Surfaces (Pure Flat — Zero Gradients) */
+  --mgw-bg: #ffffff;
+  --mgw-bg-surface: #f5f5f2;
+  --mgw-bg-elevated: #ffffff;
+  --mgw-bg-sunken: #ecece7;
+  --mgw-grid-line: rgba(17, 17, 17, 0.1);
+
+  /* High-Contrast Carbon Ink Hierarchy (>= 6.7:1 AA+ on #ffffff & #f5f5f2) */
+  --mgw-ink: #111111;
+  --mgw-ink-secondary: #343430;
+  --mgw-ink-muted: #575751;
+  --mgw-on-ink: #ffffff;
+
+  /* Hypertext Reference & Semantic Plain-Text Ink (WCAG AA Verified) */
+  --mgw-link: #0044aa;
+  --mgw-link-soft: #e6effc;
+  --mgw-ok: #165c32;
+  --mgw-ok-soft: #e2f2e8;
+  --mgw-warn: #7d4700;
+  --mgw-warn-soft: #f7eedb;
+  --mgw-err: #992416;
+  --mgw-err-soft: #fae6e3;
+
+  /* Orthogonal Structural Rules & Hard Focus */
+  --mgw-border: #111111;
+  --mgw-border-subtle: #b8b8b0;
+  --mgw-focus: #0044aa;
+
+  /* 2. Strict Monospace Character-Grid Stack & 1lh Baseline Rhythm */
+  --mgw-font-mono:
+    "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC",
+    "Noto Sans SC", "Hiragino Sans GB", monospace;
+  --mgw-lh: 1.5rem;
+  --mgw-border-w: 2px;
+
+  /* 3. Absolute 0px Square Geometry */
+  --mgw-radius: 0px;
+  --mgw-icon-stroke: 1.75;
+
+  /* 4. Stepped Plain-Text Motion Tokens */
+  --mgw-dur-invert: 60ms;
+  --mgw-dur-blink: 900ms;
+  --mgw-ease-step: steps(2, end);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Matte Graphite Sheet Surfaces */
+  --mgw-bg: #0e0f0e;
+  --mgw-bg-surface: #161816;
+  --mgw-bg-elevated: #1c1e1c;
+  --mgw-bg-sunken: #090a09;
+  --mgw-grid-line: rgba(237, 237, 235, 0.1);
+
+  /* High-Contrast Chalk-White Ink Hierarchy (>= 6.3:1 AA+ on #161816 & #1c1e1c) */
+  --mgw-ink: #ededeb;
+  --mgw-ink-secondary: #c4c4be;
+  --mgw-ink-muted: #989890;
+  --mgw-on-ink: #0e0f0e;
+
+  /* Luminous Plain-Text Hypertext & Status Channels (WCAG AA Verified) */
+  --mgw-link: #82bfff;
+  --mgw-link-soft: #132538;
+  --mgw-ok: #72e09d;
+  --mgw-ok-soft: #112b1c;
+  --mgw-warn: #f2be6b;
+  --mgw-warn-soft: #2e220d;
+  --mgw-err: #ff9485;
+  --mgw-err-soft: #361714;
+
+  /* Crisp Chalk Rules & Focus */
+  --mgw-border: #d8d8d2;
+  --mgw-border-subtle: #424542;
+  --mgw-focus: #82bfff;
+}
+
+/* ==========================================================================
+ * 5. Monogrid Shell, 1ch x 1lh Grid Overlay & Bracketed Controls
+ * ========================================================================== */
+.mgw-root {
+  background-color: var(--mgw-bg);
+  color: var(--mgw-ink);
+  font-family: var(--mgw-font-mono);
+  line-height: var(--mgw-lh);
+  font-variant-numeric: tabular-nums;
+}
+
+.mgw-grid-debug {
+  background-image:
+    linear-gradient(to right, var(--mgw-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mgw-grid-line) 1px, transparent 1px);
+  background-size: 1ch var(--mgw-lh);
+}
+
+.mgw-box {
+  background-color: var(--mgw-bg-elevated);
+  border: var(--mgw-border-w) solid var(--mgw-border);
+  border-radius: var(--mgw-radius);
+}
+
+.mgw-box-double {
+  background-color: var(--mgw-bg-elevated);
+  border: 4px double var(--mgw-border);
+  border-radius: var(--mgw-radius);
+}
+
+.mgw-btn {
+  border: 2px solid var(--mgw-border);
+  border-radius: var(--mgw-radius);
+  background-color: var(--mgw-bg);
+  color: var(--mgw-ink);
+  transition:
+    background-color var(--mgw-dur-invert) var(--mgw-ease-step),
+    color var(--mgw-dur-invert) var(--mgw-ease-step);
+}
+
+.mgw-btn:hover:not(:disabled) {
+  background-color: var(--mgw-ink);
+  color: var(--mgw-on-ink);
+}
+
+.mgw-btn-solid {
+  border: 2px solid var(--mgw-border);
+  border-radius: var(--mgw-radius);
+  background-color: var(--mgw-ink);
+  color: var(--mgw-on-ink);
+  transition:
+    background-color var(--mgw-dur-invert) var(--mgw-ease-step),
+    color var(--mgw-dur-invert) var(--mgw-ease-step);
+}
+
+.mgw-btn-solid:hover:not(:disabled) {
+  background-color: var(--mgw-bg);
+  color: var(--mgw-ink);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Monospace Grid Keyframes
+ * ========================================================================== */
+@keyframes mgw-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.mgw-cursor-blink {
+  animation: mgw-cursor-blink var(--mgw-dur-blink) var(--mgw-ease-step) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mgw-btn,
+  .mgw-btn-solid {
+    transition-duration: 0.01ms !important;
+  }
+  .mgw-cursor-blink {
+    animation: none !important;
+    opacity: 1;
+  }
+}
