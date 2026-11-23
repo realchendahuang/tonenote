@@ -1,0 +1,180 @@
+{
+  "id": "TN-BRAND-146",
+  "slug": "twitch-live",
+  "kind": "brand",
+  "category": "gaming-entertainment",
+  "sourceSurface": "product-app",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Twitch Live",
+    "en": "Twitch Live"
+  },
+  "tagline": {
+    "zh": "创作者实时直播与弹幕剧场 UI 文法：#0E0E10/#18181B/#1F1F23 暗黑剧场分层、#772CE8/#B388FF 故障紫焦点、#C8102E LIVE 直播红标、订阅/房管角色弹幕流与开播中控台。",
+    "en": "Live creator broadcasting & real-time chat stream UI grammar: #0E0E10/#18181B/#1F1F23 theatre obsidian, #772CE8/#B388FF Glitch Violet, #C8102E LIVE broadcast crimson badge, subscriber/mod role chat stream, and creator stream-manager dashboard."
+  },
+  "shortTag": {
+    "zh": "直播弹幕",
+    "en": "Live Stream UI"
+  },
+  "tags": ["twitch", "livestream", "broadcast", "chat", "creator", "gaming", "esports"],
+  "signatureTraits": {
+    "zh": [
+      "暗黑剧场与演播室亮色双官方极性：暗色默认以 #0E0E10 主舞台承载 #18181B 侧边聊天轨与 #1F1F23 卡片；亮色切换至 #F7F7F8 演播室灰底托起 #FFFFFF 面板",
+      "标志性故障紫（亮色 AA #772CE8 配纯白达 6.34:1；暗色 #B388FF 在黑曜底上达 7.24:1）搭配不可错认的 #C8102E LIVE 直播红标（5.88:1）与微幅硬边偏移焦点框",
+      "高密度实时角色弹幕流（Broadcaster / Moderator / VIP / Tier-3 Sub 彩色身份徽章、慢速模式、仅订阅模式、置顶投票与房管快捷操作）及创作者开播中控台（码率/丢帧监控、快捷动作磁贴与动态信息流）",
+      "洁净室虚构直播平台 PulseCast Live（脉冲直播），采用 Plus Jakarta Sans + Inter + JetBrains Mono + Noto Sans SC 与几何信号光圈标志 PulseCastMark，零 Twitch 商标或受版权保护表情图标"
+    ],
+    "en": [
+      "Official dual-polarity Theatre Dark (#0E0E10 stage, #18181B chat rail, #1F1F23 stream cards) and Studio Light (#F7F7F8 canvas, #FFFFFF panels, #EFEFF1 elevated controls)",
+      "Unmistakable Glitch Violet (#772CE8 Light AA at 6.34:1 with white; #B388FF Dark on obsidian at 7.24:1) paired with crisp #C8102E LIVE broadcast crimson badges (5.88:1) and sharp offset hover frames",
+      "High-velocity role-badged chat stream (Broadcaster, Mod, VIP, Tier-3 Sub pills, Slow/Sub-Only toggles, pinned poll, and mod quick actions) alongside a live Creator Stream Manager dashboard with bitrate/dropped-frame health and quick-action tiles",
+      "Clean-room fictional broadcasting platform PulseCast Live (脉冲直播) built on Plus Jakarta Sans, Inter, JetBrains Mono, and Noto Sans SC with geometric PulseCastMark emblem — zero Twitch trademarks or proprietary emotes"
+    ]
+  },
+  "swatches": [
+    { "label": "Theatre Obsidian", "hex": "#0e0e10" },
+    { "label": "Chat Rail Charcoal", "hex": "#18181b" },
+    { "label": "Glitch Violet Light AA", "hex": "#772ce8" },
+    { "label": "Glitch Violet Dark Ink", "hex": "#b388ff" },
+    { "label": "LIVE Broadcast Crimson", "hex": "#c8102e" },
+    { "label": "Studio Light Canvas", "hex": "#f7f7f8" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.8px broadcast studio icons paired with clean-room role badges for Broadcaster, Moderator, VIP, and Subscriber tiers)",
+    "strokeWidth": 1.8,
+    "cornerStyle": "sharp 4px broadcast geometry echoing live studio monitors and high-energy offset card edges",
+    "sizeScale": "12px (xs chat role badge & viewer count dot · 1.9px) / 14px (sm 32px stream toolbar & mod action · 1.8px) / 16px (md quick-action tile & nav rail · 1.8px) / 20px (lg live stage header & empty state · 1.7px)",
+    "activeTreatment": "Live channel cards lock into crisp Glitch Violet offset shadows (--twc-shadow-offset-violet) while active LIVE badges pulse cleanly in #C8102E crimson",
+    "spotIllustration": "Clean-room geometric PulseCastMark broadcast signal emblem only — zero Twitch glitch wordmarks, speech-bubble mascots, or copyrighted emote packs",
+    "rationale": "Live viewers and moderators scan dozens of chat lines and bitrate metrics per second; compact 12px–16px icons with high-contrast role pills separate Broadcaster, Mod, VIP, and Sub signals instantaneously."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "100ms 直播间硬核响应 · 故障紫偏移切入 · 低延迟心跳脉动",
+      "en": "100ms live-chat snap, crisp Glitch Violet offset pop, low-latency broadcast heartbeat"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Ultra-snappy broadcast cadence with zero sluggish lag: 100ms card offset snap & mod action trigger, 160ms chat poll/alert reveal, and 260ms hype-meter progress sweep",
+    "durationScale": "100ms button/card/mod snap · 160ms drawer & poll entry · 260ms hype gauge fill · 1500ms LIVE crimson pulse",
+    "restraintRule": "Keep viewer counts, ingest kbps, dropped-frame counters, and RTMP keys strictly stationary in tabular-nums; animate only the LIVE indicator dot, card offset hover, and new chat/poll mounts."
+  },
+  "references": [
+    {
+      "label": "Twitch Brand Guidelines",
+      "url": "https://brand.twitch.tv/",
+      "kind": "official-docs",
+      "note": "Official brand identity principles for vibrant purple accents, dark-theatre contrast, and energetic offset visual framing."
+    },
+    {
+      "label": "Twitch Live Broadcasting Platform",
+      "url": "https://www.twitch.tv/",
+      "kind": "official-docs",
+      "note": "Official live directory, theatre-mode obsidian chrome, LIVE crimson badges, role-badged chat streams, and creator dashboard workflows."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Twitch live creator broadcasting, theatre-mode chat stream & Stream Manager UI grammar",
+    "referenceUrls": ["https://brand.twitch.tv/", "https://www.twitch.tv/"],
+    "disclaimer": "Unofficial clean-room design system study inspired by Twitch live broadcasting and real-time chat stream UI grammar (#0E0E10/#18181B/#1F1F23 obsidian theatre surfaces, #F7F7F8/#FFFFFF studio Light mode, #772CE8/#B388FF Glitch Violet, #C8102E LIVE broadcast crimson, subscriber/mod role chat streams, and creator Stream Manager dashboards). Models the fictional live platform PulseCast Live (脉冲直播) using open-source Plus Jakarta Sans, Inter, JetBrains Mono, and Noto Sans SC with zero Twitch trademarks or proprietary emotes.",
+    "fontStrategy": [
+      {
+        "reference": "Roobert / Broadcast Display Neo-Grotesque",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers punchy geometric broadcast headlines and channel titles with modern energy while harmonizing smoothly with Simplified Chinese."
+      },
+      {
+        "reference": "Live Chat Stream & Stream Manager UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Built for relentless 12px–13px rapid-fire chat scanning, activity feeds, and compact 32px creator toolbar controls."
+      },
+      {
+        "reference": "Ingest Telemetry, Bitrate & RTMP Key Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Formats 6000 kbps bitrate readouts, 1.4s latency badges, viewer counters, chat timestamps, and RTMP ingest endpoints in steady tabular alignment."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "live-directory-stage",
+      "title": {
+        "zh": "实时直播广场与推荐舞台",
+        "en": "Live Directory & Stage"
+      },
+      "summary": {
+        "zh": "暗黑剧场精选频道切换器、LIVE 直播红标与并发观众数徽章、分类频道货架、低延迟状态条与一键关注/订阅交互。",
+        "en": "Theatre-obsidian featured channel stage switcher, crimson LIVE & viewer count badges, filterable live directory cards, and follow/subscribe actions."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "creator-stream-manager",
+      "title": {
+        "zh": "创作者开播中控台",
+        "en": "Creator Stream Manager"
+      },
+      "summary": {
+        "zh": "实时推流健康监测（码率/FPS/丢帧/延迟）、自定义快捷动作磁贴（突袭/插播广告/剪辑/护盾模式）及可筛选订阅/关注/打赏动态流。",
+        "en": "Live ingest telemetry (kbps/FPS/dropped frames/latency), creator Quick Action tiles (Raid, Ad Break, Clip, Shield Mode), and filterable Activity Feed with empty recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "live-role-chat-stream",
+      "title": {
+        "zh": "实时角色弹幕与互动剧场",
+        "en": "Live Role Chat & Theatre"
+      },
+      "summary": {
+        "zh": "含主播/房管/VIP/订阅者彩色身份徽章的实时弹幕流、慢速与仅订阅聊天模式切换、置顶观众投票、房管快捷禁言/置顶及实时发弹幕输入框。",
+        "en": "High-density real-time chat stream with Broadcaster/Mod/VIP/Sub badges, Slow & Sub-Only toggles, pinned live poll, mod quick-actions, and live message composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "stream-key-automod-roles",
+      "title": {
+        "zh": "推流密钥、AutoMod 与频道角色",
+        "en": "Stream Key, AutoMod & Roles"
+      },
+      "summary": {
+        "zh": "带 RTMP 推流节点与推流码实时校验的安全表单（支持显示/重置密钥与 aria-invalid 警报）、AutoMod 过滤强度开关及房管/VIP 权限表。",
+        "en": "Validated RTMP ingest & Stream Key rotation form with aria-invalid alerts, AutoMod safety switches, and Moderator/VIP channel role table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "PulseCast 原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "故障紫主按钮、LIVE 直播红标、主播/房管/VIP/订阅者角色徽章、快捷动作磁贴、校验推流表单与七态交互边界实验室。",
+        "en": "Glitch Violet CTAs, LIVE crimson badges, Broadcaster/Mod/VIP/Sub role pills, quick-action tiles, validated ingest inputs, and 7-state primitives."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
