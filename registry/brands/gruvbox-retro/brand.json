@@ -1,0 +1,206 @@
+{
+  "id": "TN-BRAND-122",
+  "slug": "gruvbox-retro",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "复古槽带暖调",
+    "en": "Gruvbox Retro"
+  },
+  "shortTag": {
+    "zh": "70s 暖棕复古",
+    "en": "70s Retro Groove"
+  },
+  "tags": ["gruvbox", "retro", "warm", "vintage", "vim", "developer", "analog"],
+  "tagline": {
+    "zh": "1970 年代模拟磁带与复古黑胶槽带暖意：炭土深灰画布与暖新闻纸浅色画布、焦橙/芥末黄/橄榄绿/苔青四色律动与机械键帽触感工作台。",
+    "en": "1970s analog groove warmth: charcoal earth dark canvases paired with warm newsprint cream light mode, burnt orange, mustard, and olive syntax accents."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性 70 年代大地暖棕深色层级（#282828 bg0 / #1d2021 Hard / #32302f Soft / #3c3836 bg1 与 #ebdbb2 奶油象牙墨）配对暖新闻纸浅色模式（#fbf1c7 / #f2e5bc 与 #282828 浓缩炭黑墨）",
+      "高识别度复古模拟四色主调：焦橙（#fe8019 / #a33603）、芥末黄（#fabd2f / #805200）、橄榄绿（#b8bb26 / #545b07）与苔原青（#8ec07c / #2c6648），双模式全部文本及按钮均达 >= 4.5:1 WCAG AA",
+      "4px 硬朗机械硬件倒角与 2px 底部键帽按压阴影（--gvx-shadow-key），配合 Vim 风格 NORMAL/INSERT/VISUAL 彩带状态栏与四色模拟磁带条纹",
+      "通过虚构复古开发平台「胶盘工坊（GrooveTape Studio）」呈现实时四色槽带切换、Vim 插件配置台、Rust/Vimscript 语法混音器与磁带库设定"
+    ],
+    "en": [
+      "Iconic 1970s charcoal earth dark elevation (#282828 bg0 / #1d2021 hard / #32302f card / #3c3836 bg1 with #ebdbb2 warm cream ink) paired with warm newsprint light mode (#fbf1c7 / #f2e5bc with #282828 espresso ink)",
+      "Signature analog quartet — Burnt Orange (#fe8019 / #a33603), Mustard Yellow (#fabd2f / #805200), Retro Olive (#b8bb26 / #545b07), and Forest Aqua (#8ec07c / #2c6648) — AA-calibrated (>= 4.5:1) in both modes",
+      "Tactile 4px beveled hardware corners and 2px keycap press bevels (--gvx-shadow-key) paired with Vim-inspired NORMAL/INSERT/VISUAL mode ribbons and 4-stripe cassette motifs",
+      "Presented via clean-room GrooveTape Studio (胶盘工坊) featuring live groove accent switching, Vim plugin manifests, Rust/Vimscript syntax labs, and tactile vault settings"
+    ]
+  },
+  "swatches": [
+    { "label": "Gruvbox Dark BG0", "hex": "#282828" },
+    { "label": "Gruvbox Dark BG1", "hex": "#3c3836" },
+    { "label": "Gruvbox Cream FG", "hex": "#ebdbb2" },
+    { "label": "Burnt Orange", "hex": "#fe8019" },
+    { "label": "Retro Mustard", "hex": "#fabd2f" },
+    { "label": "Groove Olive", "hex": "#b8bb26" },
+    { "label": "Newsprint Light", "hex": "#fbf1c7" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.8px tactile analog hardware stroke)",
+    "strokeWidth": 1.8,
+    "cornerStyle": "sturdy 1.8px mechanical strokes evoking 1970s hi-fi tape decks, rotary VU dials, and sculpted keyboard legends",
+    "sizeScale": "14px (xs Vim mode & status tags · 1.9px) / 16px (sm toolbar switches · 1.8px) / 18px (md deck headers · 1.8px) / 22px (lg studio cassette marks · 1.7px)",
+    "activeTreatment": "Active warm groove accent (--gvx-accent-text) paired with earthy soft wash (--gvx-accent-soft) and crisp 2px bottom keycap shadow — zero cold blue glow",
+    "spotIllustration": "Clean-room dual-spool reel cassette emblem (GvxReelMark), 4-color vintage tape stripe divider, live groove switcher (GvxGroovePicker), and Vim statusline code deck (GvxTapeBuffer)",
+    "rationale": "A confident 1.8px weight balances the warm density of Space Grotesk and Fira Code ligatures against textured charcoal earth and newsprint cream surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "机械键帽回弹 · 磁带卷轴匀速 · 零冷感漂浮",
+      "en": "Tactile mechanical keycap detents, steady tape-reel rotation, and warm analog snap"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.85, 0.3, 1) (--gvx-ease-tactile)",
+    "springPhysics": "Crisp mechanical switch press with 1px physical travel and zero floaty spring wobble (100ms key press, 180ms groove swatch shift, 300ms deck pop)",
+    "durationScale": "100ms mechanical keycap press · 180ms groove accent shift · 300ms banner settle",
+    "restraintRule": "Keep code buffers and plugin tables steady while editing; reserve animation strictly for tactile button depress, steady cassette reel spinners, and block cursor blink."
+  },
+  "attribution": {
+    "inspiredBy": "Pavel Pertsev's open-source Gruvbox retro groove color scheme for Vim and Neovim (morhetz/gruvbox)",
+    "referenceUrls": [
+      "https://github.com/morhetz/gruvbox",
+      "https://github.com/ellisonleao/gruvbox.nvim",
+      "https://github.com/tinted-theming/schemes",
+      "https://fonts.google.com/specimen/Fira+Code"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by the 1970s warm retro groove palette of morhetz/gruvbox. Delivered through the fictional GrooveTape Studio (胶盘工坊) workbench with original interactive components, WCAG AA calibrated tokens, Google Fonts typography, and zero proprietary branding or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Warm Geometric Retro Display",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers bold 1970s hi-fi studio headline character with distinctive angular warmth across bilingual titles."
+      },
+      {
+        "reference": "Friendly Analog Interface Sans",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Provides clean geometric readability for Chinese and English forms, plugin descriptions, and control copy."
+      },
+      {
+        "reference": "Ligature Vim & Systems Monospace",
+        "implementation": "\"Fira Code\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Renders Rust, Lua, Vimscript, and terminal statuslines with crisp programming ligatures and tabular alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/morhetz/gruvbox",
+    "docsUrl": "https://github.com/morhetz/gruvbox/wiki",
+    "spdx": "MIT",
+    "tokenSource": "base16-yaml",
+    "relationship": "palette-inspired",
+    "note": {
+      "zh": "基于 morhetz/gruvbox（MIT）经典复古暖调色板进行净室设计，完整保留暗色炭土与浅色新闻纸气质，并对明暗双模式的语义文本与按钮对比度完成 WCAG 2.1 AA（>= 4.5:1）校核。",
+      "en": "Clean-room web system inspired by MIT-licensed morhetz/gruvbox, honoring its charcoal dark and warm newsprint light heritage with verified WCAG 2.1 AA contrast across all interactive roles."
+    }
+  },
+  "references": [
+    {
+      "label": "morhetz/gruvbox (GitHub)",
+      "url": "https://github.com/morhetz/gruvbox",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Original Vim retro groove palette specification with dark and light contrast presets."
+    },
+    {
+      "label": "ellisonleao/gruvbox.nvim (GitHub)",
+      "url": "https://github.com/ellisonleao/gruvbox.nvim",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Modern Neovim Lua port establishing hard/medium/soft contrast token discipline."
+    },
+    {
+      "label": "tinted-theming/schemes (Base16 Gruvbox YAML)",
+      "url": "https://github.com/tinted-theming/schemes",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Normalized Base16 YAML schemes for Gruvbox Dark Medium and Gruvbox Light Medium."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "retro-groove-studio",
+      "title": {
+        "zh": "胶盘工坊复古主页",
+        "en": "GrooveTape Studio Home"
+      },
+      "summary": {
+        "zh": "四色模拟槽带主色调切换、Vim 模式状态条首屏配置窗、Hard/Medium/Soft 对比度预览卡片与 CLI 安装带。",
+        "en": "Live 4-color retro groove switcher, Vim statusline hero buffer, Hard/Medium/Soft contrast deck cards, and copyable CLI bar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "vim-pack-workbench",
+      "title": {
+        "zh": "Vim 插件与槽带工作台",
+        "en": "Vim Pack & Keymap Workbench"
+      },
+      "summary": {
+        "zh": "可检索筛选的编辑器/终端/多路复用器复古插件表（含空态复位、等宽启动耗时表与实时 Lua 配置检视窗）。",
+        "en": "Searchable Vim, Terminal, and Tmux groove plugin registry with empty-state recovery, startup latency table, and live Lua inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "retro-code-mixer",
+      "title": {
+        "zh": "复古语法与命令混音台",
+        "en": "Retro Syntax & Tape Lab"
+      },
+      "summary": {
+        "zh": "在 Rust、Vimscript 与 Shell 缓冲区间切换试色，交互切换 Vim 模式带并运行模拟 :GruvboxCheck 诊断输出。",
+        "en": "Inspect Rust, Vimscript, and Shell syntax buffers across live groove accents and Vim modes with runnable :GruvboxCheck diagnostics."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "tape-vault-settings",
+      "title": {
+        "zh": "磁带配置库鉴权与偏好",
+        "en": "Tape Vault Auth & Prefs"
+      },
+      "summary": {
+        "zh": "复古配置库通行码登录校验（含示例一键填入与告警）、对比度档位/连字/状态条设定及实时 groovetape.toml 导出。",
+        "en": "Dotfile tape vault sign-in with real validation, contrast/ligature/statusline toggles, and live groovetape.toml preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "复古槽带原语实验室",
+        "en": "Retro Groove Primitives Lab"
+      },
+      "summary": {
+        "zh": "炭土与新闻纸双模式色板账本、四色复古主色切换器、Vim 缓冲代码窗、机械键帽七态控件、1.8px 图标与触感阻尼动效。",
+        "en": "Charcoal & newsprint palette ledger, 4-accent groove picker, Vim buffer window, mechanical 7-state controls, 1.8px icons, and tactile motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
