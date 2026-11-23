@@ -280,13 +280,13 @@ export default function MangaPopLanding({ locale = "zh" }: { locale?: MangaLocal
                 {isZh ? "新刊!\n#060" : "NEW!\nVOL.60"}
               </MngStarburst>
               <MngPanel shadow="pop" surface="ink" className="min-w-0 flex-1 p-4 sm:flex-none">
-                <div className="mng-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[#ffd500]">
+                <div className="mng-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--mng-yellow)]">
                   {isZh ? "本期特装附录" : "PRINT EDITION BONUS"}
                 </div>
-                <div className="mng-display mt-1 text-base font-black text-[#fffdf7]">
+                <div className="mng-display mt-1 text-base font-black text-[var(--mng-on-ink)]">
                   {isZh ? "B3 速度线拉页海报" : "Fold-Out B3 Speed Poster"}
                 </div>
-                <div className="mng-mono mt-1 text-[11px] text-[#d7d4cb]">
+                <div className="mng-mono mt-1 text-[11px] text-[var(--mng-on-ink-muted)]">
                   {isZh ? "限量编号 · 1,500 册" : "NUMBERED RUN · 1,500 COPIES"}
                 </div>
               </MngPanel>

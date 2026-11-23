@@ -62,9 +62,15 @@
   /* Dark Subspace Scope / Optical Viewport Plate (stays legible in both modes) */
   --lcr-screen-bg: #08080c;
   --lcr-screen-surface: #12121a;
+  --lcr-screen-cell-off: #1d1b26;
   --lcr-screen-ink: #f8e9d6;
   --lcr-screen-muted: #b0a294;
   --lcr-screen-rule: #2e2b3b;
+  --lcr-screen-peach: #ff9966;
+  --lcr-screen-amber: #ffaa00;
+  --lcr-screen-lavender: #d8a8d8;
+  --lcr-screen-sky: #99ccff;
+  --lcr-screen-crimson: #ff7a70;
 
   /* 2. Typography Stack: Condensed Bridge Display × Bilingual UI × Tabular Telemetry */
   --lcr-font-display:
@@ -150,9 +156,15 @@
 
   --lcr-screen-bg: #000000;
   --lcr-screen-surface: #0e0e14;
+  --lcr-screen-cell-off: #1d1b26;
   --lcr-screen-ink: #f8e9d6;
   --lcr-screen-muted: #a8998a;
   --lcr-screen-rule: #2e2b3b;
+  --lcr-screen-peach: #ff9966;
+  --lcr-screen-amber: #ffaa00;
+  --lcr-screen-lavender: #d8a8d8;
+  --lcr-screen-sky: #99ccff;
+  --lcr-screen-crimson: #ff7a70;
 }
 
 /* ==========================================================================
@@ -170,16 +182,16 @@
 .lcr-red-alert {
   --lcr-elbow-primary: #b82929;
   --lcr-elbow-secondary: #961e1e;
-  --lcr-elbow-accent: #ff7a70;
-  --lcr-elbow-sky: #d9534f;
+  --lcr-elbow-accent: #c42b2b;
+  --lcr-elbow-sky: #b82929;
   --lcr-elbow-ink: #ffffff;
 }
 
 .dark .lcr-red-alert {
-  --lcr-elbow-primary: #cc4444;
+  --lcr-elbow-primary: #c22e2e;
   --lcr-elbow-secondary: #a62b2b;
-  --lcr-elbow-accent: #ff7a70;
-  --lcr-elbow-sky: #e06666;
+  --lcr-elbow-accent: #c22e2e;
+  --lcr-elbow-sky: #b82929;
   --lcr-elbow-ink: #ffffff;
 }
 

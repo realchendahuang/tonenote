@@ -16,6 +16,8 @@
   --mng-bg-elevated: #ffffff;
   --mng-bg-ink: #111114;
   --mng-on-ink: #fffdf7;
+  --mng-on-ink-muted: #d7d4cb;
+  --mng-on-ink-rule: #3e3e4a;
 
   /* Sumi Ink Hierarchy (>= 7.0:1 AA+ on #fffdf7 & #f7f3e6) */
   --mng-ink: #111114;
@@ -39,8 +41,9 @@
   --mng-yellow-soft: rgba(255, 213, 0, 0.28);
 
   --mng-cyan: #00a3e0;
+  --mng-cyan-fill: #00a3e0;
   --mng-cyan-text: #00658f;
-  --mng-on-cyan: #fffdf7;
+  --mng-on-cyan: #111114;
   --mng-cyan-soft: rgba(0, 163, 224, 0.12);
 
   /* Halftone Screentone Dot Colors */
@@ -85,6 +88,8 @@
   --mng-bg-elevated: #23232b;
   --mng-bg-ink: #09090c;
   --mng-on-ink: #fffdf7;
+  --mng-on-ink-muted: #d7d4cb;
+  --mng-on-ink-rule: #3e3e4a;
 
   /* Crisp Paper-On-Ink Hierarchy (>= 5.9:1 AA+ on #23232b) */
   --mng-ink: #fffdf7;
@@ -108,6 +113,7 @@
   --mng-yellow-soft: rgba(255, 213, 0, 0.18);
 
   --mng-cyan: #38bdf8;
+  --mng-cyan-fill: #38bdf8;
   --mng-cyan-text: #67d5ff;
   --mng-on-cyan: #111114;
   --mng-cyan-soft: rgba(56, 189, 248, 0.18);

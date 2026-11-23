@@ -40,18 +40,18 @@
 
   /* Concourse Signal Chromatics (AA-calibrated for Light Hall) */
   --flp-yellow: #f5c518;
-  --flp-yellow-text: #9a6f00;
+  --flp-yellow-text: #735000;
   --flp-yellow-fill: #f5c518;
   --flp-on-yellow: #121316;
-  --flp-yellow-soft: rgba(154, 111, 0, 0.11);
+  --flp-yellow-soft: rgba(115, 80, 0, 0.11);
 
   --flp-emerald: #22c55e;
-  --flp-emerald-text: #15803d;
-  --flp-emerald-soft: rgba(21, 128, 61, 0.11);
+  --flp-emerald-text: #0e5f2c;
+  --flp-emerald-soft: rgba(14, 95, 44, 0.11);
 
   --flp-coral: #ef4444;
-  --flp-coral-text: #b91c1c;
-  --flp-coral-soft: rgba(185, 28, 28, 0.11);
+  --flp-coral-text: #9e1515;
+  --flp-coral-soft: rgba(158, 21, 21, 0.11);
 
   --flp-shadow-cabinet: inset 0 2px 6px rgba(0, 0, 0, 0.52), 0 6px 18px -8px rgba(18, 20, 24, 0.28);
 

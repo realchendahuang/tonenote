@@ -272,7 +272,7 @@ export default function WinXpLunaLanding({ locale = "zh" }: { locale?: XpLocale 
                 className="wxp-window-pop max-w-sm overflow-hidden rounded-[6px] border-2 shadow-xl"
               >
                 <div className="wxp-titlebar flex items-center gap-2.5 px-3 py-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-white/80 bg-[#2f7ad8] text-xs font-bold text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-white/80 bg-[var(--wxp-cobalt)] text-xs font-bold text-white">
                     LD
                   </span>
                   <div className="min-w-0">

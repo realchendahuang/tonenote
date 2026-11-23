@@ -758,7 +758,7 @@ export function MngPanelArt({
         boxShadow: selected ? "var(--mng-shadow-pop)" : "none",
       }}
       className={[
-        "mng-transition relative block w-full overflow-hidden bg-[#fffdf7] text-left",
+        "mng-transition relative block w-full overflow-hidden bg-[var(--mng-bg)] text-left",
         aspectCls,
         onClick
           ? "cursor-pointer hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mng-vermilion)]"
@@ -816,7 +816,10 @@ export function MngPanelArt({
 
       {/* Top-Left Koma Frame Index Pill */}
       {komaTag ? (
-        <span className="mng-mono pointer-events-none absolute top-2 left-2 border-2 border-[#111114] bg-[#ffd500] px-2 py-0.5 text-[10px] font-bold tracking-[0.1em] uppercase text-[#111114] shadow-[2px_2px_0_#111114]">
+        <span
+          style={{ boxShadow: "var(--mng-shadow-sm)" }}
+          className="mng-mono pointer-events-none absolute top-2 left-2 border-2 border-[var(--mng-border)] bg-[var(--mng-yellow)] px-2 py-0.5 text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--mng-on-yellow)]"
+        >
           {komaTag}
         </span>
       ) : null}
@@ -824,8 +827,8 @@ export function MngPanelArt({
       {/* Dynamic SFX Onomatopoeia Stamp */}
       {sfx ? (
         <span
-          style={{ transform: "rotate(-6deg)" }}
-          className="mng-comic pointer-events-none absolute right-2.5 bottom-2.5 border-2 border-[#111114] bg-[#e61938] px-2.5 py-0.5 text-base leading-none font-bold tracking-[0.08em] text-[#fffdf7] shadow-[3px_3px_0_#111114]"
+          style={{ transform: "rotate(-6deg)", boxShadow: "var(--mng-shadow-sm)" }}
+          className="mng-comic pointer-events-none absolute right-2.5 bottom-2.5 border-2 border-[var(--mng-border)] bg-[var(--mng-vermilion)] px-2.5 py-0.5 text-base leading-none font-bold tracking-[0.08em] text-[var(--mng-on-vermilion)]"
         >
           {sfx}
         </span>

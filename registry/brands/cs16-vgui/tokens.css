@@ -29,11 +29,11 @@
   --vgu-ink-secondary: #333d2d;
   --vgu-ink-muted: #4b5743;
 
-  /* Warm Brass-Gold AA Light Ink (#6e6210 >= 4.7:1 on #e6e8de & 5.4:1 on #f4f5ef) */
-  --vgu-gold: #6e6210;
-  --vgu-gold-ink: #6e6210;
+  /* Warm Brass-Gold AA Light Ink (#544a09 >= 5.2:1 on khaki paper & soft tint) */
+  --vgu-gold: #544a09;
+  --vgu-gold-ink: #544a09;
   --vgu-on-gold: #ffffff;
-  --vgu-gold-soft: rgba(110, 98, 16, 0.12);
+  --vgu-gold-soft: rgba(84, 74, 9, 0.12);
 
   /* Latency & Validation Signals (AA calibrated for Khaki Paper) */
   --vgu-green: #245c18;
@@ -81,7 +81,7 @@
 
   /* Iconic Warm Brass-Gold Headers & Indicators */
   --vgu-gold: #c4b550;
-  --vgu-gold-ink: #e5d877;
+  --vgu-gold-ink: #f5eb98;
   --vgu-on-gold: #1c2118;
   --vgu-gold-soft: rgba(196, 181, 80, 0.16);
 

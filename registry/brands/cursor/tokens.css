@@ -23,7 +23,7 @@
   /* 2. Warm Ink & Ghost Completion Hierarchy */
   --crs-ink: #1b1913;
   --crs-ink-secondary: #545147;
-  --crs-ink-muted: #7a766b;
+  --crs-ink-muted: #656258;
   --crs-ink-ghost: #9b978b;
 
   /* 3. Primary Editor Action & Restrained Warm Ember Accent */
@@ -37,7 +37,7 @@
 
   /* 4. Inline Monospace Code Diff Ribbons (Emerald Insert / Rose Delete) */
   --crs-diff-add-bg: rgba(22, 163, 74, 0.12);
-  --crs-diff-add-ink: #15803d;
+  --crs-diff-add-ink: #116932;
   --crs-diff-add-bar: #16a34a;
 
   --crs-diff-del-bg: rgba(225, 29, 72, 0.11);
@@ -95,7 +95,7 @@
   /* 2. Warm Alabaster Ink & Muted Ghost Completion */
   --crs-ink: #edecec;
   --crs-ink-secondary: #b5b2a8;
-  --crs-ink-muted: #827f75;
+  --crs-ink-muted: #949186;
   --crs-ink-ghost: #66635a;
 
   /* 3. Alabaster Action Polarity & Subtle Ember Accent */

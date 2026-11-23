@@ -29,8 +29,8 @@
 
   /* 3. High-Contrast Content Inks */
   --cbs-ink: #0a0b0d;
-  --cbs-ink-secondary: #5b616e;
-  --cbs-ink-muted: #707885;
+  --cbs-ink-secondary: #4d535f;
+  --cbs-ink-muted: #626975;
 
   /* 4. Structural Hairlines & Focus Rings */
   --cbs-border: #dfe3ec;
@@ -91,18 +91,18 @@
   --cbs-bg-hover: #23262f;
   --cbs-bg-wash: rgba(55, 115, 255, 0.16);
 
-  /* Lifted Cobalt Blue for Dark Mode Legibility */
-  --cbs-blue: #3773ff;
-  --cbs-blue-hover: #5286ff;
-  --cbs-blue-active: #255fe8;
-  --cbs-blue-soft: rgba(55, 115, 255, 0.18);
+  /* Lifted Cobalt Blue for Dark Mode Legibility (AA >= 5.0:1 with #ffffff) */
+  --cbs-blue: #2864f0;
+  --cbs-blue-hover: #3b74f5;
+  --cbs-blue-active: #1e54d4;
+  --cbs-blue-soft: rgba(40, 100, 240, 0.2);
   --cbs-blue-ink: #82a8ff;
   --cbs-ink-on-blue: #ffffff;
 
   /* Dark Mode Ink Hierarchy */
   --cbs-ink: #ffffff;
   --cbs-ink-secondary: #a2a9b5;
-  --cbs-ink-muted: #7d8594;
+  --cbs-ink-muted: #9098a8;
 
   /* Dark Hairlines */
   --cbs-border: #262932;

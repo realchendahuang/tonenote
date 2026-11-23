@@ -24,8 +24,8 @@
   --gfn-flame: #f46800;
   --gfn-flame-hover: #d85a00;
   --gfn-flame-soft: rgba(244, 104, 0, 0.12);
-  --gfn-flame-ink: #c24d00;
-  --gfn-ink-on-flame: #ffffff;
+  --gfn-flame-ink: #9e3b00;
+  --gfn-ink-on-flame: #181b1f;
 
   --gfn-sky: #3274d9;
   --gfn-sky-hover: #245db8;
@@ -130,7 +130,7 @@
   /* Crisp Graphite Ink Hierarchy */
   --gfn-ink: #ccccdc;
   --gfn-ink-secondary: #a4a9b8;
-  --gfn-ink-muted: #828899;
+  --gfn-ink-muted: #8f96a8;
 
   --gfn-border: #2c3235;
   --gfn-border-strong: #3e454d;

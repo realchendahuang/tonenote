@@ -40,10 +40,10 @@
   --rpg-bevel-light: rgba(255, 250, 236, 0.72);
   --rpg-bevel-dark: rgba(58, 39, 18, 0.28);
 
-  /* Tarnished & Burnished Gold (AA-calibrated >= 4.7:1 on light vellum) */
+  /* Tarnished & Burnished Gold (AA-calibrated >= 5.2:1 on light vellum & inset) */
   --rpg-gold: #b5892a;
   --rpg-gold-bright: #d4ad52;
-  --rpg-gold-text: #76520c;
+  --rpg-gold-text: #664607;
   --rpg-gold-fill: #8f6716;
   --rpg-on-gold: #fbf5e6;
   --rpg-gold-soft: rgba(143, 103, 22, 0.13);

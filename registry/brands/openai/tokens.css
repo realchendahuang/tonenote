@@ -24,7 +24,7 @@
   /* 2. Crisp Neutral Ink Hierarchy */
   --oai-ink: #0d0d0d;
   --oai-ink-secondary: #5d5d5d;
-  --oai-ink-muted: #8f8f8f;
+  --oai-ink-muted: #686868;
 
   /* 3. Stark Circular Send / Stop & Primary Monochrome Action */
   --oai-action: #0d0d0d;
@@ -34,7 +34,7 @@
   /* 4. Restrained API Health Emerald & Semantic States */
   --oai-health: #10a37f;
   --oai-health-soft: rgba(16, 163, 127, 0.12);
-  --oai-health-ink: #0b7a5f;
+  --oai-health-ink: #086e55;
 
   --oai-warning: #d97706;
   --oai-warning-soft: rgba(217, 119, 6, 0.12);
@@ -92,7 +92,7 @@
   /* 2. Dark Mode Content Inks */
   --oai-ink: #ececec;
   --oai-ink-secondary: #b4b4b4;
-  --oai-ink-muted: #8e8e8e;
+  --oai-ink-muted: #a3a3a3;
 
   /* 3. Clean Polarity Inversion for Circular Send / Stop */
   --oai-action: #ffffff;

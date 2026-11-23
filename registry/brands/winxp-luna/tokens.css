@@ -62,7 +62,7 @@
   --wxp-green-soft: rgba(60, 154, 60, 0.13);
   --wxp-orange: #e59700;
   --wxp-orange-glow: #f6b647;
-  --wxp-orange-text: #9a5500;
+  --wxp-orange-text: #824600;
   --wxp-orange-soft: rgba(245, 158, 11, 0.14);
   --wxp-crimson: #d63220;
   --wxp-crimson-text: #a61e10;
@@ -139,7 +139,7 @@
   --wxp-pane-link: #fcd34d;
 
   /* Zune Warm Orange & Semantic Status (AA-calibrated for dark) */
-  --wxp-cobalt: #4b8bff;
+  --wxp-cobalt: #2563eb;
   --wxp-cobalt-text: #7fb0ff;
   --wxp-cobalt-soft: rgba(75, 139, 255, 0.16);
   --wxp-green: #4ade80;

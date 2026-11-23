@@ -28,10 +28,10 @@
   --rvl-secondary-ink: #191c1f;
 
   /* 3. Electric Cobalt Interactive Accent */
-  --rvl-cobalt: #0075eb;
+  --rvl-cobalt: #006fe0;
   --rvl-cobalt-hover: #005ec0;
-  --rvl-cobalt-soft: rgba(0, 117, 235, 0.11);
-  --rvl-cobalt-ink: #0066cc;
+  --rvl-cobalt-soft: rgba(0, 111, 224, 0.11);
+  --rvl-cobalt-ink: #0060c4;
 
   /* 4. Virtual Card Hardware Finishes (Physical Surfaces in Both Modes) */
   --rvl-metal-bg: linear-gradient(135deg, #1b1e24 0%, #343a46 44%, #101216 100%);
@@ -43,19 +43,19 @@
 
   /* 5. Content Ink Hierarchy */
   --rvl-ink: #191c1f;
-  --rvl-ink-secondary: #515861;
-  --rvl-ink-muted: #757d87;
+  --rvl-ink-secondary: #474d56;
+  --rvl-ink-muted: #5e6570;
 
   /* 6. Borders & Structural Hairlines */
   --rvl-border: rgba(25, 28, 31, 0.09);
   --rvl-border-strong: rgba(25, 28, 31, 0.18);
-  --rvl-border-focus: #0075eb;
+  --rvl-border-focus: #006fe0;
   --rvl-border-danger: rgba(220, 38, 38, 0.42);
 
   /* 7. Semantic Telemetry Palette */
   --rvl-positive: #00a86b;
   --rvl-positive-soft: rgba(0, 168, 107, 0.12);
-  --rvl-positive-ink: #007a4d;
+  --rvl-positive-ink: #006942;
 
   --rvl-warning: #d97706;
   --rvl-warning-soft: rgba(217, 119, 6, 0.12);
@@ -113,9 +113,9 @@
   --rvl-secondary-ink: #ffffff;
 
   /* Electric Cobalt Luminous Link Accent */
-  --rvl-cobalt: #0075eb;
+  --rvl-cobalt: #006fe0;
   --rvl-cobalt-hover: #298ef5;
-  --rvl-cobalt-soft: rgba(0, 117, 235, 0.22);
+  --rvl-cobalt-soft: rgba(0, 111, 224, 0.22);
   --rvl-cobalt-ink: #5cb0ff;
 
   --rvl-metal-bg: linear-gradient(135deg, #21252d 0%, #3d4352 44%, #121418 100%);
@@ -128,7 +128,7 @@
   /* High-Contrast Dark Ink Hierarchy */
   --rvl-ink: #ffffff;
   --rvl-ink-secondary: #a4acb8;
-  --rvl-ink-muted: #78808d;
+  --rvl-ink-muted: #929aa8;
 
   --rvl-border: rgba(255, 255, 255, 0.1);
   --rvl-border-strong: rgba(255, 255, 255, 0.2);

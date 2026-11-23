@@ -818,18 +818,18 @@ export function LcarsTelemetryMatrix({
             const isSelected = activeCell.r === ri && activeCell.c === ci;
             const toneKey = colTones[ci % colTones.length];
             const colorMap: Record<LcarsTone, string> = {
-              peach: "#ff9966",
-              amber: "#ffaa00",
-              lavender: "#d8a8d8",
-              sky: "#99ccff",
-              crimson: "#ff7a70",
+              peach: "var(--lcr-screen-peach)",
+              amber: "var(--lcr-screen-amber)",
+              lavender: "var(--lcr-screen-lavender)",
+              sky: "var(--lcr-screen-sky)",
+              crimson: "var(--lcr-screen-crimson)",
             };
             const fillMap: Record<LcarsTone, string> = {
-              peach: "#ff9966",
-              amber: "#ffaa00",
-              lavender: "#cc99cc",
-              sky: "#99ccff",
-              crimson: "#cc4444",
+              peach: "var(--lcr-peach)",
+              amber: "var(--lcr-amber)",
+              lavender: "var(--lcr-lavender)",
+              sky: "var(--lcr-sky)",
+              crimson: "var(--lcr-crimson)",
             };
             return (
               <button
@@ -840,7 +840,7 @@ export function LcarsTelemetryMatrix({
                   isSelected
                     ? {
                         backgroundColor: fillMap[toneKey],
-                        color: toneKey === "crimson" ? "#ffffff" : "#000000",
+                        color: toneKey === "crimson" ? "var(--lcr-on-crimson)" : "var(--lcr-on-pill)",
                       }
                     : {
                         backgroundColor: "var(--lcr-screen-surface)",

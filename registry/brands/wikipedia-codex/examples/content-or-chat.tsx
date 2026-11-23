@@ -689,46 +689,48 @@ export default function CodexArticleExample({ locale = "zh" }: { locale?: "zh" |
                       </figcaption>
                     </figure>
 
-                    <table className="w-full border-collapse text-left">
-                      <tbody className="divide-y divide-[var(--wki-border)]">
-                        {[
-                          {
-                            k: isZh ? "仪器类别" : "Classification",
-                            v: isZh ? "机械模拟计算机" : "Mechanical analog computer",
-                          },
-                          {
-                            k: isZh ? "首台建成" : "First operational",
-                            v: "1873 (London)",
-                          },
-                          {
-                            k: isZh ? "主要设计者" : "Principal designers",
-                            v: "William Thomson · Edward Roberts",
-                          },
-                          {
-                            k: isZh ? "谐波组分" : "Constituents",
-                            v: isZh ? "10 至 37 组齿轮滑轮" : "10–37 harmonic pulleys",
-                          },
-                          {
-                            k: isZh ? "潮位精度" : "Typical accuracy",
-                            v: "±2.5 cm",
-                          },
-                          {
-                            k: isZh ? "停用年份" : "Retired from service",
-                            v: "1965 (digital computers)",
-                          },
-                        ].map((row) => (
-                          <tr key={row.k}>
-                            <th
-                              scope="row"
-                              className="w-[42%] py-1.5 pr-2 align-top font-semibold text-[var(--wki-ink-subtle)]"
-                            >
-                              {row.k}
-                            </th>
-                            <td className="py-1.5 align-top text-[var(--wki-ink)]">{row.v}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse text-left">
+                        <tbody className="divide-y divide-[var(--wki-border)]">
+                          {[
+                            {
+                              k: isZh ? "仪器类别" : "Classification",
+                              v: isZh ? "机械模拟计算机" : "Mechanical analog computer",
+                            },
+                            {
+                              k: isZh ? "首台建成" : "First operational",
+                              v: "1873 (London)",
+                            },
+                            {
+                              k: isZh ? "主要设计者" : "Principal designers",
+                              v: "William Thomson · Edward Roberts",
+                            },
+                            {
+                              k: isZh ? "谐波组分" : "Constituents",
+                              v: isZh ? "10 至 37 组齿轮滑轮" : "10–37 harmonic pulleys",
+                            },
+                            {
+                              k: isZh ? "潮位精度" : "Typical accuracy",
+                              v: "±2.5 cm",
+                            },
+                            {
+                              k: isZh ? "停用年份" : "Retired from service",
+                              v: "1965 (digital computers)",
+                            },
+                          ].map((row) => (
+                            <tr key={row.k}>
+                              <th
+                                scope="row"
+                                className="w-[42%] py-1.5 pr-2 align-top font-semibold text-[var(--wki-ink-subtle)]"
+                              >
+                                {row.k}
+                              </th>
+                              <td className="py-1.5 align-top text-[var(--wki-ink)]">{row.v}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </aside>
               </div>

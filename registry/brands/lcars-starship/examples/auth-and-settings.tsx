@@ -510,7 +510,7 @@ export default function LcarsAuthAndSettingsScene({ locale = "zh" }: { locale?: 
                     className="w-12 shrink-0"
                   />
                   <div className="flex min-w-0 flex-1 items-center justify-end px-2">
-                    <span className="lcr-mono truncate text-[9px] font-bold tracking-[0.14em] text-[#ffaa00]">
+                    <span className="lcr-mono truncate text-[9px] font-bold tracking-[0.14em] text-[var(--lcr-screen-amber)]">
                       PADD // NCC-407
                     </span>
                   </div>
@@ -523,18 +523,18 @@ export default function LcarsAuthAndSettingsScene({ locale = "zh" }: { locale?: 
                 <div className="p-4 sm:p-5">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-center">
                     <div className="min-w-0 sm:col-span-8">
-                      <div className="lcr-mono text-[9.5px] font-bold tracking-[0.14em] uppercase text-[#b0a294]">
+                      <div className="lcr-mono text-[9.5px] font-bold tracking-[0.14em] uppercase text-[var(--lcr-screen-muted)]">
                         {isZh
                           ? "舰员电子凭证铭牌 · LIVE PADD"
                           : "OFFICER CREDENTIAL PLATE · LIVE PADD"}
                       </div>
-                      <div className="lcr-display mt-1 truncate text-xl font-bold text-[#f8e9d6]">
+                      <div className="lcr-display mt-1 truncate text-xl font-bold text-[var(--lcr-screen-ink)]">
                         {officerName}
                       </div>
-                      <div className="lcr-mono mt-1 truncate text-xs font-bold text-[#ff9966]">
+                      <div className="lcr-mono mt-1 truncate text-xs font-bold text-[var(--lcr-screen-peach)]">
                         {normalizedCode} · {authorized ? "OMEGA-4 ACTIVE" : "STANDBY"}
                       </div>
-                      <div className="lcr-mono mt-1 truncate text-[10px] text-[#99ccff]">
+                      <div className="lcr-mono mt-1 truncate text-[10px] text-[var(--lcr-screen-sky)]">
                         {email.trim() || "unassigned@meridian-407.fleet"}
                       </div>
                     </div>
@@ -543,7 +543,7 @@ export default function LcarsAuthAndSettingsScene({ locale = "zh" }: { locale?: 
                     <div className="min-w-0 sm:col-span-4 sm:justify-self-end">
                       <div
                         aria-hidden="true"
-                        className="grid grid-cols-6 gap-1 rounded-[4px] border border-[#2e2b3b] bg-[#12121a] p-2"
+                        className="grid grid-cols-6 gap-1 rounded-[4px] border border-[var(--lcr-screen-rule)] bg-[var(--lcr-screen-surface)] p-2"
                       >
                         {[1, 2, 0, 3, 1, 2, 3, 0, 1, 2, 3, 1].map((cell, idx) => (
                           <span
@@ -552,24 +552,24 @@ export default function LcarsAuthAndSettingsScene({ locale = "zh" }: { locale?: 
                             style={{
                               backgroundColor:
                                 cell === 1
-                                  ? "#ff9966"
+                                  ? "var(--lcr-peach)"
                                   : cell === 2
-                                    ? "#99ccff"
+                                    ? "var(--lcr-sky)"
                                     : cell === 3
-                                      ? "#cc99cc"
-                                      : "#1d1b26",
+                                      ? "var(--lcr-lavender)"
+                                      : "var(--lcr-screen-cell-off)",
                             }}
                           />
                         ))}
                       </div>
-                      <div className="lcr-mono mt-1 text-center text-[8.5px] text-[#b0a294]">
+                      <div className="lcr-mono mt-1 text-center text-[8.5px] text-[var(--lcr-screen-muted)]">
                         ISO-KEY · 407.8
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#2e2b3b] pt-3 text-[10px]">
-                    <span className="lcr-mono inline-flex items-center gap-1.5 text-[#d8a8d8]">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--lcr-screen-rule)] pt-3 text-[10px]">
+                    <span className="lcr-mono inline-flex items-center gap-1.5 text-[var(--lcr-screen-lavender)]">
                       <LcarsIcon icon={Terminal} size="xs" />
                       <span>
                         {condition === "red"
@@ -580,7 +580,7 @@ export default function LcarsAuthAndSettingsScene({ locale = "zh" }: { locale?: 
                         · {density.toUpperCase()}
                       </span>
                     </span>
-                    <span className="lcr-mono inline-flex items-center gap-1.5 text-[#99ccff]">
+                    <span className="lcr-mono inline-flex items-center gap-1.5 text-[var(--lcr-screen-sky)]">
                       <LcarsIcon icon={Radio} size="xs" />
                       <span>
                         {starchartGrid ? "GRID ON" : "GRID OFF"} ·{" "}

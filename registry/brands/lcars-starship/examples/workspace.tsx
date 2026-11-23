@@ -599,39 +599,39 @@ export default function LcarsWorkspaceScene({ locale = "zh" }: { locale?: LcarsL
                   }}
                   className="space-y-2.5 rounded-[4px] border p-3.5 text-[var(--lcr-screen-ink)]"
                 >
-                  <div className="lcr-display text-sm font-bold text-[#ff9966]">
+                  <div className="lcr-display text-sm font-bold text-[var(--lcr-screen-peach)]">
                     {isZh ? inspected.nameZh : inspected.nameEn}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-[2px] bg-[#12121a] p-2">
-                      <div className="lcr-mono text-[9px] text-[#b0a294]">
+                    <div className="rounded-[2px] bg-[var(--lcr-screen-surface)] p-2">
+                      <div className="lcr-mono text-[9px] text-[var(--lcr-screen-muted)]">
                         {isZh ? "甲板位置" : "DECK"}
                       </div>
-                      <div className="lcr-mono text-sm font-bold text-[#99ccff]">
+                      <div className="lcr-mono text-sm font-bold text-[var(--lcr-screen-sky)]">
                         DECK {String(inspected.deck).padStart(2, "0")}
                       </div>
                     </div>
-                    <div className="rounded-[2px] bg-[#12121a] p-2">
-                      <div className="lcr-mono text-[9px] text-[#b0a294]">
+                    <div className="rounded-[2px] bg-[var(--lcr-screen-surface)] p-2">
+                      <div className="lcr-mono text-[9px] text-[var(--lcr-screen-muted)]">
                         {isZh ? "EPS 负载" : "EPS DRAW"}
                       </div>
-                      <div className="lcr-mono text-sm font-bold text-[#ffaa00]">
+                      <div className="lcr-mono text-sm font-bold text-[var(--lcr-screen-amber)]">
                         {inspected.epsMw.toFixed(1)} MW
                       </div>
                     </div>
-                    <div className="rounded-[2px] bg-[#12121a] p-2">
-                      <div className="lcr-mono text-[9px] text-[#b0a294]">
+                    <div className="rounded-[2px] bg-[var(--lcr-screen-surface)] p-2">
+                      <div className="lcr-mono text-[9px] text-[var(--lcr-screen-muted)]">
                         {isZh ? "管路温度" : "THERMAL"}
                       </div>
-                      <div className="lcr-mono text-sm font-bold text-[#d8a8d8]">
+                      <div className="lcr-mono text-sm font-bold text-[var(--lcr-screen-lavender)]">
                         {inspected.tempK} K
                       </div>
                     </div>
-                    <div className="rounded-[2px] bg-[#12121a] p-2">
-                      <div className="lcr-mono text-[9px] text-[#b0a294]">
+                    <div className="rounded-[2px] bg-[var(--lcr-screen-surface)] p-2">
+                      <div className="lcr-mono text-[9px] text-[var(--lcr-screen-muted)]">
                         {isZh ? "输出占比" : "OUTPUT"}
                       </div>
-                      <div className="lcr-mono text-sm font-bold text-[#ff9966]">
+                      <div className="lcr-mono text-sm font-bold text-[var(--lcr-screen-peach)]">
                         {inspected.outputPct}%
                       </div>
                     </div>

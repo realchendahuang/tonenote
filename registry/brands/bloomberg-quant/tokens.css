@@ -28,36 +28,38 @@
   --bbg-rule-strong: #898477;
   --bbg-rule-faint: #e2ded3;
 
-  /* Command Amber (AA-calibrated #b85c00 light ink) */
+  /* Command Amber (AA-calibrated #874100 light ink / #9e4d00 fill) */
   --bbg-amber: #ff9900;
-  --bbg-amber-text: #b85c00;
-  --bbg-amber-fill: #b85c00;
+  --bbg-amber-text: #874100;
+  --bbg-amber-fill: #9e4d00;
   --bbg-on-amber: #ffffff;
-  --bbg-amber-soft: rgba(184, 92, 0, 0.11);
+  --bbg-amber-soft: rgba(158, 77, 0, 0.11);
 
   /* Live Bid Emerald & Ask Crimson (AA-calibrated Light Print Mode) */
   --bbg-bid: #0a7d42;
-  --bbg-bid-text: #0a7d42;
+  --bbg-bid-text: #066132;
   --bbg-bid-fill: #0a7d42;
   --bbg-on-bid: #ffffff;
   --bbg-bid-soft: rgba(10, 125, 66, 0.12);
 
   --bbg-ask: #c81e1e;
-  --bbg-ask-text: #c81e1e;
+  --bbg-ask-text: #a31616;
   --bbg-ask-fill: #c81e1e;
   --bbg-on-ask: #ffffff;
   --bbg-ask-soft: rgba(200, 30, 30, 0.11);
 
   /* Yield Curve Cyan & Function Key Accents */
   --bbg-cyan: #0369a1;
-  --bbg-cyan-text: #0369a1;
+  --bbg-cyan-text: #025585;
   --bbg-cyan-soft: rgba(3, 105, 161, 0.11);
   --bbg-yellow: #8a5600;
   --bbg-key-bg: #e5e1d5;
   --bbg-key-border: #9a9486;
 
   /* 2. Terminal Monospace & Dense Bilingual UI Typography */
-  --bbg-font-display: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --bbg-font-display:
+    "IBM Plex Mono", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", ui-monospace, "SF Mono",
+    Menlo, monospace;
   --bbg-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
   --bbg-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 

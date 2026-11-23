@@ -447,21 +447,23 @@ export default function MangaPopAuthAndSettings({ locale = "zh" }: { locale?: Ma
             <MngPanel shadow="pop" surface="ink" className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="mng-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[#ffd500]">
+                  <div className="mng-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--mng-yellow)]">
                     KOMA PRESS · MANGAKA STUDIO PASS
                   </div>
-                  <div className="mng-display mt-1 truncate text-xl font-black text-[#fffdf7]">
+                  <div className="mng-display mt-1 truncate text-xl font-black text-[var(--mng-on-ink)]">
                     {passId.toUpperCase() || "KOMA-GUEST"}
                   </div>
-                  <div className="mng-mono mt-1 truncate text-xs text-[#d7d4cb]">{email}</div>
+                  <div className="mng-mono mt-1 truncate text-xs text-[var(--mng-on-ink-muted)]">
+                    {email}
+                  </div>
                 </div>
                 <MngStarburst tone="yellow" size="sm">
                   {readingDir.toUpperCase()}
                 </MngStarburst>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#3e3e4a] pt-3 text-[10px]">
-                <span className="mng-mono inline-flex items-center gap-1.5 font-bold text-[#ffd500]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--mng-on-ink-rule)] pt-3 text-[10px]">
+                <span className="mng-mono inline-flex items-center gap-1.5 font-bold text-[var(--mng-yellow)]">
                   <MngIcon icon={Bell} size="xs" />
                   <span>
                     {deadlineAlerts
@@ -473,7 +475,7 @@ export default function MangaPopAuthAndSettings({ locale = "zh" }: { locale?: Ma
                         : "DEADLINE ALERTS: MUTED"}
                   </span>
                 </span>
-                <span className="mng-mono font-bold uppercase text-[#fffdf7]">
+                <span className="mng-mono font-bold uppercase text-[var(--mng-on-ink)]">
                   TONE: {halftoneLevel} · {bleedCropMarks ? "3MM BLEED" : "TRIM ONLY"}
                 </span>
               </div>

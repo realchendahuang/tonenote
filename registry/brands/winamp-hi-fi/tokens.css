@@ -52,21 +52,21 @@
 
   /* Phosphor Green, Amber Peak & Clip Red (AA-calibrated on silver aluminum) */
   --amp-phosphor: #00e676;
-  --amp-phosphor-text: #006b35;
+  --amp-phosphor-text: #00572b;
   --amp-phosphor-fill: #007d3e;
   --amp-on-phosphor: #ffffff;
   --amp-phosphor-soft: rgba(0, 125, 62, 0.12);
   --amp-phosphor-glow: 0 0 8px rgba(0, 230, 118, 0.52);
 
   --amp-amber: #ffaa00;
-  --amp-amber-text: #8c5200;
-  --amp-amber-fill: #b86c00;
+  --amp-amber-text: #734000;
+  --amp-amber-fill: #9a5700;
   --amp-on-amber: #ffffff;
-  --amp-amber-soft: rgba(184, 108, 0, 0.13);
+  --amp-amber-soft: rgba(154, 87, 0, 0.13);
   --amp-amber-glow: 0 0 8px rgba(255, 170, 0, 0.48);
 
   --amp-clip: #ff4757;
-  --amp-clip-text: #b81d2c;
+  --amp-clip-text: #941320;
   --amp-clip-fill: #c92232;
   --amp-on-clip: #ffffff;
   --amp-clip-soft: rgba(201, 34, 50, 0.12);
@@ -153,7 +153,7 @@
   --amp-amber-glow: 0 0 10px rgba(255, 170, 0, 0.52);
 
   --amp-clip: #ff4757;
-  --amp-clip-text: #ff7a86;
+  --amp-clip-text: #ff949e;
   --amp-clip-fill: #ff4757;
   --amp-on-clip: #190507;
   --amp-clip-soft: rgba(255, 71, 87, 0.18);

@@ -35,7 +35,7 @@
   /* 4. Content Ink Hierarchy */
   --smi-ink: #1c1f23;
   --smi-ink-secondary: rgba(28, 31, 35, 0.78);
-  --smi-ink-muted: rgba(28, 31, 35, 0.56);
+  --smi-ink-muted: rgba(28, 31, 35, 0.66);
   --smi-ink-disabled: rgba(28, 31, 35, 0.35);
 
   /* 5. Hairline Borders & Focus Rings */
@@ -51,7 +51,7 @@
 
   --smi-warning: #fc8800;
   --smi-warning-soft: rgba(252, 136, 0, 0.12);
-  --smi-warning-ink: #b85c00;
+  --smi-warning-ink: #944800;
 
   --smi-danger: #f93920;
   --smi-danger-soft: rgba(249, 57, 32, 0.1);
@@ -109,18 +109,18 @@
   --smi-fill-2: rgba(255, 255, 255, 0.14);
   --smi-fill-3: rgba(255, 255, 255, 0.19);
 
-  /* Dark Royal Sky Blue (#54a9ff) */
-  --smi-primary: #54a9ff;
-  --smi-primary-hover: #75bcff;
-  --smi-primary-active: #3996f5;
-  --smi-primary-soft: rgba(84, 169, 255, 0.16);
-  --smi-primary-soft-hover: rgba(84, 169, 255, 0.24);
-  --smi-primary-border: rgba(84, 169, 255, 0.42);
+  /* Dark Royal Sky Blue (#6eb8ff) */
+  --smi-primary: #6eb8ff;
+  --smi-primary-hover: #8ac6ff;
+  --smi-primary-active: #54a9ff;
+  --smi-primary-soft: rgba(110, 184, 255, 0.16);
+  --smi-primary-soft-hover: rgba(110, 184, 255, 0.24);
+  --smi-primary-border: rgba(110, 184, 255, 0.42);
   --smi-ink-on-primary: #0b1626;
 
   --smi-ink: #f9f9f9;
   --smi-ink-secondary: rgba(249, 249, 249, 0.78);
-  --smi-ink-muted: rgba(249, 249, 249, 0.56);
+  --smi-ink-muted: rgba(249, 249, 249, 0.66);
   --smi-ink-disabled: rgba(249, 249, 249, 0.34);
 
   --smi-border: rgba(255, 255, 255, 0.09);
@@ -161,14 +161,14 @@
  * Multi-Skin DSM Scoped Overrides (Feishu Teal & Studio Indigo)
  * ========================================================================== */
 .smi-skin-teal {
-  --smi-primary: #00897b;
-  --smi-primary-hover: #007266;
-  --smi-primary-active: #005c52;
-  --smi-primary-soft: rgba(0, 137, 123, 0.1);
-  --smi-primary-soft-hover: rgba(0, 137, 123, 0.16);
-  --smi-primary-border: rgba(0, 137, 123, 0.36);
-  --smi-border-focus: #00897b;
-  --smi-shadow-focus: 0 0 0 2px rgba(0, 137, 123, 0.24);
+  --smi-primary: #007a6d;
+  --smi-primary-hover: #00665b;
+  --smi-primary-active: #00544b;
+  --smi-primary-soft: rgba(0, 122, 109, 0.1);
+  --smi-primary-soft-hover: rgba(0, 122, 109, 0.16);
+  --smi-primary-border: rgba(0, 122, 109, 0.36);
+  --smi-border-focus: #007a6d;
+  --smi-shadow-focus: 0 0 0 2px rgba(0, 122, 109, 0.24);
 }
 
 .dark .smi-skin-teal {
@@ -195,15 +195,15 @@
 }
 
 .dark .smi-skin-indigo {
-  --smi-primary: #818cf8;
-  --smi-primary-hover: #a5b4fc;
-  --smi-primary-active: #6366f1;
-  --smi-primary-soft: rgba(129, 140, 248, 0.18);
-  --smi-primary-soft-hover: rgba(129, 140, 248, 0.26);
-  --smi-primary-border: rgba(129, 140, 248, 0.45);
+  --smi-primary: #a5b4fc;
+  --smi-primary-hover: #c7d2fe;
+  --smi-primary-active: #818cf8;
+  --smi-primary-soft: rgba(165, 180, 252, 0.18);
+  --smi-primary-soft-hover: rgba(165, 180, 252, 0.26);
+  --smi-primary-border: rgba(165, 180, 252, 0.45);
   --smi-ink-on-primary: #11102e;
-  --smi-border-focus: #818cf8;
-  --smi-shadow-focus: 0 0 0 2px rgba(129, 140, 248, 0.32);
+  --smi-border-focus: #a5b4fc;
+  --smi-shadow-focus: 0 0 0 2px rgba(165, 180, 252, 0.32);
 }
 
 /* ==========================================================================

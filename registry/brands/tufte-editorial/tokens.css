@@ -81,8 +81,8 @@
   /* Terracotta Crimson Accent (AA-calibrated for charcoal paper >= 5.5:1) */
   --tft-crimson: #d9534f;
   --tft-crimson-text: #f0807c;
-  --tft-crimson-fill: #c94440;
-  --tft-on-crimson: #151513;
+  --tft-crimson-fill: #b52d29;
+  --tft-on-crimson: #fffff8;
   --tft-crimson-soft: rgba(217, 83, 79, 0.14);
   --tft-crimson-highlight: rgba(217, 83, 79, 0.24);
 

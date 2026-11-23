@@ -41,7 +41,7 @@
   /* 4. Content Ink Hierarchy */
   --snt-ink: #2b2238;
   --snt-ink-secondary: #544b66;
-  --snt-ink-muted: #756c87;
+  --snt-ink-muted: #635b75;
 
   /* 5. Structural Borders & Hairlines */
   --snt-border: #e1dce9;
@@ -126,7 +126,7 @@
   /* Dark Content Ink Hierarchy */
   --snt-ink: #f3f1f8;
   --snt-ink-secondary: #cbc5dc;
-  --snt-ink-muted: #9a92b0;
+  --snt-ink-muted: #a69ebd;
 
   /* Dark Structural Borders */
   --snt-border: rgba(225, 220, 233, 0.13);
