@@ -1,0 +1,284 @@
+/* ==========================================================================
+ * BBC GEL Broadcast Grid (TN-BRAND-113) — Clean-Room Design Tokens
+ * Clean-room open-source study grounded in bbc/gel & BBC-archive/psammead:
+ * - Light: #FFFFFF / #F6F6F6 broadcast newsprint + #B80000 News Crimson
+ * - Dark: #141414 / #1E1E1E / #262626 studio control room + #FF7878 ink
+ * - Sharp 0px editorial grids, 4px service bars, 3px keyboard focus borders
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Broadcast Surface Hierarchy */
+  --gel-bg: #ffffff;
+  --gel-bg-canvas: #f6f6f6;
+  --gel-bg-surface: #ffffff;
+  --gel-bg-elevated: #ffffff;
+  --gel-bg-subtle: #ebebeb;
+  --gel-bg-masthead: #141414;
+
+  /* 2. News Crimson Primary Service Accent */
+  --gel-crimson: #b80000;
+  --gel-crimson-hover: #940000;
+  --gel-crimson-active: #780000;
+  --gel-crimson-ink: #b80000;
+  --gel-crimson-ink-soft: #9e0000;
+  --gel-crimson-soft: #fdf0f0;
+  --gel-crimson-border: #e8b3b3;
+  --gel-ink-on-crimson: #ffffff;
+
+  /* 3. Broadcast Ink Hierarchy (All Verified >= 4.5:1 AA) */
+  --gel-ink: #141414;
+  --gel-ink-secondary: #3f3f42;
+  --gel-ink-muted: #545458;
+  --gel-ink-disabled: #76767c;
+  --gel-ink-on-masthead: #ffffff;
+  --gel-ink-on-masthead-muted: #d0d2d6;
+
+  /* 4. Multi-Service Channel Accents (News / Sport / World / Science / Culture) */
+  --gel-sport: #ffd230;
+  --gel-sport-ink: #141414;
+  --gel-sport-text: #6e5400;
+  --gel-sport-soft: #fff9db;
+
+  --gel-world: #006666;
+  --gel-world-ink: #006666;
+  --gel-world-soft: #e6f5f5;
+
+  --gel-science: #0052a5;
+  --gel-science-ink: #0052a5;
+  --gel-science-soft: #eaf2fb;
+
+  --gel-culture: #6e2375;
+  --gel-culture-ink: #6e2375;
+  --gel-culture-soft: #f6ecf7;
+
+  /* 5. Hairline Rules, Borders & High-Visibility Focus */
+  --gel-border: #dcdce0;
+  --gel-border-strong: #8a8a90;
+  --gel-border-masthead: #343438;
+  --gel-focus-ring: #141414;
+  --gel-focus-accent: #ffd230;
+
+  /* 6. Semantic Broadcast Status Tokens */
+  --gel-success: #0d6832;
+  --gel-success-ink: #0d6832;
+  --gel-success-soft: #ecf9f0;
+  --gel-success-border: #a5dfb9;
+
+  --gel-warning: #c27800;
+  --gel-warning-ink: #7d4800;
+  --gel-warning-soft: #fff6e5;
+  --gel-warning-border: #f0cc86;
+
+  --gel-error: #b80000;
+  --gel-error-ink: #a80000;
+  --gel-error-soft: #fdf0f0;
+  --gel-error-border: #e5a3a3;
+
+  /* 7. Open-Source Clean-Room Typography Stacks (Zero Proprietary Reith) */
+  --gel-font-serif:
+    "Source Serif 4", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", Georgia, serif;
+  --gel-font-sans:
+    "Public Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --gel-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Named GEL Typographic Scale Dimensions */
+  --gel-size-canon: 36px;
+  --gel-size-trafalgar: 28px;
+  --gel-size-great-primer: 20px;
+  --gel-size-pica: 16px;
+  --gel-size-long-primer: 15px;
+  --gel-size-brevier: 13px;
+
+  /* 9. Sharp Broadcast Grid Geometry */
+  --gel-radius-none: 0px;
+  --gel-radius-xs: 2px;
+  --gel-radius-sm: 4px;
+  --gel-rule-hairline: 1px;
+  --gel-rule-service: 4px;
+
+  /* 10. Broadcast Shadows & Motion Tokens */
+  --gel-shadow-card: 0 1px 0 rgba(20, 20, 20, 0.08);
+  --gel-shadow-elevated: 0 8px 20px -6px rgba(20, 20, 20, 0.16);
+  --gel-shadow-focus: 0 0 0 3px #ffd230, 0 0 0 5px #141414;
+
+  --gel-dur-fast: 120ms;
+  --gel-dur-base: 200ms;
+  --gel-dur-reveal: 240ms;
+  --gel-ease-broadcast: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Broadcast Studio Control Room Surfaces */
+  --gel-bg: #141414;
+  --gel-bg-canvas: #141414;
+  --gel-bg-surface: #1e1e1e;
+  --gel-bg-elevated: #262626;
+  --gel-bg-subtle: #2c2c2e;
+  --gel-bg-masthead: #0c0c0d;
+
+  /* News Crimson Solid Fill + Luminous Accessible Dark Ink */
+  --gel-crimson: #b80000;
+  --gel-crimson-hover: #9e0000;
+  --gel-crimson-active: #820000;
+  --gel-crimson-ink: #ff7878;
+  --gel-crimson-ink-soft: #ff8f8f;
+  --gel-crimson-soft: #331616;
+  --gel-crimson-border: #7a2929;
+  --gel-ink-on-crimson: #ffffff;
+
+  /* Studio Dark Ink Hierarchy (Verified >= 4.5:1 AA) */
+  --gel-ink: #f4f5f6;
+  --gel-ink-secondary: #d0d2d6;
+  --gel-ink-muted: #a8acb3;
+  --gel-ink-disabled: #757980;
+  --gel-ink-on-masthead: #ffffff;
+  --gel-ink-on-masthead-muted: #c6c9cf;
+
+  /* Dark Mode Calibrated Channel Accents */
+  --gel-sport: #ffd230;
+  --gel-sport-ink: #141414;
+  --gel-sport-text: #ffd230;
+  --gel-sport-soft: #2e260c;
+
+  --gel-world: #4dd4d4;
+  --gel-world-ink: #4dd4d4;
+  --gel-world-soft: #102a2a;
+
+  --gel-science: #74b8ff;
+  --gel-science-ink: #74b8ff;
+  --gel-science-soft: #12243b;
+
+  --gel-culture: #df9ee6;
+  --gel-culture-ink: #df9ee6;
+  --gel-culture-soft: #2a182e;
+
+  --gel-border: #38383d;
+  --gel-border-strong: #686870;
+  --gel-border-masthead: #2a2a2e;
+  --gel-focus-ring: #ffd230;
+  --gel-focus-accent: #141414;
+
+  --gel-success: #45c77a;
+  --gel-success-ink: #6ee09c;
+  --gel-success-soft: #132a1c;
+  --gel-success-border: #255739;
+
+  --gel-warning: #f5b342;
+  --gel-warning-ink: #ffca6b;
+  --gel-warning-soft: #2e210d;
+  --gel-warning-border: #66491a;
+
+  --gel-error: #ff6b6b;
+  --gel-error-ink: #ff8f8f;
+  --gel-error-soft: #331616;
+  --gel-error-border: #7a2929;
+
+  --gel-shadow-card: 0 1px 0 rgba(0, 0, 0, 0.5);
+  --gel-shadow-elevated: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+  --gel-shadow-focus: 0 0 0 3px #141414, 0 0 0 5px #ffd230;
+}
+
+/* ==========================================================================
+ * Broadcast Utilities, High-Visibility Focus & Prefixed Keyframes
+ * ========================================================================== */
+.gel-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.gel-headline {
+  font-family: var(--gel-font-serif);
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+}
+
+.gel-ctrl {
+  transition:
+    background-color var(--gel-dur-fast) var(--gel-ease-broadcast),
+    border-color var(--gel-dur-fast) var(--gel-ease-broadcast),
+    color var(--gel-dur-fast) var(--gel-ease-broadcast),
+    box-shadow var(--gel-dur-base) var(--gel-ease-broadcast);
+}
+
+.gel-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--gel-shadow-focus);
+}
+
+.gel-input-error {
+  border-color: var(--gel-error) !important;
+  box-shadow: inset 3px 0 0 0 var(--gel-error);
+}
+
+@keyframes gel-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.84);
+  }
+}
+
+.gel-live-dot {
+  animation: gel-live-pulse 1.6s var(--gel-ease-broadcast) infinite;
+}
+
+@keyframes gel-dispatch-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gel-dispatch-in {
+  animation: gel-dispatch-in var(--gel-dur-reveal) var(--gel-ease-broadcast) both;
+}
+
+@keyframes gel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gel-spinner {
+  animation: gel-spin 0.72s linear infinite;
+}
+
+@keyframes gel-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.gel-skeleton {
+  background-color: var(--gel-bg-subtle);
+  animation: gel-shimmer 1.4s var(--gel-ease-broadcast) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gel-ctrl {
+    transition-duration: 0.01ms !important;
+  }
+  .gel-live-dot,
+  .gel-dispatch-in,
+  .gel-spinner,
+  .gel-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

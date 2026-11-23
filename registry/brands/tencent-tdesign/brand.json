@@ -1,0 +1,200 @@
+{
+  "id": "TN-BRAND-115",
+  "slug": "tencent-tdesign",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Tencent TDesign 跨端体系",
+    "en": "Tencent TDesign"
+  },
+  "shortTag": {
+    "zh": "腾讯跨端蓝",
+    "en": "TDesign Blue"
+  },
+  "tagline": {
+    "zh": "克制沉稳的 #0052D9 腾讯蓝、透气 #F3F3F3/#181818 中性画布、严谨 8px 间距节律与 Web/小程序跨端统一语义。",
+    "en": "Disciplined #0052D9 brand blue, breathable #F3F3F3/#181818 neutral surfaces, structured 8px spacing rhythm, and unified desktop/mini-program control semantics."
+  },
+  "tags": ["enterprise", "tdesign", "cross-platform", "mini-program", "tokens", "b2b", "spacing"],
+  "signatureTraits": {
+    "zh": [
+      "标志性深邃克制腾讯蓝 (#0052D9 亮色配白字 6.54:1 AA+ / #699EF5 暗色配深海墨 #071429 6.84:1 AA+)，在大规模企业云控制台与移动小程序中建立一致的理性权威感",
+      "透气感中性灰阶梯：亮色以 #F3F3F3 页面底托举纯白 #FFFFFF 卡片与 #E7E7E7 细线分隔，暗色沉入 #181818 基底 / #242424 容器 / #2C2C2C 浮层，留白宽舒不压抑",
+      "严格 8px 模数间距与 3px / 6px / 9px 三阶圆角系统（3px 按钮标签、6px 卡片表单、9px 弹窗与小程序卡片），桌面中台与移动触控共享同一套组件语义",
+      "标志性多端协同能力：同屏预览 Web 控制台、Mobile H5 与 Mini Program 三端同步令牌，配合跨端服务发布表、灰度进度条与企业扫码认证流"
+    ],
+    "en": [
+      "Disciplined TDesign Blue (#0052D9 with #FFFFFF ink at 6.54:1 AA+ in Light; #699EF5 with #071429 ink at 6.84:1 AA+ in Dark) delivering calm institutional clarity across web and mini-program apps",
+      "Breathable neutral page hierarchy: #F3F3F3 page backdrop framing crisp #FFFFFF containers and #E7E7E7 hairline dividers in Light, stepping cleanly to #181818 / #242424 / #2C2C2C in Dark",
+      "Structured 8px spacing rhythm (4/8/16/24/32px) paired with 3px / 6px / 9px radii so desktop consoles and mobile mini-program touch cards speak one unified token vocabulary",
+      "Signature multi-terminal operations patterns: live Web / H5 / Mini-Program preview switching, cross-channel rollout tables, shared token parity handoff, and dual enterprise passkey authentication"
+    ]
+  },
+  "swatches": [
+    { "label": "TDesign Blue", "hex": "#0052D9" },
+    { "label": "Dark Brand Blue", "hex": "#699EF5" },
+    { "label": "Page Neutral", "hex": "#F3F3F3" },
+    { "label": "Container White", "hex": "#FFFFFF" },
+    { "label": "Dark Page", "hex": "#181818" },
+    { "label": "Dark Container", "hex": "#242424" },
+    { "label": "Success Green", "hex": "#2BA471" },
+    { "label": "Error Red", "hex": "#C42E27" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to balanced 1.75px strokes with subtle rounded terminals matching 3px/6px/9px TDesign radii",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded joins aligned across 14px desktop table actions and 18px mini-program navigation targets",
+    "sizeScale": "14px (xs inline tag & table status · 1.85px) / 16px (sm button & form control · 1.75px) / 18px (md mobile tab & card header · 1.75px) / 20px (lg empty state & multi-terminal header · 1.65px)",
+    "activeTreatment": "Active desktop navigation pills and mini-program tabs tint with --tds-brand-soft and lock icons to --tds-brand-ink",
+    "spotIllustration": "Clean-room HarborGridMark interlocking square-grid SVG emblem — zero Tencent or TDesign trademarks",
+    "rationale": "Cross-platform teams maintain web dashboards and mini-program mobile tools simultaneously. Consistent 1.75px optical weight keeps icons cohesive from 14px table cells to 44px mobile touch rows."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "包容平稳缓动 · 跨端一致反馈 · 克制无弹跳",
+      "en": "Calm cross-platform deceleration, steady state feedback, zero bouncy overshoot"
+    },
+    "primaryCurve": "cubic-bezier(0.38, 0, 0.24, 1) (--tds-ease-standard)",
+    "springPhysics": "Official TDesign deceleration curve cubic-bezier(0.38, 0, 0.24, 1) drives crisp 120ms hover states and 220ms panel/drawer transitions uniformly across desktop and mini-program views",
+    "durationScale": "120ms hover & border snap · 200ms tab & terminal preview switch · 240ms drawer & modal reveal",
+    "restraintRule": "Keep rollout telemetry percentages, service counts, and release IDs strictly stationary with tabular-nums; confine motion to button fills, terminal switches, and progress transitions."
+  },
+  "attribution": {
+    "inspiredBy": "Tencent TDesign Cross-Platform Design System (Tencent/tdesign & Tencent/tdesign-common)",
+    "referenceUrls": [
+      "https://github.com/Tencent/tdesign",
+      "https://github.com/Tencent/tdesign-common",
+      "https://tdesign.tencent.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from MIT-licensed Tencent/tdesign and Tencent/tdesign-common (#0052D9 brand blue, #F3F3F3/#FFFFFF Light and #181818/#242424 Dark surfaces, 8px spacing scale, 3px/6px/9px radii, and unified web/mini-program control grammar). Uses fictional platform HarborGrid Cloud (港湾云枢) and open-source web fonts with zero Tencent or TDesign trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "PingFang SC / Noto Sans SC / Inter (Cross-Platform UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Maintains clean cross-terminal Chinese and English reading ergonomics across desktop browsers, mobile H5, and mini-program cards."
+      },
+      {
+        "reference": "Service ID & Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns release hashes, mini-program app IDs, token variables, and rollout metrics cleanly."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/Tencent/tdesign",
+    "docsUrl": "https://tdesign.tencent.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 Tencent/tdesign 与 Tencent/tdesign-common 公开 CSS Token 体系归一化，针对亮暗双极与跨端控件完成 WCAG 2.1 AA 校验，采用虚构“港湾云枢”平台场景。",
+      "en": "Normalized from the MIT-licensed Tencent/tdesign and Tencent/tdesign-common CSS variable token architecture with verified WCAG 2.1 AA contrast across Light and Dark modes using fictional HarborGrid Cloud scenarios."
+    }
+  },
+  "references": [
+    {
+      "label": "Tencent/tdesign — Enterprise Cross-Platform Design System",
+      "url": "https://github.com/Tencent/tdesign",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Umbrella repository for TDesign's cross-platform enterprise design language across Vue, React, Mobile, and Mini Program."
+    },
+    {
+      "label": "Tencent/tdesign-common — Shared Tokens & Cross-Platform Styles",
+      "url": "https://github.com/Tencent/tdesign-common",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Canonical MIT stylesheet and CSS custom property package defining #0052D9 brand scale, #F3F3F3/#181818 surfaces, 8px spacing, and 3/6/9px radii."
+    },
+    {
+      "label": "TDesign Official Design Guidelines",
+      "url": "https://tdesign.tencent.com/",
+      "kind": "official-docs",
+      "note": "Official design specifications covering color tokens, 8px grid rhythm, motion curves, and desktop/mobile parity."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "cross-platform-ops-hub",
+      "title": {
+        "zh": "港湾跨端运营门户",
+        "en": "Cross-Platform Ops Hub"
+      },
+      "summary": {
+        "zh": "#0052D9 克制品牌门户、Web/H5/小程序三端实时切换预览、8px 间距指标卡与多端发布总览。",
+        "en": "Disciplined #0052D9 portal featuring live Web / Mobile H5 / Mini-Program preview switching, 8px rhythm KPI tiles, and release readiness cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "multi-terminal-service-table",
+      "title": {
+        "zh": "多端服务发布工作台",
+        "en": "Multi-Terminal Service Table"
+      },
+      "summary": {
+        "zh": "按端类型与发布态筛选的跨端版本数据表、灰度放量进度条、一键批量发版与空态恢复面板。",
+        "en": "Cross-channel rollout table with terminal filters (Web/Mini-Program/iOS/Android), staged progress tracks, batch publish toggle, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "multi-platform-design-handoff",
+      "title": {
+        "zh": "桌面与小程序令牌对照台",
+        "en": "Web & Mini-Program Parity Studio"
+      },
+      "summary": {
+        "zh": "同屏呈现桌面控制台与小程序触控卡片的统一语义令牌映射，搭配跨端研发交付问答流。",
+        "en": "Signature dual-terminal token parity studio contrasting desktop and mini-program cards side-by-side alongside an interactive handoff thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "enterprise-oauth-terminal-settings",
+      "title": {
+        "zh": "企业认证与跨端配置",
+        "en": "OAuth & Terminal Settings"
+      },
+      "summary": {
+        "zh": "企业工号 / 小程序通行密钥双模校验认证，搭配 8px 留白密度开关、深色跟随与灰度审计策略。",
+        "en": "Dual corporate ID / Mini-Program passkey authentication with validation alerts paired with spacing rhythm, dark sync, and audit settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "TDesign 原语与 8px 标尺",
+        "en": "TDesign Primitives & 8px Lab"
+      },
+      "summary": {
+        "zh": "3px/6px/9px 圆角与 8px 间距标尺、四类按钮 × 7 态、语义标签/提示条、骨架屏与标准减速曲线。",
+        "en": "3/6/9px radius & 8px spacing ruler, 4 button variants × 7 states, semantic tags & banners, skeletons, and calm deceleration motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

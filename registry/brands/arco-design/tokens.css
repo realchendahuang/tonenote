@@ -1,0 +1,250 @@
+/* ==========================================================================
+ * Arco Design (TN-BRAND-114) — Enterprise & Creator Platform Tokens
+ * Token-normalized from MIT arco-design/arco-design CSS variable system:
+ * - Light: #F7F8FA canvas / #FFFFFF surface / #F2F3F5 fill-2 / #165DFF blue
+ * - Dark: #17171A base / #232324 surface / #2A2A2B elevated / #6AA1FF blue
+ * - Crisp 2px–4px geometric radii & WCAG 2.1 AA+ verified contrast pairs
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Clean Neutral Surface Ladder */
+  --arc-bg: #ffffff;
+  --arc-bg-canvas: #f7f8fa;
+  --arc-bg-surface: #ffffff;
+  --arc-bg-elevated: #ffffff;
+  --arc-bg-drawer: #ffffff;
+
+  /* 2. Arco 4-Step Neutral Fill Ladder (gray-1 .. gray-4) */
+  --arc-fill-1: #f7f8fa;
+  --arc-fill-2: #f2f3f5;
+  --arc-fill-3: #e5e6eb;
+  --arc-fill-4: #c9cdd4;
+
+  /* 3. Sharp Geometric Arco Blue (AA Verified >= 5.19:1) */
+  --arc-primary: #165dff;
+  --arc-primary-hover: #0e4ad9;
+  --arc-primary-active: #0a38b5;
+  --arc-primary-ink: #165dff;
+  --arc-primary-ink-soft: #124ce0;
+  --arc-primary-soft: #e8f3ff;
+  --arc-primary-border: #94bfff;
+  --arc-ink-on-primary: #ffffff;
+
+  /* 4. Content Ink Hierarchy (Verified >= 5.38:1 on Canvas & Fill-2) */
+  --arc-ink: #1d2129;
+  --arc-ink-secondary: #4e5969;
+  --arc-ink-muted: #556072;
+  --arc-ink-disabled: #86909c;
+
+  /* 5. Crisp Structural Borders & Focus */
+  --arc-border: #e5e6eb;
+  --arc-border-strong: #c9cdd4;
+  --arc-border-focus: #165dff;
+
+  /* 6. Semantic Status Tokens (AA Verified Inks on Soft & Solid Fills) */
+  --arc-success: #00b42a;
+  --arc-success-ink: #006e26;
+  --arc-success-soft: #e8ffea;
+  --arc-success-border: #7be188;
+
+  --arc-warning: #ff7d00;
+  --arc-warning-ink: #994600;
+  --arc-warning-soft: #fff7e8;
+  --arc-warning-border: #ffcf8b;
+
+  --arc-danger: #cb2634;
+  --arc-danger-hover: #a81b27;
+  --arc-danger-ink: #c71d1d;
+  --arc-danger-soft: #ffece8;
+  --arc-danger-border: #fdcdc5;
+  --arc-ink-on-danger: #ffffff;
+
+  --arc-purple: #722ed1;
+  --arc-purple-ink: #5a1eb8;
+  --arc-purple-soft: #f5e8ff;
+  --arc-purple-border: #d2adf7;
+
+  /* 7. Bilingual CJK/Latin Enterprise Font Stacks */
+  --arc-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --arc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Signature 2px–4px Crisp Geometric Radii */
+  --arc-radius-xs: 2px;
+  --arc-radius-sm: 4px;
+  --arc-radius-md: 6px;
+  --arc-radius-pill: 9999px;
+
+  /* 9. Subtle Flat Elevation & Focus Halos */
+  --arc-shadow-card: 0 1px 2px rgba(29, 33, 41, 0.04);
+  --arc-shadow-elevated: 0 6px 18px -4px rgba(29, 33, 41, 0.12), 0 2px 6px rgba(29, 33, 41, 0.06);
+  --arc-shadow-focus: 0 0 0 2px rgba(22, 93, 255, 0.24);
+  --arc-shadow-danger: 0 0 0 2px rgba(203, 38, 52, 0.22);
+
+  /* 10. Arco Standard Motion Scale */
+  --arc-dur-fast: 120ms;
+  --arc-dur-base: 180ms;
+  --arc-dur-drawer: 220ms;
+  --arc-ease-standard: cubic-bezier(0.34, 0.69, 0.1, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Official Arco Dark Mode Stepped Surfaces (#17171A / #232324 / #2A2A2B) */
+  --arc-bg: #17171a;
+  --arc-bg-canvas: #17171a;
+  --arc-bg-surface: #232324;
+  --arc-bg-elevated: #2a2a2b;
+  --arc-bg-drawer: #232324;
+
+  /* Dark 4-Step Translucent Fill Ladder */
+  --arc-fill-1: rgba(255, 255, 255, 0.04);
+  --arc-fill-2: rgba(255, 255, 255, 0.08);
+  --arc-fill-3: rgba(255, 255, 255, 0.12);
+  --arc-fill-4: rgba(255, 255, 255, 0.16);
+
+  /* Calibrated Dark Arco Sky Blue (7.04:1 AAA with #09152E Ink) */
+  --arc-primary: #6aa1ff;
+  --arc-primary-hover: #86b4ff;
+  --arc-primary-active: #5290ff;
+  --arc-primary-ink: #6aa1ff;
+  --arc-primary-ink-soft: #86b4ff;
+  --arc-primary-soft: #162542;
+  --arc-primary-border: #2c4c8a;
+  --arc-ink-on-primary: #09152e;
+
+  --arc-ink: #f2f3f5;
+  --arc-ink-secondary: #c9cdd4;
+  --arc-ink-muted: #a3a9b5;
+  --arc-ink-disabled: #6b7280;
+
+  --arc-border: #333335;
+  --arc-border-strong: #48484c;
+  --arc-border-focus: #6aa1ff;
+
+  --arc-success: #27c346;
+  --arc-success-ink: #5edb7d;
+  --arc-success-soft: #122b1a;
+  --arc-success-border: #235933;
+
+  --arc-warning: #ff9626;
+  --arc-warning-ink: #ffb65c;
+  --arc-warning-soft: #30210d;
+  --arc-warning-border: #634218;
+
+  --arc-danger: #c92a2a;
+  --arc-danger-hover: #e03c3c;
+  --arc-danger-ink: #ff8f8f;
+  --arc-danger-soft: #36181a;
+  --arc-danger-border: #6e282d;
+  --arc-ink-on-danger: #ffffff;
+
+  --arc-purple: #a871e3;
+  --arc-purple-ink: #c69bff;
+  --arc-purple-soft: #25183b;
+  --arc-purple-border: #4d2e7a;
+
+  --arc-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --arc-shadow-elevated: 0 12px 28px -6px rgba(0, 0, 0, 0.56);
+  --arc-shadow-focus: 0 0 0 2px rgba(106, 161, 255, 0.34);
+  --arc-shadow-danger: 0 0 0 2px rgba(255, 143, 143, 0.3);
+}
+
+/* ==========================================================================
+ * Interactive Utilities, Focus Halos & Prefixed Keyframes
+ * ========================================================================== */
+.arc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-ctrl {
+  transition:
+    background-color var(--arc-dur-fast) var(--arc-ease-standard),
+    border-color var(--arc-dur-fast) var(--arc-ease-standard),
+    color var(--arc-dur-fast) var(--arc-ease-standard),
+    box-shadow var(--arc-dur-base) var(--arc-ease-standard);
+}
+
+.arc-focus:focus-visible,
+.arc-focus:focus-within {
+  outline: none;
+  border-color: var(--arc-border-focus);
+  box-shadow: var(--arc-shadow-focus);
+}
+
+.arc-input-error {
+  border-color: var(--arc-danger) !important;
+  box-shadow: var(--arc-shadow-danger);
+}
+
+@keyframes arc-drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.arc-drawer-in {
+  animation: arc-drawer-in var(--arc-dur-drawer) var(--arc-ease-standard) both;
+}
+
+@keyframes arc-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.arc-fade-up {
+  animation: arc-fade-up var(--arc-dur-base) var(--arc-ease-standard) both;
+}
+
+@keyframes arc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.arc-spinner {
+  animation: arc-spin 0.7s linear infinite;
+}
+
+@keyframes arc-shimmer {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.arc-skeleton {
+  background-color: var(--arc-fill-2);
+  animation: arc-shimmer 1.4s var(--arc-ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-ctrl {
+    transition-duration: 0.01ms !important;
+  }
+  .arc-drawer-in,
+  .arc-fade-up,
+  .arc-spinner,
+  .arc-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
