@@ -1301,7 +1301,7 @@ export function PlaygroundPage({
         </div>
       </section>
 
-      {/* Base System Selector Bar (All 160+ Curated Systems + Quick Pills) */}
+      {/* Base System Selector Bar (All 170 Curated Systems + Quick Pills) */}
       <section className="space-y-3 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4">
         <div className="grid gap-3 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto]">
           {/* Search filter */}
@@ -1341,7 +1341,7 @@ export function PlaygroundPage({
             </div>
           </div>
 
-          {/* Curated 160+ select */}
+          {/* Curated 170 select */}
           <div className="min-w-0 space-y-1.5">
             <label
               htmlFor="pg-system-select"

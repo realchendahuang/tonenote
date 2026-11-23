@@ -1,6 +1,6 @@
-# ToneNote V3 演进路线图与 160 套图鉴里程碑
+# ToneNote V3 演进路线图与 170 套图鉴里程碑
 
-> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 160 套精选设计系统（86 套全球品牌设计系统 + 74 套视觉美学流派，共 800 个同源可交互场景，87 套关联上游 GitHub 开源仓库与 SPDX 溯源，106 套含结构化参考来源）**。
+> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 170 套精选设计系统（92 套全球品牌设计系统 + 78 套视觉美学流派，共 850 个同源可交互场景，91 套关联上游 GitHub 开源仓库与 SPDX 溯源，116 套含结构化参考来源）**。
 
 ---
 
@@ -53,7 +53,7 @@
     - 主机掌机与游戏娱乐（`gaming-entertainment` 扩充至 4 套）：`nintendo-switch` (Nintendo Switch OS)、`steam-deck` (Steam Deck OS)、`twitch-live` (Twitch Live)
     - 视觉美学流派（六大谱系 70/70 零孤儿）：`synthwave-outrun` (SynthWave '84 Outrun, MIT · `gaming-scifi` 12 套)、`monokai-classic` (Monokai Classic, MIT · `retro-computing` 14 套)、`topographic-cartography` (Topographic Cartography · `print-editorial` 11 套)、`terracotta-mediterranean` (Terracotta Mediterranean · `calm-organic` 11 套)
 
-### Phase 5 · 160 套图鉴扩容、零依赖 `@tonenote/cli` 与 CSS 主题 HTTP 端点（当前）
+### Phase 5 · 160 套图鉴扩容、零依赖 `@tonenote/cli` 与 CSS 主题 HTTP 端点
 - [x] **零依赖轻量 CLI（`packages/cli` · `@tonenote/cli`）**：发布零第三方依赖 Node.js CLI（`npx @tonenote/cli pull <slug> [--cjk] [--format all|core|tailwind|shadcn|dtcg|figma] [--dir <path>]`，支持 `list` / `search` / `info` / `pull` 原子落盘至 `.tonenote/<slug>/`），并内置进站内「交付 AI」弹窗一键复制栏
 - [x] **Tailwind v4 / shadcn/ui 边缘 HTTP 端点**：Cloudflare Worker 新增 `/packs/:slug/tailwind-v4.css` 与 `/packs/:slug/shadcn-theme.css`（支持 `?cjk=1`、ETag/304 条件缓存与 CORS），同步透出至 `/api/brands`、`SKILL.md`、`/llms.txt` 与 Remote MCP
 - [x] **新增 10 套 Wave D 精品设计系统（`TN-BRAND-151`..`160`，品牌 80 → 86、流派 70 → 74、共 800 个交互场景、87 套 OSS 溯源、106 套结构化参考）**：
@@ -62,10 +62,19 @@
   - 视觉美学流派（六大谱系 74/74 零孤儿）：`spatial-vision-glass` (`TN-BRAND-157`, Spatial Vision Glass · `tactile-optical` 12 套)、`cyber-wireframe-vector` (`TN-BRAND-158`, Cyber Wireframe Vector · `gaming-scifi` 13 套)、`botanical-herbarium` (`TN-BRAND-159`, Botanical Herbarium · `calm-organic` 12 套)、`pop-art-benday` (`TN-BRAND-160`, Pop Art Ben-Day · `art-pop` 12 套)
 - [x] **对比与资产同步升级**：`CURATED_COMPARE_PAIRS` 扩充至 **54 组**精选反差组合（新增 Chakra vs Radix、daisyUI vs HeroUI、Volvo vs Polestar、Economist vs FT、Xbox vs PlayStation、Spatial Vision Glass vs Win7 Aero），重绘 `160 Systems` OG 分享图与 `site.webmanifest`，全仓 160/160 通过 8 项严格门禁与 3 套 Vitest 单元测试
 
+### Phase 6 · 170 套图鉴扩容、交互式 Token 实验室与双主题对比导出（当前）
+- [x] **交互式 Token 实验室（`/playground` / `/$lang/playground`）**：支持以全站 170 套任意设计系统为基底，60fps 实时调优明暗极性、主色 / 前景色、画布与表面色、圆角尺度（`0px`–`22px`）及字体搭配（含 CJK 混排开关）；内置 4 组实时 **WCAG 2.1 AA 对比度验算**（`Canvas/Ink`、`Surface/Ink`、`Accent/On-Accent`、`Muted/Canvas`）与一键对比度自动修正、URL 查询参数状态分享，以及即时多格式导出（Tailwind v4 `@theme`、shadcn/ui CSS、W3C DTCG JSON、自定义 `tokens.css`），同步接入边缘 SEO Meta 与多语言 `/sitemap.xml`
+- [x] **Dual-Theme Compare Export（双主题对比导出工作流）**：在 `@tonenote/core` 新增 `buildDualThemeComparisonCss`、`extractBrandTokens`、`computeWcagContrast` 与 `pickReadableForeground`；在 `/compare` 页面集成并排 Token Diff 面板，一键复制 / 下载可切换 `[data-theme="a"]` 与 `[data-theme="b"]` 的明暗双主题 CSS 包，并支持从任意对比面板一键跳转至 `/playground` 继续微调
+- [x] **新增 10 套 Wave E 精品设计系统（`TN-BRAND-161`..`170`，品牌 86 → 92、流派 74 → 78、共 850 个交互场景、91 套 OSS 溯源、116 套结构化参考）**：
+  - 开源组件库与开发者工具（`developer-tool`）：`shadcn-zinc` (`TN-BRAND-161`, shadcn/ui Zinc, MIT)、`storybook-ui` (`TN-BRAND-162`, Storybook UI, MIT)、`nuxt-ui` (`TN-BRAND-163`, Nuxt UI, MIT)
+  - 传媒出版、家居零售与公共政务：`nyt-editorial` (`TN-BRAND-164`, NYT Editorial & Data Desk · `media-publishing` 扩充至 7 套)、`ikea-skapa` (`TN-BRAND-165`, IKEA Skapa Democratic Design · `fintech-commerce`)、`gov-singapore` (`TN-BRAND-166`, Singapore Gov SGDS, MIT · `civic-public` 扩充至 6 套)
+  - 视觉美学流派（六大谱系 78/78 零孤儿）：`cathedral-illuminated` (`TN-BRAND-167`, Cathedral Illuminated · `print-editorial` 12 套)、`kinetic-swiss-poster` (`TN-BRAND-168`, Kinetic Swiss Poster · `art-pop` 13 套)、`cyber-bioluminescent` (`TN-BRAND-169`, Cyber Bioluminescent · `gaming-scifi` 14 套)、`japanese-kissa-vinyl` (`TN-BRAND-170`, Japanese Kissa Vinyl · `calm-organic` 13 套)
+- [x] **对比与资产同步升级**：`CURATED_COMPARE_PAIRS` 扩充至 **60 组**精选反差组合（新增 `shadcn-zinc` vs `vercel-geist`、`storybook-ui` vs `figma-ui3`、`nuxt-ui` vs `naive-ui`、`nyt-editorial` vs `economist-print`、`ikea-skapa` vs `shopify-polaris`、`gov-singapore` vs `gov-uk`），重绘 `170 Systems` OG 分享图与 `site.webmanifest`，全仓 170/170 通过 8 项严格门禁与 3 套 Vitest 单元测试（25/25）
+
 ---
 
-## 二、 下一阶段规划（Phase 6）
+## 二、 Phase 6 验收清单与下一阶段规划
 
-- [x] 补厚 `hardware-minimal`（Teenage Engineering / Leica / Polestar，共 4 套）、`gaming-entertainment`（Nintendo Switch / Steam Deck / Twitch / Xbox Fluent，共 5 套）、`media-publishing`（新增 Economist Print，共 6 套）与 `automotive-industrial`（新增 Volvo Nordic，共 5 套）行业槽位
+- [x] 补厚 `hardware-minimal`（Teenage Engineering / Leica / Polestar，共 4 套）、`gaming-entertainment`（Nintendo Switch / Steam Deck / Twitch / Xbox Fluent，共 5 套）、`media-publishing`（新增 Economist Print / NYT Editorial，共 7 套）、`civic-public`（新增 Singapore Gov SGDS，共 6 套）与 `automotive-industrial`（新增 Volvo Nordic，共 5 套）行业槽位
 - [x] 发布零依赖轻量 CLI（`npx @tonenote/cli pull <slug> [--cjk] [--format ...]`）直接落盘至项目 `.tonenote/`
-- [ ] 扩展交互式 Token Playground 与多主题对比导出工作流
+- [x] 扩展交互式 Token Playground 与多主题对比导出工作流

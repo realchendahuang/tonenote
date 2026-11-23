@@ -39,6 +39,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "arwes-scifi-frame",
     "synthwave-outrun",
     "cyber-wireframe-vector",
+    "cyber-bioluminescent",
   ],
   "print-editorial": [
     "swiss-international",
@@ -52,6 +53,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "monospace-grid-web",
     "constructivist-agitprop",
     "topographic-cartography",
+    "cathedral-illuminated",
   ],
   "tactile-optical": [
     "neumorphism",
@@ -80,6 +82,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "de-stijl-neoplastic",
     "midcentury-atomic",
     "pop-art-benday",
+    "kinetic-swiss-poster",
   ],
   "calm-organic": [
     "biophilic",
@@ -94,6 +97,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "solarized-precision",
     "terracotta-mediterranean",
     "botanical-herbarium",
+    "japanese-kissa-vinyl",
   ],
 };
 
@@ -386,6 +390,36 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     a: "spatial-vision-glass",
     b: "win7-aero-glass",
     label: { zh: "穹境空间磨砂 vs Win7 折射玻璃", en: "Spatial Vision Glass vs Win7 Aero" },
+  },
+  {
+    a: "shadcn-zinc",
+    b: "vercel-geist",
+    label: { zh: "shadcn 锌灰组合 vs Vercel 极简", en: "shadcn/ui Zinc vs Vercel Geist" },
+  },
+  {
+    a: "storybook-ui",
+    b: "figma-ui3",
+    label: { zh: "Storybook 组件工坊 vs Figma 画布", en: "Storybook UI vs Figma UI3" },
+  },
+  {
+    a: "nuxt-ui",
+    b: "naive-ui",
+    label: { zh: "Nuxt UI 极光暗夜 vs Naive UI 翡翠", en: "Nuxt UI vs Naive UI" },
+  },
+  {
+    a: "nyt-editorial",
+    b: "economist-print",
+    label: { zh: "纽约时报大报 vs 经济学人红栏", en: "NYT Editorial vs Economist Print" },
+  },
+  {
+    a: "ikea-skapa",
+    b: "shopify-polaris",
+    label: { zh: "IKEA 北欧家居 vs Shopify 商业", en: "IKEA Skapa vs Shopify Polaris" },
+  },
+  {
+    a: "gov-singapore",
+    b: "gov-uk",
+    label: { zh: "新加坡 SGDS 政务 vs 英国 GOV.UK", en: "Singapore SGDS vs GOV.UK" },
   },
 ];
 

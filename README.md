@@ -15,14 +15,14 @@
 
 **ToneNote · 氛围手册** 将「审美图鉴」与「AI 设计手册」合二为一：
 
-1. **给人逛的审美图鉴**：在极简中性美术馆外壳下，收录 **160 套**精选开源 **品牌设计系统（86 套）** 与 **视觉美学流派（74 套）**（共 **800 个**可交互同源场景，**87 套**已关联上游 GitHub 开源仓库与 SPDX 协议溯源，**106 套**含结构化参考来源）。支持 URL 同步筛选（`?kind=` / `?category=` / `?cluster=` / `?polarity=` / `?q=`）与 `/` 快捷键秒搜，像挑黑胶唱片一样凭直觉选定风格，全屏沉浸体验真实交互页面（落地页、工作台、核心交互、登录设置与原语实验室）。
+1. **给人逛的审美图鉴**：在极简中性美术馆外壳下，收录 **170 套**精选开源 **品牌设计系统（92 套）** 与 **视觉美学流派（78 套）**（共 **850 个**可交互同源场景，**91 套**已关联上游 GitHub 开源仓库与 SPDX 协议溯源，**116 套**含结构化参考来源）。支持 URL 同步筛选（`?kind=` / `?category=` / `?cluster=` / `?polarity=` / `?q=`）与 `/` 快捷键秒搜，像挑黑胶唱片一样凭直觉选定风格，全屏沉浸体验真实交互页面（落地页、工作台、核心交互、登录设置与原语实验室），并可在 `/playground` 实时微调任意一套的色板、圆角与字型，或在 `/compare` 进行双风格同屏交互对比与双主题 CSS 导出。
 2. **给 AI 读的同源手册**：不搞侵入式 `shadcn` 覆盖或重型编译管道。每套系统都是一份自洽、同源、可直接运行的审美上下文：
    - `SKILL.md` — AI 第一阅读入口（按任务索引该看哪个页面范例 + 防破版执行流程 + 开源上游溯源）
    - `DESIGN.md` — 深度设计圣经（真实测量色阶、字号字重、表面语法、间距节奏、WCAG 对比度规范、动效与 Anti-Slop 红线）
    - `tokens.css` — 无框架依赖的 CSS 变量与光学材质样式（可选 `?cjk=1` 中英文混排护栏）
-   - **多格式主题导出与直出端点** — 一键复制 / 下载 / HTTP 直取 **Tailwind CSS v4 (`@theme`, `/packs/:slug/tailwind-v4.css`)**、**shadcn/ui CSS Variables (`:root` / `.dark` / `@theme inline`, `/packs/:slug/shadcn-theme.css`)**、**W3C DTCG 2025.10 (`tokens.json`)** 与 **Figma Variables (`figma-variables.json`)**
+   - **多格式主题导出、双主题合并与直出端点** — 一键复制 / 下载 / HTTP 直取 **Tailwind CSS v4 (`@theme`, `/packs/:slug/tailwind-v4.css`)**、**shadcn/ui CSS Variables (`:root` / `.dark` / `@theme inline`, `/packs/:slug/shadcn-theme.css`)**、**W3C DTCG 2025.10 (`tokens.json`)**、**Figma Variables (`figma-variables.json`)**，以及 `/compare` 一键导出的 `[data-theme="a"]` / `[data-theme="b"]` 明暗双主题对比 CSS 包
    - `primitives.tsx` & `examples/*.tsx` — **网站实时渲染的同一份自包含 React + Tailwind 源码**，100% 所见即所得。
-   - `cover.tsx` — 160 套全部拆离为独立视口懒加载封套组件，确保展馆首屏轻量极速。
+   - `cover.tsx` — 170 套全部拆离为独立视口懒加载封套组件，确保展馆首屏轻量极速。
 
 ---
 
@@ -30,15 +30,16 @@
 
 | 栏目 | 路径 | 内容 |
 | :--- | :--- | :--- |
-| **设计系统** | `/` (`/$lang`) | 160 套精选品牌设计系统（86）与视觉美学流派（74）封套展墙，支持分类、领域、流派六大谱系、明暗倾向、URL 同步筛选与 `/` 快捷键实时检索 |
-| **同屏对比** | `/compare` (`/$lang/compare`) | 任选两套设计系统在相同场景下左右分屏实时交互对比，内置 54 组精选反差组合 |
+| **设计系统** | `/` (`/$lang`) | 170 套精选品牌设计系统（92）与视觉美学流派（78）封套展墙，支持分类、领域、流派六大谱系、明暗倾向、URL 同步筛选与 `/` 快捷键实时检索 |
+| **同屏对比** | `/compare` (`/$lang/compare`) | 任选两套设计系统在相同场景下左右分屏实时交互对比，内置 **60 组**精选反差组合；配备并排 Token Diff 对比面板与 **Dual-Theme Compare Export**（一键复制 / 下载可切换 `[data-theme="a"]` / `[data-theme="b"]` 的明暗双主题 CSS，并支持一键跳转实验室继续调优） |
+| **Token 实验室** | `/playground` (`/$lang/playground`) | **交互式 Token Playground**：以 170 套任意设计系统为基底，60fps 零重载调优明暗极性、主色、画布/表面色、圆角尺度与字型搭配（含 CJK 混排开关），内置 4 组实时 **WCAG 2.1 AA 对比度验算与一键自动修正**，支持 URL 分享链接与 Tailwind v4 / shadcn/ui / W3C DTCG / `tokens.css` 即时多格式导出 |
 | **关于** | `/about` (`/$lang/about`) | 氛围手册初心、实时图鉴统计、四条设计坚持与 Clean-room 开源规范 |
 
-### 最新收录（Wave D · 10 套开源组件库、传媒工业主机与视觉流派，`TN-BRAND-151`..`160`）
+### 最新收录（Wave E · 10 套开源组件库、传媒零售政务与视觉流派，`TN-BRAND-161`..`170`）
 
-- **开源组件库与开发者工具（`developer-tool`）**：`chakra-ui`（Chakra UI，MIT）、`radix-themes`（Radix Themes，MIT）、`daisy-ui`（daisyUI Semantic System，MIT）
-- **汽车工业、传媒出版与主机娱乐**：`volvo-nordic`（Volvo Nordic Sanctuary · `automotive-industrial`）、`economist-print`（Economist Print & Data · `media-publishing`）、`xbox-fluent`（Xbox Dashboard & Fluent Gaming · `gaming-entertainment`）
-- **视觉美学流派（六大谱系 74/74 零孤儿）**：`spatial-vision-glass`（Spatial Vision Glass · `tactile-optical`）、`cyber-wireframe-vector`（Cyber Wireframe Vector · `gaming-scifi`）、`botanical-herbarium`（Botanical Herbarium · `calm-organic`）、`pop-art-benday`（Pop Art Ben-Day · `art-pop`）
+- **开源组件库与开发者工具（`developer-tool`）**：`shadcn-zinc`（`TN-BRAND-161`, shadcn/ui Zinc, MIT）、`storybook-ui`（`TN-BRAND-162`, Storybook UI, MIT）、`nuxt-ui`（`TN-BRAND-163`, Nuxt UI, MIT）
+- **传媒出版、家居零售与公共政务**：`nyt-editorial`（`TN-BRAND-164`, NYT Editorial & Data Desk · `media-publishing` 7 套）、`ikea-skapa`（`TN-BRAND-165`, IKEA Skapa Democratic Design · `fintech-commerce`）、`gov-singapore`（`TN-BRAND-166`, Singapore Gov SGDS, MIT · `civic-public` 6 套）
+- **视觉美学流派（六大谱系 78/78 零孤儿）**：`cathedral-illuminated`（`TN-BRAND-167`, Cathedral Illuminated · `print-editorial` 12 套）、`kinetic-swiss-poster`（`TN-BRAND-168`, Kinetic Swiss Poster · `art-pop` 13 套）、`cyber-bioluminescent`（`TN-BRAND-169`, Cyber Bioluminescent · `gaming-scifi` 14 套）、`japanese-kissa-vinyl`（`TN-BRAND-170`, Japanese Kissa Vinyl · `calm-organic` 13 套）
 
 ---
 
@@ -74,12 +75,12 @@ tonenote/
 │   └── brand.schema.json            # 品牌设计系统清单校验规范（含 openSource / references / 5 场景强约束）
 ├── registry/
 │   ├── README.md                    # 品牌包结构、Clean-room 与字体策略规范
-│   └── brands/                      # 160 套自洽设计系统目录（86 品牌 + 74 流派，即官网渲染源与 AI 交付包）
+│   └── brands/                      # 170 套自洽设计系统目录（92 品牌 + 78 流派，即官网渲染源与 AI 交付包）
 ├── packages/
-│   ├── core/                        # 轻量化核心：类型定义、作用域隔离、Tailwind v4 / shadcn / DTCG / Figma 导出、CJK 注入、ZIP 打包
+│   ├── core/                        # 轻量化核心：类型定义、作用域隔离、Tailwind v4 / shadcn / 双主题对比 / DTCG / Figma 导出、WCAG 2.1 验算、CJK 注入、ZIP 打包
 │   └── cli/                         # 零依赖 @tonenote/cli（list / search / info / pull，直接落盘至 .tonenote/）
 ├── scripts/                         # build-registry.ts、validate-registry.ts（8 项强校验门禁）、generate-brand-assets.mjs
-└── apps/web/                        # Cloudflare Workers + Hono (/packs/*, /api/brands, /mcp, /llms.txt) + Vite + React SPA
+└── apps/web/                        # Cloudflare Workers + Hono (/packs/*, /api/brands, /mcp, /llms.txt) + Vite + React SPA（展馆 / /compare / /playground）
 ```
 
 ---
