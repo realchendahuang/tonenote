@@ -1,0 +1,156 @@
+{
+  "id": "TN-BRAND-072",
+  "slug": "playstation",
+  "kind": "brand",
+  "category": "gaming-entertainment",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "PlayStation",
+    "en": "PlayStation"
+  },
+  "tagline": {
+    "zh": "深邃曜石蓝光画布、2px 发光手柄空间焦点环、烟熏玻璃活动卡片与四阶奖杯荣誉体系。",
+    "en": "Cinematic obsidian bathed in cobalt radial bloom, luminous 2px spatial D-pad focus rings, smoked-glass activity cards, and four-tier trophy badges."
+  },
+  "shortTag": {
+    "zh": "主机蓝光",
+    "en": "Console Spatial"
+  },
+  "tags": ["gaming", "console", "spatial", "cobalt", "dark", "entertainment", "playstation"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "电影级深邃曜石底色 (#090d16 / #111827) 浸润标志性主机钴蓝 (#0070d1) 与皇家深蓝 (#00439c) 径向氛围光晕，亮色切换为霜白主机昼间画布 (#f4f7fc / #ffffff) 配 #0052a3 钴蓝墨色",
+      "标志性 2px 发光空间焦点环 (D-Pad Spatial Focus)：键盘与手柄导航焦点以清晰高光白边与钴蓝外晕精准锁定当前游戏磁贴与活动卡",
+      "16px–24px 大圆角烟熏玻璃活动卡 (Smoked Glass Activity Cards) 与四阶金属质感奖杯徽章（铜 Bronze / 银 Silver / 金 Gold / 白金 Platinum）",
+      "核心主机交互体验：横向游戏磁贴英雄切换器（支持方向键切换与氛围光联动）、活动任务速启卡片与洁净室几何按键图例栏"
+    ],
+    "en": [
+      "Cinematic obsidian backdrop (#090d16 / #111827) illuminated by cobalt blue (#0070d1) and deep royal (#00439c) ambient radial bloom, paired with frost console white (#f4f7fc / #ffffff) and #0052a3 cobalt ink in light mode",
+      "Luminous 2px spatial focus rings emulating 10-foot controller D-pad navigation with crisp high-contrast edges and cobalt outer halo",
+      "Translucent smoked-glass activity cards (16px–24px radii) paired with calibrated Bronze, Silver, Gold, and Platinum trophy tier badges",
+      "Flagship console workflows: keyboard-navigable horizontal game-tile hero switcher with dynamic ambient bloom, instant resume activity cards, and clean-room geometric action legend"
+    ]
+  },
+  "swatches": [
+    { "label": "Console Obsidian", "hex": "#090d16" },
+    { "label": "Smoked Slate", "hex": "#111827" },
+    { "label": "Cobalt Bloom", "hex": "#0070d1" },
+    { "label": "Royal Depth", "hex": "#00439c" },
+    { "label": "Frost Console White", "hex": "#f4f7fc" },
+    { "label": "Platinum Glint", "hex": "#7dd3fc" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.8px spatial utility icons paired with clean-room geometric trophy and controller action glyphs)",
+    "strokeWidth": 1.8,
+    "cornerStyle": "smooth rounded joins harmonized with 16px–24px smoked-glass cards and full-pill action buttons",
+    "sizeScale": "14px (xs shortcut legend & trophy chip · 1.9px) / 16px (sm pill button & card action · 1.8px) / 18px (md console nav & activity card · 1.8px) / 22px (lg hero switcher & empty state · 1.7px)",
+    "activeTreatment": "Focused game tiles and controls lift smoothly with a 2px luminous spatial ring and cobalt glow while inactive tiles recede into quiet smoked glass",
+    "spotIllustration": "Clean-room geometric AegisPlay Hub crest, abstract SVG game-cover key art backdrops, and minimal geometric controller action glyphs — zero PlayStation trademark logos",
+    "rationale": "Living-room console interfaces are read from couch distance and navigated directionally; bold rounded icons and unmistakable focus halos ensure instant spatial orientation."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "主机空间纵深浮起 · 丝滑磁贴焦点切换 · 钴蓝呼吸氛围光",
+      "en": "Spatial console lift, fluid tile focus glide, and calm cobalt ambient breathing"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Smooth 180ms spatial tile lift (scale 1.03 focus / 0.98 press) with crisp 2px luminous focus ring transition, 280ms activity card reveal, and subtle 4s cobalt ambient bloom drift",
+    "durationScale": "180ms spatial focus & press · 280ms hero art & activity card enter · 420ms ambient bloom crossfade · 4000ms subtle trophy shimmer",
+    "restraintRule": "Keep trophy counts, playtime hours, and download percentages rock-steady in tabular-nums; reserve spatial scale and cobalt glow strictly for focused game tiles and active cards."
+  },
+  "attribution": {
+    "inspiredBy": "Modern PlayStation 5 console spatial UI & open community DESIGN.md analysis (VoltAgent/awesome-design-md)",
+    "referenceUrls": ["https://github.com/VoltAgent/awesome-design-md"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by modern living-room console spatial UI conventions (#090d16 / #111827 obsidian bathed in #0070d1 / #00439c cobalt ambient bloom, frost console white #f4f7fc light mode, 2px luminous spatial focus rings, 16px–24px smoked-glass activity cards, and four-tier trophy progress badges). Uses fictional console hub AegisPlay Hub (神盾主机中心), clean-room geometric action glyphs, and open-source web fonts with zero PlayStation trademark logos or proprietary assets.",
+    "fontStrategy": [
+      {
+        "reference": "SST / Console Spatial Geometric Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures the wide, calm cinematic geometry of modern console headlines and game titles with clean Simplified Chinese legibility."
+      },
+      {
+        "reference": "Console HUD & System UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Keeps activity card instructions, controller legends, and trophy descriptions effortless to read on smoked-glass and frost surfaces."
+      },
+      {
+        "reference": "Telemetry, FPS & Firmware Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Formats 4K/120Hz display badges, trophy completion percentages, download speeds, and console firmware versions cleanly."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "主机空间首屏",
+        "en": "Console Home"
+      },
+      "summary": {
+        "zh": "钴蓝径向光晕首屏、可切换横向游戏磁贴、烟熏玻璃快速恢复卡与洁净室手柄按键图例。",
+        "en": "Cobalt radial bloom hero, interactive game-tile preview, smoked-glass resume cards, and controller legend."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "游戏库与奖杯殿堂",
+        "en": "Library & Trophies"
+      },
+      "summary": {
+        "zh": "可检索主机游戏库、铜/银/金/白金四阶奖杯进度条、SSD 存储条与零匹配空状态恢复。",
+        "en": "Searchable console game library, Bronze/Silver/Gold/Platinum trophy progress, SSD meter, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "空间活动中心",
+        "en": "Spatial Activity Hub"
+      },
+      "summary": {
+        "zh": "标志性横向游戏磁贴英雄切换器（支持方向键空间聚焦）、烟熏玻璃活动卡、奖杯分级与手柄快捷键图例。",
+        "en": "Signature horizontal game-tile hero switcher with spatial D-pad focus, smoked-glass activity cards, trophy tiers, and action legend."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "档案与主机设置",
+        "en": "Profile & Console"
+      },
+      "summary": {
+        "zh": "带在线 ID 与 4 位家长控制 PIN 实时校验的账户表单、性能/画质模式与 3D 空间音频开关。",
+        "en": "Validated Online ID and parental PIN form with accessible errors, 120Hz display mode, and 3D spatial audio switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "钴蓝光晕烟熏玻璃卡、2px 发光空间焦点环、四阶奖杯徽章、几何按键图例与七态表单实验室。",
+        "en": "Smoked-glass cards, 2px luminous focus rings, 4-tier trophy badges, geometric action legends, and 7-state input lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

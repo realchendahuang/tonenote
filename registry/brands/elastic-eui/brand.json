@@ -1,0 +1,151 @@
+{
+  "id": "TN-BRAND-070",
+  "slug": "elastic-eui",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Elastic EUI",
+    "en": "Elastic EUI"
+  },
+  "tagline": {
+    "zh": "高密度可观测面板、Elastic 蓝/薄荷/粉三原色数据视觉、实时 KQL 检索栏与时间序列日志直方图。",
+    "en": "High-density observability clarity, Elastic Blue/Mint/Pink telemetry palettes, live KQL filter pills, and time-series log histograms."
+  },
+  "shortTag": {
+    "zh": "可观测台",
+    "en": "Observability UI"
+  },
+  "tags": ["observability", "analytics", "logs", "kibana", "developer", "data", "elastic"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "经典高密度工程画布：亮色采用清爽灰蓝底 (#f7f8fc) 衬纯白面板 (#ffffff) 与 #d3dae6 细边框，暗色采用 #141519 画布配 #1d1e24 面板与 #343741 边框",
+      "高辨识度 Elastic 数据三色体系：主色 Elastic Blue (#006bb4 / #36a2ef)、健康态 Elastic Mint (#017d73 / #54b399) 与异常追踪 Elastic Pink (#d36086 / #f04e98)",
+      "紧凑 6px 面板圆角、高信息密度表格行与严格 tabular-nums 等宽指标排布，单屏承载高频监控、索引健康与告警规则",
+      "标志性可观测交互：带语法过滤胶囊的实时 KQL 检索栏 (status:500 AND service:checkout)、可点击 SVG 时间序列日志直方图与可展开 JSON 链路抽屉"
+    ],
+    "en": [
+      "Crisp high-density telemetry canvas: #f7f8fc page backdrop with #ffffff 6px panels in light mode and #141519 / #1d1e24 obsidian-slate surfaces in dark mode",
+      "Signature Elastic telemetry triad: Elastic Blue (#006bb4 / #36a2ef) actions, Elastic Mint (#017d73 / #54b399) healthy throughput, and Elastic Pink (#d36086 / #f04e98) error spikes",
+      "Compact 6px container radii, dense scannable index tables, and strict tabular-nums metrics engineered for rapid incident triage",
+      "Flagship observability workflows: live KQL query bar with syntax filter pills (status:500 AND service:checkout), interactive SVG log histogram, and expandable JSON trace drawer"
+    ]
+  },
+  "swatches": [
+    { "label": "Elastic Blue", "hex": "#006bb4" },
+    { "label": "Elastic Sky", "hex": "#36a2ef" },
+    { "label": "Elastic Mint", "hex": "#017d73" },
+    { "label": "Elastic Pink", "hex": "#d36086" },
+    { "label": "Canvas Mist", "hex": "#f7f8fc" },
+    { "label": "Dark Panel", "hex": "#1d1e24" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px technical utility strokes scaled for dense telemetry headers and KQL filter pills)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean crisp geometric joins aligned with 6px panel radii and 4px query pills",
+    "sizeScale": "12px (xs KQL pill & table badge · 1.9px) / 14px (sm button & toolbar · 1.75px) / 16px (md panel header & drawer · 1.75px) / 20px (lg empty state & status · 1.65px)",
+    "activeTreatment": "Selected filter pills and active histogram buckets tint into Elastic Blue soft fills with solid 1px primary borders and crisp high-contrast icons",
+    "spotIllustration": "Clean-room geometric MetricPulse APM waveform pulse emblem and pure SVG stacked log histograms — zero Elastic trademarks or logos",
+    "rationale": "Incident responders scan hundreds of log lines per minute; tight 1.75px icons differentiate log severities, KQL operators, and trace spans without crowding numeric columns."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "干脆工具栏响应 · 零拖影抽屉展开 · 实时柱状高度跃迁",
+      "en": "Snappy toolbar feedback, crisp trace drawer reveals, and steady histogram transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 120ms button and pill hover shifts, 180ms JSON trace drawer slide-in, and 260ms SVG histogram bar height interpolation — zero decorative bounce during incident response",
+    "durationScale": "120ms filter pill & button feedback · 180ms JSON trace drawer reveal · 260ms histogram bar resize · 1800ms live stream heartbeat",
+    "restraintRule": "Keep timestamps, trace IDs, latency percentiles, and KQL query text strictly motionless in tabular-nums; reserve motion for drawer expansion, filter bar toggling, and live stream heartbeats."
+  },
+  "attribution": {
+    "inspiredBy": "Elastic UI Framework (elastic/eui & eui.elastic.co)",
+    "referenceUrls": ["https://github.com/elastic/eui", "https://eui.elastic.co/"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the Elastic UI Framework (EUI) observability grammar (#f7f8fc / #ffffff light and #141519 / #1d1e24 dark panels, 6px panel radii, Elastic Blue #006bb4 / #36a2ef, Elastic Mint #017d73 / #54b399, Elastic Pink #d36086 / #f04e98, KQL syntax filter bars, and JSON trace drawers). Uses fictional platform MetricPulse APM (脉动可观测平台) and open-source web fonts with zero Elastic trademarks or logos.",
+    "fontStrategy": [
+      {
+        "reference": "Inter (Elastic EUI Standard UI Font)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches EUI's high-legibility Inter UI font paired with modern Simplified Chinese sans-serif for dense dashboard headers and alert summaries."
+      },
+      {
+        "reference": "Roboto Mono / Code Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps KQL syntax queries, trace IDs, HTTP status codes, and expandable JSON log documents sharply distinguishable."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "可观测总览",
+        "en": "Observability Hero"
+      },
+      "summary": {
+        "zh": "高密度 APM 平台首屏、实时服务吞吐与错误率 SVG 趋势图与 KQL 快速查询预览。",
+        "en": "High-density APM hero, live service throughput and error sparklines, and interactive KQL preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "服务与索引台",
+        "en": "Services & Indices"
+      },
+      "summary": {
+        "zh": "集群微服务健康表、分片与吞吐指标、严重度过滤胶囊以及零结果空状态恢复流程。",
+        "en": "Service health matrix, shard throughput bars, severity filter pills, and zero-match empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "KQL 日志探索",
+        "en": "KQL Log Explorer"
+      },
+      "summary": {
+        "zh": "标志性实时 KQL 检索栏与语法胶囊、可点击 SVG 时间序列日志直方图与可展开 JSON 链路抽屉。",
+        "en": "Signature live KQL search bar with syntax filter pills, clickable SVG log histogram, and expandable JSON trace drawer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "告警与采集令牌",
+        "en": "Alerts & Ingest Keys"
+      },
+      "summary": {
+        "zh": "带实时表单校验与无障碍报错的告警阈值与采集令牌表单、索引留存开关与集群角色配置。",
+        "en": "Validated alert rule and ingest token form with accessible errors, retention toggles, and cluster access controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "Elastic 蓝/薄荷/粉数据色板、6px 面板层级、KQL 语法胶囊、七态输入校验与动效曲线台。",
+        "en": "Elastic Blue/Mint/Pink telemetry palette, 6px panel specs, KQL filter pills, 7-state inputs, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

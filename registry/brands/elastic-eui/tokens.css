@@ -1,0 +1,246 @@
+/* ==========================================================================
+ * Elastic EUI (TN-BRAND-070) — High-Density Observability Design Tokens
+ * Clean-room open-source study inspired by elastic/eui & eui.elastic.co.
+ * - Light (default): #f7f8fc canvas, #ffffff 6px panels, Elastic Blue #006bb4,
+ *   Elastic Mint #017d73, Elastic Pink #d36086.
+ * - Dark: #141519 canvas, #1d1e24 6px panels, Elastic Sky #36a2ef,
+ *   Elastic Mint #54b399, Elastic Pink #f04e98.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. High-Density Page Canvas & 6px Panel Hierarchy (Light Default) */
+  --eui-bg: #f7f8fc;
+  --eui-bg-canvas: #f7f8fc;
+  --eui-bg-panel: #ffffff;
+  --eui-bg-subtle: #eff2f8;
+  --eui-bg-hover: #e5ebf5;
+  --eui-bg-code: #f5f7fb;
+
+  /* 2. Signature Elastic Blue / Mint / Pink Triad */
+  --eui-blue: #006bb4;
+  --eui-blue-hover: #005896;
+  --eui-blue-soft: rgba(0, 107, 180, 0.1);
+  --eui-blue-ink: #005a99;
+  --eui-ink-on-blue: #ffffff;
+
+  --eui-mint: #017d73;
+  --eui-mint-soft: rgba(1, 125, 115, 0.11);
+  --eui-mint-ink: #01665e;
+
+  --eui-pink: #d36086;
+  --eui-pink-soft: rgba(211, 96, 134, 0.12);
+  --eui-pink-ink: #9f2751;
+
+  --eui-amber: #c88a04;
+  --eui-amber-soft: rgba(200, 138, 4, 0.13);
+  --eui-amber-ink: #7e5400;
+
+  --eui-danger: #bd271e;
+  --eui-danger-soft: rgba(189, 39, 30, 0.1);
+  --eui-danger-ink: #9e1f17;
+
+  /* 3. Content Ink Hierarchy (WCAG AA >= 4.5:1) */
+  --eui-ink: #1a1c21;
+  --eui-ink-secondary: #424957;
+  --eui-ink-muted: #5a6375;
+
+  /* 4. Crisp Structural Borders */
+  --eui-border: #d3dae6;
+  --eui-border-strong: #b6c2d6;
+  --eui-border-focus: #006bb4;
+  --eui-border-danger: #bd271e;
+
+  /* 5. Typography Stacks */
+  --eui-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --eui-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Compact Observability Radii & Shadows */
+  --eui-radius-xs: 4px;
+  --eui-radius-sm: 4px;
+  --eui-radius-md: 6px;
+  --eui-radius-lg: 8px;
+  --eui-radius-pill: 9999px;
+
+  --eui-shadow-panel: 0 1px 2px rgba(26, 28, 33, 0.06), 0 2px 6px rgba(26, 28, 33, 0.03);
+  --eui-shadow-drawer: 0 10px 28px -8px rgba(26, 28, 33, 0.16), 0 2px 6px rgba(26, 28, 33, 0.06);
+  --eui-shadow-focus: 0 0 0 3px rgba(0, 107, 180, 0.24);
+  --eui-shadow-danger: 0 0 0 3px rgba(189, 39, 30, 0.2);
+
+  /* 7. Motion Scale */
+  --eui-dur-fast: 120ms;
+  --eui-dur-drawer: 180ms;
+  --eui-dur-chart: 260ms;
+  --eui-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --eui-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. High-Density Dark Canvas & 6px Panel Hierarchy */
+  --eui-bg: #141519;
+  --eui-bg-canvas: #141519;
+  --eui-bg-panel: #1d1e24;
+  --eui-bg-subtle: #252730;
+  --eui-bg-hover: #2e313d;
+  --eui-bg-code: #16171d;
+
+  /* 2. Dark Elastic Blue / Mint / Pink Triad */
+  --eui-blue: #36a2ef;
+  --eui-blue-hover: #5bb5f4;
+  --eui-blue-soft: rgba(54, 162, 239, 0.16);
+  --eui-blue-ink: #7cc4f8;
+  --eui-ink-on-blue: #09131c;
+
+  --eui-mint: #54b399;
+  --eui-mint-soft: rgba(84, 179, 153, 0.16);
+  --eui-mint-ink: #7fd0ba;
+
+  --eui-pink: #f04e98;
+  --eui-pink-soft: rgba(240, 78, 152, 0.16);
+  --eui-pink-ink: #f792c0;
+
+  --eui-amber: #f5a700;
+  --eui-amber-soft: rgba(245, 167, 0, 0.16);
+  --eui-amber-ink: #fbd36d;
+
+  --eui-danger: #f86b63;
+  --eui-danger-soft: rgba(248, 107, 99, 0.16);
+  --eui-danger-ink: #fca5a0;
+
+  /* 3. Content Ink Hierarchy (WCAG AA >= 4.5:1 on #141519 & #1d1e24) */
+  --eui-ink: #dfe5ef;
+  --eui-ink-secondary: #b5becd;
+  --eui-ink-muted: #98a2b3;
+
+  /* 4. Structural Borders */
+  --eui-border: #343741;
+  --eui-border-strong: #494e5c;
+  --eui-border-focus: #36a2ef;
+  --eui-border-danger: #f86b63;
+
+  /* 5. Dark Shadows */
+  --eui-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --eui-shadow-drawer: 0 14px 36px -8px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
+  --eui-shadow-focus: 0 0 0 3px rgba(54, 162, 239, 0.32);
+  --eui-shadow-danger: 0 0 0 3px rgba(248, 107, 99, 0.28);
+}
+
+/* ==========================================================================
+ * 8. Observability Utilities, KQL Focus & Motion Primitives
+ * ========================================================================== */
+.eui-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.eui-btn-motion {
+  transition:
+    background-color var(--eui-dur-fast) var(--eui-ease-io),
+    border-color var(--eui-dur-fast) var(--eui-ease-io),
+    color var(--eui-dur-fast) var(--eui-ease-io),
+    transform var(--eui-dur-fast) var(--eui-ease-snap),
+    box-shadow var(--eui-dur-fast) var(--eui-ease-io);
+}
+
+.eui-btn-motion:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.eui-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--eui-border-focus);
+  box-shadow: var(--eui-shadow-focus);
+}
+
+.eui-input-shell {
+  transition:
+    border-color var(--eui-dur-fast) var(--eui-ease-io),
+    box-shadow var(--eui-dur-fast) var(--eui-ease-io);
+}
+
+.eui-input-shell:focus-within {
+  border-color: var(--eui-border-focus);
+  box-shadow: var(--eui-shadow-focus);
+}
+
+.eui-input-error {
+  border-color: var(--eui-border-danger) !important;
+  box-shadow: var(--eui-shadow-danger);
+}
+
+@keyframes eui-drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eui-drawer-in {
+  animation: eui-drawer-in var(--eui-dur-drawer) var(--eui-ease-snap) both;
+}
+
+@keyframes eui-pulse-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.eui-pulse-live {
+  animation: eui-pulse-live 1.8s ease-in-out infinite;
+}
+
+@keyframes eui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.eui-spinner {
+  animation: eui-spin 0.72s linear infinite;
+}
+
+@keyframes eui-shimmer {
+  0% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0.48;
+  }
+}
+
+.eui-skeleton {
+  background-color: var(--eui-bg-subtle);
+  animation: eui-shimmer 1.4s var(--eui-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-btn-motion,
+  .eui-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .eui-btn-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .eui-drawer-in,
+  .eui-pulse-live,
+  .eui-spinner,
+  .eui-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
