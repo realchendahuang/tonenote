@@ -1,0 +1,213 @@
+{
+  "id": "TN-BRAND-197",
+  "slug": "one-dark-atom",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Atom One Dark 语法美学",
+    "en": "One Dark Atom"
+  },
+  "shortTag": {
+    "zh": "冷静板岩",
+    "en": "One Dark Pro"
+  },
+  "tags": ["one-dark", "atom", "vscode", "slate", "syntax", "editor", "base16"],
+  "tagline": {
+    "zh": "风靡 Atom 与 VS Code 的 One Dark Pro 经典语法体系：冷静板岩画布（#282C34 / #21252B / #3E4451）、粉白前墨（#ABB2BF / #DFE4ED）、珊瑚红（#E06C75）、鼠尾草绿（#98C379）、晴空蓝（#61AFEF）与薰衣草紫（#C678DD），配对 Atom One Light（#FAFAFA）浅色模式。",
+    "en": "Beloved Atom & VS Code One Dark Pro syntax aesthetic: cool desaturated slate (#282C34 / #21252B / #3E4451), chalk ink (#ABB2BF / #DFE4ED), coral (#E06C75), sage (#98C379), sky (#61AFEF), and lavender (#C678DD), paired with Atom One Light (#FAFAFA) — all calibrated >= 4.5:1 WCAG AA."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "经典 Atom / VS Code One Dark 冷静板岩五阶表面（#21252B 侧栏与标签槽 / #282C34 编辑器主画布 / #2C313A 面板卡片 / #333842 命令浮层 / #3E4451 当前行选区），配对清爽 Atom One Light 浅色模式（#FAFAFA / #EAEAEB 与 #383A42 石墨墨色）",
+      "标志性低眩光粉彩六通道语法光谱：晴空蓝（#61AFEF）、珊瑚红（#E06C75）、鼠尾草绿（#98C379）、薰衣草紫（#C678DD）、麦穗金（#E5C07B）与矿青（#56B6C2），双极全量文本与软徽章均通过 WCAG 2.1 AA >= 4.58:1 审计",
+      "可定制编辑器特征细节：带 2px 晴空蓝顶线的标签栏、左侧 Tree-View 树状文件目录、Git 行号槽红绿金三色变更竖条、⌘⇧P 命令面板与底部状态栏",
+      "通过净室虚构可黑客化编辑器「质子工坊（ProtonLab · ODK-14）」完整交付编辑器主页、APM 扩展与主题工作台、Git Diff 与斜体语法实验室及发布者配置面板"
+    ],
+    "en": [
+      "Iconic Atom / VS Code One Dark cool-slate five-step elevation (#21252B sidebar & tab well / #282C34 editor canvas / #2C313A card / #333842 command tray / #3E4451 active selection) paired with crisp Atom One Light (#FAFAFA / #EAEAEB with #383A42 graphite ink)",
+      "Signature low-glare pastel six-hue syntax spectrum — One Sky (#61AFEF), One Coral (#E06C75), One Sage (#98C379), One Lavender (#C678DD), One Gold (#E5C07B), and One Cyan (#56B6C2) — verified >= 4.58:1 WCAG 2.1 AA across all light & dark surfaces and soft washes",
+      "Unmistakable hackable-editor craft: 2px accent top-bar tabs, Tree-View file explorer sidebar, 3px Git diff gutter indicators (added sage / modified gold / deleted coral), ⌘⇧P command palette, and docked statusline",
+      "Delivered via the clean-room ProtonLab (质子工坊 · ODK-14) hackable editor featuring APM package registry, live Git-diff & italic-scope lab, and publisher token & settings.json exporter"
+    ]
+  },
+  "swatches": [
+    { "label": "One Dark Slate", "hex": "#282c34" },
+    { "label": "Atom Sidebar Deep", "hex": "#21252b" },
+    { "label": "One Chalk Ink", "hex": "#abb2bf" },
+    { "label": "One Sky Blue", "hex": "#61afef" },
+    { "label": "One Coral Red", "hex": "#e06c75" },
+    { "label": "One Sage Green", "hex": "#98c379" },
+    { "label": "One Lavender", "hex": "#c678dd" },
+    { "label": "One Light Paper", "hex": "#fafafa" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (balanced 1.6px modern Electron-IDE stroke)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "clean subtle-radius Octicon-inspired developer glyphs built for Tree-View sidebars, Git status bars, and ⌘⇧P command palettes",
+    "sizeScale": "14px (xs status bar & tree-view chevron · 1.7px) / 16px (sm tab & palette controls · 1.6px) / 18px (md workbench headers · 1.6px) / 22px (lg orbital mark · 1.5px)",
+    "activeTreatment": "Active IDE items illuminate with a crisp 2px --odk-accent bar and --odk-accent-text foreground over --odk-accent-soft slate wash — zero heavy neon bloom",
+    "spotIllustration": "Clean-room orbital atom-ring mark (<OdkOrbitMark>), Tree-View + Git-diff gutter IDE window (<OdkWorkbenchPane>), and live 4-hue One Dark spectrum selector (<OdkHuePicker>)",
+    "rationale": "A balanced 1.6px stroke pairs effortlessly with JetBrains Mono code buffers and Plus Jakarta Sans UI chrome without visually crowding Tree-View file listings."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "丝滑 Electron 面板切换 · 110ms 命令面板响应 · 零浮夸弹跳",
+      "en": "Smooth Electron pane switches, crisp 110ms command-palette response, and zero distracting bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--odk-ease-ide)",
+    "springPhysics": "Polished developer-tool responsiveness without playful wobble (110ms tab & row focus, 180ms accent & polarity cross-fade, 240ms command palette reveal)",
+    "durationScale": "110ms tab & tree hover · 180ms One Dark/Light polarity & accent fade · 240ms palette slide",
+    "restraintRule": "Keep source diffs, APM benchmark tables, and publisher forms completely stationary while reading; confine continuous motion strictly to active code carets and package-publish spinners."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/tinted-theming/schemes",
+    "docsUrl": "https://github.com/tinted-theming/schemes#readme",
+    "spdx": "MIT",
+    "tokenSource": "base16-yaml",
+    "relationship": "palette-inspired",
+    "note": {
+      "zh": "参考开源 MIT 仓库 tinted-theming/schemes 中的 Base16 OneDark YAML 规范以及 Atom 开源主题 atom/one-dark-ui（MIT）净室设计，并配对 Atom One Light（#FAFAFA）浅色模式，全量双极文本、按钮与软徽章均通过 WCAG 2.1 AA（>= 4.58:1）验证。",
+      "en": "Clean-room web system inspired by the MIT-licensed Base16 OneDark YAML scheme in tinted-theming/schemes alongside Atom's MIT-licensed atom/one-dark-ui, paired with Atom One Light (#FAFAFA) and verified >= 4.58:1 WCAG 2.1 AA throughout."
+    }
+  },
+  "references": [
+    {
+      "label": "tinted-theming/schemes (Base16 OneDark YAML)",
+      "url": "https://github.com/tinted-theming/schemes",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community-maintained MIT repository housing the canonical Base16 OneDark YAML palette specification."
+    },
+    {
+      "label": "atom/one-dark-ui (Atom One Dark UI Theme)",
+      "url": "https://github.com/atom/one-dark-ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Original MIT-licensed Atom UI theme establishing the #282C34 / #21252B slate surface ladder and blue-accented tab chrome."
+    },
+    {
+      "label": "atom/one-dark-syntax (Atom One Dark Syntax Theme)",
+      "url": "https://github.com/atom/one-dark-syntax",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Original MIT-licensed Atom syntax theme defining the iconic coral, sage, sky, lavender, gold, and cyan token assignments."
+    },
+    {
+      "label": "JetBrains Mono Specimen (Google Fonts)",
+      "url": "https://fonts.google.com/specimen/JetBrains+Mono",
+      "kind": "official-docs",
+      "note": "Open-source italic-capable developer monospace typeface delivering One Dark Pro italic keywords and comments."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Atom's iconic One Dark UI & One Dark Syntax (MIT) and the VS Code One Dark Pro syntax tradition, normalized via MIT-licensed Base16 OneDark YAML in tinted-theming/schemes",
+    "referenceUrls": [
+      "https://github.com/tinted-theming/schemes",
+      "https://github.com/atom/one-dark-ui",
+      "https://github.com/atom/one-dark-syntax",
+      "https://fonts.google.com/specimen/JetBrains+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by Atom's MIT-licensed one-dark-ui / one-dark-syntax themes and the Base16 OneDark YAML scheme in tinted-theming/schemes. Presented through the fictional ProtonLab (质子工坊) hackable editor with WCAG 2.1 AA calibrated One Dark & One Light tokens, Google Fonts typography, and zero GitHub/Atom/Microsoft trademarks or proprietary binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Modern Hackable Editor Display Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Pairs clean geometric polish with approachable proportions for release headers, package titles, and bilingual IDE sections."
+      },
+      {
+        "reference": "High-Legibility IDE Chrome Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Maintains crisp density across Tree-View explorers, command palettes, status bars, and Atom One Light forms."
+      },
+      {
+        "reference": "One Dark Pro Italic-Ready Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Preserves true italic comments and keywords alongside strict tabular numbers for Git diff gutters and Base16 YAML inspection."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "one-dark-atom-editor-home",
+      "title": {
+        "zh": "质子工坊 One Dark 主页",
+        "en": "ProtonLab One Dark Home"
+      },
+      "summary": {
+        "zh": "晴空蓝/薰衣草/鼠尾草/珊瑚红四主调实时切换、带 Tree-View 侧栏与 Git 变更槽的 IDE 首屏窗、四项特性卡与一键安装条。",
+        "en": "Live 4-hue One Dark accent switcher, Tree-View + Git-diff gutter hero IDE window, 4 engineering cards, and copyable apm/proton install strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "apm-package-and-theme-registry",
+      "title": {
+        "zh": "APM 扩展与语法主题工作台",
+        "en": "APM Package & Theme Registry"
+      },
+      "summary": {
+        "zh": "按语法/UI 主题/静态检查筛选的扩展仓库、带空态复位的实时检索、可横滑启动耗时排序表与 Base16 OneDark YAML 检视器。",
+        "en": "Filterable Syntax, UI Theme, and Linter package registry with empty-state reset, overflow-x-auto startup-ms table, and live Base16 OneDark YAML inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "one-dark-syntax-and-git-diff-lab",
+      "title": {
+        "zh": "One Dark 语法与 Git Diff 实验室",
+        "en": "One Dark Syntax & Git Diff Lab"
+      },
+      "summary": {
+        "zh": "在 editor.tsx、base16-onedark.yaml 与 git-diff.patch 之间实时切换，支持斜体关键词开关、交互式 ⌘⇧P 命令面板筛选与六色词法对照。",
+        "en": "Switch live among editor.tsx, base16-onedark.yaml, and git-diff.patch with italic-keyword toggle, interactive ⌘⇧P command palette filter, and 6-hue scope legend."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "apm-token-and-onedark-prefs",
+      "title": {
+        "zh": "APM 发布令牌与 One Dark Pro 偏好",
+        "en": "APM Publisher & One Dark Prefs"
+      },
+      "summary": {
+        "zh": "ODK-* 扩展发布者令牌核验（含示例填充、行内无障碍告警与加载态），配对斜体注释、Tree-View Git 标记开关与实时 settings.json 导出。",
+        "en": "Validated ODK-* APM publisher token check with demo fill and inline alerts, paired with italic-comment and Git-badge switches plus live settings.json export."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "one-dark-atom-primitives-lab",
+      "title": {
+        "zh": "One Dark Atom 原语实验室",
+        "en": "One Dark Atom Primitives Lab"
+      },
+      "summary": {
+        "zh": "冷静板岩与 Atom One Light 双极色板、四色主调切换器、带 Tree-View 与 Git 变更槽的编辑窗、七态控件、1.6px 图标与流畅动效。",
+        "en": "Cool-slate & One Light swatch ledger, 4-hue accent picker, Tree-View + Git-gutter IDE pane, 7-state controls, 1.6px icons, and smooth IDE motion."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
