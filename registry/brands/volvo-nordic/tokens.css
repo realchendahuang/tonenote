@@ -1,0 +1,261 @@
+/* ==========================================================================
+ * Volvo Nordic Sanctuary (TN-BRAND-154) — Skandia Haven Mobility Tokens
+ * Clean-room study of Scandinavian safety-first calm editorial web & cabin HMI:
+ * - Light (:root, Default): Serene Nordic Frost-White #fafafa / #ffffff / #f2f4f6
+ * - Dark (.dark): Midnight Fjord-Slate #10151b / #182029 / #212c38
+ * - Signature Volvo Nordic Blue: #1c5ba8 (Light AA 6.75:1) / #70b0ff (Dark 8.02:1)
+ * - Warm Nordic Birch & Oatmeal Tactile Accents: #f5f1ea / #705330 (L), #24211c / #d8c3a3 (D)
+ * - Verified WCAG 2.1 AA (>= 4.5:1) across ALL light & dark rendered pairs
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Serene Nordic Frost-White & Warm Birch Surface Hierarchy */
+  --vlv-bg: #fafafa;
+  --vlv-surface: #ffffff;
+  --vlv-surface-elevated: #f2f4f6;
+  --vlv-surface-hover: #e7ebf0;
+  --vlv-surface-birch: #f5f1ea;
+  --vlv-surface-wool: #eceae4;
+  --vlv-surface-fjord: #182029;
+  --vlv-ink-on-fjord: #f2f5f8;
+
+  /* 2. Calm Scandinavian Ink Hierarchy (All >= 5.53:1 across Frost, Mist & Birch) */
+  --vlv-ink: #141a21;
+  --vlv-ink-secondary: #374350;
+  --vlv-ink-muted: #515e6d;
+
+  /* 3. Signature Volvo Nordic Blue (#1c5ba8 + #ffffff = 6.75:1 AA; Hover 9.10:1) */
+  --vlv-primary: #1c5ba8;
+  --vlv-primary-hover: #154887;
+  --vlv-primary-soft: rgba(28, 91, 168, 0.1);
+  --vlv-primary-ink: #164c8e;
+  --vlv-primary-border: rgba(28, 91, 168, 0.32);
+  --vlv-ink-on-primary: #ffffff;
+
+  /* 4. Warm Nordic Birch / Oatmeal Tactile Secondary Accent (#705330 + #ffffff = 7.07:1 AAA) */
+  --vlv-birch: #705330;
+  --vlv-birch-hover: #5b4224;
+  --vlv-birch-soft: rgba(150, 118, 78, 0.14);
+  --vlv-birch-ink: #664a28;
+  --vlv-birch-border: #d7cab8;
+  --vlv-ink-on-birch: #ffffff;
+
+  /* 5. Safety-First Calm Telemetry Semantics (Active / Advisory / Critical) */
+  --vlv-safe: #186f4c;
+  --vlv-safe-hover: #12593c;
+  --vlv-safe-soft: rgba(24, 111, 76, 0.11);
+  --vlv-safe-ink: #145e40;
+  --vlv-safe-border: rgba(24, 111, 76, 0.3);
+  --vlv-ink-on-safe: #ffffff;
+
+  --vlv-warn: #965800;
+  --vlv-warn-hover: #7a4700;
+  --vlv-warn-soft: rgba(150, 88, 0, 0.11);
+  --vlv-warn-ink: #7f4a00;
+  --vlv-warn-border: rgba(150, 88, 0, 0.32);
+  --vlv-ink-on-warn: #ffffff;
+
+  --vlv-danger: #ba2634;
+  --vlv-danger-hover: #991d29;
+  --vlv-danger-soft: rgba(186, 38, 52, 0.1);
+  --vlv-danger-ink: #a01e2b;
+  --vlv-danger-border: rgba(186, 38, 52, 0.34);
+  --vlv-ink-on-danger: #ffffff;
+
+  /* 6. Quiet Architectural Borders & Focus Halos */
+  --vlv-border: #dde3ea;
+  --vlv-border-strong: #b9c5d3;
+  --vlv-border-focus: #1c5ba8;
+  --vlv-divider: rgba(20, 26, 33, 0.09);
+
+  /* 7. Humanist Sans, Editorial Serif & Glanceable Safety Telemetry Mono (CJK-Safe) */
+  --vlv-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --vlv-font-serif:
+    "Newsreader", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --vlv-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 8. Gentle Organic Scandinavian Geometry (Distinct from 0px Industrial Harshness) */
+  --vlv-radius-sm: 4px;
+  --vlv-radius-md: 8px;
+  --vlv-radius-lg: 12px;
+  --vlv-radius-pill: 9999px;
+  --vlv-control-h-sm: 34px;
+  --vlv-control-h: 42px;
+  --vlv-control-h-lg: 48px;
+
+  /* 9. Restrained Atmospheric Lift & Clear Focus Rings */
+  --vlv-shadow-card: 0 1px 2px rgba(20, 26, 33, 0.04), 0 10px 26px -18px rgba(20, 26, 33, 0.12);
+  --vlv-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #1c5ba8;
+  --vlv-shadow-danger: 0 0 0 2px #ffffff, 0 0 0 4px #ba2634;
+
+  /* 10. Unhurried Scandinavian Glide Motion */
+  --vlv-dur-fast: 200ms;
+  --vlv-dur-editorial: 340ms;
+  --vlv-ease-calm: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Midnight Fjord-Slate Cabin & Night-Drive Surface Hierarchy */
+  --vlv-bg: #10151b;
+  --vlv-surface: #182029;
+  --vlv-surface-elevated: #212c38;
+  --vlv-surface-hover: #2a3746;
+  --vlv-surface-birch: #24211c;
+  --vlv-surface-wool: #202429;
+  --vlv-surface-fjord: #131a22;
+  --vlv-ink-on-fjord: #f2f5f8;
+
+  /* Low-Glare Fjord Ink Hierarchy (All >= 5.00:1 across Hover & Elevated) */
+  --vlv-ink: #f2f5f8;
+  --vlv-ink-secondary: #c6d0db;
+  --vlv-ink-muted: #9aa8b8;
+
+  /* Luminous Volvo Nordic Blue Dark (#70b0ff + #081729 = 8.02:1 AAA) */
+  --vlv-primary: #70b0ff;
+  --vlv-primary-hover: #8dc1ff;
+  --vlv-primary-soft: rgba(112, 176, 255, 0.16);
+  --vlv-primary-ink: #85bdff;
+  --vlv-primary-border: rgba(112, 176, 255, 0.4);
+  --vlv-ink-on-primary: #081729;
+
+  /* Warm Night-Cabin Birch / Oatmeal Accent (#d8c3a3 + #1f1911 = 10.17:1 AAA) */
+  --vlv-birch: #d8c3a3;
+  --vlv-birch-hover: #e5d4b9;
+  --vlv-birch-soft: rgba(216, 195, 163, 0.16);
+  --vlv-birch-ink: #e0cca8;
+  --vlv-birch-border: #4d4437;
+  --vlv-ink-on-birch: #1f1911;
+
+  /* Dark Cabin Safety Telemetry Semantics (All >= 5.72:1 on Elevated Soft) */
+  --vlv-safe: #4cd99c;
+  --vlv-safe-hover: #6ee3b0;
+  --vlv-safe-soft: rgba(76, 217, 156, 0.16);
+  --vlv-safe-ink: #72e6b4;
+  --vlv-safe-border: rgba(76, 217, 156, 0.38);
+  --vlv-ink-on-safe: #062115;
+
+  --vlv-warn: #f0b954;
+  --vlv-warn-hover: #f5c976;
+  --vlv-warn-soft: rgba(240, 185, 84, 0.16);
+  --vlv-warn-ink: #f7cd7c;
+  --vlv-warn-border: rgba(240, 185, 84, 0.4);
+  --vlv-ink-on-warn: #241602;
+
+  --vlv-danger: #ff7a85;
+  --vlv-danger-hover: #ff99a1;
+  --vlv-danger-soft: rgba(255, 122, 133, 0.16);
+  --vlv-danger-ink: #ffa1a8;
+  --vlv-danger-border: rgba(255, 122, 133, 0.44);
+  --vlv-ink-on-danger: #290609;
+
+  /* Dark Fjord Borders & Focus Rings */
+  --vlv-border: #283544;
+  --vlv-border-strong: #3d4f64;
+  --vlv-border-focus: #70b0ff;
+  --vlv-divider: rgba(242, 245, 248, 0.1);
+
+  --vlv-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 32px -18px rgba(0, 0, 0, 0.65);
+  --vlv-shadow-focus: 0 0 0 2px #10151b, 0 0 0 4px #70b0ff;
+  --vlv-shadow-danger: 0 0 0 2px #10151b, 0 0 0 4px #ff7a85;
+}
+
+/* ==========================================================================
+ * 11. Calm Cabin Utilities, Focus Halos & Prefixed Keyframes
+ * ========================================================================== */
+.vlv-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.vlv-glide {
+  transition:
+    background-color var(--vlv-dur-fast) var(--vlv-ease-calm),
+    border-color var(--vlv-dur-fast) var(--vlv-ease-calm),
+    color var(--vlv-dur-fast) var(--vlv-ease-calm),
+    box-shadow var(--vlv-dur-fast) var(--vlv-ease-calm);
+}
+
+.vlv-focus:focus-visible,
+.vlv-focus:focus-within {
+  outline: none;
+  border-color: var(--vlv-border-focus);
+  box-shadow: var(--vlv-shadow-focus);
+}
+
+.vlv-input-error {
+  border-color: var(--vlv-danger) !important;
+  box-shadow: var(--vlv-shadow-danger);
+}
+
+@keyframes vlv-calm-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vlv-calm-reveal {
+  animation: vlv-calm-reveal var(--vlv-dur-editorial) var(--vlv-ease-calm) both;
+}
+
+@keyframes vlv-perimeter-breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.vlv-perimeter-breath {
+  animation: vlv-perimeter-breath 2.4s ease-in-out infinite;
+}
+
+@keyframes vlv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vlv-spinner {
+  animation: vlv-spin 0.8s linear infinite;
+}
+
+@keyframes vlv-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.vlv-skeleton {
+  background-color: var(--vlv-surface-elevated);
+  animation: vlv-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vlv-glide {
+    transition-duration: 0.01ms !important;
+  }
+  .vlv-calm-reveal,
+  .vlv-perimeter-breath,
+  .vlv-spinner,
+  .vlv-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
