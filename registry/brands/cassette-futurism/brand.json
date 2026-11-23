@@ -98,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "orbital-flight-deck-console",
       "title": {
         "zh": "七号轨道主控台",
         "en": "ORBIT-7 Flight Deck"
@@ -110,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "telemetry-cassette-archive",
       "title": {
         "zh": "遥测磁带归档舱",
         "en": "Telemetry Tape Bay"
@@ -122,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "cassette-uplink-terminal",
       "title": {
         "zh": "地空磁带指令终端",
         "en": "Tape Uplink Terminal"
@@ -134,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "engineer-auth-switchboard",
       "title": {
         "zh": "工程师授权与拨码盘",
         "en": "Console Auth & Switchboard"
@@ -146,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

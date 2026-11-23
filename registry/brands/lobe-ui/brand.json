@@ -88,6 +88,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "ai-studio-showcase",
       "title": {
         "zh": "工坊主页",
         "en": "Studio Hero"
@@ -100,6 +102,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "agent-preset-catalog",
       "title": {
         "zh": "智能体库",
         "en": "Agent Library"
@@ -112,6 +116,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "multi-model-agent-chat",
       "title": {
         "zh": "多模型对话",
         "en": "Agent Chat"
@@ -124,6 +130,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "provider-key-routing-vault",
       "title": {
         "zh": "密钥与路由",
         "en": "Keys & Routing"
@@ -136,6 +144,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

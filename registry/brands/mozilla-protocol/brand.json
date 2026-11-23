@@ -93,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "open-web-manifesto-hero",
       "title": {
         "zh": "开放网络宣言",
         "en": "Open-Web Manifesto"
@@ -105,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "tracker-shield-audit-desk",
       "title": {
         "zh": "隐私护盾审计台",
         "en": "Privacy Shield Audit"
@@ -117,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "editorial-policy-dispatch",
       "title": {
         "zh": "深度调查社论",
         "en": "Editorial Dispatch"
@@ -129,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "relay-auth-tracking-policy",
       "title": {
         "zh": "护盾策略与通行",
         "en": "Shield Policy & Auth"
@@ -141,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

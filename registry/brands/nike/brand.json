@@ -93,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "athletic-drop-hero",
       "title": {
         "zh": "运动大字官网",
         "en": "Bold Drop Hero"
@@ -105,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "footwear-gallery-catalog",
       "title": {
         "zh": "鞋款画廊墙",
         "en": "Footwear Catalog"
@@ -117,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "limited-drop-draw-room",
       "title": {
         "zh": "会员限量发售室",
         "en": "Member Drop Room"
@@ -129,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "member-pass-sizing-prefs",
       "title": {
         "zh": "会员通行证与尺码偏好",
         "en": "Member Pass & Sizing"
@@ -141,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

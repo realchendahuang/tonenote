@@ -137,7 +137,106 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     b: "stripe",
     label: { zh: "奇幻卷轴 vs 金融光感", en: "Fantasy RPG vs Stripe Optics" },
   },
+  {
+    a: "openai",
+    b: "msdos-pascal",
+    label: { zh: "极净对话 vs DOS 蓝屏", en: "OpenAI Clarity vs MS-DOS TUI" },
+  },
+  {
+    a: "cursor",
+    b: "nordic-kinfolk",
+    label: { zh: "代码光幕 vs 北欧素雅", en: "Cursor Editor vs Nordic Kinfolk" },
+  },
+  {
+    a: "porsche",
+    b: "tesla",
+    label: { zh: "德系精密 vs 极简电驱", en: "Porsche Precision vs Tesla Drive" },
+  },
+  {
+    a: "siemens-ix",
+    b: "paper-origami",
+    label: { zh: "工业智控 vs 折纸层叠", en: "Siemens SCADA vs Paper Origami" },
+  },
+  {
+    a: "deutsche-bahn",
+    b: "teletext-ceefax",
+    label: { zh: "德铁导视 vs 图文电视", en: "DB Wayfinding vs 1980s Teletext" },
+  },
+  {
+    a: "france-dsfr",
+    b: "y2k-chrome",
+    label: { zh: "法式政务 vs 酸性铬金", en: "France DSFR vs Y2K Chrome" },
+  },
+  {
+    a: "digital-agency-jp",
+    b: "tactical-hud",
+    label: { zh: "日式政务 vs 战术 HUD", en: "Japan Civic vs Tactical HUD" },
+  },
+  {
+    a: "the-guardian",
+    b: "grafana",
+    label: { zh: "卫报多栏 vs 监控大盘", en: "Guardian Source vs Grafana Ops" },
+  },
+  {
+    a: "wikipedia-codex",
+    b: "vaporwave",
+    label: { zh: "百科典籍 vs 蒸汽霓虹", en: "Wikipedia Codex vs Vaporwave" },
+  },
+  {
+    a: "mozilla-protocol",
+    b: "nothing-os",
+    label: { zh: "开放宣言 vs 点阵硬件", en: "Mozilla Protocol vs Nothing OS" },
+  },
+  {
+    a: "revolut",
+    b: "neo-oriental",
+    label: { zh: "极简卡面 vs 宋式侘寂", en: "Revolut Neo vs Song Dynasty Zen" },
+  },
+  {
+    a: "coinbase",
+    b: "retro-terminal",
+    label: { zh: "加密蓝金 vs 绿磷终端", en: "Coinbase CDS vs Phosphor Terminal" },
+  },
+  {
+    a: "nike",
+    b: "dark-academia",
+    label: { zh: "运动大字 vs 暗黑学院", en: "Nike Bold Drop vs Dark Academia" },
+  },
+  {
+    a: "ibm-carbon",
+    b: "art-deco",
+    label: { zh: "蓝灰工整 vs 装饰鎏金", en: "IBM Carbon vs Art Deco Gold" },
+  },
+  {
+    a: "vercel-geist",
+    b: "risograph",
+    label: { zh: "纯粹黑白 vs 孔版油墨", en: "Vercel Geist vs Risograph Print" },
+  },
+  {
+    a: "figma-ui3",
+    b: "cassette-futurism",
+    label: { zh: "设计画布 vs 宇航磁带", en: "Figma UI3 vs Cassette Futurism" },
+  },
+  {
+    a: "semi-design",
+    b: "analog-film",
+    label: { zh: "字节中台 vs 胶片暗房", en: "Semi Design vs 35mm Film" },
+  },
+  {
+    a: "pinterest-gestalt",
+    b: "blueprint-cad",
+    label: { zh: "灵感瀑布 vs 工程蓝图", en: "Pinterest Masonry vs Blueprint CAD" },
+  },
 ];
+
+function hashSlug(slug: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < slug.length; i += 1) {
+    hash ^= slug.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
 
 export function getDefaultComparePartner(
   slug: string,
@@ -149,12 +248,24 @@ export function getDefaultComparePartner(
   }
   const current = allBrands.find((b) => b.slug === slug);
   if (!current) return "linear";
-  // Pick a high-contrast partner (opposite default polarity & different category)
-  const opposite = allBrands.find(
+  // Pick a deterministic high-contrast partner (opposite default polarity & different category)
+  // spread across the catalog so non-curated entries do not pile up on the first dark/light pack.
+  const oppositePool = allBrands.filter(
     (b) =>
       b.slug !== slug && b.defaultMode !== current.defaultMode && b.category !== current.category
   );
-  return opposite?.slug ?? (slug === "claude" ? "linear" : "claude");
+  if (oppositePool.length > 0) {
+    const crossKindPool = oppositePool.filter((b) => b.kind !== current.kind);
+    const pool = crossKindPool.length > 0 ? crossKindPool : oppositePool;
+    return pool[hashSlug(slug) % pool.length].slug;
+  }
+  const polarityFallback = allBrands.filter(
+    (b) => b.slug !== slug && b.defaultMode !== current.defaultMode
+  );
+  if (polarityFallback.length > 0) {
+    return polarityFallback[hashSlug(slug) % polarityFallback.length].slug;
+  }
+  return slug === "claude" ? "linear" : "claude";
 }
 
 export function getRelatedBrands(

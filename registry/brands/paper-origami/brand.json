@@ -97,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "paper-craft-showcase",
       "title": {
         "zh": "折纸造物局主页",
         "en": "Oru Paper Lab Home"
@@ -109,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "crease-diagram-catalog",
       "title": {
         "zh": "折痕图工坊",
         "en": "Crease-Diagram Studio"
@@ -121,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "layered-fold-notebook",
       "title": {
         "zh": "层叠纸艺手账",
         "en": "Layered Paper Notebook"
@@ -133,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "atelier-pass-paper-prefs",
       "title": {
         "zh": "工坊通行证与纸张设定",
         "en": "Atelier Pass & Paper Prefs"
@@ -145,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

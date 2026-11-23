@@ -97,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "monograph-frontispiece",
       "title": {
         "zh": "笺注辑刊首页",
         "en": "Monograph Frontispiece"
@@ -109,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "monograph-plate-archive",
       "title": {
         "zh": "专著与图版目录",
         "en": "Monograph Archive"
@@ -121,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "sidenote-essay-reader",
       "title": {
         "zh": "交互旁注阅读器",
         "en": "Interactive Essay Reader"
@@ -133,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "editorial-board-typesetting",
       "title": {
         "zh": "编委审校与版式设定",
         "en": "Press Desk & Typesetting"
@@ -145,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

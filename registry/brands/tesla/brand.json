@@ -96,6 +96,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "ev-order-configurator",
       "title": {
         "zh": "极简购车配置",
         "en": "Order Configurator"
@@ -108,6 +110,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "ev-cockpit-charge-console",
       "title": {
         "zh": "座舱中控台",
         "en": "Cockpit Console"
@@ -120,6 +124,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "trip-energy-voice-hmi",
       "title": {
         "zh": "能耗遥测与语音",
         "en": "Energy & Voice HMI"
@@ -132,6 +138,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "vehicle-keys-pin-safety",
       "title": {
         "zh": "钥匙与驾驶安全",
         "en": "Keys & Safety"
@@ -144,6 +152,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

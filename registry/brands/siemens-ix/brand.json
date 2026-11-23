@@ -88,6 +88,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "scada-plant-overview",
       "title": {
         "zh": "产线总览台",
         "en": "Plant Overview"
@@ -100,6 +102,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "plc-fleet-monitor",
       "title": {
         "zh": "PLC 设备清单",
         "en": "PLC Fleet Monitor"
@@ -112,6 +116,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "plc-pid-parameter-tuner",
       "title": {
         "zh": "参数调优仪",
         "en": "Parameter Inspector"
@@ -124,6 +130,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "shift-operator-alarm-policy",
       "title": {
         "zh": "工控锁与告警策略",
         "en": "Shift Auth & Alarms"
@@ -136,6 +144,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

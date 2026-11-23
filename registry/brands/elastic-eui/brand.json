@@ -88,6 +88,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "apm-observability-overview",
       "title": {
         "zh": "可观测总览",
         "en": "Observability Hero"
@@ -100,6 +102,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "service-shard-health-matrix",
       "title": {
         "zh": "服务与索引台",
         "en": "Services & Indices"
@@ -112,6 +116,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "kql-log-histogram-explorer",
       "title": {
         "zh": "KQL 日志探索",
         "en": "KQL Log Explorer"
@@ -124,6 +130,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "ingest-key-alert-rules",
       "title": {
         "zh": "告警与采集令牌",
         "en": "Alerts & Ingest Keys"
@@ -136,6 +144,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

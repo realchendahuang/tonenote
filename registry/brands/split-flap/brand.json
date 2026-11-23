@@ -97,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "split-flap-concourse-hero",
       "title": {
         "zh": "四号航站翻牌大厅主页",
         "en": "Solari Terminal 04 Home"
@@ -109,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "split-flap-flight-timetable",
       "title": {
         "zh": "航班与登机口总控台",
         "en": "Flight & Gate Schedule"
@@ -121,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "live-flap-board-composer",
       "title": {
         "zh": "翻牌编辑器与广播日志",
         "en": "Live Board Composer & PA"
@@ -133,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "dispatcher-auth-drum-prefs",
       "title": {
         "zh": "调度员登录与翻牌校准",
         "en": "Dispatcher Login & Prefs"
@@ -145,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

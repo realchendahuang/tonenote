@@ -100,6 +100,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "realm-chronicle-hero",
       "title": {
         "zh": "烬谷编年史主页",
         "en": "Ashvale Realm Home"
@@ -112,6 +114,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "inventory-grid-and-quests",
       "title": {
         "zh": "背包矩阵与任务志",
         "en": "Inventory & Quests"
@@ -124,6 +128,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "tavern-encounter-dice-log",
       "title": {
         "zh": "酒馆遭遇与掷骰志",
         "en": "Tavern Chronicle"
@@ -136,6 +142,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "guild-crest-auth-prefs",
       "title": {
         "zh": "公会登记与卷轴设定",
         "en": "Guild Auth & Scroll Prefs"
@@ -148,6 +156,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "卷轴原语实验室",
         "en": "Primitives Lab"

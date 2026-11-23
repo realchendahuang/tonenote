@@ -92,6 +92,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "minimal-ai-entry-hero",
       "title": {
         "zh": "极净对话入口",
         "en": "Minimal AI Entry"
@@ -104,6 +106,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "api-token-playground",
       "title": {
         "zh": "API 令牌演练台",
         "en": "API Token Playground"
@@ -116,6 +120,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "streaming-assistant-thread",
       "title": {
         "zh": "流式对话线程",
         "en": "Streaming Thread"
@@ -128,6 +134,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "api-key-data-privacy",
       "title": {
         "zh": "密钥与数据隐私",
         "en": "API Keys & Privacy"
@@ -140,6 +148,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

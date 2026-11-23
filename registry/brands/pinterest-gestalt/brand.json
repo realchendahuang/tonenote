@@ -93,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "visual-discovery-masonry",
       "title": {
         "zh": "灵感瀑布流",
         "en": "Discovery Masonry"
@@ -105,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "board-collage-organizer",
       "title": {
         "zh": "画板整理台",
         "en": "Board Organizer"
@@ -117,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "pin-hotspot-palette-explorer",
       "title": {
         "zh": "单图与视觉标签",
         "en": "Pin & Tag Explorer"
@@ -129,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "creator-profile-board-privacy",
       "title": {
         "zh": "创作者与画板隐私",
         "en": "Profile & Privacy"
@@ -141,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

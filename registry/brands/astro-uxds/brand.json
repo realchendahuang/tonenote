@@ -91,6 +91,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "mission-control-overview",
       "title": {
         "zh": "测控总览",
         "en": "Mission Overview"
@@ -103,6 +105,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "orbital-pass-schedule",
       "title": {
         "zh": "过境调度台",
         "en": "Pass Schedule"
@@ -115,6 +119,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "telemetry-command-console",
       "title": {
         "zh": "遥测指令台",
         "en": "Command Console"
@@ -127,6 +133,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "operator-clearance-alerts",
       "title": {
         "zh": "值守权限与告警",
         "en": "Operator & Alerts"
@@ -139,6 +147,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

@@ -91,6 +91,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "station-wayfinding-hub",
       "title": {
         "zh": "车站导视总览",
         "en": "Station Wayfinding"
@@ -103,6 +105,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "live-rail-departure-board",
       "title": {
         "zh": "实时出发大屏",
         "en": "Departure Board"
@@ -115,6 +119,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "intermodal-journey-planner",
       "title": {
         "zh": "联程换乘规划",
         "en": "Journey Planner"
@@ -127,6 +133,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "railcard-auth-delay-alerts",
       "title": {
         "zh": "通票校验与提醒",
         "en": "RailCard & Alerts"
@@ -139,6 +147,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

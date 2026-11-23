@@ -96,6 +96,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "performance-model-showcase",
       "title": {
         "zh": "旗舰车型志",
         "en": "Model Showcase"
@@ -108,6 +110,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "factory-allocation-workbench",
       "title": {
         "zh": "排产交付台",
         "en": "Build & Allocation"
@@ -120,6 +124,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "interactive-car-configurator",
       "title": {
         "zh": "选装配置器",
         "en": "Car Configurator"
@@ -132,6 +138,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "driver-id-telemetry-prefs",
       "title": {
         "zh": "车主 ID 与遥测",
         "en": "Driver ID & Telemetry"
@@ -144,6 +152,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

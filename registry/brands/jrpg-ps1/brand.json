@@ -104,6 +104,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "jrpg-title-command-menu",
       "title": {
         "zh": "以太水晶 VII 标题画面",
         "en": "Title Screen & Saga"
@@ -116,6 +118,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "party-formation-orb-matrix",
       "title": {
         "zh": "队伍编成与晶球插槽",
         "en": "Party & Orb Matrix"
@@ -128,6 +132,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "atb-battle-typewriter-box",
       "title": {
         "zh": "ATB 战斗与打字机对话台",
         "en": "ATB Battle & Dialogue"
@@ -140,6 +146,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "memory-card-save-config",
       "title": {
         "zh": "记忆卡存档与主机设定",
         "en": "Memory Card & Config"
@@ -152,6 +160,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "蓝框原语实验室",
         "en": "Primitives Lab"
