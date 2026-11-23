@@ -1,0 +1,201 @@
+{
+  "id": "TN-BRAND-133",
+  "slug": "heroui",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "defaultMode": "dark",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "HeroUI 流光交互体系",
+    "en": "HeroUI"
+  },
+  "shortTag": {
+    "zh": "流光微弹簧",
+    "en": "Luminous Fluid"
+  },
+  "tagline": {
+    "zh": "黑曜石/纯白高反差 Zinc 阶梯、毛玻璃半透明状态芯片、弹性胶囊标签页与高饱和 #006FEE 钴蓝/兰紫语义辉光。",
+    "en": "Luminous obsidian & crisp zinc layers, frosted translucent status chips, springy pill tabs, and calibrated #006FEE cobalt and orchid semantic glow."
+  },
+  "tags": ["heroui", "tailwind", "react-aria", "glass-chips", "pill-tabs", "obsidian", "saas"],
+  "signatureTraits": {
+    "zh": [
+      "极简黑曜石暗色基底 (#000000) 与四级 Zinc 内容表面 (#18181B / #27272A / #3F3F46 / #52525B)，对偶纯净亮白画布 (#FFFFFF / #F4F4F5)，无浑浊灰雾感",
+      "标志性电光钴蓝主色 (#006FEE 配纯白字 4.66:1 AA) 搭配兰紫 (#7828C8 / #AE7EDE) 与翠绿语义辉光阴影，让操作主焦点在暗色界面下极具呼吸感",
+      "半透明毛玻璃芯片与浮层 (backdrop-filter: blur(12px)) 结合圆润 12px–14px 卡片圆角及 9999px 弹性胶囊标签轨，形成当代 Tailwind / React Aria 流体 SaaS 质感",
+      "克制而富弹性的物理弹簧微动效 (cubic-bezier(0.34, 1.45, 0.64, 1))，聚焦于胶囊滑块、芯片切换与按压缩放，同时严格尊重 prefers-reduced-motion"
+    ],
+    "en": [
+      "Luminous pure obsidian dark base (#000000) with stepped Zinc content layers (#18181B / #27272A / #3F3F46 / #52525B), mirrored by crisp pure-white and #F4F4F5 light surfaces",
+      "Signature vibrant cobalt #006FEE (4.66:1 AA with #FFFFFF ink) paired with orchid (#7828C8 / #AE7EDE) and emerald semantic glow shadows for unmistakable focal hierarchy",
+      "Signature translucent frosted-glass chips and overlays (backdrop-filter: blur(12px)) combined with fluid 12px–14px card corners and 9999px springy pill tab rails",
+      "Tactile spring micro-motion (cubic-bezier(0.34, 1.45, 0.64, 1)) tailored to pill indicators, button press compression, and translucent sheet reveals with full reduced-motion fallback"
+    ]
+  },
+  "swatches": [
+    { "label": "Cobalt Primary", "hex": "#006FEE" },
+    { "label": "Obsidian Base", "hex": "#000000" },
+    { "label": "Zinc Content 1", "hex": "#18181B" },
+    { "label": "Zinc Content 2", "hex": "#27272A" },
+    { "label": "Orchid Glow", "hex": "#7828C8" },
+    { "label": "Emerald Pulse", "hex": "#0D7441" },
+    { "label": "Light Canvas", "hex": "#F4F4F5" },
+    { "label": "Pure Surface", "hex": "#FFFFFF" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react tuned to clean 1.75px rounded strokes harmonizing with HeroUI's 12px–14px fluid geometry and pill chips",
+    "strokeWidth": 1.75,
+    "cornerStyle": "smooth rounded linecaps and joins matching 8px–14px control radii and circular pill tabs",
+    "sizeScale": "12px (xs chip dot & inline badge · 2px) / 14px (sm pill tab & button icon · 1.75px) / 16px (md input & sidebar icon · 1.75px) / 20px (lg card header & feature icon · 1.6px)",
+    "activeTreatment": "Active pill tabs elevate onto --hru-bg-surface with soft shadow and --hru-ink; active navigation pills glow subtly via --hru-primary-soft and --hru-primary-ink",
+    "spotIllustration": "Clean-room LuminaPrismMark luminous faceted squircle SVG — zero HeroUI trademarks",
+    "rationale": "Modern Tailwind and React Aria SaaS interfaces pair generous whitespace and translucent chips with crisp 1.75px rounded iconography that holds optical clarity against both pure #000000 obsidian and #FFFFFF surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "弹性胶囊滑移 · 轻盈按压缩放 · 辉光渐显不喧宾夺主",
+      "en": "Springy pill glides, tactile press scale, restrained luminous glow reveals"
+    },
+    "primaryCurve": "cubic-bezier(0.34, 1.45, 0.64, 1) (--hru-ease-spring)",
+    "springPhysics": "Gentle elastic spring curve cubic-bezier(0.34, 1.45, 0.64, 1) drives pill tab shifts, switch thumb travel, and button active scale(0.97), balanced by clean ease-out cubic-bezier(0.16, 1, 0.3, 1) for panel entrances",
+    "durationScale": "140ms press scale & chip hover · 220ms pill tab & switch spring · 280ms panel fade-up · 1600ms skeleton shimmer",
+    "restraintRule": "Keep deployment latency counters, trace timestamps, and status table columns completely static with tabular-nums; confine spring physics to interactive pills, switches, buttons, and sheet entrances."
+  },
+  "attribution": {
+    "inspiredBy": "HeroUI Open-Source React & Tailwind CSS Design System (heroui-inc/heroui & heroui.com)",
+    "referenceUrls": [
+      "https://github.com/heroui-inc/heroui",
+      "https://www.heroui.com",
+      "https://www.npmjs.com/package/@heroui/theme"
+    ],
+    "disclaimer": "Unofficial 100% clean-room study inspired by the MIT-licensed HeroUI core component and Tailwind theme architecture (#000000/#18181B Zinc dark surfaces, crisp white light surfaces, #006FEE cobalt accent, translucent blur chips, and springy pill tabs). HeroUI Pro commercial templates are strictly excluded. All scenes use the fictional platform LuminaEdge Cloud (流光边缘云) with zero HeroUI trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter / PingFang SC / Noto Sans SC (Modern SaaS Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers smooth geometric balance and crisp CJK/Latin weight alignment across dark obsidian headers, translucent chips, and developer tables."
+      },
+      {
+        "reference": "Developer Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns edge deployment IDs, latency percentiles, API keys, and JSON gateway traces with strict tabular-nums legibility."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/heroui-inc/heroui",
+    "docsUrl": "https://www.heroui.com",
+    "spdx": "MIT",
+    "tokenSource": "tailwind-theme",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "HeroUI core library is MIT; HeroUI Pro commercial templates are excluded — all scenes & tokens authored 100% clean-room.",
+    "note": {
+      "zh": "基于 MIT 开源协议的 HeroUI 核心主题与 Tailwind / React Aria 视觉语法进行的 100% 洁净室研究，排除所有商业 HeroUI Pro 模板，并以虚构“流光边缘云 LuminaEdge”演示双语亮暗双极交互。",
+      "en": "100% clean-room study of the MIT-licensed HeroUI core theme and Tailwind / React Aria aesthetic grammar, excluding all commercial HeroUI Pro templates and demonstrated through the fictional LuminaEdge Cloud platform."
+    }
+  },
+  "references": [
+    {
+      "label": "heroui-inc/heroui — MIT React & Tailwind UI Library",
+      "url": "https://github.com/heroui-inc/heroui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository built on React Aria and Tailwind CSS defining semantic theme tokens, zinc content layers, and fluid interactive controls."
+    },
+    {
+      "label": "@heroui/theme — Semantic Color & Layout Theme Package",
+      "url": "https://www.npmjs.com/package/@heroui/theme",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Published Tailwind theme package defining light/dark semantic color roles, content1-content4 zinc ladder, and radius scales."
+    },
+    {
+      "label": "HeroUI Official Documentation",
+      "url": "https://www.heroui.com",
+      "kind": "official-docs",
+      "note": "Official documentation covering theming, semantic color tokens, layout radii, and React Aria accessibility patterns."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "fluid-edge-developer-landing",
+      "title": {
+        "zh": "流光边缘云开发者门户",
+        "en": "Edge Developer Landing"
+      },
+      "summary": {
+        "zh": "黑曜石/纯白高反差英雄区、毛玻璃半透明芯片、弹性胶囊运行时切换与带钴蓝/兰紫辉光阴影的核心能力卡片。",
+        "en": "Luminous obsidian/white developer hero with frosted translucent blur chips, springy runtime pill tabs, and cobalt/orchid glow capability cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "edge-deployment-control-plane",
+      "title": {
+        "zh": "边缘发布与流量控制台",
+        "en": "Deployment Control Plane"
+      },
+      "summary": {
+        "zh": "支持环境胶囊标签筛选、毛玻璃区域芯片过滤、批量回滚与发布、空态一键复位及右侧部署详情检查面板。",
+        "en": "Interactive edge deployment workbench with environment pill tabs, translucent region chips, bulk promote/rollback, empty-state reset, and detail drawer."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "ai-gateway-trace-studio",
+      "title": {
+        "zh": "AI 网关对话与链路调试台",
+        "en": "AI Gateway Trace Studio"
+      },
+      "summary": {
+        "zh": "模型弹性胶囊切换、实时对话提示词发送、毛玻璃延迟与 Token 芯片以及可切换的 JSON/Headers 链路透视面板。",
+        "en": "Signature interactive AI gateway studio pairing springy model pill tabs, live prompt composer, frosted latency chips, and JSON/header trace inspector."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "developer-passkey-workspace-settings",
+      "title": {
+        "zh": "开发者通行密钥与偏好设置",
+        "en": "Passkey Auth & Workspace Settings"
+      },
+      "summary": {
+        "zh": "通行密钥 / 邮箱口令双模弹簧胶囊登录表单（含实时错误校验），搭配毛玻璃透明度、动效弹性与 API 令牌开关。",
+        "en": "Dual-tab Passkey & Email sign-in with strict inline validation paired with frosted-glass density, spring motion controls, and API scope switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "HeroUI 原语实验室",
+        "en": "HeroUI Primitives Lab"
+      },
+      "summary": {
+        "zh": "六类按钮变体（含 Shadow 辉光与 Flat 软填）× 六种语义色、毛玻璃半透明芯片墙、弹性胶囊标签、Zinc 四级表面阶梯与弹簧曲线轨道。",
+        "en": "6 button variants (including shadow glow & flat) across semantic colors, frosted blur chip showcase, springy pill tabs, Zinc content1-4 ladder, and spring motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
