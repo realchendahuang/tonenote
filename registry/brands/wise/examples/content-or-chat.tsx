@@ -235,34 +235,45 @@ export default function WiseContentOrChatExample({
           <WiseCard radius="lg" elevated className="min-w-0 space-y-5 p-5 sm:p-6 lg:col-span-7">
             {/* Corridor Summary Banner */}
             <div
-              style={{
-                backgroundColor: "#163300",
-                color: "#eef7e8",
-                borderRadius: "var(--wis-radius-md)",
-              }}
-              className="flex flex-wrap items-center justify-between gap-4 p-4"
+              style={{ borderRadius: "var(--wis-radius-md)" }}
+              className="wis-surface-forest flex flex-wrap items-center justify-between gap-4 p-4"
             >
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#c8e6b4]">
+                <div
+                  style={{ color: "var(--wis-ink-on-forest-muted)" }}
+                  className="flex flex-wrap items-center gap-2 text-xs"
+                >
                   <span style={{ fontFamily: "var(--wis-font-mono)" }}>{activeTx.reference}</span>
                   <span>·</span>
                   <span>{activeTx.recipient}</span>
                 </div>
                 <div
-                  style={{ fontFamily: "var(--wis-font-display)", color: "#ffffff" }}
+                  style={{
+                    fontFamily: "var(--wis-font-display)",
+                    color: "var(--wis-ink-on-forest-strong)",
+                  }}
                   className="wis-tabular flex flex-wrap items-center gap-2 text-xl font-extrabold"
                 >
                   <span>
                     {WISE_CURRENCIES[activeTx.from].symbol}
                     {formatWiseMoney(activeTx.sendAmount, activeTx.from)} {activeTx.from}
                   </span>
-                  <WiseIcon icon={ArrowRight} size="sm" className="text-[#9fe870]" />
-                  <span className="text-[#9fe870]">
+                  <WiseIcon
+                    icon={ArrowRight}
+                    size="sm"
+                    className="text-[var(--wis-ink-on-forest)]"
+                  />
+                  <span style={{ color: "var(--wis-ink-on-forest)" }}>
                     {WISE_CURRENCIES[activeTx.to].symbol}
                     {formatWiseMoney(activeTx.recipientGets, activeTx.to)} {activeTx.to}
                   </span>
                 </div>
-                <div className="text-xs text-[#d4e8c9]">{activeTx.memo[locale]}</div>
+                <div
+                  style={{ color: "var(--wis-ink-on-forest-body)" }}
+                  className="text-xs"
+                >
+                  {activeTx.memo[locale]}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -282,10 +293,10 @@ export default function WiseContentOrChatExample({
                   type="button"
                   onClick={resetSteps}
                   style={{
-                    backgroundColor: "#214804",
-                    color: "#9fe870",
+                    backgroundColor: "var(--wis-forest-elevated)",
+                    color: "var(--wis-ink-on-forest)",
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wis-lime)]"
                 >
                   <WiseIcon icon={RotateCcw} size="xs" />
                   <span>{isZh ? "重置" : "Reset"}</span>
@@ -433,8 +444,8 @@ export default function WiseContentOrChatExample({
 
               <div
                 style={{
-                  backgroundColor: "#9fe870",
-                  color: "#163300",
+                  backgroundColor: "var(--wis-lime)",
+                  color: "var(--wis-ink-on-lime)",
                   borderRadius: "var(--wis-radius-md)",
                 }}
                 className="flex items-center justify-between gap-3 p-3.5 text-xs font-extrabold"

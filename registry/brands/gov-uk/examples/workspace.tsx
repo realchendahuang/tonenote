@@ -263,7 +263,7 @@ export default function GovUkWorkspaceDemo({
                 style={{ fontFamily: "var(--gov-font-mono)" }}
                 className="text-xs font-bold tracking-wider uppercase text-[var(--gov-ink-secondary)]"
               >
-                {isZh ? "一页一事 · ONE THING PER PAGE" : "ONE THING PER PAGE PATTERN"}
+                {isZh ? "在线申办流程" : "ONLINE APPLICATION"}
               </span>
             )}
           </div>
@@ -274,7 +274,7 @@ export default function GovUkWorkspaceDemo({
                 <span className="inline-flex items-center gap-1.5 text-sm">
                   <GovIcon icon={AlertTriangle} size="sm" />
                   <span>
-                    {isZh ? "触发 5px 错误校验" : "Test 5px Error Summary"}
+                    {isZh ? "检查缺失必填项" : "Check missing answers"}
                   </span>
                 </span>
               </GovButton>
@@ -588,7 +588,7 @@ export default function GovUkWorkspaceDemo({
                             type="checkbox"
                             checked={assistFormats.includes(fmt.id)}
                             onChange={() => toggleFormat(fmt.id)}
-                            className="gov-control-focus h-5 w-5 shrink-0 accent-[#0b0c0c]"
+                            className="gov-control-focus h-5 w-5 shrink-0 accent-[var(--gov-ink)]"
                           />
                           <span className="min-w-0 text-base text-[var(--gov-ink)]">
                             {isZh ? fmt.zh : fmt.en}
@@ -694,7 +694,7 @@ export default function GovUkWorkspaceDemo({
                 </div>
               ) : null}
 
-              {/* STEP 5: Iconic Solid #00703c GOV.UK Confirmation Panel */}
+              {/* STEP 5: Iconic Solid #0f7a52 (govuk-frontend v6) Confirmation Panel */}
               {step === 5 ? (
                 <div className="gov-reveal space-y-6">
                   <div className="bg-[var(--gov-green-panel)] p-6 text-center text-white sm:p-8">
@@ -753,24 +753,24 @@ export default function GovUkWorkspaceDemo({
               <div className="inline-flex items-center gap-1.5 text-base font-bold text-[var(--gov-ink)]">
                 <GovIcon icon={ClipboardCheck} size="sm" />
                 <span>
-                  {isZh ? "为什么采用一页一事？" : "Why One Thing Per Page?"}
+                  {isZh ? "填表帮助与隐私说明" : "Help with your application"}
                 </span>
               </div>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--gov-ink-secondary)]">
                 <li>
                   {isZh
-                    ? "1. 每次仅聚焦单一问题，屏幕阅读器与键盘跳转路径完全可预测。"
-                    : "1. Single question focus gives screen-reader and keyboard users a clear, predictable flow."}
+                    ? "1. 您的每一步填写内容都会自动保存为草稿，28 天内随时可继续。"
+                    : "1. Each step saves automatically so you can pause and return within 28 days."}
                 </li>
                 <li>
                   {isZh
-                    ? "2. 校验失败时，5px 红边错误摘要直接锚定到出错输入框并激活 #ffdd00 焦点框。"
-                    : "2. Validation failures render a 5px red Error Summary linking directly to each invalid input."}
+                    ? "2. 若信息遗漏或格式有误，页面顶部会列出待修正项并带您直达对应输入框。"
+                    : "2. If any answer is missing or formatted incorrectly, the top summary links directly to each field to fix."}
                 </li>
                 <li>
                   {isZh
-                    ? "3. 第 4 步 Summary List 让公民在最终提交前逐项核查并一键返回修改。"
-                    : "3. Step 4 Summary List lets citizens audit every answer and jump back via Change links."}
+                    ? "3. 提交前您将进入完整核对页，可逐项检查并随时返回修改任意答案。"
+                    : "3. Before submitting, you can review every answer on one page and change any section."}
                 </li>
               </ul>
             </div>
@@ -778,8 +778,8 @@ export default function GovUkWorkspaceDemo({
             <div className="mt-4">
               <GovInsetText className="text-sm">
                 {isZh
-                  ? "提示：点击右上角「触发 5px 错误校验」按钮，可立即测试错误摘要与焦点黄联动体验。"
-                  : "Tip: Click 'Test 5px Error Summary' above to test live validation and anchor-linked #ffdd00 focus."}
+                  ? "提示：可点击上方「检查缺失必填项」验证表单错误提示与定位跳转效果。"
+                  : "Tip: Use 'Check missing answers' above to verify required fields before continuing."}
               </GovInsetText>
             </div>
           </aside>

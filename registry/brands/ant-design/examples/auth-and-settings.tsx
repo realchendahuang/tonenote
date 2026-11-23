@@ -15,7 +15,6 @@ import {
   AntIcon,
   AntInputField,
   AntPrismMark,
-  AntSeedToolbar,
   AntTag,
   AntThemeScope,
   type AntDensity,
@@ -37,10 +36,11 @@ export default function AntDesignAuthAndSettingsDemo({
   // Enterprise Tabbed Sign-In state
   const [authTab, setAuthTab] = React.useState<"account" | "otp">("account");
   const [account, setAccount] = React.useState("ops.admin@enterprise-cloud.io");
-  const [password, setPassword] = React.useState("AntD5#Seed2026");
+  const [password, setPassword] = React.useState("Enterprise#2026");
   const [otpCode, setOtpCode] = React.useState("629418");
   const [rememberMe, setRememberMe] = React.useState(true);
   const [signedInMsg, setSignedInMsg] = React.useState<string | null>(null);
+  const [authError, setAuthError] = React.useState<string | null>(null);
 
   // Security & Alert Policy Switches
   const [policies, setPolicies] = React.useState({
@@ -66,32 +66,43 @@ export default function AntDesignAuthAndSettingsDemo({
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (authTab === "account" && (accountStatus === "error" || passwordStatus === "error")) {
+      setSignedInMsg(null);
+      setAuthError(
+        isZh
+          ? "登录失败：请先修正工作邮箱格式或填写有效密码后再提交。"
+          : "Sign-in blocked: fix the highlighted work email or password errors before submitting."
+      );
       return;
     }
     if (authTab === "otp" && otpStatus === "error") {
+      setSignedInMsg(null);
+      setAuthError(
+        isZh
+          ? "验证失败：请输入 6 位纯数字手机动态安全码。"
+          : "Verification failed: enter a valid 6-digit numeric security code."
+      );
       return;
     }
+    setAuthError(null);
     setSignedInMsg(
       isZh
-        ? `已通过 ${authTab === "account" ? "企业账号密码" : "6 位动态令牌"} 登录中台工作区（当前种子色：${activePreset.zhName}）。`
-        : `Signed in via ${authTab === "account" ? "enterprise credentials" : "6-digit OTP"} with ${activePreset.enName} seed.`
+        ? `已通过 ${authTab === "account" ? "企业账号密码" : "6 位动态令牌"} 登录中台工作区。`
+        : `Signed in via ${authTab === "account" ? "enterprise credentials" : "6-digit OTP"}.`
     );
   };
 
   return (
     <AntThemeScope seed={seed} density={density}>
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6">
-        {/* Top ConfigProvider Toolbar */}
-        <AntSeedToolbar
-          seed={seed}
-          onSeedChange={setSeed}
-          density={density}
-          onDensityChange={(next) => {
-            setDensity(next);
-            setPolicies((p) => ({ ...p, compactDefault: next === "compact" }));
-          }}
-          locale={locale}
-        />
+        {authError ? (
+          <div className="ant-notice-enter">
+            <AntAlert
+              type="error"
+              message={authError}
+              onClose={() => setAuthError(null)}
+            />
+          </div>
+        ) : null}
 
         {signedInMsg ? (
           <div className="ant-notice-enter">
@@ -115,12 +126,12 @@ export default function AntDesignAuthAndSettingsDemo({
             <div className="space-y-1.5 text-center">
               <div className="inline-flex items-center justify-center gap-2 text-lg font-bold text-[var(--ant-text)]">
                 <AntPrismMark className="h-7 w-7" />
-                <span>Ant Design Pro</span>
+                <span>{isZh ? "凌云企业门户" : "Prism Cloud"}</span>
               </div>
               <p className="text-xs text-[var(--ant-text-secondary)]">
                 {isZh
-                  ? "企业级统一身份门户与动态主题工作台"
-                  : "Enterprise Identity Gateway & Dynamic Theme Console"}
+                  ? "企业级统一身份登录与租户安全控制台"
+                  : "Enterprise Identity Gateway & Tenant Console"}
               </p>
             </div>
 
@@ -268,7 +279,7 @@ export default function AntDesignAuthAndSettingsDemo({
             </form>
           </section>
 
-          {/* Right Column: ConfigProvider Theme & Enterprise Governance Settings */}
+          {/* Right Column: Workspace Appearance & Enterprise Governance Settings */}
           <section
             style={{ padding: "var(--ant-card-pad)" }}
             className="ant-card min-w-0 space-y-5 lg:col-span-7"
@@ -279,14 +290,14 @@ export default function AntDesignAuthAndSettingsDemo({
                   <AntIcon icon={Palette} size="sm" className="text-[var(--ant-primary-text)]" />
                   <span>
                     {isZh
-                      ? "ConfigProvider 主题令牌与安全策略"
-                      : "ConfigProvider Theme & Governance Settings"}
+                      ? "工作区外观与企业安全治理"
+                      : "Workspace Appearance & Security Governance"}
                   </span>
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--ant-text-secondary)]">
                   {isZh
-                    ? "为租户控制台统一下发种子色预设、默认紧凑密度与安全审计规则。"
-                    : "Configure tenant-wide Seed Color presets, density algorithm defaults, and security rules."}
+                    ? "为租户控制台统一下发品牌强调色、列表行高偏好与安全审计规则。"
+                    : "Configure tenant brand accents, list density defaults, and access governance rules."}
                 </p>
               </div>
               <AntTag tone="success" icon={<AntIcon icon={ShieldCheck} size="xs" />}>
@@ -294,10 +305,10 @@ export default function AntDesignAuthAndSettingsDemo({
               </AntTag>
             </div>
 
-            {/* Visual Seed Swatch Picker Cards */}
+            {/* Visual Accent Swatch Picker Cards */}
             <div className="space-y-2">
               <div className="text-xs font-semibold text-[var(--ant-text)]">
-                {isZh ? "租户品牌种子色（colorPrimary）" : "Tenant Brand Seed (colorPrimary)"}
+                {isZh ? "租户品牌强调色" : "Tenant Brand Accent"}
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {ANT_SEED_PRESETS.map((preset) => {
@@ -329,12 +340,6 @@ export default function AntDesignAuthAndSettingsDemo({
                       <div className="mt-2 truncate text-xs font-semibold text-[var(--ant-text)]">
                         {isZh ? preset.zhName : preset.enName}
                       </div>
-                      <div
-                        style={{ fontFamily: "var(--ant-font-mono)" }}
-                        className="text-[11px] text-[var(--ant-text-tertiary)]"
-                      >
-                        {preset.hex}
-                      </div>
                     </button>
                   );
                 })}
@@ -354,24 +359,24 @@ export default function AntDesignAuthAndSettingsDemo({
                   },
                   {
                     key: "compactDefault",
-                    zhTitle: "全局默认启用 Compact 紧凑算法",
-                    enTitle: "Enable Compact Algorithm by default",
-                    zhDesc: "开启后自动将上方密度切换至 Compact（26px 控件 / 12px 卡片边距）。",
-                    enDesc: "Switches active theme scope to Compact (26px controls / 12px padding).",
+                    zhTitle: "默认启用紧凑高密度视图",
+                    enTitle: "Enable Compact view by default",
+                    zhDesc: "开启后以更紧凑的表单与行高展示工作台，同屏呈现更多业务记录。",
+                    enDesc: "Uses tighter table and control spacing so dense operational views fit more records.",
                   },
                   {
                     key: "auditAlerts",
                     zhTitle: "高危配置变更实时告警推送",
-                    enTitle: "Real-time critical audit notifications",
-                    zhDesc: "种子色策略、配额阈值或权限矩阵变更时自动触发 Notification。",
-                    enDesc: "Push notifications on seed policy, quota, or RBAC permission updates.",
+                    enTitle: "Real-time critical audit alerts",
+                    zhDesc: "租户外观、配额阈值或权限矩阵变更时自动推送安全通知。",
+                    enDesc: "Send alerts whenever branding policy, quota caps, or RBAC permissions change.",
                   },
                   {
                     key: "ipAllowlist",
                     zhTitle: "生产控制台出口 IP 白名单",
                     enTitle: "Production console IP allowlist",
-                    zhDesc: "仅允许企业零信任网关 CIDR 段访问 ProTable 编辑抽屉。",
-                    enDesc: "Restrict ProTable edit drawers to approved corporate CIDR blocks.",
+                    zhDesc: "仅允许企业零信任网关 CIDR 段修改生产服务配置。",
+                    enDesc: "Restrict production service edits to approved corporate CIDR blocks.",
                   },
                 ] as const
               ).map((item) => {
@@ -406,7 +411,7 @@ export default function AntDesignAuthAndSettingsDemo({
                       }`}
                     >
                       <span
-                        className={`inline-block h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                        className={`inline-block h-[18px] w-[18px] rounded-full bg-[var(--ant-switch-thumb)] shadow-sm transition-transform duration-200 ${
                           checked ? "translate-x-[22px]" : "translate-x-0"
                         }`}
                       />
@@ -421,8 +426,8 @@ export default function AntDesignAuthAndSettingsDemo({
                 <AntIcon icon={BellRing} size="xs" className="text-[var(--ant-primary-text)]" />
                 <span>
                   {isZh
-                    ? `当前生效主题：${activePreset.zhName} (${activePreset.hex}) · ${density}`
-                    : `Active config: ${activePreset.enName} (${activePreset.hex}) · ${density}`}
+                    ? `当前生效配置：${activePreset.zhName} · ${density === "compact" ? "紧凑视图" : "标准视图"}`
+                    : `Active workspace: ${activePreset.enName} · ${density === "compact" ? "Compact" : "Default"}`}
                 </span>
               </span>
               <AntButton
@@ -430,12 +435,12 @@ export default function AntDesignAuthAndSettingsDemo({
                 onClick={() =>
                   setSignedInMsg(
                     isZh
-                      ? `已将租户默认配置保存为 ${activePreset.zhName} + ${density === "compact" ? "Compact" : "Default"} 密度。`
-                      : `Saved tenant defaults: ${activePreset.enName} + ${density} density.`
+                      ? `已保存租户默认配置：${activePreset.zhName} + ${density === "compact" ? "紧凑视图" : "标准视图"}。`
+                      : `Saved tenant defaults: ${activePreset.enName} + ${density} view.`
                   )
                 }
               >
-                {isZh ? "应用租户主题" : "Apply Tenant Theme"}
+                {isZh ? "应用租户设置" : "Apply Settings"}
               </AntButton>
             </div>
           </section>

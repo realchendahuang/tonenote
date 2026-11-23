@@ -28,47 +28,47 @@ const COPY = {
       {
         id: "overview" as OsTabId,
         label: "Overview",
-        eyebrow: "Unified Design Language · HIG 2026",
+        eyebrow: "OS 27 · Unified Experience",
         subhead:
-          "One optical grammar across desktop, mobile, and spatial interfaces—separating luminous Liquid Glass chrome from solid, effortless content.",
+          "One fluid visual experience across desktop, mobile, and spatial devices—keeping floating controls luminous while your work stays front and center.",
       },
       {
         id: "desktop" as OsTabId,
         label: "Desktop 27",
         eyebrow: "Desktop OS 27 · Tahoe",
         subhead:
-          "Inset floating Regular glass sidebars, Scroll Edge fades, and weight-matched 1.75px SF Symbols built for high-focus creative work.",
+          "Inset floating glass sidebars, soft scroll-edge fades, and crisp iconography built for long creative sessions.",
       },
       {
         id: "mobile" as OsTabId,
         label: "Mobile 26",
         eyebrow: "Pocket OS 26",
         subhead:
-          "Fluid 18-point spring capsules and transient droplet sliders that respond to touch with physical continuity.",
+          "Responsive segmented capsules and fluid touch sliders that react naturally under your fingertips.",
       },
       {
         id: "spatial" as OsTabId,
         label: "Spatial",
         eyebrow: "Spatial Canvas",
         subhead:
-          "Dual-arc caustic rims and 35% bright-backdrop dimming scrims keep floating controls crisp against every environment.",
+          "Luminous specular rims and adaptive backdrop dimming keep floating controls effortless to read in every room.",
       },
       {
         id: "intelligence" as OsTabId,
         label: "Intelligence",
         eyebrow: "Personal Intelligence",
         subhead:
-          "Subtle prismatic optical halos signal on-device writing and summarization tools without distracting from your document.",
+          "Subtle luminous accents signal on-device writing and summarization tools without distracting from your document.",
         aura: true,
       },
     ] as OsPill[],
     headline: "Liquid Glass. Optical depth for every surface.",
     learnMore: "Learn more",
-    exploreHig: "Explore HIG",
+    exploreHig: "Watch keynote",
     interactiveLens: "Interactive Optical Lens",
     lensRegular: "Regular",
     lensClear: "Clear",
-    lensDim: "Clear + 35%",
+    lensDim: "Clear Dimmed",
     stageLeft: "BIG SUR · COASTAL LIGHT",
     stageRight: "OPTICAL LAYER",
     stageHeroTop: "Refraction",
@@ -76,17 +76,17 @@ const COPY = {
     lensChrome: "Liquid Glass",
     drag: "Drag",
     lensTitle: "Optical Depth",
-    lensBody: "Release for fluid spring settle.",
-    bentoOneEyebrow: "Content Layer Rule",
-    bentoOneTitle: "Keep content crisp and opaque.",
+    lensBody: "Drag across the light and release to settle.",
+    bentoOneEyebrow: "Visual Focus",
+    bentoOneTitle: "Keep content crisp and effortless.",
     bentoOneBody:
-      "Standard solid surfaces (#f5f5f7 light / #1c1c1e dark) anchor attention while only navigation and controls float in Liquid Glass above.",
-    bentoOneLink: "Read Materials spec",
-    bentoTwoEyebrow: "Continuity Math",
-    bentoTwoTitle: "Concentric radii at every level.",
+      "Clean, distraction-free cards anchor your documents and media while navigation and controls float lightly above.",
+    bentoOneLink: "Explore features",
+    bentoTwoEyebrow: "Hardware Harmony",
+    bentoTwoTitle: "Concentric curves at every corner.",
     bentoTwoBody:
-      "Outer frames expand cleanly by parent padding (R_outer = R_inner + padding) so nested sidebars and panels feel physically machined.",
-    bentoTwoLink: "Inspect Spatial layout",
+      "Every nested sidebar, modal sheet, and toolbar matches the continuous curvature of your display for a seamlessly machined feel.",
+    bentoTwoLink: "See what is new",
   },
   zh: {
     navAria: "全局导航",
@@ -95,47 +95,47 @@ const COPY = {
       {
         id: "overview" as OsTabId,
         label: "概览",
-        eyebrow: "统一光学设计语言 · HIG 2026",
+        eyebrow: "OS 27 · 全平台统一体验",
         subhead:
-          "贯通桌面、移动与空间交互的统一光学语法——让流动的液态玻璃控制层与锐利实心的内容层泾渭分明。",
+          "贯通桌面、移动与空间设备的统一视觉体验——让流动的液态玻璃控制栏轻盈悬浮，同时把舞台完全留给你的内容。",
       },
       {
         id: "desktop" as OsTabId,
         label: "桌面 27",
         eyebrow: "桌面 OS 27 · Tahoe",
         subhead:
-          "内缩悬浮的 Regular 玻璃侧栏、Scroll Edge 滚动渐隐与 1.75px 线宽匹配图标，为高频桌面创作留足呼吸。",
+          "内缩悬浮玻璃侧栏、柔和的滚动边缘渐隐与利落图标，为沉浸式桌面创作留足呼吸感。",
       },
       {
         id: "mobile" as OsTabId,
         label: "移动 26",
         eyebrow: "移动 OS 26",
         subhead:
-          "18 点流体弹簧分段胶囊与按压拉伸瞬变液滴控件，让每一次触控都具备连续物理阻尼。",
+          "顺滑响应的分段胶囊与液滴触控滑块，让每一次指尖操作都自然连贯。",
       },
       {
         id: "spatial" as OsTabId,
         label: "空间",
         eyebrow: "空间画布",
         subhead:
-          "双弧焦散高光棱边与 35% 亮底压暗层，确保浮层控件在任何明暗环境下都保持清晰对比。",
+          "通透边缘高光与自适应背景压暗，确保悬浮控件在任何明暗环境下都清晰易读。",
       },
       {
         id: "intelligence" as OsTabId,
         label: "智能",
         eyebrow: "个人智能",
         subhead:
-          "克制的棱彩外环光晕标记端侧辅助能力，只作轻量提示而绝不抢夺正文焦点。",
+          "克制的流光边缘提示端侧写作与摘要辅助，静默协助而绝不打断你的思路。",
         aura: true,
       },
     ] as OsPill[],
     headline: "液态玻璃。为每一种表面带来光学纵深。",
     learnMore: "进一步了解",
-    exploreHig: "探索 HIG",
+    exploreHig: "观看主题演讲",
     interactiveLens: "可拖拽光学透镜",
     lensRegular: "常规",
     lensClear: "通透",
-    lensDim: "通透 + 35%",
+    lensDim: "通透压暗",
     stageLeft: "BIG SUR · 海岸光",
     stageRight: "光学层",
     stageHeroTop: "折射",
@@ -143,17 +143,17 @@ const COPY = {
     lensChrome: "液态玻璃",
     drag: "拖动",
     lensTitle: "光学纵深",
-    lensBody: "松手回弹感受流体阻尼。",
-    bentoOneEyebrow: "内容层法则",
-    bentoOneTitle: "让内容保持清晰而实心。",
+    lensBody: "在光影上拖动并松手感受柔和落位。",
+    bentoOneEyebrow: "视觉聚焦",
+    bentoOneTitle: "让内容保持清晰纯粹。",
     bentoOneBody:
-      "标准实色表面（浅色 #f5f5f7 / 深色 #1c1c1e）稳住注意力，只有导航与控件浮在液态玻璃之上。",
-    bentoOneLink: "阅读 Materials 规范",
-    bentoTwoEyebrow: "连续性运算",
-    bentoTwoTitle: "每一层都是同心圆角。",
+      "干净纯粹的实体内容卡片稳住阅读注意力，仅让导航栏与交互控件轻盈悬浮在液态玻璃层之上。",
+    bentoOneLink: "探索全新特性",
+    bentoTwoEyebrow: "硬件级工艺",
+    bentoTwoTitle: "每一层都是同心曲率。",
     bentoTwoBody:
-      "外框按父级内边距干净外扩（R_outer = R_inner + padding），嵌套的侧边栏与面板因此具备精密一体感。",
-    bentoTwoLink: "查看空间布局",
+      "每一处嵌套的侧边栏、浮层面板与工具栏都与屏幕边角自然呼应，呈现浑然一体的精密质感。",
+    bentoTwoLink: "浏览新功能亮点",
   },
 } as const;
 
@@ -309,9 +309,9 @@ export function AppleLandingExample({ locale = "en" }: { locale?: "zh" | "en" })
             </p>
           </div>
 
-          {/* Live apple.com signature flat blue pill + outline pill (zero drop shadows) */}
+          {/* Live apple.com signature flat #0071e3 marketing pill + outline pill */}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <ApplePillButton variant="blue" size="lg">
+            <ApplePillButton variant="web-blue" size="lg">
               {t.learnMore}
             </ApplePillButton>
             <ApplePillButton variant="outline-blue" size="lg">

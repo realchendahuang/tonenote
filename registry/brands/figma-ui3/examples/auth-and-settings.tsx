@@ -15,6 +15,7 @@ import {
   FigmaLayerGlyph,
   FigmaSegmented,
   FigmaSwitch,
+  FigmaTextField,
   FigmaVectorMark,
   type FigmaLocale,
 } from "../primitives";
@@ -29,10 +30,10 @@ interface TokenVarRow {
 }
 
 const INITIAL_VARS: TokenVarRow[] = [
-  { id: "v1", name: "accent/selection", kind: "color", darkVal: "#0d99ff", lightVal: "#0d99ff", changed: true },
-  { id: "v2", name: "accent/component", kind: "color", darkVal: "#9747ff", lightVal: "#8638e5", changed: true },
-  { id: "v3", name: "surface/panel", kind: "color", darkVal: "#2c2c2c", lightVal: "#ffffff", changed: false },
-  { id: "v4", name: "radius/panel", kind: "number", darkVal: "13px", lightVal: "13px", changed: true },
+  { id: "v1", name: "color/bg/brand", kind: "color", darkVal: "#0c8ce9", lightVal: "#0d99ff", changed: true },
+  { id: "v2", name: "color/bg/component", kind: "color", darkVal: "#8a38f5", lightVal: "#9747ff", changed: true },
+  { id: "v3", name: "color/bg/canvas", kind: "color", darkVal: "#1e1e1e", lightVal: "#e5e5e5", changed: false },
+  { id: "v4", name: "size/control/compact", kind: "number", darkVal: "24px", lightVal: "24px", changed: true },
 ];
 
 const COPY = {
@@ -40,13 +41,13 @@ const COPY = {
     tabPublish: "变量发布弹窗",
     tabAuth: "团队协作登录",
     modalTitle: "发布设计系统变量库",
-    collectionName: "UI3 Core Tokens · v3.4.0",
+    collectionName: "Core UI Variables · v3.4.0",
     colToken: "变量名称",
     colDark: "Dark 模式",
     colLight: "Light 模式",
     autoCss: "发布时同步生成 CSS 变量映射",
     noteLabel: "版本变更说明",
-    notePlaceholder: "例如：校准 13px 浮层面板圆角与组件紫对比度…",
+    notePlaceholder: "例如：同步深色模式品牌蓝与组件紫语义变量…",
     publishBtn: "发布变更",
     publishedMsg: "已发布至团队组件库 · 24 个设计文件可立即拉取更新",
     authTitle: "登录 VectorCanvas 团队空间",
@@ -55,6 +56,7 @@ const COPY = {
     passkeyBtn: "使用 Passkey 快捷登录",
     divider: "或使用工作邮箱继续",
     emailPlaceholder: "designer@vectorcanvas.example",
+    emailError: "请输入有效的工作邮箱地址（如 name@company.com）。",
     continueBtn: "进入工作区",
     signedInMsg: "已验证团队会话：",
   },
@@ -62,13 +64,13 @@ const COPY = {
     tabPublish: "Variables Publish",
     tabAuth: "Team Auth",
     modalTitle: "Publish Design System Variables",
-    collectionName: "UI3 Core Tokens · v3.4.0",
+    collectionName: "Core UI Variables · v3.4.0",
     colToken: "Variable",
     colDark: "Dark Mode",
     colLight: "Light Mode",
     autoCss: "Emit CSS variable diff on publish",
     noteLabel: "Release description",
-    notePlaceholder: "e.g., Calibrated 13px panel radius and Component Purple contrast...",
+    notePlaceholder: "e.g., Sync Dark Mode brand blue and component variables...",
     publishBtn: "Publish changes",
     publishedMsg: "Published to team library · 24 files ready for update",
     authTitle: "Sign in to VectorCanvas Team",
@@ -77,6 +79,7 @@ const COPY = {
     passkeyBtn: "Continue with Passkey",
     divider: "or continue with work email",
     emailPlaceholder: "designer@vectorcanvas.example",
+    emailError: "Enter a valid work email address (e.g. name@company.com).",
     continueBtn: "Continue to workspace",
     signedInMsg: "Verified team session for:",
   },
@@ -91,6 +94,7 @@ export default function FigmaAuthAndSettingsExample({ locale = "zh" }: { locale?
   const [published, setPublished] = React.useState(false);
 
   const [email, setEmail] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | undefined>(undefined);
   const [authDone, setAuthDone] = React.useState(false);
 
   const updateVar = (id: string, field: "darkVal" | "lightVal", val: string) => {
@@ -103,7 +107,7 @@ export default function FigmaAuthAndSettingsExample({ locale = "zh" }: { locale?
   const changedCount = vars.filter((v) => v.changed).length;
 
   return (
-    <div className="fig-root fig-canvas-grid min-h-full p-5 sm:p-10">
+    <div className="fig-root fig-canvas min-h-full p-5 sm:p-10">
       <div className="mx-auto max-w-2xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -318,21 +322,32 @@ export default function FigmaAuthAndSettingsExample({ locale = "zh" }: { locale?
             </div>
 
             <form
+              noValidate
               className="space-y-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                  setAuthDone(false);
+                  setEmailError(t.emailError);
+                  return;
+                }
+                setEmailError(undefined);
                 setAuthDone(true);
               }}
             >
-              <div className="fig-input-well flex h-8 items-center px-2.5">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.emailPlaceholder}
-                  className="w-full min-w-0 bg-transparent text-xs text-[var(--fig-ink)] placeholder:text-[var(--fig-ink-tertiary)] focus:outline-none"
-                />
-              </div>
+              <FigmaTextField
+                id="fig-team-email"
+                type="email"
+                size="md"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError(undefined);
+                  if (authDone) setAuthDone(false);
+                }}
+                placeholder={t.emailPlaceholder}
+                error={emailError}
+              />
               <FigmaButton type="submit" variant="purple" size="md" className="w-full">
                 <span>{t.continueBtn}</span>
                 <FigmaIcon icon={ArrowRight} size="sm" />

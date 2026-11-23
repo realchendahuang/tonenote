@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   ArrowLeftRight,
   ArrowUpRight,
   Check,
@@ -30,15 +31,15 @@ export function FastRailMark({
         width="32"
         height="32"
         rx="10"
-        fill={inverted ? "#163300" : "#9fe870"}
+        fill={inverted ? "var(--wis-forest)" : "var(--wis-lime)"}
       />
       <path
         d="M9.5 11.5H20.5L16.5 16H11.5L9.5 11.5Z"
-        fill={inverted ? "#9fe870" : "#163300"}
+        fill={inverted ? "var(--wis-lime)" : "var(--wis-forest)"}
       />
       <path
         d="M12.5 17.5H22.5L20 22H10.5L12.5 17.5Z"
-        fill={inverted ? "#9fe870" : "#163300"}
+        fill={inverted ? "var(--wis-lime)" : "var(--wis-forest)"}
       />
     </svg>
   );
@@ -225,9 +226,41 @@ export function WiseCurrencyEmblem({
   );
 }
 
+export function WiseSpinner({
+  size = 16,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <span
+      role="status"
+      aria-label="Loading"
+      style={{ width: size, height: size }}
+      className={`wis-spinner inline-block shrink-0 rounded-full border-2 border-current border-t-transparent ${className}`}
+    />
+  );
+}
+
+export function WiseSkeleton({
+  className = "h-4 w-full",
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ borderRadius: "var(--wis-radius-sm)" }}
+      className={`wis-skeleton ${className}`}
+    />
+  );
+}
+
 export interface WiseButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "lime" | "forest" | "outline" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 /**
@@ -237,6 +270,8 @@ export interface WiseButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 export function WiseButton({
   variant = "lime",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -270,13 +305,15 @@ export function WiseButton({
     danger: {
       backgroundColor: "var(--wis-negative-soft)",
       color: "var(--wis-negative-ink)",
-      border: "1px solid rgba(231, 72, 72, 0.35)",
+      border: "1px solid var(--wis-border-danger)",
     },
   };
 
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--wis-font-sans)",
         ...styleMap[variant],
@@ -285,14 +322,71 @@ export function WiseButton({
         "wis-pill-motion inline-flex min-w-0 select-none items-center justify-center rounded-full font-bold whitespace-nowrap cursor-pointer",
         variant === "ghost" ? "hover:bg-[var(--wis-bg-hover)]" : "",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wis-border-focus)] focus-visible:ring-offset-1",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? <WiseSpinner size={size === "sm" ? 13 : 15} /> : null}
       {children}
     </button>
+  );
+}
+
+export interface WiseTextFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string | null;
+}
+
+export function WiseTextField({
+  id,
+  label,
+  hint,
+  error,
+  className = "",
+  ...props
+}: WiseTextFieldProps) {
+  const errId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <label htmlFor={id} className="block text-xs font-bold text-[var(--wis-ink-secondary)]">
+        {label}
+      </label>
+      <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : hint ? hintId : undefined}
+        style={{
+          backgroundColor: "var(--wis-bg)",
+          borderColor: error ? "var(--wis-negative)" : "var(--wis-border-strong)",
+          borderRadius: "var(--wis-radius-sm)",
+          color: "var(--wis-ink)",
+        }}
+        className={`wis-input-ring w-full border px-3.5 py-2.5 text-sm font-medium outline-none focus-visible:outline-none ${
+          error ? "wis-input-error" : ""
+        } ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          style={{ color: "var(--wis-negative-ink)" }}
+          className="inline-flex items-center gap-1.5 text-xs font-bold"
+        >
+          <WiseIcon icon={AlertCircle} size="xs" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="text-[11px] text-[var(--wis-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -302,12 +396,12 @@ const BADGE_MAP: Record<WiseBadgeTone, { bg: string; color: string; dot: string 
   lime: {
     bg: "var(--wis-lime)",
     color: "var(--wis-ink-on-lime)",
-    dot: "#163300",
+    dot: "var(--wis-ink-on-lime)",
   },
   forest: {
     bg: "var(--wis-forest)",
     color: "var(--wis-ink-on-forest)",
-    dot: "#9fe870",
+    dot: "var(--wis-ink-on-forest)",
   },
   positive: {
     bg: "var(--wis-positive-soft)",
@@ -420,11 +514,11 @@ export function WiseSwitch({
         backgroundColor: checked ? "var(--wis-lime)" : "var(--wis-bg-subtle)",
         borderColor: checked ? "var(--wis-forest)" : "var(--wis-border-strong)",
       }}
-      className="inline-flex h-6.5 w-11.5 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-150"
+      className="inline-flex h-6.5 w-11.5 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wis-border-focus)] focus-visible:ring-offset-1"
     >
       <span
         style={{
-          backgroundColor: checked ? "#163300" : "var(--wis-ink-muted)",
+          backgroundColor: checked ? "var(--wis-ink-on-lime)" : "var(--wis-ink-muted)",
         }}
         className={`block h-5 w-5 rounded-full transition-transform duration-150 ${
           checked ? "translate-x-5" : "translate-x-0"
@@ -479,6 +573,11 @@ export default function WisePrimitivesDemo({
   const [raceOn, setRaceOn] = React.useState(true);
   const [raceRun, setRaceRun] = React.useState(0);
   const [swapped, setSwapped] = React.useState(false);
+  const [simLoading, setSimLoading] = React.useState(false);
+  const [sampleIban, setSampleIban] = React.useState("BE68-INVALID");
+
+  const ibanInvalid =
+    sampleIban.trim().length > 0 && !/^[A-Z]{2}\d{2}[A-Z0-9\s]{8,28}$/.test(sampleIban.trim());
 
   const pairs: { from: WiseCurrencyCode; to: WiseCurrencyCode; amount: number }[] = [
     { from: "USD", to: "EUR", amount: 1000 },
@@ -502,25 +601,25 @@ export default function WisePrimitivesDemo({
       name: isZh ? "全胶囊按压 · 150ms" : "Pill Snap · 150ms",
       curve: "ease-in-out",
       ms: 150,
-      accent: "#9fe870",
+      accent: "var(--wis-lime)",
     },
     {
       name: isZh ? "币种对调翻转 · 240ms" : "Currency Swap · 240ms",
       curve: "cubic-bezier(0.2, 0, 0, 1)",
       ms: 240,
-      accent: "#2ead4b",
+      accent: "var(--wis-positive)",
     },
     {
       name: isZh ? "输入框聚焦环 · 300ms" : "Input Focus Ring · 300ms",
       curve: "ease-in-out",
       ms: 300,
-      accent: "#0097c7",
+      accent: "var(--wis-info)",
     },
     {
       name: isZh ? "实测导航曲线 · 350ms" : "Live Nav Glide · 350ms",
       curve: "cubic-bezier(0.8, 0.05, 0.2, 0.95)",
       ms: 350,
-      accent: "#163300",
+      accent: "var(--wis-ink-forest)",
     },
   ];
 
@@ -540,49 +639,61 @@ export default function WisePrimitivesDemo({
       className="min-h-full w-full overflow-x-hidden px-4 py-8 sm:px-6 lg:px-10"
     >
       <div className="mx-auto max-w-5xl space-y-8">
-        {/* Hero Forest Banner */}
+        {/* Hero Forest Accent Banner (.wis-surface-forest) */}
         <section
-          style={{
-            backgroundColor: "#163300",
-            color: "#eef7e8",
-            borderRadius: "var(--wis-radius-xl)",
-          }}
-          className="relative overflow-hidden p-6 sm:p-8"
+          style={{ borderRadius: "var(--wis-radius-xl)" }}
+          className="wis-surface-forest relative overflow-hidden p-6 sm:p-8"
         >
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="min-w-0 max-w-xl space-y-3">
               <div
-                style={{ backgroundColor: "#9fe870", color: "#163300" }}
+                style={{
+                  backgroundColor: "var(--wis-lime)",
+                  color: "var(--wis-ink-on-lime)",
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold"
               >
                 <FastRailMark className="h-4 w-4" inverted />
                 <span>{isZh ? "Wise 无国界金融原语实验室" : "Wise Borderless Primitives Lab"}</span>
               </div>
               <h1
-                style={{ fontFamily: "var(--wis-font-display)", color: "#ffffff" }}
+                style={{
+                  fontFamily: "var(--wis-font-display)",
+                  color: "var(--wis-ink-on-forest-strong)",
+                }}
                 className="wis-display-upper text-2xl font-extrabold uppercase sm:text-4xl"
               >
                 {isZh
                   ? "荧光青柠绿 × 森林深绿 11.5:1 极限透明原语"
                   : "BRIGHT LIME ON DEEP FOREST — 11.5:1 CLARITY"}
               </h1>
-              <p className="text-sm leading-relaxed text-[#d4e8c9]">
+              <p
+                style={{ color: "var(--wis-ink-on-forest-body)" }}
+                className="text-sm leading-relaxed"
+              >
                 {isZh
-                  ? "基于 wise.design 与 wise.com 实测 180+ CSS 变量构建：强制深森林绿 (#163300) 落字于荧光青柠 (#9fe870)，配合 9999px 全胶囊操作与零隐藏中间价汇率体系。"
-                  : "Grounded in 180+ live wise.com tokens: #163300 Deep Forest ink strictly paired on #9fe870 Bright Lime, 9999px full-pill CTAs, and transparent tabular mid-market FX."}
+                  ? "基于 wise.design 与 wise.com 现网生产样式构建：亮色 #ffffff 与暗色 #121511 / #1e211d 橄榄炭灰双极画布，独立 .wis-surface-forest (#163300) 品牌强调整体层次。"
+                  : "Grounded in live wise.com CSS: #ffffff Light and #121511 / #1e211d Olive Charcoal Dark modes paired with standalone .wis-surface-forest (#163300) accent sections and 9999px full-pill CTAs."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <span
-                style={{ backgroundColor: "#9fe870", color: "#163300" }}
+                style={{
+                  backgroundColor: "var(--wis-lime)",
+                  color: "var(--wis-ink-on-lime)",
+                }}
                 className="wis-tabular inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold"
               >
                 <WiseIcon icon={ShieldCheck} size="xs" />
                 <span>WCAG AAA · 11.5:1</span>
               </span>
               <span
-                style={{ backgroundColor: "#214804", color: "#9fe870" }}
-                className="wis-tabular inline-flex items-center gap-1.5 rounded-full border border-[#9fe870]/30 px-3.5 py-2 text-xs font-bold"
+                style={{
+                  backgroundColor: "var(--wis-forest-elevated)",
+                  color: "var(--wis-ink-on-forest)",
+                  borderColor: "var(--wis-border-on-forest)",
+                }}
+                className="wis-tabular inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold"
               >
                 <WiseIcon icon={Globe} size="xs" />
                 <span>#9fe870 / #163300</span>
@@ -879,7 +990,7 @@ export default function WisePrimitivesDemo({
                   <div
                     style={{
                       width: raceOn ? "100%" : "14%",
-                      backgroundColor: track.accent === "#163300" ? "var(--wis-ink-forest)" : track.accent,
+                      backgroundColor: track.accent,
                       transitionProperty: "width",
                       transitionDuration: `${slowMo ? track.ms * 3.2 : track.ms}ms`,
                       transitionTimingFunction: track.curve,
@@ -897,6 +1008,75 @@ export default function WisePrimitivesDemo({
                 ? "所有货币数字保持静止等宽 (tabular-nums)，动效严格克制于胶囊交互与节点进度。"
                 : "Currency figures remain strictly stationary and tabular; motion focuses on pills and milestones."}
             </span>
+          </div>
+        </WiseCard>
+
+        {/* 6. Loading, Validation Error & Focus-Visible States */}
+        <WiseCard className="space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              style={{ fontFamily: "var(--wis-font-display)", color: "var(--wis-ink)" }}
+              className="text-base font-extrabold tracking-[-0.02em]"
+            >
+              {isZh ? "6. 加载态、表单报错与键盘焦点" : "6. Loading, Error & Focus States"}
+            </h2>
+            <WiseButton
+              variant={simLoading ? "forest" : "outline"}
+              size="sm"
+              onClick={() => setSimLoading((v) => !v)}
+            >
+              <span>{simLoading ? (isZh ? "停止加载模拟" : "Stop Loading") : isZh ? "模拟汇率刷新" : "Simulate FX Refresh"}</span>
+            </WiseButton>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="min-w-0 space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <WiseButton variant="lime" loading={simLoading}>
+                  <span>{simLoading ? (isZh ? "正在锁定汇率…" : "Locking rate…") : isZh ? "确认汇款" : "Confirm transfer"}</span>
+                </WiseButton>
+                <WiseButton variant="outline" disabled>
+                  <span>{isZh ? "禁用态" : "Disabled"}</span>
+                </WiseButton>
+              </div>
+              <div
+                style={{
+                  backgroundColor: "var(--wis-bg-subtle)",
+                  borderRadius: "var(--wis-radius-md)",
+                }}
+                className="space-y-2 p-3.5"
+              >
+                {simLoading ? (
+                  <>
+                    <WiseSkeleton className="h-4 w-2/3" />
+                    <WiseSkeleton className="h-3 w-1/2" />
+                  </>
+                ) : (
+                  <div className="wis-tabular flex items-center justify-between text-xs font-bold">
+                    <span className="text-[var(--wis-ink-secondary)]">
+                      {isZh ? "实时中间价报价已就绪" : "Live mid-market quote ready"}
+                    </span>
+                    <span className="text-[var(--wis-positive-ink)]">1 USD = 0.9214 EUR</span>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="min-w-0">
+              <WiseTextField
+                id="wis-prim-iban"
+                label={isZh ? "收款人 IBAN 账号校验" : "Recipient IBAN validation"}
+                value={sampleIban}
+                onChange={(e) => setSampleIban(e.target.value.toUpperCase())}
+                placeholder="BE68 9670 4412 8801"
+                error={
+                  ibanInvalid
+                    ? isZh
+                      ? "IBAN 格式无效，请输入两位国家代码加数字（如 BE68 9670 4412 8801）。"
+                      : "Enter a valid IBAN starting with 2 letters and digits (e.g. BE68 9670 4412 8801)."
+                    : null
+                }
+                hint={isZh ? "输入合法 IBAN 即可清除错误态" : "Enter a valid IBAN to clear error state"}
+              />
+            </div>
           </div>
         </WiseCard>
       </div>

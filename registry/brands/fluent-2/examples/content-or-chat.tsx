@@ -16,7 +16,7 @@ import {
   FluentIcon,
   FluentInput,
   FluentPersona,
-  FluentPivot,
+  FluentTabList,
   type FluentLocale,
 } from "../primitives";
 
@@ -29,7 +29,7 @@ interface CopilotTurn {
 
 const COPY = {
   zh: {
-    docTitle: "Q4 跨平台体验架构评审纪要",
+    docTitle: "Q4 跨平台云协同产品发布规划",
     savedStatus: "已自动保存至云端",
     shareBtn: "共享",
     tabs: [
@@ -37,37 +37,37 @@ const COPY = {
       { value: "revisions" as const, label: "版本历史" },
     ],
     initialParagraphs: [
-      "本季度核心目标是在桌面端与 Web 工作台全面落地 Fluent 2 双材质规范：常驻窗口采用 Mica 云母基底降低视觉疲劳，临时弹出菜单与 AI 侧栏采用 Acrylic 磨砂玻璃聚焦任务流。",
-      "所有核心按钮与输入控件严格统一为 4px 圆角与底部斜边描边；深色模式下通信蓝采用 #115ea3 填充按钮配 #479ef5 前景高亮，确保 WCAG AA+ 无障碍对比度。",
+      "本季度核心目标是在桌面客户端与 Web 工作台同步推出实时云协同升级：团队成员在同一份文档中编辑、评论与审阅时，在线状态与修改历史均可在 20 毫秒内跨端同步。",
+      "面向企业租户，新版本默认启用硬件通行密钥登录与自动离线草稿合并，让跨时区研发、法务与市场团队在高铁或弱网环境下也能持续高效协作。",
     ],
     revisions: [
-      { ver: "v2.4", author: "林舒雅", time: "10 分钟前", note: "补充 Shadow16 与 Acrylic 模糊对比度规范" },
-      { ver: "v2.3", author: "陈明远", time: "2 小时前", note: "校准 Presence 五态 SVG 几何规范" },
-      { ver: "v2.2", author: "周嘉禾", time: "昨天", note: "初稿完成并同步 390px 移动端适配清单" },
+      { ver: "v2.4", author: "林舒雅", time: "10 分钟前", note: "补充亚太与欧洲区域同步延迟实测数据" },
+      { ver: "v2.3", author: "陈明远", time: "2 小时前", note: "更新企业通行密钥迁移时间表与回滚预案" },
+      { ver: "v2.2", author: "周嘉禾", time: "昨天", note: "初稿完成并汇总移动端离线编辑验收清单" },
     ],
     copilotTitle: "Copilot 协作助手",
-    copilotSub: "基于当前文档实时上下文 · Acrylic 侧栏",
+    copilotSub: "基于当前文档实时上下文",
     prompts: [
-      "提炼 3 条关键交付结论",
-      "起草移动端 390px 验收条款",
+      "提炼 3 条核心交付里程碑",
+      "起草客户迁移通知段落",
       "润色高管摘要段落",
     ],
     placeholder: "向 Copilot 提问或要求起草段落…",
     insertBtn: "插入文档",
     insertedBtn: "已插入",
     welcomeMsg:
-      "我已阅读这份评审纪要。你可以点击下方快捷指令，直接生成可一键插入文档的结构化段落。",
+      "我已阅读这份发布规划文档。你可以点击下方快捷指令，直接生成可一键插入正文的结构化段落。",
     draftMap: {
-      "提炼 3 条关键交付结论":
-        "关键结论：① Mica 云母画布仅承载常驻层级；② 控件统一 4px 圆角并保留 2px 聚焦底线；③ 全部交互曲线收敛至 100ms 标准态与 200ms Fast-Out/Slow-In。",
-      "起草移动端 390px 验收条款":
-        "移动端验收标准：在 390px 视口下，所有网格容器与文档卡片均须声明 min-w-0 并保证 0px 横向溢出，Ribbon 功能区自动换行折叠。",
+      "提炼 3 条核心交付里程碑":
+        "核心里程碑：① 11 月 30 日完成全区域云端实时同步灰度；② 12 月 10 日向企业管理员开放通行密钥策略；③ 12 月 18 日全量发布移动端离线自动合并。",
+      "起草客户迁移通知段落":
+        "客户迁移说明：现有团队工作区将自动平滑升级，无需手动导出文档或重设权限；管理员可提前在控制台预览并预约开启通行密钥验证。",
       "润色高管摘要段落":
-        "高管摘要：本次 Fluent 2 升级将在不增加研发维护成本的前提下，使跨端视觉一致性提升 40%，并全面满足企业级暗黑模式与无障碍合规要求。",
+        "高管摘要：本次 Q4 跨平台云协同发布将跨区域文档同步效率提升 40%，同时通过企业级通行密钥与离线续写能力进一步夯实大客户留存与合规优势。",
     } as Record<string, string>,
   },
   en: {
-    docTitle: "Q4 Cross-Platform Experience Architecture Brief",
+    docTitle: "Q4 Cross-Platform Cloud Sync Launch Plan",
     savedStatus: "Saved to OneCloud",
     shareBtn: "Share",
     tabs: [
@@ -75,33 +75,33 @@ const COPY = {
       { value: "revisions" as const, label: "Revisions" },
     ],
     initialParagraphs: [
-      "This quarter establishes unified Fluent 2 material discipline across desktop and web suites: persistent window frames rest on calm Mica cloud-tinted surfaces, while transient popovers and AI drawers leverage frosted Acrylic glass.",
-      "Interactive controls standardize on crisp 4px corners with subtle bottom-bevel strokes. Dark Mode splits Communication Blue into #115ea3 button fills and #479ef5 foreground accents to preserve WCAG AA+ contrast.",
+      "This quarter delivers real-time cloud collaboration upgrades across desktop and web workspaces: live edits, comments, and team availability sync within 20 milliseconds across every active region.",
+      "For enterprise tenants, the release ships hardware Passkey sign-in and conflict-free offline draft merging so distributed engineering, legal, and operations teams stay productive on any connection.",
     ],
     revisions: [
-      { ver: "v2.4", author: "Sarah Lin", time: "10m ago", note: "Added Shadow16 & Acrylic blur contrast audit" },
-      { ver: "v2.3", author: "Marcus Chen", time: "2h ago", note: "Calibrated 5-state Presence badge SVG geometry" },
-      { ver: "v2.2", author: "Hannah Zhou", time: "Yesterday", note: "Published initial draft with 390px mobile checklist" },
+      { ver: "v2.4", author: "Sarah Lin", time: "10m ago", note: "Added APAC and EU regional sync latency benchmarks" },
+      { ver: "v2.3", author: "Marcus Chen", time: "2h ago", note: "Updated enterprise Passkey rollout schedule and fallback plan" },
+      { ver: "v2.2", author: "Hannah Zhou", time: "Yesterday", note: "Published initial draft with mobile offline QA checklist" },
     ],
     copilotTitle: "Copilot Side Pane",
-    copilotSub: "Grounded in active doc · Acrylic surface",
+    copilotSub: "Grounded in active document",
     prompts: [
-      "Summarize 3 key takeaways",
-      "Draft 390px mobile QA criteria",
+      "Summarize 3 key milestones",
+      "Draft customer rollout note",
       "Polish executive summary",
     ],
     placeholder: "Ask Copilot to draft, rewrite, or summarize...",
     insertBtn: "Insert into doc",
     insertedBtn: "Inserted",
     welcomeMsg:
-      "I have reviewed your architecture brief. Pick a quick prompt below or enter an instruction to draft a ready-to-insert section.",
+      "I have reviewed your launch plan. Pick a quick prompt below or enter an instruction to draft a ready-to-insert section.",
     draftMap: {
-      "Summarize 3 key takeaways":
-        "Key Takeaways: (1) Reserve Mica strictly for base window layers; (2) Keep 4px control geometry with 2px focus underlines; (3) Converge motion on 100ms standard fills and 200ms Fast-Out/Slow-In entrances.",
-      "Draft 390px mobile QA criteria":
-        "Mobile Acceptance Criteria: Every grid container and card must set min-w-0 to maintain strict 0px horizontal overflow at 390px viewports while Ribbon commands wrap gracefully.",
+      "Summarize 3 key milestones":
+        "Key Milestones: (1) Complete multi-region real-time sync canary by Nov 30; (2) Open enterprise Passkey policies to admins by Dec 10; (3) Ship offline mobile merge GA on Dec 18.",
+      "Draft customer rollout note":
+        "Customer Rollout Note: Existing workspaces upgrade automatically with zero document migration or permission resets. Tenant admins can preview Passkey policies ahead of launch.",
       "Polish executive summary":
-        "Executive Summary: Adopting Fluent 2 harmonizes desktop and web productivity surfaces while guaranteeing enterprise Dark Mode legibility and accessible Presence status indicators.",
+        "Executive Summary: Our Q4 cloud collaboration launch cuts cross-region sync latency by 40% while raising enterprise security posture with Passkeys and seamless offline continuity.",
     } as Record<string, string>,
   },
 } as const;
@@ -117,7 +117,6 @@ export default function FluentContentOrChatExample({ locale = "zh" }: { locale?:
     { id: "welcome", role: "copilot", text: t.welcomeMsg },
   ]);
 
-  // Keep sample copy synced when user switches locale
   React.useEffect(() => {
     setParagraphs([...COPY[locale].initialParagraphs]);
     setTurns([{ id: "welcome", role: "copilot", text: COPY[locale].welcomeMsg }]);
@@ -130,8 +129,8 @@ export default function FluentContentOrChatExample({ locale = "zh" }: { locale?:
     const reply =
       t.draftMap[clean] ??
       (isZh
-        ? `已根据「${clean}」生成建议段落：建议在跨端组件发布前同步检验 Light/Dark 下的 Mica 对比度与 Shadow16 浮层层次。`
-        : `Drafted section for "${clean}": Validate Mica canvas legibility and Shadow16 Acrylic elevation across both Light and Dark themes prior to release.`);
+        ? `已根据「${clean}」生成建议段落：建议在全量发布前完成跨地域压测与企业租户灰度回访，确保核心团队零中断切换。`
+        : `Drafted section for "${clean}": Complete multi-region load validation and enterprise pilot check-ins prior to GA to guarantee zero-disruption adoption.`);
 
     const id = `turn-${Date.now()}`;
     setTurns((prev) => [
@@ -202,13 +201,13 @@ export default function FluentContentOrChatExample({ locale = "zh" }: { locale?:
           {/* Opaque Paper Sheet */}
           <main className="fl2-card flex min-w-0 flex-col overflow-hidden">
             <div className="px-4 pt-2 sm:px-6">
-              <FluentPivot value={docTab} onChange={setDocTab} items={[...t.tabs]} />
+              <FluentTabList value={docTab} onChange={setDocTab} items={[...t.tabs]} />
             </div>
 
             {docTab === "document" ? (
               <article className="flex-1 space-y-5 p-5 sm:p-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <FluentBadge tone="brand">Fluent 2 Spec</FluentBadge>
+                  <FluentBadge tone="brand">{isZh ? "Q4 发布规划" : "Q4 Launch Plan"}</FluentBadge>
                   <FluentBadge tone="success">
                     {isZh ? "3 位协作者在线" : "3 live collaborators"}
                   </FluentBadge>
@@ -288,7 +287,7 @@ export default function FluentContentOrChatExample({ locale = "zh" }: { locale?:
                     </div>
                   </div>
                 </div>
-                <FluentBadge tone="brand">Acrylic</FluentBadge>
+                <FluentBadge tone="brand">Copilot</FluentBadge>
               </div>
 
               {/* Conversation Feed */}
@@ -303,7 +302,7 @@ export default function FluentContentOrChatExample({ locale = "zh" }: { locale?:
                     <div
                       style={{
                         backgroundColor:
-                          turn.role === "user" ? "var(--fl2-brand)" : "var(--fl2-surface-1)",
+                          turn.role === "user" ? "var(--fl2-brand)" : "var(--fl2-surface-2)",
                         color:
                           turn.role === "user" ? "var(--fl2-brand-on-fill)" : "var(--fl2-ink-1)",
                         borderColor:
@@ -343,11 +342,11 @@ export default function FluentContentOrChatExample({ locale = "zh" }: { locale?:
                     type="button"
                     onClick={() => askCopilot(p)}
                     style={{
-                      backgroundColor: "var(--fl2-surface-1)",
+                      backgroundColor: "var(--fl2-surface-2)",
                       borderColor: "var(--fl2-stroke-2)",
                       color: "var(--fl2-ink-2)",
                     }}
-                    className="fl2-control inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-[11px] font-medium hover:border-[var(--fl2-brand-stroke)] hover:text-[var(--fl2-brand-fg)]"
+                    className="fl2-control fl2-focus inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-[11px] font-medium hover:border-[var(--fl2-brand-stroke)] hover:text-[var(--fl2-brand-fg)]"
                   >
                     <FluentIcon icon={Wand2} size="xs" />
                     <span>{p}</span>

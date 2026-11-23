@@ -312,12 +312,12 @@ export default function WiseWorkspaceExample({
                     setConvertDone(null);
                   }}
                   style={{
-                    backgroundColor: active ? "#163300" : "var(--wis-bg-card)",
-                    color: active ? "#ffffff" : "var(--wis-ink)",
-                    borderColor: active ? "#9fe870" : "var(--wis-border)",
+                    backgroundColor: active ? "var(--wis-forest)" : "var(--wis-bg-card)",
+                    color: active ? "var(--wis-ink-on-forest-strong)" : "var(--wis-ink)",
+                    borderColor: active ? "var(--wis-lime)" : "var(--wis-border)",
                     borderRadius: "var(--wis-radius-md)",
                   }}
-                  className="wis-pill-motion flex min-w-0 cursor-pointer flex-col justify-between border-2 p-4 text-left"
+                  className="wis-pill-motion flex min-w-0 cursor-pointer flex-col justify-between border-2 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wis-border-focus)] focus-visible:ring-offset-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-2">
@@ -326,7 +326,10 @@ export default function WiseWorkspaceExample({
                     </div>
                     {active ? (
                       <span
-                        style={{ backgroundColor: "#9fe870", color: "#163300" }}
+                        style={{
+                          backgroundColor: "var(--wis-lime)",
+                          color: "var(--wis-ink-on-lime)",
+                        }}
                         className="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
                       >
                         {isZh ? "已选中" : "Active"}
@@ -342,9 +345,10 @@ export default function WiseWorkspaceExample({
                       {formatWiseMoney(jar.balance, jar.code)}
                     </div>
                     <div
-                      className={`truncate text-[11px] font-medium ${
-                        active ? "text-[#c8e6b4]" : "text-[var(--wis-ink-muted)]"
-                      }`}
+                      style={{
+                        color: active ? "var(--wis-ink-on-forest-muted)" : "var(--wis-ink-muted)",
+                      }}
+                      className="truncate text-[11px] font-medium"
                     >
                       {jar.label[locale]}
                     </div>

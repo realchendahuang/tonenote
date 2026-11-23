@@ -3,28 +3,54 @@ import {
   ArrowRight,
   CheckCircle2,
   Cpu,
+  Globe,
   Layers,
   LayoutGrid,
-  Palette,
   Search,
   ShieldCheck,
   Sparkles,
   Zap,
 } from "lucide-react";
 import {
-  ANT_SEED_PRESETS,
   AntAlert,
   AntButton,
   AntIcon,
   AntPrismMark,
-  AntSeedToolbar,
   AntStatusDot,
   AntTag,
   AntThemeScope,
-  type AntDensity,
   type AntLocale,
-  type AntSeedId,
 } from "../primitives";
+
+const CLUSTER_REGIONS = [
+  {
+    id: "cn-east-prod-01",
+    zhName: "华东金融主区",
+    enName: "CN East Primary",
+    services: 42,
+    sla: "99.99%",
+    qps: "18,420",
+    status: "success" as const,
+  },
+  {
+    id: "ap-sg-prod-01",
+    zhName: "新加坡跨境区",
+    enName: "AP Singapore",
+    services: 26,
+    sla: "99.97%",
+    qps: "9,840",
+    status: "processing" as const,
+  },
+  {
+    id: "eu-frankfurt-01",
+    zhName: "法兰克福合规区",
+    enName: "EU Frankfurt",
+    services: 18,
+    sla: "99.98%",
+    qps: "5,310",
+    status: "success" as const,
+  },
+];
 
 export default function AntDesignLandingDemo({
   locale = "zh",
@@ -32,53 +58,54 @@ export default function AntDesignLandingDemo({
   locale?: AntLocale;
 }) {
   const isZh = locale === "zh";
-  const [seed, setSeed] = React.useState<AntSeedId>("blue");
-  const [density, setDensity] = React.useState<AntDensity>("default");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [activeCapability, setActiveCapability] = React.useState(0);
+  const [selectedRegionId, setSelectedRegionId] = React.useState(CLUSTER_REGIONS[0].id);
+  const [bannerDismissed, setBannerDismissed] = React.useState(false);
 
-  const activePreset = ANT_SEED_PRESETS.find((p) => p.id === seed) ?? ANT_SEED_PRESETS[0];
+  const activeRegion =
+    CLUSTER_REGIONS.find((r) => r.id === selectedRegionId) ?? CLUSTER_REGIONS[0];
 
   const capabilities = [
     {
-      icon: Palette,
-      zhTitle: "Seed → Map → Alias 动态主题",
-      enTitle: "Seed → Map → Alias Tokens",
-      zhDesc:
-        "只需修改单一 colorPrimary 种子色，内置算法自动派生 10 级明度阶梯、浅色背景、描边与深色映射。",
-      enDesc:
-        "Adjust one colorPrimary seed and deterministic algorithms compute hover, active, tinted fills, borders, and Dark Mode pairs.",
-      metric: "4 Seeds · Live CSS Vars",
-    },
-    {
       icon: LayoutGrid,
-      zhTitle: "Default / Compact 双密度算法",
-      enTitle: "Default & Compact Algorithms",
+      zhTitle: "微服务统一纳管",
+      enTitle: "Unified Service Registry",
       zhDesc:
-        "一键在标准 32px 中台视图与高密度 26px 交易监控视图间切换，卡片内边距与表格行距同步自适应。",
+        "跨地域统一管理核心清结算、风控决策与身份网关，实时掌握每个节点的健康度与流量配额。",
       enDesc:
-        "Toggle effortlessly between standard 32px dashboards and compact 26px trading consoles with synchronized padding.",
-      metric: "32px ↔ 26px",
+        "Manage clearing gateways, risk scoring engines, and federated auth nodes across regions from one console.",
+      metric: "86 Services",
     },
     {
       icon: Cpu,
-      zhTitle: "企业级 ProTable 与侧滑抽屉",
-      enTitle: "ProTable & Slide-over Drawer",
+      zhTitle: "分步灰度发布编排",
+      enTitle: "Progressive Canary Rollouts",
       zhDesc:
-        "高频筛选栏、批量操作提示条、动态脉冲状态点与右侧抽屉表单，保障千条数据零上下文丢失。",
+        "通过四步合规向导控制首轮灰度比例、自动挂载 15 秒熔断探针并同步审批审计记录。",
       enDesc:
-        "Query toolbars, batch selection alerts, animated status dots, and right-docked Drawers keep operators in flow.",
-      metric: "Zero Page Jump",
+        "Coordinate multi-region releases with automated health probes, traffic caps, and compliance sign-off.",
+      metric: "4-Stage Pipeline",
     },
     {
       icon: Zap,
-      zhTitle: "0.645 理性效率动效曲线",
-      enTitle: "0.645 Rational Motion Grammar",
+      zhTitle: "实时限流与异常预警",
+      enTitle: "Live Quota & Burst Guardrails",
       zhDesc:
-        "采用实测 cubic-bezier(0.645, 0.045, 0.355, 1) 与 300ms OutCirc 抽屉滑入，响应干脆不喧宾夺主。",
+        "当单服务 QPS 逼近安全阈值时自动推送分级告警，支持在不离开列表的前提下快速扩容。",
       enDesc:
-        "Live-measured cubic-bezier(0.645, 0.045, 0.355, 1) transitions and 300ms OutCirc drawers stay snappy and calm.",
-      metric: "200ms / 300ms",
+        "Automatic threshold alerts and inline drawer adjustments keep high-throughput clusters within SLA.",
+      metric: "33.5k QPS",
+    },
+    {
+      icon: ShieldCheck,
+      zhTitle: "企业零信任权限治理",
+      enTitle: "Zero-Trust Access Governance",
+      zhDesc:
+        "默认强制 SAML 2.0 / OIDC 单点登录、硬件动态令牌与生产出口 IP 白名单隔离。",
+      enDesc:
+        "Enforce SAML 2.0 / OIDC SSO, 6-digit OTP verification, and CIDR allowlists for production actions.",
+      metric: "SOC 2 Type II",
     },
   ];
 
@@ -94,16 +121,18 @@ export default function AntDesignLandingDemo({
   });
 
   return (
-    <AntThemeScope seed={seed} density={density}>
-      {/* Authentic 64px Ant Design Top Header */}
+    <AntThemeScope seed="blue" density="default">
+      {/* Authentic 64px Enterprise Top Header */}
       <header className="sticky top-0 z-20 border-b border-[var(--ant-border-secondary)] bg-[var(--ant-bg-container)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[var(--ant-text)]">
               <AntPrismMark className="h-7 w-7 shrink-0" />
-              <span className="truncate">Ant Design 5</span>
+              <span className="truncate">
+                {isZh ? "凌云企业中台" : "Prism Cloud Console"}
+              </span>
             </span>
-            <AntTag tone="primary">v5.24</AntTag>
+            <AntTag tone="primary">{isZh ? "生产环境" : "Production"}</AntTag>
           </div>
 
           <div className="hidden max-w-xs flex-1 items-center sm:flex">
@@ -117,7 +146,7 @@ export default function AntDesignLandingDemo({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isZh ? "筛选设计能力或令牌..." : "Filter design capabilities..."}
+                placeholder={isZh ? "搜索平台能力或模块..." : "Search platform modules..."}
                 className="ant-input h-8 w-full pl-8 pr-3 text-xs"
               />
             </div>
@@ -126,68 +155,51 @@ export default function AntDesignLandingDemo({
           <div className="flex shrink-0 items-center gap-2">
             <AntButton
               variant="default"
-              onClick={() =>
-                setDensity((d) => (d === "default" ? "compact" : "default"))
-              }
+              onClick={() => {
+                const idx = CLUSTER_REGIONS.findIndex((r) => r.id === selectedRegionId);
+                setSelectedRegionId(
+                  CLUSTER_REGIONS[(idx + 1) % CLUSTER_REGIONS.length].id
+                );
+              }}
             >
-              {density === "compact"
-                ? isZh
-                  ? "切换标准密度"
-                  : "Default Density"
-                : isZh
-                  ? "体验紧凑密度"
-                  : "Compact Density"}
+              {isZh ? "切换区域视角" : "Switch Region"}
             </AntButton>
             <AntButton
               variant="primary"
-              onClick={() => {
-                const idx = ANT_SEED_PRESETS.findIndex((p) => p.id === seed);
-                const next = ANT_SEED_PRESETS[(idx + 1) % ANT_SEED_PRESETS.length];
-                setSeed(next.id);
-              }}
+              onClick={() =>
+                setActiveCapability((prev) => (prev + 1) % capabilities.length)
+              }
             >
-              {isZh ? "切换种子色" : "Cycle Seed"}
+              {isZh ? "新建发布单" : "New Release"}
             </AntButton>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-        {/* Live ConfigProvider Bar */}
-        <AntSeedToolbar
-          seed={seed}
-          onSeedChange={setSeed}
-          density={density}
-          onDensityChange={setDensity}
-          locale={locale}
-        />
-
-        {/* Hero 8px Split Showcase */}
-        <section
-          style={{ padding: "var(--ant-card-pad)" }}
-          className="ant-card"
-        >
+        {/* Hero Split Overview Card */}
+        <section style={{ padding: "var(--ant-card-pad)" }} className="ant-card">
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
             <div className="min-w-0 space-y-4 lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2">
                 <AntTag tone="primary" icon={<AntIcon icon={Sparkles} size="xs" />}>
-                  {isZh ? "企业级中台设计语言" : "Enterprise UI Design Language"}
+                  {isZh ? "全球多活服务治理平台" : "Global Multi-Region Governance"}
                 </AntTag>
                 <AntTag tone="success" icon={<AntIcon icon={ShieldCheck} size="xs" />}>
-                  WCAG 2.2 AA
+                  {isZh ? "全区 SLA 99.98%" : "Global SLA 99.98%"}
                 </AntTag>
               </div>
 
               <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--ant-text)] sm:text-4xl">
                 {isZh
-                  ? "助力设计者与开发者构建自然、确定且高效的企业级中台"
-                  : "Build calm, high-density enterprise platforms with dynamic Seed Tokens"}
+                  ? "清晰、克制且高确定性的企业级云原生运维中台"
+                  : "Calm, high-clarity operations for global enterprise services"}
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-[var(--ant-text-secondary)] sm:text-base">
                 {isZh
-                  ? "以 #f5f5f5 浅灰底板托起 8px 圆角纯白功能卡片，通过 ConfigProvider 动态驱动种子色、暗色算法与紧凑密度，让复杂业务系统始终清晰克制。"
-                  : "Crisp 8px cards floating over a #f5f5f5 canvas (#141414/#1f1f1f in Dark Mode), powered by live Seed Color derivation and Default/Compact density algorithms."}
+                  ? "将跨区域微服务目录、渐进式灰度发布、实时配额告警与零信任审计整合至统一工作台，让团队在大规模变更期间保持零失误决策。"
+                  : "Unify microservice directories, progressive canary rollouts, live traffic guardrails, and zero-trust governance in one dependable workspace."}
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -199,68 +211,108 @@ export default function AntDesignLandingDemo({
                     setActiveCapability((prev) => (prev + 1) % capabilities.length)
                   }
                 >
-                  {isZh ? "切换核心架构亮点" : "Next Architecture Pillar"}
+                  {isZh ? "查看下一项核心能力" : "Inspect Next Pillar"}
                 </AntButton>
                 <AntButton
                   variant="default"
                   size="lg"
-                  onClick={() =>
-                    setDensity((d) => (d === "default" ? "compact" : "default"))
-                  }
+                  onClick={() => setBannerDismissed(false)}
                 >
-                  {isZh
-                    ? `当前算法：${density === "compact" ? "Compact" : "Default"}`
-                    : `Algorithm: ${density === "compact" ? "Compact" : "Default"}`}
+                  {isZh ? "查看系统运行公告" : "Service Status Notice"}
                 </AntButton>
               </div>
             </div>
 
-            {/* Right Interactive Live Token Config Card */}
+            {/* Right Interactive Multi-Region Cluster Telemetry Card */}
             <div className="min-w-0 lg:col-span-5">
               <div className="rounded-[8px] border border-[var(--ant-border)] bg-[var(--ant-bg-spotlight)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ant-border-secondary)] pb-3">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ant-text)]">
-                    <AntIcon icon={Layers} size="sm" className="text-[var(--ant-primary-text)]" />
-                    <span>ConfigProvider Live Preview</span>
+                    <AntIcon icon={Globe} size="sm" className="text-[var(--ant-primary-text)]" />
+                    <span>{isZh ? "多区域集群状态" : "Regional Cluster Health"}</span>
                   </span>
                   <AntStatusDot
-                    status="processing"
-                    label={isZh ? "实时生效" : "Live Sync"}
+                    status={activeRegion.status}
+                    label={
+                      activeRegion.status === "processing"
+                        ? isZh
+                          ? "灰度发布中"
+                          : "Canary Active"
+                        : isZh
+                          ? "全部健康"
+                          : "All Healthy"
+                    }
                   />
                 </div>
 
-                <pre
-                  style={{ fontFamily: "var(--ant-font-mono)" }}
-                  className="mt-3 overflow-x-auto rounded-[6px] border border-[var(--ant-border-secondary)] bg-[var(--ant-bg-container)] p-3 text-xs leading-relaxed text-[var(--ant-text)]"
-                >{`<ConfigProvider
-  theme={{
-    algorithm: "${density === "compact" ? "compactAlgorithm" : "defaultAlgorithm"}",
-    token: {
-      colorPrimary: "${activePreset.hex}",
-      borderRadius: 6,
-      controlHeight: ${density === "compact" ? 26 : 32},
-    },
-  }}
-/>`}</pre>
+                {/* Region Selector Pills */}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {CLUSTER_REGIONS.map((reg) => {
+                    const active = reg.id === activeRegion.id;
+                    return (
+                      <button
+                        key={reg.id}
+                        type="button"
+                        onClick={() => setSelectedRegionId(reg.id)}
+                        className={`ant-btn-motion ant-focus cursor-pointer rounded-[6px] border px-2.5 py-1 text-xs font-medium ${
+                          active
+                            ? "border-[var(--ant-primary-border)] bg-[var(--ant-primary-bg)] text-[var(--ant-primary-text)]"
+                            : "border-[var(--ant-border)] bg-[var(--ant-bg-container)] text-[var(--ant-text-secondary)] hover:text-[var(--ant-text)]"
+                        }`}
+                      >
+                        {isZh ? reg.zhName : reg.enName}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <div className="mt-3 rounded-[6px] border border-[var(--ant-border-secondary)] bg-[var(--ant-bg-container)] p-3">
+                  <div className="flex items-center justify-between text-xs text-[var(--ant-text-secondary)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <AntIcon icon={Layers} size="xs" />
+                      <span>{isZh ? "集群标识" : "Cluster ID"}</span>
+                    </span>
+                    <span
+                      style={{ fontFamily: "var(--ant-font-mono)" }}
+                      className="font-semibold text-[var(--ant-text)]"
+                    >
+                      {activeRegion.id}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-2">
                   <div className="min-w-0 rounded-[6px] border border-[var(--ant-primary-border)] bg-[var(--ant-primary-bg)] p-2.5">
                     <div className="text-[11px] text-[var(--ant-text-secondary)]">
-                      {isZh ? "当前种子色" : "Active Seed"}
+                      {isZh ? "纳管服务" : "Services"}
                     </div>
-                    <div className="mt-0.5 truncate text-sm font-semibold text-[var(--ant-primary-text)]">
-                      {isZh ? activePreset.zhName : activePreset.enName}
+                    <div
+                      style={{ fontFamily: "var(--ant-font-mono)" }}
+                      className="mt-0.5 text-sm font-semibold tabular-nums text-[var(--ant-primary-text)]"
+                    >
+                      {activeRegion.services}
                     </div>
                   </div>
                   <div className="min-w-0 rounded-[6px] border border-[var(--ant-border-secondary)] bg-[var(--ant-bg-container)] p-2.5">
                     <div className="text-[11px] text-[var(--ant-text-secondary)]">
-                      {isZh ? "卡片内边距" : "Card Padding"}
+                      {isZh ? "实时 QPS" : "Live QPS"}
                     </div>
                     <div
                       style={{ fontFamily: "var(--ant-font-mono)" }}
-                      className="mt-0.5 text-sm font-semibold text-[var(--ant-text)]"
+                      className="mt-0.5 text-sm font-semibold tabular-nums text-[var(--ant-text)]"
                     >
-                      {density === "compact" ? "12px (Compact)" : "20px (Default)"}
+                      {activeRegion.qps}
+                    </div>
+                  </div>
+                  <div className="min-w-0 rounded-[6px] border border-[var(--ant-border-secondary)] bg-[var(--ant-bg-container)] p-2.5">
+                    <div className="text-[11px] text-[var(--ant-text-secondary)]">
+                      {isZh ? "可用性" : "Uptime"}
+                    </div>
+                    <div
+                      style={{ fontFamily: "var(--ant-font-mono)" }}
+                      className="mt-0.5 text-sm font-semibold tabular-nums text-[var(--ant-success-text)]"
+                    >
+                      {activeRegion.sla}
                     </div>
                   </div>
                 </div>
@@ -308,33 +360,36 @@ export default function AntDesignLandingDemo({
           })}
         </section>
 
-        {/* Bottom Enterprise Readiness Banner */}
-        <AntAlert
-          type="success"
-          message={
-            isZh
-              ? "全套中台场景已接入 Seed Token 实时引擎"
-              : "All enterprise scenes connected to the live Seed Token engine"
-          }
-          description={
-            isZh
-              ? "继续浏览「ProTable 工作台」「Steps 向导与通知」与「登录与主题配置」，检验复杂业务表格、右侧抽屉与三态校验在不同种子色与紧凑密度下的稳定表现。"
-              : "Explore ProTable, Steps & Alerts, and Auth & Config scenes to inspect dynamic table density, slide-over drawers, and validation states."
-          }
-        />
+        {/* Operational Status Alert */}
+        {!bannerDismissed ? (
+          <AntAlert
+            type="success"
+            message={
+              isZh
+                ? "所有核心生产区域已完成本周期安全基线巡检"
+                : "All production regions passed scheduled security baseline checks"
+            }
+            description={
+              isZh
+                ? "华东、新加坡与法兰克福集群当前未检测到 P0/P1 级别异常，下一次计划变更窗口为本周六 02:00 UTC。"
+                : "No P0/P1 incidents across CN East, Singapore, or Frankfurt clusters. Next maintenance window: Saturday 02:00 UTC."
+            }
+            onClose={() => setBannerDismissed(true)}
+          />
+        ) : null}
 
-        {/* Compact Status Footer */}
+        {/* Clean Enterprise Footer */}
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ant-border-secondary)] pt-4 text-xs text-[var(--ant-text-tertiary)]">
           <span className="inline-flex items-center gap-1.5">
             <AntIcon icon={CheckCircle2} size="xs" className="text-[var(--ant-success-text)]" />
             <span>
               {isZh
-                ? "Ant Design 5 净室设计语言研究 · 全套 WCAG AA 对比度校准"
-                : "Ant Design 5 clean-room design study · WCAG AA calibrated"}
+                ? "凌云企业中台 · 全部核心服务运行正常"
+                : "Prism Cloud Operations · All systems operational"}
             </span>
           </span>
           <span style={{ fontFamily: "var(--ant-font-mono)" }}>
-            cubic-bezier(0.645, 0.045, 0.355, 1)
+            Cluster Build 2026.11
           </span>
         </footer>
       </main>

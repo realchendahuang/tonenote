@@ -29,10 +29,10 @@ import {
   FluentIcon,
   FluentInput,
   FluentPersona,
-  FluentPivot,
   FluentPresenceBadge,
   FluentPrismMark,
   FluentRibbonBar,
+  FluentTabList,
   type FluentLocale,
   type FluentPresenceStatus,
   type RibbonAction,
@@ -57,8 +57,8 @@ interface SuiteDoc {
 const INITIAL_DOCS: SuiteDoc[] = [
   {
     id: "DOC-01",
-    titleZh: "2026 Q4 跨平台产品架构与 Mica 材质升级方案",
-    titleEn: "2026 Q4 Cross-Platform Architecture & Mica Rollout",
+    titleZh: "2026 Q4 跨平台产品架构与云协同升级方案",
+    titleEn: "2026 Q4 Cross-Platform Architecture & Cloud Sync Rollout",
     kind: "doc",
     ownerZh: "林舒雅",
     ownerEn: "Sarah Lin",
@@ -87,8 +87,8 @@ const INITIAL_DOCS: SuiteDoc[] = [
   },
   {
     id: "DOC-03",
-    titleZh: "Fluent 2 组件无障碍审计汇报演示文稿",
-    titleEn: "Fluent 2 Accessibility & Contrast Audit Keynote",
+    titleZh: "季度跨平台体验与无障碍验收汇报",
+    titleEn: "Quarterly Cross-Platform Quality & Accessibility Review",
     kind: "deck",
     ownerZh: "周嘉禾",
     ownerEn: "Hannah Zhou",
@@ -142,7 +142,7 @@ const COPY = {
       dnd: "勿扰",
       offline: "离线",
     } as Record<FluentPresenceStatus, string>,
-    pivots: [
+    tabs: [
       { value: "all" as const, label: "全部文件" },
       { value: "shared" as const, label: "与我共享" },
       { value: "pinned" as const, label: "已置顶" },
@@ -176,7 +176,7 @@ const COPY = {
       dnd: "DND",
       offline: "Offline",
     } as Record<FluentPresenceStatus, string>,
-    pivots: [
+    tabs: [
       { value: "all" as const, label: "All files" },
       { value: "shared" as const, label: "Shared with me" },
       { value: "pinned" as const, label: "Pinned" },
@@ -194,7 +194,7 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
   const [navId, setNavId] = React.useState("home");
   const [ribbonTab, setRibbonTab] = React.useState<"home" | "insert" | "review">("home");
   const [myPresence, setMyPresence] = React.useState<FluentPresenceStatus>("available");
-  const [pivot, setPivot] = React.useState<"all" | "shared" | "pinned">("all");
+  const [activeTab, setActiveTab] = React.useState<"all" | "shared" | "pinned">("all");
   const [query, setQuery] = React.useState("");
   const [docs, setDocs] = React.useState<SuiteDoc[]>(INITIAL_DOCS);
   const [selectedId, setSelectedId] = React.useState("DOC-01");
@@ -266,8 +266,8 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
   };
 
   const filteredDocs = docs.filter((doc) => {
-    if (pivot === "shared" && !doc.shared) return false;
-    if (pivot === "pinned" && !doc.pinned) return false;
+    if (activeTab === "shared" && !doc.shared) return false;
+    if (activeTab === "pinned" && !doc.pinned) return false;
     const q = query.trim().toLowerCase();
     if (q) {
       const hay = `${doc.titleZh} ${doc.titleEn} ${doc.ownerZh} ${doc.ownerEn}`.toLowerCase();
@@ -298,7 +298,7 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
                 {t.suiteName}
               </span>
             </div>
-            <FluentBadge tone="brand">v9</FluentBadge>
+            <FluentBadge tone="brand">Pro</FluentBadge>
           </div>
 
           <nav className="flex flex-row gap-1 overflow-x-auto md:flex-col">
@@ -310,12 +310,12 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
                   type="button"
                   onClick={() => setNavId(item.id)}
                   style={{
-                    backgroundColor: active ? "var(--fl2-surface-1)" : "transparent",
+                    backgroundColor: active ? "var(--fl2-surface-2)" : "transparent",
                     color: active ? "var(--fl2-ink-1)" : "var(--fl2-ink-2)",
                     boxShadow: active ? "var(--fl2-shadow-2)" : "none",
                     fontWeight: active ? 600 : 400,
                   }}
-                  className="fl2-control relative flex shrink-0 items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] whitespace-nowrap hover:bg-[var(--fl2-surface-subtle-hover)]"
+                  className="fl2-control fl2-focus relative flex shrink-0 items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] whitespace-nowrap hover:bg-[var(--fl2-surface-subtle-hover)]"
                 >
                   {active ? (
                     <span
@@ -338,7 +338,7 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
           {/* Interactive Presence Switcher Card in Nav Pane Footer */}
           <div
             style={{
-              backgroundColor: "var(--fl2-surface-1)",
+              backgroundColor: "var(--fl2-surface-2)",
               borderColor: "var(--fl2-stroke-2)",
               boxShadow: "var(--fl2-shadow-2)",
             }}
@@ -365,10 +365,10 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
                     type="button"
                     onClick={() => setMyPresence(st)}
                     style={{
-                      backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-2)",
+                      backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-3)",
                       borderColor: active ? "var(--fl2-brand-stroke)" : "var(--fl2-stroke-2)",
                     }}
-                    className="fl2-control inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-[11px] font-medium text-[var(--fl2-ink-1)]"
+                    className="fl2-control fl2-focus inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-[11px] font-medium text-[var(--fl2-ink-1)]"
                   >
                     <FluentPresenceBadge status={st} size={11} />
                     <span>{t.presenceNames[st]}</span>
@@ -417,7 +417,7 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
                         color: active ? "var(--fl2-brand-fg)" : "var(--fl2-ink-2)",
                         borderBottomColor: active ? "var(--fl2-brand-fg)" : "transparent",
                       }}
-                      className="fl2-control border-b-2 px-2.5 py-1 text-xs font-semibold"
+                      className="fl2-control fl2-focus border-b-2 px-2.5 py-1 text-xs font-semibold"
                     >
                       {rt.label}
                     </button>
@@ -432,19 +432,19 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
             <FluentRibbonBar groups={ribbonGroups} onAction={handleRibbonAction} />
           </div>
 
-          {/* Document List Card with Fluent Pivot Filter */}
+          {/* Document List Card with Official Fluent 2 TabList Filter */}
           <section className="fl2-card flex min-w-0 flex-1 flex-col overflow-hidden">
             <div className="px-4 pt-2">
-              <FluentPivot
-                value={pivot}
-                onChange={setPivot}
-                items={t.pivots.map((p) => ({
-                  value: p.value,
-                  label: p.label,
+              <FluentTabList
+                value={activeTab}
+                onChange={setActiveTab}
+                items={t.tabs.map((tab) => ({
+                  value: tab.value,
+                  label: tab.label,
                   count:
-                    p.value === "all"
+                    tab.value === "all"
                       ? docs.length
-                      : p.value === "shared"
+                      : tab.value === "shared"
                         ? docs.filter((d) => d.shared).length
                         : docs.filter((d) => d.pinned).length,
                 }))}
@@ -470,7 +470,7 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <span
                           style={{
-                            backgroundColor: "var(--fl2-surface-2)",
+                            backgroundColor: "var(--fl2-surface-3)",
                             borderColor: "var(--fl2-stroke-2)",
                             color: "var(--fl2-brand-fg)",
                           }}
@@ -513,9 +513,9 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
                           }}
                           style={{
                             color: doc.pinned ? "var(--fl2-brand-fg)" : "var(--fl2-ink-3)",
-                            backgroundColor: doc.pinned ? "var(--fl2-surface-1)" : "transparent",
+                            backgroundColor: doc.pinned ? "var(--fl2-surface-3)" : "transparent",
                           }}
-                          className="fl2-control flex h-7 w-7 items-center justify-center rounded-[4px] hover:bg-[var(--fl2-surface-subtle-hover)]"
+                          className="fl2-control fl2-focus flex h-7 w-7 items-center justify-center rounded-[4px] hover:bg-[var(--fl2-surface-subtle-hover)]"
                           title={t.pinAction}
                           aria-label={t.pinAction}
                         >
@@ -532,7 +532,7 @@ export default function FluentWorkspaceExample({ locale = "zh" }: { locale?: Flu
             {selectedDoc ? (
               <div
                 style={{
-                  backgroundColor: "var(--fl2-surface-2)",
+                  backgroundColor: "var(--fl2-surface-3)",
                   borderColor: "var(--fl2-stroke-2)",
                 }}
                 className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs"

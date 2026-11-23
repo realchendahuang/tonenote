@@ -13,120 +13,120 @@ import {
 import {
   FluentBadge,
   FluentButton,
+  FluentCard,
   FluentCompoundButton,
   FluentIcon,
   FluentPersona,
   FluentPrismMark,
-  FluentRevealCard,
   type FluentLocale,
 } from "../primitives";
 
 const COPY = {
   zh: {
-    brand: "Fluent Studio",
-    nav: ["设计原则", "材质系统", "组件库", "动效规范", "跨端指南"],
-    docsBtn: "查看文档",
+    brand: "Cascade 365",
+    nav: ["产品套件", "云端协同", "Copilot 智能", "安全合规", "跨端应用"],
+    docsBtn: "定价方案",
     startBtn: "立即体验",
-    releaseBadge: "Fluent 2 · 跨平台统一设计语言",
-    headline: "让光影、材质与专注力自然流动。",
+    releaseBadge: "Cascade 365 · 跨平台生产力套件",
+    headline: "让专注力、协作与智能自然流动。",
     subhead:
-      "从云母 Mica 的柔和桌面染色，到亚克力 Acrylic 磨砂浮层与 4px 精密控件秩序，打造跨越 Windows、Web 与移动端的原生生产力体验。",
-    ctaPrimary: "探索组件系统",
-    ctaPrimarySub: "Tokens · 控件 · 无障碍规范",
-    ctaSecondary: "查看材质指南",
-    ctaSecondarySub: "Mica · Acrylic · Shadow2–64",
-    stageEyebrow: "交互式材质对比台",
-    stageTitle: "实时切换 Mica 云母与 Acrylic 亚克力表面",
-    materialMica: "Mica 云母基底",
-    materialAcrylic: "Acrylic 磨砂浮层",
-    wallpaperLabel: "环境壁纸色调：",
+      "在云母柔和桌面基底与磨砂侧栏之间保持清晰层次，将多人实时文档、日程协作与企业级 AI 助手 seamlessly 衔接于桌面、平板与移动端。",
+    ctaPrimary: "开启团队工作区",
+    ctaPrimarySub: "文档 · 云盘 · 实时协作",
+    ctaSecondary: "了解安全与同步",
+    ctaSecondarySub: "跨设备续接 · 通行密钥保护",
+    stageEyebrow: "交互式工作区预览",
+    stageTitle: "按任务专注度切换工作区表面模式",
+    materialMica: "专注实心模式",
+    materialAcrylic: "通透浮层模式",
+    wallpaperLabel: "环境主题色调：",
     wallpapers: [
       { id: "glacier", label: "冰川蓝" },
       { id: "iris", label: "鸢尾紫" },
       { id: "sage", label: "雾苔绿" },
     ],
     micaDesc:
-      "不透明的高性能基底材质，仅提取极低饱和度环境色调，用于承载常驻窗口、侧边栏与高密度工作台。",
+      "柔和低饱和度的云母基底为长时间文档阅读与表格处理降低视觉干扰，让注意力始终停留在正文内容上。",
     acrylicDesc:
-      "半透明磨砂玻璃浮层（blur 28px + 顶部内高光），用于下拉菜单、Copilot 侧栏与临时交互对话框。",
+      "半透明磨砂浮层用于 Copilot 助手侧栏与快捷命令窗格，在唤起辅助工具时仍能感知底层文档上下文。",
     specRows: [
-      { k: "圆角规范", v: "4px 控件 · 8px 卡片 · 12px 浮层" },
-      { k: "核心主色", v: "#0f6cbd 通信蓝 / #479ef5 暗色前景" },
-      { k: "物理阴影", v: "Shadow2 → Shadow64 双层接触光影" },
+      { k: "跨端实时续接", v: "Windows · macOS · Web · Mobile" },
+      { k: "企业安全同步", v: "端到端加密 · 通行密钥登录" },
+      { k: "实时协作延迟", v: "< 20ms 多人光标与在线状态" },
     ],
-    bentoHeading: "三大核心工程基石（移动鼠标体验 Reveal 边缘光效）",
+    bentoHeading: "三大核心生产力体验",
     bento: [
       {
-        eyebrow: "Elevation · 光影阶梯",
-        title: "Shadow2 到 Shadow64 精准层级",
-        body: "每一级阴影都由紧贴边缘的接触影与柔和扩散的环境影组成，在浅色与暗色下自动调节不透明度。",
-        meta: "6 级官方标准高程",
+        eyebrow: "Workspace · 清晰层级",
+        title: "沉静专注的多窗口秩序",
+        body: "通过清晰的表面层次与利落描边分隔主工作区、命令功能区与侧边助手，长时间处理复杂信息依旧从容。",
+        meta: "多端自适应布局",
       },
       {
         eyebrow: "Presence · 实时协同",
-        title: "一目了然的团队在线状态语言",
-        body: "Available、Busy、Away、DND 与 Offline 五态独立几何图形，兼顾色觉障碍用户的无障碍识别。",
-        meta: "WCAG AA+ 语义对比",
+        title: "一目了然的团队在线状态",
+        body: "在线、忙碌、离开、勿扰与离线均配有独立清晰图标，随时确认协作者当前可用状态并高效发起评审。",
+        meta: "五态即时同步",
       },
       {
-        eyebrow: "Cross-Platform · 多端一体",
-        title: "从桌面功能区到 390px 移动端",
-        body: "同一套 CSS 令牌与 1.5px 圆头图标体系，在 Windows、macOS、Web 与移动视图间无缝自适应。",
-        meta: "Fast-Out / Slow-In",
+        eyebrow: "Cross-Platform · 无缝流转",
+        title: "桌面功能区到移动端随时续写",
+        body: "同一份文档与审批流在桌面工作站、平板与手机间实时保持进度，离线修改上线后自动无冲突合并。",
+        meta: "全设备云端同步",
       },
     ],
   },
   en: {
-    brand: "Fluent Studio",
-    nav: ["Foundations", "Materials", "Components", "Motion", "Platforms"],
-    docsBtn: "Documentation",
+    brand: "Cascade 365",
+    nav: ["Suite", "Cloud Sync", "Copilot AI", "Security", "Apps"],
+    docsBtn: "Pricing",
     startBtn: "Get started",
-    releaseBadge: "Fluent 2 · Unified Cross-Platform Language",
-    headline: "Let light, depth, and flow work naturally.",
+    releaseBadge: "Cascade 365 · Cross-Platform Productivity Suite",
+    headline: "Let focus, teamwork, and intelligence flow naturally.",
     subhead:
-      "From calm cloud-tinted Mica canvases to frosted Acrylic flyouts and crisp 4px control geometry—crafted for effortless productivity across Windows, Web, and mobile.",
-    ctaPrimary: "Explore components",
-    ctaPrimarySub: "Tokens · Controls · Accessibility",
-    ctaSecondary: "Material guidelines",
-    ctaSecondarySub: "Mica · Acrylic · Shadow2–64",
-    stageEyebrow: "Interactive Material Workbench",
-    stageTitle: "Switch live between Mica Canvas and Acrylic Frost",
-    materialMica: "Mica Canvas",
-    materialAcrylic: "Acrylic Overlay",
-    wallpaperLabel: "Ambient backdrop:",
+      "Pair calm desktop workspaces with translucent AI side panes—bringing real-time documents, presence-aware teamwork, and enterprise cloud sync across desktop, tablet, and mobile.",
+    ctaPrimary: "Launch workspace",
+    ctaPrimarySub: "Docs · Cloud Drive · Collaboration",
+    ctaSecondary: "Explore sync & security",
+    ctaSecondarySub: "Cross-device resume · Passkey sign-in",
+    stageEyebrow: "Interactive Workspace Preview",
+    stageTitle: "Switch live between Focused Canvas and Translucent Overlay",
+    materialMica: "Focused Canvas",
+    materialAcrylic: "Translucent Pane",
+    wallpaperLabel: "Ambient workspace tint:",
     wallpapers: [
       { id: "glacier", label: "Glacier" },
       { id: "iris", label: "Iris" },
       { id: "sage", label: "Sage" },
     ],
     micaDesc:
-      "An opaque, performance-tuned base material softly tinted by ambient desktop light—built for persistent app windows and navigation panes.",
+      "A calm, low-contrast cloud-tinted canvas crafted for deep reading, spreadsheets, and multi-hour authoring without glare.",
     acrylicDesc:
-      "A frosted translucent glass material (28px blur + crisp specular top edge) reserved strictly for transient flyouts, dialogs, and Copilot panes.",
+      "A soft frosted overlay reserved for Copilot side panes, quick commands, and transient dialogs so document context stays in view.",
     specRows: [
-      { k: "Corner Geometry", v: "4px Controls · 8px Cards · 12px Dialogs" },
-      { k: "Communication Blue", v: "#0f6cbd Light / #479ef5 Dark Foreground" },
-      { k: "Elevation Ramp", v: "Shadow2 → Shadow64 Dual-Layer Key + Ambient" },
+      { k: "Cross-Device Continuity", v: "Windows · macOS · Web · Mobile" },
+      { k: "Enterprise Protection", v: "End-to-end encrypted · Passkey SSO" },
+      { k: "Live Presence Sync", v: "< 20ms team status & document cursors" },
     ],
-    bentoHeading: "Three Core Craft Pillars (Hover for Reveal Borders)",
+    bentoHeading: "Three Core Productivity Pillars",
     bento: [
       {
-        eyebrow: "Elevation · Shadow Ramp",
-        title: "Calibrated Shadow2 through Shadow64",
-        body: "Every elevation pairs a crisp directional key shadow with a diffused ambient spread, adapting cleanly between Light and Dark themes.",
-        meta: "6 Official Depth Tiers",
+        eyebrow: "Workspace · Clear Depth",
+        title: "Calm layered focus for complex work",
+        body: "Crisp borders and balanced surface elevation keep ribbons, document sheets, and floating assistants visually organized.",
+        meta: "Adaptive Workspace",
       },
       {
         eyebrow: "Presence · Collaboration",
-        title: "Unmistakable live team presence glyphs",
-        body: "Distinct geometric marks for Available, Busy, Away, DND, and Offline ensure color-blind accessible status scanning at 12px–16px.",
-        meta: "WCAG AA+ Accessible",
+        title: "Unmistakable live team availability",
+        body: "Distinct icons for Available, Busy, Away, Do Not Disturb, and Offline make teammate readiness clear at a glance.",
+        meta: "5-State Presence",
       },
       {
-        eyebrow: "Cross-Platform · Adaptive",
-        title: "Desktop ribbons to 390px mobile flows",
-        body: "Shared semantic tokens and 1.5px rounded icons scale cohesively from multi-pane Windows suites down to compact mobile screens.",
-        meta: "Fast-Out / Slow-In",
+        eyebrow: "Cross-Platform · Continuity",
+        title: "Seamless handoff across every screen",
+        body: "Pick up editing right where you left off across desktop, tablet, and mobile with automatic conflict-free cloud merging.",
+        meta: "Instant Cloud Sync",
       },
     ],
   },
@@ -169,7 +169,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
               <button
                 key={item}
                 type="button"
-                className="fl2-control text-[13px] font-medium text-[var(--fl2-ink-2)] hover:text-[var(--fl2-brand-fg)]"
+                className="fl2-control fl2-focus text-[13px] font-medium text-[var(--fl2-ink-2)] hover:text-[var(--fl2-brand-fg)]"
               >
                 {item}
               </button>
@@ -219,11 +219,11 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
           </div>
         </section>
 
-        {/* Interactive Mica vs Acrylic Showcase Stage */}
+        {/* Interactive Workspace Material Stage */}
         <section className="fl2-card overflow-hidden">
           <div
             style={{
-              backgroundColor: "var(--fl2-surface-2)",
+              backgroundColor: "var(--fl2-surface-3)",
               borderColor: "var(--fl2-stroke-2)",
             }}
             className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5"
@@ -297,7 +297,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
                           color:
                             selectedDevice === d.id ? "var(--fl2-brand-fg)" : "var(--fl2-ink-3)",
                         }}
-                        className="fl2-control flex h-7 w-7 items-center justify-center rounded-[4px]"
+                        className="fl2-control fl2-focus flex h-7 w-7 items-center justify-center rounded-[4px]"
                         aria-label={d.id}
                       >
                         <FluentIcon icon={d.icon} size="xs" />
@@ -315,7 +315,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
                     <div
                       key={row.k}
                       style={{
-                        backgroundColor: "var(--fl2-surface-1)",
+                        backgroundColor: "var(--fl2-surface-2)",
                         borderColor: "var(--fl2-stroke-2)",
                       }}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-xs"
@@ -347,11 +347,11 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
                           type="button"
                           onClick={() => setWallpaper(wp.id)}
                           style={{
-                            backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-2)",
+                            backgroundColor: active ? "var(--fl2-brand-tint)" : "var(--fl2-surface-3)",
                             borderColor: active ? "var(--fl2-brand-stroke)" : "var(--fl2-stroke-2)",
                             color: active ? "var(--fl2-brand-fg)" : "var(--fl2-ink-2)",
                           }}
-                          className="fl2-control inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-medium"
+                          className="fl2-control fl2-focus inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-medium"
                         >
                           {active ? <Check size={12} /> : null}
                           <span>{wp.label}</span>
@@ -368,7 +368,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
                   <FluentPersona
                     initials="MC"
                     name={locale === "zh" ? "陈明远" : "Marcus Chen"}
-                    secondaryText={locale === "zh" ? "设计系统架构师 · 在线" : "Design Systems · Available"}
+                    secondaryText={locale === "zh" ? "架构负责人 · 在线" : "Platform Lead · Available"}
                     status="available"
                     size="sm"
                   />
@@ -384,7 +384,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
                 </div>
 
                 <FluentButton variant="transparent" size="sm" className="self-start px-0">
-                  <span>{locale === "zh" ? "查看完整令牌规范" : "Inspect full token spec"}</span>
+                  <span>{locale === "zh" ? "查看团队协作方案" : "Explore team plans"}</span>
                   <FluentIcon icon={ArrowRight} size="xs" />
                 </FluentButton>
               </div>
@@ -392,7 +392,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
           </div>
         </section>
 
-        {/* 3-Card Directional Reveal Bento Grid */}
+        {/* 3-Card Fluent 2 Stroke-Layered Bento Grid */}
         <section className="space-y-4">
           <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--fl2-ink-1)] sm:text-xl">
             {t.bentoHeading}
@@ -400,7 +400,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
 
           <div className="grid gap-4 md:grid-cols-3">
             {t.bento.map((card, idx) => (
-              <FluentRevealCard key={card.eyebrow} className="p-5">
+              <FluentCard key={card.eyebrow} interactive className="p-5">
                 <div className="flex h-full min-w-0 flex-col justify-between gap-4">
                   <div className="space-y-2">
                     <div
@@ -431,7 +431,7 @@ export default function FluentLandingExample({ locale = "zh" }: { locale?: Fluen
                     </span>
                   </div>
                 </div>
-              </FluentRevealCard>
+              </FluentCard>
             ))}
           </div>
         </section>

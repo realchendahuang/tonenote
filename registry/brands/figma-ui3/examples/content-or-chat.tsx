@@ -46,9 +46,9 @@ const INITIAL_PINS: CommentPin[] = [
     number: 1,
     xPercent: 22,
     yPercent: 28,
-    color: "#0d99ff",
-    targetName: "Hero Artboard / Header",
-    tokenRef: "--fig-radius-panel: 13px",
+    color: "#0c8ce9",
+    targetName: "Checkout / Summary Header",
+    tokenRef: "card / elevation-base",
     resolved: false,
     messages: [
       {
@@ -58,8 +58,8 @@ const INITIAL_PINS: CommentPin[] = [
         color: "#f24e1e",
         timeZh: "8 分钟前",
         timeEn: "8m ago",
-        textZh: "@Kai 请把悬浮检查器外圆角统一成 13px，这样在 #1e1e1e 点阵画布上层次更接近 UI3 原生观感。",
-        textEn: "@Kai let's lock the floating panel radius to 13px so it lifts cleanly off the #1e1e1e dot-grid.",
+        textZh: "@Kai 建议把结账卡片标题与右侧标签间距再拉开一点，避免价格折行时显挤。",
+        textEn: "@Kai let's add slightly more breathing room between the checkout title and plan tag so long prices never crowd.",
       },
       {
         id: "m2",
@@ -68,8 +68,8 @@ const INITIAL_PINS: CommentPin[] = [
         color: "#14ae5c",
         timeZh: "3 分钟前",
         timeEn: "3m ago",
-        textZh: "已绑定到变量 radius/panel，暗色与亮色双模式都已验证！",
-        textEn: "Bound to variable radius/panel and verified across both Dark and Light modes!",
+        textZh: "已更新到自动布局变量 spacing/card，明暗双主题都核对完毕！",
+        textEn: "Bound to spacing/card auto-layout variable and checked across Light and Dark modes!",
       },
     ],
   },
@@ -78,20 +78,20 @@ const INITIAL_PINS: CommentPin[] = [
     number: 2,
     xPercent: 72,
     yPercent: 46,
-    color: "#9747ff",
+    color: "#8a38f5",
     targetName: "❖ Button / Primary Variant",
-    tokenRef: "--fig-purple: #9747ff",
+    tokenRef: "component / primary-cta",
     resolved: false,
     messages: [
       {
         id: "m3",
         author: "Nora Chen",
         initials: "NC",
-        color: "#9747ff",
+        color: "#8a38f5",
         timeZh: "24 分钟前",
         timeEn: "24m ago",
-        textZh: "组件紫仅用于母组件 ❖ 和实例 ◇，普通操作按钮保持 #0d99ff 选区蓝，语义非常清晰。",
-        textEn: "Love keeping Component Purple strictly on master ❖ & instance ◇ layers while actions stay Selection Blue.",
+        textZh: "这套母组件 ❖ 和实例 ◇ 的变体结构非常清晰，开发同学切到 Dev Mode 就能直接复制变量名。",
+        textEn: "This master ❖ and instance ◇ variant setup is super clear—engineering can inspect tokens straight in Dev Mode.",
       },
     ],
   },
@@ -101,8 +101,8 @@ const INITIAL_PINS: CommentPin[] = [
     xPercent: 46,
     yPercent: 76,
     color: "#14ae5c",
-    targetName: "Floating Bottom Tool Dock",
-    tokenRef: "--fig-dur-snap: 120ms",
+    targetName: "Order Summary Footer",
+    tokenRef: "checkout / action-bar",
     resolved: true,
     messages: [
       {
@@ -112,8 +112,8 @@ const INITIAL_PINS: CommentPin[] = [
         color: "#1abcfe",
         timeZh: "1 小时前",
         timeEn: "1h ago",
-        textZh: "底部工具岛点击过渡已收敛到 60ms/120ms，390px 窄屏自动换行无溢出。",
-        textEn: "Bottom dock transitions tightened to 60ms/120ms and wraps cleanly at 390px.",
+        textZh: "底部确认按钮在手机端窄屏已改为自动换行对齐，没有裁切问题。",
+        textEn: "Footer CTA now wraps cleanly on narrow mobile viewports with zero clipping.",
       },
     ],
   },
@@ -194,7 +194,7 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
   };
 
   return (
-    <div className="fig-root fig-canvas-grid min-h-[680px] p-4 sm:p-6">
+    <div className="fig-root fig-canvas min-h-[680px] p-4 sm:p-6">
       <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-[1.35fr_320px]">
         {/* ================================================================
          * Left: Pinned Design Critique Canvas
@@ -224,7 +224,7 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
                   <div className="flex items-center gap-2">
                     <span className="h-3 w-3 rounded-[3px] bg-[var(--fig-blue)]" />
                     <span className="text-xs font-semibold text-[var(--fig-ink)]">
-                      {isZh ? "浮层卡片组件规范" : "Floating Card Spec"}
+                      {isZh ? "团队版结账摘要" : "Team Checkout Summary"}
                     </span>
                   </div>
                   <FigmaBadge tone="purple">
@@ -238,37 +238,41 @@ export default function FigmaContentOrChatExample({ locale = "zh" }: { locale?: 
                     style={{ backgroundColor: "var(--fig-well)" }}
                     className="space-y-1 rounded-[8px] p-3"
                   >
-                    <div className="text-[10px] text-[var(--fig-ink-muted)]">radius/panel</div>
+                    <div className="text-[10px] text-[var(--fig-ink-muted)]">
+                      {isZh ? "订阅席位" : "Editor seats"}
+                    </div>
                     <div
                       style={{ fontFamily: "var(--fig-font-mono)" }}
                       className="text-sm font-semibold text-[var(--fig-ink)]"
                     >
-                      13px
+                      12 seats
                     </div>
                   </div>
                   <div
                     style={{ backgroundColor: "var(--fig-well)" }}
                     className="space-y-1 rounded-[8px] p-3"
                   >
-                    <div className="text-[10px] text-[var(--fig-ink-muted)]">motion/snap</div>
+                    <div className="text-[10px] text-[var(--fig-ink-muted)]">
+                      {isZh ? "月度合计" : "Monthly total"}
+                    </div>
                     <div
                       style={{ fontFamily: "var(--fig-font-mono)" }}
                       className="text-sm font-semibold text-[var(--fig-ink)]"
                     >
-                      120ms
+                      $180
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-2">
                   <span className="rounded-[5px] bg-[var(--fig-blue)] px-3 py-1.5 text-[11px] font-semibold text-white">
-                    {isZh ? "确认发布" : "Publish"}
+                    {isZh ? "确认升级" : "Confirm upgrade"}
                   </span>
                   <span
                     style={{ fontFamily: "var(--fig-font-mono)" }}
                     className="text-[10.5px] text-[var(--fig-ink-muted)]"
                   >
-                    WCAG AA+ · 1.25px
+                    {isZh ? "按年计费 · 随时取消" : "Billed annually"}
                   </span>
                 </div>
 

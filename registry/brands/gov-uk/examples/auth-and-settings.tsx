@@ -223,8 +223,8 @@ export default function GovUkAuthAndSettingsDemo({
                   label={isZh ? "电子邮箱地址" : "Email address"}
                   hint={
                     isZh
-                      ? "我们使用一页一事分段验证，确保密码管理器与屏幕阅读器顺畅自动填充。"
-                      : "One-thing-per-page sign-in ensures predictable autofill for password managers and screen readers."
+                      ? "请输入您注册统一登录账户时使用的邮箱，以便继续进行安全核验。"
+                      : "Enter the email address registered with your One Login account to continue."
                   }
                   errorPrefix={isZh ? "错误：" : "Error:"}
                   error={errorMap["gov-login-email"]}
@@ -528,12 +528,12 @@ export default function GovUkAuthAndSettingsDemo({
             <GovInsetText className="text-sm">
               <div className="inline-flex items-center gap-1.5 font-bold text-[var(--gov-ink)]">
                 <GovIcon icon={CheckCircle2} size="sm" className="text-[var(--gov-green-ink)]" />
-                <span>{isZh ? "深色模式同等清晰" : "Equal clarity in Dark Mode"}</span>
+                <span>{isZh ? "保护您的统一登录账户" : "Protecting your One Login account"}</span>
               </div>
               <p className="mt-1.5 text-[var(--gov-ink-secondary)]">
                 {isZh
-                  ? "切换深色主题后，画布进入 #0b0c0c 墨黑、面板为 #16181a，所有聚焦元素依然保持醒目 #ffdd00 焦点黄与高对比文字。"
-                  : "In Dark Mode, canvas shifts to #0b0c0c with #16181a panels while preserving unmistakable #ffdd00 Focus Yellow highlights."}
+                  ? "请勿向任何人透露 6 位一次性安全验证码。公共服务工作人员绝不会通过电话或短信向您索要登录验证码。"
+                  : "Never share your 6-digit security code with anyone. Public service staff will never ask for your code by phone or email."}
               </p>
             </GovInsetText>
           </aside>

@@ -2,28 +2,30 @@
   color-scheme: light;
 
   /* ==========================================================================
-   * 1. GOV.UK Design System Core Civic Palette (Light Mode)
-   *    Grounded in live design-system.service.gov.uk & GOV.UK Frontend v5
+   * 1. GOV.UK Design System Core Civic Palette — Light Mode (Official)
+   *    Aligned strictly to govuk-frontend v6 (June 2025 Brand Refresh)
    * ========================================================================== */
   --gov-bg: #ffffff;
-  --gov-surface: #f3f2f1;
-  --gov-surface-alt: #f8f8f8;
-  --gov-surface-hover: #e8e7e5;
+  --gov-template-bg: #f4f8fb; /* blue.tint-95: service navigation & transition wash */
+  --gov-surface: #f3f3f3; /* black.tint-95: light grey panels & cards */
+  --gov-surface-alt: #f4f8fb; /* subtle civic wash for inset callouts */
+  --gov-surface-hover: #e6e7e7;
 
-  /* Primary & Secondary Ink (WCAG AAA/AA+ on #ffffff and #f3f2f1) */
+  /* Primary & Secondary Ink (WCAG AAA/AA+ on #ffffff and #f3f3f3) */
   --gov-ink: #0b0c0c;
-  --gov-ink-secondary: #505a5f;
+  --gov-ink-secondary: #484949; /* v6 black.tint-25 */
   --gov-ink-inverse: #ffffff;
 
   /* Structural Borders (Strict 0px geometry) */
-  --gov-border: #b1b4b6;
-  --gov-border-subtle: #d8d9da;
+  --gov-border: #cecece; /* v6 black.tint-80 */
+  --gov-border-subtle: #e2e2e2;
   --gov-border-strong: #0b0c0c;
 
-  /* Global Header Chrome */
-  --gov-header-bg: #0b0c0c;
+  /* Global Header Chrome (v6 Brand Refresh: #1d70b8 Brand Blue + #00ffe0 accent dot) */
+  --gov-header-bg: #1d70b8;
   --gov-header-ink: #ffffff;
-  --gov-header-border: #1d70b8;
+  --gov-header-accent: #00ffe0; /* v6 teal.accent wordmark dot */
+  --gov-header-border: #cecece;
 
   /* ==========================================================================
    * 2. Signature High-Visibility Focus Yellow (#ffdd00 + 4px bottom underline)
@@ -34,33 +36,38 @@
   --gov-focus-input-ring: #0b0c0c;
 
   /* ==========================================================================
-   * 3. Civic Interactive & Status Colors (All >= 4.5:1 WCAG AA Verified)
+   * 3. Civic Interactive & Status Colors (govuk-frontend v6 Official Palette)
    * ========================================================================== */
-  --gov-green: #00703c;
-  --gov-green-hover: #005a30;
-  --gov-green-shadow: #002d18;
-  --gov-green-ink: #00703c;
-  --gov-green-panel: #00703c;
+  --gov-green: #0f7a52; /* v6 brand green */
+  --gov-green-hover: #0b5c3e;
+  --gov-green-shadow: #083d29;
+  --gov-green-ink: #0f7a52;
+  --gov-green-panel: #0f7a52;
 
   --gov-blue: #1d70b8;
   --gov-blue-hover: #003078;
-  --gov-blue-visited: #4c2c92;
+  --gov-blue-visited: #54319f; /* v6 purple visited link */
   --gov-blue-solid: #1d70b8;
-  --gov-blue-soft: #eef5fb;
+  --gov-blue-soft: #f4f8fb;
 
-  --gov-red: #d4351c;
-  --gov-red-hover: #aa2a16;
-  --gov-red-shadow: #55150b;
-  --gov-red-solid: #d4351c;
-  --gov-red-soft: #fdf2f0;
+  --gov-red: #ca3535; /* v6 error red */
+  --gov-red-hover: #982828;
+  --gov-red-shadow: #651b1b;
+  --gov-red-solid: #ca3535;
+  --gov-red-soft: #f4d7d7;
 
-  --gov-btn-secondary-bg: #f3f2f1;
+  --gov-btn-secondary-bg: #f3f3f3;
   --gov-btn-secondary-hover: #dbdad9;
   --gov-btn-secondary-ink: #0b0c0c;
   --gov-btn-secondary-shadow: #929191;
 
+  --gov-btn-inverse-bg: #ffffff;
+  --gov-btn-inverse-hover: #f4f8fb;
+  --gov-btn-inverse-ink: #1d70b8;
+  --gov-btn-inverse-shadow: #144e81;
+
   /* ==========================================================================
-   * 4. GOV.UK Frontend v5 Semantic Tag Palette (Live Measured)
+   * 4. GOV.UK Frontend v6 Semantic Tag Palette
    * ========================================================================== */
   --gov-tag-blue-bg: #d2e2f1;
   --gov-tag-blue-ink: #0f385c;
@@ -74,8 +81,8 @@
   --gov-tag-purple-ink: #2a1950;
   --gov-tag-grey-bg: #eeefef;
   --gov-tag-grey-ink: #282d30;
-  --gov-tag-turquoise-bg: #bfe3e0;
-  --gov-tag-turquoise-ink: #10403c;
+  --gov-tag-turquoise-bg: #d0e6e7;
+  --gov-tag-turquoise-ink: #0b4144;
   --gov-tag-solid-bg: #1d70b8;
   --gov-tag-solid-ink: #ffffff;
 
@@ -102,12 +109,16 @@
   color-scheme: dark;
 
   /* ==========================================================================
-   * Ultra-Crisp High-Contrast GOV.UK Dark Mode (#0b0c0c / #16181a + #ffdd00)
+   * UNOFFICIAL PREVIEW EXTRAPOLATION (modeProvenance.dark = "extrapolated")
+   * GDS has NOT published an official GOV.UK Dark Mode as of govuk-frontend v6.
+   * These tokens extrapolate v6 hues onto high-contrast dark surfaces for
+   * ToneNote dark-preview compatibility while preserving #ffdd00 focus rules.
    * ========================================================================== */
   --gov-bg: #0b0c0c;
+  --gov-template-bg: #111820;
   --gov-surface: #16181a;
-  --gov-surface-alt: #1f2225;
-  --gov-surface-hover: #282c30;
+  --gov-surface-alt: #1a2129;
+  --gov-surface-hover: #24292e;
 
   --gov-ink: #ffffff;
   --gov-ink-secondary: #c2c7cc;
@@ -117,9 +128,10 @@
   --gov-border-subtle: #2f3439;
   --gov-border-strong: #d4d8dc;
 
-  --gov-header-bg: #050606;
+  --gov-header-bg: #144e81;
   --gov-header-ink: #ffffff;
-  --gov-header-border: #1d70b8;
+  --gov-header-accent: #00ffe0;
+  --gov-header-border: #2f3a45;
 
   /* Signature Focus Yellow stays #ffdd00 with crisp white 4px contrast bar on dark */
   --gov-focus: #ffdd00;
@@ -127,11 +139,11 @@
   --gov-focus-underline: #ffffff;
   --gov-focus-input-ring: #0b0c0c;
 
-  --gov-green: #00703c;
-  --gov-green-hover: #008247;
-  --gov-green-shadow: #00381e;
-  --gov-green-ink: #72e0a5;
-  --gov-green-panel: #00703c;
+  --gov-green: #0f7a52;
+  --gov-green-hover: #148f61;
+  --gov-green-shadow: #083d29;
+  --gov-green-ink: #72e0b4;
+  --gov-green-panel: #0f7a52;
 
   --gov-blue: #6cb4ee;
   --gov-blue-hover: #a5d3f8;
@@ -139,31 +151,36 @@
   --gov-blue-solid: #1d70b8;
   --gov-blue-soft: #102438;
 
-  --gov-red: #ff7a66;
-  --gov-red-hover: #ff9a8a;
-  --gov-red-shadow: #55150b;
-  --gov-red-solid: #c42d15;
-  --gov-red-soft: #2e1411;
+  --gov-red: #ff8585;
+  --gov-red-hover: #ffa3a3;
+  --gov-red-shadow: #651b1b;
+  --gov-red-solid: #ca3535;
+  --gov-red-soft: #2e1414;
 
   --gov-btn-secondary-bg: #25292e;
   --gov-btn-secondary-hover: #33383f;
   --gov-btn-secondary-ink: #ffffff;
   --gov-btn-secondary-shadow: #000000;
 
+  --gov-btn-inverse-bg: #f3f3f3;
+  --gov-btn-inverse-hover: #ffffff;
+  --gov-btn-inverse-ink: #0b0c0c;
+  --gov-btn-inverse-shadow: #000000;
+
   --gov-tag-blue-bg: #12304d;
   --gov-tag-blue-ink: #b8dbf8;
-  --gov-tag-green-bg: #0a3622;
-  --gov-tag-green-ink: #9ae6be;
-  --gov-tag-red-bg: #4d1712;
-  --gov-tag-red-ink: #ffb8ae;
+  --gov-tag-green-bg: #083d29;
+  --gov-tag-green-ink: #9ae6c7;
+  --gov-tag-red-bg: #4d1717;
+  --gov-tag-red-ink: #ffb8b8;
   --gov-tag-yellow-bg: #3d3200;
   --gov-tag-yellow-ink: #ffe975;
-  --gov-tag-purple-bg: #2d1b54;
+  --gov-tag-purple-bg: #2a1950;
   --gov-tag-purple-ink: #d8c7f7;
   --gov-tag-grey-bg: #2c3035;
   --gov-tag-grey-ink: #dce0e3;
-  --gov-tag-turquoise-bg: #0e3835;
-  --gov-tag-turquoise-ink: #9ae3dd;
+  --gov-tag-turquoise-bg: #0b4144;
+  --gov-tag-turquoise-ink: #9ae3e6;
   --gov-tag-solid-bg: #1d70b8;
   --gov-tag-solid-ink: #ffffff;
 }
@@ -301,8 +318,39 @@
 }
 
 /* ==========================================================================
- * 9. Restrained Utility Disclosure & Reduced Motion
+ * 9. Loading Boundary States (Spinner & Skeleton) & Reduced Motion
  * ========================================================================== */
+
+@keyframes gov-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gov-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: gov-spin 720ms linear infinite;
+}
+
+@keyframes gov-pulse {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.gov-skeleton {
+  border-radius: 0px;
+  background-color: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  animation: gov-pulse 1400ms ease-in-out infinite;
+}
 
 @keyframes gov-reveal {
   0% {
@@ -323,7 +371,10 @@
   .gov-error-link {
     transition-duration: 0.01ms !important;
   }
-  .gov-reveal {
+  .gov-reveal,
+  .gov-spinner,
+  .gov-skeleton {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

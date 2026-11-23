@@ -44,7 +44,7 @@ const COPY = {
   en: {
     daylight: "Daylight",
     night: "Midnight",
-    scrim: "35% Scrim",
+    scrim: "Backdrop Dimming",
     scrimColon: ": ",
     scrimOn: "ON",
     scrimOff: "OFF",
@@ -65,7 +65,7 @@ const COPY = {
   zh: {
     daylight: "日光场景",
     night: "午夜场景",
-    scrim: "35% 压暗层",
+    scrim: "背景压暗",
     scrimColon: "：",
     scrimOn: "开",
     scrimOff: "关",
@@ -228,7 +228,11 @@ export function AppleMediaAndControlCenterExample({
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? t.pause : t.play}
-              className="apple-pill-motion flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#1d1d1f] shadow-sm"
+              style={{
+                backgroundColor: "var(--apple-play-btn-bg)",
+                color: "var(--apple-play-btn-ink)",
+              }}
+              className="apple-pill-motion apple-focus flex h-12 w-12 items-center justify-center rounded-full shadow-sm"
             >
               <AppleIcon
                 icon={playing ? Pause : Play}

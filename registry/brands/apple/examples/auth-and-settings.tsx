@@ -4,6 +4,7 @@ import {
   AppleIcon,
   ApplePillButton,
   AppleSquircleGlyph,
+  AppleTextField,
   LiquidGlassSegmentedControl,
   LiquidGlassSlider,
   LiquidGlassSurface,
@@ -16,23 +17,24 @@ const COPY = {
     titleSignIn: "Account Sheet",
     tabSettings: "Settings",
     tabSignIn: "Sign-In",
-    livePreviewLabel: "Live Optics Preview",
-    liveModeGlass: "Liquid Glass · Fluid Spring",
-    liveModeSolid: "High-Density Solid Chrome",
+    livePreviewLabel: "Appearance Preview",
+    liveModeGlass: "Liquid Glass · Dynamic",
+    liveModeSolid: "High-Contrast Solid",
     liveModeReduced: "Reduced Motion · Cross-Fade",
-    materials: "Materials & Accessibility",
-    chrome: "Liquid Glass Navigation Chrome",
-    chromeHint: "Hold toggle to inspect transient droplet morphing",
+    materials: "Appearance & Accessibility",
+    chrome: "Liquid Glass Navigation",
+    chromeHint: "Translucent floating bars over workspace content",
     transparency: "Reduce Transparency",
-    transparencyHint: "Increases chrome density over busy wallpapers",
+    transparencyHint: "Increases surface contrast over busy wallpapers",
     motion: "Reduce Motion",
-    motionHint: "Replaces fluid springs with calm cross-fades",
+    motionHint: "Replaces spring movement with calm cross-fades",
     luminosity: "Luminosity & Vibrancy",
     vibrancy: "Adaptive Vibrancy Intensity",
     signInTitle: "Sign in with Cloud ID",
     signInBody:
       "Sync your workspace preferences, appearance mode, and spatial layouts seamlessly.",
     emailPlaceholder: "Email or Phone Number",
+    emailError: "Enter a valid email address or mobile number to continue.",
     continueLabel: "Continue",
     sentPrefix: "Verification request sent to",
   },
@@ -41,22 +43,23 @@ const COPY = {
     titleSignIn: "账户面板",
     tabSettings: "分组设置",
     tabSignIn: "登录面板",
-    livePreviewLabel: "实时光学预览",
-    liveModeGlass: "液态玻璃 · 流体弹簧",
-    liveModeSolid: "高不透明度实心材质",
-    liveModeReduced: "减弱动态 · 淡入淡出",
-    materials: "材质与辅助光学",
-    chrome: "液态玻璃导航层",
-    chromeHint: "长按开关查看瞬变折射水滴形变",
+    livePreviewLabel: "外观实时预览",
+    liveModeGlass: "液态玻璃 · 动态光学",
+    liveModeSolid: "高对比实体材质",
+    liveModeReduced: "减弱动态 · 柔和过渡",
+    materials: "材质与辅助功能",
+    chrome: "液态玻璃导航栏",
+    chromeHint: "在工作区内容上方呈现半透明悬浮导航与工具栏",
     transparency: "降低透明度",
-    transparencyHint: "实时提高上方预览栏材质密度与可读性",
+    transparencyHint: "提升复杂壁纸上方导航与卡片的清晰对比度",
     motion: "减弱动态效果",
-    motionHint: "以克制的交叉淡入替代流体弹簧位移",
+    motionHint: "以克制的柔和过渡替代弹性位移",
     luminosity: "亮度与鲜艳度",
     vibrancy: "自适应鲜艳度强度",
     signInTitle: "使用 Cloud ID 登录",
     signInBody: "无缝同步你的工作区偏好、外观模式与空间布局。",
     emailPlaceholder: "电子邮件或手机号码",
+    emailError: "请输入有效的电子邮箱或手机号码后再继续。",
     continueLabel: "继续",
     sentPrefix: "验证请求已发送至",
   },
@@ -71,6 +74,7 @@ export function AppleAuthAndSettingsExample({ locale = "en" }: { locale?: "zh" |
   const [glassTint, setGlassTint] = React.useState(72);
 
   const [appleEmail, setAppleEmail] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | undefined>(undefined);
   const [signedIn, setSignedIn] = React.useState(false);
 
   const previewStatus = reduceTransparency
@@ -334,26 +338,33 @@ export function AppleAuthAndSettingsExample({ locale = "en" }: { locale?: "zh" |
               </p>
 
               <form
+                noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (appleEmail.trim()) setSignedIn(true);
+                  const val = appleEmail.trim();
+                  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+                  const isValidPhone = /^\+?[\d\s-]{8,}$/.test(val);
+                  if (!isValidEmail && !isValidPhone) {
+                    setSignedIn(false);
+                    setEmailError(t.emailError);
+                    return;
+                  }
+                  setEmailError(undefined);
+                  setSignedIn(true);
                 }}
                 className="mt-6 space-y-3.5 text-left"
               >
-                <input
-                  type="email"
+                <AppleTextField
+                  id="apple-cloud-id"
+                  type="text"
                   value={appleEmail}
                   onChange={(e) => {
                     setAppleEmail(e.target.value);
+                    if (emailError) setEmailError(undefined);
                     if (signedIn) setSignedIn(false);
                   }}
                   placeholder={t.emailPlaceholder}
-                  style={{
-                    backgroundColor: "var(--apple-grouped-card)",
-                    borderColor: "var(--apple-border-strong)",
-                    color: "var(--apple-ink)",
-                  }}
-                  className="h-11 w-full rounded-[14px] border px-4 text-[15px] placeholder:text-[var(--apple-ink-tertiary)] focus:border-[var(--apple-blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--apple-focus-ring)]"
+                  error={emailError}
                 />
 
                 <ApplePillButton type="submit" variant="blue" className="w-full">

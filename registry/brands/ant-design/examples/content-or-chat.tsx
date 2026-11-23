@@ -15,14 +15,11 @@ import {
   AntIcon,
   AntInputField,
   AntPrismMark,
-  AntSeedToolbar,
   AntStatusDot,
   AntSteps,
   AntTag,
   AntThemeScope,
-  type AntDensity,
   type AntLocale,
-  type AntSeedId,
   type AntValidateStatus,
 } from "../primitives";
 
@@ -42,8 +39,6 @@ export default function AntDesignContentDemo({
   locale?: AntLocale;
 }) {
   const isZh = locale === "zh";
-  const [seed, setSeed] = React.useState<AntSeedId>("blue");
-  const [density, setDensity] = React.useState<AntDensity>("default");
 
   // Authentic 4-Step AntD Steps Release Wizard
   const [currentStep, setCurrentStep] = React.useState(0);
@@ -126,7 +121,7 @@ export default function AntDesignContentDemo({
   const stepsMeta = [
     {
       title: isZh ? "基础信息与校验" : "Release Metadata",
-      description: isZh ? "三态表单校验" : "Live validation",
+      description: isZh ? "版本与回调配置" : "Tag & webhook",
     },
     {
       title: isZh ? "灰度流量配额" : "Canary Strategy",
@@ -134,7 +129,7 @@ export default function AntDesignContentDemo({
     },
     {
       title: isZh ? "合规审批确认" : "Compliance Review",
-      description: isZh ? "Alert 风险提示" : "Safety review",
+      description: isZh ? "风险复核清单" : "Safety review",
     },
     {
       title: isZh ? "发布结果回执" : "Deployment Result",
@@ -143,7 +138,7 @@ export default function AntDesignContentDemo({
   ];
 
   return (
-    <AntThemeScope seed={seed} density={density}>
+    <AntThemeScope seed="blue" density="default">
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -151,8 +146,8 @@ export default function AntDesignContentDemo({
             <AntPrismMark className="h-6 w-6 shrink-0" />
             <h1 className="truncate text-lg font-semibold text-[var(--ant-text)] sm:text-xl">
               {isZh
-                ? "发布编排 Steps 向导与通知中心"
-                : "Release Steps Wizard & Notification Center"}
+                ? "发布编排向导与运维通知中心"
+                : "Release Rollout Wizard & Event Center"}
             </h1>
           </div>
           <AntStatusDot
@@ -168,14 +163,6 @@ export default function AntDesignContentDemo({
             }
           />
         </div>
-
-        <AntSeedToolbar
-          seed={seed}
-          onSeedChange={setSeed}
-          density={density}
-          onDensityChange={setDensity}
-          locale={locale}
-        />
 
         {/* Steps Bar Card */}
         <section style={{ padding: "var(--ant-card-pad)" }} className="ant-card">
@@ -205,7 +192,7 @@ export default function AntDesignContentDemo({
                       {isZh ? "步骤 1：配置发布版本与回调端点" : "Step 1: Release Tag & Webhook"}
                     </span>
                   </h2>
-                  <AntTag tone="primary">{isZh ? "实时三态校验" : "Live Validation"}</AntTag>
+                  <AntTag tone="primary">{isZh ? "发布前置校验" : "Pre-flight Check"}</AntTag>
                 </div>
 
                 <AntInputField
@@ -252,7 +239,7 @@ export default function AntDesignContentDemo({
                       pushNotice("error");
                     }}
                   >
-                    {isZh ? "模拟 Error 校验" : "Simulate Error State"}
+                    {isZh ? "测试非 HTTPS 端点" : "Test HTTP Endpoint"}
                   </AntButton>
                   <AntButton
                     variant="primary"
@@ -467,7 +454,7 @@ export default function AntDesignContentDemo({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-[var(--ant-text)]">
                 <AntIcon icon={Bell} size="sm" className="text-[var(--ant-primary-text)]" />
-                <span>{isZh ? "Notification 实时通知栈" : "Notification Dispatch"}</span>
+                <span>{isZh ? "实时发布事件流" : "Deployment Event Stream"}</span>
               </h2>
               <AntTag tone="default">{notices.length}</AntTag>
             </div>
@@ -503,8 +490,8 @@ export default function AntDesignContentDemo({
               {notices.length === 0 ? (
                 <p className="rounded-[6px] border border-dashed border-[var(--ant-border)] p-4 text-center text-xs text-[var(--ant-text-tertiary)]">
                   {isZh
-                    ? "点击上方按钮派发不同级别的 AntD 5 通知横幅。"
-                    : "Click any button above to dispatch a typed AntD 5 notification."}
+                    ? "当前暂无未读事件，可点击上方类别模拟接收发布通知。"
+                    : "No unread events. Select a severity above to simulate a rollout alert."}
                 </p>
               ) : null}
             </div>

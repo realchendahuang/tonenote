@@ -3,6 +3,11 @@
   "slug": "wise",
   "kind": "brand",
   "category": "fintech-commerce",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "Wise",
     "en": "Wise"
@@ -16,13 +21,13 @@
   "signatureTraits": {
     "zh": [
       "不可混淆的荧光青柠绿 (#9fe870) 与深森林绿 (#163300) 极限对比法则：主按钮永远采用 #163300 深森林绿墨色配 #9fe870 荧光绿底（对比度 11.5:1），严禁白字落青柠底",
-      "双极自然金融画布：亮色采用清爽 #ffffff / #f2f5f7 与实测 #0e0f0c 橄榄近黑墨色，暗色切入醇厚森林暗绿 (#0d1807 / #14230c) 配荧光青柠高亮",
+      "精准对齐 wise.com 现网双极画布：亮色采用纯白 #ffffff 与柔和绿灰中性层 rgba(22,51,0,0.08) 配 #0e0f0c 主墨，暗色切换至官方 .np-theme-personal--dark 深橄榄炭灰 (#121511 / #1e211d)，并将 #163300 保留为独立 Forest Accent 区块主题",
       "全胶囊按钮 (9999px) 与大圆角卡片 (16px–32px) 几何体系，搭配粗体大写几何展示标题 (Plus Jakarta Sans / Inter + Noto Sans SC) 与等宽货币数字 (tabular-nums)",
       "核心透明无国界金融交互：实时多币种汇款计算器（中间价费率逐行拆解）、多币种资金罐 (Balance Jars)、实时跨境汇款追踪时间轴与借记卡一键冻结控制"
     ],
     "en": [
-      "Unmistakable Bright Lime (#9fe870) strictly paired with Deep Forest Green (#163300) ink at 11.5:1 contrast — never white-on-lime, plus inverted #9fe870 ink on #163300 dark forest pills",
-      "Dual-polarity borderless canvases: crisp #ffffff / #f2f5f7 Light Mode with live-measured #0e0f0c ink and rich #0d1807 / #14230c Forest Dark Mode",
+      "Unmistakable Bright Lime (#9fe870) strictly paired with Deep Forest Green (#163300) ink at 11.5:1 contrast — never white-on-lime, plus independent #163300 Forest Accent section surfaces",
+      "Grounded in live wise.com polarities: crisp #ffffff Light Mode with rgba(22, 51, 0, 0.08) neutral tint and #0e0f0c ink, plus official .np-theme-personal--dark olive charcoal (#121511 / #1e211d) Dark Mode",
       "Full-pill primary buttons (9999px), generous 16px–32px container radii, bold uppercase geometric display titles (Plus Jakarta Sans / Inter + Noto Sans SC), and strict tabular-nums alignment",
       "Flagship borderless fintech workflows: live multi-currency FX calculator with itemized mid-market fees, Multi-Currency Balance Jars, live Transfer Tracker timeline, and Debit Card freeze controls"
     ]
@@ -31,9 +36,9 @@
     { "label": "Bright Lime", "hex": "#9fe870" },
     { "label": "Deep Forest Green", "hex": "#163300" },
     { "label": "Canvas White", "hex": "#ffffff" },
-    { "label": "Fintech Mist", "hex": "#f2f5f7" },
-    { "label": "Olive Charcoal", "hex": "#0e0f0c" },
-    { "label": "Forest Dark", "hex": "#0d1807" }
+    { "label": "Olive Charcoal Ink", "hex": "#0e0f0c" },
+    { "label": "Dark Screen", "hex": "#121511" },
+    { "label": "Dark Elevated", "hex": "#1e211d" }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
@@ -45,7 +50,7 @@
     "sizeScale": "14px (xs fee/rate tag · 2px) / 16px (sm pill & input · 1.85px) / 18px (md nav & card control · 1.85px) / 22px (lg jar & step badge · 1.75px)",
     "activeTreatment": "Selected icons sit inside Bright Lime (#9fe870) circular discs with Deep Forest (#163300) strokes or invert to Bright Lime strokes on Deep Forest (#163300) tiles",
     "spotIllustration": "Clean-room geometric FastRail twin-chevron mark and minimal SVG currency emblem circles (USD, EUR, GBP, JPY, CNY, SGD) — zero proprietary Wise logos or wordmarks",
-    "rationale": "Cross-border money movement needs immediate clarity across currencies, fees, and security controls. Calibrated 1.85px icons read effortlessly against both crisp white surfaces and Deep Forest dark bands."
+    "rationale": "Cross-border money movement needs immediate clarity across currencies, fees, and security controls. Calibrated 1.85px icons read effortlessly against white screens, #121511 dark surfaces, and #163300 Forest Accent bands."
   },
   "motionSignature": {
     "personality": {
@@ -53,17 +58,17 @@
       "en": "Crisp pill response, decisive measured deceleration, and jitter-free FX transitions"
     },
     "primaryCurve": "cubic-bezier(0.8, 0.05, 0.2, 0.95) (--wis-ease-brand · live wise.com nav) + cubic-bezier(0.2, 0, 0, 1) (--wis-ease-snap)",
-    "springPhysics": "Decisive 150ms pill hover/press scale (1.02 hover, 0.98 active) paired with 300ms smooth inset ring focus and 350ms brand navigation glide — zero rubbery overshoot on money actions",
-    "durationScale": "150ms pill snap · 220ms currency swap flip · 300ms input focus ring · 350ms nav color glide · 420ms tracker step reveal",
+    "springPhysics": "Decisive 150ms pill hover/press scale (1.018 hover, 0.982 active) paired with 240ms currency swap spin, 300ms input focus ring, and 350ms brand navigation glide — zero rubbery overshoot on money actions",
+    "durationScale": "150ms pill snap · 240ms currency swap flip · 300ms input focus ring · 350ms nav color glide · 420ms tracker step reveal",
     "restraintRule": "Keep FX conversion figures, fee breakdowns, and IBAN routing numbers strictly stationary and tabular; reserve motion for full-pill presses, currency swap rotations, card freeze states, and milestone reveals."
   },
   "attribution": {
-    "inspiredBy": "Wise Design System (wise.design) and live inspection of wise.com",
+    "inspiredBy": "Wise Design System (wise.design) and live inspection of wise.com (.np-theme-personal & .np-theme-personal--dark)",
     "referenceUrls": [
       "https://wise.design/",
       "https://wise.com/"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of wise.design and wise.com (180+ measured CSS variables including #9fe870 Bright Lime, #163300 Deep Forest, #0e0f0c content ink, 10px–32px & 9999px radii, and 0.35s cubic-bezier(0.8, 0.05, 0.2, 0.95) transitions). Uses fictional brand entity FastRail, clean-room geometric marks, and open-source web fonts with zero proprietary Wise logos or Wise Sans font binaries.",
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of wise.design and wise.com (.np-theme-personal Light, .np-theme-personal--dark #121511/#1e211d Dark, .np-theme-personal--forest-green #163300/#223d0d Accent surfaces, #9fe870 Bright Lime, live sentiment colors, 10px–32px & 9999px radii, and 0.35s cubic-bezier(0.8, 0.05, 0.2, 0.95) transitions). Uses fictional brand entity FastRail, clean-room geometric marks, and open-source web fonts with zero proprietary Wise logos or Wise Sans font binaries.",
     "fontStrategy": [
       {
         "reference": "Wise Sans (Geometric Display)",
@@ -139,8 +144,8 @@
         "en": "Primitives Lab"
       },
       "summary": {
-        "zh": "青柠配深林 11.5:1 对比校验台、全胶囊按钮组、货币徽标与实测动效赛道。",
-        "en": "11.5:1 Lime-on-Forest contrast lab, full-pill buttons, currency badges, and motion tracks."
+        "zh": "青柠配深林 11.5:1 对比校验台、加载与校验态、全胶囊按钮组、货币徽标与实测动效赛道。",
+        "en": "11.5:1 Lime-on-Forest contrast lab, loading & error states, full-pill buttons, currency emblems, and motion tracks."
       }
     }
   ],
