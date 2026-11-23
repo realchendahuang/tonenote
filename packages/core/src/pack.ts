@@ -1,4 +1,5 @@
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
+import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
 import type { BrandManifestIndexEntry, BrandPack } from "./types.ts";
 import { createCompressedZipArchive, createZipArchive, type ZipArchiveOptions } from "./zip.ts";
 
@@ -248,6 +249,14 @@ function collectBrandZipFiles(
     {
       name: `${prefix}/tokens.css`,
       content: renderTokensCss(brand, { includeCjk: options.includeCjk }),
+    },
+    {
+      name: `${prefix}/tailwind-v4.css`,
+      content: buildTailwindV4ThemeCss(brand, { includeCjk: options.includeCjk }),
+    },
+    {
+      name: `${prefix}/shadcn-theme.css`,
+      content: buildShadcnCssVariables(brand, { includeCjk: options.includeCjk }),
     },
     {
       name: `${prefix}/tokens.json`,

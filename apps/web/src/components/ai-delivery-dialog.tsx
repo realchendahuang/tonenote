@@ -1,14 +1,22 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { buildSingleFilePrompt, type BrandSceneId } from "@tonenote/core";
+import {
+  buildShadcnCssVariables,
+  buildSingleFilePrompt,
+  buildTailwindV4ThemeCss,
+  renderDesignMd,
+  renderTokensCss,
+  type BrandSceneId,
+} from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { Check, Copy, Download, ExternalLink, Terminal, X } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
-import { fetchBrandPackForPrompt, fetchPackText } from "@/lib/pack-client";
+import { fetchBrandManifest, fetchBrandPackForPrompt, fetchPackText } from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
 
-type DeliveryTab = "agent" | "local" | "prompt" | "figma";
+type DeliveryTab = "agent" | "local" | "prompt" | "css" | "figma";
 type ShellPlatform = "unix" | "powershell";
+type CssPresetFormat = "tailwind-v4" | "shadcn" | "tokens-css" | "design-md";
 type TokenJsonFormat = "dtcg" | "figma";
 
 function formatTokenCount(charCount: number): string {
@@ -17,6 +25,19 @@ function formatTokenCount(charCount: number): string {
     return `~${(estTokens / 1000).toFixed(1)}k tokens`;
   }
   return `~${estTokens} tokens`;
+}
+
+function downloadTextFile(filename: string, content: string, mimeType: string) {
+  if (typeof window === "undefined" || !content) return;
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 export function AiDeliveryDialog() {
@@ -32,12 +53,15 @@ export function AiDeliveryDialog() {
 
   const [tab, setTab] = React.useState<DeliveryTab>("agent");
   const [shellPlatform, setShellPlatform] = React.useState<ShellPlatform>("unix");
+  const [cssFormat, setCssFormat] = React.useState<CssPresetFormat>("tailwind-v4");
   const [tokenFormat, setTokenFormat] = React.useState<TokenJsonFormat>("figma");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
   const [selectedScenes, setSelectedScenes] = React.useState<BrandSceneId[]>(["landing"]);
 
   const [promptText, setPromptText] = React.useState<string>("");
   const [promptLoading, setPromptLoading] = React.useState<boolean>(false);
+  const [cssExportText, setCssExportText] = React.useState<string>("");
+  const [cssExportLoading, setCssExportLoading] = React.useState<boolean>(false);
   const [tokenJsonText, setTokenJsonText] = React.useState<string>("");
   const [tokenJsonLoading, setTokenJsonLoading] = React.useState<boolean>(false);
 
@@ -57,6 +81,8 @@ export function AiDeliveryDialog() {
     if (brand) {
       setSelectedScenes([activeInitialScene]);
       setTab("agent");
+      setCssFormat("tailwind-v4");
+      setCopiedKey(null);
     }
   }, [brand, activeInitialScene]);
 
@@ -85,6 +111,47 @@ export function AiDeliveryDialog() {
       active = false;
     };
   }, [brand, tab, selectedScenes, cjkEnabled]);
+
+  // On-demand Tailwind v4 / shadcn/ui / tokens.css / DESIGN.md generation
+  React.useEffect(() => {
+    if (!brand || tab !== "css") return;
+    let active = true;
+    setCssExportLoading(true);
+    const load = async () => {
+      if (cssFormat === "design-md") {
+        const designMd = await fetchPackText(`/packs/${brand.slug}/DESIGN.md`);
+        return renderDesignMd({ designMd }, { includeCjk: cjkEnabled });
+      }
+      const [manifest, tokensCss] = await Promise.all([
+        fetchBrandManifest(brand.slug),
+        fetchPackText(`/packs/${brand.slug}/tokens.css`),
+      ]);
+      if (cssFormat === "tailwind-v4") {
+        return buildTailwindV4ThemeCss({ manifest, tokensCss }, { includeCjk: cjkEnabled });
+      }
+      if (cssFormat === "shadcn") {
+        return buildShadcnCssVariables({ manifest, tokensCss }, { includeCjk: cjkEnabled });
+      }
+      return renderTokensCss({ manifest, tokensCss }, { includeCjk: cjkEnabled });
+    };
+
+    load()
+      .then((text) => {
+        if (active) {
+          setCssExportText(text);
+          setCssExportLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCssExportText("");
+          setCssExportLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [brand, tab, cssFormat, cjkEnabled]);
 
   // On-demand W3C DTCG / Figma Variables JSON fetch
   React.useEffect(() => {
@@ -182,8 +249,44 @@ export function AiDeliveryDialog() {
     { id: "agent", label: copy.delivery.tabAgent },
     { id: "local", label: copy.delivery.tabLocal },
     { id: "prompt", label: copy.delivery.tabPrompt },
+    { id: "css", label: copy.delivery.tabCss },
     { id: "figma", label: copy.delivery.tabFigma },
   ];
+
+  const cssFormatMeta: Record<
+    CssPresetFormat,
+    { label: string; hint: string; filename: string; mime: string; downloadLabel: string }
+  > = {
+    "tailwind-v4": {
+      label: copy.delivery.formatTailwindV4,
+      hint: copy.delivery.cssHintTailwind,
+      filename: `${slug}.tailwind-v4.css`,
+      mime: "text/css;charset=utf-8",
+      downloadLabel: copy.actions.downloadCss,
+    },
+    shadcn: {
+      label: copy.delivery.formatShadcn,
+      hint: copy.delivery.cssHintShadcn,
+      filename: `${slug}.shadcn-theme.css`,
+      mime: "text/css;charset=utf-8",
+      downloadLabel: copy.actions.downloadCss,
+    },
+    "tokens-css": {
+      label: copy.delivery.formatTokensCss,
+      hint: copy.delivery.cssHintTokens,
+      filename: `${slug}.tokens.css`,
+      mime: "text/css;charset=utf-8",
+      downloadLabel: copy.actions.downloadCss,
+    },
+    "design-md": {
+      label: copy.delivery.formatDesignMd,
+      hint: copy.delivery.cssHintDesign,
+      filename: `${slug}.DESIGN.md`,
+      mime: "text/markdown;charset=utf-8",
+      downloadLabel: copy.actions.downloadMd,
+    },
+  };
+  const activeCssMeta = cssFormatMeta[cssFormat];
 
   return (
     <Dialog.Root open={Boolean(brand)} onOpenChange={(open) => !open && closeDelivery()}>
@@ -223,7 +326,10 @@ export function AiDeliveryDialog() {
                   type="button"
                   aria-selected={active}
                   aria-controls={`tn-delivery-panel-${item.id}`}
-                  onClick={() => setTab(item.id)}
+                  onClick={() => {
+                    setTab(item.id);
+                    setCopiedKey(null);
+                  }}
                   className={`-mb-px pb-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none ${
                     active
                       ? "border-b border-[var(--gallery-ink)] font-medium text-[var(--gallery-ink)]"
@@ -363,12 +469,17 @@ export function AiDeliveryDialog() {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between rounded-[12px] border border-[var(--gallery-border)] px-4 py-3 text-xs">
-                  <span className="font-mono text-[var(--gallery-muted)]">tonenote-{slug}.zip</span>
+                <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--gallery-border)] px-4 py-3 text-xs">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-mono text-[var(--gallery-ink)]">tonenote-{slug}.zip</div>
+                    <div className="truncate text-[11px] text-[var(--gallery-muted)]">
+                      {copy.delivery.zipContentsHint}
+                    </div>
+                  </div>
                   <a
                     href={zipUrl}
                     download={`tonenote-${slug}.zip`}
-                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>{copy.actions.downloadZip}</span>
@@ -459,6 +570,78 @@ export function AiDeliveryDialog() {
 
                 <pre className="max-h-[32vh] overflow-auto rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4 font-mono text-[11px] leading-relaxed text-[var(--gallery-secondary)]">
                   {promptLoading ? copy.delivery.loadingPayload : promptText}
+                </pre>
+              </div>
+            ) : tab === "css" ? (
+              <div className="space-y-3.5">
+                <p className="text-xs leading-relaxed text-[var(--gallery-muted)]">
+                  {activeCssMeta.hint}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(["tailwind-v4", "shadcn", "tokens-css", "design-md"] as const).map(
+                      (formatId) => {
+                        const active = cssFormat === formatId;
+                        return (
+                          <button
+                            key={formatId}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              setCssFormat(formatId);
+                              setCopiedKey(null);
+                            }}
+                            className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
+                              active
+                                ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
+                                : "border-[var(--gallery-border)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                            }`}
+                          >
+                            {cssFormatMeta[formatId].label}
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={cssExportLoading || !cssExportText}
+                      onClick={() => handleCopy(`css-${cssFormat}`, cssExportText)}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)] disabled:opacity-50"
+                    >
+                      {copiedKey === `css-${cssFormat}` ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {copiedKey === `css-${cssFormat}` ? copy.actions.copied : copy.actions.copy}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cssExportLoading || !cssExportText}
+                      onClick={() =>
+                        downloadTextFile(activeCssMeta.filename, cssExportText, activeCssMeta.mime)
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--gallery-ink)] px-3 py-1.5 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85 disabled:opacity-50"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>{activeCssMeta.downloadLabel}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <pre className="max-h-[32vh] overflow-auto rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-4 font-mono text-[11px] leading-relaxed text-[var(--gallery-secondary)]">
+                  {cssExportLoading
+                    ? copy.delivery.loadingPayload
+                    : cssExportText.slice(0, 16000) +
+                      (cssExportText.length > 16000
+                        ? `\n… (copy or download ${activeCssMeta.filename} for complete file)`
+                        : "")}
                 </pre>
               </div>
             ) : (

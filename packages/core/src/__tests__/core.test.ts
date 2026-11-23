@@ -10,7 +10,9 @@ import {
   buildBrandZipBytesCompressed,
   buildDtcgTokens,
   buildFigmaVariables,
+  buildShadcnCssVariables,
   buildSingleFilePrompt,
+  buildTailwindV4ThemeCss,
   createZipArchive,
   renderDesignMd,
   renderSkillMd,
@@ -378,9 +380,213 @@ describe("@tonenote/core V3 brand pack engine", () => {
 
     const storeText = new TextDecoder().decode(appleStore);
     expect(storeText).toContain("apple/brand.json");
+    expect(storeText).toContain("apple/tokens.css");
+    expect(storeText).toContain("apple/tailwind-v4.css");
+    expect(storeText).toContain("apple/shadcn-theme.css");
     expect(storeText).toContain("apple/tokens.json");
     expect(storeText).toContain("apple/figma-variables.json");
     expect(storeText).toContain("apple/SKILL.md");
     expect(storeText).toContain("apple/examples/landing.tsx");
+    expect(storeText).toContain("@theme {");
+    expect(storeText).toContain("--color-brand-bg:");
+    expect(storeText).toContain("--card-foreground:");
+  });
+
+  it("generates deterministic Tailwind CSS v4 @theme and shadcn/ui CSS presets across all 100 packs", () => {
+    const requiredTailwindVars = [
+      "--color-brand-bg:",
+      "--color-brand-surface:",
+      "--color-brand-ink:",
+      "--color-brand-ink-muted:",
+      "--color-brand-primary:",
+      "--color-brand-primary-fg:",
+      "--color-brand-secondary:",
+      "--color-brand-accent:",
+      "--color-brand-border:",
+      "--color-brand-ring:",
+      "--font-display:",
+      "--font-sans:",
+      "--font-mono:",
+      "--radius-card:",
+      "--radius-control:",
+      "--radius-pill:",
+    ];
+
+    const requiredShadcnVars = [
+      "--background:",
+      "--foreground:",
+      "--card:",
+      "--card-foreground:",
+      "--popover:",
+      "--popover-foreground:",
+      "--primary:",
+      "--primary-foreground:",
+      "--secondary:",
+      "--secondary-foreground:",
+      "--muted:",
+      "--muted-foreground:",
+      "--accent:",
+      "--accent-foreground:",
+      "--destructive:",
+      "--destructive-foreground:",
+      "--border:",
+      "--input:",
+      "--ring:",
+      "--radius:",
+      "--chart-1:",
+      "--sidebar:",
+      "--font-sans:",
+      "--font-mono:",
+    ];
+
+    for (const brand of tonenoteBundle.brands) {
+      const tw = buildTailwindV4ThemeCss(brand);
+      const sh = buildShadcnCssVariables(brand);
+
+      // Deterministic output
+      expect(tw).toBe(buildTailwindV4ThemeCss(brand));
+      expect(sh).toBe(buildShadcnCssVariables(brand));
+
+      // No unresolved var() or broken values in emitted token blocks
+      expect(tw).not.toContain("undefined");
+      expect(tw).not.toMatch(/var\(--/);
+      expect(tw).not.toMatch(/gradient\(/i);
+      expect(tw).toContain("@custom-variant dark");
+      expect(tw).toContain("@theme {");
+      expect(tw).toContain(".dark {");
+      for (const token of requiredTailwindVars) {
+        expect(tw).toContain(token);
+      }
+
+      const shBeforeInline = sh.split("@theme inline")[0];
+      expect(sh).not.toContain("undefined");
+      expect(shBeforeInline).not.toMatch(/var\(--/);
+      expect(sh).not.toMatch(/gradient\(/i);
+      expect(sh).toContain(":root {");
+      expect(sh).toContain(".dark {");
+      expect(sh).toContain("@theme inline {");
+      for (const token of requiredShadcnVars) {
+        expect(sh).toContain(token);
+      }
+
+      // Light & dark backgrounds/foregrounds must be distinct
+      const rootBlock = sh.match(/:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
+      const darkBlock = sh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
+      const rootBg = rootBlock.match(/  --background:\s*([^;]+);/)?.[1]?.trim();
+      const darkBg = darkBlock.match(/  --background:\s*([^;]+);/)?.[1]?.trim();
+      const rootFg = rootBlock.match(/  --foreground:\s*([^;]+);/)?.[1]?.trim();
+      const darkFg = darkBlock.match(/  --foreground:\s*([^;]+);/)?.[1]?.trim();
+      expect(rootBg).toBeTruthy();
+      expect(darkBg).toBeTruthy();
+      expect(rootBg).not.toBe(darkBg);
+      expect(rootFg).not.toBe(darkFg);
+      expect(rootBg).not.toBe(rootFg);
+      expect(darkBg).not.toBe(darkFg);
+    }
+
+    // 1. Light-default editorial serif pack (claude)
+    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const claudeTw = buildTailwindV4ThemeCss(claude);
+    const claudeSh = buildShadcnCssVariables(claude);
+    expect(claudeTw).toContain("@import url(");
+    expect(claudeTw).toContain("--color-brand-bg: #faf9f5;");
+    expect(claudeTw).toContain("--color-brand-primary: #d97757;");
+    expect(claudeTw).toContain("--color-brand-primary-fg: #ffffff;");
+    expect(claudeTw).toContain("--color-swatch-terracotta-clay: #d97757;");
+    expect(claudeTw).toContain('--font-serif: "Newsreader"');
+    expect(claudeTw).toContain("--radius-card: 12px;");
+    expect(claudeSh).toContain("--background: #faf9f5;");
+    expect(claudeSh).toContain("--foreground: #141413;");
+    expect(claudeSh).toContain("--primary: #d97757;");
+    expect(claudeSh).toContain("--radius: 8px;");
+
+    // 2. Dark-default precision pack with translucent dark secondary surface (linear)
+    const linear = tonenoteBundle.brands.find((b) => b.manifest.slug === "linear")!;
+    const linearTw = buildTailwindV4ThemeCss(linear);
+    const linearSh = buildShadcnCssVariables(linear);
+    expect(linearTw).toContain("dark-first");
+    expect(linearTw).toContain("--color-brand-primary: #5e6ad2;");
+    const linearDarkBlock = linearSh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(linearDarkBlock).toContain("--background: #08090a;");
+    expect(linearDarkBlock).toContain("--foreground: #f7f8f8;");
+    // Translucent dark secondary must resolve readable light foreground (not dark ink)
+    expect(linearDarkBlock).toContain("--secondary-foreground: #f7f8f8;");
+    expect(linearDarkBlock).toContain("--accent-foreground: #f7f8f8;");
+
+    // 3. Material 3 on-surface & primary tonal tokens
+    const m3 = tonenoteBundle.brands.find((b) => b.manifest.slug === "material-3")!;
+    const m3Sh = buildShadcnCssVariables(m3);
+    expect(m3Sh).toContain("--background: #fef7ff;");
+    expect(m3Sh).toContain("--foreground: #1d1b20;");
+    expect(m3Sh).toContain("--primary: #6750a4;");
+    const m3DarkBlock = m3Sh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(m3DarkBlock).toContain("--background: #141218;");
+    expect(m3DarkBlock).toContain("--foreground: #e6e0e9;");
+    expect(m3DarkBlock).toContain("--primary: #d0bcff;");
+    expect(m3DarkBlock).toContain("--primary-foreground: #381e72;");
+
+    // 4. Sharp 0px geometry & custom fonts (ibm-carbon)
+    const carbon = tonenoteBundle.brands.find((b) => b.manifest.slug === "ibm-carbon")!;
+    const carbonTw = buildTailwindV4ThemeCss(carbon);
+    const carbonSh = buildShadcnCssVariables(carbon);
+    expect(carbonTw).toContain("--radius-card: 0px;");
+    expect(carbonTw).toContain("--radius-control: 0px;");
+    expect(carbonTw).toContain('--font-sans: "IBM Plex Sans"');
+    expect(carbonTw).toContain('--font-mono: "IBM Plex Mono"');
+    expect(carbonSh).toContain("--radius: 0px;");
+    expect(carbonSh).toContain("--primary: #0f62fe;");
+
+    // 5. Generous custom radii (claymorphism) & yellow-canvas light collision guard (cyberpunk-2077)
+    const clay = tonenoteBundle.brands.find((b) => b.manifest.slug === "claymorphism")!;
+    expect(buildShadcnCssVariables(clay)).toContain("--radius: 22px;");
+
+    const cyber = tonenoteBundle.brands.find((b) => b.manifest.slug === "cyberpunk-2077")!;
+    const cyberSh = buildShadcnCssVariables(cyber);
+    const cyberRoot = cyberSh.match(/:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    const cyberDark = cyberSh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(cyberRoot).toContain("--background: #fcee0a;");
+    expect(cyberRoot).not.toContain("--primary: #fcee0a;");
+    expect(cyberDark).toContain("--background: #09090e;");
+    expect(cyberDark).toContain("--primary: #fcee0a;");
+    expect(cyberDark).toContain("--primary-foreground: #09090e;");
+
+    // 6. Options: includeFontImports: false and includeCjk: true
+    const noImports = buildTailwindV4ThemeCss(claude, { includeFontImports: false });
+    expect(noImports).not.toContain("@import url(");
+
+    const syntheticLatinPack: Pick<BrandPack, "manifest" | "tokensCss"> = {
+      manifest: {
+        ...claude.manifest,
+        slug: "latin-only",
+        name: { en: "Latin Only", zh: "纯拉丁" },
+        fontImportUrls: [],
+      },
+      tokensCss: `
+        :root {
+          --lat-bg: #ffffff;
+          --lat-ink: #111111;
+          --lat-primary: #2563eb;
+          --lat-font-sans: "Plus Jakarta Sans", sans-serif;
+          --lat-font-display: "Instrument Serif", serif;
+          --lat-font-mono: "JetBrains Mono", monospace;
+          --lat-radius-md: 10px;
+        }
+        .dark {
+          --lat-bg: #0b0d12;
+          --lat-ink: #f3f4f6;
+          --lat-primary: #60a5fa;
+        }
+      `,
+    };
+    const cjkTailwind = buildTailwindV4ThemeCss(syntheticLatinPack, { includeCjk: true });
+    expect(cjkTailwind).toContain(
+      '--font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;'
+    );
+    expect(cjkTailwind).toContain(
+      '--font-display: "Instrument Serif", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;'
+    );
+    const cjkShadcn = buildShadcnCssVariables(syntheticLatinPack, { includeCjk: true });
+    expect(cjkShadcn).toContain("PingFang SC");
+    expect(cjkShadcn).toContain("--radius: 10px;");
   });
 });
