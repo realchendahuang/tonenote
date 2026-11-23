@@ -422,6 +422,89 @@ export function NothingSkeleton({
   return <div aria-hidden="true" className={`nth-skeleton ${radiusClass} ${className}`} />;
 }
 
+export interface NothingInputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
+}
+
+export function NothingInput({
+  id,
+  label,
+  hint,
+  error,
+  className = "",
+  style,
+  ...props
+}: NothingInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+
+  return (
+    <div className="min-w-0 space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          style={{
+            fontFamily: "var(--nth-font-mono)",
+            color: "var(--nth-ink-muted)",
+          }}
+          className="block text-[10px] font-medium tracking-[0.12em] uppercase"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        style={{
+          backgroundColor: "var(--nth-surface-elevated)",
+          borderColor: error ? "var(--nth-signal)" : "var(--nth-border-strong)",
+          color: "var(--nth-ink)",
+          fontFamily: "var(--nth-font-mono)",
+          ...style,
+        }}
+        className={`nth-snap min-h-[44px] w-full rounded-[8px] border px-3.5 text-sm outline-none placeholder:text-[var(--nth-ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)] disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          style={{
+            fontFamily: "var(--nth-font-mono)",
+            color: "var(--nth-signal)",
+          }}
+          className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] uppercase"
+        >
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: "var(--nth-signal)" }}
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+          />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p
+          id={hintId}
+          style={{
+            fontFamily: "var(--nth-font-mono)",
+            color: "var(--nth-ink-muted)",
+          }}
+          className="text-[11px]"
+        >
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export interface NothingButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "solid" | "outline" | "ghost" | "signal";
@@ -1681,6 +1764,24 @@ export default function NothingOsPrimitivesDemo({
                     <NothingSkeleton className="h-3 w-3/4" rounded="pill" />
                     <NothingSkeleton className="h-3 w-1/2" rounded="pill" />
                   </div>
+                </div>
+
+                {/* Tactile Hardware Input & Signal Red Validation State */}
+                <div className="nth-dot-divider grid gap-3 pt-3 sm:grid-cols-2">
+                  <NothingInput
+                    label={isZh ? "设备配对编号" : "UNIT SERIAL ID"}
+                    defaultValue="NTH-09-8841"
+                    hint={isZh ? "支持字母、数字与连字符" : "Alphanumeric hardware unit code"}
+                  />
+                  <NothingInput
+                    label={isZh ? "硬件口令校验（错误态）" : "HARDWARE CODE (ERROR STATE)"}
+                    defaultValue="000"
+                    error={
+                      isZh
+                        ? "ERR // 需输入完整 4 位硬件口令"
+                        : "ERR // ENTER FULL 4-DIGIT HARDWARE CODE"
+                    }
+                  />
                 </div>
               </div>
 

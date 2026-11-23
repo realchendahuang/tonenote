@@ -26,6 +26,7 @@ import {
   NothingDotMark,
   NothingHardwareToggle,
   NothingIcon,
+  NothingInput,
   NothingSegmentedControl,
   NothingWidgetTile,
 } from "../primitives";
@@ -60,6 +61,10 @@ export default function NothingOsAuthAndSettings({
   );
   const [pairState, setPairState] = React.useState<"idle" | "scanning" | "paired">(
     "idle"
+  );
+  const [unitCode, setUnitCode] = React.useState("NTH-09-8841");
+  const [unitCodeError, setUnitCodeError] = React.useState<string | undefined>(
+    undefined
   );
 
   // Mindful Focus & Glyph Settings state
@@ -151,6 +156,16 @@ export default function NothingOsAuthAndSettings({
       setPairState("idle");
       return;
     }
+    const trimmed = unitCode.trim().toUpperCase();
+    if (!/^NTH-[A-Z0-9]{2}-[A-Z0-9]{4}$/.test(trimmed)) {
+      setUnitCodeError(
+        isZh
+          ? "格式错误 · 需符合 NTH-XX-XXXX（例：NTH-09-8841）"
+          : "INVALID FORMAT · USE NTH-XX-XXXX (E.G. NTH-09-8841)"
+      );
+      return;
+    }
+    setUnitCodeError(undefined);
     setPairState("scanning");
     window.setTimeout(() => {
       setPairState("paired");
@@ -310,30 +325,46 @@ export default function NothingOsAuthAndSettings({
                       })}
                     </div>
 
-                    <div
-                      role={authStatus === "error" ? "alert" : "status"}
-                      aria-live="polite"
-                      style={{
-                        fontFamily: "var(--nth-font-mono)",
-                        color:
-                          authStatus === "error"
-                            ? "var(--nth-signal)"
-                            : "var(--nth-ink-muted)",
-                      }}
-                      className="text-[10px] tracking-[0.1em] uppercase"
-                    >
-                      {authStatus === "unlocked"
-                        ? isZh
-                          ? "✓ 硬件内核已解锁"
-                          : "✓ CORE VAULT UNLOCKED"
-                        : authStatus === "error"
-                          ? isZh
+                    {authStatus === "error" ? (
+                      <div
+                        role="alert"
+                        aria-live="assertive"
+                        style={{
+                          fontFamily: "var(--nth-font-mono)",
+                          color: "var(--nth-signal)",
+                        }}
+                        className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] uppercase"
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: "var(--nth-signal)" }}
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        />
+                        <span>
+                          {isZh
                             ? "密码错误 · 演示口令 1024"
-                            : "MISMATCH · DEMO PIN 1024"
+                            : "MISMATCH · DEMO PIN 1024"}
+                        </span>
+                      </div>
+                    ) : (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        style={{
+                          fontFamily: "var(--nth-font-mono)",
+                          color: "var(--nth-ink-muted)",
+                        }}
+                        className="text-[10px] tracking-[0.1em] uppercase"
+                      >
+                        {authStatus === "unlocked"
+                          ? isZh
+                            ? "✓ 硬件内核已解锁"
+                            : "✓ CORE VAULT UNLOCKED"
                           : isZh
                             ? "输入 4 位密码 (演示: 1024)"
                             : "ENTER 4-DIGIT PIN (DEMO: 1024)"}
-                    </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* 3x4 Tactile 48px Circular Keypad */}
@@ -487,6 +518,19 @@ export default function NothingOsAuthAndSettings({
                               ? "靠近设备即可完成无密码单色密钥同步"
                               : "Hold near device for zero-password passkey sync"}
                       </p>
+                    </div>
+
+                    <div className="w-full max-w-[260px]">
+                      <NothingInput
+                        label={isZh ? "设备硬件编号" : "HARDWARE UNIT CODE"}
+                        value={unitCode}
+                        error={unitCodeError}
+                        placeholder="NTH-09-8841"
+                        onChange={(e) => {
+                          setUnitCode(e.target.value.toUpperCase());
+                          if (unitCodeError) setUnitCodeError(undefined);
+                        }}
+                      />
                     </div>
 
                     <NothingButton

@@ -35,7 +35,8 @@ All custom properties below exist verbatim in `tokens.css`:
 | Primitive | Props / Variants | Mandatory Boundary States |
 | :--- | :--- | :--- |
 | `NothingButton` | `variant="solid" \| "outline" \| "ghost" \| "signal"`, `shape="pill" \| "key"`, `size="sm" \| "md" \| "lg"`, `loading?: boolean` | Mechanical `scale(0.96)` press, `focus-visible` 2px `--nth-signal` ring, `disabled` `opacity-45`, `loading` stepped spinner + `aria-busy` |
-| `NothingSpinner` / `NothingSkeleton` | `size="xs" \| "sm" \| "md"` / layout classes | Discrete stepped LED loading & skeleton placeholders (reduced-motion safe) |
+| `NothingSpinner` / `NothingSkeleton` | `size?: number` / `rounded="pill" \| "key" \| "tile"` | Discrete stepped LED loading & skeleton placeholders (reduced-motion safe) |
+| `NothingInput` | `label`, `hint`, `error`, standard `<input>` props | `aria-invalid`, Signal Red `role="alert"` inline feedback, `focus-visible` 2px `--nth-signal` ring |
 | `DotMatrixDisplay` / `DotMatrixIcon` | `value`, `dotSize`, `signalChars`, `kind` | Clean-room programmatic 5×7 & 7×7 circular LED SVG arrays |
 | `NothingHardwareToggle` / `NothingSegmentedControl` | `role="switch"`, `role="tablist"` | Embedded `#d71921` active LED pip, 48px-friendly targets, `focus-visible` outline |
 | `NothingWidgetTile` / `GlyphRingSimulator` | `radius`, `pattern` | Matte shadow-free hardware frames + interactive Glyph LED arc simulator |
