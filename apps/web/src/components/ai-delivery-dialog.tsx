@@ -123,6 +123,17 @@ export function AiDeliveryDialog() {
   const skillUrl = `${origin}/packs/${slug}/SKILL.md${cjkQuery}`;
   const zipUrl = `${origin}/packs/${slug}/bundle.zip${cjkQuery}`;
   const mcpUrl = `${origin}/mcp`;
+  const mcpConfigJson = JSON.stringify(
+    {
+      mcpServers: {
+        tonenote: {
+          url: mcpUrl,
+        },
+      },
+    },
+    null,
+    2
+  );
   const activeTokenUrl =
     tokenFormat === "dtcg"
       ? `${origin}/packs/${slug}/tokens.json`
@@ -254,27 +265,56 @@ export function AiDeliveryDialog() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--gallery-border)] px-4 py-3 text-xs">
-                  <div className="min-w-0">
-                    <div className="text-[11px] text-[var(--gallery-muted)]">
-                      {copy.delivery.mcpHint}
+                <div className="space-y-3 rounded-[12px] border border-[var(--gallery-border)] p-4 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[11px] text-[var(--gallery-muted)]">
+                        {copy.delivery.mcpHint}
+                      </div>
+                      <code className="block truncate font-mono text-xs text-[var(--gallery-ink)]">
+                        {mcpUrl}
+                      </code>
                     </div>
-                    <code className="block truncate font-mono text-xs text-[var(--gallery-ink)]">
-                      {mcpUrl}
-                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy("mcp", mcpUrl)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)]"
+                    >
+                      {copiedKey === "mcp" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copiedKey === "mcp" ? copy.actions.copied : copy.actions.copy}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy("mcp", mcpUrl)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--gallery-subtle)]"
-                  >
-                    {copiedKey === "mcp" ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    <span>{copiedKey === "mcp" ? copy.actions.copied : copy.actions.copy}</span>
-                  </button>
+
+                  <div className="border-t border-[var(--gallery-border)] pt-3">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-[var(--gallery-muted)]">
+                        {copy.delivery.mcpConfigTitle}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy("mcp-json", mcpConfigJson)}
+                        className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[var(--gallery-ink)] hover:opacity-75"
+                      >
+                        {copiedKey === "mcp-json" ? (
+                          <Check className="h-3 w-3" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                        <span>
+                          {copiedKey === "mcp-json"
+                            ? copy.actions.copied
+                            : copy.delivery.copyMcpConfig}
+                        </span>
+                      </button>
+                    </div>
+                    <pre className="overflow-x-auto rounded-[8px] bg-[var(--gallery-bg)] p-3 font-mono text-[11px] leading-relaxed text-[var(--gallery-secondary)]">
+                      {mcpConfigJson}
+                    </pre>
+                  </div>
                 </div>
               </div>
             ) : tab === "local" ? (

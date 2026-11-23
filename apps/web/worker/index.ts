@@ -849,6 +849,7 @@ app.get("/sitemap.xml", (c) => {
 
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
+    { path: "/compare", priority: "0.88" },
     { path: "/about", priority: "0.85" },
     ...tonenoteManifestIndex.brands.map((b) => ({
       path: `/brands/${b.slug}`,
@@ -945,6 +946,26 @@ function resolvePageMeta(url: URL): {
   }
 
   const normalizedSection = strippedPath.replace(/\/+$/, "") || "/";
+  if (normalizedSection === "/compare") {
+    const zhAlternateUrl = `${seoOrigin}/zh/compare`;
+    const enAlternateUrl = `${seoOrigin}/en/compare`;
+    return {
+      htmlLang,
+      ogLocale,
+      title:
+        locale === "en"
+          ? "Side-by-Side Compare — ToneNote"
+          : "双风格同屏对比 ｜ ToneNote · 氛围手册",
+      description:
+        locale === "en"
+          ? `Compare any two of ToneNote's ${tonenoteManifestIndex.brands.length} open-source design systems and visual aesthetic movements side by side in live interactive scenes.`
+          : `在 ToneNote 的 ${tonenoteManifestIndex.brands.length} 套开源品牌设计与美学流派中任选两套，同屏实时交互对比布局、排版与材质。`,
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl,
+    };
+  }
   if (normalizedSection === "/about") {
     const zhAlternateUrl = `${seoOrigin}/zh/about`;
     const enAlternateUrl = `${seoOrigin}/en/about`;

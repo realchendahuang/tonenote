@@ -1,25 +1,30 @@
-# ToneNote V2 推进路线图与品牌规划池
+# ToneNote V3 演进路线图与百套图鉴里程碑
 
-## 一、 分阶段实施路线图
-
-### Phase 1 · V2 极简重构与首发 3 大标杆品牌上线（当前）
-- [x] 收敛产品定位：100% 聚焦品牌设计系统（Brand Design Systems）、砍掉 4D 拼装台与独立 `/craft`、采用「中性美术馆外壳 + 隔离全屏预览 + 渐进式 AI Context Pack」架构
-- [x] 通过真实浏览器（`ego-browser`）对 **Apple（官网 + macOS 27 + Apple HIG Materials/Color/Typography）**、**Claude（`claude.com` + `claude.ai/login` + `anthropic.com`）** 与 **Notion（`notion.com` + `notion.com/product/docs` Tatami tokens）** 完成官网实测取样
-- [ ] 完成骨架瘦身、`@tonenote/core`（类型、ZIP 打包、CSS 作用域隔离、CJK 注入）与 `scripts/build-registry.ts` / `validate-registry.ts`
-- [ ] 打磨首发 3 个顶级品牌完整上下文包（`claude`、`notion`、`apple`）——含深度 `SKILL.md`、`DESIGN.md`、`tokens.css`、`primitives.tsx` 及各自独立精写的 4 套 `examples/*.tsx`
-- [ ] 上线全新中性美术馆前端、`/brands/$slug/preview/$scene` 全屏模式、Hono `/packs/*` 路由并通过测试 + `ego-browser` 逐页视觉验收
-
-### Phase 2 · 持续上新经典品牌与完善 Agent 工具链
-- 按同一高审美流水线陆续扩充高共识品牌：**Linear**、**Stripe**、**Vercel (Geist)**、**OpenAI**、**DeepSeek**、**Raycast**、**Figma**
-- 提供极简单行 CLI（`npx tonenote pull <brand>`）同步至项目 `.tonenote/`
-- 视社区需求发布轻量只读 MCP Server（`list_brands` / `get_skill` / `get_design_spec` / `get_example`）
+> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已上线 100 套精选设计系统（50 套全球品牌设计系统 + 50 套视觉美学流派，共 500 个同源可交互场景）**。
 
 ---
 
-## 二、 首发 3 大品牌实测要点总览
+## 一、 已完成里程碑
 
-| 编号 | Brand Slug | 品牌研究对象 | 核心风格维度与官网实测基准 |
-| :--- | :--- | :--- | :--- |
-| `TN-BRAND-001` | `claude` | **Claude / Anthropic** | 21 阶暖米灰（`#faf9f5` 纸面 / `#141413` 深炭黑），400 字重 `Newsreader` 人文衬线标题，高反差墨黑主按钮与克制 `#d97757` 陶土点缀，物理弹簧按压（`--btn-spring`） |
-| `TN-BRAND-002` | `notion` | **Notion (Tatami System)** | 极净 `#ffffff` + `#f9f9f8` / `#f6f5f4` 暖石分层（暗色 `#191919` / `#202020`），500 字重紧凑无衬线展示，营销 Pill 按钮与工作台 `6px` 微悬停控件（`rgba(55,53,47,0.05)`），8 色柔和高对比 Callout/Tag 谱系 |
-| `TN-BRAND-003` | `apple` | **Apple (Liquid Glass HIG)** | 严格复现 Apple HIG `Regular` 与 `Clear` Liquid Glass：双弧光学镜面高光边框、实时指针光泽追踪、SVG 凸透镜折射边缘、Scroll Edge 渐隐遮罩、35% 亮底护目压暗层、按压态瞬变液态玻璃滑块/开关，以及“功能浮层用玻璃 × 内容底层绝不用玻璃”的严格层级律令 |
+### Phase 1 · V2 中性美术馆重构与首发标杆
+- [x] 收敛产品定位：100% 聚焦品牌设计系统与视觉美学流派，采用「中性美术馆外壳 + CSS 作用域隔离 + 渐进式 AI Context Pack」架构
+- [x] 完成 `claude`、`notion`、`apple` 官网实测取样与同源交付闭环
+
+### Phase 2 · V3 架构升级与 Remote MCP / DTCG 分发
+- [x] 轻量化核心包 `@tonenote/core`：自动 CSS 作用域隔离与 XSS 加固、DEFLATE ZIP 打包、按需 `?cjk=1` 中英文混排护栏、W3C DTCG 2025.10 (`tokens.json`) 与 Figma Variables (`figma-variables.json`) 原生导出
+- [x] Cloudflare Workers + Hono 边缘分发：`/packs/*`、`/api/brands`、`/llms.txt`、`/llms-full.txt`、`/sitemap.xml` 与无状态 Streamable HTTP Remote MCP (`/mcp`)
+
+### Phase 3 · 百套广度扩容与发现体验升级（当前）
+- [x] **百套级承载底座**：拆离 `registry/brands/<slug>/cover.tsx` 视口懒加载封套、移除 15 MB 测试产物 `bundle.ts`、新增 `shortTag` / `tags` / 4 大跨行业分类与流派六大谱系筛选
+- [x] **广度翻倍（48 → 72 → 100 套）**：
+  - **50 套全球品牌设计系统**：覆盖 AI 与编辑、开发者与可观测性、金融与出行、效率协作、操作系统、企业中台、传媒出版（FT / Guardian / Wikipedia / Mozilla）、公共与轨交（GOV.UK / France DSFR / Japan Digital Agency / Deutsche Bahn / Swiss Post）、航天与汽车工业（Astro UXDS / Porsche / Siemens iX / Tesla）与主机娱乐（PlayStation）
+  - **50 套视觉美学流派**：覆盖复古计算与终端（Classic Mac 1-Bit / WinXP Luna / MS-DOS / Teletext / Bloomberg Quant / Solari Split-Flap / Winamp）、游戏与科幻（LCARS / Cyberpunk / Fantasy RPG / PS1 JRPG / CS1.6 VGUI / Cassette Futurism）、出版与学术（Tufte / LaTeX / Blueprint CAD / Risograph / Punk Zine）、材质光学（Liquid Glass / Frutiger Aero / Paper Origami / 35mm Analog Film）、艺术波普（Bauhaus / Art Nouveau / Art Deco / Manga Halftone / Kawaii Pastel / Moorish Tile）与自然静谧（Solarpunk / Biophilic / Nordic Kinfolk / Neo-Oriental / Catppuccin）
+- [x] **站内发现与对比**：上线 `/compare` 双风格同屏交互对比台、详情页相似风格推荐、以及弹窗内一键复制 Cursor / Claude Code / Antigravity `mcpServers` JSON 配置
+
+---
+
+## 二、 下一阶段规划（Phase 4）
+
+- [ ] 补厚 `hardware-minimal`（Teenage Engineering / Leica / Polestar）与 `gaming-entertainment`（Nintendo Switch / Steam Deck / Xbox / Twitch）两个细分行业槽位
+- [ ] 发布零依赖轻量 CLI（`npx tonenote pull <slug> [--cjk]`）直接落盘至项目 `.tonenote/`
+- [ ] 将首批 48 个历史封面迁移至各自 `registry/brands/<slug>/cover.tsx`，进一步降低首屏 JS 体积

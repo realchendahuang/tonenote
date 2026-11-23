@@ -1,24 +1,40 @@
 import { Link } from "@tanstack/react-router";
-import type { BrandCategory, BrandKind, ColorMode } from "@tonenote/core";
+import type { BrandCategory, BrandKind, CatalogBrandEntry, ColorMode } from "@tonenote/core";
 import { tonenoteCatalog } from "@tonenote/core/catalog";
 import { Moon, Search, Sun, X } from "lucide-react";
 import * as React from "react";
 import { LegacyBrandAlbumCover } from "@/components/legacy-brand-covers";
-import { getBrandCoverComponent, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
+import {
+  getLazyBrandCoverComponent,
+  LazyBrandCoverSlot,
+  SLEEVE_SHELL_CLASS,
+} from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
+import { getMovementCluster, type MovementClusterId } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
 type CatalogFilter = "all" | BrandKind;
 type PolarityFilter = "all" | ColorMode;
 type CategoryFilter = "all" | BrandCategory;
+type ClusterFilter = "all" | MovementClusterId;
 
-function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
-  const CustomCover = getBrandCoverComponent(slug);
-  if (CustomCover) {
+function BrandAlbumCover({ brand, index }: { brand: CatalogBrandEntry; index: number }) {
+  const lazyCover = getLazyBrandCoverComponent(brand.slug);
+  if (lazyCover) {
     const catalogNo = `NO. ${String(index).padStart(2, "0")}`;
-    return <CustomCover catalogNo={catalogNo} shellClass={SLEEVE_SHELL_CLASS} />;
+    const bgHint = brand.swatches[0]?.hex ?? "#fafaf9";
+    const accentHint = brand.swatches[2]?.hex ?? brand.swatches[1]?.hex ?? "#111110";
+    return (
+      <LazyBrandCoverSlot
+        slug={brand.slug}
+        catalogNo={catalogNo}
+        shellClass={SLEEVE_SHELL_CLASS}
+        bgHint={bgHint}
+        accentHint={accentHint}
+      />
+    );
   }
-  return <LegacyBrandAlbumCover slug={slug} index={index} />;
+  return <LegacyBrandAlbumCover slug={brand.slug} index={index} />;
 }
 
 export function HomePage() {
@@ -27,6 +43,7 @@ export function HomePage() {
   const [filter, setFilter] = React.useState<CatalogFilter>("all");
   const [polarity, setPolarity] = React.useState<PolarityFilter>("all");
   const [category, setCategory] = React.useState<CategoryFilter>("all");
+  const [movementCluster, setMovementCluster] = React.useState<ClusterFilter>("all");
   const [searchQuery, setSearchQuery] = React.useState("");
 
   React.useEffect(() => {
@@ -38,11 +55,17 @@ export function HomePage() {
       tonenoteCatalog.brands.map((brand, idx) => {
         const zhShortTag = brand.shortTag?.zh ?? GALLERY_COPY.zh.home.shortTags[brand.slug] ?? "";
         const enShortTag = brand.shortTag?.en ?? GALLERY_COPY.en.home.shortTags[brand.slug] ?? "";
+        const cluster = brand.kind === "movement" ? getMovementCluster(brand.slug) : undefined;
+        const zhCluster = cluster ? (GALLERY_COPY.zh.home.movementClusters[cluster] ?? "") : "";
+        const enCluster = cluster ? (GALLERY_COPY.en.home.movementClusters[cluster] ?? "") : "";
         const searchHaystack = [
           brand.name.zh,
           brand.name.en,
           brand.slug,
           brand.category,
+          cluster ?? "",
+          zhCluster,
+          enCluster,
           ...(brand.tags ?? []),
           zhShortTag,
           enShortTag,
@@ -53,7 +76,7 @@ export function HomePage() {
         ]
           .join(" ")
           .toLowerCase();
-        return { brand, catalogIndex: idx + 1, searchHaystack };
+        return { brand, catalogIndex: idx + 1, cluster, searchHaystack };
       }),
     []
   );
@@ -112,30 +135,61 @@ export function HomePage() {
       }));
   }, [scopedByKind, copy.home.categories]);
 
+  const availableClusters = React.useMemo(() => {
+    if (filter !== "movement") return [];
+    const countMap = new Map<MovementClusterId, number>();
+    for (const { cluster } of scopedByKind) {
+      if (cluster) {
+        countMap.set(cluster, (countMap.get(cluster) ?? 0) + 1);
+      }
+    }
+    return [...countMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, count]) => ({
+        id,
+        label: copy.home.movementClusters[id] ?? id,
+        count,
+      }));
+  }, [filter, scopedByKind, copy.home.movementClusters]);
+
   const activeCategory =
     category === "all" || availableCategories.some((c) => c.id === category) ? category : "all";
 
-  const visibleBrands = React.useMemo(
-    () =>
-      activeCategory === "all"
+  const activeCluster =
+    movementCluster === "all" || availableClusters.some((c) => c.id === movementCluster)
+      ? movementCluster
+      : "all";
+
+  const visibleBrands = React.useMemo(() => {
+    if (filter === "movement") {
+      return activeCluster === "all"
         ? scopedByKind
-        : scopedByKind.filter(({ brand }) => brand.category === activeCategory),
-    [activeCategory, scopedByKind]
-  );
+        : scopedByKind.filter(({ cluster }) => cluster === activeCluster);
+    }
+    return activeCategory === "all"
+      ? scopedByKind
+      : scopedByKind.filter(({ brand }) => brand.category === activeCategory);
+  }, [filter, activeCategory, activeCluster, scopedByKind]);
 
   const hasActiveFilters =
-    filter !== "all" || polarity !== "all" || activeCategory !== "all" || searchTokens.length > 0;
+    filter !== "all" ||
+    polarity !== "all" ||
+    activeCategory !== "all" ||
+    activeCluster !== "all" ||
+    searchTokens.length > 0;
 
   const resetAllFilters = React.useCallback(() => {
     setFilter("all");
     setPolarity("all");
     setCategory("all");
+    setMovementCluster("all");
     setSearchQuery("");
   }, []);
 
   const handleFilterChange = React.useCallback((next: CatalogFilter) => {
     setFilter(next);
     setCategory("all");
+    setMovementCluster("all");
   }, []);
 
   const filterTabs: Array<{ id: CatalogFilter; label: string; count: number }> = [
@@ -273,8 +327,56 @@ export function HomePage() {
           </label>
         </div>
 
-        {/* Sector / Category Strip (shown when multiple sectors exist in active slice) */}
-        {availableCategories.length > 1 && (
+        {/* Movement Family Sub-Cluster Strip (when browsing 50 Aesthetic Movements) */}
+        {filter === "movement" && availableClusters.length > 1 ? (
+          <div
+            role="group"
+            aria-label={copy.home.movementClusterLabel}
+            className="flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto pt-0.5 pb-0.5 [&::-webkit-scrollbar]:hidden"
+          >
+            <button
+              type="button"
+              aria-pressed={activeCluster === "all"}
+              onClick={() => setMovementCluster("all")}
+              className={[
+                "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150",
+                activeCluster === "all"
+                  ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
+                  : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+              ].join(" ")}
+            >
+              <span>{copy.home.movementClusters.all}</span>
+            </button>
+            {availableClusters.map((cluster) => {
+              const active = activeCluster === cluster.id;
+              return (
+                <button
+                  key={cluster.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setMovementCluster(cluster.id)}
+                  className={[
+                    "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150",
+                    active
+                      ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
+                      : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+                  ].join(" ")}
+                >
+                  <span>{cluster.label}</span>
+                  <span
+                    className={[
+                      "font-mono text-[10px] tabular-nums",
+                      active ? "opacity-75" : "text-[var(--gallery-faint)]",
+                    ].join(" ")}
+                  >
+                    {cluster.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : availableCategories.length > 1 ? (
+          /* Sector / Category Strip (when browsing All or Brand Systems) */
           <div
             role="group"
             aria-label={copy.home.categoryLabel}
@@ -321,7 +423,7 @@ export function HomePage() {
               );
             })}
           </div>
-        )}
+        ) : null}
       </section>
 
       {/* Frameless Album Sleeve Cards — 3-column museum wall, whole card clickable */}
@@ -337,7 +439,7 @@ export function HomePage() {
                 style={{ contentVisibility: "auto", containIntrinsicSize: "auto 380px" }}
                 className="group block min-w-0 rounded-[14px] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--gallery-bg)] focus-visible:outline-none"
               >
-                <BrandAlbumCover slug={brand.slug} index={catalogIndex} />
+                <BrandAlbumCover brand={brand} index={catalogIndex} />
 
                 <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
                   <div className="flex min-w-0 items-baseline gap-2.5">

@@ -18,6 +18,9 @@ const HomePage = React.lazy(() =>
 const AboutPage = React.lazy(() =>
   import("./routes/about-page").then((m) => ({ default: m.AboutPage }))
 );
+const ComparePage = React.lazy(() =>
+  import("./routes/compare-page").then((m) => ({ default: m.ComparePage }))
+);
 const BrandDetailPage = React.lazy(() =>
   import("./routes/brand-detail-page").then((m) => ({ default: m.BrandDetailPage }))
 );
@@ -107,8 +110,26 @@ export interface PreviewSearch {
   lang?: string;
 }
 
+export interface CompareSearch {
+  a?: string;
+  b?: string;
+  scene?: string;
+  tone?: string;
+  lang?: string;
+}
+
 function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   return {
+    lang: asSearchParam(search.lang),
+  };
+}
+
+function validateCompareSearch(search: Record<string, unknown>): CompareSearch {
+  return {
+    a: asSearchParam(search.a),
+    b: asSearchParam(search.b),
+    scene: asSearchParam(search.scene),
+    tone: asSearchParam(search.tone),
     lang: asSearchParam(search.lang),
   };
 }
@@ -189,6 +210,31 @@ const aboutRoute = createRoute({
     }
   },
   component: AboutPage,
+});
+
+const compareRoute = createRoute({
+  getParentRoute: () => galleryLayoutRoute,
+  path: "/compare",
+  validateSearch: validateCompareSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/compare",
+        params: { lang: search.lang },
+        search: {
+          a: search.a,
+          b: search.b,
+          scene: search.scene,
+          tone: search.tone,
+        },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { a, b, scene, tone } = compareRoute.useSearch();
+    return <ComparePage initialA={a} initialB={b} initialScene={scene} initialTone={tone} />;
+  },
 });
 
 const brandDetailRoute = createRoute({
@@ -327,6 +373,31 @@ const localeAboutRoute = createRoute({
   component: AboutPage,
 });
 
+const localeCompareRoute = createRoute({
+  getParentRoute: () => localeGalleryLayoutRoute,
+  path: "/compare",
+  validateSearch: validateCompareSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/compare",
+        params: { lang: search.lang },
+        search: {
+          a: search.a,
+          b: search.b,
+          scene: search.scene,
+          tone: search.tone,
+        },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { a, b, scene, tone } = localeCompareRoute.useSearch();
+    return <ComparePage initialA={a} initialB={b} initialScene={scene} initialTone={tone} />;
+  },
+});
+
 const localeBrandDetailRoute = createRoute({
   getParentRoute: () => localeRoute,
   path: "/brands/$slug",
@@ -399,11 +470,11 @@ const localeBrandPreviewRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  galleryLayoutRoute.addChildren([indexRoute, aboutRoute]),
+  galleryLayoutRoute.addChildren([indexRoute, compareRoute, aboutRoute]),
   brandDetailRoute,
   brandPreviewRoute,
   localeRoute.addChildren([
-    localeGalleryLayoutRoute.addChildren([localeIndexRoute, localeAboutRoute]),
+    localeGalleryLayoutRoute.addChildren([localeIndexRoute, localeCompareRoute, localeAboutRoute]),
     localeBrandDetailRoute,
     localeBrandPreviewRoute,
   ]),

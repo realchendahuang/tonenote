@@ -1,6 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { tonenoteBundle } from "../generated/bundle.ts";
 import { tonenoteCatalog } from "../generated/catalog.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
@@ -15,7 +16,48 @@ import {
   renderSkillMd,
   renderTokensCss,
   scopeBrandCss,
+  type BrandManifest,
+  type BrandPack,
 } from "../index.ts";
+
+function loadAllBrandPacksFromDisk(): BrandPack[] {
+  const brandsRoot = resolve(import.meta.dirname, "../../../../registry/brands");
+  const dirs = readdirSync(brandsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
+    .map((entry) => entry.name)
+    .sort((a, b) => {
+      const aId = (
+        JSON.parse(readFileSync(join(brandsRoot, a, "brand.json"), "utf-8")) as BrandManifest
+      ).id;
+      const bId = (
+        JSON.parse(readFileSync(join(brandsRoot, b, "brand.json"), "utf-8")) as BrandManifest
+      ).id;
+      return aId.localeCompare(bId);
+    });
+
+  return dirs.map((dir) => {
+    const base = join(brandsRoot, dir);
+    const manifest = JSON.parse(readFileSync(join(base, "brand.json"), "utf-8")) as BrandManifest;
+    const examples: Record<string, string> = {};
+    for (const scene of manifest.scenes) {
+      if (scene.id === "primitives") continue;
+      const scenePath = join(base, scene.file);
+      if (existsSync(scenePath)) {
+        examples[scene.id] = readFileSync(scenePath, "utf-8");
+      }
+    }
+    return {
+      manifest,
+      skillMd: readFileSync(join(base, "SKILL.md"), "utf-8"),
+      designMd: readFileSync(join(base, "DESIGN.md"), "utf-8"),
+      tokensCss: readFileSync(join(base, "tokens.css"), "utf-8"),
+      primitivesCode: readFileSync(join(base, "primitives.tsx"), "utf-8"),
+      examples,
+    };
+  });
+}
+
+const tonenoteBundle = { brands: loadAllBrandPacksFromDisk() };
 
 const EXPECTED_SLUGS = [
   "claude",

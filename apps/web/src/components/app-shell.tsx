@@ -5,16 +5,17 @@ import { getGalleryCopy } from "@/lib/i18n";
 import { stripLocalePrefix } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-type NavItemId = "systems" | "about";
+type NavItemId = "systems" | "compare" | "about";
 
 interface NavItem {
   id: NavItemId;
   label: string;
-  to: "/$lang" | "/$lang/about";
+  to: "/$lang" | "/$lang/compare" | "/$lang/about";
 }
 
 function resolveActiveNav(pathname: string): NavItemId {
   const stripped = stripLocalePrefix(pathname);
+  if (stripped.startsWith("/compare")) return "compare";
   if (stripped.startsWith("/about")) return "about";
   return "systems";
 }
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navItems: NavItem[] = [
     { id: "systems", label: copy.nav.systems, to: "/$lang" },
+    { id: "compare", label: copy.nav.compare, to: "/$lang/compare" },
     { id: "about", label: copy.nav.about, to: "/$lang/about" },
   ];
 

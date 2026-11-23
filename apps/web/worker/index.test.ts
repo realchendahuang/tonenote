@@ -289,6 +289,8 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(sitemapText).toContain('hreflang="zh-CN"');
     expect(sitemapText).toContain('hreflang="en"');
     expect(sitemapText).toContain('hreflang="x-default"');
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/compare</loc>");
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/compare</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/brands/notion</loc>");

@@ -1,8 +1,10 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import type { BrandManifest, BrandSceneId, ColorMode } from "@tonenote/core";
+import { tonenoteCatalog } from "@tonenote/core/catalog";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Check,
   Copy,
   ExternalLink,
@@ -18,6 +20,7 @@ import { AppShell } from "@/components/app-shell";
 import { BrandPreviewFrame } from "@/components/brand-preview-frame";
 import { getGalleryCopy } from "@/lib/i18n";
 import { fetchBrandManifest, fetchPackText } from "@/lib/pack-client";
+import { getDefaultComparePartner, getRelatedBrands } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
 const VALID_SCENES: BrandSceneId[] = [
@@ -499,7 +502,21 @@ export function BrandDetailPage({
               <p className="mt-2 text-sm text-[var(--gallery-muted)]">{brand.tagline[locale]}</p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/$lang/compare"
+                params={{ lang: locale }}
+                search={{
+                  a: brand.slug,
+                  b: getDefaultComparePartner(brand.slug, tonenoteCatalog.brands),
+                  scene: activeScene,
+                }}
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3.5 text-xs text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+                <span>{copy.actions.compare}</span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => {
@@ -926,6 +943,94 @@ export function BrandDetailPage({
             ) : null}
           </section>
         ) : null}
+
+        {/* Related & Neighboring Aesthetics */}
+        {(() => {
+          const related = getRelatedBrands(brand.slug, tonenoteCatalog.brands, 3);
+          if (related.length === 0) return null;
+          return (
+            <section className="space-y-4 border-t border-[var(--gallery-border)] pt-10">
+              <div className="flex items-baseline justify-between gap-4">
+                <div>
+                  <h2 className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]">
+                    {copy.detail.relatedTitle}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--gallery-muted)]">
+                    {copy.detail.relatedSubtitle}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                {related.map((rel) => {
+                  const relTag = rel.shortTag?.[locale] ?? copy.home.shortTags[rel.slug] ?? "";
+                  return (
+                    <div
+                      key={rel.slug}
+                      className="flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4 transition-colors hover:border-[var(--gallery-border-strong)]"
+                    >
+                      <Link
+                        to="/$lang/brands/$slug"
+                        params={{ lang: locale, slug: rel.slug }}
+                        className="group block space-y-2.5 focus-visible:outline-none"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            {rel.swatches.slice(0, 4).map((sw) => (
+                              <span
+                                key={sw.label}
+                                style={{ backgroundColor: sw.hex }}
+                                className="h-3 w-3 rounded-full border border-black/12"
+                              />
+                            ))}
+                          </div>
+                          <span className="font-mono text-[10px] text-[var(--gallery-faint)] uppercase">
+                            {rel.defaultMode}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-sm font-medium text-[var(--gallery-ink)] group-hover:opacity-75">
+                              {rel.name[locale]}
+                            </span>
+                            {relTag ? (
+                              <span className="text-[11px] text-[var(--gallery-muted)]">
+                                {relTag}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--gallery-muted)]">
+                            {rel.tagline[locale]}
+                          </p>
+                        </div>
+                      </Link>
+
+                      <div className="flex items-center justify-between border-t border-[var(--gallery-border)]/70 pt-2.5 text-[11px]">
+                        <Link
+                          to="/$lang/brands/$slug"
+                          params={{ lang: locale, slug: rel.slug }}
+                          className="font-medium text-[var(--gallery-ink)] hover:opacity-75"
+                        >
+                          {copy.actions.explore} →
+                        </Link>
+                        <Link
+                          to="/$lang/compare"
+                          params={{ lang: locale }}
+                          search={{ a: brand.slug, b: rel.slug, scene: activeScene }}
+                          className="inline-flex items-center gap-1 text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                        >
+                          <ArrowLeftRight className="h-3 w-3" />
+                          <span>{copy.actions.compare}</span>
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })()}
       </div>
     </AppShell>
   );
