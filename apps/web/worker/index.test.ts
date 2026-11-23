@@ -140,9 +140,9 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
     };
-    expect(brandsJson.total).toBe(140);
-    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(74);
-    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(66);
+    expect(brandsJson.total).toBe(150);
+    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(80);
+    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(70);
     expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
     expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
 
@@ -175,6 +175,38 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       "wikipedia-codex",
     ]);
 
+    const hardwareRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/brands?category=hardware-minimal"
+    );
+    expect(hardwareRes.status).toBe(200);
+    const hardwareJson = (await hardwareRes.json()) as {
+      total: number;
+      brands: Array<{ slug: string }>;
+    };
+    expect(hardwareJson.total).toBe(4);
+    expect(hardwareJson.brands.map((b) => b.slug).sort()).toEqual([
+      "leica-kamera",
+      "nothing-os",
+      "polestar-ev",
+      "teenage-engineering",
+    ]);
+
+    const gamingRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/brands?category=gaming-entertainment"
+    );
+    expect(gamingRes.status).toBe(200);
+    const gamingJson = (await gamingRes.json()) as {
+      total: number;
+      brands: Array<{ slug: string }>;
+    };
+    expect(gamingJson.total).toBe(4);
+    expect(gamingJson.brands.map((b) => b.slug).sort()).toEqual([
+      "nintendo-switch",
+      "playstation",
+      "steam-deck",
+      "twitch-live",
+    ]);
+
     // Compact /llms.txt with CORS
     const llmsRes = await app.request("https://tonenote.cherrybook.cc/llms.txt");
     expect(llmsRes.status).toBe(200);
@@ -196,7 +228,13 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/heroui/SKILL.md");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/cloudflare-kumo/SKILL.md");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/kiwicom-orbit/SKILL.md");
-    expect(llmsText.length).toBeLessThan(44_000);
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/teenage-engineering/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/nintendo-switch/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/synthwave-outrun/SKILL.md");
+    expect(llmsText).toContain(
+      "https://tonenote.cherrybook.cc/packs/topographic-cartography/SKILL.md"
+    );
+    expect(llmsText.length).toBeLessThan(48_000);
 
     // Expanded /llms-full.txt with CORS
     const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");

@@ -23,6 +23,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "gruvbox-retro",
     "dracula-vampire",
     "charm-glam-tui",
+    "monokai-classic",
   ],
   "gaming-scifi": [
     "pixel-arcade",
@@ -36,6 +37,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "vaporwave",
     "tokyo-night",
     "arwes-scifi-frame",
+    "synthwave-outrun",
   ],
   "print-editorial": [
     "swiss-international",
@@ -48,6 +50,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "punk-zine",
     "monospace-grid-web",
     "constructivist-agitprop",
+    "topographic-cartography",
   ],
   "tactile-optical": [
     "neumorphism",
@@ -86,6 +89,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "everforest-moss",
     "kanagawa-wave",
     "solarized-precision",
+    "terracotta-mediterranean",
   ],
 };
 
@@ -318,6 +322,36 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     a: "kiwicom-orbit",
     b: "airbnb",
     label: { zh: "Kiwi Orbit 航旅 vs Airbnb 旅居", en: "Kiwi.com Orbit vs Airbnb" },
+  },
+  {
+    a: "teenage-engineering",
+    b: "leica-kamera",
+    label: { zh: "斯德哥尔摩合成器 vs 韦茨拉尔光学", en: "Teenage Engineering vs Leica Kamera" },
+  },
+  {
+    a: "polestar-ev",
+    b: "porsche",
+    label: { zh: "极星北欧电驱 vs 保时捷精密", en: "Polestar EV vs Porsche Precision" },
+  },
+  {
+    a: "nintendo-switch",
+    b: "steam-deck",
+    label: { zh: "Switch 掌机明快 vs Steam Deck 暗黑", en: "Nintendo Switch vs Steam Deck" },
+  },
+  {
+    a: "twitch-live",
+    b: "discord",
+    label: { zh: "Twitch 直播紫潮 vs Discord 社区", en: "Twitch Live vs Discord" },
+  },
+  {
+    a: "synthwave-outrun",
+    b: "vaporwave",
+    label: { zh: "落日合成波 '84 vs 蒸汽波霓虹", en: "SynthWave '84 vs Vaporwave" },
+  },
+  {
+    a: "topographic-cartography",
+    b: "terracotta-mediterranean",
+    label: { zh: "等高线测绘 vs 地中海陶土", en: "Topographic Map vs Terracotta" },
   },
 ];
 
