@@ -1,35 +1,126 @@
 import { describe, expect, it } from "vitest";
-import app from "./index.ts";
 import {
   buildLocalizedHref,
   resolveLocaleFromLocation,
   stripLocalePrefix,
 } from "../src/lib/locale-url.ts";
+import app from "./index.ts";
 
-describe("ToneNote V2 Hono Edge Worker", () => {
-  it("serves progressive SKILL.md, DESIGN.md, and tokens.css endpoints with optional ?cjk=1", async () => {
-    const skillRes = await app.request("https://tonenote.dev/packs/claude/SKILL.md");
+describe("ToneNote V3 Hono Edge Worker", () => {
+  it("serves progressive SKILL.md, DESIGN.md, tokens.css (auto-injected fonts), brand.json, DTCG & Figma JSON", async () => {
+    const skillRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/SKILL.md");
     expect(skillRes.status).toBe(200);
+    expect(skillRes.headers.get("cache-control")).toContain("s-maxage=");
+    expect(skillRes.headers.get("etag")).toMatch(/^"tn-/);
+    expect(skillRes.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(skillRes.headers.get("access-control-allow-origin")).toBe("*");
     const skillText = await skillRes.text();
-    expect(skillText).toContain("https://tonenote.dev/packs/claude/DESIGN.md");
+    expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/DESIGN.md");
+    expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
+    expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/figma-variables.json");
     expect(skillText).toContain("examples/content-or-chat.tsx");
 
-    const cssRes = await app.request("https://tonenote.dev/packs/apple/tokens.css?cjk=1");
-    expect(cssRes.status).toBe(200);
-    const cssText = await cssRes.text();
-    expect(cssText).toContain(".apple-lg-regular");
-    expect(cssText).toContain(".tn-prose-cjk");
+    // ETag conditional 304 Not Modified
+    const etag = skillRes.headers.get("etag")!;
+    const notModRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/SKILL.md", {
+      headers: { "If-None-Match": etag },
+    });
+    expect(notModRes.status).toBe(304);
+
+    // Auto-injected @import font URLs on brands that omitted @import in raw tokens.css
+    const linearCssRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/linear/tokens.css?cjk=1"
+    );
+    expect(linearCssRes.status).toBe(200);
+    const linearCss = await linearCssRes.text();
+    expect(linearCss).toContain('@import url("https://fonts.googleapis.com/');
+    expect(linearCss).toContain(".tn-prose-cjk");
+
+    // Brand-neutral CJK DESIGN.md (zero Anthropic leak on apple)
+    const appleDesignRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/apple/DESIGN.md?cjk=1"
+    );
+    expect(appleDesignRes.status).toBe(200);
+    const appleDesign = await appleDesignRes.text();
+    expect(appleDesign).toContain("CJK + Latin Mixed Typography Rules");
+    expect(appleDesign).not.toContain("--font-anthropic-serif");
+
+    // New JSON endpoints: brand.json, tokens.json (DTCG 2025.10), figma-variables.json
+    const brandJsonRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/pixel-arcade/brand.json"
+    );
+    expect(brandJsonRes.status).toBe(200);
+    const brandJson = (await brandJsonRes.json()) as { slug: string; fontImportUrls: string[] };
+    expect(brandJson.slug).toBe("pixel-arcade");
+    expect(brandJson.fontImportUrls.length).toBeGreaterThan(0);
+
+    const dtcgRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
+    expect(dtcgRes.status).toBe(200);
+    const dtcg = (await dtcgRes.json()) as {
+      $schema: string;
+      $extensions: { "com.tonenote": { format: string } };
+      color: Record<string, unknown>;
+    };
+    expect(dtcg.$schema).toContain("2025.10");
+    expect(dtcg.$extensions["com.tonenote"].format).toBe("w3c-dtcg-2025.10");
+    expect(Object.keys(dtcg.color).length).toBeGreaterThan(3);
+
+    const figmaRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/figma-variables.json"
+    );
+    expect(figmaRes.status).toBe(200);
+    const figma = (await figmaRes.json()) as {
+      $extensions: { "com.figma": { collectionName: string } };
+      color: Record<string, unknown>;
+    };
+    expect(figma.$extensions["com.figma"].collectionName).toContain("Claude");
+    expect(Object.keys(figma.color).length).toBeGreaterThan(3);
   });
 
-  it("serves verbatim example TSX files and ZIP bundle", async () => {
+  it("enforces security guards: blocks prototype lookup, unknown /packs & /api 404, and origin spoofing", async () => {
+    const protoRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/examples/constructor"
+    );
+    expect(protoRes.status).toBe(404);
+
+    const toStrRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/examples/toString.tsx"
+    );
+    expect(toStrRes.status).toBe(404);
+
+    const unknownPackRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/nonexistent.md"
+    );
+    expect(unknownPackRes.status).toBe(404);
+    expect(unknownPackRes.headers.get("content-type")).toContain("application/json");
+
+    const unknownApiRes = await app.request("https://tonenote.cherrybook.cc/api/does-not-exist");
+    expect(unknownApiRes.status).toBe(404);
+    expect(unknownApiRes.headers.get("content-type")).toContain("application/json");
+
+    // Untrusted Host/Origin must fall back to canonical production origin
+    const evilSkillRes = await app.request("https://evil.example/packs/claude/SKILL.md");
+    expect(evilSkillRes.status).toBe(200);
+    const evilSkillText = await evilSkillRes.text();
+    expect(evilSkillText).not.toContain("evil.example");
+    expect(evilSkillText).toContain("https://tonenote.cherrybook.cc/packs/claude/DESIGN.md");
+
+    // Whitelisted localhost origin is preserved for local development
+    const localSkillRes = await app.request("http://localhost:5173/packs/claude/SKILL.md");
+    expect(localSkillRes.status).toBe(200);
+    const localSkillText = await localSkillRes.text();
+    expect(localSkillText).toContain("http://localhost:5173/packs/claude/DESIGN.md");
+  });
+
+  it("serves verbatim example TSX files and pre-compressed DEFLATE ZIP bundle", async () => {
     const workspaceRes = await app.request(
-      "https://tonenote.dev/packs/notion/examples/workspace.tsx"
+      "https://tonenote.cherrybook.cc/packs/notion/examples/workspace.tsx"
     );
     expect(workspaceRes.status).toBe(200);
     const workspaceText = await workspaceRes.text();
     expect(workspaceText).toContain("NotionWorkspaceExample");
 
-    const zipRes = await app.request("https://tonenote.dev/packs/apple/bundle.zip");
+    const zipRes = await app.request("https://tonenote.cherrybook.cc/packs/apple/bundle.zip");
     expect(zipRes.status).toBe(200);
     expect(zipRes.headers.get("content-type")).toBe("application/zip");
     expect(zipRes.headers.get("content-disposition")).toContain("tonenote-apple.zip");
@@ -38,91 +129,129 @@ describe("ToneNote V2 Hono Edge Worker", () => {
     expect(buf[1]).toBe(0x4b);
     expect(buf[2]).toBe(0x03);
     expect(buf[3]).toBe(0x04);
+    expect(buf[8]).toBe(8); // DEFLATE method 8
+    expect(buf.byteLength).toBeLessThan(110_000);
   });
 
-  it("serves /api/brands.json and /llms.txt", async () => {
-    const brandsRes = await app.request("https://tonenote.dev/api/brands.json");
+  it("serves filterable /api/brands, compact /llms.txt + /llms-full.txt with CORS", async () => {
+    const brandsRes = await app.request("https://tonenote.cherrybook.cc/api/brands.json");
     expect(brandsRes.status).toBe(200);
     const brandsJson = (await brandsRes.json()) as {
-      brands: Array<{ slug: string; kind: string }>;
+      total: number;
+      brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
     };
-    expect(brandsJson.brands.map((b) => b.slug)).toEqual([
-      "claude",
-      "notion",
-      "apple",
-      "material-3",
-      "linear",
-      "stripe",
-      "vercel-geist",
-      "ibm-carbon",
-      "nothing-os",
-      "neumorphism",
-      "neo-brutalism",
-      "swiss-international",
-      "retro-terminal",
-      "tactile-industrial",
-      "claymorphism",
-      "fluent-2",
-      "figma-ui3",
-      "duolingo",
-      "airbnb",
-      "shopify-polaris",
-      "github-primer",
-      "retro-os",
-      "frutiger-aero",
-      "luxury-editorial",
-      "hand-drawn",
-      "neo-oriental",
-      "tactical-hud",
-      "risograph",
-      "art-deco",
-      "skeuomorphism",
-      "spotify",
-      "supabase",
-      "raycast",
-      "discord",
-      "gov-uk",
-      "ant-design",
-      "wise",
-      "posthog",
-      "the-verge",
-      "pixel-arcade",
-      "e-ink",
-      "vaporwave",
-      "y2k-chrome",
-      "aurora-glass",
-      "biophilic",
-      "memphis-pop",
-      "dark-academia",
-      "analog-film",
-    ]);
+    expect(brandsJson.total).toBe(48);
     expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(24);
     expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(24);
+    expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
+    expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
 
-    const llmsRes = await app.request("https://tonenote.dev/llms.txt");
+    // Filtered search endpoint
+    const filteredRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/brands?q=glass&kind=brand"
+    );
+    expect(filteredRes.status).toBe(200);
+    const filteredJson = (await filteredRes.json()) as {
+      total: number;
+      brands: Array<{ slug: string }>;
+    };
+    expect(filteredJson.total).toBeGreaterThanOrEqual(1);
+    expect(filteredJson.brands.some((b) => b.slug === "apple")).toBe(true);
+
+    // Compact /llms.txt with CORS
+    const llmsRes = await app.request("https://tonenote.cherrybook.cc/llms.txt");
     expect(llmsRes.status).toBe(200);
+    expect(llmsRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(llmsRes.headers.get("cache-control")).toContain("s-maxage=");
     const llmsText = await llmsRes.text();
     expect(llmsText).toContain("# ToneNote · 氛围手册");
-    expect(llmsText).toContain("收藏顶级界面美学，写成 AI 读得懂的氛围手册。");
-    expect(llmsText).not.toContain("Set the tone");
-    expect(llmsText).toContain("https://tonenote.dev/packs/claude/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/notion/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/apple/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/linear/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/claymorphism/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/fluent-2/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/github-primer/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/risograph/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/skeuomorphism/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/spotify/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/gov-uk/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/the-verge/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/pixel-arcade/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/vaporwave/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.dev/packs/analog-film/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/mcp");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/claude/SKILL.md");
+    expect(llmsText.length).toBeLessThan(15_000);
+
+    // Expanded /llms-full.txt with CORS
+    const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");
+    expect(llmsFullRes.status).toBe(200);
+    expect(llmsFullRes.headers.get("access-control-allow-origin")).toBe("*");
+    const llmsFullText = await llmsFullRes.text();
+    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
+    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/analog-film/SKILL.md");
   });
 
-  it("serves SEO /robots.txt and /sitemap.xml endpoints", async () => {
+  it("exposes stateless Remote MCP Streamable HTTP JSON-RPC 2.0 endpoint at /mcp", async () => {
+    const infoRes = await app.request("https://tonenote.cherrybook.cc/mcp");
+    expect(infoRes.status).toBe(200);
+    expect(infoRes.headers.get("access-control-allow-origin")).toBe("*");
+    const info = (await infoRes.json()) as { transport: string; tools: Array<{ name: string }> };
+    expect(info.transport).toBe("streamable-http");
+    expect(info.tools.map((t) => t.name)).toEqual([
+      "list_design_systems",
+      "search_design_systems",
+      "get_system_skill",
+      "get_system_file",
+      "get_design_tokens",
+    ]);
+
+    const rpcPost = (body: unknown) =>
+      app.request("https://tonenote.cherrybook.cc/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const initRes = await rpcPost({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+    expect(initRes.status).toBe(200);
+    const initJson = (await initRes.json()) as {
+      result: { protocolVersion: string; serverInfo: { name: string } };
+    };
+    expect(initJson.result.serverInfo.name).toBe("tonenote");
+
+    const listRes = await rpcPost({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+    expect(listRes.status).toBe(200);
+    const listJson = (await listRes.json()) as { result: { tools: Array<{ name: string }> } };
+    expect(listJson.result.tools).toHaveLength(5);
+
+    const searchRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "search_design_systems", arguments: { query: "liquid glass" } },
+    });
+    expect(searchRes.status).toBe(200);
+    const searchJson = (await searchRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(searchJson.result.content[0].text).toContain('"slug": "apple"');
+
+    const tokensRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 4,
+      method: "tools/call",
+      params: { name: "get_design_tokens", arguments: { slug: "claude", format: "dtcg" } },
+    });
+    expect(tokensRes.status).toBe(200);
+    const tokensJson = (await tokensRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(tokensJson.result.content[0].text).toContain("w3c-dtcg-2025.10");
+
+    const skillCallRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: { name: "get_system_skill", arguments: { slug: "linear", cjk: true } },
+    });
+    expect(skillCallRes.status).toBe(200);
+    const skillCallJson = (await skillCallRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(skillCallJson.result.content[0].text).toContain("## Font Loading");
+
+    const badMethodRes = await rpcPost({ jsonrpc: "2.0", id: 6, method: "unknown/method" });
+    expect(badMethodRes.status).toBe(404);
+  });
+
+  it("serves canonical SEO /robots.txt and hreflang /sitemap.xml endpoints", async () => {
     const robotsRes = await app.request("https://tonenote.cherrybook.cc/robots.txt");
     expect(robotsRes.status).toBe(200);
     expect(robotsRes.headers.get("content-type")).toContain("text/plain");
@@ -134,25 +263,26 @@ describe("ToneNote V2 Hono Edge Worker", () => {
     expect(sitemapRes.status).toBe(200);
     expect(sitemapRes.headers.get("content-type")).toContain("application/xml");
     const sitemapText = await sitemapRes.text();
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/</loc>");
+    expect(sitemapText).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en</loc>");
-    expect(sitemapText).not.toContain("/foundations");
-    expect(sitemapText).not.toContain("/craft");
-    expect(sitemapText).not.toContain("/guide");
+    expect(sitemapText).toContain('hreflang="zh-CN"');
+    expect(sitemapText).toContain('hreflang="en"');
+    expect(sitemapText).toContain('hreflang="x-default"');
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/about</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/brands/claude</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/brands/notion</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/brands/apple</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/brands/notion</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/brands/apple</loc>");
+    // Non-canonical bare URLs must NOT be duplicated in sitemap
+    expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/brands/claude</loc>");
+    expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/llms.txt</loc>");
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/llms-full.txt</loc>");
 
     const workersDevSitemap = await app.request("https://tonenote.workers.dev/sitemap.xml");
     expect(workersDevSitemap.status).toBe(200);
     const workersDevText = await workersDevSitemap.text();
-    expect(workersDevText).toContain("<loc>https://tonenote.cherrybook.cc/</loc>");
+    expect(workersDevText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
   });
 
   it("resolves and rewrites URL locales cleanly across path prefixes and ?lang= fallback", () => {

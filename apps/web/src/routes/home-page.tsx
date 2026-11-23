@@ -1,10 +1,10 @@
-import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { Moon, Search, Sun, X } from "lucide-react";
 import type { BrandKind, ColorMode } from "@tonenote/core";
-import { tonenoteBundle } from "@tonenote/core/generated";
-import { useGallery } from "@/state/gallery-store";
+import { tonenoteCatalog } from "@tonenote/core/catalog";
+import { Moon, Search, Sun, X } from "lucide-react";
+import * as React from "react";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
+import { useGallery } from "@/state/gallery-store";
 
 type CatalogFilter = "all" | BrandKind;
 type PolarityFilter = "all" | ColorMode;
@@ -57,13 +57,7 @@ function DotMatrixClockSvg() {
           cx={d.cx}
           cy={d.cy}
           r={d.active ? 2.15 : 1.15}
-          fill={
-            d.active
-              ? d.isColon
-                ? "#d71921"
-                : "#ffffff"
-              : "rgba(255,255,255,0.12)"
-          }
+          fill={d.active ? (d.isColon ? "#d71921" : "#ffffff") : "rgba(255,255,255,0.12)"}
         />
       ))}
     </svg>
@@ -80,7 +74,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(155deg, #fdfcf8 0%, #faf9f5 52%, #f4f1e8 100%)",
           color: "#141413",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-black/8`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-black/8 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#87867f]">
@@ -113,7 +107,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#ffffff", color: "#37352f" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-black/8`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-black/8 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#9b9691]">
@@ -127,7 +121,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
         </div>
 
         <div className="my-auto space-y-5">
-          <div className="text-[36px] font-medium leading-[1.0] tracking-[-0.035em] text-[#111110] sm:text-[38px]">
+          <div className="text-[36px] leading-[1.0] font-medium tracking-[-0.035em] text-[#111110] sm:text-[38px]">
             A shared
             <br />
             brain.
@@ -159,7 +153,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background:
             "radial-gradient(circle at 22% 20%, #60a5fa 0%, transparent 48%), radial-gradient(circle at 80% 78%, #fb923c 0%, transparent 52%), linear-gradient(140deg, #0b1324 0%, #1d4ed8 48%, #f59e0b 100%)",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/20`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/20 ring-inset`}
       >
         <div className="relative z-10 flex items-center justify-between text-white/75">
           <span className="font-mono text-[10px] tracking-[0.14em]">{catalogNo}</span>
@@ -207,7 +201,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(155deg, #fefbff 0%, #f3edf7 56%, #e8def8 100%)",
           color: "#1d1b20",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#6750a4]/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#6750a4]/12 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#625b71]">
@@ -224,7 +218,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           <div className="space-y-3">
             <div
               style={{ fontFamily: '"Plus Jakarta Sans", "Inter", sans-serif' }}
-              className="text-[32px] font-semibold leading-[1.02] tracking-[-0.03em] text-[#1d1b20] sm:text-[36px]"
+              className="text-[32px] leading-[1.02] font-semibold tracking-[-0.03em] text-[#1d1b20] sm:text-[36px]"
             >
               Tonal
               <br />
@@ -236,7 +230,10 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           </div>
 
           <div className="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28" aria-hidden="true">
-            <svg viewBox="0 0 120 120" className="h-full w-full drop-shadow-[0_10px_18px_rgba(103,80,164,0.2)]">
+            <svg
+              viewBox="0 0 120 120"
+              className="h-full w-full drop-shadow-[0_10px_18px_rgba(103,80,164,0.2)]"
+            >
               <path
                 d="M60 8 C69 8 72 17 80 15 C88 13 96 19 95 28 C94 36 105 40 108 48 C111 56 104 64 106 72 C108 80 101 89 92 89 C84 89 81 99 73 103 C65 107 56 101 48 103 C40 105 31 98 31 89 C31 81 21 78 17 70 C13 62 19 53 17 45 C15 37 22 28 31 28 C39 28 42 18 50 14 C54 12 57 8 60 8 Z"
                 fill="#6750a4"
@@ -264,7 +261,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(ellipse 85% 55% at 50% -15%, rgba(113,112,255,0.28) 0%, transparent 66%), linear-gradient(180deg, #0d0e11 0%, #08090a 100%)",
           color: "#f7f8f8",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/10`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/10 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#6e727d]">
@@ -282,7 +279,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
-            className="text-[34px] font-medium leading-[1.02] tracking-[-0.035em] sm:text-[38px]"
+            className="text-[34px] leading-[1.02] font-medium tracking-[-0.035em] sm:text-[38px]"
           >
             Built for
             <br />
@@ -325,7 +322,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#f6f9fc", color: "#0a2540" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#0a2540]/8`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#0a2540]/8 ring-inset`}
       >
         {/* Diagonal-Cut Mesh Gradient Light-Field */}
         <div
@@ -346,8 +343,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
         <div className="relative z-10 my-auto py-1">
           <div
             style={{
-              boxShadow:
-                "0 16px 32px -10px rgba(50,50,93,0.24), 0 6px 14px -6px rgba(0,0,0,0.14)",
+              boxShadow: "0 16px 32px -10px rgba(50,50,93,0.24), 0 6px 14px -6px rgba(0,0,0,0.14)",
             }}
             className="rounded-[11px] bg-white p-3.5 ring-1 ring-[#0a2540]/6 sm:p-4"
           >
@@ -355,7 +351,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               <span>Net volume</span>
               <span className="font-mono text-[#00a67d]">+18.4%</span>
             </div>
-            <div className="mt-1 font-mono text-[22px] font-semibold tracking-[-0.03em] tabular-nums text-[#0a2540] sm:text-[24px]">
+            <div className="mt-1 font-mono text-[22px] font-semibold tracking-[-0.03em] text-[#0a2540] tabular-nums sm:text-[24px]">
               $48,290.00
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-2">
@@ -389,7 +385,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#000000", color: "#ededed" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/14`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/14 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#777777]">
@@ -416,7 +412,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               +
             </span>
 
-            <div className="text-[32px] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-[36px]">
+            <div className="text-[32px] leading-[0.98] font-semibold tracking-[-0.045em] text-white sm:text-[36px]">
               Zero
               <br />
               friction.
@@ -449,7 +445,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#f4f4f4", color: "#161616" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#161616]/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#161616]/12 ring-inset`}
       >
         {/* Subtle 2x architectural vertical grid */}
         <div
@@ -472,7 +468,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
         </div>
 
         <div className="relative z-10 my-auto space-y-4">
-          <div className="text-[32px] font-normal leading-[1.04] tracking-[-0.03em] text-[#161616] sm:text-[36px]">
+          <div className="text-[32px] leading-[1.04] font-normal tracking-[-0.03em] text-[#161616] sm:text-[36px]">
             2x Grid
             <br />
             System.
@@ -509,7 +505,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "12px 12px",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/14`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/14 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#888888]">
@@ -530,11 +526,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             </div>
             <div className="flex items-center gap-1 rounded-full border border-white/12 bg-[#111113]/95 px-3 py-2">
               {[0.35, 0.75, 1, 0.55, 0.85].map((op, i) => (
-                <span
-                  key={i}
-                  style={{ opacity: op }}
-                  className="h-2.5 w-1 rounded-full bg-white"
-                />
+                <span key={i} style={{ opacity: op }} className="h-2.5 w-1 rounded-full bg-white" />
               ))}
             </div>
           </div>
@@ -552,7 +544,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#e6ebf2", color: "#2b3445" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/80`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/80 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#5b677a]">
@@ -576,7 +568,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               }}
               className="flex h-16 w-16 flex-col items-center justify-center rounded-full sm:h-20 sm:w-20"
             >
-              <span className="font-mono text-[17px] font-semibold tabular-nums text-[#2b3445]">
+              <span className="font-mono text-[17px] font-semibold text-[#2b3445] tabular-nums">
                 22°
               </span>
               <span className="mt-0.5 h-1 w-4 rounded-full bg-[#3b6ff5]" />
@@ -611,7 +603,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#fffdf5", color: "#111111" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-2 ring-inset ring-[#111111]`}
+        className={`${SLEEVE_SHELL_CLASS} ring-2 ring-[#111111] ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#111111]">
@@ -624,7 +616,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
 
         <div className="my-auto space-y-3 py-1">
           <div className="border-2 border-[#111111] bg-[#ffde00] p-3.5 shadow-[5px_5px_0_#111111]">
-            <div className="text-[30px] font-extrabold leading-[0.94] tracking-[-0.04em] text-[#111111] sm:text-[34px]">
+            <div className="text-[30px] leading-[0.94] font-extrabold tracking-[-0.04em] text-[#111111] sm:text-[34px]">
               HARD
               <br />
               EDGE.
@@ -653,20 +645,18 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#f5f4ef", color: "#0d0d0d" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#0d0d0d]/15`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#0d0d0d]/15 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#52524e]">
             {catalogNo}
           </span>
-          <span className="font-mono text-[10px] tracking-[0.12em] text-[#52524e]">
-            CH · 1957
-          </span>
+          <span className="font-mono text-[10px] tracking-[0.12em] text-[#52524e]">CH · 1957</span>
         </div>
 
         <div className="my-auto grid grid-cols-12 items-center gap-2 border-y border-[#0d0d0d]/25 py-4">
           <div className="col-span-7 space-y-2.5">
-            <div className="text-[34px] font-bold leading-[0.92] tracking-[-0.045em] text-[#0d0d0d] sm:text-[38px]">
+            <div className="text-[34px] leading-[0.92] font-bold tracking-[-0.045em] text-[#0d0d0d] sm:text-[38px]">
               Grid
               <br />
               Order.
@@ -702,7 +692,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "repeating-linear-gradient(0deg, rgba(51,255,102,0.04) 0px, rgba(51,255,102,0.04) 1px, transparent 1px, transparent 3px)",
           color: "#33ff66",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#33ff66]/25`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#33ff66]/25 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#33ff66]/70">{catalogNo}</span>
@@ -751,7 +741,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(155deg, #eeece7 0%, #e4e1da 55%, #dad6ce 100%)",
           color: "#1c1e1c",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-black/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-black/12 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#63615b]">
@@ -777,7 +767,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
 
             <div
               style={{ boxShadow: "inset 0 2px 5px rgba(0,0,0,0.65)" }}
-              className="flex items-center gap-2 rounded-[5px] bg-[#1c201e] px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-[#d7e5c6] ring-1 ring-black/20"
+              className="flex items-center gap-2 rounded-[5px] bg-[#1c201e] px-2.5 py-1.5 font-mono text-[11px] text-[#d7e5c6] tabular-nums ring-1 ring-black/20"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#ff4f00]" />
               <span>44.1 kHz</span>
@@ -833,7 +823,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(145deg, #faf7ff 0%, #f1ecff 55%, #fef3ec 100%)",
           color: "#2a2438",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#8b7cf6]/16`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#8b7cf6]/16 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#7c7394]">
@@ -854,7 +844,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             }}
             className="relative z-10 flex h-28 w-36 flex-col justify-center rounded-[26px] px-5 text-white sm:h-32 sm:w-40"
           >
-            <div className="text-[28px] font-bold leading-[1.0] tracking-[-0.02em] sm:text-[32px]">
+            <div className="text-[28px] leading-[1.0] font-bold tracking-[-0.02em] sm:text-[32px]">
               Soft
               <br />
               3D.
@@ -897,7 +887,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 18% 20%, rgba(15,108,189,0.18) 0%, transparent 52%), radial-gradient(circle at 86% 80%, rgba(103,183,245,0.24) 0%, transparent 50%), linear-gradient(150deg, #f8fafd 0%, #eff3f8 55%, #e6eef7 100%)",
           color: "#242424",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#0f6cbd]/14`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#0f6cbd]/14 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#616161]">
@@ -930,7 +920,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               <span>Ramp</span>
             </div>
 
-            <div className="mt-3 text-[24px] font-semibold leading-[1.06] tracking-[-0.025em] text-[#242424] sm:text-[26px]">
+            <div className="mt-3 text-[24px] leading-[1.06] font-semibold tracking-[-0.025em] text-[#242424] sm:text-[26px]">
               Fluent
               <br />
               depth.
@@ -966,7 +956,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "14px 14px",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/12 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#9b9b9b]">
@@ -989,7 +979,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               <span>Frame 1</span>
               <span className="text-[#9b9b9b]">R 12</span>
             </div>
-            <div className="mt-1.5 text-[24px] font-semibold leading-[1.02] tracking-[-0.03em] text-white sm:text-[26px]">
+            <div className="mt-1.5 text-[24px] leading-[1.02] font-semibold tracking-[-0.03em] text-white sm:text-[26px]">
               Canvas
               <br />
               UI3.
@@ -1033,7 +1023,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(160deg, #ffffff 0%, #f6fbf0 100%)",
           color: "#3c3c3c",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#e5e5e5]`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#e5e5e5] ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#777777]">
@@ -1066,7 +1056,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             }}
             className="rounded-[14px] bg-[#58cc02] px-4 py-3.5 text-center text-white"
           >
-            <div className="text-[20px] font-extrabold leading-none tracking-[0.02em] sm:text-[22px]">
+            <div className="text-[20px] leading-none font-extrabold tracking-[0.02em] sm:text-[22px]">
               CHECK +20 XP
             </div>
           </div>
@@ -1109,7 +1099,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(165deg, #ffffff 0%, #fff8f9 100%)",
           color: "#222222",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#dddddd]`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#dddddd] ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#717171]">
@@ -1133,7 +1123,13 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               aria-hidden="true"
               className="flex h-5 w-5 items-center justify-center rounded-full bg-[#ff385c] text-white"
             >
-              <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <svg
+                viewBox="0 0 16 16"
+                className="h-2.5 w-2.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
                 <circle cx="7" cy="7" r="4.2" />
                 <path d="M10.5 10.5 L14 14" strokeLinecap="round" />
               </svg>
@@ -1144,8 +1140,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           <div className="overflow-hidden rounded-[12px] border border-[#ebebeb] bg-white shadow-[0_6px_18px_-10px_rgba(34,34,34,0.16)]">
             <div
               style={{
-                background:
-                  "linear-gradient(140deg, #fce7dd 0%, #f5c6b0 48%, #d98c72 100%)",
+                background: "linear-gradient(140deg, #fce7dd 0%, #f5c6b0 48%, #d98c72 100%)",
               }}
               className="relative flex h-20 items-end justify-between p-2.5"
             >
@@ -1182,7 +1177,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#f1f1f1", color: "#303030" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-black/10`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-black/10 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#616161]">
@@ -1208,7 +1203,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                 32 orders
               </span>
             </div>
-            <div className="mt-1 font-mono text-[22px] font-semibold tracking-[-0.03em] tabular-nums text-[#303030] sm:text-[24px]">
+            <div className="mt-1 font-mono text-[22px] font-semibold tracking-[-0.03em] text-[#303030] tabular-nums sm:text-[24px]">
               $128,450
             </div>
 
@@ -1216,8 +1211,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               <span
                 style={{
                   background: "linear-gradient(180deg, #3c3c3c 0%, #262626 100%)",
-                  boxShadow:
-                    "inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(0,0,0,0.25)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(0,0,0,0.25)",
                 }}
                 className="flex-1 rounded-[8px] py-1.5 text-center text-[10px] font-semibold text-white"
               >
@@ -1247,7 +1241,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#0d1117", color: "#e6edf3" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#30363d]`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#30363d] ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#8b949e]">
@@ -1269,15 +1263,9 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                 <span className="text-[#f85149]">-4</span>
               </span>
             </div>
-            <div className="bg-[#f85149]/15 px-2.5 py-0.5 text-[#ffa198]">
-              - radius: 0px;
-            </div>
-            <div className="bg-[#2ea043]/18 px-2.5 py-0.5 text-[#7ee787]">
-              + radius: 6px;
-            </div>
-            <div className="bg-[#2ea043]/18 px-2.5 py-0.5 text-[#7ee787]">
-              + ring: #2f81f7;
-            </div>
+            <div className="bg-[#f85149]/15 px-2.5 py-0.5 text-[#ffa198]">- radius: 0px;</div>
+            <div className="bg-[#2ea043]/18 px-2.5 py-0.5 text-[#7ee787]">+ radius: 6px;</div>
+            <div className="bg-[#2ea043]/18 px-2.5 py-0.5 text-[#7ee787]">+ ring: #2f81f7;</div>
           </div>
 
           <div className="flex items-center justify-between gap-2">
@@ -1305,7 +1293,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "4px 4px",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-black/25`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-black/25 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] text-white/90">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -1395,7 +1383,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 20% 18%, rgba(255,255,255,0.45) 0%, transparent 42%), radial-gradient(circle at 84% 76%, rgba(52,211,153,0.52) 0%, transparent 48%), linear-gradient(180deg, #0284c7 0%, #0ea5e9 44%, #bae6fd 82%, #e6f9ff 100%)",
           color: "#082f49",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/55`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/55 ring-inset`}
       >
         <div className="relative z-10 flex items-center justify-between text-white">
           <span className="font-mono text-[10px] tracking-[0.14em] drop-shadow-[0_1px_2px_rgba(0,45,88,0.45)]">
@@ -1480,7 +1468,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#faf8f4", color: "#111111" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#111111]/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#111111]/12 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] text-[#6c6860]">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -1493,11 +1481,11 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             <div className="border-t border-[#111111] pt-3">
               <div
                 style={{ fontFamily: '"Newsreader", Georgia, serif' }}
-                className="text-[34px] font-normal leading-[0.98] tracking-[-0.015em] text-[#111111] sm:text-[38px]"
+                className="text-[34px] leading-[0.98] font-normal tracking-[-0.015em] text-[#111111] sm:text-[38px]"
               >
                 L’Atelier
                 <br />
-                <span className="italic text-[#7a1f2b]">Noir.</span>
+                <span className="text-[#7a1f2b] italic">Noir.</span>
               </div>
 
               <div className="mt-3.5 h-px w-12 bg-[#a88950]" />
@@ -1538,7 +1526,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "14px 14px",
           color: "#1f1e1b",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#1f1e1b]/16`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#1f1e1b]/16 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#6e6a5f]">
@@ -1564,7 +1552,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             }}
             className="relative border-2 border-[#1f1e1b] bg-white/95 px-4 py-4"
           >
-            <div className="text-[26px] font-bold leading-[1.06] tracking-[-0.02em] text-[#1f1e1b] sm:text-[28px]">
+            <div className="text-[26px] leading-[1.06] font-bold tracking-[-0.02em] text-[#1f1e1b] sm:text-[28px]">
               Rough
               <br />
               <span className="inline-block -rotate-1 bg-[#fff07c] px-1.5">ideas!</span>
@@ -1609,7 +1597,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(160deg, #f6f3ec 0%, #f1ece2 58%, #eae4d8 100%)",
           color: "#1e1e1c",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#1e1e1c]/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#1e1e1c]/12 ring-inset`}
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] tracking-[0.14em] text-[#67655e]">
@@ -1632,7 +1620,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             <div className="relative z-10 space-y-3">
               <div
                 style={{ fontFamily: '"Newsreader", Georgia, serif' }}
-                className="text-[30px] font-normal leading-[1.02] tracking-[-0.01em] text-[#1e1e1c] sm:text-[34px]"
+                className="text-[30px] leading-[1.02] font-normal tracking-[-0.01em] text-[#1e1e1c] sm:text-[34px]"
               >
                 Still
                 <br />
@@ -1644,7 +1632,13 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                   aria-hidden="true"
                   className="inline-flex h-6 w-6 items-center justify-center rounded-[2px] bg-[#b5382a] p-1 text-[#f4f1ea] ring-1 ring-[#b5382a]/30 ring-offset-1 ring-offset-[#f4f1ea]"
                 >
-                  <svg viewBox="0 0 16 16" className="h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.4">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="h-full w-full"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  >
                     <rect x="2" y="2" width="12" height="12" />
                     <line x1="8" y1="2" x2="8" y2="14" />
                     <line x1="2" y1="8" x2="14" y2="8" />
@@ -1681,7 +1675,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "18px 18px",
           color: "#e2f8ff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#00f0ff]/30`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#00f0ff]/30 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#00f0ff]/75">{catalogNo}</span>
@@ -1703,10 +1697,39 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             <div className="flex items-center justify-between gap-3">
               {/* Precision SVG radar compass */}
               <svg viewBox="0 0 72 72" className="h-16 w-16 shrink-0" aria-hidden="true">
-                <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(0,240,255,0.35)" strokeWidth="1" />
-                <circle cx="36" cy="36" r="19" fill="none" stroke="rgba(0,240,255,0.22)" strokeWidth="1" strokeDasharray="3 3" />
-                <line x1="36" y1="4" x2="36" y2="68" stroke="rgba(0,240,255,0.25)" strokeWidth="1" />
-                <line x1="4" y1="36" x2="68" y2="36" stroke="rgba(0,240,255,0.25)" strokeWidth="1" />
+                <circle
+                  cx="36"
+                  cy="36"
+                  r="30"
+                  fill="none"
+                  stroke="rgba(0,240,255,0.35)"
+                  strokeWidth="1"
+                />
+                <circle
+                  cx="36"
+                  cy="36"
+                  r="19"
+                  fill="none"
+                  stroke="rgba(0,240,255,0.22)"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <line
+                  x1="36"
+                  y1="4"
+                  x2="36"
+                  y2="68"
+                  stroke="rgba(0,240,255,0.25)"
+                  strokeWidth="1"
+                />
+                <line
+                  x1="4"
+                  y1="36"
+                  x2="68"
+                  y2="36"
+                  stroke="rgba(0,240,255,0.25)"
+                  strokeWidth="1"
+                />
                 <path d="M36 36 L60 18 A30 30 0 0 1 66 36 Z" fill="rgba(0,240,255,0.24)" />
                 <circle cx="51" cy="24" r="2.6" fill="#ff2a55" />
                 <circle cx="24" cy="46" r="2.2" fill="#fcee0a" />
@@ -1752,7 +1775,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "10px 10px",
           color: "#1c1b29",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#1c1b29]/16`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#1c1b29]/16 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] text-[#1c1b29]/80">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -1801,7 +1824,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(170deg, #09221d 0%, #0d1616 58%, #0d0f12 100%)",
           color: "#f4eedd",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#d4af37]/38`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#d4af37]/38 ring-inset`}
       >
         {/* Subtle geometric sunburst radial backdrop */}
         <svg
@@ -1814,15 +1837,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             const x2 = 120 + Math.cos(angle) * 140;
             const y2 = 120 - Math.sin(angle) * 140;
             return (
-              <line
-                key={i}
-                x1="120"
-                y1="120"
-                x2={x2}
-                y2={y2}
-                stroke="#d4af37"
-                strokeWidth="0.8"
-              />
+              <line key={i} x1="120" y1="120" x2={x2} y2={y2} stroke="#d4af37" strokeWidth="0.8" />
             );
           })}
           <circle cx="120" cy="120" r="68" fill="none" stroke="#d4af37" strokeWidth="0.7" />
@@ -1844,7 +1859,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}
-                className="text-[24px] font-semibold leading-[1.12] tracking-[0.18em] uppercase sm:text-[26px]"
+                className="text-[24px] leading-[1.12] font-semibold tracking-[0.18em] uppercase sm:text-[26px]"
               >
                 GRAND
                 <br />
@@ -1874,7 +1889,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(155deg, #eceef1 0%, #d5dae0 50%, #e4e7eb 100%)",
           color: "#2a2e33",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/80`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/80 ring-inset`}
       >
         <div
           style={{ textShadow: "0 1px 0 rgba(255,255,255,0.8)" }}
@@ -1963,7 +1978,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 22% 18%, rgba(29,185,84,0.26) 0%, transparent 56%), linear-gradient(165deg, #161616 0%, #121212 52%, #090909 100%)",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/10`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/10 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#a7a7a7]">{catalogNo}</span>
@@ -2023,7 +2038,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
                   <div className="h-full w-2/3 rounded-full bg-[#1ed760]" />
                 </div>
-                <div className="flex items-center justify-between font-mono text-[8.5px] tabular-nums text-[#8c8c8c]">
+                <div className="flex items-center justify-between font-mono text-[8.5px] text-[#8c8c8c] tabular-nums">
                   <span>02:14</span>
                   <span>03:48</span>
                 </div>
@@ -2050,7 +2065,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "100% 100%, 14px 14px",
           color: "#ededed",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#2e2e2e]`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#2e2e2e] ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#898989]">{catalogNo}</span>
@@ -2107,7 +2122,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 82% 16%, rgba(255,99,99,0.34) 0%, transparent 48%), radial-gradient(circle at 18% 82%, rgba(255,155,84,0.22) 0%, transparent 50%), linear-gradient(160deg, #111115 0%, #09090b 100%)",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/12 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-white/55">{catalogNo}</span>
@@ -2179,7 +2194,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 80% 18%, rgba(88,101,242,0.28) 0%, transparent 52%), linear-gradient(165deg, #2b2d31 0%, #1e1f22 100%)",
           color: "#f2f3f5",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/10`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/10 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#949ba4]">{catalogNo}</span>
@@ -2244,7 +2259,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#ffffff", color: "#0b0c0c" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#0b0c0c]/18`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#0b0c0c]/18 ring-inset`}
       >
         {/* Iconic civic black top stripe */}
         <span
@@ -2262,7 +2277,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
         </div>
 
         <div className="my-auto space-y-3 py-1">
-          <div className="text-[28px] font-bold leading-[1.02] tracking-[-0.03em] text-[#0b0c0c] sm:text-[31px]">
+          <div className="text-[28px] leading-[1.02] font-bold tracking-[-0.03em] text-[#0b0c0c] sm:text-[31px]">
             Public
             <br />
             clarity.
@@ -2302,7 +2317,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(160deg, #ffffff 0%, #f5f7fa 58%, #eef4ff 100%)",
           color: "#1f1f1f",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#1677ff]/15`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#1677ff]/15 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#8c8c8c]">{catalogNo}</span>
@@ -2331,7 +2346,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             <div className="mt-3 flex items-baseline justify-between">
               <div>
                 <div className="text-[9.5px] text-[#8c8c8c]">Cluster SLA</div>
-                <div className="font-mono text-[20px] font-semibold tracking-[-0.03em] tabular-nums text-[#1f1f1f]">
+                <div className="font-mono text-[20px] font-semibold tracking-[-0.03em] text-[#1f1f1f] tabular-nums">
                   99.94%
                 </div>
               </div>
@@ -2366,7 +2381,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(155deg, #aef081 0%, #9fe870 55%, #8ce05a 100%)",
           color: "#163300",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#163300]/16`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#163300]/16 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="font-semibold tracking-[0.14em] text-[#163300]/75">{catalogNo}</span>
@@ -2376,14 +2391,14 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
         </div>
 
         <div className="my-auto space-y-3 py-1">
-          <div className="text-[31px] font-extrabold leading-[0.94] tracking-[-0.04em] uppercase text-[#163300] sm:text-[34px]">
+          <div className="text-[31px] leading-[0.94] font-extrabold tracking-[-0.04em] text-[#163300] uppercase sm:text-[34px]">
             SEND
             <br />
             GLOBAL.
           </div>
 
           <div className="rounded-[12px] bg-white p-3 shadow-[0_10px_22px_-10px_rgba(22,51,0,0.35)]">
-            <div className="flex items-center justify-between font-mono text-[11px] font-bold tabular-nums text-[#163300]">
+            <div className="flex items-center justify-between font-mono text-[11px] font-bold text-[#163300] tabular-nums">
               <span>1,000 EUR</span>
               <span className="text-[#4a6b30]">→</span>
               <span>1,086 USD</span>
@@ -2415,7 +2430,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "16px 16px",
           color: "#1d1f27",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#1d1f27]/15`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#1d1f27]/15 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="font-semibold tracking-[0.14em] text-[#5e616e]">{catalogNo}</span>
@@ -2470,7 +2485,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#121212", color: "#ffffff" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/14`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/14 ring-inset`}
       >
         {/* Acid editorial gradient accent bar */}
         <span
@@ -2487,7 +2502,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
         </div>
 
         <div className="my-auto space-y-3 py-1">
-          <div className="text-[36px] font-black leading-[0.88] tracking-[-0.05em] uppercase text-white sm:text-[40px]">
+          <div className="text-[36px] leading-[0.88] font-black tracking-[-0.05em] text-white uppercase sm:text-[40px]">
             THE
             <br />
             <span className="inline-block border-b-[4px] border-[#3cff9e] pb-0.5">FEED.</span>
@@ -2498,7 +2513,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               <span className="font-bold text-[#3cff9e]">09:42 · DISPATCH</span>
               <span className="text-[#a88bff]">#5200FF</span>
             </div>
-            <div className="mt-1 text-[11px] font-semibold leading-snug text-white/90">
+            <div className="mt-1 text-[11px] leading-snug font-semibold text-white/90">
               High-voltage editorial newsprint.
             </div>
           </div>
@@ -2521,7 +2536,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 4px)",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-2 ring-inset ring-[#00f5d4]/35`}
+        className={`${SLEEVE_SHELL_CLASS} ring-2 ring-[#00f5d4]/35 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] font-bold">
           <span className="tracking-[0.14em] text-[#00f5d4]">{catalogNo}</span>
@@ -2533,7 +2548,12 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           <div className="flex items-center justify-between px-1" aria-hidden="true">
             <div className="flex items-center gap-1.5">
               {[0, 1, 2].map((heart) => (
-                <svg key={heart} viewBox="0 0 11 10" className="h-4 w-4" shapeRendering="crispEdges">
+                <svg
+                  key={heart}
+                  viewBox="0 0 11 10"
+                  className="h-4 w-4"
+                  shapeRendering="crispEdges"
+                >
                   <path
                     d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1V0z"
                     fill={heart < 2 ? "#ff2a6d" : "#44366b"}
@@ -2557,10 +2577,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             </div>
             <div className="mt-2.5 flex items-center justify-center gap-1" aria-hidden="true">
               {Array.from({ length: 8 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-2 w-2.5 ${i < 6 ? "bg-[#00f5d4]" : "bg-[#2f2359]"}`}
-                />
+                <span key={i} className={`h-2 w-2.5 ${i < 6 ? "bg-[#00f5d4]" : "bg-[#2f2359]"}`} />
               ))}
             </div>
           </div>
@@ -2583,7 +2600,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           backgroundSize: "6px 6px",
           color: "#1a1a1a",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#1a1a1a]/20`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#1a1a1a]/20 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] text-[#55534e]">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -2592,12 +2609,12 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
 
         <div className="my-auto py-1">
           <div className="border border-[#1a1a1a] bg-[#f7f6f1] p-3.5">
-            <div className="font-mono text-[8.5px] tracking-[0.16em] uppercase text-[#66645e]">
+            <div className="font-mono text-[8.5px] tracking-[0.16em] text-[#66645e] uppercase">
               CHAPTER IV
             </div>
             <div
               style={{ fontFamily: '"Newsreader", Georgia, serif' }}
-              className="mt-1 text-[28px] font-normal leading-[1.02] tracking-[-0.015em] text-[#1a1a1a] sm:text-[30px]"
+              className="mt-1 text-[28px] leading-[1.02] font-normal tracking-[-0.015em] text-[#1a1a1a] sm:text-[30px]"
             >
               Matte
               <br />
@@ -2617,7 +2634,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                   />
                 ))}
               </div>
-              <span className="font-mono text-[9px] tabular-nums text-[#55534e]">p. 142 / 318</span>
+              <span className="font-mono text-[9px] text-[#55534e] tabular-nums">p. 142 / 318</span>
             </div>
           </div>
         </div>
@@ -2637,7 +2654,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(180deg, #110524 0%, #2a0c4a 52%, #180731 100%)",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#ff71ce]/30`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#ff71ce]/30 ring-inset`}
       >
         <div className="relative z-10 flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#01cdfe]">{catalogNo}</span>
@@ -2663,8 +2680,22 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             {/* Horizon line & perspective wireframe grid */}
             <line x1="6" y1="90" x2="214" y2="90" stroke="#01cdfe" strokeWidth="1.5" />
             <line x1="6" y1="100" x2="214" y2="100" stroke="rgba(1,205,254,0.55)" strokeWidth="1" />
-            <line x1="6" y1="112" x2="214" y2="112" stroke="rgba(255,113,206,0.55)" strokeWidth="1" />
-            <line x1="6" y1="126" x2="214" y2="126" stroke="rgba(255,113,206,0.75)" strokeWidth="1.2" />
+            <line
+              x1="6"
+              y1="112"
+              x2="214"
+              y2="112"
+              stroke="rgba(255,113,206,0.55)"
+              strokeWidth="1"
+            />
+            <line
+              x1="6"
+              y1="126"
+              x2="214"
+              y2="126"
+              stroke="rgba(255,113,206,0.75)"
+              strokeWidth="1.2"
+            />
             {[-75, -45, -20, 0, 20, 45, 75].map((dx, i) => (
               <line
                 key={i}
@@ -2698,7 +2729,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 24% 20%, rgba(165,180,252,0.28) 0%, transparent 48%), radial-gradient(circle at 80% 78%, rgba(204,255,0,0.16) 0%, transparent 48%), linear-gradient(150deg, #10151f 0%, #1d2636 52%, #0c1018 100%)",
           color: "#eef3fa",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/20`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/20 ring-inset`}
       >
         <div className="relative z-10 flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#a7b6cc]">{catalogNo}</span>
@@ -2728,10 +2759,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               d="M168 18 L171 27 L180 30 L171 33 L168 42 L165 33 L156 30 L165 27 Z"
               fill="#ccff00"
             />
-            <path
-              d="M32 76 L34 82 L40 84 L34 86 L32 92 L30 86 L24 84 L30 82 Z"
-              fill="#e2e8f0"
-            />
+            <path d="M32 76 L34 82 L40 84 L34 86 L32 92 L30 86 L24 84 L30 82 Z" fill="#e2e8f0" />
           </svg>
 
           {/* Liquid Chrome Specular Pill */}
@@ -2766,7 +2794,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 20% 22%, rgba(52,211,153,0.44) 0%, transparent 48%), radial-gradient(circle at 82% 26%, rgba(56,189,248,0.42) 0%, transparent 50%), radial-gradient(circle at 55% 84%, rgba(167,139,250,0.44) 0%, transparent 52%), #070b18",
           color: "#ffffff",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/20`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/20 ring-inset`}
       >
         <div className="relative z-10 flex items-center justify-between font-mono text-[10px] text-white/75">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -2785,7 +2813,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             }}
             className="rounded-[18px] border border-white/25 p-4"
           >
-            <div className="text-[28px] font-semibold leading-[1.02] tracking-[-0.03em] text-white sm:text-[30px]">
+            <div className="text-[28px] leading-[1.02] font-semibold tracking-[-0.03em] text-white sm:text-[30px]">
               Polar
               <br />
               Light.
@@ -2813,7 +2841,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(155deg, #f7f4ec 0%, #efeae0 58%, #e5ded0 100%)",
           color: "#1f2b20",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#4a6741]/18`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#4a6741]/18 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] text-[#5c6858]">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -2831,7 +2859,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             <div className="space-y-2.5">
               <div
                 style={{ fontFamily: '"Newsreader", Georgia, serif' }}
-                className="text-[28px] font-normal leading-[1.02] tracking-[-0.015em] text-[#1f2b20] sm:text-[31px]"
+                className="text-[28px] leading-[1.02] font-normal tracking-[-0.015em] text-[#1f2b20] sm:text-[31px]"
               >
                 Living
                 <br />
@@ -2853,7 +2881,12 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
                 stroke="#4a6741"
                 strokeWidth="1.6"
               />
-              <path d="M14 66 C 26 48, 38 30, 52 12" stroke="#4a6741" strokeWidth="1.4" strokeLinecap="round" />
+              <path
+                d="M14 66 C 26 48, 38 30, 52 12"
+                stroke="#4a6741"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
               <circle cx="48" cy="56" r="8" fill="#b86b4b" fillOpacity="0.85" />
             </svg>
           </div>
@@ -2871,7 +2904,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
     return (
       <div
         style={{ backgroundColor: "#fffaf0", color: "#111111" }}
-        className={`${SLEEVE_SHELL_CLASS} ring-2 ring-inset ring-[#111111]`}
+        className={`${SLEEVE_SHELL_CLASS} ring-2 ring-[#111111] ring-inset`}
       >
         {/* Playful geometric Memphis confetti backdrop */}
         <svg
@@ -2910,7 +2943,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
               style={{ boxShadow: "4px 4px 0 #111111" }}
               className="relative border-2 border-[#111111] bg-[#ff4d8d] px-5 py-3.5 text-white"
             >
-              <div className="text-[28px] font-black leading-[0.94] tracking-[-0.03em] sm:text-[32px]">
+              <div className="text-[28px] leading-[0.94] font-black tracking-[-0.03em] sm:text-[32px]">
                 POP
                 <br />
                 FORM!
@@ -2934,7 +2967,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
           background: "linear-gradient(160deg, #211914 0%, #17110d 58%, #110c09 100%)",
           color: "#e8dec8",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-[#c5a059]/30`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-[#c5a059]/30 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px] text-[#c5a059]/85">
           <span className="tracking-[0.14em]">{catalogNo}</span>
@@ -2946,11 +2979,11 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             <div className="border border-[#c5a059]/22 bg-[#1c1510]/90 px-4 py-4">
               <div
                 style={{ fontFamily: '"Newsreader", Georgia, serif' }}
-                className="text-[30px] font-normal leading-[1.0] tracking-[-0.01em] text-[#efe6d2] sm:text-[33px]"
+                className="text-[30px] leading-[1.0] font-normal tracking-[-0.01em] text-[#efe6d2] sm:text-[33px]"
               >
                 Folio
                 <br />
-                <span className="italic text-[#c5a059]">Nocturne.</span>
+                <span className="text-[#c5a059] italic">Nocturne.</span>
               </div>
 
               <div className="mt-3.5 flex items-center justify-between border-t border-[#c5a059]/25 pt-2.5">
@@ -2985,7 +3018,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
             "radial-gradient(circle at 50% 45%, rgba(255,159,28,0.12) 0%, transparent 62%), #11100f",
           color: "#f2ece1",
         }}
-        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-white/12`}
+        className={`${SLEEVE_SHELL_CLASS} ring-1 ring-white/12 ring-inset`}
       >
         <div className="flex items-center justify-between font-mono text-[10px]">
           <span className="tracking-[0.14em] text-[#ff9f1c]/85">{catalogNo}</span>
@@ -3041,7 +3074,7 @@ function BrandAlbumCover({ slug, index }: { slug: string; index: number }) {
   return (
     <div
       style={{ backgroundColor: "#ffffff", color: "#111110" }}
-      className={`${SLEEVE_SHELL_CLASS} ring-1 ring-inset ring-black/8`}
+      className={`${SLEEVE_SHELL_CLASS} ring-1 ring-black/8 ring-inset`}
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-[10px] tracking-[0.14em] text-[#87867f]">{catalogNo}</span>
@@ -3071,20 +3104,19 @@ export function HomePage() {
 
   const indexedBrands = React.useMemo(
     () =>
-      tonenoteBundle.brands.map((brand, idx) => {
-        const m = brand.manifest;
-        const zhShortTag = GALLERY_COPY.zh.home.shortTags[m.slug] ?? "";
-        const enShortTag = GALLERY_COPY.en.home.shortTags[m.slug] ?? "";
+      tonenoteCatalog.brands.map((brand, idx) => {
+        const zhShortTag = GALLERY_COPY.zh.home.shortTags[brand.slug] ?? "";
+        const enShortTag = GALLERY_COPY.en.home.shortTags[brand.slug] ?? "";
         const searchHaystack = [
-          m.name.zh,
-          m.name.en,
-          m.slug,
+          brand.name.zh,
+          brand.name.en,
+          brand.slug,
           zhShortTag,
           enShortTag,
-          m.tagline.zh,
-          m.tagline.en,
-          ...m.signatureTraits.zh,
-          ...m.signatureTraits.en,
+          brand.tagline.zh,
+          brand.tagline.en,
+          ...brand.signatureTraits.zh,
+          ...brand.signatureTraits.en,
         ]
           .join(" ")
           .toLowerCase();
@@ -3101,7 +3133,7 @@ export function HomePage() {
   const scopedBySearchAndPolarity = React.useMemo(
     () =>
       indexedBrands.filter(({ brand, searchHaystack }) => {
-        if (polarity !== "all" && brand.manifest.defaultMode !== polarity) {
+        if (polarity !== "all" && brand.defaultMode !== polarity) {
           return false;
         }
         if (searchTokens.length > 0 && !searchTokens.every((t) => searchHaystack.includes(t))) {
@@ -3115,8 +3147,8 @@ export function HomePage() {
   const counts = React.useMemo(() => {
     let brand = 0;
     let movement = 0;
-    for (const { brand: pack } of scopedBySearchAndPolarity) {
-      if ((pack.manifest.kind ?? "brand") === "movement") {
+    for (const { brand: entry } of scopedBySearchAndPolarity) {
+      if (entry.kind === "movement") {
         movement += 1;
       } else {
         brand += 1;
@@ -3129,9 +3161,7 @@ export function HomePage() {
     () =>
       filter === "all"
         ? scopedBySearchAndPolarity
-        : scopedBySearchAndPolarity.filter(
-            ({ brand }) => (brand.manifest.kind ?? "brand") === filter
-          ),
+        : scopedBySearchAndPolarity.filter(({ brand }) => brand.kind === filter),
     [filter, scopedBySearchAndPolarity]
   );
 
@@ -3260,7 +3290,7 @@ export function HomePage() {
             className="min-w-0 flex-1 bg-transparent text-xs text-[var(--gallery-ink)] placeholder:text-[var(--gallery-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {hasActiveFilters && !searchQuery && (
-            <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--gallery-faint)]">
+            <span className="shrink-0 font-mono text-[10px] text-[var(--gallery-faint)] tabular-nums">
               {visibleBrands.length}/{indexedBrands.length}
             </span>
           )}
@@ -3281,27 +3311,27 @@ export function HomePage() {
       {visibleBrands.length > 0 ? (
         <section className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
           {visibleBrands.map(({ brand, catalogIndex }) => {
-            const m = brand.manifest;
-            const shortTag = copy.home.shortTags[m.slug] ?? "";
+            const shortTag = copy.home.shortTags[brand.slug] ?? "";
             return (
               <Link
-                key={m.slug}
+                key={brand.slug}
                 to="/$lang/brands/$slug"
-                params={{ lang: locale, slug: m.slug }}
-                className="group block min-w-0 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--gallery-bg)]"
+                params={{ lang: locale, slug: brand.slug }}
+                style={{ contentVisibility: "auto", containIntrinsicSize: "auto 380px" }}
+                className="group block min-w-0 rounded-[14px] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--gallery-bg)] focus-visible:outline-none"
               >
-                <BrandAlbumCover slug={m.slug} index={catalogIndex} />
+                <BrandAlbumCover slug={brand.slug} index={catalogIndex} />
 
                 <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
                   <div className="flex min-w-0 items-baseline gap-2.5">
                     <span className="truncate text-[15px] font-medium tracking-tight text-[var(--gallery-ink)] transition-opacity group-hover:opacity-75">
-                      {m.name[locale]}
+                      {brand.name[locale]}
                     </span>
                     <span className="shrink-0 text-xs text-[var(--gallery-muted)]">{shortTag}</span>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    {m.swatches.slice(0, 4).map((sw) => (
+                    {brand.swatches.slice(0, 4).map((sw) => (
                       <span
                         key={sw.label}
                         title={`${sw.label} (${sw.hex})`}

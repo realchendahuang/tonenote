@@ -2,17 +2,86 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  Link,
   Outlet,
   redirect,
 } from "@tanstack/react-router";
-import { GalleryProvider } from "@/state/gallery-store";
+import * as React from "react";
 import { AppShell } from "@/components/app-shell";
-import { AiDeliveryDialog } from "@/components/ai-delivery-dialog";
+import { getGalleryCopy } from "@/lib/i18n";
 import { isSupportedLocale } from "@/lib/locale-url";
-import { HomePage } from "./routes/home-page";
-import { BrandDetailPage } from "./routes/brand-detail-page";
-import { BrandPreviewPage } from "./routes/brand-preview-page";
-import { AboutPage } from "./routes/about-page";
+import { GalleryProvider, useGallery } from "@/state/gallery-store";
+
+const HomePage = React.lazy(() =>
+  import("./routes/home-page").then((m) => ({ default: m.HomePage }))
+);
+const AboutPage = React.lazy(() =>
+  import("./routes/about-page").then((m) => ({ default: m.AboutPage }))
+);
+const BrandDetailPage = React.lazy(() =>
+  import("./routes/brand-detail-page").then((m) => ({ default: m.BrandDetailPage }))
+);
+const BrandPreviewPage = React.lazy(() =>
+  import("./routes/brand-preview-page").then((m) => ({ default: m.BrandPreviewPage }))
+);
+const AiDeliveryDialog = React.lazy(() =>
+  import("@/components/ai-delivery-dialog").then((m) => ({ default: m.AiDeliveryDialog }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      className="flex min-h-[45vh] w-full items-center justify-center font-mono text-xs text-[var(--gallery-muted)]"
+    >
+      <span className="inline-flex items-center gap-2">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+        <span>ToneNote</span>
+      </span>
+    </div>
+  );
+}
+
+function LazyDeliveryModal() {
+  const { deliveryBrandSlug } = useGallery();
+  if (!deliveryBrandSlug) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <AiDeliveryDialog />
+    </React.Suspense>
+  );
+}
+
+function NotFoundPage() {
+  const { locale } = useGallery();
+  const copy = getGalleryCopy(locale);
+  return (
+    <AppShell>
+      <div className="mx-auto flex max-w-lg flex-col items-center justify-center py-20 text-center">
+        <p className="font-mono text-[11px] tracking-[0.12em] text-[var(--gallery-faint)]">
+          {copy.notFound.eyebrow}
+        </p>
+        <h1
+          style={{ fontFamily: "var(--gallery-font-serif)" }}
+          className="mt-3 text-2xl font-normal tracking-tight text-[var(--gallery-ink)] sm:text-3xl"
+        >
+          {copy.notFound.title}
+        </h1>
+        <p className="mt-3 text-xs leading-relaxed text-[var(--gallery-muted)]">
+          {copy.notFound.body}
+        </p>
+        <Link
+          to="/$lang"
+          params={{ lang: locale }}
+          className="mt-6 inline-flex items-center rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+        >
+          {copy.notFound.cta}
+        </Link>
+      </div>
+    </AppShell>
+  );
+}
 
 function asSearchParam(val: unknown): string | undefined {
   if (typeof val === "string") return val;
@@ -65,10 +134,13 @@ function validatePreviewSearch(search: Record<string, unknown>): PreviewSearch {
 const rootRoute = createRootRoute({
   component: () => (
     <GalleryProvider>
-      <Outlet />
-      <AiDeliveryDialog />
+      <React.Suspense fallback={<RouteLoadingFallback />}>
+        <Outlet />
+      </React.Suspense>
+      <LazyDeliveryModal />
     </GalleryProvider>
   ),
+  notFoundComponent: NotFoundPage,
 });
 
 /* ============================================================================
@@ -80,7 +152,9 @@ const galleryLayoutRoute = createRoute({
   id: "gallery-layout",
   component: () => (
     <AppShell>
-      <Outlet />
+      <React.Suspense fallback={<RouteLoadingFallback />}>
+        <Outlet />
+      </React.Suspense>
     </AppShell>
   ),
 });
@@ -207,7 +281,9 @@ const localeGalleryLayoutRoute = createRoute({
   id: "locale-gallery-layout",
   component: () => (
     <AppShell>
-      <Outlet />
+      <React.Suspense fallback={<RouteLoadingFallback />}>
+        <Outlet />
+      </React.Suspense>
     </AppShell>
   ),
 });
@@ -323,23 +399,20 @@ const localeBrandPreviewRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  galleryLayoutRoute.addChildren([
-    indexRoute,
-    aboutRoute,
-  ]),
+  galleryLayoutRoute.addChildren([indexRoute, aboutRoute]),
   brandDetailRoute,
   brandPreviewRoute,
   localeRoute.addChildren([
-    localeGalleryLayoutRoute.addChildren([
-      localeIndexRoute,
-      localeAboutRoute,
-    ]),
+    localeGalleryLayoutRoute.addChildren([localeIndexRoute, localeAboutRoute]),
     localeBrandDetailRoute,
     localeBrandPreviewRoute,
   ]),
 ]);
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({
+  routeTree,
+  defaultNotFoundComponent: NotFoundPage,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

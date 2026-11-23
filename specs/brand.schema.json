@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tonenote.dev/specs/brand.schema.json",
+  "$id": "https://tonenote.cherrybook.cc/specs/brand.schema.json",
   "title": "ToneNote Brand Design System Manifest",
   "description": "Schema for a curated brand design system pack under registry/brands/<slug>/brand.json",
   "type": "object",
@@ -64,6 +64,18 @@
         "enum": ["light", "dark"]
       }
     },
+    "modeProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": { "$ref": "#/$defs/modeProvenanceLevel" },
+        "dark": { "$ref": "#/$defs/modeProvenanceLevel" }
+      }
+    },
+    "sourceSurface": {
+      "type": "string",
+      "enum": ["design-system", "product-app", "marketing", "editorial", "movement"]
+    },
     "signatureTraits": {
       "type": "object",
       "required": ["zh", "en"],
@@ -79,14 +91,52 @@
         "type": "object",
         "required": ["label", "hex"],
         "properties": {
-          "label": { "type": "string" },
-          "hex": { "type": "string" }
+          "label": { "type": "string", "minLength": 1 },
+          "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{3,8}$" }
         }
       }
     },
     "fontImportUrls": {
       "type": "array",
       "items": { "type": "string", "format": "uri" }
+    },
+    "iconStrategy": {
+      "type": "object",
+      "required": [
+        "library",
+        "strokeWidth",
+        "cornerStyle",
+        "sizeScale",
+        "activeTreatment",
+        "spotIllustration",
+        "rationale"
+      ],
+      "properties": {
+        "library": { "type": "string", "minLength": 1 },
+        "strokeWidth": { "type": "number", "exclusiveMinimum": 0 },
+        "cornerStyle": { "type": "string", "minLength": 1 },
+        "sizeScale": { "type": "string", "minLength": 1 },
+        "activeTreatment": { "type": "string", "minLength": 1 },
+        "spotIllustration": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "motionSignature": {
+      "type": "object",
+      "required": [
+        "personality",
+        "primaryCurve",
+        "springPhysics",
+        "durationScale",
+        "restraintRule"
+      ],
+      "properties": {
+        "personality": { "$ref": "#/$defs/localizedText" },
+        "primaryCurve": { "type": "string", "minLength": 1 },
+        "springPhysics": { "type": "string", "minLength": 1 },
+        "durationScale": { "type": "string", "minLength": 1 },
+        "restraintRule": { "type": "string", "minLength": 1 }
+      }
     },
     "attribution": {
       "type": "object",
@@ -116,7 +166,7 @@
     },
     "scenes": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 1,
       "items": {
         "type": "object",
         "required": ["id", "file", "title", "summary"],
@@ -125,9 +175,17 @@
             "type": "string",
             "enum": ["landing", "workspace", "content-or-chat", "auth-and-settings", "primitives"]
           },
-          "file": { "type": "string" },
+          "file": { "type": "string", "minLength": 1 },
           "title": { "$ref": "#/$defs/localizedText" },
-          "summary": { "$ref": "#/$defs/localizedText" }
+          "summary": { "$ref": "#/$defs/localizedText" },
+          "role": {
+            "type": "string",
+            "enum": ["core", "signature", "optional"]
+          },
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -148,6 +206,10 @@
         "zh": { "type": "string", "minLength": 1 },
         "en": { "type": "string", "minLength": 1 }
       }
+    },
+    "modeProvenanceLevel": {
+      "type": "string",
+      "enum": ["official", "experimental", "extrapolated", "unsupported"]
     }
   }
 }

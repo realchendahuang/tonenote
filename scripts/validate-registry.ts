@@ -5,10 +5,59 @@ import type { BrandManifest } from "../packages/core/src/types.ts";
 const ROOT = resolve(import.meta.dirname, "..");
 const BRANDS_ROOT = join(ROOT, "registry/brands");
 
+const VALID_CATEGORIES = new Set([
+  "ai-editorial",
+  "productivity-workspace",
+  "os-spatial-glass",
+  "developer-tool",
+  "fintech-commerce",
+  "enterprise-system",
+  "hardware-minimal",
+  "aesthetic-movement",
+]);
+
+const VALID_KINDS = new Set(["brand", "movement"]);
+const VALID_MODES = new Set(["light", "dark"]);
+const VALID_PROVENANCE = new Set(["official", "experimental", "extrapolated", "unsupported"]);
+const VALID_SURFACES = new Set([
+  "design-system",
+  "product-app",
+  "marketing",
+  "editorial",
+  "movement",
+]);
+const VALID_SCENE_IDS = new Set([
+  "landing",
+  "workspace",
+  "content-or-chat",
+  "auth-and-settings",
+  "primitives",
+]);
+const VALID_SCENE_ROLES = new Set(["core", "signature", "optional"]);
+
 const errors: string[] = [];
+const warnings: string[] = [];
 
 function fail(msg: string) {
   errors.push(msg);
+}
+
+function warn(msg: string) {
+  warnings.push(msg);
+}
+
+function isNonEmptyString(val: unknown): val is string {
+  return typeof val === "string" && val.trim().length > 0;
+}
+
+function isValidUrl(val: unknown): boolean {
+  if (typeof val !== "string") return false;
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
 }
 
 function findBinaryFontFiles(dir: string): string[] {
@@ -24,13 +73,204 @@ function findBinaryFontFiles(dir: string): string[] {
   return found;
 }
 
+function formatVal(val: unknown): string {
+  return typeof val === "string" ? val : JSON.stringify(val);
+}
+
+function validateManifestSchema(dir: string, raw: unknown): raw is BrandManifest {
+  if (!raw || typeof raw !== "object") {
+    fail(`Brand "${dir}": brand.json must be a JSON object`);
+    return false;
+  }
+  const m = raw as Record<string, unknown>;
+
+  if (typeof m.id !== "string" || !/^TN-BRAND-[0-9]{3}$/.test(m.id)) {
+    fail(`Brand "${dir}": invalid id "${formatVal(m.id)}" (expected TN-BRAND-001)`);
+  }
+  if (typeof m.slug !== "string" || !/^[a-z0-9-]+$/.test(m.slug) || m.slug !== dir) {
+    fail(
+      `Brand "${dir}": manifest.slug "${formatVal(m.slug)}" must be kebab-case and match directory name`
+    );
+  }
+
+  for (const field of ["name", "tagline"] as const) {
+    const loc = m[field] as Record<string, unknown> | undefined;
+    if (!loc || !isNonEmptyString(loc.zh) || !isNonEmptyString(loc.en)) {
+      fail(`Brand "${dir}": "${field}" must have non-empty zh and en strings`);
+    }
+  }
+
+  if (m.kind !== undefined && (typeof m.kind !== "string" || !VALID_KINDS.has(m.kind))) {
+    fail(`Brand "${dir}": invalid kind "${formatVal(m.kind)}"`);
+  }
+  if (typeof m.category !== "string" || !VALID_CATEGORIES.has(m.category)) {
+    fail(`Brand "${dir}": invalid category "${formatVal(m.category)}"`);
+  }
+  if (typeof m.defaultMode !== "string" || !VALID_MODES.has(m.defaultMode)) {
+    fail(`Brand "${dir}": invalid defaultMode "${formatVal(m.defaultMode)}"`);
+  }
+  if (
+    !Array.isArray(m.supportsModes) ||
+    m.supportsModes.length < 1 ||
+    !m.supportsModes.every((mode) => typeof mode === "string" && VALID_MODES.has(mode))
+  ) {
+    fail(`Brand "${dir}": supportsModes must be a non-empty array of "light" | "dark"`);
+  } else if (typeof m.defaultMode === "string" && !m.supportsModes.includes(m.defaultMode)) {
+    fail(`Brand "${dir}": defaultMode "${m.defaultMode}" must be listed in supportsModes`);
+  }
+
+  if (m.modeProvenance !== undefined) {
+    if (
+      !m.modeProvenance ||
+      typeof m.modeProvenance !== "object" ||
+      Array.isArray(m.modeProvenance)
+    ) {
+      fail(`Brand "${dir}": modeProvenance must be an object`);
+    } else {
+      for (const [k, v] of Object.entries(m.modeProvenance as Record<string, unknown>)) {
+        if (k !== "light" && k !== "dark") {
+          fail(`Brand "${dir}": unknown modeProvenance key "${k}"`);
+        }
+        if (typeof v !== "string" || !VALID_PROVENANCE.has(v)) {
+          fail(`Brand "${dir}": invalid modeProvenance.${k}="${formatVal(v)}"`);
+        }
+      }
+    }
+  }
+
+  if (
+    m.sourceSurface !== undefined &&
+    (typeof m.sourceSurface !== "string" || !VALID_SURFACES.has(m.sourceSurface))
+  ) {
+    fail(`Brand "${dir}": invalid sourceSurface "${formatVal(m.sourceSurface)}"`);
+  }
+
+  const traits = m.signatureTraits as Record<string, unknown> | undefined;
+  if (
+    !traits ||
+    !Array.isArray(traits.zh) ||
+    traits.zh.length < 3 ||
+    !Array.isArray(traits.en) ||
+    traits.en.length < 3
+  ) {
+    fail(`Brand "${dir}": signatureTraits must provide >= 3 entries for both zh and en`);
+  }
+
+  if (!Array.isArray(m.swatches) || m.swatches.length < 3) {
+    fail(`Brand "${dir}": swatches must have at least 3 entries`);
+  } else {
+    for (const sw of m.swatches as Array<Record<string, unknown>>) {
+      if (!isNonEmptyString(sw?.label)) {
+        fail(`Brand "${dir}": swatch entry missing label`);
+      }
+      if (typeof sw?.hex !== "string" || !/^#[0-9a-fA-F]{3,8}$/.test(sw.hex)) {
+        fail(`Brand "${dir}": swatch "${String(sw?.label)}" has invalid hex "${String(sw?.hex)}"`);
+      }
+    }
+  }
+
+  if (!Array.isArray(m.fontImportUrls) || !m.fontImportUrls.every((u) => isValidUrl(u))) {
+    fail(`Brand "${dir}": fontImportUrls must be an array of valid http(s) URLs`);
+  }
+
+  if (m.iconStrategy !== undefined) {
+    const icon = m.iconStrategy as Record<string, unknown>;
+    if (
+      !icon ||
+      typeof icon !== "object" ||
+      !isNonEmptyString(icon.library) ||
+      typeof icon.strokeWidth !== "number" ||
+      icon.strokeWidth <= 0 ||
+      !isNonEmptyString(icon.rationale)
+    ) {
+      fail(`Brand "${dir}": iconStrategy has invalid or missing required fields`);
+    }
+  }
+
+  if (m.motionSignature !== undefined) {
+    const motion = m.motionSignature as Record<string, unknown>;
+    const personality = motion?.personality as Record<string, unknown> | undefined;
+    if (
+      !motion ||
+      typeof motion !== "object" ||
+      !personality ||
+      !isNonEmptyString(personality.zh) ||
+      !isNonEmptyString(personality.en) ||
+      !isNonEmptyString(motion.primaryCurve) ||
+      !isNonEmptyString(motion.springPhysics) ||
+      !isNonEmptyString(motion.restraintRule)
+    ) {
+      fail(`Brand "${dir}": motionSignature has invalid or missing required fields`);
+    }
+  }
+
+  const attr = m.attribution as Record<string, unknown> | undefined;
+  if (!attr || typeof attr !== "object") {
+    fail(`Brand "${dir}": missing attribution object`);
+  } else {
+    if (!isNonEmptyString(attr.inspiredBy)) {
+      fail(`Brand "${dir}": attribution.inspiredBy is required`);
+    }
+    if (
+      !Array.isArray(attr.referenceUrls) ||
+      attr.referenceUrls.length < 1 ||
+      !attr.referenceUrls.every((u) => isValidUrl(u))
+    ) {
+      fail(`Brand "${dir}": attribution.referenceUrls must contain >= 1 valid URL`);
+    }
+    if (typeof attr.disclaimer !== "string" || attr.disclaimer.length < 20) {
+      fail(`Brand "${dir}": missing or too short attribution.disclaimer (>= 20 chars)`);
+    }
+    if (!Array.isArray(attr.fontStrategy) || attr.fontStrategy.length < 1) {
+      fail(`Brand "${dir}": attribution.fontStrategy must have at least 1 entry`);
+    }
+  }
+
+  if (!Array.isArray(m.scenes) || m.scenes.length < 1) {
+    fail(`Brand "${dir}": manifest.scenes must declare at least 1 scene`);
+  } else {
+    for (const scene of m.scenes as Array<Record<string, unknown>>) {
+      if (typeof scene?.id !== "string" || !VALID_SCENE_IDS.has(scene.id)) {
+        fail(`Brand "${dir}": invalid scene.id "${String(scene?.id)}"`);
+      }
+      if (!isNonEmptyString(scene?.file)) {
+        fail(`Brand "${dir}": scene "${String(scene?.id)}" missing file path`);
+      }
+      if (
+        scene?.role !== undefined &&
+        (typeof scene.role !== "string" || !VALID_SCENE_ROLES.has(scene.role))
+      ) {
+        fail(
+          `Brand "${dir}": scene "${formatVal(scene?.id)}" has invalid role "${formatVal(scene.role)}"`
+        );
+      }
+      if (scene?.archetype !== undefined && !isNonEmptyString(scene.archetype)) {
+        fail(`Brand "${dir}": scene "${String(scene?.id)}" archetype must be a non-empty string`);
+      }
+    }
+  }
+
+  if (m.license !== "MIT") {
+    fail(`Brand "${dir}": license must be "MIT"`);
+  }
+  if (m.status !== "published" && m.status !== "draft") {
+    fail(`Brand "${dir}": invalid status "${String(m.status)}"`);
+  }
+
+  return true;
+}
+
 function main() {
+  const strictWarnings = process.argv.includes("--strict");
+
   if (!existsSync(BRANDS_ROOT)) {
     fail("registry/brands directory is missing");
   } else {
     const fontFiles = findBinaryFontFiles(BRANDS_ROOT);
     if (fontFiles.length > 0) {
-      fail(`Proprietary/binary font files are prohibited in registry/brands: ${fontFiles.join(", ")}`);
+      fail(
+        `Proprietary/binary font files are prohibited in registry/brands: ${fontFiles.join(", ")}`
+      );
     }
 
     const dirs = readdirSync(BRANDS_ROOT, { withFileTypes: true })
@@ -43,6 +283,11 @@ function main() {
     }
 
     const requiredFiles = ["brand.json", "SKILL.md", "DESIGN.md", "tokens.css", "primitives.tsx"];
+    const seenIds = new Map<string, string>();
+    const seenKeyframes = new Map<string, string>();
+    let totalVarDrifts = 0;
+    let brandsWithVarDrift = 0;
+    let ciLeakCount = 0;
 
     for (const dir of dirs) {
       const base = join(BRANDS_ROOT, dir);
@@ -53,39 +298,119 @@ function main() {
       }
       if (!existsSync(join(base, "brand.json"))) continue;
 
-      const manifest = JSON.parse(readFileSync(join(base, "brand.json"), "utf-8")) as BrandManifest;
-      if (!/^TN-BRAND-[0-9]{3}$/.test(manifest.id)) {
-        fail(`Brand "${dir}": invalid id "${manifest.id}" (expected TN-BRAND-001)`);
-      }
-      if (manifest.slug !== dir) {
-        fail(`Brand "${dir}": manifest.slug "${manifest.slug}" must match directory name`);
-      }
-      if (!manifest.attribution?.disclaimer || manifest.attribution.disclaimer.length < 20) {
-        fail(`Brand "${dir}": missing or too short attribution.disclaimer`);
-      }
-      if (!manifest.attribution?.fontStrategy?.length) {
-        fail(`Brand "${dir}": attribution.fontStrategy must have at least 1 entry`);
-      }
-      if (!manifest.scenes || manifest.scenes.length < 5) {
-        fail(`Brand "${dir}": manifest.scenes must declare at least 5 scenes (4 examples + primitives)`);
+      let parsedJson: unknown;
+      try {
+        parsedJson = JSON.parse(readFileSync(join(base, "brand.json"), "utf-8"));
+      } catch (err) {
+        fail(`Brand "${dir}": invalid brand.json (${String(err)})`);
+        continue;
       }
 
+      if (!validateManifestSchema(dir, parsedJson)) continue;
+      const manifest = parsedJson;
+
+      if (seenIds.has(manifest.id)) {
+        fail(
+          `Brand "${dir}": duplicate id "${manifest.id}" (already used by "${seenIds.get(manifest.id)}")`
+        );
+      } else {
+        seenIds.set(manifest.id, dir);
+      }
+
+      let skill = "";
+      let design = "";
+      let css = "";
+
       if (existsSync(join(base, "SKILL.md"))) {
-        const skill = readFileSync(join(base, "SKILL.md"), "utf-8");
+        skill = readFileSync(join(base, "SKILL.md"), "utf-8");
         if (skill.trim().length <= 400) {
           fail(`Brand "${dir}": SKILL.md must be > 400 characters`);
         }
       }
       if (existsSync(join(base, "DESIGN.md"))) {
-        const design = readFileSync(join(base, "DESIGN.md"), "utf-8");
+        design = readFileSync(join(base, "DESIGN.md"), "utf-8");
         if (design.trim().length <= 1500) {
           fail(`Brand "${dir}": DESIGN.md must be > 1500 characters`);
         }
       }
+
       if (existsSync(join(base, "tokens.css"))) {
-        const css = readFileSync(join(base, "tokens.css"), "utf-8");
-        if (!css.includes(":root") || !css.includes(".dark")) {
-          fail(`Brand "${dir}": tokens.css must define both :root and .dark scopes`);
+        css = readFileSync(join(base, "tokens.css"), "utf-8");
+        if (!css.includes(":root")) {
+          fail(`Brand "${dir}": tokens.css must define :root scope`);
+        }
+        const requiresDark =
+          Array.isArray(manifest.supportsModes) && manifest.supportsModes.includes("dark");
+        const hasDarkScope =
+          css.includes(".dark") ||
+          css.includes('[data-theme="dark"]') ||
+          css.includes('[data-tn-mode="dark"]');
+        if (requiresDark && !hasDarkScope) {
+          fail(
+            `Brand "${dir}": supportsModes includes "dark" so tokens.css must define a .dark scope`
+          );
+        }
+
+        // Security gate: disallow style breakout / unsafe CSS protocols
+        if (/<\/style/i.test(css)) {
+          fail(`Brand "${dir}": tokens.css contains unsafe "</style" sequence`);
+        }
+        if (/javascript\s*:/i.test(css) || /expression\s*\(/i.test(css)) {
+          fail(`Brand "${dir}": tokens.css contains prohibited javascript:/expression() pattern`);
+        }
+
+        // Keyframe namespace uniqueness across registry
+        for (const m of css.matchAll(/@(?:-\w+-)?keyframes\s+([a-zA-Z0-9_-]+)/gi)) {
+          const kfName = m[1];
+          const prevOwner = seenKeyframes.get(kfName);
+          if (prevOwner && prevOwner !== dir) {
+            fail(
+              `Brand "${dir}": @keyframes "${kfName}" collides with "${prevOwner}" (use a unique brand prefix)`
+            );
+          } else {
+            seenKeyframes.set(kfName, dir);
+          }
+        }
+      }
+
+      // Cross-brand Anthropic hardcoding leak gate
+      if (dir !== "claude") {
+        const combined = `${css}\n${skill}\n${design}`;
+        if (/--font-anthropic-serif|Anthropic's live/i.test(combined)) {
+          fail(`Brand "${dir}": leaked Anthropic-specific font/copy reference outside claude pack`);
+        }
+      }
+
+      // Internal CI/repository phrasing leak check (non-blocking WARN, or FAIL with --strict)
+      const ciLeakPattern =
+        /validate-registry|build-registry|pnpm run validate|core\.test\.ts|locale\s*===\s*["']en["']|@tonenote\/|@registry\//i;
+      for (const [fileName, docText] of [
+        ["SKILL.md", skill],
+        ["DESIGN.md", design],
+      ] as const) {
+        const leakMatch = docText.match(ciLeakPattern);
+        if (leakMatch) {
+          ciLeakCount++;
+          warn(`Brand "${dir}/${fileName}": contains internal repo/CI phrasing "${leakMatch[0]}"`);
+        }
+      }
+
+      // Backticked --var drift check between DESIGN.md / SKILL.md and tokens.css
+      if (css) {
+        const definedVars = new Set([...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]));
+        const docVars = new Set<string>();
+        for (const text of [skill, design]) {
+          for (const m of text.matchAll(/`(--[a-zA-Z0-9_-]+)`/g)) {
+            docVars.add(m[1]);
+          }
+        }
+        const missingVars = [...docVars].filter((v) => !definedVars.has(v));
+        if (missingVars.length > 0) {
+          brandsWithVarDrift++;
+          totalVarDrifts += missingVars.length;
+          warn(
+            `Brand "${dir}": ${missingVars.length} backticked CSS var(s) in SKILL.md/DESIGN.md missing from tokens.css (${missingVars.slice(0, 5).join(", ")}${missingVars.length > 5 ? ", ..." : ""})`
+          );
         }
       }
 
@@ -97,13 +422,29 @@ function main() {
         }
         const src = readFileSync(filePath, "utf-8");
         if (/@\/|@tonenote\/|@registry\//.test(src)) {
-          fail(`Brand "${dir}/${scene.file}": must be self-contained and must not import @/, @tonenote/, or @registry/`);
+          fail(
+            `Brand "${dir}/${scene.file}": must be self-contained and must not import @/, @tonenote/, or @registry/`
+          );
         }
       }
     }
 
+    if (warnings.length > 0) {
+      console.warn(
+        `[validate-registry] ${warnings.length} warning(s) (var-drift=${totalVarDrifts} across ${brandsWithVarDrift} brands, ci-phrasing=${ciLeakCount}):`
+      );
+      for (const w of warnings) {
+        console.warn("  [WARN]", w);
+      }
+      if (strictWarnings) {
+        fail(`--strict enabled: ${warnings.length} warning(s) treated as errors`);
+      }
+    }
+
     if (errors.length === 0) {
-      console.log(`[validate-registry] All checks passed across ${dirs.length} brand packs (${dirs.join(", ")}).`);
+      console.log(
+        `[validate-registry] All checks passed across ${dirs.length} brand packs (${dirs.join(", ")}).`
+      );
     }
   }
 

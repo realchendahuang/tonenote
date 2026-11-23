@@ -1,29 +1,23 @@
-import * as React from "react";
 import { Link } from "@tanstack/react-router";
+import { tonenoteCatalog } from "@tonenote/core/catalog";
 import { ArrowRight, ExternalLink } from "lucide-react";
-import { tonenoteBundle } from "@tonenote/core/generated";
-import { useGallery } from "@/state/gallery-store";
+import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
+import { useGallery } from "@/state/gallery-store";
 
 export function AboutPage() {
   const { locale } = useGallery();
   const copy = getGalleryCopy(locale);
 
   React.useEffect(() => {
-    document.title =
-      locale === "zh" ? "关于 ｜ ToneNote · 氛围手册" : "About — ToneNote";
+    document.title = locale === "zh" ? "关于 ｜ ToneNote · 氛围手册" : "About — ToneNote";
   }, [locale]);
 
   const stats = React.useMemo(() => {
-    const total = tonenoteBundle.brands.length;
-    const brandCount = tonenoteBundle.brands.filter(
-      (b) => (b.manifest.kind ?? "brand") === "brand"
-    ).length;
+    const total = tonenoteCatalog.brands.length;
+    const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
     const movementCount = total - brandCount;
-    const totalScenes = tonenoteBundle.brands.reduce(
-      (acc, b) => acc + b.manifest.scenes.length,
-      0
-    );
+    const totalScenes = tonenoteCatalog.brands.reduce((acc, b) => acc + b.sceneCount, 0);
     return { total, brandCount, movementCount, totalScenes };
   }, []);
 
@@ -78,7 +72,7 @@ export function AboutPage() {
     <div className="mx-auto max-w-3xl space-y-12 py-2 sm:py-4">
       {/* Editorial Preface */}
       <section className="space-y-5">
-        <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--gallery-faint)]">
+        <p className="font-mono text-[11px] tracking-[0.12em] text-[var(--gallery-faint)] uppercase">
           {locale === "zh" ? "TONENOTE · 氛围手册" : "ABOUT TONENOTE"}
         </p>
 
@@ -93,25 +87,35 @@ export function AboutPage() {
           {locale === "zh" ? (
             <>
               <p>
-                在 AI 编程时代，写出一个“能跑的界面”已经不再困难，难的是写得有质感。人的审美直觉其实很准——看到温暖克制的纸面衬线、通透克制的液态玻璃、或者秩序分明的暖石工作台，几秒钟就能分辨出“对，我要的就是这种氛围”。
+                在 AI
+                编程时代，写出一个“能跑的界面”已经不再困难，难的是写得有质感。人的审美直觉其实很准——看到温暖克制的纸面衬线、通透克制的液态玻璃、或者秩序分明的暖石工作台，几秒钟就能分辨出“对，我要的就是这种氛围”。
               </p>
               <p>
-                但好界面的感觉往往很难用几句自然语言向 AI 讲清。缺少精准色阶、表面语法、字重阶梯与真实样板时，模型很容易落入千篇一律的 AI Slop：刺眼的紫蓝渐变、生硬圆角和失衡的信息密度。
+                但好界面的感觉往往很难用几句自然语言向 AI
+                讲清。缺少精准色阶、表面语法、字重阶梯与真实样板时，模型很容易落入千篇一律的 AI
+                Slop：刺眼的紫蓝渐变、生硬圆角和失衡的信息密度。
               </p>
               <p>
                 <strong className="font-medium text-[var(--gallery-ink)]">
                   ToneNote · 氛围手册
                 </strong>{" "}
-                想同时做好两件事：一方面，它是一座安静的视觉展馆，收藏值得反复细品的标杆品牌系统与设计美学流派；另一方面，它是一本写给人类与 Coding Agent 共读的实用手册——你用眼睛挑定「氛围」，AI 翻开同源「手册」照章落地。
+                想同时做好两件事：一方面，它是一座安静的视觉展馆，收藏值得反复细品的标杆品牌系统与设计美学流派；另一方面，它是一本写给人类与
+                Coding Agent 共读的实用手册——你用眼睛挑定「氛围」，AI 翻开同源「手册」照章落地。
               </p>
             </>
           ) : (
             <>
               <p>
-                In the era of AI coding, shipping a working UI is easy—shipping one with genuine craft is still hard. Humans can recognize great visual taste in seconds, yet describing warmth, optical clarity, or typographic restraint in a short prompt rarely stops models from drifting into generic AI slop.
+                In the era of AI coding, shipping a working UI is easy—shipping one with genuine
+                craft is still hard. Humans can recognize great visual taste in seconds, yet
+                describing warmth, optical clarity, or typographic restraint in a short prompt
+                rarely stops models from drifting into generic AI slop.
               </p>
               <p>
-                <strong className="font-medium text-[var(--gallery-ink)]">ToneNote</strong> bridges both sides: a quiet gallery of iconic brand design systems and visual aesthetic movements for humans to browse, paired with source-of-truth context packs that coding agents can read progressively and follow faithfully.
+                <strong className="font-medium text-[var(--gallery-ink)]">ToneNote</strong> bridges
+                both sides: a quiet gallery of iconic brand design systems and visual aesthetic
+                movements for humans to browse, paired with source-of-truth context packs that
+                coding agents can read progressively and follow faithfully.
               </p>
             </>
           )}
@@ -142,7 +146,7 @@ export function AboutPage() {
             key={item.label}
             className="rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4"
           >
-            <div className="font-mono text-2xl font-medium tabular-nums text-[var(--gallery-ink)]">
+            <div className="font-mono text-2xl font-medium text-[var(--gallery-ink)] tabular-nums">
               {item.value}
             </div>
             <div className="mt-1 text-xs text-[var(--gallery-muted)]">{item.label}</div>

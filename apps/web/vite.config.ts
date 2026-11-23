@@ -12,6 +12,26 @@ export default defineConfig({
       configPath: "./wrangler.jsonc",
     }),
   ],
+  environments: {
+    tonenote: {
+      build: {
+        minify: true,
+      },
+    },
+    client: {
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks(id) {
+              if (id.includes("node_modules/lucide-react")) {
+                return "lucide-icons";
+              }
+            },
+          },
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),
@@ -19,7 +39,6 @@ export default defineConfig({
       react: resolve(import.meta.dirname, "./node_modules/react"),
       "react-dom": resolve(import.meta.dirname, "./node_modules/react-dom"),
       "lucide-react": resolve(import.meta.dirname, "./node_modules/lucide-react"),
-      motion: resolve(import.meta.dirname, "./node_modules/motion"),
     },
   },
 });

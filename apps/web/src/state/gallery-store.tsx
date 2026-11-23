@@ -1,6 +1,6 @@
-import * as React from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import type { Locale } from "@tonenote/core";
+import type { BrandSceneId, Locale } from "@tonenote/core";
+import * as React from "react";
 import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
 
 interface GalleryContextValue {
@@ -9,7 +9,8 @@ interface GalleryContextValue {
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   deliveryBrandSlug: string | null;
-  openDeliveryFor: (slug: string) => void;
+  deliveryInitialScene: BrandSceneId | null;
+  openDeliveryFor: (slug: string, sceneId?: BrandSceneId) => void;
   closeDelivery: () => void;
 }
 
@@ -31,6 +32,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(true);
   const [deliveryBrandSlug, setDeliveryBrandSlug] = React.useState<string | null>(null);
+  const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<BrandSceneId | null>(null);
 
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
@@ -44,6 +46,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [location.pathname, location.searchStr, router]
   );
 
+  const openDeliveryFor = React.useCallback((slug: string, sceneId?: BrandSceneId) => {
+    setDeliveryBrandSlug(slug);
+    setDeliveryInitialScene(sceneId ?? null);
+  }, []);
+
+  const closeDelivery = React.useCallback(() => {
+    setDeliveryBrandSlug(null);
+    setDeliveryInitialScene(null);
+  }, []);
+
   const value = React.useMemo<GalleryContextValue>(
     () => ({
       locale,
@@ -51,10 +63,19 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       cjkEnabled,
       setCjkEnabled,
       deliveryBrandSlug,
-      openDeliveryFor: (slug: string) => setDeliveryBrandSlug(slug),
-      closeDelivery: () => setDeliveryBrandSlug(null),
+      deliveryInitialScene,
+      openDeliveryFor,
+      closeDelivery,
     }),
-    [cjkEnabled, deliveryBrandSlug, locale, setLocale]
+    [
+      cjkEnabled,
+      closeDelivery,
+      deliveryBrandSlug,
+      deliveryInitialScene,
+      locale,
+      openDeliveryFor,
+      setLocale,
+    ]
   );
 
   return <GalleryContext.Provider value={value}>{children}</GalleryContext.Provider>;

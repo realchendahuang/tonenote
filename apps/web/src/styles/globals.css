@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
- * ToneNote Neutral Museum Gallery Chrome (Restrained & Airy)
+ * ToneNote Neutral Museum Gallery Chrome (Restrained, Airy & WCAG AA)
  * ========================================================================== */
 :root {
   --gallery-bg: #fafaf9;
@@ -12,13 +12,15 @@
   --gallery-subtle: #f3f2ee;
   --gallery-ink: #111110;
   --gallery-secondary: #4a4945;
-  --gallery-muted: #787670;
-  --gallery-faint: #a3a099;
+  --gallery-muted: #686660;
+  --gallery-faint: #73706a;
   --gallery-border: rgba(17, 17, 16, 0.08);
   --gallery-border-strong: rgba(17, 17, 16, 0.14);
-  --gallery-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
-    "Microsoft YaHei", sans-serif;
-  --gallery-font-serif: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", serif;
+  --gallery-font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei",
+    sans-serif;
+  --gallery-font-serif:
+    "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", serif;
   --gallery-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 

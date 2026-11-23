@@ -9,8 +9,7 @@
       "react/*": ["./node_modules/@types/react/*"],
       "react-dom": ["./node_modules/@types/react-dom"],
       "react-dom/*": ["./node_modules/@types/react-dom/*"],
-      "lucide-react": ["./node_modules/lucide-react"],
-      "motion/react": ["./node_modules/motion/react"]
+      "lucide-react": ["./node_modules/lucide-react"]
     }
   },
   "include": ["src", "worker", "../../registry/brands"]

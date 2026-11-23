@@ -1,12 +1,6 @@
 import type { Locale } from "@tonenote/core";
 
-export function ToneNoteMark({
-  className,
-  size = 24,
-}: {
-  className?: string;
-  size?: number;
-}) {
+export function ToneNoteMark({ className, size = 24 }: { className?: string; size?: number }) {
   return (
     <svg
       width={size}
