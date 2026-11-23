@@ -406,7 +406,7 @@ export function XbxGuideTabs<T extends string>({
             {tab.count !== undefined ? (
               <span
                 style={{ fontFamily: "var(--xbx-font-mono)" }}
-                className="xbx-tabular text-[11px] opacity-85"
+                className="xbx-tabular text-[11px]"
               >
                 {tab.count}
               </span>
