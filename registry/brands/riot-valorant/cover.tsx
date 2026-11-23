@@ -16,7 +16,7 @@ export default function Cover({
       {/* Top Tactical Coordinate & Sector Stamp */}
       <div className="flex items-center justify-between font-mono text-[10px]">
         <span className="font-semibold tracking-[0.14em] text-[#a8b6c4]">{catalogNo}</span>
-        <span className="inline-flex items-center gap-1.5 border border-[#8f2d3c] bg-[#3b1721] px-2 py-0.5 text-[9px] font-bold tracking-[0.1em] text-[#ff7a87]">
+        <span className="inline-flex items-center gap-1.5 border border-[#8f2d3c] bg-[#3b1721] px-2 py-0.5 text-[9px] font-bold tracking-[0.1em] text-[#ff8a96]">
           <span className="h-1.5 w-1.5 bg-[#ff5c6c]" />
           <span>ACT 04 // HUD</span>
         </span>
@@ -98,7 +98,7 @@ export default function Cover({
       {/* Bottom Stark Ivory & Crimson Coordinate Footer */}
       <div className="flex items-center justify-between border-t border-[#2c3f54] pt-2.5 font-mono text-[10px] tracking-[0.12em] text-[#a8b6c4]">
         <span>45° CHAMFER · 5V5</span>
-        <span className="font-bold text-[#ff7a87]">#FF5C6C</span>
+        <span className="font-bold text-[#ff8a96]">#FF5C6C</span>
       </div>
     </div>
   );
