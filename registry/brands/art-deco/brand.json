@@ -11,6 +11,11 @@
     "en": "Chrysler Emerald, Brushed Champagne Gold, double-line stepped & chamfered frames, sunburst geometry, and stately symmetrical craft."
   },
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {
@@ -126,12 +131,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "沙龙金钥",
-        "en": "Salon Keycard"
+        "zh": "剧院包厢与礼遇",
+        "en": "Box & Patron Prefs"
       },
       "summary": {
-        "zh": "会员专属实时拉丝金房卡预览、私密沙龙密码验证与礼宾尊享偏好开关。",
-        "en": "Members-only live brushed-gold salon keycard preview, passcode auth, and concierge preference switches."
+        "zh": "装饰艺术大剧院与官邸酒店包厢礼宾预订、中场香槟安排及尊享会员礼遇偏好。",
+        "en": "Art Deco Grand Theater & hotel concierge box reservation, intermission champagne booking, and patron benefit preferences."
       }
     },
     {

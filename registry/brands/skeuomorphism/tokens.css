@@ -58,17 +58,25 @@
   /* 5. Material IV — Recessed Glossy Smoked Glass & Instrument Wells */
   --skm-glass-top: #1c2026;
   --skm-glass-bot: #0e1014;
+  --skm-glass-well-deep: #12151a;
   --skm-glass-border: #0a0c0f;
   --skm-glass-rim-bottom: rgba(255, 255, 255, 0.78);
   --skm-glass-glare-top: rgba(255, 255, 255, 0.16);
   --skm-glass-glare-mid: rgba(255, 255, 255, 0.04);
   --skm-glass-ink: #f4efe6;
   --skm-glass-ink-muted: #a6b0bc;
+  --skm-glass-gold: #f8e1af;
+  --skm-glass-gold-soft: #f5d99c;
+  --skm-glass-chip-bg: rgba(255, 255, 255, 0.06);
+  --skm-toggle-ink-on: #fffdf7;
+  --skm-toggle-ink-off: #c5ccd6;
+  --skm-ribbon-ink: #fff8ed;
 
   /* 6. Brass, Chrome, Wax Seal & Illuminated Jewel Accents */
   --skm-brass-hi: #f1d38a;
   --skm-brass-mid: #c9973e;
   --skm-brass-lo: #8d631e;
+  --skm-brass-border: #67440f;
   --skm-brass-ink: #2a1a05;
 
   --skm-amber: #f5a623;
@@ -82,6 +90,7 @@
   --skm-ruby: #d6403a;
   --skm-ruby-ink: #8d1f1b;
   --skm-ruby-glow: rgba(214, 64, 58, 0.58);
+  --skm-err-bg: rgba(214, 64, 58, 0.12);
 
   --skm-cobalt: #2d6ec7;
   --skm-cobalt-glow: rgba(45, 110, 199, 0.52);
@@ -190,17 +199,25 @@
   /* Material IV — Deep Obsidian Smoked Glass */
   --skm-glass-top: #15181d;
   --skm-glass-bot: #090b0e;
+  --skm-glass-well-deep: #0c0e12;
   --skm-glass-border: #050608;
   --skm-glass-rim-bottom: rgba(255, 255, 255, 0.12);
   --skm-glass-glare-top: rgba(255, 255, 255, 0.12);
   --skm-glass-glare-mid: rgba(255, 255, 255, 0.025);
   --skm-glass-ink: #f6f1e8;
   --skm-glass-ink-muted: #9da8b5;
+  --skm-glass-gold: #f8e3b5;
+  --skm-glass-gold-soft: #f5d99c;
+  --skm-glass-chip-bg: rgba(255, 255, 255, 0.05);
+  --skm-toggle-ink-on: #fffdf7;
+  --skm-toggle-ink-off: #b7c0cc;
+  --skm-ribbon-ink: #fff8ed;
 
   /* Warm Brass & Illuminated Accents */
   --skm-brass-hi: #e9c674;
   --skm-brass-mid: #b98732;
   --skm-brass-lo: #755015;
+  --skm-brass-border: #5a3b0b;
   --skm-brass-ink: #1e1203;
 
   --skm-amber: #ffba42;
@@ -214,6 +231,7 @@
   --skm-ruby: #f05a54;
   --skm-ruby-ink: #ff948f;
   --skm-ruby-glow: rgba(240, 90, 84, 0.65);
+  --skm-err-bg: rgba(240, 90, 84, 0.16);
 
   --skm-cobalt: #5c98ec;
   --skm-cobalt-glow: rgba(92, 152, 236, 0.6);
@@ -709,6 +727,10 @@
   animation: skm-reel-spin 4.2s linear infinite;
 }
 
+.skm-loader-spin {
+  animation: skm-reel-spin 1.1s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skm-btn,
   .skm-chrome-thumb,
@@ -717,7 +739,8 @@
     transition-duration: 0.01ms !important;
   }
   .skm-jewel-breathe,
-  .skm-reel-spin {
+  .skm-reel-spin,
+  .skm-loader-spin {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

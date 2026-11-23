@@ -19,29 +19,40 @@
 
   /* 3. Balanced Editorial Pastel-Clay Palette */
   --cly-lavender: #8b7cf6;
+  --cly-lavender-hi: #c4bbff;
   --cly-lavender-deep: #6b5ae0;
   --cly-lavender-soft: #ece8ff;
   --cly-lavender-ink: #4332a8;
 
   --cly-peach: #ff8a70;
+  --cly-peach-hi: #ffc5b5;
   --cly-peach-deep: #e36246;
   --cly-peach-soft: #ffeae4;
   --cly-peach-ink: #9c341d;
 
   --cly-mint: #4cc9b0;
+  --cly-mint-hi: #62d9c1;
   --cly-mint-deep: #2ea890;
   --cly-mint-soft: #def7f1;
   --cly-mint-ink: #136353;
 
   --cly-butter: #ffd166;
+  --cly-butter-hi: #ffdc82;
   --cly-butter-deep: #e2ac2c;
   --cly-butter-soft: #fff4d6;
   --cly-butter-ink: #7a5300;
 
   --cly-rose: #f472b6;
+  --cly-rose-hi: #ffc5e4;
   --cly-rose-deep: #d14c93;
   --cly-rose-soft: #ffe5f3;
   --cly-rose-ink: #941f5c;
+
+  --cly-on-accent: #ffffff;
+  --cly-on-mint: #122b26;
+  --cly-on-butter: #2e2100;
+  --cly-face-ink: #26213d;
+  --cly-specular: #ffffff;
 
   --cly-rim-light: rgba(255, 255, 255, 0.8);
 
@@ -128,29 +139,40 @@
   --cly-ink-muted: #a89fcb;
 
   --cly-lavender: #8b7cf6;
+  --cly-lavender-hi: #c4bbff;
   --cly-lavender-deep: #6b5ae0;
   --cly-lavender-soft: #312b54;
   --cly-lavender-ink: #dcd6ff;
 
   --cly-peach: #ff8a70;
+  --cly-peach-hi: #ffc5b5;
   --cly-peach-deep: #e06348;
   --cly-peach-soft: #4a2d31;
   --cly-peach-ink: #ffd4ca;
 
   --cly-mint: #4cc9b0;
+  --cly-mint-hi: #62d9c1;
   --cly-mint-deep: #2ea890;
   --cly-mint-soft: #204244;
   --cly-mint-ink: #b6f5e8;
 
   --cly-butter: #ffd166;
+  --cly-butter-hi: #ffdc82;
   --cly-butter-deep: #dca428;
   --cly-butter-soft: #483d24;
   --cly-butter-ink: #ffebb3;
 
   --cly-rose: #f472b6;
+  --cly-rose-hi: #ffc5e4;
   --cly-rose-deep: #d14c93;
   --cly-rose-soft: #4b2844;
   --cly-rose-ink: #ffc9e6;
+
+  --cly-on-accent: #ffffff;
+  --cly-on-mint: #122b26;
+  --cly-on-butter: #2e2100;
+  --cly-face-ink: #26213d;
+  --cly-specular: #ffffff;
 
   --cly-rim-light: rgba(255, 255, 255, 0.1);
 

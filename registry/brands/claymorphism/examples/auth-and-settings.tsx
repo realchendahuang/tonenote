@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Check,
   Mail,
   Palette,
@@ -13,6 +14,7 @@ import {
   ClayButton,
   ClayCard,
   ClayIcon,
+  ClayInput,
   ClayToggle,
   type ClayTone,
 } from "../primitives";
@@ -26,11 +28,41 @@ const GLAZE_META: Record<
   GlazeTone,
   { labelZh: string; labelEn: string; light: string; mid: string; deep: string }
 > = {
-  lavender: { labelZh: "薰衣草", labelEn: "Lavender", light: "#cdc5ff", mid: "#8b7cf6", deep: "#5d4bd6" },
-  peach: { labelZh: "蜜桃釉", labelEn: "Peach", light: "#ffc8b8", mid: "#ff8a70", deep: "#d6563a" },
-  mint: { labelZh: "薄荷瓷", labelEn: "Mint", light: "#a8f0e0", mid: "#4cc9b0", deep: "#208f79" },
-  butter: { labelZh: "黄油暖", labelEn: "Butter", light: "#ffecb0", mid: "#ffd166", deep: "#cc9418" },
-  rose: { labelZh: "浆果粉", labelEn: "Rose", light: "#ffc5e4", mid: "#f472b6", deep: "#c73d86" },
+  lavender: {
+    labelZh: "薰衣草",
+    labelEn: "Lavender",
+    light: "var(--cly-lavender-hi)",
+    mid: "var(--cly-lavender)",
+    deep: "var(--cly-lavender-deep)",
+  },
+  peach: {
+    labelZh: "蜜桃釉",
+    labelEn: "Peach",
+    light: "var(--cly-peach-hi)",
+    mid: "var(--cly-peach)",
+    deep: "var(--cly-peach-deep)",
+  },
+  mint: {
+    labelZh: "薄荷瓷",
+    labelEn: "Mint",
+    light: "var(--cly-mint-hi)",
+    mid: "var(--cly-mint)",
+    deep: "var(--cly-mint-deep)",
+  },
+  butter: {
+    labelZh: "黄油暖",
+    labelEn: "Butter",
+    light: "var(--cly-butter-hi)",
+    mid: "var(--cly-butter)",
+    deep: "var(--cly-butter-deep)",
+  },
+  rose: {
+    labelZh: "浆果粉",
+    labelEn: "Rose",
+    light: "var(--cly-rose-hi)",
+    mid: "var(--cly-rose)",
+    deep: "var(--cly-rose-deep)",
+  },
 };
 
 function ClayBuddyPortrait({
@@ -68,23 +100,23 @@ function ClayBuddyPortrait({
         rx="16"
         ry="7"
         transform="rotate(-18 38 29)"
-        fill="#ffffff"
+        fill="var(--cly-specular)"
         opacity="0.46"
       />
       {/* Rosy cheeks */}
-      <circle cx="32" cy="64" r="6.5" fill="#ffffff" opacity="0.28" />
-      <circle cx="80" cy="64" r="6.5" fill="#ffffff" opacity="0.28" />
+      <circle cx="32" cy="64" r="6.5" fill="var(--cly-specular)" opacity="0.28" />
+      <circle cx="80" cy="64" r="6.5" fill="var(--cly-specular)" opacity="0.28" />
 
       {/* Eyes & Smile */}
       {expression === "happy" ? (
         <>
-          <circle cx="42" cy="54" r="4.5" fill="#26213d" />
-          <circle cx="70" cy="54" r="4.5" fill="#26213d" />
-          <circle cx="40.5" cy="52.5" r="1.5" fill="#ffffff" />
-          <circle cx="68.5" cy="52.5" r="1.5" fill="#ffffff" />
+          <circle cx="42" cy="54" r="4.5" fill="var(--cly-face-ink)" />
+          <circle cx="70" cy="54" r="4.5" fill="var(--cly-face-ink)" />
+          <circle cx="40.5" cy="52.5" r="1.5" fill="var(--cly-specular)" />
+          <circle cx="68.5" cy="52.5" r="1.5" fill="var(--cly-specular)" />
           <path
             d="M47 67C50 72 62 72 65 67"
-            stroke="#26213d"
+            stroke="var(--cly-face-ink)"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
@@ -93,11 +125,11 @@ function ClayBuddyPortrait({
 
       {expression === "focused" ? (
         <>
-          <rect x="36" y="51" width="12" height="5" rx="2.5" fill="#26213d" />
-          <rect x="64" y="51" width="12" height="5" rx="2.5" fill="#26213d" />
+          <rect x="36" y="51" width="12" height="5" rx="2.5" fill="var(--cly-face-ink)" />
+          <rect x="64" y="51" width="12" height="5" rx="2.5" fill="var(--cly-face-ink)" />
           <path
             d="M50 67H62"
-            stroke="#26213d"
+            stroke="var(--cly-face-ink)"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
@@ -108,19 +140,19 @@ function ClayBuddyPortrait({
         <>
           <path
             d="M36 55C39 51 45 51 48 55"
-            stroke="#26213d"
+            stroke="var(--cly-face-ink)"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
           <path
             d="M64 55C67 51 73 51 76 55"
-            stroke="#26213d"
+            stroke="var(--cly-face-ink)"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
           <path
             d="M49 67C52 70 60 70 63 67"
-            stroke="#26213d"
+            stroke="var(--cly-face-ink)"
             strokeWidth="3.2"
             strokeLinecap="round"
           />
@@ -141,7 +173,12 @@ const COPY = {
     emailLabel: "接收温柔周报的邮箱",
     emailPlaceholder: "you@studio.design",
     joinBtn: "保存并进入工坊",
+    savingBtn: "正在塑形档案...",
     joinedMsg: "已为你的软陶档案保存好釉色与节奏偏好！",
+    errShortName: "请填写至少 2 个字符的伙伴昵称。",
+    errInvalidEmail: "请填写有效的电子邮箱地址（含 @ 与域名）。",
+    errBanner: "保存前请先修正下方高亮项。",
+    quickFixBtn: "一键填入示例",
     avatarTitle: "3D 黏土头像釉色定制",
     glazeLabel: "选择陶瓷釉色",
     exprLabel: "伙伴心情表情",
@@ -174,7 +211,12 @@ const COPY = {
     emailLabel: "Weekly recap email",
     emailPlaceholder: "you@studio.design",
     joinBtn: "Save & Enter Studio",
+    savingBtn: "Sculpting profile...",
     joinedMsg: "Saved! Your clay buddy glaze and gentle rhythm are ready.",
+    errShortName: "Nickname must be at least 2 characters long.",
+    errInvalidEmail: "Enter a valid email address with @ and domain.",
+    errBanner: "Please fix the highlighted fields before saving.",
+    quickFixBtn: "Fill Valid Example",
     avatarTitle: "3D Clay Avatar Glaze Customizer",
     glazeLabel: "CHOOSE CERAMIC GLAZE",
     exprLabel: "BUDDY EXPRESSION",
@@ -210,6 +252,8 @@ export default function ClaymorphismOnboardingSettingsExample({
   const [nickname, setNickname] = React.useState(isZh ? "小满" : "Linnea");
   const [email, setEmail] = React.useState("hello@mochi.studio");
   const [saved, setSaved] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [errors, setErrors] = React.useState<{ nickname?: string; email?: string }>({});
 
   const [glaze, setGlaze] = React.useState<GlazeTone>("lavender");
   const [expression, setExpression] = React.useState<ExpressionId>("happy");
@@ -219,6 +263,34 @@ export default function ClaymorphismOnboardingSettingsExample({
   const [soundCues, setSoundCues] = React.useState(true);
   const [eveningNudge, setEveningNudge] = React.useState(false);
   const [calmMotion, setCalmMotion] = React.useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nextErrors: { nickname?: string; email?: string } = {};
+    if (nickname.trim().length < 2) {
+      nextErrors.nickname = t.errShortName;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = t.errInvalidEmail;
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setSaved(false);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSaved(true);
+    }, 300);
+  };
+
+  const applySample = () => {
+    setNickname(isZh ? "小满" : "Linnea");
+    setEmail("hello@mochi.studio");
+    setErrors({});
+  };
 
   return (
     <div className="cly-canvas min-h-full w-full px-4 py-6 sm:px-6 lg:px-8">
@@ -259,58 +331,55 @@ export default function ClaymorphismOnboardingSettingsExample({
                 </p>
               </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSaved(true);
-                }}
-                className="space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="cly-nickname"
-                    className="block text-xs font-extrabold text-[var(--cly-ink-secondary)]"
+              <form onSubmit={handleSave} noValidate className="space-y-4">
+                {errors.nickname || errors.email ? (
+                  <div
+                    role="alert"
+                    className="cly-wiggle flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[var(--cly-peach)] bg-[var(--cly-peach-soft)] px-3.5 py-2.5 text-xs font-extrabold text-[var(--cly-peach-ink)]"
                   >
-                    {t.nameLabel}
-                  </label>
-                  <div className="cly-tray flex items-center gap-2.5 rounded-[20px] px-3.5 py-2.5">
-                    <ClayIcon icon={UserRound} size="sm" className="text-[var(--cly-ink-muted)]" />
-                    <input
-                      id="cly-nickname"
-                      type="text"
-                      value={nickname}
-                      onChange={(e) => {
-                        setNickname(e.target.value);
-                        setSaved(false);
-                      }}
-                      placeholder={t.namePlaceholder}
-                      className="w-full min-w-0 bg-transparent text-sm font-bold text-[var(--cly-ink)] outline-none placeholder:text-[var(--cly-ink-muted)]"
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <ClayIcon icon={AlertCircle} size="xs" />
+                      <span>{t.errBanner}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={applySample}
+                      className="cursor-pointer underline decoration-[var(--cly-peach)] underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cly-lavender)]"
+                    >
+                      {t.quickFixBtn}
+                    </button>
                   </div>
-                </div>
+                ) : null}
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="cly-email"
-                    className="block text-xs font-extrabold text-[var(--cly-ink-secondary)]"
-                  >
-                    {t.emailLabel}
-                  </label>
-                  <div className="cly-tray flex items-center gap-2.5 rounded-[20px] px-3.5 py-2.5">
-                    <ClayIcon icon={Mail} size="sm" className="text-[var(--cly-ink-muted)]" />
-                    <input
-                      id="cly-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setSaved(false);
-                      }}
-                      placeholder={t.emailPlaceholder}
-                      className="w-full min-w-0 bg-transparent text-sm font-bold text-[var(--cly-ink)] outline-none placeholder:text-[var(--cly-ink-muted)]"
-                    />
-                  </div>
-                </div>
+                <ClayInput
+                  id="cly-nickname"
+                  type="text"
+                  label={t.nameLabel}
+                  icon={<ClayIcon icon={UserRound} size="sm" />}
+                  value={nickname}
+                  error={errors.nickname}
+                  placeholder={t.namePlaceholder}
+                  onChange={(e) => {
+                    setNickname(e.target.value);
+                    setSaved(false);
+                    if (errors.nickname) setErrors((prev) => ({ ...prev, nickname: undefined }));
+                  }}
+                />
+
+                <ClayInput
+                  id="cly-email"
+                  type="email"
+                  label={t.emailLabel}
+                  icon={<ClayIcon icon={Mail} size="sm" />}
+                  value={email}
+                  error={errors.email}
+                  placeholder={t.emailPlaceholder}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setSaved(false);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
+                />
 
                 <div className="space-y-2 pt-1">
                   <div className="text-xs font-extrabold text-[var(--cly-ink-secondary)]">
@@ -330,9 +399,9 @@ export default function ClaymorphismOnboardingSettingsExample({
                   </div>
                 </div>
 
-                <ClayButton type="submit" size="lg" tone="lavender" className="w-full">
+                <ClayButton type="submit" size="lg" tone="lavender" loading={submitting} className="w-full">
                   <ClayIcon icon={Check} size="sm" />
-                  {t.joinBtn}
+                  {submitting ? t.savingBtn : t.joinBtn}
                 </ClayButton>
               </form>
 

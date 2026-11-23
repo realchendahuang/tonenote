@@ -19,6 +19,15 @@
   --y2k-ink-on-acid: #0b0c10;
   --y2k-ink-on-pink: #ffffff;
   --y2k-ink-on-chrome: #0b0c10;
+  --y2k-obsidian: #0b0c10;
+  --y2k-obsidian-sub: #1e2430;
+  --y2k-obsidian-soft: rgba(11, 12, 16, 0.2);
+  --y2k-obsidian-hub: rgba(11, 12, 16, 0.85);
+  --y2k-obsidian-groove: rgba(11, 12, 16, 0.22);
+  --y2k-barcode-bg: #ffffff;
+  --y2k-barcode-ink: #0b0c10;
+  --y2k-plate-card-bg: rgba(255, 255, 255, 0.92);
+  --y2k-plate-card-sub: #272f3f;
 
   /* High-Voltage Acid Lime & Hyper Pink Palette */
   --y2k-acid: #ccff00;
@@ -75,8 +84,10 @@
   --y2k-shadow-pink: 0 6px 20px -6px rgba(200, 21, 110, 0.36);
 
   --y2k-ok: #15803d;
+  --y2k-ok-bg: rgba(21, 128, 61, 0.12);
   --y2k-warn: #a16207;
   --y2k-err: #be123c;
+  --y2k-err-bg: rgba(190, 18, 60, 0.1);
 
   /* ==========================================================================
    * 2. Wide Geometric Display & Technical Typography (Sans-Serif CJK)
@@ -124,6 +135,15 @@
   --y2k-ink-on-acid: #0b0c10;
   --y2k-ink-on-pink: #ffffff;
   --y2k-ink-on-chrome: #0b0c10;
+  --y2k-obsidian: #0b0c10;
+  --y2k-obsidian-sub: #1e2430;
+  --y2k-obsidian-soft: rgba(11, 12, 16, 0.2);
+  --y2k-obsidian-hub: rgba(11, 12, 16, 0.85);
+  --y2k-obsidian-groove: rgba(11, 12, 16, 0.22);
+  --y2k-barcode-bg: #eef2f7;
+  --y2k-barcode-ink: #0b0c10;
+  --y2k-plate-card-bg: rgba(238, 242, 247, 0.94);
+  --y2k-plate-card-sub: #272f3f;
 
   --y2k-acid: #ccff00;
   --y2k-acid-hover: #dcff4d;
@@ -146,8 +166,10 @@
   --y2k-shadow-pink: 0 0 24px -4px rgba(255, 46, 151, 0.42);
 
   --y2k-ok: #4ade80;
+  --y2k-ok-bg: rgba(74, 222, 128, 0.14);
   --y2k-warn: #facc15;
   --y2k-err: #fb7185;
+  --y2k-err-bg: rgba(251, 113, 133, 0.15);
 }
 
 /* ==========================================================================
@@ -213,7 +235,12 @@
 
 .y2k-surface-holo {
   background: var(--y2k-holo-grad);
-  color: #0b0c10;
+  color: var(--y2k-ink-on-chrome);
+}
+
+.y2k-shimmer-stage {
+  background: linear-gradient(90deg, #1a1f2d 0%, #2e3746 50%, #12151e 100%);
+  color: #f4f7fb;
 }
 
 /* ==========================================================================
@@ -349,6 +376,10 @@
   animation: y2k-disc-spin var(--y2k-dur-disc) linear infinite;
 }
 
+.y2k-loader-spin {
+  animation: y2k-disc-spin 900ms linear infinite;
+}
+
 @keyframes y2k-ticker-slide {
   0% {
     transform: translateX(0);
@@ -367,6 +398,7 @@
 @media (prefers-reduced-motion: reduce) {
   .y2k-shimmer-sweep,
   .y2k-disc-spin,
+  .y2k-loader-spin,
   .y2k-ticker-track {
     animation: none !important;
     transform: none !important;

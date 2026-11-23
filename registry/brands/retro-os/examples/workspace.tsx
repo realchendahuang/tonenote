@@ -2,14 +2,12 @@ import * as React from "react";
 import {
   RosBevelWell,
   RosButton,
-  RosEraToolbar,
   RosGroupBox,
   RosPixelGlyph,
   RosProgressBlocks,
   RosShell,
   RosTaskbar,
   RosWindow,
-  type RosEraMode,
   type RosGlyphKind,
   type RosLocale,
 } from "../primitives";
@@ -78,32 +76,32 @@ const FILES: FileEntry[] = [
   {
     id: "f5",
     folder: "studio",
-    name: "BEVEL_SPEC.TXT",
+    name: "BROADCAST.TXT",
     icon: "notepad",
     type: { zh: "文本文档", en: "Text Document" },
     sizeKb: 18,
     date: "1996-08-21",
-    note: { zh: "4 边 2px 斜角边界与抖动色板定义。", en: "4-edge 2px pixel bevel and dither palette spec." },
+    note: { zh: "海岸线晚间合成器广播节目单与频率表。", en: "Evening coastline synth broadcast schedule and FM dial log." },
   },
   {
     id: "f6",
     folder: "studio",
-    name: "ICONS_16PX.BMP",
+    name: "COVER_ART.BMP",
     icon: "computer",
     type: { zh: "VGA 位图", en: "VGA Bitmap" },
     sizeKb: 64,
     date: "1996-08-24",
-    note: { zh: "16x16 无抗锯齿原位图图标集。", en: "16x16 crisp-edge pixel icon sheet." },
+    note: { zh: "1996 海岸线合辑封面位图素材。", en: "1996 Coastline compilation cover artwork." },
   },
   {
     id: "f7",
     folder: "studio",
-    name: "PINSTRIPE.DLL",
+    name: "SYNTHDRV.DLL",
     icon: "chip",
-    type: { zh: "主题模块", en: "Chrome Library" },
+    type: { zh: "音频驱动", en: "Audio Driver" },
     sizeKb: 112,
     date: "1996-09-01",
-    note: { zh: "水平 1px 细条纹标题栏渲染器。", en: "Horizontal 1px pinstripe titlebar renderer." },
+    note: { zh: "16 位立体声波表合成器音频驱动模块。", en: "16-bit stereo wavetable synth audio driver library." },
   },
   {
     id: "f8",
@@ -150,7 +148,6 @@ const FILES: FileEntry[] = [
 export default function RetroOsWorkspaceExample({ locale = "zh" }: { locale?: RosLocale }) {
   const isZh = locale === "zh";
 
-  const [era, setEra] = React.useState<RosEraMode>("win95");
   const [activeFolder, setActiveFolder] = React.useState<FolderKey>("root");
   const [selectedFileId, setSelectedFileId] = React.useState<string>("f1");
   const [viewMode, setViewMode] = React.useState<"icons" | "details">("icons");
@@ -181,23 +178,11 @@ export default function RetroOsWorkspaceExample({ locale = "zh" }: { locale?: Ro
 
   return (
     <RosShell wallpaper="teal" className="flex min-h-[700px] flex-col justify-between">
-      {/* Top Era Bar */}
-      <div className="p-2 sm:p-3">
-        <RosEraToolbar
-          era={era}
-          onEraChange={setEra}
-          locale={locale}
-          desktopLabel={
-            isZh ? "EXPLORER.EXE // 多窗口桌面工作区" : "EXPLORER.EXE // MULTI-WINDOW WORKSPACE"
-          }
-        />
-      </div>
-
       {/* Multi-Window Desktop Grid */}
-      <div className="mx-auto grid w-full max-w-[1260px] flex-1 grid-cols-1 gap-4 px-3 py-2 sm:px-5 lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-[1260px] flex-1 grid-cols-1 gap-4 px-3 pt-4 pb-2 sm:px-5 lg:grid-cols-12">
         {/* Window 1: Classic Split File Explorer */}
         <RosWindow
-          era={era}
+          era="win95"
           icon="folder"
           active={activeWindow === "explorer"}
           title={
@@ -403,7 +388,7 @@ export default function RetroOsWorkspaceExample({ locale = "zh" }: { locale?: Ro
         {/* Window 2: Floppy Disk & File Property Inspector */}
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
           <RosWindow
-            era={era}
+            era="win95"
             icon="floppy"
             active={activeWindow === "disk"}
             title={isZh ? "SCANDISK.EXE — 磁盘与属性" : "SCANDISK.EXE — DISK & PROPERTIES"}

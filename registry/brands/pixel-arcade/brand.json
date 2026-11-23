@@ -2,6 +2,11 @@
   "id": "TN-BRAND-040",
   "slug": "pixel-arcade",
   "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "8-Bit 像素街机",
     "en": "8-Bit Pixel Arcade"

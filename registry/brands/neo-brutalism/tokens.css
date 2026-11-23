@@ -17,6 +17,9 @@
 
   /* Always-Crisp Ink on Vivid Flat Pop Fills (Never white on yellow!) */
   --brt-on-pop: #111111;
+  --brt-on-pop-muted: #444440;
+  --brt-chip-paper: #fffdf5;
+  --brt-sticker-paper: #ffffff;
 
   /* 2. Vivid Flat Pop-Zine Palette */
   --brt-yellow: #ffde00;
@@ -69,6 +72,9 @@
 
   /* Vivid Pop Fills keep #111111 dark ink for razor-sharp readability in Dark Mode */
   --brt-on-pop: #111111;
+  --brt-on-pop-muted: #444440;
+  --brt-chip-paper: #fffdf5;
+  --brt-sticker-paper: #ffffff;
 
   --brt-yellow: #ffde00;
   --brt-cyan: #00d9ff;
@@ -117,7 +123,7 @@
 /* Physical Press Mechanics: translate DIRECTLY into hard offset shadow */
 .brt-pressable-sm {
   border: 2px solid var(--brt-border-ink);
-  box-shadow: 3px 3px 0 var(--brt-border-ink);
+  box-shadow: var(--brt-shadow-sm);
   transition:
     transform var(--brt-dur-press) var(--brt-ease-snap),
     box-shadow var(--brt-dur-press) var(--brt-ease-snap);

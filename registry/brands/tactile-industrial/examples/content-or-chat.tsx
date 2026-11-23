@@ -86,9 +86,9 @@ const CALLOUTS: Record<
     code: "REF [B]",
     titleZh: "内嵌低反光 LCD 玻璃窗",
     titleEn: "Recessed Anti-Glare LCD Well",
-    specZh: "下沉 1.8mm 防刮光学窗，高对比暖骨绿背光字符确保室外强光与暗室双向清晰读数。",
-    specEn: "1.8mm recessed anti-glare glass well with high-contrast bone-green matrix typography for daylight and darkroom clarity.",
-    metric: "1.8MM INSET · 128×64 PX",
+    specZh: "下沉 1.8mm 防刮光学窗，高清晰暖骨绿背光字符确保室外强光与暗室双向清晰读数。",
+    specEn: "1.8mm recessed anti-glare glass well with crisp bone-green matrix typography for daylight and darkroom clarity.",
+    metric: "1.8MM INSET · 128×64 DOTS",
   },
   C: {
     code: "REF [C]",
@@ -102,9 +102,9 @@ const CALLOUTS: Record<
     code: "REF [D]",
     titleZh: "博朗信号橙主控键帽",
     titleEn: "Signal Orange Master Keycap",
-    specZh: "严格遵循功能色规范，仅主录制与电源确认键使用 #FF4F00 信号橙并配 2mm 实测键程。",
-    specEn: "Strictly functional #FF4F00 Signal Orange molding reserved solely for primary record/confirm with 2.0mm switch travel.",
-    metric: "#FF4F00 · 2.0MM TRAVEL",
+    specZh: "严格遵循工业面板功能编码，仅主录制与电源确认键采用信号橙注塑并配 2.0mm 实测键程。",
+    specEn: "Strictly functional Signal Orange molding reserved solely for primary record/confirm with 2.0mm switch travel.",
+    metric: "SIGNAL ORANGE · 2.0MM TRAVEL",
   },
 };
 
@@ -122,7 +122,7 @@ const COPY = {
     schematicTitle: "§01 机箱功能分区标注图（点击 [A]–[D] 查验参数）",
     sec2Title: "§02 信号链路与机械容差规范",
     sec2Body:
-      "TN-01 采用全平衡双单声道前端放大电路，所有高频操作键位均以 10px 等宽丝印标注于喷砂阳极铝面板之上。为避免在昏暗外景误触，功能区仅在激活时点亮对应微凹橄榄绿或信号橙 LED。",
+      "TN-01 采用全平衡双单声道前端放大电路，所有高频操作键位均以激光等宽丝印标注于喷砂阳极铝面板之上。为避免在昏暗外景误触，功能区仅在激活时点亮对应微凹橄榄绿或信号橙 LED。",
     cautionTitle: "警告 · +48V 幻象供电操作红线",
     cautionBody:
       "在插入或拔出 XLR 平衡麦克风前，请务必将侧边实体翘板开关拨至 [O] 断开位置并等待红色/橙色 LED 完全熄灭，防止瞬态脉冲损伤振膜。",
@@ -147,7 +147,7 @@ const COPY = {
     schematicTitle: "§01 Annotated Chassis Schematic (Click [A]–[D] to Inspect)",
     sec2Title: "§02 Signal Path & Mechanical Tolerance",
     sec2Body:
-      "TN-01 runs a balanced dual-mono preamp stage with every high-frequency control silk-screened in 10px uppercase monospace directly onto bead-blasted aluminum. Recessed olive and signal-orange LEDs illuminate only when circuits are armed.",
+      "TN-01 runs a balanced dual-mono preamp stage with every high-frequency control laser-etched in uppercase monospace directly onto bead-blasted aluminum. Recessed olive and signal-orange LEDs illuminate only when circuits are armed.",
     cautionTitle: "CAUTION · +48V PHANTOM POWER PROTOCOL",
     cautionBody:
       "Always throw the physical side rocker switch to [O] OFF and verify the amber/orange rail LED is dark before connecting or disconnecting balanced XLR condensers to prevent transient capsule spikes.",

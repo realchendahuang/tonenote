@@ -13,6 +13,11 @@
   },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "喷砂暖铝机壳 (#e9e7e2 / #dcd9d2) 与深色内嵌 LCD 视窗 (#1c201e + #d7e5c6/#ff5500)，暗色模式切换为阳极氧化哑光枪灰 (#18191b / #232528)",

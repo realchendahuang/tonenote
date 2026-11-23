@@ -31,6 +31,7 @@ export default function PixelArcadeLandingExample({
   const [coins, setCoins] = React.useState(3);
   const [selectedMode, setSelectedMode] = React.useState(0);
   const [initialsInput, setInitialsInput] = React.useState("ACE");
+  const [initialsError, setInitialsError] = React.useState("");
   const [submittedNote, setSubmittedNote] = React.useState(false);
 
   const [scores, setScores] = React.useState<HighScoreEntry[]>([
@@ -76,12 +77,18 @@ export default function PixelArcadeLandingExample({
 
   const handleRegisterScore = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = initialsInput
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 3);
-    if (!cleaned) return;
-    const padded = cleaned.padEnd(3, "X");
+    const raw = initialsInput.trim().toUpperCase();
+    if (!/^[A-Z0-9]{2,3}$/.test(raw)) {
+      setInitialsError(
+        isZh
+          ? "请输入 2-3 位英文字母或数字缩写（如 ACE）。"
+          : "ENTER 2-3 LETTERS OR DIGITS (E.G. ACE)."
+      );
+      setSubmittedNote(false);
+      return;
+    }
+    setInitialsError("");
+    const padded = raw.padEnd(3, "X");
     const newEntry: HighScoreEntry = {
       initials: padded,
       score: 640000 + coins * 12500,
@@ -186,8 +193,8 @@ export default function PixelArcadeLandingExample({
                   </h1>
                   <p className="text-xs leading-relaxed text-[var(--pxl-ink-secondary)]">
                     {isZh
-                      ? "纯 CSS 阶梯像素框、4 阶掌机橄榄色板与经典街机 8-Bit 手感的独立冒险卡带。"
-                      : "An original 8-bit adventure built on stepped pixel borders, 4-shade handheld palettes, and instant arcade controls."}
+                      ? "穿越 8 座星辰地牢、收集 4 枚远古芯片圣印、支持三槽卡带电池存档的复古动作冒险。"
+                      : "An original 8-bit adventure across 8 star dungeons with 4 ancient ROM seals and 3-slot battery saves."}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -338,19 +345,28 @@ export default function PixelArcadeLandingExample({
                     type="text"
                     maxLength={3}
                     value={initialsInput}
-                    onChange={(e) => setInitialsInput(e.target.value.toUpperCase())}
+                    aria-invalid={initialsError ? true : undefined}
+                    onChange={(e) => {
+                      setInitialsInput(e.target.value.toUpperCase());
+                      if (initialsError) setInitialsError("");
+                    }}
                     style={{
                       backgroundColor: "var(--pxl-bg)",
-                      borderColor: "var(--pxl-border)",
+                      borderColor: initialsError ? "var(--pxl-red)" : "var(--pxl-border)",
                       color: "var(--pxl-ink)",
                     }}
-                    className="pxl-display w-24 border-2 px-2.5 py-1.5 text-center text-xs font-bold uppercase outline-none focus:border-[var(--pxl-gold)]"
+                    className="pxl-display w-24 border-2 px-2.5 py-1.5 text-center text-xs font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pxl-gold)]"
                   />
                   <PxlButton type="submit" size="sm" variant="green">
                     <Sparkles size={12} strokeWidth={2} />
                     <span>{isZh ? "录入榜单" : "POST SCORE"}</span>
                   </PxlButton>
                 </div>
+                {initialsError ? (
+                  <p role="alert" className="pxl-ui text-[11px] font-bold uppercase text-[var(--pxl-red-text)]">
+                    ! {initialsError}
+                  </p>
+                ) : null}
                 {submittedNote ? (
                   <p className="pxl-ui text-[11px] font-bold uppercase text-[var(--pxl-green-text)]">
                     {isZh
@@ -363,29 +379,29 @@ export default function PixelArcadeLandingExample({
           </PxlFrame>
         </div>
 
-        {/* 3-Column Cartridge Spec Grid */}
+        {/* 3-Column Cartridge Feature Grid */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {[
             {
               sprite: "cartridge" as PxlSpriteKind,
-              title: isZh ? "纯 CSS 阶梯像素框" : "STEPPED PIXEL BORDERS",
+              title: isZh ? "8 座星辰像素地牢" : "8 STARLIGHT DUNGEONS",
               body: isZh
-                ? "零图片切片、严格 0px 圆角，通过四向离散阴影精准裁出 8-Bit 缺角窗口与立体内倒角。"
-                : "Zero raster slices and strict 0px radius — layered orthogonal CSS shadows carve crisp 8-bit notched frames.",
+                ? "从钟楼密室到浮空铸造厂，每座关卡暗藏隐藏捷径、机关谜题与专属机械守卫首领。"
+                : "Explore clocktower vaults and floating foundries packed with secret rooms, switch puzzles, and clockwork bosses.",
             },
             {
               sprite: "gem" as PxlSpriteKind,
-              title: isZh ? "三卡带实时切色" : "LIVE 3-CARTRIDGE SWAP",
+              title: isZh ? "三槽卡带电池存档" : "3-SLOT SRAM MEMORY",
               body: isZh
-                ? "随时切换 NES 街机暗柜、DMG-01 四阶橄榄绿掌机与亮色纸质说明书，全套精灵图同步变色。"
-                : "Flip live across NES Arcade dark, authentic 4-shade DMG olive, and Light Pixel Manual with palette-aware sprites.",
+                ? "支持同时保存三组独立勇者冒险档案，随时在主机机柜与掌机视图之间接续关卡进度。"
+                : "Maintain three independent adventure files with instant battery-backed resume across cabinet and handheld displays.",
             },
             {
               sprite: "trophy" as PxlSpriteKind,
-              title: isZh ? "离散 steps() 节拍" : "DISCRETE STEPS() CLOCK",
+              title: isZh ? "四声道芯片原声带" : "4-CH CHIPTUNE OST",
               body: isZh
-                ? "光标闪烁、金币上下跳动与按键下沉均严格按像素时钟步进，还原 1989 硬件触感。"
-                : "Blinking ▶ cursors, 2-frame sprite bobs, and 0ms microswitch button presses honor authentic 8-bit cadence.",
+                ? "双脉冲主旋律搭配三角低音与噪声打击乐，60FPS 锁定节拍带你重返 1989 黄金街机厅。"
+                : "Dual pulse leads, triangle basslines, and crisp noise percussion locked at 60FPS arcade tempo.",
             },
           ].map((feat) => (
             <PxlFrame key={feat.title}>

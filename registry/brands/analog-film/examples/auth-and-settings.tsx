@@ -1,10 +1,12 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Aperture,
+  Calendar,
   Check,
   Film,
   Flame,
-  KeyRound,
+  PackageCheck,
   ShieldCheck,
   SlidersHorizontal,
   UserCheck,
@@ -16,6 +18,7 @@ import {
   FilmDateStamp,
   FilmDialTabs,
   FilmIcon,
+  FilmInput,
   FilmSafelightSwitch,
   FilmToggle,
   type FilmStockId,
@@ -23,6 +26,15 @@ import {
 
 type SettingsLocale = "zh" | "en";
 type DateFormatMode = "yymmdd" | "ddmmyy" | "off";
+
+interface FormErrors {
+  email?: string;
+  memberId?: string;
+  password?: string;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MEMBER_ID_RE = /^SLV-[A-Z0-9-]{4,}$/i;
 
 export default function AnalogFilmAuthAndSettings({
   locale = "zh",
@@ -33,11 +45,14 @@ export default function AnalogFilmAuthAndSettings({
 
   const [safelight, setSafelight] = React.useState(false);
   const [memberName, setMemberName] = React.useState(
-    isZh ? "陈默 · 暗房会员 #048" : "Kenji Sato · Member #048"
+    isZh ? "陈默 · 暗房冲扫会员" : "Kenji Sato · Lab Member"
   );
-  const [lockerCode, setLockerCode] = React.useState("SLV-35MM-BAY14");
-  const [pinCode, setPinCode] = React.useState("••••••");
-  const [unlocked, setUnlocked] = React.useState(false);
+  const [email, setEmail] = React.useState("chen.mo@silverlab35.org");
+  const [memberId, setMemberId] = React.useState("SLV-35MM-048");
+  const [password, setPassword] = React.useState("");
+  const [errors, setErrors] = React.useState<FormErrors>({});
+  const [submitting, setSubmitting] = React.useState(false);
+  const [signedIn, setSignedIn] = React.useState(false);
 
   // Darkroom & Archive Preferences
   const [defaultStock, setDefaultStock] = React.useState<FilmStockId>("silver-400");
@@ -47,7 +62,7 @@ export default function AnalogFilmAuthAndSettings({
   const [agitationBeep, setAgitationBeep] = React.useState(true);
 
   React.useEffect(() => {
-    setMemberName(isZh ? "陈默 · 暗房会员 #048" : "Kenji Sato · Member #048");
+    setMemberName(isZh ? "陈默 · 暗房冲扫会员" : "Kenji Sato · Lab Member");
   }, [isZh]);
 
   const previewDate =
@@ -62,9 +77,47 @@ export default function AnalogFilmAuthAndSettings({
           ? "ISO 100"
           : "ISO 400";
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const validateForm = (): FormErrors => {
+    const next: FormErrors = {};
+    if (!EMAIL_RE.test(email.trim())) {
+      next.email = isZh
+        ? "请输入有效的摄影师电子邮箱（例如 name@silverlab35.org）。"
+        : "Enter a valid photographer email address (e.g. name@silverlab35.org).";
+    }
+    if (!MEMBER_ID_RE.test(memberId.trim())) {
+      next.memberId = isZh
+        ? "冲扫会员编号需以 SLV- 开头并包含至少 4 位编号（如 SLV-35MM-048）。"
+        : "Member ID must start with SLV- followed by at least 4 characters (e.g. SLV-35MM-048).";
+    }
+    if (password.trim().length < 6) {
+      next.password = isZh
+        ? "请输入至少 6 位暗房账户口令以核验身份。"
+        : "Enter your account password (at least 6 characters) to continue.";
+    }
+    return next;
+  };
+
+  const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    setUnlocked(true);
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setSignedIn(false);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSignedIn(true);
+    }, 320);
+  };
+
+  const fillDemoCredentials = () => {
+    setEmail("chen.mo@silverlab35.org");
+    setMemberId("SLV-35MM-048");
+    setPassword("silver-d76-20c");
+    setErrors({});
   };
 
   return (
@@ -75,19 +128,19 @@ export default function AnalogFilmAuthAndSettings({
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <FilmBadge tone="amber">
-                <FilmIcon icon={KeyRound} size="xs" />
-                <span>{isZh ? "暗房门禁与机背设定" : "DARKROOM KEYCARD & PREFS"}</span>
+                <FilmIcon icon={Film} size="xs" />
+                <span>{isZh ? "冲扫账户与暗房预约" : "FILM LAB ACCOUNT & BOOKINGS"}</span>
               </FilmBadge>
-              <FilmBadge tone={unlocked ? "grease" : "muted"}>
-                <FilmIcon icon={unlocked ? ShieldCheck : Aperture} size="xs" />
+              <FilmBadge tone={signedIn ? "grease" : "muted"}>
+                <FilmIcon icon={signedIn ? ShieldCheck : Aperture} size="xs" />
                 <span>
-                  {unlocked
+                  {signedIn
                     ? isZh
-                      ? "工位门禁已解锁"
-                      : "BAY 14 UNLOCKED"
+                      ? "会员已登录 · 2 卷冲扫中"
+                      : "SIGNED IN · 2 ROLLS ACTIVE"
                     : isZh
-                      ? "待刷卡签入"
-                      : "LOCKED"}
+                      ? "未登录"
+                      : "GUEST SESSION"}
                 </span>
               </FilmBadge>
             </div>
@@ -99,12 +152,12 @@ export default function AnalogFilmAuthAndSettings({
           </div>
 
           <h1 className="flm-display text-3xl font-bold text-[var(--flm-ink)] sm:text-4xl">
-            {isZh ? "社区暗房会员签入与胶片机背偏好" : "Darkroom Member Sign-In & Bench Settings"}
+            {isZh ? "暗房冲扫账户登录与机背偏好设定" : "Darkroom Processing Account & Bench Preferences"}
           </h1>
         </header>
 
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start">
-          {/* Left Column (6): Member Keycard Login */}
+          {/* Left Column (6): Film Lab Account Sign-In + Active Bookings */}
           <section
             style={{
               borderColor: "var(--flm-rule-strong)",
@@ -116,131 +169,172 @@ export default function AnalogFilmAuthAndSettings({
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <span className="flm-mono text-[10px] tracking-[0.14em] uppercase text-[var(--flm-amber-text)]">
-                  {isZh ? "01 · 暗房刷卡门禁" : "01 · LAB KEYCARD SIGN-IN"}
+                  {isZh ? "01 · 冲扫会员身份核验" : "01 · LAB MEMBER SIGN-IN"}
                 </span>
                 <h2 className="flm-display mt-1 text-xl font-bold text-[var(--flm-ink)]">
-                  {isZh ? "激活暗房储物柜与放大机电源" : "Unlock Locker Bay & Enlarger Bench"}
+                  {isZh ? "登录查看暗房预约与待取底片" : "Sign In to Manage Bookings & Film Orders"}
                 </h2>
               </div>
               <FilmApertureMark className="h-8 w-8 shrink-0 text-[var(--flm-ink)]" />
             </div>
 
-            <form onSubmit={handleUnlock} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="flm-member-name"
-                  className="flm-mono mb-1.5 block text-[10px] uppercase text-[var(--flm-ink-muted)]"
-                >
-                  {isZh ? "摄影师署名与卡号" : "PHOTOGRAPHER NAME"}
-                </label>
-                <input
-                  id="flm-member-name"
-                  type="text"
-                  value={memberName}
-                  onChange={(e) => {
-                    setMemberName(e.target.value);
-                    setUnlocked(false);
-                  }}
-                  style={{
-                    borderColor: "var(--flm-rule-strong)",
-                    backgroundColor: "var(--flm-bg)",
-                    color: "var(--flm-ink)",
-                  }}
-                  className="h-10 w-full rounded-[2px] border px-3 text-sm focus:border-[var(--flm-amber)] focus:outline-none"
-                />
+            {Object.keys(errors).length > 0 ? (
+              <div
+                role="alert"
+                style={{
+                  borderColor: "var(--flm-grease)",
+                  backgroundColor: "var(--flm-grease-soft)",
+                  color: "var(--flm-grease-text)",
+                }}
+                className="mb-4 flex items-start gap-2 rounded-[2px] border p-3 text-xs font-medium"
+              >
+                <FilmIcon icon={AlertCircle} size="xs" className="mt-0.5" />
+                <span>
+                  {isZh
+                    ? "请先修正下方标红的账户信息后再提交登录。"
+                    : "Please correct the highlighted account fields below before signing in."}
+                </span>
               </div>
+            ) : null}
 
-              <div>
-                <label
-                  htmlFor="flm-locker-id"
-                  className="flm-mono mb-1.5 block text-[10px] uppercase text-[var(--flm-ink-muted)]"
-                >
-                  {isZh ? "暗房储物柜编码" : "DARKROOM LOCKER CODE"}
-                </label>
-                <input
-                  id="flm-locker-id"
-                  type="text"
-                  value={lockerCode}
-                  onChange={(e) => {
-                    setLockerCode(e.target.value);
-                    setUnlocked(false);
-                  }}
-                  style={{
-                    borderColor: "var(--flm-rule-strong)",
-                    backgroundColor: "var(--flm-bg)",
-                    color: "var(--flm-ink)",
-                  }}
-                  className="flm-mono h-10 w-full rounded-[2px] border px-3 text-xs focus:border-[var(--flm-amber)] focus:outline-none"
-                />
-              </div>
+            <form onSubmit={handleSignIn} noValidate className="space-y-4">
+              <FilmInput
+                id="flm-email"
+                type="email"
+                label={isZh ? "摄影师电子邮箱" : "PHOTOGRAPHER EMAIL"}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setSignedIn(false);
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                }}
+                placeholder="name@silverlab35.org"
+                error={errors.email}
+              />
 
-              <div>
-                <label
-                  htmlFor="flm-pin"
-                  className="flm-mono mb-1.5 block text-[10px] uppercase text-[var(--flm-ink-muted)]"
-                >
-                  {isZh ? "暗房 6 位密码" : "6-DIGIT LAB ACCESS PIN"}
-                </label>
-                <input
-                  id="flm-pin"
-                  type="password"
-                  value={pinCode}
-                  onChange={(e) => {
-                    setPinCode(e.target.value);
-                    setUnlocked(false);
-                  }}
-                  style={{
-                    borderColor: "var(--flm-rule-strong)",
-                    backgroundColor: "var(--flm-bg)",
-                    color: "var(--flm-ink)",
-                  }}
-                  className="flm-mono h-10 w-full rounded-[2px] border px-3 text-sm focus:border-[var(--flm-amber)] focus:outline-none"
-                />
-              </div>
+              <FilmInput
+                id="flm-member-id"
+                type="text"
+                mono
+                label={isZh ? "暗房冲扫会员编号" : "LAB MEMBER ID"}
+                value={memberId}
+                onChange={(e) => {
+                  setMemberId(e.target.value);
+                  setSignedIn(false);
+                  if (errors.memberId) setErrors((prev) => ({ ...prev, memberId: undefined }));
+                }}
+                placeholder="SLV-35MM-048"
+                error={errors.memberId}
+              />
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <FilmButton type="submit" variant="amber">
-                  <FilmIcon icon={unlocked ? Check : UserCheck} size="xs" />
+              <FilmInput
+                id="flm-password"
+                type="password"
+                label={isZh ? "账户登录口令" : "ACCOUNT PASSWORD"}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setSignedIn(false);
+                  if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                placeholder={isZh ? "至少 6 位字符（留空提交可体验校验提示）" : "Min. 6 characters (submit empty to test validation)"}
+                error={errors.password}
+                hint={
+                  isZh
+                    ? "支持随时修改下方冲扫偏好；点击「填入演示凭据」可快速通过核验。"
+                    : "Use 'Fill Demo Credentials' to populate a valid test pass."
+                }
+              />
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <FilmButton type="submit" variant="amber" loading={submitting}>
+                  {!submitting ? <FilmIcon icon={signedIn ? Check : UserCheck} size="xs" /> : null}
                   <span>
-                    {unlocked
+                    {submitting
                       ? isZh
-                        ? "已授权进入暗房"
-                        : "Keycard Verified"
-                      : isZh
-                        ? "验卡签入暗房"
-                        : "Verify & Enter Lab"}
+                        ? "核验会员档案..."
+                        : "Verifying..."
+                      : signedIn
+                        ? isZh
+                          ? "已登录暗房账户"
+                          : "Account Verified"
+                        : isZh
+                          ? "登录冲扫账户"
+                          : "Sign In to Lab"}
                   </span>
                 </FilmButton>
-                {unlocked ? (
-                  <FilmButton size="sm" variant="outline" onClick={() => setUnlocked(false)}>
-                    <span>{isZh ? "锁定退出" : "Lock Bay"}</span>
+                <FilmButton size="sm" variant="outline" onClick={fillDemoCredentials}>
+                  <span>{isZh ? "填入演示凭据" : "Fill Demo Credentials"}</span>
+                </FilmButton>
+                {signedIn ? (
+                  <FilmButton
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSignedIn(false);
+                      setPassword("");
+                    }}
+                  >
+                    <span>{isZh ? "退出登录" : "Sign Out"}</span>
                   </FilmButton>
                 ) : null}
               </div>
             </form>
 
-            {unlocked ? (
+            {signedIn ? (
               <div
                 style={{
                   borderColor: "var(--flm-amber)",
                   backgroundColor: "var(--flm-amber-soft)",
                   color: "var(--flm-ink)",
                 }}
-                className="flm-develop-reveal mt-5 rounded-[2px] border p-4 text-xs leading-relaxed"
+                className="flm-develop-reveal mt-5 space-y-2.5 rounded-[2px] border p-4 text-xs leading-relaxed"
               >
                 <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--flm-amber-text)]">
                   <FilmIcon icon={ShieldCheck} size="xs" />
                   <span>
                     {isZh
-                      ? `${lockerCode} 已通电开启。药水池恒温 20.0°C，祝出片顺利。`
-                      : `${lockerCode} energized. Chemistry bath steady at 20.0°C — ready to print.`}
+                      ? `${memberId.toUpperCase()} 已同步最新冲扫与预约状态`
+                      : `${memberId.toUpperCase()} synced with live lab bench & film orders`}
                   </span>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div
+                    style={{
+                      borderColor: "var(--flm-rule)",
+                      backgroundColor: "var(--flm-bg-elevated)",
+                    }}
+                    className="rounded-[2px] border p-2.5"
+                  >
+                    <div className="flm-mono inline-flex items-center gap-1 text-[10px] text-[var(--flm-amber-text)]">
+                      <FilmIcon icon={Calendar} size="xs" />
+                      <span>{isZh ? "已预约放大工位" : "RESERVED BAY"}</span>
+                    </div>
+                    <div className="mt-1 font-semibold text-[var(--flm-ink)]">
+                      {isZh ? "周六 14:00 · BAY 01 放大机" : "SAT 14:00 · BAY 01 Enlarger"}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      borderColor: "var(--flm-rule)",
+                      backgroundColor: "var(--flm-bg-elevated)",
+                    }}
+                    className="rounded-[2px] border p-2.5"
+                  >
+                    <div className="flm-mono inline-flex items-center gap-1 text-[10px] text-[var(--flm-grease-text)]">
+                      <FilmIcon icon={PackageCheck} size="xs" />
+                      <span>{isZh ? "待取冲扫底片" : "READY FOR PICKUP"}</span>
+                    </div>
+                    <div className="mt-1 font-semibold text-[var(--flm-ink)]">
+                      {isZh ? "ROLL #048 · 36 张精扫已出片" : "ROLL #048 · 36 Hi-Res Scans Ready"}
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : null}
           </section>
 
-          {/* Right Column (6): Bench Preferences + Live 35mm DX Canister Lab Pass */}
+          {/* Right Column (6): Bench Preferences + Live 35mm DX Processing Slip */}
           <div className="min-w-0 space-y-6 lg:col-span-6">
             {/* Bench & Quartz Date-Back Settings */}
             <section
@@ -254,10 +348,10 @@ export default function AnalogFilmAuthAndSettings({
               <div className="mb-4 flex items-center justify-between gap-2">
                 <div>
                   <span className="flm-mono text-[10px] tracking-[0.14em] uppercase text-[var(--flm-amber-text)]">
-                    {isZh ? "02 · 机背日期戳与冲扫偏好" : "02 · QUARTZ BACK & BENCH PREFS"}
+                    {isZh ? "02 · 机背日期戳与冲扫偏好" : "02 · QUARTZ BACK & LAB PREFS"}
                   </span>
                   <h2 className="flm-display mt-1 text-xl font-bold text-[var(--flm-ink)]">
-                    {isZh ? "胶卷配方、日期戳与安全灯配置" : "Stock Profile, Date-Stamp & Lab Alerts"}
+                    {isZh ? "常用胶卷配方、日期戳与药浴提醒" : "Stock Profile, Date-Stamp & Lab Alerts"}
                   </h2>
                 </div>
                 <FilmIcon icon={SlidersHorizontal} size="md" className="text-[var(--flm-amber-text)]" />
@@ -266,7 +360,7 @@ export default function AnalogFilmAuthAndSettings({
               <div className="space-y-4">
                 <div>
                   <div className="flm-mono mb-1.5 text-[10px] uppercase text-[var(--flm-ink-muted)]">
-                    {isZh ? "默认装卷乳剂" : "DEFAULT FILM STOCK"}
+                    {isZh ? "默认送冲乳剂型号" : "DEFAULT FILM STOCK"}
                   </div>
                   <FilmDialTabs
                     value={defaultStock}
@@ -298,18 +392,18 @@ export default function AnalogFilmAuthAndSettings({
                 <div style={{ borderColor: "var(--flm-rule)" }} className="divide-y border-t pt-2">
                   {[
                     {
-                      title: isZh ? "自动启用 OC-1A 安全灯保护" : "Default OC-1A Safelight Mode",
+                      title: isZh ? "自动启用 OC-1A 安全灯保护" : "Auto-Enable OC-1A Safelight",
                       desc: isZh
                         ? "切换至暗房红橙安全灯显色，避免相纸曝光走光。"
-                        : "Illuminates controls in amber-crimson darkroom safelight.",
+                        : "Illuminates bench controls in amber-crimson darkroom safelight.",
                       checked: safelight,
                       onChange: setSafelight,
                     },
                     {
-                      title: isZh ? "接触印样银盐颗粒质感层" : "Silver-Halide Grain Overlay",
+                      title: isZh ? "接触印样保留银盐颗粒质感" : "Silver-Halide Grain Preview",
                       desc: isZh
-                        ? "在底片灯箱预览中叠印微米级胶片银盐颗粒纹理。"
-                        : "Applies tactile optical grain across backlit exposure frames.",
+                        ? "在底片灯箱预览中保留底片自然银盐颗粒结构。"
+                        : "Preserves natural optical silver grain on contact sheet frames.",
                       checked: grainOverlay,
                       onChange: setGrainOverlay,
                     },
@@ -350,65 +444,67 @@ export default function AnalogFilmAuthAndSettings({
               </div>
             </section>
 
-            {/* Live 35mm DX-Coded Film Canister Member Pass */}
+            {/* Live 35mm DX-Coded Processing Profile Card */}
             <section
               style={{
                 borderColor: "var(--flm-amber)",
                 backgroundColor: "var(--flm-bg-strip)",
                 borderRadius: "var(--flm-radius-sharp)",
               }}
-              className="overflow-hidden border text-[#f0ede6]"
+              className="overflow-hidden border text-[var(--flm-plate-ink)]"
             >
               <div className="flm-sprocket-rail" aria-hidden="true" />
               <div className="p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2">
-                    <FilmIcon icon={Film} size="sm" className="text-[#ff844b]" />
-                    <span className="flm-mono text-xs font-bold tracking-[0.14em] uppercase text-[#ff844b]">
-                      SILVERLAB 35 · DX LAB PASS
+                    <FilmIcon icon={Film} size="sm" className="text-[var(--flm-plate-amber)]" />
+                    <span className="flm-mono text-xs font-bold tracking-[0.14em] uppercase text-[var(--flm-plate-amber)]">
+                      SILVERLAB 35 · MEMBER ARCHIVE
                     </span>
                   </div>
                   <FilmDateStamp date={previewDate} onDarkPlate />
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 border-t border-b border-[#32302b] py-3.5 sm:grid-cols-12 sm:items-center">
+                <div className="grid grid-cols-1 gap-4 border-t border-b border-[var(--flm-plate-rule)] py-3.5 sm:grid-cols-12 sm:items-center">
                   <div className="min-w-0 sm:col-span-8">
-                    <div className="flm-mono text-[10px] uppercase text-[#a19b90]">
-                      {isZh ? "持卡会员" : "LAB MEMBER"}
+                    <div className="flm-mono text-[10px] uppercase text-[var(--flm-plate-ink-muted)]">
+                      {isZh ? "冲扫会员档案" : "LAB ACCOUNT"}
                     </div>
-                    <div className="flm-display truncate text-lg font-bold text-[#f5f3ee]">
-                      {memberName || (isZh ? "未署名会员" : "Lab Member")}
+                    <div className="flm-display truncate text-lg font-bold text-[var(--flm-plate-ink-strong)]">
+                      {memberName}
                     </div>
-                    <div className="flm-mono mt-1 text-[11px] text-[#cdc8be]">
-                      {lockerCode} · {defaultStock.toUpperCase()} ({stockIso})
+                    <div className="flm-mono mt-1 truncate text-[11px] text-[var(--flm-plate-ink-secondary)]">
+                      {memberId.toUpperCase()} · {defaultStock.toUpperCase()} ({stockIso})
                     </div>
                   </div>
 
-                  {/* Clean-Room Silver DX Contact Grid Pattern */}
+                  {/* Silver DX Contact Grid Pattern */}
                   <div className="min-w-0 sm:col-span-4 sm:justify-self-end">
                     <div
                       aria-hidden="true"
-                      className="grid grid-cols-6 gap-1 rounded-[2px] border border-[#534f47] bg-[#1a1917] p-1.5"
+                      className="grid grid-cols-6 gap-1 rounded-[2px] border border-[var(--flm-plate-border)] bg-[var(--flm-plate-surface)] p-1.5"
                     >
                       {[1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1].map((cell, idx) => (
                         <span
                           key={idx}
                           className="block h-3.5 w-3.5 min-w-0 rounded-[1px]"
                           style={{
-                            backgroundColor: cell ? "#d4cec2" : "#10100f",
+                            backgroundColor: cell
+                              ? "var(--flm-plate-dx-cell)"
+                              : "var(--flm-plate-dx-void)",
                           }}
                         />
                       ))}
                     </div>
-                    <div className="flm-mono mt-1 text-center text-[9px] text-[#a19b90]">
+                    <div className="flm-mono mt-1 text-center text-[9px] text-[var(--flm-plate-ink-muted)]">
                       DX · 36 EXP
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#a19b90]">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--flm-plate-ink-muted)]">
                   <span className="flm-mono inline-flex items-center gap-1.5">
-                    <FilmIcon icon={Flame} size="xs" className="text-[#ff844b]" />
+                    <FilmIcon icon={Flame} size="xs" className="text-[var(--flm-plate-amber)]" />
                     <span>
                       {safelight
                         ? isZh
@@ -419,7 +515,7 @@ export default function AnalogFilmAuthAndSettings({
                           : "STANDARD LIGHTBOX"}
                     </span>
                   </span>
-                  <span className="flm-mono text-[#ff844b]">
+                  <span className="flm-mono text-[var(--flm-plate-amber)]">
                     {grainOverlay ? "GRAIN ON" : "CLEAN SCAN"} · {agitationBeep ? "60S CUE" : "MANUAL"}
                   </span>
                 </div>

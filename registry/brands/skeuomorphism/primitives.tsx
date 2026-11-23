@@ -285,12 +285,67 @@ export function SkmJewelLed({
 }
 
 /**
+ * Mechanical brass/amber escapement spinner for loading & calibration states.
+ */
+export function SkmLoader({
+  size = "sm",
+  label,
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const px = size === "xs" ? 13 : size === "md" ? 20 : 16;
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`inline-flex shrink-0 items-center gap-1.5 ${className}`}
+    >
+      <svg
+        width={px}
+        height={px}
+        viewBox="0 0 24 24"
+        fill="none"
+        className="skm-loader-spin shrink-0"
+        aria-hidden="true"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeOpacity="0.24"
+          strokeWidth="2.4"
+        />
+        <path
+          d="M12 3a9 9 0 0 1 8.49 6"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+      </svg>
+      {label ? (
+        <span
+          style={{ fontFamily: "var(--skm-font-mono)" }}
+          className="text-[11px] font-semibold tracking-wide"
+        >
+          {label}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
  * Tactile multi-material physical push button (Gloss / Steel / Brass / Leather).
  */
 export interface SkmButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "gloss" | "steel" | "brass" | "leather";
   size?: "sm" | "md" | "lg";
   pressed?: boolean;
+  loading?: boolean;
   led?: SkmJewelTone;
 }
 
@@ -298,7 +353,9 @@ export function SkmButton({
   variant = "steel",
   size = "md",
   pressed = false,
+  loading = false,
   led,
+  disabled,
   className = "",
   children,
   ...props
@@ -322,6 +379,8 @@ export function SkmButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       data-pressed={pressed ? "true" : undefined}
       style={{ fontFamily: "var(--skm-font-display)" }}
       className={[
@@ -334,9 +393,74 @@ export function SkmButton({
       ].join(" ")}
       {...props}
     >
-      {led ? <SkmJewelLed tone={led} size="xs" /> : null}
+      {loading ? <SkmLoader size="xs" /> : led ? <SkmJewelLed tone={led} size="xs" /> : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Recessed smoked-glass tactile input well with error & focus-visible states.
+ */
+export interface SkmInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  helper?: string;
+  error?: string | null;
+  leadingIcon?: React.ReactNode;
+}
+
+export function SkmInput({
+  id,
+  label,
+  helper,
+  error,
+  leadingIcon,
+  className = "",
+  ...props
+}: SkmInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-err`;
+  const hasError = Boolean(error);
+
+  return (
+    <div className={`min-w-0 space-y-1.5 ${className}`}>
+      {label ? (
+        <label htmlFor={inputId} className="skm-letterpress block text-xs font-bold">
+          {label}
+        </label>
+      ) : null}
+      <div
+        className={[
+          "skm-glass-well flex items-center gap-2.5 rounded-[9px] px-3.5 py-2.5 transition-shadow",
+          "focus-within:ring-2 focus-within:ring-[var(--skm-amber)] focus-within:ring-offset-1 focus-within:ring-offset-transparent",
+          hasError ? "ring-2 ring-[var(--skm-ruby)]" : "",
+        ].join(" ")}
+      >
+        {leadingIcon ? <span className="relative z-10 shrink-0">{leadingIcon}</span> : null}
+        <input
+          id={inputId}
+          aria-invalid={hasError || undefined}
+          aria-describedby={hasError ? errId : undefined}
+          style={{ fontFamily: "var(--skm-font-mono)" }}
+          className="relative z-10 w-full min-w-0 bg-transparent text-xs font-semibold text-[var(--skm-glass-ink)] placeholder:text-[var(--skm-glass-ink-muted)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 sm:text-[13px]"
+          {...props}
+        />
+        {hasError ? <SkmJewelLed tone="ruby" size="xs" /> : null}
+      </div>
+      {hasError ? (
+        <p
+          id={errId}
+          role="alert"
+          className="flex items-center gap-1.5 rounded-[6px] border border-[var(--skm-ruby)]/40 bg-[var(--skm-err-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--skm-ruby-ink)]"
+        >
+          <SkmJewelLed tone="ruby" size="xs" />
+          <span>{error}</span>
+        </p>
+      ) : helper ? (
+        <p className="text-[11px] text-[var(--skm-steel-ink-muted)]">{helper}</p>
+      ) : null}
+    </div>
   );
 }
 
@@ -396,7 +520,7 @@ export function SkmChromeToggle({
             fontFamily: "var(--skm-font-mono)",
             opacity: checked ? 0.95 : 0,
           }}
-          className="pointer-events-none absolute left-2 text-[9px] font-bold tracking-wider text-[#fffdf7] transition-opacity duration-150"
+          className="pointer-events-none absolute left-2 text-[9px] font-bold tracking-wider text-[var(--skm-toggle-ink-on)] transition-opacity duration-150"
         >
           ON
         </span>
@@ -405,7 +529,7 @@ export function SkmChromeToggle({
             fontFamily: "var(--skm-font-mono)",
             opacity: checked ? 0 : 0.78,
           }}
-          className="pointer-events-none absolute right-2 text-[9px] font-bold tracking-wider text-[#c5ccd6] transition-opacity duration-150"
+          className="pointer-events-none absolute right-2 text-[9px] font-bold tracking-wider text-[var(--skm-toggle-ink-off)] transition-opacity duration-150"
         >
           OFF
         </span>
@@ -484,7 +608,7 @@ export function SkmRotaryKnob({
           type="button"
           onClick={stepDown}
           aria-label={`${label} -`}
-          className="skm-btn skm-btn-steel flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] font-mono text-xs font-bold"
+          className="skm-btn skm-btn-steel flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] font-mono text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)]"
         >
           -
         </button>
@@ -577,7 +701,7 @@ export function SkmRotaryKnob({
           type="button"
           onClick={stepUp}
           aria-label={`${label} +`}
-          className="skm-btn skm-btn-steel flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] font-mono text-xs font-bold"
+          className="skm-btn skm-btn-steel flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] font-mono text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)]"
         >
           +
         </button>
@@ -813,7 +937,7 @@ export function SkmAnalogNeedleGauge({
         </svg>
         <div
           style={{ fontFamily: "var(--skm-font-mono)" }}
-          className="-mt-1 text-[10px] font-semibold tracking-wider text-[#f8e1af] tabular-nums"
+          className="-mt-1 text-[10px] font-semibold tracking-wider text-[var(--skm-glass-gold)] tabular-nums"
         >
           {clamped}
           {unit}
@@ -843,7 +967,7 @@ export function SkmWaxStamp({
         type="button"
         onClick={onClick}
         style={{ fontFamily: "var(--skm-font-mono)" }}
-        className={`inline-flex cursor-pointer items-center gap-1 rounded-[5px] border-2 px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase transition-all duration-200 ${
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-[5px] border-2 px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)] ${
           stamped
             ? "-rotate-2 border-[var(--skm-emerald-ink)] bg-[rgba(38,184,100,0.12)] text-[var(--skm-emerald-ink)]"
             : "border-dashed border-[var(--skm-paper-border)] text-[var(--skm-paper-ink-muted)] hover:border-[var(--skm-paper-ink-secondary)]"
@@ -859,7 +983,7 @@ export function SkmWaxStamp({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-200 ${
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)] ${
         stamped
           ? "skm-wax-seal scale-100"
           : "border border-dashed border-[var(--skm-paper-border)] bg-transparent text-[var(--skm-paper-ink-muted)] hover:border-[var(--skm-ruby)] hover:text-[var(--skm-ruby)]"
@@ -987,6 +1111,8 @@ export default function SkeuomorphismPrimitivesDemo({
   const [toneKnob, setToneKnob] = React.useState(50);
   const [faderTrim, setFaderTrim] = React.useState(72);
   const [rigPressCount, setRigPressCount] = React.useState(0);
+  const [demoCalibrating, setDemoCalibrating] = React.useState(false);
+  const [demoSerial, setDemoSerial] = React.useState("SKM-");
 
   // 4. Iconography Comparison State
   const [iconCraft, setIconCraft] = React.useState<"embossed" | "flat">("embossed");
@@ -1375,7 +1501,7 @@ export default function SkeuomorphismPrimitivesDemo({
               <div className="skm-glass-well flex min-w-0 items-center justify-between gap-2 rounded-[9px] px-3 py-2.5">
                 <code
                   style={{ fontFamily: "var(--skm-font-mono)" }}
-                  className="relative z-10 min-w-0 flex-1 truncate text-[11px] text-[#f5d99c]"
+                  className="relative z-10 min-w-0 flex-1 truncate text-[11px] text-[var(--skm-glass-gold-soft)]"
                 >
                   {activeRecipe.formula}
                 </code>
@@ -1459,7 +1585,7 @@ export default function SkeuomorphismPrimitivesDemo({
 
                   {/* Glossy Smoked Glass Specimen with Live Glare Intensity */}
                   <div
-                    className="relative overflow-hidden rounded-[10px] border border-black bg-[#12151a] p-4"
+                    className="relative overflow-hidden rounded-[10px] border border-black bg-[var(--skm-glass-well-deep)] p-4"
                     style={{
                       boxShadow: "inset 0 3px 8px rgba(0,0,0,0.82), 0 1px 0 rgba(255,232,196,0.22)",
                     }}
@@ -1476,7 +1602,7 @@ export default function SkeuomorphismPrimitivesDemo({
                         <SkmJewelLed tone="amber" pulse size="sm" />
                         <span
                           style={{ fontFamily: "var(--skm-font-mono)" }}
-                          className="text-xs font-semibold text-[#f8e3b5]"
+                          className="text-xs font-semibold text-[var(--skm-glass-gold)]"
                         >
                           {isZh ? "弧面高光镜面折射层" : "Curved Specular Glass Horizon"}
                         </span>
@@ -1685,6 +1811,66 @@ export default function SkeuomorphismPrimitivesDemo({
               </div>
             </div>
           </div>
+
+          {/* Boundary States Showcase: Loading, Disabled, Validation Error */}
+          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-black/15 pt-5 lg:grid-cols-12">
+            <div className="skm-steel-inset min-w-0 space-y-3 rounded-[12px] p-4 lg:col-span-6">
+              <div
+                style={{ fontFamily: "var(--skm-font-mono)" }}
+                className="skm-letterpress-muted text-[10px] font-bold tracking-[0.14em] uppercase"
+              >
+                {isZh ? "加载与禁用边界态 · LOADING & DISABLED" : "LOADING & DISABLED BOUNDARY STATES"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <SkmButton
+                  variant="brass"
+                  size="sm"
+                  loading={demoCalibrating}
+                  onClick={() => {
+                    setDemoCalibrating(true);
+                    window.setTimeout(() => setDemoCalibrating(false), 1200);
+                  }}
+                >
+                  {demoCalibrating
+                    ? isZh
+                      ? "校调磁头中…"
+                      : "Calibrating…"
+                    : isZh
+                      ? "触发校调加载态"
+                      : "Trigger Loading"}
+                </SkmButton>
+                <SkmButton variant="gloss" size="sm" loading>
+                  {isZh ? "锁芯校验中" : "Verifying"}
+                </SkmButton>
+                <SkmButton variant="steel" size="sm" disabled>
+                  {isZh ? "已锁定不可按" : "Disabled"}
+                </SkmButton>
+                <SkmLoader
+                  size="sm"
+                  label={isZh ? "机架自检" : "RACK CHECK"}
+                  className="text-[var(--skm-amber-ink)]"
+                />
+              </div>
+            </div>
+
+            <div className="skm-steel-inset min-w-0 rounded-[12px] p-4 lg:col-span-6">
+              <SkmInput
+                label={isZh ? "嵌入式玻璃槽输入校验态 (Error State)" : "Recessed Glass Input Validation"}
+                value={demoSerial}
+                onChange={(e) => setDemoSerial(e.target.value)}
+                leadingIcon={<KeyRound size={14} className="text-[var(--skm-amber)]" />}
+                placeholder="SKM-030"
+                error={
+                  !/^SKM-\d{3}$/.test(demoSerial.trim())
+                    ? isZh
+                      ? "序列号须为 SKM- 加 3 位数字（如 SKM-030）"
+                      : "Serial must match SKM-### (e.g. SKM-030)"
+                    : null
+                }
+                helper={isZh ? "格式通过：已匹配精钢机架铭牌" : "Valid chassis serial format"}
+              />
+            </div>
+          </div>
         </section>
 
         {/* SECTION 4: Mechanical 1.75px Embossed Icons & 6 Craft Specimens */}
@@ -1725,7 +1911,7 @@ export default function SkeuomorphismPrimitivesDemo({
                     key={item.id}
                     type="button"
                     onClick={() => setActiveIconId(item.id)}
-                    className={`skm-btn flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-[9px] px-2 py-3 ${
+                    className={`skm-btn flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-[9px] px-2 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)] ${
                       isActive ? "skm-btn-gloss" : "skm-btn-steel"
                     }`}
                   >
@@ -1868,7 +2054,7 @@ export default function SkeuomorphismPrimitivesDemo({
                 onTouchEnd={() => setLeverHeld(false)}
                 onClick={() => setLeverClicks((n) => n + 1)}
                 data-pressed={leverHeld ? "true" : undefined}
-                className="skm-btn skm-btn-gloss flex h-24 w-48 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px]"
+                className="skm-btn skm-btn-gloss flex h-24 w-48 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)]"
               >
                 <SkmJewelLed tone={leverHeld ? "emerald" : "amber"} size="sm" />
                 <span className="text-xs font-bold tracking-wide">

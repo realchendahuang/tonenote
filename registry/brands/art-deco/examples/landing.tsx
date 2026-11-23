@@ -187,24 +187,24 @@ export default function ArtDecoLandingExample({
 
             <h1
               style={{ fontFamily: "var(--dco-font-display)" }}
-              className="text-3xl leading-[1.16] font-semibold tracking-[0.07em] text-[#f4eedd] sm:text-5xl lg:text-6xl"
+              className="text-3xl leading-[1.16] font-semibold tracking-[0.07em] text-[var(--dco-on-emerald)] sm:text-5xl lg:text-6xl"
             >
               {isZh ? (
                 <>
                   鎏金纪元的对称秩序，
                   <br />
-                  <span className="text-[#f3d98b]">献给时间的收藏家。</span>
+                  <span className="text-[var(--dco-on-emerald-gold-hi)]">献给时间的收藏家。</span>
                 </>
               ) : (
                 <>
                   TIMELESS GEOMETRY.
                   <br />
-                  <span className="text-[#f3d98b]">GILDED PRECISION.</span>
+                  <span className="text-[var(--dco-on-emerald-gold-hi)]">GILDED PRECISION.</span>
                 </>
               )}
             </h1>
 
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#cfc6b2] sm:text-base">
+            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[var(--dco-on-emerald-muted)] sm:text-base">
               {isZh
                 ? "奥瑞利亚大饭店与高级制表沙龙将 1920 年代装饰艺术建筑比例注入当代待客之道——在克莱斯勒祖母绿穹顶之下，静享手工机械时计、私人礼宾套房与年份香槟之夜。"
                 : "Maison Aurelia unites 1920s architectural grandeur with contemporary horology—offering private emerald suites, hand-engraved rose-engine timepieces, and an intimate champagne conservatory."}
@@ -311,11 +311,11 @@ export default function ArtDecoLandingExample({
 
               {/* Right Ornamental Architectural Crest Card */}
               <div className="min-w-0 lg:col-span-5">
-                <div className="dco-fan-lattice relative flex flex-col items-center justify-center gap-4 overflow-hidden border border-[var(--dco-border)] bg-[var(--dco-emerald)] px-6 py-8 text-center text-[#f4eedd]">
+                <div className="dco-emerald-panel dco-fan-lattice relative flex flex-col items-center justify-center gap-4 overflow-hidden border border-[var(--dco-on-emerald-gold)] px-6 py-8 text-center">
                   <DcoSunburst variant="center" intensity={0.85} />
                   <DcoEmblem kind={currentWing.emblem} className="relative z-10 h-16 w-16" />
                   <div className="relative z-10 space-y-1.5">
-                    <div className="dco-meta text-[10px] text-[#e8c968]">
+                    <div className="dco-meta text-[10px] text-[var(--dco-on-emerald-gold-ink)]">
                       {currentWing.eyebrow[locale]}
                     </div>
                     <div

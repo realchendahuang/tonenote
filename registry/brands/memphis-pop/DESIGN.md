@@ -34,7 +34,8 @@ Founded in Milan in 1981 by Ettore Sottsass and collaborators, the Memphis movem
 | **Coral Pop** | `#ff4d6d` (`--mem-coral`) | `#ff4d6d` | Strictly `#181828` dark ink (**5.44:1 AA**) |
 | **Teal Mint** | `#2ec4b6` (`--mem-teal`) | `#2ec4b6` | Strictly `#181828` dark ink (**8.07:1 AAA**) |
 | **Tangerine** | `#ff8c42` (`--mem-tangerine`) | `#ff8c42` | Strictly `#181828` dark ink (**7.57:1 AAA**) |
-| **Royal Pop** | `#2d4ae0` (`--mem-royal-fill`) / `#3a5aff` | `#2d4ae0` / `#3a5aff` | Strictly `#ffffff` white ink (**6.63:1 AA+**) |
+| **Royal Pop Fill** | `#2d4ae0` (`--mem-royal-fill`) | `#2d4ae0` | Strictly `#ffffff` (`--mem-on-royal`, **6.63:1 AA+**) |
+| **Royal Pop Accent** | `#3a5aff` (`--mem-royal`) | `#3a5aff` | Geometric badge fills, stamps & SVG strokes |
 | **Deep Berry** | `#c9184a` (`--mem-berry`) | `#c9184a` | Strictly `#ffffff` white ink (**5.66:1 AA**) |
 | **Muted Meta Ink** | `#555470` (`--mem-ink-muted`) | `#a9a6cb` | **7.08:1 (L)** / **6.76:1 (D)** |
 

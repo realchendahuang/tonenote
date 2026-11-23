@@ -165,6 +165,7 @@ export interface IndKeycapProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   led?: IndLedColor;
   ledPulse?: boolean;
   pressed?: boolean;
+  loading?: boolean;
   subLabel?: string;
 }
 
@@ -174,8 +175,11 @@ export function IndKeycap({
   led,
   ledPulse = false,
   pressed = false,
+  loading = false,
+  disabled = false,
   subLabel,
   className = "",
+  style,
   children,
   ...props
 }: IndKeycapProps) {
@@ -188,32 +192,195 @@ export function IndKeycap({
 
   const sizeClass =
     size === "sm"
-      ? "min-h-[34px] px-2.5 py-1.5 text-[11px] rounded-[5px] gap-1.5"
+      ? "min-h-[34px] px-2.5 py-1.5 text-[11px] gap-1.5"
       : size === "lg"
-        ? "min-h-[46px] px-4 py-2.5 text-sm rounded-[6px] gap-2"
-        : "min-h-[38px] px-3.5 py-2 text-xs rounded-[5px] gap-2";
+        ? "min-h-[46px] px-4 py-2.5 text-sm gap-2"
+        : "min-h-[38px] px-3.5 py-2 text-xs gap-2";
+
+  const effectiveLed: IndLedColor | undefined = loading
+    ? variant === "orange"
+      ? "ochre"
+      : "orange"
+    : led;
+  const effectivePulse = loading || ledPulse;
+  const isDisabled = disabled || loading;
 
   return (
     <button
       type="button"
-      data-pressed={pressed ? "true" : "false"}
-      style={{ fontFamily: "var(--ind-font-mono)" }}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
+      data-pressed={pressed || loading ? "true" : "false"}
+      data-loading={loading ? "true" : "false"}
+      style={{
+        fontFamily: "var(--ind-font-mono)",
+        borderRadius: size === "lg" ? "var(--ind-radius-md)" : "var(--ind-radius-sm)",
+        ...style,
+      }}
       className={[
         "ind-keycap inline-flex select-none items-center justify-center font-semibold tracking-[0.04em] uppercase",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ind-orange)]",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         variantClass,
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
-      {led ? <IndLedPip color={led} pulse={ledPulse} size="xs" /> : null}
+      {effectiveLed ? <IndLedPip color={effectiveLed} pulse={effectivePulse} size="xs" /> : null}
       <span className="inline-flex items-center gap-1.5">{children}</span>
       {subLabel ? (
         <span className="ml-0.5 text-[9px] font-medium opacity-70">{subLabel}</span>
       ) : null}
     </button>
+  );
+}
+
+/**
+ * Hardware bus-scan LED sequencer loader (replaces generic floating spinners).
+ */
+export function IndSpinner({
+  label,
+  tone = "ochre",
+  className = "",
+}: {
+  label?: string;
+  tone?: Exclude<IndLedColor, "off">;
+  className?: string;
+}) {
+  const colorVar =
+    tone === "orange"
+      ? "var(--ind-orange)"
+      : tone === "olive"
+        ? "var(--ind-olive)"
+        : "var(--ind-ochre)";
+  const glowVar =
+    tone === "orange"
+      ? "var(--ind-orange-glow)"
+      : tone === "olive"
+        ? "var(--ind-olive-glow)"
+        : "var(--ind-ochre-glow)";
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        backgroundColor: "var(--ind-bg-chassis)",
+        borderRadius: "var(--ind-radius-sm)",
+      }}
+      className={`inline-flex items-center gap-2.5 border border-[var(--ind-seam)] px-2.5 py-1.5 ${className}`}
+    >
+      <div
+        style={{ borderRadius: "var(--ind-radius-xs)" }}
+        className="ind-well inline-flex items-center gap-1 px-1.5 py-1"
+        aria-hidden="true"
+      >
+        {[0, 1, 2, 3].map((step) => (
+          <span
+            key={step}
+            style={{
+              backgroundColor: colorVar,
+              boxShadow: `0 0 6px ${glowVar}`,
+              borderRadius: "var(--ind-radius-xs)",
+              animationDelay: `${step * 180}ms`,
+            }}
+            className="ind-led-pulse block h-2 w-2"
+          />
+        ))}
+      </div>
+      {label ? <IndSilkLabel className="text-[var(--ind-ink)]">{label}</IndSilkLabel> : null}
+    </div>
+  );
+}
+
+/**
+ * Recessed machined hardware parameter input with Signal Orange fault alert.
+ */
+export interface IndInputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+  label?: string;
+  error?: string;
+  hint?: string;
+  unit?: string;
+}
+
+export function IndInput({
+  id,
+  label,
+  error,
+  hint,
+  unit,
+  className = "",
+  style,
+  disabled,
+  ...props
+}: IndInputProps) {
+  const generatedId = React.useId();
+  const inputId = id ?? `ind-input-${generatedId}`;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor={inputId}
+            className="ind-silk inline-flex cursor-pointer items-center gap-1.5 select-none"
+          >
+            <IndLedPip color={error ? "orange" : "off"} pulse={Boolean(error)} size="xs" />
+            <span>{label}</span>
+          </label>
+          {unit ? <IndSilkLabel>{unit}</IndSilkLabel> : null}
+        </div>
+      ) : null}
+
+      <div className="relative">
+        <input
+          id={inputId}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          style={{
+            fontFamily: "var(--ind-font-mono)",
+            borderRadius: "var(--ind-radius-sm)",
+            borderColor: error ? "var(--ind-orange)" : "var(--ind-seam-strong)",
+            ...style,
+          }}
+          className={[
+            "ind-well w-full border px-3 py-2 text-xs font-semibold text-[var(--ind-ink)] tabular-nums",
+            "placeholder:text-[var(--ind-ink-muted)] placeholder:opacity-75",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ind-orange)]",
+            "disabled:cursor-not-allowed disabled:opacity-55",
+            className,
+          ].join(" ")}
+          {...props}
+        />
+      </div>
+
+      {error ? (
+        <div
+          id={errorId}
+          role="alert"
+          style={{
+            backgroundColor: "var(--ind-orange-tint)",
+            borderColor: "var(--ind-orange)",
+            color: "var(--ind-orange-ink)",
+            borderRadius: "var(--ind-radius-xs)",
+          }}
+          className="flex items-start gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] font-semibold"
+        >
+          <IndIcon icon={ShieldAlert} size="xs" className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      ) : hint ? (
+        <p id={hintId} className="font-mono text-[10px] text-[var(--ind-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -282,7 +449,7 @@ export function IndRotaryDial({
           type="button"
           onClick={decrement}
           aria-label={`${label} -`}
-          className="flex h-6 w-5 items-center justify-center rounded-[3px] border border-[var(--ind-seam)] bg-[var(--ind-bg-well)] font-mono text-[11px] font-bold text-[var(--ind-ink-secondary)] transition-colors hover:border-[var(--ind-seam-strong)] hover:text-[var(--ind-ink)] active:translate-y-px"
+          className="flex h-6 w-5 items-center justify-center rounded-[3px] border border-[var(--ind-seam)] bg-[var(--ind-bg-well)] font-mono text-[11px] font-bold text-[var(--ind-ink-secondary)] transition-colors hover:border-[var(--ind-seam-strong)] hover:text-[var(--ind-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ind-orange)] active:translate-y-px"
         >
           -
         </button>
@@ -358,7 +525,7 @@ export function IndRotaryDial({
           type="button"
           onClick={stepUpClamped}
           aria-label={`${label} +`}
-          className="flex h-6 w-5 items-center justify-center rounded-[3px] border border-[var(--ind-seam)] bg-[var(--ind-bg-well)] font-mono text-[11px] font-bold text-[var(--ind-ink-secondary)] transition-colors hover:border-[var(--ind-seam-strong)] hover:text-[var(--ind-ink)] active:translate-y-px"
+          className="flex h-6 w-5 items-center justify-center rounded-[3px] border border-[var(--ind-seam)] bg-[var(--ind-bg-well)] font-mono text-[11px] font-bold text-[var(--ind-ink-secondary)] transition-colors hover:border-[var(--ind-seam-strong)] hover:text-[var(--ind-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ind-orange)] active:translate-y-px"
         >
           +
         </button>
@@ -725,6 +892,11 @@ export function TactileIndustrialPrimitivesDemo({ locale = "zh" }: { locale?: Lo
   const [detentRun, setDetentRun] = React.useState(0);
   const [detentPos, setDetentPos] = React.useState<"start" | "end">("end");
   const [simulatedPress, setSimulatedPress] = React.useState(false);
+
+  // Boundary States Lab state
+  const [busScanning, setBusScanning] = React.useState(false);
+  const [calInput, setCalInput] = React.useState("19");
+  const calFault = !/^\d{4}$/.test(calInput.trim());
 
   const vuLevel = armed
     ? Math.min(98, Math.round(gainDb * 0.72 + driveAmt * 0.34 + (recLatch ? 12 : 0)))
@@ -1269,6 +1441,104 @@ export function TactileIndustrialPrimitivesDemo({ locale = "zh" }: { locale?: Lo
                   ? "禁止给工业面板加彩虹渐变、磨砂毛玻璃浮卡或橡皮筋弹跳动画，禁止使用超出功能语义的装饰性多色标签。"
                   : "Never introduce rainbow gradients, blurred glassmorphism cards, rubbery spring bounce, or multi-hue decorative tags that dilute functional color signals."}
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4: Boundary States — Bus Scan Loading, Disabled & Signal Fault */}
+        <section
+          style={{ borderRadius: "var(--ind-radius-lg)" }}
+          className="ind-panel p-4 sm:p-6"
+        >
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <IndSilkLabel>04 / BOUNDARY STATES · BUS SCAN & FAULT</IndSilkLabel>
+              <h2
+                style={{ fontFamily: "var(--ind-font-display)" }}
+                className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[var(--ind-ink)]"
+              >
+                {isZh ? "边界态：硬件总线加载、禁用与故障告警" : "Boundary States: Bus Scan, Disabled & Fault"}
+              </h2>
+            </div>
+            <IndSilkLabel>FOCUS-VISIBLE · ARIA-BUSY · ROLE=ALERT</IndSilkLabel>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div
+              style={{
+                backgroundColor: "var(--ind-bg-chassis)",
+                borderRadius: "var(--ind-radius-md)",
+              }}
+              className="space-y-3 border border-[var(--ind-seam)] p-3.5"
+            >
+              <IndSilkLabel>{isZh ? "键帽加载与禁用态" : "KEYCAP LOADING & DISABLED"}</IndSilkLabel>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <IndKeycap
+                  variant="orange"
+                  loading={busScanning}
+                  onClick={() => {
+                    setBusScanning(true);
+                    window.setTimeout(() => setBusScanning(false), 1100);
+                  }}
+                >
+                  {busScanning
+                    ? isZh
+                      ? "总线扫描中…"
+                      : "SCANNING…"
+                    : isZh
+                      ? "触发总线自检"
+                      : "TEST BUS SCAN"}
+                </IndKeycap>
+                <IndKeycap variant="bone" disabled>
+                  {isZh ? "写保护锁定" : "WRITE LOCKED"}
+                </IndKeycap>
+              </div>
+              <IndSpinner
+                tone={busScanning ? "orange" : "ochre"}
+                label={
+                  busScanning
+                    ? isZh
+                      ? "ADC / EEPROM 校验中"
+                      : "VERIFYING ADC / EEPROM"
+                    : isZh
+                      ? "4 通道总线就绪轮询"
+                      : "4-CH BUS POLL STANDBY"
+                }
+              />
+            </div>
+
+            <div
+              style={{
+                backgroundColor: "var(--ind-bg-chassis)",
+                borderRadius: "var(--ind-radius-md)",
+              }}
+              className="space-y-2.5 border border-[var(--ind-seam)] p-3.5"
+            >
+              <IndInput
+                label={isZh ? "服务校准码输入" : "SERVICE CALIBRATION PIN"}
+                unit="4-DIGIT"
+                maxLength={4}
+                value={calInput}
+                onChange={(e) => setCalInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                placeholder="1968"
+                error={
+                  calFault
+                    ? isZh
+                      ? "FAULT-04: 需完整 4 位数字校准码（点击右侧一键填入 1968）"
+                      : "FAULT-04: 4-digit numeric PIN required (use quick fill 1968)"
+                    : undefined
+                }
+                hint={isZh ? "格式已通过校验 · 可提交解锁" : "Checksum format valid · ready to commit"}
+              />
+              {calFault ? (
+                <IndKeycap
+                  size="sm"
+                  variant="charcoal"
+                  onClick={() => setCalInput("1968")}
+                >
+                  {isZh ? "填入 1968" : "LOAD 1968"}
+                </IndKeycap>
+              ) : null}
             </div>
           </div>
         </section>

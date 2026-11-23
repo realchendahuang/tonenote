@@ -2,6 +2,7 @@
   "id": "TN-BRAND-041",
   "slug": "e-ink",
   "kind": "movement",
+  "sourceSurface": "movement",
   "name": {
     "zh": "墨水屏 / 电子纸",
     "en": "E-Ink Paper"
@@ -13,6 +14,10 @@
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "严格 16 级纯灰阶纪律：零色彩饱和度、零投影、零渐变、零高斯模糊；浅色暖哑光电子纸 #eeece6 / #f7f5f0 + 纯碳黑墨 #141413，深色反相夜间电子纸 #161615 / #1e1e1c + #e8e6e0",
@@ -52,7 +57,7 @@
       "zh": "电泳颗粒极速翻转 · 180ms 真实全刷反相闪烁 · 零平滑过渡与零弹性",
       "en": "Electrophoretic microcapsule snap, authentic 180ms monochrome refresh flash, zero float or bounce"
     },
-    "primaryCurve": "steps(2, end) (--ink-ease-step) for authentic GC16 refresh flash + 0ms instant polarity switch",
+    "primaryCurve": "steps(1, end) (--ink-ease-step) for authentic GC16 refresh flash + 0ms instant polarity switch",
     "springPhysics": "Strictly zero spring physics — electrophoretic ink capsules settle instantaneously between discrete grayscale states",
     "durationScale": "0ms instant polarity · 45ms Fast A2 update · 180ms Regal GC16 full-refresh inversion flash",
     "restraintRule": "Never use soft ease-in-out fades, floating shadow lifts, parallax, or continuous background animations. E-paper stays completely still between deliberate reader actions to preserve battery and cognitive calm."

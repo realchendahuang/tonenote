@@ -1,11 +1,12 @@
 import * as React from "react";
-import { Check, KeyRound, Mail, PenTool, Sparkles } from "lucide-react";
+import { AlertCircle, Check, KeyRound, Mail, PenTool, Sparkles } from "lucide-react";
 import {
   HIGHLIGHTER_TOKENS,
   SketchButton,
   SketchDoodle,
   SketchHighlight,
   SketchIcon,
+  SketchInput,
   SketchMark,
   SketchPaperSurface,
   SketchPaperSwitcher,
@@ -33,6 +34,8 @@ export default function HandDrawnAuthSettings({
   const [passphrase, setPassphrase] = React.useState("butter-grid-2026");
   const [keepOpen, setKeepOpen] = React.useState(true);
   const [stampedIn, setStampedIn] = React.useState(false);
+  const [stamping, setStamping] = React.useState(false);
+  const [errors, setErrors] = React.useState<{ email?: string; passphrase?: string }>({});
 
   // Pen-Style & Notebook Preferences
   const [defaultPaper, setDefaultPaper] = React.useState<PaperMode>("dots");
@@ -51,14 +54,41 @@ export default function HandDrawnAuthSettings({
   const COLORS: HighlighterColor[] = ["yellow", "mint", "coral", "sky"];
 
   const NIB_SPECS: Record<PenNib, { stroke: string; zh: string; en: string }> = {
-    fine: { stroke: "1.5px", zh: "细针管笔 (1.5px)", en: "Fineliner (1.5px)" },
-    marker: { stroke: "2.0px", zh: "圆头马克笔 (2.0px)", en: "Felt Marker (2.0px)" },
-    chalk: { stroke: "2.5px", zh: "粗粉笔 (2.5px)", en: "Chalk Stick (2.5px)" },
+    fine: { stroke: "0.4mm", zh: "细针管笔 (0.4mm)", en: "Fineliner (0.4mm)" },
+    marker: { stroke: "0.7mm", zh: "圆头马克笔 (0.7mm)", en: "Felt Marker (0.7mm)" },
+    chalk: { stroke: "1.2mm", zh: "粗粉笔 (1.2mm)", en: "Chalk Stick (1.2mm)" },
   };
 
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    setStampedIn(true);
+    const nextErr: { email?: string; passphrase?: string } = {};
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErr.email = isZh
+        ? "请输入有效的手账邮箱（含 @ 与域名）。"
+        : "Enter a valid notebook email with @ and a domain.";
+    }
+    if (passphrase.trim().length < 6) {
+      nextErr.passphrase = isZh
+        ? "手写口令至少需要 6 位字符。"
+        : "Passphrase must be at least 6 characters long.";
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setErrors(nextErr);
+      setStampedIn(false);
+      return;
+    }
+    setErrors({});
+    setStamping(true);
+    window.setTimeout(() => {
+      setStamping(false);
+      setStampedIn(true);
+    }, 280);
+  };
+
+  const applySampleSlip = () => {
+    setEmail("lin.sketch@doodlepad.studio");
+    setPassphrase("butter-grid-2026");
+    setErrors({});
   };
 
   return (
@@ -114,67 +144,66 @@ export default function HandDrawnAuthSettings({
                   />
                 </div>
 
-                <form onSubmit={handleSignIn} className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="skt-email"
-                      className="skt-hand mb-1 block text-sm font-bold text-[var(--skt-ink)]"
-                    >
-                      {isZh ? "手账邮箱" : "Notebook Email"}
-                    </label>
+                <form onSubmit={handleSignIn} noValidate className="space-y-4">
+                  {errors.email || errors.passphrase ? (
                     <div
+                      role="alert"
                       style={{
-                        borderColor: "var(--skt-stroke)",
-                        backgroundColor: "var(--skt-bg-surface)",
+                        backgroundColor: "var(--skt-hl-coral)",
+                        color: "var(--skt-hl-coral-ink)",
+                        borderColor: "var(--skt-pen-red)",
                       }}
-                      className="skt-wobble-neat flex items-center gap-2 px-3 py-2"
+                      className="skt-wobble-neat skt-wiggle flex flex-wrap items-center justify-between gap-2 p-3 text-xs font-semibold"
                     >
-                      <SketchIcon icon={Mail} size="xs" className="text-[var(--skt-ink-muted)]" />
-                      <input
-                        id="skt-email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          setStampedIn(false);
-                        }}
-                        className="w-full min-w-0 bg-transparent text-sm text-[var(--skt-ink)] focus:outline-none"
-                      />
+                      <span className="inline-flex items-center gap-1.5">
+                        <SketchIcon icon={AlertCircle} size="xs" />
+                        <span>
+                          {isZh ? "盖章前请先修正红笔标出的项目。" : "Fix the highlighted fields before stamping."}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={applySampleSlip}
+                        className="cursor-pointer underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skt-accent)]"
+                      >
+                        {isZh ? "一键填入有效示例" : "Fill Valid Slip"}
+                      </button>
                     </div>
-                  </div>
+                  ) : null}
 
-                  <div>
-                    <label
-                      htmlFor="skt-pass"
-                      className="skt-hand mb-1 block text-sm font-bold text-[var(--skt-ink)]"
-                    >
-                      {isZh ? "手写口令" : "Sketch Passphrase"}
-                    </label>
-                    <div
-                      style={{
-                        borderColor: "var(--skt-stroke)",
-                        backgroundColor: "var(--skt-bg-surface)",
-                      }}
-                      className="skt-wobble-neat flex items-center gap-2 px-3 py-2"
-                    >
-                      <SketchIcon icon={KeyRound} size="xs" className="text-[var(--skt-ink-muted)]" />
-                      <input
-                        id="skt-pass"
-                        type="password"
-                        value={passphrase}
-                        onChange={(e) => {
-                          setPassphrase(e.target.value);
-                          setStampedIn(false);
-                        }}
-                        className="skt-mono w-full min-w-0 bg-transparent text-sm text-[var(--skt-ink)] focus:outline-none"
-                      />
-                    </div>
-                  </div>
+                  <SketchInput
+                    id="skt-email"
+                    type="email"
+                    label={isZh ? "手账邮箱" : "Notebook Email"}
+                    icon={<SketchIcon icon={Mail} size="xs" />}
+                    value={email}
+                    error={errors.email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setStampedIn(false);
+                      if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
+                    }}
+                  />
+
+                  <SketchInput
+                    id="skt-pass"
+                    type="password"
+                    label={isZh ? "手写口令" : "Sketch Passphrase"}
+                    icon={<SketchIcon icon={KeyRound} size="xs" />}
+                    value={passphrase}
+                    error={errors.passphrase}
+                    className="skt-mono"
+                    onChange={(e) => {
+                      setPassphrase(e.target.value);
+                      setStampedIn(false);
+                      if (errors.passphrase) setErrors((p) => ({ ...p, passphrase: undefined }));
+                    }}
+                  />
 
                   <button
                     type="button"
                     onClick={() => setKeepOpen((v) => !v)}
-                    className="flex cursor-pointer items-center gap-2.5 pt-1 text-left"
+                    className="flex cursor-pointer items-center gap-2.5 pt-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skt-accent)]"
                   >
                     <span
                       style={{
@@ -198,17 +227,22 @@ export default function HandDrawnAuthSettings({
                       type="submit"
                       variant={stampedIn ? "mint" : favoriteHl}
                       roughness={roughness}
+                      loading={stamping}
                       className="w-full"
                     >
                       <SketchIcon icon={stampedIn ? Check : Sparkles} size="sm" />
                       <span>
-                        {stampedIn
+                        {stamping
                           ? isZh
-                            ? "已盖章进入手账本！"
-                            : "Stamped & Signed In!"
-                          : isZh
-                            ? "盖章登录"
-                            : "Stamp Paper Slip"}
+                            ? "正在盖章..."
+                            : "Stamping slip..."
+                          : stampedIn
+                            ? isZh
+                              ? "已盖章进入手账本！"
+                              : "Stamped & Signed In!"
+                            : isZh
+                              ? "盖章登录"
+                              : "Stamp Paper Slip"}
                       </span>
                     </SketchButton>
                   </div>
@@ -324,8 +358,8 @@ export default function HandDrawnAuthSettings({
                   {
                     label: isZh ? "有机抖动手绘边框" : "Organic Wobbly Borders",
                     desc: isZh
-                      ? "使用非对称双轴圆角，模拟真实手绘线框"
-                      : "Use asymmetric dual-axis radii for authentic hand-drawn boxes",
+                      ? "保留自然随性的手绘笔触轮廓，告别刻板方框"
+                      : "Keep natural hand-drawn pen contours instead of rigid frames",
                     checked: wobblyBorders,
                     set: setWobblyBorders,
                     color: "yellow" as HighlighterColor,
@@ -342,8 +376,8 @@ export default function HandDrawnAuthSettings({
                   {
                     label: isZh ? "铅笔轻弹反馈动效" : "Pencil-Bounce Micro-Motion",
                     desc: isZh
-                      ? "勾销待办与贴新便签时触发 340ms 轻弹曲线"
-                      : "Enable playful 340ms overshoot bounce on ticks and new notes",
+                      ? "勾销待办与贴新便签时触发轻快的落笔轻弹手感"
+                      : "Enable playful pencil-bounce feedback on ticks and new notes",
                     checked: pencilBounce,
                     set: setPencilBounce,
                     color: "mint" as HighlighterColor,

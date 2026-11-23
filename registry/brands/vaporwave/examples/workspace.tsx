@@ -345,7 +345,7 @@ export default function VaporwaveWorkspaceExample({
                                 ? "var(--vap-border-strong)"
                                 : "var(--vap-border)",
                           }}
-                          className="vap-snap vap-mono flex h-9 cursor-pointer items-center justify-center rounded-[4px] border-[1.5px] text-[10px] font-bold"
+                          className="vap-snap vap-mono flex h-9 cursor-pointer items-center justify-center rounded-[4px] border-[1.5px] text-[10px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vap-cyan-text)]"
                         >
                           {cIdx + 1}
                         </button>

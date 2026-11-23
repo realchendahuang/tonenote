@@ -2,6 +2,7 @@
   "id": "TN-BRAND-027",
   "slug": "tactical-hud",
   "kind": "movement",
+  "sourceSurface": "movement",
   "category": "aesthetic-movement",
   "name": {
     "zh": "赛博战术 HUD",
@@ -13,6 +14,10 @@
   },
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "双极高精尖指挥舱：暗色深空战术虚空 (#05090e / #0a121c / #101d2c) 叠加坐标网格；浅色自动校准为高对比昼间航电面板 (#ebf0f5 / #ffffff / #0c1b2a)",

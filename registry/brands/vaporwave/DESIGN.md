@@ -30,14 +30,17 @@ Neon aesthetics frequently fail legibility tests when bright cyan or magenta is 
 | `--vap-elevated` | `#220b4d` | `#f3e6f7` | Elevated control bay / sequencer cell |
 | `--vap-ink` | `#f8f0ff` | `#240842` | Primary copy (`> 14:1` contrast) |
 | `--vap-ink-muted` | `#b59fde` | `#5d3685` | Secondary telemetry & labels (`> 6.2:1`) |
-| `--vap-magenta-fill` | `#c81766` | `#b8115c` | Solid primary button fill paired with `#ffffff` (`5.57:1` / `6.2:1`) |
+| `--vap-magenta-fill` | `#c81766` | `#b8115c` | Solid primary button fill (`5.57:1` / `6.2:1` with `--vap-on-magenta`) |
+| `--vap-on-magenta` | `#ffffff` | `#ffffff` | Foreground ink paired on `--vap-magenta-fill` |
 | `--vap-magenta-text` | `#ff6eb4` | `#a60c52` | Inline magenta accents & active labels (`> 5.8:1`) |
-| `--vap-cyan-fill` | `#00f0ff` | `#00f0ff` | High-energy cyan trigger paired with `#0d0221` (`13.8:1`) |
+| `--vap-cyan-fill` | `#00f0ff` | `#00f0ff` | High-energy cyan trigger (`13.8:1` with `--vap-on-cyan`) |
+| `--vap-on-cyan` | `#0d0221` | `#0d0221` | Deep Midnight Plum ink paired on `--vap-cyan-fill` |
 | `--vap-cyan-text` | `#3cf5ff` | `#005a6b` | Inline cyan telemetry & borders (`> 5.8:1`) |
-| `--vap-gold-fill` | `#ffbe0b` | `#ffbe0b` | Sunset Gold trophy/badge paired with `#0d0221` (`12.0:1`) |
+| `--vap-gold-fill` | `#ffbe0b` | `#ffbe0b` | Sunset Gold trophy/badge (`12.0:1` with `--vap-on-gold`) |
+| `--vap-on-gold` | `#0d0221` | `#0d0221` | Deep Midnight Plum ink paired on `--vap-gold-fill` |
 | `--vap-gold-text` | `#ffd24d` | `#7a4800` | Inline sunset highlights (`> 5.6:1`) |
 
-> **Golden Rule**: NEVER place white text on `#00f0ff` Electric Cyan or `#ffbe0b` Sunset Gold, and NEVER place raw bright `#ff2a85` behind small white body labels — always use `--vap-on-cyan` (`#0d0221`), `--vap-on-gold` (`#0d0221`), and `--vap-magenta-fill` (`#c81766` / `#b8115c`) with `#ffffff`.
+> **Golden Rule**: NEVER place white text on Electric Cyan or Sunset Gold surfaces, and NEVER place raw neon `#ff2a85` behind small white body labels — always pair `--vap-cyan-fill` with `--vap-on-cyan`, `--vap-gold-fill` with `--vap-on-gold`, and `--vap-magenta-fill` with `--vap-on-magenta`.
 
 ---
 
@@ -66,5 +69,5 @@ Neon aesthetics frequently fail legibility tests when bright cyan or magenta is 
 
 - **DO NOT** sacrifice text contrast for neon haze — keep CRT scanline opacity `<= 0.065` and never overlay text directly across the brightest sunset disc without an opaque/contrasted backing plate.
 - **DO NOT** put white text on `#00f0ff` Cyan or `#ffbe0b` Gold buttons/badges — always switch foreground ink to `#0d0221`.
-- **DO NOT** leave Light Mode washed out with unreadable neon pastel text — use calibrated `#240842`, `#a60c52`, `#006578`, and `#8a5200` ink tokens on `#faf2fb` Mallsoft surfaces.
+- **DO NOT** leave Light Mode washed out with unreadable neon pastel text — use calibrated `#240842`, `#a60c52`, `#005a6b`, and `#7a4800` ink tokens on `#faf2fb` Mallsoft surfaces.
 - **DO NOT** allow perspective grids or sequencer rows to cause horizontal page overflow at `390px` mobile — wrap horizon stages in `overflow-hidden` and put `min-w-0` on every grid child.

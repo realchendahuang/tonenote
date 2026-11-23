@@ -11,6 +11,11 @@
     "en": "Museum-grade broadsheet mastheads, double rules, high-contrast serifs, and velvet editorial motion."
   },
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {
@@ -124,12 +129,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "会员与印制",
-        "en": "Patron & Print"
+        "zh": "订户与典藏配送",
+        "en": "Subscriber & Dispatch"
       },
       "summary": {
-        "zh": "私人沙龙会员凭证登录、纸质特刊订阅规格开关与实时藏书票印制清单。",
-        "en": "Private patron salon authentication, print edition subscription controls, and live colophon certificate."
+        "zh": "高定杂志数字订户账户管理、年度版本续订、海外邮寄地址登记与典藏装帧配送偏好。",
+        "en": "Couture quarterly digital subscriber account, annual tier renewal, archival dispatch address, and binding preferences."
       }
     },
     {

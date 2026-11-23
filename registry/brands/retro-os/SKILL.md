@@ -1,31 +1,65 @@
 # Retro 90s Desktop — AI Coding Skill (`retro-os`)
 
-Use this skill when building authentic **1990s personal computer desktop GUIs** — featuring 4-edge 2px 3D pixel bevels, live **Classic Pinstripe vs 95 Navy Gradient** titlebar switching, checkerboard dither textures, sunken white listboxes, and `0ms` instant-snap controls.
+Use this skill to build **1990s personal computer desktop interfaces** powered by authentic 4-edge `2px` raised/sunken pixel bevels, strict `0px` corners, dual-era chrome (`95 Navy Gradient` & `System 7 Pinstripe`), VGA checkerboard dithering, and zero-transition (`0ms`) instant-snap interactions.
 
 ---
 
-## Step 1: Read the Foundation First (Mandatory)
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-1. `DESIGN.md` — 4-edge 2px raised/sunken bevel physics, Light Mode Teal (`#008080`) + Battleship Gray (`#c0c0c0`) vs Dark Mode Midnight Slate (`#1a202c`) + Cool Bevel (`#2b303a`), dual titlebar eras, contrast rules, and Anti-Slop redlines.
-2. `tokens.css` — All `--ros-*` color/bevel tokens, `.ros-bevel-raised`, `.ros-bevel-sunken`, `.ros-titlebar-win95`, `.ros-titlebar-pinstripe`, `.ros-btn` (with 1px dotted inner focus rect), `.ros-dither-*` textures, and stepped `ros-*` CRT keyframes.
+| Token | `:root` (Classic Teal & Gray) | `.dark` (Midnight Cool-Bevel) | Role |
+| :--- | :--- | :--- | :--- |
+| `--ros-desktop` | `#008080` | `#1a202c` | Desktop workspace canvas |
+| `--ros-chrome` | `#c0c0c0` | `#2b303a` | Window body, toolbars, buttons, taskbar |
+| `--ros-well` | `#ffffff` | `#141820` | Sunken inputs, listboxes, file panes |
+| `--ros-ink` | `#000000` | `#eef2f7` | Primary UI ink (`>11:1`) |
+| `--ros-ink-muted` | `#3a3a3a` | `#a8b3c4` | Secondary captions (`>5.5:1` AA) |
+| `--ros-bevel-hi-1` / `--ros-bevel-hi-2` | `#ffffff` / `#dfdfdf` | `#5b6578` / `#414958` | Top/left `2px` raised highlight stops |
+| `--ros-bevel-lo-1` / `--ros-bevel-lo-2` | `#808080` / `#000000` | `#181c24` / `#090b0f` | Bottom/right `2px` shadow stops |
+| `--ros-selection` / `--ros-selection-end` | `#000080` / `#1084d0` | `#1e40af` / `#2b6cb0` | Active titlebar gradient & selected rows |
+| `--ros-lcd-bg` / `--ros-lcd-ink` | `#08120a` / `#5cff7a` | `#070d0a` / `#5cff7a` | Sunken audio deck & status LCD |
+| `--ros-ok` / `--ros-err` | `#006b2e` / `#a80000` | `#4ade80` / `#f87171` | Confirmation & validation alert ink |
+| `--ros-radius` / `--ros-dur-snap` | `0px` / `0ms` | `0px` / `0ms` | Sharp corners & instant click response |
+
+Typography: `--ros-font-pixel` (`Silkscreen`), `--ros-font-ui` (`IBM Plex Mono` + `Noto Sans SC`), `--ros-font-lcd` (`VT323`). Utilities: `.ros-root`, `.ros-bevel-raised`, `.ros-bevel-sunken`, `.ros-bevel-tray`, `.ros-bevel-groove`, `.ros-window-sys7`, `.ros-titlebar-win95`, `.ros-titlebar-pinstripe`, `.ros-btn`, `.ros-dotted-focus`, `.ros-dither-checker`, `.ros-dither-desktop`, `.ros-dither-diagonal`, `.ros-led-blink`, `.ros-eq-bar`, `.ros-block-sweep`.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Reusable windows, 4-edge bevel controls, pixel glyphs, dither swatches, motion lab | `primitives.tsx` | `<RosShell>`, `<RosWindow era="win95" | "sys7">`, `<RosButton>`, `<RosBevelWell>`, `<RosGroupBox>`, `<RosTaskbar>`, `<RosPixelGlyph>`, Bevel Inspector & 0ms vs CRT Motion Lab |
-| Retro desktop showcase hero, floating windows, live Era Switcher | `examples/landing.tsx` | Poolsuite-grade desktop canvas, selectable desktop icons, live Classic Pinstripe ↔ 95 Navy Gradient switcher, system telemetry mini-window, working Start Menu taskbar |
-| Multi-window desktop workspace, File Explorer, Start Menu popup | `examples/workspace.tsx` | Split directory tree + sunken white file listbox (`Icon` / `Details` views), clickable floppy/folder icons, disk block utility, interactive Start Menu popup |
-| Retro Audio CD / Synth Radio player & pixel Paint / Note Pad | `examples/content-or-chat.tsx` | Sunken black LCD track readout (`VT323`), live stepped pixel equalizer bars, transport bevel buttons, interactive VGA 16-color Pixel Paint canvas & Notepad |
-| Tabbed Control Panel dialog & 95 Network Logon dialog | `examples/auth-and-settings.tsx` | Classic overlapping bevel tabs (`Display / Sound / Modem`) with live CRT monitor preview, modem handshake stepper, and 95-style Network Logon dialog |
+Exported components: `<RosPixelGlyph>`, `<RosIcon>`, `<RosShell>`, `<RosButton>`, `<RosLoader>`, `<RosInput>`, `<RosBevelWell>`, `<RosGroupBox>`, `<RosEraToolbar>` (keep in design-system showcases; never block app hero screens with a skin switcher toolbar), `<RosWindow>`, `<RosDesktopIcon>`, `<RosProgressBlocks>`, `<RosTaskbar>`.
+
+1. **Default / Hover / Active**: `<RosButton>` snaps in `0ms` (`transition: none`), reversing its 4-edge bevel on press and nudging `.ros-btn-inner` by `translate(1px, 1px)`.
+2. **Focus-Visible**: Every button, close box, desktop icon, tab, and `<RosInput>` renders a `1px dotted` inner focus rect (`focus-visible:outline-1 focus-visible:outline-dotted` / `.ros-dotted-focus`).
+3. **Disabled**: `disabled:cursor-not-allowed disabled:opacity-55` prevents active press bevel inversion.
+4. **Loading**: Pass `loading` to `<RosButton>` (renders blinking LED square + `aria-busy`) or mount `<RosLoader label="..." />` which animates `.ros-block-sweep` (`steps(6, end)`).
+5. **Error**: `<RosInput error="..." />` outlines the sunken input in `var(--ros-err)`, sets `aria-invalid={true}`, and displays a `role="alert"` alert line.
+6. **Empty / Offline**: Display explicit sunken well status messages (`<RosBevelWell>`) for empty directories or offline logon modes.
 
 ---
 
-## Step 3: Non-Negotiable Execution Rules
+## 3. Movement-Specific Do / Don't Examples
 
-1. **Preserve Authentic 4-Edge 2px Bevels**: Never replace `.ros-bevel-raised` / `.ros-bevel-sunken` with flat 1px gray borders or blurred shadows. Keep `border-radius: 0px` everywhere.
-2. **Zero-Transition Tactile Honesty (`0ms`)**: Buttons, menus, tabs, and icon selections snap instantaneously with `1px` pressed offset and `1px dotted` inner focus rects; use `steps()` strictly for pixel equalizers, floppy LEDs, and block progress meters.
-3. **High Contrast in Both Modes**: On `#c0c0c0` chrome use `#000000` / `#222222` / `#3a3a3a` (never unreadable `#808080` gray text); in Dark Mode use `#eef2f7` / `#a8b3c4` over `#2b303a` chrome and `#141820` sunken wells.
-4. **Clean-Room & Responsive (`390px` Safe)**: Zero proprietary OS logos; zero Songti on CJK (`Noto Sans SC` + `IBM Plex Mono` / `Silkscreen`); apply `min-w-0` on every grid child.
+```tsx
+// DO: Use 4-edge bevel utilities, semantic LCD tokens, and validated sunken inputs
+<RosWindow era="win95" icon="globe" title="Enter Network Password">
+  <RosInput label="User name:" value={user} error={errors.user} />
+  <RosButton type="submit" defaultAction loading={isChecking}>OK</RosButton>
+</RosWindow>
+
+// DON'T: Add border-radius, smooth easing, or low-contrast #808080 labels on #c0c0c0 chrome
+<button className="rounded-lg transition-all duration-300 text-[#808080] bg-[#c0c0c0]">
+  Breaks 0px bevel craft and fails contrast
+</button>
+```
+
+- **Do** keep desktop icon labels readable on `#008080` teal via `var(--ros-desktop-ink)` + `var(--ros-desktop-shadow)`.
+- **Don't** place `<RosEraToolbar>` across the top of business app pages or expose design-system jargon (`0px radius`, `Light Mode`, `TOKENS.CSS`) in user copy.
+
+---
+
+## 4. Host Integration & Anti-Breakage Checklist
+
+- Wrap screens in `<RosShell wallpaper="teal">` (or `"dither"` / `"checker"`) with `overflow-x-hidden` and `min-w-0` on every grid child.
+- Load `Silkscreen`, `IBM Plex Mono`, `VT323`, and `Noto Sans SC` from `brand.json`.
+- Validate all logon/configuration inputs before setting connected states (see `examples/auth-and-settings.tsx`).
+- Keep `RosTaskbar` Start Menu popups capped to `max-w-[calc(100vw-24px)]` so `390px` viewports stay overflow-free.

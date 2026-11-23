@@ -11,6 +11,11 @@
     "en": "Soy-ink overprint misregistration, halftone dot screens, crop marks, and independent art-book press craft."
   },
   "category": "aesthetic-movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {
@@ -127,12 +132,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "印前与会员",
-        "en": "Proof & Auth"
+        "zh": "校样下单与偏好",
+        "en": "Proof Order & Prefs"
       },
       "summary": {
-        "zh": "印前纸张克重样品切换、网线与套印工艺开关、以及工坊会员通行证登录。",
-        "en": "Paper stock swatch selector, pre-press halftone & trapping toggles, and press member sign-in."
+        "zh": "独立孔版工坊校样下单、油墨双滚筒分色预设、未涂布纸样选择与创作者印务账户。",
+        "en": "Independent Riso pressroom proof ordering, 2-drum ink separation presets, paper stock swatches, and creator press account."
       }
     },
     {

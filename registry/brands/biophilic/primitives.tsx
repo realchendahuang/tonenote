@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Check,
   CloudSun,
   Compass,
@@ -287,11 +288,12 @@ export function BioCard({
 }
 
 /**
- * Organic botanical button with WCAG AA+ polarity-locked ink contrast.
+ * Organic botanical button with WCAG AA+ polarity-locked ink contrast and calm loading state.
  */
 export interface BioButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: "sage" | "terracotta" | "linen" | "oat";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 const BUTTON_TONE_STYLE: Record<NonNullable<BioButtonProps["tone"]>, React.CSSProperties> = {
@@ -320,6 +322,8 @@ const BUTTON_TONE_STYLE: Record<NonNullable<BioButtonProps["tone"]>, React.CSSPr
 export function BioButton({
   tone = "sage",
   size = "md",
+  loading = false,
+  disabled = false,
   className = "",
   style,
   children,
@@ -335,6 +339,8 @@ export function BioButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         borderRadius: "22px 14px 22px 14px",
         ...BUTTON_TONE_STYLE[tone],
@@ -343,14 +349,141 @@ export function BioButton({
       className={[
         "bio-interactive inline-flex cursor-pointer select-none items-center justify-center gap-1.5 border font-semibold tracking-[-0.01em]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--bio-sage)]",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span
+          aria-hidden="true"
+          className="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+        >
+          <span
+            style={{ borderColor: "currentColor" }}
+            className="bio-ripple absolute inset-0 rounded-full border"
+          />
+          <span
+            style={{ backgroundColor: "currentColor" }}
+            className="h-1.5 w-1.5 rounded-full"
+          />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Calm botanical ripple loader & breathing skeleton.
+ */
+export function BioSpinner({
+  label,
+  size = "md",
+  className = "",
+}: {
+  label?: string;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const dim = size === "sm" ? "h-5 w-5" : size === "lg" ? "h-10 w-10" : "h-7 w-7";
+  const core = size === "sm" ? "h-2 w-2" : size === "lg" ? "h-3.5 w-3.5" : "h-2.5 w-2.5";
+
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`inline-flex items-center gap-2.5 text-xs font-medium text-[var(--bio-ink-secondary)] ${className}`}
+    >
+      <span className={`relative inline-flex shrink-0 items-center justify-center ${dim}`}>
+        <span
+          aria-hidden="true"
+          style={{ borderColor: "var(--bio-sage)" }}
+          className="bio-ripple absolute inset-0 rounded-full border-2"
+        />
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--bio-sage-soft)", borderColor: "var(--bio-border)" }}
+          className="bio-breathe-idle absolute inset-1 rounded-full border"
+        />
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: "var(--bio-sage)" }}
+          className={`relative rounded-full ${core}`}
+        />
+      </span>
+      {label ? <span>{label}</span> : null}
+    </span>
+  );
+}
+
+/**
+ * Calm unbleached-linen input field with focus-visible ring and terracotta validation alert.
+ */
+export interface BioInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
+  icon?: React.ReactNode;
+}
+
+export function BioInput({
+  label,
+  hint,
+  error,
+  icon,
+  id,
+  className = "",
+  ...props
+}: BioInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--bio-ink-secondary)]"
+        >
+          {icon}
+          <span>{label}</span>
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errId : hint ? hintId : undefined}
+        style={{
+          borderColor: error ? "var(--bio-terracotta)" : "var(--bio-border-strong)",
+          backgroundColor: error ? "var(--bio-terracotta-soft)" : "var(--bio-surface-alt)",
+        }}
+        className={[
+          "w-full rounded-2xl border px-3.5 py-2.5 text-sm text-[var(--bio-ink)] placeholder:text-[var(--bio-ink-muted)] transition-colors",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--bio-sage)]",
+          "disabled:cursor-not-allowed disabled:opacity-55",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          className="flex items-start gap-1.5 text-xs font-semibold text-[var(--bio-terracotta-ink)]"
+        >
+          <BioIcon icon={AlertCircle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="text-[11px] text-[var(--bio-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -401,8 +534,8 @@ export function BioBadge({
 
   return (
     <span
-      style={styles[tone]}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${className}`}
+      style={{ borderRadius: "var(--bio-radius-pill)", ...styles[tone] }}
+      className={`inline-flex items-center gap-1.5 border px-3 py-1 text-xs font-semibold ${className}`}
     >
       {children}
     </span>
@@ -625,7 +758,7 @@ export function BioBreathingOrb({
               transform: `scale(${running ? orbScale * 1.1 : 1})`,
               transition: `transform ${orbDurationMs}ms var(--bio-ease-breathe)`,
             }}
-            className="absolute inset-2 rounded-full border border-dashed"
+            className={`absolute inset-2 rounded-full border border-dashed ${running ? "bio-ripple" : ""}`}
           />
           <span
             aria-hidden="true"
@@ -1082,12 +1215,66 @@ export default function BiophilicPrimitivesDemo({
           </div>
         </BioCard>
 
-        {/* Section 03: Botanical 1.65px Icons & Herbarium Sprigs */}
+        {/* Section 03: Interactive States — Loading, Error & Disabled */}
+        <BioCard tone="linen" shape="stone" className="p-5 sm:p-6">
+          <div className="mb-4">
+            <BioBadge tone="terracotta">
+              <BioIcon icon={Sliders} size="xs" />
+              {isZh ? "03 · 交互边界态（加载 / 校验报错 / 禁用）" : "03 · INTERACTION STATES (LOADING / ERROR / DISABLED)"}
+            </BioBadge>
+            <h2
+              style={{ fontFamily: "var(--bio-font-display)" }}
+              className="mt-2 text-xl font-semibold text-[var(--bio-ink)]"
+            >
+              {isZh ? "柔和呼吸加载与温和赤陶表单报错" : "Unhurried Ripple Loading & Terracotta Validation"}
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div
+              style={{ backgroundColor: "var(--bio-surface-soft)" }}
+              className="bio-pebble min-w-0 space-y-4 border border-[var(--bio-border)] p-4"
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <BioButton tone="sage" size="sm" loading>
+                  {isZh ? "同步植护日志..." : "Syncing ritual..."}
+                </BioButton>
+                <BioButton tone="oat" size="sm" disabled>
+                  {isZh ? "休眠中" : "Resting"}
+                </BioButton>
+              </div>
+              <BioSpinner
+                label={isZh ? "正在采样温湿度与日照曲线" : "Sampling conservatory humidity & daylight"}
+              />
+              <div
+                style={{ backgroundColor: "var(--bio-bg-wash)" }}
+                className="space-y-2 rounded-2xl border border-[var(--bio-border)] p-3"
+              >
+                <div className="bio-breathe-idle h-2.5 w-2/3 rounded-full bg-[var(--bio-sage-soft)]" />
+                <div className="bio-breathe-idle h-2 w-5/6 rounded-full bg-[var(--bio-surface-alt)]" />
+              </div>
+            </div>
+
+            <div className="bio-oat-surface bio-pebble min-w-0 p-4">
+              <BioInput
+                label={isZh ? "邮箱校验示例" : "Email Validation Specimen"}
+                defaultValue="linxi-not-an-email"
+                error={
+                  isZh
+                    ? "请输入包含 @ 与域名的有效邮箱地址，例如 linxi@silvan.earth。"
+                    : "Enter a valid email address with @ and domain, e.g. clara@silvan.earth."
+                }
+              />
+            </div>
+          </div>
+        </BioCard>
+
+        {/* Section 04: Botanical 1.65px Icons & Herbarium Sprigs */}
         <BioCard tone="linen" shape="pebble" className="p-5 sm:p-6">
           <div className="mb-4">
             <BioBadge tone="ochre">
               <BioIcon icon={Compass} size="xs" />
-              {isZh ? "03 · 1.65px 草本图标与净室植物标本" : "03 · 1.65PX ICONS & HERBARIUM SPRIGS"}
+              {isZh ? "04 · 1.65px 草本图标与净室植物标本" : "04 · 1.65PX ICONS & HERBARIUM SPRIGS"}
             </BioBadge>
             <h2
               style={{ fontFamily: "var(--bio-font-display)" }}

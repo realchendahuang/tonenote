@@ -127,8 +127,8 @@ const INITIAL_RECORDS: ArchiveRecord[] = [
     title: { zh: "客观摄影与无衬线标题张力图册", en: "Objective Photography & Type Tension" },
     author: { zh: "阿尔卑斯视觉档案馆", en: "Alpine Visual Archive" },
     notes: {
-      zh: "以纯几何十字靶标校准视觉中心，左栏索引与主图区以 2px 实线硬切分离。",
-      en: "Uses geometric crosshair anchors and a 2px rule separating left metadata indices from primary plates.",
+      zh: "以纯几何十字靶标校准视觉中心，左栏编目与主图区通过清晰纵线利落分隔。",
+      en: "Uses geometric crosshair anchors and a crisp vertical dividing rule separating left catalog indices from primary plates.",
     },
   },
 ];

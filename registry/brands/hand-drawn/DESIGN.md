@@ -26,10 +26,14 @@ Hand-Drawn Sketch intentionally trades corporate sterility for **warm paper, org
 | `--skt-ink` | `#1f2328` (Graphite Ink) | `#f4f2ea` (Chalk Ink) | Primary hand-lettering & strokes (> 14.5:1) |
 | `--skt-ink-secondary` | `#434952` (Pencil Graphite) | `#d5d2c8` (Soft Chalk) | Study notes & prose (> 8.8:1) |
 | `--skt-ink-muted` | `#5b626d` (Faint Pencil) | `#a4a8b3` (Chalk Dust) | Margin captions & timestamps (> 5.5:1) |
-| `--skt-hl-yellow` | `#fff07c` (on `#1f2328`) | `#4b4218` (with `#fef08a` ink) | Butter Yellow highlighter & idea notes |
-| `--skt-hl-mint` | `#b7f4d8` (on `#143326`) | `#163f31` (with `#a7f3d0` ink) | Mint marker & completed study cues |
-| `--skt-hl-coral` | `#ffc2d1` (on `#3c1421`) | `#4c202d` (with `#fecdd3` ink) | Coral warning notes & priority markers |
-| `--skt-hl-sky` | `#bae6fd` (on `#102a43`) | `#17374c` (with `#bae6fd` ink) | Sky diagram nodes & technical reminders |
+| `--skt-hl-yellow` | `#fff07c` (Butter Fill) | `#4b4218` (Night Yellow Fill) | Butter Yellow highlighter fill |
+| `--skt-hl-yellow-ink` | `#1f2328` (Graphite Ink) | `#fef08a` (Chalk Yellow Ink) | Foreground ink on Yellow highlighter |
+| `--skt-hl-mint` | `#b7f4d8` (Mint Fill) | `#163f31` (Night Mint Fill) | Mint marker fill |
+| `--skt-hl-mint-ink` | `#143326` (Deep Pine Ink) | `#a7f3d0` (Soft Mint Ink) | Foreground ink on Mint marker |
+| `--skt-hl-coral` | `#ffc2d1` (Coral Fill) | `#4c202d` (Night Coral Fill) | Coral warning highlighter fill |
+| `--skt-hl-coral-ink` | `#3c1421` (Deep Wine Ink) | `#fecdd3` (Soft Coral Ink) | Foreground ink on Coral warning |
+| `--skt-hl-sky` | `#bae6fd` (Sky Fill) | `#17374c` (Night Sky Fill) | Sky diagram highlighter fill |
+| `--skt-hl-sky-ink` | `#102a43` (Deep Navy Ink) | `#bae6fd` (Chalk Sky Ink) | Foreground ink on Sky note |
 
 ---
 
@@ -70,6 +74,6 @@ Hand-Drawn Sketch intentionally trades corporate sterility for **warm paper, org
 ## 6. Anti-Slop Redlines (Strictly Forbidden)
 
 - **DO NOT** use blurry soft drop shadows (`shadow-lg`, `shadow-xl`) or glassmorphic backdrop blur — stick strictly to flat paper tones, `2px` ink outlines, and crisp hard offset ink shadows.
-- **DO NOT** leave Light-Mode neon yellow (`#fff07c`) with white text in Dark Mode — always use the paired `--skt-hl-*-ink` tokens so Dark Chalkboard sticky notes and highlights maintain AAA contrast.
+- **DO NOT** leave Light-Mode neon yellow (`#fff07c`) with white text in Dark Mode — always pair `--skt-hl-yellow` / `--skt-hl-mint` / `--skt-hl-coral` / `--skt-hl-sky` with their corresponding `-ink` tokens (`--skt-hl-yellow-ink`, `--skt-hl-mint-ink`, `--skt-hl-coral-ink`, `--skt-hl-sky-ink`) so Dark Chalkboard sticky notes and highlights maintain AAA contrast.
 - **DO NOT** over-rotate cards beyond `±2deg` or let tilted sticky notes trigger horizontal overflow on `390px` mobile viewports — keep tilts subtle (`-1.5deg` / `+1.5deg`) inside padded containers with `overflow-x-hidden`.
 - **DO NOT** use stiff legacy CJK serif fonts — keep Chinese lettering clean and modern with `PingFang SC` / `Noto Sans SC`.

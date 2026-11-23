@@ -1,31 +1,66 @@
 # Y2K Chrome & Acid — AI Coding Skill (`y2k-chrome`)
 
-Use this skill when building **Y2K Liquid Chrome & Acid Graphics** interfaces combining multi-stop metallic silver gradients (`#ffffff → #b4c0d0 → #2e3746 → #e2e8f0`), iridescent holographic foil, high-voltage Acid Lime (`#ccff00`) and Hyper Pink (`#ff2e97` / `#c8156e`), sharp SVG starburst/orbital/barcode badges, and `180ms` metallic shimmer motion across Obsidian Dark (`#0a0b0f`) and Brushed-Silver Light (`#eceef3`).
+Build **1998–2003 Millennium Metallic Avant-Garde & Acid Graphics** interfaces pairing multi-stop **Liquid Silver Chrome**, **Iridescent Holographic Foil**, high-voltage **Acid Lime**, and **Hyper Pink** across **Obsidian Dark (`.dark`)** and **Brushed-Silver Light (`:root`)**. Read `DESIGN.md` and `tokens.css` before composing UI.
 
 ---
 
-## Step 1: Read the Foundation First (Mandatory)
+## 1. Verified Token Quick Reference (`tokens.css`)
 
-1. `DESIGN.md` — Liquid Silver Chrome vs Iridescent Holographic Foil anatomy, mandatory `#0b0c10` black-on-acid contrast rules, AA-verified Dark Obsidian & Light Brushed-Silver palettes, wide geometric typography (`Syne` + `Space Grotesk` + `Noto Sans SC`), and Anti-Slop redlines.
-2. `tokens.css` — All `--y2k-*` color, gradient, and motion tokens, `.y2k-frame-chrome`, `.y2k-frame-holo`, `.y2k-btn-acid`, `.y2k-btn-chrome`, `.y2k-btn-holo`, `.y2k-btn-pink`, and `180ms` `y2k-shimmer-sweep` keyframes (`:root` + `.dark` with `color-scheme: dark`).
+| Semantic Token | Light (`:root` Brushed Silver) | Dark (`.dark` Obsidian) | Surface / Pairing Role |
+| :--- | :--- | :--- | :--- |
+| `--y2k-bg` | `#eceef3` | `#0a0b0f` | Root metallic grid canvas (`.y2k-root`) |
+| `--y2k-surface` / `--y2k-surface-elevated` | `#f7f8fb` / `#ffffff` | `#12151e` / `#1a1f2d` | Metallic panel interior & elevated controls |
+| `--y2k-surface-recessed` | `#e2e6ef` | `#08090d` | Recessed disc bay & spec readout container |
+| `--y2k-ink` / `--y2k-ink-muted` | `#0b0c10` / `#475266` | `#f4f7fb` / `#98a6bc` | Primary copy & muted technical labels |
+| `--y2k-acid` / `--y2k-ink-on-acid` | `#ccff00` / `#0b0c10` | `#ccff00` / `#0b0c10` | Solid acid CTA/ticker fill & mandatory black ink |
+| `--y2k-acid-ink` | `#3c5900` | `#ccff00` | Inline acid text safe on each canvas polarity |
+| `--y2k-pink-deep` / `--y2k-ink-on-pink` | `#c8156e` / `#ffffff` | `#c8156e` / `#ffffff` | Solid AA hyper-pink CTA fill & white ink |
+| `--y2k-pink-ink` | `#b01060` | `#ff77be` | Inline hyper-pink callouts & highlights |
+| `--y2k-obsidian` / `--y2k-barcode-bg` | `#0b0c10` / `#ffffff` | `#0b0c10` / `#eef2f7` | Contrast bezel border & dark-safe barcode label |
+| `--y2k-plate-card-bg` | `rgba(255, 255, 255, 0.92)` | `rgba(238, 242, 247, 0.94)` | High-contrast label plaque over chrome/holo foil |
+| `--y2k-err` / `--y2k-err-bg` | `#be123c` / `rgba(190,18,60,0.1)` | `#fb7185` / `rgba(251,113,133,0.15)` | Form validation error border, copy & alert banner |
+| `--y2k-font-display` / `--y2k-font-mono` | `"Syne", ...` / `"JetBrains Mono", ...` | Same | Wide display titles & tabular barcode/BPM serials |
+| `--y2k-dur-snap` / `--y2k-dur-shimmer` | `140ms` / `180ms` | Same | Industrial button snap & specular metallic sweep |
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Metallic frames, Chrome/Holo swatches, Starburst/Orbital/Barcode SVGs, contrast lab, 180ms shimmer lab | `primitives.tsx` | `<Y2kShell>`, `<Y2kChromeFrame>`, `<Y2kButton>`, `<Y2kChromeDisc>`, `<Y2kStarburstSvg>`, `<Y2kOrbitalSvg>`, `<Y2kBarcodeStrip>`, `<Y2kAcidTicker>`, `<Y2kMaterialToolbar>` |
-| Millennium sound/fashion drop hero with spinning holographic disc & acid ticker | `examples/landing.tsx` | Live `Chrome / Holo / Acid` toolbar, acid-lime overflow-safe ticker, wide `Syne` display hero, interactive spinning holographic disc, edition selector pills |
-| Digital capsule & drop inventory studio with Chrome vs Holo material toggle | `examples/workspace.tsx` | Filterable capsule SKU grid, live Chrome vs Holo finish toggle, interactive SKU detail & stock allocation inspector |
-| Electronic label tracklist & millennium liner notes zine | `examples/content-or-chat.tsx` | Selectable 6-track compilation player with BPM/synth metadata, acid-lime active highlight, metallic waveform bar, tabbed liner notes zine & listener shoutbox |
-| VIP Cyber-Pass barcode auth & foil calibration settings | `examples/auth-and-settings.tsx` | Live handle-to-barcode VIP pass generator & verification flow paired with foil specular angle, reflection contrast, and reduced-motion shimmer controls |
+- **Metallic Shells & Vector Emblems**: `<Y2kShell>`, `<Y2kChromeFrame material="chrome|holo|acid">`, `<Y2kChromeDisc>`, `<Y2kStarburstSvg>`, `<Y2kOrbitalSvg>`, `<Y2kBarcodeStrip>`, `<Y2kAcidTicker>`, `<Y2kMaterialToolbar>` (for lab demos only — keep product headers free of theme toolbars).
+- **Interactive Controls**: `<Y2kButton variant="acid|chrome|holo|pink|ghost" loading?>`, `<Y2kInput>`, `<Y2kLoader>`, `<Y2kPillBadge>`.
+- **7 Required States**:
+  1. **Default**: Multi-stop chrome or holo beveled rims with `1px` specular top inner highlight.
+  2. **Hover**: Crisp `-1px` industrial lift (`--y2k-dur-snap: 140ms`) and subtle sheen boost.
+  3. **Active**: `translateY(1px)` mechanical press detent with zero mushy bounce.
+  4. **Focus-Visible**: Mandatory `2px solid var(--y2k-acid)` outline (`outline-offset: 2px`) on every button, input, and selectable row.
+  5. **Disabled**: `disabled:opacity-50 disabled:cursor-not-allowed`.
+  6. **Loading**: `<Y2kButton loading>` sets `aria-busy` and mounts `<Y2kLoader size="xs" />` (`.y2k-loader-spin`); standalone `<Y2kLoader>` announces via `role="status"`.
+  7. **Error**: `<Y2kInput error={msg}>` sets `aria-invalid`, highlights the border with `var(--y2k-err)`, and renders a `role="alert"` error strip.
 
 ---
 
-## Step 3: Non-Negotiable Execution Rules
+## 3. Do / Don't Code Contrast
 
-1. **Always Black Ink on Acid Lime**: On `#ccff00` fills, ALWAYS use `#0b0c10` (`--y2k-ink-on-acid`, 17.4:1 AAA). On filled Hyper Pink buttons, use `#c8156e` (`--y2k-pink-deep`) with `#ffffff` white ink (5.54:1 AA).
-2. **Real Multi-Stop Chrome & Holo Foil**: Use `--y2k-chrome-grad` (`#ffffff → #b4c0d0 → #2e3746 → #e2e8f0`) on frames/hardware emblems and `--y2k-holo-grad` with `#0b0c10` ink for iridescent foil surfaces.
-3. **Sharp Geometry & Alignment**: Pair `2px` `lucide-react` icons with bespoke SVG starburst/orbital/barcode badges; enforce `inline-flex items-center gap-1.5` on every icon+text button or badge.
-4. **Clean-Room, Bilingual & `390px` Safe**: Zero proprietary logos, zero binary fonts, zero `@/`/`@tonenote/`/`@registry/` imports, zero Songti on CJK, `min-w-0` on every grid child, and `0` CJK characters when `locale === "en"`.
+```tsx
+// ✅ DO: Use semantic --y2k-* tokens, dark-safe barcode/plate vars, and validated <Y2kInput>
+<Y2kChromeFrame code="ACCT // MEM" title="Member Sign-In" material="chrome">
+  <Y2kInput label="Member Email" value={email} onChange={onEmail} error={emailErr} />
+  <Y2kButton variant="acid" loading={submitting}>Activate Pass</Y2kButton>
+</Y2kChromeFrame>
+
+// ❌ DON'T: Put white ink on #ccff00, hardcode bg-white/-[#hex] utilities, or fake unvalidated auth
+<div className="bg-white text-[#0b0c10]">
+  <button className="bg-[#ccff00] text-white" onClick={() => setVerified(true)}>Verify</button>
+</div>
+```
+
+---
+
+## 4. Host Integration & Anti-Breakage Checklist
+
+- **Few-Shot Reference Scenes**: Chrome Drop Hero (`examples/landing.tsx`), Capsule Inventory Studio (`examples/workspace.tsx`), Electronic Label Tracklist Zine (`examples/content-or-chat.tsx`), Label Member Account & Drop Preferences (`examples/auth-and-settings.tsx`), Primitives Lab (`primitives.tsx`).
+- **Dual-Mode Parity**: Never use raw `bg-white` or Tailwind `-[#hex]` classes without semantic CSS variables; use `--y2k-barcode-bg`, `--y2k-plate-card-bg`, `--y2k-acid-ink`, and `--y2k-obsidian` so `.dark` Obsidian and `:root` Brushed Silver stay cohesive.
+- **Typography & Surface Discipline**: Load `Syne`, `Space Grotesk`, `JetBrains Mono`, and `Noto Sans SC` from `brand.json`; keep `inline-flex items-center gap-1.5` on every icon+text control and never approximate liquid chrome with flat gray.
+- **No Theme-Switcher Chrome in Product Pages**: Keep `<Y2kMaterialToolbar>` inside showcase/lab views (`primitives.tsx`); production pages use authentic domain headers and in-world copy with zero hex codes or accessibility spec jargon.
+- **Real Account Validation**: Gate member sign-in flows with `<Y2kInput>` email/password checks, `aria-invalid`, `role="alert"` banners, and `<Y2kButton loading>` feedback before activating membership cards.
+- **Mobile & Reduced Motion**: Keep `<Y2kAcidTicker>` inside `overflow-hidden`, apply `min-w-0` on every grid child, and honor `@media (prefers-reduced-motion: reduce)` across `.y2k-shimmer-sweep`, `.y2k-disc-spin`, `.y2k-loader-spin`, and `.y2k-ticker-track`.

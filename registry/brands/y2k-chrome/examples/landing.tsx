@@ -16,7 +16,6 @@ import {
   Y2kButton,
   Y2kChromeDisc,
   Y2kChromeFrame,
-  Y2kMaterialToolbar,
   Y2kOrbitalSvg,
   Y2kPillBadge,
   Y2kShell,
@@ -100,35 +99,71 @@ export default function Y2kChromeLandingExample({ locale = "zh" }: { locale?: Y2
 
   const tickerItems = isZh
     ? [
-        "Y2K CHROME DROP // 2000 限量液态银铬发售开启",
-        "HOLOGRAPHIC FOIL EDITION // 全球限量 550 套",
-        "ACID LIME #CCFF00 // TOKYO · LONDON · SHANGHAI",
-        "180MS METALLIC SHIMMER // 纯矢量无标原创美学",
+        "CHROME AUDIO DROP 00 // 2000 限量液态银铬发售开启",
+        "HOLOGRAPHIC FOIL EDITION // 全球编号 550 套",
+        "TOKYO · LONDON · SHANGHAI // 同步开放抽签",
+        "CHROMATICA 2000 // 180G 透明双黑胶与 CNC 铝碟盒",
       ]
     : [
-        "Y2K CHROME DROP // 2000 LIMITED LIQUID SILVER RELEASE",
+        "CHROME AUDIO DROP 00 // LIMITED LIQUID SILVER RELEASE",
         "HOLOGRAPHIC FOIL EDITION // 550 NUMBERED UNITS WORLDWIDE",
-        "ACID LIME #CCFF00 // TOKYO · LONDON · BERLIN",
-        "180MS METALLIC SHIMMER // CLEAN-ROOM MILLENNIUM CRAFT",
+        "TOKYO · LONDON · BERLIN // SIMULTANEOUS RAFFLE WINDOW",
+        "CHROMATICA 2000 // 180G CLEAR VINYL & CNC ALUMINUM SLEEVE",
       ];
+
+  const handleCycleEdition = () => {
+    const idx = EDITIONS.findIndex((e) => e.id === edition.id);
+    const next = EDITIONS[(idx + 1) % EDITIONS.length] ?? EDITIONS[0];
+    handleSelectEdition(next);
+  };
 
   return (
     <Y2kShell className="min-h-[680px]">
       <div className="mx-auto max-w-[1220px] space-y-5 px-3 py-4 sm:px-6 sm:py-6">
-        {/* Top Material Switcher Bar */}
-        <Y2kMaterialToolbar
-          material={material}
-          onMaterialChange={setMaterial}
-          locale={locale}
-          title={isZh ? "CHROME AUDIO // 2000 胶囊发售" : "CHROME AUDIO // 2000 DROP"}
-        />
+        {/* Immersive Millennium Audio Label Header */}
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] px-4 py-3 shadow-[var(--y2k-shadow-chrome)]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Y2kOrbitalSvg size={30} />
+            <div className="min-w-0">
+              <div className="y2k-font-display truncate text-xs font-extrabold tracking-[0.04em] uppercase text-[var(--y2k-ink)] sm:text-sm">
+                {isZh ? "CHROME AUDIO // 2000 胶囊发售" : "CHROME AUDIO // 2000 DROP"}
+              </div>
+              <div className="y2k-font-mono truncate text-[10px] font-semibold uppercase text-[var(--y2k-ink-muted)]">
+                {isZh ? "东京 · 伦敦 · 上海 同步首发" : "TOKYO · LONDON · BERLIN"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Y2kPillBadge variant="outline">
+              <Radio size={11} />
+              <span>{edition.code}</span>
+            </Y2kPillBadge>
+            <Y2kButton
+              size="sm"
+              variant="ghost"
+              onClick={() => setTickerPaused((p) => !p)}
+            >
+              {tickerPaused ? <Play size={12} /> : <Pause size={12} />}
+              <span>
+                {isZh
+                  ? tickerPaused
+                    ? "启动公告带"
+                    : "暂停公告带"
+                  : tickerPaused
+                    ? "Play Ticker"
+                    : "Pause Ticker"}
+              </span>
+            </Y2kButton>
+          </div>
+        </header>
 
         {/* Acid Lime Ticker */}
         <Y2kAcidTicker items={tickerItems} paused={tickerPaused} />
 
         {/* Main Millennium Drop Hero */}
         <Y2kChromeFrame
-          code="DROP // 043"
+          code="DROP // 001"
           title={
             isZh
               ? "千禧声波与先锋机能胶囊 · 液态银铬限定"
@@ -136,16 +171,10 @@ export default function Y2kChromeLandingExample({ locale = "zh" }: { locale?: Y2
           }
           material={material}
           headerRight={
-            <div className="flex items-center gap-1.5">
-              <Y2kButton
-                size="sm"
-                variant="ghost"
-                onClick={() => setTickerPaused((p) => !p)}
-              >
-                {tickerPaused ? <Play size={12} /> : <Pause size={12} />}
-                <span>{isZh ? (tickerPaused ? "启动滚条" : "暂停滚条") : tickerPaused ? "Play Ticker" : "Pause Ticker"}</span>
-              </Y2kButton>
-            </div>
+            <Y2kPillBadge variant="acid">
+              <Sparkles size={11} />
+              <span>{isZh ? "全球 550 套" : "550 UNITS"}</span>
+            </Y2kPillBadge>
           }
         >
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
@@ -245,17 +274,11 @@ export default function Y2kChromeLandingExample({ locale = "zh" }: { locale?: Y2
                 <Y2kButton
                   size="lg"
                   variant="pink"
-                  onClick={() => setMaterial((m) => (m === "chrome" ? "holo" : "chrome"))}
+                  onClick={handleCycleEdition}
                 >
                   <ArrowUpRight size={15} />
                   <span>
-                    {isZh
-                      ? material === "holo"
-                        ? "切回液态银铬"
-                        : "预览全息箔版本"
-                      : material === "holo"
-                        ? "Switch to Chrome"
-                        : "Preview Holo Foil"}
+                    {isZh ? "切换下一限量版本" : "Cycle Next Edition"}
                   </span>
                 </Y2kButton>
               </div>
@@ -300,7 +323,7 @@ export default function Y2kChromeLandingExample({ locale = "zh" }: { locale?: Y2
                           : "Spin Disc"}
                     </span>
                   </Y2kButton>
-                  <Y2kBarcodeStrip code={`TN-043-${edition.code}`} compact />
+                  <Y2kBarcodeStrip code={`CA-2000-${edition.code}`} compact />
                 </div>
               </div>
             </div>
@@ -319,8 +342,8 @@ export default function Y2kChromeLandingExample({ locale = "zh" }: { locale?: Y2
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--y2k-ink-secondary)]">
               {isZh
-                ? "白光高光、冷银灰与 #2e3746 深金属折光腰线精准叠加，彻底告别单调平面灰。"
-                : "Sharp white highlights, brushed silver mids, and #2e3746 horizon dips avoid flat dull gray."}
+                ? "CNC 镜面阳极银铝压铸盒身，多重金属折射层在现场灯光下呈现锐利液态镜面质感。"
+                : "CNC mirror-anodized aluminum cases catch club spotlights with crisp liquid-silver depth."}
             </p>
           </div>
 

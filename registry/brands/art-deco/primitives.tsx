@@ -248,13 +248,13 @@ export function DcoDivider({
   className?: string;
 }) {
   const isEmerald = tone === "emerald";
-  const textColor = isEmerald ? "#f3d98b" : "var(--dco-gold-ink)";
-  const diamondColor = isEmerald ? "#d4af37" : "var(--dco-gold)";
+  const textColor = isEmerald ? "var(--dco-on-emerald-gold-hi)" : "var(--dco-gold-ink)";
+  const diamondColor = isEmerald ? "var(--dco-on-emerald-gold)" : "var(--dco-gold)";
   const leftLineBg = isEmerald
-    ? "linear-gradient(to right, transparent, rgba(212, 175, 55, 0.52), #d4af37)"
+    ? "linear-gradient(to right, transparent, var(--dco-on-emerald-border), var(--dco-on-emerald-gold))"
     : "linear-gradient(to right, transparent, var(--dco-border), var(--dco-gold))";
   const rightLineBg = isEmerald
-    ? "linear-gradient(to left, transparent, rgba(212, 175, 55, 0.52), #d4af37)"
+    ? "linear-gradient(to left, transparent, var(--dco-on-emerald-border), var(--dco-on-emerald-gold))"
     : "linear-gradient(to left, transparent, var(--dco-border), var(--dco-gold))";
 
   return (
@@ -312,8 +312,8 @@ export function DcoFrame({
       ? "var(--dco-surface-alt)"
       : "var(--dco-surface)";
   const fg = isEmerald ? "var(--dco-on-emerald)" : "var(--dco-ink)";
-  const goldBorder = isEmerald ? "#d4af37" : "var(--dco-gold)";
-  const goldText = isEmerald ? "#e8c968" : "var(--dco-gold-ink)";
+  const goldBorder = isEmerald ? "var(--dco-on-emerald-gold)" : "var(--dco-gold)";
+  const goldText = isEmerald ? "var(--dco-on-emerald-gold-ink)" : "var(--dco-gold-ink)";
 
   if (variant === "chamfered") {
     return (
@@ -449,12 +449,15 @@ export interface DcoButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   variant?: DcoButtonVariant;
   size?: "sm" | "md" | "lg";
   active?: boolean;
+  loading?: boolean;
 }
 
 export function DcoButton({
   variant = "foil",
   size = "md",
   active = false,
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -467,19 +470,32 @@ export function DcoButton({
         ? "h-12 px-7 text-xs sm:text-[13px] gap-2"
         : "h-10 px-5 text-xs gap-2";
 
+  const focusClass =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)] disabled:cursor-not-allowed disabled:opacity-50";
+
+  const spinner = loading ? (
+    <span aria-hidden="true" className="inline-flex items-center gap-1">
+      <span className="h-1.5 w-1.5 rotate-45 animate-pulse bg-current" />
+      <span className="h-1.5 w-1.5 rotate-45 animate-pulse bg-current opacity-60" />
+    </span>
+  ) : null;
+
   if (variant === "foil") {
     return (
       <button
         type="button"
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={[
           "dco-chamfer-sm dco-gold-foil dco-focusable inline-flex cursor-pointer select-none items-center justify-center font-bold uppercase tracking-[0.16em] whitespace-nowrap",
-          "disabled:cursor-not-allowed disabled:opacity-50",
+          focusClass,
           sizeClass,
           className,
         ].join(" ")}
         style={{ fontFamily: "var(--dco-font-sans)", ...style }}
         {...props}
       >
+        {spinner}
         {children}
       </button>
     );
@@ -489,20 +505,24 @@ export function DcoButton({
     return (
       <button
         type="button"
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         style={{
           backgroundColor: "var(--dco-emerald)",
           color: "var(--dco-on-emerald)",
-          borderColor: "#d4af37",
+          borderColor: "var(--dco-on-emerald-gold)",
           fontFamily: "var(--dco-font-sans)",
           ...style,
         }}
         className={[
           "dco-focusable inline-flex cursor-pointer select-none items-center justify-center border font-semibold uppercase tracking-[0.16em] whitespace-nowrap transition-colors duration-300 hover:brightness-125",
+          focusClass,
           sizeClass,
           className,
         ].join(" ")}
         {...props}
       >
+        {spinner}
         {children}
       </button>
     );
@@ -512,6 +532,8 @@ export function DcoButton({
     return (
       <button
         type="button"
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         style={{
           color: active ? "var(--dco-gold-ink)" : "var(--dco-ink-secondary)",
           fontFamily: "var(--dco-font-sans)",
@@ -519,11 +541,13 @@ export function DcoButton({
         }}
         className={[
           "dco-focusable inline-flex cursor-pointer select-none items-center justify-center border border-transparent font-semibold uppercase tracking-[0.15em] whitespace-nowrap transition-colors duration-200 hover:border-[var(--dco-border-subtle)] hover:text-[var(--dco-ink)]",
+          focusClass,
           sizeClass,
           className,
         ].join(" ")}
         {...props}
       >
+        {spinner}
         {children}
       </button>
     );
@@ -533,6 +557,8 @@ export function DcoButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         backgroundColor: active
           ? "color-mix(in srgb, var(--dco-gold) 18%, var(--dco-surface))"
@@ -544,13 +570,50 @@ export function DcoButton({
       }}
       className={[
         "dco-focusable inline-flex cursor-pointer select-none items-center justify-center border font-semibold uppercase tracking-[0.16em] whitespace-nowrap transition-all duration-300 hover:bg-[color-mix(in_srgb,var(--dco-gold)_14%,transparent)]",
+        focusClass,
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {spinner}
       {children}
     </button>
+  );
+}
+
+/**
+ * Brushed-gold specular loading bar for stately concierge reservation & verification states.
+ */
+export function DcoLoadingBar({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-live="polite" className={`min-w-0 space-y-1.5 ${className}`}>
+      {label ? (
+        <div className="flex items-center justify-between gap-2 text-[10px]">
+          <span className="dco-meta truncate font-semibold text-[var(--dco-gold-ink)]">
+            ◆ {label}
+          </span>
+          <span
+            style={{ fontFamily: "var(--dco-font-mono)" }}
+            className="shrink-0 font-semibold text-[var(--dco-ink-muted)]"
+          >
+            SYNC
+          </span>
+        </div>
+      ) : null}
+      <div className="h-1.5 w-full overflow-hidden border border-[var(--dco-border)] bg-[var(--dco-surface-alt)]">
+        <span
+          aria-hidden="true"
+          className="dco-gold-foil dco-sheen-active block h-full w-full"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -581,12 +644,12 @@ export function DcoBadge({
       <span
         style={{
           backgroundColor: "var(--dco-emerald)",
-          color: "#f4eedd",
-          borderColor: "#d4af37",
+          color: "var(--dco-on-emerald)",
+          borderColor: "var(--dco-on-emerald-gold)",
         }}
         className={`dco-meta inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap ${className}`}
       >
-        <span aria-hidden="true" className="text-[8px] text-[#e8c968]">◆</span>
+        <span aria-hidden="true" className="text-[8px] text-[var(--dco-on-emerald-gold-ink)]">◆</span>
         {children}
       </span>
     );
@@ -613,11 +676,15 @@ export function DcoBadge({
 export interface DcoInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   helper?: string;
+  error?: string;
 }
 
-export function DcoInput({ label, helper, className = "", id, ...props }: DcoInputProps) {
+export function DcoInput({ label, helper, error, className = "", id, ...props }: DcoInputProps) {
   const autoId = React.useId();
   const inputId = id ?? autoId;
+  const feedbackId = `${inputId}-feedback`;
+  const hasError = Boolean(error);
+
   return (
     <div className="min-w-0 w-full space-y-1.5">
       {label ? (
@@ -630,17 +697,35 @@ export function DcoInput({ label, helper, className = "", id, ...props }: DcoInp
       ) : null}
       <input
         id={inputId}
+        aria-invalid={hasError || undefined}
+        aria-describedby={error || helper ? feedbackId : undefined}
         style={{
-          backgroundColor: "var(--dco-surface-alt)",
+          backgroundColor: hasError ? "var(--dco-danger-bg)" : "var(--dco-surface-alt)",
           color: "var(--dco-ink)",
-          borderColor: "var(--dco-border)",
+          borderColor: hasError ? "var(--dco-danger)" : "var(--dco-border)",
           fontFamily: "var(--dco-font-sans)",
         }}
-        className={`dco-focusable w-full min-w-0 border px-3.5 py-2.5 text-sm placeholder:text-[var(--dco-ink-muted)] transition-colors duration-300 focus:border-[var(--dco-gold)] ${className}`}
+        className={[
+          "dco-focusable w-full min-w-0 border px-3.5 py-2.5 text-sm placeholder:text-[var(--dco-ink-muted)] transition-colors duration-300",
+          "focus:border-[var(--dco-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        ].join(" ")}
         {...props}
       />
-      {helper ? (
-        <p className="text-[11px] text-[var(--dco-ink-muted)]">{helper}</p>
+      {error ? (
+        <p
+          id={feedbackId}
+          role="alert"
+          style={{ color: "var(--dco-danger-ink)" }}
+          className="text-[11px] font-semibold"
+        >
+          ◆ {error}
+        </p>
+      ) : helper ? (
+        <p id={feedbackId} className="text-[11px] text-[var(--dco-ink-muted)]">
+          {helper}
+        </p>
       ) : null}
     </div>
   );
@@ -667,13 +752,13 @@ export function DcoSwitch({
       onClick={() => onChange(!checked)}
       style={{
         backgroundColor: checked ? "var(--dco-emerald)" : "var(--dco-surface-alt)",
-        borderColor: checked ? "var(--dco-gold)" : "var(--dco-border)",
+        borderColor: checked ? "var(--dco-on-emerald-gold)" : "var(--dco-border)",
       }}
-      className="dco-focusable relative inline-flex h-6 w-12 shrink-0 cursor-pointer items-center border p-1 transition-colors duration-300"
+      className="dco-focusable relative inline-flex h-6 w-12 shrink-0 cursor-pointer items-center border p-1 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]"
     >
       <span
         style={{
-          backgroundColor: checked ? "#d4af37" : "var(--dco-ink-muted)",
+          backgroundColor: checked ? "var(--dco-on-emerald-gold)" : "var(--dco-ink-muted)",
           transitionTimingFunction: "var(--dco-ease-curtain)",
         }}
         className={`block h-3.5 w-3.5 rotate-45 transition-transform duration-200 ${
@@ -914,7 +999,7 @@ export default function ArtDecoPrimitivesDemo({
                     style={{
                       color:
                         frameSurface === "emerald"
-                          ? "#cfc6b2"
+                          ? "var(--dco-on-emerald-muted)"
                           : "var(--dco-ink-secondary)",
                     }}
                     className="text-xs leading-relaxed sm:text-sm"
@@ -958,7 +1043,7 @@ export default function ArtDecoPrimitivesDemo({
               </div>
               <span
                 style={{ fontFamily: "var(--dco-font-mono)" }}
-                className="border border-[#121413]/40 bg-[#121413]/10 px-2 py-0.5 text-[10px] font-bold"
+                className="border border-[var(--dco-on-gold-rule)] bg-[var(--dco-on-gold-chip)] px-2 py-0.5 text-[10px] font-bold"
               >
                 AAA 9.1:1 ON FOIL
               </span>
@@ -966,12 +1051,12 @@ export default function ArtDecoPrimitivesDemo({
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {[
-                { name: isZh ? "克莱斯勒绿" : "Chrysler Emerald", hex: "#09221d", bg: "#09221d", fg: "#f4eedd" },
-                { name: isZh ? "午夜黑曜石" : "Midnight Onyx", hex: "#0d0f12", bg: "#0d0f12", fg: "#f4eedd" },
-                { name: isZh ? "天鹅绒石板" : "Velvet Slate", hex: "#141b1a", bg: "#141b1a", fg: "#f4eedd" },
-                { name: isZh ? "香槟金" : "Champagne Gold", hex: "#d4af37", bg: "#d4af37", fg: "#0d0f12" },
-                { name: isZh ? "大宴奶油白" : "Ballroom Cream", hex: "#f6f1e4", bg: "#f6f1e4", fg: "#121413" },
-                { name: isZh ? "古铜磨砂金" : "Burnished Gold", hex: "#8a6516", bg: "#8a6516", fg: "#ffffff" },
+                { name: isZh ? "克莱斯勒绿" : "Chrysler Emerald", hex: "#09221d", bg: "var(--dco-emerald)", fg: "var(--dco-on-emerald)" },
+                { name: isZh ? "午夜黑曜石" : "Midnight Onyx", hex: "#0d0f12", bg: "var(--dco-onyx)", fg: "var(--dco-on-emerald)" },
+                { name: isZh ? "面板基底" : "Panel Surface", hex: "#141b1a", bg: "var(--dco-surface)", fg: "var(--dco-ink)" },
+                { name: isZh ? "香槟金" : "Champagne Gold", hex: "#d4af37", bg: "var(--dco-on-emerald-gold)", fg: "var(--dco-onyx)" },
+                { name: isZh ? "内凹岩面" : "Recessed Surface", hex: "#ebe2ce", bg: "var(--dco-surface-alt)", fg: "var(--dco-ink)" },
+                { name: isZh ? "结构金线" : "Structural Gold", hex: "#9a731c", bg: "var(--dco-gold)", fg: "var(--dco-on-gold)" },
               ].map((sw) => (
                 <div
                   key={sw.hex}
@@ -1006,14 +1091,19 @@ export default function ArtDecoPrimitivesDemo({
               <div className="flex flex-wrap gap-2.5">
                 <DcoButton variant="foil">
                   <DcoIcon icon={Crown} size="xs" />
-                  {isZh ? "尊享预约" : "RESERVE SUITE"}
+                  {isZh ? "尊享预约" : "RESERVE BOX"}
                 </DcoButton>
-                <DcoButton variant="emerald">
-                  <DcoIcon icon={KeyRound} size="xs" />
-                  {isZh ? "祖母绿金框" : "EMERALD CTA"}
+                <DcoButton variant="emerald" loading>
+                  {isZh ? "核验席位" : "VERIFYING"}
                 </DcoButton>
-                <DcoButton variant="outline">{isZh ? "鎏金描边" : "GILDED LINE"}</DcoButton>
+                <DcoButton variant="outline" disabled>
+                  {isZh ? "已售罄" : "LOCKED"}
+                </DcoButton>
               </div>
+
+              <DcoLoadingBar
+                label={isZh ? "大剧院礼宾席位实时同步中" : "Syncing Grand Theater Box Ledger"}
+              />
 
               <div className="space-y-3 border border-[var(--dco-border-subtle)] bg-[var(--dco-surface-alt)] p-3.5">
                 <div className="flex items-center justify-between gap-3">
@@ -1044,6 +1134,18 @@ export default function ArtDecoPrimitivesDemo({
                 label={isZh ? "沙龙铭牌镌刻文字 (Engraved Marquee)" : "Engraved Marquee Title"}
                 value={monogramInput}
                 onChange={(e) => setMonogramInput(e.target.value)}
+                error={
+                  monogramInput.trim().length < 4
+                    ? isZh
+                      ? "铭牌文字至少 4 位字符方可镌刻"
+                      : "Engraved title must be at least 4 characters"
+                    : undefined
+                }
+                helper={
+                  isZh
+                    ? "清空至 3 字以内即可预览报错态边框与 role=alert 提示。"
+                    : "Shorten below 4 characters to preview validation alert state."
+                }
               />
             </div>
 
@@ -1101,14 +1203,16 @@ export default function ArtDecoPrimitivesDemo({
                       backgroundColor: selected
                         ? "var(--dco-emerald)"
                         : "var(--dco-surface-alt)",
-                      color: selected ? "#f4eedd" : "var(--dco-ink)",
-                      borderColor: selected ? "#d4af37" : "var(--dco-border-subtle)",
+                      color: selected ? "var(--dco-on-emerald)" : "var(--dco-ink)",
+                      borderColor: selected
+                        ? "var(--dco-on-emerald-gold)"
+                        : "var(--dco-border-subtle)",
                     }}
-                    className="dco-focusable flex min-w-0 cursor-pointer flex-col items-center gap-2.5 border p-3.5 transition-colors duration-300"
+                    className="dco-focusable flex min-w-0 cursor-pointer flex-col items-center gap-2.5 border p-3.5 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]"
                   >
                     <span
                       style={{
-                        borderColor: selected ? "#d4af37" : "var(--dco-border)",
+                        borderColor: selected ? "var(--dco-on-emerald-gold)" : "var(--dco-border)",
                       }}
                       className="flex h-9 w-9 items-center justify-center border"
                     >
@@ -1116,7 +1220,11 @@ export default function ArtDecoPrimitivesDemo({
                         icon={item.icon}
                         size="md"
                         strokeWidth={strokeCompare === "deco" ? 1.25 : 2.4}
-                        className={selected ? "text-[#e8c968]" : "text-[var(--dco-gold-ink)]"}
+                        className={
+                          selected
+                            ? "text-[var(--dco-on-emerald-gold-ink)]"
+                            : "text-[var(--dco-gold-ink)]"
+                        }
                       />
                     </span>
                     <span className="dco-meta text-[10px] font-semibold">{item.label}</span>
@@ -1219,7 +1327,7 @@ export default function ArtDecoPrimitivesDemo({
                       }}
                       className="flex h-full w-full items-center"
                     >
-                      <span className="dco-gold-foil block h-4 w-4 rotate-45 border border-[#121413]/40" />
+                      <span className="dco-gold-foil block h-4 w-4 rotate-45 border border-[var(--dco-on-gold-rule)]" />
                     </div>
                   </div>
                 </div>
@@ -1238,10 +1346,12 @@ export default function ArtDecoPrimitivesDemo({
                   <div className="flex justify-center">
                     <DcoEmblem kind={currentCurtain.emblem} className="h-12 w-12" />
                   </div>
-                  <div className="dco-meta text-[10px] text-[#e8c968]">{currentCurtain.sub}</div>
+                  <div className="dco-meta text-[10px] text-[var(--dco-on-emerald-gold-ink)]">
+                    {currentCurtain.sub}
+                  </div>
                   <div
                     style={{ fontFamily: "var(--dco-font-display)" }}
-                    className="text-lg font-semibold tracking-wider text-[#f4eedd]"
+                    className="text-lg font-semibold tracking-wider text-[var(--dco-on-emerald)]"
                   >
                     {currentCurtain.title}
                   </div>

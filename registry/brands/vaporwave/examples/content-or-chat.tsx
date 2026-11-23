@@ -359,7 +359,7 @@ export default function VaporwaveCassetteDeckExample({
                           progress >= mark ? "var(--vap-cyan-fill)" : "var(--vap-inset)",
                         borderColor: "var(--vap-border-strong)",
                       }}
-                      className="h-2.5 cursor-pointer rounded-[2px] border"
+                      className="h-2.5 cursor-pointer rounded-[2px] border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vap-cyan-text)]"
                     />
                   ))}
                 </div>
@@ -427,7 +427,7 @@ export default function VaporwaveCassetteDeckExample({
                         borderColor: active ? "var(--vap-cyan-border)" : "var(--vap-border)",
                         backgroundColor: active ? "var(--vap-elevated)" : "var(--vap-surface)",
                       }}
-                      className="vap-snap flex w-full cursor-pointer items-center justify-between gap-3 rounded-[6px] border px-3.5 py-2.5 text-left"
+                      className="vap-snap flex w-full cursor-pointer items-center justify-between gap-3 rounded-[6px] border px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vap-cyan-text)]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <VaporBadge tone={active ? "cyan" : "violet"} solid={active}>

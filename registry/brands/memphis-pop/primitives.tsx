@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Check,
   Disc,
   Flame,
@@ -37,15 +38,15 @@ export function MemBrandMark({ className = "h-9 w-9" }: { className?: string }) 
         width="38"
         height="38"
         rx="8"
-        fill="#ffd23f"
+        fill="var(--mem-yellow)"
         stroke="var(--mem-border)"
         strokeWidth="2.4"
       />
-      <circle cx="15" cy="15" r="6" fill="#2ec4b6" stroke="#181828" strokeWidth="2.2" />
-      <polygon points="29,9 36,22 22,22" fill="#ff4d6d" stroke="#181828" strokeWidth="2.2" strokeLinejoin="round" />
+      <circle cx="15" cy="15" r="6" fill="var(--mem-teal)" stroke="var(--mem-on-yellow)" strokeWidth="2.2" />
+      <polygon points="29,9 36,22 22,22" fill="var(--mem-coral)" stroke="var(--mem-on-yellow)" strokeWidth="2.2" strokeLinejoin="round" />
       <path
         d="M9 32C12 27.5 15 27.5 18 32C21 36.5 24 36.5 27 32C30 27.5 33 27.5 35 31"
-        stroke="#181828"
+        stroke="var(--mem-on-yellow)"
         strokeWidth="2.8"
         strokeLinecap="round"
         fill="none"
@@ -144,24 +145,24 @@ export function MemShapeStamp({
     <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
       {kind === "squiggle" ? (
         <g>
-          <rect x="4" y="4" width="40" height="40" rx="10" fill="#ffd23f" stroke="#181828" strokeWidth="2.4" />
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="var(--mem-yellow)" stroke="var(--mem-on-yellow)" strokeWidth="2.4" />
           <path
             d="M11 28 C15 18, 20 18, 24 25 C28 32, 33 32, 37 21"
-            stroke="#181828"
+            stroke="var(--mem-on-yellow)"
             strokeWidth="3.6"
             strokeLinecap="round"
             fill="none"
           />
-          <circle cx="14" cy="14" r="3" fill="#ff4d6d" stroke="#181828" strokeWidth="1.8" />
+          <circle cx="14" cy="14" r="3" fill="var(--mem-coral)" stroke="var(--mem-on-yellow)" strokeWidth="1.8" />
         </g>
       ) : null}
       {kind === "arch" ? (
         <g>
-          <rect x="4" y="4" width="40" height="40" rx="10" fill="#2ec4b6" stroke="#181828" strokeWidth="2.4" />
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="var(--mem-teal)" stroke="var(--mem-on-yellow)" strokeWidth="2.4" />
           <path
             d="M12 36 V24 C12 17.4 17.4 12 24 12 C30.6 12 36 17.4 36 24 V36 H29 V24 C29 21.2 26.8 19 24 19 C21.2 19 19 21.2 19 24 V36 Z"
-            fill="#ffd23f"
-            stroke="#181828"
+            fill="var(--mem-yellow)"
+            stroke="var(--mem-on-yellow)"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
@@ -169,17 +170,17 @@ export function MemShapeStamp({
       ) : null}
       {kind === "zigzag" ? (
         <g>
-          <rect x="4" y="4" width="40" height="40" rx="10" fill="#ff4d6d" stroke="#181828" strokeWidth="2.4" />
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="var(--mem-coral)" stroke="var(--mem-on-yellow)" strokeWidth="2.4" />
           <polyline
             points="11,33 17,15 24,29 31,13 37,31"
-            stroke="#ffd23f"
+            stroke="var(--mem-yellow)"
             strokeWidth="4.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <polyline
             points="11,33 17,15 24,29 31,13 37,31"
-            stroke="#181828"
+            stroke="var(--mem-on-yellow)"
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -188,28 +189,28 @@ export function MemShapeStamp({
       ) : null}
       {kind === "confetti" ? (
         <g>
-          <rect x="4" y="4" width="40" height="40" rx="10" fill="#fffcf2" stroke="#181828" strokeWidth="2.4" />
-          <circle cx="15" cy="16" r="4.5" fill="#ff4d6d" stroke="#181828" strokeWidth="2" />
-          <rect x="25" y="11" width="10" height="10" rx="2" transform="rotate(14 25 11)" fill="#ffd23f" stroke="#181828" strokeWidth="2" />
-          <polygon points="15,27 23,37 9,37" fill="#2ec4b6" stroke="#181828" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="33" cy="33" r="4" fill="#3a5aff" stroke="#181828" strokeWidth="2" />
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="var(--mem-surface)" stroke="var(--mem-border)" strokeWidth="2.4" />
+          <circle cx="15" cy="16" r="4.5" fill="var(--mem-coral)" stroke="var(--mem-border)" strokeWidth="2" />
+          <rect x="25" y="11" width="10" height="10" rx="2" transform="rotate(14 25 11)" fill="var(--mem-yellow)" stroke="var(--mem-border)" strokeWidth="2" />
+          <polygon points="15,27 23,37 9,37" fill="var(--mem-teal)" stroke="var(--mem-border)" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="33" cy="33" r="4" fill="var(--mem-royal)" stroke="var(--mem-border)" strokeWidth="2" />
         </g>
       ) : null}
       {kind === "bowtie" ? (
         <g>
-          <rect x="4" y="4" width="40" height="40" rx="10" fill="#3a5aff" stroke="#181828" strokeWidth="2.4" />
-          <polygon points="11,14 24,24 11,34" fill="#ffd23f" stroke="#181828" strokeWidth="2.2" strokeLinejoin="round" />
-          <polygon points="37,14 24,24 37,34" fill="#ff8c42" stroke="#181828" strokeWidth="2.2" strokeLinejoin="round" />
-          <circle cx="24" cy="24" r="3.5" fill="#ffffff" stroke="#181828" strokeWidth="2" />
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="var(--mem-royal)" stroke="var(--mem-on-yellow)" strokeWidth="2.4" />
+          <polygon points="11,14 24,24 11,34" fill="var(--mem-yellow)" stroke="var(--mem-on-yellow)" strokeWidth="2.2" strokeLinejoin="round" />
+          <polygon points="37,14 24,24 37,34" fill="var(--mem-tangerine)" stroke="var(--mem-on-yellow)" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="24" cy="24" r="3.5" fill="var(--mem-on-royal)" stroke="var(--mem-on-yellow)" strokeWidth="2" />
         </g>
       ) : null}
       {kind === "burst" ? (
         <g>
-          <rect x="4" y="4" width="40" height="40" rx="10" fill="#ff8c42" stroke="#181828" strokeWidth="2.4" />
+          <rect x="4" y="4" width="40" height="40" rx="10" fill="var(--mem-tangerine)" stroke="var(--mem-on-yellow)" strokeWidth="2.4" />
           <polygon
             points="24,9 28,18 38,16 31,24 37,33 27,31 24,40 20,31 10,33 17,24 11,16 20,18"
-            fill="#ffd23f"
-            stroke="#181828"
+            fill="var(--mem-yellow)"
+            stroke="var(--mem-on-yellow)"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
@@ -268,11 +269,12 @@ export function MemCard({
 }
 
 /**
- * High-energy Memphis button with STRICT locked WCAG AA+ ink pairings.
+ * High-energy Memphis button with STRICT locked WCAG AA+ ink pairings and pop loading state.
  */
 export interface MemButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: MemTone;
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 const MEM_FILL_LOCK: Record<MemTone, { bg: string; color: string }> = {
@@ -288,6 +290,8 @@ const MEM_FILL_LOCK: Record<MemTone, { bg: string; color: string }> = {
 export function MemButton({
   tone = "yellow",
   size = "md",
+  loading = false,
+  disabled = false,
   className = "",
   style,
   children,
@@ -303,6 +307,8 @@ export function MemButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--mem-font-display)",
         backgroundColor: MEM_FILL_LOCK[tone].bg,
@@ -312,14 +318,123 @@ export function MemButton({
       className={[
         "mem-pop-btn inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-extrabold tracking-[-0.01em]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mem-royal)]",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-1">
+          <span className="mem-tilt-float h-2 w-2 rounded-full border border-current bg-current" />
+          <span className="h-2 w-2 rotate-45 border border-current" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Playful 1980s geometric 3-shape Memphis Pop loader with status announcement.
+ */
+export function MemSpinner({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        backgroundColor: "var(--mem-surface)",
+        borderColor: "var(--mem-border)",
+        boxShadow: "var(--mem-shadow-sm)",
+      }}
+      className={`inline-flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold text-[var(--mem-ink)] ${className}`}
+    >
+      <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+        <span
+          style={{ backgroundColor: "var(--mem-yellow)", borderColor: "var(--mem-border)" }}
+          className="mem-tilt-float h-3 w-3 rounded-full border-2"
+        />
+        <span
+          style={{ backgroundColor: "var(--mem-coral)", borderColor: "var(--mem-border)" }}
+          className="mem-pop-in h-3 w-3 rotate-45 border-2"
+        />
+        <span
+          style={{ backgroundColor: "var(--mem-teal)", borderColor: "var(--mem-border)" }}
+          className="mem-tilt-float h-3 w-3 rounded-[2px] border-2"
+        />
+      </span>
+      {label ? <span>{label}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * Crisp 2px ink-bordered Memphis input with focus-visible royal outline and Coral Pop error alert.
+ */
+export interface MemInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  icon?: React.ReactNode;
+}
+
+export function MemInput({
+  label,
+  error,
+  icon,
+  id,
+  className = "",
+  ...props
+}: MemInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--mem-ink-secondary)]"
+        >
+          {icon}
+          <span>{label}</span>
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errId : undefined}
+        style={{
+          borderColor: error ? "var(--mem-coral)" : "var(--mem-border)",
+          backgroundColor: error ? "var(--mem-coral-soft)" : "var(--mem-surface-alt)",
+          boxShadow: error ? "3px 3px 0 var(--mem-coral)" : "none",
+        }}
+        className={[
+          "w-full rounded-xl border-2 px-3.5 py-2 text-sm font-bold text-[var(--mem-ink)] placeholder:text-[var(--mem-ink-muted)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mem-royal)]",
+          "disabled:cursor-not-allowed disabled:opacity-55",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          className="flex items-start gap-1.5 text-xs font-extrabold text-[var(--mem-coral-ink)]"
+        >
+          <MemIcon icon={AlertCircle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -401,12 +516,12 @@ export function MemToggle({
           style={{
             transform: checked ? "translateX(24px)" : "translateX(0px)",
             transition: "transform 280ms var(--mem-ease-pop)",
-            backgroundColor: "#ffffff",
-            borderColor: "#181828",
+            backgroundColor: "var(--mem-on-royal)",
+            borderColor: "var(--mem-on-yellow)",
           }}
           className="flex h-6 w-6 items-center justify-center rounded-full border-2"
         >
-          {checked ? <Check size={12} strokeWidth={3} color="#181828" /> : null}
+          {checked ? <Check size={12} strokeWidth={3} style={{ color: "var(--mem-on-yellow)" }} /> : null}
         </span>
       </button>
     </div>
@@ -844,6 +959,47 @@ export default function MemphisPopPrimitivesDemo({
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Boundary States: Loading, Error & Disabled */}
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <MemCard tone="soft-yellow" className="min-w-0 space-y-3.5 p-4">
+              <div
+                style={{ color: "var(--mem-yellow-ink)" }}
+                className="text-xs font-extrabold uppercase"
+              >
+                {isZh ? "波普加载态与禁用按钮" : "POP LOADING & DISABLED STATES"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <MemButton tone="royal" size="sm" loading>
+                  {isZh ? "核验票号中..." : "Verifying pass..."}
+                </MemButton>
+                <MemButton tone="paper" size="sm" disabled>
+                  {isZh ? "已售罄" : "Sold Out"}
+                </MemButton>
+              </div>
+              <MemSpinner
+                label={isZh ? "正在印制水磨石展馆电子票..." : "Printing terrazzo festival pass..."}
+              />
+              <div
+                style={{ fontFamily: "var(--mem-font-mono)", color: "var(--mem-tangerine-ink)" }}
+                className="text-[11px] font-bold"
+              >
+                {isZh ? "状态播报 · role=status" : "LIVE STATUS · role=status"}
+              </div>
+            </MemCard>
+
+            <MemCard tone="soft-tangerine" className="min-w-0 p-4">
+              <MemInput
+                label={isZh ? "票面核验码报错示例" : "Ticket Serial Validation Specimen"}
+                defaultValue="123"
+                error={
+                  isZh
+                    ? "票面核验码需包含连字符且不少于 6 位，例如 MILAN-1981-86。"
+                    : "Enter a serial code of at least 6 characters with a dash, e.g. MILAN-1981-86."
+                }
+              />
+            </MemCard>
           </div>
 
           <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2">

@@ -5,7 +5,7 @@ import {
   TuiBox,
   TuiButton,
   TuiIcon,
-  TuiPhosphorToolbar,
+  TuiInput,
   TuiShell,
   TuiTag,
   type TuiLocale,
@@ -26,12 +26,16 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
   const [visualBell, setVisualBell] = React.useState(true);
   const [strictHostKey, setStrictHostKey] = React.useState(true);
 
-  // Interactive SSH [Y/n] Auth Challenge
-  const [stage, setStage] = React.useState<AuthStage>("fingerprint");
+  // Interactive SSH [Y/n] Auth Challenge with Real Validation
+  const [stage, setStage] = React.useState<AuthStage>("passphrase");
   const [answer, setAnswer] = React.useState("");
-  const [passphrase, setPassphrase] = React.useState("ed25519-krnl-ok");
+  const [answerError, setAnswerError] = React.useState("");
+  const [passphrase, setPassphrase] = React.useState("");
+  const [passError, setPassError] = React.useState("");
+  const [verifying, setVerifying] = React.useState(false);
 
   const handleConfirmPrompt = (choice: "y" | "n") => {
+    setAnswerError("");
     if (choice === "y") {
       setStage("passphrase");
     } else {
@@ -43,18 +47,36 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = answer.trim().toLowerCase();
-    if (cleaned === "" || cleaned === "y" || cleaned === "yes") {
+    if (cleaned === "y" || cleaned === "yes") {
       handleConfirmPrompt("y");
     } else if (cleaned === "n" || cleaned === "no") {
       handleConfirmPrompt("n");
+    } else {
+      setAnswerError(
+        isZh
+          ? "无效指令：请输入 y（信任主机）或 n（中止连接）。"
+          : "Invalid response: enter 'y' to trust host or 'n' to abort."
+      );
     }
   };
 
   const handlePassphraseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (passphrase.trim().length >= 4) {
-      setStage("authenticated");
+    const trimmed = passphrase.trim();
+    if (trimmed.length < 6) {
+      setPassError(
+        isZh
+          ? "私钥口令校验失败：至少输入 6 位字符（可点击「填入演示口令」测试）。"
+          : "Passphrase rejected: enter at least 6 characters (or click Fill Demo Key)."
+      );
+      return;
     }
+    setPassError("");
+    setVerifying(true);
+    window.setTimeout(() => {
+      setVerifying(false);
+      setStage("authenticated");
+    }, 320);
   };
 
   const cursorGlyph =
@@ -62,22 +84,34 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
 
   return (
     <TuiShell phosphor={phosphor} scanlines={scanlines}>
-      <TuiPhosphorToolbar
-        phosphor={phosphor}
-        onPhosphorChange={setPhosphor}
-        scanlines={scanlines}
-        onScanlinesToggle={() => setScanlines((v) => !v)}
-        locale={locale}
-        sessionTitle={isZh ? "ssh-auth // 密钥校验与 .tuirc 配置" : "ssh-auth // KEY HANDSHAKE & .TUIRC"}
-      />
+      {/* Natural SSH Session Header Strip */}
+      <header
+        style={{
+          backgroundColor: "var(--tui-bg-header)",
+          borderColor: "var(--tui-border)",
+        }}
+        className="border-b px-3 py-2 text-[11px]"
+      >
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 font-bold">
+            <span className="tui-reverse px-1.5 py-0.5 uppercase">SSH-AUTH</span>
+            <span className="truncate text-[var(--tui-ink)]">
+              ops@bastion.krnl.local · ~/.config/krnl/config.toml
+            </span>
+          </div>
+          <TuiTag tone={stage === "authenticated" ? "ok" : stage === "aborted" ? "err" : "warn"}>
+            {stage === "authenticated" ? "TUNNEL UP" : stage === "aborted" ? "CLOSED" : "AUTH REQ"}
+          </TuiTag>
+        </div>
+      </header>
 
       <div className="mx-auto max-w-[1280px] px-3 py-6 sm:px-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left 6-Col: SSH Key Fingerprint & Interactive [Y/n] Prompt */}
+          {/* Left 6-Col: SSH Key Fingerprint & Interactive [Y/n] + Passphrase Auth */}
           <TuiBox
             variant="double"
             active
-            title={isZh ? "SSH 密钥握手与 [Y/n] 认证" : "SSH HANDSHAKE & [Y/n] AUTH PROMPT"}
+            title={isZh ? "SSH 密钥握手与口令认证" : "SSH HANDSHAKE & KEY AUTHENTICATION"}
             rightMeta={
               <TuiTag
                 tone={
@@ -124,7 +158,7 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
                 </div>
               </div>
 
-              {/* Stage 1: [Y/n] Confirmation */}
+              {/* Stage 1: [Y/n] Confirmation with Validation */}
               {stage === "fingerprint" ? (
                 <div
                   style={{
@@ -139,49 +173,43 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
                       : "Trust host fingerprint and append to known_hosts? [Y/n]"}
                   </div>
 
-                  <form onSubmit={handlePromptSubmit} className="flex items-center gap-2">
-                    <span style={{ color: "var(--tui-accent)" }} className="font-bold">
-                      &gt;
-                    </span>
-                    <input
-                      type="text"
+                  <form onSubmit={handlePromptSubmit} noValidate className="space-y-2.5">
+                    <TuiInput
+                      prefix=">"
                       value={answer}
-                      onChange={(e) => setAnswer(e.target.value)}
+                      onChange={(e) => {
+                        setAnswer(e.target.value);
+                        if (answerError) setAnswerError("");
+                      }}
                       placeholder="y / n"
                       aria-label={isZh ? "输入 Y 或 n" : "Type Y or n"}
-                      className="min-w-0 flex-1 bg-transparent text-xs font-bold text-[var(--tui-ink)] outline-none placeholder:text-[var(--tui-ink-muted)]"
+                      error={answerError}
                     />
-                    <span
-                      style={{ color: "var(--tui-accent)" }}
-                      className="tui-cursor-blink font-bold"
-                    >
-                      {cursorGlyph}
-                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      <TuiButton
+                        size="sm"
+                        variant="primary"
+                        onClick={() => handleConfirmPrompt("y")}
+                      >
+                        {isZh ? "[ Y · 信任并继续 ]" : "[ Y · TRUST & CONTINUE ]"}
+                      </TuiButton>
+                      <TuiButton
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleConfirmPrompt("n")}
+                      >
+                        {isZh ? "[ n · 中止连接 ]" : "[ n · ABORT ]"}
+                      </TuiButton>
+                    </div>
                   </form>
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <TuiButton
-                      size="sm"
-                      variant="primary"
-                      onClick={() => handleConfirmPrompt("y")}
-                    >
-                      {isZh ? "[ Y · 信任并继续 ]" : "[ Y · TRUST & CONTINUE ]"}
-                    </TuiButton>
-                    <TuiButton
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleConfirmPrompt("n")}
-                    >
-                      {isZh ? "[ n · 中止连接 ]" : "[ n · ABORT ]"}
-                    </TuiButton>
-                  </div>
                 </div>
               ) : null}
 
-              {/* Stage 2: Passphrase Unlock */}
+              {/* Stage 2: Passphrase Unlock with Real Validation & Loading */}
               {stage === "passphrase" ? (
                 <form
                   onSubmit={handlePassphraseSubmit}
+                  noValidate
                   style={{
                     borderColor: "var(--tui-accent)",
                     backgroundColor: "var(--tui-bg)",
@@ -189,37 +217,54 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
                   className="space-y-3 border p-3"
                 >
                   <div style={{ color: "var(--tui-ok)" }} className="font-bold">
-                    [OK] {isZh ? "指纹已写入 ~/.ssh/known_hosts" : "Fingerprint added to ~/.ssh/known_hosts"}
+                    [OK] {isZh ? "指纹已校验并写入 ~/.ssh/known_hosts" : "Fingerprint verified in ~/.ssh/known_hosts"}
                   </div>
-                  <label
-                    htmlFor="tui-ssh-pass"
-                    className="block font-bold text-[var(--tui-ink)]"
-                  >
-                    {isZh
-                      ? "输入 ~/.ssh/id_ed25519 私钥口令:"
-                      : "Enter passphrase for key '~/.ssh/id_ed25519':"}
-                  </label>
-                  <input
+                  <TuiInput
                     id="tui-ssh-pass"
                     type="password"
+                    prefix="key>"
+                    label={
+                      isZh
+                        ? "输入 ~/.ssh/id_ed25519 私钥口令 (至少 6 位):"
+                        : "Enter passphrase for '~/.ssh/id_ed25519' (min. 6 chars):"
+                    }
                     value={passphrase}
-                    onChange={(e) => setPassphrase(e.target.value)}
-                    style={{
-                      borderColor: "var(--tui-border)",
-                      backgroundColor: "var(--tui-bg-alt)",
+                    placeholder={isZh ? "留空提交可测试校验告警..." : "Submit empty to test validation alert..."}
+                    onChange={(e) => {
+                      setPassphrase(e.target.value);
+                      if (passError) setPassError("");
                     }}
-                    className="w-full border px-2.5 py-1.5 text-xs font-bold text-[var(--tui-ink)] outline-none focus:border-[var(--tui-accent)]"
+                    error={passError}
                   />
                   <div className="flex flex-wrap gap-2">
-                    <TuiButton type="submit" size="sm" variant="primary">
-                      {isZh ? "[ 解锁密钥并登录 ]" : "[ UNLOCK & AUTHENTICATE ]"}
+                    <TuiButton type="submit" size="sm" variant="primary" loading={verifying}>
+                      {verifying
+                        ? isZh
+                          ? "[ 核验密钥... ]"
+                          : "[ VERIFYING... ]"
+                        : isZh
+                          ? "[ 解锁密钥并登录 ]"
+                          : "[ UNLOCK & AUTHENTICATE ]"}
                     </TuiButton>
                     <TuiButton
                       size="sm"
                       variant="outline"
-                      onClick={() => setStage("fingerprint")}
+                      onClick={() => {
+                        setPassphrase("ed25519-krnl-ok");
+                        setPassError("");
+                      }}
                     >
-                      {isZh ? "[ 返回 ]" : "[ BACK ]"}
+                      {isZh ? "[ 填入演示口令 ]" : "[ FILL DEMO KEY ]"}
+                    </TuiButton>
+                    <TuiButton
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setPassError("");
+                        setStage("fingerprint");
+                      }}
+                    >
+                      {isZh ? "[ 复核指纹 ]" : "[ CHECK HOST ]"}
                     </TuiButton>
                   </div>
                 </form>
@@ -248,7 +293,10 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
                   <TuiButton
                     size="sm"
                     variant="outline"
-                    onClick={() => setStage("fingerprint")}
+                    onClick={() => {
+                      setPassphrase("");
+                      setStage("passphrase");
+                    }}
                   >
                     {isZh ? "[ 断开并重新握手 ]" : "[ DISCONNECT & RE-CHALLENGE ]"}
                   </TuiButton>
@@ -258,6 +306,7 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
               {/* Stage 4: Aborted */}
               {stage === "aborted" ? (
                 <div
+                  role="alert"
                   style={{
                     borderColor: "var(--tui-err)",
                     backgroundColor: "var(--tui-bg)",
@@ -289,7 +338,7 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
               {/* Phosphor Select */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-[var(--tui-ink-secondary)]">
-                  {isZh ? "磷光色板 (PHOSPHOR)" : "PHOSPHOR EMULSION"}
+                  {isZh ? "终端磷光配置 (PHOSPHOR)" : "TERMINAL PHOSPHOR"}
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {(["green", "amber", "cyan"] as TuiPhosphorMode[]).map((p) => (
@@ -333,7 +382,7 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
               {/* Cell Font Size */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-[var(--tui-ink-secondary)]">
-                  {isZh ? "字符栅格字号" : "CELL FONT SIZE"}
+                  {isZh ? "终端字符字号" : "TERMINAL FONT SCALE"}
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {([12, 13, 14] as const).map((sz) => (
@@ -343,7 +392,7 @@ export default function TuiAuthAndSettingsExample({ locale = "zh" }: { locale?: 
                       variant={fontSize === sz ? "primary" : "outline"}
                       onClick={() => setFontSize(sz)}
                     >
-                      {sz}PX
+                      {sz}PT
                     </TuiButton>
                   ))}
                 </div>
@@ -404,9 +453,9 @@ phosphor = "${phosphor}"        # green | amber | cyan
 scanlines = ${scanlines}
 cursor_style = "${cursorStyle}"    # ${cursorGlyph}
 font_size = ${fontSize}
-border_radius = 0
 
 [terminal]
+keepalive_sec = 30
 visual_bell = ${visualBell}
 strict_host_key = ${strictHostKey}
 auth_state = "${stage}"`}

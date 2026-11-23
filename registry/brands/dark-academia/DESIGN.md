@@ -30,7 +30,7 @@ Every foreground/background pair is calibrated to meet or exceed **WCAG AA (>= 4
 | `--aca-ink-secondary` | `#d2c5ad` (Tinted Vellum) | `#3e3026` (Chestnut Ink) | Long-form scholarly prose and catalog abstracts (> 8.9:1) |
 | `--aca-ink-muted` | `#a89982` (Faded Folio) | `#5c4b3c` (Worn Leather) | Captions, dates, shelf metadata, and provenance (> 5.4:1) |
 | `--aca-brass` | `#c9a25e` (Antique Brass) | `#9a732a` (Burnished Brass) | Double folio rules, ornamental corner brackets, dividers |
-| `--aca-brass-text` | `#d6b270` (Gilded Brass) | `#7a5a18` (Burnished Brass Ink) | High-contrast AA+ Roman numerals, kickers, and badges (> 4.69:1) |
+| `--aca-brass-text` | `#d6b270` (Gilded Brass) | `#63460c` (Deep Burnished Brass Ink) | High-contrast AA+ Roman numerals, kickers, and badges (> 5.7:1) |
 | `--aca-oxblood` | `#8e2c2c` (Wax Seal Oxblood) | `#7a2323` (Deep Oxblood) | Wax seal badges, reservation accents, rare-vault alerts |
 | `--aca-oxblood-text` | `#e07b72` (Rubric Ink) | `#7a2323` (Deep Oxblood) | Clickable superscript footnote numbers & rubric annotations (> 5.0:1) |
 

@@ -69,9 +69,9 @@ const DIALOGUE_GRAPH: Record<string, DialogueNode> = {
     speakerEn: "ARCHIVIST ORIN",
     sprite: "sage",
     lineZh:
-      "听好了：古老的阶梯石门只认四个方向键节拍——上、上、下、右！切换 DMG-01 掌机滤镜还能看见隐藏符文。",
+      "听好了：古老的阶梯石门只认四个方向键节拍——上、上、下、右！举起翡翠探照灯还能看见隐藏符文。",
     lineEn:
-      "Listen closely: the stepped stone gate unlocks to four directional beats — UP, UP, DOWN, RIGHT! Flipping to DMG-01 olive reveals hidden runes.",
+      "Listen closely: the stepped stone gate unlocks to four directional beats — UP, UP, DOWN, RIGHT! Raising the emerald lantern reveals hidden runes.",
     choices: [
       {
         labelZh: "记下密码并拜访铁匠",
@@ -95,9 +95,9 @@ const DIALOGUE_GRAPH: Record<string, DialogueNode> = {
     speakerEn: "FORGE BOT 09",
     sprite: "forge",
     lineZh:
-      "哔——检测到高纯度星辰像素剑！只要投入 2 枚街机金币，我就能在 0 毫秒内为你打磨 3px 锋锐倒角。",
+      "哔——检测到高纯度星辰像素剑！只要投入 2 枚街机金币，我就能瞬间为你锻打出星辰破甲剑刃！",
     lineEn:
-      "BEEP — Star Blade detected! Drop 2 arcade coins on my anvil and I will temper a razor 3px pixel bevel in zero frames flat.",
+      "BEEP — Star Blade detected! Drop 2 arcade coins on my anvil and I will temper a razor starlight edge in a flash!",
     choices: [
       {
         labelZh: "投入 2 枚金币强化武器",
@@ -147,9 +147,9 @@ const DIALOGUE_GRAPH: Record<string, DialogueNode> = {
     speakerEn: "FORGE BOT 09",
     sprite: "forge",
     lineZh:
-      "叮咚！强化成功——星辰像素剑升级为 [STAR BLADE +1]！离散步进光效已激活，祝你一举夺回第四枚圣印。",
+      "叮咚！强化成功——星辰像素剑升级为 [STAR BLADE +1]！星辰电光斩击已激活，祝你一举夺回第四枚圣印。",
     lineEn:
-      "DING! Upgrade complete — Star Blade is now [STAR BLADE +1]! Discrete edge sparks online. Go claim that 4th ROM Seal!",
+      "DING! Upgrade complete — Star Blade is now [STAR BLADE +1]! Starlight edge sparks online. Go claim that 4th ROM Seal!",
     choices: [
       {
         labelZh: "返回大厅继续探索",

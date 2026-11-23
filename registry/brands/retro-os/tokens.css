@@ -13,8 +13,12 @@
   --ros-well: #ffffff;
   --ros-well-alt: #f0f0f0;
   --ros-lcd-bg: #08120a;
+  --ros-lcd-well: #0f2414;
+  --ros-lcd-rule: #1e3d24;
   --ros-lcd-ink: #5cff7a;
   --ros-lcd-amber: #ffbe3b;
+  --ros-grid-cell-line: rgba(128, 128, 128, 0.3);
+  --ros-err-bg: #fff0f0;
 
   /* Typography & High-Contrast UI Ink (AA+ on #c0c0c0 and #ffffff) */
   --ros-ink: #000000;
@@ -92,8 +96,12 @@
   --ros-well: #141820;
   --ros-well-alt: #1b212d;
   --ros-lcd-bg: #070d0a;
+  --ros-lcd-well: #0f2414;
+  --ros-lcd-rule: #1e3d24;
   --ros-lcd-ink: #5cff7a;
   --ros-lcd-amber: #ffca4b;
+  --ros-grid-cell-line: rgba(148, 163, 184, 0.3);
+  --ros-err-bg: #331619;
 
   /* High-Contrast Cool Ink on #2b303a Chrome & #141820 Wells */
   --ros-ink: #eef2f7;

@@ -43,10 +43,23 @@
   --flm-grease-soft: rgba(200, 35, 35, 0.1);
   --flm-plate-grease: #ff7b72;
 
-  /* 35mm Celluloid Sprocket Perforation Colors */
+  /* 35mm Celluloid Sprocket Perforation & Dark Strip Plate Tokens */
   --flm-sprocket-hole: #f5f3ee;
   --flm-sprocket-edge: #2f2d29;
   --flm-rebate-ink: #ff8e52;
+  --flm-plate-bg: #0c0c0b;
+  --flm-plate-surface: #1d1c1a;
+  --flm-plate-ink: #f0ede6;
+  --flm-plate-ink-strong: #f5f3ee;
+  --flm-plate-ink-secondary: #cdc8be;
+  --flm-plate-ink-muted: #a19b90;
+  --flm-plate-border: #5c584f;
+  --flm-plate-rule: #32302b;
+  --flm-plate-track: #2a2724;
+  --flm-plate-amber: #ff844b;
+  --flm-plate-amber-hover: #ff9c6e;
+  --flm-plate-dx-cell: #d4cec2;
+  --flm-plate-dx-void: #10100f;
 
   /* 2. Optical Instrument Sans & Film Rebate Monospace (zero legacy CJK serif) */
   --flm-font-display: "Space Grotesk", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
@@ -101,10 +114,23 @@
   --flm-grease-soft: rgba(239, 68, 68, 0.16);
   --flm-plate-grease: #ff7b72;
 
-  /* 35mm Celluloid Sprocket Perforation Colors */
+  /* 35mm Celluloid Sprocket Perforation & Dark Strip Plate Tokens */
   --flm-sprocket-hole: #1b1a18;
   --flm-sprocket-edge: #3a3833;
   --flm-rebate-ink: #ff7f45;
+  --flm-plate-bg: #0c0c0b;
+  --flm-plate-surface: #1d1c1a;
+  --flm-plate-ink: #f0ede6;
+  --flm-plate-ink-strong: #f5f3ee;
+  --flm-plate-ink-secondary: #cdc8be;
+  --flm-plate-ink-muted: #a19b90;
+  --flm-plate-border: #5c584f;
+  --flm-plate-rule: #32302b;
+  --flm-plate-track: #2a2724;
+  --flm-plate-amber: #ff844b;
+  --flm-plate-amber-hover: #ff9c6e;
+  --flm-plate-dx-cell: #d4cec2;
+  --flm-plate-dx-void: #10100f;
 }
 
 /* ==========================================================================
@@ -144,6 +170,19 @@
   --flm-sprocket-hole: #2b0d0b;
   --flm-sprocket-edge: #6e241e;
   --flm-rebate-ink: #ff9468;
+  --flm-plate-bg: #0e0303;
+  --flm-plate-surface: #240b0a;
+  --flm-plate-ink: #ffd4c2;
+  --flm-plate-ink-strong: #ffe3d6;
+  --flm-plate-ink-secondary: #f3a68e;
+  --flm-plate-ink-muted: #d97c66;
+  --flm-plate-border: #7d2c25;
+  --flm-plate-rule: #521c18;
+  --flm-plate-track: #3a120f;
+  --flm-plate-amber: #ff9468;
+  --flm-plate-amber-hover: #ffb494;
+  --flm-plate-dx-cell: #f3a68e;
+  --flm-plate-dx-void: #170707;
 }
 
 /* ==========================================================================
@@ -266,13 +305,24 @@
   animation: flm-safelight-pulse 2.2s ease-in-out infinite;
 }
 
+@keyframes flm-spool-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.flm-spool-spin {
+  animation: flm-spool-spin 0.9s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flm-root,
   .flm-transition {
     transition-duration: 0.01ms !important;
   }
   .flm-develop-reveal,
-  .flm-safelight-pulse {
+  .flm-safelight-pulse,
+  .flm-spool-spin {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

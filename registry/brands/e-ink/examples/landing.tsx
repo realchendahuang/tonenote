@@ -102,8 +102,8 @@ const DOCTRINE_PILLARS = [
     icon: Contrast,
     title: { zh: "严格 16 级灰阶", en: "Strict 16-Level Gray" },
     body: {
-      zh: "零色相、零阴影、零渐变、零模糊；依靠 1.5px 碳黑实线与反相高亮完成全部视觉引导。",
-      en: "Zero saturation, shadows, gradients, or blur—crisp 1.5px ink frames and inverted fills handle every hierarchy.",
+      zh: "纯粹黑白灰阶排印，以清晰碳黑墨线与反相高亮呈现层次，彻底告别冗余视觉噪声。",
+      en: "Pure monochrome typography with crisp carbon rules and inverted highlights—zero distracting clutter.",
     },
   },
   {
@@ -173,8 +173,8 @@ export default function EInkLandingExample({ locale = "zh" }: { locale?: Landing
       folio: "03 / 03",
       heading: isZh ? "纯碳黑墨线与点阵网点" : "Carbon Ink & Ordered Halftones",
       body: isZh
-        ? "没有投影，没有渐变，没有圆润玻璃气泡。1.5px 实线框与 Bayer 4×4 网点底纹在阳光直射下同样保持超高对比度。"
-        : "No drop shadows, no glossy glass, no gradients. Crisp 1.5px carbon borders and Bayer 4x4 halftone screens hold museum-grade contrast even under direct noon sun.",
+        ? "没有炫光，也没有多余装饰。利落碳黑墨线与细腻点阵雕版底纹在户外正午阳光下依然如纸书般清晰易读。"
+        : "No screen glare, no glossy clutter. Crisp carbon ink rules and finely stippled halftone engravings stay effortlessly legible even under direct noon sun.",
     },
   ];
 
@@ -230,8 +230,8 @@ export default function EInkLandingExample({ locale = "zh" }: { locale?: Landing
 
             <p className="mt-4 max-w-[58ch] text-sm leading-[1.75] text-[var(--ink-secondary)] sm:text-[15px]">
               {isZh
-                ? "严格恪守 16 级无色相灰阶、零投影、零渐变与零模糊纪律。以 180ms 真实电泳全刷闪烁和哑光纸感布局，构建适合深度阅读、手写思考与无干扰长文创作的专注界面。"
-                : "Built under strict 16-level achromatic grayscale discipline—zero drop shadows, zero gradients, and zero blurs. Authentic 180ms electrophoretic refresh pulses turn every screen into a calm, sunlit reading slate."}
+                ? "以 16 级哑光电子纸灰阶与 180ms 真实电泳翻页节奏，构建适合深度阅读、手写思考与无干扰长文创作的纸感空间。"
+                : "Sixteen matte grayscale tones and authentic 180ms electrophoretic page turns transform every reading session into a calm, sunlit paper slate."}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -366,7 +366,7 @@ export default function EInkLandingExample({ locale = "zh" }: { locale?: Landing
               {isZh ? "电子纸设计的四条物理铁律" : "Four Physical Laws of E-Paper Design"}
             </h2>
             <span className="ink-mono text-xs text-[var(--ink-muted)]">
-              {isZh ? "零色相 · 零投影 · 零焦虑" : "ZERO HUE · ZERO SHADOW · ZERO NOISE"}
+              {isZh ? "纯墨纸感 · 静心深读" : "PURE INK · STILL PAPER · CALM FOCUS"}
             </span>
           </div>
 

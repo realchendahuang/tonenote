@@ -14,6 +14,7 @@ import {
   PxlCursor,
   PxlFrame,
   PxlHeartRow,
+  PxlInput,
   PxlSegmentBar,
   PxlShell,
   PxlSprite,
@@ -83,8 +84,11 @@ export default function PixelArcadeSaveSettingsExample({
     },
   ]);
 
-  const [selectedSlotId, setSelectedSlotId] = React.useState("file-a");
-  const [newHeroName, setNewHeroName] = React.useState("REX");
+  const [selectedSlotId, setSelectedSlotId] = React.useState("file-c");
+  const [newHeroName, setNewHeroName] = React.useState("");
+  const [heroPin, setHeroPin] = React.useState("");
+  const [formErrors, setFormErrors] = React.useState<{ hero?: string; pin?: string }>({});
+  const [savingSram, setSavingSram] = React.useState(false);
   const [slotNotice, setSlotNotice] = React.useState("");
 
   // 4-Channel 8-Bit Sound Chip Mixer
@@ -103,30 +107,53 @@ export default function PixelArcadeSaveSettingsExample({
 
   const handleCreateHero = (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = newHeroName.trim().toUpperCase().slice(0, 6);
-    if (!clean) return;
-    setSlots((prev) =>
-      prev.map((s) =>
-        s.id === selectedSlot.id
-          ? {
-              ...s,
-              empty: false,
-              heroName: clean,
-              level: 1,
-              hearts: 6,
-              playtime: "00:01",
-              zoneZh: "起始像素港",
-              zoneEn: "PIXEL HARBOR",
-              sprite: "hero",
-            }
-          : s
-      )
-    );
-    setSlotNotice(
-      isZh
-        ? `已写入 ${selectedSlot.slotCode}：勇者 ${clean} 存档创建成功！`
-        : `WROTE ${selectedSlot.slotCode}: HERO ${clean} SAVED TO SRAM!`
-    );
+    const clean = newHeroName.trim().toUpperCase();
+    const cleanPin = heroPin.trim();
+    const nextErr: { hero?: string; pin?: string } = {};
+
+    if (!/^[A-Z0-9]{2,6}$/.test(clean)) {
+      nextErr.hero = isZh
+        ? "勇者代号须为 2-6 位英文字母或数字（如 REX）。"
+        : "HERO TAG MUST BE 2-6 LETTERS OR DIGITS (E.G. REX).";
+    }
+    if (!/^[0-9]{4}$/.test(cleanPin)) {
+      nextErr.pin = isZh
+        ? "存档保护口令须为 4 位数字（如 1989）。"
+        : "SAVE LOCK PIN MUST BE EXACTLY 4 DIGITS (E.G. 1989).";
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setFormErrors(nextErr);
+      setSlotNotice("");
+      return;
+    }
+
+    setFormErrors({});
+    setSavingSram(true);
+    window.setTimeout(() => {
+      setSlots((prev) =>
+        prev.map((s) =>
+          s.id === selectedSlot.id
+            ? {
+                ...s,
+                empty: false,
+                heroName: clean,
+                level: 1,
+                hearts: 6,
+                playtime: "00:01",
+                zoneZh: "起始像素港",
+                zoneEn: "PIXEL HARBOR",
+                sprite: "hero",
+              }
+            : s
+        )
+      );
+      setSavingSram(false);
+      setSlotNotice(
+        isZh
+          ? `已写入 ${selectedSlot.slotCode}：勇者 ${clean} 存档创建成功！`
+          : `WROTE ${selectedSlot.slotCode}: HERO ${clean} SAVED TO SRAM!`
+      );
+    }, 320);
   };
 
   const handleEraseSlot = (slot: SaveSlot) => {
@@ -210,7 +237,7 @@ export default function PixelArcadeSaveSettingsExample({
                           ? "var(--pxl-gold)"
                           : "var(--pxl-border-muted)",
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 border-2 p-3 text-left"
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 border-2 p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pxl-gold)]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <PxlCursor active={active} />
@@ -255,34 +282,73 @@ export default function PixelArcadeSaveSettingsExample({
                 className="space-y-3 border-2 p-3.5"
               >
                 {selectedSlot.empty ? (
-                  <form onSubmit={handleCreateHero} className="space-y-2.5">
-                    <label
-                      htmlFor="pxl-hero-name"
-                      className="pxl-ui block text-[11px] font-bold uppercase text-[var(--pxl-ink-secondary)]"
-                    >
-                      {isZh
-                        ? `在 ${selectedSlot.slotCode} 新建勇者代号:`
-                        : `CREATE NEW HERO IN ${selectedSlot.slotCode}:`}
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        id="pxl-hero-name"
-                        type="text"
-                        maxLength={6}
-                        value={newHeroName}
-                        onChange={(e) =>
-                          setNewHeroName(e.target.value.toUpperCase())
-                        }
-                        style={{
-                          backgroundColor: "var(--pxl-surface)",
-                          borderColor: "var(--pxl-border)",
-                          color: "var(--pxl-ink)",
+                  <form onSubmit={handleCreateHero} noValidate className="space-y-3">
+                    <PxlInput
+                      id="pxl-hero-name"
+                      type="text"
+                      maxLength={6}
+                      label={
+                        isZh
+                          ? `在 ${selectedSlot.slotCode} 新建勇者代号 (2-6 位字母/数字):`
+                          : `NEW HERO TAG FOR ${selectedSlot.slotCode} (2-6 CHARS):`
+                      }
+                      value={newHeroName}
+                      placeholder="REX"
+                      onChange={(e) => {
+                        setNewHeroName(e.target.value.toUpperCase());
+                        if (formErrors.hero) setFormErrors((p) => ({ ...p, hero: undefined }));
+                      }}
+                      error={formErrors.hero}
+                    />
+                    <PxlInput
+                      id="pxl-hero-pin"
+                      type="password"
+                      maxLength={4}
+                      label={
+                        isZh
+                          ? "SRAM 存档保护 4 位数字口令:"
+                          : "4-DIGIT SRAM PROTECT PIN:"
+                      }
+                      value={heroPin}
+                      placeholder="1989"
+                      onChange={(e) => {
+                        setHeroPin(e.target.value);
+                        if (formErrors.pin) setFormErrors((p) => ({ ...p, pin: undefined }));
+                      }}
+                      error={formErrors.pin}
+                    />
+                    {(formErrors.hero || formErrors.pin) ? (
+                      <p
+                        role="alert"
+                        className="pxl-ui border-2 border-[var(--pxl-red)] bg-[var(--pxl-red-soft)] px-2.5 py-1 text-[11px] font-bold uppercase text-[var(--pxl-red-text)]"
+                      >
+                        ! {isZh ? "写入拒绝：请检查勇者代号与 4 位口令。" : "SRAM WRITE REJECTED: CHECK HERO TAG & 4-DIGIT PIN."}
+                      </p>
+                    ) : null}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <PxlButton type="submit" size="sm" variant="green" loading={savingSram}>
+                        {!savingSram ? <Plus size={12} strokeWidth={2} /> : null}
+                        <span>
+                          {savingSram
+                            ? isZh
+                              ? "写入 SRAM..."
+                              : "SAVING..."
+                            : isZh
+                              ? "写入存档"
+                              : "CREATE FILE"}
+                        </span>
+                      </PxlButton>
+                      <PxlButton
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setNewHeroName("REX");
+                          setHeroPin("1989");
+                          setFormErrors({});
                         }}
-                        className="pxl-display w-32 border-2 px-2.5 py-1.5 text-xs font-bold uppercase outline-none focus:border-[var(--pxl-gold)]"
-                      />
-                      <PxlButton type="submit" size="sm" variant="green">
-                        <Plus size={12} strokeWidth={2} />
-                        <span>{isZh ? "写入存档" : "CREATE FILE"}</span>
+                      >
+                        <span>{isZh ? "填入演示代号" : "FILL DEMO"}</span>
                       </PxlButton>
                     </div>
                   </form>

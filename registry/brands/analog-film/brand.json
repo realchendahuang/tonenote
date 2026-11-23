@@ -2,6 +2,11 @@
   "id": "TN-BRAND-048",
   "slug": "analog-film",
   "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "name": {
     "zh": "35mm 胶片暗房",
     "en": "35mm Analog Film"
@@ -124,12 +129,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "暗房门禁与设定",
-        "en": "Lab Keycard"
+        "zh": "冲扫账户与暗房设定",
+        "en": "Lab Account & Prefs"
       },
       "summary": {
-        "zh": "社区暗房会员卡登录、安全灯与日期戳格式偏好设定、以及实时更新的 35mm DX 编码胶卷通行证。",
-        "en": "Darkroom member keycard sign-in, safelight & date-stamp imprint controls, and live 35mm DX-coded lab pass."
+        "zh": "胶片冲扫会员登录校验、工位预约状态、安全灯与机背日期戳偏好设定及实时 35mm 冲扫档案卡。",
+        "en": "Film lab member sign-in with validation, bench booking status, safelight & date-stamp prefs, and live 35mm processing card."
       }
     },
     {

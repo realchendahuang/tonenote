@@ -37,20 +37,20 @@ const MANIFEST_ITEMS: ManifestItem[] = [
     index: "02",
     ratio: "5 : 7",
     anchor: "diagonal-truss",
-    title: { zh: "排印即界面主体", en: "Typography Is Interface" },
+    title: { zh: "字阶与标尺秩序", en: "Typographic Hierarchy" },
     body: {
-      zh: "摒弃装饰插画与卡片阴影，用紧字距无衬线字阶和裸露 2px 标尺线建立清晰层级。",
-      en: "Discard ornament and drop shadows; let tight neo-grotesque type scale and 2px rules command attention.",
+      zh: "摒弃多余装饰，以紧字距现代无衬线字阶和清晰标尺分割线让展讯与场馆时间一目了然。",
+      en: "Discard ornament; let tight neo-grotesque type scale and architectural dividing rules make programs scannable.",
     },
   },
   {
     index: "03",
     ratio: "3 : 9",
     anchor: "split-circle",
-    title: { zh: "绝对零圆角原则", en: "Strict Zero Radius" },
+    title: { zh: "纯几何空间构图", en: "Constructive Geometry" },
     body: {
-      zh: "每个交互边界均保持锐利 90° 直角，仅允许纯几何圆盘作为结构化包豪斯锚点。",
-      en: "Every interactive boundary remains a crisp 90-degree edge; pure circles appear solely as Bauhaus anchors.",
+      zh: "严谨的直角展板边界与包豪斯纯几何圆弧构成稳定的视觉锚点，凸显纯粹的展陈比例。",
+      en: "Crisp orthogonal exhibition frames and constructive geometric plates anchor every poster without visual noise.",
     },
   },
   {

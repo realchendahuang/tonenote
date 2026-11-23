@@ -51,12 +51,12 @@ const JOURNAL_ENTRIES: JournalEntry[] = [
     titleEn: "Notes on Brass Resonance & Warm Paper Grain",
     titleZh: "黄铜共鸣与温润棉纸肌理观察录",
     bodyZh: [
-      "清晨七点半打开木质百叶窗，斜射日光刚好掠过拉丝不锈钢音台的倒角。相比纯平界面，带有 1px 亮部反光的凹印文字在强光下反而更易读，因为人眼天然懂得从边缘高光辨认层级。",
-      "下午我们测试了开盘磁带的 7.5 IPS 走带速度：当黄铜旋钮转动至 65% 增益位时，嵌入式玻璃表盘内的琥珀灯丝轻轻跃动，整个桌面如同会呼吸的精密机械仪器。",
+      "清晨七点半打开木质百叶窗，斜射日光刚好掠过拉丝不锈钢音台的倒角。相比没有纹理的金属平板，带有浅刻凹印与微光倒角的铭牌在强光下反而更易辨认，人眼天然懂得从边缘折光读出层级。",
+      "下午我们测试了开盘磁带的 7.5 IPS 走带速度：当黄铜旋钮转动至 65% 增益位时，嵌入式玻璃表盘内的琥珀灯丝轻轻跃动，整个桌面如同会呼吸的精密声学仪器。",
     ],
     bodyEn: [
-      "At 7:30 AM, angled daylight catches the 1px machined top bevel of our brushed-steel audio deck. Unlike sterile flat UI cards, directional letterpress catchlights remain effortlessly readable even under warm morning glare.",
-      "This afternoon we calibrated 7.5 IPS reel playback: dialing the knurled brass gain knob to 65% warms the amber glass filament inside the recessed counter well, turning software telemetry into an instrument you can almost feel.",
+      "At 7:30 AM, angled daylight catches the chamfered top bevel of our brushed-steel audio deck. Unlike mirror-smooth plates that wash out under sun glare, directional brushed grain and stamped lettering stay crisp all morning.",
+      "This afternoon we calibrated 7.5 IPS reel playback: dialing the knurled brass gain knob to 65% warms the amber filament inside the recessed counter well, turning every reading into a tactile bench instrument.",
     ],
     markers: [
       { sec: 28, labelZh: "旋钮棘轮原声测试", labelEn: "Brass detent acoustic take" },
@@ -76,17 +76,17 @@ const JOURNAL_ENTRIES: JournalEntry[] = [
     titleEn: "Double-Needle Saddle Stitch & Edge Burnishing",
     titleZh: "双针马鞍缝线与栗棕革面打磨笔记",
     bodyZh: [
-      "经典拟物界面最容易犯的错误，是只铺一层单调的深棕色背景就宣称那是皮革。真正的马鞍革包含三层视觉线索：顶部微弧油光、细密毛孔微粒，以及向内凹陷的米白麻线针脚。",
-      "在深色模式下，我们将皮面明度压深至浓缩咖啡栗棕（#3d2413 → #26150a），同时保留温暖米白缝线与高对比烫金文字，确保夜间查阅手账同样清澈舒适。",
+      "一张上等的植鞣头层马鞍革，在工坊匠人手中需要三道工序才能养出温润包浆：牛脚油轻拭表层光泽、保留天然细密毛孔，再以双针腊线在沟槽里拉出紧实均匀的米白马鞍针脚。",
+      "入夜点亮暖钨丝台灯时，上了蜂蜡的浓缩咖啡色鞍革会泛出柔润的琥珀折光，米白麻线与压印烫金编号依然清晰可辨，方便深夜快速检视每一卷母带手记。",
     ],
     bodyEn: [
-      "The classic mistake in amateur leather UI is slapping a flat brown gradient behind white text. Authentic saddle hide relies on three layered cues: an oiled upper sheen, fine pebble grain, and recessed cream stitches casting micro-shadows.",
-      "For Dark Mode, we burnished the hide down to rich espresso chestnut (#3d2413 → #26150a) while preserving crisp cream thread seams and gold-foil ink contrast above 12:1.",
+      "Fine vegetable-tanned saddle hide earns its patina through three deliberate stages on the stitching horse: a light coat of neatsfoot oil for luster, untouched natural pebble grain, and waxed linen thread pulled tight into a grooved channel.",
+      "Under a warm tungsten desk lamp at night, beeswax-burnished espresso hide catches a soft amber rim while the cream stitches and gold-foil folio stamps remain legible at a glance.",
     ],
     markers: [
       { sec: 19, labelZh: "针脚间距 4mm 校样", labelEn: "4mm stitch pitch check" },
       { sec: 96, labelZh: "蜂蜡封边打磨记录", labelEn: "Beeswax edge burnish log" },
-      { sec: 168, labelZh: "深色模式油革测光", labelEn: "Dark-mode espresso light meter" },
+      { sec: 168, labelZh: "夜间钨丝灯油革测光", labelEn: "Tungsten lamp espresso sheen" },
     ],
     durationSec: 205,
   },
@@ -101,17 +101,17 @@ const JOURNAL_ENTRIES: JournalEntry[] = [
     titleEn: "Recessed Smoked Glass & Jewel LED Specularity",
     titleZh: "嵌入式烟熏玻璃槽与宝石指示灯光学",
     bodyZh: [
-      "当仪表读数沉入烟熏黑曜玻璃槽内时，强内阴影（inset 0 2px 6px）配合底部 1px 金属接缝反光，会让视线的焦点瞬间聚焦于数字与指针本身。",
-      "切记克制使用高光弧面：将顶部镜面反射停留在 44% 高度处，既能传达清澈玻璃的实体存在感，又绝不会遮挡下半部关键的等宽时间码与波形细节。",
+      "将仪表读数沉入烟熏黑曜玻璃槽内后，深陷表框与底部微细金属接缝反光，会让操作者的视线瞬间聚焦于指针偏转与发光读数本身。",
+      "光学打磨贵在克制：让表窗顶部的弧面反光止步于上半区，既能传达厚实矿石玻璃的存在感，又绝不会遮挡下半部关键的走带时间码与峰值刻度。",
     ],
     bodyEn: [
-      "Recessing dark smoked glass deep inside brushed stainless steel with a tight interior shadow and crisp bottom chamfer rim immediately draws the eye straight to amber and emerald instrument telemetry.",
-      "Restraint defines craft: terminating the upper specular glass glare at 44% height signals physical thickness without washing out tabular timecodes or audio meters beneath.",
+      "Recessing dark smoked mineral glass deep inside a machined stainless bezel immediately draws the eye straight to amber and emerald instrument telemetry without stray glare.",
+      "Optical restraint defines fine meters: confining the curved specular reflection to the upper half of the crystal signals real glass thickness without washing out tabular timecodes below.",
     ],
     markers: [
-      { sec: 34, labelZh: "44% 玻璃反光切线", labelEn: "44% specular glare horizon" },
+      { sec: 34, labelZh: "弧面表窗折光测试", labelEn: "Curved crystal glare check" },
       { sec: 110, labelZh: "宝石灯丝呼吸频率", labelEn: "Jewel filament pulse timing" },
-      { sec: 175, labelZh: "等宽时间码稳定性", labelEn: "Tabular timecode stability" },
+      { sec: 175, labelZh: "走带时间码稳定性", labelEn: "Tape timecode stability" },
     ],
     durationSec: 210,
   },
@@ -198,7 +198,7 @@ export default function SkeuomorphismContentExample({
                           ? "0 4px 10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35)"
                           : "0 2px 5px rgba(0,0,0,0.35)",
                       }}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-t-[4px] rounded-b-[9px] border border-black/40 px-3 py-1.5 text-[11px] font-bold text-[#fff8ed] transition-transform duration-200 ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-t-[4px] rounded-b-[9px] border border-black/40 px-3 py-1.5 text-[11px] font-bold text-[var(--skm-ribbon-ink)] transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--skm-amber)] ${
                         active ? "translate-y-0.5 ring-2 ring-[var(--skm-brass-hi)]" : "opacity-80 hover:opacity-100"
                       }`}
                     >
@@ -374,7 +374,7 @@ export default function SkeuomorphismContentExample({
                       </div>
 
                       {/* Tape Tension Guide Line */}
-                      <div className="h-[2px] w-4/5 rounded-full bg-gradient-to-r from-transparent via-[#c9973e] to-transparent opacity-65" />
+                      <div className="h-[2px] w-4/5 rounded-full bg-gradient-to-r from-transparent via-[var(--skm-brass-mid)] to-transparent opacity-65" />
 
                       <div
                         style={{ fontFamily: "var(--skm-font-mono)" }}

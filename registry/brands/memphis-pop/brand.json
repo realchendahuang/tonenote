@@ -2,6 +2,7 @@
   "id": "TN-BRAND-046",
   "slug": "memphis-pop",
   "kind": "movement",
+  "sourceSurface": "movement",
   "category": "aesthetic-movement",
   "name": {
     "zh": "孟菲斯波普",
@@ -13,6 +14,10 @@
   },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "纯 CSS 孟菲斯图形纹理体系：波点填充（Polka Dots）、对角斑马纹角带（Zebra Stripes）、水磨石彩屑（Terrazzo Confetti）与动态波浪分隔线（Squiggle Waves）",

@@ -63,10 +63,10 @@ const INITIAL_STICKIES: StickyItem[] = [
   },
   {
     id: "st-4",
-    title: { zh: "移动端 390px 边界测试", en: "390px Mobile Overflow Check" },
+    title: { zh: "准备周五评审的草图演示", en: "Prep Friday Critique Sketch Deck" },
     body: {
-      zh: "确保 ±1.5° 微倾便签在窄屏手机上依然贴合安全留白，零横向溢出。",
-      en: "Keep ±1.5deg rotated stickies safely padded inside grid cells with zero horizontal overflow.",
+      zh: "把三张核心用户旅程便签排成一列，贴上弯折箭头标注关键决策分支。",
+      en: "Line up the three core journey stickies and link key decision branches with curved arrows.",
     },
     color: "coral",
     done: false,

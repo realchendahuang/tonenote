@@ -341,7 +341,7 @@ export default function ClaymorphismWorkspaceExample({
                         backgroundColor: h.done
                           ? "var(--cly-mint-deep)"
                           : "var(--cly-surface-soft)",
-                        color: h.done ? "#ffffff" : "var(--cly-ink-muted)",
+                        color: h.done ? "var(--cly-on-accent)" : "var(--cly-ink-muted)",
                         boxShadow: h.done
                           ? "var(--cly-shadow-mint)"
                           : "var(--cly-shadow-tray)",
@@ -403,7 +403,7 @@ export default function ClaymorphismWorkspaceExample({
                       background: on
                         ? "linear-gradient(145deg, var(--cly-lavender) 0%, var(--cly-lavender-deep) 100%)"
                         : "var(--cly-surface)",
-                      color: on ? "#ffffff" : "var(--cly-ink-muted)",
+                      color: on ? "var(--cly-on-accent)" : "var(--cly-ink-muted)",
                       boxShadow: on
                         ? "var(--cly-shadow-lavender)"
                         : "var(--cly-shadow-pill)",

@@ -34,10 +34,10 @@ const FOOTNOTES: FootnoteEntry[] = [
   {
     id: 2,
     refCode: "[2]",
-    title: { zh: "大开本 3px/1px 双线铅条", en: "Broadsheet 3px/1px Scotch Rule" },
+    title: { zh: "十九世纪欧洲双线铅条", en: "19th-Century Broadsheet Scotch Rule" },
     note: {
-      zh: "源自十九世纪欧洲活字印刷的「苏格兰双线」（Scotch Rule），用于无阴影纸面上的视觉压舱。",
-      en: "Derived from 19th-century European letterpress Scotch Rules—anchoring headlines without heavy borders or shadow.",
+      zh: "源自十九世纪欧洲活字印刷的「苏格兰双线」（Scotch Rule），用于大开本刊头的视觉压舱。",
+      en: "Derived from 19th-century European letterpress Scotch Rules—anchoring broadsheet mastheads with quiet poise.",
     },
   },
   {
@@ -45,8 +45,8 @@ const FOOTNOTES: FootnoteEntry[] = [
     refCode: "[3]",
     title: { zh: "无涂布纯棉档案纸", en: "Uncoated Archival Cotton Stock" },
     note: {
-      zh: "220gsm 无酸棉纸在自然光下呈柔和暖象牙色（#FAF8F4），较冷白涂布纸显著降低长篇阅读眩光。",
-      en: "220gsm acid-free rag reads as warm ivory (#FAF8F4) in daylight, softening contrast glare during extended study.",
+      zh: "220gsm 无酸棉纸在自然光下呈柔和暖象牙色调，较冷白涂布纸显著降低长篇阅读眩光。",
+      en: "220gsm acid-free rag reads as warm ivory in daylight, softening glare during extended library study.",
     },
   },
   {
@@ -125,8 +125,8 @@ export default function LuxuryEditorialArticle({
             </h1>
             <p className="lux-serif-italic mt-5 text-lg leading-[1.6] text-[var(--lux-ink-muted)] sm:text-xl">
               {isZh
-                ? "当数字界面习惯用卡片与投影填满每一寸像素，回望印刷史上的大开本双线、首字下沉与宽阔边注，反而成为最先锋的克制。"
-                : "In an era crowded by shadowed cards, revisiting letterpress double rules, drop caps, and wide footnote margins becomes an act of quiet discipline."}
+                ? "在快节奏阅读无处不在的年代，重访十九世纪大开本季刊的宽阔页边、首字下沉与学术边注，反而成为最先锋的克制。"
+                : "In an age of hurried reading, revisiting broadsheet margins, classical drop caps, and wide footnote columns becomes an act of quiet discipline."}
             </p>
           </div>
 
@@ -156,7 +156,7 @@ export default function LuxuryEditorialArticle({
               <div className="flex items-center gap-2">
                 <LuxuryIcon icon={Type} size="xs" className="text-[var(--lux-ink-muted)]" />
                 <span className="lux-smallcaps text-[10px] text-[var(--lux-ink-muted)]">
-                  {largeProse ? "17PX" : "15PX"}
+                  {largeProse ? (isZh ? "舒朗大字" : "LARGE") : isZh ? "标准字号" : "STANDARD"}
                 </span>
                 <LuxuryRuleToggle
                   checked={largeProse}
@@ -195,7 +195,7 @@ export default function LuxuryEditorialArticle({
                 <>
                   入清晨的布雷拉柱廊，最先令人屏息的并非雕饰，而是两根洞石立柱之间恰到好处的虚空
                   {renderRefButton(1)}
-                  。建筑师深知，实体只能界定边界，真正赋予空间尊严的是光线与留白的尺度。在高质量的印刷出版物里，这一法则同样成立：三像素主线与一像素发丝线构成的刊头双线
+                  。建筑师深知，实体只能界定边界，真正赋予空间尊严的是光线与留白的尺度。在经典活字印刷季刊里，这一法则同样成立：刊头上方粗细相伴的苏格兰双线
                   {renderRefButton(2)}
                   ，并不是多余的装饰，而是像建筑檐口一样稳住整页视觉重心的结构基线。
                 </>
@@ -203,9 +203,9 @@ export default function LuxuryEditorialArticle({
                 <>
                   tepping beneath the Brera colonnade at daybreak, one notices not ornament but the measured void suspended between two limestone piers
                   {renderRefButton(1)}
-                  . Architects have long understood that stone merely frames the room; dignity belongs to the interval of light. In museum-grade print editions, the identical law holds: a 3px bar above a 1px hairline
+                  . Architects have long understood that stone merely frames the room; dignity belongs to the interval of light. In museum-grade print editions, the identical law holds: a classic Scotch double rule above the masthead
                   {renderRefButton(2)}
-                  acts as an architectural cornice that steadies the entire page.
+                  acts as an architectural cornice that steadies the entire folio.
                 </>
               )}
             </LuxuryDropCap>
@@ -219,15 +219,15 @@ export default function LuxuryEditorialArticle({
               <p className={layoutMode === "broadsheet" ? "mb-5" : ""}>
                 {isZh ? (
                   <>
-                    为什么当代屏幕阅读常常显得仓促？因为多数界面把信息切碎成圆角胶囊与浮起阴影，迫使眼球在无数孤立盒体之间跳跃。当我们回到无酸纯棉纸的暖象牙色调
+                    为什么当代长文阅读常常显得仓促？因为碎片化的短讯不断打断思绪，迫使眼球在喧嚣的讯息流之间来回跳跃。当我们回到无酸纯棉纸的暖象牙色调
                     {renderRefButton(3)}
-                    ，取消所有冗余阴影，仅凭发丝分隔线与字阶对比组织段落时，阅读的速度会自然慢下来。
+                    ，留出宽裕页边，让章节结构与栏间细线安静地承托文字时，阅读的呼吸才会自然慢下来。
                   </>
                 ) : (
                   <>
-                    Why does digital reading so often feel hurried? Because interfaces shatter prose into rounded boxes and floating shadows, forcing the eye to leap from widget to widget. Returning to the warm ivory calm of uncoated cotton rag
+                    Why does contemporary reading so often feel hurried? Because fragmented feeds fracture attention, forcing the eye to dart across restless alerts. Returning to the warm ivory calm of uncoated cotton rag
                     {renderRefButton(3)}
-                    — stripping every drop shadow until only hairlines and typographic scale remain — immediately restores an unhurried cadence.
+                    — restoring generous margins and calm column divisions — immediately recovers an unhurried cadence.
                   </>
                 )}
               </p>
@@ -235,15 +235,15 @@ export default function LuxuryEditorialArticle({
               <p>
                 {isZh ? (
                   <>
-                    同样的克制也贯穿于高级定制工坊的剪裁室。沿着四十五度斜纹自然垂落的真丝面料
+                    同样的克制也贯穿于巴黎高定工坊的剪裁室。沿着四十五度斜纹自然垂落的真丝面料
                     {renderRefButton(4)}
-                    ，拒绝僵硬衬垫，只借由织物自身张力勾勒轮廓。中文字体与拉丁高反差衬线的混排亦复如是：让拉丁大标题展现衬线发丝的优雅锐度，同时以纤细现代的无衬线汉字保持正文清澈，绝不陷入陈旧僵硬的仿旧印感。
+                    ，拒绝僵硬衬垫，只借由织物自身重力勾勒建筑般的轮廓。一部经得起时间检验的建筑与高定季刊亦复如是：既保留手工铜版图页的典藏温度，又以清晰坦率的文字让双语读者从容沉浸其中。
                   </>
                 ) : (
                   <>
                     Identical restraint governs the couture cutting table. Silk cut on a forty-five-degree bias
                     {renderRefButton(4)}
-                    rejects stiff interlining, trusting gravity alone to establish line. Bilingual editorial typography succeeds by the same harmony: pairing razor-thin high-contrast Latin serifs with serene, modern sans-serif CJK prose that never feels archaic.
+                    rejects stiff interlining, trusting gravity alone to establish line. An enduring quarterly of architecture and dress succeeds by the same poise: honoring the tactile ceremony of printed plates while letting quiet prose carry the argument.
                   </>
                 )}
               </p>
@@ -253,8 +253,8 @@ export default function LuxuryEditorialArticle({
             <LuxuryPullQuote
               quote={
                 isZh
-                  ? "发丝线不是为了围住文字，而是为了托起文字周围的安静。"
-                  : "A hairline rule is never drawn to cage prose; it exists to uphold the quiet surrounding it."
+                  ? "留白与铅线不是为了围住文字，而是为了托起文字周围的安静。"
+                  : "Margins and letterpress rules are never drawn to cage prose; they exist to uphold the silence around it."
               }
               attribution={isZh ? "节选自《静默版面笔记》· 第 24 页" : "EXCERPT FROM NOTES ON SILENT MARGINS · P. 24"}
             />

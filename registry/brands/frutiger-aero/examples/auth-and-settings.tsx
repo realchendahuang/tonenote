@@ -1,12 +1,12 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Check,
   CloudSun,
   Droplets,
   Eye,
   EyeOff,
   Leaf,
-  Lock,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -16,8 +16,8 @@ import {
   FrtAeroWindow,
   FrtGelButton,
   FrtGlassCard,
-  FrtGlossToolbar,
   FrtGlossyOrb,
+  FrtInput,
   FrtShell,
   type FrtGlossLevel,
   type FrtLocale,
@@ -27,6 +27,7 @@ import {
 interface UserPersona {
   id: string;
   name: string;
+  email: string;
   role: { zh: string; en: string };
   tone: FrtOrbTone;
   icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
@@ -36,6 +37,7 @@ const PERSONAS: UserPersona[] = [
   {
     id: "lina",
     name: "Lina",
+    email: "lina@hydro-os.eco",
     role: { zh: "晴空实验室", en: "Sky Lab" },
     tone: "aqua",
     icon: CloudSun,
@@ -43,6 +45,7 @@ const PERSONAS: UserPersona[] = [
   {
     id: "kenji",
     name: "Kenji",
+    email: "kenji@hydro-os.eco",
     role: { zh: "生态能源网", en: "Hydro Grid" },
     tone: "meadow",
     icon: Leaf,
@@ -50,11 +53,19 @@ const PERSONAS: UserPersona[] = [
   {
     id: "mina",
     name: "Mina",
+    email: "mina@hydro-os.eco",
     role: { zh: "水光音频室", en: "Aqua Studio" },
     tone: "sky",
     icon: Sun,
   },
 ];
+
+interface LoginErrors {
+  email?: string;
+  password?: string;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { locale?: FrtLocale }) {
   const isZh = locale === "zh";
@@ -62,50 +73,95 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
   const [gloss, setGloss] = React.useState<FrtGlossLevel>("full");
   const [bubbles, setBubbles] = React.useState(true);
 
-  // 3-Step Aero Glass Setup Wizard State
+  // 3-Step HydroOS Workspace Setup Wizard State
   const [wizardStep, setWizardStep] = React.useState<1 | 2 | 3>(1);
   const [daylightSync, setDaylightSync] = React.useState(true);
   const [ecoRegion, setEcoRegion] = React.useState<"pacific" | "nordic" | "alpine">("pacific");
   const [wizardSaved, setWizardSaved] = React.useState(false);
 
-  // Translucent User Profile Login State
+  // Translucent User Profile Login State with Real Validation
   const [selectedUserId, setSelectedUserId] = React.useState("lina");
-  const [password, setPassword] = React.useState("hydro-2009");
+  const [email, setEmail] = React.useState(PERSONAS[0].email);
+  const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [rememberGlass, setRememberGlass] = React.useState(true);
+  const [errors, setErrors] = React.useState<LoginErrors>({});
+  const [submitting, setSubmitting] = React.useState(false);
   const [signedIn, setSignedIn] = React.useState(false);
 
   const activePersona = PERSONAS.find((p) => p.id === selectedUserId) ?? PERSONAS[0];
 
+  const handleSelectPersona = (persona: UserPersona) => {
+    setSelectedUserId(persona.id);
+    setEmail(persona.email);
+    setSignedIn(false);
+    setErrors({});
+  };
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setSignedIn(true);
+    const nextErrors: LoginErrors = {};
+    if (!EMAIL_RE.test(email.trim())) {
+      nextErrors.email = isZh
+        ? "请输入有效的 HydroOS 生态邮箱（例如 lina@hydro-os.eco）。"
+        : "Enter a valid HydroOS account email (e.g. lina@hydro-os.eco).";
+    }
+    if (password.trim().length < 6) {
+      nextErrors.password = isZh
+        ? "请输入至少 6 位通行密钥以解锁个人桌面会话。"
+        : "Enter a passkey of at least 6 characters to unlock your session.";
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setSignedIn(false);
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSignedIn(true);
+    }, 320);
   };
 
   return (
     <FrtShell gloss={gloss} bubbles={bubbles} className="min-h-[680px]">
       <div className="mx-auto max-w-[1240px] space-y-5 px-3 py-4 sm:px-6 sm:py-5">
-        <FrtGlossToolbar
-          gloss={gloss}
-          onGlossChange={setGloss}
-          bubbles={bubbles}
-          onBubblesToggle={() => setBubbles((b) => !b)}
-          locale={locale}
-          title={
-            isZh
-              ? "Aero Setup // 玻璃配置向导与水光用户登录"
-              : "Aero Setup // Glass Setup Wizard & User Profile Login"
-          }
-        />
+        {/* Immersive Account & Setup Header */}
+        <header className="frt-aero-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <FrtGlossyOrb icon={ShieldCheck} tone="aurora" size="sm" />
+            <div className="min-w-0">
+              <div className="frt-font-display truncate text-sm font-extrabold text-[var(--frt-ink)]">
+                {isZh ? "HydroOS 账户与生态引导" : "HydroOS Account & Setup"}
+              </div>
+              <div className="truncate text-[11px] font-medium text-[var(--frt-ink-muted)]">
+                {isZh ? "自定义桌面氛围与家庭成员账号签入" : "Personalize eco atmosphere and sign in to your desktop"}
+              </div>
+            </div>
+          </div>
+
+          <span className="frt-gel-pearl inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
+            <User size={13} className="relative z-10" />
+            <span className="relative z-10">
+              {signedIn
+                ? `${activePersona.name} · ${isZh ? "已登录" : "Signed In"}`
+                : isZh
+                  ? "等待登录验证"
+                  : "Awaiting Sign-In"}
+            </span>
+          </span>
+        </header>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* LEFT: 3-Step Aero Glass Setup Wizard */}
+          {/* LEFT: 3-Step HydroOS Workspace Setup Wizard */}
           <FrtAeroWindow
-            title={isZh ? "Aero 玻璃系统配置向导" : "Aero Glass Setup Wizard"}
+            title={isZh ? "HydroOS 生态桌面配置向导" : "HydroOS Workspace Setup Wizard"}
             subtitle={
               isZh
-                ? `第 ${wizardStep} / 3 步 · 实时调节水光透明度与生态偏好`
-                : `Step ${wizardStep} of 3 · Live Glass Optics & Eco Preferences`
+                ? `第 ${wizardStep} / 3 步 · 定制视野通透感与气候声景偏好`
+                : `Step ${wizardStep} of 3 · Customize Visual Clarity & Climate Soundscape`
             }
             icon={Sparkles}
             orbTone="meadow"
@@ -116,8 +172,8 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
-                    { step: 1 as const, zh: "1. 光学玻璃", en: "1. Optics" },
-                    { step: 2 as const, zh: "2. 生态同步", en: "2. Eco Sync" },
+                    { step: 1 as const, zh: "1. 视野氛围", en: "1. Clarity" },
+                    { step: 2 as const, zh: "2. 生态区域", en: "2. Eco Sync" },
                     { step: 3 as const, zh: "3. 就绪确认", en: "3. Ready" },
                   ] as const
                 ).map((item) => {
@@ -130,7 +186,7 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                       onClick={() => setWizardStep(item.step)}
                       className={`${
                         active ? "frt-gel-aqua" : done ? "frt-gel-meadow" : "frt-gel-pearl"
-                      } flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold`}
+                      } flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]`}
                     >
                       {done ? <Check size={13} className="relative z-10 shrink-0" /> : null}
                       <span className="relative z-10 truncate">
@@ -141,36 +197,36 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                 })}
               </div>
 
-              {/* Step 1: Glass Optics & Specular Intensity */}
+              {/* Step 1: Window Clarity & Ambient Bubbles */}
               {wizardStep === 1 && (
                 <div className="space-y-4">
                   <FrtGlassCard className="space-y-3">
                     <div className="frt-font-display text-sm font-bold text-[var(--frt-ink)]">
-                      {isZh ? "选择水光凝胶折射档位" : "Choose Specular Glass Intensity"}
+                      {isZh ? "选择桌面水晶通透档位" : "Choose Desktop Clarity Preset"}
                     </div>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       {(
                         [
                           {
                             id: "full" as FrtGlossLevel,
-                            zh: "全水光 Aero",
-                            en: "Full Aqua Gloss",
-                            descZh: "50% 弧形反光 + 焦散",
-                            descEn: "50% sheen + caustic",
+                            zh: "晴空晶澈",
+                            en: "Crystal Clear",
+                            descZh: "完整水光光泽与折射",
+                            descEn: "Full luminous reflection",
                           },
                           {
                             id: "soft" as FrtGlossLevel,
                             zh: "清透柔雾",
-                            en: "Soft Frosted",
-                            descZh: "55% 轻盈反光",
-                            descEn: "55% gentle sheen",
+                            en: "Soft Mist",
+                            descZh: "轻柔温和的半透明视野",
+                            descEn: "Gentle frosted translucency",
                           },
                           {
                             id: "flat" as FrtGlossLevel,
-                            zh: "高对比扁平",
-                            en: "High-Contrast Flat",
-                            descZh: "0% 镜面无反光",
-                            descEn: "0% flat surface",
+                            zh: "纯静专注",
+                            en: "Calm Matte",
+                            descZh: "低反光纯静阅读界面",
+                            descEn: "Minimal glare for focus",
                           },
                         ] as const
                       ).map((opt) => {
@@ -182,7 +238,7 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                             onClick={() => setGloss(opt.id)}
                             className={`${
                               active ? "frt-gel-aqua" : "frt-aero-card"
-                            } flex min-w-0 cursor-pointer flex-col rounded-2xl p-3 text-left`}
+                            } flex min-w-0 cursor-pointer flex-col rounded-2xl p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]`}
                           >
                             <span
                               className={`relative z-10 text-xs font-bold ${
@@ -207,12 +263,12 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                   <FrtGlassCard className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-[var(--frt-ink)]">
-                        {isZh ? "背景浮力水泡动画" : "Buoyant Background Bubbles"}
+                        {isZh ? "背景浮力气泡动效" : "Ambient Floating Bubbles"}
                       </div>
                       <div className="text-[11px] text-[var(--frt-ink-muted)]">
                         {isZh
-                          ? "纯 CSS 虹彩水泡漂浮 · 遵循系统减弱动态设置"
-                          : "Pure-CSS buoyant iridescent bubbles · respects prefers-reduced-motion"}
+                          ? "在窗口后方缓速漂浮水泡，可随时切换为静态背景"
+                          : "Gentle ambient bubbles drifting behind windows; toggle off anytime"}
                       </div>
                     </div>
                     <FrtGelButton
@@ -256,12 +312,12 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                   <FrtGlassCard className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-[var(--frt-ink)]">
-                        {isZh ? "随昼夜自动切换晴空 / 深海极光" : "Sync Sky / Ocean Aurora with Daylight"}
+                        {isZh ? "随日出日落自动切换晴空与夜海氛围" : "Sync Sky & Evening Reef with Daylight"}
                       </div>
                       <div className="text-[11px] text-[var(--frt-ink-muted)]">
                         {isZh
-                          ? "日间展现晴空草地，夜间柔缓切入深海生物荧光暗色"
-                          : "Bright cerulean sky by day; bioluminescent ocean aurora after sunset"}
+                          ? "白昼明朗清新，日落后自动转为静谧深海极光氛围"
+                          : "Bright cerulean sky by day; serene evening reef glow after sunset"}
                       </div>
                     </div>
                     <FrtGelButton
@@ -282,21 +338,18 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                     <FrtGlossyOrb icon={ShieldCheck} tone="meadow" size="lg" />
                   </div>
                   <div className="frt-font-display text-base font-extrabold text-[var(--frt-ink)]">
-                    {isZh ? "您的千禧水光桌面已准备就绪" : "Your Frutiger Aero Workspace is Ready"}
+                    {isZh ? "您的 HydroOS 生态桌面已准备就绪" : "Your HydroOS Workspace is Ready"}
                   </div>
                   <p className="mx-auto max-w-[46ch] text-xs leading-relaxed text-[var(--frt-ink-secondary)]">
                     {isZh
-                      ? `水光强度：${gloss.toUpperCase()} · 水泡：${bubbles ? "开启" : "关闭"} · 区域：${ecoRegion.toUpperCase()} · 昼夜联动：${daylightSync ? "开启" : "关闭"}。`
-                      : `Gloss: ${gloss.toUpperCase()} · Bubbles: ${bubbles ? "ON" : "OFF"} · Region: ${ecoRegion.toUpperCase()} · Daylight Sync: ${daylightSync ? "ON" : "OFF"}.`}
+                      ? `视野档位：${gloss.toUpperCase()} · 水泡氛围：${bubbles ? "开启" : "关闭"} · 声景区域：${ecoRegion.toUpperCase()} · 日照同步：${daylightSync ? "开启" : "关闭"}。`
+                      : `Clarity: ${gloss.toUpperCase()} · Bubbles: ${bubbles ? "ON" : "OFF"} · Region: ${ecoRegion.toUpperCase()} · Daylight Sync: ${daylightSync ? "ON" : "OFF"}.`}
                   </p>
                   {wizardSaved ? (
-                    <div
-                      style={{ color: "var(--frt-ok)" }}
-                      className="text-xs font-bold"
-                    >
+                    <div style={{ color: "var(--frt-ok)" }} className="text-xs font-bold">
                       {isZh
-                        ? "✓ 配置已安全写入 HydroOS 玻璃档案。"
-                        : "✓ Preferences saved to your HydroOS Glass profile."}
+                        ? "✓ 偏好配置已安全写入 HydroOS 个人档案。"
+                        : "✓ Preferences saved to your HydroOS living profile."}
                     </div>
                   ) : null}
                 </FrtGlassCard>
@@ -334,17 +387,17 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
             </div>
           </FrtAeroWindow>
 
-          {/* RIGHT: Translucent User Profile Login with Glossy Avatar Orbs */}
+          {/* RIGHT: Translucent User Profile Login with Real Validation */}
           <FrtAeroWindow
-            title={isZh ? "水光用户登录" : "Translucent User Login"}
+            title={isZh ? "家庭成员账号登录" : "Member Account Sign-In"}
             subtitle={
-              isZh ? "选择玻璃头像球体以进入个人桌面" : "Pick your glossy profile orb to sign in"
+              isZh ? "选择头像球体并核验通行密钥进入桌面" : "Pick your profile orb and verify passkey"
             }
             icon={User}
             orbTone="aqua"
             className="min-w-0 lg:col-span-5"
           >
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} noValidate className="space-y-4">
               {/* Clickable Glossy Circular User Avatar Orbs */}
               <div className="grid grid-cols-3 gap-2">
                 {PERSONAS.map((persona) => {
@@ -353,17 +406,14 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                     <button
                       key={persona.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedUserId(persona.id);
-                        setSignedIn(false);
-                      }}
+                      onClick={() => handleSelectPersona(persona)}
                       style={{
                         borderColor: active ? "var(--frt-accent)" : "var(--frt-glass-border)",
                         backgroundColor: active
                           ? "var(--frt-glass-strong)"
                           : "var(--frt-glass-bg)",
                       }}
-                      className="flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-transform hover:-translate-y-0.5"
+                      className="flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]"
                     >
                       <FrtGlossyOrb icon={persona.icon} tone={persona.tone} size="md" />
                       <span className="max-w-full truncate text-xs font-bold text-[var(--frt-ink)]">
@@ -377,47 +427,68 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                 })}
               </div>
 
-              {/* Active Persona Frosted Password Field */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="frt-login-pass"
-                  className="flex items-center gap-1.5 text-xs font-bold text-[var(--frt-ink)]"
+              {Object.keys(errors).length > 0 ? (
+                <div
+                  role="alert"
+                  style={{
+                    borderColor: "var(--frt-err)",
+                    backgroundColor: "var(--frt-err-soft)",
+                    color: "var(--frt-err)",
+                  }}
+                  className="flex items-start gap-2 rounded-2xl border p-3 text-xs font-semibold"
                 >
-                  <Lock size={13} />
+                  <AlertCircle size={14} className="mt-0.5 shrink-0" />
                   <span>
                     {isZh
-                      ? `${activePersona.name} 的水光通行密钥`
-                      : `Passkey for ${activePersona.name}`}
+                      ? "请核对下方标红的邮箱与密钥字段后再继续登录。"
+                      : "Please review the highlighted email or passkey field below."}
                   </span>
-                </label>
+                </div>
+              ) : null}
 
-                <div
-                  style={{
-                    backgroundColor: "var(--frt-well-bg)",
-                    borderColor: "var(--frt-well-border)",
-                  }}
-                  className="flex items-center gap-2 rounded-full border px-3.5 py-2 shadow-inner"
-                >
-                  <input
-                    id="frt-login-pass"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setSignedIn(false);
-                    }}
-                    className="w-full min-w-0 bg-transparent text-xs font-medium text-[var(--frt-ink)] focus:outline-none"
-                  />
+              <FrtInput
+                id="frt-login-email"
+                type="email"
+                label={isZh ? "HydroOS 账户邮箱" : "HydroOS Account Email"}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setSignedIn(false);
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                }}
+                placeholder="name@hydro-os.eco"
+                error={errors.email}
+              />
+
+              <FrtInput
+                id="frt-login-pass"
+                type={showPassword ? "text" : "password"}
+                label={
+                  isZh
+                    ? `${activePersona.name} 的通行密钥`
+                    : `Passkey for ${activePersona.name}`
+                }
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setSignedIn(false);
+                  if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                placeholder={
+                  isZh ? "至少 6 位密钥（空值提交可测试报错）" : "Min. 6 characters (submit empty to test alert)"
+                }
+                error={errors.password}
+                rightSlot={
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="shrink-0 cursor-pointer text-[var(--frt-ink-muted)] hover:text-[var(--frt-ink)]"
+                    className="shrink-0 cursor-pointer text-[var(--frt-ink-muted)] hover:text-[var(--frt-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frt-accent)]"
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
-                </div>
-              </div>
+                }
+              />
 
               <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--frt-ink-secondary)]">
                 <input
@@ -428,8 +499,8 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                 />
                 <span>
                   {isZh
-                    ? "保留我的 Aero 玻璃窗口布局与水光参数"
-                    : "Remember my Aero glass window layout"}
+                    ? "保留我的桌面窗口布局与生态偏好"
+                    : "Remember my desktop window layout and eco settings"}
                 </span>
               </label>
 
@@ -437,16 +508,41 @@ export default function FrutigerAeroAuthSettingsExample({ locale = "zh" }: { loc
                 <FrtGlassCard className="p-3 text-xs font-bold">
                   <span style={{ color: "var(--frt-ok)" }}>
                     {isZh
-                      ? `✓ 欢迎回来，${activePersona.name}！晴空玻璃会话已安全解锁。`
-                      : `✓ Welcome back, ${activePersona.name}! Your Aqua Glass session is unlocked.`}
+                      ? `✓ 欢迎回来，${activePersona.name}！HydroOS 个人会话已安全解锁。`
+                      : `✓ Welcome back, ${activePersona.name}! Your HydroOS session is unlocked.`}
                   </span>
                 </FrtGlassCard>
               ) : null}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <FrtGelButton type="submit" variant="aqua" size="md" className="flex-1">
-                  <Droplets size={15} />
-                  <span>{isZh ? "进入水光桌面" : "Sign In to HydroOS"}</span>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <FrtGelButton
+                  type="submit"
+                  variant="aqua"
+                  size="md"
+                  loading={submitting}
+                  className="flex-1"
+                >
+                  {!submitting ? <Droplets size={15} /> : null}
+                  <span>
+                    {submitting
+                      ? isZh
+                        ? "核验通行密钥..."
+                        : "Verifying..."
+                      : isZh
+                        ? "进入水光桌面"
+                        : "Sign In to HydroOS"}
+                  </span>
+                </FrtGelButton>
+                <FrtGelButton
+                  size="sm"
+                  variant="pearl"
+                  onClick={() => {
+                    setEmail(activePersona.email);
+                    setPassword("hydro-2009");
+                    setErrors({});
+                  }}
+                >
+                  <span>{isZh ? "填入演示密钥" : "Demo Key"}</span>
                 </FrtGelButton>
               </div>
             </form>

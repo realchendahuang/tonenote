@@ -62,13 +62,6 @@
   --skt-radius-neat: 12px 6px 14px 8px / 8px 14px 6px 12px;
   --skt-radius-wild: 245px 28px 215px 24px / 26px 210px 28px 245px;
 
-  /* Iconography Calibration */
-  --skt-icon-stroke: 2;
-  --skt-icon-xs: 14px;
-  --skt-icon-sm: 16px;
-  --skt-icon-md: 18px;
-  --skt-icon-lg: 22px;
-
   /* ==========================================================================
    * 4. Playful Pencil-Bounce Motion Tokens
    * ========================================================================== */
@@ -154,6 +147,7 @@
   background-color: var(--skt-bg);
   background-image: radial-gradient(var(--skt-grid-dot) 1.2px, transparent 1.2px);
   background-size: 20px 20px;
+  transition: background-color var(--skt-dur-slip) var(--skt-ease-smooth);
 }
 
 .skt-paper-grid {
@@ -162,11 +156,13 @@
     linear-gradient(to right, var(--skt-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--skt-grid-line) 1px, transparent 1px);
   background-size: 22px 22px;
+  transition: background-color var(--skt-dur-slip) var(--skt-ease-smooth);
 }
 
 .skt-paper-plain {
   background-color: var(--skt-bg);
   background-image: none;
+  transition: background-color var(--skt-dur-slip) var(--skt-ease-smooth);
 }
 
 /* Wobbly Hand-Drawn Border Geometry */

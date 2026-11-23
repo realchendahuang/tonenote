@@ -40,10 +40,10 @@ const MARGIN_TIPS: MarginTip[] = [
     id: "tip-2",
     doodle: "star",
     color: "coral",
-    label: { zh: "易错提醒", en: "Watch Out!" },
+    label: { zh: "划重点诀窍", en: "Marking Tip" },
     tip: {
-      zh: "深色石板黑板模式下，千万别把亮黄色 #fff07c 直接配白字！要使用高对比粉彩墨色对。",
-      en: "Never put white text on bright #fff07c in Dark Mode—always pair dark chalk washes with pastel ink.",
+      zh: "复习手账别把一整段都涂满荧光黄！每段只点亮 1 到 2 个核心动词，考前翻页时重点才会一眼跳出来。",
+      en: "Avoid flooding an entire paragraph with highlighter! Mark just one or two anchor phrases per block so key ideas jump off the page.",
     },
   },
   {
@@ -85,8 +85,8 @@ const INITIAL_TODOS: TodoItem[] = [
   {
     id: "td-3",
     text: {
-      zh: "核对移动端 390px 下清单与批注框的换行排版",
-      en: "Check checklist wrapping and margin notes at 390px mobile",
+      zh: "整理今晚读书会的 3 个开放式讨论问题",
+      en: "Draft 3 open questions for tonight's study circle",
     },
     done: false,
   },
@@ -226,8 +226,8 @@ export default function HandDrawnNotebook({
                 </div>
                 <p className="text-sm leading-relaxed">
                   {isZh
-                    ? "用一支 2px 针管笔完成全部框架，最后才拿起荧光马克笔点亮 10% 的关键词——整页手账立刻呼吸感十足。"
-                    : "Draft the entire page with a single 2px fineliner, then pick up a highlighter only for the final 10% of keywords."}
+                    ? "先用一支细头针管笔搭出整页框架，最后才拿起荧光马克笔点亮 10% 的关键词——整页手账立刻呼吸感十足。"
+                    : "Draft the entire page with a single fineliner pen first, then pick up a highlighter only for the final 10% of keywords."}
                 </p>
               </div>
 

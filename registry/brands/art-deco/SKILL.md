@@ -1,34 +1,65 @@
-# Art Deco Luxury / 1920s Geometric Grandeur — AI Coding Skill (`art-deco`)
+# Art Deco Luxury / 1920s Geometric Grandeur — AI Execution Skill (`art-deco`)
 
-Use this skill when building luxury hospitality ateliers, haute horlogerie showcases, private concierge workspaces, heritage monographs, or members-only salon experiences grounded in **1920s Art Deco architectural craft (`TN-BRAND-029`)**.
-
----
-
-## Step 1: Read the Design Foundation First (Mandatory)
-
-1. `DESIGN.md` — Dark Default Chrysler Emerald (`#09221d`) + Midnight Onyx (`#0d0f12`) + Brushed Champagne Gold (`#d4af37`), Light Mode Ballroom Cream (`#f6f1e4`) + WCAG-calibrated Burnished Antique Gold (`#9a731c` / text `#7a580e`), stepped/chamfered geometry, and Anti-Slop redlines.
-2. `tokens.css` — All `--dco-*` color/foil/typography tokens, `.dco-chamfer`, `.dco-gold-foil`, `.dco-fan-lattice`, `.dco-meta` (`0.22em`), and `@keyframes dco-curtain-reveal`.
+Apply this protocol whenever generating grand hospitality sites, theater box-office booking flows, haute horlogerie ateliers, or concierge ledgers rooted in **1920s Art Deco architectural geometry (`art-deco`)**.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 1. Verified Token Quick-Reference (`tokens.css`)
 
-| When building... | Read this file first | Key visual & interactive patterns |
-| :--- | :--- | :--- |
-| Stepped & chamfered frames, sunburst backdrops, gold foil vs matte tokens, 1.25px icons & curtain motion | `primitives.tsx` | `<DcoFrame variant="stepped" \| "chamfered" \| "arch">`, `<DcoSunburst>`, `<DcoDivider>`, `<DcoButton>`, `<DcoSwitch>`, `<DcoIcon>` (`1.25px`), 6 `<DcoEmblem>` architectural crests, Frame Library Inspector & Stately Curtain Motion Lab |
-| Grand Hotel / Fine Watchmaking Atelier hero & salon showcase | `examples/landing.tsx` | Symmetrical centered `Cinzel` marquee headline over radial `<DcoSunburst>`, Gold Chamfered CTA buttons, interactive 3-wing Atelier Showcase with stately curtain-reveal transitions, triple stepped heritage pillars |
-| Private Concierge & Gala Reservation Ledger workspace | `examples/workspace.tsx` | Gilded Suite Selector (Penthouse Chrysler / Emerald Conservatory / Observatory Suite), VIP Guest Tier selector (`Patron / Sovereign / Founder`), live confirmation itinerary ledger & bespoke request dispatch |
-| Heritage Monograph & Vintage Cocktail / Tasting Menu | `examples/content-or-chat.tsx` | Symmetrical 1925 horological craft essay framed in double-line stepped moldings, interactive course-switched Tasting & Vintage Cocktail Menu (`Apéritif / Hors d'Œuvre / Digestif`) with table pairing dossier |
-| Members-Only Salon Keycard Auth & Concierge Preferences | `examples/auth-and-settings.tsx` | Live interactive Brushed Gold / Chrysler Emerald Salon Keycard preview reacting to member name & suite input, private passcode sign-in, and diamond-detent concierge preference switches |
+Import `tokens.css` once at your app root. Use `--dco-*` variables exclusively — never hardcode Tailwind hex classes like `text-[#f4eedd]` or `border-[#d4af37]` in TSX; use the `--dco-on-emerald-*` tokens on deep Chrysler Emerald panels:
+
+| Semantic Token | Dark (`.dark` Default Salon) | Light (`:root` Grand Ballroom) | Role |
+| :--- | :--- | :--- | :--- |
+| `--dco-bg` / `--dco-surface` | `#0d0f12` / `#141b1a` | `#f6f1e4` / `#fbf8f0` | Canvas backdrop (`.dco-canvas`) & framed cards |
+| `--dco-surface-alt` / `--dco-emerald` | `#1a2422` / `#09221d` | `#ebe2ce` / `#09221d` | Recessed wells & signature Chrysler Emerald plaques |
+| `--dco-ink` / `--dco-ink-secondary` | `#f4eedd` / `#cfc6b2` | `#121413` / `#393c38` | Primary headlines & concierge prose |
+| `--dco-gold` / `--dco-gold-ink` | `#d4af37` / `#e8c968` | `#9a731c` / `#7a580e` | Structural double-line rules & WCAG AA+ small gold text |
+| `--dco-on-gold` / `--dco-foil-gradient` | `#0d0f12` / brushed foil | `#121413` / brushed foil | High-contrast ink locked onto `.dco-gold-foil` CTA plaques |
+| `--dco-on-emerald` / `--dco-on-emerald-gold-ink` | `#f4eedd` / `#e8c968` | `#f4eedd` / `#e8c968` | Crisp ivory & champagne gold on `.dco-emerald-panel` in both modes |
+| `--dco-danger` / `--dco-danger-ink` | `#e06c6c` / `#f49797` | `#a62b2b` / `#8f1f1f` | Form validation borders & `role="alert"` messages |
+| `--dco-dur-curtain` / `--dco-ease-curtain` | `480ms` / `cubic-bezier(0.25, 0.8, 0.25, 1)` | same | Stately curtain reveal & diamond switch detent (`240ms`) |
 
 ---
 
-## Step 3: Non-Negotiable Art Deco Execution Rules
+## 2. Core Primitives & 7-State Boundary Rules (`primitives.tsx`)
 
-1. **Respect Both Light & Dark Gold Contrast**:
-   - In Dark Mode (`defaultMode: "dark"`), pair `#d4af37` / `#e8c968` gold with `#0d0f12` Onyx, `#09221d` Emerald, and `#141b1a` Velvet Slate.
-   - In Light Mode (`#f6f1e4` Ballroom Cream), NEVER use pale yellow gold for small text — ALWAYS use `--dco-gold-ink` (`#7a580e`, `5.8:1 AA+`) for small gold metadata/links, and lock `--dco-on-gold` (`#121413`) on brushed gold foil buttons.
-2. **Use Authentic Architectural Geometry**: Frame major blocks with `<DcoFrame variant="stepped" | "chamfered" | "arch">`, separate sections with `<DcoDivider />` (`◆`), and keep primary CTAs `45°` chamfered (`.dco-chamfer-sm`) instead of generic soft pills.
-3. **Symmetrical Poise & Wide Tracking**: Center major headings with `Cinzel` + `Plus Jakarta Sans` + `Noto Sans SC` (**zero Songti!**) and style uppercase captions at `letter-spacing: 0.22em`.
-4. **Stately Curtain Motion**: Use `480ms cubic-bezier(0.25, 0.8, 0.25, 1)` for reveals — zero rubbery spring bounce.
-5. **Overflow-Safe Precision**: Keep `<DcoSunburst />` clipped inside `overflow-hidden` containers and apply `min-w-0` on every grid child for strict `0px` horizontal overflow at `390px`.
+Compose layouts from the verified exports in `primitives.tsx`:
+- **Architectural Framing**: `<DcoFrame variant="stepped"|"chamfered"|"arch" surface="velvet"|"emerald"|"alt" sunburst>`, `<DcoSunburst>`, `<DcoDivider tone="default"|"emerald">`, `<DcoMark>`, `<DcoEmblem>` (6 symmetrical crests), `<DcoIcon>` (`1.25px` stroke).
+- **Controls & Feedback**: `<DcoButton variant="foil"|"outline"|"emerald"|"ghost" loading>`, `<DcoBadge tone="foil"|"outline"|"emerald">`, `<DcoInput label helper error>`, `<DcoSwitch>`, `<DcoLoadingBar>`.
+- **Mandatory 7-State Coverage**:
+  1. **Default / Hover / Active**: Primary `.dco-gold-foil` plaques shift metallic sheen on hover (`720ms`) and compress subtly (`scale(0.985)`) on `:active` without spring bounce.
+  2. **Focus-Visible**: Every interactive button, input, and switch combines `.dco-focusable` with `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dco-gold-hi)]`.
+  3. **Disabled**: Apply `disabled:opacity-50 disabled:cursor-not-allowed` with zero sheen/hover shift.
+  4. **Loading**: Use `<DcoButton loading>` (`aria-busy` + twin pulsing diamond pips) paired with `<DcoLoadingBar>` (`.dco-sheen-active`).
+  5. **Error**: Validate booking and patron forms before submit; pass `error` to `<DcoInput>` to activate `aria-invalid`, `--dco-danger` border, `--dco-danger-bg` wash, and `role="alert"` (`--dco-danger-ink`).
+  6. **Empty**: Show calm symmetrical empty copy framed inside `<DcoFrame>` with a clear concierge action.
+
+---
+
+## 3. Movement-Specific Do / Don't Code Examples
+
+**DO — Use semantic `--dco-on-emerald-*` tokens on emerald panels and 45° chamfered gold plaques:**
+```tsx
+<DcoFrame variant="chamfered" surface="emerald" sunburst eyebrow="GRAND LOGE">
+  <h2 style={{ fontFamily: "var(--dco-font-display)" }} className="text-2xl text-[var(--dco-on-emerald)]">
+    AUTUMN OPERA PREMIERE
+  </h2>
+  <DcoInput label="CONCIERGE EMAIL" value={email} onChange={onChange} error={errors.email} />
+  <DcoButton variant="foil" loading={saving}>CONFIRM BOX</DcoButton>
+</DcoFrame>
+```
+
+**DON'T — Never use pale gold small text on Light Cream, bubbly pill buttons, or hardcoded hexes:**
+```tsx
+{/* FORBIDDEN: low-contrast yellow on cream + rounded-full pill + hardcoded dark hex */}
+<button className="rounded-full bg-[#09221d] text-[#d4af37] animate-bounce">Book Now</button>
+```
+
+---
+
+## 4. Host-App Integration & Anti-Breakage Checklist
+
+- [ ] Load `Cinzel`, `Plus Jakarta Sans`, `JetBrains Mono`, and `Noto Sans SC`; never emit bare `serif` on Chinese headings (prevents Songti fallback).
+- [ ] Keep `<DcoSunburst />` inside `relative overflow-hidden` containers and add `min-w-0` on all flex/grid children for **0px horizontal overflow at 390px**.
+- [ ] Keep 75%+ of the viewport calm Velvet Slate / Ballroom Cream / Chrysler Emerald so `.dco-gold-foil` buttons and double-line borders feel architectural rather than noisy.
+- [ ] Respect `@media (prefers-reduced-motion: reduce)` and keep product copy strictly domain-authentic (theater boxes, hospitality, horology) — never expose design-system jargon (`480ms`, `px`, `WCAG`) in end-user copy.

@@ -211,11 +211,14 @@ export function SwissGridOverlay({
 export interface SwissButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "signal" | "ink" | "outline" | "ghost";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function SwissButton({
   variant = "ink",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -239,6 +242,8 @@ export function SwissButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{
         borderRadius: "0px",
         boxShadow: "none",
@@ -254,8 +259,96 @@ export function SwissButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span
+          aria-hidden="true"
+          className="inline-block h-2.5 w-2.5 border-[1.5px] border-current bg-transparent"
+        />
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Zero-Bounce Architectural Linear Loading Bar (Drafting Scale Sweep).
+ */
+export function SwissLoadingBar({
+  label,
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-live="polite" className={`space-y-1.5 ${className}`}>
+      {label ? (
+        <div className="sws-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--sws-ink-muted)]">
+          {label}
+        </div>
+      ) : null}
+      <div
+        style={{ borderColor: "var(--sws-rule)", borderRadius: "0px" }}
+        className="relative h-2 w-full overflow-hidden border bg-[var(--sws-bg)]"
+      >
+        <div
+          style={{ backgroundColor: "var(--sws-red)" }}
+          className="sws-track-sweep h-full w-1/3"
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Strict Zero-Radius Swiss Text Field with Accessible Error & Focus-Visible States.
+ */
+export interface SwissFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  error?: string | null;
+}
+
+export function SwissField({
+  id,
+  label,
+  error,
+  className = "",
+  ...props
+}: SwissFieldProps) {
+  const autoId = React.useId();
+  const fieldId = id ?? autoId;
+  const errId = `${fieldId}-error`;
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <label
+        htmlFor={fieldId}
+        className="sws-mono block text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sws-ink-muted)]"
+      >
+        {label}
+      </label>
+      <input
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : undefined}
+        style={{
+          borderColor: error ? "var(--sws-red)" : "var(--sws-rule)",
+          backgroundColor: "var(--sws-bg)",
+          borderRadius: "0px",
+        }}
+        className={[
+          "sws-mono w-full min-w-0 border-[1.5px] px-3 py-2.5 text-xs font-semibold text-[var(--sws-ink)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sws-red)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p id={errId} role="alert" className="sws-mono text-[11px] font-semibold text-[var(--sws-red)]">
+          [ERR] {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

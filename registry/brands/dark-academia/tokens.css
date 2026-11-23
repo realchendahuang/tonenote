@@ -231,12 +231,26 @@
   animation: aca-brass-draw var(--aca-dur-candelabra) var(--aca-ease-folio) both;
 }
 
+@keyframes aca-shelf-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.aca-loading-bar {
+  animation: aca-shelf-sweep 1300ms var(--aca-ease-folio) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aca-transition {
     transition-duration: 0.01ms !important;
   }
   .aca-folio-settle,
-  .aca-brass-draw {
+  .aca-brass-draw,
+  .aca-loading-bar {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

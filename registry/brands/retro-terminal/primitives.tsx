@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Activity,
+  AlertTriangle,
   Cpu,
   HardDrive,
   KeyRound,
@@ -16,6 +17,12 @@ import {
 
 export type TuiPhosphorMode = "green" | "amber" | "cyan";
 export type TuiLocale = "zh" | "en";
+
+const PHOSPHOR_CLASS: Record<TuiPhosphorMode, string> = {
+  green: "tui-phosphor-green",
+  amber: "tui-phosphor-amber",
+  cyan: "tui-phosphor-cyan",
+};
 
 /**
  * Root Character-Cell TUI Shell:
@@ -35,7 +42,7 @@ export function TuiShell({
 }) {
   return (
     <div
-      className={`tui-root tui-phosphor-${phosphor} relative min-h-full w-full overflow-x-hidden ${className}`}
+      className={`tui-root ${PHOSPHOR_CLASS[phosphor]} relative min-h-full w-full overflow-x-hidden ${className}`}
     >
       {scanlines ? (
         <div
@@ -106,7 +113,7 @@ export function TuiPhosphorToolbar({
                 backgroundColor: active ? "var(--tui-accent)" : "transparent",
                 color: active ? "var(--tui-accent-ink)" : "var(--tui-ink)",
               }}
-              className="inline-flex cursor-pointer items-center gap-1 border px-1.5 py-0.5 text-[10px] font-bold uppercase"
+              className="inline-flex cursor-pointer items-center gap-1 border px-1.5 py-0.5 text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tui-accent)]"
             >
               <span
                 style={{
@@ -127,7 +134,7 @@ export function TuiPhosphorToolbar({
             backgroundColor: scanlines ? "var(--tui-accent-dim)" : "transparent",
             color: scanlines ? "var(--tui-accent)" : "var(--tui-ink-muted)",
           }}
-          className="cursor-pointer border px-1.5 py-0.5 text-[10px] font-bold uppercase"
+          className="cursor-pointer border px-1.5 py-0.5 text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tui-accent)]"
         >
           {isZh
             ? `扫描线:${scanlines ? "开" : "关"}`
@@ -223,11 +230,14 @@ export function TuiBox({
 export interface TuiButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "outline" | "ghost";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function TuiButton({
   variant = "outline",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -246,6 +256,8 @@ export function TuiButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{ borderRadius: "0px" }}
       className={[
         "inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-bold uppercase tracking-[0.05em] whitespace-nowrap",
@@ -257,8 +269,72 @@ export function TuiButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <TuiSpinner variant="braille" inheritColor /> : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Character-cell Terminal Input with accessible validation error alert.
+ */
+export interface TuiInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  prefix?: string;
+  error?: string;
+}
+
+export function TuiInput({
+  id,
+  label,
+  prefix,
+  error,
+  className = "",
+  ...props
+}: TuiInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+
+  return (
+    <div className="min-w-0 space-y-1.5">
+      {label ? (
+        <label htmlFor={inputId} className="block text-xs font-bold text-[var(--tui-ink)]">
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{
+          borderColor: error ? "var(--tui-err)" : "var(--tui-border)",
+          backgroundColor: "var(--tui-bg-alt)",
+        }}
+        className="flex items-center gap-2 border px-2.5 py-1.5 focus-within:border-[var(--tui-accent)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--tui-accent)]"
+      >
+        {prefix ? (
+          <span style={{ color: "var(--tui-accent)" }} className="shrink-0 text-xs font-bold">
+            {prefix}
+          </span>
+        ) : null}
+        <input
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={`w-full min-w-0 bg-transparent text-xs font-bold text-[var(--tui-ink)] placeholder:text-[var(--tui-ink-muted)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--tui-err)" }}
+          className="inline-flex items-start gap-1.5 text-[11px] font-bold"
+        >
+          <TuiIcon icon={AlertTriangle} size={13} className="mt-0.5" />
+          <span>[ERR] {error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -357,10 +433,12 @@ const SPINNER_FRAMES = {
 export function TuiSpinner({
   variant = "braille",
   active = true,
+  inheritColor = false,
   label,
 }: {
   variant?: keyof typeof SPINNER_FRAMES;
   active?: boolean;
+  inheritColor?: boolean;
   label?: string;
 }) {
   const frames = SPINNER_FRAMES[variant];
@@ -375,11 +453,14 @@ export function TuiSpinner({
   }, [active, frames.length]);
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-      <span style={{ color: "var(--tui-accent)" }} className="tui-glow">
+    <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-xs font-bold">
+      <span
+        style={{ color: inheritColor ? "currentColor" : "var(--tui-accent)" }}
+        className={inheritColor ? "" : "tui-glow"}
+      >
         {frames[idx % frames.length]}
       </span>
-      {label ? <span className="text-[var(--tui-ink)]">{label}</span> : null}
+      {label ? <span className={inheritColor ? "" : "text-[var(--tui-ink)]"}>{label}</span> : null}
     </span>
   );
 }
@@ -668,7 +749,25 @@ export function TuiPrimitivesDemo({ locale = "zh" }: { locale?: TuiLocale } = {}
                 <TuiButton variant="ghost">
                   <span>{isZh ? "[ --help ]" : "[ --help ]"}</span>
                 </TuiButton>
+                <TuiButton variant="primary" loading>
+                  <span>{isZh ? "[ 握手中 ]" : "[ HANDSHAKE ]"}</span>
+                </TuiButton>
+                <TuiButton variant="outline" disabled>
+                  <span>{isZh ? "[ 已锁定 ]" : "[ LOCKED ]"}</span>
+                </TuiButton>
               </div>
+
+              <TuiInput
+                prefix="key>"
+                label={isZh ? "SSH 私钥口令校验（Error 态示例）" : "SSH PASSPHRASE CHECK (ERROR STATE)"}
+                value="123"
+                readOnly
+                error={
+                  isZh
+                    ? "口令长度不足：ED25519 私钥口令至少需要 6 位字符。"
+                    : "Passphrase too short: ED25519 key requires at least 6 characters."
+                }
+              />
 
               <div className="flex flex-wrap items-center gap-2">
                 <TuiTag tone="ok">OK 200</TuiTag>
@@ -912,6 +1011,25 @@ export function TuiPrimitivesDemo({ locale = "zh" }: { locale?: TuiLocale } = {}
                   {isZh
                     ? "$ krnl-ctl --verify --phosphor=ok  [DONE 14ms]"
                     : "$ krnl-ctl --verify --phosphor=ok  [DONE 14ms]"}
+                </div>
+              </div>
+
+              <div
+                style={{ borderColor: "var(--tui-border-muted)" }}
+                className="border-t pt-3"
+              >
+                <div className="mb-1 text-[10px] font-bold uppercase text-[var(--tui-ink-muted)]">
+                  RASTER_BAR // 1200ms steps(12, end)
+                </div>
+                <div
+                  style={{ borderColor: "var(--tui-border-muted)" }}
+                  className="relative h-3 w-full overflow-hidden border"
+                >
+                  <span
+                    key={`raster-${typeRunId}`}
+                    style={{ backgroundColor: "var(--tui-accent)" }}
+                    className="tui-raster-bar block h-full w-1/3"
+                  />
                 </div>
               </div>
             </div>

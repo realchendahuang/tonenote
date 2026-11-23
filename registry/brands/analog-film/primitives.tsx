@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Aperture,
   Camera,
   Clock,
@@ -88,13 +89,130 @@ export function FilmDateStamp({
   return (
     <span
       style={{
-        color: onDarkPlate ? "#ff6b2b" : "var(--flm-amber-text)",
+        color: onDarkPlate ? "var(--flm-amber)" : "var(--flm-amber-text)",
         textShadow: onDarkPlate ? "0 0 8px rgba(255, 107, 43, 0.72)" : "var(--flm-amber-glow)",
       }}
       className={`flm-mono inline-block text-xs font-semibold tracking-[0.16em] uppercase ${className}`}
     >
       {date}
     </span>
+  );
+}
+
+/**
+ * Mechanical Film-Spool Loading Indicator (honors prefers-reduced-motion).
+ */
+export function FilmLoader({
+  size = "sm",
+  label,
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
+  const dim = size === "xs" ? "h-3.5 w-3.5" : size === "md" ? "h-5 w-5" : "h-4 w-4";
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={`flm-mono inline-flex items-center gap-2 text-xs text-[var(--flm-amber-text)] ${className}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className={`flm-spool-spin shrink-0 ${dim}`}
+        aria-hidden="true"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          strokeOpacity="0.25"
+          strokeWidth="2.2"
+        />
+        <path
+          d="M12 3a9 9 0 0 1 8.485 6"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="square"
+        />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </svg>
+      {label ? <span>{label}</span> : null}
+    </span>
+  );
+}
+
+/**
+ * Darkroom Form Input with accessible error state (aria-invalid & role="alert").
+ */
+export interface FilmInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  hint?: string;
+  mono?: boolean;
+}
+
+export function FilmInput({
+  id,
+  label,
+  error,
+  hint,
+  mono = false,
+  className = "",
+  ...props
+}: FilmInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="min-w-0">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="flm-mono mb-1.5 block text-[10px] tracking-[0.1em] uppercase text-[var(--flm-ink-muted)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : hint ? hintId : undefined}
+        style={{
+          borderColor: error ? "var(--flm-grease)" : "var(--flm-rule-strong)",
+          backgroundColor: "var(--flm-bg)",
+          color: "var(--flm-ink)",
+          borderRadius: "var(--flm-radius-sharp)",
+        }}
+        className={[
+          "flm-transition h-10 w-full border px-3 text-sm placeholder:text-[var(--flm-ink-muted)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          mono ? "flm-mono text-xs" : "",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1.5 inline-flex items-start gap-1.5 text-xs font-medium text-[var(--flm-grease-text)]"
+        >
+          <FilmIcon icon={AlertCircle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={hintId} className="mt-1 text-[11px] text-[var(--flm-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -166,11 +284,14 @@ export function FilmSprocketStrip({
 export interface FilmButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "amber" | "grease" | "solid" | "outline" | "plate";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function FilmButton({
   variant = "amber",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -188,12 +309,14 @@ export function FilmButton({
     outline:
       "border border-[var(--flm-rule-strong)] bg-transparent text-[var(--flm-ink)] hover:border-[var(--flm-amber)] hover:text-[var(--flm-amber-text)]",
     plate:
-      "border border-[#5c584f] bg-[#1d1c1a] text-[#f0ede6] hover:border-[#ff844b] hover:text-[#ff9c6e]",
+      "border border-[var(--flm-plate-border)] bg-[var(--flm-plate-surface)] text-[var(--flm-plate-ink)] hover:border-[var(--flm-plate-amber)] hover:text-[var(--flm-plate-amber-hover)]",
   };
 
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{ borderRadius: "var(--flm-radius-sharp)" }}
       className={[
         "flm-transition flm-mono inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-medium whitespace-nowrap",
@@ -205,6 +328,7 @@ export function FilmButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <FilmLoader size="xs" className="text-current" /> : null}
       {children}
     </button>
   );
@@ -280,7 +404,7 @@ export function FilmSafelightSwitch({
         color: enabled ? "var(--flm-grease-text)" : "var(--flm-ink)",
         borderRadius: "var(--flm-radius-sharp)",
       }}
-      className="flm-transition flm-mono inline-flex h-9 cursor-pointer items-center gap-1.5 border px-3 text-[11px] font-medium tracking-[0.06em] uppercase whitespace-nowrap hover:border-[var(--flm-amber)]"
+      className="flm-transition flm-mono inline-flex h-9 cursor-pointer items-center gap-1.5 border px-3 text-[11px] font-medium tracking-[0.06em] uppercase whitespace-nowrap hover:border-[var(--flm-amber)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]"
     >
       <span
         style={{
@@ -377,7 +501,7 @@ export function FilmDialTabs<T extends string>({
               color: active ? "var(--flm-on-amber)" : "var(--flm-ink-secondary)",
               borderRadius: "1px",
             }}
-            className="flm-transition flm-mono inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap hover:text-[var(--flm-ink)]"
+            className="flm-transition flm-mono inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap hover:text-[var(--flm-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]"
           >
             {opt.code ? <span className="opacity-80">{opt.code}</span> : null}
             <span>{opt.label}</span>
@@ -587,9 +711,11 @@ export function FilmExposureFrame({
         borderRadius: "1px",
       }}
       className={[
-        "flm-transition relative block w-full overflow-hidden border bg-[#0c0c0b] text-left",
+        "flm-transition relative block w-full overflow-hidden border bg-[var(--flm-plate-bg)] text-left",
         aspectCls,
-        onClick ? "cursor-pointer hover:border-[var(--flm-amber)]" : "",
+        onClick
+          ? "cursor-pointer hover:border-[var(--flm-amber)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--flm-amber)]"
+          : "",
         className,
       ].join(" ")}
     >
@@ -600,7 +726,7 @@ export function FilmExposureFrame({
 
       {/* Top-Left Frame Number Pill */}
       {frameNumber ? (
-        <span className="flm-mono pointer-events-none absolute top-2 left-2 bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#f0ede6]">
+        <span className="flm-mono pointer-events-none absolute top-2 left-2 bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-[var(--flm-plate-ink)]">
           {frameNumber}
         </span>
       ) : null}
@@ -811,10 +937,10 @@ export function AnalogFilmPrimitivesDemo({
                       focused={marked}
                       onClick={() => toggleGrease(frame.code)}
                     />
-                    <div className="mt-1.5 flex items-center justify-between gap-2 px-0.5 text-[10px] text-[#cdc8be]">
+                    <div className="mt-1.5 flex items-center justify-between gap-2 px-0.5 text-[10px] text-[var(--flm-plate-ink-secondary)]">
                       <span className="flm-mono">{frame.exif}</span>
                       <span
-                        style={{ color: marked ? "var(--flm-plate-grease)" : "#a19b90" }}
+                        style={{ color: marked ? "var(--flm-plate-grease)" : "var(--flm-plate-ink-muted)" }}
                         className="flm-mono font-semibold uppercase"
                       >
                         {marked ? (isZh ? "★ 红蜡笔选中" : "★ SELECT") : isZh ? "点击圈选" : "CLICK TO MARK"}
@@ -924,6 +1050,38 @@ export function AnalogFilmPrimitivesDemo({
                   <FilmIcon icon={Scan} size="xs" />
                   <span>{isZh ? "底片扫描" : "Scan Strip"}</span>
                 </FilmButton>
+                <FilmButton variant="amber" loading>
+                  <span>{isZh ? "显影扫描中" : "Scanning..."}</span>
+                </FilmButton>
+                <FilmButton variant="outline" disabled>
+                  <span>{isZh ? "片盒锁定" : "Locked"}</span>
+                </FilmButton>
+              </div>
+
+              <div
+                style={{ borderColor: "var(--flm-rule)" }}
+                className="space-y-3 border-t pt-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <FilmLoader
+                    size="sm"
+                    label={isZh ? "D-76 药液循环搅拌 · 20.0°C" : "D-76 bath circulation · 20.0°C"}
+                  />
+                  <FilmBadge tone="strip">
+                    <span>ISO 400 / 27°</span>
+                  </FilmBadge>
+                </div>
+                <FilmInput
+                  label={isZh ? "底片冲扫编码校验（Error 态示例）" : "ROLL ORDER CODE (ERROR STATE)"}
+                  value="SLV-??"
+                  readOnly
+                  mono
+                  error={
+                    isZh
+                      ? "冲扫单号格式不合法：请以 SLV- 开头并包含 4 位数字。"
+                      : "Invalid order code: start with SLV- followed by 4 digits."
+                  }
+                />
               </div>
 
               <div
@@ -938,8 +1096,8 @@ export function AnalogFilmPrimitivesDemo({
                   <FilmIcon icon={Flame} size="xs" />
                   <span>PUSH +1 EV</span>
                 </FilmBadge>
-                <FilmBadge tone="strip">
-                  <span>ISO 400 / 27°</span>
+                <FilmBadge tone="muted">
+                  <span>36 EXP · DX</span>
                 </FilmBadge>
               </div>
             </div>

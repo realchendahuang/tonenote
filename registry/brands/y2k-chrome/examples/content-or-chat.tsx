@@ -15,12 +15,11 @@ import {
   Y2kButton,
   Y2kChromeDisc,
   Y2kChromeFrame,
-  Y2kMaterialToolbar,
+  Y2kOrbitalSvg,
   Y2kPillBadge,
   Y2kShell,
   Y2kStarburstSvg,
   type Y2kLocale,
-  type Y2kMaterial,
 } from "../primitives";
 
 interface LabelTrack {
@@ -92,7 +91,6 @@ const WAVE_BARS = [38, 66, 84, 52, 94, 72, 46, 88, 62, 98, 76, 54, 82, 64, 90, 4
 export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2kLocale }) {
   const isZh = locale === "zh";
 
-  const [material, setMaterial] = React.useState<Y2kMaterial>("chrome");
   const [activeTrackId, setActiveTrackId] = React.useState<string>("t1");
   const [playing, setPlaying] = React.useState<boolean>(true);
   const [chapter, setChapter] = React.useState<"manifesto" | "pressing" | "club">("manifesto");
@@ -125,7 +123,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
     setNotes((prev) => [
       {
         id: `n-${Date.now()}`,
-        user: "GUEST_043",
+        user: "LISTENER_00",
         textZh: trimmed,
         textEn: trimmed,
         tag: "LIVE",
@@ -169,11 +167,11 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
       headingZh: "地下俱乐部声场与视觉同步规范",
       headingEn: "Underground Club Sound & Visual Sync Notes",
       bodyZh:
-        "演出视觉严格遵循 180ms 金属扫光节拍同步，大屏采用黑曜石底配酸性荧光绿关键帧，避免刺眼全屏白闪，同时保证昏暗现场中舞台导视与曲目字幕清晰可读。",
+        "演出视觉严格遵循鼓点节拍同步，大屏采用黑曜石底配酸性荧光绿激光频闪，避免刺眼全屏白闪，同时保证昏暗现场中舞台导视与曲目字幕清晰可读。",
       bodyEn:
-        "Live stage visuals lock to 180ms metallic shimmer beats on obsidian canvases with acid-lime telemetry cues, eliminating harsh white strobe fatigue while preserving razor-sharp venue legibility.",
-      quoteZh: "“高反差是狂欢现场最好的视觉礼仪。”",
-      quoteEn: "\"High-contrast graphic discipline is the purest visual courtesy on a dark dancefloor.\"",
+        "Live stage visuals lock to drum-machine beats on obsidian canvases with acid-lime telemetry cues, eliminating harsh white strobe fatigue while preserving razor-sharp venue legibility.",
+      quoteZh: "“克制而锋利的光影是狂欢现场最好的视觉礼仪。”",
+      quoteEn: "\"Crisp, disciplined lighting is the purest visual courtesy on a dark dancefloor.\"",
     },
   ];
 
@@ -182,21 +180,34 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
   return (
     <Y2kShell className="min-h-[680px]">
       <div className="mx-auto max-w-[1240px] space-y-5 px-3 py-4 sm:px-6 sm:py-6">
-        <Y2kMaterialToolbar
-          material={material}
-          onMaterialChange={setMaterial}
-          locale={locale}
-          title={
-            isZh ? "CHROMATICA 2000 // 厂牌曲目单与内页志" : "CHROMATICA 2000 // LABEL TRACKLIST ZINE"
-          }
-        />
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface)] px-4 py-3 shadow-[var(--y2k-shadow-chrome)]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Y2kOrbitalSvg size={30} />
+            <div className="min-w-0">
+              <div className="y2k-font-display truncate text-xs font-extrabold tracking-[0.04em] uppercase text-[var(--y2k-ink)] sm:text-sm">
+                {isZh ? "CHROMATICA 2000 // 厂牌曲目单与内页志" : "CHROMATICA 2000 // LABEL TRACKLIST ZINE"}
+              </div>
+              <div className="y2k-font-mono truncate text-[10px] font-semibold uppercase text-[var(--y2k-ink-muted)]">
+                {isZh ? "独立电音合辑 · 180G 双黑胶 & CD-R" : "INDEPENDENT COMPILATION · 180G DOUBLE LP & CD-R"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Y2kPillBadge variant="outline">CAT // CA-2000</Y2kPillBadge>
+            <Y2kPillBadge variant="acid">
+              <AudioWaveform size={11} />
+              <span>{activeTrack.bpm} BPM</span>
+            </Y2kPillBadge>
+          </div>
+        </header>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left: Electronic Label Tracklist Player (6 cols) */}
           <Y2kChromeFrame
-            code="CAT // TN-043"
+            code="CAT // CA-2000"
             title={isZh ? "电音合辑曲目单与波形播放台" : "Compilation Tracklist & Deck"}
-            material={material}
+            material="chrome"
             headerRight={
               <Y2kPillBadge variant="pink">
                 <Radio size={11} />
@@ -209,7 +220,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
               {/* Now Playing Deck */}
               <div className="flex flex-col items-center gap-4 rounded-xl border border-[var(--y2k-border-strong)] bg-[var(--y2k-surface-recessed)] p-4 sm:flex-row">
                 <Y2kChromeDisc
-                  material={material}
+                  material="holo"
                   spinning={playing}
                   size={112}
                   label={`TRK ${activeTrack.no}`}
@@ -248,9 +259,9 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
                           style={{ height: `${playing ? h : Math.max(22, h * 0.45)}%` }}
                           className={`flex-1 rounded-sm transition-all duration-200 ${
                             i % 4 === 0
-                              ? "bg-[#c8156e]"
+                              ? "bg-[var(--y2k-pink-deep)]"
                               : i % 3 === 0
-                                ? "bg-[#ccff00] border border-[#0b0c10]"
+                                ? "border border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)]"
                                 : "bg-[var(--y2k-ink-muted)]"
                           }`}
                         />
@@ -273,9 +284,9 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
                         setPlaying(true);
                       }}
                       className={[
-                        "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all",
+                        "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--y2k-acid)]",
                         selected
-                          ? "border-[#0b0c10] bg-[#ccff00] text-[#0b0c10] shadow-[var(--y2k-shadow-acid)]"
+                          ? "border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)] text-[var(--y2k-ink-on-acid)] shadow-[var(--y2k-shadow-acid)]"
                           : "border-[var(--y2k-border)] bg-[var(--y2k-surface)] text-[var(--y2k-ink)] hover:border-[var(--y2k-border-strong)]",
                       ].join(" ")}
                     >
@@ -284,7 +295,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
                           className={[
                             "y2k-font-mono shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold",
                             selected
-                              ? "bg-[#0b0c10] text-[#ccff00]"
+                              ? "bg-[var(--y2k-obsidian)] text-[var(--y2k-acid)]"
                               : "bg-[var(--y2k-surface-elevated)] text-[var(--y2k-ink-secondary)]",
                           ].join(" ")}
                         >
@@ -297,7 +308,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
                           <div
                             className={[
                               "y2k-font-mono truncate text-[10px] font-semibold",
-                              selected ? "text-[#1e2430]" : "text-[var(--y2k-ink-muted)]",
+                              selected ? "text-[var(--y2k-obsidian-sub)]" : "text-[var(--y2k-ink-muted)]",
                             ].join(" ")}
                           >
                             {track.artist} · {track.bpm} BPM
@@ -318,7 +329,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
           <Y2kChromeFrame
             code="ZINE // ISSUE 00"
             title={isZh ? "千禧内页折页志与乐迷留言墙" : "Liner Notes Zine & Listener Shoutbox"}
-            material={material}
+            material="holo"
             className="min-w-0 lg:col-span-6"
           >
             <div className="space-y-4">
@@ -350,7 +361,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
                   {isZh ? activeChapter.bodyZh : activeChapter.bodyEn}
                 </p>
 
-                <blockquote className="rounded-lg border border-[#0b0c10] bg-[#ccff00] px-3.5 py-2.5 text-xs font-extrabold text-[#0b0c10]">
+                <blockquote className="rounded-lg border border-[var(--y2k-obsidian)] bg-[var(--y2k-acid)] px-3.5 py-2.5 text-xs font-extrabold text-[var(--y2k-ink-on-acid)]">
                   {isZh ? activeChapter.quoteZh : activeChapter.quoteEn}
                 </blockquote>
 
@@ -359,7 +370,7 @@ export default function Y2kChromeContentExample({ locale = "zh" }: { locale?: Y2
                     <Disc3 size={13} />
                     <span>{isZh ? "印数 550 册 · 银箔专色印刷" : "RUN OF 550 · METALLIC SPOT INK"}</span>
                   </span>
-                  <Y2kBarcodeStrip code="ZINE-043-2000" compact />
+                  <Y2kBarcodeStrip code="ZINE-CA-2000" compact />
                 </div>
               </article>
 

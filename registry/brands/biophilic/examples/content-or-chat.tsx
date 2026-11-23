@@ -49,18 +49,18 @@ const CHAPTERS: ChapterData[] = [
     coord: "24.51° N, 101.02° E",
     bodyZh: [
       "清晨露水还未散去时，陶窑外晒干的粗陶坯体呈现出柔和的暖赭色。这种来自矿物质氧化铁的赤陶色调，从未试图与周围的蕨类与苔藓争抢视线，而是像大地一样托住每一片绿叶的重量。",
-      "当我们把这种自然材质关系带入屏幕界面，未漂白亚麻纸底消解了纯白背光的刺眼眩光，非对称鹅卵石曲面让长篇阅读不再像面对冷冰冰的工单，而像翻开一本带着草木余温的手工植物志。",
+      "把这份山野器物的沉静带入每日草本阅读，未漂白亚麻纸色消解了冷光的刺目，让长篇产区笔记像翻开一本带着草木余温的手工植物志。",
     ],
     bodyEn: [
       "Before morning mist clears from the courtyard, sun-cured earthenware holds a muted terracotta warmth. Born from mineral-rich clay rather than synthetic dyes, it cradles surrounding moss and fern greens without ever shouting for attention.",
-      "Translating this tactile honesty to digital editorial layouts replaces stark glare with warm unbleached linen. Asymmetric pebble margins invite unhurried reading, turning every journal entry into a calm field notebook.",
+      "Bringing this earthen stillness to seasonal field notes replaces cold glare with sun-warmed linen paper, turning each botanical dispatch into a calm afternoon field notebook.",
     ],
-    specimenKeyZh: "陶土矿物着色原理",
-    specimenKeyEn: "Mineral Earth Pigment Note",
+    specimenKeyZh: "哀牢山红壤柴烧记录",
+    specimenKeyEn: "Highland Clay Kiln Note",
     specimenNoteZh:
-      "赤陶色 #b85a3a 经过明度微调，与纯白字色形成 4.60:1 舒适对比；在林暮暗色模式下柔和提亮为 #df886a 配深林墨字，延续温润泥土气息。",
+      "哀牢山红壤富含天然氧化铁，经低温柴窑素烧后呈温润赤陶色；无论晨露日光还是暮色茶席，粗陶表面始终散发沉静泥土气息。",
     specimenNoteEn:
-      "Calibrated Terracotta Earth (#b85a3a) achieves 4.60:1 contrast with white ink in daylight and warms to sunbaked clay (#df886a) over Forest Dusk in evening reading mode.",
+      "Iron-rich highland loam cures to mellow terracotta in low-fire wood kilns, keeping its grounded earthen warmth from sunlit mornings through twilight tea hours.",
     sprig: "seed",
   },
   {
@@ -73,11 +73,11 @@ const CHAPTERS: ChapterData[] = [
     coord: "35.14° N, 135.75° E",
     bodyZh: [
       "植物芳疗师从不催促铜制蒸馏器。低温水蒸气穿过新鲜采摘的鼠尾草与雪松木屑，需要四个小时才能凝结出第一滴清澈纯露。慢节奏本身，就是风味与宁静得以沉淀的原因。",
-      "同理，温和的交互设计也应拒绝急促闪烁的弹窗与倒计时紧迫感。保留充足的留白与呼吸停顿，让读者按自己的心率品味字句。",
+      "同理，温和的阅读体验也应拒绝急促打断与紧迫感。保留充足的留白与呼吸停顿，让读者按自己的心率品味字句。",
     ],
     bodyEn: [
       "A botanical distiller never rushes the copper alembic. Gentle steam drifts through crushed sage leaf and aged cedar shavings for four quiet hours before the first clear hydrosol droplet gathers.",
-      "Calm software honors the same unhurried physics: generous breathing margins, deliberate 340ms settles, and zero frantic badges competing for fragmented attention.",
+      "Unhurried reading honors the same gentle cadence: generous quiet margins, unhurried pauses between chapters, and nothing competing for fragmented attention.",
     ],
     specimenKeyZh: "铜器慢萃温度记录",
     specimenKeyEn: "Hydrosol Distillation Note",
@@ -97,18 +97,18 @@ const CHAPTERS: ChapterData[] = [
     coord: "28.45° N, 119.48° E",
     bodyZh: [
       "溪水中经年冲刷的卵石从不拥有完全对称的四角。手工拉坯的草本茶碗亦然——微微错落的弧度贴合掌心，提醒使用者此刻正握着一件有生命温度的器物。",
-      "我们在数字手记中复现这份微小的不对称（28px / 18px 鹅卵石圆角），并辅以极浅的树轮等高线纹路，让每一段文字都安稳栖息。",
+      "在松阳工坊的茶桌上，这份自然的柔和弧度与淡雅年轮拓印相伴，让品茗、听雨与记录草木随笔都安稳栖息。",
     ],
     bodyEn: [
       "Pebbles smoothed by mountain currents never wear four identical corners. Hand-thrown tea vessels carry that same slight asymmetry, nesting naturally against the palm as a quiet reminder of human craft.",
-      "By echoing those gentle asymmetric radii (28px / 18px) and faint tree-ring contours across our digital journal, every essay rests inside a tactile vessel rather than a generic rectangle.",
+      "Across the Songyang studio table, those gentle stream-worn curves and faint wood-grain rubbings ground every slow chapter and handwritten margin note.",
     ],
-    specimenKeyZh: "非对称曲面配方",
-    specimenKeyEn: "Asymmetric Vessel Spec",
+    specimenKeyZh: "溪石拉坯手艺记录",
+    specimenKeyEn: "Stoneware Kiln Craft Note",
     specimenNoteZh:
-      "大容器采用 28px 18px 28px 18px 鹅卵石比例，草本注释抽屉采用 32px 12px 32px 12px 叶片切线，形成克制有序的有机韵律。",
+      "匠人保留手拉坯器壁的细微自然弧度，让茶碗与草本托盘贴合掌心，经数季茶汤滋养后泛出温润哑光包浆。",
     specimenNoteEn:
-      "Primary reading sheets use 28px 18px 28px 18px pebble corners while botanical callouts adopt 32px 12px 32px 12px leaf contours for gentle visual rhythm.",
+      "Potters preserve slight organic asymmetry along each rim so tea bowls and herb trays rest effortlessly in the palm and develop a soft matte patina over seasons.",
     sprig: "olive",
   },
 ];

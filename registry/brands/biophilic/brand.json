@@ -2,6 +2,7 @@
   "id": "TN-BRAND-045",
   "slug": "biophilic",
   "kind": "movement",
+  "sourceSurface": "movement",
   "category": "aesthetic-movement",
   "name": {
     "zh": "有机自然 / 植物疗愈",
@@ -13,6 +14,10 @@
   },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "非对称鹅卵石与叶片曲面容器（28px 18px 28px 18px / 32px 12px 32px 12px），摒弃生硬直角与工业霓虹",

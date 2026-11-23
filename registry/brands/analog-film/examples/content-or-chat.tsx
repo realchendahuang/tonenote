@@ -290,11 +290,18 @@ export default function AnalogFilmContent({
                   {formatClock(remainingSec)}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs">
-                  <span className="flm-mono text-[#cdc8be]">
+                  <span className="flm-mono text-[var(--flm-plate-ink-secondary)]">
                     {isZh ? currentStep.chemistry.zh : currentStep.chemistry.en}
                   </span>
                   {isAgitationWindow ? (
-                    <span className="flm-safelight-pulse flm-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#ff6b2b] bg-[#ff6b2b]/20 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#ff9468]">
+                    <span
+                      style={{
+                        borderColor: "var(--flm-amber)",
+                        backgroundColor: "var(--flm-amber-soft)",
+                        color: "var(--flm-plate-amber)",
+                      }}
+                      className="flm-safelight-pulse flm-mono inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[10px] font-semibold uppercase"
+                    >
                       <FilmIcon icon={Flame} size="xs" />
                       <span>{isZh ? "立即摇罐搅拌 10S" : "AGITATE TANK NOW"}</span>
                     </span>
@@ -302,7 +309,7 @@ export default function AnalogFilmContent({
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mt-5 h-2 w-full overflow-hidden rounded-[1px] bg-[#2a2724]">
+                <div className="mt-5 h-2 w-full overflow-hidden rounded-[1px] bg-[var(--flm-plate-track)]">
                   <div
                     style={{
                       width: `${progressPct}%`,

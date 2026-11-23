@@ -29,7 +29,7 @@ const COPY = {
     pill: "每日 5 分钟 · 零压力养成",
     headline: "把枯燥的日常打卡，捏成软乎乎的快乐习惯。",
     subhead:
-      "告别冰冷表格与焦虑红点。温润的 3D 哑光黏土卡片、三层立体光影与软弹果冻触感，让每一次微小的完成都像按下一块解压软糖。",
+      "告别冰冷表格与焦虑红点。温润的 3D 哑光软陶卡片与轻松弹性的交互手感，让每一次微小的完成都像按下一块解压软糖。",
     primaryCta: "开启今日轻任务",
     secondaryCta: "先捏一下徽章",
     streakBadge: "14 天温柔连胜",
@@ -45,8 +45,8 @@ const COPY = {
     miniDone: "太棒了！今日热身全部完成",
     features: [
       {
-        title: "三层立体黏土触感",
-        body: "左上柔光、右下同色内深影与彩色漂浮影叠合，让每一块功能卡片都像温润手工软陶。",
+        title: "温润手作软陶手感",
+        body: "柔和陶瓷光泽与轻弹反馈让每一块习惯卡片都像捧在掌心的圆润小摆件。",
         tone: "lavender" as ClayTone,
         spot: "spark" as ClaySpotKind,
       },
@@ -71,7 +71,7 @@ const COPY = {
     pill: "5-Min Daily Quests · Zero Guilt",
     headline: "Turn daily habits into joyful, squishy little wins.",
     subhead:
-      "Trade stark spreadsheets for warm 3D matte-clay tiles, triple-layer studio highlights, and elastic bounce that make every tiny check-in feel genuinely rewarding.",
+      "Trade stark spreadsheets for warm ceramic habit tiles and buoyant tactile feedback that make every tiny check-in feel genuinely rewarding.",
     primaryCta: "Start 5-Min Quest",
     secondaryCta: "Squish a Badge",
     streakBadge: "14-Day Streak",
@@ -87,8 +87,8 @@ const COPY = {
     miniDone: "Lovely! All warm-up quests complete",
     features: [
       {
-        title: "Triple-Layer Soft 3D Depth",
-        body: "Top-left specular highlights, tinted inner rims, and buoyant colored shadows give every block warm ceramic tactility.",
+        title: "Tactile Ceramic Warmth",
+        body: "Soft matte-polymer tiles and bouncy feedback make every daily ritual feel friendly and inviting.",
         tone: "lavender" as ClayTone,
         spot: "spark" as ClaySpotKind,
       },
@@ -305,7 +305,7 @@ export default function ClaymorphismLandingExample({
                               backgroundColor: done
                                 ? "var(--cly-mint-deep)"
                                 : "var(--cly-surface)",
-                              color: done ? "#ffffff" : "var(--cly-ink-muted)",
+                              color: done ? "var(--cly-on-accent)" : "var(--cly-ink-muted)",
                               boxShadow: "var(--cly-shadow-pill)",
                             }}
                             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"

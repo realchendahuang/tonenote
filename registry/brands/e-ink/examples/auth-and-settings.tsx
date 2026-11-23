@@ -14,6 +14,7 @@ import {
   EInkBadge,
   EInkButton,
   EInkIcon,
+  EInkInput,
   EInkRefreshSurface,
   EInkSegmented,
   EInkStatusBar,
@@ -44,17 +45,43 @@ export default function EInkDeviceSettingsExample({
   const [syncAccount, setSyncAccount] = React.useState("reader@paper-archive.local");
   const [passcode, setPasscode] = React.useState("1984");
   const [syncState, setSyncState] = React.useState<"locked" | "unlocked" | "error">("locked");
+  const [syncing, setSyncing] = React.useState(false);
+  const [fieldErrors, setFieldErrors] = React.useState<{ account?: string; passcode?: string }>({});
 
   const triggerFlash = () => setRefreshSignal((n) => n + 1);
 
   const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!syncAccount.trim() || passcode.trim().length < 4) {
+    const nextErr: { account?: string; passcode?: string } = {};
+    if (!syncAccount.trim() || !syncAccount.includes("@")) {
+      nextErr.account = isZh
+        ? "请输入有效的书库节点标识（例如 reader@paper-archive.local）。"
+        : "Enter a valid library node address (e.g. reader@paper-archive.local).";
+    }
+    if (passcode.trim().length < 4) {
+      nextErr.passcode = isZh
+        ? "设备解锁码至少需要 4 位字符。"
+        : "Device passcode must be at least 4 characters.";
+    }
+    if (Object.keys(nextErr).length > 0) {
+      setFieldErrors(nextErr);
       setSyncState("error");
       return;
     }
-    setSyncState("unlocked");
-    triggerFlash();
+    setFieldErrors({});
+    setSyncing(true);
+    window.setTimeout(() => {
+      setSyncing(false);
+      setSyncState("unlocked");
+      triggerFlash();
+    }, 220);
+  };
+
+  const applyValidPasskey = () => {
+    setSyncAccount("reader@paper-archive.local");
+    setPasscode("1984");
+    setFieldErrors({});
+    setSyncState("locked");
   };
 
   // Subtle strictly near-achromatic matte paper luminance shift (zero chromatic saturation)
@@ -417,77 +444,65 @@ export default function EInkDeviceSettingsExample({
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 {isZh
-                  ? "采用纯平面单色表单与即时校验反馈，绝无闪烁红框或彩色弹窗。解锁后可通过本地局域网同步 EPUB 与手写笔记。"
-                  : "Flat monochrome authentication with instant crisp border states—no glowing alerts. Unlock to sync EPUB shelves and handwritten notes over local Wi-Fi."}
+                  ? "输入本地书库节点与设备解锁码，即刻通过局域网离线同步 EPUB 书籍与手写笔记。"
+                  : "Enter your local library node ID and passcode to sync EPUB shelves and handwritten notes over local Wi-Fi."}
               </p>
 
-              <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
-                <div>
-                  <label
-                    htmlFor="ink-sync-account"
-                    className="ink-mono mb-1.5 block text-[11px] font-semibold uppercase text-[var(--ink-primary)]"
-                  >
-                    {isZh ? "书库节点地址" : "LIBRARY NODE ID"}
-                  </label>
-                  <input
-                    id="ink-sync-account"
-                    type="text"
-                    value={syncAccount}
-                    onChange={(e) => {
-                      setSyncAccount(e.target.value);
-                      if (syncState === "error") setSyncState("locked");
-                    }}
-                    style={{
-                      borderColor: "var(--ink-border)",
-                      backgroundColor: "var(--ink-page)",
-                      color: "var(--ink-primary)",
-                      borderRadius: "2px",
-                    }}
-                    className="ink-mono w-full border-[1.5px] px-3 py-2.5 text-xs outline-none focus:bg-[var(--ink-surface)]"
-                  />
-                </div>
+              <form onSubmit={handleAuthSubmit} noValidate className="mt-5 space-y-4">
+                <EInkInput
+                  id="ink-sync-account"
+                  type="text"
+                  label={isZh ? "书库节点地址" : "LIBRARY NODE ID"}
+                  value={syncAccount}
+                  error={fieldErrors.account}
+                  onChange={(e) => {
+                    setSyncAccount(e.target.value);
+                    if (fieldErrors.account) setFieldErrors((p) => ({ ...p, account: undefined }));
+                    if (syncState === "error") setSyncState("locked");
+                  }}
+                />
 
-                <div>
-                  <label
-                    htmlFor="ink-passcode"
-                    className="ink-mono mb-1.5 block text-[11px] font-semibold uppercase text-[var(--ink-primary)]"
-                  >
-                    {isZh ? "4 位设备解锁码 (PIN)" : "4-DIGIT DEVICE PASSCODE"}
-                  </label>
-                  <input
-                    id="ink-passcode"
-                    type="password"
-                    value={passcode}
-                    onChange={(e) => {
-                      setPasscode(e.target.value);
-                      if (syncState === "error") setSyncState("locked");
-                    }}
-                    style={{
-                      borderColor: "var(--ink-border)",
-                      backgroundColor: "var(--ink-page)",
-                      color: "var(--ink-primary)",
-                      borderRadius: "2px",
-                    }}
-                    className="ink-mono w-full border-[1.5px] px-3 py-2.5 text-xs tracking-[0.25em] outline-none focus:bg-[var(--ink-surface)]"
-                  />
-                </div>
+                <EInkInput
+                  id="ink-passcode"
+                  type="password"
+                  label={isZh ? "4 位设备解锁码 (PIN)" : "4-DIGIT DEVICE PASSCODE"}
+                  value={passcode}
+                  error={fieldErrors.passcode}
+                  className="tracking-[0.25em]"
+                  onChange={(e) => {
+                    setPasscode(e.target.value);
+                    if (fieldErrors.passcode) setFieldErrors((p) => ({ ...p, passcode: undefined }));
+                    if (syncState === "error") setSyncState("locked");
+                  }}
+                />
 
                 {syncState === "error" ? (
                   <div
+                    role="alert"
                     style={{
                       borderColor: "var(--ink-border)",
                       backgroundColor: "var(--ink-surface)",
                     }}
-                    className="border-[1.5px] border-dashed p-3 text-xs font-medium text-[var(--ink-primary)]"
+                    className="flex flex-wrap items-center justify-between gap-2 border-[1.5px] border-dashed p-3 text-xs font-medium text-[var(--ink-primary)]"
                   >
-                    {isZh
-                      ? "校验未通过：请填写书库节点地址与至少 4 位数字解锁码。"
-                      : "Validation notice: enter a library node ID and at least a 4-character passcode."}
+                    <span>
+                      {isZh
+                        ? "校验未通过：请检查上方书库节点地址与 4 位解锁码。"
+                        : "Validation notice: check the highlighted node ID and 4-character passcode."}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={applyValidPasskey}
+                      className="ink-mono cursor-pointer underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink-border)]"
+                    >
+                      {isZh ? "一键填入有效示例" : "FILL VALID DEMO"}
+                    </button>
                   </div>
                 ) : null}
 
                 {syncState === "unlocked" ? (
                   <div
+                    role="status"
                     style={{
                       borderColor: "var(--ink-border)",
                       backgroundColor: "var(--ink-primary)",
@@ -510,16 +525,20 @@ export default function EInkDeviceSettingsExample({
                 ) : null}
 
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <EInkButton type="submit" variant="ink" className="flex-1">
+                  <EInkButton type="submit" variant="ink" loading={syncing} className="flex-1">
                     <EInkIcon icon={KeyRound} size="xs" />
                     <span>
-                      {syncState === "unlocked"
+                      {syncing
                         ? isZh
-                          ? "重新校验同步"
-                          : "Re-Verify Sync"
-                        : isZh
-                          ? "解锁并同步书库"
-                          : "Unlock & Sync"}
+                          ? "正在校验书库..."
+                          : "Verifying..."
+                        : syncState === "unlocked"
+                          ? isZh
+                            ? "重新校验同步"
+                            : "Re-Verify Sync"
+                          : isZh
+                            ? "解锁并同步书库"
+                            : "Unlock & Sync"}
                     </span>
                   </EInkButton>
                   {syncState === "unlocked" ? (

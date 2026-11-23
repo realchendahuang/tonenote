@@ -217,9 +217,9 @@ export default function NeumorphismLandingExample({
             {/* Key Acoustic Readouts */}
             <div className="grid grid-cols-3 gap-3 pt-2">
               {[
-                { val: "10.3:1", label: isZh ? "无障碍对比" : "Contrast" },
+                { val: "108 dB", label: isZh ? "动态信噪比" : "Dynamic SNR" },
                 { val: "38 Hz", label: isZh ? "下潜低频" : "Bass Floor" },
-                { val: "1.8 ms", label: isZh ? "触控阻尼" : "Latency" },
+                { val: "1.8 ms", label: isZh ? "触控响应" : "Touch Response" },
               ].map((stat) => (
                 <NeuSurface key={stat.val} relief="inset" depth="sm" className="rounded-[16px] p-3 text-center">
                   <div

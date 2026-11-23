@@ -271,16 +271,19 @@ export function HudBadge({
 }
 
 /**
- * Chamfered tactical trigger button with crisp 90ms lock-on actuation.
+ * Chamfered tactical trigger button with crisp 90ms lock-on actuation and beacon loading state.
  */
 export interface HudButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "warning" | "danger" | "ghost";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function HudButton({
   variant = "primary",
   size = "md",
+  loading = false,
+  disabled = false,
   className = "",
   children,
   ...props
@@ -303,7 +306,7 @@ export function HudButton({
     },
     danger: {
       backgroundColor: "var(--hud-crimson-fill)",
-      color: "#ffffff",
+      color: "var(--hud-on-danger)",
     },
     ghost: {
       backgroundColor: "var(--hud-bg-elevated)",
@@ -315,9 +318,11 @@ export function HudButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={styleMap[variant]}
       className={[
-        "hud-btn hud-chamfer-sm inline-flex min-w-0 select-none items-center justify-center font-mono font-semibold tracking-[0.1em] uppercase",
+        "hud-btn hud-chamfer-sm inline-flex min-w-0 cursor-pointer select-none items-center justify-center font-mono font-semibold tracking-[0.1em] uppercase",
         "hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hud-cyan)]",
         "disabled:cursor-not-allowed disabled:opacity-45",
         sizeClass,
@@ -325,8 +330,128 @@ export function HudButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="inline-flex items-center gap-0.5">
+          <span className="hud-beacon h-1.5 w-1.5 bg-current" />
+          <span className="h-1.5 w-1.5 border border-current opacity-65" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Orbital Reticle Telemetry Loader with scanning sweep and live status announcement.
+ */
+export function HudSpinner({
+  label,
+  tone = "cyan",
+  className = "",
+}: {
+  label?: string;
+  tone?: HudTone;
+  className?: string;
+}) {
+  const palette = getToneVars(tone);
+  const glowVar =
+    tone === "amber"
+      ? "var(--hud-amber-glow)"
+      : tone === "crimson"
+        ? "var(--hud-crimson-glow)"
+        : "var(--hud-cyan-glow)";
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        borderColor: palette.border,
+        backgroundColor: palette.tint,
+        color: palette.ink,
+        boxShadow: `0 0 12px ${glowVar}`,
+      }}
+      className={`hud-chamfer-sm inline-flex items-center gap-2.5 border px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center"
+      >
+        <span
+          style={{ borderColor: palette.accent }}
+          className="hud-beacon absolute inset-0 border"
+        />
+        <span
+          style={{ backgroundColor: palette.accent }}
+          className="h-1.5 w-1.5"
+        />
+      </span>
+      {label ? <span>{label}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * Tactical FUI Input Field with focus-visible cyan lock outline and Threat Crimson alert strip.
+ */
+export interface HudInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+}
+
+export function HudInput({
+  label,
+  error,
+  id,
+  className = "",
+  ...props
+}: HudInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="block font-mono text-[10px] tracking-[0.14em] text-[var(--hud-ink-muted)] uppercase"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errId : undefined}
+        style={{
+          borderColor: error ? "var(--hud-crimson)" : "var(--hud-border)",
+          backgroundColor: error ? "var(--hud-crimson-tint)" : "var(--hud-bg-inset)",
+        }}
+        className={[
+          "w-full border px-3 py-2 font-mono text-xs text-[var(--hud-ink)] uppercase placeholder:text-[var(--hud-ink-muted)]",
+          "focus:border-[var(--hud-cyan)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hud-cyan)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          style={{
+            borderColor: "var(--hud-crimson-border)",
+            backgroundColor: "var(--hud-crimson-tint)",
+            color: "var(--hud-crimson-ink)",
+          }}
+          className="hud-lock-in flex items-start gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em]"
+        >
+          <HudIcon icon={AlertTriangle} size="xs" className="mt-0.5" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -1180,7 +1305,51 @@ export default function TacticalHudPrimitivesDemo({
           </HudChamferPanel>
         </section>
 
-        {/* Section 6: Anti-Slop Redlines */}
+        {/* Section 6: Boundary States — Loading, Crimson Validation & Disabled */}
+        <section>
+          <HudChamferPanel
+            chamfer="md"
+            tone="cyan"
+            reticles
+            code="STATES"
+            title={isZh ? "交互边界态 · 加载 / 校验告警 / 禁用" : "INTERACTION STATES · LOADING / ALERT / DISABLED"}
+            innerClassName="grid gap-4 p-4 md:grid-cols-2 sm:p-5"
+          >
+            <div className="min-w-0 space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <HudButton variant="primary" size="sm" loading>
+                  {isZh ? "锁定遥测链路..." : "ACQUIRING LOCK..."}
+                </HudButton>
+                <HudButton variant="danger" size="sm">
+                  {isZh ? "紧急熔断" : "ABORT"}
+                </HudButton>
+                <HudButton variant="ghost" size="sm" disabled>
+                  {isZh ? "离线" : "OFFLINE"}
+                </HudButton>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <HudSpinner
+                  tone="cyan"
+                  label={isZh ? "轨道向量同步中..." : "SYNCING ORBIT VECTOR..."}
+                />
+                <HudSpinner tone="amber" label="CAUTION SCAN" />
+              </div>
+            </div>
+            <div className="min-w-0">
+              <HudInput
+                label={isZh ? "呼号校验告警示例" : "CALLSIGN VALIDATION SPECIMEN"}
+                defaultValue="X1"
+                error={
+                  isZh
+                    ? "ERR-401 :: 呼号需不少于 4 位字母/数字组合（例：CDR-KESTREL-09）。"
+                    : "ERR-401 :: CALLSIGN REQUIRES >= 4 ALPHANUMERIC CHARS (E.G. CDR-KESTREL-09)."
+                }
+              />
+            </div>
+          </HudChamferPanel>
+        </section>
+
+        {/* Section 7: Anti-Slop Redlines */}
         <section className="grid gap-4 md:grid-cols-2">
           <div className="min-w-0 border border-[var(--hud-cyan-border)] bg-[var(--hud-cyan-tint)] p-4 text-xs">
             <div className="font-mono font-bold text-[var(--hud-cyan-ink)]">

@@ -122,16 +122,19 @@ export function EInkRefreshSurface({
 }
 
 /**
- * Flat E-Paper Button: zero shadow, zero gradient, instant carbon-ink polarity inversion.
+ * Flat E-Paper Button: zero shadow, zero gradient, instant carbon-ink polarity inversion & stepped loading state.
  */
 export interface EInkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "ink" | "paper" | "subtle" | "ghost";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function EInkButton({
   variant = "paper",
   size = "md",
+  loading = false,
+  disabled = false,
   className = "",
   children,
   ...props
@@ -154,6 +157,8 @@ export function EInkButton({
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       style={{ borderRadius: "2px", boxShadow: "none" }}
       className={[
         "ink-snap inline-flex cursor-pointer select-none items-center justify-center font-medium whitespace-nowrap",
@@ -165,8 +170,114 @@ export function EInkButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <span aria-hidden="true" className="ink-mono inline-flex items-center gap-0.5 text-[10px]">
+          <span className="inline-block h-2 w-1.5 bg-current" />
+          <span className="inline-block h-2 w-1.5 border border-current opacity-70" />
+          <span className="inline-block h-2 w-1.5 border border-current opacity-40" />
+        </span>
+      ) : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * Stepped 16-level monochrome E-Paper Loader (zero smooth spin or gradient).
+ */
+export function EInkLoader({
+  label,
+  step = 2,
+  className = "",
+}: {
+  label?: string;
+  step?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`ink-frame-hair inline-flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--ink-primary)] ${className}`}
+    >
+      <span aria-hidden="true" className="inline-flex items-center gap-1">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            style={{
+              borderColor: "var(--ink-border)",
+              backgroundColor:
+                i <= step ? "var(--ink-primary)" : "var(--ink-surface)",
+            }}
+            className="inline-block h-2.5 w-2.5 border"
+          />
+        ))}
+      </span>
+      {label ? <span className="ink-mono text-[11px] font-medium">{label}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * Flat monochrome E-Paper Input with focus-visible frame and strictly achromatic dashed alert.
+ */
+export interface EInkInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+}
+
+export function EInkInput({
+  label,
+  error,
+  id,
+  className = "",
+  ...props
+}: EInkInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errId = `${inputId}-error`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="ink-mono block text-[11px] font-semibold uppercase text-[var(--ink-primary)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errId : undefined}
+        style={{
+          backgroundColor: error ? "var(--ink-highlight-bg)" : "var(--ink-page)",
+          color: "var(--ink-primary)",
+          borderStyle: error ? "dashed" : "solid",
+        }}
+        className={[
+          "ink-frame ink-mono w-full px-3 py-2.5 text-xs outline-none",
+          "focus:bg-[var(--ink-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink-border)]",
+          "disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <p
+          id={errId}
+          role="alert"
+          style={{
+            borderColor: "var(--ink-border)",
+            backgroundColor: "var(--ink-surface)",
+          }}
+          className="border-[1.5px] border-dashed px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-primary)]"
+        >
+          [!] {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -1001,7 +1112,7 @@ export function EInkPrimitivesDemo({ locale = "zh" }: { locale?: InkLocale } = {
                 </div>
               </div>
               <div className="min-w-0 space-y-2 md:col-span-9">
-                <div className="text-sm font-medium text-[var(--ink-primary)]">
+                <div className="ink-sans text-sm font-medium text-[var(--ink-primary)]">
                   {isZh
                     ? "工具栏与设备设置统一采用 Inter 与 PingFang SC / Noto Sans SC，彻底杜绝网页宋体锯齿。"
                     : "All toolbars, reader drawers, and hardware dialogs stay crisp in Inter + PingFang SC / Noto Sans SC."}
@@ -1014,22 +1125,19 @@ export function EInkPrimitivesDemo({ locale = "zh" }: { locale?: InkLocale } = {
           </div>
         </section>
 
-        {/* SECTION 04: Zero-Shadow Controls & 1.5px Monochrome Iconography */}
+        {/* SECTION 04: Zero-Shadow Controls, Boundary States & 1.5px Monochrome Iconography */}
         <section>
           <div className="mb-5 flex items-center gap-2.5">
             <EInkBadge tone="ink">04</EInkBadge>
             <h2 className="text-base font-semibold tracking-[-0.01em] sm:text-lg">
-              {isZh ? "零阴影控件矩阵与 1.5px 碳黑图标" : "Zero-Shadow Controls & 1.5px Carbon Icons"}
+              {isZh ? "零阴影控件矩阵、边界态与 1.5px 碳黑图标" : "Zero-Shadow Controls, States & 1.5px Carbon Icons"}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-            <div
-              style={{ borderColor: "var(--ink-border)", backgroundColor: "var(--ink-page)" }}
-              className="min-w-0 space-y-4 border-[1.5px] p-5 md:col-span-6"
-            >
+            <div className="ink-frame min-w-0 space-y-4 p-5 md:col-span-6">
               <div className="ink-mono text-[11px] font-semibold uppercase text-[var(--ink-muted)]">
-                {isZh ? "单色反相按钮与硬件开关" : "MONOCHROME ACTIONS & SWITCHES"}
+                {isZh ? "单色反相按钮、加载态与硬件开关" : "MONOCHROME ACTIONS, LOADING & SWITCHES"}
               </div>
               <div className="flex flex-wrap gap-2">
                 <EInkButton variant="ink">
@@ -1040,14 +1148,30 @@ export function EInkPrimitivesDemo({ locale = "zh" }: { locale?: InkLocale } = {
                   <EInkIcon icon={Bookmark} size="xs" />
                   <span>{isZh ? "加入书签" : "Bookmark"}</span>
                 </EInkButton>
-                <EInkButton variant="subtle">
-                  <EInkIcon icon={PenTool} size="xs" />
-                  <span>{isZh ? "新建笔记" : "New Note"}</span>
+                <EInkButton variant="subtle" loading>
+                  <span>{isZh ? "全刷同步中..." : "Syncing..."}</span>
                 </EInkButton>
-                <EInkButton variant="ghost">
-                  <span>{isZh ? "查看目录" : "Contents"}</span>
+                <EInkButton variant="paper" disabled>
+                  <span>{isZh ? "离线禁用" : "Disabled"}</span>
                 </EInkButton>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <EInkLoader
+                  step={2}
+                  label={isZh ? "电泳微胶囊正在刷新 (GC16)" : "REFRESHING CAPSULES (GC16)"}
+                />
+              </div>
+
+              <EInkInput
+                label={isZh ? "单色表单校验态（零红框，虚线高对比警示）" : "MONOCHROME VALIDATION SPECIMEN"}
+                defaultValue="12"
+                error={
+                  isZh
+                    ? "解锁码长度不足 4 位，请输入完整数字 PIN。"
+                    : "Passcode requires at least 4 digits."
+                }
+              />
 
               <div
                 style={{ borderColor: "var(--ink-border-hair)" }}

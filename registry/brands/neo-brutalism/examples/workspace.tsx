@@ -37,8 +37,8 @@ interface SprintTask {
 const INITIAL_TASKS: SprintTask[] = [
   {
     id: "T-01",
-    titleZh: "修复移动端 390px 跑马灯防溢出",
-    titleEn: "Lock 390px marquee overflow clip",
+    titleZh: "上线创作者主页新品滚动横幅",
+    titleEn: "Ship storefront drop ticker banner",
     tagZh: "前端",
     tagEn: "UI",
     priority: "p0",
@@ -57,8 +57,8 @@ const INITIAL_TASKS: SprintTask[] = [
   },
   {
     id: "T-03",
-    titleZh: "绘制 6 枚 2.5px 粗墨印刷贴纸",
-    titleEn: "Draw 6 bold 2.5px zine stickers",
+    titleZh: "绘制 6 枚独立印刷志首发贴纸",
+    titleEn: "Illustrate 6 launch-edition zine stickers",
     tagZh: "设计",
     tagEn: "ART",
     priority: "p1",
@@ -97,8 +97,8 @@ const INITIAL_TASKS: SprintTask[] = [
   },
   {
     id: "T-07",
-    titleZh: "全站暗色漫画炭黑主题对比度自检",
-    titleEn: "Audit dark comic-charcoal contrast",
+    titleZh: "校验创作者结账页多币种汇率显示",
+    titleEn: "Verify multi-currency storefront checkout",
     tagZh: "QA",
     tagEn: "QA",
     priority: "p2",
@@ -243,7 +243,7 @@ export default function NeoBrutalismWorkspaceExample({
                 placeholder={isZh ? "搜索任务或标签…" : "Filter cards…"}
                 aria-label={isZh ? "搜索任务" : "Filter cards"}
                 style={{ backgroundColor: "var(--brt-bg)", color: "var(--brt-ink)" }}
-                className="brt-box-sm w-full rounded-[4px] py-1.5 pr-3 pl-9 text-xs font-bold focus:bg-[var(--brt-yellow)] focus:text-[#111111] focus:outline-none"
+                className="brt-box-sm w-full rounded-[4px] py-1.5 pr-3 pl-9 text-xs font-bold focus:bg-[var(--brt-yellow)] focus:text-[var(--brt-on-pop)] focus:outline-none"
               />
             </div>
 
@@ -281,7 +281,7 @@ export default function NeoBrutalismWorkspaceExample({
               placeholder={isZh ? "输入新发布任务…" : "Drop a new sprint task…"}
               aria-label={isZh ? "新任务标题" : "New task title"}
               style={{ backgroundColor: "var(--brt-bg)", color: "var(--brt-ink)" }}
-              className="brt-box-sm min-w-[150px] flex-1 rounded-[4px] px-3 py-1.5 text-xs font-bold focus:bg-[var(--brt-yellow)] focus:text-[#111111] focus:outline-none"
+              className="brt-box-sm min-w-[150px] flex-1 rounded-[4px] px-3 py-1.5 text-xs font-bold focus:bg-[var(--brt-yellow)] focus:text-[var(--brt-on-pop)] focus:outline-none"
             />
             <BrtButton
               size="sm"
@@ -317,7 +317,7 @@ export default function NeoBrutalismWorkspaceExample({
               >
                 {/* Column Header */}
                 <div
-                  style={{ backgroundColor: colHeaderBg, color: "#111111" }}
+                  style={{ backgroundColor: colHeaderBg, color: "var(--brt-on-pop)" }}
                   className="flex items-center justify-between border-b-[2.5px] border-[var(--brt-border-ink)] px-4 py-3"
                 >
                   <span
@@ -334,8 +334,13 @@ export default function NeoBrutalismWorkspaceExample({
                     {isZh ? col.zh : col.en}
                   </span>
                   <span
-                    style={{ fontFamily: "var(--brt-font-mono)" }}
-                    className="rounded-[3px] border-2 border-[#111111] bg-[#fffdf5] px-2 py-0.5 text-xs font-extrabold text-[#111111]"
+                    style={{
+                      fontFamily: "var(--brt-font-mono)",
+                      borderColor: "var(--brt-on-pop)",
+                      backgroundColor: "var(--brt-chip-paper)",
+                      color: "var(--brt-on-pop)",
+                    }}
+                    className="rounded-[3px] border-2 px-2 py-0.5 text-xs font-extrabold"
                   >
                     {colTasks.length}
                   </span>

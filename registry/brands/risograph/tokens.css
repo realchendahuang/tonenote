@@ -244,13 +244,27 @@
   animation: rso-ink-stamp var(--rso-dur-step) var(--rso-ease-step) both;
 }
 
+@keyframes rso-drum-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.rso-loading-bar {
+  animation: rso-drum-sweep 1100ms var(--rso-ease-feed) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rso-btn {
     transition-duration: 0.01ms !important;
   }
   .rso-feed-enter,
   .rso-jolt,
-  .rso-stamp-in {
+  .rso-stamp-in,
+  .rso-loading-bar {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

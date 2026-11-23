@@ -289,13 +289,13 @@ export default function ArtDecoContentExample({
           </div>
 
           {/* Interactive Table Pairing Dossier Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border border-[var(--dco-border)] bg-[var(--dco-emerald)] px-5 py-4 text-[#f4eedd]">
+          <div className="dco-emerald-panel flex flex-wrap items-center justify-between gap-4 border border-[var(--dco-on-emerald-gold)] px-5 py-4">
             <div className="min-w-0 space-y-1">
-              <div className="dco-meta flex items-center gap-1.5 text-[10px] text-[#e8c968]">
+              <div className="dco-meta flex items-center gap-1.5 text-[10px] text-[var(--dco-on-emerald-gold-ink)]">
                 <DcoIcon icon={Sparkles} size="xs" />
                 {isZh ? "已选席间品鉴组合" : "SELECTED TABLE PAIRING DOSSIER"}
               </div>
-              <div className="truncate text-xs text-[#cfc6b2]">
+              <div className="truncate text-xs text-[var(--dco-on-emerald-muted)]">
                 {selectedItems.length > 0
                   ? selectedItems.map((i) => i.name[locale]).join("  ◆  ")
                   : isZh
@@ -307,7 +307,7 @@ export default function ArtDecoContentExample({
             <div className="flex shrink-0 items-center gap-3">
               <span
                 style={{ fontFamily: "var(--dco-font-mono)" }}
-                className="text-lg font-semibold tabular-nums text-[#f3d98b]"
+                className="text-lg font-semibold tabular-nums text-[var(--dco-on-emerald-gold-hi)]"
               >
                 ${pairingTotal}
               </span>
