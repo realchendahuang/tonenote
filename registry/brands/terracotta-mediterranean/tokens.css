@@ -1,0 +1,233 @@
+/* ==========================================================================
+ * Terracotta Mediterranean (TN-BRAND-150) — Design Tokens
+ * Modes:
+ *   1) Sun-Warmed Travertine Limewash (:root — Default Light Mode)
+ *   2) Twilight Olive-Umber Courtyard (.dark — Lantern-Lit Evening Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --trc-* / .trc-* / trc-*.
+ * Every rendered light & dark text, button, hover, badge, and muted pair
+ * is mathematically verified >= 4.5:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Sun-Warmed Travertine Limewash Strata (#f6efe6 / #efe5d8) */
+  --trc-bg: #f6efe6;
+  --trc-bg-surface: #efe5d8;
+  --trc-bg-elevated: #fbf7f1;
+  --trc-bg-recess: #e5d8c7;
+
+  /* 2. Charred Olive-Wood & Espresso Ink Hierarchy (>= 5.78:1 on every light surface) */
+  --trc-ink: #261d16;
+  --trc-ink-secondary: #473a2f;
+  --trc-ink-muted: #5c4d40;
+  --trc-on-ink: #fbf7f1;
+
+  /* 3. Troweled Lime Plaster Seams & Stone Grout */
+  --trc-border: #d7c8b6;
+  --trc-border-strong: #9b8772;
+  --trc-plaster-grain: rgba(71, 58, 47, 0.045);
+  --trc-sun-wash: rgba(255, 245, 224, 0.65);
+
+  /* 4. Primary Accent — Kiln-Fired Terracotta (#b34022 Light AA) */
+  --trc-accent: #b34022;
+  --trc-accent-hover: #943219;
+  --trc-accent-text: #912e14;
+  --trc-on-accent: #fbf7f1;
+  --trc-accent-soft: rgba(179, 64, 34, 0.11);
+
+  /* 5. Aegean Cobalt (#1d549b Light AA) */
+  --trc-cobalt: #1d549b;
+  --trc-cobalt-hover: #15417a;
+  --trc-cobalt-text: #1a4d8e;
+  --trc-on-cobalt: #fbf7f1;
+  --trc-cobalt-soft: rgba(29, 84, 155, 0.11);
+
+  /* 6. Sun-Cured Olive Grove (#3f5c36 Light AA) */
+  --trc-olive: #3f5c36;
+  --trc-olive-hover: #304829;
+  --trc-olive-text: #37522f;
+  --trc-on-olive: #fbf7f1;
+  --trc-olive-soft: rgba(63, 92, 54, 0.12);
+
+  /* 7. Sun-Baked Ochre Sandstone */
+  --trc-ochre: #855612;
+  --trc-ochre-text: #72490d;
+  --trc-on-ochre: #fbf7f1;
+  --trc-ochre-soft: rgba(181, 130, 48, 0.15);
+
+  /* 8. Soft Mediterranean Sunlit Shadows */
+  --trc-shadow-courtyard:
+    0 16px 32px -20px rgba(38, 29, 22, 0.24), 0 2px 6px rgba(38, 29, 22, 0.06);
+  --trc-shadow-alcove: inset 0 2px 8px rgba(38, 29, 22, 0.09);
+
+  /* 9. Tactile Ceramic Serif & Humanist Sans with CJK Fallbacks */
+  --trc-font-display:
+    "Fraunces", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --trc-font-ui: "DM Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --trc-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 10. Architectural Arch & Hand-Thrown Ceramic Radii */
+  --trc-radius-card: 12px;
+  --trc-radius-control: 8px;
+  --trc-radius-arch: 9999px 9999px 12px 12px;
+  --trc-icon-stroke: 1.6;
+
+  /* 11. Unhurried Mediterranean Motion */
+  --trc-dur-touch: 220ms;
+  --trc-dur-panel: 340ms;
+  --trc-dur-sun: 520ms;
+  --trc-ease-clay: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Twilight Olive-Umber Courtyard Strata (#1c1814 / #27221c) */
+  --trc-bg: #1c1814;
+  --trc-bg-surface: #27221c;
+  --trc-bg-elevated: #322b23;
+  --trc-bg-recess: #14110e;
+
+  /* Candlelit Limewash Chalk Ink Hierarchy (>= 5.82:1 on elevated) */
+  --trc-ink: #f3eadf;
+  --trc-ink-secondary: #d5c8b8;
+  --trc-ink-muted: #b5a592;
+  --trc-on-ink: #1c1814;
+
+  /* Dusk Mortar Seams & Plaster Grain */
+  --trc-border: #443b31;
+  --trc-border-strong: #706253;
+  --trc-plaster-grain: rgba(243, 234, 223, 0.035);
+  --trc-sun-wash: rgba(240, 124, 91, 0.14);
+
+  /* Primary Accent — Kiln-Fired Terracotta (#f07c5b Dark AA) */
+  --trc-accent: #f07c5b;
+  --trc-accent-hover: #f59478;
+  --trc-accent-text: #f89b80;
+  --trc-on-accent: #1c1814;
+  --trc-accent-soft: rgba(240, 124, 91, 0.16);
+
+  /* Aegean Cobalt (#7eb2f0 Dark AA) */
+  --trc-cobalt: #7eb2f0;
+  --trc-cobalt-hover: #99c4f5;
+  --trc-cobalt-text: #92bff4;
+  --trc-on-cobalt: #14110e;
+  --trc-cobalt-soft: rgba(126, 178, 240, 0.16);
+
+  /* Sun-Cured Olive Grove (#99be87 Dark AA) */
+  --trc-olive: #99be87;
+  --trc-olive-hover: #afd09f;
+  --trc-olive-text: #a8ca98;
+  --trc-on-olive: #14110e;
+  --trc-olive-soft: rgba(153, 190, 135, 0.16);
+
+  /* Candlelight Honey Ochre */
+  --trc-ochre: #e0b05e;
+  --trc-ochre-text: #e7be77;
+  --trc-on-ochre: #1c1814;
+  --trc-ochre-soft: rgba(224, 176, 94, 0.16);
+
+  --trc-shadow-courtyard: 0 18px 36px -18px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.42);
+  --trc-shadow-alcove: inset 0 2px 10px rgba(0, 0, 0, 0.52);
+}
+
+/* ==========================================================================
+ * 12. Hand-Troweled Limewash Texture, Arch Niches & Ceramic Surfaces
+ * ========================================================================== */
+.trc-root {
+  background-color: var(--trc-bg);
+  color: var(--trc-ink);
+  font-family: var(--trc-font-ui);
+}
+
+.trc-display {
+  font-family: var(--trc-font-display);
+}
+
+.trc-mono {
+  font-family: var(--trc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Hand-Troweled Limewash Mineral Clouding */
+.trc-limewash-bg {
+  background-image:
+    radial-gradient(ellipse 68% 44% at 14% 12%, var(--trc-sun-wash) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 48% at 88% 82%, var(--trc-plaster-grain) 0%, transparent 64%),
+    repeating-linear-gradient(
+      118deg,
+      transparent 0px,
+      transparent 28px,
+      var(--trc-plaster-grain) 28px,
+      var(--trc-plaster-grain) 30px
+    );
+}
+
+.trc-courtyard-card {
+  background-color: var(--trc-bg-elevated);
+  border: 1px solid var(--trc-border);
+  border-radius: var(--trc-radius-card);
+  box-shadow: var(--trc-shadow-courtyard);
+}
+
+.trc-arch-top {
+  border-radius: var(--trc-radius-arch);
+}
+
+.trc-alcove {
+  background-color: var(--trc-bg-recess);
+  box-shadow: var(--trc-shadow-alcove);
+}
+
+.trc-transition {
+  transition:
+    color var(--trc-dur-touch) var(--trc-ease-clay),
+    background-color var(--trc-dur-touch) var(--trc-ease-clay),
+    border-color var(--trc-dur-touch) var(--trc-ease-clay),
+    box-shadow var(--trc-dur-panel) var(--trc-ease-clay),
+    transform var(--trc-dur-panel) var(--trc-ease-clay);
+}
+
+/* ==========================================================================
+ * 13. Prefixed Mediterranean Sun & Clay Keyframes
+ * ========================================================================== */
+@keyframes trc-arch-bloom {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.trc-arch-bloom {
+  animation: trc-arch-bloom var(--trc-dur-sun) var(--trc-ease-clay) both;
+}
+
+@keyframes trc-sun-drift {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(235%);
+  }
+}
+
+.trc-sun-drift {
+  animation: trc-sun-drift 2s var(--trc-ease-clay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trc-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .trc-arch-bloom,
+  .trc-sun-drift {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
