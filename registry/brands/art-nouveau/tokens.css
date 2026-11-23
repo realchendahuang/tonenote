@@ -1,0 +1,258 @@
+/* ==========================================================================
+ * Art Nouveau — Atelier Floréal (TN-BRAND-058) — Design Tokens
+ * Dual-Mode Belle Époque Lithograph & Botanical Conservatory System:
+ *   1) Warm Ivory Parchment (:root — Default Mode)
+ *   2) Deep Midnight Botanical (.dark)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --nvu-* / .nvu-* / nvu-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Warm Ivory Parchment Surfaces (Light Mode — Default) */
+  --nvu-bg: #f7f1e3;
+  --nvu-bg-surface: #ede3cc;
+  --nvu-bg-elevated: #fbf7ee;
+  --nvu-bg-recessed: #e3d5b7;
+
+  /* Sepia Iron-Gall Ink Hierarchy (>= 5.21:1 WCAG AA on all light surfaces) */
+  --nvu-ink: #231d16;
+  --nvu-ink-secondary: #473d31;
+  --nvu-ink-muted: #5f5243;
+
+  /* Botanical Filigree & Wrought-Iron Rules */
+  --nvu-rule: #cfbe9d;
+  --nvu-rule-strong: #9b855c;
+  --nvu-rule-faint: #e2d6bc;
+
+  /* Signature Botanical Mineral Pigments (AA >= 4.5:1 calibrated text & fills) */
+  --nvu-sage: #4a6b53;
+  --nvu-sage-fill: #4a6b53;
+  --nvu-sage-text: #2d4c36;
+  --nvu-on-sage: #fbf7ee;
+  --nvu-sage-soft: rgba(74, 107, 83, 0.12);
+
+  --nvu-ochre: #b88b32;
+  --nvu-ochre-fill: #b88b32;
+  --nvu-ochre-text: #704d0b;
+  --nvu-on-ochre: #1d1710;
+  --nvu-ochre-soft: rgba(184, 139, 50, 0.16);
+
+  --nvu-terracotta: #a64636;
+  --nvu-terracotta-fill: #a64636;
+  --nvu-terracotta-text: #8a2f21;
+  --nvu-on-terracotta: #fbf7ee;
+  --nvu-terracotta-soft: rgba(166, 70, 54, 0.12);
+
+  --nvu-peacock: #355d63;
+  --nvu-peacock-text: #224a50;
+  --nvu-peacock-soft: rgba(53, 93, 99, 0.12);
+
+  /* Parchment Atmosphere & Elevation */
+  --nvu-shadow-card: 0 12px 28px -16px rgba(35, 29, 22, 0.22), 0 2px 6px rgba(35, 29, 22, 0.06);
+  --nvu-vignette: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    transparent 56%,
+    rgba(130, 102, 54, 0.11) 100%
+  );
+  --nvu-paper-fiber: rgba(112, 86, 46, 0.06);
+
+  /* 2. Belle Époque Calligraphic Serif & Warm Editorial Sans */
+  --nvu-font-display: "Cormorant Garamond", "Cinzel", "PingFang SC", "Noto Sans SC", Georgia, serif;
+  --nvu-font-engraved: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --nvu-font-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --nvu-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Organic Whiplash Geometry & 1.45px Copperplate Icon Stroke */
+  --nvu-radius-arch: 999px 999px 14px 14px;
+  --nvu-radius-card: 16px;
+  --nvu-radius-control: 10px;
+  --nvu-radius-pill: 9999px;
+  --nvu-icon-stroke: 1.45;
+
+  /* 4. Unfurling Botanical Motion Tokens */
+  --nvu-dur-fast: 180ms;
+  --nvu-dur-base: 320ms;
+  --nvu-dur-bloom: 520ms;
+  --nvu-ease-whiplash: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Midnight Botanical Surfaces (Dark Mode) */
+  --nvu-bg: #161a17;
+  --nvu-bg-surface: #202721;
+  --nvu-bg-elevated: #283129;
+  --nvu-bg-recessed: #111512;
+
+  /* Candlelight Ivory Ink Hierarchy (>= 5.44:1 WCAG AA on all dark surfaces) */
+  --nvu-ink: #f3ecdc;
+  --nvu-ink-secondary: #d2c8b4;
+  --nvu-ink-muted: #aea48e;
+
+  /* Patina Ironwork & Bronze Rules */
+  --nvu-rule: #3a463c;
+  --nvu-rule-strong: #5c6a58;
+  --nvu-rule-faint: #2b342c;
+
+  /* Luminous Conservatory Pigments (AA >= 5.87:1 calibrated on dark elevated) */
+  --nvu-sage: #7aa887;
+  --nvu-sage-fill: #7aa887;
+  --nvu-sage-text: #94c4a0;
+  --nvu-on-sage: #131814;
+  --nvu-sage-soft: rgba(122, 168, 135, 0.16);
+
+  --nvu-ochre: #d4a94e;
+  --nvu-ochre-fill: #d4a94e;
+  --nvu-ochre-text: #e3bc68;
+  --nvu-on-ochre: #161a17;
+  --nvu-ochre-soft: rgba(212, 169, 78, 0.16);
+
+  --nvu-terracotta: #e07d6a;
+  --nvu-terracotta-fill: #e07d6a;
+  --nvu-terracotta-text: #ed9482;
+  --nvu-on-terracotta: #161a17;
+  --nvu-terracotta-soft: rgba(224, 125, 106, 0.18);
+
+  --nvu-peacock: #6ca8ae;
+  --nvu-peacock-text: #8bc6cc;
+  --nvu-peacock-soft: rgba(108, 168, 174, 0.16);
+
+  /* Midnight Conservatory Atmosphere */
+  --nvu-shadow-card: 0 16px 34px -18px rgba(0, 0, 0, 0.58), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --nvu-vignette: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    transparent 52%,
+    rgba(6, 9, 7, 0.48) 100%
+  );
+  --nvu-paper-fiber: rgba(243, 236, 220, 0.045);
+}
+
+/* ==========================================================================
+ * 5. Pure-CSS Parchment Texture, Vignette & Botanical Border Utilities
+ * ========================================================================== */
+.nvu-root {
+  background-color: var(--nvu-bg);
+  background-image:
+    var(--nvu-vignette), radial-gradient(var(--nvu-paper-fiber) 1px, transparent 0),
+    radial-gradient(var(--nvu-paper-fiber) 1px, transparent 0);
+  background-size:
+    100% 100%,
+    14px 14px,
+    22px 22px;
+  background-position:
+    0 0,
+    0 0,
+    7px 11px;
+  color: var(--nvu-ink);
+  font-family: var(--nvu-font-ui);
+  transition:
+    background-color var(--nvu-dur-base) var(--nvu-ease-whiplash),
+    color var(--nvu-dur-base) var(--nvu-ease-whiplash);
+}
+
+.nvu-parchment {
+  background-color: var(--nvu-bg-elevated);
+  background-image:
+    linear-gradient(145deg, transparent 0%, var(--nvu-ochre-soft) 52%, transparent 100%),
+    radial-gradient(var(--nvu-paper-fiber) 1px, transparent 0);
+  background-size:
+    100% 100%,
+    12px 12px;
+}
+
+.nvu-display {
+  font-family: var(--nvu-font-display);
+  letter-spacing: -0.01em;
+}
+
+.nvu-engraved {
+  font-family: var(--nvu-font-engraved);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.nvu-mono {
+  font-family: var(--nvu-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Double-line Belle Époque botanical lithograph mat border */
+.nvu-botanical-border {
+  border: 1.5px solid var(--nvu-rule-strong);
+  box-shadow:
+    inset 0 0 0 3px var(--nvu-bg-elevated),
+    inset 0 0 0 4px var(--nvu-rule),
+    var(--nvu-shadow-card);
+}
+
+.nvu-arch-top {
+  border-radius: var(--nvu-radius-arch);
+}
+
+.nvu-transition {
+  transition:
+    color var(--nvu-dur-fast) var(--nvu-ease-whiplash),
+    background-color var(--nvu-dur-fast) var(--nvu-ease-whiplash),
+    border-color var(--nvu-dur-fast) var(--nvu-ease-whiplash),
+    box-shadow var(--nvu-dur-base) var(--nvu-ease-whiplash),
+    transform var(--nvu-dur-base) var(--nvu-ease-whiplash),
+    opacity var(--nvu-dur-base) var(--nvu-ease-whiplash);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Organic Botanical Keyframes
+ * ========================================================================== */
+@keyframes nvu-vine-unfurl {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nvu-vine-unfurl {
+  animation: nvu-vine-unfurl var(--nvu-dur-bloom) var(--nvu-ease-whiplash) both;
+}
+
+@keyframes nvu-gild-shimmer {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.nvu-gild-shimmer {
+  animation: nvu-gild-shimmer 2.8s ease-in-out infinite;
+}
+
+@keyframes nvu-petal-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nvu-petal-orbit {
+  animation: nvu-petal-orbit 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvu-root,
+  .nvu-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .nvu-vine-unfurl,
+  .nvu-gild-shimmer,
+  .nvu-petal-orbit {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
