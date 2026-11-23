@@ -4,7 +4,7 @@ import {
   resolveLocaleFromLocation,
   stripLocalePrefix,
 } from "../src/lib/locale-url.ts";
-import app from "./index.ts";
+import app, { resolvePageMeta } from "./index.ts";
 
 describe("ToneNote V3 Hono Edge Worker", () => {
   it("serves progressive SKILL.md, DESIGN.md, tokens.css (auto-injected fonts), brand.json, DTCG & Figma JSON", async () => {
@@ -494,12 +494,15 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(sitemapText).toContain('hreflang="x-default"');
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/compare</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/compare</loc>");
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/playground</loc>");
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/playground</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/brands/notion</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/brands/apple</loc>");
     // Non-canonical bare URLs must NOT be duplicated in sitemap
     expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/brands/claude</loc>");
+    expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/playground</loc>");
     expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/llms.txt</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/llms-full.txt</loc>");
@@ -508,6 +511,26 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(workersDevSitemap.status).toBe(200);
     const workersDevText = await workersDevSitemap.text();
     expect(workersDevText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
+
+    // Edge SEO metadata for /playground & /$lang/playground
+    const pgZhMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/zh/playground"));
+    expect(pgZhMeta.htmlLang).toBe("zh-CN");
+    expect(pgZhMeta.title).toContain("交互式 Token 实验室");
+    expect(pgZhMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/zh/playground");
+    expect(pgZhMeta.enAlternateUrl).toBe("https://tonenote.cherrybook.cc/en/playground");
+
+    const pgEnMeta = resolvePageMeta(
+      new URL("https://tonenote.cherrybook.cc/en/playground?base=claude&mode=dark")
+    );
+    expect(pgEnMeta.htmlLang).toBe("en");
+    expect(pgEnMeta.title).toContain("Interactive Token Playground");
+    expect(pgEnMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/en/playground");
+    expect(pgEnMeta.zhAlternateUrl).toBe("https://tonenote.cherrybook.cc/zh/playground");
+
+    const pgBareEnQueryMeta = resolvePageMeta(
+      new URL("https://tonenote.cherrybook.cc/playground?lang=en")
+    );
+    expect(pgBareEnQueryMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/en/playground");
   });
 
   it("resolves and rewrites URL locales cleanly across path prefixes and ?lang= fallback", () => {

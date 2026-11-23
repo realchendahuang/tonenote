@@ -1,9 +1,31 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import type { BrandSceneId, ColorMode } from "@tonenote/core";
+import {
+  buildDualThemeComparisonCss,
+  computeWcagContrast,
+  extractBrandTokens,
+  normalizeHexOrNull,
+  type BrandManifest,
+  type BrandSceneId,
+  type ColorMode,
+  type ExtractedBrandTokens,
+} from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
-import { ArrowLeftRight, Moon, Shuffle, Sparkles, Sun } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Download,
+  Moon,
+  Shuffle,
+  Sliders,
+  Sparkles,
+  Sun,
+} from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
+import { fetchBrandManifest, fetchPackText } from "@/lib/pack-client";
 import { CURATED_COMPARE_PAIRS } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
@@ -44,6 +66,30 @@ function resolveTone(candidate: string | undefined): CompareTone {
     return candidate;
   }
   return "auto";
+}
+
+function primaryFontFamily(stack: string): string {
+  const first = stack.split(",")[0]?.trim() ?? stack;
+  return first.replace(/^["']|["']$/g, "");
+}
+
+function downloadCssFile(filename: string, content: string) {
+  if (typeof window === "undefined" || !content) return;
+  const blob = new Blob([content], { type: "text/css;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+interface LoadedComparePack {
+  slug: string;
+  manifest: BrandManifest;
+  tokensCss: string;
 }
 
 export function ComparePage({
@@ -165,6 +211,69 @@ export function ComparePage({
 
   const modeA: ColorMode = tone === "auto" ? brandA.defaultMode : tone;
   const modeB: ColorMode = tone === "auto" ? brandB.defaultMode : tone;
+
+  const [packPair, setPackPair] = React.useState<{
+    left: LoadedComparePack;
+    right: LoadedComparePack;
+  } | null>(null);
+  const [diffLoading, setDiffLoading] = React.useState(false);
+  const [dualCopied, setDualCopied] = React.useState(false);
+  const [showDualCss, setShowDualCss] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+    setDiffLoading(true);
+    Promise.all([
+      fetchBrandManifest(slugA),
+      fetchPackText(`/packs/${slugA}/tokens.css`),
+      fetchBrandManifest(slugB),
+      fetchPackText(`/packs/${slugB}/tokens.css`),
+    ])
+      .then(([manifestA, tokensCssA, manifestB, tokensCssB]) => {
+        if (!active) return;
+        setPackPair({
+          left: { slug: slugA, manifest: manifestA, tokensCss: tokensCssA },
+          right: { slug: slugB, manifest: manifestB, tokensCss: tokensCssB },
+        });
+        setDiffLoading(false);
+      })
+      .catch(() => {
+        if (active) setDiffLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slugA, slugB]);
+
+  const tokenDiffData = React.useMemo<{
+    left: ExtractedBrandTokens;
+    right: ExtractedBrandTokens;
+    dualCss: string;
+  } | null>(() => {
+    if (!packPair || packPair.left.slug !== slugA || packPair.right.slug !== slugB) {
+      return null;
+    }
+    const leftPack = { manifest: packPair.left.manifest, tokensCss: packPair.left.tokensCss };
+    const rightPack = { manifest: packPair.right.manifest, tokensCss: packPair.right.tokensCss };
+    return {
+      left: extractBrandTokens(leftPack, { includeCjk: cjkEnabled }),
+      right: extractBrandTokens(rightPack, { includeCjk: cjkEnabled }),
+      dualCss: buildDualThemeComparisonCss(leftPack, rightPack, { includeCjk: cjkEnabled }),
+    };
+  }, [cjkEnabled, packPair, slugA, slugB]);
+
+  const rightThemeAttr = brandB.slug === brandA.slug ? `${brandB.slug}-alt` : brandB.slug;
+
+  const handleCopyDualCss = async () => {
+    if (!tokenDiffData) return;
+    try {
+      await navigator.clipboard.writeText(tokenDiffData.dualCss);
+      setDualCopied(true);
+      window.setTimeout(() => setDualCopied(false), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   const panels = [
     { key: "left", brand: brandA, mode: modeA },
@@ -435,6 +544,221 @@ export function ComparePage({
             </div>
           );
         })}
+      </section>
+
+      {/* Token Diff & Dual-Theme Comparison Export */}
+      <section className="min-w-0 space-y-4 overflow-hidden rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-base font-medium tracking-[-0.01em] text-[var(--gallery-ink)]">
+              {copy.compare.tokenDiffTitle}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--gallery-muted)]">
+              {copy.compare.tokenDiffSubtitle(brandA.slug, rightThemeAttr)}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!tokenDiffData}
+              onClick={handleCopyDualCss}
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-3.5 text-xs font-medium text-[var(--gallery-surface)] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {dualCopied ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{dualCopied ? copy.actions.copied : copy.compare.copyDualCss}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!tokenDiffData}
+              onClick={() =>
+                tokenDiffData &&
+                downloadCssFile(
+                  `tonenote-${brandA.slug}-vs-${rightThemeAttr}.css`,
+                  tokenDiffData.dualCss
+                )
+              }
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-3 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{copy.compare.downloadDualCss}</span>
+            </button>
+          </div>
+        </div>
+
+        {diffLoading && !tokenDiffData ? (
+          <p className="py-4 font-mono text-xs text-[var(--gallery-muted)]">
+            {copy.compare.loadingDiff}
+          </p>
+        ) : tokenDiffData ? (
+          <>
+            <div className="grid gap-4 md:grid-cols-2">
+              {(
+                [
+                  {
+                    side: "left",
+                    brand: brandA,
+                    mode: modeA,
+                    themeAttr: brandA.slug,
+                    tokens: tokenDiffData.left,
+                  },
+                  {
+                    side: "right",
+                    brand: brandB,
+                    mode: modeB,
+                    themeAttr: rightThemeAttr,
+                    tokens: tokenDiffData.right,
+                  },
+                ] as const
+              ).map(({ side, brand, mode, themeAttr, tokens }) => {
+                const pal = tokens[mode];
+                const contrast = computeWcagContrast(pal.foreground, pal.background);
+                const swatchItems = [
+                  { label: "Canvas", value: pal.background },
+                  { label: "Surface", value: pal.card },
+                  { label: "Ink", value: pal.foreground },
+                  { label: "Primary", value: pal.primary },
+                  { label: "Muted", value: pal.mutedForeground },
+                  { label: "Border", value: pal.border },
+                ];
+
+                return (
+                  <div
+                    key={`${side}-${brand.slug}`}
+                    className="min-w-0 space-y-3 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)]/70 p-3.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-xs font-medium text-[var(--gallery-ink)]">
+                          {brand.name[locale]}
+                        </span>
+                        <code className="shrink-0 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--gallery-muted)]">
+                          data-theme=&quot;{themeAttr}&quot;
+                        </code>
+                      </div>
+
+                      <Link
+                        to="/$lang/playground"
+                        params={{ lang: locale }}
+                        search={{ base: brand.slug, mode }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+                      >
+                        <Sliders className="h-3 w-3" aria-hidden="true" />
+                        <span>{copy.compare.openPlayground}</span>
+                      </Link>
+                    </div>
+
+                    {/* Semantic Swatches */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--gallery-muted)]">
+                        <span className="tracking-[0.08em] uppercase">
+                          {copy.compare.swatchesLabel} ({mode})
+                        </span>
+                        <span>
+                          {copy.compare.contrastLabel}: {contrast.formatted} ({contrast.grade})
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                        {swatchItems.map((sw) => (
+                          <div
+                            key={sw.label}
+                            className="flex min-w-0 items-center gap-2 rounded-[9px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 py-1.5"
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{ backgroundColor: sw.value }}
+                              className="h-4 w-4 shrink-0 rounded-[4px] border border-black/15"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-[10px] text-[var(--gallery-muted)]">
+                                {sw.label}
+                              </p>
+                              <p className="truncate font-mono text-[10px] font-medium text-[var(--gallery-ink)]">
+                                {normalizeHexOrNull(sw.value) ?? sw.value}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Radii & Typography */}
+                    <div className="grid gap-2 border-t border-[var(--gallery-border)] pt-2.5 sm:grid-cols-2">
+                      <div className="min-w-0 space-y-1">
+                        <span className="block font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-muted)] uppercase">
+                          {copy.compare.radiiLabel}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--gallery-ink)]">
+                          <span className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 py-0.5">
+                            <span
+                              aria-hidden="true"
+                              className="h-2.5 w-2.5 border border-current"
+                              style={{ borderRadius: tokens.radii.control }}
+                            />
+                            ctrl {tokens.radii.control}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 py-0.5">
+                            <span
+                              aria-hidden="true"
+                              className="h-2.5 w-2.5 border border-current"
+                              style={{ borderRadius: tokens.radii.card }}
+                            />
+                            card {tokens.radii.card}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0 space-y-1">
+                        <span className="block font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-muted)] uppercase">
+                          {copy.compare.fontsLabel}
+                        </span>
+                        <p className="truncate font-mono text-[11px] text-[var(--gallery-ink)]">
+                          {primaryFontFamily(tokens.typography.display)} ·{" "}
+                          {primaryFontFamily(tokens.typography.sans)} ·{" "}
+                          {primaryFontFamily(tokens.typography.mono)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Expandable Dual-Theme CSS Preview */}
+            <div className="border-t border-[var(--gallery-border)] pt-3">
+              <button
+                type="button"
+                aria-expanded={showDualCss}
+                onClick={() => setShowDualCss((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--gallery-secondary)] transition-colors hover:text-[var(--gallery-ink)]"
+              >
+                {showDualCss ? (
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>
+                  {showDualCss ? copy.compare.previewCssHide : copy.compare.previewCssShow}
+                </span>
+                <span className="text-[11px] text-[var(--gallery-faint)]">
+                  ({tokenDiffData.dualCss.split("\n").length} lines ·{" "}
+                  {(tokenDiffData.dualCss.length / 1024).toFixed(1)} KB)
+                </span>
+              </button>
+
+              {showDualCss ? (
+                <pre className="mt-2.5 max-h-72 overflow-x-auto overflow-y-auto rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-3.5 font-mono text-[11px] leading-relaxed text-[var(--gallery-ink)]">
+                  <code>{tokenDiffData.dualCss}</code>
+                </pre>
+              ) : null}
+            </div>
+          </>
+        ) : null}
       </section>
     </div>
   );

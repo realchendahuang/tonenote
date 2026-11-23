@@ -949,6 +949,7 @@ app.get("/sitemap.xml", (c) => {
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
     { path: "/compare", priority: "0.88" },
+    { path: "/playground", priority: "0.88" },
     { path: "/about", priority: "0.85" },
     ...tonenoteManifestIndex.brands.map((b) => ({
       path: `/brands/${b.slug}`,
@@ -999,7 +1000,7 @@ ${[...localizedEntries, ...staticEntries].join("\n")}
   return c.text(xml, 200, baseHeaders("application/xml; charset=utf-8", etag, META_CACHE_CONTROL));
 });
 
-function resolvePageMeta(url: URL): {
+export function resolvePageMeta(url: URL): {
   htmlLang: string;
   ogLocale: string;
   title: string;
@@ -1059,6 +1060,26 @@ function resolvePageMeta(url: URL): {
         locale === "en"
           ? `Compare any two of ToneNote's ${tonenoteManifestIndex.brands.length} open-source design systems and visual aesthetic movements side by side in live interactive scenes.`
           : `在 ToneNote 的 ${tonenoteManifestIndex.brands.length} 套开源品牌设计与美学流派中任选两套，同屏实时交互对比布局、排版与材质。`,
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl,
+    };
+  }
+  if (normalizedSection === "/playground") {
+    const zhAlternateUrl = `${seoOrigin}/zh/playground`;
+    const enAlternateUrl = `${seoOrigin}/en/playground`;
+    return {
+      htmlLang,
+      ogLocale,
+      title:
+        locale === "en"
+          ? "Interactive Token Playground — ToneNote"
+          : "交互式 Token 实验室 ｜ ToneNote · 氛围手册",
+      description:
+        locale === "en"
+          ? `Customize any of ToneNote's ${tonenoteManifestIndex.brands.length} curated design systems live — tune colors, polarity, radii, typography, inspect WCAG 2.1 AA contrast, and export Tailwind v4, shadcn/ui, or W3C DTCG tokens.`
+          : `基于 ToneNote 的 ${tonenoteManifestIndex.brands.length} 套设计系统在线实时调优明暗、色板、圆角与字型，实时验算 WCAG 2.1 AA 对比度并导出 Tailwind v4、shadcn/ui 与 W3C DTCG Token。`,
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,

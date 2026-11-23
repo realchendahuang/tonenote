@@ -27,7 +27,7 @@ interface ResolvedTokenEntry {
   value: string;
 }
 
-interface ModePalette {
+export interface ModePalette {
   background: string;
   foreground: string;
   card: string;
@@ -63,14 +63,14 @@ interface ModePalette {
   shadowElevated?: string;
 }
 
-interface TypographyTokens {
+export interface TypographyTokens {
   display: string;
   sans: string;
   serif?: string;
   mono: string;
 }
 
-interface RadiusTokens {
+export interface RadiusTokens {
   base: string;
   sm: string;
   md: string;
@@ -81,12 +81,12 @@ interface RadiusTokens {
   pill: string;
 }
 
-interface MotionTokens {
+export interface MotionTokens {
   easeBrand?: string;
   durationBase?: string;
 }
 
-interface ExtractedBrandTokens {
+export interface ExtractedBrandTokens {
   light: ModePalette;
   dark: ModePalette;
   typography: TypographyTokens;
@@ -94,6 +94,22 @@ interface ExtractedBrandTokens {
   motion: MotionTokens;
   swatches: Array<{ key: string; hex: string }>;
 }
+
+export type WcagContrastGrade = "AAA" | "AA" | "FAIL";
+
+export interface WcagContrastAudit {
+  ratio: number;
+  formatted: string;
+  grade: WcagContrastGrade;
+  passesAA: boolean;
+  passesAAA: boolean;
+  passesAALarge: boolean;
+}
+
+export type ThemeExportMeta = Pick<
+  BrandPack["manifest"],
+  "name" | "slug" | "defaultMode" | "supportsModes" | "fontImportUrls"
+>;
 
 const DEFAULT_SANS_STACK =
   'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -1310,7 +1326,88 @@ function extractSwatches(manifest: BrandPack["manifest"]): Array<{ key: string; 
   return out;
 }
 
-function extractBrandTokens(
+/**
+ * Parses any CSS hex/rgb/hsl color string and returns a normalized 6-digit `#rrggbb`
+ * hex string (or `null` if unparseable). Useful for HTML color inputs and DTCG math.
+ */
+export function normalizeHexOrNull(raw: string): string | null {
+  const parsed = parseColor(raw);
+  return parsed ? rgbaToHex(parsed) : null;
+}
+
+/**
+ * Linearly mixes two CSS colors (`weightB` in 0..1) and returns a `#rrggbb` hex string.
+ */
+export function blendHexColors(colorA: string, colorB: string, weightB: number): string {
+  const parsedA = parseColor(colorA);
+  const parsedB = parseColor(colorB);
+  if (!parsedA || !parsedB) return colorA;
+  return mixColors(parsedA, parsedB, weightB);
+}
+
+/**
+ * Computes WCAG 2.1 contrast ratio and compliance grade (`AAA`, `AA`, `FAIL`)
+ * between foreground and background CSS colors (alpha-compositing over backdrop).
+ */
+export function computeWcagContrast(
+  foreground: string,
+  background: string,
+  backdrop = "#ffffff"
+): WcagContrastAudit {
+  const fgParsed = parseColor(foreground);
+  const bgParsed = parseColor(background);
+  if (!fgParsed || !bgParsed) {
+    return {
+      ratio: 1,
+      formatted: "1.00:1",
+      grade: "FAIL",
+      passesAA: false,
+      passesAAA: false,
+      passesAALarge: false,
+    };
+  }
+  const backdropParsed = parseColor(backdrop) ?? { r: 255, g: 255, b: 255, a: 1 };
+  const effectiveBg = bgParsed.a < 0.999 ? compositeOver(bgParsed, backdropParsed) : bgParsed;
+  const effectiveFg = fgParsed.a < 0.999 ? compositeOver(fgParsed, effectiveBg) : fgParsed;
+  const raw = contrastRatio(effectiveFg, effectiveBg);
+  const ratio = Math.round(raw * 100) / 100;
+  const passesAAA = raw >= 7.0;
+  const passesAA = raw >= 4.5;
+  const passesAALarge = raw >= 3.0;
+  const grade: WcagContrastGrade = passesAAA ? "AAA" : passesAA ? "AA" : "FAIL";
+  return {
+    ratio,
+    formatted: `${ratio.toFixed(2)}:1`,
+    grade,
+    passesAA,
+    passesAAA,
+    passesAALarge,
+  };
+}
+
+/**
+ * Selects the higher-contrast readable foreground (`lightInk` vs `darkInk`)
+ * against a given background CSS color.
+ */
+export function pickReadableForeground(
+  background: string,
+  lightInk = "#ffffff",
+  darkInk = "#0a0a0a"
+): string {
+  const bgParsed = parseColor(background);
+  if (!bgParsed) return lightInk;
+  const lightParsed = parseColor(lightInk) ?? { r: 255, g: 255, b: 255, a: 1 };
+  const darkParsed = parseColor(darkInk) ?? { r: 10, g: 10, b: 10, a: 1 };
+  const lightRatio = contrastRatio(lightParsed, bgParsed);
+  const darkRatio = contrastRatio(darkParsed, bgParsed);
+  return lightRatio >= darkRatio ? normalizeColorOutput(lightInk) : normalizeColorOutput(darkInk);
+}
+
+/**
+ * Extracts normalized light/dark palettes, typography stacks, radii, motion, and swatches
+ * from any ToneNote `BrandPack`.
+ */
+export function extractBrandTokens(
   pack: Pick<BrandPack, "manifest" | "tokensCss">,
   options: CssExportOptions = {}
 ): ExtractedBrandTokens {
@@ -1355,16 +1452,15 @@ function formatFontImports(fontImportUrls: readonly string[], includeFontImports
 }
 
 /**
- * Generates a deterministic, zero-dependency Tailwind CSS v4 `@theme` stylesheet
- * with `.dark` overrides from any ToneNote `BrandPack`.
+ * Formats a Tailwind CSS v4 `@theme` stylesheet with `.dark` overrides from
+ * already-extracted or customized `ExtractedBrandTokens`.
  */
-export function buildTailwindV4ThemeCss(
-  pack: Pick<BrandPack, "manifest" | "tokensCss">,
+export function formatTailwindV4ThemeCss(
+  manifest: ThemeExportMeta,
+  tokens: ExtractedBrandTokens,
   options: CssExportOptions = {}
 ): string {
-  const { manifest } = pack;
   const includeFontImports = options.includeFontImports ?? true;
-  const tokens = extractBrandTokens(pack, options);
   const { light, dark, typography, radii, motion, swatches } = tokens;
 
   const polarityTip =
@@ -1512,16 +1608,27 @@ export function buildTailwindV4ThemeCss(
 }
 
 /**
- * Generates a deterministic, zero-dependency shadcn/ui CSS variables preset
- * (`:root`, `.dark`, and Tailwind v4 `@theme inline` bridge) from any ToneNote `BrandPack`.
+ * Generates a deterministic, zero-dependency Tailwind CSS v4 `@theme` stylesheet
+ * with `.dark` overrides from any ToneNote `BrandPack`.
  */
-export function buildShadcnCssVariables(
+export function buildTailwindV4ThemeCss(
   pack: Pick<BrandPack, "manifest" | "tokensCss">,
   options: CssExportOptions = {}
 ): string {
-  const { manifest } = pack;
-  const includeFontImports = options.includeFontImports ?? true;
   const tokens = extractBrandTokens(pack, options);
+  return formatTailwindV4ThemeCss(pack.manifest, tokens, options);
+}
+
+/**
+ * Formats a shadcn/ui CSS variables preset (`:root`, `.dark`, and Tailwind v4 `@theme inline`)
+ * from already-extracted or customized `ExtractedBrandTokens`.
+ */
+export function formatShadcnCssVariables(
+  manifest: ThemeExportMeta,
+  tokens: ExtractedBrandTokens,
+  options: CssExportOptions = {}
+): string {
+  const includeFontImports = options.includeFontImports ?? true;
   const { light, dark, typography, radii } = tokens;
 
   const polarityTip =
@@ -1676,6 +1783,277 @@ export function buildShadcnCssVariables(
     "  --radius-md: max(0px, calc(var(--radius) - 2px));",
     "  --radius-lg: var(--radius);",
     "  --radius-xl: calc(var(--radius) + 4px);",
+    "}",
+    ""
+  );
+
+  return lines.join("\n");
+}
+
+/**
+ * Generates a deterministic, zero-dependency shadcn/ui CSS variables preset
+ * (`:root`, `.dark`, and Tailwind v4 `@theme inline` bridge) from any ToneNote `BrandPack`.
+ */
+export function buildShadcnCssVariables(
+  pack: Pick<BrandPack, "manifest" | "tokensCss">,
+  options: CssExportOptions = {}
+): string {
+  const tokens = extractBrandTokens(pack, options);
+  return formatShadcnCssVariables(pack.manifest, tokens, options);
+}
+
+function appendDualThemeLightBlock(
+  lines: string[],
+  selectorHeader: string,
+  tokens: ExtractedBrandTokens,
+  includeCjk: boolean
+): void {
+  const { light, typography, radii } = tokens;
+  const fallbackSerif = includeCjk
+    ? appendCjkFallback('Georgia, "Times New Roman", serif', true)
+    : 'Georgia, "Times New Roman", serif';
+  const serifStack = typography.serif ?? fallbackSerif;
+
+  lines.push(
+    `${selectorHeader} {`,
+    "  color-scheme: light;",
+    `  --background: ${light.background};`,
+    `  --foreground: ${light.foreground};`,
+    `  --card: ${light.card};`,
+    `  --card-foreground: ${light.cardForeground};`,
+    `  --popover: ${light.popover};`,
+    `  --popover-foreground: ${light.popoverForeground};`,
+    `  --primary: ${light.primary};`,
+    `  --primary-foreground: ${light.primaryForeground};`,
+    `  --secondary: ${light.secondary};`,
+    `  --secondary-foreground: ${light.secondaryForeground};`,
+    `  --muted: ${light.muted};`,
+    `  --muted-foreground: ${light.mutedForeground};`,
+    `  --accent: ${light.accent};`,
+    `  --accent-foreground: ${light.accentForeground};`,
+    `  --destructive: ${light.destructive};`,
+    `  --destructive-foreground: ${light.destructiveForeground};`,
+    `  --border: ${light.border};`,
+    `  --border-strong: ${light.borderStrong};`,
+    `  --input: ${light.input};`,
+    `  --ring: ${light.ring};`,
+    `  --radius: ${radii.base};`,
+    `  --radius-sm: ${radii.sm};`,
+    `  --radius-md: ${radii.md};`,
+    `  --radius-lg: ${radii.lg};`,
+    `  --radius-xl: ${radii.xl};`,
+    `  --radius-card: ${radii.card};`,
+    `  --radius-control: ${radii.control};`,
+    `  --radius-pill: ${radii.pill};`,
+    `  --chart-1: ${light.charts[0]};`,
+    `  --chart-2: ${light.charts[1]};`,
+    `  --chart-3: ${light.charts[2]};`,
+    `  --chart-4: ${light.charts[3]};`,
+    `  --chart-5: ${light.charts[4]};`,
+    `  --sidebar: ${light.sidebar};`,
+    `  --sidebar-foreground: ${light.sidebarForeground};`,
+    `  --sidebar-primary: ${light.sidebarPrimary};`,
+    `  --sidebar-primary-foreground: ${light.sidebarPrimaryForeground};`,
+    `  --sidebar-accent: ${light.sidebarAccent};`,
+    `  --sidebar-accent-foreground: ${light.sidebarAccentForeground};`,
+    `  --sidebar-border: ${light.sidebarBorder};`,
+    `  --sidebar-ring: ${light.sidebarRing};`,
+    `  --font-sans: ${typography.sans};`,
+    `  --font-display: ${typography.display};`,
+    `  --font-serif: ${serifStack};`,
+    `  --font-mono: ${typography.mono};`,
+    `  --shadow-card: ${light.shadowCard ?? "none"};`,
+    `  --shadow-elevated: ${light.shadowElevated ?? "none"};`,
+    "}",
+    ""
+  );
+}
+
+function appendDualThemeDarkBlock(
+  lines: string[],
+  selectorHeader: string,
+  tokens: ExtractedBrandTokens
+): void {
+  const { dark } = tokens;
+  lines.push(
+    `${selectorHeader} {`,
+    "  color-scheme: dark;",
+    `  --background: ${dark.background};`,
+    `  --foreground: ${dark.foreground};`,
+    `  --card: ${dark.card};`,
+    `  --card-foreground: ${dark.cardForeground};`,
+    `  --popover: ${dark.popover};`,
+    `  --popover-foreground: ${dark.popoverForeground};`,
+    `  --primary: ${dark.primary};`,
+    `  --primary-foreground: ${dark.primaryForeground};`,
+    `  --secondary: ${dark.secondary};`,
+    `  --secondary-foreground: ${dark.secondaryForeground};`,
+    `  --muted: ${dark.muted};`,
+    `  --muted-foreground: ${dark.mutedForeground};`,
+    `  --accent: ${dark.accent};`,
+    `  --accent-foreground: ${dark.accentForeground};`,
+    `  --destructive: ${dark.destructive};`,
+    `  --destructive-foreground: ${dark.destructiveForeground};`,
+    `  --border: ${dark.border};`,
+    `  --border-strong: ${dark.borderStrong};`,
+    `  --input: ${dark.input};`,
+    `  --ring: ${dark.ring};`,
+    `  --chart-1: ${dark.charts[0]};`,
+    `  --chart-2: ${dark.charts[1]};`,
+    `  --chart-3: ${dark.charts[2]};`,
+    `  --chart-4: ${dark.charts[3]};`,
+    `  --chart-5: ${dark.charts[4]};`,
+    `  --sidebar: ${dark.sidebar};`,
+    `  --sidebar-foreground: ${dark.sidebarForeground};`,
+    `  --sidebar-primary: ${dark.sidebarPrimary};`,
+    `  --sidebar-primary-foreground: ${dark.sidebarPrimaryForeground};`,
+    `  --sidebar-accent: ${dark.sidebarAccent};`,
+    `  --sidebar-accent-foreground: ${dark.sidebarAccentForeground};`,
+    `  --sidebar-border: ${dark.sidebarBorder};`,
+    `  --sidebar-ring: ${dark.sidebarRing};`,
+    `  --shadow-card: ${dark.shadowCard ?? "none"};`,
+    `  --shadow-elevated: ${dark.shadowElevated ?? "none"};`,
+    "}",
+    ""
+  );
+}
+
+/**
+ * Generates a deterministic, switchable dual-theme CSS bundle exposing
+ * `[data-theme="<left>"]` and `[data-theme="<right>"]` (both Light + Dark polarities)
+ * plus a shared Tailwind CSS v4 / shadcn/ui `@theme inline` bridge for multi-brand apps.
+ */
+export function buildDualThemeComparisonCss(
+  leftPack: Pick<BrandPack, "manifest" | "tokensCss">,
+  rightPack: Pick<BrandPack, "manifest" | "tokensCss">,
+  options: CssExportOptions = {}
+): string {
+  const includeFontImports = options.includeFontImports ?? true;
+  const includeCjk = Boolean(options.includeCjk);
+
+  const leftTokens = extractBrandTokens(leftPack, options);
+  const rightTokens = extractBrandTokens(rightPack, options);
+
+  const leftSlug = leftPack.manifest.slug;
+  const rightSlug =
+    rightPack.manifest.slug === leftSlug
+      ? `${rightPack.manifest.slug}-alt`
+      : rightPack.manifest.slug;
+
+  const combinedFonts = Array.from(
+    new Set([
+      ...(leftPack.manifest.fontImportUrls ?? []),
+      ...(rightPack.manifest.fontImportUrls ?? []),
+    ])
+  );
+
+  const lines: string[] = [];
+  lines.push(
+    `/* ==========================================================================`,
+    ` * ToneNote Multi-Theme Comparison Bundle`,
+    ` * Theme A: ${leftPack.manifest.name.en} ([data-theme="${leftSlug}"], ${leftPack.manifest.defaultMode}-first)`,
+    ` * Theme B: ${rightPack.manifest.name.en} ([data-theme="${rightSlug}"], ${rightPack.manifest.defaultMode}-first)`,
+    ` * Usage: Apply data-theme="${leftSlug}" or data-theme="${rightSlug}" to <html> or any subtree.`,
+    ` *        Toggle dark polarity with class="dark" or data-mode="dark".`,
+    ` * ========================================================================== */`,
+    ""
+  );
+
+  const fontImports = formatFontImports(combinedFonts, includeFontImports);
+  if (fontImports) {
+    lines.push(fontImports.trimEnd(), "");
+  }
+
+  lines.push(
+    `@custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));`,
+    "",
+    `/* Theme A: ${leftPack.manifest.name.en} (${leftSlug}) — Light (Default Fallback) */`
+  );
+
+  appendDualThemeLightBlock(lines, `:root,\n[data-theme="${leftSlug}"]`, leftTokens, includeCjk);
+
+  lines.push(`/* Theme A: ${leftPack.manifest.name.en} (${leftSlug}) — Dark */`);
+  appendDualThemeDarkBlock(
+    lines,
+    `:root.dark,\n.dark [data-theme="${leftSlug}"]:not([data-mode="light"]),\n[data-theme="${leftSlug}"].dark,\n[data-theme="${leftSlug}"][data-mode="dark"]`,
+    leftTokens
+  );
+
+  lines.push(`/* Theme B: ${rightPack.manifest.name.en} (${rightSlug}) — Light */`);
+  appendDualThemeLightBlock(lines, `[data-theme="${rightSlug}"]`, rightTokens, includeCjk);
+
+  lines.push(`/* Theme B: ${rightPack.manifest.name.en} (${rightSlug}) — Dark */`);
+  appendDualThemeDarkBlock(
+    lines,
+    `.dark [data-theme="${rightSlug}"]:not([data-mode="light"]),\n[data-theme="${rightSlug}"].dark,\n[data-theme="${rightSlug}"][data-mode="dark"]`,
+    rightTokens
+  );
+
+  lines.push(
+    "/* Shared Tailwind CSS v4 + shadcn/ui Semantic Mapping */",
+    "@theme inline {",
+    "  --color-background: var(--background);",
+    "  --color-foreground: var(--foreground);",
+    "  --color-card: var(--card);",
+    "  --color-card-foreground: var(--card-foreground);",
+    "  --color-popover: var(--popover);",
+    "  --color-popover-foreground: var(--popover-foreground);",
+    "  --color-primary: var(--primary);",
+    "  --color-primary-foreground: var(--primary-foreground);",
+    "  --color-secondary: var(--secondary);",
+    "  --color-secondary-foreground: var(--secondary-foreground);",
+    "  --color-muted: var(--muted);",
+    "  --color-muted-foreground: var(--muted-foreground);",
+    "  --color-accent: var(--accent);",
+    "  --color-accent-foreground: var(--accent-foreground);",
+    "  --color-destructive: var(--destructive);",
+    "  --color-destructive-foreground: var(--destructive-foreground);",
+    "  --color-border: var(--border);",
+    "  --color-input: var(--input);",
+    "  --color-ring: var(--ring);",
+    "  --color-chart-1: var(--chart-1);",
+    "  --color-chart-2: var(--chart-2);",
+    "  --color-chart-3: var(--chart-3);",
+    "  --color-chart-4: var(--chart-4);",
+    "  --color-chart-5: var(--chart-5);",
+    "  --color-sidebar: var(--sidebar);",
+    "  --color-sidebar-foreground: var(--sidebar-foreground);",
+    "  --color-sidebar-primary: var(--sidebar-primary);",
+    "  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);",
+    "  --color-sidebar-accent: var(--sidebar-accent);",
+    "  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);",
+    "  --color-sidebar-border: var(--sidebar-border);",
+    "  --color-sidebar-ring: var(--sidebar-ring);",
+    "  --color-brand-bg: var(--background);",
+    "  --color-brand-surface: var(--card);",
+    "  --color-brand-surface-elevated: var(--popover);",
+    "  --color-brand-surface-muted: var(--muted);",
+    "  --color-brand-ink: var(--foreground);",
+    "  --color-brand-ink-muted: var(--muted-foreground);",
+    "  --color-brand-primary: var(--primary);",
+    "  --color-brand-primary-fg: var(--primary-foreground);",
+    "  --color-brand-secondary: var(--secondary);",
+    "  --color-brand-secondary-fg: var(--secondary-foreground);",
+    "  --color-brand-accent: var(--accent);",
+    "  --color-brand-accent-fg: var(--accent-foreground);",
+    "  --color-brand-border: var(--border);",
+    "  --color-brand-border-strong: var(--border-strong);",
+    "  --color-brand-ring: var(--ring);",
+    "  --color-brand-danger: var(--destructive);",
+    "  --color-brand-danger-fg: var(--destructive-foreground);",
+    "  --font-sans: var(--font-sans);",
+    "  --font-display: var(--font-display);",
+    "  --font-serif: var(--font-serif);",
+    "  --font-mono: var(--font-mono);",
+    "  --radius-sm: var(--radius-sm);",
+    "  --radius-md: var(--radius-md);",
+    "  --radius-lg: var(--radius-lg);",
+    "  --radius-xl: var(--radius-xl);",
+    "  --radius-card: var(--radius-card);",
+    "  --radius-control: var(--radius-control);",
+    "  --radius-pill: var(--radius-pill);",
+    "  --shadow-card: var(--shadow-card);",
+    "  --shadow-elevated: var(--shadow-elevated);",
     "}",
     ""
   );

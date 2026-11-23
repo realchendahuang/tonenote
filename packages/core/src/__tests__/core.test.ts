@@ -10,11 +10,15 @@ import {
   buildBrandZipBytes,
   buildBrandZipBytesCompressed,
   buildDtcgTokens,
+  buildDualThemeComparisonCss,
   buildFigmaVariables,
   buildShadcnCssVariables,
   buildSingleFilePrompt,
   buildTailwindV4ThemeCss,
+  computeWcagContrast,
   createZipArchive,
+  extractBrandTokens,
+  pickReadableForeground,
   renderDesignMd,
   renderSkillMd,
   renderTokensCss,
@@ -775,5 +779,69 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(zipText).toContain('"openSource"');
     expect(zipText).toContain('"token-normalized"');
     expect(zipText).toContain('"adobe/spectrum-design-data"');
+  });
+
+  it("generates deterministic dual-theme comparison CSS bundles and accurate WCAG 2.1 contrast audits", () => {
+    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const linear = tonenoteBundle.brands.find((b) => b.manifest.slug === "linear")!;
+    const carbon = tonenoteBundle.brands.find((b) => b.manifest.slug === "ibm-carbon")!;
+
+    const dualCss = buildDualThemeComparisonCss(claude, linear);
+    expect(dualCss).toBe(buildDualThemeComparisonCss(claude, linear));
+    expect(dualCss).not.toContain("undefined");
+    expect(dualCss).not.toMatch(/gradient\(/i);
+
+    const beforeInline = dualCss.split("@theme inline")[0];
+    expect(beforeInline).not.toMatch(/var\(--/);
+    expect(dualCss).toContain("@custom-variant dark");
+    expect(dualCss).toContain('[data-theme="claude"]');
+    expect(dualCss).toContain('[data-theme="claude"].dark');
+    expect(dualCss).toContain('[data-theme="claude"][data-mode="dark"]');
+    expect(dualCss).toContain('[data-theme="linear"]');
+    expect(dualCss).toContain('[data-theme="linear"].dark');
+    expect(dualCss).toContain('[data-theme="linear"][data-mode="dark"]');
+    expect(dualCss).toContain("@theme inline {");
+    expect(dualCss).toContain("--color-background: var(--background);");
+    expect(dualCss).toContain("--color-brand-primary: var(--primary);");
+    expect(dualCss).toContain("--background: #faf9f5;");
+    expect(dualCss).toContain("--primary: #d97757;");
+    expect(dualCss).toContain("--background: #08090a;");
+    expect(dualCss).toContain("--primary: #5e6ad2;");
+
+    // Options: includeFontImports: false & includeCjk: true
+    const noFonts = buildDualThemeComparisonCss(claude, carbon, { includeFontImports: false });
+    expect(noFonts).not.toContain("@import url(");
+    const withCjk = buildDualThemeComparisonCss(linear, carbon, { includeCjk: true });
+    expect(withCjk).toContain("PingFang SC");
+
+    // Same-slug comparison cleanly aliases the second selector without colliding
+    const sameSlugCss = buildDualThemeComparisonCss(claude, claude);
+    expect(sameSlugCss).toContain('[data-theme="claude"]');
+    expect(sameSlugCss).toContain('[data-theme="claude-alt"]');
+
+    // Token extraction + WCAG 2.1 contrast audit math
+    const extracted = extractBrandTokens(claude);
+    expect(extracted.light.background).toBe("#faf9f5");
+    expect(extracted.light.primary).toBe("#d97757");
+    expect(extracted.radii.base).toBe("8px");
+
+    const aaa = computeWcagContrast("#141413", "#faf9f5");
+    expect(aaa.grade).toBe("AAA");
+    expect(aaa.passesAAA).toBe(true);
+    expect(aaa.passesAA).toBe(true);
+    expect(aaa.ratio).toBeGreaterThan(15);
+
+    const aa = computeWcagContrast("#ffffff", "#0f62fe");
+    expect(aa.grade).toBe("AA");
+    expect(aa.passesAA).toBe(true);
+    expect(aa.passesAAA).toBe(false);
+
+    const failNormal = computeWcagContrast("#ffffff", "#d97757");
+    expect(failNormal.grade).toBe("FAIL");
+    expect(failNormal.passesAA).toBe(false);
+    expect(failNormal.passesAALarge).toBe(true);
+
+    expect(pickReadableForeground("#08090a")).toBe("#ffffff");
+    expect(pickReadableForeground("#fcee0a")).toBe("#0a0a0a");
   });
 });

@@ -21,6 +21,9 @@ const AboutPage = React.lazy(() =>
 const ComparePage = React.lazy(() =>
   import("./routes/compare-page").then((m) => ({ default: m.ComparePage }))
 );
+const PlaygroundPage = React.lazy(() =>
+  import("./routes/playground-page").then((m) => ({ default: m.PlaygroundPage }))
+);
 const BrandDetailPage = React.lazy(() =>
   import("./routes/brand-detail-page").then((m) => ({ default: m.BrandDetailPage }))
 );
@@ -118,6 +121,17 @@ export interface CompareSearch {
   lang?: string;
 }
 
+export interface PlaygroundSearch {
+  base?: string;
+  mode?: string;
+  accent?: string;
+  bg?: string;
+  surface?: string;
+  radius?: string;
+  font?: string;
+  lang?: string;
+}
+
 function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   return {
     lang: asSearchParam(search.lang),
@@ -130,6 +144,19 @@ function validateCompareSearch(search: Record<string, unknown>): CompareSearch {
     b: asSearchParam(search.b),
     scene: asSearchParam(search.scene),
     tone: asSearchParam(search.tone),
+    lang: asSearchParam(search.lang),
+  };
+}
+
+function validatePlaygroundSearch(search: Record<string, unknown>): PlaygroundSearch {
+  return {
+    base: asSearchParam(search.base),
+    mode: asSearchParam(search.mode),
+    accent: asSearchParam(search.accent),
+    bg: asSearchParam(search.bg),
+    surface: asSearchParam(search.surface),
+    radius: asSearchParam(search.radius),
+    font: asSearchParam(search.font),
     lang: asSearchParam(search.lang),
   };
 }
@@ -234,6 +261,44 @@ const compareRoute = createRoute({
   component: () => {
     const { a, b, scene, tone } = compareRoute.useSearch();
     return <ComparePage initialA={a} initialB={b} initialScene={scene} initialTone={tone} />;
+  },
+});
+
+const playgroundRoute = createRoute({
+  getParentRoute: () => galleryLayoutRoute,
+  path: "/playground",
+  validateSearch: validatePlaygroundSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/playground",
+        params: { lang: search.lang },
+        search: {
+          base: search.base,
+          mode: search.mode,
+          accent: search.accent,
+          bg: search.bg,
+          surface: search.surface,
+          radius: search.radius,
+          font: search.font,
+        },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { base, mode, accent, bg, surface, radius, font } = playgroundRoute.useSearch();
+    return (
+      <PlaygroundPage
+        initialBase={base}
+        initialMode={mode}
+        initialAccent={accent}
+        initialBg={bg}
+        initialSurface={surface}
+        initialRadius={radius}
+        initialFont={font}
+      />
+    );
   },
 });
 
@@ -398,6 +463,44 @@ const localeCompareRoute = createRoute({
   },
 });
 
+const localePlaygroundRoute = createRoute({
+  getParentRoute: () => localeGalleryLayoutRoute,
+  path: "/playground",
+  validateSearch: validatePlaygroundSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/playground",
+        params: { lang: search.lang },
+        search: {
+          base: search.base,
+          mode: search.mode,
+          accent: search.accent,
+          bg: search.bg,
+          surface: search.surface,
+          radius: search.radius,
+          font: search.font,
+        },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { base, mode, accent, bg, surface, radius, font } = localePlaygroundRoute.useSearch();
+    return (
+      <PlaygroundPage
+        initialBase={base}
+        initialMode={mode}
+        initialAccent={accent}
+        initialBg={bg}
+        initialSurface={surface}
+        initialRadius={radius}
+        initialFont={font}
+      />
+    );
+  },
+});
+
 const localeBrandDetailRoute = createRoute({
   getParentRoute: () => localeRoute,
   path: "/brands/$slug",
@@ -470,11 +573,16 @@ const localeBrandPreviewRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  galleryLayoutRoute.addChildren([indexRoute, compareRoute, aboutRoute]),
+  galleryLayoutRoute.addChildren([indexRoute, compareRoute, playgroundRoute, aboutRoute]),
   brandDetailRoute,
   brandPreviewRoute,
   localeRoute.addChildren([
-    localeGalleryLayoutRoute.addChildren([localeIndexRoute, localeCompareRoute, localeAboutRoute]),
+    localeGalleryLayoutRoute.addChildren([
+      localeIndexRoute,
+      localeCompareRoute,
+      localePlaygroundRoute,
+      localeAboutRoute,
+    ]),
     localeBrandDetailRoute,
     localeBrandPreviewRoute,
   ]),
