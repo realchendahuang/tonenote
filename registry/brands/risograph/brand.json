@@ -10,6 +10,11 @@
     "zh": "大豆油墨叠印错位、网点半色调、裁切十字线与独立艺术书展质感。",
     "en": "Soy-ink overprint misregistration, halftone dot screens, crop marks, and independent art-book press craft."
   },
+  "shortTag": {
+    "zh": "孔版叠印",
+    "en": "Riso Print"
+  },
+  "tags": ["risograph", "print", "halftone", "zine", "overprint", "poster", "editorial"],
   "category": "aesthetic-movement",
   "sourceSurface": "movement",
   "modeProvenance": {
@@ -95,6 +100,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "art-book-fair-overprint-hero",
       "title": {
         "zh": "艺术书展",
         "en": "Art Book Fair"
@@ -107,6 +114,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "riso-print-studio-queue",
       "title": {
         "zh": "印厂工单",
         "en": "Print Studio"
@@ -119,6 +128,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "color-separation-zine-spread",
       "title": {
         "zh": "画册分色",
         "en": "Zine Spread"
@@ -131,6 +142,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "press-proof-order-and-ink-prefs",
       "title": {
         "zh": "校样下单与偏好",
         "en": "Proof Order & Prefs"
@@ -143,6 +156,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "overprint-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

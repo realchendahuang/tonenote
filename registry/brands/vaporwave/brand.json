@@ -10,6 +10,11 @@
     "zh": "3D 透视激光网格地平线、横纹落日圆盘、VHS 时间戳与午夜霓虹铬金美学。",
     "en": "3D perspective laser horizons, segmented Outrun sunsets, VHS OSD stamps, and neon chrome."
   },
+  "shortTag": {
+    "zh": "蒸汽合成波",
+    "en": "Synthwave 80s"
+  },
+  "tags": ["vaporwave", "synthwave", "neon", "retro-futurism", "80s", "dark", "vhs"],
   "category": "aesthetic-movement",
   "sourceSurface": "movement",
   "defaultMode": "dark",
@@ -92,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "outrun-laser-horizon-hero",
       "title": {
         "zh": "午夜地平线",
         "en": "Outrun Horizon"
@@ -104,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "synth-sequencer-arcade-deck",
       "title": {
         "zh": "街机中控台",
         "en": "Arcade Dashboard"
@@ -116,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "twin-reel-cassette-fm-radio",
       "title": {
         "zh": "磁带电台",
         "en": "Cassette Radio"
@@ -128,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "chrome-club-pass-and-vhs-calibration",
       "title": {
         "zh": "霓虹通行证",
         "en": "Neon Club Pass"
@@ -140,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "synthwave-horizon-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

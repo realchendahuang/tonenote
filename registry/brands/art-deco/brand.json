@@ -10,6 +10,11 @@
     "zh": "克莱斯勒祖母绿、拉丝香槟金、双线阶梯切角画框、放射日光纹与庄重对称排版。",
     "en": "Chrysler Emerald, Brushed Champagne Gold, double-line stepped & chamfered frames, sunburst geometry, and stately symmetrical craft."
   },
+  "shortTag": {
+    "zh": "装饰奢金",
+    "en": "Art Deco"
+  },
+  "tags": ["art-deco", "luxury", "gold", "geometric", "ornate", "vintage", "dark"],
   "category": "aesthetic-movement",
   "sourceSurface": "movement",
   "modeProvenance": {
@@ -69,7 +74,8 @@
     "inspiredBy": "1925 Paris Exposition Internationale des Arts Décoratifs, Chrysler Building Architectural Ornamentation, and Classic Haute Horlogerie Salons",
     "referenceUrls": [
       "https://en.wikipedia.org/wiki/Art_Deco",
-      "https://www.metmuseum.org/toah/hd/artd/hd_artd.htm"
+      "https://www.metmuseum.org/toah/hd/artd/hd_artd.htm",
+      "https://www.vam.ac.uk/collections/art-deco"
     ],
     "disclaimer": "Clean-room open-source aesthetic movement study exploring 1920s Art Deco architectural elegance for modern luxury web interfaces: Chrysler Emerald & Ballroom Cream registers, WCAG-calibrated Champagne & Burnished Gold foil tokens, double-line stepped and chamfered frames, radial SVG sunbursts, and stately curtain-reveal motion. Zero proprietary hotel or watchmaker trademarks are included.",
     "fontStrategy": [
@@ -94,6 +100,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "grand-atelier-salon-hero",
       "title": {
         "zh": "奢华官邸",
         "en": "Grand Atelier"
@@ -106,6 +114,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "private-concierge-gala-ledger",
       "title": {
         "zh": "礼宾账簿",
         "en": "Concierge Ledger"
@@ -118,6 +128,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "heritage-monograph-and-tasting-menu",
       "title": {
         "zh": "典藏品鉴",
         "en": "Monograph & Menu"
@@ -130,6 +142,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "theater-box-and-patron-prefs",
       "title": {
         "zh": "剧院包厢与礼遇",
         "en": "Box & Patron Prefs"
@@ -142,6 +156,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "art-deco-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

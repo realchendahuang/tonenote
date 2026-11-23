@@ -11,6 +11,11 @@
     "zh": "手绘不规则线框、点阵稿纸、荧光马克笔与和纸胶带便签的温润手作感。",
     "en": "Wobbly sketchy borders, dot-grid notebook paper, highlighter markers, and taped sticky notes."
   },
+  "shortTag": {
+    "zh": "纸本草图",
+    "en": "Sketch Ink"
+  },
+  "tags": ["sketch", "hand-drawn", "whiteboard", "notebook", "paper", "playful", "tactile"],
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -67,7 +72,8 @@
     "referenceUrls": [
       "https://fonts.google.com/specimen/Patrick+Hand",
       "https://fonts.google.com/specimen/Architects+Daughter",
-      "https://excalidraw.com/"
+      "https://excalidraw.com/",
+      "https://roughjs.com/"
     ],
     "disclaimer": "Clean-room open-source aesthetic movement study celebrating analog notebook craft, hand-drawn diagramming, and tactile stationery UI. Zero proprietary Excalidraw assets, trademarked logos, or binary font files are included.",
     "fontStrategy": [
@@ -92,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "sketch-notebook-hero",
       "title": {
         "zh": "手账白板首屏",
         "en": "Notebook Hero"
@@ -104,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "sticky-note-whiteboard",
       "title": {
         "zh": "灵感涂鸦白板",
         "en": "Sketch Board"
@@ -116,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "annotated-study-notebook",
       "title": {
         "zh": "批注学习手账",
         "en": "Study Notebook"
@@ -128,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "paper-slip-auth-and-pen-prefs",
       "title": {
         "zh": "纸条登录与笔具",
         "en": "Slip & Pen Prefs"
@@ -140,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "sketch-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

@@ -10,6 +10,11 @@
     "zh": "古典图书馆阅览室、穿孔索引卡目录、罗马数字卷次与黄铜羊皮纸学术典藏。",
     "en": "Heritage university libraries, ruled index card catalogs, Roman numeral folios, and antique brass scholarly craft."
   },
+  "shortTag": {
+    "zh": "暗黑学院",
+    "en": "Dark Academia"
+  },
+  "tags": ["dark-academia", "academic", "library", "serif", "editorial", "vintage", "dark"],
   "category": "aesthetic-movement",
   "sourceSurface": "movement",
   "modeProvenance": {
@@ -67,7 +72,8 @@
     "referenceUrls": [
       "https://fonts.google.com/specimen/Cormorant+Garamond",
       "https://fonts.google.com/specimen/EB+Garamond",
-      "https://en.wikipedia.org/wiki/Library_catalog"
+      "https://en.wikipedia.org/wiki/Library_catalog",
+      "https://en.wikipedia.org/wiki/Dark_academia"
     ],
     "disclaimer": "Clean-room open-source aesthetic movement study interpreting classical university libraries, archival card catalogs, and scholarly typography for bilingual web interfaces. Zero proprietary university seals, trademarked crests, or binary font files are included.",
     "fontStrategy": [
@@ -92,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "collegiate-library-archive-hero",
       "title": {
         "zh": "典藏学院馆",
         "en": "Collegiate Archive"
@@ -104,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "ruled-index-card-catalog",
       "title": {
         "zh": "索引卡目录",
         "en": "Card Catalog"
@@ -116,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "annotated-treatise-reading-room",
       "title": {
         "zh": "手稿阅览室",
         "en": "Reading Room"
@@ -128,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "library-lending-and-marginalia-prefs",
       "title": {
         "zh": "文献借阅与批注",
         "en": "Lending & Marginalia"
@@ -140,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "folio-and-index-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

@@ -11,6 +11,11 @@
     "zh": "极速 macOS 命令启动器、深邃黑曜石珊瑚辉光与磨砂快捷键工艺。",
     "en": "Obsidian macOS command launcher, Coral-Crimson ambient glow, and frosted keycap craft."
   },
+  "shortTag": {
+    "zh": "极速启动",
+    "en": "Command Glow"
+  },
+  "tags": ["raycast", "launcher", "macos", "command-palette", "developer", "ai", "dark"],
   "category": "developer-tool",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -88,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "coral-glow-launcher-hero",
       "title": {
         "zh": "官网与光晕",
         "en": "Landing"
@@ -100,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "command-launcher-and-extension-store",
       "title": {
         "zh": "启动器与商店",
         "en": "Launcher & Store"
@@ -112,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "floating-ai-quick-ask",
       "title": {
         "zh": "AI 快捷问答",
         "en": "AI Quick-Ask"
@@ -124,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hotkeys-and-cloud-sync-prefs",
       "title": {
         "zh": "快捷键与云同步",
         "en": "Hotkeys & Sync"
@@ -136,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "launcher-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

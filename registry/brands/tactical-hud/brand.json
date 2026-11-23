@@ -12,6 +12,11 @@
     "zh": "45° 切角视框、角标准星、雷达遥测与高精尖赛博指挥舱。",
     "en": "45° chamfered polygon frames, corner reticles, live radar telemetry, and tactical FUI cockpit."
   },
+  "shortTag": {
+    "zh": "赛博战术",
+    "en": "Tactical HUD"
+  },
+  "tags": ["hud", "tactical", "scifi", "telemetry", "chamfer", "dark", "cockpit"],
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "modeProvenance": {
@@ -66,7 +71,8 @@
     "inspiredBy": "Modern aerospace glass cockpits (HUD/MFD avionics), orbital telemetry ground stations, and precision Fantasy User Interface (FUI) technical graphics",
     "referenceUrls": [
       "https://en.wikipedia.org/wiki/Head-up_display",
-      "https://en.wikipedia.org/wiki/Multi-function_display"
+      "https://en.wikipedia.org/wiki/Multi-function_display",
+      "https://www.hudsandguis.com/"
     ],
     "disclaimer": "Unofficial clean-room open-source aesthetic movement pack inspired by avionics head-up displays and sci-fi tactical FUI design language. Contains zero proprietary game HUD assets, movie IP logos, or defense contractor branding.",
     "fontStrategy": [
@@ -91,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "orbital-command-radar",
       "title": {
         "zh": "轨道指挥",
         "en": "Command"
@@ -103,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "multi-sector-tactical-cockpit",
       "title": {
         "zh": "战术座舱",
         "en": "Cockpit"
@@ -115,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "encrypted-mission-comms-log",
       "title": {
         "zh": "加密通联",
         "en": "Comms Log"
@@ -127,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "biometric-clearance-and-hud-calibration",
       "title": {
         "zh": "权鉴标校",
         "en": "Calibration"
@@ -139,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "fui-primitives-lab",
       "title": {
         "zh": "FUI 原语",
         "en": "Primitives"

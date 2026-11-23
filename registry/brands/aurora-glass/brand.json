@@ -9,6 +9,11 @@
     "zh": "柔焦极光流动光带、三阶光学景深磨砂玻璃与 1px 棱边高光的静谧空间界面体系。",
     "en": "Soft luminous ambient aurora ribbons beneath multi-plane frosted glass panels, 1px refractive edge rims, and serene dual-polarity optics."
   },
+  "shortTag": {
+    "zh": "极光玻璃",
+    "en": "Aurora Glass"
+  },
+  "tags": ["aurora", "glassmorphism", "frosted", "spatial", "ambient", "telemetry", "dark"],
   "kind": "movement",
   "sourceSurface": "movement",
   "category": "aesthetic-movement",
@@ -92,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "arctic-aurora-forecast-hero",
       "title": {
         "zh": "极境极光预报台",
         "en": "Arctic Aurora Forecast"
@@ -104,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "geomagnetic-observatory-telemetry",
       "title": {
         "zh": "地磁监测工作台",
         "en": "Observatory Telemetry"
@@ -116,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "polar-sky-briefings-and-advisor",
       "title": {
         "zh": "极光简报与星象顾问",
         "en": "Sky Briefings & Advisor"
@@ -128,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "observer-access-and-kp-alerts",
       "title": {
         "zh": "观星通行与预警偏好",
         "en": "Observer Access & Alerts"
@@ -140,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "aurora-blur-primitives-lab",
       "title": {
         "zh": "极光原语实验室",
         "en": "Primitives Lab"

@@ -9,6 +9,11 @@
     "zh": "千禧液态银铬渐变、全息虹彩箔、酸性荧光绿与锐利几何星芒轨道美学。",
     "en": "Millennium metallic avant-garde: multi-stop liquid chrome, iridescent holo foil, acid lime & hyper-pink accents, and sharp SVG starburst emblems."
   },
+  "shortTag": {
+    "zh": "酸性铬金",
+    "en": "Y2K Chrome"
+  },
+  "tags": ["y2k", "chrome", "metallic", "acid", "holographic", "glossy", "dark"],
   "kind": "movement",
   "category": "aesthetic-movement",
   "sourceSurface": "movement",
@@ -67,7 +72,8 @@
     "referenceUrls": [
       "https://aesthetics.fandom.com/wiki/Y2K",
       "https://fonts.google.com/specimen/Syne",
-      "https://fonts.google.com/specimen/Space+Grotesk"
+      "https://fonts.google.com/specimen/Space+Grotesk",
+      "https://cari.institute/aesthetics/y2k-aesthetic"
     ],
     "disclaimer": "Clean-room open-source aesthetic movement study interpreting Y2K Liquid Chrome, Iridescent Holographic Foil, and Acid Graphics for WCAG-compliant modern web interfaces. Zero proprietary fashion, music label, console, or hardware trademarks are included.",
     "fontStrategy": [
@@ -92,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "chrome-capsule-drop-hero",
       "title": {
         "zh": "千禧铬金发售",
         "en": "Chrome Drop Hero"
@@ -104,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "capsule-sku-finish-studio",
       "title": {
         "zh": "胶囊库存工坊",
         "en": "Drop Studio"
@@ -116,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "electronic-label-tracklist-zine",
       "title": {
         "zh": "电音厂牌志",
         "en": "Label Tracklist Zine"
@@ -128,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "label-member-barcode-and-drop-prefs",
       "title": {
         "zh": "厂牌会员账户",
         "en": "Member Account"
@@ -140,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "chrome-foil-primitives-lab",
       "title": {
         "zh": "铬金原语实验室",
         "en": "Primitives Lab"

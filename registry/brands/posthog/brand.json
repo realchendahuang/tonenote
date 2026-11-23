@@ -11,6 +11,11 @@
     "zh": "Lemon UI 暖米画布、2px 物理底影按钮与 PostHog 三原色 OS 分析工作台。",
     "en": "Lemon UI warm canvas, 2px bottom-shadow tactile buttons, and primary-triad OS dev analytics."
   },
+  "shortTag": {
+    "zh": "暖纸极客",
+    "en": "Playful Ops"
+  },
+  "tags": ["posthog", "analytics", "developer", "observability", "data", "playful", "desktop"],
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {
@@ -94,6 +99,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "product-os-window-hero",
       "title": {
         "zh": "OS 桌面官网",
         "en": "Product OS Hero"
@@ -106,6 +113,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "funnel-flags-and-replay-os",
       "title": {
         "zh": "分析与灰度台",
         "en": "Analytics OS"
@@ -118,6 +127,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "candid-docs-and-hogql-runner",
       "title": {
         "zh": "坦诚文档与 HogQL",
         "en": "Docs & HogQL"
@@ -130,6 +141,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "privacy-sdk-config-and-auth",
       "title": {
         "zh": "隐私采集与登录",
         "en": "Privacy & Auth"
@@ -142,6 +155,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "lemon-ui-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

@@ -15,6 +15,11 @@
     "zh": "全球无障碍黄金标杆：govuk-frontend v6 品牌蓝顶栏、#ffdd00 4px 黑底焦点黄、0px 锐角与一页一事公共服务范式。",
     "en": "Global accessibility benchmark: govuk-frontend v6 Brand Blue header, #ffdd00 4px black-underlined focus, 0px geometry, and one-thing-per-page civic forms."
   },
+  "shortTag": {
+    "zh": "无障碍典范",
+    "en": "Civic Clarity"
+  },
+  "tags": ["govuk", "government", "civic", "accessibility", "public", "forms", "minimal"],
   "category": "enterprise-system",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -88,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "civic-service-start-page",
       "title": {
         "zh": "服务起步页",
         "en": "Start Page"
@@ -100,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "one-thing-per-page-service-form",
       "title": {
         "zh": "一页一事表单",
         "en": "Service Form"
@@ -112,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "citizen-eligibility-guidance",
       "title": {
         "zh": "公民办事指南",
         "en": "Citizen Guidance"
@@ -124,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "one-login-and-service-prefs",
       "title": {
         "zh": "统一登录与设置",
         "en": "One Login"
@@ -136,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "gds-accessibility-primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

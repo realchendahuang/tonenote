@@ -11,6 +11,11 @@
     "zh": "Mana 四主题社区架构、Blurple 靛蓝交互与低延迟实时语音生态。",
     "en": "Mana 4-theme community architecture, Blurple actions, and low-latency live voice UX."
   },
+  "shortTag": {
+    "zh": "社区语音频道",
+    "en": "Community Voice"
+  },
+  "tags": ["discord", "chat", "community", "voice", "gaming", "blurple", "dark"],
   "category": "productivity-workspace",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -93,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "community-voice-landing",
       "title": {
         "zh": "社区官网",
         "en": "Landing"
@@ -105,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "multi-column-server-and-voice",
       "title": {
         "zh": "多栏社区工作台",
         "en": "Server & Voice"
@@ -117,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "forum-threads-and-live-stage",
       "title": {
         "zh": "论坛与舞台讨论",
         "en": "Forum & Stage"
@@ -129,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "profile-card-voice-and-qr-auth",
       "title": {
         "zh": "个人名片与语音设置",
         "en": "Profile & Voice"
@@ -141,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "mana-theme-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

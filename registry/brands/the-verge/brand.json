@@ -10,6 +10,11 @@
     "zh": "电光紫外线、酸性薄荷绿与亮黄高能色块、超窄大标题及评测计分卡科技媒体系统。",
     "en": "Ultraviolet, acid mint & electric yellow color blocks, ultra-condensed headlines, Story Stream rails, and review scorecards."
   },
+  "shortTag": {
+    "zh": "酸性媒体",
+    "en": "Acid Media"
+  },
+  "tags": ["the-verge", "media", "editorial", "journalism", "news", "bold", "vibrant"],
   "category": "ai-editorial",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -100,6 +105,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "tech-frontpage-and-story-stream",
       "title": {
         "zh": "科技新闻头版",
         "en": "Tech Frontpage"
@@ -112,6 +119,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "review-scorecard-and-buying-guide",
       "title": {
         "zh": "评测评分索引与选购指南",
         "en": "Review Scorecard & Buying Guide"
@@ -124,6 +133,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "feature-review-and-reader-discussion",
       "title": {
         "zh": "深度评测与读者讨论",
         "en": "Feature Review & Discussion"
@@ -136,6 +147,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "reader-pass-newsletters-and-prefs",
       "title": {
         "zh": "读者订阅、Newsletter 与阅读偏好",
         "en": "Subscriptions, Newsletters & Reading"
@@ -148,6 +161,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "scorecard-and-colorblock-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

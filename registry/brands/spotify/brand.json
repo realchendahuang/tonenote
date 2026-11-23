@@ -11,6 +11,11 @@
     "zh": "极暗炭黑声场、现行 Encore #1ed760 圆形播放球、动态专辑色渐变晕染与高密度曲目工作台。",
     "en": "Dark charcoal audio stage, Encore #1ed760 circular Play orbs, dynamic album-color washes, and dense tracklist craft."
   },
+  "shortTag": {
+    "zh": "声浪暗墙",
+    "en": "Sonic Dark"
+  },
+  "tags": ["spotify", "music", "audio", "player", "streaming", "equalizer", "dark"],
   "category": "os-spatial-glass",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -92,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "dynamic-wash-audio-stage",
       "title": {
         "zh": "声场主舞台",
         "en": "Audio Stage"
@@ -104,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "playlist-web-player",
       "title": {
         "zh": "网络播放器",
         "en": "Web Player"
@@ -116,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "synced-lyrics-and-jam-stage",
       "title": {
         "zh": "同步歌词与共听",
         "en": "Lyrics & Jam"
@@ -128,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "audio-eq-device-connect-and-account",
       "title": {
         "zh": "音质、设备接力与账户",
         "en": "Audio, Connect & Account"
@@ -140,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "encore-audio-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

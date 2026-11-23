@@ -15,6 +15,11 @@
     "zh": "动态 Seed Token 派生引擎、Default/Compact（32px→28px）双密度算法与 ProTable 企业中台标准。",
     "en": "Dynamic Seed Token engine, Default/Compact (32px→28px) density algorithms, and ProTable enterprise UI."
   },
+  "shortTag": {
+    "zh": "企业中台",
+    "en": "Enterprise Ant"
+  },
+  "tags": ["ant-design", "enterprise", "saas", "b2b", "tables", "tokens", "dashboard"],
   "category": "enterprise-system",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -88,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "enterprise-cloud-portal",
       "title": {
         "zh": "企业云门户",
         "en": "Enterprise Portal"
@@ -100,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "pro-table-admin-workbench",
       "title": {
         "zh": "ProTable 工作台",
         "en": "ProTable"
@@ -112,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "steps-release-wizard-and-alerts",
       "title": {
         "zh": "Steps 发布向导",
         "en": "Steps & Alerts"
@@ -124,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "tenant-auth-and-density-settings",
       "title": {
         "zh": "登录与租户设置",
         "en": "Auth & Settings"
@@ -136,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "seed-token-primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

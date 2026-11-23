@@ -16,6 +16,11 @@
     "zh": "荧光青柠绿与森林深绿的极限对比、真实中间价汇率与无国界透明金融。",
     "en": "Electric Bright Lime on Deep Forest Green, true mid-market FX, and borderless clarity."
   },
+  "shortTag": {
+    "zh": "柠檬跨境",
+    "en": "Lime Finance"
+  },
+  "tags": ["wise", "fintech", "finance", "banking", "payments", "lime", "bold"],
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {
@@ -66,7 +71,8 @@
     "inspiredBy": "Wise Design System (wise.design) and live inspection of wise.com (.np-theme-personal & .np-theme-personal--dark)",
     "referenceUrls": [
       "https://wise.design/",
-      "https://wise.com/"
+      "https://wise.com/",
+      "https://wise.design/foundations/colour"
     ],
     "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of wise.design and wise.com (.np-theme-personal Light, .np-theme-personal--dark #121511/#1e211d Dark, .np-theme-personal--forest-green #163300/#223d0d Accent surfaces, #9fe870 Bright Lime, live sentiment colors, 10px–32px & 9999px radii, and 0.35s cubic-bezier(0.8, 0.05, 0.2, 0.95) transitions). Uses fictional brand entity FastRail, clean-room geometric marks, and open-source web fonts with zero proprietary Wise logos or Wise Sans font binaries.",
     "fontStrategy": [
@@ -91,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "borderless-fx-calculator-hero",
       "title": {
         "zh": "无国界官网",
         "en": "Borderless Hero"
@@ -103,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "multi-currency-balance-jars",
       "title": {
         "zh": "多币资金罐",
         "en": "Balance Jars"
@@ -115,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "cross-border-transfer-tracker",
       "title": {
         "zh": "汇款追踪",
         "en": "Transfer Tracker"
@@ -127,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "debit-card-freeze-and-passkey",
       "title": {
         "zh": "卡片与安全",
         "en": "Card & Security"
@@ -139,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "lime-contrast-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

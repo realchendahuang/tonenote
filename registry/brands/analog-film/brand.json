@@ -15,6 +15,11 @@
     "zh": "纯 CSS 35mm 胶片齿孔条、石英橙红日期戳、暗房安全灯切换与红蜡笔印样看片台。",
     "en": "Pure-CSS 35mm sprocket filmstrips, quartz amber date-stamps, Darkroom Safelight mode, and grease-pencil contact sheets."
   },
+  "shortTag": {
+    "zh": "胶片暗房",
+    "en": "35mm Film"
+  },
+  "tags": ["analog", "film", "photography", "darkroom", "35mm", "retro", "dark"],
   "category": "aesthetic-movement",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -67,7 +72,9 @@
     "referenceUrls": [
       "https://fonts.google.com/specimen/IBM+Plex+Mono",
       "https://fonts.google.com/specimen/Space+Grotesk",
-      "https://en.wikipedia.org/wiki/Contact_print"
+      "https://en.wikipedia.org/wiki/Contact_print",
+      "https://en.wikipedia.org/wiki/135_film",
+      "https://en.wikipedia.org/wiki/Darkroom"
     ],
     "disclaimer": "Clean-room open-source aesthetic movement study celebrating 35mm analog film photography, darkroom proofing contact sheets, and chemical processing workflows. Uses clean-room film stock codenames (SILVER-400, AMBER-200, TUNGSTEN-800, CHROME-100) with zero proprietary camera logos, copyrighted film trademarks, or binary font files.",
     "fontStrategy": [
@@ -92,6 +99,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "darkroom-filmstrip-lab-hero",
       "title": {
         "zh": "胶片暗房主页",
         "en": "Film Lab Home"
@@ -104,6 +113,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "contact-sheet-lightbox",
       "title": {
         "zh": "接触印样看片台",
         "en": "Contact Sheet"
@@ -116,6 +127,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "darkroom-chemical-bath-timer",
       "title": {
         "zh": "暗房药浴计时台",
         "en": "Darkroom Timer"
@@ -128,6 +141,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "lab-member-and-safelight-prefs",
       "title": {
         "zh": "冲扫账户与暗房设定",
         "en": "Lab Account & Prefs"
@@ -140,6 +155,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "sprocket-and-safelight-primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

@@ -10,6 +10,11 @@
     "zh": "缝线鞍革、拉丝精钢、横线棉纸与嵌入式高光机械硬件。",
     "en": "Stitched saddle leather, brushed stainless steel, ruled ivory stationery, and recessed glossy hardware."
   },
+  "shortTag": {
+    "zh": "经典拟物",
+    "en": "Tactile Craft"
+  },
+  "tags": ["skeuomorphism", "tactile", "leather", "hardware", "craft", "glossy", "retro"],
   "category": "aesthetic-movement",
   "sourceSurface": "movement",
   "defaultMode": "light",
@@ -97,6 +102,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "tactile-craft-desk-showcase",
       "title": {
         "zh": "匠心展示",
         "en": "Showcase"
@@ -109,6 +116,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "leather-and-steel-studio-desk",
       "title": {
         "zh": "匠造工作台",
         "en": "Studio Desk"
@@ -121,6 +130,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "bound-leather-field-journal",
       "title": {
         "zh": "皮革手账",
         "en": "Field Journal"
@@ -133,6 +144,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "brass-vault-and-rack-controls",
       "title": {
         "zh": "保险柜设置",
         "en": "Vault & Rack"
@@ -145,6 +158,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "material-bench-primitives-lab",
       "title": {
         "zh": "材质原语",
         "en": "Material Bench"
