@@ -538,7 +538,7 @@ export function BdyPrintPlate({
               x="160"
               y="116"
               textAnchor="middle"
-              fill="var(--bdy-on-vermilion)"
+              fill={showVermilion ? "var(--bdy-on-vermilion)" : "var(--bdy-ink)"}
               fontSize="16"
               fontWeight="900"
               fontFamily="var(--bdy-font-display)"
