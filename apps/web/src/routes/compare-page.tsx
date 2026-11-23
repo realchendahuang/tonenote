@@ -3,7 +3,6 @@ import type { BrandSceneId, ColorMode } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { ArrowLeftRight, Moon, Shuffle, Sparkles, Sun } from "lucide-react";
 import * as React from "react";
-import { BrandPreviewFrame } from "@/components/brand-preview-frame";
 import { getGalleryCopy } from "@/lib/i18n";
 import { CURATED_COMPARE_PAIRS } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
@@ -379,6 +378,7 @@ export function ComparePage({
       <section className="grid gap-5 xl:grid-cols-2">
         {panels.map(({ key, brand, mode }) => {
           const shortTag = brand.shortTag?.[locale] ?? copy.home.shortTags[brand.slug] ?? "";
+          const iframeSrc = `/${locale}/brands/${brand.slug}/preview/${sceneId}?mode=${mode}&embed=1&cjk=${cjkEnabled ? "1" : "0"}`;
           return (
             <div
               key={`${key}:${brand.slug}`}
@@ -428,15 +428,12 @@ export function ComparePage({
                 </div>
               </div>
 
-              <div className="h-[680px] overflow-x-clip overflow-y-auto bg-transparent">
-                <BrandPreviewFrame
-                  slug={brand.slug}
-                  fontImportUrls={brand.fontImportUrls}
-                  sceneId={sceneId}
-                  mode={mode}
-                  locale={locale}
-                  cjkEnabled={cjkEnabled}
-                  contained={true}
+              <div className="h-[680px] w-full bg-[var(--gallery-bg)]">
+                <iframe
+                  key={`${key}-${iframeSrc}`}
+                  src={iframeSrc}
+                  title={`${brand.name[locale]} · ${SCENE_LABELS[sceneId][locale]}`}
+                  className="block h-full w-full border-0 bg-transparent"
                 />
               </div>
             </div>

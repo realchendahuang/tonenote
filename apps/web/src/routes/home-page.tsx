@@ -18,7 +18,15 @@ type PolarityFilter = "all" | ColorMode;
 type CategoryFilter = "all" | BrandCategory;
 type ClusterFilter = "all" | MovementClusterId;
 
-function BrandAlbumCover({ brand, index }: { brand: CatalogBrandEntry; index: number }) {
+function BrandAlbumCover({
+  brand,
+  index,
+  layoutKey,
+}: {
+  brand: CatalogBrandEntry;
+  index: number;
+  layoutKey: string;
+}) {
   const lazyCover = getLazyBrandCoverComponent(brand.slug);
   if (lazyCover) {
     const catalogNo = `NO. ${String(index).padStart(2, "0")}`;
@@ -31,6 +39,7 @@ function BrandAlbumCover({ brand, index }: { brand: CatalogBrandEntry; index: nu
         shellClass={SLEEVE_SHELL_CLASS}
         bgHint={bgHint}
         accentHint={accentHint}
+        layoutKey={layoutKey}
       />
     );
   }
@@ -177,6 +186,8 @@ export function HomePage() {
     activeCategory !== "all" ||
     activeCluster !== "all" ||
     searchTokens.length > 0;
+
+  const filterKey = `${filter}:${polarity}:${activeCategory}:${activeCluster}:${searchQuery}`;
 
   const resetAllFilters = React.useCallback(() => {
     setFilter("all");
@@ -436,10 +447,9 @@ export function HomePage() {
                 key={brand.slug}
                 to="/$lang/brands/$slug"
                 params={{ lang: locale, slug: brand.slug }}
-                style={{ contentVisibility: "auto", containIntrinsicSize: "auto 380px" }}
                 className="group block min-w-0 rounded-[14px] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--gallery-bg)] focus-visible:outline-none"
               >
-                <BrandAlbumCover brand={brand} index={catalogIndex} />
+                <BrandAlbumCover brand={brand} index={catalogIndex} layoutKey={filterKey} />
 
                 <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
                   <div className="flex min-w-0 items-baseline gap-2.5">

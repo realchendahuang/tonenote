@@ -37,12 +37,14 @@ export function LazyBrandCoverSlot({
   shellClass,
   bgHint,
   accentHint,
+  layoutKey,
 }: {
   slug: string;
   catalogNo: string;
   shellClass: string;
   bgHint: string;
   accentHint: string;
+  layoutKey?: string;
 }) {
   const LazyCover = LAZY_COVER_BY_SLUG.get(slug);
   const hostRef = React.useRef<HTMLDivElement | null>(null);
@@ -55,6 +57,11 @@ export function LazyBrandCoverSlot({
       setVisible(true);
       return;
     }
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 420 && rect.bottom > -420) {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -62,11 +69,11 @@ export function LazyBrandCoverSlot({
           observer.disconnect();
         }
       },
-      { rootMargin: "360px 0px" }
+      { rootMargin: "420px 0px" }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [visible]);
+  }, [visible, layoutKey]);
 
   const placeholder = (
     <div

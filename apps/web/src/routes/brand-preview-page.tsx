@@ -75,7 +75,7 @@ export function BrandPreviewPage({
   const isDarkHud = mode === "dark";
 
   return (
-    <div className="relative min-h-screen w-full">
+    <div className="relative min-h-screen w-full overflow-x-clip">
       <BrandPreviewFrame
         slug={brand.slug}
         fontImportUrls={brand.fontImportUrls}
