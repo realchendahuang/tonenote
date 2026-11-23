@@ -1,0 +1,336 @@
+/* ==========================================================================
+ * Pip-Boy Phosphor CRT — VAULTFIELD MARK-IV (TN-BRAND-198) — Design Tokens
+ * Retro-Futuristic Wrist-Mounted Survival Terminal & Dosimeter OS:
+ *   1) Daylight Field-Manual Olive Paper Light (:root — #EFF4E7 / #F9FCF5)
+ *   2) Monochrome P31 Green-Phosphor CRT Dark (.dark — #071409 / #0C1E0F Default)
+ *   3) Live Phosphor Tube Filter Channels (.ppb-tube-p31 / .ppb-tube-p3)
+ * Fonts load dynamically via brand.json fontImportUrls.
+ * Strictly prefixed --ppb-* / .ppb-* / ppb-*.
+ * All rendered dark & light inks, buttons, hovers & soft washes >= 4.93:1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Daylight Field-Manual Olive Paper Surface Ladder (Light Mode) */
+  --ppb-bg: #eff4e7;
+  --ppb-bg-deep: #e3ebd7;
+  --ppb-bg-card: #f9fcf5;
+  --ppb-bg-surface: #e5eed8;
+  --ppb-bg-active: #d6e3c5;
+
+  /* Forest Stencil Field-Manual Ink Hierarchy (>= 6.18:1 even on #d6e3c5) */
+  --ppb-ink: #102815;
+  --ppb-ink-sub: #204026;
+  --ppb-ink-muted: #36563b;
+
+  /* Stenciled Manual Grid & Instrument Bezel Lines */
+  --ppb-border: #a9bf98;
+  --ppb-border-strong: #5c7d4d;
+  --ppb-border-faint: #cbd9bc;
+
+  /* Deep Forest Green & Tactical Ochre Accents (All >= 5.62:1 AA on soft washes) */
+  --ppb-phosphor: #174d24;
+  --ppb-phosphor-text: #144720;
+  --ppb-phosphor-fill: #174d24;
+  --ppb-phosphor-hover: #113d1c;
+  --ppb-on-phosphor: #f9fcf5;
+  --ppb-phosphor-soft: rgba(23, 77, 36, 0.1);
+  --ppb-phosphor-glow: 0 8px 20px -14px rgba(23, 77, 36, 0.28);
+
+  --ppb-amber: #7a4400;
+  --ppb-amber-text: #6e3d00;
+  --ppb-amber-fill: #7a4400;
+  --ppb-amber-hover: #613600;
+  --ppb-on-amber: #f9fcf5;
+  --ppb-amber-soft: rgba(122, 68, 0, 0.09);
+  --ppb-amber-glow: 0 8px 20px -14px rgba(122, 68, 0, 0.28);
+
+  --ppb-rad: #695500;
+  --ppb-rad-text: #5c4a00;
+  --ppb-rad-fill: #695500;
+  --ppb-rad-hover: #524200;
+  --ppb-on-rad: #f9fcf5;
+  --ppb-rad-soft: rgba(105, 85, 0, 0.1);
+
+  --ppb-danger: #9e2020;
+  --ppb-danger-text: #911c1c;
+  --ppb-danger-fill: #9e2020;
+  --ppb-danger-hover: #7e1818;
+  --ppb-on-danger: #f9fcf5;
+  --ppb-danger-soft: rgba(158, 32, 32, 0.09);
+
+  /* Canonical Primary Accent Bridge */
+  --ppb-accent: var(--ppb-phosphor-fill);
+  --ppb-on-accent: var(--ppb-on-phosphor);
+
+  /* Live Phosphor Tube Filter Aliases (Default = P31 Forest Stencil / Green) */
+  --ppb-tube: var(--ppb-phosphor);
+  --ppb-tube-text: var(--ppb-phosphor-text);
+  --ppb-tube-fill: var(--ppb-phosphor-fill);
+  --ppb-tube-hover: var(--ppb-phosphor-hover);
+  --ppb-on-tube: var(--ppb-on-phosphor);
+  --ppb-tube-soft: var(--ppb-phosphor-soft);
+  --ppb-tube-glow: var(--ppb-phosphor-glow);
+
+  /* Field-Manual Ruled Paper Grid & Non-Intrusive Scanline Film */
+  --ppb-scanline-tint: rgba(23, 77, 36, 0.035);
+  --ppb-graticule-line: rgba(23, 77, 36, 0.14);
+  --ppb-crt-vignette: radial-gradient(
+    ellipse 92% 86% at 50% 48%,
+    transparent 62%,
+    rgba(23, 77, 36, 0.06) 100%
+  );
+  --ppb-shadow-bezel: 0 10px 24px -18px rgba(16, 40, 21, 0.25);
+
+  /* 2. Wrist-Terminal & Field-Manual Typography Stack (with CJK Fallbacks) */
+  --ppb-font-display: "Chakra Petch", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ppb-font-ui: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ppb-font-mono: "JetBrains Mono", "Share Tech Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Rugged Chamfered Bezel Geometry & Icon Scale */
+  --ppb-radius-bezel: 10px;
+  --ppb-radius-panel: 6px;
+  --ppb-radius-ctrl: 4px;
+  --ppb-radius-seg: 2px;
+  --ppb-icon-stroke: 1.75;
+
+  /* 4. Mechanical Detent & Phosphor Sweep Motion Tokens */
+  --ppb-dur-click: 100ms;
+  --ppb-dur-detent: 180ms;
+  --ppb-dur-pulse: 2.2s;
+  --ppb-dur-scan: 6.4s;
+  --ppb-ease-detent: cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Monochrome P31 Green-Phosphor CRT Surface Ladder (Default Mode) */
+  --ppb-bg: #071409;
+  --ppb-bg-deep: #040c05;
+  --ppb-bg-card: #0c1e0f;
+  --ppb-bg-surface: #132b17;
+  --ppb-bg-active: #1a381f;
+
+  /* High-Luminance P31 Phosphor Ink Hierarchy (>= 6.89:1 even on #1a381f) */
+  --ppb-ink: #d6ffe0;
+  --ppb-ink-sub: #9ef0b2;
+  --ppb-ink-muted: #75d48d;
+
+  /* CRT Raster Graticule & Bezel Frame Borders */
+  --ppb-border: #1f4d28;
+  --ppb-border-strong: #368046;
+  --ppb-border-faint: #14331a;
+
+  /* P31 Green (#42FF75) & P3 Amber (#FFB84D) CRT Phosphor Channels (All >= 4.93:1 AA) */
+  --ppb-phosphor: #42ff75;
+  --ppb-phosphor-text: #42ff75;
+  --ppb-phosphor-fill: #42ff75;
+  --ppb-phosphor-hover: #6bff93;
+  --ppb-on-phosphor: #071409;
+  --ppb-phosphor-soft: rgba(66, 255, 117, 0.12);
+  --ppb-phosphor-glow: 0 0 22px -6px rgba(66, 255, 117, 0.36);
+
+  --ppb-amber: #ffb84d;
+  --ppb-amber-text: #ffc461;
+  --ppb-amber-fill: #ffb84d;
+  --ppb-amber-hover: #ffcb78;
+  --ppb-on-amber: #071409;
+  --ppb-amber-soft: rgba(255, 184, 77, 0.12);
+  --ppb-amber-glow: 0 0 22px -6px rgba(255, 184, 77, 0.36);
+
+  --ppb-rad: #ffd83b;
+  --ppb-rad-text: #ffe45e;
+  --ppb-rad-fill: #ffd83b;
+  --ppb-rad-hover: #ffe266;
+  --ppb-on-rad: #071409;
+  --ppb-rad-soft: rgba(255, 216, 59, 0.12);
+
+  --ppb-danger: #ff7266;
+  --ppb-danger-text: #ff8c82;
+  --ppb-danger-fill: #ff7266;
+  --ppb-danger-hover: #ff8c82;
+  --ppb-on-danger: #071409;
+  --ppb-danger-soft: rgba(255, 114, 102, 0.12);
+
+  /* Canonical Primary Accent Bridge */
+  --ppb-accent: var(--ppb-phosphor-fill);
+  --ppb-on-accent: var(--ppb-on-phosphor);
+
+  /* Live Phosphor Tube Filter Aliases (Default = P31 Monochrome Green) */
+  --ppb-tube: var(--ppb-phosphor);
+  --ppb-tube-text: var(--ppb-phosphor-text);
+  --ppb-tube-fill: var(--ppb-phosphor-fill);
+  --ppb-tube-hover: var(--ppb-phosphor-hover);
+  --ppb-on-tube: var(--ppb-on-phosphor);
+  --ppb-tube-soft: var(--ppb-phosphor-soft);
+  --ppb-tube-glow: var(--ppb-phosphor-glow);
+
+  /* CRT Scanline Raster & Phosphor Screen Vignette */
+  --ppb-scanline-tint: rgba(66, 255, 117, 0.045);
+  --ppb-graticule-line: rgba(66, 255, 117, 0.18);
+  --ppb-crt-vignette: radial-gradient(
+    ellipse 86% 78% at 50% 42%,
+    rgba(66, 255, 117, 0.06) 0%,
+    transparent 62%,
+    rgba(4, 12, 5, 0.55) 100%
+  );
+  --ppb-shadow-bezel: 0 14px 32px -20px rgba(2, 8, 3, 0.88);
+}
+
+/* ==========================================================================
+ * 5. Live Phosphor Tube Filter Channels (P31 Green vs. P3 Amber)
+ * ========================================================================== */
+.ppb-tube-p31 {
+  --ppb-tube: var(--ppb-phosphor);
+  --ppb-tube-text: var(--ppb-phosphor-text);
+  --ppb-tube-fill: var(--ppb-phosphor-fill);
+  --ppb-tube-hover: var(--ppb-phosphor-hover);
+  --ppb-on-tube: var(--ppb-on-phosphor);
+  --ppb-tube-soft: var(--ppb-phosphor-soft);
+  --ppb-tube-glow: var(--ppb-phosphor-glow);
+}
+
+.ppb-tube-p3 {
+  --ppb-tube: var(--ppb-amber);
+  --ppb-tube-text: var(--ppb-amber-text);
+  --ppb-tube-fill: var(--ppb-amber-fill);
+  --ppb-tube-hover: var(--ppb-amber-hover);
+  --ppb-on-tube: var(--ppb-on-amber);
+  --ppb-tube-soft: var(--ppb-amber-soft);
+  --ppb-tube-glow: var(--ppb-amber-glow);
+}
+
+/* ==========================================================================
+ * 6. CRT Phosphor Canvas, Recessed Chambers & Scanline Raster Film
+ * ========================================================================== */
+.ppb-root {
+  background-color: var(--ppb-bg);
+  color: var(--ppb-ink);
+  font-family: var(--ppb-font-ui);
+  background-image: var(--ppb-crt-vignette);
+  transition:
+    background-color var(--ppb-dur-detent) var(--ppb-ease-detent),
+    color var(--ppb-dur-detent) var(--ppb-ease-detent);
+}
+
+.ppb-display {
+  font-family: var(--ppb-font-display);
+  letter-spacing: 0.02em;
+}
+
+.ppb-mono {
+  font-family: var(--ppb-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ppb-panel {
+  position: relative;
+  background-color: var(--ppb-bg-card);
+  border: 1px solid var(--ppb-border);
+  border-radius: var(--ppb-radius-panel);
+  box-shadow: var(--ppb-shadow-bezel);
+}
+
+.ppb-panel-active {
+  position: relative;
+  background-color: var(--ppb-bg-card);
+  border: 1px solid var(--ppb-tube);
+  border-radius: var(--ppb-radius-panel);
+  box-shadow: var(--ppb-tube-glow), var(--ppb-shadow-bezel);
+}
+
+.ppb-deck {
+  background-color: var(--ppb-bg-surface);
+  border: 1px solid var(--ppb-border);
+  border-radius: var(--ppb-radius-ctrl);
+}
+
+.ppb-chamber {
+  background-color: var(--ppb-bg-deep);
+  border: 1px solid var(--ppb-border);
+  border-radius: var(--ppb-radius-ctrl);
+}
+
+.ppb-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--ppb-scanline-tint) 0px,
+    var(--ppb-scanline-tint) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.ppb-transition {
+  transition:
+    color var(--ppb-dur-click) var(--ppb-ease-detent),
+    background-color var(--ppb-dur-click) var(--ppb-ease-detent),
+    border-color var(--ppb-dur-click) var(--ppb-ease-detent),
+    box-shadow var(--ppb-dur-detent) var(--ppb-ease-detent),
+    transform var(--ppb-dur-click) var(--ppb-ease-detent),
+    opacity var(--ppb-dur-click) var(--ppb-ease-detent);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Phosphor CRT & Geiger Telemetry Keyframes
+ * ========================================================================== */
+@keyframes ppb-raster-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+.ppb-raster-sweep {
+  animation: ppb-raster-sweep var(--ppb-dur-scan) linear infinite;
+}
+
+@keyframes ppb-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.ppb-cursor-blink {
+  animation: ppb-cursor-blink var(--ppb-dur-pulse) steps(2, end) infinite;
+}
+
+@keyframes ppb-spinner-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ppb-spinner-tick {
+  animation: ppb-spinner-tick 0.9s steps(12, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppb-root,
+  .ppb-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .ppb-raster-sweep,
+  .ppb-cursor-blink,
+  .ppb-spinner-tick {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
