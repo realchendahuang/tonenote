@@ -1,0 +1,159 @@
+{
+  "id": "TN-BRAND-066",
+  "slug": "porsche",
+  "kind": "brand",
+  "category": "automotive-industrial",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Porsche Design System",
+    "en": "Porsche Design System"
+  },
+  "tagline": {
+    "zh": "德系高反差纯白与曜石黑精密几何、4px 锐利倒角、克制竞速红制动警示与动态性能配置体验。",
+    "en": "Stark German monochrome contrast, sharp 4px precision geometry, restrained racing-red brake accents, and kinetic configurator UX."
+  },
+  "shortTag": {
+    "zh": "德系精密",
+    "en": "Porsche Motion"
+  },
+  "tags": ["automotive", "luxury", "german", "precision", "configurator", "minimal", "industrial"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "德系工程极限单色对比：亮色采用纯白 #ffffff 与工程浅灰 #eeeff2 表面，暗色切入曜石深黑 #0e0e12 与精密炭灰 #212225，主按钮在 #010205 / #fbfcff 之间完成零妥协反相",
+      "克制精准的 4px 锐利边角（--prs-radius-sm: 4px）与大量画廊级留白，竞速红 #d5001c 严苛保留给关键告警、制动卡钳标色与表单错误态，绝不滥用为普通装饰底色",
+      "高张力性能参数栅格（0–100 km/h · 2.8 s、478 kW / 650 PS、330 km/h）与等宽赛道计时数字，结合 Space Grotesk / Inter 与 Noto Sans SC 构成现代无衬线工程气质",
+      "核心德系跑车交互场景：实时车漆与轮毂 3D 示意配置器、声浪与底盘驾驶模式切换（Normal / Sport / Sport Plus / Track）、交付排产工作台与试驾预约校验"
+    ],
+    "en": [
+      "Stark German monochrome contrast: pure #ffffff and #eeeff2 surfaces in Light Mode inverting to obsidian #0e0e12 and machined #212225 in Dark Mode, anchored by #010205 / #fbfcff primary buttons",
+      "Sharp 4px precision corners (--prs-radius-sm: 4px) paired with generous gallery whitespace; Racing Red (#d5001c) is strictly reserved for critical alerts, brake-caliper accents, and validation errors",
+      "Kinetic telemetry specification grids (0–100 km/h · 2.8 s, 478 kW / 650 PS, 330 km/h) set in bold Space Grotesk / Inter and tabular JetBrains Mono readouts",
+      "Flagship automotive workflows: interactive exterior paint & wheel configurator, acoustic drive-mode switcher, build-slot order tracker, and validated test-drive & telemetry access controls"
+    ]
+  },
+  "swatches": [
+    { "label": "Pure Canvas", "hex": "#ffffff" },
+    { "label": "Engineered Surface", "hex": "#eeeff2" },
+    { "label": "Obsidian Contrast", "hex": "#010205" },
+    { "label": "Dark Chassis", "hex": "#0e0e12" },
+    { "label": "Carbon Surface", "hex": "#212225" },
+    { "label": "Racing Red Alert", "hex": "#d5001c" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (razor-clean 1.65px architectural strokes echoing German automotive switchgear)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "crisp geometric joins aligned with 4px button radii and hairline specification tables",
+    "sizeScale": "14px (xs spec/caliper tag · 1.75px) / 16px (sm button & form · 1.65px) / 18px (md drive-mode control · 1.65px) / 22px (lg performance pillar · 1.5px)",
+    "activeTreatment": "Active controls invert cleanly to high-contrast Obsidian (#010205 on Light) or Pure Ice (#fbfcff on Dark) with zero fuzzy colored glow",
+    "spotIllustration": "Clean-room Stuttgart Dynamics 91 geometric silhouette profile SVG and forged wheel spoke schematics — zero Porsche crest or wordmarks",
+    "rationale": "Automotive luxury relies on restraint and machining precision. Thin, architectural 1.65px strokes let exterior paint swatches and bold kinetic performance numerals take center stage."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "精密机械阻尼 · 高速克制收束 · 零浮夸弹跳",
+      "en": "Machined switchgear damping, decisive deceleration, and zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.1, 0.25, 1) (--prs-ease-base) + cubic-bezier(0, 0, 0.2, 1) (--prs-ease-out)",
+    "springPhysics": "Weighted 250ms primary transition matching Porsche Design System motion tokens (short 250ms / moderate 400ms / long 600ms) with strict non-overshooting damping",
+    "durationScale": "250ms switchgear & button contrast flip · 400ms configurator paint/mode crossfade · 600ms telemetry gauge sweep",
+    "restraintRule": "Keep 0–100 km/h telemetry numerals, pricing totals, and VIN build codes stationary with tabular-nums; reserve motion for exterior paint transitions, drive-mode gauges, and tactile button presses."
+  },
+  "attribution": {
+    "inspiredBy": "Porsche Design System (open-source porsche-design-system / designsystem.porsche.com)",
+    "referenceUrls": [
+      "https://designsystem.porsche.com/",
+      "https://github.com/porsche-design-system/porsche-design-system"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the Porsche Design System (stark #ffffff/#eeeff2 Light and #0e0e12/#212225 Dark contrast surfaces, #010205/#fbfcff high-contrast CTAs, 4px corner radii, restrained #d5001c racing-red error/caliper accent, and 250ms/400ms/600ms motion scale). Uses the fictional marque Stuttgart Dynamics 91 and open-source web fonts with zero Porsche crest or proprietary Porsche Next font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Porsche Next (Geometric Automotive Display)",
+        "implementation": "\"Space Grotesk\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers taut, wide-shouldered European industrial display proportions for model designations and hero performance statements while keeping Chinese modern sans crisp."
+      },
+      {
+        "reference": "Inter (UI & Configurator Body)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides calm, ultra-legible specification copy, pricing breakdowns, and form controls across both #ffffff and #0e0e12 surfaces."
+      },
+      {
+        "reference": "Telemetry & Build Code Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns lap deltas, acceleration figures, torque curves, and factory commission build codes in tabular precision."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "旗舰车型志",
+        "en": "Model Showcase"
+      },
+      "summary": {
+        "zh": "极简黑白工程留白首屏、动态性能参数栅格（2.8 s / 478 kW / 330 km/h）与赛道底盘技术要点。",
+        "en": "High-contrast monochrome model hero, kinetic telemetry spec grid, and chassis engineering showcase."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "排产交付台",
+        "en": "Build & Allocation"
+      },
+      "summary": {
+        "zh": "工厂定制排产订单工作台、按车系与状态筛选、空态重置恢复与单车选装清单检视。",
+        "en": "Factory allocation build workbench with model/status filters, empty-state recovery, and option-code inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "选装配置器",
+        "en": "Car Configurator"
+      },
+      "summary": {
+        "zh": "实时车漆配色、锻造轮毂样式、卡钳涂装与四挡声浪驾驶模式切换器。",
+        "en": "Interactive paint, forged wheel, caliper configurator, and 4-mode acoustic drive-mode selector."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "车主 ID 与遥测",
+        "en": "Driver ID & Telemetry"
+      },
+      "summary": {
+        "zh": "车主试驾与工厂交付码表单校验（竞速红报错态）、座舱遥测单位与赛道报警偏好。",
+        "en": "Driver ID & commission code validation with racing-red alerts, telemetry units, and track warning switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "黑白反相 4px 精密按钮、竞速红克制规范、声浪模式开关、250ms/400ms 阻尼轨道与加载报错态。",
+        "en": "Monochrome 4px precision buttons, racing-red restraint rules, drive switches, 250ms/400ms damping tracks, and 7-state lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

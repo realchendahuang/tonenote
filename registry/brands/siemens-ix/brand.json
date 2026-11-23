@@ -1,0 +1,151 @@
+{
+  "id": "TN-BRAND-067",
+  "slug": "siemens-ix",
+  "kind": "brand",
+  "category": "automotive-industrial",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Siemens iX",
+    "en": "Siemens iX"
+  },
+  "tagline": {
+    "zh": "工业级深藏青 SCADA 画布、标志性电光青绿 #00CCCC 与薄荷绿激活指示、高密度 PLC 产线智控体验。",
+    "en": "Industrial deep-navy SCADA surfaces, vivid teal-cyan #00cccc & mint #00ffb9 active indicators, and high-density PLC monitoring."
+  },
+  "shortTag": {
+    "zh": "工业智控",
+    "en": "Industrial iX"
+  },
+  "tags": ["industrial", "scada", "iot", "manufacturing", "siemens", "dark", "enterprise"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "经典德系工业深藏青三层画布：暗色采用 #000028 基底、#23233c 工控面板与 #37374d 参数浮层，亮色车间巡检模式切至暖工铝灰 #f3f3f0 与纯白 #ffffff",
+      "不可错认的工业青绿 #00cccc（主按钮配 #000028 深蓝墨色达 10.1:1 AAA 对比）与动态薄荷绿 #00ffb9 运行指示灯，构建高识别度的工厂实时心跳视觉",
+      "2px–4px 锐利机械倒角与高密度 KPI 遥测卡片，配套三级工业告警色带（Critical 严重停机 / Warning 温度预警 / Info 维护提示）",
+      "核心 SCADA 智控工作流：涡轮与产线实时监测矩阵、可筛选 PLC 节点工作台与空态恢复、设备寄存器参数调优面板及工控操作员权限锁"
+    ],
+    "en": [
+      "Classic industrial deep-navy surface ladder (#000028 canvas, #23233c SCADA panel, #37374d elevated inspector) paired with daylight shop-floor mode (#f3f3f0 / #ffffff)",
+      "Unmistakable vivid teal-cyan (#00cccc, paired with #000028 ink at 10.1:1 AAA contrast) and dynamic mint (#00ffb9) live machine indicators",
+      "Crisp 2px–4px engineering geometry, high-density PLC telemetry tiles, and structured Critical / Warning / Info alarm severity strips",
+      "Flagship plant-floor workflows: TurbineOS SCADA line overview, filterable PLC device inventory with empty-state recovery, interactive register parameter tuner, and validated shift lock controls"
+    ]
+  },
+  "swatches": [
+    { "label": "Deep Navy Base", "hex": "#000028" },
+    { "label": "SCADA Surface", "hex": "#23233c" },
+    { "label": "Elevated Deck", "hex": "#37374d" },
+    { "label": "Industrial Teal", "hex": "#00cccc" },
+    { "label": "Dynamic Mint", "hex": "#00ffb9" },
+    { "label": "Daylight Aluminum", "hex": "#f3f3f0" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px technical SCADA glyph strokes matching DIN industrial schematic clarity)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "tight 2px–4px rectilinear engineering junctions with clean open apertures",
+    "sizeScale": "14px (xs alarm pill & PLC register · 1.85px) / 16px (sm toolbar & button · 1.75px) / 18px (md navigation rail · 1.75px) / 22px (lg turbine KPI card · 1.65px)",
+    "activeTreatment": "Active machine cards and selected rail items accent with Industrial Teal (#00cccc) left indicator bars and Dynamic Mint (#00ffb9) running LEDs",
+    "spotIllustration": "Clean-room TurbineOS rotary-blade emblem and industrial line-flow schematics — zero Siemens trademarks or proprietary logos",
+    "rationale": "Plant engineers scanning 40+ PLC variables across dual-shift monitors depend on unmistakable silhouette clarity and crisp contrast between nominal teal-mint states and red/amber alarms."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "工业继电器直切 · 稳态脉冲监控 · 零拖影参数切换",
+      "en": "PLC relay crispness, steady machine heartbeat, and zero-lag parameter transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--smx-ease-plc)",
+    "springPhysics": "Strict non-overshooting 110ms control snap and 180ms panel focus transitions modeled on industrial HMI switchboards",
+    "durationScale": "110ms switch & button actuation · 180ms drawer/card border highlight · 2000ms live PLC heartbeat indicator",
+    "restraintRule": "Keep RPM, pressure bar, kW output, and Modbus/OPC-UA addresses strictly stationary with tabular-nums; confine motion to running LED heartbeats, loading spinners, and state borders."
+  },
+  "attribution": {
+    "inspiredBy": "Siemens Industrial Experience (open-source iX Design System, ix.siemens.io)",
+    "referenceUrls": ["https://ix.siemens.io/", "https://github.com/siemens/ix"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the open-source Siemens Industrial Experience (iX) design system (#000028/#23233c/#37374d deep industrial navy dark surfaces, #f3f3f0/#ffffff light mode, vivid #00cccc teal and #00ffb9 mint active accents, and 2px–4px engineering geometry). Uses the fictional plant suite TurbineOS SCADA and open-source web fonts with zero Siemens trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Siemens Sans / Industrial Humanist Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean, fatigue-free legibility for dense SCADA labels, alarm logs, and bilingual Chinese engineering copy."
+      },
+      {
+        "reference": "PLC Register & Telemetry Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Guarantees strict fixed-width alignment across OPC-UA tags, turbine RPMs, steam pressure, and fault timestamps."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "产线总览台",
+        "en": "Plant Overview"
+      },
+      "summary": {
+        "zh": "透平智控台顶栏、三级告警严重度条、涡轮机组实时负荷矩阵与车间能效 KPI。",
+        "en": "TurbineOS SCADA header, Critical/Warning/Info alarm strip, live line telemetry cards, and plant OEE KPIs."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "PLC 设备清单",
+        "en": "PLC Fleet Monitor"
+      },
+      "summary": {
+        "zh": "高密度产线设备表格、按告警与产线筛选、空态重置恢复与单机运行态检视器。",
+        "en": "High-density PLC node monitor with severity/line filters, empty-state recovery, and live machine inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "参数调优仪",
+        "en": "Parameter Inspector"
+      },
+      "summary": {
+        "zh": "交互式透平机组 PID 设定点滑块、阀门开度仿真、实时曲线与安全联锁写入日志。",
+        "en": "Interactive PLC setpoint tuner, steam valve simulator, telemetry readout, and write-audit log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "工控锁与告警策略",
+        "en": "Shift Auth & Alarms"
+      },
+      "summary": {
+        "zh": "车间工牌号与 PLC 写入授权码表单校验（aria-invalid / role=\"alert\"）及告警静音策略。",
+        "en": "Plant operator badge & PLC write-key form validation with alarm escalation and shift safety toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "青绿与薄荷绿对比规范、三级告警徽章、2px–4px 工业按钮、加载/错误态与继电器动效检验。",
+        "en": "Teal/Mint AAA contrast lab, Critical/Warning/Info badges, 2px–4px industrial buttons, and 7-state verification."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

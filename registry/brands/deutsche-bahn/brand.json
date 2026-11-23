@@ -1,0 +1,154 @@
+{
+  "id": "TN-BRAND-068",
+  "slug": "deutsche-bahn",
+  "kind": "brand",
+  "category": "civic-public",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Deutsche Bahn UX",
+    "en": "Deutsche Bahn UX"
+  },
+  "tagline": {
+    "zh": "标志性铁路脉搏红顶栏、冷灰车站导视画布、实时 ICE/RE 站台出发牌与跨城联程规划系统。",
+    "en": "Iconic Pulse Red top accent bar, cool railway concourse surfaces, live ICE/RE platform departure boards, and rail connection planning."
+  },
+  "shortTag": {
+    "zh": "德铁导视",
+    "en": "DB Wayfinding"
+  },
+  "tags": ["transit", "railway", "wayfinding", "german", "civic", "timetable", "transport"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "标志性脉搏红（Pulse Red #ec0016，亮色 AA 文字采用 #c50014、暗色切至 #ff4d5a / #ff6b76）顶部脉冲横条（.dbx-pulse-bar），一秒唤起德系高铁车站导视识别",
+      "冷静清晰的车站大厅色彩层级：亮色采用冷灰画布 #f0f3f5、纯白时刻卡片 #ffffff 与深板岩蓝灰墨色 #282d37；暗色切换至夜间列车站台深蓝灰 #131821 / #1c2330",
+      "利落 4px–8px 导视卡片几何与高辨识度交通标签体系：ICE / IC / RE / S 车次胶囊、站台号徽章（Gl. 7）与等宽晚点增量徽章（+4 min / 准点）",
+      "核心欧陆高速铁路交互：实时大屏出发时刻表、跨城联程中转换乘规划器、车次筛选与空态恢复及电子车票/常旅客号校验"
+    ],
+    "en": [
+      "Iconic Pulse Red (#ec0016; AA light ink #c50014; dark mode #ff4d5a) top accent pulse bar (.dbx-pulse-bar) framing railway headers and journey cards",
+      "Cool railway concourse surface ladder: #f0f3f5 canvas, #ffffff timetable cards, and deep slate blue-gray #282d37 ink in Light Mode; #131821 / #1c2330 night-station polarity in Dark Mode",
+      "Crisp 4px–8px civic wayfinding geometry paired with unmistakable ICE / IC / RE train pills, platform badges (Gl. 7), and tabular delay delta tags (+4 min / On time)",
+      "Flagship rail transit workflows: live station departure board, interactive rail connection planner with transfer breakdown, filterable fleet timetable, and validated pass & alert settings"
+    ]
+  },
+  "swatches": [
+    { "label": "Pulse Red", "hex": "#ec0016" },
+    { "label": "Pulse AA Ink", "hex": "#c50014" },
+    { "label": "Station Canvas", "hex": "#f0f3f5" },
+    { "label": "Timetable White", "hex": "#ffffff" },
+    { "label": "Slate Rail Ink", "hex": "#282d37" },
+    { "label": "Night Station", "hex": "#131821" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.85px civic wayfinding strokes paired with crisp typographic platform & train-class badges)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "clear public-signage geometry legible at station-board viewing distance",
+    "sizeScale": "14px (xs delay & coach amenity · 2px) / 16px (sm route button & input · 1.85px) / 18px (md station header · 1.85px) / 22px (lg transfer hub · 1.75px)",
+    "activeTreatment": "Selected connections and active station tabs anchor to Pulse Red (#ec0016 / #ff4d5a) top or left accent bars with crisp high-contrast platform badges",
+    "spotIllustration": "Clean-room EuroRail Express twin-track chevron emblem and inline route-stop schematics — zero Deutsche Bahn corporate logos",
+    "rationale": "Public transit passengers scanning departure boards in motion need instant hierarchy between departure time, delay delta, platform number (Gl.), and transfer safety margin."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "清晰导视切入 · 时刻表零晃动 · 稳健换乘展开",
+      "en": "Crisp wayfinding reveal, rock-steady timetable digits, and assured transfer expansion"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--dbx-ease-transit)",
+    "springPhysics": "Measured 150ms button/filter snap and 260ms timetable row & connection drawer transitions with zero playful bounce",
+    "durationScale": "150ms station filter & button snap · 220ms focus ring & state shift · 280ms journey connection reveal",
+    "restraintRule": "Keep departure times, +min delay deltas, platform numbers, and fare prices strictly stationary with tabular-nums; restrict motion to route card reveals and swap actions."
+  },
+  "attribution": {
+    "inspiredBy": "Deutsche Bahn UX Design System (open-source db-ux-design-system/core-web & DB Marketing Portal)",
+    "referenceUrls": [
+      "https://github.com/db-ux-design-system/core-web",
+      "https://marketingportal.extranet.deutschebahn.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the Deutsche Bahn UX Design System (#ec0016 Pulse Red with #c50014 AA ink and #ff4d5a dark accent, #f0f3f5/#ffffff cool railway station canvas, #282d37 deep slate blue-gray ink, #131821/#1c2330 dark mode, top Pulse Red accent bar, and 4px–8px wayfinding cards). Uses the fictional rail network EuroRail Express and open-source web fonts with zero DB trademark logos.",
+    "fontStrategy": [
+      {
+        "reference": "DB Neo Screen / Transit Wayfinding Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides open counters and crisp numeric legibility for station departure boards, route maps, and bilingual Chinese passenger notices."
+      },
+      {
+        "reference": "Timetable & Platform Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns 24-hour departure clocks, +min delay indicators, train numbers (ICE 594), and platform badges (Gl. 7) in rigid vertical columns."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "车站导视总览",
+        "en": "Station Wayfinding"
+      },
+      "summary": {
+        "zh": "脉搏红顶部脉冲条、欧陆高速铁路枢纽总览、快速行程检索与实时全网准点率看板。",
+        "en": "Pulse Red top bar, EuroRail Express concourse hero, quick route lookup, and live network punctuality KPIs."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "实时出发大屏",
+        "en": "Departure Board"
+      },
+      "summary": {
+        "zh": "实时 ICE/IC/RE 车站出发时刻表、Gl. 站台徽章与 +min 晚点标注、车种筛选与空态恢复。",
+        "en": "Live ICE/IC/RE station departure board with Gl. platform badges, +min delay deltas, filters, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "联程换乘规划",
+        "en": "Journey Planner"
+      },
+      "summary": {
+        "zh": "交互式出发/到达站点互换、直达与中转方案对比、车厢拥挤度提示与实时票价选座。",
+        "en": "Interactive origin/destination swap planner, direct vs. transfer itinerary breakdown, occupancy icons, and fare selector."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "通票校验与提醒",
+        "en": "RailCard & Alerts"
+      },
+      "summary": {
+        "zh": "电子票号与常旅客卡号表单校验（role=\"alert\" & aria-invalid）、晚点推送与无障碍换乘偏好。",
+        "en": "RailCard & booking code form validation with delay push alerts and step-free transfer accessibility settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "脉搏红顶条规范、ICE/RE 车次与 Gl. 站台徽章、+min 晚点标签、4px–8px 控件与 7 态检验。",
+        "en": "Pulse Red accent bar spec, ICE/RE & Gl. platform badges, +min delay pills, 4px–8px controls, and 7-state lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
