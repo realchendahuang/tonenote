@@ -1,0 +1,194 @@
+{
+  "id": "TN-BRAND-108",
+  "slug": "twilio-paste",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Twilio Paste",
+    "en": "Twilio Paste"
+  },
+  "tagline": {
+    "zh": "通信 API 控制台与无障碍标杆：暖纸岩灰表面、深海蓝墨正文、高对比双环焦点环、严谨表单人体工学与 Webhook 遥测日志。",
+    "en": "Communications API console and accessibility benchmark: warm paper-slate surfaces, deep navy ink, bold high-contrast focus rings, disciplined form ergonomics, and webhook telemetry logs."
+  },
+  "shortTag": {
+    "zh": "通信 API 标杆",
+    "en": "Comms API A11y"
+  },
+  "tags": ["paste", "accessibility", "comms-api", "webhooks", "wcag", "forms", "developer-console"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "暖纸岩灰与深海蓝墨高可读基础（#F4F4F6 背景、#FFFFFF 面板、#121C2D 深蓝墨正文，暗色平滑映射至 #0E1522 / #161F30）",
+      "标志性无障碍高对比双环键盘焦点（内 2px 表面隔环 + 外 2px 钴蓝 #0263E0 强焦点环），在任何背景与按钮上均清晰可辨",
+      "教科书级表单人体工学：强制标注必填红点、前置说明帮助文本、内联带图标 `role=alert` 错误提示与明确操作主次层级",
+      "面向可编程通信场景的结构化消息 SID 遥测日志、投递状态徽章（Delivered / Queued / Undelivered / Throttled）与交互式 Webhook 重放调试台"
+    ],
+    "en": [
+      "Warm paper-slate canvas (#F4F4F6 / #FFFFFF) paired with deep navy ink (#121C2D) and calibrated dark slate (#0E1522 / #161F30) for fatigue-free API console reading",
+      "Accessibility-benchmark dual focus rings (2px surface halo + 2px high-contrast Cobalt #0263E0 outer ring) remaining unmistakable on both neutral surfaces and solid CTAs",
+      "Textbook form ergonomics: explicit required markers, persistent help text, icon-paired inline role=alert error feedback, and disciplined button hierarchy",
+      "Communications-first telemetry logs: monospace Message SIDs, structured delivery badges (Delivered, Queued, Undelivered, Throttled), and an interactive Webhook replay playground"
+    ]
+  },
+  "swatches": [
+    { "label": "Paper Slate", "hex": "#f4f4f6" },
+    { "label": "Navy Ink", "hex": "#121c2d" },
+    { "label": "Cobalt Action", "hex": "#0263e0" },
+    { "label": "Signal Crimson", "hex": "#c21b22" },
+    { "label": "Delivered Green", "hex": "#0d7537" },
+    { "label": "Deep Slate Dark", "hex": "#0e1522" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px accessibility-first strokes sized for form error prefixes, delivery badges, and webhook inspector toolbars)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean precision joins aligned with 4px button/input corners and 8px panel cards",
+    "sizeScale": "12px (xs inline status badge & required dot · 1.9px) / 14px (sm form alert prefix & action button · 1.75px) / 16px (md callout banner & channel tab · 1.75px) / 20px (lg empty recovery & API health header · 1.65px)",
+    "activeTreatment": "Focused controls receive a bold dual-ring cobalt halo (#0263e0 light / #8ec2ff dark); active channel tabs and primary actions highlight in Cobalt with crisp 1px contrast edges",
+    "spotIllustration": "Clean-room RelayWaveMark geometric signal relay emblem — zero Twilio red-ring or dot trademarks",
+    "rationale": "Paste treats iconography as a non-color semantic backup: every error alert, delivery status, and required field pairs an explicit 1.75px icon with text so color is never the sole channel."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "100ms 即时无障碍反馈 · 零眩晕位移 · 清晰焦点切换",
+      "en": "100ms instant accessible feedback, zero-vertigo transitions, crisp focus handoffs"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Strict accessibility-first motion hygiene with zero decorative overshoot: 100ms focus-ring and button feedback, 170ms payload disclosure reveals",
+    "durationScale": "100ms button, focus ring & filter badge · 170ms webhook payload & alert reveal · 1800ms live channel stream indicator",
+    "restraintRule": "Keep Message SIDs, HTTP status codes, HMAC signatures, and delivery timestamps completely stationary; respect reduced-motion across every transition and spinner."
+  },
+  "attribution": {
+    "inspiredBy": "Twilio Paste Design System (twilio-labs/paste)",
+    "referenceUrls": ["https://github.com/twilio-labs/paste", "https://paste.twilio.design/"],
+    "disclaimer": "Unofficial clean-room open-source token normalization inspired by Twilio Paste's communications API ergonomics and WCAG accessibility standards (warm paper-slate #f4f4f6 / #ffffff surfaces, #121c2d navy ink, #0263e0 cobalt primary with bold dual focus rings, disciplined form validation, and structured telemetry logs). Uses fictional platform RelayPulse API (脉冲通信台) and open-source web fonts with zero Twilio trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter (Twilio Paste Official UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches Paste's native Inter legibility paired with modern Simplified Chinese fallbacks for dense API forms, error explanations, and delivery logs."
+      },
+      {
+        "reference": "Fira Mono / API Payload Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Ensures Message SIDs (SM98f2...), E.164 phone numbers, HMAC-SHA256 headers, and JSON webhook bodies stay tabular and scannable."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/twilio-labs/paste",
+    "docsUrl": "https://paste.twilio.design/",
+    "spdx": "MIT",
+    "tokenSource": "w3c-dtcg",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于开源 twilio-labs/paste（MIT）设计 Token 与无障碍表单/焦点规范进行 ToneNote 双极 AA 归一化，并独立以 MIT 许可产出净室场景。",
+      "en": "Token-normalized from twilio-labs/paste (MIT) accessibility and communications console tokens into dual-polarity WCAG 2.1 AA CSS custom properties under MIT."
+    }
+  },
+  "references": [
+    {
+      "label": "twilio-labs/paste Repository",
+      "url": "https://github.com/twilio-labs/paste",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Paste monorepo including design tokens, accessible form primitives, and dark theme."
+    },
+    {
+      "label": "Paste Design System Documentation",
+      "url": "https://paste.twilio.design/",
+      "kind": "official-docs",
+      "note": "Authoritative accessibility guidelines for focus rings, help text, inline errors, and comms tables."
+    },
+    {
+      "label": "@twilio-paste/design-tokens Package",
+      "url": "https://github.com/twilio-labs/paste/tree/main/packages/paste-design-tokens",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Structured token definitions studied for W3C DTCG and ToneNote normalization."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "comms-api-console-overview",
+      "title": {
+        "zh": "通信 API 控制台总览",
+        "en": "Comms API Overview"
+      },
+      "summary": {
+        "zh": "暖纸岩灰开发者首屏、多通道切换（SMS / Voice SIP / OTP Verify / Relay）、投递率可视化与可复制 SDK 快速上手。",
+        "en": "Warm paper-slate developer overview with channel switcher (SMS, Voice SIP, Verify OTP, Relay), delivery-rate bar strip, and copyable SDK snippet."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "message-telemetry-log-table",
+      "title": {
+        "zh": "消息与通话遥测日志",
+        "en": "Message Telemetry Logs"
+      },
+      "summary": {
+        "zh": "可编程消息 SID 投递日志表、通道与状态筛选（Delivered / Queued / Undelivered / Throttled）、详情检视卡与零命中恢复态。",
+        "en": "Programmable message SID delivery log table with channel/status filters, expandable SID inspector card, and zero-match recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "webhook-debugger-playground",
+      "title": {
+        "zh": "Webhook 调试与重放台",
+        "en": "Webhook Debugger"
+      },
+      "summary": {
+        "zh": "交互式 Webhook 事件模板切换、HMAC-SHA256 验签开关、一键模拟重放、请求头/JSON 响应检视与重试时间轴。",
+        "en": "Interactive webhook event debugger with template selector, HMAC-SHA256 signature toggle, simulated replay, header/JSON inspector, and retry timeline."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "api-keys-webhook-ergonomics",
+      "title": {
+        "zh": "API 密钥与表单无障碍设置",
+        "en": "API Keys & Webhook Ergonomics"
+      },
+      "summary": {
+        "zh": "展示 Paste 标杆级表单人体工学：必填标识、帮助文本、带图标内联错误告警、限流与故障切换开关及密钥轮换预览。",
+        "en": "Paste-grade accessible API key and webhook signing form with required indicators, persistent help text, icon-paired inline errors, and failover toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "高对比双环焦点演示、Primary/Secondary/Destructive 按钮、无障碍表单三联态、投递状态徽章、Callout 与 7 态原语。",
+        "en": "High-contrast dual focus-ring demo, button hierarchy, accessible form field trio, delivery status badges, callouts, and 7-state primitives."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

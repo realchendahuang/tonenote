@@ -1,0 +1,277 @@
+/* ==========================================================================
+ * Palantir Blueprint (TN-BRAND-105) — Aegis Ontology Workbench Tokens
+ * Clean-room study of palantir/blueprint (Apache-2.0):
+ * - Dark (Default): #1c2127 canvas, #252a31 panels, #2f343c elevated, #14181d inset
+ * - Light: #f6f7f9 canvas, #ffffff panels, #edeff2 elevated, #e5e8eb inset
+ * - 30px desktop control height, 2px–4px radii, subtle bevel & inset depth
+ * - Dual-polarity WCAG 2.1 AA (>= 4.5:1) across all text, badge & CTA pairs
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Surfaces & Desktop Elevation Ladder (Light) */
+  --blp-bg: #f6f7f9;
+  --blp-surface: #ffffff;
+  --blp-surface-elevated: #edeff2;
+  --blp-surface-hover: #e5e8eb;
+  --blp-surface-inset: #e5e8eb;
+  --blp-surface-code: #f0f2f5;
+
+  /* 2. Four Operational Intents + Telemetry Indigo (Light AA) */
+  --blp-primary: #2d72d2;
+  --blp-primary-hover: #215db0;
+  --blp-primary-soft: rgba(45, 114, 210, 0.13);
+  --blp-primary-ink: #184a90;
+  --blp-ink-on-primary: #ffffff;
+
+  --blp-success: #1c6e42;
+  --blp-success-hover: #155934;
+  --blp-success-soft: rgba(28, 110, 66, 0.13);
+  --blp-success-ink: #165a36;
+  --blp-ink-on-success: #ffffff;
+
+  --blp-warning: #ec9a3c;
+  --blp-warning-hover: #d9822b;
+  --blp-warning-soft: rgba(217, 130, 43, 0.16);
+  --blp-warning-ink: #77450d;
+  --blp-ink-on-warning: #1c2127;
+
+  --blp-danger: #c23030;
+  --blp-danger-hover: #a82a2a;
+  --blp-danger-soft: rgba(194, 48, 48, 0.13);
+  --blp-danger-ink: #a82a2a;
+  --blp-ink-on-danger: #ffffff;
+
+  --blp-indigo: #624ac6;
+  --blp-indigo-soft: rgba(98, 74, 198, 0.13);
+  --blp-indigo-ink: #5139a6;
+
+  /* 3. Content Ink Hierarchy */
+  --blp-ink: #1c2127;
+  --blp-ink-secondary: #404854;
+  --blp-ink-muted: #586270;
+
+  /* 4. Hairline Borders, Dividers & Graph Grid */
+  --blp-border: #d3d8de;
+  --blp-border-strong: #abb3bf;
+  --blp-border-focus: #2d72d2;
+  --blp-border-danger: rgba(194, 48, 48, 0.55);
+  --blp-divider: rgba(17, 20, 24, 0.12);
+  --blp-grid-line: rgba(28, 33, 39, 0.08);
+
+  /* 5. Typography Stacks (with CJK Fallbacks) */
+  --blp-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --blp-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Compact 30px Desktop Geometry & Radii */
+  --blp-control-h-sm: 24px;
+  --blp-control-h: 30px;
+  --blp-control-h-lg: 38px;
+  --blp-radius-xs: 2px;
+  --blp-radius-sm: 3px;
+  --blp-radius-md: 4px;
+  --blp-radius-pill: 9999px;
+
+  /* 7. Tactile Bevel, Inset Well & Elevation Shadows */
+  --blp-shadow-bevel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(17, 20, 24, 0.14),
+    0 1px 1px rgba(17, 20, 24, 0.08);
+  --blp-shadow-inset:
+    inset 0 1px 2px rgba(17, 20, 24, 0.16), inset 0 0 0 1px rgba(17, 20, 24, 0.08);
+  --blp-shadow-card: 0 0 0 1px rgba(17, 20, 24, 0.1), 0 1px 2px rgba(17, 20, 24, 0.06);
+  --blp-shadow-popover:
+    0 0 0 1px rgba(17, 20, 24, 0.12), 0 4px 12px rgba(17, 20, 24, 0.14),
+    0 12px 28px rgba(17, 20, 24, 0.1);
+  --blp-shadow-focus: 0 0 0 2px rgba(45, 114, 210, 0.42);
+  --blp-shadow-danger: 0 0 0 2px rgba(194, 48, 48, 0.3);
+
+  /* 8. Desktop Motion Scale */
+  --blp-dur-fast: 90ms;
+  --blp-dur-panel: 150ms;
+  --blp-dur-graph: 220ms;
+  --blp-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Cool Slate-Dark Desktop Hierarchy (Default Mode) */
+  --blp-bg: #1c2127;
+  --blp-surface: #252a31;
+  --blp-surface-elevated: #2f343c;
+  --blp-surface-hover: #383e47;
+  --blp-surface-inset: #14181d;
+  --blp-surface-code: #171b21;
+
+  /* Luminous Dark Operational Intents (AA-Calibrated) */
+  --blp-primary: #2d72d2;
+  --blp-primary-hover: #215db0;
+  --blp-primary-soft: rgba(76, 144, 240, 0.18);
+  --blp-primary-ink: #8abbff;
+  --blp-ink-on-primary: #ffffff;
+
+  --blp-success: #1c6e42;
+  --blp-success-hover: #155934;
+  --blp-success-soft: rgba(50, 164, 103, 0.18);
+  --blp-success-ink: #72ca9b;
+  --blp-ink-on-success: #ffffff;
+
+  --blp-warning: #ec9a3c;
+  --blp-warning-hover: #d9822b;
+  --blp-warning-soft: rgba(236, 154, 60, 0.18);
+  --blp-warning-ink: #fbb360;
+  --blp-ink-on-warning: #111418;
+
+  --blp-danger: #c23030;
+  --blp-danger-hover: #a82a2a;
+  --blp-danger-soft: rgba(231, 106, 110, 0.18);
+  --blp-danger-ink: #fa999c;
+  --blp-ink-on-danger: #ffffff;
+
+  --blp-indigo: #9179f2;
+  --blp-indigo-soft: rgba(145, 121, 242, 0.2);
+  --blp-indigo-ink: #c2b3fc;
+
+  /* Crisp Cool-Slate Ink Hierarchy */
+  --blp-ink: #f6f7f9;
+  --blp-ink-secondary: #c5cbd3;
+  --blp-ink-muted: #a2acb9;
+
+  --blp-border: #383e47;
+  --blp-border-strong: #4f5866;
+  --blp-border-focus: #8abbff;
+  --blp-border-danger: rgba(250, 153, 156, 0.55);
+  --blp-divider: rgba(255, 255, 255, 0.12);
+  --blp-grid-line: rgba(246, 247, 249, 0.07);
+
+  --blp-shadow-bevel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  --blp-shadow-inset: inset 0 1px 3px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  --blp-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.38);
+  --blp-shadow-popover:
+    0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.55),
+    0 14px 32px rgba(0, 0, 0, 0.45);
+  --blp-shadow-focus: 0 0 0 2px rgba(138, 187, 255, 0.48);
+  --blp-shadow-danger: 0 0 0 2px rgba(250, 153, 156, 0.38);
+}
+
+/* ==========================================================================
+ * 9. Desktop Workbench Utilities, Bevels, Focus & Motion Primitives
+ * ========================================================================== */
+.blp-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.blp-bevel {
+  box-shadow: var(--blp-shadow-bevel);
+}
+
+.blp-inset {
+  box-shadow: var(--blp-shadow-inset);
+}
+
+.blp-btn-motion {
+  transition:
+    background-color var(--blp-dur-fast) var(--blp-ease-snap),
+    border-color var(--blp-dur-fast) var(--blp-ease-snap),
+    color var(--blp-dur-fast) var(--blp-ease-snap),
+    box-shadow var(--blp-dur-fast) var(--blp-ease-snap);
+}
+
+.blp-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--blp-border-focus);
+  box-shadow: var(--blp-shadow-focus);
+}
+
+.blp-input-shell {
+  transition:
+    border-color var(--blp-dur-fast) var(--blp-ease-snap),
+    box-shadow var(--blp-dur-fast) var(--blp-ease-snap),
+    background-color var(--blp-dur-fast) var(--blp-ease-snap);
+}
+
+.blp-input-shell:focus-within,
+.blp-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--blp-border-focus);
+  box-shadow: var(--blp-shadow-inset), var(--blp-shadow-focus);
+}
+
+.blp-input-error {
+  border-color: var(--blp-danger) !important;
+  box-shadow: var(--blp-shadow-inset), var(--blp-shadow-danger);
+}
+
+@keyframes blp-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.blp-panel-in {
+  animation: blp-panel-in var(--blp-dur-panel) var(--blp-ease-snap) both;
+}
+
+@keyframes blp-pulse-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+.blp-pulse-live {
+  animation: blp-pulse-live 1.8s ease-in-out infinite;
+}
+
+@keyframes blp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.blp-spinner {
+  animation: blp-spin 0.7s linear infinite;
+}
+
+@keyframes blp-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.blp-skeleton {
+  background-color: var(--blp-surface-elevated);
+  animation: blp-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blp-btn-motion,
+  .blp-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .blp-panel-in,
+  .blp-pulse-live,
+  .blp-spinner,
+  .blp-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

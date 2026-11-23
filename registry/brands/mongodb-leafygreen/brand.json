@@ -1,0 +1,207 @@
+{
+  "id": "TN-BRAND-107",
+  "slug": "mongodb-leafygreen",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "MongoDB LeafyGreen",
+    "en": "MongoDB LeafyGreen"
+  },
+  "tagline": {
+    "zh": "深林岩蓝 #001E2B、荧光春绿 #00ED64 与编辑衬线标题交织的现代文档数据库集群与聚合管道工作台。",
+    "en": "Signature deep forest-slate #001E2B, luminous spring green #00ED64, and editorial serif display headings paired with crisp document cluster and aggregation pipeline tooling."
+  },
+  "shortTag": {
+    "zh": "文档库集群",
+    "en": "Document DB"
+  },
+  "tags": [
+    "leafygreen",
+    "database",
+    "document-db",
+    "forest-slate",
+    "serif-display",
+    "dark",
+    "developer-console"
+  ],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "打破开发者工具黑白蓝同质化的标志性植物色域：暗色以深林岩蓝 #001E2B 为画布、#062836 为面板、荧光春绿 #00ED64 为高光焦点；亮色采用 #F9FBFA 与森林绿 #00684A 主按钮",
+      "编辑感衬线展示标题（Source Serif 4 / Noto Serif SC）与现代无衬线 UI 及等宽 JSON/BSON 代码块三体混排，赋予数据库控制台极高辨识度",
+      "6px 控件圆角与 12px–20px 集群卡片的柔和几何张力，清晰区隔高密度集群指标、副本集拓扑与文档 JSON 检视器",
+      "严格双极 AA 对比守则：荧光春绿 #00ED64 按钮始终配深林岩蓝 #001E2B 深墨文字，亮色文本统一映射至森林绿 #005C41 / #00684A"
+    ],
+    "en": [
+      "Unmistakable botanical-slate developer palette: deep forest-slate #001E2B canvas, #062836 panels, and luminous Spring Green #00ED64 highlights in dark mode, paired with #F9FBFA / Forest Green #00684A in light mode",
+      "Three-voice editorial typography combining authoritative serif display headings (Source Serif 4 / Noto Serif SC), clean UI sans, and crisp JetBrains Mono for JSON/BSON pipelines",
+      "Balanced 6px control radii and 12px–20px cluster card geometry uniting replica-set topology diagrams, index health tables, and live document inspectors",
+      "Strict dual-polarity WCAG 2.1 AA discipline: Spring Green #00ED64 fills always carry #001E2B deep ink (10.89:1), while light mode text routes exclusively through Forest Green #005C41"
+    ]
+  },
+  "swatches": [
+    { "label": "Forest Slate", "hex": "#001e2b" },
+    { "label": "Spring Green", "hex": "#00ed64" },
+    { "label": "Forest Primary", "hex": "#00684a" },
+    { "label": "Elevated Slate", "hex": "#062836" },
+    { "label": "Botanical Paper", "hex": "#f9fbfa" },
+    { "label": "Index Blue", "hex": "#016bf8" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (balanced 1.7px strokes harmonizing editorial serif headlines with rounded 6px database console controls)",
+    "strokeWidth": 1.7,
+    "cornerStyle": "clean rounded joins complementing 6px controls and 12px cluster panel cards",
+    "sizeScale": "12px (xs replica status pill & stage tag · 1.85px) / 14px (sm toolbar & copy button · 1.7px) / 16px (md cluster header & callout · 1.7px) / 20px (lg topology card & empty state · 1.6px)",
+    "activeTreatment": "Active primary nodes, selected pipeline stages, and focused links highlight in Spring Green (#4ff293 / #00ed64 dark) or Forest Green (#005c41 / #00684a light)",
+    "spotIllustration": "Clean-room CanopyBracketMark geometric document braces with diamond core plus custom SVG replica-set topology — zero MongoDB leaf logos or trademarks",
+    "rationale": "Database engineers inspect nested BSON keys, shard balances, and vector search pipelines; crisp 1.7px utility icons anchor technical actions without diluting the serif display authority."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "120ms 清脆文档控制台响应 · 稳定分片展开 · 零花哨弹跳",
+      "en": "120ms crisp database console feedback, steady stage reveals, zero bouncy overshoot"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Confident engineering cadence with zero bounce: 120ms stage toggle & button transitions, 200ms document inspector reveals",
+    "durationScale": "120ms button, stage switch & badge toggle · 200ms cluster card & JSON explain mount · 2000ms primary replica heartbeat pulse",
+    "restraintRule": "Keep BSON keys, numeric query latencies, shard chunk counts, and connection URIs strictly stationary; animate only active stage pills and live replica heartbeats."
+  },
+  "attribution": {
+    "inspiredBy": "MongoDB LeafyGreen UI Design System (mongodb/leafygreen-ui)",
+    "referenceUrls": ["https://github.com/mongodb/leafygreen-ui", "https://www.mongodb.design/"],
+    "disclaimer": "Unofficial clean-room open-source study normalizing MongoDB LeafyGreen UI conventions (deep forest-slate #001e2b, Spring Green #00ed64 with #001e2b dark ink, Forest Green #00684a light primary, editorial serif display headings paired with Inter UI sans and JetBrains Mono document tooling). Uses fictional platform CanopyDoc Cloud (翠冠文档库) and open-source web fonts with zero MongoDB logos or trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "MongoDB Value Serif (Editorial Display Headings)",
+        "implementation": "\"Source Serif 4\", \"Noto Serif SC\", Georgia, serif",
+        "rationale": "Reproduces LeafyGreen's iconic editorial serif authority on cluster titles and hero headings using open-source Google Fonts with matching CJK Songti/Serif pairing."
+      },
+      {
+        "reference": "Euclid Circular A (LeafyGreen UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean geometric clarity for forms, replica tables, and compact status badges with robust Simplified Chinese fallbacks."
+      },
+      {
+        "reference": "Source Code Pro / JSON Document Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps BSON ObjectIds, aggregation pipeline operators ($match, $vectorSearch), and connection strings razor-sharp."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/mongodb/leafygreen-ui",
+    "docsUrl": "https://www.mongodb.design/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于开源 mongodb/leafygreen-ui（Apache-2.0）色板与字体层级规范完成 ToneNote 双极 AA Token 归一化，采用开源字体替代专有字体并独立以 MIT 许可发布。",
+      "en": "Normalized from mongodb/leafygreen-ui (Apache-2.0) palette and typographic hierarchy into dual-polarity WCAG 2.1 AA tokens with open-source fonts under MIT."
+    }
+  },
+  "references": [
+    {
+      "label": "mongodb/leafygreen-ui Repository",
+      "url": "https://github.com/mongodb/leafygreen-ui",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "LeafyGreen React component library, palette tokens, and dark mode palette definitions."
+    },
+    {
+      "label": "MongoDB Design (LeafyGreen Docs)",
+      "url": "https://www.mongodb.design/",
+      "kind": "official-docs",
+      "note": "Official guidelines for Forest Slate #001E2B, Spring Green #00ED64, serif headings, and database UX."
+    },
+    {
+      "label": "@leafygreen-ui/palette Package",
+      "url": "https://github.com/mongodb/leafygreen-ui/tree/main/packages/palette",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "Reference botanical green, forest slate, and semantic color scales normalized for ToneNote."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "document-cluster-overview",
+      "title": {
+        "zh": "文档库集群总览",
+        "en": "Cluster Overview"
+      },
+      "summary": {
+        "zh": "深林岩蓝 #001E2B 编辑衬线首屏、部署形态切换（专用分片 / 无服务器 / 向量检索）与交互式三节点副本集 SVG 拓扑。",
+        "en": "Deep forest-slate editorial serif hero, deployment tier switcher (Dedicated / Serverless / Vector), and interactive 3-node replica-set SVG topology."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "cluster-collections-console",
+      "title": {
+        "zh": "集合与索引控制台",
+        "en": "Collections & Indexes"
+      },
+      "summary": {
+        "zh": "多区域文档集合列表、搜索与副本状态筛选、索引覆盖率指标条、集合检视卡与零命中恢复态。",
+        "en": "Multi-region collections table with search and replica-state filters, index coverage bars, inspector panel, and zero-match recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "aggregation-pipeline-inspector",
+      "title": {
+        "zh": "聚合管道与文档检视器",
+        "en": "Aggregation Pipeline"
+      },
+      "summary": {
+        "zh": "交互式多阶段聚合管道开关（$match / $vectorSearch / $group / $project）、实时 JSON/BSON 输出与 explain() 耗时剖析。",
+        "en": "Interactive multi-stage aggregation pipeline toggles ($match, $vectorSearch, $group, $project), live JSON/BSON preview, and explain() latency stats."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "db-access-network-security",
+      "title": {
+        "zh": "数据库访问与网络安全",
+        "en": "Database Access & Network"
+      },
+      "summary": {
+        "zh": "带无障碍实时校验的数据库角色、CIDR 白名单与加密配置表单、TLS/审计开关及连接 URI 卡片。",
+        "en": "Accessible validated database RBAC role, IP CIDR allowlist, and encryption settings form with TLS toggles and connection URI preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "衬线/无衬线/等宽三体排版、森林绿与荧光春绿按钮、副本状态徽章、JSON 代码块、校验表单与 7 态原语。",
+        "en": "Serif/Sans/Mono typography specimen, Forest & Spring Green buttons, replica badges, JSON code block, validated inputs, and 7-state primitives."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
