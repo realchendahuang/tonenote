@@ -9,6 +9,11 @@
     "zh": "90 年代像素斜角窗口、双纪元标题栏切换、棋盘抖动底纹与零过渡经典桌面交互。",
     "en": "Classic 1990s 4-edge 3D pixel-bevel GUI, live Pinstripe vs 95 Navy titlebars, dither textures, and 0ms snap controls."
   },
+  "shortTag": {
+    "zh": "像素桌面",
+    "en": "90s Desktop"
+  },
+  "tags": ["retro", "desktop", "pixel", "windows", "bevel", "nostalgia", "90s"],
   "kind": "movement",
   "sourceSurface": "movement",
   "modeProvenance": {
@@ -92,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "retro-90s-desktop-hero",
       "title": {
         "zh": "90s 桌面展示",
         "en": "90s Desktop Hero"
@@ -104,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "multi-window-file-explorer",
       "title": {
         "zh": "多窗口工作区",
         "en": "Desktop Workspace"
@@ -116,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "retro-cd-player-and-paint",
       "title": {
         "zh": "音频与画板",
         "en": "Audio & Paint"
@@ -128,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "control-panel-and-logon",
       "title": {
         "zh": "控制面板与登录",
         "en": "Control Panel & Logon"
@@ -140,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

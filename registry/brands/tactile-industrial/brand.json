@@ -11,6 +11,11 @@
     "zh": "博朗功能主义、实体键帽阻尼与精密仪器面板美学。",
     "en": "Dieter Rams functionalism, mechanical detent dials, and machined instrument panels."
   },
+  "shortTag": {
+    "zh": "博朗仪盘",
+    "en": "Hardware Dial"
+  },
+  "tags": ["industrial", "hardware", "tactile", "braun", "audio", "precision", "minimal"],
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "sourceSurface": "movement",
@@ -91,6 +96,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "hardware-instrument-showcase",
       "title": {
         "zh": "仪器首页",
         "en": "Instrument"
@@ -103,6 +110,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "modular-synth-parameter-rack",
       "title": {
         "zh": "合成机架",
         "en": "Modular Rack"
@@ -115,6 +124,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "field-recorder-and-manual",
       "title": {
         "zh": "技术手册",
         "en": "Field Manual"
@@ -127,6 +138,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hardware-pin-and-calibration",
       "title": {
         "zh": "校准与解锁",
         "en": "Calibration"
@@ -139,6 +152,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "硬件原语",
         "en": "Primitives"

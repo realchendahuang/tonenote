@@ -12,6 +12,11 @@
     "zh": "膨化三维黏土体块、三层内高光塑形与弹性果冻交互。",
     "en": "Inflated matte-clay 3D depth, triple-layer inner highlights, and squishy elastic play."
   },
+  "shortTag": {
+    "zh": "膨化黏土",
+    "en": "Tactile Clay"
+  },
+  "tags": ["claymorphism", "3d", "tactile", "playful", "pastel", "cozy", "rounded"],
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {
@@ -91,6 +96,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "playful-habit-studio-landing",
       "title": {
         "zh": "轻盈首屏",
         "en": "Playful Hero"
@@ -103,6 +110,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "habit-streak-workspace",
       "title": {
         "zh": "习惯工坊",
         "en": "Habit Studio"
@@ -115,6 +124,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "micro-lesson-flashcard-coach",
       "title": {
         "zh": "微课闪卡",
         "en": "Flashcards"
@@ -127,6 +138,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "avatar-glaze-onboarding",
       "title": {
         "zh": "引导与头像",
         "en": "Onboarding"
@@ -139,6 +152,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "黏土原语",
         "en": "Primitives"

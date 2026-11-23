@@ -15,6 +15,11 @@
     "zh": "24px 高密度紧凑控件、纯净中性画布（#e5e5e5 / #1e1e1e）、240px 悬浮面板、#0d99ff/#0c8ce9 选区蓝与 #9747ff/#8a38f5 组件紫。",
     "en": "24px compact controls, solid neutral canvas (#e5e5e5 / #1e1e1e), 240px floating panels, #0d99ff/#0c8ce9 Selection Blue, and #9747ff/#8a38f5 Component Purple."
   },
+  "shortTag": {
+    "zh": "画布检视",
+    "en": "Canvas UI3"
+  },
+  "tags": ["design-tool", "canvas", "editor", "workspace", "dark", "tokens", "figma"],
   "category": "productivity-workspace",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -87,6 +92,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "floating-canvas-hero",
       "title": {
         "zh": "悬浮画布主视觉",
         "en": "Canvas Hero"
@@ -99,6 +106,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "vector-design-editor",
       "title": {
         "zh": "迷你设计编辑器",
         "en": "Design Editor"
@@ -111,6 +120,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "multiplayer-canvas-critique",
       "title": {
         "zh": "多人评审与画布批注",
         "en": "Canvas Critique"
@@ -123,6 +134,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "variables-publish-and-sso",
       "title": {
         "zh": "变量发布与团队登录",
         "en": "Variables & Auth"
@@ -135,6 +148,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

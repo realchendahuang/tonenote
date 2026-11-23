@@ -10,6 +10,11 @@
     "zh": "HCT 动态色调阶梯、有机形变几何与弹簧物理动效。",
     "en": "HCT tonal elevation, organic shape morphing, and Expressive spring physics."
   },
+  "shortTag": {
+    "zh": "动态形变",
+    "en": "Expressive M3"
+  },
+  "tags": ["os", "android", "tonal", "expressive", "dynamic-color", "playful", "material"],
   "category": "os-spatial-glass",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -93,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "expressive-suite-showcase",
       "title": {
         "zh": "官网展示",
         "en": "Showcase"
@@ -105,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "nav-rail-tonal-workspace",
       "title": {
         "zh": "工作台",
         "en": "Workspace"
@@ -117,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "tonal-assistant-and-media",
       "title": {
         "zh": "助手与媒体",
         "en": "Assistant"
@@ -129,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "dynamic-theme-settings-auth",
       "title": {
         "zh": "个性化与登录",
         "en": "Settings"
@@ -141,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

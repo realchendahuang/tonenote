@@ -10,6 +10,11 @@
     "zh": "纯粹 OLED 极简黑白、圆形点阵数字、Nothing OS 3.0 清晰排印与信号红指示灯。",
     "en": "Pure OLED radical monochrome, circular dot-matrix numerals, Nothing OS 3.0 typography, and Signal Red telemetry."
   },
+  "shortTag": {
+    "zh": "点阵机能",
+    "en": "Dot Matrix"
+  },
+  "tags": ["hardware", "monochrome", "dot-matrix", "dark", "minimal", "industrial", "nothing"],
   "kind": "brand",
   "category": "hardware-minimal",
   "defaultMode": "dark",
@@ -97,6 +102,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "hardware-glyph-showcase",
       "title": {
         "zh": "硬件展示",
         "en": "Hardware"
@@ -109,6 +116,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "modular-widget-homescreen",
       "title": {
         "zh": "组件桌面",
         "en": "Widgets"
@@ -121,6 +130,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "voice-recorder-transcript-deck",
       "title": {
         "zh": "录音笔记",
         "en": "Recorder"
@@ -133,6 +144,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "glyph-focus-and-pin-settings",
       "title": {
         "zh": "专注设置",
         "en": "Settings"
@@ -145,6 +158,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

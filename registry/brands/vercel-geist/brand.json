@@ -10,6 +10,11 @@
     "zh": "黑白极简几何、十字准星网格与 10 阶中性灰体系。",
     "en": "Razor-sharp monochrome geometry, crosshair hairline grids, and 10-step neutrals."
   },
+  "shortTag": {
+    "zh": "黑白几何",
+    "en": "Mono Geometry"
+  },
+  "tags": ["developer", "monochrome", "minimal", "dark", "geometric", "grid", "vercel"],
   "category": "developer-tool",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -87,6 +92,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "crosshair-grid-dev-landing",
       "title": {
         "zh": "官网",
         "en": "Landing"
@@ -99,6 +106,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "edge-deployments-dashboard",
       "title": {
         "zh": "部署台",
         "en": "Deployments"
@@ -111,6 +120,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "mdx-cli-documentation",
       "title": {
         "zh": "开发文档",
         "en": "MDX Docs"
@@ -123,6 +134,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "env-secrets-and-sso-auth",
       "title": {
         "zh": "环境变量与认证",
         "en": "Env & Auth"
@@ -135,6 +148,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

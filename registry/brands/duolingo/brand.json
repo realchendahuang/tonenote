@@ -12,6 +12,11 @@
     "zh": "4px 物理底唇按压按钮、高饱和动物色板与即时游戏化正反馈。",
     "en": "4px tactile 3D push buttons, vibrant animal-named gamification palette, and instant joyful feedback."
   },
+  "shortTag": {
+    "zh": "厚底激励",
+    "en": "Gamified 3D"
+  },
+  "tags": ["gamification", "education", "playful", "3d", "vibrant", "bold", "duolingo"],
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {
@@ -92,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "gamified-learning-landing",
       "title": {
         "zh": "游戏化首屏",
         "en": "Gamified Hero"
@@ -104,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "gamified-lesson-path",
       "title": {
         "zh": "学习路径",
         "en": "Lesson Path"
@@ -116,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "interactive-word-tile-quiz",
       "title": {
         "zh": "互动答题",
         "en": "Playable Quiz"
@@ -128,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "gamified-goal-onboarding",
       "title": {
         "zh": "目标与引导",
         "en": "Goals & Onboarding"
@@ -140,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

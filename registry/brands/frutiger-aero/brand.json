@@ -9,6 +9,11 @@
     "zh": "晴空蔚蓝与生态草绿、50% 弧形凝胶高光反射、斜向水光玻璃窗框与浮力水泡。",
     "en": "2004–2013 optimistic aqua gloss: 50% curved specular gel sheen, diagonal Aero glass glare, caustic bounce light, and buoyant bubbles."
   },
+  "shortTag": {
+    "zh": "千禧水光",
+    "en": "Aqua Gloss"
+  },
+  "tags": ["frutiger-aero", "aqua", "glossy", "glass", "eco", "nostalgia", "2000s"],
   "kind": "movement",
   "sourceSurface": "movement",
   "modeProvenance": {
@@ -87,6 +92,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "aqua-glass-os-hero",
       "title": {
         "zh": "晴空水光 OS",
         "en": "Sky & Water Hero"
@@ -99,6 +106,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "eco-aquarium-smart-hub",
       "title": {
         "zh": "生态水景仪表盘",
         "en": "Eco-Aquarium Hub"
@@ -111,6 +120,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "glossy-media-orb-gallery",
       "title": {
         "zh": "水光媒体与画廊",
         "en": "Media Orb & Gallery"
@@ -123,6 +134,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "aero-glass-wizard-login",
       "title": {
         "zh": "Aero 向导与登录",
         "en": "Wizard & Login"
@@ -135,6 +148,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "水光原语实验室",
         "en": "Primitives Lab"

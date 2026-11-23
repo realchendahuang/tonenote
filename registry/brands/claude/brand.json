@@ -6,9 +6,14 @@
     "en": "Claude"
   },
   "tagline": {
-    "zh": "素纸暖灰、三态寄存器与克制陶土。",
+    "zh": "温润素纸暖灰、500 字重光学衬线、三态寄存器排版与克制陶土点缀。",
     "en": "Warm parchment neutrals, 500-weight serifs, and quiet terracotta."
   },
+  "shortTag": {
+    "zh": "素纸衬线",
+    "en": "Warm Serif"
+  },
+  "tags": ["ai", "editorial", "serif", "warm", "chat", "agent", "claude"],
   "kind": "brand",
   "category": "ai-editorial",
   "sourceSurface": "product-app",
@@ -95,6 +100,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "editorial-ai-landing",
       "title": {
         "zh": "官网",
         "en": "Landing"
@@ -107,6 +114,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "agent-session-diff-workbench",
       "title": {
         "zh": "工作台",
         "en": "Workspace"
@@ -119,6 +128,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "editorial-ai-chat",
       "title": {
         "zh": "对话",
         "en": "Chat"
@@ -131,6 +142,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "split-auth-and-preferences",
       "title": {
         "zh": "登录",
         "en": "Auth"
@@ -143,6 +156,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

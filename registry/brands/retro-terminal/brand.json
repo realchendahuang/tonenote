@@ -15,6 +15,11 @@
     "zh": "字符栅格、Unicode 制表线、三色磷光 CRT 与点阵纸带亮色模式。",
     "en": "Character-cell TUI, Unicode box-drawing borders, P31/P3/VT phosphor modes, and fanfold light mode."
   },
+  "shortTag": {
+    "zh": "磷光终端",
+    "en": "Phosphor TUI"
+  },
+  "tags": ["terminal", "tui", "cli", "retro", "crt", "ascii", "dark"],
   "category": "aesthetic-movement",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -82,6 +87,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "ascii-cli-landing",
       "title": {
         "zh": "CLI 终端落地",
         "en": "CLI Landing"
@@ -94,6 +101,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "tmux-htop-system-monitor",
       "title": {
         "zh": "tmux / htop 监控",
         "en": "tmux / htop TUI"
@@ -106,6 +115,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "log-stream-and-agent-repl",
       "title": {
         "zh": "日志流与 REPL",
         "en": "Logs & REPL"
@@ -118,6 +129,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "ssh-auth-and-tuirc-config",
       "title": {
         "zh": "SSH 与终端配置",
         "en": "SSH & Config"
@@ -130,6 +143,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

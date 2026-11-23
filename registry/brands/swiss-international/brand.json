@@ -11,6 +11,11 @@
     "zh": "数学 12 栏网格、紧字距无衬线排版、零圆角零阴影的客观秩序。",
     "en": "Mathematical 12-column grids, tight neo-grotesque type, zero radius, zero shadow."
   },
+  "shortTag": {
+    "zh": "瑞士栏网",
+    "en": "Swiss Grid"
+  },
+  "tags": ["swiss", "grid", "modernist", "typography", "poster", "editorial", "minimal"],
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -87,6 +92,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "asymmetrical-grid-poster",
       "title": {
         "zh": "双年展海报",
         "en": "Poster Landing"
@@ -99,6 +106,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "exhibition-archive-matrix",
       "title": {
         "zh": "档案矩阵",
         "en": "Archive Matrix"
@@ -111,6 +120,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "monograph-marginalia-reader",
       "title": {
         "zh": "专著阅读",
         "en": "Monograph"
@@ -123,6 +134,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "exhibition-ticketing-prefs",
       "title": {
         "zh": "展演票务与偏好",
         "en": "Ticketing & Prefs"
@@ -135,6 +148,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives Lab"

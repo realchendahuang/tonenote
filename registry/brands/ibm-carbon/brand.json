@@ -15,6 +15,11 @@
     "zh": "2x 工业网格、0px 锐利边界、四层表面体系与 Carbon for AI 可解释智能。",
     "en": "2x industrial grid, 0px sharp geometry, 4-layer surfaces, and Carbon for AI explainability."
   },
+  "shortTag": {
+    "zh": "工业网格",
+    "en": "Enterprise Grid"
+  },
+  "tags": ["enterprise", "grid", "industrial", "b2b", "tables", "accessibility", "carbon"],
   "category": "enterprise-system",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -93,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "enterprise-cloud-portal",
       "title": {
         "zh": "平台门户",
         "en": "Platform"
@@ -105,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "enterprise-datatable-console",
       "title": {
         "zh": "数据控制台",
         "en": "Telemetry"
@@ -117,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "explainable-ai-and-docs",
       "title": {
         "zh": "AI 助手与文档",
         "en": "AI & Docs"
@@ -129,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "enterprise-iam-and-sso",
       "title": {
         "zh": "IAM 与登录",
         "en": "IAM & Auth"
@@ -141,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

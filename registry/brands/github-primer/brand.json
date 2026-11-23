@@ -15,6 +15,11 @@
     "zh": "三档暗色主题矩阵、Mona Sans 排印、代码 Diff 评审引擎与 120ms 实用主义工程美学。",
     "en": "Tri-mode dark theme matrix, Mona Sans typography, authentic code diff review engine, and 120ms utilitarian engineering craft."
   },
+  "shortTag": {
+    "zh": "代码协作",
+    "en": "Code Primer"
+  },
+  "tags": ["developer", "git", "diff", "devops", "dark", "accessibility", "github"],
   "category": "developer-tool",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
@@ -64,10 +69,7 @@
   },
   "attribution": {
     "inspiredBy": "GitHub Primer Design System (primer.style, github.com & @primer/primitives v8+)",
-    "referenceUrls": [
-      "https://primer.style/",
-      "https://github.com/primer/primitives"
-    ],
+    "referenceUrls": ["https://primer.style/", "https://github.com/primer/primitives"],
     "disclaimer": "Unofficial clean-room open-source study grounded in @primer/primitives v8+ functional theme tokens (Light, Dark Default, Dark Dimmed, Dark High Contrast, and diffBlob scales), live primer.style motion measurements, and GitHub's official open-source Mona Sans font. All repository names (foundry-org/edge-runtime), commits, and users are fictional clean-room assets with zero proprietary GitHub Octocat logos.",
     "fontStrategy": [
       {
@@ -86,6 +88,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "developer-platform-landing",
       "title": {
         "zh": "开发者平台主页",
         "en": "Landing"
@@ -98,6 +102,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "pull-request-diff-workbench",
       "title": {
         "zh": "仓库与 PR 评审台",
         "en": "PR & Repo"
@@ -110,6 +116,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "issue-discussion-thread",
       "title": {
         "zh": "Issue 讨论线程",
         "en": "Issues"
@@ -122,6 +130,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "ssh-keys-and-repo-security",
       "title": {
         "zh": "SSH 密钥与安全设置",
         "en": "Security"
@@ -134,6 +144,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

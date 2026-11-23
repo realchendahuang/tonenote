@@ -15,6 +15,11 @@
     "zh": "冷静石灰色画布、微斜面投影、深炭主操作与高密度商家电商后台秩序。",
     "en": "Calm stone canvas, micro-bevel shadows, charcoal actions, and tactile commerce admin craft."
   },
+  "shortTag": {
+    "zh": "商业微棱",
+    "en": "Commerce Admin"
+  },
+  "tags": ["commerce", "ecommerce", "dashboard", "enterprise", "saas", "tables", "shopify"],
   "category": "fintech-commerce",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -64,10 +69,7 @@
   },
   "attribution": {
     "inspiredBy": "Shopify Polaris Design System (shopify.dev/docs/api/polaris, Polaris Web Components & @shopify/polaris-tokens)",
-    "referenceUrls": [
-      "https://shopify.dev/docs/api/polaris",
-      "https://github.com/Shopify/polaris"
-    ],
+    "referenceUrls": ["https://shopify.dev/docs/api/polaris", "https://github.com/Shopify/polaris"],
     "disclaimer": "Unofficial clean-room open-source study grounded in @shopify/polaris-tokens and shopify.dev/docs/api/polaris (light mode official tokens: #f1f1f1 stone canvas, #ffffff beveled cards, #303030 charcoal primary action, #047b5d brand/success green, and Polaris Web Components architecture). Note on Dark Mode: Shopify Admin does not ship a general merchant-facing dark mode; the .dark theme here is explicitly experimental/extrapolated from @shopify/polaris-tokens .p-theme-dark-experimental (#1a1a1a canvas / #303030 cards / #ffffff inverted CTA). All merchant names (Kestrel Goods), products, and order ledgers are fictional clean-room assets with zero proprietary Shopify trademarks or logos.",
     "fontStrategy": [
       {
@@ -86,6 +88,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "commerce-platform-landing",
       "title": {
         "zh": "电商平台主页",
         "en": "Landing"
@@ -98,6 +102,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "orders-fulfillment-admin",
       "title": {
         "zh": "订单与履约后台",
         "en": "Orders"
@@ -110,6 +116,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "product-sku-merchandising",
       "title": {
         "zh": "商品与 SKU 矩阵",
         "en": "Products"
@@ -122,6 +130,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "merchant-payouts-tax-auth",
       "title": {
         "zh": "结算、税务与登录",
         "en": "Settings"
@@ -134,6 +144,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

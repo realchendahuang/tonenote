@@ -15,6 +15,11 @@
     "zh": "云母 Mica 基底、亚克力 Acrylic 浮层、Stroke 描边层级、TabList 标签与 Shadow2–64 光影阶梯。",
     "en": "Mica cloud-tinted canvas, Acrylic frosted overlays, Stroke layered cards, TabList tabs, and Shadow2–64 elevation."
   },
+  "shortTag": {
+    "zh": "云母流畅",
+    "en": "Mica Fluent"
+  },
+  "tags": ["os", "windows", "glass", "mica", "enterprise", "productivity", "fluent"],
   "category": "os-spatial-glass",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -88,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "productivity-suite-showcase",
       "title": {
         "zh": "跨端套件展示",
         "en": "Suite Showcase"
@@ -100,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "ribbon-productivity-workspace",
       "title": {
         "zh": "桌面效率工作台",
         "en": "Suite Workspace"
@@ -112,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "collaborative-doc-and-copilot",
       "title": {
         "zh": "协作文档与 Copilot",
         "en": "Doc & Copilot"
@@ -124,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "cross-device-sync-and-auth",
       "title": {
         "zh": "跨端同步与登录",
         "en": "Sync & Auth"
@@ -136,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语实验室",
         "en": "Primitives"

@@ -11,6 +11,11 @@
     "zh": "单色软塑浮雕、四态光影物理与现代高对比无障碍秩序。",
     "en": "Monochromatic soft-clay extrusion, 4-surface relief physics, and modern accessible contrast."
   },
+  "shortTag": {
+    "zh": "软塑光影",
+    "en": "Soft Extrusion"
+  },
+  "tags": ["neumorphism", "soft-ui", "tactile", "extruded", "minimal", "3d", "hardware"],
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -92,6 +97,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "tactile-acoustic-product-landing",
       "title": {
         "zh": "官网",
         "en": "Landing"
@@ -104,6 +111,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "smart-home-control-deck",
       "title": {
         "zh": "智控面板",
         "en": "Smart Deck"
@@ -116,6 +125,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "hifi-podcast-audio-studio",
       "title": {
         "zh": "Hi-Fi 播客",
         "en": "Audio Studio"
@@ -128,6 +139,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "debossed-auth-and-haptics",
       "title": {
         "zh": "认证设置",
         "en": "Auth & Haptics"
@@ -140,6 +153,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

@@ -15,6 +15,11 @@
     "zh": "HIG 系统语义色、apple.com 官网展示、App Store Web 秩序与物理液态玻璃。",
     "en": "Apple HIG system colors, apple.com showcase, App Store Web craft, and physical Liquid Glass."
   },
+  "shortTag": {
+    "zh": "液态玻璃",
+    "en": "Liquid Glass"
+  },
+  "tags": ["os", "spatial", "glass", "minimal", "hig", "translucent", "apple"],
   "category": "os-spatial-glass",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -93,6 +98,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "product-showcase-landing",
       "title": {
         "zh": "官网",
         "en": "Landing"
@@ -105,6 +112,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "app-store-editorial-browser",
       "title": {
         "zh": "应用商店",
         "en": "App Store"
@@ -117,6 +126,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "liquid-glass-media-control",
       "title": {
         "zh": "媒体",
         "en": "Media"
@@ -129,6 +140,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hig-grouped-settings-auth",
       "title": {
         "zh": "设置",
         "en": "Settings"
@@ -141,6 +154,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

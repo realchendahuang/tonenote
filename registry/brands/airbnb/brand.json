@@ -12,6 +12,11 @@
     "zh": "克制画廊白底、Rausch 珊瑚粉焦点、2025 柔润圆角与三段式悬浮搜索胶囊。",
     "en": "Editorial gallery restraint, Rausch Coral voltage, 2025 soft-radius cards, and 3-segment search pill."
   },
+  "shortTag": {
+    "zh": "旅居温感",
+    "en": "Warm Stay"
+  },
+  "tags": ["travel", "hospitality", "marketplace", "warm", "editorial", "consumer", "airbnb"],
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {
@@ -64,10 +69,7 @@
   },
   "attribution": {
     "inspiredBy": "Airbnb Design Language System (DLS), live airbnb.com Light Mode, and 2025 Summer Release hospitality UI",
-    "referenceUrls": [
-      "https://www.airbnb.com/",
-      "https://airbnb.design/"
-    ],
+    "referenceUrls": ["https://www.airbnb.com/", "https://airbnb.design/"],
     "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of airbnb.com Light Mode tokens, 2025 Summer Release softer container geometry, and typography proportions. Consumer airbnb.com has no official web Dark Mode; the included #121212 Dark Mode is a ToneNote extrapolated theme extension. Uses open-source geometric humanist sans typography (Plus Jakarta Sans, Inter, Noto Sans SC), original architectural SVG vignettes, and a clean-room roofline mark. Zero copyrighted Airbnb Bélo logos or proprietary Cereal fonts are included.",
     "fontStrategy": [
       {
@@ -91,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "stay-discovery-marketplace",
       "title": {
         "zh": "房源探索",
         "en": "Stay Discovery"
@@ -103,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "host-pricing-calendar",
       "title": {
         "zh": "房东日历",
         "en": "Host Pricing"
@@ -115,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "guest-host-messaging-guide",
       "title": {
         "zh": "房东沟通",
         "en": "Messaging & Guide"
@@ -127,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "travel-account-trust-hub",
       "title": {
         "zh": "账户与出行偏好",
         "en": "Account & Travel Prefs"
@@ -139,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语工坊",
         "en": "Primitives Lab"

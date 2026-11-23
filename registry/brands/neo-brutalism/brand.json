@@ -11,6 +11,11 @@
     "zh": "粗墨硬边、零模糊偏移硬阴影、高饱和撞色贴纸与机械按压反馈。",
     "en": "Thick ink borders, zero-blur hard offset shadows, bold pop-zine palette, and mechanical press snap."
   },
+  "shortTag": {
+    "zh": "硬核涂鸦",
+    "en": "Raw Contrast"
+  },
+  "tags": ["brutalism", "bold", "pop", "zine", "high-contrast", "playful", "stickers"],
   "category": "aesthetic-movement",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -94,6 +99,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "indie-manifesto-landing",
       "title": {
         "zh": "官网",
         "en": "Landing"
@@ -106,6 +113,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "maker-sprint-kanban",
       "title": {
         "zh": "看板",
         "en": "Sprint Board"
@@ -118,6 +127,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "pop-zine-community-thread",
       "title": {
         "zh": "杂志社区",
         "en": "Zine & Thread"
@@ -130,6 +141,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "bold-auth-and-billing",
       "title": {
         "zh": "账单认证",
         "en": "Auth & Billing"
@@ -142,6 +155,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"

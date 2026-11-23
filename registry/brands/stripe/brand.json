@@ -15,6 +15,11 @@
     "zh": "对角流体光场、HDS 轻字重展示排版、Sail 金融深蓝秩序与物理多层投影。",
     "en": "Diagonal mesh light-fields, HDS light display typography, Sail financial navy, and layered physical optics."
   },
+  "shortTag": {
+    "zh": "金融光感",
+    "en": "Financial Optics"
+  },
+  "tags": ["fintech", "payments", "finance", "developer", "commerce", "gradient", "stripe"],
   "category": "fintech-commerce",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
@@ -64,10 +69,7 @@
   },
   "attribution": {
     "inspiredBy": "Stripe Marketing HDS (stripe.com), Stripe Dashboard Sail Design System & docs.stripe.com",
-    "referenceUrls": [
-      "https://stripe.com/",
-      "https://docs.stripe.com/"
-    ],
+    "referenceUrls": ["https://stripe.com/", "https://docs.stripe.com/"],
     "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of stripe.com HDS tokens (#533afd emphasis purple, #665efd, #f8fafd, #273951, #061b31, light 300-weight tight display with ss01), classic #635bff Blurple & Sail Dashboard patterns (#f6f9fc / #0a2540), and navy-tinted shadow ladders. Note on Dark Mode: Stripe Dashboard (Sail) is primarily light-mode; the global .dark palette (#0a1929 / #112236) is explicitly extrapolated from stripe.com Midnight sections (#0a2540 / #061b31) and Stripe Elements night theme. All brand names (Meridian Pay), geometric marks, and transaction data are fictional clean-room assets with zero proprietary Stripe logos or Söhne font binaries.",
     "fontStrategy": [
       {
@@ -91,6 +93,8 @@
     {
       "id": "landing",
       "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "fintech-optics-landing",
       "title": {
         "zh": "官网",
         "en": "Landing"
@@ -103,6 +107,8 @@
     {
       "id": "workspace",
       "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "financial-settlement-dashboard",
       "title": {
         "zh": "财务台",
         "en": "Dashboard"
@@ -115,6 +121,8 @@
     {
       "id": "content-or-chat",
       "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "interactive-payment-api-docs",
       "title": {
         "zh": "接口文档",
         "en": "API Docs"
@@ -127,6 +135,8 @@
     {
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "fraud-radar-and-2fa-auth",
       "title": {
         "zh": "风控与认证",
         "en": "Radar & Auth"
@@ -139,6 +149,8 @@
     {
       "id": "primitives",
       "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
       "title": {
         "zh": "原语",
         "en": "Primitives"
