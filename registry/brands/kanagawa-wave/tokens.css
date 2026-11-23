@@ -1,0 +1,237 @@
+/* ==========================================================================
+ * Kanagawa Wave — Fugaku Wave Studio (TN-BRAND-120) — Design Tokens
+ * Ukiyo-e Mineral Pigment Dual-Polarity System:
+ *   1) Lotus Washi Paper Light Mode (:root — Warm Handmade Washi)
+ *   2) Sumi Ink Wave Dark Mode (.dark — Default Indigo-Sumi Canvas)
+ *   3) Crystal Blue, Spring Blue, Carp Yellow, Autumn Red, Spring Green & Oni Violet
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --knw-* / .knw-* / knw-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Lotus Washi Surface Ladder (Light Mode — Kanagawa Lotus) */
+  --knw-bg: #f2ecbc;
+  --knw-bg-deep: #e5dca4;
+  --knw-bg-surface: #fbf7df;
+  --knw-bg-elevated: #ebe3b2;
+
+  /* Deep Sumi Ink Hierarchy (>= 6.27:1 WCAG AA+ across all Lotus Washi surfaces) */
+  --knw-ink: #1f1f28;
+  --knw-ink-sub: #363646;
+  --knw-ink-muted: #4c4a52;
+
+  /* Washi Paper Registration Rules */
+  --knw-rule: #d5cc99;
+  --knw-rule-strong: #b8ae7a;
+  --knw-rule-faint: #e3dbac;
+
+  /* Ukiyo-e Mineral Pigments (AA-calibrated Lotus light text & fill pairs) */
+  --knw-wave: #4d699b;
+  --knw-wave-text: #2e4b7d;
+  --knw-wave-fill: #355387;
+  --knw-on-wave: #fbf7df;
+  --knw-wave-soft: rgba(53, 83, 135, 0.12);
+
+  --knw-spring-blue: #597b75;
+  --knw-spring-blue-text: #275469;
+  --knw-spring-blue-soft: rgba(39, 84, 105, 0.11);
+
+  --knw-carp: #b98d7b;
+  --knw-carp-text: #694e0c;
+  --knw-carp-fill: #73560d;
+  --knw-on-carp: #fbf7df;
+  --knw-carp-soft: rgba(115, 86, 13, 0.12);
+
+  --knw-red: #c84053;
+  --knw-red-text: #9c2838;
+  --knw-red-fill: #a82d3e;
+  --knw-on-red: #fbf7df;
+  --knw-red-soft: rgba(168, 45, 62, 0.12);
+
+  --knw-green: #6f894e;
+  --knw-green-text: #3f5920;
+  --knw-green-fill: #456124;
+  --knw-on-green: #fbf7df;
+  --knw-green-soft: rgba(69, 97, 36, 0.12);
+
+  --knw-violet: #624c83;
+  --knw-violet-text: #5d437d;
+  --knw-violet-soft: rgba(93, 67, 125, 0.11);
+
+  /* 2. Woodblock Craft Typography */
+  --knw-font-display: "Spectral", Georgia, "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", serif;
+  --knw-font-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --knw-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Crisp 4px Woodblock Registration Geometry & 1.5px Chisel Stroke */
+  --knw-radius-card: 4px;
+  --knw-radius-ctrl: 3px;
+  --knw-radius-pill: 999px;
+  --knw-icon-stroke: 1.5;
+  --knw-shadow-card: 0 2px 0 rgba(31, 31, 40, 0.08);
+
+  /* 4. Cresting Wave Motion Tokens */
+  --knw-dur-tap: 140ms;
+  --knw-dur-glide: 230ms;
+  --knw-dur-settle: 380ms;
+  --knw-ease-wave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Sumi Ink Surface Ladder (Default Dark Mode — Kanagawa Wave) */
+  --knw-bg: #1f1f28;
+  --knw-bg-deep: #16161d;
+  --knw-bg-surface: #2a2a37;
+  --knw-bg-elevated: #363646;
+
+  /* Fuji White Ink Hierarchy (>= 5.00:1 even on #363646 sumiInk5) */
+  --knw-ink: #dcd7ba;
+  --knw-ink-sub: #c8c093;
+  --knw-ink-muted: #aca8a0;
+
+  /* Sumi Ink Dividers */
+  --knw-rule: #363646;
+  --knw-rule-strong: #54546d;
+  --knw-rule-faint: #272734;
+
+  /* Kanagawa Wave Mineral Accents (>= 5.14:1 across all four dark tiers) */
+  --knw-wave: #7e9cd8;
+  --knw-wave-text: #94b1ea;
+  --knw-wave-fill: #7e9cd8;
+  --knw-on-wave: #16161d;
+  --knw-wave-soft: rgba(126, 156, 216, 0.15);
+
+  --knw-spring-blue: #7fb4ca;
+  --knw-spring-blue-text: #8cc0d6;
+  --knw-spring-blue-soft: rgba(127, 180, 202, 0.15);
+
+  --knw-carp: #e6c384;
+  --knw-carp-text: #e6c384;
+  --knw-carp-fill: #e6c384;
+  --knw-on-carp: #16161d;
+  --knw-carp-soft: rgba(230, 195, 132, 0.15);
+
+  --knw-red: #c34043;
+  --knw-red-text: #f28e99;
+  --knw-red-fill: #b3383b;
+  --knw-on-red: #faf7eb;
+  --knw-red-soft: rgba(195, 64, 67, 0.22);
+
+  --knw-green: #98bb6c;
+  --knw-green-text: #a8ca7f;
+  --knw-green-fill: #98bb6c;
+  --knw-on-green: #16161d;
+  --knw-green-soft: rgba(152, 187, 108, 0.15);
+
+  --knw-violet: #957fb8;
+  --knw-violet-text: #b8a2da;
+  --knw-violet-soft: rgba(149, 127, 184, 0.17);
+
+  --knw-shadow-card: 0 10px 26px -16px rgba(10, 10, 16, 0.78);
+}
+
+/* ==========================================================================
+ * 5. Root Canvas, Woodblock Cards & Typography Utilities
+ * ========================================================================== */
+.knw-root {
+  background-color: var(--knw-bg);
+  color: var(--knw-ink);
+  font-family: var(--knw-font-ui);
+  background-image:
+    radial-gradient(ellipse 68% 36% at 16% 0%, var(--knw-wave-soft), transparent 64%),
+    radial-gradient(ellipse 52% 30% at 88% 8%, var(--knw-carp-soft), transparent 62%);
+  transition:
+    background-color var(--knw-dur-glide) var(--knw-ease-wave),
+    color var(--knw-dur-glide) var(--knw-ease-wave);
+}
+
+.knw-display {
+  font-family: var(--knw-font-display);
+  letter-spacing: -0.015em;
+}
+
+.knw-mono {
+  font-family: var(--knw-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.knw-card {
+  background-color: var(--knw-bg-surface);
+  border: 1px solid var(--knw-rule);
+  border-radius: var(--knw-radius-card);
+  box-shadow: var(--knw-shadow-card);
+}
+
+.knw-panel-deep {
+  background-color: var(--knw-bg-deep);
+  border: 1px solid var(--knw-rule);
+  border-radius: var(--knw-radius-card);
+}
+
+.knw-transition {
+  transition:
+    color var(--knw-dur-tap) var(--knw-ease-wave),
+    background-color var(--knw-dur-glide) var(--knw-ease-wave),
+    border-color var(--knw-dur-glide) var(--knw-ease-wave),
+    transform var(--knw-dur-glide) var(--knw-ease-wave),
+    opacity var(--knw-dur-glide) var(--knw-ease-wave);
+}
+
+/* ==========================================================================
+ * 6. Unique Woodblock & Wave Keyframes (strictly knw- prefixed)
+ * ========================================================================== */
+@keyframes knw-ink-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.knw-ink-settle {
+  animation: knw-ink-settle var(--knw-dur-settle) var(--knw-ease-wave) both;
+}
+
+@keyframes knw-wave-crest {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.knw-wave-crest {
+  animation: knw-wave-crest 4.2s ease-in-out infinite;
+}
+
+@keyframes knw-seal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.knw-seal-spin {
+  animation: knw-seal-spin 1.05s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knw-root,
+  .knw-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .knw-ink-settle,
+  .knw-wave-crest,
+  .knw-seal-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

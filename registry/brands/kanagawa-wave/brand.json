@@ -1,0 +1,198 @@
+{
+  "id": "TN-BRAND-120",
+  "slug": "kanagawa-wave",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "神奈川浪墨",
+    "en": "Kanagawa Wave"
+  },
+  "shortTag": {
+    "zh": "浮世浪墨",
+    "en": "Sumi Wave"
+  },
+  "tags": ["kanagawa", "ukiyo-e", "sumi-ink", "washi", "wave", "neovim", "craft"],
+  "tagline": {
+    "zh": "葛饰北斋《神奈川冲浪里》矿物颜料转译：松烟墨暗色画布（#1f1f28 / #2a2a37）配莲纸和纸浅色（#f2ecbc / #fbf7df）与浪蓝、锦鲤金、秋朱印章色。",
+    "en": "Hokusai's Great Wave mineral pigments translated to digital craft: Sumi Ink dark (#1f1f28 / #2a2a37) paired with Lotus Washi paper light (#f2ecbc / #fbf7df), Crystal Blue, Carp Yellow, and Autumn Red."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "忠实还原 Kanagawa Wave 松烟墨深色层阶（#1f1f28 sumiInk3 / #16161d sumiInk0 / #2a2a37 sumiInk4 / #363646 sumiInk5 配富士白 #dcd7ba）与 Kanagawa Lotus 莲纸和纸浅色（#f2ecbc / #fbf7df / #ebe3b2 配松烟深墨 #1f1f28）",
+      "浮世绘木刻矿物六色语义：波蓝 Crystal Blue（#7e9cd8）、春泉青 Spring Blue（#7fb4ca）、锦鲤金 Carp Yellow（#e6c384）、秋朱印红 Autumn Red（#c34043）、新绿 Spring Green（#98bb6c）与鬼堇紫 Oni Violet（#957fb8），双模式全阶校准 >= 5.00:1 WCAG AA",
+      "4px 利落木刻版画卡片边界与朱印徽章美学，搭配 Spectral 雕刻感西文衬线、Plus Jakarta Sans 双语正文与 JetBrains Mono Lua/GLSL 着色器缓冲窗",
+      "以原创数字版画工坊「富岳浪墨工坊（Fugaku Wave Studio）」呈现版画首页、颜料与着色器工作台、浮世绘工艺长文与 Neovim/渲染配置中心"
+    ],
+    "en": [
+      "Faithful Kanagawa Wave Sumi Ink dark ladder (#1f1f28 sumiInk3 / #16161d sumiInk0 / #2a2a37 sumiInk4 / #363646 sumiInk5 with #dcd7ba Fuji White) paired with Kanagawa Lotus Washi light paper (#f2ecbc / #fbf7df / #ebe3b2 with #1f1f28 Sumi Ink)",
+      "Six Ukiyo-e mineral semantics — Crystal Blue (#7e9cd8), Spring Blue (#7fb4ca), Carp Yellow (#e6c384), Autumn Red (#c34043), Spring Green (#98bb6c), and Oni Violet (#957fb8) — calibrated >= 5.00:1 WCAG AA across all surface tiers",
+      "Crisp 4px woodblock-registration card geometry and hanko vermilion accents pairing Spectral carved display headings, Plus Jakarta Sans bilingual UI copy, and JetBrains Mono Neovim/GLSL buffers",
+      "Clean-room Fugaku Wave Studio creative-dev suite featuring a printmaking home, searchable pigment & shader ledger, Ukiyo-e color craft journal, and validated studio sync console"
+    ]
+  },
+  "swatches": [
+    { "label": "Sumi Ink 3", "hex": "#1f1f28" },
+    { "label": "Sumi Ink 4", "hex": "#2a2a37" },
+    { "label": "Fuji White", "hex": "#dcd7ba" },
+    { "label": "Crystal Blue", "hex": "#7e9cd8" },
+    { "label": "Carp Yellow", "hex": "#e6c384" },
+    { "label": "Autumn Red", "hex": "#c34043" },
+    { "label": "Lotus Washi", "hex": "#f2ecbc" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Spectral:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.5px woodblock-chisel linework)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "clean angular precision reminiscent of Japanese kento woodblock registration marks and brush-ink framing",
+    "sizeScale": "14px (xs pigment index & line badges · 1.6px) / 16px (sm press controls · 1.5px) / 18px (md chapter tabs · 1.5px) / 22px (lg seal emblems · 1.4px)",
+    "activeTreatment": "Crystal Blue focus (--knw-wave-text) over indigo-ink wash (--knw-wave-soft) contrasted with deliberate Autumn Red hanko stamps (--knw-red-fill)",
+    "spotIllustration": "Clean-room Hokusai-inspired wave crest & vermilion hanko emblem (KnwWaveMark) and Lua/Base16 code sheets built strictly with --knw-* variables",
+    "rationale": "A poised 1.5px line weight balances Spectral serif strokes and crisp 4px woodblock frames across dark sumi and bright washi paper."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "浪峰缓推 · 墨韵落纸 · 印章沉稳",
+      "en": "Cresting wave swell, unhurried sumi ink settle, and grounded hanko stamp detent"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--knw-ease-wave)",
+    "springPhysics": "Measured fluid deceleration with zero bouncy overshoot (140ms stamp tap, 230ms pigment shift, 380ms print settle)",
+    "durationScale": "140ms stamp detent · 230ms surface cross-fade · 380ms ink settle",
+    "restraintRule": "Keep Lua buffers, pigment ledgers, and essays completely stationary during reading; restrict gentle motion to panel settle and loading seals."
+  },
+  "attribution": {
+    "inspiredBy": "The open-source kanagawa.nvim Neovim colorscheme (rebelot/kanagawa.nvim) inspired by Katsushika Hokusai's woodblock pigments and tinted-theming/schemes Base16 mappings",
+    "referenceUrls": [
+      "https://github.com/rebelot/kanagawa.nvim",
+      "https://github.com/tinted-theming/schemes",
+      "https://fonts.google.com/specimen/Spectral"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement pack inspired by the Kanagawa Wave dark Sumi Ink and Lotus Washi light color palettes. Presented through the fictional Fugaku Wave Studio printmaking and Neovim craft workbench with original React primitives, Google Fonts typography, and zero trademarked upstream assets.",
+    "fontStrategy": [
+      {
+        "reference": "Woodblock-Carved Literary Display Serif",
+        "implementation": "\"Spectral\", Georgia, \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", serif",
+        "rationale": "Delivers chiseled Latin serif contrast reminiscent of Edo woodblock title cartouches while delegating Simplified Chinese cleanly and uniformly to modern sans weights."
+      },
+      {
+        "reference": "Crisp Craft Interface Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Maintains poised legibility across bilingual editorial labels, tables, and studio controls on both Sumi Ink and Lotus Washi."
+      },
+      {
+        "reference": "Neovim Lua & Shader Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Renders Neovim highlight groups, GLSL uniforms, and Base16 hex registries with unmistakable clarity."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/rebelot/kanagawa.nvim",
+    "docsUrl": "https://github.com/rebelot/kanagawa.nvim#color-palette",
+    "spdx": "MIT",
+    "tokenSource": "base16-yaml",
+    "relationship": "palette-inspired",
+    "note": {
+      "zh": "受 MIT 许可的 rebelot/kanagawa.nvim（Wave 与 Lotus 色板）及 tinted-theming/schemes Base16 规范启发净室重构，并针对浅深双极性全阶文本校准至 WCAG 2.1 AA（>= 5.00:1）。",
+      "en": "Clean-room normalization inspired by MIT-licensed rebelot/kanagawa.nvim (Wave & Lotus palettes) and tinted-theming/schemes Base16 definitions, calibrated to WCAG 2.1 AA (>= 5.00:1) across both modes."
+    }
+  },
+  "references": [
+    {
+      "label": "rebelot/kanagawa.nvim (GitHub)",
+      "url": "https://github.com/rebelot/kanagawa.nvim",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Canonical Kanagawa Wave, Dragon, and Lotus colorscheme inspired by Hokusai's woodblock paintings."
+    },
+    {
+      "label": "tinted-theming/schemes (Base16 Kanagawa)",
+      "url": "https://github.com/tinted-theming/schemes",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Standardized Base16 YAML pigment mappings for Kanagawa."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "ukiyo-e-craft-studio",
+      "title": {
+        "zh": "富岳浪墨工坊首页",
+        "en": "Fugaku Wave Studio Home"
+      },
+      "summary": {
+        "zh": "松烟墨/莲纸和纸双极刊头、Wave/Dragon/Lotus 色版切换、矿物颜料印版卡片与 Neovim Lua 配置窗。",
+        "en": "Sumi Ink & Lotus Washi studio masthead, interactive edition switcher, mineral pigment plates, and Neovim Lua hero buffer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "pigment-shader-workbench",
+      "title": {
+        "zh": "颜料与着色器工作台",
+        "en": "Pigment & Shader Ledger"
+      },
+      "summary": {
+        "zh": "按松烟墨/蓝靛/朱印筛选的矿物颜料与 Neovim 高亮组清单表、右侧色版代码窗与一键空态重置。",
+        "en": "Filterable mineral pigment & Treesitter highlight ledger with search, live Lua inspector, and one-click empty-state reset."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "woodblock-craft-journal",
+      "title": {
+        "zh": "浮世绘色彩工艺志",
+        "en": "Woodblock Color Journal"
+      },
+      "summary": {
+        "zh": "双语浮世绘套印色彩工艺长文、四色套版层阶交互检视器与实时可追加的工坊套印批注。",
+        "en": "Bilingual Edo color-block craft essay, interactive 4-plate registration layer viewer, and live appendable workshop notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "studio-neovim-settings",
+      "title": {
+        "zh": "工坊印鉴与编辑器设定",
+        "en": "Studio Seal & Editor Prefs"
+      },
+      "summary": {
+        "zh": "含实时表单校验与示例凭据的工坊签入、Wave/Lotus 极性与透明终端开关及实时 kanagawa.lua 输出。",
+        "en": "Validated studio sign-in with demo autofill, theme variant & syntax toggles, and live generated kanagawa.lua config."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "神奈川浪墨原语实验室",
+        "en": "Kanagawa Primitives Lab"
+      },
+      "summary": {
+        "zh": "Sumi Ink 与 Lotus Washi 双模式矿物色板、七态边界表单控件、1.5px 刻刀图标与墨韵动效台。",
+        "en": "Sumi Ink & Lotus Washi mineral swatches, 7-state accessible controls, 1.5px woodblock icons, and wave motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

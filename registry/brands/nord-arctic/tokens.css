@@ -1,0 +1,252 @@
+/* ==========================================================================
+ * Nord Arctic — Svalbard Field Desk (TN-BRAND-117) — Design Tokens
+ * Four-Family Arctic Palette System:
+ *   1) Snow Storm Light Mode (:root — Crisp Daylight Canvas)
+ *   2) Polar Night Dark Mode (.dark — Default Calm Observatory Canvas)
+ *   3) Frost Primary Focus & Muted Aurora Semantic Telemetry
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --nra-* / .nra-* / nra-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Snow Storm Surface Ladder (Light Mode — Nord4..Nord6) */
+  --nra-bg: #eceff4;
+  --nra-bg-deep: #dfe5ee;
+  --nra-bg-surface: #f8fafc;
+  --nra-bg-elevated: #e5e9f0;
+
+  /* Snow Storm Ink Hierarchy (>= 6.01:1 WCAG AA+ across all light surfaces) */
+  --nra-ink: #2e3440;
+  --nra-ink-sub: #3b4252;
+  --nra-ink-muted: #4a5468;
+
+  /* Crisp Arctic Hairline Borders */
+  --nra-rule: #d0d7e3;
+  --nra-rule-strong: #b4c0d2;
+  --nra-rule-faint: #dce2ec;
+
+  /* Frost Navigation & Interactive Focus (Nord7..Nord10 — AA-calibrated text/fill) */
+  --nra-frost: #5e81ac;
+  --nra-frost-text: #23546b;
+  --nra-frost-fill: #295d75;
+  --nra-on-frost: #f8fafc;
+  --nra-frost-soft: rgba(41, 93, 117, 0.11);
+
+  --nra-glacier: #81a1c1;
+  --nra-glacier-text: #31537a;
+  --nra-fjord: #5e81ac;
+  --nra-fjord-fill: #395b82;
+  --nra-on-fjord: #f8fafc;
+  --nra-fjord-soft: rgba(57, 91, 130, 0.12);
+
+  /* Muted Aurora Semantic Accents (Nord11..Nord15 — AA-calibrated light text/fill) */
+  --nra-aurora-green: #a3be8c;
+  --nra-aurora-green-text: #385b2c;
+  --nra-aurora-green-fill: #3d6330;
+  --nra-on-green: #f8fafc;
+  --nra-aurora-green-soft: rgba(61, 99, 48, 0.11);
+
+  --nra-aurora-amber: #ebcb8b;
+  --nra-aurora-amber-text: #6f4e0c;
+  --nra-aurora-amber-soft: rgba(111, 78, 12, 0.11);
+
+  --nra-aurora-orange: #d08770;
+  --nra-aurora-orange-text: #853d24;
+  --nra-aurora-orange-soft: rgba(133, 61, 36, 0.11);
+
+  --nra-aurora-red: #bf616a;
+  --nra-aurora-red-text: #962d38;
+  --nra-aurora-red-fill: #9d323d;
+  --nra-on-red: #f8fafc;
+  --nra-aurora-red-soft: rgba(157, 50, 61, 0.11);
+
+  --nra-aurora-purple: #b48ead;
+  --nra-aurora-purple-text: #664060;
+  --nra-aurora-purple-soft: rgba(102, 64, 96, 0.11);
+
+  /* 2. Nordic Typography Stack */
+  --nra-font-display:
+    "Space Grotesk", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --nra-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --nra-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Architectural 6px Geometry & 1.5px Icon Stroke */
+  --nra-radius-card: 6px;
+  --nra-radius-ctrl: 4px;
+  --nra-radius-pill: 999px;
+  --nra-icon-stroke: 1.5;
+  --nra-shadow-card: 0 1px 2px rgba(46, 52, 64, 0.06);
+
+  /* 4. Glacial Surface Motion Tokens */
+  --nra-dur-detent: 140ms;
+  --nra-dur-glide: 220ms;
+  --nra-dur-settle: 360ms;
+  --nra-ease-arctic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Polar Night Surface Ladder (Default Dark Mode — Nord0..Nord2) */
+  --nra-bg: #2e3440;
+  --nra-bg-deep: #242933;
+  --nra-bg-surface: #3b4252;
+  --nra-bg-elevated: #434c5e;
+
+  /* Polar Night Snow Storm Ink Hierarchy (>= 5.17:1 even on #434c5e elevated) */
+  --nra-ink: #eceff4;
+  --nra-ink-sub: #d8dee9;
+  --nra-ink-muted: #bec9dc;
+
+  /* Polar Night Structural Dividers */
+  --nra-rule: #434c5e;
+  --nra-rule-strong: #58647c;
+  --nra-rule-faint: #353c4a;
+
+  /* Crystalline Frost Accents (>= 4.88:1 even on #434c5e elevated) */
+  --nra-frost: #88c0d0;
+  --nra-frost-text: #97cfde;
+  --nra-frost-fill: #88c0d0;
+  --nra-on-frost: #1f242d;
+  --nra-frost-soft: rgba(136, 192, 208, 0.14);
+
+  --nra-glacier: #81a1c1;
+  --nra-glacier-text: #a7c6e8;
+  --nra-fjord: #5e81ac;
+  --nra-fjord-fill: #4a6c94;
+  --nra-on-fjord: #f4f7fb;
+  --nra-fjord-soft: rgba(94, 129, 172, 0.22);
+
+  /* Muted Aurora Telemetry Accents (>= 4.75:1 even on #434c5e elevated) */
+  --nra-aurora-green: #a3be8c;
+  --nra-aurora-green-text: #b7d3a0;
+  --nra-aurora-green-fill: #a3be8c;
+  --nra-on-green: #1f242d;
+  --nra-aurora-green-soft: rgba(163, 190, 140, 0.15);
+
+  --nra-aurora-amber: #ebcb8b;
+  --nra-aurora-amber-text: #ebcb8b;
+  --nra-aurora-amber-soft: rgba(235, 203, 139, 0.15);
+
+  --nra-aurora-orange: #d08770;
+  --nra-aurora-orange-text: #f0b4a0;
+  --nra-aurora-orange-soft: rgba(208, 135, 112, 0.16);
+
+  --nra-aurora-red: #bf616a;
+  --nra-aurora-red-text: #f4aeb5;
+  --nra-aurora-red-fill: #e28a92;
+  --nra-on-red: #1f242d;
+  --nra-aurora-red-soft: rgba(191, 97, 106, 0.18);
+
+  --nra-aurora-purple: #b48ead;
+  --nra-aurora-purple-text: #d8b8d2;
+  --nra-aurora-purple-soft: rgba(180, 142, 173, 0.16);
+
+  --nra-shadow-card: 0 8px 24px -14px rgba(15, 19, 26, 0.55);
+}
+
+/* ==========================================================================
+ * 5. Root Canvas, Architectural Cards & Typography Utilities
+ * ========================================================================== */
+.nra-root {
+  background-color: var(--nra-bg);
+  color: var(--nra-ink);
+  font-family: var(--nra-font-ui);
+  background-image:
+    radial-gradient(ellipse 68% 36% at 18% 0%, var(--nra-frost-soft), transparent 64%),
+    radial-gradient(ellipse 52% 28% at 86% 6%, var(--nra-aurora-green-soft), transparent 60%);
+  transition:
+    background-color var(--nra-dur-glide) var(--nra-ease-arctic),
+    color var(--nra-dur-glide) var(--nra-ease-arctic);
+}
+
+.nra-display {
+  font-family: var(--nra-font-display);
+  letter-spacing: -0.025em;
+}
+
+.nra-mono {
+  font-family: var(--nra-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.nra-card {
+  background-color: var(--nra-bg-surface);
+  border: 1px solid var(--nra-rule);
+  border-radius: var(--nra-radius-card);
+  box-shadow: var(--nra-shadow-card);
+}
+
+.nra-panel-deep {
+  background-color: var(--nra-bg-deep);
+  border: 1px solid var(--nra-rule);
+  border-radius: var(--nra-radius-card);
+}
+
+.nra-transition {
+  transition:
+    color var(--nra-dur-detent) var(--nra-ease-arctic),
+    background-color var(--nra-dur-glide) var(--nra-ease-arctic),
+    border-color var(--nra-dur-glide) var(--nra-ease-arctic),
+    transform var(--nra-dur-glide) var(--nra-ease-arctic),
+    opacity var(--nra-dur-glide) var(--nra-ease-arctic);
+}
+
+/* ==========================================================================
+ * 6. Unique Arctic Telemetry Keyframes (strictly nra- prefixed)
+ * ========================================================================== */
+@keyframes nra-aurora-drift {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(6px);
+  }
+}
+
+.nra-aurora-drift {
+  animation: nra-aurora-drift 4.6s ease-in-out infinite;
+}
+
+@keyframes nra-frost-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nra-frost-settle {
+  animation: nra-frost-settle var(--nra-dur-settle) var(--nra-ease-arctic) both;
+}
+
+@keyframes nra-beacon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nra-beacon-spin {
+  animation: nra-beacon-spin 1.05s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nra-root,
+  .nra-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .nra-aurora-drift,
+  .nra-frost-settle,
+  .nra-beacon-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
