@@ -1,0 +1,212 @@
+{
+  "id": "TN-BRAND-179",
+  "slug": "scandinavian-hygge",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "北欧炉火织物美学",
+    "en": "Scandinavian Hygge"
+  },
+  "shortTag": {
+    "zh": "丹麦炉火",
+    "en": "Danish Hygge"
+  },
+  "tags": [
+    "hygge",
+    "danish",
+    "oatmeal-linen",
+    "candlelight",
+    "stoneware",
+    "knit-wool",
+    "calm-organic"
+  ],
+  "tagline": {
+    "zh": "丹麦粗针羊毛与燕麦亚麻（#F5EFE6）、松木壁炉深夜（#1F1C18）、蜂蜡烛火琥珀（#A65514 / #F0A85B）与鼠尾草粗陶釉色交织的冬日居家慢生活美学。",
+    "en": "Cozy Danish wool knit, oatmeal linen daylight (#F5EFE6), pinewood hearth dark (#1F1C18), warm candlelit beeswax amber (#A65514 Light / #F0A85B Dark), and sage stoneware ceramic stillness."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "燕麦粗亚麻浅色画布（#F5EFE6 亚麻底 / #FCF9F3 粗陶卡 / #EFE7DA 羊毛托盘）与松木壁炉深夜模式（#1F1C18 暗松木 / #28241E 炉边木架 / #322C24 织物台面）双极共存，零刺眼冷白与蓝灰",
+      "蜂蜡烛火琥珀（浅色 #A65514 / 深色 #F0A85B）与北欧鼠尾草粗陶绿（浅色 #3B5D47 / 深色 #8FC49E）双主色实时切换，全套文本、按钮、悬停态与软底徽章均通过 WCAG 2.1 AA >= 4.99:1 校验",
+      "丹麦手工针织虚线饰边（.hyg-knit-stitch）、交互式蜂蜡长烛炉火光感仪（<HygCandleHearth>）与粗陶马克杯温度计（<HygStonewareGauge>），还原北欧冬夜围炉触感",
+      "通过净室虚构奥胡斯冬日织物与炉火工坊「LYNG & ARNE（HYG-19）」完整交付炉火客厅主页、羊毛与粗陶器物台账、烛光慢夜仪式日志及常客炉边手卡设定"
+    ],
+    "en": [
+      "Oatmeal linen daylight (#F5EFE6 linen canvas / #FCF9F3 ceramic card / #EFE7DA knit tray) paired with pinewood hearth dark (#1F1C18 charred pine / #28241E timber shelf / #322C24 wool plinth) without cold gray glare",
+      "Live-switchable beeswax candlelit amber (#A65514 Light / #F0A85B Dark) and sage stoneware glaze (#3B5D47 Light / #8FC49E Dark), mathematically audited >= 4.99:1 WCAG 2.1 AA across all rendered pairs and soft badges",
+      "Danish wool-knit stitched seam rules (.hyg-knit-stitch), interactive glowing beeswax taper candles (<HygCandleHearth>), and glazed stoneware warmth gauges (<HygStonewareGauge>)",
+      "Delivered through clean-room Aarhus hearth atelier LYNG & ARNE (HYG-19) spanning winter salon home, wool & stoneware craft ledger, candlelit evening ritual studio, and hearth club pass settings"
+    ]
+  },
+  "swatches": [
+    { "label": "Oatmeal Linen", "hex": "#f5efe6" },
+    { "label": "Woven Wool Surface", "hex": "#efe7da" },
+    { "label": "Candlelit Amber Light", "hex": "#a65514" },
+    { "label": "Candlelit Amber Dark", "hex": "#f0a85b" },
+    { "label": "Sage Stoneware", "hex": "#3b5d47" },
+    { "label": "Pinewood Hearth Dark", "hex": "#1f1c18" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (warm 1.5px hand-carved birch & stoneware line stroke)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "softly rounded 1.5px domestic craft strokes echoing turned stoneware handles, wool knit loops, and wooden matchboxes",
+    "sizeScale": "14px (xs weave & glaze badges · 1.55px) / 16px (sm hearth controls · 1.5px) / 18px (md salon headers · 1.45px) / 22px (lg hearth emblem · 1.4px)",
+    "activeTreatment": "Active domestic craft icons glow softly in candlelit amber or sage stoneware (--hyg-tone-text) over soft linen washes without synthetic neon glare",
+    "spotIllustration": "Clean-room beeswax taper candle hearth SVG (<HygCandleHearth>), glazed stoneware warmth mug & steam gauge (<HygStonewareGauge>), and hand-woven wool emblem (<HygHearthMark>)",
+    "rationale": "A gently rounded 1.5px stroke balances the soft optical serifs of Fraunces and tactile oatmeal-linen cards while keeping icons warm and legible across daylight and pinewood dark modes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "烛火微曳 · 热茶氤氲 · 羊毛落定",
+      "en": "Gentle beeswax candle sway, unhurried tea steam drift, and cushioned wool settle"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--hyg-ease-hearth)",
+    "springPhysics": "Zero elastic snap or abrupt SaaS pop — cushioned 200ms knit control hover, 360ms card settle, and serene 3.4s beeswax flame breath honoring prefers-reduced-motion",
+    "durationScale": "200ms tactile control hover · 360ms hearth transition · 3.4s beeswax candle breathe · 4.2s ceramic mug steam drift",
+    "restraintRule": "Keep inventory tables, reading notes, and guest forms completely stationary during reading; restrict continuous motion exclusively to decorative candle flames and rising tea steam wisps."
+  },
+  "references": [
+    {
+      "label": "Hygge — Danish & Norwegian Culture of Cozy Contentment Archive",
+      "url": "https://en.wikipedia.org/wiki/Hygge",
+      "kind": "historical-archive",
+      "note": "Cultural and historical reference for Danish domestic warmth, candlelit gatherings, and tactile winter hospitality."
+    },
+    {
+      "label": "Danish Modern — Mid-Century Timber & Craft Design Archive",
+      "url": "https://en.wikipedia.org/wiki/Danish_modern",
+      "kind": "historical-archive",
+      "note": "Heritage of warm oiled pine, sculpted oak joinery, and quiet human-scale Scandinavian domestic craft."
+    },
+    {
+      "label": "Stoneware — High-Fired Glazed Ceramic Tableware Heritage",
+      "url": "https://en.wikipedia.org/wiki/Stoneware",
+      "kind": "historical-archive",
+      "note": "Material reference for matte sage-ash glazes, unglazed clay foot rings, and speckled Nordic ceramic mugs."
+    },
+    {
+      "label": "Beeswax — Natural Warm-Spectrum Candlelight Archive",
+      "url": "https://en.wikipedia.org/wiki/Beeswax",
+      "kind": "historical-archive",
+      "note": "Chromatic reference for honeyed amber candlelight (1800K–2100K) central to Danish hygge interiors."
+    },
+    {
+      "label": "Knitwear — Nordic Wool & Cable-Stitch Textile Archive",
+      "url": "https://en.wikipedia.org/wiki/Knitwear",
+      "kind": "historical-archive",
+      "note": "Tactile structural reference for brushed sheep wool, fisherman ribs, and stitched cloth borders."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Danish hygge domestic hospitality, unbleached oatmeal wool and linen textiles, beeswax taper candlelight, oiled pinewood hearths, and matte sage stoneware ceramics",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Hygge",
+      "https://en.wikipedia.org/wiki/Danish_modern",
+      "https://en.wikipedia.org/wiki/Stoneware",
+      "https://en.wikipedia.org/wiki/Beeswax",
+      "https://en.wikipedia.org/wiki/Knitwear"
+    ],
+    "disclaimer": "Clean-room cultural and material aesthetic movement inspired by Danish hygge craft, oatmeal linen, beeswax candlelight, pinewood hearths, and stoneware pottery. Delivered through the fictional Aarhus hearth workshop LYNG & ARNE (HYG-19) with original WCAG 2.1 AA dual-polarity tokens, inline SVG craft instruments, and zero commercial homeware trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Warm Optical Ceramic Serif Display",
+        "implementation": "\"Fraunces\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Fraunces offers soft, rounded optical serif terminals reminiscent of hand-thrown Nordic stoneware rims and cozy book jackets."
+      },
+      {
+        "reference": "Friendly Scandinavian Humanist Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Open counters and gentle geometry keep bilingual ritual guides, material specifications, and hearth controls relaxed and crisp."
+      },
+      {
+        "reference": "Craft Lot & Hearth Temperature Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns ceramic kiln codes (HYG-1904), wool yarn weights (320 g/m²), room warmth (21.5°C), and steeping minutes cleanly."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "danish-hearth-hygge-salon",
+      "title": {
+        "zh": "LYNG & ARNE 冬日炉火客厅",
+        "en": "LYNG & ARNE Winter Hearth Home"
+      },
+      "summary": {
+        "zh": "燕麦亚麻与松木炉火双极主页，含交互式蜂蜡长烛炉火仪、粗陶热茶温度计、烛光/鼠尾草主色切换与三套冬夜居家慢生活仪式。",
+        "en": "Oatmeal-linen and pinewood-hearth home featuring interactive beeswax taper candles, a glazed stoneware warmth gauge, amber/sage tone switching, and three winter evening rituals."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "wool-and-stoneware-craft-ledger",
+      "title": {
+        "zh": "粗针羊毛与粗陶器物台账",
+        "en": "Wool & Stoneware Craft Ledger"
+      },
+      "summary": {
+        "zh": "按材质（丹麦羊毛/粗陶釉器/蜂蜡烛火）检索的器物工坊清单、可横滑手工批次表格、空态复位与针织虚线饰边检视卡。",
+        "en": "Filterable workshop inventory across Danish wool, stoneware ceramics, and beeswax candles with an overflow-x-auto craft table, empty-state reset, and knit-stitched inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "candlelit-evening-ritual-planner",
+      "title": {
+        "zh": "烛光慢夜与热饮浸泡仪式台",
+        "en": "Candlelit Evening Ritual Studio"
+      },
+      "summary": {
+        "zh": "自由调节燃烛支数（1–5 支）与热饮温度联动蜂蜡烛光与粗陶茶雾 SVG，切换四套北欧慢生活情境并阅读双语炉边随笔。",
+        "en": "Adjust active beeswax candle count (1–5) and steep warmth to animate hearth flame and stoneware steam SVGs across four seasonal Nordic rituals and bilingual fireside notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hearth-guestbook-and-warmth-settings",
+      "title": {
+        "zh": "炉火手账会员核验与氛围设定",
+        "en": "Hearth Club Pass & Ambiance Settings"
+      },
+      "summary": {
+        "zh": "HYG19-* 冬日工坊手卡核验（含示范填充与无障碍浆果红告警），以及烛火微曳、羊毛缝线边饰、色系切换与实时 JSON 导出。",
+        "en": "Validated HYG19-* hearth pass verification with demo fill and inline error alerts, paired with flame motion, knit stitch borders, accent switcher, and live JSON configuration."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "scandinavian-hygge-craft-primitives",
+      "title": {
+        "zh": "北欧炉火织物原语实验室",
+        "en": "Scandinavian Hygge Primitives Lab"
+      },
+      "summary": {
+        "zh": "燕麦亚麻与松木暗炉双极色阶、蜂蜡烛火仪、粗陶温度计、针织饰边卡、七态温润控件及 1.5px 居家手工艺图标。",
+        "en": "Oatmeal-linen light & pinewood-hearth dark strata, beeswax candle hearth, stoneware gauge, knit-stitched cards, 7-state tactile controls, and 1.5px domestic craft icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
