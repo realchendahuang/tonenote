@@ -289,6 +289,36 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     b: "apple",
     label: { zh: "微信 WeUI vs 苹果液态玻璃", en: "WeChat WeUI vs Apple Liquid Glass" },
   },
+  {
+    a: "heroui",
+    b: "mantine-ui",
+    label: { zh: "HeroUI 流光 vs Mantine 精密", en: "HeroUI Fluid vs Mantine UI" },
+  },
+  {
+    a: "naive-ui",
+    b: "element-plus",
+    label: { zh: "Naive UI 翡翠 vs Element Plus 蓝", en: "Naive UI vs Element Plus" },
+  },
+  {
+    a: "cloudflare-kumo",
+    b: "vercel-geist",
+    label: { zh: "Cloudflare 边缘橙 vs Vercel 极简黑白", en: "Cloudflare Kumo vs Vercel Geist" },
+  },
+  {
+    a: "jetbrains-ring",
+    b: "cursor",
+    label: { zh: "JetBrains IDE vs Cursor 光幕", en: "JetBrains Ring vs Cursor" },
+  },
+  {
+    a: "tremor-bi",
+    b: "grafana",
+    label: { zh: "Tremor 财务看板 vs Grafana 监控", en: "Tremor BI vs Grafana Ops" },
+  },
+  {
+    a: "kiwicom-orbit",
+    b: "airbnb",
+    label: { zh: "Kiwi Orbit 航旅 vs Airbnb 旅居", en: "Kiwi.com Orbit vs Airbnb" },
+  },
 ];
 
 function hashSlug(slug: string): number {

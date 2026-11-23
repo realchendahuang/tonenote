@@ -140,8 +140,8 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
     };
-    expect(brandsJson.total).toBe(132);
-    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(66);
+    expect(brandsJson.total).toBe(140);
+    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(74);
     expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(66);
     expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
     expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
@@ -193,7 +193,10 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsText).toContain(
       "https://tonenote.cherrybook.cc/packs/beton-brut-architecture/SKILL.md"
     );
-    expect(llmsText.length).toBeLessThan(42_000);
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/heroui/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/cloudflare-kumo/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/kiwicom-orbit/SKILL.md");
+    expect(llmsText.length).toBeLessThan(44_000);
 
     // Expanded /llms-full.txt with CORS
     const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");
