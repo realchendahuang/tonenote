@@ -276,8 +276,8 @@ export default function StripeApiDocsExample({
               </div>
               <div className="text-xs text-[var(--str-ink-muted)]">
                 {isZh
-                  ? "API 版本 2026-04-01 · 亮色文档与深海蓝实时代码舱双栏联动"
-                  : "API v2026-04-01 · Dual-register prose paired with midnight navy execution console"}
+                  ? "API 版本 2026-04-01 · 参数参考与实时沙盒请求联调控制台"
+                  : "API v2026-04-01 · Interactive API specification synced with live sandbox execution"}
               </div>
             </div>
           </div>
@@ -435,10 +435,10 @@ export default function StripeApiDocsExample({
                         key={l}
                         type="button"
                         onClick={() => setLang(l)}
-                        className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        className={`str-focus cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-semibold transition-colors ${
                           active
-                            ? "bg-[#635bff] text-white"
-                            : "text-[#839bc8] hover:bg-white/5 hover:text-white"
+                            ? "bg-[var(--str-code-accent)] text-[var(--str-on-color)]"
+                            : "text-[var(--str-code-muted)] hover:bg-white/5 hover:text-[var(--str-on-color)]"
                         }`}
                       >
                         {l === "node" ? "Node.js" : l === "python" ? "Python" : l === "curl" ? "cURL" : "Go"}
@@ -450,9 +450,9 @@ export default function StripeApiDocsExample({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#c0cee6] hover:bg-white/10"
+                    className="str-focus inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-[var(--str-code-ink-secondary)] hover:bg-white/10"
                   >
-                    {copied ? <Check size={12} className="text-[#2dd4bf]" /> : <Copy size={12} />}
+                    {copied ? <Check size={12} className="text-[var(--str-code-green)]" /> : <Copy size={12} />}
                     <span>{copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制" : "Copy"}</span>
                   </button>
                   <StripeButton variant="cyan" size="sm" onClick={fireTestWebhook}>
@@ -466,7 +466,7 @@ export default function StripeApiDocsExample({
 
               <pre
                 style={{ fontFamily: "var(--str-font-mono)" }}
-                className="overflow-x-auto p-4 text-xs leading-relaxed text-[#eaf2ff]"
+                className="overflow-x-auto p-4 text-xs leading-relaxed text-[var(--str-code-ink)]"
               >
                 <code>{code}</code>
               </pre>
@@ -488,11 +488,11 @@ export default function StripeApiDocsExample({
                 }}
                 className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5"
               >
-                <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                  <StripeIcon icon={Webhook} size="xs" className="text-[#00d4ff]" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--str-on-color)]">
+                  <StripeIcon icon={Webhook} size="xs" className="text-[var(--str-code-cyan)]" />
                   <span>{isZh ? "Webhook 实时事件流" : "Live Webhook Delivery Stream"}</span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#5eead4]">
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--str-code-green-ink)]">
                   <ShieldCheck size={12} />
                   HMAC-SHA256 Verified
                 </span>
@@ -507,21 +507,21 @@ export default function StripeApiDocsExample({
                         key={ev.id}
                         type="button"
                         onClick={() => setActiveEventId(ev.id)}
-                        className={`str-panel-enter flex w-full cursor-pointer flex-col gap-1 px-3.5 py-2.5 text-left transition-colors ${
-                          active ? "bg-[#635bff]/20" : "hover:bg-white/5"
+                        className={`str-panel-enter str-focus flex w-full cursor-pointer flex-col gap-1 px-3.5 py-2.5 text-left transition-colors ${
+                          active ? "bg-[var(--str-code-accent-soft)]" : "hover:bg-white/5"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#5eead4]">
+                          <span className="rounded bg-[var(--str-code-green-soft)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--str-code-green-ink)]">
                             {ev.status} OK
                           </span>
-                          <span className="str-tabular font-mono text-[10px] text-[#839bc8]">
+                          <span className="str-tabular font-mono text-[10px] text-[var(--str-code-muted)]">
                             {ev.latencyMs}ms · {ev.timestamp}
                           </span>
                         </div>
                         <code
                           style={{ fontFamily: "var(--str-font-mono)" }}
-                          className="truncate text-xs font-semibold text-white"
+                          className="truncate text-xs font-semibold text-[var(--str-on-color)]"
                         >
                           {ev.type}
                         </code>
@@ -531,16 +531,16 @@ export default function StripeApiDocsExample({
                 </div>
 
                 <div className="min-w-0 p-4 sm:col-span-7">
-                  <div className="mb-2 flex items-center justify-between text-[11px] text-[#839bc8]">
+                  <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--str-code-muted)]">
                     <span className="inline-flex items-center gap-1.5 font-mono">
-                      <Terminal size={12} className="text-[#00d4ff]" />
+                      <Terminal size={12} className="text-[var(--str-code-cyan)]" />
                       {activeEvent.id}
                     </span>
                     <span className="font-mono">application/json</span>
                   </div>
                   <pre
                     style={{ fontFamily: "var(--str-font-mono)" }}
-                    className="overflow-x-auto rounded-[8px] bg-[#061121] p-3 text-[11px] leading-relaxed text-[#c0cee6]"
+                    className="overflow-x-auto rounded-[8px] bg-[var(--str-code-surface)] p-3 text-[11px] leading-relaxed text-[var(--str-code-ink-secondary)]"
                   >
                     <code>{activeEvent.payload}</code>
                   </pre>

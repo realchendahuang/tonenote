@@ -46,9 +46,9 @@ const DOMAINS: {
     zhTitle: "跨主权数据中心与边缘集群的一致控制平面",
     enTitle: "Unified control plane across sovereign data centers and edge clusters",
     zhBody:
-      "基于 2x Grid 架构规范构建高密度运维工作台，将裸金属、Kubernetes 与主机工作负载收敛至同一零信任编排矩阵。",
+      "将裸金属、Kubernetes 与主机工作负载收敛至同一零信任编排矩阵，实现跨区低延迟调度与主权合规隔离。",
     enBody:
-      "Built on the 2x Grid specification to unify bare-metal, Kubernetes, and mainframe workloads inside one deterministic zero-trust control plane.",
+      "Unify bare-metal, Kubernetes, and mainframe workloads inside one deterministic zero-trust control plane with regional sovereignty.",
     metrics: [
       { labelZh: "全局可用性 SLA", labelEn: "Global SLA", value: "99.994%" },
       { labelZh: "跨区切换耗时", labelEn: "Failover RTO", value: "1.8 s" },
@@ -68,14 +68,14 @@ const DOMAINS: {
   {
     id: "ai-gov",
     code: "02",
-    zhLabel: "Carbon for AI 治理",
-    enLabel: "Carbon for AI",
+    zhLabel: "企业 AI 治理",
+    enLabel: "AI Governance",
     zhTitle: "每一个生成式推理都具备可审计的模型溯源",
     enTitle: "Every generative inference ships with auditable provenance",
     zhBody:
-      "将 AI 输出与确定性业务数据通过蓝灰光晕边界严格隔离，所有模型置信度、训练血缘与人工回退入口触手可及。",
+      "将概率性模型推理与确定性业务账本清晰隔离，所有置信度评分、引用来源与一键人工回退入口随时可核验。",
     enBody:
-      "Separates probabilistic AI output from deterministic enterprise records via blue gradient borders, inline AI slugs, and one-click human rollback.",
+      "Separates probabilistic AI output from deterministic enterprise records with transparent confidence scores, citations, and instant human rollback.",
     metrics: [
       { labelZh: "可解释覆盖率", labelEn: "Explained Outputs", value: "100%" },
       { labelZh: "幻觉拦截率", labelEn: "Guardrail Recall", value: "99.2%" },
@@ -100,9 +100,9 @@ const DOMAINS: {
     zhTitle: "细粒度 RBAC 策略与硬件密钥联邦身份",
     enTitle: "Fine-grained RBAC policies and hardware-backed federated identity",
     zhBody:
-      "按分钟轮换的短期凭证、不可变审计日志与 2px 高对比键盘焦点路径，确保全键盘高危操作零误触。",
+      "按分钟轮换的短期凭证、不可变加密审计链与全键盘特权操作保护，确保金融与政务高危变更零误触。",
     enBody:
-      "Short-lived rotating credentials, immutable cryptographic audit trails, and 2px high-visibility keyboard focus paths prevent operator misclicks.",
+      "Short-lived rotating credentials, immutable cryptographic audit trails, and keyboard-first approval flows prevent operator errors.",
     metrics: [
       { labelZh: "证书轮换周期", labelEn: "Cert Rotation", value: "15 min" },
       { labelZh: "特权审批耗时", labelEn: "JIT Approval", value: "42 s" },
@@ -122,14 +122,14 @@ const DOMAINS: {
   {
     id: "telemetry",
     code: "04",
-    zhLabel: "2x 工业遥测",
-    enLabel: "2x Telemetry",
-    zhTitle: "毫秒级等宽指标流与异常根因钻取",
-    enTitle: "Millisecond monospace metric streams and anomaly root-cause drilldown",
+    zhLabel: "实时工业遥测",
+    enLabel: "Live Telemetry",
+    zhTitle: "毫秒级指标流与异常根因实时钻取",
+    enTitle: "Millisecond metric streams and anomaly root-cause drilldown",
     zhBody:
-      "全表 IBM Plex Mono 等宽数字对齐，结合紧凑 32px 行高与批量蓝色操作栏，让运维团队在一屏内决策上千节点。",
+      "聚合全网集群遥测事件与分布式追踪链路，支持一键批量调度与节点级展开诊断，助力 SRE 在单屏内完成应急响应。",
     enBody:
-      "Tabular IBM Plex Mono numeric alignment, 32px compact table density, and Blue 60 batch action bars let SRE teams triage thousands of nodes cleanly.",
+      "Aggregates multi-region cluster metrics and distributed traces with batch triage and row-level diagnostics for rapid SRE response.",
     metrics: [
       { labelZh: "日吞吐事件", labelEn: "Daily Events", value: "4.8 B" },
       { labelZh: "索引压缩比", labelEn: "Index Ratio", value: "11.4x" },
@@ -152,34 +152,34 @@ const CAPABILITY_TILES = [
   {
     code: "01",
     icon: Layers,
-    zhTitle: "四层表面体系",
-    enTitle: "4-Layer Surface Ladder",
-    zhDesc: "White / Gray 10 / Gray 20 与 Gray 100 / 90 / 80 自动映射层级，拒绝装饰性大阴影。",
-    enDesc: "Deterministic tone steps across Light and Gray 100 Dark themes with zero decorative blur shadows.",
+    zhTitle: "多区主权隔离",
+    enTitle: "Sovereign Multi-Region",
+    zhDesc: "数据驻留策略在 28 个主权数据中心自动生效，支持金融与医疗行业的严苛跨境合规审计。",
+    enDesc: "Automated data residency across 28 sovereign regions built for financial and healthcare compliance.",
   },
   {
     code: "02",
     icon: Cpu,
-    zhTitle: "Carbon for AI",
-    enTitle: "Carbon for AI",
-    zhDesc: "蓝灰微光边界与交互式 AI Slug 浮层，让模型置信度、来源和人工回退始终透明可见。",
-    enDesc: "Calibrated blue gradient rims and interactive AI slugs keep confidence, sources, and rollback transparent.",
+    zhTitle: "可解释 AI 护栏",
+    enTitle: "Explainable AI Guardrails",
+    zhDesc: "每项预测与摘要均附带交互式 AI 溯源徽章，实时展示模型版本、置信度与知识库引用。",
+    enDesc: "Every forecast and brief carries an interactive AI label surfacing model version, confidence, and citations.",
   },
   {
     code: "03",
     icon: ShieldCheck,
-    zhTitle: "WCAG AAA 焦点纪律",
-    enTitle: "Accessible 2px Focus",
-    zhDesc: "全站严格 0px 锐利边界与 2px 内嵌对比焦点环，满足金融、政务与云管后台无障碍审计。",
-    enDesc: "Uncompromising 0px corners paired with 2px inset focus frames built for regulated enterprise audits.",
+    zhTitle: "硬件级零信任",
+    enTitle: "Hardware Zero-Trust",
+    zhDesc: "内置 FIPS 140-3 硬件安全模块与 FIDO2 凭证校验，所有特权变更自动写入不可变审计账本。",
+    enDesc: "FIPS 140-3 HSM encryption and FIDO2 attestation with cryptographically chained audit ledgers.",
   },
   {
     code: "04",
     icon: Terminal,
-    zhTitle: "Productive / Expressive 动效",
-    enTitle: "Dual-Track Motion",
-    zhDesc: "70–150ms 生产力直线效率曲线与 240–400ms 表现力叙事转场分离治理，零弹跳噪音。",
-    enDesc: "Separates 70–150ms Productive task curves from 240–400ms Expressive structural sweeps with zero bounce.",
+    zhTitle: "声明式自动化编排",
+    enTitle: "Declarative Automation",
+    zhDesc: "通过 CLI、REST 与 Terraform 统一编排发布窗口，支持亚秒级蓝绿切换与原子回滚。",
+    enDesc: "Unify release pipelines across CLI, REST, and Terraform with sub-second blue-green cutovers and atomic rollback.",
   },
 ] as const;
 
@@ -189,7 +189,7 @@ export default function IbmCarbonLandingExample({
   locale?: CarbonLocale;
 }) {
   const isZh = locale === "zh";
-  const [show2xGrid, setShow2xGrid] = React.useState(true);
+  const [showMeshGrid, setShowMeshGrid] = React.useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [activeDomain, setActiveDomain] = React.useState<DomainId>("hybrid");
   const [aiReverted, setAiReverted] = React.useState(false);
@@ -197,8 +197,8 @@ export default function IbmCarbonLandingExample({
   const currentDomain = DOMAINS.find((d) => d.id === activeDomain) ?? DOMAINS[0];
 
   const navItems = isZh
-    ? ["平台架构", "Carbon for AI", "混合云", "安全合规", "开发者文档"]
-    : ["Architecture", "Carbon for AI", "Hybrid Cloud", "Compliance", "Docs"];
+    ? ["平台架构", "AI 治理", "混合云", "安全合规", "开发者文档"]
+    : ["Architecture", "AI Governance", "Hybrid Cloud", "Compliance", "Docs"];
 
   return (
     <div
@@ -209,7 +209,7 @@ export default function IbmCarbonLandingExample({
       }}
       className="min-h-full w-full overflow-x-hidden"
     >
-      {/* 48px Persistent Dark Carbon UI Shell Header (#161616) */}
+      {/* 48px Persistent Dark Carbon UI Shell Header */}
       <header
         style={{
           backgroundColor: "var(--cbn-shell-bg)",
@@ -229,11 +229,11 @@ export default function IbmCarbonLandingExample({
           </button>
 
           <div className="flex h-full items-center gap-2.5 px-4">
-            <CarbonGridMark className="h-5 w-5 text-white" />
-            <span className="truncate text-sm tracking-tight text-white">
-              <span className="font-normal text-[#c6c6c6]">Carbon</span>{" "}
+            <CarbonGridMark className="h-5 w-5 text-[var(--cbn-shell-ink)]" />
+            <span className="truncate text-sm tracking-tight text-[var(--cbn-shell-ink)]">
+              <span className="font-normal text-[var(--cbn-shell-ink-muted)]">Meridian</span>{" "}
               <span className="font-semibold">
-                {isZh ? "企业云平台" : "Enterprise Cloud"}
+                {isZh ? "企业主权云" : "Sovereign Cloud"}
               </span>
             </span>
           </div>
@@ -252,8 +252,8 @@ export default function IbmCarbonLandingExample({
                 }}
                 className={`cbn-btn-motion cbn-focus flex h-full cursor-pointer items-center px-4 text-sm ${
                   idx === 0
-                    ? "border-b-2 border-b-[var(--cbn-blue-50)] text-white"
-                    : "text-[#c6c6c6] hover:bg-[var(--cbn-shell-hover)] hover:text-white"
+                    ? "border-b-2 border-b-[var(--cbn-blue-50)] text-[var(--cbn-shell-ink)]"
+                    : "text-[var(--cbn-shell-ink-muted)] hover:bg-[var(--cbn-shell-hover)] hover:text-[var(--cbn-shell-ink)]"
                 }`}
               >
                 {label}
@@ -265,19 +265,19 @@ export default function IbmCarbonLandingExample({
         <div className="flex h-full shrink-0 items-center border-l border-[var(--cbn-shell-border)]">
           <button
             type="button"
-            onClick={() => setShow2xGrid((v) => !v)}
+            onClick={() => setShowMeshGrid((v) => !v)}
             style={{ fontFamily: "var(--cbn-font-mono)" }}
             className={`cbn-btn-motion cbn-focus flex h-full cursor-pointer items-center gap-2 px-3 text-xs sm:px-4 ${
-              show2xGrid
-                ? "bg-[var(--cbn-blue-60)] text-white"
-                : "text-[#c6c6c6] hover:bg-[var(--cbn-shell-hover)] hover:text-white"
+              showMeshGrid
+                ? "bg-[var(--cbn-blue-60)] text-[var(--cbn-ink-on-color)]"
+                : "text-[var(--cbn-shell-ink-muted)] hover:bg-[var(--cbn-shell-hover)] hover:text-[var(--cbn-shell-ink)]"
             }`}
           >
             <CarbonIcon icon={Grid} size="sm" />
             <span className="hidden sm:inline">
-              {isZh ? "2x 网格标尺" : "2x Grid Overlay"}
+              {isZh ? "拓扑视图" : "Mesh Grid"}
             </span>
-            <span className="sm:hidden">2x</span>
+            <span className="sm:hidden">{isZh ? "拓扑" : "Mesh"}</span>
           </button>
         </div>
       </header>
@@ -300,7 +300,7 @@ export default function IbmCarbonLandingExample({
                 setActiveDomain(map[idx] ?? "hybrid");
                 setMobileMenuOpen(false);
               }}
-              className="flex w-full cursor-pointer items-center justify-between border-b border-[var(--cbn-shell-border)] px-4 py-3 text-left text-sm text-[#f4f4f4] hover:bg-[var(--cbn-shell-hover)]"
+              className="cbn-focus flex w-full cursor-pointer items-center justify-between border-b border-[var(--cbn-shell-border)] px-4 py-3 text-left text-sm text-[var(--cbn-shell-ink)] hover:bg-[var(--cbn-shell-hover)]"
             >
               <span>{label}</span>
               <CarbonIcon icon={ArrowRight} size="sm" />
@@ -309,9 +309,9 @@ export default function IbmCarbonLandingExample({
         </div>
       ) : null}
 
-      {/* Hero Section with Live Toggleable 2x Grid Overlay */}
+      {/* Hero Section */}
       <section className="relative border-b border-[var(--cbn-border-subtle)] bg-[var(--cbn-bg)]">
-        {show2xGrid ? (
+        {showMeshGrid ? (
           <div
             aria-hidden="true"
             className="cbn-2x-grid-bg pointer-events-none absolute inset-0 opacity-85"
@@ -323,13 +323,13 @@ export default function IbmCarbonLandingExample({
             <div className="space-y-6 lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2">
                 <CarbonTag tone="blue" size="md">
-                  {isZh ? "企业级平台 · v11.6" : "ENTERPRISE PLATFORM · v11.6"}
+                  {isZh ? "企业主权云 · v4.2" : "SOVEREIGN CLOUD · v4.2"}
                 </CarbonTag>
                 <span
                   style={{ fontFamily: "var(--cbn-font-mono)" }}
                   className="text-xs text-[var(--cbn-ink-helper)]"
                 >
-                  {isZh ? "16 列 2x Grid · 0px 锐利规范" : "16-COL 2X GRID · 0PX GEOMETRY"}
+                  {isZh ? "28 主权区域 · FIPS 140-3 合规" : "28 SOVEREIGN REGIONS · FIPS 140-3"}
                 </span>
               </div>
 
@@ -349,8 +349,8 @@ export default function IbmCarbonLandingExample({
 
               <p className="max-w-xl text-base leading-relaxed text-[var(--cbn-ink-secondary)]">
                 {isZh
-                  ? "摒弃多余圆角与漂浮投影，以 2x 网格、四层明度阶梯与 IBM Blue 60 (#0f62fe) 交互语法，支撑高密度云基础设施、零信任安全治理与可审计企业 AI。"
-                  : "Built without decorative shadows or soft bubbles. 2x Grid alignment, 4-layer neutral surfaces, and IBM Blue 60 (#0f62fe) power dense cloud consoles and auditable AI."}
+                  ? "统一管理裸金属、多区 Kubernetes 与主机核心账本，内建硬件级零信任安全边界与全链路可审计企业 AI 治理。"
+                  : "Unify bare-metal, multi-region Kubernetes, and core financial ledgers with hardware zero-trust boundaries and auditable enterprise AI."}
               </p>
 
               <div className="flex flex-wrap items-center gap-px pt-2">
@@ -370,15 +370,9 @@ export default function IbmCarbonLandingExample({
                   asymmetric
                   className="min-w-[172px]"
                   trailingIcon={<CarbonIcon icon={Terminal} size="sm" />}
-                  onClick={() => setShow2xGrid((v) => !v)}
+                  onClick={() => setActiveDomain("telemetry")}
                 >
-                  {show2xGrid
-                    ? isZh
-                      ? "隐藏 2x 网格"
-                      : "Hide 2x Grid"
-                    : isZh
-                      ? "显影 2x 网格"
-                      : "Show 2x Grid"}
+                  {isZh ? "查看实时遥测" : "Inspect telemetry"}
                 </CarbonButton>
               </div>
             </div>
@@ -433,7 +427,7 @@ export default function IbmCarbonLandingExample({
                   {aiReverted
                     ? isZh
                       ? "已切换为人工静态架构说明。点击右上角 AI 徽章可重新激活实时容量预测。"
-                      : "Switched to static architecture baseline. Click the AI slug badge to re-enable live telemetry forecasting."
+                      : "Switched to static architecture baseline. Click the AI label badge to re-enable live telemetry forecasting."
                     : isZh
                       ? currentDomain.aiNoteZh
                       : currentDomain.aiNoteEn}
@@ -511,15 +505,15 @@ export default function IbmCarbonLandingExample({
         </div>
       </section>
 
-      {/* Seamless 1px Hairline Carbon Clickable Feature Tiles */}
+      {/* Seamless 1px Hairline Enterprise Capability Tiles */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-light text-[var(--cbn-ink)]">
-            {isZh ? "Carbon 核心设计原则" : "Core Carbon Engineering Standards"}
+            {isZh ? "核心基础设施能力" : "Core Infrastructure Capabilities"}
           </h2>
           <div className="flex items-center gap-2 text-xs text-[var(--cbn-ink-secondary)]">
             <CarbonIcon icon={Globe} size="sm" />
-            <span style={{ fontFamily: "var(--cbn-font-mono)" }}>IBM Plex Sans + Mono + Noto Sans SC</span>
+            <span style={{ fontFamily: "var(--cbn-font-mono)" }}>SOC 2 II · ISO 27001 · FIPS 140-3</span>
           </div>
         </div>
 
@@ -550,7 +544,7 @@ export default function IbmCarbonLandingExample({
               </div>
 
               <div className="mt-6 flex items-center justify-between border-t border-[var(--cbn-border-subtle)] pt-3 text-xs text-[var(--cbn-link)]">
-                <span style={{ fontFamily: "var(--cbn-font-mono)" }}>SPEC</span>
+                <span style={{ fontFamily: "var(--cbn-font-mono)" }}>SLA</span>
                 <CarbonIcon icon={ArrowRight} size="sm" />
               </div>
             </div>
@@ -563,8 +557,8 @@ export default function IbmCarbonLandingExample({
             <CarbonIcon icon={Server} size="sm" />
             <span>
               {isZh
-                ? "Carbon 2x 网格系统参考门户 · 无阴影四层表面架构"
-                : "Carbon 2x Grid Enterprise Reference · 4-Layer Shadowless Architecture"}
+                ? "Meridian 主权混合云控制平面 · 全球 28 区域同步"
+                : "Meridian Sovereign Hybrid Cloud Control Plane · 28 Global Regions"}
             </span>
           </div>
           <div className="flex items-center gap-2" style={{ fontFamily: "var(--cbn-font-mono)" }}>

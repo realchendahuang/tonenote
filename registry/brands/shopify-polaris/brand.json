@@ -2,36 +2,41 @@
   "id": "TN-BRAND-020",
   "slug": "shopify-polaris",
   "kind": "brand",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "experimental"
+  },
   "name": {
     "zh": "Shopify Polaris",
     "en": "Shopify Polaris"
   },
   "tagline": {
-    "zh": "冷静石灰色画布、微斜面投影与高密度商家电商后台秩序。",
-    "en": "Calm stone canvas, micro-bevel shadows, and tactile high-density commerce admin craft."
+    "zh": "冷静石灰色画布、微斜面投影、深炭主操作与高密度商家电商后台秩序。",
+    "en": "Calm stone canvas, micro-bevel shadows, charcoal actions, and tactile commerce admin craft."
   },
   "category": "fintech-commerce",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {
     "zh": [
-      "现代商家后台基调：冷静石灰画布（#f1f1f1 亮色 / #1a1a1a 暗色）托举纯白卡片（#ffffff / #242424），以 Polaris 微斜面投影（0 1px 0 rgba(0,0,0,0.08) + inset 顶部高光）塑造物理触感",
-      "标志性深炭黑主按钮（#303030）配顶部镜面微光与底边微压阴影，严格克制地使用翠绿（#008060）与链接蓝（#005bd3），让高密度订单与库存表格始终一目了然",
+      "现行 Polaris 商家后台基调：冷静石灰画布（#f1f1f1）托举纯白微斜面卡片（#ffffff），以精密微斜面阴影（0 1px 0 rgba(0,0,0,0.08) + inset 顶部高光）塑造物理触感",
+      "标志性深炭黑主按钮（#303030）配顶部镜面微光与底边微压阴影，克制使用现行品牌成功绿（#047b5d）与链接蓝（#005bd3）；同步演进至 Polaris Web Components 语义原语",
       "五态语义徽章与横幅体系（Success / Info / Attention / Warning / Critical）配等宽货币数字（tabular-nums），专为订单履约、批量发货与 SKU 变体管理打磨",
-      "1.75px 电商校准线性图标与 50ms–200ms 干脆商家微动效（cubic-bezier(0.19, 0.91, 0.38, 1)），让高频运营操作无负担且零冗余弹跳"
+      "实验性暗黑模式基于 @shopify/polaris-tokens .p-theme-dark-experimental（#1a1a1a 画布 / #303030 卡片 / #ffffff 反转主操作）扩展，配 1.75px 电商图标与 50ms–200ms 干脆微动效"
     ],
     "en": [
-      "Modern commerce admin foundation: #f1f1f1 calm stone canvas (#1a1a1a dark) lifting crisp #ffffff cards (#242424 dark) via tactile Polaris micro-bevel shadows and top-edge inner highlights",
-      "Iconic #303030 Dark Charcoal primary buttons with specular top highlight gradient and subtle pressed inset shadow, keeping brand chrome neutral so merchant data commands attention",
+      "Modern Polaris commerce foundation: #f1f1f1 calm stone canvas lifting crisp #ffffff cards via tactile micro-bevel shadows and top-edge inner highlights",
+      "Iconic #303030 Dark Charcoal primary buttons with specular top highlight gradient, restrained #047b5d commerce green and #005bd3 admin links, aligned with Polaris Web Components evolution",
       "Five-tone semantic Status Badges & Banners (Success / Info / Attention / Warning / Critical) paired with tabular-nums currency precision, IndexTable batch bars, and variant inventory grids",
-      "1.75px commerce-calibrated iconography and crisp 50ms–200ms merchant motion (cubic-bezier(0.19, 0.91, 0.38, 1)) engineered for rapid order fulfillment without visual fatigue"
+      "Experimental dark mode extrapolated from @shopify/polaris-tokens .p-theme-dark-experimental (#1a1a1a canvas / #303030 surface / #ffffff inverted primary), paired with 1.75px icons and 50ms–200ms motion"
     ]
   },
   "swatches": [
     { "label": "Stone Canvas", "hex": "#f1f1f1" },
     { "label": "Card Surface", "hex": "#ffffff" },
     { "label": "Charcoal Action", "hex": "#303030" },
-    { "label": "Commerce Emerald", "hex": "#008060" },
+    { "label": "Commerce Green", "hex": "#047b5d" },
     { "label": "Admin Link Blue", "hex": "#005bd3" },
     { "label": "Dark Admin", "hex": "#1a1a1a" }
   ],
@@ -41,10 +46,10 @@
   "iconStrategy": {
     "library": "lucide-react (calibrated to Polaris Icons 20px optical grid at 1.75px rounded stroke)",
     "strokeWidth": 1.75,
-    "cornerStyle": "clean rounded strokeLinecap and strokeLinejoin matching Polaris v12/v13 friendly geometric merchant icons",
+    "cornerStyle": "clean rounded strokeLinecap and strokeLinejoin matching modern Polaris geometric merchant icons",
     "sizeScale": "14px (xs inline badge/meta · 1.85px) / 16px (sm button/table action · 1.75px) / 18px (md sidebar/nav · 1.75px) / 20px (lg card header/banner · 1.75px)",
-    "activeTreatment": "Sidebar rows shift from muted charcoal (#616161) to deep ink (#1a1a1a / #f5f5f5) inside a crisp #ffffff / #2c2c2c active pill; banner icons carry semantic tone fill accents",
-    "spotIllustration": "Clean-room geometric parcel-tag mark (PolarisBagMark) pairing beveled charcoal container geometry with an emerald commerce stitch (zero proprietary Shopify logos)",
+    "activeTreatment": "Sidebar rows shift from muted charcoal (#616161) to deep ink (#1a1a1a / #f7f7f7) inside a crisp active pill; banner icons carry semantic tone fill accents",
+    "spotIllustration": "Clean-room geometric parcel-tag mark (PolarisBagMark) pairing beveled charcoal container geometry with a #047b5d commerce stitch (zero proprietary Shopify logos)",
     "rationale": "Grounded directly in @shopify/polaris-tokens and Shopify Admin: balanced 1.75px stroke weight reads effortlessly alongside Inter 13–14px UI copy inside dense orders tables and merchandising tools."
   },
   "motionSignature": {
@@ -58,12 +63,12 @@
     "restraintRule": "Keep IndexTables, KPI cards, and merchandising forms rock-steady; reserve motion strictly for tactile button presses, batch action bar reveals, and status badge updates."
   },
   "attribution": {
-    "inspiredBy": "Shopify Polaris Design System (polaris.shopify.com & @shopify/polaris-tokens v13)",
+    "inspiredBy": "Shopify Polaris Design System (shopify.dev/docs/api/polaris, Polaris Web Components & @shopify/polaris-tokens)",
     "referenceUrls": [
-      "https://polaris.shopify.com/",
-      "https://shopify.dev/docs/api/polaris"
+      "https://shopify.dev/docs/api/polaris",
+      "https://github.com/Shopify/polaris"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of shopify.dev/docs/api/polaris and @shopify/polaris-tokens (bevel shadows, charcoal brand fills, 5-tone semantic surfaces, and motion easing). All merchant names (Kestrel Goods), products, and order ledgers are fictional clean-room assets with zero proprietary Shopify trademarks or logos.",
+    "disclaimer": "Unofficial clean-room open-source study grounded in @shopify/polaris-tokens and shopify.dev/docs/api/polaris (light mode official tokens: #f1f1f1 stone canvas, #ffffff beveled cards, #303030 charcoal primary action, #047b5d brand/success green, and Polaris Web Components architecture). Note on Dark Mode: Shopify Admin does not ship a general merchant-facing dark mode; the .dark theme here is explicitly experimental/extrapolated from @shopify/polaris-tokens .p-theme-dark-experimental (#1a1a1a canvas / #303030 cards / #ffffff inverted CTA). All merchant names (Kestrel Goods), products, and order ledgers are fictional clean-room assets with zero proprietary Shopify trademarks or logos.",
     "fontStrategy": [
       {
         "reference": "Inter (Polaris Admin Primary Typeface)",
@@ -86,8 +91,8 @@
         "en": "Landing"
       },
       "summary": {
-        "zh": "商家电商平台主视觉、实时「前台下单 → Polaris 后台同步」交互预览与微斜面能力矩阵。",
-        "en": "Merchant commerce hero with live Storefront-to-Admin sync preview and beveled capability cards."
+        "zh": "商家电商平台主视觉、实时「前台下单 → 后台同步」交互预览与核心电商能力矩阵。",
+        "en": "Merchant commerce hero with live Storefront-to-Admin sync preview and capability cards."
       }
     },
     {
@@ -98,8 +103,8 @@
         "en": "Orders"
       },
       "summary": {
-        "zh": "完整商家订单工作台：GMV 等宽指标卡、可筛选 IndexTable、批量发货操作条与五态徽章流转。",
-        "en": "Full Orders & Fulfillment workspace with GMV KPI cards, filterable IndexTable, batch fulfill bar, and tone badges."
+        "zh": "完整商家订单工作台：GMV 等宽指标卡、可筛选订单表、批量发货操作条与五态徽章流转。",
+        "en": "Full Orders & Fulfillment workspace with GMV KPI cards, filterable orders table, batch fulfill bar, and tone badges."
       }
     },
     {
@@ -122,8 +127,8 @@
         "en": "Settings"
       },
       "summary": {
-        "zh": "结算周期与即时提现配置、多区域税率规则表、员工权限矩阵与商家账号认证卡片。",
-        "en": "Payouts schedule, regional tax rules, staff permission matrix, and tactile merchant store sign-in."
+        "zh": "结算周期与即时提现配置、多区域税率规则表、员工权限矩阵与带表单校验的商家账号登录。",
+        "en": "Payouts schedule, regional tax rules, staff permission matrix, and validated merchant store sign-in."
       }
     },
     {
@@ -134,8 +139,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "Polaris 微斜面阴影与深炭主按钮高光检查器、五态徽章与横幅、1.75px 图标与动效赛道。",
-        "en": "Polaris bevel shadow & primary button sheen inspector, Tone Badges, Banners, 1.75px icons, and motion lab."
+        "zh": "微斜面阴影与深炭主按钮高光检查器、五态徽章与横幅、边界态、1.75px 图标与动效赛道。",
+        "en": "Bevel shadow & primary button sheen inspector, Tone Badges, Banners, boundary states, 1.75px icons, and motion lab."
       }
     }
   ],

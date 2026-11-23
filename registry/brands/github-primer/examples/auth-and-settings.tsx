@@ -13,11 +13,10 @@ import {
   PrimerButton,
   PrimerForgeMark,
   PrimerIcon,
+  PrimerInput,
   PrimerLabel,
-  PrimerThemeSwitcher,
   PrimerThemeWrapper,
   PrimerToggle,
-  type PrimerSubTheme,
 } from "../primitives";
 
 interface SshKeyRecord {
@@ -54,9 +53,9 @@ export default function GitHubPrimerAuthAndSettings({
   locale?: "zh" | "en";
 }) {
   const isZh = locale === "zh";
-  const [subTheme, setSubTheme] = React.useState<PrimerSubTheme>("auto");
   const [keys, setKeys] = React.useState<SshKeyRecord[]>(INITIAL_KEYS);
   const [newKeyTitle, setNewKeyTitle] = React.useState("");
+  const [keyError, setKeyError] = React.useState<string | null>(null);
   const [showAddForm, setShowAddForm] = React.useState(false);
 
   // Branch protection rules
@@ -65,12 +64,25 @@ export default function GitHubPrimerAuthAndSettings({
   const [reqSigned, setReqSigned] = React.useState(true);
   const [enforceAdmins, setEnforceAdmins] = React.useState(false);
 
-  // Sign-in state
+  // Sign-in state with validation & loading feedback
   const [username, setUsername] = React.useState("maya-chen");
+  const [password, setPassword] = React.useState("forge-dev-2026");
+  const [authSubmitted, setAuthSubmitted] = React.useState(false);
+  const [authLoading, setAuthLoading] = React.useState<"password" | "passkey" | null>(null);
+  const [authError, setAuthError] = React.useState<string | null>(null);
   const [passkeyVerified, setPasskeyVerified] = React.useState(false);
 
   const addSshKey = () => {
-    const title = newKeyTitle.trim() || "CI Deploy Key (Ed25519)";
+    const title = newKeyTitle.trim();
+    if (title.length < 3) {
+      setKeyError(
+        isZh
+          ? "密钥名称不得少于 3 个字符，例如 Linux Build Server"
+          : "Key title must be at least 3 characters (e.g. Linux Build Server)"
+      );
+      return;
+    }
+    setKeyError(null);
     setKeys((prev) => [
       {
         id: `k-${Date.now()}`,
@@ -84,6 +96,34 @@ export default function GitHubPrimerAuthAndSettings({
     ]);
     setNewKeyTitle("");
     setShowAddForm(false);
+  };
+
+  const handleSignIn = (mode: "password" | "passkey") => {
+    setAuthSubmitted(true);
+    setPasskeyVerified(false);
+    const trimmedUser = username.trim();
+    if (trimmedUser.length < 2) {
+      setAuthError(
+        isZh
+          ? "请输入有效的开发者用户名或工作邮箱"
+          : "Enter a valid developer username or work email"
+      );
+      return;
+    }
+    if (mode === "password" && password.length < 8) {
+      setAuthError(
+        isZh
+          ? "账号密码长度不得少于 8 位字符"
+          : "Password must be at least 8 characters"
+      );
+      return;
+    }
+    setAuthError(null);
+    setAuthLoading(mode);
+    window.setTimeout(() => {
+      setAuthLoading(null);
+      setPasskeyVerified(true);
+    }, 450);
   };
 
   const revokeKey = (id: string) => {
@@ -130,7 +170,7 @@ export default function GitHubPrimerAuthAndSettings({
   ];
 
   return (
-    <PrimerThemeWrapper theme={subTheme} className="px-4 py-6 sm:px-6 lg:px-8">
+    <PrimerThemeWrapper className="px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Page Header */}
         <div
@@ -152,12 +192,10 @@ export default function GitHubPrimerAuthAndSettings({
                 : "Manage cryptographic signing keys, main branch guardrails, and WebAuthn 2FA"}
             </p>
           </div>
-          <div className="shrink-0">
-            <PrimerThemeSwitcher
-              value={subTheme}
-              onChange={setSubTheme}
-              locale={locale}
-            />
+          <div className="flex shrink-0 items-center gap-2">
+            <PrimerLabel tone="green">
+              {isZh ? "安全基线已通过" : "Security Baseline Active"}
+            </PrimerLabel>
           </div>
         </div>
 
@@ -188,7 +226,10 @@ export default function GitHubPrimerAuthAndSettings({
                 <PrimerButton
                   variant="primary"
                   size="sm"
-                  onClick={() => setShowAddForm((v) => !v)}
+                  onClick={() => {
+                    setShowAddForm((v) => !v);
+                    setKeyError(null);
+                  }}
                 >
                   <PrimerIcon icon={Plus} size="xs" />
                   <span>{isZh ? "新增 SSH 密钥" : "New SSH key"}</span>
@@ -201,27 +242,30 @@ export default function GitHubPrimerAuthAndSettings({
                     backgroundColor: "var(--prm-bg-subtle)",
                     borderColor: "var(--prm-border)",
                   }}
-                  className="prm-reveal flex flex-wrap items-center gap-2 border-b px-4 py-3"
+                  className="prm-reveal space-y-2 border-b px-4 py-3"
                 >
-                  <input
-                    type="text"
-                    value={newKeyTitle}
-                    onChange={(e) => setNewKeyTitle(e.target.value)}
-                    placeholder={
-                      isZh
-                        ? "输入密钥名称，例如 Linux Build Server"
-                        : "Key title, e.g. Linux Build Server"
-                    }
-                    style={{
-                      backgroundColor: "var(--prm-bg)",
-                      borderColor: "var(--prm-border)",
-                      color: "var(--prm-fg)",
-                    }}
-                    className="prm-focus h-8 min-w-0 flex-1 rounded-[6px] border px-2.5 text-xs"
-                  />
-                  <PrimerButton variant="primary" size="sm" onClick={addSshKey}>
-                    {isZh ? "确认添加" : "Add key"}
-                  </PrimerButton>
+                  <div className="flex flex-wrap items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <PrimerInput
+                        id="prm-ssh-key-title"
+                        value={newKeyTitle}
+                        onChange={(e) => {
+                          setNewKeyTitle(e.target.value);
+                          setKeyError(null);
+                        }}
+                        placeholder={
+                          isZh
+                            ? "输入密钥名称，例如 Linux Build Server"
+                            : "Key title, e.g. Linux Build Server"
+                        }
+                        error={keyError ?? undefined}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+                    <PrimerButton variant="primary" size="sm" onClick={addSshKey} className="mt-0.5">
+                      {isZh ? "确认添加" : "Add key"}
+                    </PrimerButton>
+                  </div>
                 </div>
               ) : null}
 
@@ -360,64 +404,110 @@ export default function GitHubPrimerAuthAndSettings({
                 </div>
               ) : null}
 
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-[var(--prm-fg)]">
-                    {isZh ? "用户名或工作邮箱" : "Username or email address"}
-                  </label>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    style={{
-                      backgroundColor: "var(--prm-bg)",
-                      borderColor: "var(--prm-border)",
-                      color: "var(--prm-fg-strong)",
-                    }}
-                    className="prm-focus h-8.5 w-full rounded-[6px] border px-2.5 text-[13px]"
-                  />
+              {authError ? (
+                <div
+                  role="alert"
+                  style={{
+                    backgroundColor: "var(--prm-red-muted)",
+                    borderColor: "var(--prm-red-border)",
+                    color: "var(--prm-red-fg)",
+                  }}
+                  className="prm-reveal rounded-[6px] border px-3 py-2 text-xs font-medium"
+                >
+                  {authError}
                 </div>
+              ) : null}
+
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSignIn("password");
+                }}
+                className="space-y-3"
+              >
+                <PrimerInput
+                  id="prm-login-user"
+                  type="text"
+                  label={isZh ? "用户名或工作邮箱" : "Username or email address"}
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    setAuthError(null);
+                  }}
+                  error={
+                    authSubmitted && username.trim().length < 2
+                      ? isZh
+                        ? "请填写用户名或邮箱"
+                        : "Username or email is required"
+                      : undefined
+                  }
+                />
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <label className="font-medium text-[var(--prm-fg)]">
+                    <label htmlFor="prm-login-pwd" className="font-medium text-[var(--prm-fg)]">
                       {isZh ? "密码" : "Password"}
                     </label>
                     <span className="text-[var(--prm-blue-fg)]">
                       {isZh ? "忘记密码？" : "Forgot password?"}
                     </span>
                   </div>
-                  <input
+                  <PrimerInput
+                    id="prm-login-pwd"
                     type="password"
-                    defaultValue="••••••••••••"
-                    style={{
-                      backgroundColor: "var(--prm-bg)",
-                      borderColor: "var(--prm-border)",
-                      color: "var(--prm-fg-strong)",
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setAuthError(null);
                     }}
-                    className="prm-focus h-8.5 w-full rounded-[6px] border px-2.5 text-[13px]"
+                    error={
+                      authSubmitted && password.length < 8
+                        ? isZh
+                          ? "密码至少需要 8 位字符"
+                          : "Minimum 8 characters required"
+                        : undefined
+                    }
                   />
                 </div>
 
                 <PrimerButton
+                  type="submit"
                   variant="primary"
                   size="md"
+                  loading={authLoading === "password"}
                   className="w-full"
-                  onClick={() => setPasskeyVerified(true)}
                 >
-                  <span>{isZh ? "登录账号" : "Sign in"}</span>
+                  <span>
+                    {authLoading === "password"
+                      ? isZh
+                        ? "正在验证…"
+                        : "Signing in…"
+                      : isZh
+                        ? "登录账号"
+                        : "Sign in"}
+                  </span>
                 </PrimerButton>
 
                 <PrimerButton
                   variant="default"
                   size="md"
+                  loading={authLoading === "passkey"}
                   className="w-full"
-                  onClick={() => setPasskeyVerified(true)}
+                  onClick={() => handleSignIn("passkey")}
                 >
                   <PrimerIcon icon={Fingerprint} size="sm" className="text-[var(--prm-blue-fg)]" />
-                  <span>{isZh ? "使用 Passkey 通行密钥登录" : "Sign in with a passkey"}</span>
+                  <span>
+                    {authLoading === "passkey"
+                      ? isZh
+                        ? "等待硬件密钥触控…"
+                        : "Waiting for Passkey…"
+                      : isZh
+                        ? "使用 Passkey 通行密钥登录"
+                        : "Sign in with a passkey"}
+                  </span>
                 </PrimerButton>
-              </div>
+              </form>
             </div>
 
             {/* 2FA Hardware Security Status */}

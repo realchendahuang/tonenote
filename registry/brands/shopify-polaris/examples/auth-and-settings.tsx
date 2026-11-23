@@ -18,6 +18,7 @@ import {
   PolarisIcon,
   PolarisMetricValue,
   PolarisSwitch,
+  PolarisTextField,
 } from "../primitives";
 
 interface TaxRegion {
@@ -112,7 +113,40 @@ export default function ShopifyPolarisAuthAndSettings({
   const [staff, setStaff] = React.useState<StaffMember[]>(INITIAL_STAFF);
   const [storeDomain, setStoreDomain] = React.useState("kestrel-goods");
   const [email, setEmail] = React.useState("elena@kestrelgoods.shop");
-  const [authBanner, setAuthBanner] = React.useState(false);
+  const [authSubmitted, setAuthSubmitted] = React.useState(false);
+  const [authLoading, setAuthLoading] = React.useState<"passkey" | "sso" | null>(null);
+  const [authError, setAuthError] = React.useState<string | null>(null);
+  const [authBanner, setAuthBanner] = React.useState<string | null>(null);
+
+  const domainValid = /^[a-z0-9][a-z0-9-]{2,}$/i.test(storeDomain.trim());
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const handleMerchantAuth = (method: "passkey" | "sso") => {
+    setAuthSubmitted(true);
+    setAuthBanner(null);
+    if (!domainValid || !emailValid) {
+      setAuthError(
+        isZh
+          ? "请修正店铺子域名（至少 3 位字母/数字/连字符）与有效的商家邮箱地址。"
+          : "Enter a valid store subdomain (3+ alphanumeric/hyphen chars) and merchant email."
+      );
+      return;
+    }
+    setAuthError(null);
+    setAuthLoading(method);
+    window.setTimeout(() => {
+      setAuthLoading(null);
+      setAuthBanner(
+        method === "passkey"
+          ? isZh
+            ? `Passkey 硬件密钥校验通过（${storeDomain.trim()}.myshop.io）`
+            : `Passkey verified for ${storeDomain.trim()}.myshop.io — session active`
+          : isZh
+            ? `企业 SSO 联邦登录通过（${email.trim()}）`
+            : `Enterprise SSO session active for ${email.trim()}`
+      );
+    }, 450);
+  };
 
   const toggleTaxRegion = (id: string) => {
     setTaxRegions((prev) =>
@@ -401,80 +435,107 @@ export default function ShopifyPolarisAuthAndSettings({
                 </div>
               </div>
 
+              {authError ? (
+                <PolarisBanner
+                  tone="critical"
+                  title={isZh ? "表单校验失败" : "Validation error"}
+                  onDismiss={() => setAuthError(null)}
+                >
+                  {authError}
+                </PolarisBanner>
+              ) : null}
+
               {authBanner ? (
                 <PolarisBanner
                   tone="success"
-                  title={
-                    isZh ? "Passkey 硬件密钥校验通过" : "Passkey verified — session active"
-                  }
-                  onDismiss={() => setAuthBanner(false)}
+                  title={authBanner}
+                  onDismiss={() => setAuthBanner(null)}
                 />
               ) : null}
 
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-[var(--pol-ink-strong)]">
-                    {isZh ? "店铺子域名" : "Store domain"}
-                  </label>
-                  <div
-                    style={{
-                      borderColor: "var(--pol-border-input)",
-                      backgroundColor: "var(--pol-surface)",
-                    }}
-                    className="flex items-center overflow-hidden rounded-[8px] border"
-                  >
-                    <input
-                      type="text"
-                      value={storeDomain}
-                      onChange={(e) => setStoreDomain(e.target.value)}
-                      style={{ color: "var(--pol-ink-strong)" }}
-                      className="pol-focus h-9 min-w-0 flex-1 bg-transparent px-3 text-[13px]"
-                    />
-                    <span
-                      style={{
-                        backgroundColor: "var(--pol-surface-secondary)",
-                        borderColor: "var(--pol-border)",
-                        fontFamily: "var(--pol-font-mono)",
-                      }}
-                      className="shrink-0 border-l px-2.5 py-2 text-[11px] text-[var(--pol-ink-secondary)]"
-                    >
-                      .myshop.io
-                    </span>
-                  </div>
-                </div>
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleMerchantAuth("passkey");
+                }}
+                className="space-y-3"
+              >
+                <PolarisTextField
+                  id="pol-store-domain"
+                  type="text"
+                  label={isZh ? "店铺子域名" : "Store domain"}
+                  suffix=".myshop.io"
+                  value={storeDomain}
+                  onChange={(e) => {
+                    setStoreDomain(e.target.value);
+                    setAuthError(null);
+                  }}
+                  error={
+                    authSubmitted && !domainValid
+                      ? isZh
+                        ? "子域名需由至少 3 位字母、数字或连字符组成"
+                        : "Subdomain must be 3+ letters, numbers, or hyphens"
+                      : undefined
+                  }
+                />
 
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-[var(--pol-ink-strong)]">
-                    {isZh ? "商家邮箱" : "Merchant email"}
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                      backgroundColor: "var(--pol-surface)",
-                      borderColor: "var(--pol-border-input)",
-                      color: "var(--pol-ink-strong)",
-                    }}
-                    className="pol-focus h-9 w-full rounded-[8px] border px-3 text-[13px]"
-                  />
-                </div>
+                <PolarisTextField
+                  id="pol-merchant-email"
+                  type="email"
+                  label={isZh ? "商家邮箱" : "Merchant email"}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setAuthError(null);
+                  }}
+                  error={
+                    authSubmitted && !emailValid
+                      ? isZh
+                        ? "请输入有效的商家工作邮箱地址"
+                        : "Enter a valid merchant email address"
+                      : undefined
+                  }
+                />
 
                 <PolarisButton
+                  type="submit"
                   variant="primary"
                   size="lg"
+                  loading={authLoading === "passkey"}
                   className="w-full"
-                  onClick={() => setAuthBanner(true)}
                 >
                   <PolarisIcon icon={KeyRound} size="sm" />
-                  <span>{isZh ? "使用 Passkey 安全登录" : "Sign in with Passkey"}</span>
+                  <span>
+                    {authLoading === "passkey"
+                      ? isZh
+                        ? "正在验证 Passkey…"
+                        : "Verifying Passkey…"
+                      : isZh
+                        ? "使用 Passkey 安全登录"
+                        : "Sign in with Passkey"}
+                  </span>
                 </PolarisButton>
 
-                <PolarisButton variant="secondary" size="md" className="w-full">
+                <PolarisButton
+                  variant="secondary"
+                  size="md"
+                  loading={authLoading === "sso"}
+                  className="w-full"
+                  onClick={() => handleMerchantAuth("sso")}
+                >
                   <PolarisIcon icon={Building2} size="sm" />
-                  <span>{isZh ? "企业 SSO 单点登录" : "Continue with Enterprise SSO"}</span>
+                  <span>
+                    {authLoading === "sso"
+                      ? isZh
+                        ? "正在跳转企业 SSO…"
+                        : "Redirecting to SSO…"
+                      : isZh
+                        ? "企业 SSO 单点登录"
+                        : "Continue with Enterprise SSO"}
+                  </span>
                 </PolarisButton>
-              </div>
+              </form>
 
               <div className="flex items-center justify-between border-t border-[var(--pol-border)] pt-3 text-[11.5px] text-[var(--pol-ink-secondary)]">
                 <span className="inline-flex items-center gap-1">

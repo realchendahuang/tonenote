@@ -70,7 +70,7 @@ const STOREFRONT_ITEMS: StorefrontItem[] = [
     variantZh: "拉丝阳极银 · USB-C",
     variantEn: "Anodized Silver · USB-C",
     price: 112,
-    swatch: "#008060",
+    swatch: "#047b5d",
   },
 ];
 
@@ -146,17 +146,17 @@ export default function ShopifyPolarisLanding({
   const capabilities = [
     {
       icon: ShoppingBag,
-      title: isZh ? "高密度 IndexTable 订单流" : "High-Density IndexTable Orders",
+      title: isZh ? "高密度订单与履约流" : "High-Density Orders & Fulfillment",
       desc: isZh
-        ? "冷静石灰画布叠加微斜面纯白卡片，支持批量打单、部分发货与五态语义徽章。"
-        : "Calm stone canvas with micro-beveled white cards, batch labels, and 5-tone badges.",
+        ? "支持批量打单、多承运商比价、部分发货拆分与全链路包裹追踪状态同步。"
+        : "Batch label purchasing, multi-carrier rates, split fulfillments, and live parcel tracking sync.",
     },
     {
       icon: Layers,
       title: isZh ? "多规格 SKU 变体矩阵" : "Multi-Variant SKU Matrix",
       desc: isZh
-        ? "实时库存联动预警横幅与等宽货币数字（tabular-nums），百万级 SKU 依然井然有序。"
-        : "Real-time stock alerts and tabular currency precision across multi-warehouse SKUs.",
+        ? "实时库存联动低货预警与多仓防超卖锁，跨渠道百万级 SKU 依然井然有序。"
+        : "Real-time stock alerts and multi-warehouse oversell locks across every sales channel.",
     },
     {
       icon: Globe,
@@ -189,10 +189,10 @@ export default function ShopifyPolarisLanding({
             <PolarisBagMark className="h-7 w-7" />
             <div className="leading-tight">
               <div className="text-sm font-semibold text-[var(--pol-ink-strong)]">
-                {isZh ? "Kestrel Commerce" : "Kestrel Commerce"}
+                Kestrel Commerce
               </div>
               <div className="text-[11px] text-[var(--pol-ink-secondary)]">
-                {isZh ? "Polaris 现代商家运营平台" : "Polaris Merchant Operating System"}
+                {isZh ? "全球多渠道商家运营平台" : "Unified Merchant Operating System"}
               </div>
             </div>
           </div>
@@ -225,19 +225,21 @@ export default function ShopifyPolarisLanding({
               <PolarisBadge tone="success" progress="complete">
                 {isZh ? "实时前台 ↔ 后台同步" : "Live Storefront ↔ Admin Sync"}
               </PolarisBadge>
-              <PolarisBadge tone="neutral">Polaris v13</PolarisBadge>
+              <PolarisBadge tone="neutral">
+                {isZh ? "多仓实时库存" : "Multi-Warehouse"}
+              </PolarisBadge>
             </div>
 
             <h1 className="text-3xl leading-[1.14] font-bold tracking-[-0.03em] text-[var(--pol-ink-strong)] sm:text-4xl">
               {isZh
-                ? "为高频商业运营打造的冷静秩序与触感后台"
-                : "Calm tactile precision for every order, SKU, and payout."}
+                ? "为高频商业运营打造的冷静秩序与高效后台"
+                : "Calm operational precision for every order, SKU, and payout."}
             </h1>
 
             <p className="text-[14.5px] leading-relaxed text-[var(--pol-ink-secondary)]">
               {isZh
-                ? "在右侧前台模拟顾客下单，观察订单如何瞬时落入 Polaris 微斜面商家后台卡片，并实时刷新等宽 GMV 与履约状态。"
-                : "Simulate a customer checkout in the storefront preview and watch the order land instantly inside the beveled Polaris Admin ledger with live tabular GMV."}
+                ? "在右侧前台模拟顾客下单，观察订单如何瞬时同步至商家管理后台，并实时刷新净成交额与履约状态。"
+                : "Simulate a customer checkout in the storefront preview and watch the order land instantly in the merchant admin ledger with live net GMV."}
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -424,7 +426,7 @@ export default function ShopifyPolarisLanding({
                       className="text-[var(--pol-ink-strong)]"
                     />
                     <span className="text-xs font-semibold text-[var(--pol-ink-strong)]">
-                      {isZh ? "Polaris 商家后台" : "Polaris Admin Live"}
+                      {isZh ? "Kestrel 商家后台" : "Merchant Admin Live"}
                     </span>
                   </div>
                   <PolarisBadge tone="info" progress="complete">

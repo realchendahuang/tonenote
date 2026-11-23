@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   Fingerprint,
@@ -17,87 +18,152 @@ import {
   M3SeedSwitcher,
   M3SegmentedButtons,
   M3Switch,
+  M3TextField,
   type M3Locale,
   type M3SeedId,
 } from "../primitives";
 
 const COPY = {
   zh: {
-    settingsTitle: "个性化与动态外观",
-    signInTitle: "登录 Material 账户",
+    settingsTitle: "个性化与外观偏好",
+    signInTitle: "登录 Prism 账户",
     tabSettings: "个性化设置",
-    tabSignIn: "圆角登录",
-    previewLabel: "实时动态主题与弹簧预览",
-    previewExpressive: "Expressive 活泼弹簧（ζ=0.6）",
-    previewStandard: "Standard 稳健阻尼（ζ=0.9）",
-    seedGroupTitle: "壁纸动态种子色（HCT）",
-    seedGroupSub: "实时派生全部 5 级表面阶梯与主/次/第三容器角色",
-    motionGroupTitle: "动效与可读性",
-    expressiveToggle: "Expressive 弹性物理",
-    expressiveHint: "对按钮形变、开关变径与菜单绽放启用轻微过冲",
-    highContrastToggle: "增强边界对比度",
-    highContrastHint: "在色调容器外侧叠加清晰描边，提升弱光可读性",
-    hapticToggle: "微触觉形变反馈",
-    hapticHint: "按压胶囊按钮时圆角收缩至 12px",
-    motionSchemeLabel: "弹簧方案",
-    motionExpressive: "表现力 Expressive",
-    motionStandard: "标准 Standard",
-    signInSubtitle: "一个账户同步你的动态种子色、组件密度与无障碍偏好。",
+    tabSignIn: "账户登录",
+    previewLabel: "当前主题与动效预览",
+    previewLively: "灵动过渡已开启",
+    previewCalm: "舒缓平稳过渡",
+    previewTags: ["主色调", "柔和底色", "点缀色"],
+    seedGroupTitle: "工作区主题配色",
+    seedGroupSub: "根据你偏爱的色系，自动协调卡片背景、按钮与标签层次",
+    motionGroupTitle: "视觉与交互体验",
+    expressiveToggle: "灵动交互反馈",
+    expressiveHint: "在开关、菜单展开与卡片切换时提供轻快的弹性过渡",
+    highContrastToggle: "高对比度模式",
+    highContrastHint: "提升文字、主按钮与边框对比度，增强弱光环境下的可读性",
+    hapticToggle: "触控按压反馈",
+    hapticHint: "点击按钮与操作芯片时呈现更清晰的按压状态变化",
+    signInSubtitle: "一个账户同步你的个人配色、笔记收藏与跨设备偏好设置。",
     emailLabel: "电子邮箱",
-    emailPlaceholder: "designer@prism.studio",
-    passLabel: "通行密钥 / 密码",
-    passPlaceholder: "••••••••••••",
+    emailPlaceholder: "alex@prism.studio",
+    passLabel: "账户密码",
+    passPlaceholder: "至少 8 位字符",
     continueBtn: "继续登录",
+    signingInBtn: "正在验证…",
     passkeyBtn: "使用生物通行密钥",
-    signedInMsg: "已通过通行密钥验证，正在同步 HCT 动态色配置：",
+    passkeyLoadingBtn: "正在唤起通行密钥…",
+    emailRequired: "请输入电子邮箱地址",
+    emailInvalid: "邮箱格式不正确，请检查是否包含 @ 与域名",
+    passRequired: "请输入账户密码",
+    passTooShort: "密码长度至少需要 8 位字符",
+    errorBannerTitle: "请先修正以下输入项后再继续：",
+    signedInMsg: "验证成功，已同步你的个人外观配置：",
+    footerNote: "支持 FIDO2 通行密钥与端到端加密同步",
   },
   en: {
-    settingsTitle: "Personalization & Dynamic Color",
+    settingsTitle: "Personalization & Appearance",
     signInTitle: "Sign in to Prism ID",
     tabSettings: "Settings",
     tabSignIn: "Sign-In",
-    previewLabel: "Live Dynamic Theme & Motion Preview",
-    previewExpressive: "Expressive Spring (ζ=0.6)",
-    previewStandard: "Standard Damped (ζ=0.9)",
-    seedGroupTitle: "Dynamic Wallpaper Seed (HCT)",
-    seedGroupSub: "Derives all 5 surface-container tiers and primary/secondary/tertiary roles live",
-    motionGroupTitle: "Motion & Accessibility",
-    expressiveToggle: "Expressive Spring Physics",
-    expressiveHint: "Enable playful overshoot on morphs, switches, and blooming menus",
-    highContrastToggle: "Enhanced Outline Contrast",
-    highContrastHint: "Adds crisp 1px outline-variant rings around tonal cards",
-    hapticToggle: "Corner-Morph Press Feedback",
-    hapticHint: "Softly morphs pill corners down to 12px on press",
-    motionSchemeLabel: "Motion Scheme",
-    motionExpressive: "Expressive",
-    motionStandard: "Standard",
-    signInSubtitle: "Sync your dynamic color seed, density, and motion preferences across devices.",
+    previewLabel: "Active Appearance Preview",
+    previewLively: "Lively Transitions Active",
+    previewCalm: "Calm Transitions Active",
+    previewTags: ["Accent", "Surface", "Highlight"],
+    seedGroupTitle: "Workspace Accent Palette",
+    seedGroupSub: "Harmonizes surfaces, buttons, and reading panels around your chosen hue",
+    motionGroupTitle: "Motion & Readability",
+    expressiveToggle: "Lively Transition Feel",
+    expressiveHint: "Adds responsive spring movement to menus, switches, and sheet transitions",
+    highContrastToggle: "High Contrast Mode",
+    highContrastHint: "Boosts foreground, button, and border contrast for sharper legibility",
+    hapticToggle: "Tactile Press Feedback",
+    hapticHint: "Shows subtle shape feedback whenever buttons and controls are pressed",
+    signInSubtitle: "Sync your accent palette, notes, and accessibility preferences across devices.",
     emailLabel: "Email address",
-    emailPlaceholder: "designer@prism.studio",
-    passLabel: "Passkey or password",
-    passPlaceholder: "••••••••••••",
+    emailPlaceholder: "alex@prism.studio",
+    passLabel: "Password",
+    passPlaceholder: "At least 8 characters",
     continueBtn: "Continue",
+    signingInBtn: "Verifying...",
     passkeyBtn: "Use Passkey",
-    signedInMsg: "Verified securely. Synced dynamic seed:",
+    passkeyLoadingBtn: "Waiting for Passkey...",
+    emailRequired: "Please enter your email address",
+    emailInvalid: "Enter a valid email address with @ and domain",
+    passRequired: "Please enter your password",
+    passTooShort: "Password must be at least 8 characters",
+    errorBannerTitle: "Please fix the highlighted fields to continue:",
+    signedInMsg: "Verified securely. Synced workspace theme:",
+    footerNote: "Protected with FIDO2 Passkeys & end-to-end sync",
   },
 } as const;
 
 export default function Material3AuthAndSettingsExample({ locale = "zh" }: { locale?: M3Locale }) {
   const t = COPY[locale];
-  const [screen, setScreen] = React.useState<"settings" | "signin">("settings");
+  const [screen, setScreen] = React.useState<"settings" | "signin">("signin");
   const [seed, setSeed] = React.useState<M3SeedId>("rose");
-  const [motionScheme, setMotionScheme] = React.useState<"expressive" | "standard">("expressive");
+  const [livelyMotion, setLivelyMotion] = React.useState(true);
   const [highContrast, setHighContrast] = React.useState(false);
-  const [cornerMorph, setCornerMorph] = React.useState(true);
+  const [pressFeedback, setPressFeedback] = React.useState(true);
+
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | undefined>();
+  const [passwordError, setPasswordError] = React.useState<string | undefined>();
+  const [submitting, setSubmitting] = React.useState(false);
+  const [passkeyLoading, setPasskeyLoading] = React.useState(false);
   const [signedIn, setSignedIn] = React.useState(false);
 
-  const borderStyle = highContrast ? "1.5px solid var(--m3-outline)" : "1px solid transparent";
+  const borderStyle = highContrast
+    ? "1.5px solid var(--m3-outline)"
+    : "1px solid transparent";
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSignedIn(false);
+
+    const trimmedEmail = email.trim();
+    const nextEmailError = !trimmedEmail
+      ? t.emailRequired
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+        ? t.emailInvalid
+        : undefined;
+
+    const nextPassError = !password
+      ? t.passRequired
+      : password.length < 8
+        ? t.passTooShort
+        : undefined;
+
+    setEmailError(nextEmailError);
+    setPasswordError(nextPassError);
+
+    if (nextEmailError || nextPassError) {
+      return;
+    }
+
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSignedIn(true);
+    }, 450);
+  };
+
+  const handlePasskey = () => {
+    setEmailError(undefined);
+    setPasswordError(undefined);
+    setSignedIn(false);
+    setPasskeyLoading(true);
+    window.setTimeout(() => {
+      setPasskeyLoading(false);
+      setSignedIn(true);
+    }, 450);
+  };
+
+  const hasFormError = Boolean(emailError || passwordError);
 
   return (
     <div
       data-m3-seed={seed}
+      data-m3-contrast={highContrast ? "high" : "standard"}
       style={{
         backgroundColor: "var(--m3-surface)",
         color: "var(--m3-on-surface)",
@@ -122,15 +188,15 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
             value={screen}
             onChange={(v) => setScreen(v as "settings" | "signin")}
             options={[
-              { value: "settings", label: t.tabSettings },
               { value: "signin", label: t.tabSignIn },
+              { value: "settings", label: t.tabSettings },
             ]}
           />
         </div>
 
         {screen === "settings" ? (
           <div className="m3-menu-bloom space-y-5">
-            {/* Live Dynamic Wallpaper & Motion Banner */}
+            {/* Appearance Preview Banner */}
             <div
               style={{
                 backgroundColor: "var(--m3-primary-container)",
@@ -140,20 +206,15 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
               className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] p-5 sm:p-6"
             >
               <div className="min-w-0 space-y-1.5">
-                <div
-                  style={{ fontFamily: "var(--m3-font-mono)" }}
-                  className="text-[11px] font-medium uppercase tracking-wider opacity-80"
-                >
-                  {t.previewLabel}
-                </div>
+                <div className="text-xs font-medium opacity-80">{t.previewLabel}</div>
                 <div
                   style={{ fontFamily: "var(--m3-font-display)" }}
                   className="text-lg font-semibold"
                 >
-                  {motionScheme === "expressive" ? t.previewExpressive : t.previewStandard}
+                  {livelyMotion ? t.previewLively : t.previewCalm}
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {["Primary", "Secondary", "Tertiary"].map((role, idx) => (
+                  {t.previewTags.map((role, idx) => (
                     <span
                       key={role}
                       style={{
@@ -179,16 +240,16 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
               </div>
 
               <M3ExpressiveShape
-                shape={motionScheme === "expressive" ? "cookie-8" : "squircle"}
+                shape={livelyMotion ? "cookie-8" : "squircle"}
                 size={76}
                 fill="var(--m3-surface-container-lowest)"
                 color="var(--m3-primary)"
               >
-                <M3Icon icon={motionScheme === "expressive" ? Sparkles : Wand2} size="lg" />
+                <M3Icon icon={livelyMotion ? Sparkles : Wand2} size="lg" />
               </M3ExpressiveShape>
             </div>
 
-            {/* Dynamic Seed Card */}
+            {/* Accent Color Card */}
             <div
               style={{
                 backgroundColor: "var(--m3-surface-container-low)",
@@ -217,7 +278,7 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
               <M3SeedSwitcher value={seed} onChange={setSeed} locale={locale} />
             </div>
 
-            {/* M3 Expressive Grouped Preference Stack (24px outer, 4px inner gap!) */}
+            {/* Grouped Preference Stack */}
             <div className="space-y-1">
               <div className="px-2 pb-1.5 text-xs font-semibold text-[var(--m3-primary)]">
                 {t.motionGroupTitle}
@@ -237,8 +298,8 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
                   </div>
                 </div>
                 <M3Switch
-                  checked={motionScheme === "expressive"}
-                  onChange={(v) => setMotionScheme(v ? "expressive" : "standard")}
+                  checked={livelyMotion}
+                  onChange={setLivelyMotion}
                   ariaLabel={t.expressiveToggle}
                 />
               </div>
@@ -277,15 +338,15 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
                   </div>
                 </div>
                 <M3Switch
-                  checked={cornerMorph}
-                  onChange={setCornerMorph}
+                  checked={pressFeedback}
+                  onChange={setPressFeedback}
                   ariaLabel={t.hapticToggle}
                 />
               </div>
             </div>
           </div>
         ) : (
-          /* Rounded Material 3 Account Sign-In Card */
+          /* Account Sign-In Card with Real Validation & Loading States */
           <div
             style={{
               backgroundColor: "var(--m3-surface-container-lowest)",
@@ -299,7 +360,7 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
                 shape="clover-4"
                 size={68}
                 fill="var(--m3-primary-container)"
-                color="var(--m3-on-primary-container)"
+                color="var(--m3-on-primary-container-vibrant)"
               >
                 <M3Icon icon={ShieldCheck} size="lg" />
               </M3ExpressiveShape>
@@ -316,67 +377,77 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
               </div>
             </div>
 
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSignedIn(true);
-              }}
-            >
-              <div className="space-y-1.5">
-                <label className="block pl-1 text-xs font-medium text-[var(--m3-on-surface-variant)]">
-                  {t.emailLabel}
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.emailPlaceholder}
-                  style={{
-                    backgroundColor: "var(--m3-surface-container-low)",
-                    borderColor: "var(--m3-outline)",
-                  }}
-                  className="h-12 w-full rounded-[14px] border px-4 text-sm text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
-                />
+            {hasFormError ? (
+              <div
+                role="alert"
+                style={{
+                  backgroundColor: "var(--m3-error-container)",
+                  color: "var(--m3-on-error-container)",
+                }}
+                className="flex items-start gap-2.5 rounded-[18px] px-4 py-3 text-xs font-medium"
+              >
+                <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                <span>{t.errorBannerTitle}</span>
               </div>
+            ) : null}
 
-              <div className="space-y-1.5">
-                <label className="block pl-1 text-xs font-medium text-[var(--m3-on-surface-variant)]">
-                  {t.passLabel}
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t.passPlaceholder}
-                  style={{
-                    backgroundColor: "var(--m3-surface-container-low)",
-                    borderColor: "var(--m3-outline)",
-                  }}
-                  className="h-12 w-full rounded-[14px] border px-4 text-sm text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
-                />
-              </div>
+            <form className="space-y-4" noValidate onSubmit={handleSubmit}>
+              <M3TextField
+                type="email"
+                label={t.emailLabel}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError(undefined);
+                }}
+                placeholder={t.emailPlaceholder}
+                error={emailError}
+                autoComplete="email"
+              />
+
+              <M3TextField
+                type="password"
+                label={t.passLabel}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (passwordError) setPasswordError(undefined);
+                }}
+                placeholder={t.passPlaceholder}
+                error={passwordError}
+                autoComplete="current-password"
+              />
 
               <div className="flex flex-col gap-2.5 pt-2">
-                <M3Button type="submit" variant="filled" size="lg" className="w-full">
-                  <span>{t.continueBtn}</span>
-                  <M3Icon icon={ArrowRight} size="sm" />
+                <M3Button
+                  type="submit"
+                  variant="filled"
+                  size="lg"
+                  loading={submitting}
+                  disabled={passkeyLoading}
+                  className="w-full"
+                >
+                  <span>{submitting ? t.signingInBtn : t.continueBtn}</span>
+                  {!submitting ? <M3Icon icon={ArrowRight} size="sm" /> : null}
                 </M3Button>
                 <M3Button
                   type="button"
                   variant="tonal"
                   size="lg"
+                  loading={passkeyLoading}
+                  disabled={submitting}
                   className="w-full"
-                  onClick={() => setSignedIn(true)}
+                  onClick={handlePasskey}
                 >
-                  <M3Icon icon={Fingerprint} size="sm" />
-                  <span>{t.passkeyBtn}</span>
+                  {!passkeyLoading ? <M3Icon icon={Fingerprint} size="sm" /> : null}
+                  <span>{passkeyLoading ? t.passkeyLoadingBtn : t.passkeyBtn}</span>
                 </M3Button>
               </div>
             </form>
 
             {signedIn ? (
               <div
+                role="status"
                 style={{
                   backgroundColor: "var(--m3-secondary-container)",
                   color: "var(--m3-on-secondary-container)",
@@ -391,7 +462,7 @@ export default function Material3AuthAndSettingsExample({ locale = "zh" }: { loc
             ) : (
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--m3-on-surface-variant)]">
                 <KeyRound size={12} />
-                <span>FIDO2 · Material 3 Clean-Room Auth</span>
+                <span>{t.footerNote}</span>
               </div>
             )}
           </div>

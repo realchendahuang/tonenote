@@ -158,8 +158,8 @@ export default function StripeLandingExample({
         {/* Hero Grid: Editorial Copy + Floating Checkout Card Crossing the Diagonal Cut */}
         <div className="relative z-10 mx-auto mt-4 grid max-w-6xl items-start gap-8 px-4 sm:mt-8 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="min-w-0 space-y-5 lg:col-span-6 lg:pt-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#0a2540]/65 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              <Sparkles size={13} className="text-[#00d4ff]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--str-hero-pill-bg)] px-3 py-1 text-xs font-semibold text-[var(--str-on-color)] backdrop-blur-sm">
+              <Sparkles size={13} className="text-[var(--str-code-cyan)]" />
               <span>
                 {isZh
                   ? "Meridian 2026 · 全新自适应结算引擎上线"
@@ -167,10 +167,7 @@ export default function StripeLandingExample({
               </span>
             </div>
 
-            <h1
-              style={{ fontFamily: "var(--str-font-display)" }}
-              className="text-[36px] leading-[1.06] font-extrabold tracking-[-0.035em] text-white drop-shadow-sm sm:text-[52px]"
-            >
+            <h1 className="str-display-hds text-[36px] leading-[1.06] text-[var(--str-on-color)] drop-shadow-sm sm:text-[52px]">
               {isZh
                 ? "金融基础设施，托举全球营收增长"
                 : "Financial infrastructure to grow your revenue"}
@@ -429,7 +426,7 @@ export default function StripeLandingExample({
                       variant="blurple"
                       size="lg"
                       arrow
-                      disabled={payState === "processing"}
+                      loading={payState === "processing"}
                       className="w-full"
                     >
                       {payState === "processing"
@@ -506,33 +503,30 @@ export default function StripeLandingExample({
       >
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="min-w-0 space-y-5 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#00d4ff]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--str-code-cyan)]">
               <Code2 size={14} />
               <span>{isZh ? "为工程师而生" : "Designed for developers"}</span>
             </div>
-            <h2
-              style={{ fontFamily: "var(--str-font-display)" }}
-              className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl"
-            >
+            <h2 className="str-display-hds text-2xl text-[var(--str-on-color)] sm:text-3xl">
               {isZh
                 ? "数行幂等代码，直通全球清算网络"
                 : "Ship global checkout in minutes with idempotent APIs"}
             </h2>
-            <p className="text-sm leading-relaxed text-[#c0cee6]">
+            <p className="text-sm leading-relaxed text-[var(--str-code-ink-secondary)]">
               {isZh
                 ? "我们把卡组令牌化、汇率锁价、税务合规与重试容错封装为强类型 SDK，让研发团队聚焦核心产品。"
                 : "We abstract card tokenization, FX locking, tax compliance, and webhook retries behind strongly typed SDKs."}
             </p>
             <div className="grid grid-cols-2 gap-4 pt-2">
               {metrics.map((m) => (
-                <div key={m.value} className="border-l-2 border-[#00d4ff] pl-3">
+                <div key={m.value} className="border-l-2 border-[var(--str-code-cyan)] pl-3">
                   <div
                     style={{ fontFamily: "var(--str-font-display)" }}
-                    className="str-tabular text-xl font-extrabold text-white"
+                    className="str-tabular text-xl font-extrabold text-[var(--str-on-color)]"
                   >
                     {m.value}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#839bc8]">{m.label}</div>
+                  <div className="mt-0.5 text-[11px] text-[var(--str-code-muted)]">{m.label}</div>
                 </div>
               ))}
             </div>
@@ -546,15 +540,15 @@ export default function StripeLandingExample({
               }}
               className="overflow-hidden rounded-[12px] border shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-[var(--str-code-border)] px-4 py-2.5 text-[11px] text-[#839bc8]">
+              <div className="flex items-center justify-between border-b border-[var(--str-code-border)] px-4 py-2.5 text-[11px] text-[var(--str-code-muted)]">
                 <span style={{ fontFamily: "var(--str-font-mono)" }}>checkout-intent.ts</span>
-                <span className="rounded bg-[#00d4ff]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#00d4ff]">
+                <span className="rounded bg-[var(--str-code-cyan-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--str-code-cyan)]">
                   200 OK · 41ms
                 </span>
               </div>
               <pre
                 style={{ fontFamily: "var(--str-font-mono)" }}
-                className="max-w-full overflow-x-auto p-4 text-xs leading-relaxed text-[#e3ecf7]"
+                className="max-w-full overflow-x-auto p-4 text-xs leading-relaxed text-[var(--str-code-ink)]"
               >
                 <code>{`const intent = await meridian.paymentIntents.create({
   amount: 14800,

@@ -13,11 +13,9 @@ import {
   PrimerIcon,
   PrimerLabel,
   PrimerStatePill,
-  PrimerThemeSwitcher,
   PrimerThemeWrapper,
   type PrimerLabelTone,
   type PrimerPullStatus,
-  type PrimerSubTheme,
 } from "../primitives";
 
 interface TaskItem {
@@ -48,26 +46,26 @@ interface ThreadComment {
 const INITIAL_TASKS: TaskItem[] = [
   {
     id: "t1",
-    textZh: "为 Dark Default (#0d1117) 与 Dark Dimmed (#22272e) 校准 Diff 槽位透明度",
-    textEn: "Calibrate DiffBlob gutter alpha for Dark Default (#0d1117) and Dimmed (#22272e)",
+    textZh: "启用 QUIC 0-RTT 连接复用并缓存边缘节点 TLS 会话票据",
+    textEn: "Enable QUIC 0-RTT connection pooling with edge TLS session ticket reuse",
     done: true,
   },
   {
     id: "t2",
-    textZh: "在 Dark High Contrast (#0a0c10) 下将边框对比提升至 #7a828e",
-    textEn: "Raise structural border luminance to #7a828e in Dark High Contrast (#0a0c10)",
+    textZh: "在 isolate 预热池中将冷启动 P95 延迟从 38ms 压降至 12ms 以内",
+    textEn: "Lower isolate warm-pool cold start P95 latency from 38ms to under 12ms",
     done: true,
   },
   {
     id: "t3",
-    textZh: "验证 Unified 与 Split 视图在 390px 窄屏下的零横向溢出",
-    textEn: "Verify zero horizontal overflow in Unified and Split diff views at 390px",
+    textZh: "支持 ReadableStream 零拷贝双向透传与背压信号自动传播",
+    textEn: "Support zero-copy ReadableStream passthrough with automatic backpressure propagation",
     done: true,
   },
   {
     id: "t4",
-    textZh: "同步键盘焦点环 2px solid --prm-focus 至所有表单控件",
-    textEn: "Roll out 2px solid --prm-focus rings across all repository form controls",
+    textZh: "补充 20 个全球边缘 PoP 节点的混沌故障注入回归测试",
+    textEn: "Add chaos failover regression suite across 20 global edge PoP nodes",
     done: false,
   },
 ];
@@ -81,9 +79,9 @@ const INITIAL_COMMENTS: ThreadComment[] = [
     timeZh: "2 小时前",
     timeEn: "2 hours ago",
     bodyZh:
-      "已在本地跑完四套主题的对比度检查，Dark High Contrast 下删除行文字从 `#f85149` 提亮至 `#ffb8b6` 后，对比度达到 9.2:1（AAA）。",
+      "已在亚太与欧洲金丝雀节点完成压测：开启 `zeroCopyPassthrough: true` 后，64MB 流式响应的峰值堆内存下降了 71%，P99 尾延迟稳定在 14.2ms。",
     bodyEn:
-      "Ran WCAG checks across all 4 themes — lifting deletion text to `#ffb8b6` in Dark High Contrast brings contrast to 9.2:1 (AAA).",
+      "Benchmarked on APAC and EU canary PoPs: enabling `zeroCopyPassthrough: true` cut peak heap allocation by 71% on 64MB streams while keeping P99 at 14.2ms.",
     reactions: [
       { emoji: "👍", count: 9, active: true },
       { emoji: "🚀", count: 5, active: false },
@@ -92,15 +90,15 @@ const INITIAL_COMMENTS: ThreadComment[] = [
   },
   {
     id: "c2",
-    author: "sara-a11y",
-    roleZh: "无障碍评审",
-    roleEn: "A11y Reviewer",
+    author: "sara-infra",
+    roleZh: "架构评审",
+    roleEn: "Infra Reviewer",
     timeZh: "48 分钟前",
     timeEn: "48 minutes ago",
     bodyZh:
-      "建议在行内评审回复框保留 `border-radius: 6px`，不要混入圆润气泡，这样可以与主 Diff 容器视觉完全统一。",
+      "建议把 `idleTimeoutMs` 的默认值收紧至 `30_000`，避免低频租户长时间占用上游 HTTP/3 连接槽位。",
     bodyEn:
-      "Keep the inline review box strictly at `border-radius: 6px` so it nests seamlessly inside the diff container.",
+      "Recommend tightening default `idleTimeoutMs` to `30_000` so low-traffic tenants release idle upstream HTTP/3 slots promptly.",
     reactions: [
       { emoji: "👍", count: 6, active: false },
       { emoji: "❤️", count: 4, active: true },
@@ -114,16 +112,15 @@ export default function GitHubPrimerIssueThread({
   locale?: "zh" | "en";
 }) {
   const isZh = locale === "zh";
-  const [subTheme, setSubTheme] = React.useState<PrimerSubTheme>("auto");
   const [issueStatus, setIssueStatus] = React.useState<PrimerPullStatus>("open");
   const [tasks, setTasks] = React.useState<TaskItem[]>(INITIAL_TASKS);
   const [comments, setComments] = React.useState<ThreadComment[]>(INITIAL_COMMENTS);
   const [composerTab, setComposerTab] = React.useState<"write" | "preview">("write");
   const [draft, setDraft] = React.useState("");
   const [selectedLabels, setSelectedLabels] = React.useState<string[]>([
-    "accessibility",
-    "primer-tokens",
-    "dark-hc",
+    "performance",
+    "edge-runtime",
+    "http3",
   ]);
 
   const completedTasks = tasks.filter((t) => t.done).length;
@@ -179,10 +176,10 @@ export default function GitHubPrimerIssueThread({
   };
 
   const allLabels: { name: string; tone: PrimerLabelTone }[] = [
-    { name: "accessibility", tone: "purple" },
-    { name: "primer-tokens", tone: "blue" },
-    { name: "dark-hc", tone: "green" },
-    { name: "diff-engine", tone: "amber" },
+    { name: "performance", tone: "purple" },
+    { name: "edge-runtime", tone: "blue" },
+    { name: "http3", tone: "green" },
+    { name: "streaming", tone: "amber" },
     { name: "priority:high", tone: "red" },
   ];
 
@@ -193,7 +190,7 @@ export default function GitHubPrimerIssueThread({
   };
 
   return (
-    <PrimerThemeWrapper theme={subTheme} className="px-4 py-6 sm:px-6 lg:px-8">
+    <PrimerThemeWrapper className="px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-5">
         {/* Issue Header */}
         <div
@@ -207,8 +204,8 @@ export default function GitHubPrimerIssueThread({
                 className="text-xl font-semibold tracking-[-0.015em] text-[var(--prm-fg-strong)] sm:text-2xl"
               >
                 {isZh
-                  ? "为 DiffBlob 行号槽补充 Dark High Contrast (#0a0c10) 令牌"
-                  : "Add Dark High Contrast (#0a0c10) border tokens to DiffBlob gutters"}
+                  ? "降低跨区域冷启动延迟并支持流式 Body 零拷贝透传"
+                  : "Reduce cross-region cold start latency with zero-copy stream passthrough"}
                 <span className="ml-2 font-normal text-[var(--prm-fg-muted)]">
                   #1428
                 </span>
@@ -223,14 +220,6 @@ export default function GitHubPrimerIssueThread({
                     : `opened this issue 3 hours ago · ${comments.length} comments · ${completedTasks} of ${tasks.length} tasks`}
                 </span>
               </div>
-            </div>
-
-            <div className="shrink-0">
-              <PrimerThemeSwitcher
-                value={subTheme}
-                onChange={setSubTheme}
-                locale={locale}
-              />
             </div>
           </div>
         </div>
@@ -268,8 +257,8 @@ export default function GitHubPrimerIssueThread({
               <div className="space-y-4 p-4 text-[13.5px] leading-relaxed">
                 <p className="text-[var(--prm-fg)]">
                   {isZh
-                    ? "为了满足 WCAG AAA 级无障碍评审需求，我们需要在三档暗色主题切换时自动增强 Diff 槽位与焦点环对比度："
-                    : "To guarantee WCAG AAA code-review contrast across all three dark themes, DiffBlob gutters and keyboard focus outlines should adapt cleanly via Primer tokens:"}
+                    ? "为了把全球边缘节点的冷启动 P95 压进 12ms 预算内，计划在运行时网关中启用 QUIC 0-RTT 连接池与流式 Body 透传配置："
+                    : "To hold global edge cold-start P95 under 12ms, we plan to enable QUIC 0-RTT connection pooling and zero-copy stream passthrough in the runtime gateway:"}
                 </p>
 
                 <pre
@@ -281,12 +270,12 @@ export default function GitHubPrimerIssueThread({
                   }}
                   className="max-w-full overflow-x-auto rounded-[6px] border p-3 text-xs leading-relaxed"
                 >
-                  <code>{`.prm-theme-dark-hc {
-  --prm-bg: #0a0c10;
-  --prm-border: #7a828e;
-  --prm-diff-add-gutter: rgba(43, 216, 83, 0.42);
-  --prm-diff-del-gutter: rgba(255, 106, 105, 0.42);
-}`}</code>
+                  <code>{`export const edgeGatewayConfig = {
+  transport: "quic-0rtt",
+  zeroCopyPassthrough: true,
+  idleTimeoutMs: 30_000,
+  warmIsolatePoolSize: 64,
+};`}</code>
                 </pre>
 
                 {/* Interactive Markdown Task List */}
@@ -557,7 +546,7 @@ export default function GitHubPrimerIssueThread({
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-semibold text-[var(--prm-fg-strong)]">
-                  <span>v2.4 Primer Parity</span>
+                  <span>v2.4 Edge Runtime</span>
                   <span className="prm-tabular text-[var(--prm-fg-muted)]">
                     {Math.round((completedTasks / tasks.length) * 100)}%
                   </span>

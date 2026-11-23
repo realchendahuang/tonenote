@@ -75,14 +75,54 @@ export function CarbonIcon({
 }
 
 /**
+ * IBM Carbon Loading Spinner (690ms linear Blue 60 arc).
+ */
+export function CarbonSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  className?: string;
+}) {
+  const dims =
+    size === "lg"
+      ? { width: 32, height: 32, borderWidth: 3 }
+      : size === "md"
+        ? { width: 22, height: 22, borderWidth: 2.5 }
+        : { width: 14, height: 14, borderWidth: 2 };
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={dims}
+      className={`cbn-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+/**
+ * IBM Carbon 0px Sharp Skeleton Placeholder.
+ */
+export function CarbonSkeleton({
+  className = "h-4 w-full",
+}: {
+  className?: string;
+}) {
+  return <div aria-hidden="true" className={`cbn-skeleton ${className}`} />;
+}
+
+/**
  * Authentic IBM Carbon 0px Sharp Button.
- * Supports Carbon's signature asymmetric layout (left-aligned label + right-anchored icon).
+ * Supports Carbon's signature asymmetric layout (left-aligned label + right-anchored icon) and loading state.
  */
 export interface CarbonButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "tertiary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   trailingIcon?: React.ReactNode;
   asymmetric?: boolean;
+  loading?: boolean;
 }
 
 export function CarbonButton({
@@ -90,6 +130,8 @@ export function CarbonButton({
   size = "md",
   trailingIcon,
   asymmetric = false,
+  loading = false,
+  disabled,
   className = "",
   children,
   style,
@@ -108,18 +150,21 @@ export function CarbonButton({
     secondary:
       "bg-[var(--cbn-btn-secondary)] text-[var(--cbn-btn-secondary-ink)] hover:bg-[var(--cbn-btn-secondary-hover)]",
     tertiary:
-      "border border-[var(--cbn-blue-60)] bg-transparent text-[var(--cbn-link)] hover:bg-[var(--cbn-blue-60)] hover:text-white",
+      "border border-[var(--cbn-blue-60)] bg-transparent text-[var(--cbn-link)] hover:bg-[var(--cbn-blue-60)] hover:text-[var(--cbn-ink-on-color)]",
     ghost:
       "bg-transparent text-[var(--cbn-link)] hover:bg-[var(--cbn-layer-hover-01)]",
     danger:
-      "bg-[var(--cbn-btn-danger)] text-white hover:bg-[var(--cbn-btn-danger-hover)]",
+      "bg-[var(--cbn-btn-danger)] text-[var(--cbn-ink-on-color)] hover:bg-[var(--cbn-btn-danger-hover)]",
   };
 
   const hasHidden = /\bhidden\b/.test(className);
+  const isDisabled = Boolean(disabled || loading);
 
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--cbn-font-sans)",
         borderRadius: "0px",
@@ -136,7 +181,18 @@ export function CarbonButton({
       {...props}
     >
       <span>{children}</span>
-      {trailingIcon ? <span className="shrink-0">{trailingIcon}</span> : null}
+      {loading ? (
+        <CarbonSpinner
+          size="sm"
+          className={
+            variant === "primary" || variant === "secondary" || variant === "danger"
+              ? "!border-white/30 !border-t-white"
+              : ""
+          }
+        />
+      ) : trailingIcon ? (
+        <span className="shrink-0">{trailingIcon}</span>
+      ) : null}
     </button>
   );
 }
@@ -199,7 +255,7 @@ export function CarbonTag({
 }
 
 /**
- * Authentic Carbon for AI interactive `AI` Slug Badge + Explainability Popover.
+ * Authentic Carbon for AI interactive `AILabel` Badge + Explainability Popover.
  * Click to inspect model provenance, grounded confidence, data sources, and deterministic revert action.
  */
 export interface CarbonAiExplainability {
@@ -210,7 +266,7 @@ export interface CarbonAiExplainability {
   updatedAt?: string;
 }
 
-export function CarbonAiSlug({
+export function CarbonAiLabel({
   meta,
   locale = "zh",
   align = "right",
@@ -233,11 +289,11 @@ export function CarbonAiSlug({
       <button
         type="button"
         aria-expanded={open}
-        aria-label={isZh ? "查看 Carbon for AI 可解释性详情" : "Inspect Carbon for AI explainability"}
+        aria-label={isZh ? "查看 Carbon for AI AILabel 可解释性详情" : "Inspect Carbon for AI AILabel explainability"}
         onClick={() => setOpen((v) => !v)}
         style={{ fontFamily: "var(--cbn-font-mono)" }}
-        className={`cbn-ai-slug-btn cbn-focus inline-flex h-6 min-w-6 cursor-pointer items-center justify-center px-1.5 text-[11px] font-semibold tracking-wider ${
-          open ? "!bg-[var(--cbn-blue-60)] !text-white !border-[var(--cbn-blue-60)]" : ""
+        className={`cbn-ai-label-btn cbn-focus inline-flex h-6 min-w-6 cursor-pointer items-center justify-center px-1.5 text-[11px] font-semibold tracking-wider ${
+          open ? "!bg-[var(--cbn-blue-60)] !text-[var(--cbn-ink-on-color)] !border-[var(--cbn-blue-60)]" : ""
         }`}
       >
         AI
@@ -302,7 +358,7 @@ export function CarbonAiSlug({
                   {meta.model}
                 </span>
               </div>
-              <div className="h-1.5 w-full bg-[var(--cbn-layer-03)]">
+              <div className="h-1.5 w-full bg-[var(--cbn-layer-accent-01)]">
                 <div
                   style={{ width: `${meta.confidence}%`, backgroundColor: "var(--cbn-blue-60)" }}
                   className="h-full"
@@ -365,7 +421,7 @@ export function CarbonAiSlug({
 }
 
 /**
- * Carbon for AI Container Surface: blue shimmer gradient border + bottom aura wash + AI Slug.
+ * Carbon for AI Container Surface: blue shimmer gradient border + bottom aura wash + AILabel.
  */
 export function CarbonAiSurface({
   title,
@@ -408,7 +464,7 @@ export function CarbonAiSurface({
           ) : null}
           <h4 className="mt-0.5 text-base font-semibold text-[var(--cbn-ink)]">{title}</h4>
         </div>
-        <CarbonAiSlug
+        <CarbonAiLabel
           meta={meta}
           locale={locale}
           defaultOpen={defaultPopoverOpen}
@@ -462,7 +518,7 @@ export function CarbonToggle({
             transition:
               "transform var(--cbn-dur-fast-01) var(--cbn-ease-productive-standard)",
           }}
-          className={`flex items-center justify-center rounded-full bg-white text-[var(--cbn-support-success)] ${
+          className={`flex items-center justify-center rounded-full bg-[var(--cbn-ink-on-color)] text-[var(--cbn-support-success)] ${
             isSm
               ? `h-2.5 w-2.5 ${checked ? "translate-x-4" : "translate-x-0"}`
               : `h-[18px] w-[18px] ${checked ? "translate-x-6" : "translate-x-0"}`
@@ -627,7 +683,7 @@ export function CarbonNotification({
 }
 
 /**
- * IBM Carbon Bottom-Bordered 0px Input Field.
+ * IBM Carbon Bottom-Bordered 0px Input Field with accessible validation states.
  */
 export function CarbonInput({
   id,
@@ -643,6 +699,7 @@ export function CarbonInput({
   errorText?: string;
   layer?: "01" | "02";
 }) {
+  const errId = errorText ? `${id}-error` : undefined;
   return (
     <div className="space-y-1.5">
       <label
@@ -653,19 +710,24 @@ export function CarbonInput({
       </label>
       <input
         id={id}
+        aria-invalid={Boolean(errorText) || undefined}
+        aria-describedby={errId}
         style={{
           backgroundColor: layer === "01" ? "var(--cbn-field-01)" : "var(--cbn-field-02)",
           borderBottomColor: errorText
             ? "var(--cbn-support-error)"
             : "var(--cbn-border-strong)",
+          borderBottomWidth: errorText ? "2px" : "1px",
           borderRadius: "0px",
           fontFamily: "var(--cbn-font-sans)",
         }}
-        className="cbn-focus h-10 w-full border-0 border-b px-4 text-sm text-[var(--cbn-ink)] placeholder:text-[var(--cbn-ink-placeholder)]"
+        className="cbn-focus h-10 w-full border-0 border-b px-4 text-sm text-[var(--cbn-ink)] placeholder:text-[var(--cbn-ink-placeholder)] disabled:cursor-not-allowed disabled:opacity-45"
         {...props}
       />
       {errorText ? (
-        <p className="text-xs text-[var(--cbn-support-error)]">{errorText}</p>
+        <p id={errId} role="alert" className="text-xs text-[var(--cbn-support-error)]">
+          {errorText}
+        </p>
       ) : helperText ? (
         <p className="text-xs text-[var(--cbn-ink-helper)]">{helperText}</p>
       ) : null}
@@ -683,8 +745,8 @@ const LAYERS_META = [
     token: "--cbn-bg",
     lightHex: "#ffffff (White)",
     darkHex: "#161616 (Gray 100)",
-    zhRole: "L00 基础画布 — 顶层页面与控制台底面",
-    enRole: "L00 Canvas — Root page & console foundation",
+    zhRole: "L00 基础画布 — White (#ffffff) / Gray 10 (#f4f4f4) / Gray 90 (#262626) / Gray 100 (#161616)",
+    enRole: "L00 Canvas — White (#ffffff) / Gray 10 (#f4f4f4) / Gray 90 (#262626) / Gray 100 (#161616)",
   },
   {
     id: "layer-01",
@@ -705,10 +767,10 @@ const LAYERS_META = [
   {
     id: "layer-03",
     token: "--cbn-layer-03",
-    lightHex: "#e0e0e0 (Gray 20)",
+    lightHex: "#f4f4f4 (Gray 10)",
     darkHex: "#525252 (Gray 70)",
-    zhRole: "L03 三级表面 — 嵌套子标题、代码凹槽与高对比微区",
-    enRole: "L03 Deep Layer — Recessed code wells & nested sub-headers",
+    zhRole: "L03 三级表面 — 浅色 White 主题回归 Gray 10 (#f4f4f4) 交替显影，深色继续递增至 Gray 70 (#525252)",
+    enRole: "L03 Deep Layer — Alternates back to Gray 10 (#f4f4f4) in White theme; steps up to Gray 70 (#525252) in Gray 100",
   },
 ] as const;
 
@@ -730,10 +792,11 @@ export default function IbmCarbonPrimitivesDemo({
 }) {
   const isZh = locale === "zh";
 
-  // 4-Layer inspector
+  // 4-Layer & 4-Theme inspector
   const [activeLayer, setActiveLayer] = React.useState<(typeof LAYERS_META)[number]["id"]>(
     "layer-01"
   );
+  const [previewTheme, setPreviewTheme] = React.useState<"auto" | "g10" | "g90" | "g100">("auto");
 
   // Carbon for AI interactive state
   const [aiReverted, setAiReverted] = React.useState(false);
@@ -742,9 +805,9 @@ export default function IbmCarbonPrimitivesDemo({
   const [showFocusDemo, setShowFocusDemo] = React.useState(true);
   const [strictAudit, setStrictAudit] = React.useState(true);
   const [autoFailover, setAutoFailover] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState<"tokens" | "states" | "notifications">(
-    "tokens"
-  );
+  const [activeTab, setActiveTab] = React.useState<
+    "tokens" | "states" | "notifications" | "boundary"
+  >("tokens");
   const [clusterInput, setClusterInput] = React.useState("prod-us-east-04");
   const [showNotice, setShowNotice] = React.useState(true);
 
@@ -835,8 +898,8 @@ export default function IbmCarbonPrimitivesDemo({
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-[var(--cbn-ink-secondary)]">
               {isZh
-                ? "所有交互控件严格执行 0px 直角与无阴影四层表面体系；交互式探索层阶对比、AI Slug 可解释性、2px 高可见焦点环与双轨确定性动效。"
-                : "Strict 0px sharp geometry and 4-layer shadowless depth. Interactively test surface layering, Carbon for AI explainability, 2px focus rings, and dual-track motion."}
+                ? "所有交互控件严格执行 0px 直角与无阴影四层表面体系；交互式探索四大官方主题（White / g10 / g90 / g100）、AILabel 可解释性、边界态与双轨确定性动效。"
+                : "Strict 0px sharp geometry and 4-layer shadowless depth. Interactively test all 4 official themes (White / g10 / g90 / g100), AILabel explainability, boundary states, and dual-track motion."}
             </p>
           </div>
           <div
@@ -856,31 +919,59 @@ export default function IbmCarbonPrimitivesDemo({
       </div>
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-8">
-        {/* SECTION 1: 4-Layer Shadowless Surface Matrix */}
+        {/* SECTION 1: 4-Layer Shadowless Surface Matrix + 4 Official Themes */}
         <section className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div
                 style={{ fontFamily: "var(--cbn-font-mono)" }}
                 className="text-[11px] uppercase tracking-wider text-[var(--cbn-link)]"
               >
-                01 / {isZh ? "四层表面矩阵" : "4-LAYER SURFACE MATRIX"}
+                01 / {isZh ? "四大主题与四层表面矩阵" : "4 OFFICIAL THEMES & LAYER MATRIX"}
               </div>
               <h2 className="mt-1 text-xl font-normal text-[var(--cbn-ink)]">
                 {isZh
-                  ? "用明度阶梯而非投影表达层级"
-                  : "Express elevation with calibrated tone steps, never drop shadows"}
+                  ? "用明度阶梯而非投影表达层级（White / g10 / g90 / g100）"
+                  : "Express elevation with calibrated tone steps (White / g10 / g90 / g100)"}
               </h2>
             </div>
-            <span
-              style={{ fontFamily: "var(--cbn-font-mono)" }}
-              className="text-xs text-[var(--cbn-ink-helper)]"
-            >
-              {isZh ? "点击任意层级查看 Light / Dark 映射" : "Click any nested layer to inspect tokens"}
-            </span>
+            <div className="inline-flex border border-[var(--cbn-border-subtle)]">
+              {(
+                [
+                  { id: "auto", label: "White / Auto" },
+                  { id: "g10", label: "Gray 10" },
+                  { id: "g90", label: "Gray 90" },
+                  { id: "g100", label: "Gray 100" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setPreviewTheme(t.id)}
+                  style={{ fontFamily: "var(--cbn-font-mono)" }}
+                  className={`cbn-btn-motion cbn-focus cursor-pointer px-2.5 py-1.5 text-xs ${
+                    previewTheme === t.id
+                      ? "bg-[var(--cbn-blue-60)] text-[var(--cbn-ink-on-color)]"
+                      : "bg-[var(--cbn-layer-01)] text-[var(--cbn-ink-secondary)] hover:bg-[var(--cbn-layer-hover-01)]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div
+            className={`grid gap-6 lg:grid-cols-12 ${
+              previewTheme === "g10"
+                ? "cbn-theme-g10"
+                : previewTheme === "g90"
+                  ? "cbn-theme-g90"
+                  : previewTheme === "g100"
+                    ? "cbn-theme-g100"
+                    : ""
+            }`}
+          >
             {/* Nested Live 4-Layer Visual Stack */}
             <div className="lg:col-span-7">
               <div
@@ -968,7 +1059,7 @@ export default function IbmCarbonPrimitivesDemo({
                           Layer 03 · --cbn-layer-03
                         </span>
                         <CarbonTag tone={activeLayer === "layer-03" ? "blue" : "high-contrast"}>
-                          g20 / g70
+                          g10 / g70
                         </CarbonTag>
                       </div>
                     </div>
@@ -1052,8 +1143,8 @@ export default function IbmCarbonPrimitivesDemo({
             </div>
             <h2 className="mt-1 text-xl font-normal text-[var(--cbn-ink)]">
               {isZh
-                ? "微光蓝渐变边界 + 可点击 AI Slug 溯源浮层"
-                : "Blue gradient shimmer border + clickable AI Slug provenance popover"}
+                ? "微光蓝渐变边界 + 可点击 AILabel 溯源浮层"
+                : "Blue gradient shimmer border + clickable AILabel provenance popover"}
             </h2>
           </div>
 
@@ -1099,10 +1190,10 @@ export default function IbmCarbonPrimitivesDemo({
                   {aiReverted
                     ? isZh
                       ? "当前仅依据静态规则：当任意节点 RAM > 85% 持续 10 分钟触发 P2 告警。点击右上角 AI 徽章可随时恢复预测模型。"
-                      : "Operating strictly on deterministic static rule: trigger P2 alert when node RAM exceeds 85% for 10m. Click the AI slug to restore predictive mode."
+                      : "Operating strictly on deterministic static rule: trigger P2 alert when node RAM exceeds 85% for 10m. Click the AILabel to restore predictive mode."
                     : isZh
                       ? "建议将 batch-worker 副本数从 6 水平扩展至 9，并在下一滚动窗口启用内存回收上限。点击右上角「AI」徽章展开完整模型置信度与来源溯源。"
-                      : "Recommended scaling batch-worker replicas from 6 to 9 and enabling memory ceiling during next window. Click the AI slug badge to inspect confidence & source citations."}
+                      : "Recommended scaling batch-worker replicas from 6 to 9 and enabling memory ceiling during next window. Click the AILabel badge to inspect confidence & source citations."}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <CarbonButton
@@ -1146,8 +1237,8 @@ export default function IbmCarbonPrimitivesDemo({
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 bg-[var(--cbn-blue-60)]" />
                   <span>
                     {isZh
-                      ? "AI Slug 徽章必须可交互：单击即可展开置信度、模型标识、引用文档及回退人工的开关。"
-                      : "Every AI slug must be interactive: clicking reveals confidence score, model ID, cited sources, and human revert."}
+                      ? "AILabel 徽章必须可交互：单击即可展开置信度、模型标识、引用文档及回退人工的开关。"
+                      : "Every AILabel must be interactive: clicking reveals confidence score, model ID, cited sources, and human revert."}
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -1171,10 +1262,10 @@ export default function IbmCarbonPrimitivesDemo({
                 style={{ fontFamily: "var(--cbn-font-mono)" }}
                 className="text-[11px] uppercase tracking-wider text-[var(--cbn-link)]"
               >
-                03 / {isZh ? "核心控件、2px 焦点环与状态标签" : "0PX CONTROLS, FOCUS RINGS & TAGS"}
+                03 / {isZh ? "核心控件、2px 焦点环与边界态" : "0PX CONTROLS, FOCUS RINGS & BOUNDARY STATES"}
               </div>
               <h2 className="mt-1 text-xl font-normal text-[var(--cbn-ink)]">
-                {isZh ? "非对称操作按钮与高可见无障碍焦点" : "Asymmetric action buttons & accessible 2px focus"}
+                {isZh ? "非对称操作按钮、加载骨架与表单校验" : "Asymmetric buttons, loading states & validation"}
               </h2>
             </div>
             <CarbonToggle
@@ -1193,12 +1284,61 @@ export default function IbmCarbonPrimitivesDemo({
               onChange={setActiveTab}
               items={[
                 { value: "tokens", label: isZh ? "按钮与输入字段" : "Buttons & Fields" },
+                { value: "boundary", label: isZh ? "加载与错误边界态" : "Loading & Error States" },
                 { value: "states", label: isZh ? "状态标签谱系" : "Status Tags", count: 10 },
                 { value: "notifications", label: isZh ? "行内系统通知" : "Inline Notifications" },
               ]}
             />
 
             <div className="p-5">
+              {activeTab === "boundary" ? (
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div className="space-y-4 border border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-02)] p-4">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--cbn-ink)]">
+                      {isZh ? "Loading / Disabled / Spinner" : "Loading / Disabled / Spinner"}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <CarbonButton variant="primary" size="sm" loading>
+                        {isZh ? "正在同步策略…" : "Syncing policy…"}
+                      </CarbonButton>
+                      <CarbonButton variant="tertiary" size="sm" loading>
+                        {isZh ? "核验签名…" : "Verifying…"}
+                      </CarbonButton>
+                      <CarbonButton variant="secondary" size="sm" disabled>
+                        {isZh ? "禁用操作" : "Disabled"}
+                      </CarbonButton>
+                    </div>
+                    <div className="space-y-2 border-t border-[var(--cbn-border-subtle)] pt-3">
+                      <div className="flex items-center gap-3">
+                        <CarbonSpinner size="sm" />
+                        <CarbonSpinner size="md" />
+                        <span className="text-xs text-[var(--cbn-ink-secondary)]">
+                          {isZh ? "0px 直角骨架屏占位" : "0px sharp skeleton placeholders"}
+                        </span>
+                      </div>
+                      <CarbonSkeleton className="h-3.5 w-3/4" />
+                      <CarbonSkeleton className="h-3.5 w-1/2" />
+                    </div>
+                  </div>
+                  <div className="space-y-4 border border-[var(--cbn-border-subtle)] bg-[var(--cbn-layer-02)] p-4">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--cbn-ink)]">
+                      {isZh ? "表单错误校验态（aria-invalid）" : "Form Validation Error (aria-invalid)"}
+                    </div>
+                    <CarbonInput
+                      id="cbn-demo-invalid"
+                      layer="01"
+                      label={isZh ? "KMS 密钥别名" : "KMS Key Alias"}
+                      defaultValue="k1"
+                      readOnly
+                      errorText={
+                        isZh
+                          ? "密钥别名必须包含至少 6 位字符并符合小写连字符规范。"
+                          : "Key alias must contain at least 6 lowercase hyphenated characters."
+                      }
+                    />
+                  </div>
+                </div>
+              ) : null}
               {activeTab === "tokens" ? (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-center gap-3">
@@ -1512,7 +1652,9 @@ export default function IbmCarbonPrimitivesDemo({
                       backgroundColor:
                         t.kind === "productive" ? "var(--cbn-blue-60)" : "var(--cbn-ink)",
                       color:
-                        t.kind === "productive" ? "#ffffff" : "var(--cbn-ink-inverse)",
+                        t.kind === "productive"
+                          ? "var(--cbn-ink-on-color)"
+                          : "var(--cbn-ink-inverse)",
                     }}
                     className="flex h-full items-center justify-end px-2.5 text-[11px] font-medium"
                   >

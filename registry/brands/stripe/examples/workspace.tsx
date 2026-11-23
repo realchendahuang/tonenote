@@ -270,8 +270,8 @@ export default function StripeWorkspaceExample({
               </h1>
               <p className="text-xs text-[var(--str-ink-secondary)]">
                 {isZh
-                  ? "切换结算币种即时重算全部等宽指标与净清算账本"
-                  : "Switch reporting currency to live-recalculate all tabular-nums metrics and ledger rows"}
+                  ? "切换结算币种即时重算全部营收指标与净清算账本"
+                  : "Switch reporting currency to recalculate all revenue KPIs and settlement ledgers live"}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

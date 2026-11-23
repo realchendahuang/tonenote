@@ -1,7 +1,7 @@
 :root {
   /* ==========================================================================
-   * 1. Stripe Dual-Register Financial Palette (Light Mode)
-   *    Grounded in live stripe.com HDS tokens & classic financial optics
+   * 1. Stripe Official Light Register (Marketing HDS + Dashboard Sail)
+   *    Grounded in live stripe.com HDS CSS & Sail financial optics
    * ========================================================================== */
   --str-bg: #ffffff;
   --str-bg-canvas: #f6f9fc;
@@ -11,26 +11,48 @@
   --str-bg-hover: rgba(10, 37, 64, 0.04);
   --str-bg-active: rgba(99, 91, 255, 0.08);
 
+  /* Live stripe.com HDS Scale Tokens */
+  --str-hds-brand: #533afd;
+  --str-hds-brand-500: #665efd;
+  --str-hds-surface-subdued: #f8fafd;
+  --str-hds-neutral-50: #e5edf5;
+  --str-hds-neutral-800: #273951;
+  --str-hds-neutral-990: #061b31;
+
   /* Midnight Developer Code Console (persists deep navy in Light Mode) */
   --str-code-bg: #0a2540;
   --str-code-header: #061b31;
+  --str-code-surface: #061121;
   --str-code-border: rgba(168, 195, 222, 0.16);
   --str-code-ink: #e3ecf7;
+  --str-code-ink-secondary: #c0cee6;
   --str-code-muted: #839bc8;
+  --str-code-accent: #635bff;
+  --str-code-accent-soft: rgba(99, 91, 255, 0.2);
+  --str-code-cyan: #00d4ff;
+  --str-code-cyan-soft: rgba(0, 212, 255, 0.15);
+  --str-code-green: #2dd4bf;
+  --str-code-green-soft: rgba(45, 212, 191, 0.15);
+  --str-code-green-ink: #5eead4;
 
-  /* Crisp Slate Navy Ink Hierarchy */
+  /* Crisp Slate Navy Ink Hierarchy (Sail + HDS) */
   --str-ink: #0a2540;
   --str-ink-strong: #061b31;
   --str-ink-secondary: #425466;
   --str-ink-muted: #697386;
   --str-ink-faint: #8792a2;
+  --str-on-color: #ffffff;
+  --str-on-cyan: #061b31;
+  --str-hero-pill-bg: rgba(10, 37, 64, 0.65);
+  --str-slider-pin-bg: #ffffff;
+  --str-slider-pin-ring: #0a2540;
 
   /* Borders & Hairlines */
   --str-border: rgba(10, 37, 64, 0.1);
   --str-border-strong: rgba(10, 37, 64, 0.18);
   --str-border-accent: rgba(99, 91, 255, 0.34);
 
-  /* Interactive Brand & Mesh Spectrum */
+  /* Interactive Brand & Mesh Spectrum (Classic Blurple + Live HDS Purple) */
   --str-accent: #635bff;
   --str-accent-strong: #533afd;
   --str-accent-hover: #4b31d0;
@@ -59,7 +81,7 @@
   --str-red-ink: #b01231;
 
   /* ==========================================================================
-   * 2. Typography Stacks (Zero Songti on CJK)
+   * 2. Typography Stacks (Söhne-inspired Display + ss01 + Zero Songti on CJK)
    * ========================================================================== */
   --str-font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC",
     -apple-system, BlinkMacSystemFont, sans-serif;
@@ -103,8 +125,10 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* ==========================================================================
-   * Midnight Fintech Dark Mode (#0a1929 / #112236 grounded in stripe.com HDS)
+   * Extrapolated Midnight Fintech Dark Mode (modeProvenance.dark: "extrapolated")
+   * Derived from stripe.com Midnight sections (#0a2540 / #061b31) & Elements night
    * ========================================================================== */
   --str-bg: #0a1929;
   --str-bg-canvas: #0d1738;
@@ -114,10 +138,19 @@
   --str-bg-hover: rgba(168, 195, 222, 0.08);
   --str-bg-active: rgba(122, 115, 255, 0.16);
 
+  --str-hds-brand: #7a73ff;
+  --str-hds-brand-500: #8d87ff;
+  --str-hds-surface-subdued: #112236;
+  --str-hds-neutral-50: #172d47;
+  --str-hds-neutral-800: #c0cee6;
+  --str-hds-neutral-990: #ffffff;
+
   --str-code-bg: #06101f;
   --str-code-header: #09172b;
+  --str-code-surface: #040c18;
   --str-code-border: rgba(168, 195, 222, 0.18);
   --str-code-ink: #eaf2ff;
+  --str-code-ink-secondary: #c0cee6;
   --str-code-muted: #839bc8;
 
   --str-ink: #f2f7fe;
@@ -125,6 +158,11 @@
   --str-ink-secondary: #c0cee6;
   --str-ink-muted: #839bc8;
   --str-ink-faint: #5b739c;
+  --str-on-color: #ffffff;
+  --str-on-cyan: #061b31;
+  --str-hero-pill-bg: rgba(6, 27, 49, 0.72);
+  --str-slider-pin-bg: #f2f7fe;
+  --str-slider-pin-ring: #061b31;
 
   --str-border: rgba(168, 195, 222, 0.16);
   --str-border-strong: rgba(168, 195, 222, 0.28);
@@ -168,8 +206,15 @@
 }
 
 /* ==========================================================================
- * 5. Iconic Animated Diagonal Mesh Gradient Light-Field
+ * 5. Iconic Animated Diagonal Mesh Gradient Light-Field & HDS Typography
  * ========================================================================== */
+.str-display-hds {
+  font-family: var(--str-font-display);
+  font-feature-settings: "ss01" 1;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
 @keyframes str-mesh-drift {
   0% {
     background-position: 0% 45%, 100% 15%, 45% 95%, 15% 15%;
@@ -212,8 +257,13 @@
 }
 
 /* ==========================================================================
- * 6. Stripe Motion Primitives & Signature Hover Arrow
+ * 6. Stripe Motion Primitives, Focus Rings, Loading & Signature Hover Arrow
  * ========================================================================== */
+.str-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--str-shadow-focus);
+}
+
 .str-btn-motion {
   transition:
     background-color var(--str-dur-cta) var(--str-ease-out-quart),
@@ -297,6 +347,37 @@
   animation: str-live-pulse 2s ease-in-out infinite;
 }
 
+@keyframes str-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.str-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border-style: solid;
+  border-color: var(--str-border-strong);
+  border-top-color: var(--str-accent);
+  animation: str-spin 650ms linear infinite;
+}
+
+@keyframes str-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.str-skeleton {
+  border-radius: var(--str-radius-sm);
+  background-color: var(--str-bg-subtle);
+  animation: str-skeleton-pulse 1400ms var(--str-ease-hds-color) infinite;
+}
+
 .str-tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -304,7 +385,9 @@
 @media (prefers-reduced-motion: reduce) {
   .str-mesh-field,
   .str-panel-enter,
-  .str-live-pulse {
+  .str-live-pulse,
+  .str-spinner,
+  .str-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

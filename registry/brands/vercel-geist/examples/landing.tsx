@@ -148,7 +148,7 @@ export default function GeistLandingExample({
                 <button
                   key={item}
                   type="button"
-                  className="gst-btn-snap cursor-pointer text-[13px] text-[var(--gst-gray-900)] hover:text-[var(--gst-gray-1000)]"
+                  className="gst-btn-snap gst-focus cursor-pointer rounded-[4px] text-[13px] text-[var(--gst-gray-900)] hover:text-[var(--gst-gray-1000)]"
                 >
                   {item}
                 </button>
@@ -419,7 +419,7 @@ export default function GeistLandingExample({
                 boxShadow: "var(--gst-shadow-ring)",
                 fontFamily: "var(--gst-font-mono)",
               }}
-              className="gst-btn-snap inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-xs text-[var(--gst-gray-1000)] hover:bg-[var(--gst-gray-100)]"
+              className="gst-btn-snap gst-focus inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-xs text-[var(--gst-gray-1000)] hover:bg-[var(--gst-gray-100)]"
             >
               <span className="truncate">{cliCmd}</span>
               {copiedCli ? (

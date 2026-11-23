@@ -90,15 +90,112 @@ export function PolarisIcon({
   );
 }
 
+export function PolarisSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  className?: string;
+}) {
+  const dims =
+    size === "lg"
+      ? { width: 28, height: 28, borderWidth: 3 }
+      : size === "md"
+        ? { width: 18, height: 18, borderWidth: 2 }
+        : { width: 14, height: 14, borderWidth: 2 };
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={dims}
+      className={`pol-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+export function PolarisSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`pol-skeleton ${className}`} />;
+}
+
+export function PolarisTextField({
+  id,
+  label,
+  suffix,
+  helperText,
+  error,
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string;
+  label?: string;
+  suffix?: string;
+  helperText?: string;
+  error?: string;
+}) {
+  const errId = error ? `${id}-error` : undefined;
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label htmlFor={id} className="block text-xs font-medium text-[var(--pol-ink-strong)]">
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{
+          borderColor: error ? "var(--pol-critical-fill)" : "var(--pol-border-input)",
+          backgroundColor: "var(--pol-surface)",
+        }}
+        className="flex items-center overflow-hidden rounded-[8px] border"
+      >
+        <input
+          id={id}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={errId}
+          style={{
+            color: "var(--pol-ink-strong)",
+            fontFamily: "var(--pol-font-sans)",
+          }}
+          className={`pol-focus h-9 min-w-0 flex-1 bg-transparent px-3 text-[13px] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          {...props}
+        />
+        {suffix ? (
+          <span
+            style={{
+              backgroundColor: "var(--pol-surface-secondary)",
+              borderColor: "var(--pol-border)",
+              fontFamily: "var(--pol-font-mono)",
+            }}
+            className="shrink-0 border-l px-2.5 py-2 text-[11px] text-[var(--pol-ink-secondary)]"
+          >
+            {suffix}
+          </span>
+        ) : null}
+      </div>
+      {error ? (
+        <p id={errId} role="alert" className="text-[11.5px] font-medium text-[var(--pol-critical-fill)]">
+          {error}
+        </p>
+      ) : helperText ? (
+        <p className="text-[11.5px] text-[var(--pol-ink-secondary)]">{helperText}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export interface PolarisButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "critical" | "plain" | "emerald";
   size?: "sm" | "md" | "lg";
+  loading?: boolean;
 }
 
 export function PolarisButton({
   variant = "secondary",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -126,7 +223,7 @@ export function PolarisButton({
     variant === "emerald"
       ? {
           backgroundColor: "var(--pol-emerald-btn, var(--pol-emerald))",
-          color: "#ffffff",
+          color: "var(--pol-on-color)",
           boxShadow:
             "inset 0 1px 0 0 rgba(255,255,255,0.24), inset 0 -1px 0 1px rgba(1,75,64,0.7)",
         }
@@ -140,6 +237,8 @@ export function PolarisButton({
   return (
     <button
       type="button"
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--pol-font-sans)",
         ...extraStyle,
@@ -154,6 +253,18 @@ export function PolarisButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <PolarisSpinner
+          size="sm"
+          className={
+            variant === "primary"
+              ? "!border-[var(--pol-brand-ink)]/30 !border-t-[var(--pol-brand-ink)]"
+              : variant === "critical" || variant === "emerald"
+                ? "!border-white/30 !border-t-white"
+                : ""
+          }
+        />
+      ) : null}
       {children}
     </button>
   );
@@ -406,7 +517,7 @@ export function PolarisSwitch({
     >
       <span
         style={{
-          backgroundColor: checked ? "var(--pol-brand-ink)" : "#ffffff",
+          backgroundColor: checked ? "var(--pol-brand-ink)" : "var(--pol-on-color)",
           boxShadow: "0 1px 2px rgba(0,0,0,0.22)",
         }}
         className={`block h-4 w-4 rounded-full transition-transform duration-150 ${
@@ -1083,6 +1194,54 @@ export default function ShopifyPolarisPrimitivesDemo({
             </div>
           </PolarisCard>
         </section>
+
+        {/* 6. Boundary States: Loading, Skeleton & Validation Error */}
+        <PolarisCard className="grid gap-5 p-5 md:grid-cols-2">
+          <div className="space-y-3">
+            <h2 className="text-[15px] font-semibold text-[var(--pol-ink-strong)]">
+              {isZh ? "6. 加载态、骨架屏与禁用边界" : "6. Loading, Skeleton & Disabled States"}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <PolarisButton variant="primary" loading>
+                {isZh ? "正在打单…" : "Purchasing label…"}
+              </PolarisButton>
+              <PolarisButton variant="secondary" loading>
+                {isZh ? "同步库存…" : "Syncing stock…"}
+              </PolarisButton>
+              <PolarisButton variant="secondary" disabled>
+                {isZh ? "已锁定" : "Locked"}
+              </PolarisButton>
+            </div>
+            <div className="space-y-2 border-t border-[var(--pol-border)] pt-3">
+              <div className="flex items-center gap-2.5">
+                <PolarisSpinner size="sm" />
+                <PolarisSpinner size="md" />
+                <span className="text-xs text-[var(--pol-ink-secondary)]">
+                  {isZh ? "订单列表骨架占位" : "Order row skeleton placeholders"}
+                </span>
+              </div>
+              <PolarisSkeleton className="h-3.5 w-4/5" />
+              <PolarisSkeleton className="h-3.5 w-3/5" />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="text-[15px] font-semibold text-[var(--pol-ink-strong)]">
+              {isZh ? "表单校验错误态 (aria-invalid)" : "Form Validation Error (aria-invalid)"}
+            </h2>
+            <PolarisTextField
+              id="pol-demo-sku"
+              label={isZh ? "欧盟 VAT 登记号" : "EU VAT Registration ID"}
+              defaultValue="EU-INVALID"
+              readOnly
+              error={
+                isZh
+                  ? "格式校验失败：请输入 2 位国家代码 + 9 位数字（例如 EU372094812）。"
+                  : "Invalid format: enter a 2-letter country prefix followed by 9 digits (e.g. EU372094812)."
+              }
+            />
+          </div>
+        </PolarisCard>
       </div>
     </div>
   );

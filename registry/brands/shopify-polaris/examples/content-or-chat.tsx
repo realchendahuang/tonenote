@@ -61,7 +61,7 @@ const INITIAL_VARIANTS: VariantRow[] = [
     stock: 0,
     warehouseZh: "东京直邮仓",
     warehouseEn: "Austin Hub",
-    swatch: "#008060",
+    swatch: "#047b5d",
   },
   {
     sku: "KST-KTL-COP-09",

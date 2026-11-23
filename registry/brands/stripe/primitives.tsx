@@ -28,14 +28,14 @@ export function MeridianMark({ className = "h-6 w-6" }: { className?: string }) 
       <rect width="28" height="28" rx="7" fill="var(--str-accent)" />
       <path
         d="M7 17.5L13.5 9.5L16.8 14L21 8.5"
-        stroke="#ffffff"
+        stroke="var(--str-on-color)"
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M7 20.5H21"
-        stroke="#00d4ff"
+        stroke="var(--str-cyan)"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
@@ -123,17 +123,17 @@ export function StripeRailGlyph({
         <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
           <rect width="40" height="40" rx="10" fill="var(--str-accent-soft)" />
           <rect x="8" y="13" width="24" height="15" rx="3.5" fill="var(--str-accent)" />
-          <path d="M8 18.5H32" stroke="#00d4ff" strokeWidth="2.4" />
-          <rect x="11.5" y="22.5" width="7" height="2.4" rx="1.2" fill="#ffffff" />
+          <path d="M8 18.5H32" stroke="var(--str-cyan)" strokeWidth="2.4" />
+          <rect x="11.5" y="22.5" width="7" height="2.4" rx="1.2" fill="var(--str-on-color)" />
         </svg>
       );
     case "billing":
       return (
         <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
           <rect width="40" height="40" rx="10" fill="var(--str-cyan-soft)" />
-          <rect x="9" y="10" width="22" height="20" rx="4" fill="#0a2540" />
-          <path d="M14 23L18.5 18.5L22 21.5L27 15.5" stroke="#00d4ff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="27" cy="15.5" r="2.2" fill="#ffcb57" />
+          <rect x="9" y="10" width="22" height="20" rx="4" fill="var(--str-code-bg)" />
+          <path d="M14 23L18.5 18.5L22 21.5L27 15.5" stroke="var(--str-cyan)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="27" cy="15.5" r="2.2" fill="var(--str-gold)" />
         </svg>
       );
     case "radar":
@@ -144,7 +144,7 @@ export function StripeRailGlyph({
             d="M20 9L30 13.2V20.5C30 25.8 25.7 29.9 20 31.5C14.3 29.9 10 25.8 10 20.5V13.2L20 9Z"
             fill="var(--str-coral)"
           />
-          <path d="M16.2 20.4L18.8 23L24.2 17.4" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M16.2 20.4L18.8 23L24.2 17.4" stroke="var(--str-on-color)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "connect":
@@ -153,11 +153,85 @@ export function StripeRailGlyph({
           <rect width="40" height="40" rx="10" fill="var(--str-green-soft)" />
           <circle cx="14" cy="20" r="5" fill="var(--str-green)" />
           <circle cx="26" cy="14" r="4" fill="var(--str-accent)" />
-          <circle cx="26" cy="26" r="4" fill="#00d4ff" />
+          <circle cx="26" cy="26" r="4" fill="var(--str-cyan)" />
           <path d="M18.5 17.8L22.5 15.6M18.5 22.2L22.5 24.4" stroke="var(--str-ink)" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       );
   }
+}
+
+export function StripeSpinner({
+  size = "sm",
+  label = "Loading",
+  className = "",
+}: {
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  className?: string;
+}) {
+  const dims =
+    size === "lg"
+      ? { width: 28, height: 28, borderWidth: 3 }
+      : size === "md"
+        ? { width: 18, height: 18, borderWidth: 2 }
+        : { width: 14, height: 14, borderWidth: 2 };
+  return (
+    <span
+      role="status"
+      aria-label={label}
+      style={dims}
+      className={`str-spinner shrink-0 ${className}`}
+    />
+  );
+}
+
+export function StripeSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`str-skeleton ${className}`} />;
+}
+
+export function StripeInput({
+  id,
+  label,
+  helperText,
+  error,
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string;
+  label?: string;
+  helperText?: string;
+  error?: string;
+}) {
+  const errId = error ? `${id}-error` : undefined;
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label htmlFor={id} className="block text-[11px] font-semibold text-[var(--str-ink-secondary)]">
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={id}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={errId}
+        style={{
+          backgroundColor: "var(--str-bg)",
+          borderColor: error ? "var(--str-red)" : "var(--str-border-strong)",
+          color: "var(--str-ink-strong)",
+          fontFamily: "var(--str-font-sans)",
+        }}
+        className={`str-focus h-9.5 w-full rounded-[6px] border px-3 text-xs outline-none focus:border-[var(--str-accent)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p id={errId} role="alert" className="text-[11px] font-medium text-[var(--str-red-ink)]">
+          {error}
+        </p>
+      ) : helperText ? (
+        <p className="text-[11px] text-[var(--str-ink-muted)]">{helperText}</p>
+      ) : null}
+    </div>
+  );
 }
 
 export interface StripeButtonProps
@@ -165,12 +239,15 @@ export interface StripeButtonProps
   variant?: "blurple" | "navy" | "cyan" | "outline" | "ghost" | "glass";
   size?: "sm" | "md" | "lg";
   arrow?: boolean;
+  loading?: boolean;
 }
 
 export function StripeButton({
   variant = "blurple",
   size = "md",
   arrow = false,
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
@@ -185,7 +262,7 @@ export function StripeButton({
   const styleMap: Record<NonNullable<StripeButtonProps["variant"]>, React.CSSProperties> = {
     blurple: {
       backgroundColor: "var(--str-accent-strong)",
-      color: "#ffffff",
+      color: "var(--str-on-color)",
       boxShadow: "var(--str-shadow-xs)",
     },
     navy: {
@@ -195,7 +272,7 @@ export function StripeButton({
     },
     cyan: {
       backgroundColor: "var(--str-cyan)",
-      color: "#061b31",
+      color: "var(--str-on-cyan)",
     },
     outline: {
       backgroundColor: "var(--str-bg-card)",
@@ -209,7 +286,7 @@ export function StripeButton({
     },
     glass: {
       backgroundColor: "rgba(10, 37, 64, 0.58)",
-      color: "#ffffff",
+      color: "var(--str-on-color)",
       border: "1px solid rgba(255, 255, 255, 0.34)",
       backdropFilter: "blur(10px)",
     },
@@ -218,24 +295,37 @@ export function StripeButton({
   return (
     <button
       type="button"
+      disabled={Boolean(disabled || loading)}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--str-font-sans)",
         ...styleMap[variant],
       }}
       className={[
-        "str-btn-motion str-arrow-trigger inline-flex select-none items-center justify-center rounded-full font-semibold whitespace-nowrap cursor-pointer",
+        "str-btn-motion str-arrow-trigger str-focus inline-flex select-none items-center justify-center rounded-full font-semibold whitespace-nowrap cursor-pointer",
         variant === "ghost"
           ? "hover:bg-[var(--str-accent-soft)]"
           : "hover:brightness-105",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--str-accent)] focus-visible:ring-offset-1",
         "disabled:cursor-not-allowed disabled:opacity-50",
         sizeClass,
         className,
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <StripeSpinner
+          size="sm"
+          className={
+            variant === "blurple" || variant === "glass"
+              ? "!border-white/30 !border-t-white"
+              : variant === "navy"
+                ? "!border-[var(--str-bg)]/30 !border-t-[var(--str-bg)]"
+                : ""
+          }
+        />
+      ) : null}
       <span>{children}</span>
-      {arrow ? <StripeHoverArrow /> : null}
+      {!loading && arrow ? <StripeHoverArrow /> : null}
     </button>
   );
 }
@@ -418,7 +508,7 @@ export function StripeSegmentedControl<T extends string>({
               boxShadow: active ? "var(--str-shadow-xs)" : "none",
               fontFamily: "var(--str-font-sans)",
             }}
-            className="str-btn-motion cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
+            className="str-btn-motion str-focus cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
           >
             {opt.label}
           </button>
@@ -447,11 +537,14 @@ export function StripeSwitch({
       style={{
         backgroundColor: checked ? "var(--str-accent)" : "var(--str-border-strong)",
       }}
-      className="str-btn-motion inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5"
+      className="str-btn-motion str-focus inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5"
     >
       <span
-        style={{ boxShadow: "var(--str-shadow-xs)" }}
-        className={`block h-4.5 w-4.5 rounded-full bg-white transition-transform duration-150 ${
+        style={{
+          backgroundColor: "var(--str-on-color)",
+          boxShadow: "var(--str-shadow-xs)",
+        }}
+        className={`block h-4.5 w-4.5 rounded-full transition-transform duration-150 ${
           checked ? "translate-x-4.5" : "translate-x-0"
         }`}
       />
@@ -605,14 +698,11 @@ export default function StripePrimitivesDemo({
           <StripeMeshHeroBackdrop diagonal={meshDiagonal} />
           <div className="relative z-10 flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-end">
             <div className="max-w-xl space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#0a2540]/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--str-hero-pill-bg)] px-3 py-1 text-xs font-semibold text-[var(--str-on-color)] backdrop-blur-sm">
                 <MeridianMark className="h-4 w-4" />
                 <span>{isZh ? "Stripe 金融光感原语实验室" : "Stripe Financial Optics Primitives Lab"}</span>
               </div>
-              <h1
-                style={{ fontFamily: "var(--str-font-display)" }}
-                className="text-2xl font-bold tracking-[-0.03em] text-white drop-shadow-sm sm:text-4xl"
-              >
+              <h1 className="str-display-hds text-2xl text-[var(--str-on-color)] drop-shadow-sm sm:text-4xl">
                 {isZh
                   ? "流体光场、物理投影阶梯与等宽金融精度"
                   : "Mesh light-fields, layered physical shadows & tabular currency precision"}
@@ -975,6 +1065,60 @@ export default function StripePrimitivesDemo({
                 </div>
               </div>
             ))}
+          </div>
+        </StripeElevationCard>
+
+        {/* 6. Boundary States: Loading, Skeleton & Validation Error */}
+        <StripeElevationCard level="sm" className="grid gap-5 p-5 md:grid-cols-2">
+          <div className="space-y-3">
+            <h2
+              style={{ fontFamily: "var(--str-font-display)", color: "var(--str-ink-strong)" }}
+              className="text-base font-bold"
+            >
+              {isZh ? "6. 加载态、骨架屏与禁用边界" : "6. Loading, Skeleton & Disabled States"}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <StripeButton variant="blurple" size="sm" loading>
+                {isZh ? "授权清算中…" : "Authorizing…"}
+              </StripeButton>
+              <StripeButton variant="outline" size="sm" loading>
+                {isZh ? "同步账本…" : "Syncing ledger…"}
+              </StripeButton>
+              <StripeButton variant="outline" size="sm" disabled>
+                {isZh ? "已锁定" : "Locked"}
+              </StripeButton>
+            </div>
+            <div className="space-y-2 border-t border-[var(--str-border)] pt-3">
+              <div className="flex items-center gap-2.5">
+                <StripeSpinner size="sm" />
+                <StripeSpinner size="md" />
+                <span className="text-xs text-[var(--str-ink-secondary)]">
+                  {isZh ? "清算行骨架占位" : "Settlement row skeleton placeholders"}
+                </span>
+              </div>
+              <StripeSkeleton className="h-3.5 w-4/5" />
+              <StripeSkeleton className="h-3.5 w-3/5" />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h2
+              style={{ fontFamily: "var(--str-font-display)", color: "var(--str-ink-strong)" }}
+              className="text-base font-bold"
+            >
+              {isZh ? "表单错误校验态 (aria-invalid)" : "Form Validation Error (aria-invalid)"}
+            </h2>
+            <StripeInput
+              id="str-demo-iban"
+              label={isZh ? "收款账户 IBAN / 路由编号" : "Settlement IBAN / Routing Number"}
+              defaultValue="DE89-INVALID"
+              readOnly
+              error={
+                isZh
+                  ? "格式校验失败：请输入标准 22 位 SEPA IBAN 或 9 位 ABA 路由号。"
+                  : "Invalid format: enter a standard 22-character SEPA IBAN or 9-digit ABA routing number."
+              }
+            />
           </div>
         </StripeElevationCard>
       </div>

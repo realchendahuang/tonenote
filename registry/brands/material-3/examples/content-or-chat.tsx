@@ -16,10 +16,8 @@ import {
   M3Button,
   M3ExpressiveShape,
   M3Icon,
-  M3SeedSwitcher,
   M3SegmentedButtons,
   type M3Locale,
-  type M3SeedId,
   type M3ShapeKind,
 } from "../primitives";
 
@@ -33,83 +31,85 @@ interface ChatTurn {
 const COPY = {
   zh: {
     title: "Lumen 智能助手",
-    subtitle: "M3 Expressive 色调气泡 · 形变头像 · 花瓣音频卡片",
-    moodLabel: "回答语气",
+    subtitle: "行程规划 · 创意写作 · 随身播客陪伴",
+    moodLabel: "回答风格",
     moods: [
       { value: "concise", label: "凝练" },
-      { value: "expressive", label: "生动" },
-      { value: "technical", label: "工程" },
+      { value: "warm", label: "生动" },
+      { value: "detailed", label: "详尽" },
     ],
     initialMessages: [
       {
         id: "m1",
         role: "user" as const,
-        text: "帮我把这套 Material 3 Expressive 的色调阶梯与弹簧参数总结成 3 条开发原则。",
+        text: "帮我规划一个不赶路的京都秋日周末：清晨散步、两家咖啡馆，再加一处傍晚看夕阳的地方。",
       },
       {
         id: "m2",
         role: "assistant" as const,
-        chip: "HCT + Spring 物理摘要",
-        text: "好的，核心可直接落地为三条：第一，用五级 surface-container 色调差建立层级，减少重阴影；第二，位置与圆角形变使用 ζ=0.6 弹性弹簧，颜色与透明度严格锁定 ζ=1.0 零过冲；第三，导航激活态统一使用 56×32px secondary-container 胶囊。",
+        chip: "周末慢游方案",
+        text: "推荐这样安排：早上 7 点从鸭川沿岸步行至南禅寺，避开人潮感受晨雾；上午去东山小巷的手冲咖啡馆吃吐司早餐；午后逛独立书店与手工纸铺；傍晚 4 点半登上将门冢或鸭川三角洲看秋日落霞。",
       },
     ],
     prompts: [
-      "为什么暗黑模式表面越浅越高？",
-      "生成一份陶土种子色卡说明",
-      "如何处理 CJK 中英文混排？",
+      "推荐两张适合早晨专注的器乐专辑",
+      "帮我写一段工作室开放日邀请函",
+      "下雨天的室内替代行程怎么安排？",
     ],
     cannedReplies: [
-      "在暗黑模式下，光源逻辑反转为「靠近眼睛的表面接收更多环境光」，因此 surface-container-lowest (#0f0d13) 最深，highest (#36343b) 最亮，层级一眼可读。",
-      "陶土种子（#9a4522）自动派生暖白底 #fff8f6 与杏陶容器 #ffdbce，并在暗黑模式下平滑过渡为深可可底 #1a110e 与柔和珊瑚字 #ffb59a。",
-      "Material 3 排印建议拉丁使用 Plus Jakarta Sans / Roboto Flex，中文直接回退 PingFang SC / Noto Sans SC，正文行高 1.65–1.72，避免宋体断层。",
+      "清晨工作很适合节奏柔和的原声钢琴与环境吉他：推荐《Morning Glass》与《Quiet Courtyard》，曲风克制温暖，不会打断阅读与写作思路。",
+      "「秋意渐浓，诚邀你周六上午来工作室喝一杯热手冲，一起翻看今年的新画册与胶片小样。无需拘束，带着好心情来聊聊近况吧。」",
+      "如果遇上秋雨，可以把上午改为参观细见美术馆，中午在锦市场附近吃一碗热乌冬，下午躲进町屋茶室听雨读半本书，同样非常惬意。",
     ],
-    inputPlaceholder: "输入问题，体验形变头像响应…",
+    inputPlaceholder: "输入你的想法或随口提问…",
     sendLabel: "发送",
-    audioEyebrow: "M3 Expressive 媒体组件",
-    audioTitle: "设计系统播客 · Ep. 14",
-    audioSub: "从 HCT 色彩空间到弹簧物理动效",
+    audioEyebrow: "正在收听",
+    audioTitle: "城市声音漫步 · Ep. 14",
+    audioSub: "京都清晨、雨声电车与手冲咖啡馆",
     savedLabel: "已收藏片段",
     saveLabel: "收藏",
+    audioNote: "已为你保存 08:54 处的电车穿过银杏林环境音采样，可随时添加到旅行手账中。",
   },
   en: {
     title: "Lumen Assistant",
-    subtitle: "M3 Expressive Tonal Bubbles · Morphing Emblem · Scalloped Media",
-    moodLabel: "Tone",
+    subtitle: "Trip planning · Writing partner · Audio companion",
+    moodLabel: "Style",
     moods: [
       { value: "concise", label: "Concise" },
-      { value: "expressive", label: "Expressive" },
-      { value: "technical", label: "Technical" },
+      { value: "warm", label: "Warm" },
+      { value: "detailed", label: "Detailed" },
     ],
     initialMessages: [
       {
         id: "m1",
         role: "user" as const,
-        text: "Summarize Material 3 Expressive tonal surfaces and spring physics into 3 practical engineering rules.",
+        text: "Plan an unhurried autumn weekend in Kyoto with a quiet morning walk, two coffee stops, and a sunset lookout.",
       },
       {
         id: "m2",
         role: "assistant" as const,
-        chip: "HCT + Spring Summary",
-        text: "Here are the three rules to ship right away: (1) Step elevation across the 5 surface-container tones instead of heavy shadows; (2) Apply ζ=0.6 Spatial springs only to motion & shape morphs while locking color/opacity to ζ=1.0 Effects; (3) Signal active navigation with a 56×32px secondary-container pill.",
+        chip: "Slow Weekend Plan",
+        text: "Start at 7 AM along the Kamo River toward Nanzen-ji before the crowds arrive. Pause at a neighborhood kissaten in Higashiyama for thick toast and pour-over, browse indie bookshops after lunch, and catch golden hour from the Kamo Delta around 4:30 PM.",
       },
     ],
     prompts: [
-      "Why are higher dark surfaces lighter?",
-      "Explain the Terracotta HCT seed",
-      "How should CJK + Latin fonts pair?",
+      "Suggest two calm morning focus albums",
+      "Draft a short open-studio invitation",
+      "What is a good rainy-day backup plan?",
     ],
     cannedReplies: [
-      "In dark mode, closer surfaces catch more ambient light—so surface-container-lowest (#0f0d13) sits deepest while surface-container-highest (#36343b) rises brightest.",
-      "Terracotta (#9a4522) derives warm #fff8f6 light surfaces and #ffdbce containers, flipping smoothly in dark mode to #1a110e cocoa surfaces with high-contrast #ffb59a accents.",
-      "Pair Plus Jakarta Sans / Roboto Flex with PingFang SC & Noto Sans SC at 1.65–1.72 body line-height so bilingual screens stay geometric and crisp.",
+      "Try gentle acoustic piano and ambient guitar records like Morning Glass or Quiet Courtyard—warm, unhurried textures that support writing without pulling attention away.",
+      "\"Autumn is here—drop by the studio this Saturday morning for fresh pour-over coffee, new print proofs, and unhurried conversation. Bring a friend and stay as long as you like.\"",
+      "On a rainy morning, swap the river walk for the Hosomi Museum, warm up with handmade udon near Nishiki, and spend the afternoon reading in a wooden machiya tea house.",
     ],
-    inputPlaceholder: "Ask anything to watch the avatar shape morph...",
+    inputPlaceholder: "Ask anything or jot down an idea...",
     sendLabel: "Send",
-    audioEyebrow: "M3 Expressive Media Card",
-    audioTitle: "Design Systems Cast · Ep. 14",
-    audioSub: "From HCT Color Space to Spring Physics",
+    audioEyebrow: "Now Playing",
+    audioTitle: "City Soundwalk · Ep. 14",
+    audioSub: "Kyoto dawn, rain trams, and quiet cafes",
     savedLabel: "Saved clip",
     saveLabel: "Save",
+    audioNote: "Bookmarked the 08:54 tram bell field recording—ready to drop into your weekend travel journal.",
   },
 } as const;
 
@@ -117,8 +117,7 @@ const AVATAR_SHAPES: M3ShapeKind[] = ["cookie-8", "clover-4", "flower-12", "squi
 
 export default function Material3ContentOrChatExample({ locale = "zh" }: { locale?: M3Locale }) {
   const t = COPY[locale];
-  const [seed, setSeed] = React.useState<M3SeedId>("terracotta");
-  const [mood, setMood] = React.useState<"concise" | "expressive" | "technical">("expressive");
+  const [mood, setMood] = React.useState<"concise" | "warm" | "detailed">("warm");
   const [messages, setMessages] = React.useState<ChatTurn[]>(() => [...t.initialMessages]);
   const [draft, setDraft] = React.useState("");
   const [avatarIdx, setAvatarIdx] = React.useState(0);
@@ -152,7 +151,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
 
   return (
     <div
-      data-m3-seed={seed}
+      data-m3-seed="terracotta"
       style={{
         backgroundColor: "var(--m3-surface)",
         color: "var(--m3-on-surface)",
@@ -161,7 +160,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
       className="min-h-full p-4 sm:p-8 transition-colors duration-200"
     >
       <div className="mx-auto grid max-w-5xl gap-5 lg:grid-cols-[1fr_310px]">
-        {/* Main Tonal Chat Canvas */}
+        {/* Main Chat Canvas */}
         <section
           style={{ backgroundColor: "var(--m3-surface-container-low)" }}
           className="flex min-w-0 flex-col justify-between gap-5 rounded-[30px] p-5 sm:p-6"
@@ -172,14 +171,14 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
               <button
                 type="button"
                 onClick={() => setAvatarIdx((i) => (i + 1) % AVATAR_SHAPES.length)}
-                className="transition-transform active:scale-90"
-                title="Morph avatar shape"
+                className="m3-focus rounded-full transition-transform active:scale-90"
+                aria-label={t.title}
               >
                 <M3ExpressiveShape
                   shape={AVATAR_SHAPES[avatarIdx]}
                   size={48}
                   fill="var(--m3-primary-container)"
-                  color="var(--m3-on-primary-container)"
+                  color="var(--m3-on-primary-container-vibrant)"
                 >
                   <M3Icon icon={Sparkles} size="md" />
                 </M3ExpressiveShape>
@@ -195,23 +194,15 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
               </div>
             </div>
 
-            <M3SeedSwitcher value={seed} onChange={setSeed} locale={locale} compact />
-          </div>
-
-          {/* Tone Segmented Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--m3-on-surface-variant)]">
-              {t.moodLabel}
-            </span>
             <M3SegmentedButtons
               size="sm"
               value={mood}
-              onChange={(v) => setMood(v as "concise" | "expressive" | "technical")}
+              onChange={(v) => setMood(v as "concise" | "warm" | "detailed")}
               options={[...t.moods]}
             />
           </div>
 
-          {/* Tonal Messages Feed */}
+          {/* Messages Feed */}
           <div className="space-y-3.5 py-1">
             {messages.map((msg) => {
               const isUser = msg.role === "user";
@@ -254,7 +245,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
             })}
           </div>
 
-          {/* Quick Follow-Up Tonal Chips + Pill Composer */}
+          {/* Quick Follow-Up Chips + Pill Composer */}
           <div className="space-y-3 pt-1">
             <div className="flex flex-wrap gap-2">
               {t.prompts.map((prompt) => (
@@ -267,7 +258,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
                     color: "var(--m3-on-surface)",
                     borderColor: "var(--m3-outline-variant)",
                   }}
-                  className="m3-state-layer rounded-full border px-3 py-1.5 text-xs font-medium hover:brightness-95"
+                  className="m3-state-layer m3-focus rounded-full border px-3 py-1.5 text-xs font-medium hover:brightness-95"
                 >
                   {prompt}
                 </button>
@@ -297,7 +288,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
                 onClick={() => sendMessage(t.prompts[0])}
                 aria-label="Voice input"
                 style={{ color: "var(--m3-on-surface-variant)" }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--m3-state-hover)]"
+                className="m3-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--m3-state-hover)]"
               >
                 <M3Icon icon={Mic} size="sm" />
               </button>
@@ -309,7 +300,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
           </div>
         </section>
 
-        {/* Companion M3 Expressive Scalloped Audio & Reading Card */}
+        {/* Companion Podcast Card */}
         <aside className="flex min-w-0 flex-col gap-4">
           <div
             style={{ backgroundColor: "var(--m3-surface-container)" }}
@@ -350,7 +341,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
               <p className="text-xs text-[var(--m3-on-surface-variant)]">{t.audioSub}</p>
             </div>
 
-            {/* Expressive Wavy-Inspired Segmented Progress Bar */}
+            {/* Segmented Progress Bar */}
             <div className="w-full space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <div
@@ -375,7 +366,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
               </div>
             </div>
 
-            {/* Play / Pause Expressive Morphing Pill */}
+            {/* Play / Pause Morphing Control */}
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -385,7 +376,7 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
                   color: "var(--m3-on-primary)",
                   borderRadius: playing ? "16px" : "9999px",
                 }}
-                className="m3-state-layer inline-flex h-12 w-16 items-center justify-center hover:brightness-95"
+                className="m3-state-layer m3-focus inline-flex h-12 w-16 items-center justify-center hover:brightness-95"
                 aria-label={playing ? "Pause" : "Play"}
               >
                 <M3Icon icon={playing ? Pause : Play} size="md" />
@@ -403,15 +394,14 @@ export default function Material3ContentOrChatExample({ locale = "zh" }: { local
           </div>
 
           <div
-            style={{ backgroundColor: "var(--m3-secondary-container)", color: "var(--m3-on-secondary-container)" }}
+            style={{
+              backgroundColor: "var(--m3-secondary-container)",
+              color: "var(--m3-on-secondary-container)",
+            }}
             className="flex items-center gap-3 rounded-[24px] p-4"
           >
             <M3Icon icon={AudioLines} size="md" />
-            <div className="min-w-0 flex-1 text-xs leading-relaxed">
-              {locale === "zh"
-                ? "点击播客播放键，观察封面在 12 瓣花朵与超椭圆间平滑形变，按钮同步在 16px 圆角矩形与全胶囊间切换。"
-                : "Toggle play/pause to watch the artwork morph between a 12-petal flower and squircle while the play button shifts shape."}
-            </div>
+            <div className="min-w-0 flex-1 text-xs leading-relaxed">{t.audioNote}</div>
             <M3Icon icon={Volume2} size="sm" />
           </div>
         </aside>
