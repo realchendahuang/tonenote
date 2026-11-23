@@ -1,0 +1,281 @@
+/* ==========================================================================
+ * Dyson Engineering — Clean-Room Aerodynamics & CMF System (TN-BRAND-175)
+ * Matte Carbon & Brushed Nickel surfaces + Engineered Fuchsia-Magenta & Copper:
+ * - Light surfaces: #F2F3F5 (bench) / #FFFFFF (spec sheet) / #E5E7EB (rail)
+ * - Dark surfaces:  #18191B (chassis) / #202226 (deck) / #2A2D33 (dial well)
+ * - Primary Fuchsia: #B0135B/#FFFFFF (6.80:1 L) <-> #FF6EB0/#180610 (7.56:1 D)
+ * - Brushed Copper:  #92491B/#FFFFFF (6.58:1 L) <-> #E3945E/#1A0E06 (7.81:1 D)
+ * - Fonts injected via brand.json; WCAG 2.1 AA >= 5.12:1 across every rendered pair
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Brushed Nickel & Matte Carbon Surface Ladder (Light Lab) */
+  --dys-bg: #f2f3f5;
+  --dys-bg-canvas: #f2f3f5;
+  --dys-bg-subtle: #e8eaee;
+  --dys-bg-card: #ffffff;
+  --dys-bg-popover: #ffffff;
+  --dys-bg-muted: #e5e7eb;
+  --dys-bg-hover: #dfe2e7;
+  --dys-scrim: rgba(20, 21, 23, 0.48);
+
+  /* 2. Signature Engineered Fuchsia-Magenta Accent (6.80:1 rest / 8.88:1 hover) */
+  --dys-primary: #b0135b;
+  --dys-primary-hover: #910e4a;
+  --dys-primary-active: #750a3a;
+  --dys-ink-on-primary: #ffffff;
+  --dys-primary-ink: #9e1051;
+  --dys-primary-soft: #fce8f1;
+  --dys-primary-border: #efb6d0;
+
+  /* 3. Secondary Brushed Copper CMF & Matte Carbon Action Tokens */
+  --dys-copper: #92491b;
+  --dys-copper-hover: #783b14;
+  --dys-ink-on-copper: #ffffff;
+  --dys-copper-ink: #854116;
+  --dys-copper-soft: #fbf0e8;
+  --dys-copper-border: #e5c0a6;
+
+  --dys-carbon: #18191b;
+  --dys-carbon-hover: #2a2d33;
+  --dys-ink-on-carbon: #f7f8fa;
+
+  /* 4. Precision Content Ink Ladder (Muted 6.83:1 on bg / 5.84:1 on hover) */
+  --dys-ink: #141517;
+  --dys-ink-secondary: #373a40;
+  --dys-ink-muted: #50545d;
+  --dys-ink-disabled: #6f7480;
+
+  /* 5. Machined Hairline Borders & Focus Ring */
+  --dys-border: #d5d9e0;
+  --dys-border-strong: #b6bcc7;
+  --dys-input: #b6bcc7;
+  --dys-ring: #b0135b;
+
+  /* 6. Optical Particle Telemetry & Status Semantics (All >= 6.46:1 AA+) */
+  --dys-hepa: #0b6b78;
+  --dys-hepa-ink: #095d68;
+  --dys-hepa-soft: #e6f6f8;
+  --dys-hepa-border: #9fd9e0;
+
+  --dys-success: #0a6c4b;
+  --dys-success-ink: #085d40;
+  --dys-success-soft: #e7f7f0;
+  --dys-success-border: #9fdec4;
+
+  --dys-warning: #935008;
+  --dys-warning-ink: #7f4306;
+  --dys-warning-soft: #fef4e6;
+  --dys-warning-border: #f0ca93;
+
+  --dys-danger: #b81d2c;
+  --dys-danger-hover: #991623;
+  --dys-ink-on-danger: #ffffff;
+  --dys-danger-ink: #a51927;
+  --dys-danger-soft: #fdecef;
+  --dys-danger-border: #f0b4bc;
+
+  /* 7. Industrial Display, Specification UI & Telemetry Monospace */
+  --dys-font-display:
+    "Space Grotesk", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --dys-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --dys-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 8. Machined Precision Radius Ladder */
+  --dys-radius-xs: 2px;
+  --dys-radius-sm: 4px;
+  --dys-radius-md: 6px;
+  --dys-radius-lg: 8px;
+  --dys-radius-xl: 12px;
+  --dys-radius-pill: 9999px;
+
+  /* 9. Clean-Room Hairline Elevation & Focus Halo */
+  --dys-shadow-xs: 0 1px 2px 0 rgba(20, 21, 23, 0.06);
+  --dys-shadow-card: 0 2px 8px -2px rgba(20, 21, 23, 0.07), 0 1px 2px 0 rgba(20, 21, 23, 0.04);
+  --dys-shadow-panel: 0 14px 32px -10px rgba(20, 21, 23, 0.16), 0 2px 6px 0 rgba(20, 21, 23, 0.06);
+  --dys-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #b0135b;
+  --dys-shadow-danger: 0 0 0 2px rgba(184, 29, 44, 0.24);
+
+  /* 10. Machined Mechanical Motion Tokens */
+  --dys-dur-fast: 120ms;
+  --dys-dur-panel: 180ms;
+  --dys-dur-flow: 1400ms;
+  --dys-ease-machined: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Matte Carbon Chassis & Anodized Deck Elevation */
+  --dys-bg: #18191b;
+  --dys-bg-canvas: #18191b;
+  --dys-bg-subtle: #121315;
+  --dys-bg-card: #202226;
+  --dys-bg-popover: #24272c;
+  --dys-bg-muted: #2a2d33;
+  --dys-bg-hover: #33373f;
+  --dys-scrim: rgba(6, 7, 8, 0.72);
+
+  /* Luminous Engineered Fuchsia-Magenta (7.56:1 rest / 9.00:1 hover) */
+  --dys-primary: #ff6eb0;
+  --dys-primary-hover: #ff8ac0;
+  --dys-primary-active: #f5539e;
+  --dys-ink-on-primary: #180610;
+  --dys-primary-ink: #ff85bd;
+  --dys-primary-soft: #381628;
+  --dys-primary-border: #8a2c5b;
+
+  /* Anodized Brushed Copper & Inverted Brushed Nickel CTA */
+  --dys-copper: #e3945e;
+  --dys-copper-hover: #eca87a;
+  --dys-ink-on-copper: #1a0e06;
+  --dys-copper-ink: #f0aa7b;
+  --dys-copper-soft: #332014;
+  --dys-copper-border: #84502e;
+
+  --dys-carbon: #f2f3f5;
+  --dys-carbon-hover: #dcdfe5;
+  --dys-ink-on-carbon: #141517;
+
+  /* Dark Carbon Content Ink Ladder (Muted 7.54:1 on bg / 5.12:1 on hover) */
+  --dys-ink: #f2f3f5;
+  --dys-ink-secondary: #cfd3da;
+  --dys-ink-muted: #a4aab6;
+  --dys-ink-disabled: #757b87;
+
+  /* Anodized Dark Hairlines & Focus Ring */
+  --dys-border: #32363e;
+  --dys-border-strong: #464b56;
+  --dys-input: #464b56;
+  --dys-ring: #ff6eb0;
+
+  /* Dark Optical Particle Telemetry & Status Semantics (All >= 5.39:1 AA+) */
+  --dys-hepa: #4fd9ea;
+  --dys-hepa-ink: #7ae6f3;
+  --dys-hepa-soft: #112e33;
+  --dys-hepa-border: #256873;
+
+  --dys-success: #4adea8;
+  --dys-success-ink: #7aeac0;
+  --dys-success-soft: #102e23;
+  --dys-success-border: #236e53;
+
+  --dys-warning: #f5b851;
+  --dys-warning-ink: #f9cf7e;
+  --dys-warning-soft: #33250e;
+  --dys-warning-border: #7d591e;
+
+  --dys-danger: #b81d2c;
+  --dys-danger-hover: #cc2636;
+  --dys-ink-on-danger: #ffffff;
+  --dys-danger-ink: #ff8c97;
+  --dys-danger-soft: #36161b;
+  --dys-danger-border: #8a2c38;
+
+  /* Dark Precision Elevation & Focus Halo */
+  --dys-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.42);
+  --dys-shadow-card: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --dys-shadow-panel: 0 18px 40px -10px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --dys-shadow-focus: 0 0 0 2px #18191b, 0 0 0 4px #ff6eb0;
+  --dys-shadow-danger: 0 0 0 2px rgba(255, 140, 151, 0.32);
+}
+
+/* ==========================================================================
+ * Aerodynamic Utility Mechanics & Prefixed Keyframes
+ * ========================================================================== */
+.dys-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dys-ctrl {
+  transition:
+    background-color var(--dys-dur-fast) var(--dys-ease-machined),
+    border-color var(--dys-dur-fast) var(--dys-ease-machined),
+    color var(--dys-dur-fast) var(--dys-ease-machined),
+    box-shadow var(--dys-dur-fast) var(--dys-ease-machined),
+    transform var(--dys-dur-fast) var(--dys-ease-machined);
+}
+
+.dys-focus:focus-visible,
+.dys-focus:focus-within {
+  outline: none;
+  border-color: var(--dys-ring);
+  box-shadow: var(--dys-shadow-focus);
+}
+
+.dys-input-error {
+  border-color: var(--dys-danger) !important;
+  box-shadow: var(--dys-shadow-danger);
+}
+
+@keyframes dys-airflow-dash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.dys-airflow-stream {
+  stroke-dasharray: 7 5;
+  animation: dys-airflow-dash var(--dys-dur-flow) linear infinite;
+}
+
+@keyframes dys-rotor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dys-spinner {
+  animation: dys-rotor-spin 0.65s linear infinite;
+}
+
+@keyframes dys-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dys-panel-in {
+  animation: dys-panel-in var(--dys-dur-panel) var(--dys-ease-machined) both;
+}
+
+@keyframes dys-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.dys-skeleton {
+  background-color: var(--dys-bg-muted);
+  animation: dys-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dys-ctrl {
+    transition-duration: 0.01ms !important;
+  }
+  .dys-airflow-stream,
+  .dys-spinner,
+  .dys-panel-in,
+  .dys-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

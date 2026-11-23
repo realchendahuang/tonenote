@@ -1,0 +1,206 @@
+{
+  "id": "TN-BRAND-178",
+  "slug": "vuetify-studio",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Vuetify 3 蓝图应用框架",
+    "en": "Vuetify 3 Blueprint Studio"
+  },
+  "shortTag": {
+    "zh": "蓝图钴蓝 · 阴影阶梯",
+    "en": "Blueprint · Cobalt"
+  },
+  "tagline": {
+    "zh": "Vue 生态旗舰级开源应用框架设计体系：明锐蓝图钴蓝（#1867C0 亮色 AA / #6EC1FF 暗色）与松石青副色（#00796B L / #4DB6AC D）、经典四级结构化阴影海拔（elevation-1 至 elevation-8）、NavigationDrawer + AppBar 应用壳层、DataIterator 与高对比 Snackbar 反馈工学。",
+    "en": "Vue's flagship open-source application framework aesthetic: crisp Blueprint Cobalt (#1867C0 Light AA / #6EC1FF Dark) with Teal secondary (#00796B L / #4DB6AC D), structured elevation shadows (elevation-1 through elevation-8), NavigationDrawer + AppBar shell, DataIterator views, and Snackbar ergonomics."
+  },
+  "tags": ["vuetify", "vue", "blueprint", "cobalt", "elevation", "data-iterator", "snackbar"],
+  "signatureTraits": {
+    "zh": [
+      "经典蓝图钴蓝与松石青双主色体系（钴蓝亮色 #1867C0 配纯白 5.61:1 AA+ ↔ 暗色 #6EC1FF 配深蓝墨 #071A2E 达 8.97:1 AAA；松石青亮色 #00796B 配纯白 5.32:1 ↔ 暗色 #4DB6AC 配 #06211E 达 6.91:1）",
+      "与粉紫有机圆润的 material-3 彻底区分：采用清爽冷灰应用画布（#F5F7FA）与纯白卡片（#FFFFFF）、经典暗黑 #121212 / #1E1E1E 表面、锐利 4px–8px 工程圆角以及真实的四级结构化海拔阴影（elevation-1 / 2 / 4 / 8）",
+      "旗舰级 Vue 应用壳层三件套：可折叠导轨式 NavigationDrawer + 顶部 AppBar 工具栏、支持网格卡片与紧凑表格双视图切换的 DataIterator、以及底部反相高对比 Snackbar 瞬时反馈条（含撤销动作键）",
+      "基于 MIT 协议开源仓库 vuetifyjs/vuetify 归一化至独立 --vtf-* 命名空间，通过虚构洁净室应用工坊 VeloDeck Studio（蓝图应用工坊 · velodeck.example）呈现完整 Blueprint 配置体验，零 Vuetify 商标"
+    ],
+    "en": [
+      "Flagship Blueprint Cobalt & Teal duality: Cobalt primary (#1867C0 with #FFFFFF at 5.61:1 in Light <-> #6EC1FF with #071A2E at 8.97:1 AAA in Dark) paired with Teal secondary (#00796B L / #4DB6AC D)",
+      "Unmistakably distinct from pastel organic material-3: crisp neutral gray Light canvas (#F5F7FA) with pure #FFFFFF cards, canonical #121212 / #1E1E1E Dark elevation, architectural 4px–8px corners, and explicit multi-step elevation shadows (elevation-1 to elevation-8)",
+      "Signature Vue application framework trio: collapsible rail NavigationDrawer + AppBar shell, DataIterator toggling live between Card Grid and dense Table views, and inverted high-contrast bottom Snackbar toasts with inline Undo actions",
+      "Token-normalized from MIT-licensed vuetifyjs/vuetify into isolated --vtf-* CSS variables and demonstrated through clean-room VeloDeck Studio (velodeck.example) with open-source Roboto + JetBrains Mono + Noto Sans SC"
+    ]
+  },
+  "swatches": [
+    { "label": "Blueprint Cobalt Light AA", "hex": "#1867c0" },
+    { "label": "Blueprint Cobalt Dark", "hex": "#6ec1ff" },
+    { "label": "Blueprint Teal Light AA", "hex": "#00796b" },
+    { "label": "Blueprint Teal Dark", "hex": "#4db6ac" },
+    { "label": "App Canvas Gray", "hex": "#f5f7fa" },
+    { "label": "Elevated Sheet White", "hex": "#ffffff" },
+    { "label": "Vuetify Dark Ground", "hex": "#121212" },
+    { "label": "Dark Surface Card", "hex": "#1e1e1e" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to crisp 1.8px architectural strokes matching Material Design Icons (mdi) density inside AppBars and NavigationDrawers",
+    "strokeWidth": 1.8,
+    "cornerStyle": "clean 4px–8px architectural application corners with structured elevation shadows and uppercase button emphasis",
+    "sizeScale": "14px (xs chip & table sort · 1.85px) / 16px (sm button & snackbar action · 1.8px) / 18px (md NavigationDrawer rail & AppBar · 1.8px) / 20px (lg empty state & card icon · 1.7px)",
+    "activeTreatment": "Active NavigationDrawer routes claim --vtf-primary-soft fill with a 3px left --vtf-primary bar and --vtf-primary-ink glyphs; elevated buttons lift cleanly from elevation-2 to elevation-4 on hover",
+    "spotIllustration": "Clean-room geometric VeloDeckMark dual-chevron blueprint emblem — zero official Vuetify logos or trademarks",
+    "rationale": "Structured enterprise Vue apps lean on persistent NavigationDrawers, multi-elevation cards, and instant Snackbar confirmations; balanced 1.8px icons remain crisp across both rail-collapsed and expanded drawers."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "结构化阻尼海拔 · 抽屉丝滑收放 · Snackbar 底部轻弹反馈",
+      "en": "Structured elevation lift, smooth drawer rail collapse, crisp bottom Snackbar entrance"
+    },
+    "primaryCurve": "cubic-bezier(0.4, 0, 0.2, 1) (--vtf-ease-standard)",
+    "springPhysics": "Classic Material/Vuetify standard deceleration cubic-bezier(0.4, 0, 0.2, 1) governs 140ms elevation-shadow lift, 180ms NavigationDrawer rail resize, and 200ms bottom Snackbar toast entrance",
+    "durationScale": "140ms elevation hover & control state · 180ms drawer width collapse · 200ms Snackbar reveal · 1400ms DataIterator skeleton",
+    "restraintRule": "Keep DataIterator counts, pagination indexes, and Blueprint configuration metrics stationary in tabular-nums; collapse all transitions and Snackbar keyframes to 0.01ms under prefers-reduced-motion."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/vuetifyjs/vuetify",
+    "docsUrl": "https://vuetifyjs.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 vuetifyjs/vuetify Blueprint 主题与 CSS 变量规范归一化至 --vtf-* 独立命名空间，保留标志性蓝图钴蓝（#1867C0）与松石青（#00796B）双色、结构化海拔阴影（elevation-1 至 elevation-8）与暗色 #121212/#1E1E1E 层级，全量校准满足 WCAG 2.1 AA（全系统最低对比度 5.32:1）。",
+      "en": "Token-normalized from MIT-licensed vuetifyjs/vuetify Blueprint CSS custom properties into isolated --vtf-* tokens, preserving signature Blueprint Cobalt (#1867C0 Light / #6EC1FF Dark), Teal secondary, structured elevation shadows, and #121212/#1E1E1E Dark hierarchy at >= 5.32:1 WCAG AA."
+    }
+  },
+  "references": [
+    {
+      "label": "vuetifyjs/vuetify — Vue Component Framework",
+      "url": "https://github.com/vuetifyjs/vuetify",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository for Vuetify 3 components, NavigationDrawer, AppBar, DataIterator, Snackbar, and Blueprints."
+    },
+    {
+      "label": "Vuetify 3 Official Documentation",
+      "url": "https://vuetifyjs.com/",
+      "kind": "official-docs",
+      "note": "Official documentation introducing Vuetify's #1867C0 Cobalt brand identity, application layout system, and Vue 3 framework ergonomics."
+    },
+    {
+      "label": "Vuetify 3 Blueprints Feature Guide",
+      "url": "https://vuetifyjs.com/en/features/blueprints/",
+      "kind": "official-docs",
+      "note": "Official reference detailing Vuetify Blueprints (md1, md2, md3, custom defaults) for rapid global elevation, density, and color orchestration."
+    },
+    {
+      "label": "Vuetify 3 Theme & CSS Custom Properties Reference",
+      "url": "https://vuetifyjs.com/en/features/theme/",
+      "kind": "official-docs",
+      "note": "Official guide for Vuetify light/dark themes, semantic color variables, surface contrast pairs, and inverted snackbar surfaces."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Vuetify 3 Vue Application Framework, Blueprint Cobalt Identity & Elevation System (vuetifyjs/vuetify, MIT)",
+    "referenceUrls": [
+      "https://github.com/vuetifyjs/vuetify",
+      "https://vuetifyjs.com/",
+      "https://vuetifyjs.com/en/features/blueprints/",
+      "https://vuetifyjs.com/en/features/theme/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from MIT-licensed Vuetify 3 Blueprint theme variables (#1867C0/#6EC1FF Blueprint Cobalt, #00796B/#4DB6AC Teal secondary, #F5F7FA/#FFFFFF Light & #121212/#1E1E1E Dark elevation shadows, NavigationDrawer + AppBar shell, DataIterator, and Snackbar toasts). Illustrated via the fictional clean-room workspace VeloDeck Studio (velodeck.example) using Roboto, JetBrains Mono, and Noto Sans SC with zero Vuetify trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Roboto (Canonical Vuetify Official Application Sans, Apache-2.0)",
+        "implementation": "\"Roboto\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Preserves Vuetify's unmistakable engineered humanist sans voice across AppBars, NavigationDrawers, DataIterator cards, and Snackbars with balanced Simplified Chinese fallbacks."
+      },
+      {
+        "reference": "JetBrains Mono (Blueprint Config, Component Props & Elevation Specs)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Aligns createVuetify() Blueprint presets, v-data-iterator prop matrices, shadow elevation specs, and tabular item counters."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "blueprint-framework-showcase",
+      "title": {
+        "zh": "蓝图应用框架门户与海拔阶梯",
+        "en": "Blueprint Showcase & Elevation Explorer"
+      },
+      "summary": {
+        "zh": "Vuetify 3 蓝图钴蓝门户：交互式海拔阴影阶梯检验器（elevation-0 至 elevation-8）、elevated/flat/tonal/outlined 变体预览、实时 Snackbar 触发器与 Blueprint 规格表。",
+        "en": "Blueprint Cobalt showcase featuring an interactive elevation shadow explorer (elevation-0 to elevation-8), elevated/flat/tonal/outlined variant switcher, live Snackbar trigger, and Blueprint matrix."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "appbar-drawer-and-dataiterator-shell",
+      "title": {
+        "zh": "NavigationDrawer + AppBar 与 DataIterator 工作台",
+        "en": "NavigationDrawer + AppBar & DataIterator Shell"
+      },
+      "summary": {
+        "zh": "标志性 Vuetify 应用壳层：可一键收拢为窄轨的 NavigationDrawer、顶部蓝图 AppBar、支持卡片网格与紧凑表格双形态切换及分页的 DataIterator，以及带撤销键的底部 Snackbar。",
+        "en": "Signature Vuetify app shell combining a collapsible rail NavigationDrawer, Cobalt AppBar, DataIterator switching live between Card Grid and dense Table views, and an interactive bottom Snackbar with Undo."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "blueprint-docs-and-snackbar-log",
+      "title": {
+        "zh": "Blueprint API 文档与 Snackbar 模拟器",
+        "en": "Blueprint API Docs & Snackbar Simulator"
+      },
+      "summary": {
+        "zh": "可切换 v-navigation-drawer / v-data-iterator / v-snackbar 属性文档表（overflow-x-auto）与实时超时 Snackbar 模拟器，右侧联动 Vue 框架工程讨论区。",
+        "en": "Tabbed props & slots documentation for v-navigation-drawer, v-data-iterator, and v-snackbar with a live Snackbar simulator alongside an engineering team review thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "vuetify-auth-and-blueprint-config",
+      "title": {
+        "zh": "蓝图账号鉴权与 createVuetify 配置台",
+        "en": "Blueprint Sign-In & createVuetify Configurator"
+      },
+      "summary": {
+        "zh": "带表单校验的 VeloDeck 工作台登录卡，搭配实时 createVuetify({ blueprint, defaults, theme }) 配置工作室（密度、默认圆角、钴蓝/松石青主色预览与实时代码输出）。",
+        "en": "Validated VeloDeck workspace login card paired with a live createVuetify({ blueprint, defaults, theme }) configurator (density, default elevation, Cobalt/Teal controls, and generated TypeScript code)."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "Vuetify 蓝图原语与海拔实验室",
+        "en": "Vuetify Blueprint Primitives Lab"
+      },
+      "summary": {
+        "zh": "钴蓝与松石青多变体按钮、五级结构化阴影卡片（elevation-0 至 8）、可关闭筛选 Chip、底部反相 Snackbar 触发器、表单校验输入与骨架屏实验室。",
+        "en": "Cobalt & Teal button matrix, 5-level elevation cards (0 through 8), interactive filter Chips, inverted Snackbar toast trigger, validated inputs, and skeleton lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
