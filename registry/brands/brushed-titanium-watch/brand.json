@@ -1,0 +1,205 @@
+{
+  "id": "TN-BRAND-185",
+  "slug": "brushed-titanium-watch",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "拉丝钛金机械腕表",
+    "en": "Brushed Titanium Watch"
+  },
+  "shortTag": {
+    "zh": "钛金时计",
+    "en": "Titanium Watch"
+  },
+  "tags": [
+    "horology",
+    "titanium",
+    "chronograph",
+    "metallic",
+    "watchmaking",
+    "tactile",
+    "super-luminova"
+  ],
+  "tagline": {
+    "zh": "五级拉丝钛金属方向性微发丝肌理、蓝宝石表圈折射倒角、下沉式精密计时副盘、Super-LumiNova 夜光青刻度（#4EF2C8 / #0B6B58）与滚花机械表冠控件的瑞士高级制表美学体系。",
+    "en": "Directional brushed Grade-5 titanium hairline grain, chamfered sapphire-crystal bezel rings, recessed chronograph subdials, luminous Super-LumiNova teal indices (#4EF2C8 / #0B6B58), and machined knurled crown controls rooted in Swiss mechanical horology."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "五级钛金属方向性拉丝发丝肌理（isolation: isolate + z-index: -1 + pointer-events: none 的微米级缎面纹）配 1px 钻石倒角高光棱边（--ttn-chamfer-light）与蓝宝石双面防眩光表圈",
+      "可交互下沉式计时副盘（<TtnChronoSubdial>）与滚花机械表冠旋钮（<TtnKnurledDial>），实时驱动振频（21,600–36,000 vph）、72 小时动力储存与测速仪刻度指针",
+      "双极瑞士制表光学系统：默认烟熏五级拉丝钛暗色（#0F1317 渊底 / #181E24 钛金表板 / #222A32 倒角表圈配 #4EF2C8 Super-LumiNova 夜光青）与白昼喷砂银钛浅色（#ECEFF2 / #F8FAFB / #E0E5EA 配 #0B6B58 矿物夜光青），全双极色对达 WCAG 2.1 AA >= 5.27:1",
+      "通过净室虚构瑞士机械时计观测工坊「瓦尔精密时计工坊（Calibre Val-de-Travers / ATELIER CALIBRE-V）」完整交付时计主场、COSC 六方位走时台账、计时副盘与擒纵实验室及制表师工坊密钥校准台"
+    ],
+    "en": [
+      "Directional brushed Grade-5 titanium hairline satin grain (isolated behind content via isolation: isolate, z-index: -1, and pointer-events: none) paired with 1px diamond-chamfered bezel rims (--ttn-chamfer-light) and sapphire crystal AR optics",
+      "Interactive recessed chronograph subdials (<TtnChronoSubdial>) and machined knurled crown steppers (<TtnKnurledDial>) driving live beat-rate (21,600–36,000 vph), 72-hour power-reserve, and tachymeter scales",
+      "Dual-polarity Swiss horology palette transitioning seamlessly between Smoked Brushed Grade-5 Titanium Dark (#0F1317 / #181E24 / #222A32 with #4EF2C8 Super-LumiNova teal) and Daylight Bead-Blasted Silver Titanium Light (#ECEFF2 / #F8FAFB / #E0E5EA with #0B6B58 mineral teal), mathematically audited >= 5.27:1 WCAG 2.1 AA",
+      "Realized through the clean-room fictional Swiss observatory Calibre Val-de-Travers (ATELIER CALIBRE-V) spanning flagship chronometer showcase, COSC six-position bench ledger, chronograph subdial regulation lab, and master watchmaker key calibration"
+    ]
+  },
+  "swatches": [
+    { "label": "Smoked Grade-5 Titanium", "hex": "#0f1317" },
+    { "label": "Machined Titanium Plate", "hex": "#181e24" },
+    { "label": "Brushed Titanium Bezel", "hex": "#222a32" },
+    { "label": "Super-LumiNova Night Teal", "hex": "#4ef2c8" },
+    { "label": "Mineral Lume Daylight Teal", "hex": "#0b6b58" },
+    { "label": "Bead-Blasted Silver Canvas", "hex": "#eceff2" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.55px precision watchmaker engraving stroke)",
+    "strokeWidth": 1.55,
+    "cornerStyle": "crisp machined 1.55px technical instrument strokes mirroring CNC-milled titanium lugs, sapphire bezel calibrations, and baton watch hands",
+    "sizeScale": "14px (xs calibre badges & COSC indicators · 1.65px) / 16px (sm crown buttons & bench filters · 1.55px) / 18px (md movement cards · 1.5px) / 22px (lg horology medallions · 1.45px)",
+    "activeTreatment": "Active horological instruments illuminate in Super-LumiNova teal (--ttn-lume-text) over recessed mineral wash (--ttn-lume-soft) or invert onto machined luminous fills (--ttn-lume-fill with --ttn-on-lume)",
+    "spotIllustration": "Clean-room horological calibre emblem (<TtnCalibreMark>), machined Grade-5 titanium case shell (<TtnWatchCase>), live recessed chronograph subdial (<TtnChronoSubdial>), and knurled crown rotary stepper (<TtnKnurledDial>)",
+    "rationale": "A taut 1.55px uniform stroke echoes precision-milled watch dial indices and laser-etched caseback engravings without blurring on dark smoked titanium or light bead-blasted silver."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "机械擒纵清脆棘轮停顿 · 秒针八振平滑扫掠 · 滚花表冠阻尼定位",
+      "en": "Crisp mechanical escapement detent, 8-beat chronograph sweep, and damped knurled crown positioning"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.25, 1) (--ttn-ease-escapement)",
+    "springPhysics": "Precision zero-slop horological damping — instant mechanical detent on click (120ms), damped chronograph hand rotation (320ms), and subtle Super-LumiNova phosphor breath (4.2s) with zero rubbery wobble",
+    "durationScale": "120ms crown detent · 220ms bezel switch · 320ms subdial needle sweep · 4.2s Super-LumiNova phosphor glow",
+    "restraintRule": "Keep COSC deviation ledgers, acoustic trace figures, and watchmaker key inputs completely motionless during inspection; confine animation strictly to active subdial hands, balance-wheel loaders, and subtle lume beacons while respecting prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "Chronograph — Mechanical Timekeeping & Subdial Architecture",
+      "url": "https://en.wikipedia.org/wiki/Chronograph",
+      "kind": "historical-archive",
+      "note": "Historical and technical reference on mechanical chronograph pushers, recessed subdials, column-wheel actuation, and tachymeter bezel graduations."
+    },
+    {
+      "label": "Super-LumiNova — Strontium Aluminate Watch Photoluminescence",
+      "url": "https://en.wikipedia.org/wiki/Super-LumiNova",
+      "kind": "historical-archive",
+      "note": "Reference on non-radioactive Grade X1 strontium aluminate blue-green watch dial luminescence (BGW9 / C3 teal emissions)."
+    },
+    {
+      "label": "Titanium Alloy (Ti-6Al-4V Grade 5) — Horological Case Metallurgy",
+      "url": "https://en.wikipedia.org/wiki/Titanium_alloy",
+      "kind": "historical-archive",
+      "note": "Metallurgical reference on Grade-5 titanium strength-to-weight ratio, satin directional brushing, bead-blasted finishes, and corrosion resistance."
+    },
+    {
+      "label": "COSC — Contrôle Officiel Suisse des Chronomètres",
+      "url": "https://en.wikipedia.org/wiki/COSC",
+      "kind": "historical-archive",
+      "note": "Reference on ISO 3159 Swiss chronometer certification tolerances (-4/+6 seconds per day across six positions and three temperatures)."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Swiss Val-de-Travers mechanical horology, Grade-5 brushed and bead-blasted titanium watchmaking, double-AR sapphire bezels, recessed engine-turned chronograph subdials, and Super-LumiNova Grade X1 instrument dials",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Chronograph",
+      "https://en.wikipedia.org/wiki/Super-LumiNova",
+      "https://en.wikipedia.org/wiki/Titanium_alloy",
+      "https://en.wikipedia.org/wiki/COSC"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring Swiss mechanical horology, brushed Grade-5 titanium surface optics, chamfered sapphire crystal rings, recessed chronograph subdials, and Super-LumiNova teal legibility. Presented through the fictional Swiss observatory Calibre Val-de-Travers (瓦尔精密时计工坊 / ATELIER CALIBRE-V) with zero trademarked watchmaker emblems, proprietary calibre patents, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Machined Horological Display Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Crisp chamfered geometric terminals and clean squared counters evoke CNC-milled titanium bezels and engraved dial chapter rings alongside Simplified Chinese."
+      },
+      {
+        "reference": "Precision Bench UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Neutral neo-grotesque clarity ensures bilingual regulation notes, COSC position specs, and calibration controls remain razor-sharp on smoked and silver titanium plates."
+      },
+      {
+        "reference": "Chronometer Telemetry & Calibre Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks beat rates (28,800 vph), daily rate deviations (-1.2 s/d), power reserves (72 h), amplitudes (298°), and CHR-* bench keys into exact tabular alignment."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "horology-chronometer-showcase",
+      "title": {
+        "zh": "瓦尔精密时计工坊主场",
+        "en": "Atelier Calibre-V Flagship Stage"
+      },
+      "summary": {
+        "zh": "烟熏五级拉丝钛金与蓝宝石表圈展示主场，内置可切换机芯型号、实时联动振频/动储/测速三模式计时副盘与工坊检校指令条。",
+        "en": "Smoked Grade-5 brushed titanium flagship stage with switchable Swiss calibres, live beat-rate/power-reserve/tachymeter subdial, and copyable bench inspection CLI."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "calibre-bench-inspection-ledger",
+      "title": {
+        "zh": "COSC 六方位走时与机芯台账",
+        "en": "COSC Six-Position Bench Ledger"
+      },
+      "summary": {
+        "zh": "支持编号检索与复杂功能筛选的精密机芯走时台账，含可横滑数据表、空态一键复位、六方位日差走廊图与实时检校签发面板。",
+        "en": "Filterable chronometer movement registry with search, complication tabs, overflow-x-auto rate table, empty-state reset, six-position COSC corridor chart, and bench sign-off inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "chronograph-subdial-regulation-lab",
+      "title": {
+        "zh": "计时副盘与擒纵微调实验室",
+        "en": "Chronograph Subdial & Escapement Lab"
+      },
+      "summary": {
+        "zh": "通过滚花机械表冠旋钮与三模式计时副盘交互式上链调校动储（12–72 h）、切换四档经典振频预设、启停计时按钮并记录实时校表仪声学波形。",
+        "en": "Interactive watchmaker workbench with machined knurled crown stepper, tri-mode chronograph subdial, four calibre beat presets, pusher start/stop control, and live acoustic timegrapher log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "master-watchmaker-bench-calibration",
+      "title": {
+        "zh": "制表师工坊密钥与表镜光学设置",
+        "en": "Watchmaker Bench Key & Optics Calibration"
+      },
+      "summary": {
+        "zh": "CHR-* 精密工坊密钥校验台（含示范一键填入与无障碍红宝石告警反馈），搭配拉丝肌理、蓝宝石防眩光、夜光增强开关与实时 JSON 配置文件预览。",
+        "en": "Validated CHR-* chronometer bench access form with demo autofill and accessible ruby alerts, paired with brushed grain, AR sapphire glint, Super-LumiNova toggles, and live JSON snapshot."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "titanium-horology-primitives-lab",
+      "title": {
+        "zh": "拉丝钛金时计原语工坊",
+        "en": "Brushed Titanium Horology Primitives Lab"
+      },
+      "summary": {
+        "zh": "烟熏钛暗色与喷砂银浅色双极金属色阶、下沉计时副盘、滚花表冠旋钮、七态机械交互控件与 1.55px 制表雕刻图标体系。",
+        "en": "Smoked titanium dark & bead-blasted silver light metallic swatches, recessed chronograph subdial, knurled crown stepper, 7-state tactile controls, and 1.55px horology icon deck."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

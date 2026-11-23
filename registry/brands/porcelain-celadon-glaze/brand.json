@@ -1,0 +1,204 @@
+{
+  "id": "TN-BRAND-184",
+  "slug": "porcelain-celadon-glaze",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "景德青瓷冰裂釉",
+    "en": "Porcelain Celadon Glaze"
+  },
+  "shortTag": {
+    "zh": "青瓷釉光",
+    "en": "Celadon Glaze"
+  },
+  "tags": ["porcelain", "celadon", "craquelure", "ceramic", "cobalt", "tactile", "optical"],
+  "tagline": {
+    "zh": "景德镇开片青瓷与宋代龙泉/汝窑天青釉光（#EDF3F0 浅青瓷釉面 / #121A18 暗室窑展柜），配青花钴蓝（#1B4D7A / #7EC0F5）、纤细冰裂纹 SVG 肌理与博物馆顶光镜面釉边。",
+    "en": "Fine Jingdezhen crackle-glaze porcelain and Song/Longquan celadon optical sheen (#EDF3F0 pale jade-porcelain light / #121A18 dark kiln-vitrine), paired with kiln cobalt glaze (#1B4D7A / #7EC0F5), delicate inline SVG craquelure hairlines, and museum vitrine specular rims."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "双极青瓷釉光展陈体系：默认天青白昼器物馆（#EDF3F0 浅玉青底配 #F9FCFB 瓷胎展卡与 #1B4D7A 景德青花钴蓝）无缝切换至暗室窑展柜（#121A18 暗绿窑壁配 #182421 展台与 #7EC0F5 釉光钴蓝），全双极对比度经数学校验 >= 5.39:1 WCAG 2.1 AA",
+      "纤细纯 SVG 冰裂纹开片肌理（<PrcCraquelureBackdrop>）与金丝铁线双阶纹路（--prc-crackle-line / --prc-crackle-gold），所有陶瓷光泽伪元素均严格声明 isolation: isolate 与 z-index: -1，绝不遮挡正文",
+      "博物馆顶光玻璃展柜与陶瓷釉面镜面棱边（--prc-rim-specular / --prc-glaze-sheen / --prc-shadow-vitrine），配朱砂窑印款识（<PrcKilnSealMark>）与釉色火候标尺（<PrcGlazeSwatchBar>）",
+      "通过净室虚构博物馆器物档案系统「景德青瓷器物馆（Ru-Yao Celadon Vitrine / RYV-01）」完整交付展厅主页、馆藏器物修复台账、釉光折射与开片研习室及策展人密匙调光台"
+    ],
+    "en": [
+      "Dual-polarity celadon vitrine system: default Pale Jade-Porcelain Daylight (#EDF3F0 canvas, #F9FCFB kaolin cards, #1B4D7A kiln cobalt glaze) paired with Dark Kiln-Vitrine Gallery (#121A18 dark vitrine, #182421 illuminated plinth, #7EC0F5 luminous cobalt), mathematically verified >= 5.39:1 WCAG 2.1 AA across all states",
+      "Delicate inline SVG craquelure crackle hairlines (<PrcCraquelureBackdrop>) encoding silver-ice and golden-thread jin-si glaze networks (--prc-crackle-line / --prc-crackle-gold), with every ceramic glaze sheen pseudo-element strictly isolated behind content (isolation: isolate; z-index: -1; pointer-events: none)",
+      "Museum vitrine overhead illumination and top-left ceramic glaze specular rims (--prc-rim-specular, --prc-glaze-sheen, --prc-shadow-vitrine) anchored by a kiln-seal medallion (<PrcKilnSealMark>) and firing-atmosphere glaze swatch bar (<PrcGlazeSwatchBar>)",
+      "Delivered via the clean-room fictional conservation archive Ru-Yao Celadon Vitrine (景德青瓷器物馆 / RYV-01), spanning exhibition hall, vessel conservation ledger, glaze refraction & craquelure workbench, and curator KILN-* lighting console"
+    ]
+  },
+  "swatches": [
+    { "label": "Pale Celadon Porcelain", "hex": "#edf3f0" },
+    { "label": "Kaolin Glaze Card", "hex": "#f9fcfb" },
+    { "label": "Kiln Cobalt Glaze", "hex": "#1b4d7a" },
+    { "label": "Longquan Celadon Jade", "hex": "#175b4b" },
+    { "label": "Dark Kiln Vitrine", "hex": "#121a18" },
+    { "label": "Luminous Vitrine Cobalt", "hex": "#7ec0f5" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (delicate 1.55px turned-porcelain ceramic stroke)",
+    "strokeWidth": 1.55,
+    "cornerStyle": "poised rounded strokes recalling fine ceramic rims, botanical celadon incisions, and conservation optical loupes",
+    "sizeScale": "14px (xs archive accession tags · 1.65px) / 16px (sm plinth controls & conservation badges · 1.55px) / 18px (md vitrine headers · 1.5px) / 22px (lg vessel medallions · 1.45px)",
+    "activeTreatment": "Active conservation controls settle into Kiln Cobalt (--prc-cobalt-fill with --prc-on-cobalt ink) or Longquan Celadon soft tint (--prc-celadon-soft with --prc-celadon-text ink) framed by a crisp ceramic rim",
+    "spotIllustration": "Clean-room kiln-seal octagonal porcelain medallion (<PrcKilnSealMark>), inline SVG craquelure crackle-glaze network (<PrcCraquelureBackdrop>), and ceramic firing-glaze swatch bar (<PrcGlazeSwatchBar>)",
+    "rationale": "A poised 1.55px stroke honors the delicacy of wheel-thrown porcelain rims and incised lotus veins without becoming brittle against pale celadon porcelain or dark kiln-vitrine surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "器物落座沉稳 · 釉面微光缓息 · 展柜顶灯静谧渐变",
+      "en": "Unhurried vessel plinth settle, quiet ceramic glaze sheen breath, and museum vitrine lighting cross-fade"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--prc-ease-glaze)",
+    "springPhysics": "Measured ceramic poise with zero rubbery overshoot — 150ms tactile rim transition, 260ms vitrine polarity cross-fade, and 420ms plinth entrance with respectful prefers-reduced-motion collapse",
+    "durationScale": "150ms ceramic rim focus · 260ms glaze polarity & tab transition · 420ms vitrine settle · 6.4s subtle exhibition light breath",
+    "restraintRule": "Keep accession ledgers, firing temperature tables, and curator passkey inputs completely motionless during study; reserve subtle ambient opacity breath strictly for conservation status beacons."
+  },
+  "references": [
+    {
+      "label": "Wikipedia — Celadon",
+      "url": "https://en.wikipedia.org/wiki/Celadon",
+      "kind": "historical-archive",
+      "note": "Historical and ceramic-chemistry reference on iron-oxide reduction firing that produces translucent pale jade-green celadon glazes."
+    },
+    {
+      "label": "Wikipedia — Jingdezhen porcelain",
+      "url": "https://en.wikipedia.org/wiki/Jingdezhen_porcelain",
+      "kind": "historical-archive",
+      "note": "Archival study of Jingdezhen kaolin porcelain bodies, qingbai pale-blue glazes, and high-fired underglaze kiln cobalt blue."
+    },
+    {
+      "label": "Wikipedia — Ru ware",
+      "url": "https://en.wikipedia.org/wiki/Ru_ware",
+      "kind": "historical-archive",
+      "note": "Reference for Song Dynasty imperial sky-blue celadon glazes, unctuous jade-like optical depth, and delicate ice-crackle networks."
+    },
+    {
+      "label": "Wikipedia — Craquelure",
+      "url": "https://en.wikipedia.org/wiki/Craquelure",
+      "kind": "historical-archive",
+      "note": "Material reference on fine hairline glaze crackle geometry formed by differential thermal contraction between ceramic body and glassy glaze."
+    },
+    {
+      "label": "Wikipedia — Longquan celadon",
+      "url": "https://en.wikipedia.org/wiki/Longquan_celadon",
+      "kind": "historical-archive",
+      "note": "Archival reference on Song and Yuan dynasty plum-green (meiziqing) and powder-blue (fenqing) thick layered celadon glazes."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Song Dynasty Ru ware sky-blue glazes, Longquan thick celadon jade ceramics, Jingdezhen kiln-cobalt porcelain, fine ice-crackle craquelure networks, and quiet East Asian museum vitrine lighting",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Celadon",
+      "https://en.wikipedia.org/wiki/Jingdezhen_porcelain",
+      "https://en.wikipedia.org/wiki/Ru_ware",
+      "https://en.wikipedia.org/wiki/Craquelure",
+      "https://en.wikipedia.org/wiki/Longquan_celadon"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring Jingdezhen porcelain, Song/Longquan celadon optical glaze sheen, inline SVG craquelure hairlines, and museum vitrine lighting. Presented through the fictional conservation archive Ru-Yao Celadon Vitrine (景德青瓷器物馆) with original WCAG 2.1 AA dual-polarity tokens and zero real museum trademarks or copyrighted photography.",
+    "fontStrategy": [
+      {
+        "reference": "Curatorial High-Contrast Gallery Serif",
+        "implementation": "\"Cormorant Garamond\", \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif",
+        "rationale": "Refined hairline serifs and sculpted stroke modulation echo incised porcelain rims and classical Song exhibition typography across English and Simplified Chinese."
+      },
+      {
+        "reference": "Clean Museum Placard & Archive UI Sans",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Calm geometric legibility keeps vessel provenance notes, conservation labels, and exhibition controls effortless to read on pale celadon and dark vitrine plinths."
+      },
+      {
+        "reference": "Accession Code & Kiln Telemetry Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns accession numbers (RYV-101), kiln firing temperatures (1,285 °C), refractive indices (1.53 nD), and vitrine lux readings in crisp tabular columns."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "celadon-vitrine-exhibition-hall",
+      "title": {
+        "zh": "景德青瓷器物馆展厅主页",
+        "en": "Ru-Yao Celadon Exhibition Hall"
+      },
+      "summary": {
+        "zh": "天青釉光展陈主舞台、纤细冰裂纹 SVG 肌理背景、馆藏珍品展柜切换、窑温火候釉色标尺与低照度博物馆光效说明。",
+        "en": "Celadon porcelain exhibition stage with delicate SVG craquelure hairlines, featured vitrine vessel switcher, glaze-firing swatch bar, and overhead gallery illumination readouts."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "porcelain-archive-conservation-ledger",
+      "title": {
+        "zh": "馆藏器物与开片修复台账",
+        "en": "Vessel Archive & Conservation Ledger"
+      },
+      "summary": {
+        "zh": "按窑口釉色（汝窑天青/龙泉梅子青/景德青花/影青甜白）与编号检索的器物修复台账，含可横滑烧成温度与开片密度表、空态复位与右侧器物检视卡。",
+        "en": "Searchable ceramic archive filterable by glaze lineage and accession code, featuring an overflow-x-auto firing & craquelure ledger, empty-state reset, and live vessel inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "glaze-refraction-and-craquelure-study",
+      "title": {
+        "zh": "釉光折射与冰裂开片研习室",
+        "en": "Glaze Refraction & Craquelure Study"
+      },
+      "summary": {
+        "zh": "交互调节窑炉还原气氛（1,180 °C–1,320 °C）与冰裂开片纹理（冰裂银丝/金丝铁线/无纹玉釉），实时观察瓷面光学折射读数并记录策展修复批注。",
+        "en": "Interactive kiln reduction workbench: scrub firing temperature (1,180 °C–1,320 °C), compare ice-silver vs. jin-si golden craquelure modes, inspect refractive depth, and append curatorial conservation notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "curator-passkey-and-vitrine-lighting",
+      "title": {
+        "zh": "策展人密匙与展柜光学调校",
+        "en": "Curator Passkey & Vitrine Lighting"
+      },
+      "summary": {
+        "zh": "支持 KILN-* 策展通行密匙实时校验与朱砂告警提示，搭配展柜顶光色温、冰裂肌理显示、镜面釉边强度与实时 JSON 展陈配置预览。",
+        "en": "Validated KILN-* curator passkey console with cinnabar accessible error alerts paired with vitrine lux presets, craquelure overlay toggles, specular rim controls, and live JSON configuration."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "porcelain-celadon-primitives-atelier",
+      "title": {
+        "zh": "景德青瓷冰裂釉原语工坊",
+        "en": "Porcelain Celadon Primitives Atelier"
+      },
+      "summary": {
+        "zh": "浅青瓷白昼与暗室窑展柜双极色板、冰裂纹 SVG 肌理与窑印款识、釉色火候标尺、七态无障碍陶瓷控件与 1.55px 器物图标体系。",
+        "en": "Pale celadon daylight & dark kiln-vitrine swatch ladder, craquelure SVG backdrop, kiln seal medallion, glaze swatch bar, 7-state accessible controls, and 1.55px ceramic icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

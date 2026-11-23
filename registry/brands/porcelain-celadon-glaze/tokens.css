@@ -1,0 +1,319 @@
+/* ==========================================================================
+ * Porcelain Celadon Glaze — Ru-Yao Celadon Vitrine (TN-BRAND-184) — Tokens
+ * Fine Jingdezhen Crackle-Glaze Porcelain & Song/Longquan Celadon Optics:
+ *   1) Pale Jade-Porcelain Daylight Vitrine (:root — #EDF3F0 Default Mode)
+ *   2) Dark Kiln-Vitrine Gallery (.dark — #121A18 Low-Light Exhibition Mode)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --prc-* / .prc-* / prc-*.
+ * All rendered Light & Dark inks, buttons, hovers & soft badges >= 5.39:1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Pale Jade-Porcelain Gloss Surface Ladder (Default Light Mode) */
+  --prc-bg: #edf3f0;
+  --prc-bg-deep: #e1ebe6;
+  --prc-bg-card: #f9fcfb;
+  --prc-bg-surface: #e6f0eb;
+  --prc-bg-active: #d6e6df;
+
+  /* Crisp Kiln Charcoal & Celadon Slate Ink Hierarchy (>= 6.26:1 even on #d6e6df) */
+  --prc-ink: #11211d;
+  --prc-ink-sub: #293f39;
+  --prc-ink-muted: #3b554e;
+
+  /* Ceramic Specular Rims, Craquelure Hairlines & Vitrine Overhead Lighting */
+  --prc-border: #bcd0c7;
+  --prc-border-strong: #6f8e81;
+  --prc-border-faint: #d8e5df;
+  --prc-rim-specular: rgba(255, 255, 255, 0.94);
+  --prc-crackle-line: rgba(56, 86, 78, 0.16);
+  --prc-crackle-gold: rgba(138, 102, 42, 0.2);
+  --prc-vitrine-light:
+    radial-gradient(ellipse 74% 46% at 24% 4%, rgba(255, 255, 255, 0.82) 0%, transparent 64%),
+    radial-gradient(ellipse 58% 42% at 84% 14%, rgba(196, 220, 211, 0.45) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 44% at 50% 98%, rgba(206, 224, 217, 0.42) 0%, transparent 68%);
+  --prc-glaze-sheen: radial-gradient(
+    ellipse 86% 52% at 16% 0%,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  --prc-shadow-vitrine:
+    0 18px 40px -22px rgba(17, 33, 29, 0.18), 0 4px 12px -6px rgba(17, 33, 29, 0.08),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.94), inset -1px -1px 0 rgba(111, 142, 129, 0.16);
+  --prc-shadow-plinth:
+    0 22px 44px -20px rgba(27, 77, 122, 0.22), 0 6px 16px -8px rgba(17, 33, 29, 0.1),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.96);
+
+  /* Kiln Cobalt Glaze — Primary Ceramic Accent (All >= 7.03:1 AA) */
+  --prc-cobalt: #1b4d7a;
+  --prc-cobalt-text: #154168;
+  --prc-cobalt-fill: #1b4d7a;
+  --prc-cobalt-hover: #143c60;
+  --prc-on-cobalt: #f7fbf9;
+  --prc-cobalt-soft: rgba(27, 77, 122, 0.1);
+
+  /* Longquan Celadon Jade — Secondary Glaze Accent (All >= 6.51:1 AA) */
+  --prc-celadon: #175b4b;
+  --prc-celadon-text: #124d3f;
+  --prc-celadon-fill: #175b4b;
+  --prc-celadon-hover: #11473a;
+  --prc-on-celadon: #f7fbf9;
+  --prc-celadon-soft: rgba(23, 91, 75, 0.1);
+
+  /* Golden-Thread Kiln Ochre — Jin-Si Craquelure & Firing Advisory (>= 6.12:1 AA) */
+  --prc-ochre: #744508;
+  --prc-ochre-text: #693e06;
+  --prc-ochre-fill: #744508;
+  --prc-ochre-hover: #5c3605;
+  --prc-on-ochre: #ffffff;
+  --prc-ochre-soft: rgba(116, 69, 8, 0.1);
+
+  /* Cinnabar Kiln Seal — Authentication Stamp & Validation Alert (>= 6.20:1 AA) */
+  --prc-cinnabar: #942024;
+  --prc-cinnabar-text: #881b1f;
+  --prc-cinnabar-fill: #942024;
+  --prc-cinnabar-hover: #78181b;
+  --prc-on-cinnabar: #ffffff;
+  --prc-cinnabar-soft: rgba(148, 32, 36, 0.1);
+
+  /* Canonical Primary Accent Bridge */
+  --prc-accent: var(--prc-cobalt-fill);
+  --prc-on-accent: var(--prc-on-cobalt);
+
+  /* 2. Museum Editorial Serif & Conservation Typography Stack (with CJK Fallbacks) */
+  --prc-font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --prc-font-ui: "DM Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --prc-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Turned Porcelain Geometry & Fine Ceramic Icon Stroke */
+  --prc-radius-vitrine: 20px;
+  --prc-radius-card: 16px;
+  --prc-radius-ctrl: 10px;
+  --prc-radius-pill: 999px;
+  --prc-icon-stroke: 1.55;
+
+  /* 4. Unhurried Museum Vitrine Motion Tokens */
+  --prc-dur-fast: 150ms;
+  --prc-dur-base: 260ms;
+  --prc-dur-glaze: 420ms;
+  --prc-dur-beam: 6.4s;
+  --prc-ease-glaze: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Dark Kiln-Vitrine Gallery Surface Ladder */
+  --prc-bg: #121a18;
+  --prc-bg-deep: #0b1110;
+  --prc-bg-card: #182421;
+  --prc-bg-surface: #202f2b;
+  --prc-bg-active: #273a35;
+
+  /* Moon-White Porcelain Ink Hierarchy (>= 6.43:1 even on #273a35) */
+  --prc-ink: #eef6f3;
+  --prc-ink-sub: #cce0d9;
+  --prc-ink-muted: #a5c4ba;
+
+  /* Low-Light Vitrine Ceramic Rims & Moonlit Craquelure Hairlines */
+  --prc-border: #2e453f;
+  --prc-border-strong: #47685f;
+  --prc-border-faint: #21332e;
+  --prc-rim-specular: rgba(218, 240, 232, 0.24);
+  --prc-crackle-line: rgba(176, 214, 202, 0.16);
+  --prc-crackle-gold: rgba(235, 192, 113, 0.22);
+  --prc-vitrine-light:
+    radial-gradient(ellipse 72% 44% at 22% 4%, rgba(126, 192, 245, 0.11) 0%, transparent 64%),
+    radial-gradient(ellipse 62% 40% at 84% 12%, rgba(127, 216, 190, 0.1) 0%, transparent 66%),
+    radial-gradient(ellipse 66% 42% at 50% 98%, rgba(28, 46, 41, 0.52) 0%, transparent 70%);
+  --prc-glaze-sheen: radial-gradient(
+    ellipse 82% 48% at 18% 0%,
+    rgba(218, 240, 232, 0.06) 0%,
+    rgba(218, 240, 232, 0) 68%
+  );
+  --prc-shadow-vitrine:
+    0 22px 48px -20px rgba(4, 8, 7, 0.72), 0 6px 16px -8px rgba(4, 8, 7, 0.48),
+    inset 1px 1px 0 rgba(218, 240, 232, 0.2), inset -1px -1px 0 rgba(127, 216, 190, 0.06);
+  --prc-shadow-plinth:
+    0 24px 52px -18px rgba(4, 8, 7, 0.78), 0 0 24px -10px rgba(126, 192, 245, 0.28),
+    inset 1px 1px 0 rgba(218, 240, 232, 0.26);
+
+  /* Luminous Kiln Cobalt Glaze (All >= 5.42:1 AA even on soft wash over active) */
+  --prc-cobalt: #7ec0f5;
+  --prc-cobalt-text: #95ccf8;
+  --prc-cobalt-fill: #7ec0f5;
+  --prc-cobalt-hover: #9cd1fa;
+  --prc-on-cobalt: #0b1419;
+  --prc-cobalt-soft: rgba(126, 192, 245, 0.13);
+
+  /* Luminous Ru-Ware Celadon Jade (All >= 6.05:1 AA) */
+  --prc-celadon: #7fd8be;
+  --prc-celadon-text: #94e3cc;
+  --prc-celadon-fill: #7fd8be;
+  --prc-celadon-hover: #9ee4cf;
+  --prc-on-celadon: #0b1714;
+  --prc-celadon-soft: rgba(127, 216, 190, 0.13);
+
+  /* Golden-Thread Kiln Ochre (All >= 6.11:1 AA) */
+  --prc-ochre: #ebc071;
+  --prc-ochre-text: #f2cf8c;
+  --prc-ochre-fill: #ebc071;
+  --prc-ochre-hover: #f4d498;
+  --prc-on-ochre: #151109;
+  --prc-ochre-soft: rgba(235, 192, 113, 0.13);
+
+  /* Cinnabar Kiln Seal Rose (All >= 5.39:1 AA) */
+  --prc-cinnabar: #f49398;
+  --prc-cinnabar-text: #fbadb1;
+  --prc-cinnabar-fill: #f49398;
+  --prc-cinnabar-hover: #fcaeb2;
+  --prc-on-cinnabar: #180b0c;
+  --prc-cinnabar-soft: rgba(244, 147, 152, 0.13);
+
+  /* Canonical Primary Accent Bridge */
+  --prc-accent: var(--prc-cobalt-fill);
+  --prc-on-accent: var(--prc-on-cobalt);
+}
+
+/* ==========================================================================
+ * 5. Vitrine Gallery Root, Specular Porcelain Cards & Ceramic Plinths
+ * ========================================================================== */
+.prc-root {
+  background-color: var(--prc-bg);
+  background-image: var(--prc-vitrine-light);
+  color: var(--prc-ink);
+  font-family: var(--prc-font-ui);
+  transition:
+    background-color var(--prc-dur-base) var(--prc-ease-glaze),
+    color var(--prc-dur-base) var(--prc-ease-glaze);
+}
+
+.prc-display {
+  font-family: var(--prc-font-display);
+  letter-spacing: -0.01em;
+}
+
+.prc-mono {
+  font-family: var(--prc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.prc-vitrine-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--prc-bg-card);
+  border: 1px solid var(--prc-border);
+  border-top-color: var(--prc-rim-specular);
+  border-left-color: var(--prc-rim-specular);
+  border-radius: var(--prc-radius-card);
+  box-shadow: var(--prc-shadow-vitrine);
+}
+
+.prc-vitrine-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--prc-glaze-sheen);
+}
+
+.prc-vitrine-active {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--prc-bg-card);
+  border: 1px solid var(--prc-cobalt);
+  border-top-color: var(--prc-rim-specular);
+  border-radius: var(--prc-radius-card);
+  box-shadow: var(--prc-shadow-plinth);
+}
+
+.prc-vitrine-active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--prc-glaze-sheen);
+}
+
+.prc-plinth {
+  background-color: var(--prc-bg-surface);
+  border: 1px solid var(--prc-border);
+  border-radius: var(--prc-radius-ctrl);
+}
+
+.prc-tray {
+  background-color: var(--prc-bg-deep);
+  border: 1px solid var(--prc-border);
+  border-radius: var(--prc-radius-ctrl);
+}
+
+.prc-transition {
+  transition:
+    color var(--prc-dur-fast) var(--prc-ease-glaze),
+    background-color var(--prc-dur-fast) var(--prc-ease-glaze),
+    border-color var(--prc-dur-fast) var(--prc-ease-glaze),
+    box-shadow var(--prc-dur-base) var(--prc-ease-glaze),
+    transform var(--prc-dur-fast) var(--prc-ease-glaze),
+    opacity var(--prc-dur-fast) var(--prc-ease-glaze);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Ceramic Glaze & Museum Vitrine Keyframes
+ * ========================================================================== */
+@keyframes prc-vitrine-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prc-vitrine-settle {
+  animation: prc-vitrine-settle var(--prc-dur-glaze) var(--prc-ease-glaze) both;
+}
+
+@keyframes prc-glaze-breath {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.prc-glaze-breath {
+  animation: prc-glaze-breath var(--prc-dur-beam) ease-in-out infinite;
+}
+
+@keyframes prc-kiln-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.prc-kiln-spin {
+  animation: prc-kiln-spin 0.95s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prc-root,
+  .prc-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .prc-vitrine-settle,
+  .prc-glaze-breath,
+  .prc-kiln-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

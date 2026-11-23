@@ -1,0 +1,197 @@
+{
+  "id": "TN-BRAND-183",
+  "slug": "frosted-acrylic-fluent",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "微光亚克力流态磨砂",
+    "en": "Frosted Acrylic Fluent"
+  },
+  "shortTag": {
+    "zh": "亚克力磨砂",
+    "en": "Frosted Acrylic"
+  },
+  "tags": ["acrylic", "frosted", "fluent", "translucent", "micro-noise", "reveal-rim", "tactile"],
+  "tagline": {
+    "zh": "精雕半透明亚克力磨砂层、微米级 SVG 噪点颗粒质感、1px 漫反射揭示高光棱边与冷昼/暮岩双极景深的现代桌面光感体系。",
+    "en": "Sculpted translucent acrylic frost, subtle SVG micro-noise surface grain, crisp 1px reveal-highlight border rims, and cool daylight/twilight-slate layered depth."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "微米级 SVG 噪点亚克力磨砂（--acr-noise-texture + backdrop-filter: blur(22px) saturate(145%)），所有纹理与高光伪元素均严格包裹在 isolation: isolate 与 z-index: -1 底层，绝不削弱文字锐度",
+      "精准 1px 揭示高光棱边（Reveal Highlight）：以顶部与左侧 1px 镜面棱边（--acr-rim-top）配合悬停/聚焦时的定向柔光边界扫掠（--acr-reveal-sheen）清晰界定可交互面板",
+      "克制建筑化桌面比例（12px 主视窗 / 8px 控件 / 2px 底部状态指示条），以清冷白昼雾蓝（#EBF0F6）与深邃暮岩板岩（#10151C）构建清晰 Z0–Z3 层级，迥异于 28px 空间头显圆角与彩虹极光",
+      "通过净室虚构桌面与光学材质实验室「微光亚克力工坊（Vero Surface Lab / VRO）」交付材料台、多层面板检视器、光感调校工作台与光学凭证控制台，全双极对比度 >= 5.18:1 WCAG 2.1 AA"
+    ],
+    "en": [
+      "Tactile SVG micro-noise acrylic frost (--acr-noise-texture paired with backdrop-filter: blur(22px) saturate(145%)), with every noise grain and reveal pseudo-element strictly isolated at z-index: -1 inside isolation: isolate so typography stays razor-sharp",
+      "Crisp 1px Reveal-Highlight border rims combining directional top-left specular bevels (--acr-rim-top) with subtle hover/focus edge illumination (--acr-reveal-sheen) across interactive acrylic tiles",
+      "Disciplined architectural desktop proportions (12px primary panes, 8px nested controls, 2px active indicator bars) across Cool Daylight Mist (#EBF0F6) and Twilight Slate (#10151C), sharply distinct from 28px spatial headset bubbles or rainbow aurora blurs",
+      "Delivered through the clean-room Vero Surface Lab (微光亚克力工坊) environment spanning acrylic stage, surface layer inspector, optical noise & light workbench, and workspace key calibration with >= 5.18:1 WCAG 2.1 AA contrast across both polarities"
+    ]
+  },
+  "swatches": [
+    { "label": "Daylight Acrylic Mist", "hex": "#ebf0f6" },
+    { "label": "Frosted Acrylic Pane", "hex": "#f6f9fc" },
+    { "label": "Fluent Cobalt Azure", "hex": "#005a9e" },
+    { "label": "Twilight Slate Canvas", "hex": "#10151c" },
+    { "label": "Luminous Reveal Sky", "hex": "#62b8ff" },
+    { "label": "Optical Calibration Teal", "hex": "#0b6b63" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.65px architectural fluent stroke)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "clean rounded-cap geometric strokes harmonizing with 12px acrylic panes, 8px fluent controls, and 1px reveal borders",
+    "sizeScale": "14px (xs ribbon metadata & badge icons · 1.7px) / 16px (sm fluent buttons & tabs · 1.65px) / 18px (md acrylic header tiles · 1.6px) / 22px (lg surface layer emblems · 1.55px)",
+    "activeTreatment": "Active command icons lift into Fluent Cobalt (--acr-accent-text) paired with a crisp 2px bottom or left indicator bar (--acr-accent) and subtle translucent wash (--acr-accent-soft)",
+    "spotIllustration": "Clean-room layered translucent prism emblem (<AcrPrismMark>), interactive Z0-Z3 acrylic micro-noise pane stack (<AcrAcrylicPane>), and reveal-highlight interactive tiles (<AcrRevealTile>)",
+    "rationale": "A calibrated 1.65px stroke keeps small 14px–16px desktop icons crisp over subtle SVG micro-noise grain without overpowering calm frosted acrylic surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "揭示高光瞬时滑亮 · 亚克力面板轻盈落位 · 零过冲精密阻尼",
+      "en": "Crisp reveal-rim light sweep, poised acrylic pane settle, and zero-overshoot architectural damping"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 1, 0.3, 1) (--acr-ease-fluent)",
+    "springPhysics": "Decisive fast-out architectural deceleration — 130ms reveal-rim border highlight, 220ms pane elevation shift, and 320ms acrylic layer entrance with zero rubbery bounce",
+    "durationScale": "130ms reveal-rim highlight · 220ms acrylic state & tab shift · 320ms layer entrance · 4.2s subtle specular breath",
+    "restraintRule": "Keep data tables, surface-layer specifications, and credential inputs completely stationary during inspection; restrict reveal luminance strictly to hovered/focused acrylic controls and honor prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "Fluent Design System — Historical Archive",
+      "url": "https://en.wikipedia.org/wiki/Fluent_Design_System",
+      "kind": "historical-archive",
+      "note": "Historical design-system overview documenting Acrylic material, Reveal Highlight lighting, depth layering, and tactile surface scale."
+    },
+    {
+      "label": "Frosted Glass & Light Diffusion — Historical Archive",
+      "url": "https://en.wikipedia.org/wiki/Frosted_glass",
+      "kind": "historical-archive",
+      "note": "Optical reference on acid-etched and sandblasted frosted glass micro-scattering that inspired digital micro-noise acrylic translucency."
+    },
+    {
+      "label": "MDN Web Docs — CSS backdrop-filter",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+      "kind": "official-docs",
+      "note": "Standard web platform specification for real-time Gaussian backdrop blur and color saturation compositing."
+    },
+    {
+      "label": "MDN Web Docs — SVG feTurbulence Filter",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feTurbulence",
+      "kind": "official-docs",
+      "note": "Procedural fractal micro-noise primitive used to emulate fine-grain architectural acrylic surface tactility without raster bitmaps."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Translucent acrylic desktop materials, acid-etched architectural frosted glass, procedural micro-noise grain textures, and directional 1px reveal-highlight border illumination",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Fluent_Design_System",
+      "https://en.wikipedia.org/wiki/Frosted_glass",
+      "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+      "https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feTurbulence"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring translucent frosted acrylic surfaces, subtle procedural SVG micro-noise textures, 1px reveal-highlight border rims, and cool daylight/twilight-slate depth. Presented through the fictional Vero Surface Lab (微光亚克力工坊) with original WCAG 2.1 AA tokens and zero proprietary operating-system trademarks, icons, or font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Architectural Geometric Display Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Clean geometric terminals and balanced aperture geometry pair crisply with 12px frosted acrylic pane corners and 1px specular bevels across English and Simplified Chinese."
+      },
+      {
+        "reference": "Precision Fluent Interface Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Slightly engineered stroke clarity and wide counters preserve effortless reading over micro-noise frosted acrylic surfaces in both Cool Daylight Light and Twilight Slate Dark."
+      },
+      {
+        "reference": "Optical Material & Layer Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns blur radii (22 px), noise grain density (3.5%), luminance ratios (15.58:1), and layer Z-indices cleanly in tabular monospace columns."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "acrylic-fluent-studio-stage",
+      "title": {
+        "zh": "微光亚克力材质主场",
+        "en": "Vero Acrylic Studio Stage"
+      },
+      "summary": {
+        "zh": "冷昼雾蓝与暮岩深灰双极亚克力主面板、实时可切换磨砂噪点与 1px 揭示棱边演示、Z0–Z3 景深阶梯卡片与命令条交互。",
+        "en": "Dual-polarity frosted acrylic showcase with live noise-grain and 1px reveal-rim toggles, Z0–Z3 depth tier cards, and fluent command strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "acrylic-surface-layer-inspector",
+      "title": {
+        "zh": "亚克力材质与层级检视台",
+        "en": "Acrylic Surface Layer Inspector"
+      },
+      "summary": {
+        "zh": "按景深层级（Z0–Z3）与光学属性检索的半透明面板配方台账，含可横滑折射率/模糊度数据表、空态复位与实时层叠预览。",
+        "en": "Searchable acrylic material & Z0–Z3 layer registry featuring overflow-x-auto blur/opacity specifications, empty-state reset, and live layer inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "optical-frost-and-reveal-workbench",
+      "title": {
+        "zh": "微噪点与揭示高光光学工坊",
+        "en": "Micro-Noise & Reveal Light Workbench"
+      },
+      "summary": {
+        "zh": "实时调节亚克力模糊半径、SVG 微噪点颗粒度与顶部揭示光带角度，切换三组建筑采光场景并记录光学评审批注流。",
+        "en": "Interactive optical workbench tuning acrylic blur radius, SVG micro-noise density, reveal-rim illumination, architectural daylight presets, and studio review notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "fluent-workspace-key-and-optics",
+      "title": {
+        "zh": "工坊密匙校验与光感参数配置",
+        "en": "Lab Key Access & Acrylic Calibration"
+      },
+      "summary": {
+        "zh": "VRO-* 工坊光学凭证校验台（含示范一键填入与无障碍行内报错），搭配亚克力透光度、揭示棱边、噪点开关与 JSON 配置预览。",
+        "en": "Validated VRO-* lab credential unlock panel with demo autofill and accessible alert feedback, paired with acrylic frost, reveal-rim, noise switches, and live JSON preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "frosted-acrylic-primitives-lab",
+      "title": {
+        "zh": "亚克力流态原语实验室",
+        "en": "Frosted Acrylic Primitives Lab"
+      },
+      "summary": {
+        "zh": "冷昼浅色与暮岩暗色双极色阶、隔离底层 SVG 微噪点亚克力窗、1px 揭示高光交互磁贴、七态控件矩阵与 1.65px 架构图标体系。",
+        "en": "Cool-daylight & twilight-slate token ledger, isolated SVG micro-noise acrylic panes, 1px reveal-highlight tiles, 7-state accessible controls, and 1.65px architectural icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

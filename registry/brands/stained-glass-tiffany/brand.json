@@ -1,0 +1,205 @@
+{
+  "id": "TN-BRAND-186",
+  "slug": "stained-glass-tiffany",
+  "kind": "movement",
+  "sourceSurface": "movement",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "蒂芙尼彩绘铅窗",
+    "en": "Stained Glass Tiffany"
+  },
+  "shortTag": {
+    "zh": "彩绘铅窗",
+    "en": "Stained Glass"
+  },
+  "tags": [
+    "stained-glass",
+    "tiffany",
+    "jewel-tone",
+    "lead-came",
+    "rosette",
+    "cathedral",
+    "optical"
+  ],
+  "tagline": {
+    "zh": "以 #16161A 铅条嵌骨框定宝石蓝、祖母绿、琥珀金与红宝石彩光玻璃格，搭配教堂画廊背光漫反射、纯 SVG 玫瑰花窗分隔符与日光高窗石灰岩浅色双极体系。",
+    "en": "Architectural leaded stained glass framing sapphire, emerald, honey-amber, and ruby light panes in crisp #16161A lead came mullions, backlit gallery glows, pure-SVG geometric rosette dividers, and sunlit clerestory limestone polarity."
+  },
+  "category": "aesthetic-movement",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "建筑级暗铅条嵌骨框架（--stg-came: #16161a，2px 实线嵌骨配内部玻璃折射倒角），将蓝宝石、祖母绿、蒂芙尼琥珀金与教堂红宝石四大宝石光格严格分舱，杜绝浑浊彩虹渐变糊成一团",
+      "隔离层级画廊背光辉光（.stg-pane::before 采用 isolation: isolate + z-index: -1 + pointer-events: none），让柔和背光严格留在文本下方，所有实心与柔光宝石格在暗/浅双极均达 WCAG 2.1 AA >= 5.11:1",
+      "纯 SVG 几何玫瑰花窗纹饰（<StgRosetteMark> 与 <StgRosetteDivider>）结合 Cinzel / Noto Serif SC 铭刻衬线标题、Plus Jakarta Sans 正文与 IBM Plex Mono 铅工等宽编号",
+      "双极建筑光场无缝切换：默认教堂画廊背光暗室（#111116 画布 / #1C1D26 铅框内格）与日光高窗石灰岩浅室（#F4F1EA 墙面 / #FCFBF8 透光玻璃格 / #16161A 铅条嵌骨），以净室虚构「琉璃彩窗工坊（Atelier Verrière Lumière）」全景交付"
+    ],
+    "en": [
+      "Architectural dark lead came mullions (--stg-came: #16161a, crisp 2px structural borders with subtle beveled glass specular edges) partitioning sapphire, emerald, Tiffany honey-amber, and cathedral ruby light panes with zero muddy rainbow bleed",
+      "Stacking-isolated gallery backlight glow (.stg-pane::before with isolation: isolate, z-index: -1, and pointer-events: none) illuminating behind pane interiors while guaranteeing >= 5.11:1 WCAG 2.1 AA across every filled, soft-tinted, and active jewel surface in both modes",
+      "Pure-SVG geometric rose-window tracery (<StgRosetteMark> and <StgRosetteDivider>) paired with inscribed Cinzel & Noto Serif SC display headings, Plus Jakarta Sans editorial UI prose, and IBM Plex Mono restoration serials",
+      "Dual-polarity architectural lighting spanning Cathedral Gallery Backlit Dark (#111116 canvas / #1C1D26 leaded interior) and Sunlit Clerestory Limestone Light (#F4F1EA limestone / #FCFBF8 glass pane / #16161A lead came), realized through the fictional Atelier Verrière Lumière restoration studio"
+    ]
+  },
+  "swatches": [
+    { "label": "Cathedral Gallery Dark", "hex": "#111116" },
+    { "label": "Lead Came Mullion", "hex": "#16161a" },
+    { "label": "Chartres Sapphire Glass", "hex": "#1d4ea8" },
+    { "label": "Favrile Emerald Glass", "hex": "#0c694b" },
+    { "label": "Tiffany Honey Amber", "hex": "#eab042" },
+    { "label": "Clerestory Ruby Glass", "hex": "#a31b37" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (architectural 1.65px leaded tracery stroke)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "crisp geometric joins echoing lead H-came mullions, gothic rosette spokes, and hand-cut glass scoring lines",
+    "sizeScale": "14px (xs pigment badges & lead seam metadata · 1.7px) / 16px (sm jewel filter pills & buttons · 1.65px) / 18px (md leaded panel headers · 1.6px) / 22px (lg clerestory medallions · 1.55px)",
+    "activeTreatment": "Active restoration icons illuminate in the active jewel spotlight ink (--stg-jewel-text) seated inside a lead-framed translucent jewel wash (--stg-jewel-soft) or invert to --stg-on-jewel on filled jewel panes",
+    "spotIllustration": "Clean-room pure-SVG architectural rose window emblem (<StgRosetteMark>), geometric lead-tracery rosette divider (<StgRosetteDivider>), and backlit leaded glass panel containers (<StgLeadedPane>)",
+    "rationale": "A deliberate 1.65px line weight echoes the structural poise of soldered tin-lead cames without turning heavy at 14px across Cathedral Gallery Dark and Sunlit Clerestory Limestone Light."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "教堂彩光缓息流转 · 铅框光格沉稳落位 · 玫瑰花窗匀静旋转",
+      "en": "Reverent clerestory backlight breath, architectural pane settle, and measured geometric rosette cadence"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--stg-ease-cathedral)",
+    "springPhysics": "Weighted architectural glass and lead poise — zero elastic bounce; 150ms jewel pane selection, 260ms clerestory backlight shift, and a calm 4.6s ambient gallery glow breath",
+    "durationScale": "150ms jewel pane interaction · 260ms spotlight & panel settle · 1.05s rosette loader orbit · 4.6s clerestory ambient breath",
+    "restraintRule": "Keep restoration ledgers, glass pigment specifications, and workshop passkey forms completely still during inspection; confine subtle luminance breathing solely to decorative gallery backlight halos while honoring prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "Wikipedia — Stained glass",
+      "url": "https://en.wikipedia.org/wiki/Stained_glass",
+      "kind": "historical-archive",
+      "note": "Architectural history of stained glass windows, metallic oxide glass colorants (cobalt sapphire, copper ruby, iron emerald, silver stain amber), and cathedral backlighting."
+    },
+    {
+      "label": "Wikipedia — Tiffany glass",
+      "url": "https://en.wikipedia.org/wiki/Tiffany_glass",
+      "kind": "historical-archive",
+      "note": "Historical archive documenting Favrile glass, copper-foil assembly, opalescent amber luminescence, and Art Nouveau leaded glass craftsmanship."
+    },
+    {
+      "label": "Wikipedia — Came glasswork",
+      "url": "https://en.wikipedia.org/wiki/Came_glasswork",
+      "kind": "historical-archive",
+      "note": "Reference on H-profile lead came mullions, tin-lead solder joints, putty glazing, and architectural load-bearing window armatures."
+    },
+    {
+      "label": "Wikipedia — Rose window",
+      "url": "https://en.wikipedia.org/wiki/Rose_window",
+      "kind": "historical-archive",
+      "note": "Geometric radial symmetry, Gothic stone tracery, and twelve-petal wheel proportion studies informing the pure-SVG rosette dividers."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Gothic cathedral rose windows, Chartres cobalt and copper-ruby glassmaking, Art Nouveau Tiffany opalescent favrile glazing, and architectural lead came joinery",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Stained_glass",
+      "https://en.wikipedia.org/wiki/Tiffany_glass",
+      "https://en.wikipedia.org/wiki/Came_glasswork",
+      "https://en.wikipedia.org/wiki/Rose_window"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring architectural leaded stained glass, jewel-tone optical panes framed in crisp dark lead came mullions, and backlit clerestory illumination. Presented through the fictional architectural glass restoration studio Atelier Verrière Lumière (琉璃彩窗工坊) with zero trademarked institutional marks, historical photography, or proprietary font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Architectural Cathedral Display Serif",
+        "implementation": "\"Cinzel\", \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif",
+        "rationale": "Inscribed Roman monumental proportions in Cinzel paired with Song-style Noto Serif SC honor cathedral stonework inscriptions and stained-glass cartouche banners."
+      },
+      {
+        "reference": "Editorial Restoration Studio UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Warm geometric clarity keeps bilingual restoration reports, conservation logs, and gallery controls effortlessly legible inside both dark backlit bays and sunlit limestone galleries."
+      },
+      {
+        "reference": "Glazier Archive & Pigment Formula Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Preserves strict tabular alignment for restoration serials (VRR-1895-CAME), lead came profiles (6.0 mm H-came), glass thicknesses, and daylight transmittance readings."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "stained-glass-gallery-pavilion",
+      "title": {
+        "zh": "琉璃彩窗工坊主展厅",
+        "en": "Atelier Verrière Gallery Pavilion"
+      },
+      "summary": {
+        "zh": "教堂画廊背光暗室与高窗日光双极主展厅，含蓝/绿/琥珀/红四色宝石聚光切换、铅条嵌骨彩窗四联画、纯 SVG 玫瑰花窗分隔符与工坊复原指令栏。",
+        "en": "Backlit gallery landing pavilion featuring live sapphire/emerald/amber/ruby spotlight switching, a lead-came jewel mosaic showcase, pure-SVG rosette dividers, and studio restoration brief."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "leaded-pane-restoration-ledger",
+      "title": {
+        "zh": "彩绘玻璃光格修复台账",
+        "en": "Leaded Pane Restoration Ledger"
+      },
+      "summary": {
+        "zh": "按宝石色系（蓝宝石/祖母绿/琥珀金/红宝石）与关键词检索的彩窗修复台账，含可横滑铅条与透光率数据表、空态复位与右侧彩光切面检视器。",
+        "en": "Searchable stained-glass conservation ledger filtered by jewel pigment with an overflow-x-auto lead-came & transmittance table, empty-state reset, and live optical pane inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "rose-window-light-study-atelier",
+      "title": {
+        "zh": "玫瑰花窗采光与金属氧化物工坊",
+        "en": "Rose Window Light & Oxide Atelier"
+      },
+      "summary": {
+        "zh": "交互式调节高窗太阳仰角（15°–75°）、切换四组传统彩窗玻璃配方（沙特尔钴蓝/蒂芙尼琥珀/铜红/铁绿）、实时观赏纯 SVG 玫瑰花窗背光变化与工匠手记。",
+        "en": "Interactive clerestory light workbench: scrub solar elevation (15°–75°), inspect four historic metallic-oxide glass formulas, preview a live pure-SVG rose window, and read master glazier notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "glazier-vault-auth-and-calibration",
+      "title": {
+        "zh": "工坊档案密匙与背光校准台",
+        "en": "Glazier Vault Auth & Light Calibration"
+      },
+      "summary": {
+        "zh": "VRR-* 工坊修复密匙实时校验（支持 VRR-1895-CAME 一键示范与无障碍告警），联动画廊背光漫反射、铅框高光、花窗动效开关与实时 JSON 配置文件预览。",
+        "en": "Validated VRR-* restoration key access with VRR-1895-CAME demo autofill and accessible alert feedback, paired with gallery backlight, lead-came specular, rosette motion, and live JSON config."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "stained-glass-tiffany-primitives-lab",
+      "title": {
+        "zh": "蒂芙尼彩绘铅窗原语工坊",
+        "en": "Stained Glass Primitives Lab"
+      },
+      "summary": {
+        "zh": "暗室背光与高窗石灰岩双极色阶、四色宝石实心与柔光 AA 验证格、铅框容器、纯 SVG 玫瑰花窗分隔符、七态无障碍控件与 1.65px 铅工图标族。",
+        "en": "Dual-polarity dark gallery & sunlit limestone palette ledger, four AA-verified jewel pane swatches, leaded panel frames, pure-SVG rosette dividers, 7-state controls, and 1.65px glazier icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
