@@ -1,0 +1,329 @@
+/* ==========================================================================
+ * NYT Editorial & Data Desk (TN-BRAND-164) — The Metropolitan Chronicle Tokens
+ * Clean-room study of iconic American broadsheet journalism & data-desk grammar:
+ * - Light (Default): #ffffff crisp newsprint + #f7f7f5 broadsheet feature tint
+ * - Dark (Nocturnal Reading): #121212 obsidian paper + #1c1c1c / #262626 plates
+ * - Subscriber Slate Blue: #326891 (5.96:1 w/ #ffffff) | Dark: #7ab3e0 (8.13:1 w/ #0c161f)
+ * - Double-Rule Broadsheet Masthead Lines + Vertical 1px Hairline Column Grids
+ * - Live Elections & Data-Desk Semantics (Party Blue / Crimson / Toss-Up / Verified)
+ * - Verified WCAG 2.1 AA (>= 4.5:1) across all text, hover, button & soft-badge pairs
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Broadsheet Newsprint Surface Ladder */
+  --nyt-bg: #ffffff;
+  --nyt-surface: #f7f7f5;
+  --nyt-surface-elevated: #efefe9;
+  --nyt-surface-hover: #e6e6de;
+  --nyt-surface-inset: #fafaf8;
+  --nyt-surface-card: #ffffff;
+
+  /* 2. Subscriber Slate-Blue Accent System */
+  --nyt-primary: #326891;
+  --nyt-primary-hover: #265273;
+  --nyt-primary-soft: rgba(50, 104, 145, 0.11);
+  --nyt-primary-ink: #1f4b6e;
+  --nyt-ink-on-primary: #ffffff;
+
+  /* 3. Pure Ink Black Broadsheet Action Button */
+  --nyt-ink-btn-bg: #121212;
+  --nyt-ink-btn-hover: #2e2e2e;
+  --nyt-ink-btn-fg: #ffffff;
+
+  /* 4. Live Breaking & Election Data-Desk Semantics */
+  --nyt-live: #b91c1c;
+  --nyt-live-hover: #991b1b;
+  --nyt-live-soft: rgba(185, 28, 28, 0.1);
+  --nyt-live-ink: #991b1b;
+  --nyt-ink-on-live: #ffffff;
+
+  --nyt-party-blue: #1d5b8c;
+  --nyt-party-blue-soft: rgba(29, 91, 140, 0.11);
+  --nyt-party-blue-ink: #17486e;
+  --nyt-ink-on-party-blue: #ffffff;
+
+  --nyt-party-red: #b42318;
+  --nyt-party-red-soft: rgba(180, 35, 24, 0.1);
+  --nyt-party-red-ink: #961d14;
+  --nyt-ink-on-party-red: #ffffff;
+
+  --nyt-tossup: #7c5200;
+  --nyt-tossup-soft: rgba(124, 82, 0, 0.11);
+  --nyt-tossup-ink: #694400;
+  --nyt-ink-on-tossup: #ffffff;
+
+  --nyt-verified: #146c43;
+  --nyt-verified-soft: rgba(20, 108, 67, 0.11);
+  --nyt-verified-ink: #105736;
+  --nyt-ink-on-verified: #ffffff;
+
+  /* 5. Destructive / Validation Semantics */
+  --nyt-danger: #b91c1c;
+  --nyt-danger-hover: #991b1b;
+  --nyt-danger-soft: rgba(185, 28, 28, 0.1);
+  --nyt-danger-ink: #991b1b;
+  --nyt-ink-on-danger: #ffffff;
+
+  /* 6. Pure Ink Broadsheet Typography Hierarchy (All Verified >= 4.5:1 AA) */
+  --nyt-ink: #121212;
+  --nyt-ink-secondary: #363636;
+  --nyt-ink-muted: #555555;
+
+  /* 7. Double-Rule Masthead Lines, Vertical Column Hairlines & Data Grids */
+  --nyt-border: #dfdfda;
+  --nyt-border-strong: #999993;
+  --nyt-border-focus: #326891;
+  --nyt-rule-double: #121212;
+  --nyt-rule-column: #d6d6d0;
+  --nyt-chart-grid: rgba(18, 18, 18, 0.14);
+  --nyt-chart-axis: #555555;
+
+  /* 8. Open-Source Broadsheet Editorial Typography Stacks (with CJK Fallbacks) */
+  --nyt-font-serif: "Newsreader", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", Georgia, serif;
+  --nyt-font-sans:
+    "Libre Franklin", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --nyt-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 9. Sharp Broadsheet Geometry & Control Scale */
+  --nyt-control-h-sm: 28px;
+  --nyt-control-h: 36px;
+  --nyt-control-h-lg: 42px;
+  --nyt-radius-none: 0px;
+  --nyt-radius-xs: 3px;
+  --nyt-radius-pill: 9999px;
+  --nyt-masthead-rule-top: 2px;
+  --nyt-masthead-rule-gap: 3px;
+
+  /* 10. Restrained Editorial Elevation & Accessible Focus Rings */
+  --nyt-shadow-card: 0 1px 0 rgba(18, 18, 18, 0.08);
+  --nyt-shadow-elevated: 0 12px 26px -12px rgba(18, 18, 18, 0.16);
+  --nyt-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #326891;
+  --nyt-shadow-danger: 0 0 0 2px rgba(185, 28, 28, 0.34);
+
+  /* 11. Measured Newsroom Motion Scale */
+  --nyt-dur-fast: 120ms;
+  --nyt-dur-data: 200ms;
+  --nyt-dur-reveal: 240ms;
+  --nyt-ease-editorial: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Nocturnal Reading Dark Mode Surfaces */
+  --nyt-bg: #121212;
+  --nyt-surface: #1c1c1c;
+  --nyt-surface-elevated: #262626;
+  --nyt-surface-hover: #303030;
+  --nyt-surface-inset: #0d0d0d;
+  --nyt-surface-card: #1c1c1c;
+
+  /* Calibrated Nocturnal Subscriber Slate-Blue Accent */
+  --nyt-primary: #7ab3e0;
+  --nyt-primary-hover: #96c5ea;
+  --nyt-primary-soft: rgba(122, 179, 224, 0.16);
+  --nyt-primary-ink: #9bcaf0;
+  --nyt-ink-on-primary: #0c161f;
+
+  /* Inverted Archival Ink Action Button */
+  --nyt-ink-btn-bg: #f5f5f3;
+  --nyt-ink-btn-hover: #dcdcd8;
+  --nyt-ink-btn-fg: #121212;
+
+  /* Nocturnal Live Breaking & Election Data-Desk Semantics */
+  --nyt-live: #ff7a7a;
+  --nyt-live-hover: #ff9696;
+  --nyt-live-soft: rgba(255, 122, 122, 0.16);
+  --nyt-live-ink: #ff9c9c;
+  --nyt-ink-on-live: #140808;
+
+  --nyt-party-blue: #7ab3e0;
+  --nyt-party-blue-soft: rgba(122, 179, 224, 0.16);
+  --nyt-party-blue-ink: #9bcaf0;
+  --nyt-ink-on-party-blue: #0b1620;
+
+  --nyt-party-red: #f4857e;
+  --nyt-party-red-soft: rgba(244, 133, 126, 0.16);
+  --nyt-party-red-ink: #ffa39e;
+  --nyt-ink-on-party-red: #1a0909;
+
+  --nyt-tossup: #ebb959;
+  --nyt-tossup-soft: rgba(235, 185, 89, 0.16);
+  --nyt-tossup-ink: #f4cb78;
+  --nyt-ink-on-tossup: #1a1204;
+
+  --nyt-verified: #5fd19a;
+  --nyt-verified-soft: rgba(95, 209, 154, 0.16);
+  --nyt-verified-ink: #87e4b6;
+  --nyt-ink-on-verified: #071810;
+
+  /* Nocturnal Destructive / Validation Semantics */
+  --nyt-danger: #c92a2a;
+  --nyt-danger-hover: #a82020;
+  --nyt-danger-soft: rgba(255, 122, 122, 0.16);
+  --nyt-danger-ink: #ff9c9c;
+  --nyt-ink-on-danger: #ffffff;
+
+  /* Nocturnal Newsprint Ink Hierarchy */
+  --nyt-ink: #f5f5f3;
+  --nyt-ink-secondary: #d4d4d0;
+  --nyt-ink-muted: #a8a8a3;
+
+  /* Nocturnal Broadsheet Double-Rules & Hairlines */
+  --nyt-border: #2e2e2e;
+  --nyt-border-strong: #595954;
+  --nyt-border-focus: #96c5ea;
+  --nyt-rule-double: #e8e8e4;
+  --nyt-rule-column: #333330;
+  --nyt-chart-grid: rgba(245, 245, 243, 0.16);
+  --nyt-chart-axis: #a8a8a3;
+
+  --nyt-shadow-card: 0 1px 0 rgba(0, 0, 0, 0.55);
+  --nyt-shadow-elevated: 0 16px 32px -12px rgba(0, 0, 0, 0.72);
+  --nyt-shadow-focus: 0 0 0 2px #121212, 0 0 0 4px #96c5ea;
+  --nyt-shadow-danger: 0 0 0 2px rgba(255, 156, 156, 0.42);
+}
+
+/* ==========================================================================
+ * 12. Broadsheet Rules, Tabular Utilities & Prefixed Keyframes
+ * ========================================================================== */
+.nyt-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.nyt-headline {
+  font-family: var(--nyt-font-serif);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  font-variation-settings: "opsz" 48;
+}
+
+.nyt-double-rule-top {
+  border-top: var(--nyt-masthead-rule-top) solid var(--nyt-rule-double);
+  padding-top: var(--nyt-masthead-rule-gap);
+  position: relative;
+}
+
+.nyt-double-rule-top::before {
+  content: "";
+  display: block;
+  width: 100%;
+  border-top: 1px solid var(--nyt-rule-double);
+}
+
+.nyt-double-rule-bottom {
+  border-bottom: var(--nyt-masthead-rule-top) solid var(--nyt-rule-double);
+  padding-bottom: var(--nyt-masthead-rule-gap);
+  position: relative;
+}
+
+.nyt-double-rule-bottom::after {
+  content: "";
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid var(--nyt-rule-double);
+}
+
+.nyt-ctrl {
+  transition:
+    background-color var(--nyt-dur-fast) var(--nyt-ease-editorial),
+    border-color var(--nyt-dur-fast) var(--nyt-ease-editorial),
+    color var(--nyt-dur-fast) var(--nyt-ease-editorial),
+    box-shadow var(--nyt-dur-fast) var(--nyt-ease-editorial);
+}
+
+.nyt-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--nyt-shadow-focus);
+}
+
+.nyt-input-shell {
+  transition:
+    border-color var(--nyt-dur-fast) var(--nyt-ease-editorial),
+    box-shadow var(--nyt-dur-fast) var(--nyt-ease-editorial),
+    background-color var(--nyt-dur-fast) var(--nyt-ease-editorial);
+}
+
+.nyt-input-shell:focus-within,
+.nyt-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--nyt-border-focus);
+  box-shadow: var(--nyt-shadow-focus);
+}
+
+.nyt-input-error {
+  border-color: var(--nyt-danger) !important;
+  box-shadow: var(--nyt-shadow-danger);
+}
+
+@keyframes nyt-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nyt-panel-in {
+  animation: nyt-panel-in var(--nyt-dur-reveal) var(--nyt-ease-editorial) both;
+}
+
+@keyframes nyt-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.nyt-live-dot {
+  animation: nyt-live-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes nyt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nyt-spinner {
+  animation: nyt-spin 0.72s linear infinite;
+}
+
+@keyframes nyt-shimmer {
+  0%,
+  100% {
+    opacity: 0.44;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.nyt-skeleton {
+  background-color: var(--nyt-surface-elevated);
+  animation: nyt-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nyt-ctrl,
+  .nyt-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .nyt-panel-in,
+  .nyt-live-dot,
+  .nyt-spinner,
+  .nyt-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
