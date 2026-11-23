@@ -1,0 +1,303 @@
+/* ==========================================================================
+ * Monocle Print & Radio Dispatch (TN-BRAND-173) — Meridian Dispatch Tokens
+ * Clean-room study of international print-magazine & 24/7 radio editorial craft:
+ * - Light (Default): #f8f4eb archival cream paper + #efe9dc surface + #ffffff crisp print plate
+ * - Dark (Midnight Charcoal): #141311 charcoal + #1e1c19 surface + #282520 elevated
+ * - Signature Mustard Ochre: #966600 (5.00:1 w/ #ffffff) | Dark: #ebb842 (10.08:1 w/ #1a1302)
+ * - Dispatch Crimson On-Air Flags: #b5261e (6.44:1 w/ #ffffff) | Dark: #ff7e75 (7.75:1 w/ #1f0807)
+ * - Bureau Forest & Bureau Navy accents for global affairs, culture & urbanism
+ * - Verified WCAG 2.1 AA (>= 4.5:1) across all light/dark text, hover, button & soft-badge pairs
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Warm Archival Cream Paper & Crisp Print Plate Surface Ladder */
+  --mnc-bg: #f8f4eb;
+  --mnc-surface: #efe9dc;
+  --mnc-surface-card: #ffffff;
+  --mnc-surface-elevated: #e8e1d2;
+  --mnc-surface-hover: #e5ded0;
+  --mnc-surface-inset: #faf7f0;
+
+  /* 2. Signature Mustard Ochre Editorial Accent System */
+  --mnc-primary: #966600;
+  --mnc-primary-hover: #7a5200;
+  --mnc-primary-soft: rgba(150, 102, 0, 0.11);
+  --mnc-primary-ink: #6b4700;
+  --mnc-ink-on-primary: #ffffff;
+
+  /* 3. High-Authority Archival Ink Button */
+  --mnc-ink-btn-bg: #141311;
+  --mnc-ink-btn-hover: #2b2824;
+  --mnc-ink-btn-fg: #ffffff;
+
+  /* 4. Dispatch Crimson (24/7 On-Air Radio & Urgent Bureau Flags) */
+  --mnc-crimson: #b5261e;
+  --mnc-crimson-hover: #941e17;
+  --mnc-crimson-soft: rgba(181, 38, 30, 0.1);
+  --mnc-crimson-ink: #8f1c16;
+  --mnc-ink-on-crimson: #ffffff;
+
+  /* 5. Bureau Semantic Accents (Forest Culture/Urbanism & Navy Global Affairs) */
+  --mnc-forest: #1d5c45;
+  --mnc-forest-soft: rgba(29, 92, 69, 0.11);
+  --mnc-forest-ink: #154735;
+  --mnc-ink-on-forest: #ffffff;
+
+  --mnc-navy: #1d4269;
+  --mnc-navy-soft: rgba(29, 66, 105, 0.11);
+  --mnc-navy-ink: #163454;
+  --mnc-ink-on-navy: #ffffff;
+
+  /* 6. Destructive & Validation Semantics */
+  --mnc-danger: #b5261e;
+  --mnc-danger-hover: #941e17;
+  --mnc-danger-soft: rgba(181, 38, 30, 0.1);
+  --mnc-danger-ink: #8f1c16;
+  --mnc-ink-on-danger: #ffffff;
+
+  /* 7. Monocle Archival Ink Hierarchy (All Verified >= 4.5:1 AA) */
+  --mnc-ink: #141311;
+  --mnc-ink-secondary: #33302a;
+  --mnc-ink-muted: #524d44;
+
+  /* 8. Print-Plate Hairlines, Heavy Folio Rules & Studio Waveform */
+  --mnc-border: #d8d0c0;
+  --mnc-border-strong: #9e9584;
+  --mnc-border-focus: #966600;
+  --mnc-rule-heavy: #141311;
+  --mnc-rule-column: #d1c8b6;
+  --mnc-wave-track: rgba(20, 19, 17, 0.16);
+  --mnc-wave-bar: #966600;
+
+  /* 9. Open-Source Print Magazine & Broadcast Typography Stacks (with CJK Fallbacks) */
+  --mnc-font-serif:
+    "Playfair Display", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", Georgia, serif;
+  --mnc-font-sans:
+    "DM Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --mnc-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 10. Sharp Print-Plate Geometry & Control Scale */
+  --mnc-control-h-sm: 28px;
+  --mnc-control-h: 36px;
+  --mnc-control-h-lg: 42px;
+  --mnc-radius-plate: 0px;
+  --mnc-radius-xs: 2px;
+  --mnc-radius-pill: 9999px;
+
+  /* 11. Restrained Print-Plate Elevation & Accessible Focus Rings */
+  --mnc-shadow-plate: 0 1px 0 rgba(20, 19, 17, 0.08);
+  --mnc-shadow-elevated: 0 12px 26px -12px rgba(20, 19, 17, 0.16);
+  --mnc-shadow-focus: 0 0 0 2px #f8f4eb, 0 0 0 4px #966600;
+  --mnc-shadow-danger: 0 0 0 2px rgba(181, 38, 30, 0.34);
+
+  /* 12. Measured Print & Broadcast Studio Motion Scale */
+  --mnc-dur-fast: 120ms;
+  --mnc-dur-studio: 180ms;
+  --mnc-dur-reveal: 240ms;
+  --mnc-ease-editorial: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Midnight Editorial Charcoal Surface Ladder (Extrapolated Dark Mode) */
+  --mnc-bg: #141311;
+  --mnc-surface: #1e1c19;
+  --mnc-surface-card: #1e1c19;
+  --mnc-surface-elevated: #282520;
+  --mnc-surface-hover: #2e2a24;
+  --mnc-surface-inset: #0f0e0c;
+
+  /* Calibrated Nocturnal Mustard Ochre Accent */
+  --mnc-primary: #ebb842;
+  --mnc-primary-hover: #f4c860;
+  --mnc-primary-soft: rgba(235, 184, 66, 0.15);
+  --mnc-primary-ink: #f4ca64;
+  --mnc-ink-on-primary: #1a1302;
+
+  /* Inverted Warm Parchment Action Button */
+  --mnc-ink-btn-bg: #f5f1e8;
+  --mnc-ink-btn-hover: #e0d9cb;
+  --mnc-ink-btn-fg: #141311;
+
+  /* Nocturnal Dispatch Crimson On-Air Flags */
+  --mnc-crimson: #ff7e75;
+  --mnc-crimson-hover: #ff9a93;
+  --mnc-crimson-soft: rgba(255, 126, 117, 0.15);
+  --mnc-crimson-ink: #ffa6a0;
+  --mnc-ink-on-crimson: #1f0807;
+
+  /* Nocturnal Bureau Forest & Navy Accents */
+  --mnc-forest: #5dd4a4;
+  --mnc-forest-soft: rgba(93, 212, 164, 0.15);
+  --mnc-forest-ink: #86e4bd;
+  --mnc-ink-on-forest: #081b13;
+
+  --mnc-navy: #8ab7e8;
+  --mnc-navy-soft: rgba(138, 183, 232, 0.15);
+  --mnc-navy-ink: #aed0f5;
+  --mnc-ink-on-navy: #0a1624;
+
+  /* Nocturnal Destructive / Validation Semantics */
+  --mnc-danger: #c7322a;
+  --mnc-danger-hover: #a6261f;
+  --mnc-danger-soft: rgba(255, 126, 117, 0.15);
+  --mnc-danger-ink: #ffa6a0;
+  --mnc-ink-on-danger: #ffffff;
+
+  /* Warm Archival Parchment Ink Hierarchy */
+  --mnc-ink: #f5f1e8;
+  --mnc-ink-secondary: #d6cfc1;
+  --mnc-ink-muted: #b0a797;
+
+  /* Nocturnal Print-Plate Hairlines & Studio Waveform */
+  --mnc-border: #322e28;
+  --mnc-border-strong: #5e574c;
+  --mnc-border-focus: #f4c860;
+  --mnc-rule-heavy: #ebe5d8;
+  --mnc-rule-column: #38332c;
+  --mnc-wave-track: rgba(245, 241, 232, 0.18);
+  --mnc-wave-bar: #ebb842;
+
+  --mnc-shadow-plate: 0 1px 0 rgba(0, 0, 0, 0.55);
+  --mnc-shadow-elevated: 0 16px 32px -12px rgba(0, 0, 0, 0.72);
+  --mnc-shadow-focus: 0 0 0 2px #141311, 0 0 0 4px #f4c860;
+  --mnc-shadow-danger: 0 0 0 2px rgba(255, 166, 160, 0.42);
+}
+
+/* ==========================================================================
+ * 13. Print-Folio Utilities, Broadcast Equalizer & Prefixed Keyframes
+ * ========================================================================== */
+.mnc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mnc-headline {
+  font-family: var(--mnc-font-serif);
+  letter-spacing: -0.015em;
+  line-height: 1.14;
+}
+
+.mnc-folio-rule {
+  border-top: 2px solid var(--mnc-rule-heavy);
+}
+
+.mnc-ctrl {
+  transition:
+    background-color var(--mnc-dur-fast) var(--mnc-ease-editorial),
+    border-color var(--mnc-dur-fast) var(--mnc-ease-editorial),
+    color var(--mnc-dur-fast) var(--mnc-ease-editorial),
+    box-shadow var(--mnc-dur-fast) var(--mnc-ease-editorial);
+}
+
+.mnc-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--mnc-shadow-focus);
+}
+
+.mnc-input-shell {
+  transition:
+    border-color var(--mnc-dur-fast) var(--mnc-ease-editorial),
+    box-shadow var(--mnc-dur-fast) var(--mnc-ease-editorial),
+    background-color var(--mnc-dur-fast) var(--mnc-ease-editorial);
+}
+
+.mnc-input-shell:focus-within,
+.mnc-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--mnc-border-focus);
+  box-shadow: var(--mnc-shadow-focus);
+}
+
+.mnc-input-error {
+  border-color: var(--mnc-danger) !important;
+  box-shadow: var(--mnc-shadow-danger);
+}
+
+@keyframes mnc-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mnc-panel-in {
+  animation: mnc-panel-in var(--mnc-dur-reveal) var(--mnc-ease-editorial) both;
+}
+
+@keyframes mnc-onair-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.mnc-onair-dot {
+  animation: mnc-onair-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes mnc-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.mnc-eq-bar {
+  transform-origin: bottom center;
+  animation: mnc-eq-bar 0.9s ease-in-out infinite;
+}
+
+@keyframes mnc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mnc-spinner {
+  animation: mnc-spin 0.72s linear infinite;
+}
+
+@keyframes mnc-shimmer {
+  0%,
+  100% {
+    opacity: 0.44;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.mnc-skeleton {
+  background-color: var(--mnc-surface-elevated);
+  animation: mnc-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnc-ctrl,
+  .mnc-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .mnc-panel-in,
+  .mnc-onair-dot,
+  .mnc-eq-bar,
+  .mnc-spinner,
+  .mnc-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

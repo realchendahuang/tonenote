@@ -1,0 +1,190 @@
+{
+  "id": "TN-BRAND-173",
+  "slug": "monocle-magazine",
+  "kind": "brand",
+  "category": "media-publishing",
+  "sourceSurface": "editorial",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "extrapolated"
+  },
+  "name": {
+    "zh": "Monocle 全球事务与电台画报",
+    "en": "Monocle Print & Radio Dispatch"
+  },
+  "tagline": {
+    "zh": "克制典雅的全球事务印刷画报与 24/7 电台广播体系：温润档案馆米白画报纸（#F8F4EB / #EFE9DC）配纯白印版（#FFFFFF）与午夜编辑炭黑暗色（#141311 / #1E1C19）、标志性芥末赭黄主色（#966600 / #EBB842）、通讯绯红播报旗标（#B5261E / #FF7E75）、分社森林绿与外交海军蓝色阶、锐利 0px–2px 印刷分社卡片与交互式 24/7 广播简报播放器。",
+    "en": "Refined global-affairs print magazine & 24/7 broadcast editorial system: warm archival cream paper (#F8F4EB / #EFE9DC) with crisp white print plates (#FFFFFF) and midnight editorial charcoal dark mode (#141311 / #1E1C19), signature Mustard Ochre (#966600 / #EBB842), Dispatch Crimson on-air flags (#B5261E / #FF7E75), bureau Forest & Navy accents, sharp 0px–2px print-dispatch plates, numbered issue colophons, and a 24/7 interactive radio briefing player."
+  },
+  "shortTag": {
+    "zh": "全球画报与电台",
+    "en": "Print & Radio"
+  },
+  "tags": ["monocle", "magazine", "editorial", "radio", "bureau", "print", "publishing"],
+  "signatureTraits": {
+    "zh": [
+      "温润档案馆米白印刷纸底板（#F8F4EB / #EFE9DC）配锐利纯白印版卡片（#FFFFFF，0px–2px 锐角）与午夜编辑炭黑暗色（#141311 / #1E1C19），彻底区别于纯白大报 NYT、三文鱼粉 FT、红旗标经济学人与海军蓝黄柱卫报",
+      "标志性芥末赭黄出版主色（亮色 #966600 配纯白达 5.00:1 AA；暗色 #EBB842 配深褐墨 #1A1302 达 10.08:1 AAA）与通讯绯红直播旗标（#B5261E 6.44:1 / #FF7E75 7.75:1），辅以分社森林绿与外交海军蓝实现克制的国际议题编码",
+      "全球驻外分社电头纪律（ZURICH / TOKYO / LISBON / SINGAPORE）、等宽刊号版权印记（ISSUE 188）与 Playfair Display 高对比衬线配 DM Sans 几何无衬线双语刊面节奏",
+      "旗舰级交互式 24/7 广播简报控制台（<MncRadioPlayer>）：支持全球早报/城市设计/外交圆桌多档节目切换、实时播放暂停与波形指示、进度条拖动及分章提要跳转，全程采用洁净室虚构刊物 Meridian Dispatch（《子午线画报》 / Meridian Radio 24），零真实杂志商标"
+    ],
+    "en": [
+      "Warm archival cream magazine stock (#F8F4EB / #EFE9DC) paired with crisp white print-dispatch plates (#FFFFFF, sharp 0px–2px corners) and midnight editorial charcoal dark mode (#141311 / #1E1C19)—unmistakably distinct from pure-white NYT, salmon FT, red-flag Economist, and navy/yellow Guardian",
+      "Signature Mustard Ochre accent (#966600 Light AA at 5.00:1 with white; #EBB842 Dark AAA at 10.08:1 with #1A1302) and Dispatch Crimson on-air flags (#B5261E Light 6.44:1 / #FF7E75 Dark 7.75:1), complemented by Bureau Forest and Bureau Navy accents for restrained global-affairs taxonomy",
+      "Global bureau dateline stamps (ZURICH, TOKYO, LISBON, SINGAPORE), numbered print issue colophons (ISSUE 188), and classic Playfair Display editorial serif headings balanced by crisp DM Sans kickers and IBM Plex Mono broadcast timecodes",
+      "Flagship interactive 24/7 Radio Briefing Player (<MncRadioPlayer>) with live show switcher, play/pause equalizer state, interactive timeline scrubber, and jumpable chapter list authored strictly inside clean-room fictional publication Meridian Dispatch (《子午线画报》 / Meridian Radio 24)"
+    ]
+  },
+  "swatches": [
+    { "label": "Archival Cream Paper", "hex": "#f8f4eb" },
+    { "label": "Monocle Ink Black", "hex": "#141311" },
+    { "label": "Signature Mustard Ochre", "hex": "#966600" },
+    { "label": "Nocturnal Mustard Gold", "hex": "#ebb842" },
+    { "label": "Dispatch Crimson Flag", "hex": "#b5261e" },
+    { "label": "Bureau Forest Green", "hex": "#1d5c45" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react tuned to crisp 1.55px archival-print strokes aligning with 1px bureau rules, studio transport buttons, and editorial dispatch utilities",
+    "strokeWidth": 1.55,
+    "cornerStyle": "sharp 0px print-dispatch plates and colophon bands paired with disciplined 2px studio controls and pill-shaped ON AIR broadcast indicators",
+    "sizeScale": "12px (xs bureau dateline pin, ON AIR dot & duration mark · 1.75px) / 14px (sm bookmark, chapter cue & desk filter · 1.6px) / 16px (md radio transport, search & form input · 1.55px) / 20px (lg print archive & broadcast console · 1.5px)",
+    "activeTreatment": "Active bureau sections and broadcast shows anchor with a crisp 2px Mustard Ochre bottom rule (--mnc-primary) or solid archival ink stamp (--mnc-ink-btn-bg) instead of glossy SaaS gradients",
+    "spotIllustration": "Clean-room MeridianMasthead monogram seal, bureau dateline ribbons, and studio broadcast waveform scrubber inside <MncRadioPlayer>—zero Monocle trademarks",
+    "rationale": "Global-affairs print and radio publishing balances tactile magazine calm with broadcast studio clarity; crisp 1.55px icons guide transport playback, bureau filtering, and print-issue bookmarking without visual clutter."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "沉稳印刷翻页 · 120ms 利落切台 · 广播电平克制律动",
+      "en": "Poised print-folio composure, 120ms crisp studio switching, measured on-air broadcast pulse"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.8, 0.24, 1) (--mnc-ease-editorial)",
+    "springPhysics": "Strictly non-bouncy print-and-studio damping — 120ms bureau tab & button transitions, 180ms radio scrubber & chapter state updates, 240ms correspondent inspector reveal with zero spring overshoot",
+    "durationScale": "120ms bureau filter & control click · 180ms radio timeline scrub & show swap · 240ms bureau dossier reveal · 1600ms on-air crimson beacon pulse",
+    "restraintRule": "Archival cream paper plates, Playfair Display headlines, and numbered print colophons stay completely still; animate only active radio equalizer bars, on-air crimson beacons, scrubber progress, and focus halos."
+  },
+  "references": [
+    {
+      "label": "Monocle — Global Affairs, Business, Culture & Design Front Page",
+      "url": "https://monocle.com/",
+      "kind": "official-docs",
+      "note": "Reference study for warm editorial neutral balance, bureau dateline cadence, Mustard Ochre print emphasis, and restrained global-affairs hierarchy."
+    },
+    {
+      "label": "Monocle Radio — 24/7 Global Broadcast & Daily Briefings",
+      "url": "https://monocle.com/radio/",
+      "kind": "official-docs",
+      "note": "Reference grammar for live 24/7 radio player controls, show schedule switchers, chaptered audio briefings, and studio on-air flags."
+    },
+    {
+      "label": "Monocle Magazine — Monthly Print Issue Archive & Colophons",
+      "url": "https://monocle.com/magazine/",
+      "kind": "official-docs",
+      "note": "Reference study for numbered print issue colophons, sharp magazine print plates, international bureau reporting, and subscription edition tiers."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "International print-magazine editorial craftsmanship, global correspondent bureau dispatches, and 24/7 broadcast radio briefing culture",
+    "referenceUrls": [
+      "https://monocle.com/",
+      "https://monocle.com/radio/",
+      "https://monocle.com/magazine/"
+    ],
+    "disclaimer": "Unofficial clean-room design system study inspired by international print-magazine design and 24/7 global radio journalism (warm archival cream stock, sharp print-dispatch plates, Mustard Ochre and Dispatch Crimson accents, international bureau datelines, numbered print colophons, and interactive broadcast audio consoles). All Monocle / Winkontent trademarks, photography, and proprietary typefaces are excluded and replaced clean-room with open-source Playfair Display, DM Sans, IBM Plex Mono, and Noto Sans SC under the fictional publication Meridian Dispatch (《子午线画报》 / Meridian Radio 24).",
+    "fontStrategy": [
+      {
+        "reference": "Classic High-Contrast Magazine Editorial Display Serif",
+        "implementation": "\"Playfair Display\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Playfair Display delivers high-contrast print magazine display authority and graceful italics for international feature headlines while delegating Simplified Chinese cleanly to PingFang SC / Noto Sans SC."
+      },
+      {
+        "reference": "Crisp Geometric International Print & Studio UI Sans",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "DM Sans offers clean humanist-geometric proportions ideal for uppercase bureau datelines (ZURICH, TOKYO, LISBON, SINGAPORE), deck copy, broadcast show schedules, and bilingual CJK UI controls."
+      },
+      {
+        "reference": "Broadcast Timecodes, Issue Colophons & Bureau Filing Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Ensures zero-jitter tabular alignment for 24/7 broadcast timecodes (14:22 / 28:40), print issue numbers (ISSUE 188), studio frequencies, and correspondent filing timestamps."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "print-dispatch-front-page",
+      "title": {
+        "zh": "全球画报封面与分社专递",
+        "en": "Print Dispatch Front Page"
+      },
+      "summary": {
+        "zh": "温润米白档案馆画报纸底板、ISSUE 188 刊号报头、驻外分社电头筛选（苏黎世/东京/里斯本/新加坡）、锐利纯白印刷专递卡片、嵌入式 24/7 广播快捷条与书签收藏夹。",
+        "en": "Warm archival cream magazine front page with ISSUE 188 colophon masthead, international bureau filters (Zurich/Tokyo/Lisbon/Singapore), sharp print-dispatch plates, embedded 24/7 radio bar, and saved reading folio."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "global-bureau-correspondent-desk",
+      "title": {
+        "zh": "全球分社采编与印前排期台",
+        "en": "Global Bureau Correspondent Desk"
+      },
+      "summary": {
+        "zh": "跨苏黎世/东京/里斯本/新加坡驻外分社的印前发稿与广播连线调度台，支持分社与状态筛选（直播连线/采写中/校样审定/已付印）、全文检索、付印锁定开关、稿件侧栏检视与一键重置。",
+        "en": "Multi-bureau print and radio dispatch schedule across Zurich, Tokyo, Lisbon, and Singapore with status filters (On Air/Filing/Proofing/Press Ready), live search, press-lock toggles, correspondent dossier inspector, and reset."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "radio-24-briefing-studio",
+      "title": {
+        "zh": "24/7 全球广播简报演播台",
+        "en": "24/7 Radio Briefing Studio"
+      },
+      "summary": {
+        "zh": "旗舰交互式 <MncRadioPlayer> 广播播放器：支持多档国际简报节目实时切台、播放/暂停与动态电平条、可拖拽进度条、分章时间戳目录跳转、演播室文字纪要与深度印刷特稿伴读。",
+        "en": "Signature interactive <MncRadioPlayer> broadcast console with live show switching, play/pause equalizer animation, timeline scrubber, jumpable timestamped chapters, studio transcript notes, and companion print dispatch."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "print-edition-subscription-prefs",
+      "title": {
+        "zh": "纸刊订阅通行证与分社简报偏好",
+        "en": "Print Subscription & Bureau Briefings"
+      },
+      "summary": {
+        "zh": "带无障碍实时校验的订户邮箱与纸刊编号表单、早间广播/城市设计/驻外快报推送开关、全球分社时区与印版版式密度偏好，以及纸刊加电台会员权益对照表。",
+        "en": "Validated subscriber email & print-edition voucher form with aria-invalid alerts, Morning Brief/Urbanism/Bureau Dispatch toggles, preferred bureau timezone & density selector, and membership tier matrix."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "印刷画报与广播原语实验室",
+        "en": "Print & Radio Primitives Lab"
+      },
+      "summary": {
+        "zh": "子午线画报刊号铭牌、分社电头印章、芥末赭黄与纯墨按钮七态矩阵、绯红直播与分社语义徽章、可交互迷你 <MncRadioPlayer>、无障碍校验表单、开关与骨架加载态。",
+        "en": "Meridian Dispatch issue masthead, bureau dateline badges, Mustard Ochre & Ink button matrix, Dispatch Crimson & bureau badges, interactive <MncRadioPlayer>, validated inputs, switches, and skeletons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
