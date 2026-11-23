@@ -237,9 +237,9 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
     };
-    expect(brandsJson.total).toBe(150);
-    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(80);
-    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(70);
+    expect(brandsJson.total).toBe(160);
+    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(86);
+    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(74);
     expect(brandsJson.brands[0].endpoints.tailwindV4Css).toContain("/tailwind-v4.css");
     expect(brandsJson.brands[0].endpoints.shadcnThemeCss).toContain("/shadcn-theme.css");
     expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
@@ -265,13 +265,31 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string }>;
     };
-    expect(mediaJson.total).toBe(5);
+    expect(mediaJson.total).toBe(6);
     expect(mediaJson.brands.map((b) => b.slug).sort()).toEqual([
       "bbc-gel",
+      "economist-print",
       "financial-times",
       "mozilla-protocol",
       "the-guardian",
       "wikipedia-codex",
+    ]);
+
+    const autoRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/brands?category=automotive-industrial"
+    );
+    expect(autoRes.status).toBe(200);
+    const autoJson = (await autoRes.json()) as {
+      total: number;
+      brands: Array<{ slug: string }>;
+    };
+    expect(autoJson.total).toBe(5);
+    expect(autoJson.brands.map((b) => b.slug).sort()).toEqual([
+      "astro-uxds",
+      "porsche",
+      "siemens-ix",
+      "tesla",
+      "volvo-nordic",
     ]);
 
     const hardwareRes = await app.request(
@@ -298,12 +316,13 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string }>;
     };
-    expect(gamingJson.total).toBe(4);
+    expect(gamingJson.total).toBe(5);
     expect(gamingJson.brands.map((b) => b.slug).sort()).toEqual([
       "nintendo-switch",
       "playstation",
       "steam-deck",
       "twitch-live",
+      "xbox-fluent",
     ]);
 
     // Compact /llms.txt with CORS
@@ -334,7 +353,15 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsText).toContain(
       "https://tonenote.cherrybook.cc/packs/topographic-cartography/SKILL.md"
     );
-    expect(llmsText.length).toBeLessThan(48_000);
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/chakra-ui/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/radix-themes/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/economist-print/SKILL.md");
+    expect(llmsText).toContain(
+      "https://tonenote.cherrybook.cc/packs/spatial-vision-glass/SKILL.md"
+    );
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/botanical-herbarium/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/pop-art-benday/SKILL.md");
+    expect(llmsText.length).toBeLessThan(52_000);
 
     // Expanded /llms-full.txt with CORS
     const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");

@@ -38,6 +38,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "tokyo-night",
     "arwes-scifi-frame",
     "synthwave-outrun",
+    "cyber-wireframe-vector",
   ],
   "print-editorial": [
     "swiss-international",
@@ -64,6 +65,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "paper-origami",
     "win7-aero-glass",
     "beton-brut-architecture",
+    "spatial-vision-glass",
   ],
   "art-pop": [
     "bauhaus",
@@ -77,6 +79,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "islamic-geometric",
     "de-stijl-neoplastic",
     "midcentury-atomic",
+    "pop-art-benday",
   ],
   "calm-organic": [
     "biophilic",
@@ -90,6 +93,7 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
     "kanagawa-wave",
     "solarized-precision",
     "terracotta-mediterranean",
+    "botanical-herbarium",
   ],
 };
 
@@ -352,6 +356,36 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     a: "topographic-cartography",
     b: "terracotta-mediterranean",
     label: { zh: "等高线测绘 vs 地中海陶土", en: "Topographic Map vs Terracotta" },
+  },
+  {
+    a: "chakra-ui",
+    b: "radix-themes",
+    label: { zh: "Chakra 组合式 vs Radix 十二阶", en: "Chakra UI vs Radix Themes" },
+  },
+  {
+    a: "daisy-ui",
+    b: "heroui",
+    label: { zh: "daisyUI 语义主题 vs HeroUI 流光", en: "daisyUI vs HeroUI" },
+  },
+  {
+    a: "volvo-nordic",
+    b: "polestar-ev",
+    label: { zh: "沃尔沃北欧静奢 vs 极星电驱", en: "Volvo Nordic vs Polestar EV" },
+  },
+  {
+    a: "economist-print",
+    b: "financial-times",
+    label: { zh: "经济学人红栏 vs 金融时报三文鱼", en: "Economist Print vs Financial Times" },
+  },
+  {
+    a: "xbox-fluent",
+    b: "playstation",
+    label: { zh: "Xbox Fluent 主机 vs PlayStation 蓝光", en: "Xbox Fluent vs PlayStation" },
+  },
+  {
+    a: "spatial-vision-glass",
+    b: "win7-aero-glass",
+    label: { zh: "穹境空间磨砂 vs Win7 折射玻璃", en: "Spatial Vision Glass vs Win7 Aero" },
   },
 ];
 

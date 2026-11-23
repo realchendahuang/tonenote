@@ -1,6 +1,6 @@
-# ToneNote V3 演进路线图与 150 套图鉴里程碑
+# ToneNote V3 演进路线图与 160 套图鉴里程碑
 
-> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 150 套精选设计系统（80 套全球品牌设计系统 + 70 套视觉美学流派，共 750 个同源可交互场景，84 套关联上游 GitHub 开源仓库与 SPDX 溯源，96 套含结构化参考来源）**。
+> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 160 套精选设计系统（86 套全球品牌设计系统 + 74 套视觉美学流派，共 800 个同源可交互场景，87 套关联上游 GitHub 开源仓库与 SPDX 溯源，106 套含结构化参考来源）**。
 
 ---
 
@@ -18,7 +18,7 @@
 - [x] **百套级承载底座**：拆离 `registry/brands/<slug>/cover.tsx` 视口懒加载封套、移除 15 MB 测试产物 `bundle.ts`、补齐全部 `shortTag` / `tags` / `scenes[].role` / `scenes[].archetype` 元数据、4 大跨行业分类与流派六大谱系筛选
 - [x] **广度翻倍（48 → 72 → 100 套）**：覆盖 50 套全球品牌设计系统与 50 套视觉美学流派，上线 `/compare` 双风格同屏交互对比台、详情页相似风格推荐、以及弹窗内一键复制 Cursor / Claude Code / Antigravity `mcpServers` JSON 配置
 
-### Phase 4 · 150 套开源生态广度扩容、多格式 CSS 导出与质量门禁硬化（当前）
+### Phase 4 · 150 套开源生态广度扩容、多格式 CSS 导出与质量门禁硬化
 - [x] **全量 150 套封面拆离**：首批 48 个历史封面全部迁移至各自 `registry/brands/<slug>/cover.tsx`（150/150 覆盖、0 `var(--...)` 依赖），首屏 JS 体积保持极简
 - [x] **Tailwind CSS v4 & shadcn/ui 原生导出器**：在 `@tonenote/core` 新增 `buildTailwindV4ThemeCss`（`@theme` + `@custom-variant dark`）与 `buildShadcnCssVariables`（`:root` / `.dark` / `@theme inline`），集成至交付抽屉与 `bundle.zip`，150/150 全量通过确定性测试
 - [x] **发现体验升级**：首页筛选器支持 URL 查询参数双向同步（`?kind=` / `?category=` / `?cluster=` / `?polarity=` / `?q=`）与 `/` 快捷键聚焦搜索；`CURATED_COMPARE_PAIRS` 扩充至 **48 组**精选反差组合；六大流派谱系 **70/70 零孤儿**全覆盖
@@ -53,10 +53,19 @@
     - 主机掌机与游戏娱乐（`gaming-entertainment` 扩充至 4 套）：`nintendo-switch` (Nintendo Switch OS)、`steam-deck` (Steam Deck OS)、`twitch-live` (Twitch Live)
     - 视觉美学流派（六大谱系 70/70 零孤儿）：`synthwave-outrun` (SynthWave '84 Outrun, MIT · `gaming-scifi` 12 套)、`monokai-classic` (Monokai Classic, MIT · `retro-computing` 14 套)、`topographic-cartography` (Topographic Cartography · `print-editorial` 11 套)、`terracotta-mediterranean` (Terracotta Mediterranean · `calm-organic` 11 套)
 
+### Phase 5 · 160 套图鉴扩容、零依赖 `@tonenote/cli` 与 CSS 主题 HTTP 端点（当前）
+- [x] **零依赖轻量 CLI（`packages/cli` · `@tonenote/cli`）**：发布零第三方依赖 Node.js CLI（`npx @tonenote/cli pull <slug> [--cjk] [--format all|core|tailwind|shadcn|dtcg|figma] [--dir <path>]`，支持 `list` / `search` / `info` / `pull` 原子落盘至 `.tonenote/<slug>/`），并内置进站内「交付 AI」弹窗一键复制栏
+- [x] **Tailwind v4 / shadcn/ui 边缘 HTTP 端点**：Cloudflare Worker 新增 `/packs/:slug/tailwind-v4.css` 与 `/packs/:slug/shadcn-theme.css`（支持 `?cjk=1`、ETag/304 条件缓存与 CORS），同步透出至 `/api/brands`、`SKILL.md`、`/llms.txt` 与 Remote MCP
+- [x] **新增 10 套 Wave D 精品设计系统（`TN-BRAND-151`..`160`，品牌 80 → 86、流派 70 → 74、共 800 个交互场景、87 套 OSS 溯源、106 套结构化参考）**：
+  - 开源组件库与开发者工具（`developer-tool`）：`chakra-ui` (`TN-BRAND-151`, Chakra UI, MIT)、`radix-themes` (`TN-BRAND-152`, Radix Themes, MIT)、`daisy-ui` (`TN-BRAND-153`, daisyUI Semantic System, MIT)
+  - 汽车工业、传媒出版与主机娱乐：`volvo-nordic` (`TN-BRAND-154`, Volvo Nordic Sanctuary · `automotive-industrial` 扩充至 5 套)、`economist-print` (`TN-BRAND-155`, Economist Print & Data · `media-publishing` 扩充至 6 套)、`xbox-fluent` (`TN-BRAND-156`, Xbox Dashboard & Fluent Gaming · `gaming-entertainment` 扩充至 5 套)
+  - 视觉美学流派（六大谱系 74/74 零孤儿）：`spatial-vision-glass` (`TN-BRAND-157`, Spatial Vision Glass · `tactile-optical` 12 套)、`cyber-wireframe-vector` (`TN-BRAND-158`, Cyber Wireframe Vector · `gaming-scifi` 13 套)、`botanical-herbarium` (`TN-BRAND-159`, Botanical Herbarium · `calm-organic` 12 套)、`pop-art-benday` (`TN-BRAND-160`, Pop Art Ben-Day · `art-pop` 12 套)
+- [x] **对比与资产同步升级**：`CURATED_COMPARE_PAIRS` 扩充至 **54 组**精选反差组合（新增 Chakra vs Radix、daisyUI vs HeroUI、Volvo vs Polestar、Economist vs FT、Xbox vs PlayStation、Spatial Vision Glass vs Win7 Aero），重绘 `160 Systems` OG 分享图与 `site.webmanifest`，全仓 160/160 通过 8 项严格门禁与 3 套 Vitest 单元测试
+
 ---
 
-## 二、 下一阶段规划（Phase 5）
+## 二、 下一阶段规划（Phase 6）
 
-- [x] 补厚 `hardware-minimal`（Teenage Engineering / Leica / Polestar，共 4 套）与 `gaming-entertainment`（Nintendo Switch / Steam Deck / Twitch，共 4 套）两个细分行业槽位
-- [ ] 发布零依赖轻量 CLI（`npx tonenote pull <slug> [--cjk]`）直接落盘至项目 `.tonenote/`
+- [x] 补厚 `hardware-minimal`（Teenage Engineering / Leica / Polestar，共 4 套）、`gaming-entertainment`（Nintendo Switch / Steam Deck / Twitch / Xbox Fluent，共 5 套）、`media-publishing`（新增 Economist Print，共 6 套）与 `automotive-industrial`（新增 Volvo Nordic，共 5 套）行业槽位
+- [x] 发布零依赖轻量 CLI（`npx @tonenote/cli pull <slug> [--cjk] [--format ...]`）直接落盘至项目 `.tonenote/`
 - [ ] 扩展交互式 Token Playground 与多主题对比导出工作流
