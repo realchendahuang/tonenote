@@ -353,7 +353,7 @@ export function HeroTabs<T extends string>({
               <span
                 style={{
                   backgroundColor: active ? "var(--hru-primary-soft)" : "var(--hru-content-3)",
-                  color: active ? "var(--hru-primary-ink-soft)" : "var(--hru-ink-muted)",
+                  color: active ? "var(--hru-primary-ink-soft)" : "var(--hru-ink-secondary)",
                   borderRadius: "var(--hru-radius-pill)",
                   fontFamily: "var(--hru-font-mono)",
                 }}
@@ -760,7 +760,9 @@ export default function HeroUIPrimitivesLab({ locale = "zh" }: { locale?: "zh" |
                   >
                     {step.name}
                   </div>
-                  <div className="mt-1 text-[11px] text-[var(--hru-ink-muted)]">{step.note}</div>
+                  <div className="mt-1 text-[11px] text-[var(--hru-ink-secondary)]">
+                    {step.note}
+                  </div>
                 </div>
               ))}
             </div>
