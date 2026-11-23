@@ -66,10 +66,34 @@ const EXPECTED_SLUGS = [
   "memphis-pop",
   "dark-academia",
   "analog-film",
+  "tufte-editorial",
+  "latex-academic",
+  "lcars-starship",
+  "classic-mac-1bit",
+  "fantasy-rpg",
+  "jrpg-ps1",
+  "cassette-futurism",
+  "blueprint-cad",
+  "bauhaus",
+  "art-nouveau",
+  "solarpunk",
+  "manga-pop",
+  "financial-times",
+  "the-guardian",
+  "wikipedia-codex",
+  "france-dsfr",
+  "astro-uxds",
+  "porsche",
+  "siemens-ix",
+  "deutsche-bahn",
+  "lobe-ui",
+  "elastic-eui",
+  "uber-base",
+  "playstation",
 ] as const;
 
 describe("@tonenote/core V3 brand pack engine", () => {
-  it("bundles all 48 flagship packs and generates lightweight catalog & manifest-index layers", () => {
+  it("bundles all 72 flagship packs and generates lightweight catalog & manifest-index layers", () => {
     expect(tonenoteBundle.brands.map((b) => b.manifest.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteCatalog.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteManifestIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
@@ -78,8 +102,8 @@ describe("@tonenote/core V3 brand pack engine", () => {
 
     const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
     const movementCount = tonenoteCatalog.brands.filter((b) => b.kind === "movement").length;
-    expect(brandCount).toBe(24);
-    expect(movementCount).toBe(24);
+    expect(brandCount).toBe(36);
+    expect(movementCount).toBe(36);
 
     for (const brand of tonenoteBundle.brands) {
       expect(brand.skillMd.length).toBeGreaterThan(400);
@@ -217,7 +241,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(partialPrompt).not.toContain("### Reference Example: `examples/workspace.tsx`");
   });
 
-  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 48 brands", () => {
+  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 72 brands", () => {
     for (const brand of tonenoteBundle.brands) {
       const dtcg = buildDtcgTokens(brand);
       expect(dtcg.$schema).toBe("https://www.designtokens.org/tr/2025.10/format/");

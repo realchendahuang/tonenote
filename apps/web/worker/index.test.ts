@@ -140,13 +140,13 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       total: number;
       brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
     };
-    expect(brandsJson.total).toBe(48);
-    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(24);
-    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(24);
+    expect(brandsJson.total).toBe(72);
+    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(36);
+    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(36);
     expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
     expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
 
-    // Filtered search endpoint
+    // Filtered search endpoint (including expanded sectors & tags)
     const filteredRes = await app.request(
       "https://tonenote.cherrybook.cc/api/brands?q=glass&kind=brand"
     );
@@ -158,6 +158,21 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(filteredJson.total).toBeGreaterThanOrEqual(1);
     expect(filteredJson.brands.some((b) => b.slug === "apple")).toBe(true);
 
+    const mediaRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/brands?category=media-publishing"
+    );
+    expect(mediaRes.status).toBe(200);
+    const mediaJson = (await mediaRes.json()) as {
+      total: number;
+      brands: Array<{ slug: string }>;
+    };
+    expect(mediaJson.total).toBe(3);
+    expect(mediaJson.brands.map((b) => b.slug).sort()).toEqual([
+      "financial-times",
+      "the-guardian",
+      "wikipedia-codex",
+    ]);
+
     // Compact /llms.txt with CORS
     const llmsRes = await app.request("https://tonenote.cherrybook.cc/llms.txt");
     expect(llmsRes.status).toBe(200);
@@ -167,7 +182,9 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(llmsText).toContain("# ToneNote · 氛围手册");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/mcp");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/claude/SKILL.md");
-    expect(llmsText.length).toBeLessThan(15_000);
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/financial-times/SKILL.md");
+    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/lcars-starship/SKILL.md");
+    expect(llmsText.length).toBeLessThan(24_000);
 
     // Expanded /llms-full.txt with CORS
     const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");
