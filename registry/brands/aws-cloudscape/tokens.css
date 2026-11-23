@@ -1,0 +1,265 @@
+/* ==========================================================================
+ * AWS Cloudscape (TN-BRAND-102) — Cloud-Scale Console Design Tokens
+ * Clean-room normalization grounded in Apache-2.0 cloudscape-design/components
+ * & cloudscape-design/design-tokens (Visual Refresh Light & Dark).
+ * - Light (default): #0f1b2a slate-blue TopNav, #f4f6f8 canvas, #ffffff 16px
+ *   containers, #0972d3 pill primary button.
+ * - Dark: #0a121d TopNav, #0f1b2a deep navy canvas, #162436 containers,
+ *   #539fe5 pill primary button with #000716 dark ink.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Console Canvas, Persistent Slate Header & Container Hierarchy (Light) */
+  --cld-nav-bg: #0f1b2a;
+  --cld-nav-border: #23344a;
+  --cld-nav-ink: #f2f5f8;
+  --cld-nav-ink-muted: #a9bbd0;
+
+  --cld-bg: #f4f6f8;
+  --cld-surface: #ffffff;
+  --cld-surface-alt: #fafafa;
+  --cld-surface-hover: #eef3f8;
+  --cld-surface-selected: #eaf3fc;
+  --cld-bg-code: #f5f7fa;
+
+  /* 2. Cloudscape Brand Blue & Operational Semantics (WCAG AA >= 4.5:1) */
+  --cld-blue: #0972d3;
+  --cld-blue-hover: #033160;
+  --cld-blue-soft: #eaf3fc;
+  --cld-blue-ink: #065fb0;
+  --cld-ink-on-blue: #ffffff;
+
+  --cld-green: #037f0c;
+  --cld-green-soft: #e9f7ec;
+  --cld-green-ink: #036b12;
+
+  --cld-amber: #8d5400;
+  --cld-amber-soft: #fdf3e3;
+  --cld-amber-ink: #804d00;
+
+  --cld-red: #d91515;
+  --cld-red-soft: #fceced;
+  --cld-red-ink: #b5121b;
+
+  /* 3. Content Ink Hierarchy */
+  --cld-ink: #000716;
+  --cld-ink-secondary: #414d5c;
+  --cld-ink-muted: #596573;
+
+  /* 4. Crisp Structural Borders */
+  --cld-border: #d5dbdb;
+  --cld-border-strong: #879596;
+  --cld-border-focus: #0972d3;
+  --cld-border-danger: #d91515;
+
+  /* 5. Typography Stacks (Open Sans + IBM Plex Mono + CJK Fallbacks) */
+  --cld-font-sans:
+    "Open Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --cld-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Cloudscape Visual Refresh Radii & Elevation */
+  --cld-radius-xs: 4px;
+  --cld-radius-sm: 6px;
+  --cld-radius-md: 8px;
+  --cld-radius-lg: 16px;
+  --cld-radius-pill: 9999px;
+
+  --cld-shadow-card: 0 1px 2px rgba(0, 7, 22, 0.06), 0 4px 12px rgba(0, 7, 22, 0.04);
+  --cld-shadow-drawer: 0 8px 24px -4px rgba(0, 7, 22, 0.14), 0 2px 6px rgba(0, 7, 22, 0.06);
+  --cld-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #0972d3;
+  --cld-shadow-danger: 0 0 0 3px rgba(217, 21, 21, 0.2);
+
+  /* 7. Console Motion Timing */
+  --cld-dur-fast: 115ms;
+  --cld-dur-flash: 160ms;
+  --cld-dur-drawer: 180ms;
+  --cld-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --cld-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Deep Navy-Slate Console Hierarchy (Dark) */
+  --cld-nav-bg: #0a121d;
+  --cld-nav-border: #23344a;
+  --cld-nav-ink: #f2f5f8;
+  --cld-nav-ink-muted: #9eb1c7;
+
+  --cld-bg: #0f1b2a;
+  --cld-surface: #162436;
+  --cld-surface-alt: #1c2d42;
+  --cld-surface-hover: #233750;
+  --cld-surface-selected: #182d47;
+  --cld-bg-code: #0c1623;
+
+  /* 2. Dark Cloudscape Blue & Operational Semantics (WCAG AA >= 4.5:1) */
+  --cld-blue: #539fe5;
+  --cld-blue-hover: #89bdee;
+  --cld-blue-soft: #182d47;
+  --cld-blue-ink: #8ac4f8;
+  --cld-ink-on-blue: #000716;
+
+  --cld-green: #29ad32;
+  --cld-green-soft: #143022;
+  --cld-green-ink: #6be088;
+
+  --cld-amber: #f5a700;
+  --cld-amber-soft: #352814;
+  --cld-amber-ink: #f5c45e;
+
+  --cld-red: #ff7a76;
+  --cld-red-soft: #3b1b22;
+  --cld-red-ink: #ff9692;
+
+  /* 3. Content Ink Hierarchy (Dark) */
+  --cld-ink: #edf2f7;
+  --cld-ink-secondary: #b8c7d9;
+  --cld-ink-muted: #9eb1c7;
+
+  /* 4. Structural Borders (Dark) */
+  --cld-border: #2e4259;
+  --cld-border-strong: #4e6785;
+  --cld-border-focus: #8ac4f8;
+  --cld-border-danger: #ff7a76;
+
+  /* 5. Dark Shadows */
+  --cld-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.26);
+  --cld-shadow-drawer: 0 12px 32px -6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
+  --cld-shadow-focus: 0 0 0 2px #0f1b2a, 0 0 0 4px #8ac4f8;
+  --cld-shadow-danger: 0 0 0 3px rgba(255, 122, 118, 0.28);
+}
+
+/* ==========================================================================
+ * 8. Console Utilities, Focus Rings & Prefixed Keyframes
+ * ========================================================================== */
+.cld-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.cld-btn-motion {
+  transition:
+    background-color var(--cld-dur-fast) var(--cld-ease-io),
+    border-color var(--cld-dur-fast) var(--cld-ease-io),
+    color var(--cld-dur-fast) var(--cld-ease-io),
+    transform var(--cld-dur-fast) var(--cld-ease-standard),
+    box-shadow var(--cld-dur-fast) var(--cld-ease-io);
+}
+
+.cld-btn-motion:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cld-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--cld-shadow-focus);
+}
+
+.cld-input-shell {
+  transition:
+    border-color var(--cld-dur-fast) var(--cld-ease-io),
+    box-shadow var(--cld-dur-fast) var(--cld-ease-io);
+}
+
+.cld-input-shell:focus-within {
+  border-color: var(--cld-border-focus);
+  box-shadow: var(--cld-shadow-focus);
+}
+
+.cld-input-error {
+  border-color: var(--cld-border-danger) !important;
+  box-shadow: var(--cld-shadow-danger);
+}
+
+@keyframes cld-drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cld-drawer-in {
+  animation: cld-drawer-in var(--cld-dur-drawer) var(--cld-ease-standard) both;
+}
+
+@keyframes cld-flash-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cld-flash-in {
+  animation: cld-flash-in var(--cld-dur-flash) var(--cld-ease-standard) both;
+}
+
+@keyframes cld-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cld-spinner {
+  animation: cld-spin 0.72s linear infinite;
+}
+
+@keyframes cld-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.cld-skeleton {
+  background-color: var(--cld-surface-alt);
+  animation: cld-shimmer 1.4s var(--cld-ease-io) infinite;
+}
+
+@keyframes cld-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.36;
+  }
+}
+
+.cld-pulse {
+  animation: cld-pulse 1.8s var(--cld-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cld-btn-motion,
+  .cld-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .cld-btn-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .cld-drawer-in,
+  .cld-flash-in,
+  .cld-spinner,
+  .cld-skeleton,
+  .cld-pulse {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

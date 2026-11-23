@@ -1,0 +1,258 @@
+/* ==========================================================================
+ * Adobe Spectrum (TN-BRAND-101) — Creative-Suite Design Tokens (Spectrum 2)
+ * Clean-room normalization grounded in Apache-2.0 adobe/spectrum-design-data
+ * (W3C DTCG) & adobe/spectrum-css.
+ * - Light (default): 4-step achromatic grays (#ffffff / #f8f8f8 / #f3f3f3 / #e9e9e9),
+ *   Cobalt Accent #3b63fb, Pill CTA geometry (9999px), 8px ActionButtons.
+ * - Dark: 4-step neutral charcoal (#1b1b1b / #222222 / #2c2c2c / #393939),
+ *   Cobalt Accent #5c85ff with #091026 ink-on-accent.
+ * Web fonts load via brand.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Four-Step Achromatic Neutral Elevation Ladder (Light Default) */
+  --spc-bg: #f8f8f8;
+  --spc-layer-1: #ffffff;
+  --spc-layer-2: #f3f3f3;
+  --spc-layer-3: #e9e9e9;
+  --spc-layer-4: #e1e1e1;
+  --spc-bg-artboard: #efefef;
+
+  /* 2. Cobalt-Indigo Accent & Focus Grammar */
+  --spc-accent: #3b63fb;
+  --spc-accent-hover: #274dea;
+  --spc-accent-active: #1d3fd4;
+  --spc-accent-soft: #edf1ff;
+  --spc-accent-ink: #2144d6;
+  --spc-ink-on-accent: #ffffff;
+  --spc-focus: #3b63fb;
+  --spc-focus-halo: rgba(59, 99, 251, 0.24);
+
+  /* 3. Semantic & Creative Layer Accents (WCAG AA >= 4.5:1) */
+  --spc-positive: #077d4d;
+  --spc-positive-soft: #e6f7ef;
+  --spc-positive-ink: #076a41;
+
+  --spc-notice: #c46d00;
+  --spc-notice-soft: #fef3e1;
+  --spc-notice-ink: #8a4b00;
+
+  --spc-negative: #d73220;
+  --spc-negative-soft: #fdecec;
+  --spc-negative-ink: #b41d1d;
+
+  --spc-magenta: #c9257e;
+  --spc-magenta-soft: #fcebf4;
+  --spc-magenta-ink: #9b1c64;
+
+  /* 4. Content Ink Hierarchy (Strict Neutral) */
+  --spc-ink: #131313;
+  --spc-ink-secondary: #464646;
+  --spc-ink-muted: #595959;
+  --spc-ink-disabled: #8f8f8f;
+
+  /* 5. Structural Hairlines & Control Borders */
+  --spc-border: #dadada;
+  --spc-border-strong: #b8b8b8;
+  --spc-border-focus: #3b63fb;
+  --spc-border-negative: #d73220;
+
+  /* 6. Typography Stacks (Open Sans/Humanist + CJK Discipline) */
+  --spc-font-sans:
+    "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --spc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Spectrum 2 Dual-Track Radii & Elevation Shadows */
+  --spc-radius-xs: 4px;
+  --spc-radius-sm: 6px;
+  --spc-radius-md: 8px;
+  --spc-radius-lg: 12px;
+  --spc-radius-xl: 16px;
+  --spc-radius-pill: 9999px;
+
+  --spc-shadow-panel: 0 1px 2px rgba(19, 19, 19, 0.05), 0 2px 6px rgba(19, 19, 19, 0.04);
+  --spc-shadow-popover: 0 10px 28px -6px rgba(19, 19, 19, 0.14), 0 2px 6px rgba(19, 19, 19, 0.06);
+  --spc-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #3b63fb;
+  --spc-shadow-negative: 0 0 0 3px rgba(215, 50, 32, 0.2);
+
+  /* 8. Studio Motion Timing */
+  --spc-dur-fast: 130ms;
+  --spc-dur-normal: 180ms;
+  --spc-dur-panel: 240ms;
+  --spc-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --spc-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Four-Step Neutral Charcoal Elevation Ladder (Dark) */
+  --spc-bg: #1b1b1b;
+  --spc-layer-1: #222222;
+  --spc-layer-2: #2c2c2c;
+  --spc-layer-3: #393939;
+  --spc-layer-4: #494949;
+  --spc-bg-artboard: #141414;
+
+  /* 2. Cobalt-Indigo Accent & Focus Grammar (Dark) */
+  --spc-accent: #5c85ff;
+  --spc-accent-hover: #7ca0ff;
+  --spc-accent-active: #4771f5;
+  --spc-accent-soft: #222b44;
+  --spc-accent-ink: #94b4ff;
+  --spc-ink-on-accent: #091026;
+  --spc-focus: #7ca0ff;
+  --spc-focus-halo: rgba(124, 160, 255, 0.34);
+
+  /* 3. Semantic & Creative Layer Accents (Dark WCAG AA >= 4.5:1) */
+  --spc-positive: #34c384;
+  --spc-positive-soft: #183328;
+  --spc-positive-ink: #6ee0a8;
+
+  --spc-notice: #eba026;
+  --spc-notice-soft: #382a16;
+  --spc-notice-ink: #f7c266;
+
+  --spc-negative: #f76d63;
+  --spc-negative-soft: #3d1e20;
+  --spc-negative-ink: #ff9b95;
+
+  --spc-magenta: #ee6bb3;
+  --spc-magenta-soft: #3b1d30;
+  --spc-magenta-ink: #f598cc;
+
+  /* 4. Content Ink Hierarchy (Dark Neutral) */
+  --spc-ink: #f2f2f2;
+  --spc-ink-secondary: #c8c8c8;
+  --spc-ink-muted: #b4b4b4;
+  --spc-ink-disabled: #757575;
+
+  /* 5. Structural Hairlines & Control Borders (Dark) */
+  --spc-border: #3a3a3a;
+  --spc-border-strong: #565656;
+  --spc-border-focus: #7ca0ff;
+  --spc-border-negative: #f76d63;
+
+  /* 6. Dark Elevation Shadows */
+  --spc-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.24);
+  --spc-shadow-popover: 0 14px 34px -6px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.44);
+  --spc-shadow-focus: 0 0 0 2px #1b1b1b, 0 0 0 4px #7ca0ff;
+  --spc-shadow-negative: 0 0 0 3px rgba(247, 109, 99, 0.28);
+}
+
+/* ==========================================================================
+ * 9. Creative Studio Utilities, Focus Rings & Prefixed Keyframes
+ * ========================================================================== */
+.spc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.spc-btn-motion {
+  transition:
+    background-color var(--spc-dur-fast) var(--spc-ease-io),
+    border-color var(--spc-dur-fast) var(--spc-ease-io),
+    color var(--spc-dur-fast) var(--spc-ease-io),
+    transform var(--spc-dur-fast) var(--spc-ease-standard),
+    box-shadow var(--spc-dur-fast) var(--spc-ease-io);
+}
+
+.spc-btn-motion:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.spc-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--spc-shadow-focus);
+}
+
+.spc-input-shell {
+  transition:
+    border-color var(--spc-dur-fast) var(--spc-ease-io),
+    box-shadow var(--spc-dur-fast) var(--spc-ease-io);
+}
+
+.spc-input-shell:focus-within {
+  border-color: var(--spc-border-focus);
+  box-shadow: 0 0 0 3px var(--spc-focus-halo);
+}
+
+.spc-input-error {
+  border-color: var(--spc-border-negative) !important;
+  box-shadow: var(--spc-shadow-negative);
+}
+
+@keyframes spc-popover-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.spc-popover-in {
+  animation: spc-popover-in var(--spc-dur-normal) var(--spc-ease-standard) both;
+}
+
+@keyframes spc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spc-spinner {
+  animation: spc-spin 0.72s linear infinite;
+}
+
+@keyframes spc-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.spc-skeleton {
+  background-color: var(--spc-layer-3);
+  animation: spc-shimmer 1.45s var(--spc-ease-io) infinite;
+}
+
+@keyframes spc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+.spc-pulse {
+  animation: spc-pulse 1.6s var(--spc-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spc-btn-motion,
+  .spc-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .spc-btn-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .spc-popover-in,
+  .spc-spinner,
+  .spc-skeleton,
+  .spc-pulse {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

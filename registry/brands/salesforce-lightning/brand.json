@@ -1,0 +1,191 @@
+{
+  "id": "TN-BRAND-104",
+  "slug": "salesforce-lightning",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Salesforce Lightning",
+    "en": "Salesforce Lightning"
+  },
+  "tagline": {
+    "zh": "企业级 CRM 视觉文法：阶段箭头 Path 步进条、多对象记录头、天蓝工具栏与 Split-View 分栏列表。",
+    "en": "Enterprise CRM grammar: interlocking stage path steppers, multi-object record headers, sky-blue utility bars, and split-view lists."
+  },
+  "shortTag": {
+    "zh": "企业 CRM",
+    "en": "Enterprise CRM"
+  },
+  "tags": ["crm", "enterprise", "stepper", "slds", "pipeline", "records", "salesforce"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "标志性销售阶段 Path 步进条（Prospecting → Qualification → Proposal → Negotiation → Closed Won）：支持点击切换阶段与一键推进「标记阶段已完成」",
+      "多对象记录头与水平核心指标带（Highlights Panel）：以不同语义色实体方标区分客户、商机、联系人与工单，紧贴记录标题下方横向展开关键金额与结单日期",
+      "天蓝实用工具条 (#eef4ff / #15253a) 与经典云蓝主操作 (#0176d3 亮色 / #4da8ff 暗色配深海墨色 #041527)，配合清爽中性灰画布 (#f3f3f3) 托起卡片层",
+      "高效 Split-View 分栏工作台：左侧可筛选商机队列，右侧即时联动记录头、阶段 Path、关键字段与关联联系人表"
+    ],
+    "en": [
+      "Signature sales pipeline Path Stepper (Prospecting -> Qualification -> Proposal -> Negotiation -> Closed Won) with clickable stages and a 'Mark Stage as Complete' primary CTA",
+      "Multi-object Record Header paired with a horizontal Highlights Panel strip displaying ARR, close date, owner, and probability beneath color-coded object entity badges",
+      "Sky-blue utility strip (#eef4ff / #15253a) and Cloud Blue actions (#0176d3 light / #4da8ff dark with #041527 ink) framing crisp elevated cards over calm #f3f3f3 neutral backdrops",
+      "Split-View CRM console uniting a searchable opportunity list on the left with a live Record Header, Path Stepper, and related-records table on the right"
+    ]
+  },
+  "swatches": [
+    { "label": "Cloud Blue", "hex": "#0176d3" },
+    { "label": "Midnight Cloud", "hex": "#032d60" },
+    { "label": "Sky Utility Wash", "hex": "#eef4ff" },
+    { "label": "Pipeline Green", "hex": "#1c6e3b" },
+    { "label": "Opportunity Amber", "hex": "#a85800" },
+    { "label": "Dark Surface", "hex": "#182230" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean-room replacement for CC-BY-ND-4.0 SLDS icons, calibrated at 1.75px strokes)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded-square object icon badges (6px radius) housing 1.75px open-source vector glyphs",
+    "sizeScale": "12px (xs utility bar & table pill · 1.9px) / 14px (sm record action & path check · 1.75px) / 16px (md object badge & timeline · 1.75px) / 20px (lg record header object icon · 1.65px)",
+    "activeTreatment": "Active stage path segments illuminate in Cloud Blue (#0176d3 / #4da8ff) and completed stages lock into Pipeline Green (#1c6e3b / #249b57) with crisp check icons",
+    "spotIllustration": "Clean-room geometric SummitLine CRM horizon-peak emblem and SVG pipeline funnel bars — zero Salesforce clouds, mascots, or CC-BY-ND icons",
+    "rationale": "SLDS official icons and Salesforce Sans carry CC-BY-ND-4.0 restrictions; pairing lucide-react with color-coded rounded-square object containers preserves instant multi-object scannability cleanly under MIT."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "明快阶段推进 · 平滑记录切换 · 稳健企业阻尼",
+      "en": "Crisp stage progression, smooth record switches, steady enterprise damping"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 120ms button and list-row focus feedback, 180ms Path Stepper completion sweep, and 200ms Split-View record pane reveal without distracting bounce",
+    "durationScale": "120ms action button & split-list selection · 180ms stage path transition · 200ms record detail & timeline entry · 1800ms omni-channel presence pulse",
+    "restraintRule": "Keep ARR currency figures, forecast probabilities, close dates, and territory codes strictly steady in tabular-nums; animate only stage completion fills and panel transitions."
+  },
+  "attribution": {
+    "inspiredBy": "Salesforce Lightning Design System (salesforce-ux/design-system CSS Styling Hooks)",
+    "referenceUrls": [
+      "https://github.com/salesforce-ux/design-system",
+      "https://www.lightningdesignsystem.com/"
+    ],
+    "disclaimer": "Unofficial clean-room study grounded in the BSD-3-Clause CSS styling hooks of salesforce-ux/design-system. Official SLDS icon assets and Salesforce Sans font are licensed CC-BY-ND-4.0 and are completely excluded — replaced clean-room with open web fonts (Plus Jakarta Sans, IBM Plex Mono, Noto Sans SC), lucide-react glyphs, and original SVGs under the fictional platform SummitLine CRM (峰线客户云).",
+    "fontStrategy": [
+      {
+        "reference": "Salesforce Sans (CC-BY-ND-4.0 Proprietary Font — Excluded)",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Replaces CC-BY-ND-4.0 Salesforce Sans cleanly with an open humanist-geometric sans-serif paired with crisp modern Simplified Chinese fallbacks."
+      },
+      {
+        "reference": "Monospace Deal IDs & Currency Telemetry",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps opportunity IDs (OPP-8841), ARR figures ($480,000), close dates, and territory rules aligned in strict tabular numerals."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/salesforce-ux/design-system",
+    "docsUrl": "https://www.lightningdesignsystem.com/",
+    "spdx": "BSD-3-Clause",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "SLDS code BSD-3-Clause; official icons and Salesforce Sans font CC-BY-ND-4.0 — replaced clean-room with open fonts & custom SVG.",
+    "note": {
+      "zh": "基于 BSD-3-Clause 协议的 salesforce-ux/design-system CSS Styling Hooks 净室研究；原版图标与 Salesforce Sans 属 CC-BY-ND-4.0 许可，本包全部替换为开源字体与原创 SVG。",
+      "en": "Clean-room study of BSD-3-Clause salesforce-ux/design-system styling hooks; official CC-BY-ND-4.0 icons and Salesforce Sans are completely replaced with open web fonts and original SVGs."
+    }
+  },
+  "references": [
+    {
+      "label": "salesforce-ux/design-system",
+      "url": "https://github.com/salesforce-ux/design-system",
+      "kind": "github-repo",
+      "spdx": "BSD-3-Clause",
+      "note": "Official open-source repository for SLDS CSS styling hooks and component blueprints."
+    },
+    {
+      "label": "Lightning Design System Documentation",
+      "url": "https://www.lightningdesignsystem.com/",
+      "kind": "official-docs",
+      "note": "Public specifications for Path steppers, Record Headers, Split-View lists, and Utility Bars."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "enterprise-crm-overview",
+      "title": {
+        "zh": "营收云总览",
+        "en": "Revenue Overview"
+      },
+      "summary": {
+        "zh": "天蓝实用工具条、季度销售漏斗交互预览、多对象实体卡与客户营收核心指标。",
+        "en": "Sky-blue utility strip, interactive quarterly pipeline overview, multi-object suite cards, and revenue KPIs."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "crm-split-view-record-path",
+      "title": {
+        "zh": "分栏商机与阶段 Path",
+        "en": "Split-View & Path"
+      },
+      "summary": {
+        "zh": "标志性 SLDS 分栏工作台：左侧商机列表、右侧多对象记录头、可交互 5 阶段箭头 Path 步进条、Highlights 指标带与关联联系人表。",
+        "en": "Signature SLDS Split-View workspace pairing a searchable opportunity list with a multi-object Record Header, interactive 5-stage Path Stepper, Highlights strip, and related table."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "account-activity-timeline",
+      "title": {
+        "zh": "客户活动时间线",
+        "en": "Activity Timeline"
+      },
+      "summary": {
+        "zh": "多类型活动记录器（通话 / 邮件 / 任务）、按时间轴展开的跟进记录与右侧关键干系人摘要。",
+        "en": "Multi-type CRM activity composer (Call, Email, Task), expandable vertical activity timeline, and key stakeholder summary."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "crm-territory-rule-setup",
+      "title": {
+        "zh": "战区与权限设置",
+        "en": "Territory & Setup"
+      },
+      "summary": {
+        "zh": "带实时无障碍校验的销售战区规则与线索分配表单、SLA 升级开关与对象权限矩阵表。",
+        "en": "Validated territory & lead-assignment form with accessible alerts, SLA switches, and scrollable object permission table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "可交互阶段箭头 Path 步进条、多对象实体图标徽章、天蓝实用栏、按钮组与七态表单校验。",
+        "en": "Interactive stage Path Stepper, multi-object entity icon badges, sky-blue utility strip, button groups, 7-state inputs, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

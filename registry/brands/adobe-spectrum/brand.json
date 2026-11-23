@@ -1,0 +1,206 @@
+{
+  "id": "TN-BRAND-101",
+  "slug": "adobe-spectrum",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Adobe Spectrum",
+    "en": "Adobe Spectrum"
+  },
+  "tagline": {
+    "zh": "创意套件四阶中性灰度、钴蓝药丸控件、高精度属性检视器与跨媒介色彩工作区。",
+    "en": "Creative-suite four-step neutral elevations, cobalt pill controls, precision asset inspectors, and color-managed studio surfaces."
+  },
+  "shortTag": {
+    "zh": "创意套件",
+    "en": "Creative Suite"
+  },
+  "tags": ["creative", "spectrum", "dtcg", "enterprise", "inspector", "pill", "studio"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "四阶中性灰度海拔体系：亮色使用 #ffffff / #f8f8f8 / #f3f3f3 / #e9e9e9 逐级分区，暗色映射为 #1b1b1b / #222222 / #2c2c2c / #393939，确保画布中的摄影与矢量色彩完全不受界面偏色干扰",
+      "Spectrum 2 标志性药丸主按钮 (9999px) 与工具栏 8px 动作按钮双轨几何：主次流程以全圆角药丸聚焦视线，高频工具栏与检视器控件保持紧凑 8px 圆角",
+      "高识别度钴蓝/靛蓝聚焦与强调色 (#3b63fb 亮色 / #5c85ff 暗色)，配合 2px 外偏聚焦环与完整语义色阶（正绿、警示琥珀、负红、洋红标注）",
+      "创意资产检视器与空间批注工作流：左右双栏参数面板、滑块数值双态联动、色彩空间切换与画布图钉审稿流"
+    ],
+    "en": [
+      "Four-step neutral gray elevation ladder (#ffffff / #f8f8f8 / #f3f3f3 / #e9e9e9 in light; #1b1b1b / #222222 / #2c2c2c / #393939 in dark) engineered to stay strictly achromatic around color-critical artwork",
+      "Dual-geometry Spectrum 2 controls: full-pill (9999px) primary and secondary CTAs paired with compact 8px rounded action buttons and 12px inspector panels",
+      "Cobalt-indigo accent and focus system (#3b63fb light / #5c85ff dark) with 2px offset keyboard focus halos and AA-verified semantic status tones",
+      "Creative studio workflows featuring precision property inspectors, numeric scrub sliders, blend-mode filters, and pinned canvas review annotations"
+    ]
+  },
+  "swatches": [
+    { "label": "Cobalt Accent", "hex": "#3b63fb" },
+    { "label": "Gray 25 Panel", "hex": "#ffffff" },
+    { "label": "Gray 50 Canvas", "hex": "#f8f8f8" },
+    { "label": "Gray 100 Well", "hex": "#e9e9e9" },
+    { "label": "Dark Layer 1", "hex": "#222222" },
+    { "label": "Studio Magenta", "hex": "#c9257e" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to Spectrum 2 rounded-cap 1.75px creative studio UI iconography)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "friendly balanced 1.75px strokes with rounded endpoints echoing Spectrum 2 pill buttons and 12px panels",
+    "sizeScale": "12px (xs badge & swatch chip · 1.9px) / 14px (sm inspector control & pill CTA · 1.75px) / 16px (md tool rail & panel header · 1.75px) / 20px (lg artboard empty state · 1.65px)",
+    "activeTreatment": "Selected tool-rail icons switch from neutral secondary ink into Cobalt Accent (#3b63fb light / #94b4ff dark) on a subtle accent tint tile",
+    "spotIllustration": "Clean-room geometric ChromaForge Studio layered prism mark and pure SVG vector artboard schematics — zero Adobe trademarks or logos",
+    "rationale": "Creative professionals spend hours scanning dense layer trees, blend controls, and property sliders; uniform 1.75px icons keep tools instantly distinct without adding chromatic glare near color-graded artwork."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "精准阻尼微交互 · 平滑浮层展开 · 零多余弹跳",
+      "en": "Precision studio damping, smooth inspector reveals, zero playful bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Calibrated 130ms tool-button press feedback, 180ms popover and inspector drawer entry, and 240ms slider-track fill interpolation without distracting overshoot",
+    "durationScale": "130ms fast button & swatch feedback · 180ms popover & inspector reveal · 240ms canvas tab transition · 1600ms live render pulse",
+    "restraintRule": "Keep color readouts, coordinates (X/Y/W/H), opacity percentages, and zoom indicators completely steady in tabular-nums; restrict motion to popovers, drawers, and active tool selection."
+  },
+  "attribution": {
+    "inspiredBy": "Adobe Spectrum 2 Design System (adobe/spectrum-design-data & adobe/spectrum-css)",
+    "referenceUrls": [
+      "https://github.com/adobe/spectrum-design-data",
+      "https://github.com/adobe/spectrum-css",
+      "https://s2.spectrum.adobe.com/"
+    ],
+    "disclaimer": "Unofficial clean-room token normalization study inspired by Adobe Spectrum 2 (Apache-2.0 spectrum-design-data W3C DTCG tokens and spectrum-css). Captures four-step neutral gray elevations, cobalt-indigo focus rings, pill CTA geometry, and creative asset inspector workflows under the fictional studio ChromaForge Studio (色域工坊), using open-source web fonts and original geometric SVGs with zero Adobe trademarks or proprietary assets.",
+    "fontStrategy": [
+      {
+        "reference": "Adobe Clean (Spectrum 2 Proprietary Sans)",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Pairs clean geometric humanist proportions and crisp weight steps with modern Simplified Chinese sans-serif fallbacks for dense creative inspector labels."
+      },
+      {
+        "reference": "Source Code Pro / Monospace Coordinates",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps hex color values, ICC profile identifiers, coordinate metrics (X/Y/W/H), and keyboard shortcuts aligned in tabular numerals."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/adobe/spectrum-design-data",
+    "docsUrl": "https://s2.spectrum.adobe.com/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "w3c-dtcg",
+    "relationship": "token-normalized",
+    "assetRestrictions": "Spectrum design tokens and Spectrum CSS are Apache-2.0; Adobe Clean typeface and official Adobe brand marks are proprietary — replaced clean-room with open fonts and geometric studio emblems.",
+    "note": {
+      "zh": "基于 Apache-2.0 协议的 adobe/spectrum-design-data W3C DTCG 规范与 adobe/spectrum-css 进行净室归一化，保留四阶无偏色中性灰、药丸主按钮与创意资产检视器语法。",
+      "en": "Clean-room token normalization from Apache-2.0 adobe/spectrum-design-data (W3C DTCG) and adobe/spectrum-css, preserving achromatic four-step grays, pill CTAs, and creative asset inspector patterns."
+    }
+  },
+  "references": [
+    {
+      "label": "adobe/spectrum-design-data",
+      "url": "https://github.com/adobe/spectrum-design-data",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official W3C DTCG design token definitions for Spectrum & Spectrum 2."
+    },
+    {
+      "label": "adobe/spectrum-css",
+      "url": "https://github.com/adobe/spectrum-css",
+      "kind": "css-framework",
+      "spdx": "Apache-2.0",
+      "note": "Reference CSS architecture for Spectrum 2 buttons, action groups, and neutral elevations."
+    },
+    {
+      "label": "Spectrum 2 Design System Docs",
+      "url": "https://s2.spectrum.adobe.com/",
+      "kind": "official-docs",
+      "note": "Public visual principles covering neutral scale, pill geometry, and accessibility."
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples",
+      "url": "https://github.com/terrazzoapp/dtcg-examples",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Normalized W3C DTCG Resolver reference including Spectrum color ladders."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "creative-suite-overview",
+      "title": {
+        "zh": "工坊总览",
+        "en": "Studio Overview"
+      },
+      "summary": {
+        "zh": "四阶中性灰画布、Spectrum 2 药丸按钮、实时色彩模式预览与创意工作流能力矩阵。",
+        "en": "Four-step neutral canvas, Spectrum 2 pill CTAs, interactive color profile preview, and studio workflow capabilities."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "creative-asset-inspector",
+      "title": {
+        "zh": "资产与检视器",
+        "en": "Asset Inspector"
+      },
+      "summary": {
+        "zh": "标志性创意资产工作台：左侧工具栏、可筛选图层画板网格与右侧实时坐标/透明度/色板检视器。",
+        "en": "Signature creative asset workspace with left tool rail, filterable artboard grid, and live X/Y/opacity/swatch inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "design-review-annotation-canvas",
+      "title": {
+        "zh": "画板批注审稿",
+        "en": "Review & Pins"
+      },
+      "summary": {
+        "zh": "带可点击空间图钉的画板审稿视图、版本对比胶囊、实时评论回复与签核状态流。",
+        "en": "Interactive artboard review with clickable spatial pins, revision pills, threaded feedback composer, and sign-off controls."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "studio-color-license-settings",
+      "title": {
+        "zh": "色彩与席位设置",
+        "en": "Color & Seats"
+      },
+      "summary": {
+        "zh": "带实时无障碍校验的工坊工作区与 ICC 色彩配置文件表单、GPU 渲染开关与团队席位清单。",
+        "en": "Validated workspace & ICC profile settings form with accessible alerts, GPU toggles, and responsive team seat table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "四阶中性灰阶梯、药丸按钮与动作按钮对比、七态表单校验、滑块检视控件与动效曲线台。",
+        "en": "Four-step neutral elevation ladder, pill vs action button matrix, 7-state inputs, sliders, semantic badges, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
