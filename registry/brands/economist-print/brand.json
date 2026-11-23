@@ -1,0 +1,198 @@
+{
+  "id": "TN-BRAND-155",
+  "slug": "economist-print",
+  "kind": "brand",
+  "category": "media-publishing",
+  "sourceSurface": "editorial",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "extrapolated"
+  },
+  "name": {
+    "zh": "Economist 经济学人印刷体",
+    "en": "Economist Print & Data"
+  },
+  "tagline": {
+    "zh": "权威周刊政经评论与数据新闻体系：标志性经济学人红报头旗标（#C81010 亮色 AA / #FF5C5C 暗色）、钢青与政策钴蓝图表色盘（#0D6E78 / #1A568C）、2px 红顶线栏目锚点与洁净新闻纸排版。",
+    "en": "Iconic analytical weekly newsmagazine & data-journalism grammar: signature Economist Red masthead flag (#C81010 Light AA / #FF5C5C Dark), analytical steel-teal & cobalt chart palette (#0D6E78 / #1A568C), 2px red top-rule section markers, and authoritative serif typography."
+  },
+  "shortTag": {
+    "zh": "政经数据周刊",
+    "en": "Analytical Weekly"
+  },
+  "tags": [
+    "economist",
+    "data-journalism",
+    "editorial",
+    "magazine",
+    "serif",
+    "charts",
+    "publishing"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "标志性经济学人红报头旗标（#C81010 配纯白墨字达 5.94:1 AA；暗色交互主色提亮为 #FF5C5C 配深墨 #121417 达 6.10:1）与每栏顶部的 2px 红色顶线及短红书签块，建立无可混淆的权威政经周刊辨识度",
+      "专为数据新闻打造的钢青（#0D6E78 / #4CC3CF）与政策钴蓝（#1A568C / #70B5F9）分析图表色盘：洁净水平虚线网格（严禁纵向网格线）、右侧纵轴刻度、直接折线标注与底部 Source 数据溯源注脚",
+      "明亮洁净新闻纸底（#FFFFFF 主画布 / #F4F3EE 档案图表底板）与深墨石板暗色模式（#121417 / #191C21 / #22272E）对称映射，坚持 0px 锐利印刷卡片与 1px 发丝分栏线，显著区别于三文鱼粉 FT 与广播网格 BBC",
+      "洁净室虚构政经周刊 The Weekly Ledger（每周评论周刊），以开源 Source Serif 4 权威衬线标题、IBM Plex Sans 紧凑图表无衬线及 IBM Plex Mono 等宽统计数据构建，中文直达现代黑体回落，零 The Economist 商标资产"
+    ],
+    "en": [
+      "Signature Economist Red masthead flag (#C81010 with pure white at 5.94:1 AA; dark interactive primary calibrated to #FF5C5C with #121417 ink at 6.10:1) paired with 2px red top-rules and short red bookmark tabs above every section and chart plate",
+      "Analytical data-journalism chart palette anchored in steel-teal (#0D6E78 / #4CC3CF) and policy cobalt (#1A568C / #70B5F9), enforcing horizontal-only hairline gridlines, right-aligned Y-axis ticks, direct inline series callouts, and bottom Source footnotes",
+      "Crisp bright archival newsprint (#FFFFFF primary canvas / #F4F3EE Graphic Detail chart plates) symmetrically inverted to deep ink-slate Dark Mode (#121417 / #191C21 / #22272E) with sharp 0px print rules—clearly distinct from salmon-pink FT and broadcast BBC",
+      "Clean-room fictional weekly publication The Weekly Ledger (每周评论周刊) powered by open-source Source Serif 4 editorial headlines, IBM Plex Sans chart/UI typography, and IBM Plex Mono tabular indicators with zero Economist Group trademarks"
+    ]
+  },
+  "swatches": [
+    { "label": "Economist Red AA", "hex": "#c81010" },
+    { "label": "Dark Signal Red", "hex": "#ff5c5c" },
+    { "label": "Analytical Steel-Teal", "hex": "#0d6e78" },
+    { "label": "Policy Cobalt", "hex": "#1a568c" },
+    { "label": "Archival Paper Tint", "hex": "#f4f3ee" },
+    { "label": "Deep Ink-Slate Dark", "hex": "#121417" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to restrained 1.6px editorial print strokes harmonized with 1px hairline column dividers and 2px red top-rules",
+    "strokeWidth": 1.6,
+    "cornerStyle": "crisp 0px editorial cards, chart plates, and issue rules paired with disciplined 2px utility buttons and bookmark tabs",
+    "sizeScale": "12px (xs chart source & footnote · 1.8px) / 14px (sm kicker, bookmark & audio control · 1.65px) / 16px (md desk filter & form control · 1.6px) / 20px (lg masthead & issue archive · 1.5px)",
+    "activeTreatment": "Active section filters and desk tabs anchor with a crisp 2px Economist Red top or bottom rule (--ecn-primary) and subtle weight elevation rather than glowing pills",
+    "spotIllustration": "Clean-room WeeklyLedgerMark red editorial flag monogram and inline SVG data-journalism multi-series charts (line, slope, and grouped bars) with zero Economist Group logos",
+    "rationale": "Analytical journalism relies on typographic proportion and crisp statistical graphics; sparse 1.6px icons provide quiet utility for audio briefings, bookmarks, and chart metric toggles without competing with headlines or data."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "沉稳印刷翻页感 · 140ms 干脆切栏 · 零浮夸弹性动画",
+      "en": "Composed print authority, crisp 140ms editorial transitions, zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.8, 0.24, 1) (--ecn-ease-print)",
+    "springPhysics": "Intentionally non-bouncy — authoritative weekly journalism relies on calm 120ms tab/button responses, 180ms chart series updates, and 220ms analytical panel reveals with zero overshoot",
+    "durationScale": "120ms desk tab & filter cut · 180ms SVG chart series switch · 220ms editorial drawer & callout reveal · 1600ms live edition audio pulse",
+    "restraintRule": "Keep long-form serif columns, issue tables, and statistical footnotes completely stationary; animate only interactive chart series filters, audio briefing scrubbers, and accessible focus indicators."
+  },
+  "references": [
+    {
+      "label": "The Economist — Official Weekly Digital Edition",
+      "url": "https://www.economist.com/",
+      "kind": "official-docs",
+      "note": "Canonical weekly analytical newsmagazine structure, red masthead flag, 2px red section rules, and serif/sans hierarchy."
+    },
+    {
+      "label": "The Economist Design System",
+      "url": "https://design-system.economist.com/",
+      "kind": "official-docs",
+      "note": "Official design system architecture covering editorial typography, color semantics, and publishing components."
+    },
+    {
+      "label": "The Economist — Graphic Detail Data Journalism",
+      "url": "https://www.economist.com/graphic-detail",
+      "kind": "official-docs",
+      "note": "Signature data-journalism framing: top red bookmark tab, horizontal-only gridlines, steel-teal & cobalt chart series, and bottom Source citations."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "The Economist weekly print/digital editorial architecture & Graphic Detail data-journalism visual language",
+    "referenceUrls": [
+      "https://www.economist.com/",
+      "https://design-system.economist.com/",
+      "https://www.economist.com/graphic-detail"
+    ],
+    "disclaimer": "Unofficial clean-room design system study inspired by iconic analytical weekly newsmagazine editorial rules and data-journalism visual grammar (red masthead flag, 2px red top-rule section markers, steel-teal & cobalt chart palette, crisp newsprint hierarchy). Proprietary Economist Serif and Economist Sans typefaces and Economist Group trademarks are excluded and replaced clean-room with open-source Source Serif 4, IBM Plex Sans, IBM Plex Mono, and Noto Sans SC under the fictional publication The Weekly Ledger (每周评论周刊).",
+    "fontStrategy": [
+      {
+        "reference": "Milo Serif / Economist Serif (Proprietary Editorial Display & Long-Form Serif)",
+        "implementation": "\"Source Serif 4\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Delivers high-contrast editorial authority and optical-size poise for analytical weekly headlines and long-form essays in Latin while routing Simplified Chinese cleanly to modern sans-serif without jagged legacy Songti."
+      },
+      {
+        "reference": "Econ Sans / Economist Sans (Proprietary Chart, Kicker & UI Sans)",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides crisp humanist-grotesque legibility for section kickers, chart axis labels, data callouts, desk controls, and bilingual CJK metadata."
+      },
+      {
+        "reference": "Statistical Table & Issue Index Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Locks GDP percentages, basis-point spreads, word counts, issue numbers, and chart axis ticks into strict tabular alignment."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "weekly-cover-briefing-front",
+      "title": {
+        "zh": "周刊封面与要闻简报",
+        "en": "Weekly Cover & Briefing"
+      },
+      "summary": {
+        "zh": "经济学人红报头旗标、刊号日期带、2px 红顶线封面社论、栏目筛选条、内联 SVG 数据简图卡与全球简报侧栏。",
+        "en": "Signature red masthead flag, weekly issue date strip, 2px red top-rule cover leader, desk filter tabs, inline SVG data spotlight, and World in Brief digest rail."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "editorial-desk-edition-planner",
+      "title": {
+        "zh": "周刊编辑部排期台账",
+        "en": "Editorial Desk Edition Planner"
+      },
+      "summary": {
+        "zh": "按政经版块与图表审校状态筛选的周刊发稿预算表、实时检索、字数与印刷定稿切换、详情检视及空态一键重置。",
+        "en": "Filterable weekly story budget ledger across analytical desks with chart-review states, live search, print-lock toggles, inspection drawer, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "graphic-detail-data-essay",
+      "title": {
+        "zh": "数据新闻深度长文",
+        "en": "Graphic Detail Data Essay"
+      },
+      "summary": {
+        "zh": "红书签顶线数据图板、交互式多序列 SVG 折线与柱状统计图（钢青/钴蓝/红三系切换与年份范围筛选）、有声周刊朗读条与精析长文排版。",
+        "en": "Flagship Graphic Detail analytical essay with red bookmark-tab SVG multi-series charts (toggleable metrics & period filters), right-aligned Y-axis, Source footnote, and audio edition bar."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "subscriber-edition-digest-settings",
+      "title": {
+        "zh": "订户凭证与周刊发行偏好",
+        "en": "Subscriber Access & Edition"
+      },
+      "summary": {
+        "zh": "带严格邮箱与订阅码实时校验的订户验证表单、全球区域版本切换（英伦/美洲/亚太/欧洲）、有声版与简报邮件开关及印刷排版密度表。",
+        "en": "Validated subscriber sign-in & print-code form with aria-invalid alerts, regional edition selector, audio & digest newsletter switches, and reading-density table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "政经周刊原语与图表实验室",
+        "en": "Editorial & Chart Primitives Lab"
+      },
+      "summary": {
+        "zh": "红旗报头组件、2px 红顶线栏目锚点、数据图表板与钢青/钴蓝数据色带、七态按钮与输入校验及骨架加载展示台。",
+        "en": "Red masthead flag mark, 2px red top-rule section headers, Graphic Detail SVG chart plate, steel-teal/cobalt data swatches, 7-state controls, and validation lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

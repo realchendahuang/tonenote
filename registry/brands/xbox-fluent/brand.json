@@ -1,0 +1,190 @@
+{
+  "id": "TN-BRAND-156",
+  "slug": "xbox-fluent",
+  "kind": "brand",
+  "category": "gaming-entertainment",
+  "sourceSurface": "product-app",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "dark": "official",
+    "light": "official"
+  },
+  "name": {
+    "zh": "Xbox Fluent 主机桌面",
+    "en": "Xbox Dashboard & Fluent Gaming"
+  },
+  "tagline": {
+    "zh": "客厅主机 Fluent Gaming 桌面体系：深邃哑光碳黑分层（#101010 / #1A1A1A / #242424）、标志性翠绿焦点发光框（#107C10 亮色 AA / #52C443 暗色）、成就积分 G 徽章、Game Pass 库货架与 Quick Resume 速切枢纽。",
+    "en": "Living-room Xbox Dashboard & Fluent Gaming console UI: deep matte console carbon (#101010/#1A1A1A/#242424), unmistakable Xbox Emerald (#107C10 Light AA / #52C443 Dark), glowing focus tile rims, Achievement Gamerscore (G) pills, and Quick Resume hub."
+  },
+  "shortTag": {
+    "zh": "翠绿主机桌面",
+    "en": "Console Fluent"
+  },
+  "tags": ["xbox", "fluent", "console", "gaming", "game-pass", "gamerscore", "quick-resume"],
+  "signatureTraits": {
+    "zh": [
+      "标志性深邃哑光碳黑暗色主机默认层级（#101010 主画布 / #1A1A1A 磁贴层 / #242424 聚焦面 / #161616 侧滑指南刀片），并配对官方双极 Studio Light 亮色主题（#F3F4F3 / #FFFFFF / #E7EAE7），彻底区别于 PlayStation 钴蓝玻璃与 Steam Deck 岩蓝掌机",
+      "高识别 Xbox 翠绿（亮色 #107C10 配纯白 5.37:1 AA；暗色提亮至 #52C443 配深碳墨 #091408 达 8.37:1 AAA），驱动 2px 发光焦点磁贴边框（--xbx-shadow-focus）、呼吸状态环与订阅通行证标志",
+      "客厅手柄导向的特色原语矩阵：成就积分圆标（G Gamerscore 琥珀金徽章与稀有钻石成就解锁）、Quick Resume 多游戏挂起秒切队列、Emerald Pass 云玩/首发库货架、以及三页签侧滑 Guide 语音派对刀片",
+      "严格遵循 Xbox 无障碍指南（XAGs）与洁净室规范：虚构主机平台 EmeraldBox OS（翠盒主机系统）采用 Plus Jakarta Sans + Inter + JetBrains Mono + Noto Sans SC 字体栈与几何 EmeraldNexusMark 标志，零 Xbox/Microsoft 商标或版权游戏美术"
+    ],
+    "en": [
+      "Signature deep matte console carbon default elevation (#101010 canvas / #1A1A1A tile deck / #242424 focused control / #161616 Guide blade) paired with official Studio Light polarity (#F3F4F3 / #FFFFFF / #E7EAE7)—distinct from cobalt PlayStation glass and slate-navy Steam Deck",
+      "Unmistakable Xbox Emerald accent (#107C10 with #FFFFFF at 5.37:1 AA in Light; luminous #52C443 with #091408 ink at 8.37:1 AAA in Dark) driving crisp 2px glowing focus tile rims (--xbx-shadow-focus) and subscription badges",
+      "Living-room controller-first primitives: circular Achievement Gamerscore (G) medallion pills & rare diamond unlocks, Quick Resume instant-switch suspended queue, Emerald Pass library shelf with Cloud/Day-One filters, and a 3-tab Guide blade for Party voice & achievements",
+      "Built around Xbox Accessibility Guidelines (XAGs) inside the clean-room EmeraldBox OS (翠盒主机系统) domain with open-source Plus Jakarta Sans, Inter, JetBrains Mono, and Noto Sans SC—zero Microsoft, Xbox, or third-party game trademarks"
+    ]
+  },
+  "swatches": [
+    { "label": "Matte Console Carbon", "hex": "#101010" },
+    { "label": "Dashboard Tile Slate", "hex": "#1a1a1a" },
+    { "label": "Xbox Emerald Light AA", "hex": "#107c10" },
+    { "label": "Fluent Emerald Dark", "hex": "#52c443" },
+    { "label": "Studio Light Canvas", "hex": "#f3f4f3" },
+    { "label": "Gamerscore Gold", "hex": "#f2b824" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to crisp 1.8px Fluent 2 console strokes paired with circular Achievement Gamerscore (G) medallions and controller glyph keycaps",
+    "strokeWidth": 1.8,
+    "cornerStyle": "clean 6px–12px matte console tiles and crisp 2px luminous emerald focus rims harmonized with Fluent 2 rounded stroke joins",
+    "sizeScale": "12px (xs Gamerscore G & Quick Resume tag · 1.9px) / 14px (sm Guide tab & voice mic · 1.85px) / 16px (md dashboard command & library filter · 1.8px) / 20px (lg hero launcher & empty state · 1.7px)",
+    "activeTreatment": "D-pad focused tiles claim a crisp 2px glowing Xbox Emerald rim (--xbx-border-focus) with a dark/light cutout ring and emerald outer bloom (--xbx-shadow-focus) while inactive tiles rest quietly in matte carbon",
+    "spotIllustration": "Clean-room geometric EmeraldNexusMark sphere-arc console emblem and token-driven abstract box-art plates—zero Xbox, Microsoft, or copyrighted franchise trademarks",
+    "rationale": "Living-room 10-foot dashboards demand instant spatial focus lock from couch distance; crisp 1.8px strokes, unmistakable emerald focus borders, and circular G achievement icons communicate state without text clutter."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "110ms 手柄焦点电磁吸合 · 200ms 指南刀片滑入 · 稳态零眩晕",
+      "en": "110ms D-pad focus rim snap, 200ms Guide blade glide, steady zero-vertigo motion"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 0.84, 0.24, 1) (--xbx-ease-fluent)",
+    "springPhysics": "Fluent console kinematics tuned for 60/120Hz living-room displays: 110ms focus tile rim transfer, 200ms Guide blade slide-in, and gentle 2.2s emerald focus rim breath that stops immediately under reduced motion",
+    "durationScale": "110ms tile focus rim & button snap · 200ms Guide blade & sheet slide · 260ms achievement unlock & queue bar · 2200ms subtle focus halo breath",
+    "restraintRule": "Keep Gamerscore totals, download speeds (Mbps), ping latency, and storage TB allocations rock-steady in tabular-nums; animate only focus rims, Guide blade entrances, and active party voice indicators."
+  },
+  "references": [
+    {
+      "label": "Xbox Official Ecosystem & Dashboard",
+      "url": "https://www.xbox.com/",
+      "kind": "official-docs",
+      "note": "Official Xbox console dashboard, Game Pass library taxonomy, Quick Resume workflows, and Xbox Green visual identity."
+    },
+    {
+      "label": "Microsoft Fluent 2 Design System",
+      "url": "https://fluent2.microsoft.design/",
+      "kind": "official-docs",
+      "note": "Official Fluent 2 cross-platform elevation, keyboard/controller focus states, typography hierarchy, and WCAG 2.1 AA accessibility rules."
+    },
+    {
+      "label": "Xbox Accessibility Guidelines (XAGs)",
+      "url": "https://learn.microsoft.com/en-us/gaming/accessibility/guidelines",
+      "kind": "official-docs",
+      "note": "Official Microsoft Game Dev guidelines for text display, contrast (XAG 102), UI focus navigation (XAG 112–113), and inclusive gaming controls."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Xbox Series X|S Dashboard, Game Pass Library, and Microsoft Fluent 2 Gaming UI grammar",
+    "referenceUrls": [
+      "https://www.xbox.com/",
+      "https://fluent2.microsoft.design/",
+      "https://learn.microsoft.com/en-us/gaming/accessibility/guidelines"
+    ],
+    "disclaimer": "Unofficial clean-room design system study inspired by Xbox Dashboard & Fluent Gaming console UI grammar (#101010/#1A1A1A/#242424 matte console carbon, #107C10/#52C443 Xbox Emerald focus rims, Gamerscore G pills, Quick Resume slots, and Game Pass library shelves). Proprietary Segoe UI Variable fonts and Xbox/Microsoft trademarks are excluded and replaced clean-room with Plus Jakarta Sans, Inter, JetBrains Mono, and Noto Sans SC inside the fictional EmeraldBox OS (翠盒主机系统) domain.",
+    "fontStrategy": [
+      {
+        "reference": "Segoe UI Variable Display / Xbox Dashboard Display Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures crisp humanist-geometric living-room display clarity for hero game titles, Quick Resume banners, and dashboard shelf headings."
+      },
+      {
+        "reference": "Segoe UI Variable Text / Fluent Console UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean 10-foot legibility for Guide blade menus, achievement descriptions, party voice lists, and Simplified Chinese system copy."
+      },
+      {
+        "reference": "Gamerscore, Storage & Network Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Stabilizes Gamerscore (48,720 G), download speeds (412 Mbps), 120Hz VRR indicators, and NVMe expansion capacities in tabular precision."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "console-home-quick-resume-hub",
+      "title": {
+        "zh": "主机主屏与 Quick Resume 枢纽",
+        "en": "Console Home & Quick Resume Hub"
+      },
+      "summary": {
+        "zh": "哑光碳黑主屏与翠绿焦点发光游戏磁贴行、Quick Resume 4 秒秒切挂起栏、玩家成就积分 G 状态头与手柄底栏提示。",
+        "en": "Matte carbon dashboard with glowing emerald focus game tiles, instant-switch Quick Resume slot strip, Gamerscore (G) header pill, and controller prompt bar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "game-pass-library-queue",
+      "title": {
+        "zh": "通行证游戏库与高速下载队列",
+        "en": "Emerald Pass Library & Queue"
+      },
+      "summary": {
+        "zh": "按首发入库/云游戏/主机优化/Quick Resume 筛选的通行证游戏货架、高速下载进度条、游戏成就检视卡及空态一键重置。",
+        "en": "Filterable subscription library shelf (Day One, Cloud, X|S Optimized, Quick Resume) with live download queue bar, title inspector, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "xbox-guide-party-achievements",
+      "title": {
+        "zh": "主机指南刀片：语音派对与成就追踪",
+        "en": "Console Guide: Party & Achievements"
+      },
+      "summary": {
+        "zh": "三页签主机 Guide 侧滑面板：实时语音派对成员静音与文字聊天、成就积分 G 与稀有钻石成就解锁流、以及一键恢复挂起游戏列表。",
+        "en": "Signature 3-tab Console Guide blade featuring live Party voice roster & chat composer, Achievement (G) tracker with Rare Diamond unlocks, and Quick Resume switcher."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "console-gamertag-accessibility-settings",
+      "title": {
+        "zh": "玩家档案、存储扩展与 XAG 无障碍",
+        "en": "Gamertag, Storage & XAG Accessibility"
+      },
+      "summary": {
+        "zh": "带玩家代号与 6 位手柄密钥实时校验的主机档案表单、内置 SSD 与扩展卡存储占用表、XAG 无障碍增强开关及节能/休眠电源模式选择。",
+        "en": "Validated Gamertag & 6-digit passkey form with aria-invalid alerts, Internal SSD / Expansion Card storage table, XAG accessibility switches, and Power Mode selector."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "Fluent 主机原语与焦点环实验室",
+        "en": "Fluent Console Primitives Lab"
+      },
+      "summary": {
+        "zh": "翠绿发光焦点磁贴、成就积分 G 徽章、Quick Resume/Cloud/Pass 状态标、手柄按钮提示栏、七态按钮与校验输入框实验室。",
+        "en": "Glowing emerald focus tiles, Achievement Gamerscore (G) pills, Quick Resume/Cloud/Pass badges, controller prompt bar, 7-state buttons, and validation lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
