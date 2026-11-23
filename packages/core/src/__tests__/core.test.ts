@@ -90,10 +90,38 @@ const EXPECTED_SLUGS = [
   "elastic-eui",
   "uber-base",
   "playstation",
+  "bloomberg-quant",
+  "teletext-ceefax",
+  "winxp-luna",
+  "cyberpunk-2077",
+  "msdos-pascal",
+  "cs16-vgui",
+  "winamp-hi-fi",
+  "kawaii-pastel",
+  "nordic-kinfolk",
+  "punk-zine",
+  "islamic-geometric",
+  "catppuccin-pastel",
+  "paper-origami",
+  "split-flap",
+  "openai",
+  "cursor",
+  "grafana",
+  "gitlab-pajamas",
+  "sentry",
+  "coinbase",
+  "revolut",
+  "nike",
+  "pinterest-gestalt",
+  "mozilla-protocol",
+  "digital-agency-jp",
+  "swiss-post",
+  "semi-design",
+  "tesla",
 ] as const;
 
 describe("@tonenote/core V3 brand pack engine", () => {
-  it("bundles all 72 flagship packs and generates lightweight catalog & manifest-index layers", () => {
+  it("bundles all 100 flagship packs and generates lightweight catalog & manifest-index layers", () => {
     expect(tonenoteBundle.brands.map((b) => b.manifest.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteCatalog.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
     expect(tonenoteManifestIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
@@ -102,8 +130,8 @@ describe("@tonenote/core V3 brand pack engine", () => {
 
     const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
     const movementCount = tonenoteCatalog.brands.filter((b) => b.kind === "movement").length;
-    expect(brandCount).toBe(36);
-    expect(movementCount).toBe(36);
+    expect(brandCount).toBe(50);
+    expect(movementCount).toBe(50);
 
     for (const brand of tonenoteBundle.brands) {
       expect(brand.skillMd.length).toBeGreaterThan(400);
@@ -241,7 +269,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(partialPrompt).not.toContain("### Reference Example: `examples/workspace.tsx`");
   });
 
-  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 72 brands", () => {
+  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 100 brands", () => {
     for (const brand of tonenoteBundle.brands) {
       const dtcg = buildDtcgTokens(brand);
       expect(dtcg.$schema).toBe("https://www.designtokens.org/tr/2025.10/format/");
