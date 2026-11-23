@@ -1,0 +1,272 @@
+/* ==========================================================================
+ * Solarpunk Conservatory — Helios Commons (TN-BRAND-059) — Design Tokens
+ * Dual-Mode Eco-Futurist Glasshouse System:
+ *   1) Sunlit Warm Limestone Cream (:root — Default Mode)
+ *   2) Twilight Botanical Conservatory (.dark)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --slr-* / .slr-* / slr-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Sunlit Warm Limestone Cream Canvas & Surfaces (Light Mode) */
+  --slr-bg: #faf7ee;
+  --slr-bg-surface: #f1ebd8;
+  --slr-bg-elevated: #fffdf7;
+  --slr-bg-canopy: #e6eedf;
+  --slr-glass-top: rgba(255, 253, 245, 0.9);
+  --slr-glass-bottom: rgba(241, 235, 216, 0.78);
+  --slr-glass-highlight: rgba(255, 255, 255, 0.85);
+  --slr-dome-shadow:
+    0 12px 28px -16px rgba(22, 38, 29, 0.16), 0 2px 6px -2px rgba(22, 38, 29, 0.06);
+
+  /* Deep Botanical Canopy Ink Hierarchy (>= 5.84:1 AA+ on #faf7ee & #f1ebd8) */
+  --slr-ink: #16261d;
+  --slr-ink-secondary: #2f4538;
+  --slr-ink-muted: #4a5e52;
+
+  /* Limestone Mortar & Brass Mullion Rules */
+  --slr-rule: #d7cfb8;
+  --slr-rule-strong: #9b957d;
+  --slr-rule-faint: #e8e1cc;
+  --slr-mullion: rgba(155, 149, 125, 0.34);
+
+  /* Sunlit Emerald (AA-calibrated >= 5.04:1 CTA fill, >= 6.17:1 text) */
+  --slr-emerald: #147a42;
+  --slr-emerald-fill: #147a42;
+  --slr-emerald-text: #0e6334;
+  --slr-on-emerald: #faf7ee;
+  --slr-emerald-soft: rgba(20, 122, 66, 0.11);
+
+  /* Solar Honey Gold (AA-calibrated >= 5.97:1 CTA ink, >= 5.45:1 text) */
+  --slr-honey: #d99000;
+  --slr-honey-fill: #d99000;
+  --slr-honey-text: #855300;
+  --slr-on-honey: #16261d;
+  --slr-honey-soft: rgba(217, 144, 0, 0.14);
+
+  /* Terracotta Clay (AA-calibrated >= 5.16:1 CTA fill, >= 5.85:1 text) */
+  --slr-clay: #c25932;
+  --slr-clay-fill: #b54b25;
+  --slr-clay-text: #9b3a18;
+  --slr-on-clay: #fffdf7;
+  --slr-clay-soft: rgba(194, 89, 50, 0.12);
+
+  /* Rainwater Cistern Teal (AA-calibrated >= 6.28:1 text) */
+  --slr-cistern: #1b7a8c;
+  --slr-cistern-text: #125d6b;
+  --slr-cistern-soft: rgba(27, 122, 140, 0.11);
+
+  /* 2. Botanical Editorial Serif, Humanist Civic Sans & Microgrid Mono */
+  --slr-font-display:
+    "Fraunces", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", Georgia, serif;
+  --slr-font-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --slr-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Arched Botanical-Glass Dome Geometry & 1.65px Ironwork Stroke */
+  --slr-radius-dome: 28px 28px 14px 14px;
+  --slr-radius-card: 16px;
+  --slr-radius-control: 10px;
+  --slr-radius-pill: 9999px;
+  --slr-icon-stroke: 1.65;
+
+  /* 4. Conservatory Louver & Sunbeam Motion Tokens */
+  --slr-dur-tap: 160ms;
+  --slr-dur-louver: 280ms;
+  --slr-dur-bloom: 420ms;
+  --slr-dur-sunbeam: 680ms;
+  --slr-ease-canopy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Twilight Botanical Conservatory Surfaces (Dark Mode) */
+  --slr-bg: #111c17;
+  --slr-bg-surface: #192922;
+  --slr-bg-elevated: #21352c;
+  --slr-bg-canopy: #16261f;
+  --slr-glass-top: rgba(38, 62, 51, 0.86);
+  --slr-glass-bottom: rgba(21, 35, 29, 0.92);
+  --slr-glass-highlight: rgba(154, 230, 192, 0.16);
+  --slr-dome-shadow: 0 16px 32px -18px rgba(0, 0, 0, 0.6), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+
+  /* Moonlit Dew Ink Hierarchy (>= 5.60:1 AA+ on #21352c) */
+  --slr-ink: #eef4ec;
+  --slr-ink-secondary: #c5d6cb;
+  --slr-ink-muted: #96b0a1;
+
+  /* Ironwork Mullion & Oxidized Copper Rules */
+  --slr-rule: #2b4237;
+  --slr-rule-strong: #456756;
+  --slr-rule-faint: #21352b;
+  --slr-mullion: rgba(114, 168, 140, 0.22);
+
+  /* Bioluminescent Leaf Emerald (>= 8.63:1 text, >= 9.40:1 CTA ink) */
+  --slr-emerald: #34d399;
+  --slr-emerald-fill: #34d399;
+  --slr-emerald-text: #5eeab4;
+  --slr-on-emerald: #0b1912;
+  --slr-emerald-soft: rgba(52, 211, 153, 0.15);
+
+  /* Warm Conservatory Lantern Honey Gold (>= 9.89:1 text, >= 11.41:1 CTA ink) */
+  --slr-honey: #facc15;
+  --slr-honey-fill: #facc15;
+  --slr-honey-text: #fde047;
+  --slr-on-honey: #111c17;
+  --slr-honey-soft: rgba(250, 204, 21, 0.16);
+
+  /* Kiln Ember Terracotta Clay (>= 6.31:1 text, >= 5.28:1 CTA ink) */
+  --slr-clay: #e67e55;
+  --slr-clay-fill: #e06b3f;
+  --slr-clay-text: #f69f7b;
+  --slr-on-clay: #111c17;
+  --slr-clay-soft: rgba(230, 126, 85, 0.17);
+
+  /* Moonlit Rainwater Cistern Teal (>= 7.82:1 text) */
+  --slr-cistern: #38bdf8;
+  --slr-cistern-text: #7dd3fc;
+  --slr-cistern-soft: rgba(56, 189, 248, 0.15);
+}
+
+/* ==========================================================================
+ * 5. Conservatory Root Canvas, Limestone Grain & Arched Glasshouse Surfaces
+ * ========================================================================== */
+.slr-root {
+  background-color: var(--slr-bg);
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% 0%, var(--slr-honey-soft), transparent 68%),
+    radial-gradient(ellipse 60% 35% at 88% 12%, var(--slr-emerald-soft), transparent 70%);
+  color: var(--slr-ink);
+  font-family: var(--slr-font-ui);
+  transition:
+    background-color var(--slr-dur-louver) var(--slr-ease-canopy),
+    color var(--slr-dur-louver) var(--slr-ease-canopy);
+}
+
+.slr-display {
+  font-family: var(--slr-font-display);
+  letter-spacing: -0.02em;
+}
+
+.slr-mono {
+  font-family: var(--slr-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS Warm Mineral Limestone Grain Texture */
+.slr-limestone-grain {
+  background-image:
+    radial-gradient(rgba(155, 149, 125, 0.11) 1px, transparent 0),
+    radial-gradient(rgba(22, 38, 29, 0.04) 1px, transparent 0);
+  background-size: 10px 10px;
+  background-position:
+    0 0,
+    5px 5px;
+}
+
+/* Signature Arched Botanical-Glass Dome Card (28px 28px 14px 14px) */
+.slr-dome-card {
+  position: relative;
+  border-radius: var(--slr-radius-dome);
+  border: 1px solid var(--slr-rule);
+  background: linear-gradient(180deg, var(--slr-glass-top) 0%, var(--slr-glass-bottom) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--slr-glass-highlight),
+    var(--slr-dome-shadow);
+  overflow: hidden;
+}
+
+/* Sunlit Conservatory Glass Sheen & Subtle Botanical Mullion Ribs */
+.slr-conservatory-glass {
+  background:
+    linear-gradient(
+      125deg,
+      var(--slr-glass-highlight) 0%,
+      transparent 38%,
+      transparent 68%,
+      var(--slr-honey-soft) 100%
+    ),
+    linear-gradient(180deg, var(--slr-glass-top) 0%, var(--slr-glass-bottom) 100%);
+}
+
+.slr-mullion-band {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 23px,
+      var(--slr-mullion) 23px,
+      var(--slr-mullion) 24px
+    ),
+    linear-gradient(180deg, var(--slr-glass-highlight) 0%, transparent 100%);
+}
+
+/* Smooth Canopy Transition */
+.slr-transition {
+  transition:
+    color var(--slr-dur-tap) var(--slr-ease-canopy),
+    background-color var(--slr-dur-tap) var(--slr-ease-canopy),
+    border-color var(--slr-dur-tap) var(--slr-ease-canopy),
+    transform var(--slr-dur-louver) var(--slr-ease-canopy),
+    box-shadow var(--slr-dur-louver) var(--slr-ease-canopy),
+    opacity var(--slr-dur-louver) var(--slr-ease-canopy);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Conservatory & Microgrid Keyframes
+ * ========================================================================== */
+@keyframes slr-bloom-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slr-bloom-rise {
+  animation: slr-bloom-rise var(--slr-dur-bloom) var(--slr-ease-canopy) both;
+}
+
+@keyframes slr-sun-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+}
+
+.slr-sun-pulse {
+  animation: slr-sun-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes slr-turbine-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.slr-turbine-spin {
+  animation: slr-turbine-spin 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slr-root,
+  .slr-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .slr-bloom-rise,
+  .slr-sun-pulse,
+  .slr-turbine-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
