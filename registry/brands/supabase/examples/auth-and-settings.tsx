@@ -16,11 +16,14 @@ import {
   SupabaseButton,
   SupabaseCodeBlock,
   SupabaseIcon,
+  SupabaseInput,
   SupabaseRlsBadge,
   SupabaseSegmentedControl,
   SupabaseSwitch,
   type SupabaseLocale,
 } from "../primitives";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: SupabaseLocale }) {
   const isZh = locale === "zh";
@@ -35,9 +38,41 @@ export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: Su
   const [passkeys, setPasskeys] = React.useState(true);
   const [strictRls, setStrictRls] = React.useState(true);
 
-  // Studio sign-in state
-  const [email, setEmail] = React.useState("engineer@supaforge.dev");
-  const [signedIn, setSignedIn] = React.useState(false);
+  // Studio sign-in state (validated)
+  const [email, setEmail] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | undefined>(undefined);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [authNotice, setAuthNotice] = React.useState<string | null>(null);
+
+  const handleMagicLinkSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim();
+    if (!cleaned) {
+      setEmailError(isZh ? "请输入工作邮箱地址。" : "Enter your work email address.");
+      setAuthNotice(null);
+      return;
+    }
+    if (!EMAIL_RE.test(cleaned)) {
+      setEmailError(
+        isZh
+          ? "请输入有效的邮箱格式（例如 engineer@supaforge.dev）。"
+          : "Enter a valid email address (e.g. engineer@supaforge.dev)."
+      );
+      setAuthNotice(null);
+      return;
+    }
+
+    setEmailError(undefined);
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setAuthNotice(
+        isZh
+          ? `魔法链接已发送至 ${cleaned}（15 分钟内有效）`
+          : `Magic link dispatched to ${cleaned} (expires in 15 min)`
+      );
+    }, 650);
+  };
 
   const projectUrl = "https://xkq9m2prod.supaforge.co";
   const anonKey = "sb_publishable_9a2f8c4e71b0d5a3f6e1c2b9";
@@ -305,7 +340,14 @@ export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: Su
                 variant="surface"
                 size="md"
                 className="w-full"
-                onClick={() => setSignedIn(true)}
+                onClick={() => {
+                  setEmailError(undefined);
+                  setAuthNotice(
+                    isZh
+                      ? "已发起 GitHub OAuth 授权，正在校验组织成员身份。"
+                      : "GitHub OAuth handshake initiated; verifying org membership."
+                  );
+                }}
               >
                 <SupabaseIcon icon={GitBranch} size="sm" />
                 <span>{isZh ? "使用 GitHub 登录" : "Continue with GitHub"}</span>
@@ -314,7 +356,14 @@ export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: Su
                 variant="surface"
                 size="md"
                 className="w-full"
-                onClick={() => setSignedIn(true)}
+                onClick={() => {
+                  setEmailError(undefined);
+                  setAuthNotice(
+                    isZh
+                      ? "已转向企业 SAML 2.0 身份提供商，会话将绑定短期 JWT。"
+                      : "Redirected to Enterprise SAML 2.0 IdP with short-lived JWT binding."
+                  );
+                }}
               >
                 <SupabaseIcon icon={Lock} size="sm" />
                 <span>{isZh ? "使用企业 SAML SSO" : "Continue with Enterprise SSO"}</span>
@@ -329,45 +378,34 @@ export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: Su
               <span style={{ backgroundColor: "var(--sup-border)" }} className="h-px flex-1" />
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSignedIn(true);
-              }}
-              className="space-y-3"
-            >
-              <div className="space-y-1.5">
-                <label htmlFor="sup-email-input" className="block text-xs font-medium">
-                  {isZh ? "工作邮箱" : "Work email"}
-                </label>
-                <div
-                  style={{
-                    backgroundColor: "var(--sup-bg-code)",
-                    borderColor: "var(--sup-border-strong)",
-                  }}
-                  className="flex h-10 items-center gap-2 rounded-[7px] border px-3"
-                >
-                  <SupabaseIcon icon={Mail} size="xs" className="text-[var(--sup-ink-muted)]" />
-                  <input
-                    id="sup-email-input"
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      setSignedIn(false);
-                    }}
-                    style={{ color: "var(--sup-ink)" }}
-                    className="w-full min-w-0 bg-transparent text-xs outline-none"
-                  />
-                </div>
-              </div>
+            <form noValidate onSubmit={handleMagicLinkSubmit} className="space-y-3">
+              <SupabaseInput
+                id="sup-email-input"
+                type="email"
+                label={isZh ? "工作邮箱" : "Work email"}
+                prefixIcon={Mail}
+                value={email}
+                placeholder="engineer@supaforge.dev"
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError(undefined);
+                }}
+                error={emailError}
+                autoComplete="email"
+              />
 
-              <SupabaseButton type="submit" variant="emerald" size="md" className="w-full">
+              <SupabaseButton
+                type="submit"
+                variant="emerald"
+                size="md"
+                loading={submitting}
+                className="w-full"
+              >
                 <span>
-                  {signedIn
+                  {submitting
                     ? isZh
-                      ? "已发送魔法链接 · 请查收邮箱"
-                      : "Magic Link Sent · Check Inbox"
+                      ? "正在发送…"
+                      : "Sending..."
                     : isZh
                       ? "发送登录魔法链接"
                       : "Sign In with Magic Link"}
@@ -375,8 +413,9 @@ export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: Su
               </SupabaseButton>
             </form>
 
-            {signedIn ? (
+            {authNotice ? (
               <div
+                role="status"
                 style={{
                   backgroundColor: "var(--sup-brand-soft)",
                   borderColor: "var(--sup-brand-border)",
@@ -385,11 +424,7 @@ export default function SupabaseAuthAndSettings({ locale = "zh" }: { locale?: Su
                 className="flex items-center gap-2 rounded-[7px] border px-3 py-2 text-xs font-medium"
               >
                 <SupabaseIcon icon={ShieldCheck} size="xs" />
-                <span>
-                  {isZh
-                    ? "会话令牌已绑定短期 JWT 与硬件指纹"
-                    : "Session token bound to short-lived JWT"}
-                </span>
+                <span className="min-w-0 break-words">{authNotice}</span>
               </div>
             ) : null}
           </div>

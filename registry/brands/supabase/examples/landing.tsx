@@ -49,7 +49,7 @@ const HERO_TABS: Record<
   .eq("plan", "pro")
   .order("created_at", { ascending: false });`,
     output: `[
-  { "id": "prj_9a2f", "slug": "tonenote-prod", "region": "sin1", "rls_enabled": true },
+  { "id": "prj_9a2f", "slug": "supaforge-prod", "region": "sin1", "rls_enabled": true },
   { "id": "prj_4c8b", "slug": "edge-vector", "region": "iad1", "rls_enabled": true }
 ]`,
   },

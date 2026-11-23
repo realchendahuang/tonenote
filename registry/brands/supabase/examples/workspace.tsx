@@ -35,7 +35,7 @@ interface ProjectRow {
 const INITIAL_ROWS: ProjectRow[] = [
   {
     id: "9a2f-81c4",
-    slug: "tonenote-prod",
+    slug: "supaforge-prod",
     region: "ap-southeast-1",
     plan: "team",
     rlsEnabled: true,
@@ -93,7 +93,7 @@ const SQL_PRESETS: SqlPreset[] = [
     columns: ["id", "slug", "region", "plan", "connections"],
     resultRows: [
       ["7d1a-55b2", "realtime-collab", "eu-central-1", "pro", "214"],
-      ["9a2f-81c4", "tonenote-prod", "ap-southeast-1", "team", "142"],
+      ["9a2f-81c4", "supaforge-prod", "ap-southeast-1", "team", "142"],
       ["4c8b-10e9", "edge-vector-rag", "us-east-1", "pro", "88"],
     ],
   },
@@ -197,7 +197,7 @@ export default function SupabaseWorkspace({ locale = "zh" }: { locale?: Supabase
       >
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <SupabaseBoltMark className="h-5 w-5" />
-          <span className="truncate font-semibold">tonenote-org</span>
+          <span className="truncate font-semibold">supaforge-org</span>
           <span style={{ color: "var(--sup-ink-subtle)" }}>/</span>
           <span className="sup-mono truncate text-[var(--sup-ink-secondary)]">prod-pg17</span>
           <span

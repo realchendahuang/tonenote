@@ -126,29 +126,29 @@ const COPY: Record<
           "generates a fresh idempotency key per invocation instead of binding one key per checkout attempt. I pinned the key to the draft session and locked the submit control while a request is in flight.",
       },
       {
-        id: "dark-toggle",
+        id: "webhook-replay",
         group: "pinned",
         repo: "acme-storefront",
-        title: "Align dark mode contrast tokens",
+        title: "Harden webhook signature verification",
         prompt:
-          "Audit the settings modal in dark mode and replace cold slate borders with our warm neutral steps.",
-        summaryIntro: "I audited the modal tokens and replaced the cool borders inside",
-        inlineEndpoint: "settings-modal.css",
-        summaryAfter: "to match our warm charcoal neutral ladder.",
-        traceReadLabel: "Read 2 stylesheets, checked border tokens",
-        traceTestLabel: "Verified WCAG AA contrast across 18 pairs",
+          "Audit our incoming billing webhook handler and enforce constant-time HMAC checks with a 5-minute replay window.",
+        summaryIntro: "I audited the webhook verifier and tightened timestamp tolerance inside",
+        inlineEndpoint: "src/webhooks/verify.ts",
+        summaryAfter: "to reject stale signatures before enqueueing jobs.",
+        traceReadLabel: "Read 2 files, checked HMAC comparison path",
+        traceTestLabel: "Verified 18 replay & tampered-signature cases",
         toolReads: [
-          "read src/styles/tokens.css (lines 1-140)",
-          "read src/components/SettingsModal.tsx (lines 1-118)",
+          "read src/webhooks/verify.ts (lines 1-92)",
+          "read src/webhooks/router.ts (lines 1-74)",
         ],
         toolTest: [
-          "contrast-audit --theme dark --wcag AA",
-          "All 18 text/surface pairs passed >= 4.5:1",
+          "pnpm test src/webhooks/verify.spec.ts",
+          "18 passed (0 failed) in 0.84s",
         ],
         rootCausePrefix: "Root cause:",
-        rootCauseFn: "tokens.css",
+        rootCauseFn: "verifySignature()",
         rootCauseText:
-          "still fell back to cool slate-700 borders in dark dialogs. Updated all modal borders to --claude-border (#30302e) and recessed inputs to #000000.",
+          "compared hex digests with === and skipped timestamp skew checks. Switched to crypto.timingSafeEqual and rejected payloads older than 300 seconds.",
       },
       {
         id: "weekly-audit",
@@ -231,28 +231,28 @@ const COPY: Record<
           "每次调用都会生成全新幂等键，而未与当前结账尝试绑定。现已将幂等键固定在草稿会话上，并在请求进行中锁定支付按钮。",
       },
       {
-        id: "dark-toggle",
+        id: "webhook-replay",
         group: "pinned",
         repo: "acme-storefront",
-        title: "统一暗黑模式暖灰边框对比度",
-        prompt: "审查暗黑模式下的设置弹窗，将冷色调 slate 边框替换为暖中性灰阶。",
-        summaryIntro: "已完成设置弹窗 Token 巡检，并替换了",
-        inlineEndpoint: "settings-modal.css",
-        summaryAfter: "中残留的冷灰边框，统一收口到暖炭阶梯。",
-        traceReadLabel: "已读取 2 份样式文件，核对边框变量",
-        traceTestLabel: "已完成 18 组 WCAG AA 对比度校验",
+        title: "加固 Webhook 签名与防重放校验",
+        prompt: "审查账单回调入口，改为常量时间 HMAC 校验并限制 5 分钟重放窗口。",
+        summaryIntro: "已完成回调验签巡检，并收紧了",
+        inlineEndpoint: "src/webhooks/verify.ts",
+        summaryAfter: "中的时间戳容差，入队前直接拦截过期签名。",
+        traceReadLabel: "已读取 2 份源码，核对 HMAC 比较逻辑",
+        traceTestLabel: "已通过 18 组重放与篡改签名用例",
         toolReads: [
-          "read src/styles/tokens.css (lines 1-140)",
-          "read src/components/SettingsModal.tsx (lines 1-118)",
+          "read src/webhooks/verify.ts (lines 1-92)",
+          "read src/webhooks/router.ts (lines 1-74)",
         ],
         toolTest: [
-          "contrast-audit --theme dark --wcag AA",
-          "All 18 text/surface pairs passed >= 4.5:1",
+          "pnpm test src/webhooks/verify.spec.ts",
+          "18 passed (0 failed) in 0.84s",
         ],
         rootCausePrefix: "根因定位：",
-        rootCauseFn: "tokens.css",
+        rootCauseFn: "verifySignature()",
         rootCauseText:
-          "在暗色弹窗里仍回退到了冷灰 slate-700。现已全部切换为 --claude-border (#30302e)，并将暗色输入框背景沉入 #000000。",
+          "先前直接用 === 比较摘要且未校验时间偏移。现已改用 crypto.timingSafeEqual，并拒绝超过 300 秒的过期请求。",
       },
       {
         id: "weekly-audit",
@@ -367,7 +367,7 @@ export function ClaudeWorkspaceExample({ locale = "en" }: { locale?: Locale }) {
         color: "var(--claude-ink)",
         fontFamily: "var(--claude-font-sans)",
       }}
-      className="flex min-h-[660px] flex-1 flex-col md:flex-row"
+      className="cld-surface-app-dark flex min-h-[660px] flex-1 flex-col md:flex-row"
     >
       {/* Recessed Agent Session Sidebar */}
       {sidebarOpen ? (

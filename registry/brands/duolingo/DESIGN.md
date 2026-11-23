@@ -10,7 +10,7 @@ Duolingo's interface succeeds because it balances **extreme canvas simplicity** 
 
 1. **The 4px Bottom-Lip 3D Push Button (Non-Negotiable Signature)**:
    - Every primary CTA, quiz check button, and interactive word tile behaves like a physical molded game key.
-   - Resting state carries a solid `4px` bottom lip (`border-bottom: 4px solid <darker-shade>`) — never a blurry drop shadow! Live inspection of `duolingo.com` confirms crisp `12px–16px` corners, `700–800` weight uppercase labels (`letter-spacing: 0.05em`), and solid bottom extrusion (`#46a302` / `#58a700` under `#58cc02`, `#1899d6` under `#1cb0f6`, `#e5e5e5` under `#ffffff` outline buttons).
+   - Resting state carries a solid `4px` bottom lip (`border-bottom: 4px solid <darker-shade>`) — never a blurry drop shadow! Live inspection of `duolingo.com` and `design.duolingo.com` confirms crisp `12px–16px` corners, `700–800` weight uppercase labels (`letter-spacing: 0.05em`), and solid bottom extrusion (Tree Frog `#58a700` under Feather Green `#58cc02`, Whale `#1899d6` under Macaw `#1cb0f6`, Swan `#e5e5e5` under `#ffffff` outline buttons).
    - Active/pressed state collapses `border-bottom-width: 0px` and shifts `transform: translateY(4px)` (paired with `margin-bottom: 4px` to prevent layout shift below). The click feels genuinely mechanical in `85ms`.
 2. **Flat Crisp Borders Instead of Fuzzy Shadows**:
    - Cards, word tiles, and leaderboard containers sit on pure `#ffffff` (light) or `#202f36` (Slate-Teal dark) framed by crisp `2px solid` borders (`#e5e5e5` light / `#37464f` dark), optionally carrying a `4px` bottom lip for clickable tiles. No muddy gray Gaussian drop shadows anywhere!
@@ -27,16 +27,16 @@ Duolingo's interface succeeds because it balances **extreme canvas simplicity** 
 | :--- | :--- | :--- | :--- | :--- |
 | **Canvas (Snow / Slate-Teal)** | `#ffffff` (`--duo-bg`) | `#131f24` | — | Clean edge-to-edge learning canvas |
 | **Surface / Card** | `#ffffff` / `#f7f7f7` | `#202f36` / `#19272e` | `#e5e5e5` / `#37464f` | Quest cards, league rows, sidebar widgets |
-| **Primary Ink (Eel)** | `#3c3c3c` / `#4b4b4b` | `#f1f7fb` / `#c8dae3` | — | Headings, quiz prompts, primary labels |
+| **Primary Ink (Eel)** | `#4b4b4b` (`--duo-ink`) | `#f1f7fb` / `#c8dae3` | — | Headings, quiz prompts, primary labels |
 | **Muted Ink (Wolf)** | `#777777` | `#8ea5b2` | — | Subtitles, XP hints, inactive nav states |
-| **Feather Green** | `#58cc02` | `#58cc02` | `#46a302` | Primary CTAs, correct banners, active unit path |
-| **Macaw Blue** | `#1cb0f6` | `#1cb0f6` | `#1899d6` / `#148bc4` | Secondary actions, selected tiles, gems, active tab |
+| **Feather Green / Tree Frog** | `#58cc02` | `#58cc02` | `#58a700` | Primary CTAs, correct banners, active unit path |
+| **Macaw Blue / Whale** | `#1cb0f6` | `#1cb0f6` | `#1899d6` / `#148bc4` | Secondary actions, selected tiles, gems, active tab |
 | **Fox Orange** | `#ff9600` | `#ff9600` | `#cc7800` / `#c27000` | Streak flames, bonus multipliers, energy boosts |
 | **Bee Yellow** | `#ffc800` | `#ffc800` | `#d9a300` / `#c79600` | Crowns, league chests, mastery gold nodes |
 | **Beetle Purple** | `#ce82ff` | `#ce82ff` | `#a560d4` / `#9d55cc` | Unit 2 mastery track, legendary challenges |
 | **Cardinal Red** | `#ff4b4b` | `#ff4b4b` | `#d93636` / `#cc3131` | Heart lives, gentle quiz correction banners |
 
-- **WCAG Contrast Rule**: Pair Feather Green, Macaw Blue, Fox Orange, Beetle Purple, and Cardinal Red 3D push buttons with crisp bold `#ffffff` text (`--duo-ink` dark espresso `#4a3100` on bright **Bee Yellow `#ffc800`** buttons so gold CTAs clear >7:1 contrast effortlessly!).
+- **Honest Contrast & Official Parity Note**: Official Duolingo renders bold `800`-weight uppercase `#ffffff` text on Feather Green `#58cc02` (`2.16:1` measured) and Macaw Blue `#1cb0f6` (`2.53:1` measured) for unmistakable arcade vibrancy; ToneNote preserves this official look on large bold uppercase `DuoButton` faces while pairing bright **Bee Yellow `#ffc800`** buttons with deep warm espresso `#4a3100` (`7.7:1` AAA). Whenever body/label text sits on light/dark backgrounds and requires strict WCAG AA (`>= 4.5:1`), always use calibrated ink tokens (`--duo-green-ink`, `--duo-blue-ink`, `--duo-red-ink`) instead of raw pastel fills.
 
 ---
 

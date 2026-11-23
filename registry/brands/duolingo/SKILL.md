@@ -1,32 +1,70 @@
 # Duolingo Gamified System — AI Coding Skill (`duolingo`)
 
-Use this skill when building energetic, habit-forming learning or productivity interfaces grounded in **Duolingo's "Playful Minimalism"** — pairing crisp high-whitespace canvases (`#ffffff` light / `#131f24` Slate-Teal dark) with **4px Bottom-Lip 3D Push Buttons**, vibrant animal-named color tokens, glossy-sheen XP progress bars, winding lesson paths, and instant celebratory/corrective feedback drawers.
+Use this skill when building habit-forming learning apps, gamified onboarding funnels, or playful interactive interfaces grounded in **Duolingo's "Playful Minimalism"** (`design.duolingo.com` and `duolingo.com`).
 
 ---
 
-## Step 1: Read the Design Foundation First (Mandatory)
+## Step 1: Verified Token Quick-Reference (`tokens.css`)
 
-1. `DESIGN.md` — 4px bottom-lip 3D push mechanics, animal-named gamification palette (`#58cc02`, `#1cb0f6`, `#ff9600`, `#ffc800`, `#ce82ff`, `#ff4b4b`), authentic Slate-Teal Dark Mode (`#131f24` / `#202f36`), rounded typography, and Anti-Slop redlines.
-2. `tokens.css` — All `--duo-*` light & dark tokens, `.duo-btn` 4px physical depression (zero layout shift), `.duo-tile`, `.duo-node` 6px dome lip, `.duo-progress-fill` glossy sheen stripe, and prefixed keyframes (`duo-pop`, `duo-drawer-up`, `duo-shake`, `duo-bob`).
+Read `DESIGN.md` and `tokens.css` first. Always reference verified `--duo-*` variables:
+
+| Role | CSS Token | Light Value | Dark Value (Slate-Teal) |
+| :--- | :--- | :--- | :--- |
+| Canvas / Surface | `--duo-bg` / `--duo-surface` | `#ffffff` / `#ffffff` | `#131f24` / `#202f36` |
+| Borders (`2px` flat) | `--duo-border` / `--duo-border-strong` | `#e5e5e5` / `#cecece` | `#37464f` / `#4a5d68` |
+| Primary & Muted Ink | `--duo-ink` (Eel) / `--duo-ink-muted` (Wolf) | `#4b4b4b` / `#777777` | `#f1f7fb` / `#8ea5b2` |
+| Feather Green + Tree Frog Lip | `--duo-green` / `--duo-green-lip` | `#58cc02` / `#58a700` | `#58cc02` / `#58a700` |
+| Macaw Blue + Whale Lip | `--duo-blue` / `--duo-blue-lip` | `#1cb0f6` / `#1899d6` | `#1cb0f6` / `#148bc4` |
+| Fox / Bee / Beetle / Cardinal | `--duo-orange` / `--duo-yellow` / `--duo-purple` / `--duo-red` | `#ff9600` / `#ffc800` / `#ce82ff` / `#ff4b4b` | Same vivid faces + dark soft banners |
+| Accessible Ink Tokens | `--duo-green-ink` / `--duo-blue-ink` / `--duo-red-ink` | `#3b8200` / `#0f76ab` / `#c42323` | `#93eb4a` / `#6bd0ff` / `#ff8a8a` |
+| Typography | `--duo-font-display` / `--duo-font-sans` / `--duo-font-mono` | `Fredoka` / `Nunito` / `JetBrains Mono` | Same (modern CJK sans fallback) |
 
 ---
 
 ## Step 2: Progressive Few-Shot Lookup
 
-| When building... | Read this file first | Key visual & interactive patterns |
+| When the user asks you to build... | Reference file | Key patterns to adopt |
 | :--- | :--- | :--- |
-| 4px 3D buttons, glossy XP bars, gamified badges, 2.25px icons, motion lab | `primitives.tsx` | `<DuoButton>` (`green`/`blue`/`orange`/`yellow`/`purple`/`red`/`outline`), `<DuoProgressBar>` (glossy sheen), `<DuoStatPill>`, `<DuoIcon>` (`2.25px`), `<DuoSparkMark>`, `<DuoEmblem>`, interactive **4px Lip Button & Motion Lab** |
-| Gamified learning hero, 3D button showcase, language switcher, quick warm-up | `examples/landing.tsx` | Crisp white/slate-teal nav, clean-room `<DuoSparkMark>` crest, interactive live 3D push-button demo strip, course flag pills, 3 gamification pillar cards |
-| Winding lesson path, daily quests, league leaderboard workspace | `examples/workspace.tsx` | Left nav rail, top streak/gem/heart status bar, Unit Banner (`#58cc02` / `#ce82ff`), interactive S-curve winding `<DuoPathNode>` nodes (`6px` lip), Daily Quests sheen bars, Sapphire League standings |
-| Playable quiz, word-tile sentence builder, green/red feedback drawer | `examples/content-or-chat.tsx` | Top glossy progress bar + live heart lives, clickable 3D word-tile bank (`duo-tile`) that snaps into the answer tray, instant Check button revealing green celebratory or red gentle correction drawer |
-| Daily goal picker, sound & reminder switches, friendly onboarding | `examples/auth-and-settings.tsx` | 4 selectable daily goal intensity cards (Casual to Intense), tactile reminder & sound-effect switches, Streak Freeze status, and low-friction onboarding profile card |
+| Reusable 3D push buttons, validated inputs, skeletons, cards, XP bars, toggles, emblems | `primitives.tsx` | `DuoButton` (`green`/`blue`/`orange`/`yellow`/`purple`/`red`/`outline` + `loading`), `DuoInput` (`error` + `aria-invalid`), `DuoSkeleton`, `DuoCard` (`2px` flat / `lifted` 4px lip), `DuoProgressBar` (glossy sheen), `DuoStatPill`, `DuoToggle`, `DuoIcon` (`2.25px` stroke) |
+| Playful marketing hero, warm-up quest, course switcher | `examples/landing.tsx` | High-whitespace hero, interactive warm-up XP card, course picker strip, 3-pillar gamified benefits |
+| Winding S-curve lesson path, Daily Quests, League leaderboard | `examples/workspace.tsx` | Unit banner, winding interactive circular `.duo-node` 3D skill path, top streak/gem/heart bar, Daily Quests & Sapphire League sidebar |
+| Interactive quiz, word-tile sentence builder, check feedback drawer | `examples/content-or-chat.tsx` | Top glossy XP progress bar + heart counter, tappable 3D `.duo-tile` word bank, celebratory green / gentle corrective red bottom drawers |
+| Step-by-step gamified onboarding funnel & learner preferences | `examples/auth-and-settings.tsx` | Full-focus step-by-step funnel (Language → Daily Goal → Level / Mini Placement → Validated Profile with real `aria-invalid` error shake & `loading`) + Sound / Streak / League privacy settings |
 
 ---
 
-## Step 3: Non-Negotiable Duolingo Execution Rules
+## Step 3: Component 7-State & Contrast Rules
 
-1. **Always Use Physical 4px Bottom-Lip Buttons (Never Blurry Shadows)**: Construct primary & secondary interactive buttons with `border-bottom: 4px solid <darker-lip>` and depress them on `:active` via `border-bottom-width: 0px; transform: translateY(4px); margin-bottom: 4px;`.
-2. **Use Authentic Slate-Teal Dark Mode (`#131f24` / `#202f36`)**: Never drop to stark `#000000` black in `.dark` — use `--duo-bg` (`#131f24`), `--duo-surface` (`#202f36`), and `2px` `--duo-border` (`#37464f`).
-3. **Preserve Glossy Sheen on Progress Bars**: Keep lesson and quest bars chunky (`14px–16px` tall) with the signature translucent upper highlight bar (`.duo-progress-fill::after`).
-4. **Calibrate Contrast on Gold/Yellow Buttons**: Pair `#ffc800` Bee Yellow buttons with deep espresso ink (`#4a3100`), never pale white text.
-5. **Strict Clean-Room Craft**: Use `Fredoka` / `Nunito` + `Noto Sans SC` (zero Songti on CJK) and original geometric `<DuoSparkMark>` / `<DuoEmblem>` art — zero copyrighted Duolingo owl logos.
+1. **Default / Hover / Active**: Every primary control uses `.duo-btn` (`border-bottom-width: 4px`, `16px` radius, `800`-weight uppercase `0.05em` tracking). Pressing collapses `border-bottom-width: 0px` + `translateY(4px)` + `margin-bottom: 4px` in `85ms` with zero layout jump.
+2. **Focus-Visible**: Crisp `2px` `--duo-blue` outline (`2px` offset) across buttons, inputs, tiles, and toggles.
+3. **Disabled / Loading**: Disabled `.duo-btn` flattens cleanly onto `--duo-surface-muted`; pass `loading` to `DuoButton` (`aria-busy="true"` + inline spinner) and use `DuoSkeleton` for async quests or leaderboards.
+4. **Error**: Set `aria-invalid="true"` on `DuoInput` (`2px solid var(--duo-red)` border + `role="alert"` message in `--duo-red-ink`) and trigger `.duo-shake` on invalid quiz or profile submit.
+5. **Honest Contrast Policy**: Large bold uppercase `#ffffff` text on `#58cc02` (`2.16:1`) / `#1cb0f6` (`2.53:1`) matches official Duolingo's arcade identity; always pair bright Bee Yellow `#ffc800` with `#4a3100` (`7.7:1`) and use `--duo-*-ink` for normal-size text on surfaces (`>= 4.5:1`).
+
+---
+
+## Step 4: Concrete Do / Don't Patterns
+
+```tsx
+// DO: 4px solid bottom-lip 3D button, Slate-Teal dark mode, Tree Frog lip (#58a700), real form validation
+<DuoCard lifted className="p-5">
+  <DuoInput label="Email" error={emailError} value={email} onChange={...} />
+  <DuoButton tone="green" loading={saving} className="w-full">
+    Create Profile
+  </DuoButton>
+</DuoCard>
+
+// DON'T: Blurry drop-shadow SaaS buttons, pure #000 dark mode, or white text on Bee Yellow
+<div className="bg-black p-5 shadow-2xl">
+  <button className="rounded-md bg-[#ffc800] text-white shadow-lg">Submit</button>
+</div>
+```
+
+---
+
+## Step 5: Host Migration Checklist
+
+1. Import `tokens.css` once at root; verify `.dark` renders Duolingo Slate-Teal (`#131f24` / `#202f36` / `#37464f`), never pure `#000000`.
+2. Replace generic cards and shadows with `2px solid var(--duo-border)` (`DuoCard`) and 4px solid bottom-lip `.duo-btn` / `.duo-tile` controls.
+3. Keep `lucide-react` icons chunky (`strokeWidth={2.25}` via `DuoIcon`) and never copy copyrighted Duolingo owl artwork—use `DuoSparkMark` and `DuoEmblem`.
+4. Respect `prefers-reduced-motion` and keep quiz reading prompts and settings rows stationary.

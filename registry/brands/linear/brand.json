@@ -11,19 +11,24 @@
     "en": "Obsidian dark-first craft, 1px hairline specular edges, and keyboard-first micro-motion."
   },
   "category": "developer-tool",
+  "sourceSurface": "product-app",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
-      "暗黑优先黑曜石色阶：#08090a 深邃画布叠加 #0f1011 / #141516 / #191a1b 递进表面，彻底摒弃糊状阴影，全靠 1px 极细半透明描边与顶部镜面微光界定层级",
-      "克制的品牌靛蓝（#5e6ad2 / #7170ff）配高对比粉笔白按钮（#e5e5e6）：信息密度极高却丝毫不刺眼，兼顾干净锐利的亮色模式",
-      "Inter Variable 光学排印（cv01 / ss03 + 510/590 字重）与 JetBrains Mono 等宽任务编号，配合 1.5px 手术级精描图标与实测状态/优先级矢量符号",
+      "2024 改版 LCH 3 参数主题架构（Base / Accent / Contrast）与克制黑曜石单色精度：#08090a → #0f1011 → #141516 → #191a1b 递进表面，零糊状阴影与零浮夸霓虹光束",
+      "克制的品牌靛蓝（#5e6ad2 / #7170ff）配高对比粉笔白按钮（#e5e5e6）：支持高对比模式缩放，兼顾干净锐利的亮色模式",
+      "Inter Display 标题光学体 + Inter Variable（cv01 / ss03 + 510/590 字重）与 JetBrains Mono 等宽任务编号，配合 1.5px 手术级图标与状态/优先级矢量符号",
       "零延迟键盘优先交互：0ms 高亮进入 + 140ms ease-out-quad 微动效、原生 ⌘K 命令面板、内联筛选与可点击状态流转"
     ],
     "en": [
-      "Dark-first obsidian surface ladder: #08090a canvas stepped across #0f1011 / #141516 / #191a1b surfaces with crisp 1px hairlines and top-edge specular highlights instead of blurry shadows",
-      "Restrained Linear Indigo (#5e6ad2 / #7170ff) paired with high-contrast Chalk CTAs (#e5e5e6) and a crisp accessible Light Mode (#ffffff / #f7f8f8)",
-      "Optical Inter Variable typography (cv01, ss03, 510/590 weights), tabular JetBrains Mono issue IDs, calibrated 1.5px icons, and custom issue status/priority glyphs",
+      "2024 UI Redesign LCH 3-parameter theme engine (Base / Accent / Contrast) and monochrome obsidian precision: #08090a → #0f1011 → #141516 → #191a1b stepped surfaces with crisp 1px hairlines and zero garish neon beams",
+      "Restrained Linear Indigo (#5e6ad2 / #7170ff) paired with high-contrast Chalk CTAs (#e5e5e6), perceptual high-contrast scaling, and a crisp Light Mode (#ffffff / #f7f8f8)",
+      "Inter Display headings paired with optical Inter Variable (cv01, ss03, 510/590 weights), tabular JetBrains Mono issue IDs, calibrated 1.5px icons, and custom issue status/priority glyphs",
       "Zero-latency keyboard-first UX: 0ms hover-in / 140ms ease-out-quad micro-motion, live ⌘K Command Palette, inline filtering, and instant status cycling"
     ]
   },
@@ -36,7 +41,7 @@
     { "label": "Light Canvas", "hex": "#ffffff" }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated to 1.5px surgical hairline stroke + custom issue status & priority glyphs)",
@@ -61,15 +66,22 @@
     "inspiredBy": "Linear (linear.app) product engineering design language & dark-first interface craft",
     "referenceUrls": [
       "https://linear.app/",
+      "https://linear.app/brand",
+      "https://linear.app/now/how-we-redesigned-the-linear-ui",
       "https://linear.app/changelog",
       "https://linear.app/method"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live CSS inspection of linear.app (obsidian surface ladder #08090a/#0f1011/#141516/#191a1b, 1px hairline borders, Inter cv01/ss03 typography, and 140ms ease-out-quad transitions). Uses clean-room geometric marks and fictional workspace names with zero proprietary Linear trademarks or logos.",
+    "disclaimer": "Unofficial clean-room open-source study grounded in Linear's 2024 UI Redesign (LCH 3-parameter theme system, Inter Display + Inter Variable cv01/ss03) and live inspection of linear.app. Uses clean-room geometric marks and fictional workspace names with zero proprietary Linear trademarks or logos.",
     "fontStrategy": [
       {
-        "reference": "Inter Variable (cv01, ss03)",
+        "reference": "Inter Display (2024 Redesign Headings)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif (font-optical-sizing: auto; font-variation-settings: \"opsz\" 32)",
+        "rationale": "Introduced in Linear's 2024 UI redesign for sharper, more expressive headings; delivered natively via Inter Variable's optical size axis (opsz 32)."
+      },
+      {
+        "reference": "Inter Variable (cv01, ss03 UI & Body)",
         "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
-        "rationale": "Exact open-source Latin UI typeface used by linear.app, paired with PingFang SC / Noto Sans SC for crisp modern CJK rendering (zero Songti)."
+        "rationale": "Exact open-source Latin UI typeface used by linear.app for dense issue lists and controls, paired with PingFang SC / Noto Sans SC for crisp modern CJK rendering (zero Songti)."
       },
       {
         "reference": "Berkeley Mono / SF Mono",
@@ -83,12 +95,12 @@
       "id": "landing",
       "file": "examples/landing.tsx",
       "title": {
-        "zh": "官网光刃",
+        "zh": "官网主页",
         "en": "Landing"
       },
       "summary": {
-        "zh": "黑曜石顶部径向光束主视觉、粉笔白高对比按钮、可交互任务舞台与 1px 镜面 Bento 卡。",
-        "en": "Obsidian radial light-beam hero, Chalk primary CTAs, live issue preview, and specular Bento cards."
+        "zh": "克制黑曜石单色主视觉、粉笔白高对比按钮、可交互任务舞台与 1px 精密 Bento 卡。",
+        "en": "Restrained monochrome obsidian hero, Chalk primary CTAs, live issue preview, and precision Bento cards."
       }
     },
     {

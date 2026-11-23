@@ -12,6 +12,7 @@ import {
   LinearApertureMark,
   LinearButton,
   LinearIcon,
+  LinearInput,
   LinearKbd,
   LinearSegmentedControl,
   LinearSwitch,
@@ -24,16 +25,16 @@ const COPY = {
     settingsTitle: "工作区与快捷键偏好",
     signInTitle: "登录 Orbit 工作区",
     tabSettings: "工程偏好",
-    tabSignIn: "黑曜石登录",
+    tabSignIn: "账号登录",
     workspaceSection: "工作区标识与同步",
     workspaceName: "工作区名称",
     workspaceUrl: "团队前缀",
-    togglesSection: "键盘与自动化",
+    togglesSection: "外观与工作流自动化",
     toggles: [
       {
-        id: "instantHover",
-        title: "0ms 行悬停即时高亮",
-        desc: "移入任务行零延迟响应，移出按 140ms ease-out-quad 柔和消退",
+        id: "highContrast",
+        title: "高对比度界面模式",
+        desc: "提高边框与次级文字对比度，在强光或长时间审阅下保持清晰可读",
       },
       {
         id: "gitSync",
@@ -54,13 +55,20 @@ const COPY = {
       { id: "priority", label: "设定任务优先级", keys: ["⇧", "P"] },
     ],
     triggeredPrefix: "快捷键已触发：",
-    signInSub: "使用工作邮箱、SAML SSO 或硬件通行密钥进入你的黑曜石工作区。",
+    signInSub: "使用工作邮箱、SAML SSO 或硬件通行密钥进入你的工程工作区。",
     ssoBtn: "使用 SAML SSO 继续",
     passkeyBtn: "使用 Passkey 通行密钥",
     divider: "或使用工作邮箱魔法链接",
+    emailLabel: "工作邮箱",
     emailPlaceholder: "engineer@orbit.dev",
+    emailEmptyError: "请输入工作邮箱地址。",
+    emailInvalidError: "请输入有效的邮箱格式（例如 name@company.com）。",
     sendLink: "发送登录链接",
+    sendingLink: "正在发送…",
     sentConfirm: "安全登录链接已发送至：",
+    ssoConfirm: "已向你的组织身份提供商发起 SAML 2.0 单点登录。",
+    passkeyConfirm: "正在等待硬件安全密钥或 Touch ID 生物验证。",
+    footerBadge: "SOC 2 Type II · SAML & Passkey",
   },
   en: {
     settingsTitle: "Workspace & Shortcut Preferences",
@@ -70,12 +78,12 @@ const COPY = {
     workspaceSection: "Workspace Identity",
     workspaceName: "Workspace name",
     workspaceUrl: "Issue prefix",
-    togglesSection: "Keyboard & Automation",
+    togglesSection: "Display & Automation",
     toggles: [
       {
-        id: "instantHover",
-        title: "0ms instant row hover-in",
-        desc: "Highlight issue rows on frame zero with a 140ms quad fade-out",
+        id: "highContrast",
+        title: "High-contrast interface",
+        desc: "Boost border and secondary label contrast for extended review sessions",
       },
       {
         id: "gitSync",
@@ -100,11 +108,20 @@ const COPY = {
     ssoBtn: "Continue with SAML SSO",
     passkeyBtn: "Continue with Passkey",
     divider: "or continue with work email",
+    emailLabel: "Work email",
     emailPlaceholder: "engineer@orbit.dev",
+    emailEmptyError: "Enter your work email address.",
+    emailInvalidError: "Enter a valid email address (e.g. name@company.com).",
     sendLink: "Send magic link",
+    sendingLink: "Sending link...",
     sentConfirm: "Magic link dispatched to:",
+    ssoConfirm: "Redirecting to your organization SAML 2.0 identity provider.",
+    passkeyConfirm: "Waiting for hardware security key or biometric confirmation.",
+    footerBadge: "SOC 2 Type II · SAML & Passkey",
   },
 } as const;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale?: LinearLocale }) {
   const t = COPY[locale];
@@ -112,13 +129,37 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
   const [wsName, setWsName] = React.useState("Orbit Core");
   const [prefix, setPrefix] = React.useState("ORB");
   const [prefs, setPrefs] = React.useState<Record<string, boolean>>({
-    instantHover: true,
+    highContrast: false,
     gitSync: true,
     autoArchive: false,
   });
   const [lastShortcut, setLastShortcut] = React.useState("");
   const [email, setEmail] = React.useState("");
-  const [linkSent, setLinkSent] = React.useState(false);
+  const [emailError, setEmailError] = React.useState<string | undefined>(undefined);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [authBanner, setAuthBanner] = React.useState<string | null>(null);
+
+  const handleMagicLinkSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim();
+    if (!cleaned) {
+      setEmailError(t.emailEmptyError);
+      setAuthBanner(null);
+      return;
+    }
+    if (!EMAIL_RE.test(cleaned)) {
+      setEmailError(t.emailInvalidError);
+      setAuthBanner(null);
+      return;
+    }
+
+    setEmailError(undefined);
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setAuthBanner(`${t.sentConfirm} ${cleaned}`);
+    }, 650);
+  };
 
   return (
     <div
@@ -126,13 +167,13 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
         backgroundColor: "var(--lin-bg)",
         color: "var(--lin-ink)",
       }}
-      className="lin-root-type min-h-full p-5 sm:p-10"
+      className={`lin-root-type min-h-full p-5 sm:p-10 ${prefs.highContrast ? "lin-high-contrast" : ""}`}
     >
       <div className="mx-auto max-w-2xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <LinearApertureMark className="h-5 w-5 text-[var(--lin-ink)]" />
-            <h1 style={{ fontWeight: 510 }} className="text-xl tracking-[-0.02em]">
+            <h1 style={{ fontWeight: 510 }} className="lin-display text-xl tracking-[-0.02em]">
               {screen === "settings" ? t.settingsTitle : t.signInTitle}
             </h1>
           </div>
@@ -163,37 +204,17 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label className="block text-[11.5px] text-[var(--lin-ink-muted)]">
-                    {t.workspaceName}
-                  </label>
-                  <input
-                    type="text"
-                    value={wsName}
-                    onChange={(e) => setWsName(e.target.value)}
-                    style={{
-                      backgroundColor: "var(--lin-bg-base)",
-                      borderColor: "var(--lin-border)",
-                    }}
-                    className="h-9 w-full rounded-[7px] border px-3 text-[13px] text-[var(--lin-ink)] focus:border-[var(--lin-indigo)] focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="block text-[11.5px] text-[var(--lin-ink-muted)]">
-                    {t.workspaceUrl}
-                  </label>
-                  <input
-                    type="text"
-                    value={prefix}
-                    onChange={(e) => setPrefix(e.target.value.toUpperCase().slice(0, 5))}
-                    style={{
-                      backgroundColor: "var(--lin-bg-base)",
-                      borderColor: "var(--lin-border)",
-                      fontFamily: "var(--lin-font-mono)",
-                    }}
-                    className="h-9 w-full rounded-[7px] border px-3 text-[13px] text-[var(--lin-ink)] focus:border-[var(--lin-indigo)] focus:outline-none"
-                  />
-                </div>
+                <LinearInput
+                  label={t.workspaceName}
+                  value={wsName}
+                  onChange={(e) => setWsName(e.target.value)}
+                />
+                <LinearInput
+                  mono
+                  label={t.workspaceUrl}
+                  value={prefix}
+                  onChange={(e) => setPrefix(e.target.value.toUpperCase().slice(0, 5))}
+                />
               </div>
             </section>
 
@@ -293,7 +314,7 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
               >
                 <LinearApertureMark className="h-5 w-5 text-[var(--lin-ink)]" />
               </span>
-              <h2 style={{ fontWeight: 510 }} className="text-lg tracking-[-0.02em]">
+              <h2 style={{ fontWeight: 510 }} className="lin-display text-lg tracking-[-0.02em]">
                 {t.signInTitle}
               </h2>
               <p className="text-xs leading-relaxed text-[var(--lin-ink-muted)]">{t.signInSub}</p>
@@ -304,7 +325,10 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
                 variant="chalk"
                 size="md"
                 className="w-full"
-                onClick={() => setLinkSent(true)}
+                onClick={() => {
+                  setEmailError(undefined);
+                  setAuthBanner(t.ssoConfirm);
+                }}
               >
                 <LinearIcon icon={Shield} size="sm" />
                 <span>{t.ssoBtn}</span>
@@ -313,7 +337,10 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
                 variant="surface"
                 size="md"
                 className="w-full"
-                onClick={() => setLinkSent(true)}
+                onClick={() => {
+                  setEmailError(undefined);
+                  setAuthBanner(t.passkeyConfirm);
+                }}
               >
                 <LinearIcon icon={KeyRound} size="sm" />
                 <span>{t.passkeyBtn}</span>
@@ -326,32 +353,34 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
               <span style={{ backgroundColor: "var(--lin-border)" }} className="h-px flex-1" />
             </div>
 
-            <form
-              className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setLinkSent(true);
-              }}
-            >
-              <input
+            <form className="space-y-3" noValidate onSubmit={handleMagicLinkSubmit}>
+              <LinearInput
                 type="email"
+                label={t.emailLabel}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t.emailPlaceholder}
-                style={{
-                  backgroundColor: "var(--lin-bg-base)",
-                  borderColor: "var(--lin-border)",
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError(undefined);
                 }}
-                className="h-9.5 w-full rounded-[7px] border px-3 text-[13px] text-[var(--lin-ink)] placeholder:text-[var(--lin-ink-tertiary)] focus:border-[var(--lin-indigo)] focus:outline-none"
+                placeholder={t.emailPlaceholder}
+                error={emailError}
+                autoComplete="email"
               />
-              <LinearButton type="submit" variant="indigo" size="md" className="w-full">
-                <span>{t.sendLink}</span>
-                <LinearIcon icon={ArrowRight} size="sm" />
+              <LinearButton
+                type="submit"
+                variant="indigo"
+                size="md"
+                loading={submitting}
+                className="w-full"
+              >
+                <span>{submitting ? t.sendingLink : t.sendLink}</span>
+                {!submitting ? <LinearIcon icon={ArrowRight} size="sm" /> : null}
               </LinearButton>
             </form>
 
-            {linkSent ? (
+            {authBanner ? (
               <div
+                role="status"
                 style={{
                   backgroundColor: "var(--lin-indigo-soft)",
                   borderColor: "var(--lin-indigo-border)",
@@ -360,14 +389,12 @@ export default function LinearAuthAndSettingsExample({ locale = "zh" }: { locale
                 className="flex items-center gap-2 rounded-[8px] border px-3 py-2.5 text-xs"
               >
                 <CheckCircle2 size={14} className="shrink-0 text-[var(--lin-indigo-bright)]" />
-                <span className="truncate">
-                  {t.sentConfirm} <strong>{email || t.emailPlaceholder}</strong>
-                </span>
+                <span className="min-w-0 break-words">{authBanner}</span>
               </div>
             ) : (
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--lin-ink-tertiary)]">
                 <Command size={11} />
-                <span>SOC2 · Clean-Room Auth</span>
+                <span>{t.footerBadge}</span>
               </div>
             )}
           </div>

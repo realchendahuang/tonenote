@@ -11,8 +11,13 @@
   },
   "kind": "brand",
   "category": "productivity-workspace",
+  "sourceSurface": "product-app",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "实测 Tatami 双态体系：官网 #0075de/#e6f3fe 8px 按钮与行内状态胶囊（• Ship），工作区 6px 5% 墨色低语悬停",
@@ -62,19 +67,20 @@
     "referenceUrls": [
       "https://www.notion.com/",
       "https://www.notion.com/product",
-      "https://www.notion.com/pricing"
+      "https://www.notion.com/pricing",
+      "https://www.notion.com/help"
     ],
-    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of Notion's 2026 Tatami CSS token scale (904 measured custom properties), typography, shadow ladder, and motion curves. Zero proprietary icons, Notion Faces, brand marks, or licensed font binaries are included.",
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of notion.com Tatami CSS tokens and Notion Workspace typography, shadow ladder, and zero-bounce motion curves. Zero proprietary icons, Notion Faces, brand marks, or licensed font binaries are included.",
     "fontStrategy": [
       {
-        "reference": "NotionInter / Die Grotesk (Default Sans)",
+        "reference": "NotionInter / System UI Sans (Default)",
         "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
-        "rationale": "Preserves NotionInter's calibrated 420/520/620/680 weights, ultra-tight 600-weight hero display tracking, and crisp 15px workspace legibility across Latin and CJK."
+        "rationale": "Preserves Notion's calibrated Inter and native system sans proportions, tight 600-weight display tracking, and crisp 15px workspace legibility across Latin and CJK."
       },
       {
-        "reference": "Lyon Text / Termoli (Document Serif)",
-        "implementation": "\"Newsreader\", \"Source Serif 4\", Georgia, \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", serif",
-        "rationale": "Powers Notion's signature 3-font page switcher (Default / Serif / Mono): refined book serif for Latin prose while keeping CJK clean on modern sans-serif rather than jagged legacy Songti."
+        "reference": "Lyon Text (Document Serif)",
+        "implementation": "\"Newsreader\", Georgia, \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", serif",
+        "rationale": "Powers Notion's signature 3-font page switcher (Default / Serif / Mono): refined book serif for Latin prose while keeping CJK clean on modern sans-serif rather than legacy Songti."
       },
       {
         "reference": "iA Writer Mono (Document & UI Mono)",

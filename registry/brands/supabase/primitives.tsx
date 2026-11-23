@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Activity,
+  AlertCircle,
   Box,
   Check,
   Copy,
@@ -8,6 +9,7 @@ import {
   Database,
   HardDrive,
   KeyRound,
+  Loader2,
   Lock,
   Play,
   Radio,
@@ -81,11 +83,14 @@ export interface SupabaseButtonProps extends React.ButtonHTMLAttributes<HTMLButt
    */
   variant?: "emerald" | "studio" | "surface" | "ghost";
   size?: "xs" | "sm" | "md";
+  loading?: boolean;
 }
 
 export function SupabaseButton({
   variant = "surface",
   size = "sm",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
@@ -121,9 +126,13 @@ export function SupabaseButton({
     },
   };
 
+  const isDisabled = Boolean(disabled || loading);
+
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         ...styleMap[variant],
         ...style,
@@ -144,9 +153,96 @@ export function SupabaseButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? (
+        <Loader2
+          size={size === "md" ? 15 : 13}
+          strokeWidth={1.75}
+          className="shrink-0 animate-spin"
+          aria-hidden="true"
+        />
+      ) : null}
       {children}
     </button>
   );
+}
+
+export interface SupabaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  error?: string;
+  mono?: boolean;
+  prefixIcon?: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+}
+
+export function SupabaseInput({
+  label,
+  hint,
+  error,
+  mono = false,
+  prefixIcon: PrefixIcon,
+  id,
+  className = "",
+  style,
+  ...props
+}: SupabaseInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const msgId = `${inputId}-msg`;
+
+  return (
+    <div className="w-full space-y-1.5">
+      {label ? (
+        <label htmlFor={inputId} className="block text-xs font-medium text-[var(--sup-ink)]">
+          {label}
+        </label>
+      ) : null}
+      <div
+        style={{
+          backgroundColor: "var(--sup-bg-code)",
+          borderColor: error ? "var(--sup-red)" : "var(--sup-border-strong)",
+        }}
+        className="sup-interactive flex h-9.5 items-center gap-2 rounded-[6px] border px-3 focus-within:border-[var(--sup-brand)] focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[var(--sup-brand)]"
+      >
+        {PrefixIcon ? (
+          <SupabaseIcon
+            icon={PrefixIcon}
+            size="xs"
+            className={error ? "text-[var(--sup-red)]" : "text-[var(--sup-ink-muted)]"}
+          />
+        ) : null}
+        <input
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? msgId : undefined}
+          style={{
+            color: "var(--sup-ink)",
+            fontFamily: mono ? "var(--sup-font-mono)" : undefined,
+            ...style,
+          }}
+          className={`w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-[var(--sup-ink-muted)] disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
+          {...props}
+        />
+      </div>
+      {error ? (
+        <p
+          id={msgId}
+          role="alert"
+          className="flex items-center gap-1.5 text-[11.5px] text-[var(--sup-red)]"
+        >
+          <AlertCircle size={12} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={msgId} className="text-[11px] text-[var(--sup-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function SupabaseSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`sup-skeleton ${className}`} />;
 }
 
 /**
@@ -401,9 +497,17 @@ export function SupabaseSegmentedControl<T extends string>({
 export function SupabasePrimitivesDemo({ locale = "zh" }: { locale?: SupabaseLocale } = {}) {
   const isZh = locale === "zh";
 
-  // 02. Controls & RLS Toggle
+  // 02. Controls, Edge States & RLS Toggle
   const [rlsEnabled, setRlsEnabled] = React.useState(true);
   const [pgVectorOn, setPgVectorOn] = React.useState(true);
+  const [queryLoading, setQueryLoading] = React.useState(false);
+  const [schemaInput, setSchemaInput] = React.useState("public invalid");
+
+  const schemaError = /^[a-z_][a-z0-9_]*$/.test(schemaInput)
+    ? undefined
+    : isZh
+      ? "Schema 名称仅支持小写字母、数字与下划线（例如 public）"
+      : "Schema name must use lowercase letters, digits, or underscores (e.g. public)";
 
   // 03. Iconography
   const [selectedIconId, setSelectedIconId] = React.useState("database");
@@ -582,9 +686,18 @@ export function SupabasePrimitivesDemo({ locale = "zh" }: { locale?: SupabaseLoc
                 <SupabaseIcon icon={Zap} size="xs" />
                 <span>{isZh ? "创建项目" : "Start project"}</span>
               </SupabaseButton>
-              <SupabaseButton variant="studio">
-                <SupabaseIcon icon={Play} size="xs" />
-                <span>{isZh ? "运行 SQL" : "Run query"}</span>
+              <SupabaseButton
+                variant="studio"
+                loading={queryLoading}
+                onClick={() => {
+                  setQueryLoading(true);
+                  window.setTimeout(() => setQueryLoading(false), 850);
+                }}
+              >
+                {!queryLoading ? <SupabaseIcon icon={Play} size="xs" /> : null}
+                <span>
+                  {queryLoading ? (isZh ? "执行中…" : "Running...") : isZh ? "运行 SQL" : "Run query"}
+                </span>
               </SupabaseButton>
               <SupabaseButton variant="surface">
                 <SupabaseIcon icon={Table2} size="xs" />
@@ -593,6 +706,23 @@ export function SupabasePrimitivesDemo({ locale = "zh" }: { locale?: SupabaseLoc
               <SupabaseButton variant="ghost">
                 {isZh ? "查看文档" : "Docs"}
               </SupabaseButton>
+            </div>
+
+            <div
+              style={{ borderColor: "var(--sup-border)" }}
+              className="space-y-3 border-t pt-4"
+            >
+              <SupabaseInput
+                mono
+                label={isZh ? "Schema 命名校验（删除空格恢复正常态）" : "Schema validation (remove space to clear error)"}
+                value={schemaInput}
+                onChange={(e) => setSchemaInput(e.target.value)}
+                error={schemaError}
+              />
+              <div className="flex items-center gap-2">
+                <SupabaseSkeleton className="h-3 w-20" />
+                <SupabaseSkeleton className="h-3 flex-1" />
+              </div>
             </div>
 
             <div

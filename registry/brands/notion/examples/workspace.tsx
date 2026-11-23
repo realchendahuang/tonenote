@@ -41,11 +41,11 @@ const COPY = {
     teamspaces: "Teamspaces",
     pages: {
       roadmap: "Q4 Product Roadmap",
-      tokens: "Design Token Spec",
+      tokens: "API Platform Specs",
       eng: "Engineering Specs",
-      "eng-api": "Slash Menu Architecture",
-      brand: "Brand Guidelines",
-      "brand-motion": "Tatami Motion Physics",
+      "eng-api": "Search & Indexing v2",
+      brand: "Customer Playbooks",
+      "brand-motion": "Enterprise Onboarding",
       release: "Release Checklists",
     } as Record<PageId, string>,
     teamspace: "Teamspace",
@@ -53,7 +53,7 @@ const COPY = {
     toggleSidebar: "Toggle page tree",
     favoritePageAria: "Favorite page",
     pageSubtitle:
-      "Inline database synced with 10-hue Tatami status tags and 75ms whisper-hover row states.",
+      "Inline sprint database linked to team specs, owners, and release priorities.",
     tableHead: {
       deliverable: "Deliverable",
       status: "Status",
@@ -68,18 +68,18 @@ const COPY = {
       string
     >,
     tasks: {
-      t1: "Calibrate warm stone sidebar contrast (#f9f9f8)",
-      t2: "Implement 75ms whisper-hover tree rows (5% ink)",
-      t3: "Add 10-hue Tatami pastel callout tokens (incl. Brown)",
-      t4: "Audit slash command menu keyboard focus trap",
-      t5: "Draft clean-room 1.75px icon guidelines",
+      t1: "Ship EU multi-region failover runbook and drill report",
+      t2: "Enable instant keyboard search across archived teamspaces",
+      t3: "Add granular guest approval alerts for enterprise admins",
+      t4: "Audit slash command menu keyboard navigation and focus flow",
+      t5: "Publish Q4 partner onboarding checklist and starter kit",
     } as Record<TaskKey, string>,
     tags: {
-      tokens: "Design Tokens",
+      tokens: "Platform",
       workspace: "Workspace",
       docs: "Documentation",
       a11y: "Accessibility",
-      guidelines: "Guidelines",
+      guidelines: "Operations",
     } as Record<TagKey, string>,
     people: {
       linnea: "Linnea",
@@ -101,18 +101,18 @@ const COPY = {
     teamspaces: "团队空间",
     pages: {
       roadmap: "Q4 产品路线图",
-      tokens: "设计 Token 规范",
+      tokens: "API 平台规范",
       eng: "工程规范",
-      "eng-api": "斜杠菜单架构",
-      brand: "品牌指南",
-      "brand-motion": "Tatami 动效物理",
+      "eng-api": "搜索与索引 v2",
+      brand: "客户成功手册",
+      "brand-motion": "企业客户上手指南",
       release: "发布清单",
     } as Record<PageId, string>,
     teamspace: "团队空间",
     share: "共享",
     toggleSidebar: "展开或收起页面树",
     favoritePageAria: "收藏此页",
-    pageSubtitle: "与 10 色 Tatami 状态标签、75ms 低语式悬停行同步的行内数据库。",
+    pageSubtitle: "与团队文档、负责人和发布优先级实时联动的行内冲刺数据库。",
     tableHead: {
       deliverable: "交付项",
       status: "状态",
@@ -127,18 +127,18 @@ const COPY = {
       string
     >,
     tasks: {
-      t1: "校准暖石色侧边栏对比度（#f9f9f8）",
-      t2: "实现 75ms 低语式悬停树形行（5% 墨色）",
-      t3: "补齐 10 色 Tatami 粉彩标注 Token（含 Brown）",
-      t4: "排查斜杠菜单键盘焦点陷阱",
-      t5: "起草洁净室 1.75px 图标规范",
+      t1: "交付欧洲多区域容灾演练手册与复盘报告",
+      t2: "支持跨归档团队空间的键盘快捷全局搜索",
+      t3: "为企业管理员上线外部访客审批提醒",
+      t4: "排查斜杠菜单键盘导航与焦点回退路径",
+      t5: "发布 Q4 合作伙伴上手清单与模板包",
     } as Record<TaskKey, string>,
     tags: {
-      tokens: "设计 Token",
+      tokens: "平台",
       workspace: "工作区",
       docs: "文档",
       a11y: "无障碍",
-      guidelines: "规范",
+      guidelines: "运营",
     } as Record<TagKey, string>,
     people: {
       linnea: "Linnea",
@@ -399,10 +399,10 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
       }}
       className="relative flex min-h-full flex-col md:flex-row"
     >
-      {/* Desktop Persistent Sidebar (#f9f9f8 light / #202020 dark) */}
+      {/* Desktop Persistent Sidebar (Notion App warm cream #f7f6f3 light / #202020 dark) */}
       <aside
         style={{
-          backgroundColor: "var(--notion-bg-sidebar)",
+          backgroundColor: "var(--notion-bg-sidebar-app)",
           borderColor: "var(--notion-border)",
         }}
         className="hidden w-60 shrink-0 border-r p-3 md:block"

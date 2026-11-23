@@ -14,7 +14,11 @@ Crucially, live inspection reveals **three distinct registers** sharing one toke
 | :--- | :--- | :--- | :--- | :--- |
 | **A · Product Dark** | `claude.com/product/*`, `claude.com/pricing` | Deep warm charcoal `#141413` alternating with `#1a1918`, `#1f1e1d`, `#262624` full-bleed bands (`96px–200px` vertical rhythm) | **`500`** (`line-height: 1.1`, `letter-spacing: normal`) | Two-tier header with breadcrumb bar; pure pastel stacked cards (Peach / Heather / Cactus) carrying crisp white `0.5px` floating composers; ultra-subtle sky halo on top pricing tier |
 | **B · Editorial Parchment** | `www.anthropic.com` | Warm paper `#faf9f5` + `#f5f4ed` cards + full-bleed `#141413` accordion footer | **`400`** (often paired inline with a bold sans lead sentence) | Centered wordmark flanked by `28px` pill nav controls; `4px` sharp-corner editorial collage/film media (`--claude-radius-media`); horizontal hairline metadata rows (`Model details` / `System card`) |
-| **C · Agent & Reading Workspace** | `claude.ai`, Claude Code desktop, `platform.claude.com/docs` | Light `#faf9f5` / Dark `#141413` (or `#191919` docs) with recessed sidebar (`#f5f4ed` / `#1a1918`) | **`400`** in chat prose; **`300`** in platform docs H1 | `60ch–68ch` centered prose column; `Pinned / Scheduled / Recents` sidebar groups; collapsible reasoning & tool-call traces (`0fr → 1fr`); split Artifact / Diff preview |
+| **C · Agent & Reading Workspace** | `claude.ai`, Claude Code desktop, `platform.claude.com/docs` | Light `#faf9f5` / App Dark **`#262624`** (`--cld-bg-app-dark` via `.cld-surface-app-dark`, vs `#141413` on `claude.com` marketing) with recessed sidebar (`#f5f4ed` / `#1f1e1d`) | **`400`** in chat prose; **`300`** in platform docs H1 | `60ch–68ch` centered prose column; `Pinned / Scheduled / Recents` sidebar groups; collapsible reasoning & tool-call traces (`0fr → 1fr`); split Artifact / Diff preview |
+
+### Marketing Dark (`#141413`) vs. Product App Dark (`#262624`)
+- **`claude.com` Marketing Dark (default `.dark` `--claude-bg`)**: Deep espresso charcoal `#141413` (`--claude-gray-950`) alternating with `#1a1918` / `#262624` full-bleed editorial bands.
+- **`claude.ai` Product App Dark (`.dark .cld-surface-app-dark`)**: Applies `--cld-bg-app-dark: #262624` (`--claude-gray-800`) to the main conversation & agent canvas, stepping sidebar chrome to `#1f1e1d` (`--claude-gray-850`) and elevated cards/composers to `#30302e` (`--claude-gray-750`) for long-session reading comfort.
 
 ---
 
@@ -70,8 +74,8 @@ Never default to heavy `700` serif headings. Match weight to register:
 | **Primary / Secondary Buttons** | `13px–15px` (Sans) | `1.2` | **`480`–`500`** | `0` | Sentence case, crisp alignment, zero ALL-CAPS |
 | **Code & Tabular Metrics** | `12px–14px` (Mono) | `1.5` | `400`–`500` | `0` | Code blocks, diffs, pricing figures (`tabular-nums`) |
 
-### Official CJK Fallback Discipline (Measured from `platform.claude.com` & `claude.ai`)
-Anthropic's proprietary `anthropicSerif` and `anthropicSans` cover Latin scripts only. Live inspection of `--font-anthropic-serif` on `platform.claude.com` and `claude.ai` shows that Anthropic **explicitly falls back CJK characters to clean modern sans-serif** (`"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"`) even inside `--font-anthropic-serif`—**never** system Songti (`Songti SC` / `STSong` / `SimSun`). Always keep `"PingFang SC", "Noto Sans SC", "Microsoft YaHei"` immediately after Latin serifs so Chinese titles stay crisp across `300`, `400`, and `500` weights instead of degrading into stiff legacy Songti.
+### Official CJK Fallback Discipline & Font Lineage (Measured from `platform.claude.com` & `claude.ai`)
+Anthropic evolved from retail **Styrene** + **Tiempos / Galaxie Copernicus** to bespoke variable optical families (**Anthropic Serif**, **Anthropic Sans**, **Anthropic Mono**), while Anthropic's open-source `anthropics/skills` brand guidelines specify `Poppins` + `Lora` for automated office documents. ToneNote maps Anthropic Serif/Sans/Mono to `Newsreader` + `Inter` + `JetBrains Mono` to match live web optics. Live inspection of Anthropic's serif stack on `platform.claude.com` and `claude.ai` (external reference: font-anthropic-serif) confirms that Anthropic **explicitly falls back CJK characters to clean modern sans-serif** (`"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"`)—**never** system Songti (`Songti SC` / `STSong` / `SimSun`). Always keep `"PingFang SC", "Noto Sans SC", "Microsoft YaHei"` immediately after Latin serifs so Chinese titles stay crisp across `300`, `400`, and `500` weights instead of degrading into stiff legacy Songti.
 
 ---
 
@@ -95,11 +99,12 @@ Anthropic's proprietary `anthropicSerif` and `anthropicSans` cover Latin scripts
 
 | Component | Default | Hover | Active / Focus-Visible | Disabled / Error |
 | :--- | :--- | :--- | :--- | :--- |
-| **Primary CTA** | `#141413` on `#faf9f5` (inverted in dark), weight `480/500` | `opacity: 0.9` (`60ms`) | `.claude-spring-press` (`scale(0.985)`), `2px` `--claude-focus` outline (`2px` offset) | `opacity: 0.45`, `pointer-events: none` |
-| **Secondary (`stone`)** | `#e8e6dc` / `#4d4c48` (light); `#3d3d3a` / `#faf9f5` (dark) | Text deepens to `#141413` (light) / subtle lift (dark) | Spring press + focus ring | `opacity: 0.45` |
-| **Clay Action (Send)** | `#c6613f` fill, `#ffffff` icon/label | `#ba5b3c` | Spring press + focus ring | Falls back to `--claude-bg-subtle` + faint icon when input is empty |
+| **Primary CTA** | `#141413` on `#faf9f5` (inverted in dark), weight `480/500` | `opacity: 0.9` (`60ms`) | `.claude-spring-press` (`scale(0.985)`), `2px` `--claude-focus` outline (`2px` offset) | `disabled` (`opacity: 0.45`) · `loading` (`aria-busy`, inline calm spinner) |
+| **Secondary (`stone`)** | `#e8e6dc` / `#4d4c48` (light); `#3d3d3a` / `#faf9f5` (dark) | Text deepens to `#141413` (light) / subtle lift (dark) | Spring press + focus ring | `disabled` (`opacity: 0.45`) · `loading` spinner |
+| **Clay Action (Send)** | `#c6613f` fill, `#ffffff` icon/label | `#ba5b3c` | Spring press + focus ring | Falls back to `--claude-bg-subtle` + faint icon when empty; `loading` spinner while sending |
 | **Switch** | Track `--claude-switch-bg`, white thumb | Subtle track contrast shift | Primary ON: `#141413` (light) / `#73726c` (dark); Secondary ON: `#2c84db` (`--claude-switch-on`) | `aria-checked`, keyboard `Space`/`Enter` |
-| **Text Input / Composer** | `#ffffff` (light) / `#000000` (dark) + `1px` `--claude-border-strong` | Border shifts to `--claude-border-primary` | Border shifts to `--claude-clay-dark` | Error border `--claude-error` (`#bf4d43`) + actionable hint below |
+| **Text Input / Composer** | `#ffffff` (light) / `#000000` (marketing dark) / `#30302e` (app dark) + `1px` `--claude-border-strong` | Border shifts to `--claude-border-primary` | Border shifts to `--claude-clay-dark` + `:focus-visible` outline | `aria-invalid`, error border `--claude-error` (`#bf4d43`) + actionable hint below |
+| **Loading Skeleton** | `.claude-skeleton` (`--claude-bg-subtle`) | — | Calm `1800ms` opacity breathe (`0.45 ↔ 0.85`), disabled under `prefers-reduced-motion` | Never use neon shimmers or `animate-ping` |
 
 - Maintain `>= 4.5:1` contrast for all body text and `>= 3:1` for interactive borders and large headings.
 - Every animated utility (`claude-spring-press`, `claude-accordion-panel`) must respect `@media (prefers-reduced-motion: reduce)`.

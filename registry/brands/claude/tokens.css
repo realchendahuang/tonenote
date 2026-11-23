@@ -74,6 +74,7 @@
    * 3. Semantic Surface, Foreground, Border & Control Tokens (Light Mode)
    * ========================================================================== */
   --claude-bg: var(--claude-gray-050);
+  --cld-bg-app-dark: var(--claude-gray-800);
   --claude-bg-band: var(--claude-gray-100);
   --claude-bg-recessed: var(--claude-gray-100);
   --claude-bg-card: var(--claude-gray-100);
@@ -125,12 +126,12 @@
 
   /* ==========================================================================
    * 4. Typography & Measured Fluid Type Scale (claude.com 15-Step Scale)
-   * Measured live from platform.claude.com & claude.ai (--font-anthropic-serif):
+   * Measured live from platform.claude.com & claude.ai:
    * Latin glyphs use warm humanist serif, while CJK glyphs intentionally fall back
    * to clean modern sans ("PingFang SC", "Noto Sans SC", "Microsoft YaHei")—never
    * legacy system Songti/SimSun serif—so 300/400/500 weights stay crisp and cohesive.
    * ========================================================================== */
-  --claude-font-serif: "Newsreader", "Source Serif 4", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", serif;
+  --claude-font-serif: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", serif;
   --claude-font-sans: "Inter", system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
   --claude-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -263,8 +264,9 @@
 }
 
 .dark {
-  /* Warm Charcoal Product Register (Measured from claude.com/product/* & /pricing) */
+  /* Warm Charcoal Product Register (claude.com #141413 marketing dark vs claude.ai #262624 app dark) */
   --claude-bg: var(--claude-gray-950);
+  --cld-bg-app-dark: #262624;
   --claude-bg-band: var(--claude-gray-800);
   --claude-bg-recessed: var(--claude-gray-900);
   --claude-bg-card: var(--claude-gray-850);
@@ -455,6 +457,34 @@
   animation-delay: calc(var(--claude-stagger, 0) * 90ms);
 }
 
+/* Product App Dark Surface (claude.ai #262624 warm charcoal canvas vs claude.com #141413 marketing) */
+.dark .cld-surface-app-dark {
+  --claude-bg: var(--cld-bg-app-dark);
+  --claude-bg-recessed: var(--claude-gray-850);
+  --claude-bg-card: var(--claude-gray-750);
+  --claude-bg-elevated: var(--claude-gray-750);
+  --claude-bg-subtle: var(--claude-gray-850);
+  --claude-code-bg: var(--claude-gray-850);
+  --claude-input-bg: var(--claude-gray-750);
+  background-color: var(--cld-bg-app-dark);
+}
+
+/* Calm warm-stone loading skeleton (no frantic strobe) */
+@keyframes claude-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.claude-skeleton {
+  background-color: var(--claude-bg-subtle);
+  animation: claude-skeleton-pulse 1800ms var(--claude-ease-in-out-power2) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .claude-spring-press,
   .claude-accordion-panel,
@@ -468,7 +498,8 @@
   .claude-thinking-pulse,
   .claude-ray-orbit,
   .claude-toast-enter,
-  .claude-stream-line {
+  .claude-stream-line,
+  .claude-skeleton {
     animation: none;
   }
 }

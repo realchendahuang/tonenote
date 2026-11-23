@@ -3,6 +3,7 @@
   "slug": "duolingo",
   "kind": "brand",
   "category": "productivity-workspace",
+  "sourceSurface": "product-app",
   "name": {
     "zh": "Duolingo",
     "en": "Duolingo"
@@ -13,16 +14,20 @@
   },
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
       "标志性 4px 物理底唇 3D 按压按钮（border-bottom: 4px solid 深阶唇色，按压态 border-bottom-width: 0px + translateY(4px) 呈现清脆街机按键下陷触感）",
-      "标志性高饱和动物命名游戏化色板：羽叶绿 (#58cc02 / 唇 #46a302)、金刚鹦鹉蓝 (#1cb0f6 / 唇 #1899d6)、狐狸橙 (#ff9600)、蜜蜂黄 (#ffc800)、甲虫紫 (#ce82ff)、红雀红 (#ff4b4b)，并配正宗蓝灰暗色 (#131f24 / #202f36)",
+      "标志性高饱和动物命名游戏化色板：羽叶绿 (#58cc02 / 树蛙唇 #58a700)、金刚鹦鹉蓝 (#1cb0f6 / 唇 #1899d6)、狐狸橙 (#ff9600)、蜜蜂黄 (#ffc800)、甲虫紫 (#ce82ff)、红雀红 (#ff4b4b)，并配正宗蓝灰暗色 (#131f24 / #202f36)",
       "圆润几何粗体排版（Fredoka / Nunito + Noto Sans SC）、带顶部高光条的饱满 XP 进度条、蜿蜒关卡学习路径节点、连胜火焰/红心生命/宝石计数器",
       "真实可交互答题与组词拼块体验：点击检查即弹出绿底庆祝横幅或柔和红底纠错横幅，配合 2.25px 粗润图标与弹性奖励回弹动效"
     ],
     "en": [
       "Signature 4px bottom-lip 3D push buttons (border-bottom: 4px solid darker lip; :active collapses border-bottom-width to 0px with translateY(4px) for unmistakable physical depression)",
-      "Iconic animal-named gamified palette: Feather Green (#58cc02 / lip #46a302), Macaw Blue (#1cb0f6 / lip #1899d6), Fox Orange (#ff9600), Bee Yellow (#ffc800), Beetle Purple (#ce82ff), Cardinal Red (#ff4b4b), plus authentic Slate-Teal Dark Mode (#131f24 / #202f36)",
+      "Iconic animal-named gamified palette: Feather Green (#58cc02 / Tree Frog lip #58a700), Macaw Blue (#1cb0f6 / lip #1899d6), Fox Orange (#ff9600), Bee Yellow (#ffc800), Beetle Purple (#ce82ff), Cardinal Red (#ff4b4b), plus authentic Slate-Teal Dark Mode (#131f24 / #202f36)",
       "Chunky rounded geometric type (Fredoka / Nunito + Noto Sans SC), glossy-sheen XP progress bars, winding lesson path nodes, and streak flame, heart life, and gem counters",
       "Playable word-tile builder & quiz check drawer that pops into celebratory green or gentle corrective red banners, paired with 2.25px chunky icons and bouncy reward motion"
     ]
@@ -92,8 +97,8 @@
         "en": "Gamified Hero"
       },
       "summary": {
-        "zh": "经典高留白游戏化学习首屏：实测 4px 底唇 3D 按键体验台、语言课程切换与每日热身 XP 进度。",
-        "en": "Playful Minimalism hero with live 4px 3D push-button showcase, course switcher, and instant XP bar."
+        "zh": "经典高留白游戏化学习首屏：30 秒热身微课、语言赛道切换与每日连胜 XP 进度。",
+        "en": "Playful Minimalism hero with 30-second warm-up quest, course switcher, and instant XP bar."
       }
     },
     {
@@ -128,8 +133,8 @@
         "en": "Goals & Onboarding"
       },
       "summary": {
-        "zh": "每日学习目标强度选择、音效与连胜提醒偏好开关、以及清爽无压的新手建档卡片。",
-        "en": "Daily goal intensity picker, sound & streak reminder toggles, and friendly onboarding profile card."
+        "zh": "标志性分步游戏化新手引导漏斗（选语言→定目标→测水平→带校验建档）与音效/连胜/排行榜偏好。",
+        "en": "Step-by-step gamified onboarding funnel (language, daily goal, level check, validated profile) plus sound, streak, and league preferences."
       }
     },
     {

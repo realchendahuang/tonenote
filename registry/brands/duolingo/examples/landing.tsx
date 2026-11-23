@@ -39,11 +39,11 @@ const COPY = {
     eyebrow: "免费 · 有趣 · 高效的每日 5 分钟微课",
     headline: "像玩游戏一样，开开心心学会一门新语言！",
     subhead:
-      "告别枯燥词典和死记硬背。清脆的 4px 立体按键、3 分钟闯关微课、连胜火焰与实时纠错反馈，让你每天都忍不住想多刷一关。",
+      "告别枯燥词典和死记硬背。3 分钟闯关微课、开口跟读挑战、连胜火焰与实时纠错反馈，让你每天都忍不住想多刷一关。",
     primaryCta: "开始学习",
     secondaryCta: "我已有账号",
-    demoBadge: "实时 4px 立体按键体验台",
-    demoTitle: "按一按真实 3D 物理底唇按钮，立刻攒满热身 XP！",
+    demoBadge: "30 秒今日热身挑战",
+    demoTitle: "完成下方 3 个热身动作，立刻点亮今日连胜火焰！",
     demoXpLabel: "今日热身经验值",
     demoComplete: "连胜启动！今日热身达成 🎉",
     demoActions: [
@@ -81,11 +81,11 @@ const COPY = {
     eyebrow: "FREE · FUN · EFFECTIVE 5-MINUTE LESSONS",
     headline: "The free, fun, and effective way to learn a language!",
     subhead:
-      "Trade dry textbooks for bite-sized lessons, crisp 4px bottom-lip arcade buttons, streak flames, and instant feedback that make daily practice effortless.",
+      "Trade dry textbooks for bite-sized lessons, interactive speaking drills, streak flames, and instant feedback that make daily practice effortless.",
     primaryCta: "GET STARTED",
     secondaryCta: "I ALREADY HAVE AN ACCOUNT",
-    demoBadge: "LIVE 4PX 3D PUSH-BUTTON SANDBOX",
-    demoTitle: "Press the physical 3D lip keys below to fill your warm-up XP!",
+    demoBadge: "30-SECOND WARM-UP QUEST",
+    demoTitle: "Try three quick warm-up drills below to ignite your daily streak!",
     demoXpLabel: "Daily Warm-Up XP",
     demoComplete: "Streak ignited! Warm-up goal unlocked!",
     demoActions: [
@@ -363,7 +363,7 @@ export default function DuolingoLandingExample({
                   <span
                     style={{
                       backgroundColor: selected ? "var(--duo-blue)" : "var(--duo-bg-subtle)",
-                      color: selected ? "#ffffff" : "var(--duo-ink-secondary)",
+                      color: selected ? "var(--duo-white)" : "var(--duo-ink-secondary)",
                       fontFamily: "var(--duo-font-mono)",
                     }}
                     className="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold"

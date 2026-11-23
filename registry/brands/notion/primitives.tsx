@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  AlertCircle,
   Calendar,
   Check,
   ChevronRight,
@@ -10,6 +11,7 @@ import {
   Inbox,
   Info,
   ListChecks,
+  Loader2,
   Lock,
   MessageSquarePlus,
   Play,
@@ -447,15 +449,19 @@ export interface NotionButtonProps
    */
   variant?: "ink-pill" | "stone-pill" | "blue" | "soft-blue" | "outline" | "ghost";
   size?: "sm" | "md";
+  loading?: boolean;
 }
 
 export function NotionButton({
   variant = "blue",
   size = "md",
+  loading = false,
+  disabled,
   className = "",
   children,
   ...props
 }: NotionButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
   const sizeClass =
     size === "sm" ? "h-8 px-2.5 text-xs gap-1.5" : "h-9.5 px-4 text-sm gap-2";
 
@@ -477,7 +483,7 @@ export function NotionButton({
     },
     blue: {
       backgroundColor: "var(--notion-blue-600)",
-      color: "#ffffff",
+      color: "var(--notion-white)",
     },
     "soft-blue": {
       backgroundColor: "var(--notion-blue-200)",
@@ -499,6 +505,8 @@ export function NotionButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontFamily: "var(--notion-font-sans)",
         ...styleMap[variant],
@@ -516,9 +524,86 @@ export function NotionButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.85} aria-hidden="true" /> : null}
       {children}
     </button>
   );
+}
+
+export interface NotionInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string | null;
+  hint?: string;
+}
+
+export function NotionInput({
+  label,
+  error,
+  hint,
+  id,
+  className = "",
+  style,
+  ...props
+}: NotionInputProps) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+
+  return (
+    <div className="space-y-1.5">
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="block text-xs font-medium text-[var(--notion-ink-muted)]"
+        >
+          {label}
+        </label>
+      ) : null}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errorId : hint ? hintId : undefined}
+        style={{
+          backgroundColor: "var(--notion-bg-card)",
+          borderColor: error ? "var(--notion-red-ink)" : "var(--notion-border-strong)",
+          color: "var(--notion-ink)",
+          fontFamily: "var(--notion-font-sans)",
+          ...style,
+        }}
+        className={[
+          "h-9.5 w-full rounded-[6px] border px-3 text-sm transition-colors",
+          "placeholder:text-[var(--notion-ink-faint)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-app-blue)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        ].join(" ")}
+        {...props}
+      />
+      {error ? (
+        <div
+          id={errorId}
+          role="alert"
+          style={{ color: "var(--notion-red-ink)" }}
+          className="flex items-start gap-1.5 text-xs leading-snug"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <span>{error}</span>
+        </div>
+      ) : hint ? (
+        <p id={hintId} className="text-xs text-[var(--notion-ink-muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Calm Notion AI Shimmer Skeleton Placeholder (.notion-shimmer).
+ */
+export function NotionSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <div aria-hidden="true" className={`notion-shimmer rounded-[4px] ${className}`} />;
 }
 
 /**
@@ -649,7 +734,7 @@ export function NotionSwitch({
     >
       <span
         style={{ boxShadow: "var(--notion-shadow-100)" }}
-        className={`notion-switch-thumb block h-4 w-4 rounded-full bg-white ${
+        className={`notion-switch-thumb block h-4 w-4 rounded-full bg-[var(--notion-white)] ${
           checked ? "translate-x-4" : "translate-x-0"
         }`}
       />

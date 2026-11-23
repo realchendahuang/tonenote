@@ -165,18 +165,18 @@ const COPY: Record<
         metaLabel: "Model details",
         metaLinks: ["Opus", "Sonnet"],
         cardLabel: "System card",
-        palette: ["#e3dacc", "#d1cfc5", "#d97757"],
+        palette: ["var(--claude-oat)", "var(--claude-gray-300)", "var(--claude-clay)"],
       },
       {
         tag: "Research",
         date: "Oct 28, 2026",
-        title: "Measuring cognitive load across calm interface hierarchies",
+        title: "Measuring cognitive load across long-horizon reasoning workflows",
         summary:
-          "Studies across 1,400 code and document reviews show warm tonal stepping and measured line lengths reduce skimming errors.",
+          "Studies across 1,400 code and document reviews show structured reasoning checkpoints and concise summaries reduce oversight errors.",
         metaLabel: "Paper scope",
         metaLinks: ["Methodology"],
         cardLabel: "Dataset appendix",
-        palette: ["#bcd1ca", "#629987", "#30302e"],
+        palette: ["var(--claude-cactus)", "var(--claude-mineral)", "var(--claude-gray-750)"],
       },
       {
         tag: "Policy",
@@ -187,7 +187,7 @@ const COPY: Record<
         metaLabel: "Framework",
         metaLinks: ["Spec v2.4"],
         cardLabel: "Public brief",
-        palette: ["#cbcadb", "#6a9bcc", "#827dbd"],
+        palette: ["var(--claude-heather)", "var(--claude-sky)", "var(--claude-plum)"],
       },
     ],
     pricingTitle: "Pricing",
@@ -269,7 +269,7 @@ const COPY: Record<
     toastDesc:
       "A calm proactive companion for scheduled workspace reviews, now in research preview.",
     toastCta: "Join the waitlist",
-    footerColophon: "Clean-room open-source study — ToneNote",
+    footerColophon: "© 2026 Solstice Research · Public Benefit Corporation",
     missionTitle: "Our mission",
     missionBody:
       "Building calm, legible interfaces and dependable software tools where human judgment stays clearly in the lead.",
@@ -365,18 +365,18 @@ const COPY: Record<
         metaLabel: "模型详情",
         metaLinks: ["Opus", "Sonnet"],
         cardLabel: "系统卡",
-        palette: ["#e3dacc", "#d1cfc5", "#d97757"],
+        palette: ["var(--claude-oat)", "var(--claude-gray-300)", "var(--claude-clay)"],
       },
       {
         tag: "研究报告",
         date: "2026 年 10 月 28 日",
-        title: "安静的界面层级如何降低认知负担",
+        title: "长周期推理流程中的认知负担评估",
         summary:
-          "基于 1,400 次代码与文档评审的对照实验显示，暖色调阶梯与克制行宽能显著减少扫读时的遗漏误差。",
+          "基于 1,400 次代码与文档评审的对照实验显示，清晰的推理检查点与简洁摘要能显著减少人工审校时的遗漏误差。",
         metaLabel: "研究范围",
         metaLinks: ["实验方法"],
         cardLabel: "数据集附录",
-        palette: ["#bcd1ca", "#629987", "#30302e"],
+        palette: ["var(--claude-cactus)", "var(--claude-mineral)", "var(--claude-gray-750)"],
       },
       {
         tag: "政策标准",
@@ -387,7 +387,7 @@ const COPY: Record<
         metaLabel: "规范框架",
         metaLinks: ["v2.4 规范"],
         cardLabel: "公开简报",
-        palette: ["#cbcadb", "#6a9bcc", "#827dbd"],
+        palette: ["var(--claude-heather)", "var(--claude-sky)", "var(--claude-plum)"],
       },
     ],
     pricingTitle: "方案与定价",
@@ -468,7 +468,7 @@ const COPY: Record<
     toastTitle: "认识 Solstice Duet",
     toastDesc: "温和主动的工作区协同伙伴，定时跟进评审与待办，现已开放研究预览。",
     toastCta: "加入候补名单",
-    footerColophon: "Clean-room 开源设计系统研究 — ToneNote",
+    footerColophon: "© 2026 Solstice Research · 公益研究机构",
     missionTitle: "我们的使命",
     missionBody:
       "打造沉静、易读的界面与可信赖的软件工具，让人的判断力始终清晰地处于主导位置。",
@@ -760,7 +760,7 @@ export function ClaudeLandingExample({ locale = "en" }: { locale?: Locale }) {
                 <div
                   style={{
                     backgroundColor: activeRole.cardBg,
-                    color: "#141413",
+                    color: "var(--claude-gray-950)",
                   }}
                   className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[12px] p-5 transition-colors duration-300 sm:min-h-[320px] sm:p-10"
                 >
@@ -768,31 +768,52 @@ export function ClaudeLandingExample({ locale = "en" }: { locale?: Locale }) {
 
                   <div
                     style={{
-                      backgroundColor: "#ffffff",
-                      color: "#141413",
-                      border: "0.5px solid rgba(31, 30, 29, 0.16)",
-                      boxShadow: "0 4px 16px rgba(0, 0, 0, 0.06)",
+                      backgroundColor: "var(--claude-bg-elevated)",
+                      color: "var(--claude-ink)",
+                      border: "1px solid var(--claude-border)",
+                      boxShadow: "var(--claude-shadow-md)",
                     }}
                     className={`relative z-10 w-full max-w-md rounded-[12px] p-4 transition-opacity duration-200 ${
                       replayed ? "opacity-55" : "opacity-100"
                     }`}
                   >
-                    <p className="min-h-[42px] text-[14px] leading-relaxed text-[#141413]">
+                    <p
+                      style={{ color: "var(--claude-ink)" }}
+                      className="min-h-[42px] text-[14px] leading-relaxed"
+                    >
                       {activeRole.prompt}
                     </p>
                     <div className="mt-4 flex items-center justify-between pt-1">
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] text-[#5e5d59] hover:bg-[#f5f4ed]">
+                      <span
+                        style={{ color: "var(--claude-ink-muted)" }}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] hover:bg-[var(--claude-bg-subtle)]"
+                      >
                         <Plus className="h-4 w-4" strokeWidth={1.5} />
                       </span>
                       <div className="flex items-center gap-2.5">
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3d3d3a]">
+                        <span
+                          style={{ color: "var(--claude-ink-secondary)" }}
+                          className="inline-flex items-center gap-1 text-xs font-medium"
+                        >
                           <span>{activeRole.model}</span>
-                          <span className="font-normal text-[#87867f]">{activeRole.effort}</span>
-                          <ChevronDown className="h-3 w-3 text-[#87867f]" strokeWidth={1.65} />
+                          <span
+                            style={{ color: "var(--claude-ink-faint)" }}
+                            className="font-normal"
+                          >
+                            {activeRole.effort}
+                          </span>
+                          <ChevronDown
+                            style={{ color: "var(--claude-ink-faint)" }}
+                            className="h-3 w-3"
+                            strokeWidth={1.65}
+                          />
                         </span>
                         <span
-                          style={{ backgroundColor: "var(--claude-btn-clay-bg)" }}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] text-white"
+                          style={{
+                            backgroundColor: "var(--claude-btn-clay-bg)",
+                            color: "var(--claude-btn-clay-fg)",
+                          }}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px]"
                         >
                           <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </span>
@@ -1035,16 +1056,16 @@ export function ClaudeLandingExample({ locale = "en" }: { locale?: Locale }) {
       {/* Band 5: Signature Full-Bleed Charcoal Accordion Footer */}
       <footer
         style={{
-          backgroundColor: "#141413",
-          color: "#faf9f5",
-          borderColor: "#30302e",
+          backgroundColor: "var(--claude-gray-950)",
+          color: "var(--claude-gray-050)",
+          borderColor: "var(--claude-gray-750)",
         }}
         className="border-t px-6 py-16"
       >
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.4fr_0.9fr]">
           <div className="flex flex-col justify-between gap-6">
             <div className="flex items-center gap-2.5">
-              <span style={{ color: "#d97757" }}>
+              <span style={{ color: "var(--claude-clay)" }}>
                 <WarmRayMark className="h-5 w-5" />
               </span>
               <span
@@ -1054,10 +1075,15 @@ export function ClaudeLandingExample({ locale = "en" }: { locale?: Locale }) {
                 Solstice
               </span>
             </div>
-            <p className="text-xs text-[#87867f]">{t.footerColophon}</p>
+            <p style={{ color: "var(--claude-gray-500)" }} className="text-xs">
+              {t.footerColophon}
+            </p>
           </div>
 
-          <div className="divide-y divide-[#30302e] border-y border-[#30302e]">
+          <div
+            style={{ borderColor: "var(--claude-gray-750)" }}
+            className="divide-y divide-[var(--claude-gray-750)] border-y"
+          >
             {t.footerGroups.map((group) => {
               const isOpen = openFooterGroup === group.title;
               return (
@@ -1066,21 +1092,21 @@ export function ClaudeLandingExample({ locale = "en" }: { locale?: Locale }) {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFooterGroup(isOpen ? null : group.title)}
-                    className="flex w-full items-center justify-between py-3.5 text-left text-[13px] text-[#c2c0b6] transition-colors hover:text-[#faf9f5]"
+                    className="flex w-full items-center justify-between py-3.5 text-left text-[13px] text-[var(--claude-gray-350)] transition-colors hover:text-[var(--claude-gray-050)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--claude-focus)]"
                   >
                     <span>{group.title}</span>
                     <ChevronDown
                       strokeWidth={1.5}
-                      className={`h-4 w-4 text-[#87867f] transition-transform duration-200 ${
+                      className={`h-4 w-4 text-[var(--claude-gray-500)] transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   <div className="claude-accordion-panel" data-open={isOpen}>
                     <div className="overflow-hidden">
-                      <ul className="grid grid-cols-2 gap-2 pb-4 text-xs text-[#9c9a92]">
+                      <ul className="grid grid-cols-2 gap-2 pb-4 text-xs text-[var(--claude-gray-450)]">
                         {group.links.map((link) => (
-                          <li key={link} className="hover:text-[#faf9f5]">
+                          <li key={link} className="hover:text-[var(--claude-gray-050)]">
                             {link}
                           </li>
                         ))}
@@ -1092,8 +1118,8 @@ export function ClaudeLandingExample({ locale = "en" }: { locale?: Locale }) {
             })}
           </div>
 
-          <div className="space-y-4 text-xs leading-relaxed text-[#9c9a92]">
-            <div className="font-medium text-[#faf9f5]">{t.missionTitle}</div>
+          <div className="space-y-4 text-xs leading-relaxed text-[var(--claude-gray-450)]">
+            <div className="font-medium text-[var(--claude-gray-050)]">{t.missionTitle}</div>
             <p>{t.missionBody}</p>
           </div>
         </div>

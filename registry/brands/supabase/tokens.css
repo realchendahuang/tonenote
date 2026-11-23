@@ -210,6 +210,22 @@
   animation: sup-realtime-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+@keyframes sup-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.sup-skeleton {
+  background-color: var(--sup-bg-hover);
+  border-radius: var(--sup-radius-sm);
+  animation: sup-skeleton-pulse 1.6s var(--sup-ease-out) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sup-interactive,
   .sup-row-hover {
@@ -218,5 +234,9 @@
   .sup-realtime-ring {
     animation: none !important;
     opacity: 0;
+  }
+  .sup-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
