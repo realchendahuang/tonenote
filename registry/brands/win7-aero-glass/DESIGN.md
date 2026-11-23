@@ -114,11 +114,12 @@ All text, caption, badge, button, and error pairings are mathematically verified
   - `--w7a-ink-secondary` (`#2c3e52`) on `--w7a-bg-client` (`#ffffff`) = **`10.75:1`**; `--w7a-ink-muted` (`#495d72`) on `#ffffff` = **`6.74:1`** and on `#eef4fa` = **`6.09:1`**.
   - `--w7a-title-ink` (`#0c1d30`) on `--w7a-glass-frame-solid` (`#b7d7f2`) = **`11.53:1`**, reinforced by `--w7a-title-halo`.
   - Semantic text on `#ffffff` & soft tints: `--w7a-accent-text` (`#0a5296`) on `#e2f1fc` = **`6.85:1`**; `--w7a-emerald-text` (`#09662f`) on `#dff5e8` = **`6.48:1`**; `--w7a-amber-text` (`#8a4600`) on `#fcf0dc` = **`6.14:1`**; `--w7a-ruby-text` (`#a11910`) on `#fde8e6` = **`6.64:1`**.
-  - Primary button `#ffffff` on `#0c5aa8` = **`6.80:1`**; Close button `#ffffff` on `#b61e14` = **`6.55:1`**.
+  - Primary split-gloss button (`--w7a-btn-primary-ink: #ffffff`): every stop in `--w7a-btn-primary-bg` clears AA (`#1d75c9` = **`4.73:1`**, `#1261b0` = **`6.25:1`**, `#0a4e94` = **`8.30:1`**, `#125ea8` = **`6.58:1`**); ruby close cluster (`--w7a-close-ink: #ffffff`): default stops `#d13a2e`..`#a3180f` = **`4.82:1–7.79:1`** and hover stops `#d4382c`..`#ad190f` = **`4.77:1–7.18:1`**.
 - **Dark Mode (`.dark` — Midnight Slate Glass)**:
   - `--w7a-ink` (`#edf5ff`) on `--w7a-bg-client` (`#172333`) = **`14.55:1`**; `--w7a-ink-secondary` (`#c5d6ea`) = **`10.89:1`**; `--w7a-ink-muted` (`#93adc9`) = **`6.92:1`**.
   - `--w7a-title-ink` (`#f0f7ff`) on `--w7a-glass-frame-solid` (`#1c314a`) = **`12.48:1`**.
   - Semantic text on dark soft badges: `--w7a-accent-text` (`#7ccdff`) on `#142f4a` = **`8.55:1`**; `--w7a-emerald-text` (`#6ee8a4`) on `#103324` = **`10.22:1`**; `--w7a-amber-text` (`#fbc670`) on `#362610` = **`9.68:1`**; `--w7a-ruby-text` (`#ff9c94`) on `#3c181a` = **`7.83:1`**.
+  - Dark primary split-gloss button (`#ffffff`): every stop in `--w7a-btn-primary-bg` clears AA (`#1f74c4` = **`4.82:1`**, `#1360ad` = **`6.36:1`**, `#0c4d91` = **`8.45:1`**, `#135ca3` = **`6.80:1`**); dark ruby close default/hover stops clear **`4.77:1–7.79:1`**.
 
 ---
 

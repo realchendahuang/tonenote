@@ -61,8 +61,8 @@
   );
   --w7a-cap-ink: #14283d;
   --w7a-cap-border: rgba(34, 72, 110, 0.55);
-  --w7a-close-bg: linear-gradient(180deg, #ee8d83 0%, #d64538 46%, #b61e14 52%, #cb3a2e 100%);
-  --w7a-close-hover: linear-gradient(180deg, #ff9d93 0%, #e54335 46%, #bf170c 52%, #e04032 100%);
+  --w7a-close-bg: linear-gradient(180deg, #d13a2e 0%, #c2291d 46%, #a3180f 52%, #b82419 100%);
+  --w7a-close-hover: linear-gradient(180deg, #d4382c 0%, #cb2c1f 46%, #ad190f 52%, #c4291d 100%);
   --w7a-close-ink: #ffffff;
   --w7a-close-glow: 0 0 10px rgba(220, 42, 30, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 
@@ -89,7 +89,7 @@
   --w7a-btn-hover: linear-gradient(180deg, #eef8ff 0%, #d8f0ff 48%, #b7e2fc 52%, #cdebfc 100%);
   --w7a-btn-border: #6d859e;
   --w7a-btn-hover-border: #267ec4;
-  --w7a-btn-primary-bg: linear-gradient(180deg, #3fa2f5 0%, #1772c9 48%, #0c5aa8 52%, #156cc2 100%);
+  --w7a-btn-primary-bg: linear-gradient(180deg, #1d75c9 0%, #1261b0 48%, #0a4e94 52%, #125ea8 100%);
   --w7a-btn-primary-border: #0a498a;
   --w7a-btn-primary-ink: #ffffff;
 
@@ -183,8 +183,8 @@
   );
   --w7a-cap-ink: #edf6ff;
   --w7a-cap-border: rgba(154, 198, 240, 0.38);
-  --w7a-close-bg: linear-gradient(180deg, #f07c70 0%, #d6372a 46%, #ad170d 52%, #c73024 100%);
-  --w7a-close-hover: linear-gradient(180deg, #ff988d 0%, #e84235 46%, #c2190e 52%, #e03c2f 100%);
+  --w7a-close-bg: linear-gradient(180deg, #d13a2e 0%, #c2291d 46%, #a3180f 52%, #b82419 100%);
+  --w7a-close-hover: linear-gradient(180deg, #d4382c 0%, #cb2c1f 46%, #ad190f 52%, #c4291d 100%);
   --w7a-close-ink: #ffffff;
   --w7a-close-glow: 0 0 12px rgba(242, 72, 58, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 
@@ -211,7 +211,7 @@
   --w7a-btn-hover: linear-gradient(180deg, #3c5f82 0%, #294969 48%, #1d3957 52%, #2a4f73 100%);
   --w7a-btn-border: #557394;
   --w7a-btn-hover-border: #68c4ff;
-  --w7a-btn-primary-bg: linear-gradient(180deg, #56b6ff 0%, #2484d9 48%, #1566b8 52%, #1f7ad1 100%);
+  --w7a-btn-primary-bg: linear-gradient(180deg, #1f74c4 0%, #1360ad 48%, #0c4d91 52%, #135ca3 100%);
   --w7a-btn-primary-border: #76c8ff;
   --w7a-btn-primary-ink: #ffffff;
 
