@@ -458,7 +458,7 @@ export function AntAlert({
 
   return (
     <div
-      role="status"
+      role={type === "error" || type === "warning" ? "alert" : "status"}
       style={{
         backgroundColor: map.bg,
         borderColor: map.border,
