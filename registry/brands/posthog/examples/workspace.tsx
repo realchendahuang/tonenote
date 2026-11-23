@@ -170,10 +170,10 @@ export default function PostHogWorkspaceExample({
   const overallConv = ((counts[counts.length - 1] / topCount) * 100).toFixed(1);
 
   const stepLabels = [
-    { name: isZh ? "1. $pageview 访问" : "1. $pageview Landing", color: "#1490e8" },
-    { name: isZh ? "2. CLI 初始化" : "2. CLI Init", color: "#6d4fff" },
-    { name: isZh ? "3. 首个事件上报" : "3. First Event Sent", color: "#f9bd2b" },
-    { name: isZh ? "4. 团队激活留存" : "4. Team Activated", color: "#2f9e44" },
+    { name: isZh ? "1. $pageview 访问" : "1. $pageview Landing", color: "var(--phg-blue)" },
+    { name: isZh ? "2. CLI 初始化" : "2. CLI Init", color: "var(--phg-purple)" },
+    { name: isZh ? "3. 首个事件上报" : "3. First Event Sent", color: "var(--phg-yellow)" },
+    { name: isZh ? "4. 团队激活留存" : "4. Team Activated", color: "var(--phg-green)" },
   ];
 
   const toggleFlag = (key: string) => {

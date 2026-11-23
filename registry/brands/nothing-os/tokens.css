@@ -1,14 +1,20 @@
 /* ============================================================================
- * Nothing OS — Radical Monochrome & Industrial Hardware Design Tokens
+ * Nothing OS 3.0 — Radical Monochrome & Industrial Hardware Design Tokens
  * Prefix: --nth-* (custom properties), .nth-* (utilities), nth-* (keyframes)
- * NOTE: External stylesheets are injected exclusively via brand.json fontImportUrls.
+ * Typography aligned with Nothing OS 3.0:
+ *   - --nth-font-dot:   Doto (circular dot-matrix variable font, NOT Silkscreen)
+ *   - --nth-font-sans:  Inter (official Nothing OS 3.0 system UI typeface)
+ *   - --nth-font-serif: IBM Plex Serif (retro-digital display accent for NType 82)
+ *   - --nth-font-mono:  Space Mono / JetBrains Mono
  * ============================================================================ */
 
 :root {
+  color-scheme: light;
+
   /* --------------------------------------------------------------------------
-   * 1. Light Mode (Architectural Paper-Stone · Live nothing.tech #f4f4f4/#f2f2f2)
+   * 1. Light Mode (Architectural Paper-Stone · Live nothing.tech #f4f4f4)
    * -------------------------------------------------------------------------- */
-  --nth-bg: #f2f2f2;
+  --nth-bg: #f4f4f4;
   --nth-surface: #ffffff;
   --nth-surface-elevated: #e6e6e6;
   --nth-surface-pressed: #d8d8dc;
@@ -50,11 +56,12 @@
   --nth-glyph-glow: rgba(255, 255, 255, 0.45);
 
   /* --------------------------------------------------------------------------
-   * 2. Typography Stacks (Zero Songti on CJK — Crisp Neo-Grotesque + Dot + Mono)
+   * 2. Nothing OS 3.0 Typography Stacks (Doto + Inter + IBM Plex Serif + Mono)
    * -------------------------------------------------------------------------- */
-  --nth-font-dot: "Silkscreen", "DotGothic16", "Space Mono", ui-monospace, monospace;
-  --nth-font-sans: "Space Grotesk", "PingFang SC", "Noto Sans SC", -apple-system,
+  --nth-font-dot: "Doto", "Space Mono", ui-monospace, monospace;
+  --nth-font-sans: "Inter", "PingFang SC", "Noto Sans SC", -apple-system,
     BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --nth-font-serif: "IBM Plex Serif", Georgia, "PingFang SC", "Noto Sans SC", sans-serif;
   --nth-font-mono: "Space Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
     monospace;
 
@@ -87,6 +94,8 @@
  * Dark Mode (Default Mode — Pure OLED #000000 & Matte Hardware Tiles)
  * ============================================================================ */
 .dark {
+  color-scheme: dark;
+
   --nth-bg: #000000;
   --nth-surface: #111111;
   --nth-surface-elevated: #1b1b1d;
@@ -241,6 +250,25 @@
   animation: nth-scan-tick 3200ms steps(16, end) infinite;
 }
 
+.nth-spinner {
+  animation: nth-scan-tick 900ms steps(8, end) infinite;
+}
+
+@keyframes nth-shimmer {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.nth-skeleton {
+  background-color: var(--nth-surface-elevated);
+  animation: nth-shimmer 1300ms steps(4, end) infinite;
+}
+
 /* ============================================================================
  * 7. Accessibility: Reduced Motion
  * ============================================================================ */
@@ -248,15 +276,15 @@
   .nth-snap,
   .nth-toggle-thumb,
   .nth-glyph-segment,
-  .nth-eq-bar {
-    transition-duration: 0.01ms !important;
-  }
-
+  .nth-eq-bar,
   .nth-led-pulse,
   .nth-rec-blink,
   .nth-reveal,
-  .nth-scan-tick {
+  .nth-scan-tick,
+  .nth-spinner,
+  .nth-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -77,9 +77,9 @@ const SERVERS: ServerDef[] = [
 const CHANNELS: ChannelDef[] = [
   {
     id: "design-system",
-    name: "design-system",
-    topicZh: "四级深灰阶梯、Role 对比度与组件规范同步",
-    topicEn: "4-tier slate ladder, role contrast tokens, and component reviews",
+    name: "audio-engine",
+    topicZh: "空间混音引擎、低延迟语音频道与每周版本同步",
+    topicEn: "Spatial mixer builds, low-latency voice tuning, and weekly releases",
   },
   {
     id: "announcements",
@@ -91,8 +91,8 @@ const CHANNELS: ChannelDef[] = [
   {
     id: "ship-log",
     name: "ship-log",
-    topicZh: "晒出刚合并的 PR、动效原型与语音插件",
-    topicEn: "Share freshly merged PRs, motion prototypes, and voice bots",
+    topicZh: "晒出刚合并的 PR、游戏模组与语音机器人插件",
+    topicEn: "Share freshly merged PRs, shader mods, and community voice bots",
   },
 ];
 
@@ -106,9 +106,9 @@ const INITIAL_MESSAGES: ChatMsg[] = [
     role: "admin",
     time: "10:18",
     textZh:
-      "刚完成四级深灰阶梯校准：服务器轨 #1e1f22 → 频道栏 #2b2d31 → 聊天画布 #313338 → 输入框 #383a40，亮色模式同步切到 #ffffff / #f2f3f5。",
+      "刚推送了 v4.2 空间音频测试包：修复了 120 人语音大厅的丢包回退，Mac 与 Windows 端延迟已稳定在 22ms 内。",
     textEn:
-      "Finished calibrating the 4-tier dark slate ladder (#1e1f22 → #2b2d31 → #313338 → #383a40) with full #ffffff / #f2f3f5 Light Mode parity.",
+      "Just pushed the v4.2 spatial audio build: fixed packet-loss fallback in 120-seat lounges and locked Mac/Windows latency under 22ms.",
     pinned: true,
     reactions: [
       { emoji: "🔥", count: 16, reacted: true },
@@ -141,9 +141,9 @@ const INITIAL_MESSAGES: ChatMsg[] = [
     role: "mod",
     time: "10:31",
     textZh:
-      "确认了一下身份组标签和按钮对比度：Blurple #5865f2、绿色 #248046 与红色 #da373c 搭配纯白文字全部通过 WCAG AA 4.5:1。",
+      "新版分组权限已经同步到所有创作者频道，版主可以直接在线程里一键置顶精华反馈，不用再手动搬运记录了。",
     textEn:
-      "Verified role pills and button contrast: Blurple #5865f2, positive green #248046, and danger #da373c all clear WCAG AA 4.5:1 with white ink.",
+      "Updated channel role permissions are live across all creator rooms — moderators can now pin thread highlights directly without manual summaries.",
     reactions: [{ emoji: "✅", count: 9, reacted: false }],
   },
   {
@@ -155,9 +155,9 @@ const INITIAL_MESSAGES: ChatMsg[] = [
     role: "admin",
     time: "09:00",
     textZh:
-      "PixelForge HQ 本周五晚 20:00 开启社区开放麦，欢迎带上你的设计系统或自制音频插件来舞台频道展示！",
+      "PixelForge HQ 本周五晚 20:00 开启社区开放麦，欢迎带上你的独立游戏原型或自制音频插件来舞台频道展示！",
     textEn:
-      "PixelForge HQ Open-Mic kicks off Friday at 20:00 UTC. Bring your design tokens or audio plugins to demo live on Stage!",
+      "PixelForge HQ Open-Mic kicks off Friday at 20:00 UTC. Bring your indie game prototypes or audio plugins to demo live on Stage!",
     pinned: true,
     reactions: [
       { emoji: "🎉", count: 34, reacted: true },
@@ -173,9 +173,9 @@ const INITIAL_MESSAGES: ChatMsg[] = [
     role: "boost",
     time: "11:05",
     textZh:
-      "合并了 PR #812：服务器图标悬停 24px → 14px 超椭圆变形现在严格遵守 prefers-reduced-motion。",
+      "合并了 PR #812：现在在 4K 120Hz 外接显示器上共享游戏画面时，编码器会自动切到硬件 AV1，CPU 占用降了 40%。",
     textEn:
-      "Merged PR #812: server rail circle-to-squircle morph (24px → 14px) now honors prefers-reduced-motion cleanly.",
+      "Merged PR #812: screen sharing on 4K 120Hz displays now switches automatically to hardware AV1, cutting CPU usage by 40%.",
     reactions: [{ emoji: "🚀", count: 14, reacted: true }],
   },
 ];

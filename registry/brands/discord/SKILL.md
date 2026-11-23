@@ -1,31 +1,66 @@
-# Discord Community & Voice-First Craft — AI Coding Skill (`discord`)
+# Discord Mana Community & Voice System — Executable AI Skill (`discord`)
 
-Use this skill when building multi-column community workspaces, real-time voice/text chat platforms, forum threads, role-permission dashboards, and user profile/audio settings grounded in **Discord's** 4-tier dark slate ladder (`#1e1f22` → `#2b2d31` → `#313338` → `#383a40`), Blurple (`#5865f2`), and `#23a55a` Live Speaking presence.
-
----
-
-## Step 1: Read the Design Foundation First (Mandatory)
-
-1. `DESIGN.md` — 4-tier dark slate elevation + crisp `#ffffff`/`#f2f3f5` Light Mode tokens, Blurple & AA-verified semantic colors (`#248046` green CTA, `#43d17a` dark green text, `#a3aab4` muted ink), colored Role Pill tokens, `1.85px` rounded iconography, and `180ms` squircle morph motion.
-2. `tokens.css` — All `--dsc-*` Dark + Light tokens, `.dsc-server-tile`, `.dsc-speaking-ring`, `.dsc-msg-row`, `.dsc-hover-actions`, `.dsc-reaction`, `.dsc-hero-aurora`, and `@keyframes dsc-*`.
+Use this skill when building multi-column community servers, real-time text & voice workspaces, forum/stage layouts, or user presence/audio panels grounded in **Discord's 2025 Desktop Refresh & Mana Design System**.
 
 ---
 
-## Step 2: Progressive Few-Shot Lookup
+## 1. Choose Mana Theme Mode First
 
-| When building... | Read this file first | Key visual & interactive patterns |
+| Theme Class | Rail (`L0`) | Sidebar (`L1`) | Chat (`L2`) | Composer (`L3`) | Best Fit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Dark (`.dark` / `.dsc-theme-dark`)** | `#121214` | `#16161a` | `#1a1a1e` | `#222327` | Default 2025 desktop experience |
+| **Ash (`.dsc-theme-ash`)** | `#1e1f22` | `#2b2d31` | `#313338` | `#383a40` | Classic mid-slate Discord familiarity |
+| **Onyx (`.dsc-theme-onyx`)** | `#040405` | `#070709` | `#0c0c0f` | `#141418` | OLED / ultra-dark low-glare environments |
+| **Light (`:root`)** | `#e3e5e8` | `#f2f3f5` | `#ffffff` | `#ebedef` | Daylight / accessibility high-contrast mode |
+
+---
+
+## 2. Verified Token Cheat-Sheet (`tokens.css`)
+
+All custom properties below exist verbatim in `tokens.css`:
+
+| Category | Exact Variable Names | Dark Values (`.dark`) | Light Values (`:root`) |
+| :--- | :--- | :--- | :--- |
+| **4-Tier Surfaces** | `--dsc-bg-rail`, `--dsc-bg-sidebar`, `--dsc-bg-chat`, `--dsc-bg-composer`, `--dsc-bg-popout` | `#121214`, `#16161a`, `#1a1a1e`, `#222327`, `#111214` | `#e3e5e8`, `#f2f3f5`, `#ffffff`, `#ebedef`, `#ffffff` |
+| **Ink** | `--dsc-ink`, `--dsc-ink-secondary`, `--dsc-ink-muted`, `--dsc-ink-subtle` | `#f2f3f5`, `#dbdee1`, `#a3aab4`, `#949ba4` | `#060607`, `#2e3035`, `#4e5058`, `#5c5e66` |
+| **Brand Blurple** | `--dsc-blurple`, `--dsc-blurple-hover`, `--dsc-blurple-text`, `--dsc-blurple-soft`, `--dsc-blurple-border` | `#5865f2`, `#4752c4`, `#c0c6ff` | `#5865f2`, `#4752c4`, `#3240d6` |
+| **Voice & Status** | `--dsc-green-ring`, `--dsc-green-btn`, `--dsc-green-text`, `--dsc-red`, `--dsc-red-text`, `--dsc-amber-dot` | `#23a55a`, `#248046`, `#43d17a`, `#da373c`, `#ffb0b0` | `#23a55a`, `#248046`, `#15703a`, `#da373c`, `#c2282d` |
+| **Role Pills** | `--dsc-role-admin`, `--dsc-role-maintainer`, `--dsc-role-mod`, `--dsc-role-boost` | `#ffb0b0`, `#c0c6ff`, `#43d17a`, `#f9a8d4` | `#b91c1c`, `#3240d6`, `#15703a`, `#be185d` |
+| **Typography** | `--dsc-font-display` (`Bricolage Grotesque`), `--dsc-font-sans` (`Plus Jakarta Sans`/`Inter`), `--dsc-font-mono` (`JetBrains Mono`) | Same stacks across all modes | Same stacks across all modes |
+
+---
+
+## 3. Core Primitives & Required Boundary States (`primitives.tsx`)
+
+| Primitive | Props / Variants | Mandatory Boundary States |
 | :--- | :--- | :--- |
-| 4-tier slate ladder visual, server squircle tiles, `#23a55a` live speaking rings, role pills, reactions & motion lab | `primitives.tsx` | `<DiscordButton>` (`blurple`/`positive`/`danger`/`secondary`/`white`/`ghost`), `<DiscordAvatar>` (speaking ring + presence), `<DiscordServerTile>`, `<DiscordRolePill>`, `<DiscordReactionChip>`, `<DiscordSwitch>`, 4-track Community Motion Lab |
-| Community marketing landing page with indigo-blurple aurora hero & embedded live chat/voice switcher | `examples/landing.tsx` | `.dsc-hero-aurora` backdrop, measured White + Blurple hero CTAs, interactive Text/Voice/Stage mini-preview with `#23a55a` speaking avatars & role cards |
-| Full 4-tier multi-column Community Workspace (Server Rail → Channel List → Chat → Composer + Voice Dock) | `examples/workspace.tsx` | Responsive 4-tier slate layout (`390px` mobile-safe switcher), clickable Server Squircle Rail, interactive Channel Switcher, dense Message Stream with Hover Action Bar & toggleable Emoji Reactions, Voice Connected Dock with Mic/Deafen/Leave controls |
-| Community Forum Threads & Live Voice Stage discussion | `examples/content-or-chat.tsx` | Tag-filterable Forum Posts, Stage Voice speakers with `#23a55a` rings, Role Pills (`Admin`/`Maintainer`/`Mod`), threaded replies & live composer |
-| User Profile preview card, Voice/Audio mic test & classic dual-column QR Sign-In | `examples/auth-and-settings.tsx` | Live customizable User Profile Banner with presence & Role Pills, interactive Mic Test activating `#23a55a` Live Speaking ring, noise suppression sliders, and centered `#313338` + QR Login card |
+| `DiscordButton` | `variant="blurple" \| "positive" \| "danger" \| "secondary" \| "white" \| "ghost"`, `size="xs" \| "sm" \| "md"`, `loading?: boolean` | `hover` brightness/bg, `active` `scale(0.97)`, `focus-visible` 2px `--dsc-blurple` ring, `disabled` `opacity-45`, `loading` spinner + `aria-busy` |
+| `DiscordSpinner` / `DiscordSkeleton` | `size="xs" \| "sm" \| "md"` / layout classes | Reduced-motion safe loaders for channel history fetches, voice connects, and auth submit |
+| `DiscordServerTile` | `active`, `unread`, `badgeCount` | Circle (`24px`) → squircle (`14px`) morph + left unread/active indicator pill + `focus-visible` |
+| `DiscordAvatar` | `presence="online" \| "idle" \| "dnd" \| "offline"`, `speaking?: boolean` | `#23a55a` `.dsc-speaking-ring` dual-ring halo + presence dot cut-out |
+| `DiscordReactionChip` / `DiscordRolePill` / `DiscordSwitch` / `DiscordSegmentedControl` | `aria-pressed`, `role="switch"`, `role="tablist"` | Tactile reaction pop, AA-calibrated role tokens, keyboard `focus-visible` rings |
+
+### Progressive Reference Lookup
+- `examples/landing.tsx` — Indigo-Blurple aurora hero, `Bricolage Grotesque` display headlines, embedded live Chat/Voice/Stage preview.
+- `examples/workspace.tsx` — Multi-column Mana community shell, server rail, channels, reactions, hover bar, persistent Voice Connected Dock.
+- `examples/content-or-chat.tsx` — Filterable Forum discussions, live Stage speakers banner, nested thread composer.
+- `examples/auth-and-settings.tsx` — Profile card + live mic speaking-ring tester + validated Email/Password & QR login card.
 
 ---
 
-## Step 3: Non-Negotiable Discord Execution Rules
+## 4. Brand-Specific Do / Don't Anti-Patterns
 
-1. **Preserve the 4-Tier Luminance Ladder**: Separate Server Rail (`--dsc-bg-rail: #1e1f22`), Channel/Member Sidebar (`--dsc-bg-sidebar: #2b2d31`), Main Chat (`--dsc-bg-chat: #313338`), and Composer (`--dsc-bg-composer: #383a40`) — never collapse them into one flat dark plane.
-2. **Use `#5865f2` Blurple & `#23a55a` Speaking Rings with strict AA contrast**: Always render white text on `#5865f2` (`4.61:1`), `#248046` (`4.94:1`), and `#da373c` (`4.61:1`); reserve `#23a55a` for avatar speaking halos and presence dots, using `--dsc-green-text` (`#43d17a` dark / `#15703a` light) for readable text.
-3. **Make Community Interactions Tangible**: Server tiles MUST morph `24px → 14px` (`.dsc-server-tile`), emoji reactions MUST toggle Blurple active borders and increment counts, and voice docks MUST allow toggling Mute/Deafen/Disconnect live.
-4. **Enforce `390px` Mobile Zero-Overflow & Clean-Room Parity**: Add `min-w-0` to every grid/flex child, `inline-flex items-center gap-1.5` to every icon+text badge/button, collapse sidebars cleanly on mobile, and never use proprietary Clyde logos or Songti on CJK.
+- **DO** use Mana 4-tier luminance stepping (`--dsc-bg-rail` → `--dsc-bg-sidebar` → `--dsc-bg-chat` → `--dsc-bg-composer`) instead of slapping heavy drop shadows around every column.
+- **DON'T** hardcode legacy `#313338` directly in TSX components — always reference `var(--dsc-bg-chat)` so `Light` / `Dark` / `Ash` / `Onyx` switch seamlessly.
+- **DO** use `--dsc-green-btn` (`#248046`) for solid white-text green buttons and reserve `#23a55a` (`--dsc-green-ring`) strictly for speaking rings and presence dots.
+- **DON'T** put `#ffffff` text on `#23a55a` (`3.1:1` fails WCAG AA) or put CSS hex codes/WCAG jargon into end-user chat messages.
+- **DO** separate Display (`--dsc-font-display` `.dsc-display-type`) from chat stream copy (`--dsc-font-sans` `.dsc-root-type`).
+
+---
+
+## 5. Host-App Integration Checklist
+
+1. Import `tokens.css` and load `Bricolage Grotesque`, `Plus Jakarta Sans`, `Inter`, `JetBrains Mono`, and `Noto Sans SC` from `brand.json` `fontImportUrls`.
+2. Apply `.dsc-root-type` + `.dark` (or optional `.dsc-theme-ash` / `.dsc-theme-onyx` modifier on `.dark`) on the root workspace container.
+3. Collapse multi-column server/channel drawers gracefully on `< 768px` with `min-w-0` on every flex/grid child and `overflow-x-clip` on outer shells.
+4. Keep icons calibrated at `1.85px` stroke via `<DiscordIcon>`, and never embed proprietary Clyde mascots or binary fonts.

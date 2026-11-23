@@ -38,16 +38,41 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
   // Auth state
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [passwordError, setPasswordError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
   const [authStatus, setAuthStatus] = React.useState<string | null>(null);
 
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    const target = email.trim() || "alex@pixelforge.gg";
-    setAuthStatus(
-      isZh
-        ? `欢迎回来！已登录账号 ${target}`
-        : `Welcome back! Signed in as ${target}`,
-    );
+    const trimmedEmail = email.trim();
+    const nextEmailErr =
+      !trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+        ? isZh
+          ? "请输入有效的电子邮箱地址。"
+          : "Enter a valid email address."
+        : null;
+    const nextPassErr =
+      password.trim().length < 6
+        ? isZh
+          ? "密码长度至少需要 6 个字符。"
+          : "Password must be at least 6 characters."
+        : null;
+
+    setEmailError(nextEmailErr);
+    setPasswordError(nextPassErr);
+    if (nextEmailErr || nextPassErr) {
+      setAuthStatus(null);
+      return;
+    }
+
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setAuthStatus(
+        isZh ? `欢迎回来！已登录账号 ${trimmedEmail}` : `Welcome back! Signed in as ${trimmedEmail}`,
+      );
+    }, 320);
   };
 
   return (
@@ -177,7 +202,7 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
                             backgroundColor: active ? "var(--dsc-blurple)" : "var(--dsc-bg-chat)",
                             color: active ? "#ffffff" : "var(--dsc-ink-secondary)",
                           }}
-                          className="dsc-micro rounded-[6px] px-2.5 py-1 text-xs font-semibold capitalize"
+                          className="dsc-micro rounded-[6px] px-2.5 py-1 text-xs font-semibold capitalize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
                         >
                           {st}
                         </button>
@@ -352,7 +377,7 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
               className="mx-auto grid max-w-2xl gap-6 rounded-[14px] border p-5 sm:p-7 md:grid-cols-[1.2fr_0.8fr]"
             >
               {/* Left: Email & Password Form */}
-              <form onSubmit={handleSignIn} className="min-w-0 space-y-4">
+              <form onSubmit={handleSignIn} noValidate className="min-w-0 space-y-4">
                 <div>
                   <h2 className="text-xl font-extrabold text-[var(--dsc-ink)]">
                     {isZh ? "欢迎回来！" : "Welcome back!"}
@@ -365,42 +390,94 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--dsc-ink-secondary)]">
-                    {isZh ? "电子邮箱或手机号" : "Email or Phone Number"}
+                  <label
+                    htmlFor="dsc-login-email"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[var(--dsc-ink-secondary)]"
+                  >
+                    {isZh ? "电子邮箱" : "Email Address"}
                   </label>
                   <input
+                    id="dsc-login-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(null);
+                    }}
                     placeholder="alex@pixelforge.gg"
+                    aria-invalid={Boolean(emailError)}
+                    aria-describedby={emailError ? "dsc-login-email-error" : undefined}
                     style={{
                       backgroundColor: "var(--dsc-bg-rail)",
-                      borderColor: "var(--dsc-border)",
+                      borderColor: emailError ? "var(--dsc-red)" : "var(--dsc-border)",
                     }}
-                    className="w-full rounded-[6px] border px-3 py-2 text-sm text-[var(--dsc-ink)] placeholder:text-[var(--dsc-ink-subtle)] focus:border-[var(--dsc-blurple)] focus:outline-none"
+                    className="w-full rounded-[6px] border px-3 py-2 text-sm text-[var(--dsc-ink)] placeholder:text-[var(--dsc-ink-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
                   />
+                  {emailError ? (
+                    <p
+                      id="dsc-login-email-error"
+                      role="alert"
+                      style={{ color: "var(--dsc-red-text)" }}
+                      className="text-xs font-semibold"
+                    >
+                      {emailError}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--dsc-ink-secondary)]">
+                  <label
+                    htmlFor="dsc-login-password"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[var(--dsc-ink-secondary)]"
+                  >
                     {isZh ? "登录密码" : "Password"}
                   </label>
                   <input
+                    id="dsc-login-password"
                     type="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (passwordError) setPasswordError(null);
+                    }}
                     placeholder="••••••••••••"
+                    aria-invalid={Boolean(passwordError)}
+                    aria-describedby={passwordError ? "dsc-login-password-error" : undefined}
                     style={{
                       backgroundColor: "var(--dsc-bg-rail)",
-                      borderColor: "var(--dsc-border)",
+                      borderColor: passwordError ? "var(--dsc-red)" : "var(--dsc-border)",
                     }}
-                    className="w-full rounded-[6px] border px-3 py-2 text-sm text-[var(--dsc-ink)] placeholder:text-[var(--dsc-ink-subtle)] focus:border-[var(--dsc-blurple)] focus:outline-none"
+                    className="w-full rounded-[6px] border px-3 py-2 text-sm text-[var(--dsc-ink)] placeholder:text-[var(--dsc-ink-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
                   />
+                  {passwordError ? (
+                    <p
+                      id="dsc-login-password-error"
+                      role="alert"
+                      style={{ color: "var(--dsc-red-text)" }}
+                      className="text-xs font-semibold"
+                    >
+                      {passwordError}
+                    </p>
+                  ) : null}
                 </div>
 
-                <DiscordButton type="submit" variant="blurple" size="md" className="w-full">
-                  <DiscordIcon icon={Lock} size="xs" />
-                  <span>{isZh ? "立即登录" : "Log In"}</span>
+                <DiscordButton
+                  type="submit"
+                  variant="blurple"
+                  size="md"
+                  loading={submitting}
+                  className="w-full"
+                >
+                  {!submitting ? <DiscordIcon icon={Lock} size="xs" /> : null}
+                  <span>
+                    {submitting
+                      ? isZh
+                        ? "正在验证登录…"
+                        : "Signing in..."
+                      : isZh
+                        ? "立即登录"
+                        : "Log In"}
+                  </span>
                 </DiscordButton>
 
                 {authStatus ? (
@@ -422,7 +499,14 @@ export default function DiscordSettingsAndAuth({ locale = "zh" }: { locale?: Dis
                 style={{ borderColor: "var(--dsc-border)" }}
                 className="flex min-w-0 flex-col items-center justify-center gap-3 border-t pt-5 text-center md:border-t-0 md:border-l md:pt-0 md:pl-6"
               >
-                <div className="inline-flex h-36 w-36 items-center justify-center rounded-[12px] bg-white p-3 text-[#1e1f22] shadow-sm">
+                <div
+                  style={{
+                    backgroundColor: "#f8f9fa",
+                    color: "#121214",
+                    borderColor: "var(--dsc-border-strong)",
+                  }}
+                  className="inline-flex h-36 w-36 items-center justify-center rounded-[12px] border p-3 shadow-sm"
+                >
                   <QrCode size={112} strokeWidth={1.6} />
                 </div>
                 <div className="space-y-1">

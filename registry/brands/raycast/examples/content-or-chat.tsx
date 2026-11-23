@@ -40,25 +40,24 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: "m1",
     role: "user",
-    textZh: "帮我把剪贴板里的 CSS 毛玻璃样式优化成同时兼容暗色与浅色 macOS 悬浮面板，并补上 prefers-reduced-motion。",
+    textZh: "帮我把剪贴板里的 TypeScript 搜索防抖函数改成支持 AbortController 取消，并保留泛型返回类型。",
     textEn:
-      "Refine the frosted glass CSS from my clipboard so it handles both dark and light macOS floating panels with prefers-reduced-motion.",
+      "Refactor the TypeScript search debounce helper from my clipboard to support AbortController cancellation while preserving generic return types.",
   },
   {
     id: "m2",
     role: "assistant",
     textZh:
-      "已结合当前剪贴板中的 Token 结构生成精简方案：将背景、1px 亮边与饱和度过滤拆成 CSS 变量，并把动画回落至 0.01ms。",
+      "已基于剪贴板片段补充 AbortController 信号管理：每次重新触发时自动中止上一笔挂起请求，避免竞态结果覆盖新查询。",
     textEn:
-      "Refactored using your clipboard tokens: backdrop blur, 1px specular rim, and elevation are mapped to CSS custom properties with reduced-motion fallback.",
-    code: `.launcher-glass {
-  background: var(--ray-glass);
-  border: 1px solid var(--ray-border);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: var(--ray-shadow-launcher);
-}
-@media (prefers-reduced-motion: reduce) {
-  .launcher-glass { transition-duration: 0.01ms !important; }
+      "Updated your clipboard helper with AbortController lifecycle cleanup: each new keystroke aborts stale in-flight queries to prevent out-of-order overwrites.",
+    code: `export function createAbortableSearch<T>(fn: (q: string, signal: AbortSignal) => Promise<T>) {
+  let controller: AbortController | null = null;
+  return (query: string) => {
+    controller?.abort();
+    controller = new AbortController();
+    return fn(query, controller.signal);
+  };
 }`,
     latency: "184ms · 148 tok/s",
   },
@@ -93,9 +92,9 @@ const PRESETS = [
     labelEn: "Summarize PR",
     promptZh: "把当前 diff 整理成 3 条面向发布日志的变更摘要",
     promptEn: "Condense the active diff into 3 release-note bullets",
-    replyZh: "1) 将命令启动器行悬停收束至 80ms；2) 新增 ⌘K 操作面板模糊筛选；3) 完善浅色磨砂模式对比度。",
+    replyZh: "1) 为本地剪贴板历史新增图片 OCR 检索；2) 支持 ⌘K 操作面板按拼音与首字母模糊过滤；3) 修复外接双屏窗口吸附偏移。",
     replyEn:
-      "1) Tightened launcher row hover to 80ms; 2) Added fuzzy filtering to ⌘K Action Panel; 3) Calibrated Light Mode AA contrast.",
+      "1) Added on-device OCR search for clipboard images; 2) Enabled fuzzy prefix filtering inside the ⌘K Action Panel; 3) Fixed dual-monitor window snap offsets.",
   },
 ];
 
@@ -224,7 +223,7 @@ export default function RaycastAiChat({ locale = "zh" }: { locale?: RaycastLocal
                     style={{
                       backgroundColor: active ? "var(--ray-crimson-soft)" : "transparent",
                       borderColor: active ? "var(--ray-crimson-border)" : "var(--ray-border-subtle)",
-                      color: active ? "var(--ray-crimson)" : "var(--ray-ink-muted)",
+                      color: active ? "var(--ray-crimson-text)" : "var(--ray-ink-muted)",
                     }}
                     className="ray-micro inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium"
                   >

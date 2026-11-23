@@ -78,19 +78,62 @@ export function DiscordIcon({
   );
 }
 
+export function DiscordSpinner({
+  size = "sm",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md";
+  className?: string;
+}) {
+  const px = size === "xs" ? 12 : size === "md" ? 18 : 14;
+  return (
+    <svg
+      width={px}
+      height={px}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`dsc-spinner shrink-0 ${className}`}
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M8 2a6 6 0 0 1 6 6"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function DiscordSkeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <span aria-hidden="true" className={`dsc-skeleton block rounded-[6px] ${className}`} />;
+}
+
 export interface DiscordButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "blurple" | "positive" | "danger" | "secondary" | "white" | "ghost";
   size?: "xs" | "sm" | "md";
+  loading?: boolean;
 }
 
 export function DiscordButton({
   variant = "blurple",
   size = "sm",
+  loading = false,
+  disabled,
   className = "",
   style,
   children,
   ...props
 }: DiscordButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
   const hasHiddenClass = /\bhidden\b/.test(className);
   const sizeClass =
     size === "xs"
@@ -122,7 +165,7 @@ export function DiscordButton({
     },
     white: {
       backgroundColor: "#ffffff",
-      color: "#1e1f22",
+      color: "#121214",
       border: "1px solid rgba(6,6,7,0.08)",
     },
     ghost: {
@@ -135,6 +178,8 @@ export function DiscordButton({
   return (
     <button
       type="button"
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       style={{
         fontWeight: 600,
         ...styleMap[variant],
@@ -154,6 +199,7 @@ export function DiscordButton({
       ].join(" ")}
       {...props}
     >
+      {loading ? <DiscordSpinner size={size === "xs" ? "xs" : "sm"} /> : null}
       {children}
     </button>
   );
@@ -364,7 +410,7 @@ export function DiscordReactionChip({
         borderColor: reacted ? "var(--dsc-blurple-border)" : "var(--dsc-border)",
         color: reacted ? "var(--dsc-blurple-text)" : "var(--dsc-ink-secondary)",
       }}
-      className="dsc-reaction inline-flex h-7 items-center gap-1.5 rounded-[7px] border px-2 text-xs font-semibold select-none"
+      className="dsc-reaction inline-flex h-7 items-center gap-1.5 rounded-[7px] border px-2 text-xs font-semibold select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
     >
       <span aria-hidden="true">{emoji}</span>
       <span style={{ fontFamily: "var(--dsc-font-mono)" }} className="tabular-nums text-[11.5px]">
@@ -397,10 +443,12 @@ export function DiscordSwitch({
     >
       <span
         style={{
+          backgroundColor: "#ffffff",
+          color: "#121214",
           transform: checked ? "translateX(16px)" : "translateX(0px)",
           transition: "transform var(--dsc-dur-squircle) var(--dsc-ease-squircle)",
         }}
-        className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white text-[#1e1f22] shadow-sm"
+        className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full shadow-sm"
       >
         {checked ? <Check size={11} strokeWidth={2.8} /> : <X size={11} strokeWidth={2.6} />}
       </span>
@@ -439,7 +487,7 @@ export function DiscordSegmentedControl<T extends string>({
               backgroundColor: active ? "var(--dsc-blurple)" : "transparent",
               color: active ? "#ffffff" : "var(--dsc-ink-muted)",
             }}
-            className="dsc-micro rounded-[6px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
+            className="dsc-micro rounded-[6px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dsc-blurple)]"
           >
             {opt.label}
           </button>
@@ -454,6 +502,9 @@ export function DiscordSegmentedControl<T extends string>({
  * ========================================================================== */
 export default function DiscordPrimitivesDemo({ locale = "zh" }: { locale?: DiscordLocale } = {}) {
   const isZh = locale === "zh";
+
+  // 01. Mana Dark Theme Variant Switcher (Dark / Ash / Onyx)
+  const [manaVariant, setManaVariant] = React.useState<"default" | "ash" | "onyx">("default");
 
   // 02. Server Rail & Live Speaking State
   const [activeServer, setActiveServer] = React.useState("pf");
@@ -495,33 +546,45 @@ export default function DiscordPrimitivesDemo({ locale = "zh" }: { locale?: Disc
     );
   };
 
+  const manaPaletteHex: Record<
+    "default" | "ash" | "onyx",
+    { rail: string; sidebar: string; chat: string; composer: string }
+  > = {
+    default: { rail: "#121214", sidebar: "#16161a", chat: "#1a1a1e", composer: "#222327" },
+    ash: { rail: "#1e1f22", sidebar: "#2b2d31", chat: "#313338", composer: "#383a40" },
+    onyx: { rail: "#040405", sidebar: "#070709", chat: "#0c0c0f", composer: "#141418" },
+  };
+  const activeHex = manaPaletteHex[manaVariant];
+  const manaThemeClass =
+    manaVariant === "ash" ? "dsc-theme-ash" : manaVariant === "onyx" ? "dsc-theme-onyx" : "";
+
   const slateLadder = [
     {
       tier: "L0 · Rail",
       name: isZh ? "服务器轨" : "Server Rail",
       token: "--dsc-bg-rail",
-      hex: "#1e1f22",
+      hex: activeHex.rail,
       bg: "var(--dsc-bg-rail)",
     },
     {
       tier: "L1 · Sidebar",
       name: isZh ? "频道与成员栏" : "Channel List",
       token: "--dsc-bg-sidebar",
-      hex: "#2b2d31",
+      hex: activeHex.sidebar,
       bg: "var(--dsc-bg-sidebar)",
     },
     {
       tier: "L2 · Chat",
       name: isZh ? "消息主画布" : "Main Chat",
       token: "--dsc-bg-chat",
-      hex: "#313338",
+      hex: activeHex.chat,
       bg: "var(--dsc-bg-chat)",
     },
     {
       tier: "L3 · Composer",
       name: isZh ? "输入框与浮卡" : "Composer",
       token: "--dsc-bg-composer",
-      hex: "#383a40",
+      hex: activeHex.composer,
       bg: "var(--dsc-bg-composer)",
     },
   ];
@@ -582,27 +645,39 @@ export default function DiscordPrimitivesDemo({ locale = "zh" }: { locale?: Disc
         backgroundColor: "var(--dsc-bg-chat)",
         color: "var(--dsc-ink)",
       }}
-      className="dsc-root-type min-h-full p-5 sm:p-10"
+      className={`dsc-root-type min-h-full p-5 sm:p-10 ${manaThemeClass}`}
     >
       <div className="mx-auto max-w-4xl space-y-12">
         {/* ================================================================
-         * 01. Authentic 4-Tier Dark Slate Ladder & Crisp Light Mode
+         * 01. Mana 4-Theme Surface Ladder (Dark / Ash / Onyx + Light)
          * ================================================================ */}
         <section className="space-y-5">
-          <div className="min-w-0">
-            <span
-              style={{ fontFamily: "var(--dsc-font-mono)", color: "var(--dsc-blurple-text)" }}
-              className="text-[11px] font-semibold uppercase tracking-wider"
-            >
-              {isZh
-                ? "01 · 四级深灰阶梯（#1e1f22 → #2b2d31 → #313338 → #383a40）"
-                : "01 · Authentic 4-Tier Dark Slate Ladder (#1e1f22 → #383a40)"}
-            </span>
-            <h2 className="dsc-display-type mt-1 text-2xl font-extrabold sm:text-3xl">
-              {isZh
-                ? "以左至右的温和亮度递进，取代厚重边框与阴影"
-                : "Four Warm Slate Planes. Spatial Depth Without Shadow Clutter."}
-            </h2>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <span
+                style={{ fontFamily: "var(--dsc-font-mono)", color: "var(--dsc-blurple-text)" }}
+                className="text-[11px] font-semibold uppercase tracking-wider"
+              >
+                {isZh
+                  ? "01 · 2025 Mana 四主题阶梯（Dark / Ash / Onyx + Light）"
+                  : "01 · 2025 Mana 4-Theme Ladder (Dark / Ash / Onyx + Light)"}
+              </span>
+              <h2 className="dsc-display-type mt-1 text-2xl font-extrabold sm:text-3xl">
+                {isZh
+                  ? "以左至右的温和亮度递进，取代厚重边框与阴影"
+                  : "Four Calibrated Luminance Planes. Spatial Depth Without Shadow Clutter."}
+              </h2>
+            </div>
+
+            <DiscordSegmentedControl
+              value={manaVariant}
+              onChange={setManaVariant}
+              options={[
+                { value: "default", label: isZh ? "Dark（新版默认）" : "Dark (Default)" },
+                { value: "ash", label: isZh ? "Ash（经典）" : "Ash (Classic)" },
+                { value: "onyx", label: "Onyx (OLED)" },
+              ]}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -643,6 +718,23 @@ export default function DiscordPrimitivesDemo({ locale = "zh" }: { locale?: Disc
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Boundary State Preview: Loading & Skeleton */}
+          <div
+            style={{ backgroundColor: "var(--dsc-bg-sidebar)", borderColor: "var(--dsc-border)" }}
+            className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border p-4"
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <DiscordSkeleton className="h-9 w-9 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <DiscordSkeleton className="h-3 w-32" />
+                <DiscordSkeleton className="h-3 w-56 max-w-full" />
+              </div>
+            </div>
+            <DiscordButton variant="blurple" size="xs" loading>
+              <span>{isZh ? "连接语音中…" : "Connecting Voice..."}</span>
+            </DiscordButton>
           </div>
         </section>
 

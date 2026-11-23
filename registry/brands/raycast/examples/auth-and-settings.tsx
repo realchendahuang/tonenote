@@ -50,6 +50,8 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
 
   // Cloud Sync Sign-In state
   const [email, setEmail] = React.useState("");
+  const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
   const [signedMethod, setSignedMethod] = React.useState<string | null>(null);
 
   const toggleAlias = (id: string) => {
@@ -60,12 +62,26 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
 
   const handleMagicLink = (e: React.FormEvent) => {
     e.preventDefault();
-    const target = email.trim() || "dev@raybar.app";
-    setSignedMethod(
-      isZh
-        ? `已向 ${target} 发送加密登录链接`
-        : `Encrypted sign-in link sent to ${target}`,
-    );
+    const target = email.trim();
+    if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
+      setSignedMethod(null);
+      setEmailError(
+        isZh
+          ? "请输入有效的工作邮箱地址（例如 alex@raybar.app）。"
+          : "Enter a valid work email address (for example, alex@raybar.app).",
+      );
+      return;
+    }
+    setEmailError(null);
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      setSignedMethod(
+        isZh
+          ? `已向 ${target} 发送加密登录链接`
+          : `Encrypted sign-in link sent to ${target}`,
+      );
+    }, 320);
   };
 
   return (
@@ -94,8 +110,8 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
               <p className="text-xs text-[var(--ray-ink-muted)]">
                 {tab === "settings"
                   ? isZh
-                    ? "管理全局唤醒热键、磨砂视觉材质与扩展别名"
-                    : "Configure global summon hotkey, frosted glass material, and aliases"
+                    ? "管理全局唤醒热键、窗口外观与扩展别名"
+                    : "Configure global summon hotkey, window appearance, and aliases"
                   : isZh
                     ? "跨 Mac 设备端到端同步代码片段、快捷链接与快捷键"
                     : "End-to-end encrypted sync for snippets, quicklinks, and hotkeys"}
@@ -141,7 +157,7 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                         backgroundColor: active ? "var(--ray-bg-selected)" : "var(--ray-bg-surface)",
                         borderColor: active ? "var(--ray-crimson-border)" : "var(--ray-border-subtle)",
                       }}
-                      className="ray-micro flex min-w-0 flex-col gap-2 rounded-[10px] border p-3 text-left"
+                      className="ray-micro flex min-w-0 flex-col gap-2 rounded-[10px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ray-crimson)]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <RaycastShortcut keys={opt.keys} pressed={active} />
@@ -149,7 +165,7 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                           <RaycastIcon
                             icon={Check}
                             size="xs"
-                            className="text-[var(--ray-crimson)]"
+                            className="text-[var(--ray-crimson-text)]"
                           />
                         ) : null}
                       </div>
@@ -167,17 +183,17 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
               <div className="inline-flex items-center gap-2 pb-1">
                 <RaycastAppIcon icon={SlidersHorizontal} tone="blue" size="sm" />
                 <h2 className="text-sm font-semibold">
-                  {isZh ? "磨砂外观与交互节奏" : "Appearance & Window Behavior"}
+                  {isZh ? "外观与窗口行为" : "Appearance & Window Behavior"}
                 </h2>
               </div>
 
               {[
                 {
                   id: "glass",
-                  title: isZh ? "启用 20px 原生毛玻璃材质" : "Enable 20px Native Frosted Glass",
+                  title: isZh ? "启用窗口半透明效果" : "Translucent Window Background",
                   desc: isZh
-                    ? "在悬浮启动器与 ⌘K 操作面板上叠加饱和度模糊与 1px 镜面描边"
-                    : "Apply saturated backdrop blur and 1px specular rim across floating windows",
+                    ? "让悬浮命令面板柔和融入当前 macOS 桌面壁纸，减少视觉遮挡"
+                    : "Subtly blend the floating launcher with your macOS desktop wallpaper",
                   val: translucency,
                   set: setTranslucency,
                 },
@@ -185,8 +201,8 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                   id: "compact",
                   title: isZh ? "紧凑命令列表模式（Compact Mode）" : "Compact Command List Density",
                   desc: isZh
-                    ? "收紧行高至 34px，单屏展示更多脚本与历史剪贴板条目"
-                    : "Tighten row height to 34px to surface more commands per viewport",
+                    ? "收紧列表间距，单屏展示更多高频命令与剪贴板历史条目"
+                    : "Surface more frequent commands and clipboard history items in a single view",
                   val: compactMode,
                   set: setCompactMode,
                 },
@@ -231,7 +247,7 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                 </div>
                 {testedAlias ? (
                   <span
-                    style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson)" }}
+                    style={{ fontFamily: "var(--ray-font-mono)", color: "var(--ray-crimson-text)" }}
                     className="text-[11px]"
                   >
                     {testedAlias}
@@ -258,13 +274,13 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                             : `Triggered ${row.alias} → ${row.nameEn}`,
                         )
                       }
-                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[6px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ray-crimson)]"
                     >
                       <span
                         style={{
                           fontFamily: "var(--ray-font-mono)",
                           backgroundColor: "var(--ray-crimson-soft)",
-                          color: "var(--ray-crimson)",
+                          color: "var(--ray-crimson-text)",
                         }}
                         className="rounded-[6px] px-2 py-0.5 text-[11px] font-medium"
                       >
@@ -352,22 +368,54 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                 />
               </div>
 
-              <form onSubmit={handleMagicLink} className="space-y-3">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="engineer@raybar.app"
-                  aria-label={isZh ? "工作邮箱地址" : "Work email address"}
-                  style={{
-                    backgroundColor: "var(--ray-bg-surface)",
-                    borderColor: "var(--ray-border)",
-                  }}
-                  className="w-full rounded-[9px] border px-3 py-2 text-sm text-[var(--ray-ink)] placeholder:text-[var(--ray-ink-subtle)] focus:border-[var(--ray-crimson)] focus:outline-none"
-                />
-                <RaycastButton type="submit" variant="crimson" size="md" className="w-full">
-                  <RaycastIcon icon={Sparkles} size="sm" />
-                  <span>{isZh ? "发送一次性登录链接" : "Send Magic Sign-In Link"}</span>
+              <form onSubmit={handleMagicLink} noValidate className="space-y-3">
+                <div className="space-y-1.5">
+                  <input
+                    id="ray-cloud-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(null);
+                    }}
+                    placeholder="engineer@raybar.app"
+                    aria-label={isZh ? "工作邮箱地址" : "Work email address"}
+                    aria-invalid={Boolean(emailError)}
+                    aria-describedby={emailError ? "ray-cloud-email-error" : undefined}
+                    style={{
+                      backgroundColor: "var(--ray-bg-surface)",
+                      borderColor: emailError ? "var(--ray-crimson)" : "var(--ray-border)",
+                    }}
+                    className="w-full rounded-[9px] border px-3 py-2 text-sm text-[var(--ray-ink)] placeholder:text-[var(--ray-ink-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ray-crimson)]"
+                  />
+                  {emailError ? (
+                    <p
+                      id="ray-cloud-email-error"
+                      role="alert"
+                      style={{ color: "var(--ray-crimson-text)" }}
+                      className="text-xs font-medium"
+                    >
+                      {emailError}
+                    </p>
+                  ) : null}
+                </div>
+                <RaycastButton
+                  type="submit"
+                  variant="crimson"
+                  size="md"
+                  loading={submitting}
+                  className="w-full"
+                >
+                  {!submitting ? <RaycastIcon icon={Sparkles} size="sm" /> : null}
+                  <span>
+                    {submitting
+                      ? isZh
+                        ? "正在发送加密链接…"
+                        : "Sending encrypted link..."
+                      : isZh
+                        ? "发送一次性登录链接"
+                        : "Send Magic Sign-In Link"}
+                  </span>
                 </RaycastButton>
               </form>
 
@@ -376,7 +424,7 @@ export default function RaycastSettingsAndAuth({ locale = "zh" }: { locale?: Ray
                   style={{
                     backgroundColor: "var(--ray-crimson-soft)",
                     borderColor: "var(--ray-crimson-border)",
-                    color: "var(--ray-crimson)",
+                    color: "var(--ray-crimson-text)",
                   }}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-[9px] border px-3 py-2 text-xs font-medium"
                 >

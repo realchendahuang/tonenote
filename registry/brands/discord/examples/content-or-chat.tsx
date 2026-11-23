@@ -56,19 +56,19 @@ const INITIAL_THREADS: ForumThread[] = [
   {
     id: "t1",
     tag: "rfc",
-    tagLabelZh: "设计提案",
+    tagLabelZh: "架构提案",
     tagLabelEn: "RFC",
-    titleZh: "RFC-042：统一暗色四级深灰与亮色高对比身份组 Token",
-    titleEn: "RFC-042: Harmonize 4-Tier Dark Slate & Light Mode Role Tokens",
+    titleZh: "RFC-042：跨平台语音降噪与空间混音插件扩展接口",
+    titleEn: "RFC-042: Cross-Platform Noise Suppression & Spatial Mixer Plugin API",
     author: "Yuki_Core",
     initials: "YN",
     accent: "#5865f2",
     role: "admin",
     time: "2h",
     summaryZh:
-      "提议把所有社区自定义 Role 颜色映射到双模式 AA 调色板，确保在 #313338 暗色画布与 #ffffff 亮色画布下均达到 >= 5.5:1 对比度。",
+      "提议为社区机器人与桌面端音频插件提供统一的 WebAssembly DSP 挂载点，让自定义混响、降噪门限和双耳定位在 12ms 帧窗口内稳定运行。",
     summaryEn:
-      "Proposal to map all custom role colors onto dual-mode AA tokens guaranteeing >= 5.5:1 contrast across both #313338 Dark and #ffffff Light canvases.",
+      "Proposal to expose a unified WebAssembly DSP hook for bots and desktop audio plugins so custom reverb, noise gates, and binaural panning stay within a 12ms frame budget.",
     votes: 42,
     voted: true,
     replies: [
@@ -79,9 +79,9 @@ const INITIAL_THREADS: ForumThread[] = [
         accent: "#c2282d",
         role: "mod",
         time: "1h",
-        textZh: "强烈支持！特别是亮色模式下的版主绿从荧光绿收深到 #15703a 后，阅读长讨论舒服太多了。",
+        textZh: "强烈支持！特别是多人播客舞台频道里能给每位嘉宾单独加压缩器后，听感舒服太多了。",
         textEn:
-          "Huge +1! Deepening the Mod green to #15703a in Light Mode makes long moderation threads dramatically easier to scan.",
+          "Huge +1! Having per-speaker dynamics compression on Stage channels makes long community podcasts dramatically easier to listen to.",
       },
       {
         id: "r2",
@@ -90,9 +90,9 @@ const INITIAL_THREADS: ForumThread[] = [
         accent: "#248046",
         role: "maintainer",
         time: "35m",
-        textZh: "已把自动化对比度检查脚本挂进 CI，今晚可以顺便在语音舞台里过一遍样例。",
+        textZh: "已把压力测试样例挂进 CI，今晚可以顺便在语音舞台里直接连麦演示。",
         textEn:
-          "Wired automated contrast linting into CI — let's walk through the live examples during tonight's Stage session.",
+          "Wired automated audio benchmark checks into CI — let's walk through a live demo during tonight's Stage session.",
       },
     ],
   },

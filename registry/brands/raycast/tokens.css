@@ -1,7 +1,8 @@
 /* ==========================================================================
- * Raycast Design System Tokens (Clean-Room Spec · Live-Measured raycast.com)
- * Deep obsidian canvas (#0a0a0d / #07080a) with Coral-Crimson (#ff6363 / #e5484d)
- * ambient glow, frosted macOS glass launcher, and crisp Light translucent mode.
+ * Raycast Design System Tokens (Clean-Room Spec · raycast.com & macOS Launcher)
+ * Deep obsidian canvas (#0a0a0d / #07080a) with official Coral-Crimson (#ff6363)
+ * brand accent, accessible text token (--ray-crimson-text), frosted glass
+ * launcher surfaces, and crisp Light translucent parity.
  * ========================================================================== */
 
 :root {
@@ -34,8 +35,9 @@
   --ray-ink-muted: #555866;
   --ray-ink-subtle: #626573;
 
-  /* Brand Coral-Crimson & Luminous CTA Tokens (Light AA-Calibrated) */
-  --ray-crimson: #a81c26;
+  /* Brand Coral-Crimson (#ff6363) + Dedicated WCAG AA Text & Solid Action Tokens */
+  --ray-crimson: #ff6363;
+  --ray-crimson-text: #c82832;
   --ray-crimson-deep: #b01f28;
   --ray-crimson-solid: #c82832;
   --ray-crimson-soft: rgba(200, 40, 50, 0.09);
@@ -78,14 +80,14 @@
   );
 
   /* ------------------------------------------------------------------------
-   * 2. Typography Stacks (Measured raycast.com Inter + JetBrains Mono)
+   * 2. Typography Stacks (Web: Inter ss03 + Geist Mono · macOS: SF Pro/Mono)
    * ------------------------------------------------------------------------ */
   --ray-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
     "Helvetica Neue", sans-serif;
-  --ray-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, monospace;
+  --ray-font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, Monaco, monospace;
 
   /* ------------------------------------------------------------------------
-   * 3. Radii (Live-Measured --rounding-*) & Snappy Launcher Motion Curves
+   * 3. Radii & Snappy Launcher Motion Curves
    * ------------------------------------------------------------------------ */
   --ray-radius-xs: 4px;
   --ray-radius-sm: 6px;
@@ -134,8 +136,9 @@
   --ray-ink-muted: #989ba6;
   --ray-ink-subtle: #9498a6;
 
-  /* Signature Coral-Crimson Glow & Luminous #e6e6e6 Metal CTA */
-  --ray-crimson: #ff8a8a;
+  /* Official Brand Coral-Crimson (#ff6363) + High-Contrast Text Token (#ff8a8a) */
+  --ray-crimson: #ff6363;
+  --ray-crimson-text: #ff8a8a;
   --ray-crimson-deep: #e5484d;
   --ray-crimson-solid: #c92a35;
   --ray-crimson-soft: rgba(255, 99, 99, 0.14);
@@ -189,7 +192,7 @@
  * ========================================================================== */
 .ray-root-type {
   font-family: var(--ray-font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: "ss03", "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
 }
 
@@ -301,15 +304,41 @@
   animation: ray-popover-enter var(--ray-dur-popover) var(--ray-ease-smooth) both;
 }
 
+@keyframes ray-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ray-spinner {
+  animation: ray-spin 720ms linear infinite;
+}
+
+@keyframes ray-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.ray-skeleton {
+  background-color: var(--ray-bg-selected);
+  animation: ray-shimmer 1400ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ray-micro,
   .ray-row,
-  .ray-kbd {
-    transition-duration: 0.01ms !important;
-  }
+  .ray-kbd,
   .ray-launcher-enter,
-  .ray-popover-enter {
+  .ray-popover-enter,
+  .ray-spinner,
+  .ray-skeleton {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

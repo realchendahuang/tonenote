@@ -1,17 +1,18 @@
 /* ==========================================================================
- * PostHog (TN-BRAND-038) — Warm Technical Paper & Playful OS Dev Analytics
- * Light: Warm Technical Paper (#f3f4ef / #e5e7e0) + Carbon Ink (#151515)
- * Dark: PostHog 3000 Terminal Charcoal (#151515 / #1d1f27)
- * Signature 2px bottom-shadow tactile bordered buttons + Signal Orange & Blueprint Yellow.
- * Grounded in live inspection of posthog.com.
+ * PostHog (TN-BRAND-038) — Lemon UI Warm Canvas & Playful OS Dev Analytics
+ * Light (Official): Lemon UI Canvas (#eeefe9) / Paper (#f3f4ef) / OS Chrome (#e5e7e0)
+ * Dark (Official): PostHog 3000 Terminal Charcoal (#151515 / #1d1f27)
+ * Primary Triad: PostHog Blue (#1d4aff), PostHog Orange (#f54e00 — brand/CTA only, NEVER error),
+ *                PostHog Yellow (#f9bd2b + #151515 ink). Errors strictly use --phg-red.
  * Web fonts load via brand.json fontImportUrls.
  * ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* 1. Warm Technical Paper Surfaces (Live posthog.com measured) */
-  --phg-bg: #f3f4ef;
+  /* 1. Official Lemon UI Warm Technical Canvas & OS Chrome Surfaces */
+  --phg-bg: #eeefe9;
+  --phg-bg-paper: #f3f4ef;
   --phg-bg-chrome: #e5e7e0;
   --phg-bg-card: #fdfdf8;
   --phg-bg-elevated: #ffffff;
@@ -24,7 +25,7 @@
   --phg-code-ink: #f3f4ef;
   --phg-code-muted: #a6aab8;
 
-  /* 2. Carbon & Warm Olive Ink Hierarchy (All >= 5.7:1 AA on #f3f4ef & #e5e7e0) */
+  /* 2. Carbon & Warm Olive Ink Hierarchy (All >= 5.5:1 AA on #eeefe9 & #e5e7e0) */
   --phg-ink: #151515;
   --phg-ink-secondary: #43453e;
   --phg-ink-muted: #585a51;
@@ -35,25 +36,26 @@
   --phg-border-strong: #8c8e83;
   --phg-btn-lip: #bfbfb8;
 
-  /* 4. Signature Brand Accents (Calibrated WCAG AA >= 4.5:1) */
+  /* 4. Official PostHog Primary Triad (Calibrated WCAG AA >= 4.5:1)
+   * REDLINE: #f54e00 PostHog Orange is STRICTLY brand/link/CTA accent — NEVER error/alert. */
   --phg-orange: #f54e00;
   --phg-orange-btn: #c93f00; /* 5.01:1 contrast with #ffffff ink */
   --phg-orange-btn-hover: #b53800;
   --phg-orange-lip: #8f2b00;
-  --phg-orange-ink: #b53800; /* 5.3:1 on #f3f4ef */
+  --phg-orange-ink: #b53800; /* 5.2:1 on #eeefe9 */
   --phg-orange-soft: #fcece4;
 
   --phg-yellow: #f9bd2b; /* Strictly paired with #151515 ink (10.7:1 AAA) */
   --phg-yellow-hover: #efb017;
   --phg-yellow-lip: #b88208;
-  --phg-yellow-ink: #7a5500; /* 6.0:1 on #f3f4ef */
+  --phg-yellow-ink: #7a5500; /* 5.8:1 on #eeefe9 */
   --phg-yellow-soft: #fef4d6;
   --phg-ink-on-yellow: #151515;
 
-  /* 5. Live posthog.com Data Visualization Spectrum (--data-color-1..6) */
-  --phg-blue: #1490e8;
-  --phg-blue-ink: #0c62a6;
-  --phg-blue-soft: #e3f2fd;
+  /* Official PostHog Blue (#1D4AFF) + Data Visualization Spectrum */
+  --phg-blue: #1d4aff; /* 5.28:1 on #eeefe9, 6.05:1 with #ffffff */
+  --phg-blue-ink: #163cd6; /* 6.3:1 on #eeefe9 */
+  --phg-blue-soft: #e6ecff;
 
   --phg-green: #2f9e44;
   --phg-green-ink: #1f6e2f;
@@ -63,12 +65,15 @@
   --phg-purple-ink: #4e32d6;
   --phg-purple-soft: #ede9ff;
 
+  /* Dedicated Danger / Error Red (Never substitute #f54e00 Orange) */
   --phg-red: #d9383a;
-  --phg-red-ink: #a81e20;
+  --phg-red-btn: #c4282b; /* 5.4:1 with #ffffff */
+  --phg-red-lip: #8c1a1c;
+  --phg-red-ink: #a81e20; /* 6.4:1 on #eeefe9 */
   --phg-red-soft: #fde8e8;
 
-  /* 6. Typography Stacks (Modern CJK Sans Parity) */
-  --phg-font-display: "Plus Jakarta Sans", "IBM Plex Sans", "PingFang SC",
+  /* 6. Typography Stacks (RoundHog -> Fredoka/Nunito, Lemon UI -> IBM Plex Sans) */
+  --phg-font-display: "Fredoka", "Nunito", "IBM Plex Sans", "PingFang SC",
     "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --phg-font-sans: "IBM Plex Sans", "PingFang SC", "Noto Sans SC",
     -apple-system, BlinkMacSystemFont, sans-serif;
@@ -98,6 +103,7 @@
 
   /* PostHog 3000 Calibrated Dark Mode (#151515 canvas / #1d1f27 window card) */
   --phg-bg: #151515;
+  --phg-bg-paper: #191b22;
   --phg-bg-chrome: #232630;
   --phg-bg-card: #1d1f27;
   --phg-bg-elevated: #252935;
@@ -132,9 +138,9 @@
   --phg-yellow-soft: rgba(249, 189, 43, 0.18);
   --phg-ink-on-yellow: #151515;
 
-  --phg-blue: #3aa5f5;
-  --phg-blue-ink: #72c4ff;
-  --phg-blue-soft: rgba(20, 144, 232, 0.2);
+  --phg-blue: #4f72ff;
+  --phg-blue-ink: #94acff; /* 7.5:1 on #1d1f27 */
+  --phg-blue-soft: rgba(29, 74, 255, 0.24);
 
   --phg-green: #47c861;
   --phg-green-ink: #7ae68f;
@@ -145,6 +151,8 @@
   --phg-purple-soft: rgba(109, 79, 255, 0.22);
 
   --phg-red: #ff5c61;
+  --phg-red-btn: #c4282b;
+  --phg-red-lip: #7d1517;
   --phg-red-ink: #ff9497;
   --phg-red-soft: rgba(255, 71, 77, 0.22);
 
@@ -154,7 +162,7 @@
 }
 
 /* ==========================================================================
- * 8. Signature 2px Bottom-Shadow Tactile Buttons & OS Window Utilities
+ * 8. Signature 2px Bottom-Shadow Tactile Buttons, Loading & OS Window Utilities
  * ========================================================================== */
 .phg-tabular {
   font-variant-numeric: tabular-nums;
@@ -213,10 +221,41 @@
   animation: phg-live-blink 1.8s ease-in-out infinite;
 }
 
+@keyframes phg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.phg-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-top-color: currentColor;
+  animation: phg-spin 700ms linear infinite;
+}
+
+@keyframes phg-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.phg-skeleton {
+  background-color: var(--phg-bg-chrome);
+  animation: phg-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .phg-tactile-btn,
   .phg-panel-pop,
-  .phg-live-blink {
+  .phg-live-blink,
+  .phg-spinner,
+  .phg-skeleton {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

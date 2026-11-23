@@ -103,32 +103,32 @@ export default function NothingOsLanding({
       matrix: "120HZ",
       label: isZh ? "自适应 OLED 刷新" : "LTPO OLED MATRIX",
       detail: isZh
-        ? "纯黑像素独立关闭，零灰雾背光溢出。"
-        : "True-black pixel shutoff with zero grey halo bleed.",
+        ? "1–120Hz 柔性高刷与纯黑像素独立关闭，零灰雾背光溢出。"
+        : "1–120Hz adaptive refresh with true-black pixel shutoff.",
       signal: false,
     },
     {
-      matrix: "48PX",
-      label: isZh ? "硬件最小触控热区" : "TACTILE HIT TARGET",
+      matrix: "33LED",
+      label: isZh ? "可寻址背部灯区" : "ADDRESSABLE GLYPH ZONES",
       detail: isZh
-        ? "承袭工业合成器按键尺寸，盲操一次命中。"
-        : "Synthesizer-grade physical detent sizing for thumb precision.",
+        ? "独立控光灯区实时映射倒计时、来电联系人与充电进度。"
+        : "Independently addressable LED zones for timers, contacts, and charge.",
       signal: false,
     },
     {
-      matrix: "0.15S",
-      label: isZh ? "机械阻尼响应曲线" : "MECHANICAL DETENT",
+      matrix: "45W",
+      label: isZh ? "快充刻度直显" : "FAST CHARGE TELEMETRY",
       detail: isZh
-        ? "无橡皮筋回弹，直达目标态的克制转场。"
-        : "Zero rubber-band overshoot; decisive state transitions.",
+        ? "接入线缆轻晃机身即可在背部灯条查看实时电量刻度。"
+        : "Wiggle to check live charge level across the bottom linear LED bar.",
       signal: false,
     },
     {
-      matrix: "1.4%",
-      label: isZh ? "信号红严格占比" : "SIGNAL RED RATIO",
+      matrix: "REC",
+      label: isZh ? "实时录像提示红点" : "LIVE CAPTURE INDICATOR",
       detail: isZh
-        ? "#d71921 仅用于录音点、重要提醒与活跃硬件灯。"
-        : "#d71921 reserved strictly for REC, Essential, and live LEDs.",
+        ? "硬件级红点指示灯与 Essential 提醒联动，无需亮屏即知核心动态。"
+        : "Hardware-grade live capture indicator paired with Essential alerts.",
       signal: true,
     },
   ];
@@ -320,9 +320,9 @@ export default function NothingOsLanding({
                 }}
                 className="nth-dot-divider flex flex-wrap items-center justify-between gap-2 pt-4 text-[10px] tracking-[0.12em] uppercase"
               >
-                <span>0.00MS BLOAT</span>
-                <span>100% OLED CONTRAST</span>
-                <span>1.5PX SILKSCREEN GRID</span>
+                <span>ZERO BLOATWARE</span>
+                <span>120HZ LTPO OLED</span>
+                <span>33-ZONE GLYPH LED</span>
               </div>
             </div>
           </NothingWidgetTile>
@@ -353,7 +353,7 @@ export default function NothingOsLanding({
                   borderColor: "var(--nth-border-strong)",
                   color: "var(--nth-ink)",
                 }}
-                className="nth-snap flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border"
+                className="nth-snap flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
               >
                 <NothingIcon icon={isPlaying ? Pause : Play} size="sm" />
               </button>
@@ -443,7 +443,7 @@ export default function NothingOsLanding({
                         ? "var(--nth-invert-bg)"
                         : "var(--nth-border)",
                     }}
-                    className="nth-snap inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium uppercase"
+                    className="nth-snap inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nth-signal)]"
                   >
                     <NothingIcon icon={item.icon} size="xs" />
                     <span>{item.label}</span>

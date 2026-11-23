@@ -233,7 +233,7 @@ export default function VergeLandingExample({
                       ? "var(--vrg-mint)"
                       : "var(--vrg-border)",
                   }}
-                  className="vrg-mono cursor-pointer rounded-[2px] border px-2.5 py-1 text-[11px] font-bold uppercase"
+                  className="vrg-mono cursor-pointer rounded-[2px] border px-2.5 py-1 text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vrg-mint)]"
                 >
                   {t.label}
                 </button>
@@ -268,11 +268,11 @@ export default function VergeLandingExample({
               backgroundColor: "var(--vrg-surface)",
               borderColor: "var(--vrg-border-strong)",
             }}
-            className="vrg-slash-ribbon min-w-0 rounded-[2px] border-2 p-5 lg:col-span-7 sm:p-6"
+            className="vrg-accent-rule min-w-0 rounded-[2px] border-2 p-5 lg:col-span-7 sm:p-6"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <VrgSlashBadge tone="magenta">
+                <VrgSlashBadge tone="yellow">
                   <Flame size={12} strokeWidth={2} />
                   <span>{isZh ? "封面重磅" : "COVER STORY"}</span>
                 </VrgSlashBadge>

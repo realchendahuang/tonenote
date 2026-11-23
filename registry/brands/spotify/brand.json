@@ -2,38 +2,43 @@
   "id": "TN-BRAND-031",
   "slug": "spotify",
   "kind": "brand",
+  "sourceSurface": "product-app",
   "name": {
     "zh": "Spotify",
     "en": "Spotify"
   },
   "tagline": {
-    "zh": "极暗炭黑声场、#1db954 圆形播放球、动态专辑色渐变晕染与高密度曲目工作台。",
-    "en": "Dark charcoal audio stage, #1db954 circular Play orbs, dynamic album-color hero washes, and dense tracklist craft."
+    "zh": "极暗炭黑声场、现行 Encore #1ed760 圆形播放球、动态专辑色渐变晕染与高密度曲目工作台。",
+    "en": "Dark charcoal audio stage, Encore #1ed760 circular Play orbs, dynamic album-color washes, and dense tracklist craft."
   },
   "category": "os-spatial-glass",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "extrapolated",
+    "dark": "official"
+  },
   "signatureTraits": {
     "zh": [
-      "经典三阶炭黑声场（#121212 画布 → #181818 卡片 → #282828 浮升悬停）与清爽亮色模式（#f6f6f6 / #ffffff），让专辑封面成为绝对主角",
-      "动态专辑色顶部渐变晕染（Dynamic Album-Color Hero Wash）：点击不同专辑或歌单，顶部声场无缝切换祖母绿、绯红、靛蓝与琥珀色温",
-      "克制的 #1db954 Spotify Green 圆形播放球（严格搭配 #000000 黑色图标保障 8.8:1 WCAG AAA 对比度），悬停时沿 200ms 曲线轻盈浮起",
-      "胶囊分类筛选条、带跳动三柱均衡器的高密度曲目表、常驻底部播放进度条与全幅色温同步歌词舞台"
+      "经典暗黑优先三阶炭黑声场（#121212 画布 → #181818 卡片 → #282828 浮升悬停），配套非官方外推的无障碍亮色扩展模式（#f6f6f6 / #ffffff）",
+      "动态专辑色顶部渐变晕染（Dynamic Album-Color Hero Wash）：切换不同专辑或歌单，顶部声场无缝过渡祖母绿、绯红、靛蓝与琥珀色温",
+      "现行 Encore #1ed760 高明度圆形播放球（hover #3be477 / active #1abc54，严格配 #000000 图标达 11.5:1 WCAG AAA，并保留旧版 #1db954 徽标绿参考）",
+      "Spotify Mix（2024 年 5 月取代 Circular）几何显示字族映射、胶囊分类筛选条、跳动三柱均衡器与常驻底部播放控制栏"
     ],
     "en": [
-      "Authentic 3-step dark charcoal audio stage (#121212 canvas → #181818 card → #282828 elevated hover) paired with crisp Light Mode (#f6f6f6 / #ffffff)",
+      "Official dark-first 3-step charcoal audio stage (#121212 canvas → #181818 card → #282828 elevated hover) paired with an explicitly labeled extrapolated Light Mode (#f6f6f6 / #ffffff)",
       "Dynamic Album-Color Hero Wash: clicking albums or playlists seamlessly shifts top ambient gradients across Emerald, Crimson, Indigo, and Amber",
-      "Rationed #1db954 Spotify Green circular Play orbs paired strictly with #000000 ink (8.8:1 WCAG AAA) and tactile 200ms hover-rise reveal",
-      "Pill category filters, dense tracklist rows with animated 3-bar equalizer indicators, persistent Now Playing transport scrubber, and synced lyrics stage"
+      "Current Encore #1ed760 bright circular Play orbs (hover #3be477 / active #1abc54, strictly paired with #000000 ink at 11.5:1 WCAG AAA; legacy logo green #1db954 documented separately)",
+      "Spotify Mix (2024 successor to Circular) display & UI hierarchy, 9999px pill filters, animated 3-bar equalizer, and persistent Now Playing transport scrubber"
     ]
   },
   "swatches": [
     { "label": "Canvas Charcoal", "hex": "#121212" },
     { "label": "Card Surface", "hex": "#181818" },
     { "label": "Elevated Hover", "hex": "#282828" },
-    { "label": "Spotify Green", "hex": "#1db954" },
+    { "label": "Encore Green", "hex": "#1ed760" },
     { "label": "Silver Metadata", "hex": "#b3b3b3" },
-    { "label": "Light Canvas", "hex": "#f6f6f6" }
+    { "label": "Legacy Brand Green", "hex": "#1db954" }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
@@ -43,37 +48,38 @@
     "strokeWidth": 1.75,
     "cornerStyle": "friendly rounded strokeLinecap & strokeLinejoin paired with solid filled primary transport controls",
     "sizeScale": "14px (xs metadata/shuffle · 1.85px) / 16px (sm track row & toolbar · 1.75px) / 18px (md sidebar nav · 1.75px) / 22px (lg transport controls · 1.7px)",
-    "activeTreatment": "Active library and player icons shift from muted silver (#b3b3b3) to crisp primary ink or Spotify Green (--spt-green-text) with a subtle 4px indicator dot beneath active Repeat/Shuffle controls",
+    "activeTreatment": "Active library and player icons shift from muted silver (#b3b3b3) to crisp primary ink or Encore Green (--spt-green-text) with a subtle 4px indicator dot beneath active Repeat/Shuffle controls",
     "spotIllustration": "Clean-room geometric acoustic wave emblem (SpotifySoundwaveMark) and procedural vinyl/wave album cover tiles in 4 mood palettes (zero proprietary Spotify logos or copyrighted cover art)",
-    "rationale": "Grounded directly in live open.spotify.com Encore UI: solid filled transport triangles for immediate visual gravity, balanced by clean 1.75px rounded outlines across navigation and library chrome."
+    "rationale": "Grounded directly in open.spotify.com Encore UI: solid filled transport triangles for immediate visual gravity, balanced by clean 1.75px rounded outlines across navigation and library chrome."
   },
   "motionSignature": {
     "personality": {
       "zh": "利落播放球浮升 · 柔顺色温转场 · 律动均衡器",
       "en": "Snappy Play-orb rise, lush album-wash crossfade, and rhythmic equalizer micro-motion"
     },
-    "primaryCurve": "cubic-bezier(0.3, 0, 0, 1) (--spt-ease-out · Encore card & orb rise) + ease-out (--spt-ease-pill · live open.spotify.com)",
-    "springPhysics": "Zero-overshoot tactile scale(1.05) on circular Play orbs and scale(0.97) press compression; 420ms ambient gradient wash crossfade",
-    "durationScale": "100ms press snap · 180ms pill & row highlight · 200ms Play orb hover-rise · 420ms album-color hero wash transition",
+    "primaryCurve": "cubic-bezier(0.3, 0, 0, 1) (--spt-ease-out · Encore card & orb rise) + cubic-bezier(0.2, 0, 0, 1) (--spt-ease-pill)",
+    "springPhysics": "Zero-overshoot tactile scale(1.05) on circular Play orbs and scale(0.96) press compression; 420ms ambient gradient wash crossfade",
+    "durationScale": "100ms press snap · 160ms pill & row highlight · 200ms Play orb hover-rise · 420ms album-color hero wash transition",
     "restraintRule": "Keep dense tracklist rows and scrubber bars crisp and jitter-free; reserve Play-orb hover lift, equalizer pulse, and color wash fades exclusively for active listening cues."
   },
   "attribution": {
-    "inspiredBy": "Spotify Encore Design System, Spotify Web Player (open.spotify.com), and Spotify.Design",
+    "inspiredBy": "Spotify Encore Design System, Spotify Web Player (open.spotify.com), Spotify Developer Design Guidelines, and Spotify.Design",
     "referenceUrls": [
       "https://open.spotify.com/",
+      "https://developer.spotify.com/documentation/design",
       "https://spotify.design/"
     ],
-    "disclaimer": "Unofficial clean-room open-source design study grounded in live inspection of open.spotify.com (#121212 base canvas, #181818/#1f1f1f/#282828 charcoal elevation, #b3b3b3 metadata ink, 9999px pill controls, 50% Play orbs, and 200ms ease-out transitions). Uses original clean-room acoustic geometry and synthetic album artwork with zero proprietary Spotify logos or copyrighted media.",
+    "disclaimer": "Unofficial clean-room open-source design study grounded in Spotify's Encore Design System and open.spotify.com (#121212/#181818/#282828 dark charcoal stage, current #1ed760 Encore action green, #b3b3b3 metadata ink, 9999px pill controls, and 200ms ease-out motion). Light Mode is an explicitly labeled non-official accessibility extrapolation since Spotify's consumer player is dark-only. Contains zero proprietary Spotify logos, Spotify Mix font binaries, or copyrighted cover artwork.",
     "fontStrategy": [
       {
-        "reference": "SpotifyMixUITitle (Circular / Geometric Display)",
+        "reference": "Spotify Mix UI Title (2024 bespoke variable typeface by Dinamo, replacing Circular)",
         "implementation": "\"Plus Jakarta Sans\", \"DM Sans\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
-        "rationale": "Captures the bold geometric warmth and tight display tracking of SpotifyMixUITitle (700–800) with crisp PingFang SC / Noto Sans SC fallback (zero Songti)."
+        "rationale": "Captures the bold geometric-humanist warmth and tight display tracking of SpotifyMixUITitle (700–800) with crisp PingFang SC / Noto Sans SC fallback (zero Songti)."
       },
       {
-        "reference": "SpotifyMixUI (Clean Geometric UI Sans)",
+        "reference": "Spotify Mix UI (2024 bespoke UI & tracklist sans)",
         "implementation": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
-        "rationale": "Delivers high legibility across dense 13px–15px tracklist rows, artist subtitles, and rounded pill filters."
+        "rationale": "Delivers clean optical legibility across dense 13px–15px tracklist rows, artist subtitles, and pill category filters."
       },
       {
         "reference": "Tabular Timestamps & Audio Bitrate",
@@ -123,12 +129,12 @@
       "id": "auth-and-settings",
       "file": "examples/auth-and-settings.tsx",
       "title": {
-        "zh": "音质与账号设置",
-        "en": "Audio & Auth"
+        "zh": "音质、设备接力与账户",
+        "en": "Audio, Connect & Account"
       },
       "summary": {
-        "zh": "无损音质/淡入淡出滑块、5 段可视化均衡器预设与高对比度炭黑胶囊登录面板。",
-        "en": "Lossless audio quality selector, crossfade scrubber, 5-band interactive EQ presets, and high-contrast charcoal pill sign-in."
+        "zh": "无损音质/淡入淡出、5 段可视化均衡器、跨设备接力播放控制与按需弹出的切换账户弹层。",
+        "en": "Lossless quality selector, 5-band EQ visualizer, live multi-device handoff panel, and on-demand Switch Account modal."
       }
     },
     {
@@ -139,8 +145,8 @@
         "en": "Primitives"
       },
       "summary": {
-        "zh": "动态专辑色温实验台、#1db954 圆形播放球、跳动均衡器、声学图标规范与 200ms 播放动效赛道。",
-        "en": "Dynamic album-wash switcher, #1db954 circular Play orbs, animated equalizer, acoustic icon spec, and 200ms Encore motion lab."
+        "zh": "动态专辑色温实验台、#1ed760 圆形播放球、跳动均衡器、加载边界态、声学图标规范与 200ms 播放动效赛道。",
+        "en": "Dynamic album-wash switcher, #1ed760 circular Play orbs, animated equalizer, loading states, acoustic icons, and 200ms motion lab."
       }
     }
   ],

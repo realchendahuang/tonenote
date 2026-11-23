@@ -37,7 +37,28 @@ export default function PostHogAuthAndSettingsExample({
 
   // Developer Sign-In state
   const [email, setEmail] = React.useState("dev@acme-telemetry.io");
+  const [emailError, setEmailError] = React.useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [signedIn, setSignedIn] = React.useState(false);
+
+  const handleSignInSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError(
+        isZh
+          ? "请输入有效的工程师工作邮箱（例如 dev@company.io）。"
+          : "Enter a valid work email address (e.g. dev@company.io)."
+      );
+      return;
+    }
+    setEmailError(null);
+    setIsSubmitting(true);
+    window.setTimeout(() => {
+      setIsSubmitting(false);
+      setSignedIn(true);
+    }, 450);
+  };
 
   const projectKey =
     keyGen === 1
@@ -172,12 +193,12 @@ export default function PostHogAuthAndSettingsExample({
                   <span>{copiedKey ? (isZh ? "已复制" : "Copied") : isZh ? "复制" : "Copy"}</span>
                 </PostHogButton>
                 <PostHogButton
-                  variant="orange"
+                  variant="danger"
                   size="sm"
                   onClick={() => setKeyGen((g) => g + 1)}
                 >
                   <PostHogIcon icon={RefreshCw} size="xs" />
-                  <span>{isZh ? "轮换" : "Rotate"}</span>
+                  <span>{isZh ? "轮换密钥" : "Rotate key"}</span>
                 </PostHogButton>
               </div>
             </div>
@@ -277,10 +298,8 @@ export default function PostHogAuthAndSettingsExample({
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSignedIn(true);
-                }}
+                noValidate
+                onSubmit={handleSignInSubmit}
                 className="space-y-4"
               >
                 <div className="space-y-1">
@@ -333,20 +352,56 @@ export default function PostHogAuthAndSettingsExample({
                     id="phg-auth-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={Boolean(emailError)}
+                    aria-describedby={emailError ? "phg-auth-email-error" : undefined}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(null);
+                    }}
                     style={{
                       backgroundColor: "var(--phg-bg)",
-                      borderColor: "var(--phg-border-strong)",
+                      borderColor: emailError
+                        ? "var(--phg-red)"
+                        : "var(--phg-border-strong)",
                       color: "var(--phg-ink)",
                       borderRadius: "var(--phg-radius-xs)",
                     }}
-                    className="w-full border px-3 py-2 text-sm font-medium outline-none focus:border-[var(--phg-orange)]"
+                    className="w-full border px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--phg-blue)] focus-visible:ring-offset-1"
                   />
+                  {emailError ? (
+                    <div
+                      id="phg-auth-email-error"
+                      role="alert"
+                      style={{
+                        backgroundColor: "var(--phg-red-soft)",
+                        borderColor: "var(--phg-red)",
+                        color: "var(--phg-red-ink)",
+                        borderRadius: "var(--phg-radius-xs)",
+                      }}
+                      className="border px-2.5 py-1.5 text-xs font-semibold"
+                    >
+                      {emailError}
+                    </div>
+                  ) : null}
                 </div>
 
-                <PostHogButton type="submit" variant="yellow" size="lg" className="w-full">
-                  <PostHogIcon icon={KeyRound} size="sm" />
-                  <span>{isZh ? "使用 Passkey / 魔法链接登录" : "Continue with Passkey"}</span>
+                <PostHogButton
+                  type="submit"
+                  variant="yellow"
+                  size="lg"
+                  loading={isSubmitting}
+                  className="w-full"
+                >
+                  {!isSubmitting ? <PostHogIcon icon={KeyRound} size="sm" /> : null}
+                  <span>
+                    {isSubmitting
+                      ? isZh
+                        ? "正在验证 Passkey…"
+                        : "Verifying Passkey..."
+                      : isZh
+                        ? "使用 Passkey / 魔法链接登录"
+                        : "Continue with Passkey"}
+                  </span>
                 </PostHogButton>
               </form>
             )}
