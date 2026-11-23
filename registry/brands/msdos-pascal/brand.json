@@ -38,19 +38,37 @@
     ]
   },
   "swatches": [
-    { "label": "DOS Cobalt Blue", "hex": "#0000aa" },
-    { "label": "Cyan Dialog Overlay", "hex": "#00aaaa" },
-    { "label": "Menu Bar Silver", "hex": "#b8b8b8" },
-    { "label": "Accelerator Red", "hex": "#aa0000" },
-    { "label": "Active Syntax Yellow", "hex": "#ffff55" },
-    { "label": "Fanfold Paper Light", "hex": "#f2f4f0" }
+    {
+      "label": "DOS Cobalt Blue",
+      "hex": "#0000aa"
+    },
+    {
+      "label": "Cyan Dialog Overlay",
+      "hex": "#00aaaa"
+    },
+    {
+      "label": "Menu Bar Silver",
+      "hex": "#b8b8b8"
+    },
+    {
+      "label": "Accelerator Red",
+      "hex": "#aa0000"
+    },
+    {
+      "label": "Active Syntax Yellow",
+      "hex": "#ffff55"
+    },
+    {
+      "label": "Fanfold Paper Light",
+      "hex": "#f2f4f0"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
   ],
   "iconStrategy": {
     "library": "lucide-react (calibrated 2.0px crisp 8x16 character-grid stroke)",
-    "strokeWidth": 2.0,
+    "strokeWidth": 2,
     "cornerStyle": "orthogonal 0px square-cell geometry echoing CP437 box-drawing glyphs and VGA text-mode control markers",
     "sizeScale": "14px (xs menu & key strip · 2.0px) / 16px (sm toolbar & file rows · 2.0px) / 18px (md window title plaque · 2.0px) / 22px (lg dialog emblem · 1.8px)",
     "activeTreatment": "Bright VGA yellow (#ffff55 dark) or cobalt ink (#000088 light) inverted cell block — zero rounded pills, blurs, or glossy gradients",
@@ -89,6 +107,32 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/vinibiavatti1/TuiCss",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Borland, Turbo Pascal, Norton Commander, and MS-DOS trademarks are excluded; presented through a fictional clean-room compiler workspace.",
+    "note": {
+      "zh": "参考开源字符界面框架 vinibiavatti1/TuiCss（MIT）与经典 16 色 VGA 文本模式双栏文件管理器、DOS 编译器菜单美学进行净室演绎。",
+      "en": "Aesthetic reference grounded in vinibiavatti1/TuiCss (MIT) alongside classic 16-color VGA text-mode IDE dialogs and dual-pane DOS commanders."
+    }
+  },
+  "references": [
+    {
+      "label": "vinibiavatti1/TuiCss",
+      "url": "https://github.com/vinibiavatti1/TuiCss",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS library recreating classic MS-DOS text-based UIs"
+    },
+    {
+      "label": "Turbo Pascal (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Turbo_Pascal",
+      "kind": "historical-archive",
+      "note": "Historical context of Borland Turbo Vision blue-screen TUI conventions"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

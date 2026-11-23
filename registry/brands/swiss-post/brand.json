@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Swiss Signal Yellow", "hex": "#ffcc00" },
-    { "label": "Jet Black Ink", "hex": "#050505" },
-    { "label": "Postal White", "hex": "#ffffff" },
-    { "label": "Swiss Stone", "hex": "#f0efed" },
-    { "label": "Warm Rail Grey", "hex": "#e4e3df" },
-    { "label": "Night Depot", "hex": "#141412" }
+    {
+      "label": "Swiss Signal Yellow",
+      "hex": "#ffcc00"
+    },
+    {
+      "label": "Jet Black Ink",
+      "hex": "#050505"
+    },
+    {
+      "label": "Postal White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Swiss Stone",
+      "hex": "#f0efed"
+    },
+    {
+      "label": "Warm Rail Grey",
+      "hex": "#e4e3df"
+    },
+    {
+      "label": "Night Depot",
+      "hex": "#141412"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"
@@ -87,6 +105,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/swisspost/design-system",
+    "docsUrl": "https://design-system.post.ch/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "swisspost/design-system source code is Apache-2.0, while Swiss Post cross trademarks, postal logos, and proprietary Swiss Post Sans / Frutiger font binaries are excluded.",
+    "note": {
+      "zh": "基于瑞士邮政开源设计系统 swisspost/design-system（Apache-2.0）高对比信号黄与纯黑配比、2px 锐利包裹卡片及瑞士网格导视规范开展净室研读。",
+      "en": "Clean-room study grounded in swisspost/design-system (Apache-2.0) Swiss Signal Yellow + jet black contrast discipline and modernist postal grid tokens."
+    }
+  },
+  "references": [
+    {
+      "label": "swisspost/design-system",
+      "url": "https://github.com/swisspost/design-system",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Swiss Post Design System monorepo (components & tokens)"
+    },
+    {
+      "label": "Swiss Post Design System Docs",
+      "url": "https://design-system.post.ch/",
+      "kind": "official-docs",
+      "note": "Official Swiss Post color, typography, and component documentation"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

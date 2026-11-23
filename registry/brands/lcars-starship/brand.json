@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Bridge Void Black", "hex": "#000000" },
-    { "label": "LCARS Peach", "hex": "#ff9966" },
-    { "label": "Telemetry Amber", "hex": "#ffaa00" },
-    { "label": "Subspace Lavender", "hex": "#cc99cc" },
-    { "label": "Sensor Sky", "hex": "#99ccff" },
-    { "label": "Red Alert Crimson", "hex": "#cc4444" }
+    {
+      "label": "Bridge Void Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "LCARS Peach",
+      "hex": "#ff9966"
+    },
+    {
+      "label": "Telemetry Amber",
+      "hex": "#ffaa00"
+    },
+    {
+      "label": "Subspace Lavender",
+      "hex": "#cc99cc"
+    },
+    {
+      "label": "Sensor Sky",
+      "hex": "#99ccff"
+    },
+    {
+      "label": "Red Alert Crimson",
+      "hex": "#cc4444"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
@@ -93,6 +111,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/joernweissenborn/lcars",
+    "docsUrl": "https://joernweissenborn.github.io/lcars/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Proprietary sci-fi franchise trademarks, copyrighted emblems, and studio assets are excluded; features an original fictional vessel.",
+    "note": {
+      "zh": "参考开源星舰控制台样式库 joernweissenborn/lcars（MIT）与 mttaggart/lcars-css（MIT）的非对称 L 型拐角框架与高对比遥测色彩。",
+      "en": "Aesthetic reference inspired by joernweissenborn/lcars (MIT) and mttaggart/lcars-css (MIT) swept elbow-panel frames and high-contrast console bands."
+    }
+  },
+  "references": [
+    {
+      "label": "joernweissenborn/lcars",
+      "url": "https://github.com/joernweissenborn/lcars",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS framework for LCARS-inspired asymmetric elbow layouts"
+    },
+    {
+      "label": "mttaggart/lcars-css",
+      "url": "https://github.com/mttaggart/lcars-css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Archived CSS Grid exploration of LCARS console panel architecture"
+    },
+    {
+      "label": "LCARS CSS Live Demo",
+      "url": "https://joernweissenborn.github.io/lcars/",
+      "kind": "official-docs",
+      "note": "Interactive reference for elbow panels, pill buttons, and color bars"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

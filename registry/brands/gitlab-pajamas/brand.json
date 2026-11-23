@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "GitLab Indigo", "hex": "#6b4fbb" },
-    { "label": "Pipeline Orange", "hex": "#fc6d26" },
-    { "label": "Confirm Blue", "hex": "#1f75cb" },
-    { "label": "Passed Green", "hex": "#108548" },
-    { "label": "Neutral Canvas", "hex": "#fbfafd" },
-    { "label": "Dark Surface", "hex": "#1f1e24" }
+    {
+      "label": "GitLab Indigo",
+      "hex": "#6b4fbb"
+    },
+    {
+      "label": "Pipeline Orange",
+      "hex": "#fc6d26"
+    },
+    {
+      "label": "Confirm Blue",
+      "hex": "#1f75cb"
+    },
+    {
+      "label": "Passed Green",
+      "hex": "#108548"
+    },
+    {
+      "label": "Neutral Canvas",
+      "hex": "#fbfafd"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#1f1e24"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://gitlab.com/gitlab-org/gitlab-ui",
+    "docsUrl": "https://design.gitlab.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "GitLab Tanuki/fox trademarks, logos, and proprietary brand marks are excluded.",
+    "note": {
+      "zh": "基于 GitLab 开源 Pajamas 设计系统（gitlab-org/gitlab-ui，MIT）中性紫灰研发工作台与 CI/CD 流水线状态语法进行净室研读。",
+      "en": "Clean-room study grounded in GitLab Pajamas (gitlab-org/gitlab-ui, MIT) DevSecOps neutral surfaces, indigo/orange accents, and pipeline status grammar."
+    }
+  },
+  "references": [
+    {
+      "label": "gitlab-org/gitlab-ui",
+      "url": "https://gitlab.com/gitlab-org/gitlab-ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official GitLab Pajamas UI components and design tokens on GitLab"
+    },
+    {
+      "label": "gitlab-org/gitlab-services/design.gitlab.com",
+      "url": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Pajamas Design System documentation source repository"
+    },
+    {
+      "label": "GitLab Pajamas Design System",
+      "url": "https://design.gitlab.com/",
+      "kind": "official-docs",
+      "note": "Official Pajamas foundations, design tokens, and DevSecOps patterns"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

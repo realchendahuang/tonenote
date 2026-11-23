@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Manuscript Paper", "hex": "#ffffff" },
-    { "label": "Carbon Ink", "hex": "#0d0d0d" },
-    { "label": "Hyperref Cobalt", "hex": "#1a4b8c" },
-    { "label": "Nocturne Folio", "hex": "#121316" },
-    { "label": "Luminous Cobalt", "hex": "#7ab3ff" },
-    { "label": "Theorem Surface", "hex": "#f6f7f9" }
+    {
+      "label": "Manuscript Paper",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Carbon Ink",
+      "hex": "#0d0d0d"
+    },
+    {
+      "label": "Hyperref Cobalt",
+      "hex": "#1a4b8c"
+    },
+    {
+      "label": "Nocturne Folio",
+      "hex": "#121316"
+    },
+    {
+      "label": "Luminous Cobalt",
+      "hex": "#7ab3ff"
+    },
+    {
+      "label": "Theorem Surface",
+      "hex": "#f6f7f9"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
@@ -94,6 +112,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/vincentdoerig/latex-css",
+    "docsUrl": "https://latex.vercel.app/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Proprietary journal publisher trademarks and bundled binary font files are excluded; uses open-source STIX Two Text and EB Garamond.",
+    "note": {
+      "zh": "参考开源论文排印样式库 vincentdoerig/latex-css（MIT）与 AMS-LaTeX 定理证明结构，以双极性无障碍 Token 构建学术出版界面。",
+      "en": "Aesthetic reference inspired by vincentdoerig/latex-css (MIT) and AMS-LaTeX proof typesetting conventions with full light/dark polarity tokens."
+    }
+  },
+  "references": [
+    {
+      "label": "vincentdoerig/latex-css",
+      "url": "https://github.com/vincentdoerig/latex-css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Minimal classless CSS library making web pages look like LaTeX papers"
+    },
+    {
+      "label": "LaTeX.css Live Reference",
+      "url": "https://latex.vercel.app/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of LaTeX theorems, abstracts, and mathematical layouts"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

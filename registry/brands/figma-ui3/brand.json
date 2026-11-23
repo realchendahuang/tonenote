@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Canvas Dark", "hex": "#1e1e1e" },
-    { "label": "Canvas Light", "hex": "#e5e5e5" },
-    { "label": "Floating Panel", "hex": "#2c2c2c" },
-    { "label": "Brand Blue Dark", "hex": "#0c8ce9" },
-    { "label": "Component Dark", "hex": "#8a38f5" },
-    { "label": "Selection Light", "hex": "#0d99ff" }
+    {
+      "label": "Canvas Dark",
+      "hex": "#1e1e1e"
+    },
+    {
+      "label": "Canvas Light",
+      "hex": "#e5e5e5"
+    },
+    {
+      "label": "Floating Panel",
+      "hex": "#2c2c2c"
+    },
+    {
+      "label": "Brand Blue Dark",
+      "hex": "#0c8ce9"
+    },
+    {
+      "label": "Component Dark",
+      "hex": "#8a38f5"
+    },
+    {
+      "label": "Selection Light",
+      "hex": "#0d99ff"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -88,6 +106,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/figma/sds",
+    "docsUrl": "https://developers.figma.com/docs/plugins/css-variables/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Only Figma Simple Design System (figma/sds, MIT) and public plugin CSS variables are open references; Figma UI3 editor chrome, Figma Sans font binaries, and Figma trademarks are proprietary and excluded.",
+    "note": {
+      "zh": "结合开源仓库 figma/sds（MIT）与公开 Figma Plugin CSS Variables 文档对 UI3 编辑器深浅界面变量进行净室研究。",
+      "en": "Clean-room study combining open-source figma/sds (MIT) with official Figma Plugin CSS Variables documentation for UI3 editor surfaces."
+    }
+  },
+  "references": [
+    {
+      "label": "figma/sds (Simple Design System)",
+      "url": "https://github.com/figma/sds",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Figma Simple Design System reference codebase and CSS tokens"
+    },
+    {
+      "label": "Figma Plugin CSS Variables",
+      "url": "https://developers.figma.com/docs/plugins/css-variables/",
+      "kind": "official-docs",
+      "note": "Official UI3 light and dark semantic CSS custom properties reference"
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples (Figma SDS)",
+      "url": "https://github.com/terrazzoapp/dtcg-examples/tree/main/figma-sds",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community W3C DTCG resolver benchmark for Figma SDS tokens"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

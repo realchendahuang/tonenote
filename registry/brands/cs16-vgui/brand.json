@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Olive Tactical Metal", "hex": "#4a5942" },
-    { "label": "Khaki Dialog Slate", "hex": "#3e4637" },
-    { "label": "Sunken List Well", "hex": "#2b3126" },
-    { "label": "Brass Gold Accent", "hex": "#c4b550" },
-    { "label": "Bevel Highlight", "hex": "#889180" },
-    { "label": "Field Manual Khaki", "hex": "#e6e8de" }
+    {
+      "label": "Olive Tactical Metal",
+      "hex": "#4a5942"
+    },
+    {
+      "label": "Khaki Dialog Slate",
+      "hex": "#3e4637"
+    },
+    {
+      "label": "Sunken List Well",
+      "hex": "#2b3126"
+    },
+    {
+      "label": "Brass Gold Accent",
+      "hex": "#c4b550"
+    },
+    {
+      "label": "Bevel Highlight",
+      "hex": "#889180"
+    },
+    {
+      "label": "Field Manual Khaki",
+      "hex": "#e6e8de"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
@@ -89,6 +107,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/ekmas/cs16.css",
+    "docsUrl": "https://cs16.samke.me/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Valve, Steam, Counter-Strike trademarks, logos, and proprietary game map assets are excluded.",
+    "note": {
+      "zh": "参考社区开源项目 ekmas/cs16.css（MIT）的橄榄卡其斜边弹窗、局域网服务器延迟表与经典 2000 年代 VGUI 控件美学开展净室重构。",
+      "en": "Aesthetic reference grounded in ekmas/cs16.css (MIT) olive-khaki beveled dialogs, LAN server latency tables, and early-2000s VGUI ergonomics."
+    }
+  },
+  "references": [
+    {
+      "label": "ekmas/cs16.css",
+      "url": "https://github.com/ekmas/cs16.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS library recreating classic tactical VGUI 1.6 UI controls"
+    },
+    {
+      "label": "cs16.css Live Showcase",
+      "url": "https://cs16.samke.me/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of olive-khaki VGUI buttons, tabs, and modals"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

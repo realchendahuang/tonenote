@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Obsidian Void", "hex": "#000000" },
-    { "label": "Obsidian Panel", "hex": "#0e0e0e" },
-    { "label": "Obsidian Surface", "hex": "#161616" },
-    { "label": "Silver Primary", "hex": "#f5f5f5" },
-    { "label": "Light Canvas", "hex": "#ffffff" },
-    { "label": "Studio Mist", "hex": "#f1f1f1" }
+    {
+      "label": "Obsidian Void",
+      "hex": "#000000"
+    },
+    {
+      "label": "Obsidian Panel",
+      "hex": "#0e0e0e"
+    },
+    {
+      "label": "Obsidian Surface",
+      "hex": "#161616"
+    },
+    {
+      "label": "Silver Primary",
+      "hex": "#f5f5f5"
+    },
+    {
+      "label": "Light Canvas",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Studio Mist",
+      "hex": "#f1f1f1"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/lobehub/lobe-ui",
+    "docsUrl": "https://ui.lobehub.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "LobeHub trademarks, brand logos, and mascot marks are excluded.",
+    "note": {
+      "zh": "基于开源 AI 界面组件库 lobehub/lobe-ui（MIT）哑光曜石黑画布、半透明细线边框与多模型 Agent 对话工坊视觉语言开展净室研读。",
+      "en": "Clean-room study grounded in open-source lobehub/lobe-ui (MIT) matte obsidian AI workspace surfaces, hairline borders, and monochrome controls."
+    }
+  },
+  "references": [
+    {
+      "label": "lobehub/lobe-ui",
+      "url": "https://github.com/lobehub/lobe-ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official LobeUI open-source AIGC React component library"
+    },
+    {
+      "label": "LobeUI Documentation",
+      "url": "https://ui.lobehub.com/",
+      "kind": "official-docs",
+      "note": "Official LobeUI theme tokens and AI workspace component catalog"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

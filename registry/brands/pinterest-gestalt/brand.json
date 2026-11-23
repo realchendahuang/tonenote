@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Gestalt Red", "hex": "#e60023" },
-    { "label": "Red Hover", "hex": "#ad081b" },
-    { "label": "Canvas White", "hex": "#ffffff" },
-    { "label": "Pill Gray", "hex": "#f1f1f1" },
-    { "label": "Ink Black", "hex": "#111111" },
-    { "label": "Dark Surface", "hex": "#1e1e1e" }
+    {
+      "label": "Gestalt Red",
+      "hex": "#e60023"
+    },
+    {
+      "label": "Red Hover",
+      "hex": "#ad081b"
+    },
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Pill Gray",
+      "hex": "#f1f1f1"
+    },
+    {
+      "label": "Ink Black",
+      "hex": "#111111"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#1e1e1e"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
@@ -89,6 +107,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/pinterest/gestalt",
+    "docsUrl": "https://gestalt.pinterest.systems/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "pinterest/gestalt source code is Apache-2.0, while Pinterest trademarks, P-logos, and proprietary Pinterest Sans font binaries are excluded.",
+    "note": {
+      "zh": "基于开源设计系统 pinterest/gestalt（Apache-2.0）大圆角瀑布流卡片、标志性 Gestalt Red 全胶囊操作与视觉灵感看板规范进行净室研读。",
+      "en": "Clean-room study grounded in pinterest/gestalt (Apache-2.0) rounded masonry surfaces, Gestalt Red full-pill actions, and visual discovery tokens."
+    }
+  },
+  "references": [
+    {
+      "label": "pinterest/gestalt",
+      "url": "https://github.com/pinterest/gestalt",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Pinterest Gestalt React components & gestalt-design-tokens"
+    },
+    {
+      "label": "Pinterest Gestalt Documentation",
+      "url": "https://gestalt.pinterest.systems/",
+      "kind": "official-docs",
+      "note": "Official Gestalt foundations, color tokens, and masonry patterns"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

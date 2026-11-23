@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Digital Sea Blue", "hex": "#0017c1" },
-    { "label": "Civic Focus Yellow", "hex": "#ffd43d" },
-    { "label": "Dark Sea Blue", "hex": "#7ca2ff" },
-    { "label": "Civic Canvas White", "hex": "#ffffff" },
-    { "label": "Solid Grey 50", "hex": "#f2f2f2" },
-    { "label": "Night Slate", "hex": "#15171c" }
+    {
+      "label": "Digital Sea Blue",
+      "hex": "#0017c1"
+    },
+    {
+      "label": "Civic Focus Yellow",
+      "hex": "#ffd43d"
+    },
+    {
+      "label": "Dark Sea Blue",
+      "hex": "#7ca2ff"
+    },
+    {
+      "label": "Civic Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Solid Grey 50",
+      "hex": "#f2f2f2"
+    },
+    {
+      "label": "Night Slate",
+      "hex": "#15171c"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -87,6 +105,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/digital-go-jp/design-system-example-components-react",
+    "docsUrl": "https://design.digital.go.jp/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Official Digital Agency Japan (デジタル庁) government seals, official crests, and agency identity marks are excluded.",
+    "note": {
+      "zh": "基于日本数字厅开源设计系统 DADS（digital-go-jp/design-system-example-components-react 与 design-tokens，MIT）双层焦点环与无障碍政务表单规范净室研读。",
+      "en": "Clean-room study grounded in Digital Agency Japan's open-source DADS repositories (MIT) covering Digital Sea Blue tokens, double focus rings, and civic forms."
+    }
+  },
+  "references": [
+    {
+      "label": "digital-go-jp/design-system-example-components-react",
+      "url": "https://github.com/digital-go-jp/design-system-example-components-react",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Digital Agency Japan (DADS) React example components"
+    },
+    {
+      "label": "digital-go-jp/design-tokens",
+      "url": "https://github.com/digital-go-jp/design-tokens",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Official DADS Style Dictionary design tokens repository"
+    },
+    {
+      "label": "Digital Agency Japan Design System",
+      "url": "https://design.digital.go.jp/",
+      "kind": "official-docs",
+      "note": "Official DADS foundations, accessibility, and civic UX guidelines"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

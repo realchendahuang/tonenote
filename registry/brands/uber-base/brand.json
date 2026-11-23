@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Pure Black", "hex": "#000000" },
-    { "label": "Pure White", "hex": "#ffffff" },
-    { "label": "Input Well Gray", "hex": "#f6f6f6" },
-    { "label": "Secondary Gray", "hex": "#eeeeee" },
-    { "label": "Live Route Blue", "hex": "#276ef1" },
-    { "label": "Dark Surface", "hex": "#141414" }
+    {
+      "label": "Pure Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "Pure White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Input Well Gray",
+      "hex": "#f6f6f6"
+    },
+    {
+      "label": "Secondary Gray",
+      "hex": "#eeeeee"
+    },
+    {
+      "label": "Live Route Blue",
+      "hex": "#276ef1"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#141414"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
@@ -89,6 +107,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/uber/baseweb",
+    "docsUrl": "https://baseweb.design/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "uber/baseweb source code is MIT-licensed, while Uber trademarks, logos, and proprietary Uber Move Display / Uber Move Text font binaries are excluded.",
+    "note": {
+      "zh": "基于优步开源设计系统 uber/baseweb（MIT）黑白极简高对比控件、克制路由蓝与零装饰渐变原则开展净室研读。",
+      "en": "Clean-room study grounded in uber/baseweb (MIT) monochrome high-contrast controls, restrained focus blue, and zero-gradient mobility clarity."
+    }
+  },
+  "references": [
+    {
+      "label": "uber/baseweb",
+      "url": "https://github.com/uber/baseweb",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Uber Base Web React design system repository"
+    },
+    {
+      "label": "Base Web Documentation",
+      "url": "https://baseweb.design/",
+      "kind": "official-docs",
+      "note": "Official Base Web theme primitives, spacing, and component specs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

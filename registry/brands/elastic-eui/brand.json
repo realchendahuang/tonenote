@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Elastic Blue", "hex": "#006bb4" },
-    { "label": "Elastic Sky", "hex": "#36a2ef" },
-    { "label": "Elastic Mint", "hex": "#017d73" },
-    { "label": "Elastic Pink", "hex": "#d36086" },
-    { "label": "Canvas Mist", "hex": "#f7f8fc" },
-    { "label": "Dark Panel", "hex": "#1d1e24" }
+    {
+      "label": "Elastic Blue",
+      "hex": "#006bb4"
+    },
+    {
+      "label": "Elastic Sky",
+      "hex": "#36a2ef"
+    },
+    {
+      "label": "Elastic Mint",
+      "hex": "#017d73"
+    },
+    {
+      "label": "Elastic Pink",
+      "hex": "#d36086"
+    },
+    {
+      "label": "Canvas Mist",
+      "hex": "#f7f8fc"
+    },
+    {
+      "label": "Dark Panel",
+      "hex": "#1d1e24"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/elastic/eui",
+    "docsUrl": "https://eui.elastic.co/",
+    "spdx": "SSPL-1.0 OR Elastic-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Upstream elastic/eui defaults to dual SSPL-1.0 / Elastic-2.0 licensing (with select Apache-2.0-compatible files); this ToneNote pack is an independent MIT clean-room study excluding all Elastic trademarks and brand logos.",
+    "note": {
+      "zh": "以净室方式研读 elastic/eui（默认 SSPL-1.0 OR Elastic-2.0 双许可）可观测性面板层级、高对比语义色与 KQL 过滤交互模式。",
+      "en": "Independent MIT clean-room study of elastic/eui (default dual SSPL-1.0 OR Elastic-2.0) observability panel surfaces, Elastic palette accents, and KQL workflows."
+    }
+  },
+  "references": [
+    {
+      "label": "elastic/eui",
+      "url": "https://github.com/elastic/eui",
+      "kind": "github-repo",
+      "spdx": "SSPL-1.0 OR Elastic-2.0",
+      "note": "Official Elastic UI Framework repository"
+    },
+    {
+      "label": "Elastic UI Framework Docs",
+      "url": "https://eui.elastic.co/",
+      "kind": "official-docs",
+      "note": "Official EUI guidelines, color themes, and observability components"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

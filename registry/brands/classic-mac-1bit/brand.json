@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Paper Window White", "hex": "#ffffff" },
-    { "label": "1-Bit Ink Black", "hex": "#000000" },
-    { "label": "Halftone Slate", "hex": "#3a3a3a" },
-    { "label": "Phosphor Light Gray", "hex": "#cccccc" },
-    { "label": "Night CRT Void", "hex": "#0a0a0a" },
-    { "label": "Stipple Midtone", "hex": "#808080" }
+    {
+      "label": "Paper Window White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "1-Bit Ink Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "Halftone Slate",
+      "hex": "#3a3a3a"
+    },
+    {
+      "label": "Phosphor Light Gray",
+      "hex": "#cccccc"
+    },
+    {
+      "label": "Night CRT Void",
+      "hex": "#0a0a0a"
+    },
+    {
+      "label": "Stipple Midtone",
+      "hex": "#808080"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap"
@@ -93,6 +111,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/sakofchit/system.css",
+    "docsUrl": "https://sakofchit.github.io/system.css/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Apple trademarks, System 1–6 copyrighted icons, and proprietary Chicago/Geneva font binaries are excluded.",
+    "note": {
+      "zh": "参考开源单色桌面样式库 sakofchit/system.css（MIT）的 1-bit 黑白棋盘网点、水平细纹标题栏与复古弹窗边框进行净室重构。",
+      "en": "Aesthetic reference grounded in sakofchit/system.css (MIT) 1-bit monochrome dither patterns, horizontal pinstripe titlebars, and crisp bitmap dialogs."
+    }
+  },
+  "references": [
+    {
+      "label": "sakofchit/system.css",
+      "url": "https://github.com/sakofchit/system.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS library recreating 1984–1991 1-bit Macintosh System OS UI"
+    },
+    {
+      "label": "system.css Live Showcase",
+      "url": "https://sakofchit.github.io/system.css/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of monochrome windows, menus, and alert dialogs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Archival Rag Paper", "hex": "#fffff8" },
-    { "label": "Letterpress Ink", "hex": "#111111" },
-    { "label": "Terracotta Crimson", "hex": "#a00000" },
-    { "label": "Warm Folio Surface", "hex": "#f7f5eb" },
-    { "label": "Night Rag Charcoal", "hex": "#151513" },
-    { "label": "Dark Terracotta", "hex": "#d9534f" }
+    {
+      "label": "Archival Rag Paper",
+      "hex": "#fffff8"
+    },
+    {
+      "label": "Letterpress Ink",
+      "hex": "#111111"
+    },
+    {
+      "label": "Terracotta Crimson",
+      "hex": "#a00000"
+    },
+    {
+      "label": "Warm Folio Surface",
+      "hex": "#f7f5eb"
+    },
+    {
+      "label": "Night Rag Charcoal",
+      "hex": "#151513"
+    },
+    {
+      "label": "Dark Terracotta",
+      "hex": "#d9534f"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
@@ -93,6 +111,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/edwardtufte/tufte-css",
+    "docsUrl": "https://edwardtufte.github.io/tufte-css/",
+    "spdx": "MIT",
+    "tokenSource": "manual-study",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Copyrighted book excerpts, personal trademarks, and proprietary ET-Book font binaries are excluded; substituted with open-source Newsreader and Cormorant Garamond.",
+    "note": {
+      "zh": "参考开源学术书刊样式库 edwardtufte/tufte-css（MIT）非对称旁注边栏、暖象牙书纸基底与高密度信息图排印传统进行净室演化。",
+      "en": "Aesthetic reference grounded in edwardtufte/tufte-css (MIT) asymmetric sidenotes, warm monograph paper surfaces, and data-dense book typography."
+    }
+  },
+  "references": [
+    {
+      "label": "edwardtufte/tufte-css",
+      "url": "https://github.com/edwardtufte/tufte-css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS stylesheet modeling Edward Tufte's handout and book style"
+    },
+    {
+      "label": "Tufte CSS Live Monograph",
+      "url": "https://edwardtufte.github.io/tufte-css/",
+      "kind": "official-docs",
+      "note": "Canonical live reference for sidenotes, epigraphs, and margin figures"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

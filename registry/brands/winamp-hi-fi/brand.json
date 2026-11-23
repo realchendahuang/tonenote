@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Rack Void Chassis", "hex": "#181b22" },
-    { "label": "Brushed Titanium", "hex": "#232730" },
-    { "label": "Recessed LCD Black", "hex": "#060906" },
-    { "label": "Phosphor Spectrum Green", "hex": "#00e676" },
-    { "label": "Peak Hold Amber", "hex": "#ffaa00" },
-    { "label": "Silver Brushed Aluminum", "hex": "#e4e7ec" }
+    {
+      "label": "Rack Void Chassis",
+      "hex": "#181b22"
+    },
+    {
+      "label": "Brushed Titanium",
+      "hex": "#232730"
+    },
+    {
+      "label": "Recessed LCD Black",
+      "hex": "#060906"
+    },
+    {
+      "label": "Phosphor Spectrum Green",
+      "hex": "#00e676"
+    },
+    {
+      "label": "Peak Hold Amber",
+      "hex": "#ffaa00"
+    },
+    {
+      "label": "Silver Brushed Aluminum",
+      "hex": "#e4e7ec"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -93,6 +111,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/captbaritone/webamp",
+    "docsUrl": "https://webamp.org/",
+    "spdx": "MIT",
+    "tokenSource": "manual-study",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Winamp trademarks, copyrighted classic skin bitmaps, and third-party audio hardware brand marks are excluded.",
+    "note": {
+      "zh": "参考开源网页音频机架重构项目 captbaritone/webamp（MIT）的拉丝金属面板、荧光 VFD 频谱仪与紧凑均衡器美学进行净室演绎。",
+      "en": "Aesthetic reference inspired by captbaritone/webamp (MIT) brushed-metal desktop audio racks, phosphor VFD spectrum analyzers, and tactile equalizers."
+    }
+  },
+  "references": [
+    {
+      "label": "captbaritone/webamp",
+      "url": "https://github.com/captbaritone/webamp",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-source HTML5/JS reimplementation of classic desktop audio rack UI"
+    },
+    {
+      "label": "Webamp Official Site",
+      "url": "https://webamp.org/",
+      "kind": "official-docs",
+      "note": "Live open-source desktop audio rack demo and documentation"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

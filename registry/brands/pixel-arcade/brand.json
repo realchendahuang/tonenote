@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "NES Cabinet", "hex": "#14121d" },
-    { "label": "Arcade Red", "hex": "#e52521" },
-    { "label": "Coin Gold", "hex": "#fbd000" },
-    { "label": "1-UP Green", "hex": "#43b047" },
-    { "label": "DMG Olive", "hex": "#9bbc0f" },
-    { "label": "Pixel Manual", "hex": "#f8f5e4" }
+    {
+      "label": "NES Cabinet",
+      "hex": "#14121d"
+    },
+    {
+      "label": "Arcade Red",
+      "hex": "#e52521"
+    },
+    {
+      "label": "Coin Gold",
+      "hex": "#fbd000"
+    },
+    {
+      "label": "1-UP Green",
+      "hex": "#43b047"
+    },
+    {
+      "label": "DMG Olive",
+      "hex": "#9bbc0f"
+    },
+    {
+      "label": "Pixel Manual",
+      "hex": "#f8f5e4"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
@@ -93,6 +111,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/nostalgic-css/NES.css",
+    "docsUrl": "https://nostalgic-css.github.io/NES.css/",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Nintendo, Famicom, Game Boy trademarks, proprietary game characters, and copyrighted ROM assets are excluded.",
+    "note": {
+      "zh": "致敬开源像素框架 nostalgic-css/NES.css（MIT）的阶梯像素边框、8-bit 街机 HUD 与掌机 4 阶像素美学，以净室原创素材重建双模式界面。",
+      "en": "Aesthetic reference honoring nostalgic-css/NES.css (MIT) stepped pixel borders, 8-bit arcade HUD framing, and DMG-era monochrome contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "nostalgic-css/NES.css",
+      "url": "https://github.com/nostalgic-css/NES.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "NES-style 8-bit pixel CSS framework built in SCSS"
+    },
+    {
+      "label": "NES.css Live Showcase",
+      "url": "https://nostalgic-css.github.io/NES.css/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of pixel containers, buttons, and RPG balloons"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

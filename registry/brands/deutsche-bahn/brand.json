@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Pulse Red", "hex": "#ec0016" },
-    { "label": "Pulse AA Ink", "hex": "#c50014" },
-    { "label": "Station Canvas", "hex": "#f0f3f5" },
-    { "label": "Timetable White", "hex": "#ffffff" },
-    { "label": "Slate Rail Ink", "hex": "#282d37" },
-    { "label": "Night Station", "hex": "#131821" }
+    {
+      "label": "Pulse Red",
+      "hex": "#ec0016"
+    },
+    {
+      "label": "Pulse AA Ink",
+      "hex": "#c50014"
+    },
+    {
+      "label": "Station Canvas",
+      "hex": "#f0f3f5"
+    },
+    {
+      "label": "Timetable White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Slate Rail Ink",
+      "hex": "#282d37"
+    },
+    {
+      "label": "Night Station",
+      "hex": "#131821"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -87,6 +105,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/db-ux-design-system/core-web",
+    "docsUrl": "https://design-system.deutschebahn.com/core-web/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Dual-licensed upstream: source code is Apache-2.0, while all Deutsche Bahn design assets (DB logos, icons, trademarks, and DB Neo fonts) are governed by the proprietary DB Designs License exclusively for authorized DB contractors and are excluded here.",
+    "note": {
+      "zh": "净室研读德国铁路开源系统 db-ux-design-system/core-web（源码 Apache-2.0，DB 品牌资产受专有协议限制）脉冲红导向条与轨道交通高清晰导视排版。",
+      "en": "Clean-room study of Deutsche Bahn UX Design System (db-ux-design-system/core-web, Apache-2.0 code; DB Designs assets excluded) transit wayfinding tokens and Pulse Red accents."
+    }
+  },
+  "references": [
+    {
+      "label": "db-ux-design-system/core-web",
+      "url": "https://github.com/db-ux-design-system/core-web",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official DB UX Design System Core Web repository (DB assets restricted)"
+    },
+    {
+      "label": "DB UX Design System Docs",
+      "url": "https://design-system.deutschebahn.com/core-web/",
+      "kind": "official-docs",
+      "note": "Official Core Web components, themes, and token documentation"
+    },
+    {
+      "label": "Deutsche Bahn Marketing Portal",
+      "url": "https://marketingportal.extranet.deutschebahn.com/",
+      "kind": "official-docs",
+      "note": "Public DB corporate color and transit wayfinding reference"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

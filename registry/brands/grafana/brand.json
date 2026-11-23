@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Graphite Canvas", "hex": "#111217" },
-    { "label": "Panel Surface", "hex": "#181b1f" },
-    { "label": "Flame Orange", "hex": "#ff9830" },
-    { "label": "Telemetry Sky", "hex": "#5794f2" },
-    { "label": "Health Emerald", "hex": "#73bf69" },
-    { "label": "Alert Crimson", "hex": "#f2495c" }
+    {
+      "label": "Graphite Canvas",
+      "hex": "#111217"
+    },
+    {
+      "label": "Panel Surface",
+      "hex": "#181b1f"
+    },
+    {
+      "label": "Flame Orange",
+      "hex": "#ff9830"
+    },
+    {
+      "label": "Telemetry Sky",
+      "hex": "#5794f2"
+    },
+    {
+      "label": "Health Emerald",
+      "hex": "#73bf69"
+    },
+    {
+      "label": "Alert Crimson",
+      "hex": "#f2495c"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/grafana/grafana",
+    "docsUrl": "https://developers.grafana.com/ui/",
+    "spdx": "AGPL-3.0-only",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "The grafana/grafana monorepo is licensed under AGPL-3.0-only while @grafana/ui (packages/grafana-ui) is Apache-2.0; this ToneNote pack is an independent MIT clean-room study excluding all Grafana trademarks and logos.",
+    "note": {
+      "zh": "以净室方式研读 Grafana Saga 与 @grafana/ui（packages/grafana-ui 为 Apache-2.0，主仓 AGPL-3.0-only）深石墨监控画布与时序数据可视化规范。",
+      "en": "Independent MIT clean-room study of Grafana Saga and @grafana/ui (Apache-2.0 package within AGPL-3.0-only grafana/grafana) dark graphite observability UI."
+    }
+  },
+  "references": [
+    {
+      "label": "grafana/grafana",
+      "url": "https://github.com/grafana/grafana",
+      "kind": "github-repo",
+      "spdx": "AGPL-3.0-only",
+      "note": "Official Grafana monorepo"
+    },
+    {
+      "label": "@grafana/ui (packages/grafana-ui)",
+      "url": "https://github.com/grafana/grafana/tree/main/packages/grafana-ui",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "Apache-2.0 Grafana UI component library and theme tokens"
+    },
+    {
+      "label": "Grafana UI Storybook & Docs",
+      "url": "https://developers.grafana.com/ui/",
+      "kind": "official-docs",
+      "note": "Official Grafana UI theme, color, and panel component reference"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

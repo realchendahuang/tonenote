@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Electric Cyber Yellow", "hex": "#fcee0a" },
-    { "label": "Urban Night Void", "hex": "#09090e" },
-    { "label": "Cyberdeck Obsidian", "hex": "#13131d" },
-    { "label": "Neon Crimson ICE", "hex": "#ff003c" },
-    { "label": "Netrunner Cyan", "hex": "#00f0ff" },
-    { "label": "Hazard Poster Ivory", "hex": "#fffdf0" }
+    {
+      "label": "Electric Cyber Yellow",
+      "hex": "#fcee0a"
+    },
+    {
+      "label": "Urban Night Void",
+      "hex": "#09090e"
+    },
+    {
+      "label": "Cyberdeck Obsidian",
+      "hex": "#13131d"
+    },
+    {
+      "label": "Neon Crimson ICE",
+      "hex": "#ff003c"
+    },
+    {
+      "label": "Netrunner Cyan",
+      "hex": "#00f0ff"
+    },
+    {
+      "label": "Hazard Poster Ivory",
+      "hex": "#fffdf0"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
@@ -93,6 +111,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/propjockey/augmented-ui",
+    "docsUrl": "https://augmented-ui.com/",
+    "spdx": "BSD-2-Clause",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "CD PROJEKT RED / Cyberpunk 2077 trademarks, logos, and proprietary game assets are excluded; features an original clean-room cyberdeck identity.",
+    "note": {
+      "zh": "综合参考开源切角框架 propjockey/augmented-ui（BSD-2-Clause）与 alddesign/cyberpunk-css（MIT）的 45° 斜切边框与高压电黄黑赛博视觉语法。",
+      "en": "Aesthetic reference combining propjockey/augmented-ui (BSD-2-Clause) chamfered clip-path geometry with alddesign/cyberpunk-css (MIT) high-voltage HUD styling."
+    }
+  },
+  "references": [
+    {
+      "label": "propjockey/augmented-ui",
+      "url": "https://github.com/propjockey/augmented-ui",
+      "kind": "css-framework",
+      "spdx": "BSD-2-Clause",
+      "note": "Parametric CSS clip-path library for sci-fi chamfered and notched frames"
+    },
+    {
+      "label": "alddesign/cyberpunk-css",
+      "url": "https://github.com/alddesign/cyberpunk-css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source cyberpunk yellow/cyan glitch-accent CSS styling library"
+    },
+    {
+      "label": "augmented-ui Official Site",
+      "url": "https://augmented-ui.com/",
+      "kind": "official-docs",
+      "note": "Documentation and interactive configurator for chamfered CSS shapes"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

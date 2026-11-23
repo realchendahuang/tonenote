@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Pure Canvas", "hex": "#ffffff" },
-    { "label": "Engineered Surface", "hex": "#eeeff2" },
-    { "label": "Obsidian Contrast", "hex": "#010205" },
-    { "label": "Dark Chassis", "hex": "#0e0e12" },
-    { "label": "Carbon Surface", "hex": "#212225" },
-    { "label": "Racing Red Alert", "hex": "#d5001c" }
+    {
+      "label": "Pure Canvas",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Engineered Surface",
+      "hex": "#eeeff2"
+    },
+    {
+      "label": "Obsidian Contrast",
+      "hex": "#010205"
+    },
+    {
+      "label": "Dark Chassis",
+      "hex": "#0e0e12"
+    },
+    {
+      "label": "Carbon Surface",
+      "hex": "#212225"
+    },
+    {
+      "label": "Racing Red Alert",
+      "hex": "#d5001c"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
@@ -92,6 +110,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/porsche-design-system/porsche-design-system",
+    "docsUrl": "https://designsystem.porsche.com/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Dual-licensed upstream: component source code is Apache-2.0, while all Porsche brand assets (Porsche Crest, wordmark, marque, icons, and Porsche Next fonts) are proprietary under the Porsche Design System Assets License Agreement exclusively for Porsche-authorized applications and are completely excluded here.",
+    "note": {
+      "zh": "净室研读保时捷开源设计系统 porsche-design-system（源码 Apache-2.0，品牌资产专有限制）高对比明暗表面与 250ms–600ms 工业动效比例，严格排除一切专有商标与字体。",
+      "en": "Clean-room study of porsche-design-system (Apache-2.0 code; proprietary brand assets strictly excluded) covering high-contrast light/dark surfaces and automotive motion scales."
+    }
+  },
+  "references": [
+    {
+      "label": "porsche-design-system/porsche-design-system",
+      "url": "https://github.com/porsche-design-system/porsche-design-system",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Porsche Design System source code (brand assets restricted)"
+    },
+    {
+      "label": "Porsche Design System Docs",
+      "url": "https://designsystem.porsche.com/",
+      "kind": "official-docs",
+      "note": "Official Porsche Design System foundations, themes, and motion docs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

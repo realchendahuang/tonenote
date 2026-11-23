@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Deep Rail", "hex": "#121212" },
-    { "label": "Studio Canvas", "hex": "#171717" },
-    { "label": "Elevated Panel", "hex": "#1f1f1f" },
-    { "label": "1px Hairline", "hex": "#2e2e2e" },
-    { "label": "Supabase Emerald", "hex": "#3ecf8e" },
-    { "label": "Light Canvas", "hex": "#fcfcfc" }
+    {
+      "label": "Deep Rail",
+      "hex": "#121212"
+    },
+    {
+      "label": "Studio Canvas",
+      "hex": "#171717"
+    },
+    {
+      "label": "Elevated Panel",
+      "hex": "#1f1f1f"
+    },
+    {
+      "label": "1px Hairline",
+      "hex": "#2e2e2e"
+    },
+    {
+      "label": "Supabase Emerald",
+      "hex": "#3ecf8e"
+    },
+    {
+      "label": "Light Canvas",
+      "hex": "#fcfcfc"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -93,6 +111,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/supabase/supabase",
+    "docsUrl": "https://supabase.com/docs",
+    "spdx": "Apache-2.0",
+    "tokenSource": "tailwind-theme",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Supabase monorepo is Apache-2.0 (packages/ui is MIT), while Supabase lightning-bolt trademarks and proprietary Circular display fonts (Lineto) are excluded and substituted with open-source Manrope and Inter.",
+    "note": {
+      "zh": "基于开源仓库 supabase/supabase（Apache-2.0，packages/ui 为 MIT）与 Supabase Studio 界面变量规范进行净室研读。",
+      "en": "Clean-room study grounded in supabase/supabase (Apache-2.0, packages/ui under MIT) and Supabase Studio dark-first developer console grammar."
+    }
+  },
+  "references": [
+    {
+      "label": "supabase/supabase",
+      "url": "https://github.com/supabase/supabase",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Supabase open-source monorepo including Studio & packages/ui"
+    },
+    {
+      "label": "Supabase Documentation",
+      "url": "https://supabase.com/docs",
+      "kind": "official-docs",
+      "note": "Official Supabase platform and Studio documentation"
+    },
+    {
+      "label": "Supabase Brand Assets",
+      "url": "https://supabase.com/brand-assets",
+      "kind": "official-docs",
+      "note": "Public brand palette and visual usage guidance"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

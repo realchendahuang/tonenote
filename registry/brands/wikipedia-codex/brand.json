@@ -22,15 +22,7 @@
     "zh": "冷静中性的百科白底、1px 精细框线、渐进蓝链接与可溯源修订差异的公共知识体系。",
     "en": "Calm encyclopedic white, crisp 1px borders, progressive blue links, and verifiable revision diffs for open knowledge."
   },
-  "tags": [
-    "wiki",
-    "encyclopedia",
-    "knowledge",
-    "reference",
-    "codex",
-    "documentation",
-    "open"
-  ],
+  "tags": ["wiki", "encyclopedia", "knowledge", "reference", "codex", "documentation", "open"],
   "signatureTraits": {
     "zh": [
       "冷静克制的百科画布与官方夜间模式：亮色采用纯白 #ffffff 正文画布、#f8f9fa 信息框/目录浅灰表面与 #eaecf0 1px 细线，暗色对应官方 Wikimedia Night Mode（#101418 / #202122 / #27292d）",
@@ -46,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Progressive Blue", "hex": "#3366cc" },
-    { "label": "Visited Purple", "hex": "#795cb2" },
-    { "label": "Destructive Red", "hex": "#d73333" },
-    { "label": "Encyclopedia White", "hex": "#ffffff" },
-    { "label": "Infobox Subtle", "hex": "#f8f9fa" },
-    { "label": "Night Mode Base", "hex": "#101418" }
+    {
+      "label": "Progressive Blue",
+      "hex": "#3366cc"
+    },
+    {
+      "label": "Visited Purple",
+      "hex": "#795cb2"
+    },
+    {
+      "label": "Destructive Red",
+      "hex": "#d73333"
+    },
+    {
+      "label": "Encyclopedia White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Infobox Subtle",
+      "hex": "#f8f9fa"
+    },
+    {
+      "label": "Night Mode Base",
+      "hex": "#101418"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -100,6 +110,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/wikimedia/design-codex",
+    "docsUrl": "https://doc.wikimedia.org/codex/latest/",
+    "spdx": "GPL-2.0-or-later",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Wikimedia Codex is licensed under GPL-2.0-or-later (so this ToneNote pack is an independent MIT clean-room study rather than a code derivative); Wikipedia puzzle-globe logos and Wikimedia trademarks are excluded.",
+    "note": {
+      "zh": "以净室方式研读维基媒体开源设计系统 wikimedia/design-codex（GPL-2.0-or-later）官方明暗模式 Token 与百科阅读排印规范。",
+      "en": "Independent MIT clean-room study of Wikimedia Codex (wikimedia/design-codex, GPL-2.0-or-later), its official Night Mode tokens, and Vector 2022 reading ergonomics."
+    }
+  },
+  "references": [
+    {
+      "label": "wikimedia/design-codex",
+      "url": "https://github.com/wikimedia/design-codex",
+      "kind": "github-repo",
+      "spdx": "GPL-2.0-or-later",
+      "note": "Official GitHub mirror of Wikimedia Codex design tokens and components"
+    },
+    {
+      "label": "Wikimedia Codex Documentation",
+      "url": "https://doc.wikimedia.org/codex/latest/",
+      "kind": "official-docs",
+      "note": "Official design tokens, light/night mode palette, and component specs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

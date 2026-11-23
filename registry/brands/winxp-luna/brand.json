@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Luna Cobalt Titlebar", "hex": "#0053ee" },
-    { "label": "Start Meadow Green", "hex": "#3c9a3c" },
-    { "label": "Dialog Warm Beige", "hex": "#ece9d8" },
-    { "label": "Explorer Sky Pane", "hex": "#7ba2e7" },
-    { "label": "Focus Warm Orange", "hex": "#f59e0b" },
-    { "label": "Royale Noir Charcoal", "hex": "#1e1f24" }
+    {
+      "label": "Luna Cobalt Titlebar",
+      "hex": "#0053ee"
+    },
+    {
+      "label": "Start Meadow Green",
+      "hex": "#3c9a3c"
+    },
+    {
+      "label": "Dialog Warm Beige",
+      "hex": "#ece9d8"
+    },
+    {
+      "label": "Explorer Sky Pane",
+      "hex": "#7ba2e7"
+    },
+    {
+      "label": "Focus Warm Orange",
+      "hex": "#f59e0b"
+    },
+    {
+      "label": "Royale Noir Charcoal",
+      "hex": "#1e1f24"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -93,6 +111,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/botoxparty/XP.css",
+    "docsUrl": "https://botoxparty.github.io/XP.css/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Microsoft and Windows trademarks, copyrighted wallpapers, and proprietary Segoe/Tahoma font binaries are excluded.",
+    "note": {
+      "zh": "参考开源复古保存项目 botoxparty/XP.css（MIT）2001 Luna 高光蓝绿窗体与 Zune/Royale 暗色主题语法，净室重建现代双模式桌面界面。",
+      "en": "Aesthetic reference grounded in botoxparty/XP.css (MIT) glossy Luna blue-and-green window chrome paired with dark Zune/Royale Noir contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "botoxparty/XP.css",
+      "url": "https://github.com/botoxparty/XP.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS library preserving classic Windows XP Luna UI styling"
+    },
+    {
+      "label": "XP.css Live Showcase",
+      "url": "https://botoxparty.github.io/XP.css/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of Luna window frames, tabs, and glossy controls"
+    },
+    {
+      "label": "Windows XP Visual Styles (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Windows_XP_visual_styles",
+      "kind": "historical-archive",
+      "note": "Historical documentation of Luna, Royale Noir, and Zune themes"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

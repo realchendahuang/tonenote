@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Royal Blue", "hex": "#0064fa" },
-    { "label": "Dark Sky Blue", "hex": "#54a9ff" },
-    { "label": "Canvas White", "hex": "#ffffff" },
-    { "label": "Cool Subtle", "hex": "#f9f9f9" },
-    { "label": "Dark Base", "hex": "#16161a" },
-    { "label": "Dark Elevated", "hex": "#2e3038" }
+    {
+      "label": "Royal Blue",
+      "hex": "#0064fa"
+    },
+    {
+      "label": "Dark Sky Blue",
+      "hex": "#54a9ff"
+    },
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Cool Subtle",
+      "hex": "#f9f9f9"
+    },
+    {
+      "label": "Dark Base",
+      "hex": "#16161a"
+    },
+    {
+      "label": "Dark Elevated",
+      "hex": "#2e3038"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -69,10 +87,7 @@
   },
   "attribution": {
     "inspiredBy": "ByteDance Semi Design (open-source bytedance/semi-design & semi.design)",
-    "referenceUrls": [
-      "https://github.com/bytedance/semi-design",
-      "https://semi.design/"
-    ],
+    "referenceUrls": ["https://github.com/bytedance/semi-design", "https://semi.design/"],
     "disclaimer": "Unofficial clean-room open-source study inspired by Semi Design's public design language (cool neutral #ffffff/#f9f9f9 Light and #16161a/#232429/#2e3038 Dark surfaces, 4-step rgba(46,50,56,0.05..0.13) translucent fill hierarchy, #0064fa/#54a9ff Royal Blue accents, 3px–6px control geometry, and multi-skin DSM theming). Uses fictional entity OrbitAdmin Console (星环企业中台) and open-source web fonts with zero ByteDance or Semi trademarks.",
     "fontStrategy": [
       {
@@ -87,6 +102,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/DouyinFE/semi-design",
+    "docsUrl": "https://semi.design/",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "ByteDance and Semi Design trademarks, logos, and corporate brand marks are excluded.",
+    "note": {
+      "zh": "基于开源企业级设计系统 DouyinFE/semi-design（MIT）四阶半透明填充层级、冷中性明暗表面与 DSM 多肤色 Token 架构开展净室研读。",
+      "en": "Clean-room study grounded in DouyinFE/semi-design (MIT) 4-step translucent fill hierarchy, cool neutral enterprise surfaces, and DSM theme token architecture."
+    }
+  },
+  "references": [
+    {
+      "label": "DouyinFE/semi-design",
+      "url": "https://github.com/DouyinFE/semi-design",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Semi Design open-source React components & SCSS token system"
+    },
+    {
+      "label": "Semi Design Documentation",
+      "url": "https://semi.design/",
+      "kind": "official-docs",
+      "note": "Official Semi Design foundations, design tokens, and DSM theming docs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

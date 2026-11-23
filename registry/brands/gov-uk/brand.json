@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Brand Blue", "hex": "#1d70b8" },
-    { "label": "Blue Tint 95", "hex": "#f4f8fb" },
-    { "label": "Focus Yellow", "hex": "#ffdd00" },
-    { "label": "GDS Black", "hex": "#0b0c0c" },
-    { "label": "Start Green v6", "hex": "#0f7a52" },
-    { "label": "Error Red v6", "hex": "#ca3535" }
+    {
+      "label": "Brand Blue",
+      "hex": "#1d70b8"
+    },
+    {
+      "label": "Blue Tint 95",
+      "hex": "#f4f8fb"
+    },
+    {
+      "label": "Focus Yellow",
+      "hex": "#ffdd00"
+    },
+    {
+      "label": "GDS Black",
+      "hex": "#0b0c0c"
+    },
+    {
+      "label": "Start Green v6",
+      "hex": "#0f7a52"
+    },
+    {
+      "label": "Error Red v6",
+      "hex": "#ca3535"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap"
@@ -89,6 +107,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/alphagov/govuk-frontend",
+    "docsUrl": "https://design-system.service.gov.uk/",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "govuk-frontend source code is MIT-licensed (Crown Copyright), but the Royal Coat of Arms / Tudor Crown emblems and GDS Transport font are restricted strictly to official UK government (*.gov.uk) services and are excluded here.",
+    "note": {
+      "zh": "基于英国政府数字服务部开源仓库 alphagov/govuk-frontend v6（MIT）2025 品牌色阶与无障碍表单规范进行净室研读。",
+      "en": "Clean-room study aligned with Government Digital Service's alphagov/govuk-frontend v6 (MIT), 2025 brand color refresh, and WCAG AAA form clarity."
+    }
+  },
+  "references": [
+    {
+      "label": "alphagov/govuk-frontend",
+      "url": "https://github.com/alphagov/govuk-frontend",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official GOV.UK Frontend v6 Sass tokens and accessible components"
+    },
+    {
+      "label": "alphagov/govuk-design-system",
+      "url": "https://github.com/alphagov/govuk-design-system",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official GOV.UK Design System documentation source repository"
+    },
+    {
+      "label": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/",
+      "kind": "official-docs",
+      "note": "Official styles, components, error summaries, and question page patterns"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

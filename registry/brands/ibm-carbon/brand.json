@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "White Canvas", "hex": "#ffffff" },
-    { "label": "Gray 10 Layer", "hex": "#f4f4f4" },
-    { "label": "IBM Blue 60", "hex": "#0f62fe" },
-    { "label": "AI Aura Blue", "hex": "#4589ff" },
-    { "label": "Gray 90 Layer", "hex": "#262626" },
-    { "label": "Gray 100 Dark", "hex": "#161616" }
+    {
+      "label": "White Canvas",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Gray 10 Layer",
+      "hex": "#f4f4f4"
+    },
+    {
+      "label": "IBM Blue 60",
+      "hex": "#0f62fe"
+    },
+    {
+      "label": "AI Aura Blue",
+      "hex": "#4589ff"
+    },
+    {
+      "label": "Gray 90 Layer",
+      "hex": "#262626"
+    },
+    {
+      "label": "Gray 100 Dark",
+      "hex": "#161616"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -94,6 +112,46 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/carbon-design-system/carbon",
+    "docsUrl": "https://www.carbondesignsystem.com/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "scss-less",
+    "relationship": "token-normalized",
+    "assetRestrictions": "IBM trademarks, 8-bar logo, and proprietary brand assets are excluded; typography uses open-source IBM Plex Sans and IBM Plex Mono (OFL-1.1).",
+    "note": {
+      "zh": "基于 IBM Carbon v11（Apache-2.0）@carbon/themes 四套官方主题、2x Grid 规范与 Productive 动效 Token 净室归一化。",
+      "en": "Token-normalized clean-room study grounded in IBM Carbon v11 (Apache-2.0) @carbon/themes, 2x Grid architecture, and productive motion specifications."
+    }
+  },
+  "references": [
+    {
+      "label": "carbon-design-system/carbon",
+      "url": "https://github.com/carbon-design-system/carbon",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official IBM Carbon Design System monorepo (@carbon/themes & React)"
+    },
+    {
+      "label": "IBM Carbon Design System Docs",
+      "url": "https://www.carbondesignsystem.com/",
+      "kind": "official-docs",
+      "note": "Official v11 guidelines, Carbon for AI, and productive motion docs"
+    },
+    {
+      "label": "IBM Carbon Color Tokens",
+      "url": "https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens",
+      "kind": "official-docs",
+      "note": "White, Gray 10, Gray 90, and Gray 100 semantic token reference"
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples (IBM Carbon)",
+      "url": "https://github.com/terrazzoapp/dtcg-examples/tree/main/ibm-carbon",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community W3C DTCG resolver benchmark for IBM Carbon tokens"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

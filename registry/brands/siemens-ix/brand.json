@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Deep Navy Base", "hex": "#000028" },
-    { "label": "SCADA Surface", "hex": "#23233c" },
-    { "label": "Elevated Deck", "hex": "#37374d" },
-    { "label": "Industrial Teal", "hex": "#00cccc" },
-    { "label": "Dynamic Mint", "hex": "#00ffb9" },
-    { "label": "Daylight Aluminum", "hex": "#f3f3f0" }
+    {
+      "label": "Deep Navy Base",
+      "hex": "#000028"
+    },
+    {
+      "label": "SCADA Surface",
+      "hex": "#23233c"
+    },
+    {
+      "label": "Elevated Deck",
+      "hex": "#37374d"
+    },
+    {
+      "label": "Industrial Teal",
+      "hex": "#00cccc"
+    },
+    {
+      "label": "Dynamic Mint",
+      "hex": "#00ffb9"
+    },
+    {
+      "label": "Daylight Aluminum",
+      "hex": "#f3f3f0"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/siemens/ix",
+    "docsUrl": "https://ix.siemens.io/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "siemens/ix source code is MIT-licensed, while Siemens corporate trademarks, logos, and proprietary Siemens Sans brand typography are excluded.",
+    "note": {
+      "zh": "基于西门子开源工业体验系统 siemens/ix（MIT）深海军蓝 SCADA 暗色表面与高可见青绿告警语义开展净室研读。",
+      "en": "Clean-room study grounded in Siemens Industrial Experience (siemens/ix, MIT) deep navy industrial dark surfaces and teal/mint control accents."
+    }
+  },
+  "references": [
+    {
+      "label": "siemens/ix",
+      "url": "https://github.com/siemens/ix",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Siemens Industrial Experience (iX) component & theme repo"
+    },
+    {
+      "label": "Siemens iX Documentation",
+      "url": "https://ix.siemens.io/",
+      "kind": "official-docs",
+      "note": "Official industrial HMI guidelines, dark/light themes, and tokens"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

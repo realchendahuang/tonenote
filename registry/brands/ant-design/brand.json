@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Daybreak Blue", "hex": "#1677ff" },
-    { "label": "Blue Hover", "hex": "#4096ff" },
-    { "label": "Golden Purple", "hex": "#722ed1" },
-    { "label": "Polar Green", "hex": "#52c41a" },
-    { "label": "Volcano", "hex": "#fa541c" },
-    { "label": "Dark Container", "hex": "#1f1f1f" }
+    {
+      "label": "Daybreak Blue",
+      "hex": "#1677ff"
+    },
+    {
+      "label": "Blue Hover",
+      "hex": "#4096ff"
+    },
+    {
+      "label": "Golden Purple",
+      "hex": "#722ed1"
+    },
+    {
+      "label": "Polar Green",
+      "hex": "#52c41a"
+    },
+    {
+      "label": "Volcano",
+      "hex": "#fa541c"
+    },
+    {
+      "label": "Dark Container",
+      "hex": "#1f1f1f"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -89,6 +107,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/ant-design/ant-design",
+    "docsUrl": "https://ant.design/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "assetRestrictions": "Ant Group and Ant Design trademarks, logos, and proprietary brand marks are excluded.",
+    "note": {
+      "zh": "基于开源项目 ant-design/ant-design v5（MIT）Seed/Map/Alias 三层 Token 架构与 Compact/Dark 算法进行净室归一化。",
+      "en": "Token-normalized clean-room study grounded in ant-design/ant-design v5 (MIT) Seed/Map/Alias token architecture and Compact/Dark algorithms."
+    }
+  },
+  "references": [
+    {
+      "label": "ant-design/ant-design",
+      "url": "https://github.com/ant-design/ant-design",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Ant Design 5.x enterprise React component library & tokens"
+    },
+    {
+      "label": "Ant Design Documentation",
+      "url": "https://ant.design/",
+      "kind": "official-docs",
+      "note": "Official Ant Design guidelines, colors, and motion specifications"
+    },
+    {
+      "label": "Ant Design 5.x Customize Theme",
+      "url": "https://ant.design/docs/react/customize-theme",
+      "kind": "official-docs",
+      "note": "Official Seed, Map, and Alias design token algorithm reference"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

@@ -38,13 +38,34 @@
     ]
   },
   "swatches": [
-    { "label": "Mocha Base", "hex": "#1e1e2e" },
-    { "label": "Mocha Mantle", "hex": "#181825" },
-    { "label": "Mocha Mauve", "hex": "#cba6f7" },
-    { "label": "Mocha Peach", "hex": "#fab387" },
-    { "label": "Mocha Sapphire", "hex": "#74c7ec" },
-    { "label": "Mocha Green", "hex": "#a6e3a1" },
-    { "label": "Latte Base", "hex": "#eff1f5" }
+    {
+      "label": "Mocha Base",
+      "hex": "#1e1e2e"
+    },
+    {
+      "label": "Mocha Mantle",
+      "hex": "#181825"
+    },
+    {
+      "label": "Mocha Mauve",
+      "hex": "#cba6f7"
+    },
+    {
+      "label": "Mocha Peach",
+      "hex": "#fab387"
+    },
+    {
+      "label": "Mocha Sapphire",
+      "hex": "#74c7ec"
+    },
+    {
+      "label": "Mocha Green",
+      "hex": "#a6e3a1"
+    },
+    {
+      "label": "Latte Base",
+      "hex": "#eff1f5"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
@@ -89,6 +110,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/catppuccin/catppuccin",
+    "docsUrl": "https://catppuccin.com/palette/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "palette-inspired",
+    "assetRestrictions": "Catppuccin trademarked cat mascot logos are excluded; presented via an original clean-room dotfile workbench.",
+    "note": {
+      "zh": "受开源柔和粉彩色板生态 catppuccin/catppuccin（MIT）Mocha 暗色与 Latte 浅色层级启发，经 WCAG AA 对比度校准后归一化为双模式 Token。",
+      "en": "Palette-inspired study grounded in catppuccin/catppuccin (MIT) Mocha dark and Latte light pastel scales, WCAG AA calibrated for UI legibility."
+    }
+  },
+  "references": [
+    {
+      "label": "catppuccin/catppuccin",
+      "url": "https://github.com/catppuccin/catppuccin",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Catppuccin soothing pastel theme ecosystem and style guide"
+    },
+    {
+      "label": "catppuccin/palette",
+      "url": "https://github.com/catppuccin/palette",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Official machine-readable Catppuccin Latte/Frappé/Macchiato/Mocha tokens"
+    },
+    {
+      "label": "Catppuccin Official Palette",
+      "url": "https://catppuccin.com/palette/",
+      "kind": "official-docs",
+      "note": "Interactive palette documentation with hex, RGB, and HSL definitions"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

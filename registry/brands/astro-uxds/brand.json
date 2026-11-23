@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Mission Base", "hex": "#101923" },
-    { "label": "Telemetry Surface", "hex": "#172635" },
-    { "label": "Elevated Deck", "hex": "#1b2d3e" },
-    { "label": "Interactive Blue", "hex": "#4dacff" },
-    { "label": "Status Normal", "hex": "#56f000" },
-    { "label": "Status Critical", "hex": "#ff3838" }
+    {
+      "label": "Mission Base",
+      "hex": "#101923"
+    },
+    {
+      "label": "Telemetry Surface",
+      "hex": "#172635"
+    },
+    {
+      "label": "Elevated Deck",
+      "hex": "#1b2d3e"
+    },
+    {
+      "label": "Interactive Blue",
+      "hex": "#4dacff"
+    },
+    {
+      "label": "Status Normal",
+      "hex": "#56f000"
+    },
+    {
+      "label": "Status Critical",
+      "hex": "#ff3838"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap"
@@ -87,6 +105,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/RocketCommunicationsInc/astro",
+    "docsUrl": "https://www.astrouxds.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Commissioned by the US government (public domain in the US with custom warranty/waiver notice; @astrouxds/astro-web-components published under MIT); US Space Force and third-party military emblems are excluded.",
+    "note": {
+      "zh": "基于开源航天测控设计系统 RocketCommunicationsInc/astro（@astrouxds/astro-web-components 为 MIT）六级任务状态色与暗色遥测界面规范净室研读。",
+      "en": "Clean-room study grounded in RocketCommunicationsInc/astro (@astrouxds/astro-web-components under MIT) dark telemetry hierarchy and 6-tier mission status symbols."
+    }
+  },
+  "references": [
+    {
+      "label": "RocketCommunicationsInc/astro",
+      "url": "https://github.com/RocketCommunicationsInc/astro",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Astro Space UX Web Components & framework wrappers"
+    },
+    {
+      "label": "RocketCommunicationsInc/astro-design-tokens",
+      "url": "https://github.com/RocketCommunicationsInc/astro-design-tokens",
+      "kind": "token-package",
+      "note": "Official @astrouxds/tokens color, status, and telemetry CSS variables"
+    },
+    {
+      "label": "Astro Space UX Design System",
+      "url": "https://www.astrouxds.com/",
+      "kind": "official-docs",
+      "note": "Official spacecraft ground-segment UX patterns and status guidelines"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

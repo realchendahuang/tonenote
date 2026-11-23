@@ -38,13 +38,34 @@
     ]
   },
   "swatches": [
-    { "label": "Midnight Stage", "hex": "#060913" },
-    { "label": "Cobalt Window Top", "hex": "#003399" },
-    { "label": "Cobalt Window Deep", "hex": "#00144d" },
-    { "label": "Bevel Silver Frame", "hex": "#e8f0ff" },
-    { "label": "ATB Luminous Cyan", "hex": "#56d4ff" },
-    { "label": "Limit Break Gold", "hex": "#ffd452" },
-    { "label": "Strategy Guide Paper", "hex": "#eef3fb" }
+    {
+      "label": "Midnight Stage",
+      "hex": "#060913"
+    },
+    {
+      "label": "Cobalt Window Top",
+      "hex": "#003399"
+    },
+    {
+      "label": "Cobalt Window Deep",
+      "hex": "#00144d"
+    },
+    {
+      "label": "Bevel Silver Frame",
+      "hex": "#e8f0ff"
+    },
+    {
+      "label": "ATB Luminous Cyan",
+      "hex": "#56d4ff"
+    },
+    {
+      "label": "Limit Break Gold",
+      "hex": "#ffd452"
+    },
+    {
+      "label": "Strategy Guide Paper",
+      "hex": "#eef3fb"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
@@ -100,6 +121,26 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/98mprice/PSone.css",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Sony PlayStation trademarks, console logos, and copyrighted 1990s JRPG franchise assets are excluded.",
+    "note": {
+      "zh": "参考开源样式库 98mprice/PSone.css（MIT）的 32-bit 钴蓝纵向渐变对话框、双层描边菜单与指令光标美学进行现代净室演绎。",
+      "en": "Aesthetic reference inspired by 98mprice/PSone.css (MIT) 32-bit cobalt-gradient dialogue boxes, bordered command menus, and retro strategy-guide tables."
+    }
+  },
+  "references": [
+    {
+      "label": "98mprice/PSone.css",
+      "url": "https://github.com/98mprice/PSone.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS framework inspired by classic 1990s PlayStation-era JRPG UI"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

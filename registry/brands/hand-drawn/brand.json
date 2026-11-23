@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Notebook Cream", "hex": "#fcfaf2" },
-    { "label": "Graphite Ink", "hex": "#1f2328" },
-    { "label": "Butter Highlighter", "hex": "#fff07c" },
-    { "label": "Mint Marker", "hex": "#b7f4d8" },
-    { "label": "Coral Marker", "hex": "#ffc2d1" },
-    { "label": "Slate Chalkboard", "hex": "#1c1e24" }
+    {
+      "label": "Notebook Cream",
+      "hex": "#fcfaf2"
+    },
+    {
+      "label": "Graphite Ink",
+      "hex": "#1f2328"
+    },
+    {
+      "label": "Butter Highlighter",
+      "hex": "#fff07c"
+    },
+    {
+      "label": "Mint Marker",
+      "hex": "#b7f4d8"
+    },
+    {
+      "label": "Coral Marker",
+      "hex": "#ffc2d1"
+    },
+    {
+      "label": "Slate Chalkboard",
+      "hex": "#1c1e24"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Patrick+Hand&display=swap"
@@ -94,6 +112,47 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/rough-stuff/rough",
+    "docsUrl": "https://roughjs.com/",
+    "spdx": "MIT",
+    "tokenSource": "manual-study",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Excalidraw trademarks and proprietary brand assets are excluded; uses open-source Google Fonts handwriting stacks.",
+    "note": {
+      "zh": "综合参考 rough-stuff/rough（MIT）、papercss/papercss（ISC）与 excalidraw/excalidraw（MIT）的手绘草图线框、点阵笔记纸与有机不规则边框美学。",
+      "en": "Aesthetic reference combining rough-stuff/rough (MIT), papercss/papercss (ISC), and excalidraw/excalidraw (MIT) sketch-stroke geometry and notebook paper warmth."
+    }
+  },
+  "references": [
+    {
+      "label": "rough-stuff/rough (Rough.js)",
+      "url": "https://github.com/rough-stuff/rough",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-source hand-drawn sketchy vector graphics library"
+    },
+    {
+      "label": "papercss/papercss (PaperCSS)",
+      "url": "https://github.com/papercss/papercss",
+      "kind": "css-framework",
+      "spdx": "ISC",
+      "note": "Less-formal hand-drawn CSS framework (formerly rhyneav/papercss)"
+    },
+    {
+      "label": "excalidraw/excalidraw",
+      "url": "https://github.com/excalidraw/excalidraw",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-source virtual whiteboard with hand-drawn diagram aesthetics"
+    },
+    {
+      "label": "Rough.js Official Site",
+      "url": "https://roughjs.com/",
+      "kind": "official-docs",
+      "note": "Examples of sketchy hachure fills and organic line jitter"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

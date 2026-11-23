@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Dark Default", "hex": "#0d1117" },
-    { "label": "Dark Dimmed", "hex": "#212830" },
-    { "label": "Dark High Contrast", "hex": "#010409" },
-    { "label": "Action Green", "hex": "#238636" },
-    { "label": "Link Blue", "hex": "#4493f8" },
-    { "label": "Merged Purple", "hex": "#8957e5" }
+    {
+      "label": "Dark Default",
+      "hex": "#0d1117"
+    },
+    {
+      "label": "Dark Dimmed",
+      "hex": "#212830"
+    },
+    {
+      "label": "Dark High Contrast",
+      "hex": "#010409"
+    },
+    {
+      "label": "Action Green",
+      "hex": "#238636"
+    },
+    {
+      "label": "Link Blue",
+      "hex": "#4493f8"
+    },
+    {
+      "label": "Merged Purple",
+      "hex": "#8957e5"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,47 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/primer/primitives",
+    "docsUrl": "https://primer.style/",
+    "spdx": "MIT",
+    "tokenSource": "w3c-dtcg",
+    "relationship": "token-normalized",
+    "assetRestrictions": "GitHub trademarks, Octocat/Invertocat logos, and brand marks are excluded; uses open-source Mona Sans (OFL-1.1) and JetBrains Mono.",
+    "note": {
+      "zh": "基于 @primer/primitives v8+（MIT）W3C DTCG 功能色板与四套官方主题矩阵（Light / Dark Default / Dimmed / High Contrast）净室归一化。",
+      "en": "Token-normalized clean-room study grounded in @primer/primitives v8+ (MIT) W3C DTCG tokens across Light, Dark Default, Dark Dimmed, and High Contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "primer/primitives",
+      "url": "https://github.com/primer/primitives",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Official GitHub Primer v8+ W3C DTCG color, typography, and diff tokens"
+    },
+    {
+      "label": "primer/react",
+      "url": "https://github.com/primer/react",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official GitHub Primer React component library"
+    },
+    {
+      "label": "GitHub Primer Documentation",
+      "url": "https://primer.style/",
+      "kind": "official-docs",
+      "note": "Official Primer foundations, accessibility, and component docs"
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples (GitHub Primer)",
+      "url": "https://github.com/terrazzoapp/dtcg-examples/tree/main/github-primer",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community W3C DTCG resolver benchmark for GitHub Primer tokens"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

@@ -38,13 +38,34 @@
     ]
   },
   "swatches": [
-    { "label": "Lemon Canvas", "hex": "#eeefe9" },
-    { "label": "OS Chrome Tan", "hex": "#e5e7e0" },
-    { "label": "Carbon Ink", "hex": "#151515" },
-    { "label": "PostHog Blue", "hex": "#1d4aff" },
-    { "label": "PostHog Orange", "hex": "#f54e00" },
-    { "label": "PostHog Yellow", "hex": "#f9bd2b" },
-    { "label": "PostHog Dark", "hex": "#1d1f27" }
+    {
+      "label": "Lemon Canvas",
+      "hex": "#eeefe9"
+    },
+    {
+      "label": "OS Chrome Tan",
+      "hex": "#e5e7e0"
+    },
+    {
+      "label": "Carbon Ink",
+      "hex": "#151515"
+    },
+    {
+      "label": "PostHog Blue",
+      "hex": "#1d4aff"
+    },
+    {
+      "label": "PostHog Orange",
+      "hex": "#f54e00"
+    },
+    {
+      "label": "PostHog Yellow",
+      "hex": "#f9bd2b"
+    },
+    {
+      "label": "PostHog Dark",
+      "hex": "#1d1f27"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Nunito:wght@700;800&display=swap"
@@ -95,6 +116,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/PostHog/posthog",
+    "docsUrl": "https://posthog.com/docs",
+    "spdx": "MIT",
+    "tokenSource": "tailwind-theme",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "PostHog/posthog is dual-licensed: core code outside ee/ (including Lemon UI) is MIT-licensed while ee/ is under the proprietary PostHog Enterprise License; PostHog hedgehog mascot artwork, trademarks, and proprietary RoundHog font binaries are excluded.",
+    "note": {
+      "zh": "基于 PostHog/posthog（核心与 Lemon UI 为 MIT，ee/ 为企业专有协议）的暖纸感画布与 Lemon UI 组件语法开展净室研读。",
+      "en": "Clean-room study grounded in PostHog/posthog (MIT core & Lemon UI; proprietary ee/ excluded) warm canvas palettes and Lemon UI component grammar."
+    }
+  },
+  "references": [
+    {
+      "label": "PostHog/posthog",
+      "url": "https://github.com/PostHog/posthog",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official PostHog repository housing PostHog 3000 & Lemon UI frontend"
+    },
+    {
+      "label": "PostHog Documentation",
+      "url": "https://posthog.com/docs",
+      "kind": "official-docs",
+      "note": "Official product analytics platform and UI documentation"
+    },
+    {
+      "label": "PostHog Brand Assets & Handbook",
+      "url": "https://posthog.com/handbook/brand/assets",
+      "kind": "official-docs",
+      "note": "Public brand color palette and typography guidance"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

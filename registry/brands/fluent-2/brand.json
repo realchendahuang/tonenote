@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Mica Light", "hex": "#f3f3f3" },
-    { "label": "Comm Blue", "hex": "#0f6cbd" },
-    { "label": "Dark Brand FG", "hex": "#479ef5" },
-    { "label": "Dark Base", "hex": "#1f1f1f" },
-    { "label": "Dark Card", "hex": "#292929" },
-    { "label": "Dark Elevated", "hex": "#333333" }
+    {
+      "label": "Mica Light",
+      "hex": "#f3f3f3"
+    },
+    {
+      "label": "Comm Blue",
+      "hex": "#0f6cbd"
+    },
+    {
+      "label": "Dark Brand FG",
+      "hex": "#479ef5"
+    },
+    {
+      "label": "Dark Base",
+      "hex": "#1f1f1f"
+    },
+    {
+      "label": "Dark Card",
+      "hex": "#292929"
+    },
+    {
+      "label": "Dark Elevated",
+      "hex": "#333333"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -89,6 +107,46 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/microsoft/fluentui",
+    "docsUrl": "https://fluent2.microsoft.design/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "assetRestrictions": "Source code in microsoft/fluentui is MIT-licensed, while Segoe UI Variable fonts and Fluent UI icons/brand assets are governed by the separate Microsoft Fluent UI Assets License (https://aka.ms/fluentui-assets-license); Microsoft trademarks are excluded.",
+    "note": {
+      "zh": "基于 microsoft/fluentui（MIT）与 @fluentui/tokens v9 语义层级、Shadow 阴影梯级和 Fluent 2 规范进行净室归一化。",
+      "en": "Token-normalized clean-room study aligned with microsoft/fluentui (MIT), @fluentui/tokens v9 neutral ramps, and Fluent 2 elevation and motion specs."
+    }
+  },
+  "references": [
+    {
+      "label": "microsoft/fluentui",
+      "url": "https://github.com/microsoft/fluentui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Microsoft Fluent UI v9 monorepo and @fluentui/tokens"
+    },
+    {
+      "label": "Microsoft Fluent 2 Design System",
+      "url": "https://fluent2.microsoft.design/",
+      "kind": "official-docs",
+      "note": "Official Fluent 2 color, elevation, Mica/Acrylic, and motion docs"
+    },
+    {
+      "label": "Fluent UI React v9 Documentation",
+      "url": "https://react.fluentui.dev/",
+      "kind": "official-docs",
+      "note": "Official v9 component specifications and token API"
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples (Microsoft Fluent)",
+      "url": "https://github.com/terrazzoapp/dtcg-examples/tree/main/microsoft-fluent",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community W3C DTCG resolver benchmark for Fluent tokens"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

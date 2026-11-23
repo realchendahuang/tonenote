@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Stone Canvas", "hex": "#f1f1f1" },
-    { "label": "Card Surface", "hex": "#ffffff" },
-    { "label": "Charcoal Action", "hex": "#303030" },
-    { "label": "Commerce Green", "hex": "#047b5d" },
-    { "label": "Admin Link Blue", "hex": "#005bd3" },
-    { "label": "Dark Admin", "hex": "#1a1a1a" }
+    {
+      "label": "Stone Canvas",
+      "hex": "#f1f1f1"
+    },
+    {
+      "label": "Card Surface",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Charcoal Action",
+      "hex": "#303030"
+    },
+    {
+      "label": "Commerce Green",
+      "hex": "#047b5d"
+    },
+    {
+      "label": "Admin Link Blue",
+      "hex": "#005bd3"
+    },
+    {
+      "label": "Dark Admin",
+      "hex": "#1a1a1a"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -84,6 +102,47 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/Shopify/polaris-react-archive",
+    "docsUrl": "https://shopify.dev/docs/api/polaris",
+    "spdx": "LicenseRef-Shopify-Polaris",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "assetRestrictions": "Shopify/polaris-react-archive uses a custom MIT-derived Polaris License restricting standalone visual lookalikes outside Shopify integrations; Shopify trademarks, logos, and merchant brand assets are excluded. This ToneNote pack is an independent MIT clean-room study with fictional merchant copy.",
+    "note": {
+      "zh": "基于 @shopify/polaris-tokens 官方浅色语义 Token 与实验性暗色基线，以及 shopify.dev Polaris 规范净室归一化。",
+      "en": "Token-normalized clean-room study grounded in @shopify/polaris-tokens official light tokens, experimental dark tokens, and shopify.dev Polaris specs."
+    }
+  },
+  "references": [
+    {
+      "label": "Shopify/polaris-react-archive",
+      "url": "https://github.com/Shopify/polaris-react-archive",
+      "kind": "github-repo",
+      "spdx": "LicenseRef-Shopify-Polaris",
+      "note": "Archived Shopify Polaris React & @shopify/polaris-tokens monorepo"
+    },
+    {
+      "label": "Shopify/polaris-tokens (Legacy)",
+      "url": "https://github.com/Shopify/polaris-tokens",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Archived standalone MIT Polaris design tokens repository"
+    },
+    {
+      "label": "Shopify Polaris Documentation",
+      "url": "https://shopify.dev/docs/api/polaris",
+      "kind": "official-docs",
+      "note": "Official Polaris Web Components and merchant UI guidelines"
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples (Shopify Polaris)",
+      "url": "https://github.com/terrazzoapp/dtcg-examples/tree/main/shopify-polaris",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community W3C DTCG resolver benchmark for Shopify Polaris tokens"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

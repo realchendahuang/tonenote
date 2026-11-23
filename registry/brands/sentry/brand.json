@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Deep Plum Rail", "hex": "#362d59" },
-    { "label": "Plum Depth", "hex": "#2c2447" },
-    { "label": "Iris Purple", "hex": "#6c5fc7" },
-    { "label": "Flame Coral Error", "hex": "#e03e2f" },
-    { "label": "Workspace Surface", "hex": "#faf9fb" },
-    { "label": "Dark Plum Canvas", "hex": "#161221" }
+    {
+      "label": "Deep Plum Rail",
+      "hex": "#362d59"
+    },
+    {
+      "label": "Plum Depth",
+      "hex": "#2c2447"
+    },
+    {
+      "label": "Iris Purple",
+      "hex": "#6c5fc7"
+    },
+    {
+      "label": "Flame Coral Error",
+      "hex": "#e03e2f"
+    },
+    {
+      "label": "Workspace Surface",
+      "hex": "#faf9fb"
+    },
+    {
+      "label": "Dark Plum Canvas",
+      "hex": "#161221"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap"
@@ -89,6 +107,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/getsentry/sentry",
+    "docsUrl": "https://sentry.io/",
+    "spdx": "FSL-1.1-Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Upstream getsentry/sentry is source-available under FSL-1.1-Apache-2.0 (non-compete restriction; converts to Apache-2.0 after 2 years). This ToneNote pack is an independent MIT clean-room study excluding all Sentry trademarks and logos.",
+    "note": {
+      "zh": "以净室方式研读 getsentry/sentry（FSL-1.1-Apache-2.0 源码可用协议）深梅紫侧栏、故障堆栈诊断面板与面包屑时间轴设计语言。",
+      "en": "Independent MIT clean-room study of getsentry/sentry (source-available FSL-1.1-Apache-2.0) plum-violet navigation rails and error diagnostics ergonomics."
+    }
+  },
+  "references": [
+    {
+      "label": "getsentry/sentry",
+      "url": "https://github.com/getsentry/sentry",
+      "kind": "github-repo",
+      "spdx": "FSL-1.1-Apache-2.0",
+      "note": "Official Sentry application monitoring repository"
+    },
+    {
+      "label": "Sentry Official Site",
+      "url": "https://sentry.io/",
+      "kind": "official-docs",
+      "note": "Official Sentry platform overview and product UI reference"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

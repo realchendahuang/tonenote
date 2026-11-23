@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Void Black", "hex": "#000000" },
-    { "label": "Surface 100", "hex": "#0a0a0a" },
-    { "label": "Guide Gray 400", "hex": "#2e2e2e" },
-    { "label": "Ink 1000", "hex": "#ededed" },
-    { "label": "Geist Blue 700", "hex": "#0072f5" },
-    { "label": "Light Ink", "hex": "#171717" }
+    {
+      "label": "Void Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "Surface 100",
+      "hex": "#0a0a0a"
+    },
+    {
+      "label": "Guide Gray 400",
+      "hex": "#2e2e2e"
+    },
+    {
+      "label": "Ink 1000",
+      "hex": "#ededed"
+    },
+    {
+      "label": "Geist Blue 700",
+      "hex": "#0072f5"
+    },
+    {
+      "label": "Light Ink",
+      "hex": "#171717"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -88,6 +106,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/vercel/geist-font",
+    "docsUrl": "https://vercel.com/geist/introduction",
+    "spdx": "OFL-1.1",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "vercel/geist-font open-sources only the Geist Sans and Geist Mono typefaces (OFL-1.1); Vercel's internal Geist UI component library, Vercel wordmark, and triangle logo are proprietary and excluded.",
+    "note": {
+      "zh": "结合官方开源字体仓库 vercel/geist-font（OFL-1.1）与 vercel.com/geist 公开色阶与网格变量规范进行净室重构。",
+      "en": "Clean-room study combining the official open-source vercel/geist-font repository (OFL-1.1) with publicly documented vercel.com/geist CSS scales and grid metrics."
+    }
+  },
+  "references": [
+    {
+      "label": "vercel/geist-font",
+      "url": "https://github.com/vercel/geist-font",
+      "kind": "github-repo",
+      "spdx": "OFL-1.1",
+      "note": "Official open-source Geist Sans & Geist Mono typeface repository"
+    },
+    {
+      "label": "Vercel Geist Design System",
+      "url": "https://vercel.com/geist/introduction",
+      "kind": "official-docs",
+      "note": "Official Geist foundations, typography, and layout guidance"
+    },
+    {
+      "label": "Vercel Geist Color System",
+      "url": "https://vercel.com/geist/colors",
+      "kind": "official-docs",
+      "note": "10-step neutral and semantic color scale documentation"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

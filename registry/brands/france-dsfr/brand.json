@@ -18,15 +18,7 @@
     "zh": "法式政务",
     "en": "French Civic"
   },
-  "tags": [
-    "government",
-    "civic",
-    "public",
-    "accessibility",
-    "dsfr",
-    "editorial",
-    "minimal"
-  ],
+  "tags": ["government", "civic", "public", "accessibility", "dsfr", "editorial", "minimal"],
   "tagline": {
     "zh": "法兰西蓝 #000091、三色顶栏纪律、严苛 0px 锐角、底边实线输入框与 RGAA 无障碍政务体系。",
     "en": "Official Bleu France #000091, Rouge Marianne accents, strict 0px civic corners, bottom-bordered inputs, and RGAA-grade accessibility."
@@ -46,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Bleu France", "hex": "#000091" },
-    { "label": "Rouge Marianne", "hex": "#e1000f" },
-    { "label": "Bleu France Dark", "hex": "#8585f6" },
-    { "label": "Civic White", "hex": "#ffffff" },
-    { "label": "Contrast Grey", "hex": "#eeeeee" },
-    { "label": "Obsidian Dark", "hex": "#161616" }
+    {
+      "label": "Bleu France",
+      "hex": "#000091"
+    },
+    {
+      "label": "Rouge Marianne",
+      "hex": "#e1000f"
+    },
+    {
+      "label": "Bleu France Dark",
+      "hex": "#8585f6"
+    },
+    {
+      "label": "Civic White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Contrast Grey",
+      "hex": "#eeeeee"
+    },
+    {
+      "label": "Obsidian Dark",
+      "hex": "#161616"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
@@ -95,6 +105,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/GouvernementFR/dsfr",
+    "docsUrl": "https://www.systeme-de-design.gouv.fr/",
+    "spdx": "Etalab-2.0",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "DSFR code is published under Licence Ouverte 2.0 (Etalab-2.0), but official DSFR usage is strictly restricted to French State administrations (*.gouv.fr) under its CGU; French Republic crests, Marianne trademarks, and proprietary Marianne font binaries are excluded.",
+    "note": {
+      "zh": "以净室方式研读法国国家设计系统 GouvernementFR/dsfr（Etalab-2.0）官方明暗语义色阶与公共政务组件规范，不含任何法国政府徽标与专有字体。",
+      "en": "Clean-room study of France's Système de Design de l'État (GouvernementFR/dsfr, Etalab-2.0) official light/dark tokens and civic accessibility rules, excluding all state emblems and Marianne fonts."
+    }
+  },
+  "references": [
+    {
+      "label": "GouvernementFR/dsfr",
+      "url": "https://github.com/GouvernementFR/dsfr",
+      "kind": "github-repo",
+      "spdx": "Etalab-2.0",
+      "note": "Official Système de Design de l'État (France DSFR) source repository"
+    },
+    {
+      "label": "Système de Design de l'État",
+      "url": "https://www.systeme-de-design.gouv.fr/",
+      "kind": "official-docs",
+      "note": "Official DSFR color scheme, accessibility, and civic component docs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

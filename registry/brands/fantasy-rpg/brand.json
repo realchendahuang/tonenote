@@ -38,14 +38,38 @@
     ]
   },
   "swatches": [
-    { "label": "Obsidian Tavern Oak", "hex": "#17120e" },
-    { "label": "Carved Timber Card", "hex": "#2f241b" },
-    { "label": "Aged Illuminated Vellum", "hex": "#f4ead5" },
-    { "label": "Tarnished Gold Bevel", "hex": "#c9a24b" },
-    { "label": "Burnished Gold Seal", "hex": "#8f6716" },
-    { "label": "Ruby Vitality HP", "hex": "#c92a2a" },
-    { "label": "Sapphire Arcana MP", "hex": "#2b5ea8" },
-    { "label": "Emerald Chronicle XP", "hex": "#2b8a4e" }
+    {
+      "label": "Obsidian Tavern Oak",
+      "hex": "#17120e"
+    },
+    {
+      "label": "Carved Timber Card",
+      "hex": "#2f241b"
+    },
+    {
+      "label": "Aged Illuminated Vellum",
+      "hex": "#f4ead5"
+    },
+    {
+      "label": "Tarnished Gold Bevel",
+      "hex": "#c9a24b"
+    },
+    {
+      "label": "Burnished Gold Seal",
+      "hex": "#8f6716"
+    },
+    {
+      "label": "Ruby Vitality HP",
+      "hex": "#c92a2a"
+    },
+    {
+      "label": "Sapphire Arcana MP",
+      "hex": "#2b5ea8"
+    },
+    {
+      "label": "Emerald Chronicle XP",
+      "hex": "#2b8a4e"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -96,6 +120,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/RonenNess/RPGUI",
+    "docsUrl": "https://ronenness.github.io/RPGUI/",
+    "spdx": "Zlib",
+    "tokenSource": "manual-study",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Copyrighted CRPG/tabletop game studio trademarks and bitmap texture assets are excluded; all ornamental frames are clean-room CSS/SVG.",
+    "note": {
+      "zh": "参考开源奇幻角色扮演界面库 RonenNess/RPGUI（Zlib）的羊皮卷轴框架、铭文衬线与属性面板层次，以净室 CSS/SVG 重建双极性界面。",
+      "en": "Aesthetic reference inspired by RonenNess/RPGUI (Zlib) fantasy frame geometry, parchment folios, and stat-bar hierarchy rebuilt cleanly in CSS/SVG."
+    }
+  },
+  "references": [
+    {
+      "label": "RonenNess/RPGUI",
+      "url": "https://github.com/RonenNess/RPGUI",
+      "kind": "css-framework",
+      "spdx": "Zlib",
+      "note": "Open-source lightweight CSS/JS framework for classic RPG web interfaces"
+    },
+    {
+      "label": "RPGUI Live Demo",
+      "url": "https://ronenness.github.io/RPGUI/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of RPGUI frames, sliders, and progress bars"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

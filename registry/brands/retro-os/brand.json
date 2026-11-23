@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Classic Teal", "hex": "#008080" },
-    { "label": "Battleship Gray", "hex": "#c0c0c0" },
-    { "label": "95 Navy", "hex": "#000080" },
-    { "label": "Active Sky", "hex": "#1084d0" },
-    { "label": "Midnight Slate", "hex": "#1a202c" },
-    { "label": "Cool Bevel Dark", "hex": "#2b303a" }
+    {
+      "label": "Classic Teal",
+      "hex": "#008080"
+    },
+    {
+      "label": "Battleship Gray",
+      "hex": "#c0c0c0"
+    },
+    {
+      "label": "95 Navy",
+      "hex": "#000080"
+    },
+    {
+      "label": "Active Sky",
+      "hex": "#1084d0"
+    },
+    {
+      "label": "Midnight Slate",
+      "hex": "#1a202c"
+    },
+    {
+      "label": "Cool Bevel Dark",
+      "hex": "#2b303a"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap"
@@ -93,6 +111,39 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/jdan/98.css",
+    "docsUrl": "https://jdan.github.io/98.css/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Classic OS trademarks, proprietary Windows/Macintosh boot logos, and copyrighted system bitmaps are excluded.",
+    "note": {
+      "zh": "参考开源复古界面库 jdan/98.css（MIT）经典的 3D 像素斜边对话框、窗体标题栏与 1990 年代桌面美学进行现代响应式净室重构。",
+      "en": "Clean-room modern aesthetic interpretation referencing jdan/98.css (MIT) 3D pixel-bevel window chrome and early-1990s desktop GUI craft."
+    }
+  },
+  "references": [
+    {
+      "label": "jdan/98.css",
+      "url": "https://github.com/jdan/98.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Iconic open-source CSS library recreating 1990s 3D-bevel desktop GUIs"
+    },
+    {
+      "label": "98.css Live Showcase",
+      "url": "https://jdan.github.io/98.css/",
+      "kind": "official-docs",
+      "note": "Interactive component showcase for 98.css dialogs, tabs, and bevels"
+    },
+    {
+      "label": "Desktop Metaphor (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Desktop_metaphor",
+      "kind": "historical-archive",
+      "note": "Historical context of 1990s WIMP desktop interfaces"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Baseline Violet", "hex": "#6750a4" },
-    { "label": "Primary Container", "hex": "#eaddff" },
-    { "label": "Surface Canvas", "hex": "#fef7ff" },
-    { "label": "Container High", "hex": "#ece6f0" },
-    { "label": "Tertiary Rose", "hex": "#7d5260" },
-    { "label": "Dark Surface", "hex": "#141218" }
+    {
+      "label": "Baseline Violet",
+      "hex": "#6750a4"
+    },
+    {
+      "label": "Primary Container",
+      "hex": "#eaddff"
+    },
+    {
+      "label": "Surface Canvas",
+      "hex": "#fef7ff"
+    },
+    {
+      "label": "Container High",
+      "hex": "#ece6f0"
+    },
+    {
+      "label": "Tertiary Rose",
+      "hex": "#7d5260"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#141218"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap"
@@ -94,6 +112,40 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/material-components/material-web",
+    "docsUrl": "https://m3.material.io/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Google trademarks, brand logos, and proprietary Google Sans brand lockups are excluded; typography uses open-source Google Sans Flex, Roboto Flex, Noto Sans SC, and JetBrains Mono.",
+    "note": {
+      "zh": "基于 Material Web（Apache-2.0）、Material Color Utilities HCT 色彩算法与 m3.material.io 官方规范开展净室研读与双极性归一化。",
+      "en": "Clean-room study grounded in Material Web (Apache-2.0), Material Color Utilities HCT tonal algorithms, and official m3.material.io specifications."
+    }
+  },
+  "references": [
+    {
+      "label": "material-components/material-web",
+      "url": "https://github.com/material-components/material-web",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Material 3 Web Components & CSS custom property tokens"
+    },
+    {
+      "label": "material-foundation/material-color-utilities",
+      "url": "https://github.com/material-foundation/material-color-utilities",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "HCT color space and dynamic tonal surface contrast engine"
+    },
+    {
+      "label": "Material Design 3 Guidelines",
+      "url": "https://m3.material.io/",
+      "kind": "official-docs",
+      "note": "Official Material 3 color roles, shape, and expressive motion specs"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

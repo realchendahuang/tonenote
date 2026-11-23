@@ -38,13 +38,34 @@
     ]
   },
   "swatches": [
-    { "label": "Molded Putty ABS", "hex": "#ddd8cb" },
-    { "label": "Recessed Deck Beige", "hex": "#cfc9b8" },
-    { "label": "Burnt Signal Orange", "hex": "#d9480f" },
-    { "label": "Phosphor Amber LED", "hex": "#f59f00" },
-    { "label": "Olive Telemetry Green", "hex": "#2f9e44" },
-    { "label": "Night Flight Slate", "hex": "#181a1c" },
-    { "label": "Stenciled Charcoal", "hex": "#1a1b19" }
+    {
+      "label": "Molded Putty ABS",
+      "hex": "#ddd8cb"
+    },
+    {
+      "label": "Recessed Deck Beige",
+      "hex": "#cfc9b8"
+    },
+    {
+      "label": "Burnt Signal Orange",
+      "hex": "#d9480f"
+    },
+    {
+      "label": "Phosphor Amber LED",
+      "hex": "#f59f00"
+    },
+    {
+      "label": "Olive Telemetry Green",
+      "hex": "#2f9e44"
+    },
+    {
+      "label": "Night Flight Slate",
+      "hex": "#181a1c"
+    },
+    {
+      "label": "Stenciled Charcoal",
+      "hex": "#1a1b19"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
@@ -94,6 +115,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/NovusGFX/retro-design-system",
+    "docsUrl": "https://novusgfx.github.io/retro-design-system/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "NASA and third-party aerospace agency logos and proprietary hardware trademarks are excluded.",
+    "note": {
+      "zh": "参考开源复古硬件设计系统 NovusGFX/retro-design-system（MIT）与 1970–80 年代磁带未来主义仪表盘规范进行净室重构。",
+      "en": "Aesthetic reference inspired by NovusGFX/retro-design-system (MIT) alongside 1970s–80s aerospace flight-deck and magnetic-tape instrumentation."
+    }
+  },
+  "references": [
+    {
+      "label": "NovusGFX/retro-design-system",
+      "url": "https://github.com/NovusGFX/retro-design-system",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-source retro hardware & cassette-futurist CSS design system study"
+    },
+    {
+      "label": "Retro Design System Showcase",
+      "url": "https://novusgfx.github.io/retro-design-system/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of retro hardware controls and panel geometry"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",

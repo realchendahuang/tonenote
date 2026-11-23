@@ -38,12 +38,30 @@
     ]
   },
   "swatches": [
-    { "label": "Protocol Violet", "hex": "#7542e5" },
-    { "label": "Dark Violet", "hex": "#b895ff" },
-    { "label": "Firefox Coral", "hex": "#ff4f5e" },
-    { "label": "Open-Web Blue", "hex": "#0060df" },
-    { "label": "Editorial Paper", "hex": "#f9f9fa" },
-    { "label": "Protocol Dark", "hex": "#1c1b22" }
+    {
+      "label": "Protocol Violet",
+      "hex": "#7542e5"
+    },
+    {
+      "label": "Dark Violet",
+      "hex": "#b895ff"
+    },
+    {
+      "label": "Firefox Coral",
+      "hex": "#ff4f5e"
+    },
+    {
+      "label": "Open-Web Blue",
+      "hex": "#0060df"
+    },
+    {
+      "label": "Editorial Paper",
+      "hex": "#f9f9fa"
+    },
+    {
+      "label": "Protocol Dark",
+      "hex": "#1c1b22"
+    }
   ],
   "fontImportUrls": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,600&display=swap"
@@ -89,6 +107,33 @@
       }
     ]
   },
+  "openSource": {
+    "repoUrl": "https://github.com/mozilla/protocol",
+    "docsUrl": "https://protocol.mozilla.org/",
+    "spdx": "MPL-2.0",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Upstream mozilla/protocol is licensed under MPL-2.0 (weak file-level copyleft), so this ToneNote pack is an independent MIT clean-room study; Mozilla and Firefox trademarks and fox logos are excluded (uses open-source Zilla Slab under OFL-1.1).",
+    "note": {
+      "zh": "以净室方式研读开源设计系统 mozilla/protocol（MPL-2.0）粗衬线 Zilla Slab 宣言排版、高饱和编辑紫/珊瑚红点缀与锐利卡片网格。",
+      "en": "Independent MIT clean-room study of mozilla/protocol (MPL-2.0) expressive Zilla Slab typography, violet/coral editorial highlights, and crisp 4px cards."
+    }
+  },
+  "references": [
+    {
+      "label": "mozilla/protocol",
+      "url": "https://github.com/mozilla/protocol",
+      "kind": "github-repo",
+      "spdx": "MPL-2.0",
+      "note": "Official Mozilla Protocol Sass tokens and editorial web components"
+    },
+    {
+      "label": "Mozilla Protocol Documentation",
+      "url": "https://protocol.mozilla.org/",
+      "kind": "official-docs",
+      "note": "Official Protocol typography, color tokens, and pattern guidelines"
+    }
+  ],
   "scenes": [
     {
       "id": "landing",
