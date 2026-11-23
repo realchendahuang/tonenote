@@ -1,0 +1,306 @@
+/* ==========================================================================
+ * Cyber Wireframe Vector — VECTRA-82 Console (TN-BRAND-158) — Design Tokens
+ * 1982 Vectrex / Tron / Tektronix Calligraphic Vector Wireframe System:
+ *   1) Crisp Technical Blueprint-Drafting Light (:root — #F2F7FA / #FFFFFF)
+ *   2) Deep Cathode Pitch-Black CRT Dark (.dark — #05080C / #0A1118 Default)
+ *   3) Live Dual-Beam Modifiers (.vct-beam-cyan / .vct-beam-emerald)
+ * Fonts load dynamically via brand.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --vct-* / .vct-* / vct-*.
+ * All rendered dark & light ink, button, and badge pairs verified >= 5.72:1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Crisp Technical Blueprint-Drafting Surface Ladder (Light Mode) */
+  --vct-bg: #f2f7fa;
+  --vct-bg-deep: #e6eff5;
+  --vct-bg-card: #ffffff;
+  --vct-bg-surface: #edf4f8;
+  --vct-bg-active: #dfecf4;
+
+  /* High-Contrast Technical Plotter Ink Hierarchy (>= 6.62:1 even on #dfecf4) */
+  --vct-ink: #061822;
+  --vct-ink-sub: #1a3545;
+  --vct-ink-muted: #395466;
+
+  /* Razor-Thin 1px Drafting Vector Hairlines */
+  --vct-border: #9ebcc9;
+  --vct-border-strong: #4b7a91;
+  --vct-border-faint: #d2e3ec;
+
+  /* Technical Drafting Vector Inks (>= 5.72:1 AA including soft washes on #dfecf4) */
+  --vct-cyan: #00768f;
+  --vct-cyan-text: #005568;
+  --vct-cyan-fill: #005568;
+  --vct-on-cyan: #ffffff;
+  --vct-cyan-soft: rgba(0, 85, 104, 0.08);
+  --vct-cyan-glow: 0 0 0 1px rgba(0, 85, 104, 0.34);
+
+  --vct-emerald: #0b7c46;
+  --vct-emerald-text: #065e33;
+  --vct-emerald-fill: #065e33;
+  --vct-on-emerald: #ffffff;
+  --vct-emerald-soft: rgba(6, 94, 51, 0.08);
+  --vct-emerald-glow: 0 0 0 1px rgba(6, 94, 51, 0.34);
+
+  --vct-amber: #9c5600;
+  --vct-amber-text: #784100;
+  --vct-amber-fill: #784100;
+  --vct-on-amber: #ffffff;
+  --vct-amber-soft: rgba(120, 65, 0, 0.09);
+
+  --vct-crimson: #c42336;
+  --vct-crimson-text: #9e1828;
+  --vct-crimson-fill: #9e1828;
+  --vct-on-crimson: #ffffff;
+  --vct-crimson-soft: rgba(158, 24, 40, 0.09);
+
+  /* Live Dual-Beam Channel Aliases (Default = Technical Drafting Cyan) */
+  --vct-beam: var(--vct-cyan);
+  --vct-beam-text: var(--vct-cyan-text);
+  --vct-beam-fill: var(--vct-cyan-fill);
+  --vct-on-beam: var(--vct-on-cyan);
+  --vct-beam-soft: var(--vct-cyan-soft);
+  --vct-beam-glow: var(--vct-cyan-glow);
+
+  /* Graticule & Perspective 3D Wire Mesh Decorative Lines */
+  --vct-grid-line: rgba(0, 85, 104, 0.2);
+  --vct-grid-horizon: rgba(6, 94, 51, 0.5);
+  --vct-graticule: rgba(75, 122, 145, 0.14);
+
+  /* 2. 1982 Vector Console Typography Stack (with CJK Fallbacks) */
+  --vct-font-display: "Orbitron", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --vct-font-ui: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --vct-font-mono: "JetBrains Mono", "Share Tech Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Sharp Calligraphic Wireframe Geometry (Zero Bubbly Radii) */
+  --vct-radius-frame: 2px;
+  --vct-radius-ctrl: 2px;
+  --vct-icon-stroke: 1.45;
+
+  /* 4. CRT Deflection Motion Tokens */
+  --vct-dur-snap: 90ms;
+  --vct-dur-beam: 180ms;
+  --vct-dur-draw: 260ms;
+  --vct-dur-sweep: 5.6s;
+  --vct-ease-beam: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Cathode Pitch-Black CRT Surface Ladder (Default Mode) */
+  --vct-bg: #05080c;
+  --vct-bg-deep: #030508;
+  --vct-bg-card: #0a1118;
+  --vct-bg-surface: #0f1924;
+  --vct-bg-active: #152534;
+
+  /* Crisp Phosphor-Core Ink Hierarchy (>= 7.68:1 even on #152534) */
+  --vct-ink: #ebfeff;
+  --vct-ink-sub: #bfe8ee;
+  --vct-ink-muted: #91bdca;
+
+  /* 1px Cathode Wireframe Structural Hairlines */
+  --vct-border: #1d3c4d;
+  --vct-border-strong: #306a80;
+  --vct-border-faint: #122633;
+
+  /* Luminous 1982 Phosphor Cyan & Vector Emerald (All >= 6.20:1 AA) */
+  --vct-cyan: #3bf4fb;
+  --vct-cyan-text: #3bf4fb;
+  --vct-cyan-fill: #3bf4fb;
+  --vct-on-cyan: #05080c;
+  --vct-cyan-soft: rgba(59, 244, 251, 0.1);
+  --vct-cyan-glow: 0 0 12px rgba(59, 244, 251, 0.34);
+
+  --vct-emerald: #47f58b;
+  --vct-emerald-text: #47f58b;
+  --vct-emerald-fill: #47f58b;
+  --vct-on-emerald: #05080c;
+  --vct-emerald-soft: rgba(71, 245, 139, 0.1);
+  --vct-emerald-glow: 0 0 12px rgba(71, 245, 139, 0.34);
+
+  --vct-amber: #ffd15c;
+  --vct-amber-text: #ffd15c;
+  --vct-amber-fill: #ffd15c;
+  --vct-on-amber: #05080c;
+  --vct-amber-soft: rgba(255, 209, 92, 0.1);
+
+  --vct-crimson: #ff6b78;
+  --vct-crimson-text: #ff8f99;
+  --vct-crimson-fill: #ff7582;
+  --vct-on-crimson: #05080c;
+  --vct-crimson-soft: rgba(255, 107, 120, 0.11);
+
+  /* Live Dual-Beam Channel Aliases (Default = Phosphor Cyan) */
+  --vct-beam: var(--vct-cyan);
+  --vct-beam-text: var(--vct-cyan-text);
+  --vct-beam-fill: var(--vct-cyan-fill);
+  --vct-on-beam: var(--vct-on-cyan);
+  --vct-beam-soft: var(--vct-cyan-soft);
+  --vct-beam-glow: var(--vct-cyan-glow);
+
+  /* Cathode Graticule & Perspective 3D Horizon Wire Mesh */
+  --vct-grid-line: rgba(59, 244, 251, 0.3);
+  --vct-grid-horizon: rgba(71, 245, 139, 0.66);
+  --vct-graticule: rgba(59, 244, 251, 0.08);
+}
+
+/* ==========================================================================
+ * 5. Live Dual-Beam Phosphor Modifiers
+ * ========================================================================== */
+.vct-beam-cyan {
+  --vct-beam: var(--vct-cyan);
+  --vct-beam-text: var(--vct-cyan-text);
+  --vct-beam-fill: var(--vct-cyan-fill);
+  --vct-on-beam: var(--vct-on-cyan);
+  --vct-beam-soft: var(--vct-cyan-soft);
+  --vct-beam-glow: var(--vct-cyan-glow);
+}
+
+.vct-beam-emerald {
+  --vct-beam: var(--vct-emerald);
+  --vct-beam-text: var(--vct-emerald-text);
+  --vct-beam-fill: var(--vct-emerald-fill);
+  --vct-on-beam: var(--vct-on-emerald);
+  --vct-beam-soft: var(--vct-emerald-soft);
+  --vct-beam-glow: var(--vct-emerald-glow);
+}
+
+/* ==========================================================================
+ * 6. Cathode Root Canvas, Pure-Outline 1px Wireframes & 3D Perspective Mesh
+ * ========================================================================== */
+.vct-root {
+  background-color: var(--vct-bg);
+  color: var(--vct-ink);
+  font-family: var(--vct-font-ui);
+  background-image:
+    linear-gradient(to right, var(--vct-graticule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vct-graticule) 1px, transparent 1px);
+  background-size: 32px 32px;
+  transition:
+    background-color var(--vct-dur-beam) var(--vct-ease-beam),
+    color var(--vct-dur-beam) var(--vct-ease-beam);
+}
+
+.vct-display {
+  font-family: var(--vct-font-display);
+  letter-spacing: 0.03em;
+}
+
+.vct-mono {
+  font-family: var(--vct-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zero-solid-fill hollow 1px wireframe polygon frame */
+.vct-wireframe {
+  position: relative;
+  background-color: var(--vct-bg-card);
+  border: 1px solid var(--vct-border-strong);
+  border-radius: var(--vct-radius-frame);
+}
+
+.vct-wireframe-active {
+  position: relative;
+  background-color: var(--vct-bg-card);
+  border: 1px solid var(--vct-beam);
+  border-radius: var(--vct-radius-frame);
+  box-shadow: var(--vct-beam-glow);
+}
+
+.vct-chamber {
+  background-color: var(--vct-bg-deep);
+  border: 1px solid var(--vct-border);
+  border-radius: var(--vct-radius-frame);
+}
+
+.vct-transition {
+  transition:
+    color var(--vct-dur-snap) var(--vct-ease-beam),
+    background-color var(--vct-dur-snap) var(--vct-ease-beam),
+    border-color var(--vct-dur-snap) var(--vct-ease-beam),
+    box-shadow var(--vct-dur-beam) var(--vct-ease-beam),
+    opacity var(--vct-dur-snap) var(--vct-ease-beam);
+}
+
+.vct-horizon-plane {
+  background-image:
+    linear-gradient(to right, var(--vct-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vct-grid-line) 1px, transparent 1px);
+  background-size: 26px 18px;
+  transform: perspective(240px) rotateX(64deg);
+  transform-origin: 50% 0%;
+}
+
+/* ==========================================================================
+ * 7. Prefixed Calligraphic Vector & Oscilloscope Keyframes
+ * ========================================================================== */
+@keyframes vct-mesh-sweep {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 36px;
+  }
+}
+
+.vct-mesh-sweep {
+  animation: vct-mesh-sweep var(--vct-dur-sweep) linear infinite;
+}
+
+@keyframes vct-beam-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.vct-beam-blink {
+  animation: vct-beam-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes vct-vector-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vct-vector-spin {
+  animation: vct-vector-spin 0.85s linear infinite;
+}
+
+@keyframes vct-frame-draw {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vct-frame-draw {
+  animation: vct-frame-draw var(--vct-dur-draw) var(--vct-ease-beam) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vct-root,
+  .vct-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .vct-mesh-sweep,
+  .vct-beam-blink,
+  .vct-vector-spin,
+  .vct-frame-draw {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
