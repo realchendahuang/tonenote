@@ -1,0 +1,164 @@
+{
+  "id": "TN-BRAND-097",
+  "slug": "digital-agency-jp",
+  "kind": "brand",
+  "category": "civic-public",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Digital Agency Japan",
+    "en": "Digital Agency Japan"
+  },
+  "shortTag": {
+    "zh": "日系政务",
+    "en": "Japan Civic"
+  },
+  "tags": ["government", "japan", "civic", "accessibility", "forms", "public", "east-asia"],
+  "tagline": {
+    "zh": "数字海蓝 #0017c1、标志性黄黑双层焦点框、1.7 倍东亚高可读行高与结构化「必须 / 任意」居民政务表单体系。",
+    "en": "Iconic Digital Sea Blue #0017c1, high-visibility double yellow-black focus outline, generous 1.7 East-Asian legibility, and structured civic forms."
+  },
+  "signatureTraits": {
+    "zh": [
+      "标志性数字海蓝 (#0017c1，悬停 #00118f) 搭配纯净 #ffffff / #f2f2f2 / #e6e6e6 三层政务中性表面；深色模式切换至高可读亮蓝 #7ca2ff 配深海黑蓝字 (#0b1226) 与 #15171c / #1f222a 夜间画布，双模式均满足 WCAG AA/AAA 对比度",
+      "日本数字厅最具辨识度的黄黑双层无障碍焦点框 (#ffd43d 外光环 + #1a1a1c 内实线轮廓)，确保键盘导航焦点在纯白、浅灰、海蓝与夜间底面上都清晰不可丢失",
+      "面向东亚多语种公民服务的 1.7 倍宽松正文行高 (Inter + Noto Sans SC) 与严格等宽数字 (tabular-nums)，显著降低长表单、法条说明与证明编号的阅读疲劳",
+      "高度规范化的日系政务组件语法：显式「必须 / 任意」字段标签、分步办理进度追踪器、2px 实线语义公告横幅与可展开办事问答，基于洁净室虚拟门户 CivicDesk Digital（数智市民服务窗）构建，零官方徽章与专有字体"
+    ],
+    "en": [
+      "Iconic Digital Sea Blue (#0017c1, hover #00118f) anchored on crisp #ffffff / #f2f2f2 / #e6e6e6 civic neutral surfaces; Dark Mode shifts primary actions to #7ca2ff paired with #0b1226 ink over #15171c / #1f222a surfaces for sustained WCAG AA/AAA legibility",
+      "Signature Japanese civic double yellow-black focus ring (#ffd43d outer halo + #1a1a1c inner ring) so keyboard focus remains unmistakable across light, tinted, blue, and dark surfaces",
+      "Generous 1.7 body line-height with Inter + Noto Sans SC and tabular numerals, engineered for long-form East-Asian administrative readability, legal guidance, and certificate numbers",
+      "Structured civic form grammar featuring explicit Required / Optional (必须 / 任意) field badges, step-by-step procedure trackers, 2px bordered notification banners, and accessible disclosures under clean-room portal CivicDesk Digital with zero Japanese government emblems"
+    ]
+  },
+  "swatches": [
+    { "label": "Digital Sea Blue", "hex": "#0017c1" },
+    { "label": "Civic Focus Yellow", "hex": "#ffd43d" },
+    { "label": "Dark Sea Blue", "hex": "#7ca2ff" },
+    { "label": "Civic Canvas White", "hex": "#ffffff" },
+    { "label": "Solid Grey 50", "hex": "#f2f2f2" },
+    { "label": "Night Slate", "hex": "#15171c" }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.85px civic strokes paired with clear text labels and a clean-room geometric CivicDeskMark)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "clean rounded joins paired with generous 44px touch targets and explicit textual status cues",
+    "sizeScale": "14px (xs field alert & requirement tag · 2px) / 16px (sm button & nav · 1.85px) / 18px (md banner & step marker · 1.85px) / 22px (lg portal service card · 1.75px)",
+    "activeTreatment": "Interactive icons adopt Digital Sea Blue (#0017c1 Light / #7ca2ff Dark) and invert cleanly inside filled primary buttons (#ffffff Light / #0b1226 Dark); status banners pair crisp icons with bold semantic titles",
+    "spotIllustration": "Clean-room geometric CivicDeskMark window-grid emblem only — zero Japanese government paulownia or chrysanthemum seals and zero decorative SaaS illustrations",
+    "rationale": "Universal public services must serve elderly residents, assistive-tech users, and mobile citizens alike; pairing high-contrast 1.85px icons with clear text prevents icon-only ambiguity."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "沉稳有序 · 焦点瞬时显形 · 严格遵循减弱动态设置",
+      "en": "Calm civic clarity, instant focus visibility, and strict prefers-reduced-motion compliance"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--djp-ease-standard · measured civic transition)",
+    "springPhysics": "Zero elastic bounce or decorative parallax — controls shift via crisp 120ms color/border transitions and restrained 220ms step reveals",
+    "durationScale": "120ms button & focus outline · 180ms disclosure expand · 220ms step panel reveal",
+    "restraintRule": "Never animate form error text, legal deadlines, or certificate numbers; keep transitions under 220ms and collapse all motion to 0.01ms when prefers-reduced-motion is enabled."
+  },
+  "attribution": {
+    "inspiredBy": "Digital Agency Japan Design System (DADS — digital-go-jp/design-system-example-components)",
+    "referenceUrls": [
+      "https://design.digital.go.jp/",
+      "https://github.com/digital-go-jp/design-system-example-components"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the publicly documented Digital Agency Japan Design System (design.digital.go.jp and digital-go-jp/design-system-example-components), honoring its #ffffff/#f2f2f2/#e6e6e6 Light and #15171c/#1f222a Dark surfaces, #0017c1/#7ca2ff Digital Sea Blue accents, double #ffd43d + #1a1a1c civic focus ring, 1.7 body line-height, and structured Required/Optional forms. Uses fictional clean-room entity CivicDesk Digital and open-source Google Fonts (Inter, Noto Sans SC, JetBrains Mono) with zero Japanese government emblems or proprietary assets.",
+    "fontStrategy": [
+      {
+        "reference": "Noto Sans JP / BIZ UD Gothic (Digital Agency Japan Universal Sans)",
+        "implementation": "\"Inter\", \"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers open counters, clear stroke separation, and generous 1.7 line-height for East-Asian administrative text across Simplified Chinese and English without Songti fallback."
+      },
+      {
+        "reference": "Tabular Registry & Application Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Distinguishes resident application numbers (CDD-2026-0419), postal codes, verification digests, and WCAG conformance tags with crisp zero-ambiguity glyphs."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "civic-portal",
+      "title": {
+        "zh": "市民服务门户",
+        "en": "Civic Service Portal"
+      },
+      "summary": {
+        "zh": "数智市民服务窗首页：数字海蓝页头、生命事件分类检索、公告横幅、居民常用手续卡片与 WCAG 无障碍承诺带。",
+        "en": "CivicDesk Digital portal with Digital Sea Blue header, live service search, semantic notice banner, life-event cards, and accessibility pledge."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "procedure-desk",
+      "title": {
+        "zh": "办件与证明台",
+        "en": "Procedure Desk"
+      },
+      "summary": {
+        "zh": "可筛选居民办件与电子证明追踪工作台（审核中 / 待补正 / 已签发 / 已撤回）、详情核查与零结果一键恢复空状态。",
+        "en": "Filterable resident procedure and certificate workspace (In Review / Action Needed / Issued / Withdrawn), detail inspection, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "certificate-filing-stepper",
+      "title": {
+        "zh": "分步申办表单",
+        "en": "Certificate Filing"
+      },
+      "summary": {
+        "zh": "标志性 4 步居民证明申办流程、清晰「必须 / 任意」字段标签、实时校验拦截、费用与领取方式汇总及可展开办事说明。",
+        "en": "Signature 4-step resident certificate filing flow with explicit Required/Optional tags, inline validation, delivery summary, and expandable FAQ disclosures."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "civic-id-accessibility",
+      "title": {
+        "zh": "身份与无障碍",
+        "en": "Civic ID & A11y"
+      },
+      "summary": {
+        "zh": "带字段校验的数字市民身份核验登录、黄黑双层焦点框与 1.7 倍行高无障碍偏好设置，以及账号安全记录。",
+        "en": "Validated Civic ID sign-in with Required/Optional fields, interactive accessibility & legibility preferences, and account security log."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "政务原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "数字海蓝按钮矩阵、黄黑双层焦点框检验台、「必须 / 任意」表单校验与加载骨架屏、步骤条与语义公告横幅。",
+        "en": "Digital Sea Blue button matrix, double yellow-black focus inspector, Required/Optional form validation, loading skeletons, step tracker, and semantic banners."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
