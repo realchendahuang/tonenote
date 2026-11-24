@@ -1,0 +1,201 @@
+{
+  "id": "TN-BRAND-107",
+  "slug": "bilibili",
+  "kind": "brand",
+  "category": "gaming-entertainment",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Bilibili",
+    "en": "Bilibili"
+  },
+  "tagline": {
+    "zh": "哔哩粉 #FB7299 与晴空青 #00AEEC 双色印记、6px 分区胶囊网格、16:10 视频流与实时弹幕剧场。",
+    "en": "Dual-signature Bilibili Pink (#FB7299) and Cyan (#00AEEC), 6px channel chip grids, 16:10 video cards, and live Danmaku theater."
+  },
+  "shortTag": {
+    "zh": "粉青弹幕",
+    "en": "Pink-Cyan Danmaku"
+  },
+  "tags": ["video", "danmaku", "anime", "community", "chinese", "bilibili", "entertainment"],
+  "signatureTraits": {
+    "zh": [
+      "双色信号系统：经典哔哩粉（#fb7299 标识点缀与暗色主按钮 / #e04a77 亮色对比度校准主按钮）与晴空青（#00aeec 弹幕发送与互动高亮），搭配 #f1f2f3 页面画布、#ffffff 卡片与 #f6f7f8 6px 分区标签",
+      "首页分区导航（番剧/国创/科技/游戏）与 16:10 视频卡片网格，内置播放量/弹幕数浮层、时长徽章与 UP 主标识",
+      "标志性实时弹幕视频播放器：支持开关滚动弹幕、自定义颜色实时发射弹幕，以及带微弹反馈的「点赞 / 投币 / 收藏」一键三连互动栏",
+      "创作中心稿件数据与投稿工作台，以及经典左扫码 + 右短信/密码切换分栏登录弹窗"
+    ],
+    "en": [
+      "Dual-accent Pink + Cyan DNA: iconic #fb7299 badges/dark primary + #e04a77 AA-calibrated light primary paired with #00aeec danmaku cyan over #f1f2f3 canvas, #ffffff cards, and 6px #f6f7f8 channel pills",
+      "Bilibili Home channel chip grid (Anime, Guochuang, Tech, Gaming) and 16:10 video card feeds with hover lifts, play/danmaku overlays, duration badges, and UP creator tags",
+      "Signature interactive Video Player with toggleable scrolling Danmaku overlay, color-coded live danmaku composer, danmaku list rail, and tactile Like/Coin/Star triple-combo bar",
+      "Creator Center manuscript & analytics workbench alongside the classic split QR scan + SMS/password login modal"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Bili Pink",
+      "hex": "#fb7299"
+    },
+    {
+      "label": "Bili Cyan",
+      "hex": "#00aeec"
+    },
+    {
+      "label": "Calibrated Rose",
+      "hex": "#e04a77"
+    },
+    {
+      "label": "Channel Canvas",
+      "hex": "#f1f2f3"
+    },
+    {
+      "label": "Ink Charcoal",
+      "hex": "#18191c"
+    },
+    {
+      "label": "Night Cinema",
+      "hex": "#17181a"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px rounded strokes complementing 6px channel pills and compact video metadata)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded joins bridging technical video controls (1080P, Danmaku toggle) with playful community actions",
+    "sizeScale": "14px (xs card plays/danmaku/UP badge) / 16px (sm channel bar & inputs) / 18px (md theater controls) / 20px (lg Sanlian action icons)",
+    "activeTreatment": "Resting video action icons stay neutral muted ink (#61666d / #a2a7ae); active Like switches to --bili-pink, active Coin switches to --bili-coin, active Star switches to --bili-cyan, and Danmaku controls highlight in --bili-cyan",
+    "spotIllustration": "Clean-room BiliScreenMark minimalist rounded TV-antenna geometric outline in #00aeec & #fb7299 — zero copyrighted 22/33 mascot artwork",
+    "rationale": "Crisp 1.75px icons keep dense video feeds and multi-track danmaku players legible while letting Pink and Cyan state flips deliver immediate community energy."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "弹幕横掠 · 三连轻弹 · 剧场级顺滑切换",
+      "en": "Gliding danmaku streams, buoyant triple-combo burst, and snappy theater transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Fast 130ms channel pill & video card hover responses, continuous linear marquee flight for live danmaku overlays, and a crisp 300ms spring burst on triple-combo (一键三连) engagement",
+    "durationScale": "130ms pill & nav hover · 200ms modal & tab reveal · 300ms triple-combo pop · 9s–13s linear danmaku flight",
+    "restraintRule": "Reserve playful motion strictly for live danmaku flight and Like/Coin/Star combo bursts; keep Creator Center tables, video grids, and forms crisp and predictable."
+  },
+  "attribution": {
+    "inspiredBy": "Bilibili Web Home, Danmaku Video Player & Creator Center Design Language (bilibili.com, member.bilibili.com)",
+    "referenceUrls": [
+      "https://www.bilibili.com/",
+      "https://member.bilibili.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of bilibili.com design tokens (#f1f2f3 canvas, #ffffff cards, #f6f7f8 6px channel chips, #18191c ink, #61666d muted ink, #fb7299 Bili-pink, #00aeec Bili-cyan). Uses the clean-room geometric mark BiliScreenMark and original vector thumbnails with zero copyrighted 22/33 mascot artwork or trademark assets.",
+    "fontStrategy": [
+      {
+        "reference": "PingFang SC + Plus Jakarta Sans (Video Titles, Channel Pills & Navigation)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", system-ui, -apple-system, sans-serif",
+        "rationale": "Delivers energetic, crisp Chinese/Latin display clarity across 2-line video card titles, 6px partition chips, and Creator Center headers."
+      },
+      {
+        "reference": "Inter + System CJK Sans (Danmaku Overlays, Comments & Manuscript Tables)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", system-ui, -apple-system, sans-serif",
+        "rationale": "Balances high scanning density across bilibili.com's danmaku stream, UP creator metadata, and comment discussions."
+      },
+      {
+        "reference": "Monospace BV Codes, Timestamps & Video Telemetry",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns BV video IDs, MM:SS durations, danmaku timestamps, and 1080P60 bitrate readouts without jitter."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Bilibili Official Web",
+      "url": "https://www.bilibili.com/",
+      "kind": "official-docs",
+      "note": "Official Bilibili web portal featuring #f1f2f3 canvas, #f6f7f8 6px channel pills, 16:10 video cards, and pink/cyan accents"
+    },
+    {
+      "label": "Bilibili Creator Center",
+      "url": "https://member.bilibili.com/",
+      "kind": "official-docs",
+      "note": "Official UP creator analytics console, video upload workbench, and manuscript management experience"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "channel-grid-video-home",
+      "title": {
+        "zh": "首页发现",
+        "en": "Home Feed"
+      },
+      "summary": {
+        "zh": "Bilibili 首页分区 6px 标签网格（番剧/国创/科技/游戏）、轮播推荐位与 16:10 视频卡片流（含播放量、弹幕数、时长与 UP 主标识）。",
+        "en": "Bilibili Home with 6px partition chip grid, featured banner carousel, and 16:10 video cards showing views, danmaku counts, durations, and UP badges."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "danmaku-video-player-theater",
+      "title": {
+        "zh": "弹幕播放器",
+        "en": "Danmaku Player"
+      },
+      "summary": {
+        "zh": "互动视频剧场与实时滚动弹幕覆盖层：可开关弹幕、选色实时发射新弹幕、一键三连（点赞/投币/收藏）互动栏与右侧弹幕列表/选集。",
+        "en": "Interactive video theater with live scrolling danmaku overlay, color-coded danmaku composer, triple-combo Like/Coin/Star bar, and danmaku rail."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "creator-center-submission-desk",
+      "title": {
+        "zh": "创作中心",
+        "en": "Creator Center"
+      },
+      "summary": {
+        "zh": "UP 主创作中心数据看板（昨日播放/涨粉/弹幕/投币）、快速投稿草稿表单与可按审核状态筛选的稿件管理台。",
+        "en": "UP Creator Center analytics KPI tiles, quick video submission draft composer, and status-filtered manuscript management table."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "bili-qr-sms-split-auth",
+      "title": {
+        "zh": "登录与设置",
+        "en": "Auth & Player"
+      },
+      "summary": {
+        "zh": "经典 Bilibili 左扫码 + 右短信/密码切换分栏登录卡片，以及可切换的清晰度、防挡字幕与弹幕屏蔽偏好设置面板。",
+        "en": "Classic split QR scan + SMS/password login modal alongside switchable resolution, smart subtitle mask, and danmaku filter settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "哔哩粉与晴空青双色阶梯、6px 分区标签、16:10 视频封面卡、一键三连互动条、七态表单控件与剧场动效实验台。",
+        "en": "Pink-cyan dual scale, 6px channel chips, 16:10 video thumbnail card, triple-combo bar, 7-state inputs, and theater motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

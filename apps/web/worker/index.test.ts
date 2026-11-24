@@ -263,9 +263,18 @@ describe("ToneNote Hono Edge Worker", () => {
         endpoints: Record<string, string>;
       }>;
     };
-    expect(systemsJson.total).toBe(200);
-    expect(systemsJson.systems.filter((s) => s.kind === "brand")).toHaveLength(100);
+    expect(systemsJson.total).toBe(210);
+    expect(systemsJson.systems.filter((s) => s.kind === "brand")).toHaveLength(110);
     expect(systemsJson.systems.filter((s) => s.kind === "theme")).toHaveLength(100);
+    expect(systemsJson.systems.find((s) => s.slug === "deepseek")?.pageUrl).toBe(
+      "https://tonenote.cherrybook.cc/zh/brands/deepseek"
+    );
+    expect(systemsJson.systems.find((s) => s.slug === "feishu-lark")?.pageUrl).toBe(
+      "https://tonenote.cherrybook.cc/zh/brands/feishu-lark"
+    );
+    expect(systemsJson.systems.find((s) => s.slug === "qwen")?.pageUrl).toBe(
+      "https://tonenote.cherrybook.cc/zh/brands/qwen"
+    );
     expect(systemsJson.systems[0].endpoints.packJson).toContain("/pack.json");
     expect(systemsJson.systems[0].endpoints.tailwindV4Css).toContain("/tailwind-v4.css");
     expect(systemsJson.systems[0].endpoints.shadcnThemeCss).toContain("/shadcn-theme.css");
@@ -310,7 +319,7 @@ describe("ToneNote Hono Edge Worker", () => {
       total: number;
       systems: Array<{ slug: string }>;
     };
-    expect(mediaJson.total).toBe(8);
+    expect(mediaJson.total).toBe(9);
 
     // Compact /llms.txt with Brand References & Style Themes sections
     const llmsRes = await app.request("https://tonenote.cherrybook.cc/llms.txt");
@@ -371,7 +380,7 @@ describe("ToneNote Hono Edge Worker", () => {
     expect(clusteredSlugs).toHaveLength(100);
     expect(new Set(clusteredSlugs)).toEqual(themeSlugs);
 
-    expect(CURATED_COMPARE_PAIRS).toHaveLength(75);
+    expect(CURATED_COMPARE_PAIRS).toHaveLength(80);
     const seenPairs = new Set<string>();
     const groupCounts = { brand: 0, theme: 0, cross: 0 };
     for (const pair of CURATED_COMPARE_PAIRS) {

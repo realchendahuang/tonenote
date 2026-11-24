@@ -609,7 +609,7 @@ const MCP_TOOLS = [
         kind: { type: "string", enum: ["all", "brand", "theme"] },
         mode: { type: "string", enum: ["all", "light", "dark"] },
         category: { type: "string" },
-        limit: { type: "number", minimum: 1, maximum: 200 },
+        limit: { type: "number", minimum: 1, maximum: 500 },
       },
     },
   },

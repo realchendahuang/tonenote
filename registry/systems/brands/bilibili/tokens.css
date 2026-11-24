@@ -1,0 +1,319 @@
+/* ==========================================================================
+ * Bilibili (TN-BRAND-107) — Dual Pink-Cyan & Live Danmaku Theater Tokens
+ * Grounded in live inspection of bilibili.com:
+ * - Light surfaces: #f1f2f3 canvas / #ffffff cards / #f6f7f8 6px channel pills
+ * - Dark surfaces:  #17181a canvas / #1f2023 cards / #282a2e pills / #35373d border
+ * - Measured inks:  #18191c primary / #61666d muted (light); #f1f2f3 / #a2a7ae (dark)
+ * - Dual accents:   #fb7299 iconic Bili-pink + #00aeec Bili-cyan
+ *   Primary button calibrated for WCAG contrast:
+ *   Light #e04a77 + #ffffff (3.88:1 >= 3.0:1); Dark #fb7299 + #18191c (6.67:1)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Measured Bilibili Light Surface Ladder */
+  --bili-bg: #f1f2f3;
+  --bili-bg-canvas: #f1f2f3;
+  --bili-bg-card: #ffffff;
+  --bili-bg-surface: #ffffff;
+  --bili-bg-pill: #f6f7f8;
+  --bili-bg-elevated: #ffffff;
+  --bili-bg-hover: #e3e5e7;
+  --bili-bg-player: #111214;
+
+  /* 2. Measured Bilibili Ink Hierarchy */
+  --bili-ink: #18191c;
+  --bili-ink-body: #2f3238;
+  --bili-ink-secondary: #4c5158;
+  --bili-ink-muted: #61666d;
+  --bili-ink-placeholder: #9499a0;
+
+  /* 3. Dual-Signature Bilibili Pink & Cyan-Blue Accents */
+  --bili-pink: #fb7299;
+  --bili-cyan: #00aeec;
+
+  --bili-primary: #e04a77;
+  --bili-primary-hover: #cf3a68;
+  --bili-primary-active: #b82f59;
+  --bili-primary-fg: #ffffff;
+  --bili-primary-text: #c93864;
+  --bili-primary-soft: #fff0f5;
+  --bili-primary-soft-hover: #ffe1ec;
+  --bili-primary-border: #f9bfd1;
+
+  --bili-cyan-solid: #0086c3;
+  --bili-cyan-fg: #ffffff;
+  --bili-cyan-ink: #0073a3;
+  --bili-cyan-soft: #e6f7fd;
+  --bili-cyan-border: #a9e2f8;
+
+  /* 4. Semantic & Community Action Tokens (Coin / Live / Status) */
+  --bili-coin: #f59e0b;
+  --bili-coin-soft: #fff6e5;
+  --bili-coin-ink: #a15c00;
+
+  --bili-success: #2ac864;
+  --bili-success-soft: #e9f9ef;
+  --bili-success-ink: #157a40;
+
+  --bili-danger: #e03c53;
+  --bili-danger-soft: #fff0f2;
+  --bili-danger-ink: #be1d36;
+
+  /* 5. Crisp Structural Borders & Cyan Focus Ring */
+  --bili-border: #e3e5e7;
+  --bili-border-subtle: rgba(24, 25, 28, 0.06);
+  --bili-border-strong: #c9ccd0;
+  --bili-border-focus: #00aeec;
+  --bili-border-danger: rgba(224, 60, 83, 0.45);
+
+  /* 6. Typography Stacks (Plus Jakarta Sans + Inter + CJK Fallback + Mono) */
+  --bili-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --bili-font-sans:
+    "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui,
+    -apple-system, sans-serif;
+  --bili-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. 6px Channel Pill & Video Card Geometry */
+  --bili-radius-xs: 4px;
+  --bili-radius-sm: 6px;
+  --bili-radius-md: 8px;
+  --bili-radius-lg: 12px;
+  --bili-radius-pill: 9999px;
+
+  /* 8. Lightweight Community Elevation */
+  --bili-shadow-card: 0 2px 10px rgba(24, 25, 28, 0.04);
+  --bili-shadow-hover: 0 10px 24px rgba(24, 25, 28, 0.09);
+  --bili-shadow-modal: 0 20px 52px rgba(24, 25, 28, 0.16);
+  --bili-shadow-focus: 0 0 0 3px rgba(0, 174, 236, 0.2);
+  --bili-shadow-danger: 0 0 0 3px rgba(224, 60, 83, 0.16);
+
+  /* 9. Energetic Theater & Sanlian Motion */
+  --bili-dur-fast: 130ms;
+  --bili-dur-base: 200ms;
+  --bili-dur-burst: 300ms;
+  --bili-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --bili-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Night Cinema Dark Surface Ladder */
+  --bili-bg: #17181a;
+  --bili-bg-canvas: #17181a;
+  --bili-bg-card: #1f2023;
+  --bili-bg-surface: #1f2023;
+  --bili-bg-pill: #282a2e;
+  --bili-bg-elevated: #282a2e;
+  --bili-bg-hover: #32353b;
+  --bili-bg-player: #0b0c0e;
+
+  /* 2. Dark Mode Content Inks */
+  --bili-ink: #f1f2f3;
+  --bili-ink-body: #dcdfe3;
+  --bili-ink-secondary: #c2c6cc;
+  --bili-ink-muted: #a2a7ae;
+  --bili-ink-placeholder: #757a82;
+
+  /* 3. Dark Mode Dual Pink & Cyan Scale (#fb7299 + #18191c = 6.67:1 PASS!) */
+  --bili-pink: #fb7299;
+  --bili-cyan: #00aeec;
+
+  --bili-primary: #fb7299;
+  --bili-primary-hover: #ff88aa;
+  --bili-primary-active: #e85d86;
+  --bili-primary-fg: #18191c;
+  --bili-primary-text: #ff85a8;
+  --bili-primary-soft: #321c25;
+  --bili-primary-soft-hover: #412330;
+  --bili-primary-border: #6e3449;
+
+  --bili-cyan-solid: #00aeec;
+  --bili-cyan-fg: #0f1720;
+  --bili-cyan-ink: #4cd0ff;
+  --bili-cyan-soft: #152b36;
+  --bili-cyan-border: #21536b;
+
+  /* 4. Semantic & Community Action Tokens (Dark AA) */
+  --bili-coin: #fbbf24;
+  --bili-coin-soft: #2e2411;
+  --bili-coin-ink: #fcd34d;
+
+  --bili-success: #34d399;
+  --bili-success-soft: #142e22;
+  --bili-success-ink: #4ade80;
+
+  --bili-danger: #f87171;
+  --bili-danger-soft: #36171c;
+  --bili-danger-ink: #fca5a5;
+
+  /* 5. Dark Hairlines & Cyan Halos */
+  --bili-border: #35373d;
+  --bili-border-subtle: rgba(255, 255, 255, 0.07);
+  --bili-border-strong: #474a52;
+  --bili-border-focus: #38c6f8;
+  --bili-border-danger: rgba(248, 113, 113, 0.45);
+
+  /* 6. Deep Cinema Elevation */
+  --bili-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --bili-shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --bili-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --bili-shadow-focus: 0 0 0 3px rgba(56, 198, 248, 0.24);
+  --bili-shadow-danger: 0 0 0 3px rgba(248, 113, 113, 0.24);
+}
+
+/* ==========================================================================
+ * 10. Signature Danmaku Flight, Sanlian Pop & Interactive Controls
+ * ========================================================================== */
+.bili-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.bili-control {
+  transition:
+    background-color var(--bili-dur-fast) var(--bili-ease-out),
+    color var(--bili-dur-fast) var(--bili-ease-out),
+    border-color var(--bili-dur-fast) var(--bili-ease-out),
+    box-shadow var(--bili-dur-base) var(--bili-ease-out),
+    opacity var(--bili-dur-fast) var(--bili-ease-out),
+    transform var(--bili-dur-fast) var(--bili-ease-out);
+}
+
+.bili-control:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.bili-card-hover {
+  transition:
+    transform var(--bili-dur-base) var(--bili-ease-out),
+    box-shadow var(--bili-dur-base) var(--bili-ease-out),
+    border-color var(--bili-dur-fast) var(--bili-ease-out);
+}
+
+.bili-card-hover:hover {
+  box-shadow: var(--bili-shadow-hover);
+}
+
+.bili-ring {
+  transition:
+    border-color var(--bili-dur-base) var(--bili-ease-out),
+    box-shadow var(--bili-dur-base) var(--bili-ease-out),
+    background-color var(--bili-dur-fast) var(--bili-ease-out);
+}
+
+.bili-ring:focus-within,
+.bili-ring:focus-visible {
+  border-color: var(--bili-border-focus);
+  box-shadow: var(--bili-shadow-focus);
+}
+
+.bili-input-error {
+  border-color: var(--bili-danger) !important;
+  box-shadow: var(--bili-shadow-danger);
+}
+
+@keyframes bili-danmaku-scroll {
+  0% {
+    transform: translateX(108%);
+  }
+  100% {
+    transform: translateX(-135%);
+  }
+}
+
+.bili-danmaku-lane {
+  animation-name: bili-danmaku-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.bili-danmaku-paused {
+  animation-play-state: paused;
+}
+
+@keyframes bili-sanlian-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24) rotate(-6deg);
+  }
+  72% {
+    transform: scale(0.94) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.bili-sanlian-pop {
+  animation: bili-sanlian-pop var(--bili-dur-burst) var(--bili-ease-pop) both;
+}
+
+@keyframes bili-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bili-fade-in {
+  animation: bili-fade-in var(--bili-dur-base) var(--bili-ease-out) both;
+}
+
+@keyframes bili-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bili-spinner {
+  animation: bili-spin 0.72s linear infinite;
+}
+
+@keyframes bili-shimmer {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.bili-skeleton {
+  background-color: var(--bili-bg-hover);
+  animation: bili-shimmer 1.45s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bili-control,
+  .bili-card-hover,
+  .bili-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .bili-control:active:not(:disabled) {
+    transform: none;
+  }
+  .bili-danmaku-lane {
+    animation: none !important;
+    transform: translateX(0) !important;
+  }
+  .bili-sanlian-pop,
+  .bili-fade-in,
+  .bili-spinner,
+  .bili-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

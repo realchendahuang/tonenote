@@ -162,6 +162,31 @@ export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
     label: { zh: "人文暖纸 vs 暗黑光刃", en: "Claude Editorial vs Linear Dark" },
   },
   {
+    a: "deepseek",
+    b: "openai",
+    label: { zh: "冰蓝求索 vs 极净对话", en: "DeepSeek Blue vs OpenAI Clarity" },
+  },
+  {
+    a: "huawei-harmonyos",
+    b: "xiaomi-hyperos",
+    label: { zh: "鸿蒙空间卡 vs 澎湃智联", en: "HarmonyOS Design vs Xiaomi HyperOS" },
+  },
+  {
+    a: "feishu-lark",
+    b: "dingtalk",
+    label: { zh: "飞书协同 vs 钉钉工作台", en: "Feishu Workspace vs DingTalk AI" },
+  },
+  {
+    a: "xiaohongshu",
+    b: "bilibili",
+    label: { zh: "小红书瀑布流 vs B站弹幕", en: "Xiaohongshu Feed vs Bilibili Player" },
+  },
+  {
+    a: "kimi",
+    b: "qwen",
+    label: { zh: "Kimi 长文纸感 vs 通义千问靛紫", en: "Kimi Paper Ink vs Qwen Violet" },
+  },
+  {
     a: "apple",
     b: "material-3",
     label: { zh: "液态玻璃 vs Material 3", en: "Apple Liquid Glass vs Material 3" },

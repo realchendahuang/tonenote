@@ -1,0 +1,307 @@
+/* ==========================================================================
+ * Xiaomi HyperOS (TN-BRAND-103) — Alive Design & HyperConnect Spatial Tokens
+ * Grounded in Xiaomi HyperOS (hyperos.mi.com):
+ * - Light canvas: #f5f6f8 + #ffffff 22px alive frosted cards
+ * - Dark canvas:  #0a0a0c + #1c1c1e surface + #2e2e2e measured elevated surface
+ * - Xiaomi Orange: #e05a00 (AA primary on white fg) + #ff6900 (--mi-brand-orange highlight)
+ * - HyperOS System Blue: #2b73ff (light) / #3482ff (dark)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Alive Light Surface Ladder */
+  --mi-bg: #f5f6f8;
+  --mi-bg-canvas: #f5f6f8;
+  --mi-bg-surface: #ffffff;
+  --mi-bg-elevated: #ffffff;
+  --mi-bg-subtle: #eceef2;
+  --mi-bg-hover: #e3e6ec;
+  --mi-bg-glass: rgba(255, 255, 255, 0.76);
+  --mi-bg-glass-strong: rgba(255, 255, 255, 0.90);
+  --mi-bg-stage: #111216;
+  --mi-ink-stage: #f5f5f7;
+
+  /* 2. Crisp Neutral Content Inks */
+  --mi-ink: #1d1d1f;
+  --mi-ink-display: #121316;
+  --mi-ink-body: #2c2e33;
+  --mi-ink-secondary: #4c5056;
+  --mi-ink-muted: #5c6066;
+  --mi-ink-placeholder: #7d828a;
+
+  /* 3. Xiaomi Orange Primary & Brand Highlight */
+  --mi-primary: #e05a00;
+  --mi-primary-hover: #c94f00;
+  --mi-primary-active: #b24500;
+  --mi-primary-fg: #ffffff;
+  --mi-primary-text: #b84700;
+  --mi-primary-soft: #fff1e6;
+  --mi-primary-soft-hover: #ffe5d1;
+  --mi-primary-border: #ffc299;
+  --mi-brand-orange: #ff6900;
+
+  /* 4. HyperOS System Blue (Control Center & Connectivity) */
+  --mi-blue: #2b73ff;
+  --mi-blue-hover: #3482ff;
+  --mi-blue-fg: #ffffff;
+  --mi-blue-soft: #e8f0ff;
+  --mi-blue-text: #1f5fd6;
+  --mi-blue-border: #adc8ff;
+
+  /* 5. Semantic Status Tokens (Light AA Calibrated) */
+  --mi-success: #1ea661;
+  --mi-success-soft: #e4f7ed;
+  --mi-success-ink: #127442;
+
+  --mi-warning: #d97706;
+  --mi-warning-soft: #fef3c7;
+  --mi-warning-ink: #924c04;
+
+  --mi-danger: #e53935;
+  --mi-danger-soft: #fdeceb;
+  --mi-danger-ink: #bd2320;
+
+  /* 6. Hairline Borders & Focus Halos */
+  --mi-border: rgba(29, 29, 31, 0.08);
+  --mi-border-subtle: rgba(29, 29, 31, 0.05);
+  --mi-border-strong: rgba(29, 29, 31, 0.16);
+  --mi-border-focus: #2b73ff;
+  --mi-border-danger: rgba(229, 57, 53, 0.45);
+
+  /* 7. Alive Ambient Horizon Wash */
+  --mi-aura-orange: rgba(255, 105, 0, 0.11);
+  --mi-aura-blue: rgba(43, 115, 255, 0.10);
+
+  /* 8. Typography Stacks (Referencing MiSans Geometry) */
+  --mi-font-display:
+    "DM Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --mi-font-sans:
+    "DM Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --mi-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 9. Alive Frosted Card Geometry */
+  --mi-radius-xs: 8px;
+  --mi-radius-sm: 12px;
+  --mi-radius-md: 16px;
+  --mi-radius-card: 22px;
+  --mi-radius-hero: 28px;
+  --mi-radius-pill: 9999px;
+
+  /* 10. Elevation & Focus Shadows */
+  --mi-shadow-card: 0 2px 12px rgba(29, 29, 31, 0.045), 0 1px 2px rgba(29, 29, 31, 0.03);
+  --mi-shadow-float: 0 14px 36px rgba(29, 29, 31, 0.09), 0 2px 6px rgba(29, 29, 31, 0.04);
+  --mi-shadow-orange: 0 8px 24px rgba(255, 105, 0, 0.24);
+  --mi-shadow-focus: 0 0 0 3px rgba(43, 115, 255, 0.22);
+  --mi-shadow-danger: 0 0 0 3px rgba(229, 57, 53, 0.18);
+
+  /* 11. Alive Motion Tokens */
+  --mi-dur-fast: 140ms;
+  --mi-dur-base: 220ms;
+  --mi-dur-alive: 360ms;
+  --mi-ease-alive: cubic-bezier(0.22, 1, 0.36, 1);
+  --mi-ease-spring: cubic-bezier(0.18, 0.89, 0.32, 1.12);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. HyperOS Measured Dark Surface Ladder (#0a0a0c / #1c1c1e / #2e2e2e) */
+  --mi-bg: #0a0a0c;
+  --mi-bg-canvas: #0a0a0c;
+  --mi-bg-surface: #1c1c1e;
+  --mi-bg-elevated: #2e2e2e;
+  --mi-bg-subtle: #262629;
+  --mi-bg-hover: #38383c;
+  --mi-bg-glass: rgba(28, 28, 30, 0.78);
+  --mi-bg-glass-strong: rgba(46, 46, 46, 0.88);
+  --mi-bg-stage: #14151a;
+  --mi-ink-stage: #f5f5f7;
+
+  /* 2. Dark Mode Content Inks */
+  --mi-ink: #f5f5f7;
+  --mi-ink-display: #ffffff;
+  --mi-ink-body: #e2e3e8;
+  --mi-ink-secondary: #c6c8ce;
+  --mi-ink-muted: #a3a7ad;
+  --mi-ink-placeholder: #7a7e85;
+
+  /* 3. Dark Mode Xiaomi Orange & Highlight */
+  --mi-primary: #e05a00;
+  --mi-primary-hover: #eb6100;
+  --mi-primary-active: #c94f00;
+  --mi-primary-fg: #ffffff;
+  --mi-primary-text: #ff8a3d;
+  --mi-primary-soft: #331c0e;
+  --mi-primary-soft-hover: #452613;
+  --mi-primary-border: #7a3b14;
+  --mi-brand-orange: #ff6900;
+
+  /* 4. Dark Mode HyperOS System Blue */
+  --mi-blue: #3482ff;
+  --mi-blue-hover: #4b91ff;
+  --mi-blue-fg: #ffffff;
+  --mi-blue-soft: #142645;
+  --mi-blue-text: #6ba4ff;
+  --mi-blue-border: #2c5499;
+
+  /* 5. Semantic Status Tokens (Dark AA Calibrated) */
+  --mi-success: #2ecc71;
+  --mi-success-soft: #112e1d;
+  --mi-success-ink: #5de296;
+
+  --mi-warning: #f59e0b;
+  --mi-warning-soft: #2e220b;
+  --mi-warning-ink: #fbbf24;
+
+  --mi-danger: #f25551;
+  --mi-danger-soft: #381414;
+  --mi-danger-ink: #fca5a3;
+
+  /* 6. Translucent Dark Borders */
+  --mi-border: rgba(255, 255, 255, 0.10);
+  --mi-border-subtle: rgba(255, 255, 255, 0.06);
+  --mi-border-strong: rgba(255, 255, 255, 0.20);
+  --mi-border-focus: #3482ff;
+  --mi-border-danger: rgba(242, 85, 81, 0.48);
+
+  /* 7. Dark Alive Ambient Horizon */
+  --mi-aura-orange: rgba(255, 105, 0, 0.15);
+  --mi-aura-blue: rgba(52, 130, 255, 0.16);
+
+  /* 8. Dark Elevation */
+  --mi-shadow-card: 0 4px 18px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --mi-shadow-float: 0 18px 44px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --mi-shadow-orange: 0 10px 28px rgba(255, 105, 0, 0.30);
+  --mi-shadow-focus: 0 0 0 3px rgba(52, 130, 255, 0.28);
+  --mi-shadow-danger: 0 0 0 3px rgba(242, 85, 81, 0.26);
+}
+
+/* ==========================================================================
+ * 12. Alive Backdrop, Frosted Glass & Organic Motion Utilities
+ * ========================================================================== */
+.mi-alive-bg {
+  background-color: var(--mi-bg-canvas);
+  background-image:
+    radial-gradient(56% 44% at 14% 8%, var(--mi-aura-orange), transparent 72%),
+    radial-gradient(58% 48% at 88% 12%, var(--mi-aura-blue), transparent 74%);
+}
+
+.mi-glass {
+  background-color: var(--mi-bg-glass);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+}
+
+.mi-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mi-control {
+  transition:
+    background-color var(--mi-dur-fast) var(--mi-ease-alive),
+    color var(--mi-dur-fast) var(--mi-ease-alive),
+    border-color var(--mi-dur-fast) var(--mi-ease-alive),
+    box-shadow var(--mi-dur-base) var(--mi-ease-alive),
+    transform var(--mi-dur-fast) var(--mi-ease-spring),
+    opacity var(--mi-dur-fast) var(--mi-ease-alive);
+}
+
+.mi-control:active:not(:disabled) {
+  transform: scale(0.968);
+}
+
+.mi-focus-ring {
+  transition:
+    border-color var(--mi-dur-fast) var(--mi-ease-alive),
+    box-shadow var(--mi-dur-base) var(--mi-ease-alive);
+}
+
+.mi-focus-ring:focus-within,
+.mi-focus-ring:focus-visible {
+  border-color: var(--mi-border-focus);
+  box-shadow: var(--mi-shadow-focus);
+}
+
+.mi-input-error {
+  border-color: var(--mi-danger) !important;
+  box-shadow: var(--mi-shadow-danger);
+}
+
+@keyframes mi-alive-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.mi-alive-breathe {
+  animation: mi-alive-breathe 2.8s var(--mi-ease-alive) infinite;
+}
+
+@keyframes mi-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mi-sheet-in {
+  animation: mi-sheet-in var(--mi-dur-alive) var(--mi-ease-alive) both;
+}
+
+@keyframes mi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mi-spinner {
+  animation: mi-spin 0.74s linear infinite;
+}
+
+@keyframes mi-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.mi-skeleton {
+  background-color: var(--mi-bg-subtle);
+  animation: mi-shimmer 1.5s var(--mi-ease-alive) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-control,
+  .mi-focus-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .mi-control:active:not(:disabled) {
+    transform: none;
+  }
+  .mi-alive-breathe,
+  .mi-sheet-in,
+  .mi-spinner,
+  .mi-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

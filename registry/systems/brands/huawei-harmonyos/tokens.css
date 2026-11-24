@@ -1,0 +1,292 @@
+/* ==========================================================================
+ * HarmonyOS Design (TN-BRAND-102) — Cosmic Blue & Distributed Spatial Tokens
+ * Reference: Huawei HarmonyOS Design (developer.huawei.com/consumer/cn/design/)
+ * - Light canvas: #f1f3f5 snowy-gray + #ffffff 24px continuous superellipse cards
+ * - Dark canvas:  #000000 OLED black + #191a1c surface + #26282b elevated cards
+ * - Cosmic Blue:  #0a59f7 (light primary) / #317af7 (dark primary) / #5291ff (dark accent ink)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Snowy-Gray Canvas & Superellipse Surface Ladder (Light Mode) */
+  --hm-bg: #f1f3f5;
+  --hm-bg-canvas: #f1f3f5;
+  --hm-bg-surface: #ffffff;
+  --hm-bg-elevated: #ffffff;
+  --hm-bg-subtle: #e6e9ed;
+  --hm-bg-hover: #dfe3e8;
+  --hm-bg-glass: rgba(255, 255, 255, 0.78);
+  --hm-bg-glass-strong: rgba(255, 255, 255, 0.92);
+  --hm-bg-capsule: #181a1c;
+  --hm-ink-capsule: #f2f4f7;
+
+  /* 2. High-Contrast Neutral Ink Hierarchy */
+  --hm-ink: #181a1c;
+  --hm-ink-display: #111316;
+  --hm-ink-body: #2b2e33;
+  --hm-ink-secondary: #4a4e56;
+  --hm-ink-muted: #5a5e66;
+  --hm-ink-placeholder: #7a808a;
+
+  /* 3. Cosmic Blue Interactive Scale */
+  --hm-primary: #0a59f7;
+  --hm-primary-hover: #074cd6;
+  --hm-primary-active: #0640b8;
+  --hm-primary-fg: #ffffff;
+  --hm-primary-text: #0a59f7;
+  --hm-primary-soft: #e6effe;
+  --hm-primary-soft-hover: #d6e5fe;
+  --hm-primary-border: #adc8fc;
+  --hm-orbit-glow: rgba(10, 89, 247, 0.16);
+  --hm-orbit-ring: rgba(10, 89, 247, 0.24);
+
+  /* 4. Semantic System Status Tokens (Light AA Calibrated) */
+  --hm-success: #22a06b;
+  --hm-success-soft: #e3f6ee;
+  --hm-success-ink: #14724a;
+
+  --hm-warning: #d97706;
+  --hm-warning-soft: #fef3c7;
+  --hm-warning-ink: #9a4e05;
+
+  --hm-danger: #e84026;
+  --hm-danger-soft: #fdece9;
+  --hm-danger-ink: #c12912;
+
+  /* 5. Hairline Borders & Focus Halos */
+  --hm-border: rgba(24, 26, 28, 0.08);
+  --hm-border-subtle: rgba(24, 26, 28, 0.05);
+  --hm-border-strong: rgba(24, 26, 28, 0.16);
+  --hm-border-focus: #0a59f7;
+  --hm-border-danger: rgba(232, 64, 38, 0.45);
+
+  /* 6. Horizon Atmospheric Glow */
+  --hm-horizon-top: rgba(10, 89, 247, 0.11);
+  --hm-horizon-side: rgba(82, 145, 255, 0.12);
+
+  /* 7. Typography Stacks (Referencing HarmonyOS Sans) */
+  --hm-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --hm-font-sans:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --hm-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Continuous Superellipse Geometry */
+  --hm-radius-xs: 8px;
+  --hm-radius-sm: 12px;
+  --hm-radius-md: 16px;
+  --hm-radius-lg: 20px;
+  --hm-radius-card: 24px;
+  --hm-radius-pill: 9999px;
+
+  /* 9. Subtle Optical Elevation */
+  --hm-shadow-card: 0 2px 12px rgba(24, 26, 28, 0.04), 0 1px 2px rgba(24, 26, 28, 0.03);
+  --hm-shadow-float: 0 12px 32px rgba(24, 26, 28, 0.08), 0 2px 6px rgba(24, 26, 28, 0.04);
+  --hm-shadow-orbit: 0 0 28px rgba(10, 89, 247, 0.24);
+  --hm-shadow-focus: 0 0 0 3px rgba(10, 89, 247, 0.20);
+  --hm-shadow-danger: 0 0 0 3px rgba(232, 64, 38, 0.18);
+
+  /* 10. Gravitational Spring Motion */
+  --hm-dur-fast: 150ms;
+  --hm-dur-base: 240ms;
+  --hm-dur-orbit: 380ms;
+  --hm-ease-spring: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --hm-ease-smooth: cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Pure OLED Dark Canvas & Layered Surfaces */
+  --hm-bg: #000000;
+  --hm-bg-canvas: #000000;
+  --hm-bg-surface: #191a1c;
+  --hm-bg-elevated: #26282b;
+  --hm-bg-subtle: #26282b;
+  --hm-bg-hover: #313438;
+  --hm-bg-glass: rgba(25, 26, 28, 0.78);
+  --hm-bg-glass-strong: rgba(38, 40, 43, 0.90);
+  --hm-bg-capsule: #191a1c;
+  --hm-ink-capsule: #f2f4f7;
+
+  /* 2. Dark Mode Content Inks */
+  --hm-ink: #f2f4f7;
+  --hm-ink-display: #ffffff;
+  --hm-ink-body: #dcdfe5;
+  --hm-ink-secondary: #c2c6ce;
+  --hm-ink-muted: #a6abb2;
+  --hm-ink-placeholder: #7a808a;
+
+  /* 3. Dark Mode Cosmic Blue Hierarchy */
+  --hm-primary: #317af7;
+  --hm-primary-hover: #4387f9;
+  --hm-primary-active: #246be5;
+  --hm-primary-fg: #ffffff;
+  --hm-primary-text: #5291ff;
+  --hm-primary-soft: #14233f;
+  --hm-primary-soft-hover: #1b3056;
+  --hm-primary-border: #2e5499;
+  --hm-orbit-glow: rgba(49, 122, 247, 0.24);
+  --hm-orbit-ring: rgba(82, 145, 255, 0.30);
+
+  /* 4. Semantic System Status Tokens (Dark AA Calibrated) */
+  --hm-success: #34c786;
+  --hm-success-soft: #112c20;
+  --hm-success-ink: #5ce0a3;
+
+  --hm-warning: #f59e0b;
+  --hm-warning-soft: #2e210b;
+  --hm-warning-ink: #fbbf24;
+
+  --hm-danger: #f2604b;
+  --hm-danger-soft: #381713;
+  --hm-danger-ink: #fca599;
+
+  /* 5. Dark Translucent Hairlines */
+  --hm-border: rgba(255, 255, 255, 0.09);
+  --hm-border-subtle: rgba(255, 255, 255, 0.05);
+  --hm-border-strong: rgba(255, 255, 255, 0.18);
+  --hm-border-focus: #5291ff;
+  --hm-border-danger: rgba(242, 96, 75, 0.48);
+
+  /* 6. Deep Cosmic Horizon Glow */
+  --hm-horizon-top: rgba(49, 122, 247, 0.18);
+  --hm-horizon-side: rgba(82, 145, 255, 0.14);
+
+  /* 7. Dark Elevation */
+  --hm-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --hm-shadow-float: 0 16px 40px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --hm-shadow-orbit: 0 0 36px rgba(49, 122, 247, 0.38);
+  --hm-shadow-focus: 0 0 0 3px rgba(82, 145, 255, 0.28);
+  --hm-shadow-danger: 0 0 0 3px rgba(242, 96, 75, 0.26);
+}
+
+/* ==========================================================================
+ * 11. Signature Horizon Surface, Glass Frosted Tiles & Orbital Motion
+ * ========================================================================== */
+.hm-horizon {
+  background-color: var(--hm-bg-canvas);
+  background-image:
+    radial-gradient(64% 48% at 50% 0%, var(--hm-horizon-top), transparent 72%),
+    radial-gradient(46% 42% at 86% 26%, var(--hm-horizon-side), transparent 74%);
+}
+
+.hm-glass {
+  background-color: var(--hm-bg-glass);
+  backdrop-filter: blur(22px) saturate(1.45);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+}
+
+.hm-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-control {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease-smooth),
+    color var(--hm-dur-fast) var(--hm-ease-smooth),
+    border-color var(--hm-dur-fast) var(--hm-ease-smooth),
+    box-shadow var(--hm-dur-base) var(--hm-ease-spring),
+    transform var(--hm-dur-fast) var(--hm-ease-spring),
+    opacity var(--hm-dur-fast) var(--hm-ease-smooth);
+}
+
+.hm-control:active:not(:disabled) {
+  transform: scale(0.968);
+}
+
+.hm-focus-ring {
+  transition:
+    border-color var(--hm-dur-fast) var(--hm-ease-smooth),
+    box-shadow var(--hm-dur-base) var(--hm-ease-smooth);
+}
+
+.hm-focus-ring:focus-within,
+.hm-focus-ring:focus-visible {
+  border-color: var(--hm-border-focus);
+  box-shadow: var(--hm-shadow-focus);
+}
+
+.hm-input-error {
+  border-color: var(--hm-danger) !important;
+  box-shadow: var(--hm-shadow-danger);
+}
+
+@keyframes hm-orbit-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+
+.hm-orbit-pulse {
+  animation: hm-orbit-pulse 2.2s var(--hm-ease-smooth) infinite;
+}
+
+@keyframes hm-capsule-expand {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hm-capsule-expand {
+  animation: hm-capsule-expand var(--hm-dur-base) var(--hm-ease-spring) both;
+}
+
+@keyframes hm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hm-spinner {
+  animation: hm-spin 0.76s linear infinite;
+}
+
+@keyframes hm-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.hm-skeleton {
+  background-color: var(--hm-bg-subtle);
+  animation: hm-shimmer 1.5s var(--hm-ease-smooth) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-control,
+  .hm-focus-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .hm-control:active:not(:disabled) {
+    transform: none;
+  }
+  .hm-orbit-pulse,
+  .hm-capsule-expand,
+  .hm-spinner,
+  .hm-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

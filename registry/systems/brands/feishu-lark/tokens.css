@@ -1,0 +1,306 @@
+/* ==========================================================================
+ * Feishu / Lark (TN-BRAND-104) — Universe Design Collaboration Tokens
+ * Grounded in live inspection of feishu.cn, larksuite.com & Universe Design:
+ * - Light neutral ladder: #ffffff / #f8f9fa / #f5f6f7 / #f2f3f5 / #ebedf0
+ * - Dark neutral ladder:  #14161a / #1d2026 / #252932 / #2b303b / #303642
+ * - Universe Blue scale:  #3370ff (light primary) / #1456f0 (hover) / #4e83fd (dark primary)
+ * - Crisp 6px-8px enterprise geometry tuned for Docs, Bitable, and Messenger
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Crisp Neutral Workspace Surface Ladder (Light Mode) */
+  --fs-bg: #ffffff;
+  --fs-bg-canvas: #ffffff;
+  --fs-bg-sidebar: #f5f6f7;
+  --fs-bg-surface: #f8f9fa;
+  --fs-bg-subtle: #f2f3f5;
+  --fs-bg-elevated: #ffffff;
+  --fs-bg-hover: #ebedf0;
+  --fs-bg-active: #e8efff;
+  --fs-bg-doc: #ffffff;
+  --fs-bg-code: #f5f6f7;
+
+  /* 2. Crisp Neutral Ink Hierarchy */
+  --fs-ink: #1f2329;
+  --fs-ink-secondary: #51565d;
+  --fs-ink-muted: #646a73;
+  --fs-ink-placeholder: #8f959e;
+
+  /* 3. Universe Blue, Feishu AI & Lark Mint Accents */
+  --fs-primary: #3370ff;
+  --fs-primary-hover: #1456f0;
+  --fs-primary-active: #1047cc;
+  --fs-primary-fg: #ffffff;
+  --fs-primary-text: #245bdb;
+  --fs-primary-soft: #eef3ff;
+  --fs-primary-soft-hover: #e1ebff;
+  --fs-primary-border: #bacefd;
+
+  --fs-ai-blue: #447fff;
+  --fs-ai-soft: #f0f5ff;
+  --fs-ai-border: #c5d7ff;
+
+  --fs-mint: #00d6b9;
+  --fs-mint-soft: #e6fbf7;
+  --fs-mint-ink: #007a68;
+
+  /* 4. Bitable Soft Status Tag & Semantic Tokens (Light AA Calibrated) */
+  --fs-success: #34c724;
+  --fs-success-soft: #e8f9e6;
+  --fs-success-ink: #1f7a17;
+
+  --fs-warning: #ff8800;
+  --fs-warning-soft: #fff3e0;
+  --fs-warning-ink: #ad5400;
+
+  --fs-danger: #f54a45;
+  --fs-danger-soft: #fdeceb;
+  --fs-danger-ink: #c42b26;
+
+  --fs-purple: #7f3bf5;
+  --fs-purple-soft: #f2ebfe;
+  --fs-purple-ink: #5e24c7;
+
+  /* 5. Hairline Borders, Inline Comment Anchors & Focus Rings */
+  --fs-border: #dee0e3;
+  --fs-border-subtle: rgba(31, 35, 41, 0.08);
+  --fs-border-strong: #c9cdd4;
+  --fs-border-focus: #3370ff;
+  --fs-border-danger: rgba(245, 74, 69, 0.45);
+  --fs-comment-highlight: #fff5d6;
+  --fs-comment-border: #f5b82e;
+
+  /* 6. Landing Atmospheric Tint */
+  --fs-hero-glow-blue: rgba(51, 112, 255, 0.085);
+  --fs-hero-glow-mint: rgba(0, 214, 185, 0.09);
+
+  /* 7. Typography Stacks (Inter + CJK Sans + JetBrains Mono) */
+  --fs-font-display:
+    "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+    system-ui, -apple-system, sans-serif;
+  --fs-font-sans:
+    "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+    system-ui, -apple-system, sans-serif;
+  --fs-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Crisp Enterprise Radii (6px-8px Signature) */
+  --fs-radius-xs: 4px;
+  --fs-radius-sm: 6px;
+  --fs-radius-md: 8px;
+  --fs-radius-lg: 10px;
+  --fs-radius-pill: 9999px;
+
+  /* 9. Restrained Workspace Elevation */
+  --fs-shadow-sm: 0 1px 3px rgba(31, 35, 41, 0.06);
+  --fs-shadow-card: 0 4px 16px rgba(31, 35, 41, 0.07);
+  --fs-shadow-popover: 0 8px 24px rgba(31, 35, 41, 0.12);
+  --fs-shadow-focus: 0 0 0 3px rgba(51, 112, 255, 0.18);
+  --fs-shadow-danger: 0 0 0 3px rgba(245, 74, 69, 0.18);
+
+  /* 10. High-Velocity Collaboration Motion */
+  --fs-dur-fast: 120ms;
+  --fs-dur-base: 180ms;
+  --fs-dur-panel: 240ms;
+  --fs-ease-universe: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Dark Workspace Surface Ladder */
+  --fs-bg: #14161a;
+  --fs-bg-canvas: #14161a;
+  --fs-bg-sidebar: #1d2026;
+  --fs-bg-surface: #252932;
+  --fs-bg-subtle: #2b303b;
+  --fs-bg-elevated: #252932;
+  --fs-bg-hover: #303642;
+  --fs-bg-active: #1f2c47;
+  --fs-bg-doc: #191c22;
+  --fs-bg-code: #101216;
+
+  /* 2. Dark Ink Hierarchy */
+  --fs-ink: #f0f2f5;
+  --fs-ink-secondary: #c5cbd6;
+  --fs-ink-muted: #a6acb8;
+  --fs-ink-placeholder: #757c8a;
+
+  /* 3. Dark Universe Blue & Feishu AI Scale */
+  --fs-primary: #4e83fd;
+  --fs-primary-hover: #3370ff;
+  --fs-primary-active: #6897ff;
+  --fs-primary-fg: #ffffff;
+  --fs-primary-text: #709cf2;
+  --fs-primary-soft: #1f2c47;
+  --fs-primary-soft-hover: #263759;
+  --fs-primary-border: #385594;
+
+  --fs-ai-blue: #6495ff;
+  --fs-ai-soft: #1d2842;
+  --fs-ai-border: #36528f;
+
+  --fs-mint: #00d6b9;
+  --fs-mint-soft: #13332e;
+  --fs-mint-ink: #4de6cf;
+
+  /* 4. Dark Bitable Status Tags (AA Calibrated) */
+  --fs-success: #3ec930;
+  --fs-success-soft: #183019;
+  --fs-success-ink: #6fe364;
+
+  --fs-warning: #ff9c2a;
+  --fs-warning-soft: #362614;
+  --fs-warning-ink: #ffb55e;
+
+  --fs-danger: #f76964;
+  --fs-danger-soft: #3b1c1d;
+  --fs-danger-ink: #ff9692;
+
+  --fs-purple: #9e6bff;
+  --fs-purple-soft: #2a2042;
+  --fs-purple-ink: #bfa0ff;
+
+  /* 5. Dark Borders & Comment Highlights */
+  --fs-border: #373c46;
+  --fs-border-subtle: rgba(240, 242, 245, 0.08);
+  --fs-border-strong: #474e5c;
+  --fs-border-focus: #709cf2;
+  --fs-border-danger: rgba(247, 105, 100, 0.45);
+  --fs-comment-highlight: rgba(245, 184, 46, 0.16);
+  --fs-comment-border: #d99b1e;
+
+  /* 6. Dark Landing Wash */
+  --fs-hero-glow-blue: rgba(78, 131, 253, 0.14);
+  --fs-hero-glow-mint: rgba(0, 214, 185, 0.1);
+
+  /* 7. Dark Elevation */
+  --fs-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --fs-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.34);
+  --fs-shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --fs-shadow-focus: 0 0 0 3px rgba(112, 156, 242, 0.26);
+  --fs-shadow-danger: 0 0 0 3px rgba(247, 105, 100, 0.24);
+}
+
+/* ==========================================================================
+ * 11. Signature Workspace Utilities, Controls & Motion Keyframes
+ * ========================================================================== */
+.fs-hero-backdrop {
+  background-color: var(--fs-bg);
+  background-image:
+    radial-gradient(52% 44% at 18% 12%, var(--fs-hero-glow-blue), transparent 72%),
+    radial-gradient(46% 40% at 84% 18%, var(--fs-hero-glow-mint), transparent 70%);
+}
+
+.fs-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-control {
+  transition:
+    background-color var(--fs-dur-fast) var(--fs-ease-universe),
+    color var(--fs-dur-fast) var(--fs-ease-universe),
+    border-color var(--fs-dur-fast) var(--fs-ease-universe),
+    box-shadow var(--fs-dur-base) var(--fs-ease-universe),
+    opacity var(--fs-dur-fast) var(--fs-ease-universe),
+    transform var(--fs-dur-fast) var(--fs-ease-universe);
+}
+
+.fs-control:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.fs-field-ring {
+  transition:
+    border-color var(--fs-dur-base) var(--fs-ease-universe),
+    box-shadow var(--fs-dur-base) var(--fs-ease-universe),
+    background-color var(--fs-dur-fast) var(--fs-ease-universe);
+}
+
+.fs-field-ring:focus-within,
+.fs-field-ring:focus-visible {
+  border-color: var(--fs-border-focus);
+  box-shadow: var(--fs-shadow-focus);
+}
+
+.fs-field-error {
+  border-color: var(--fs-danger) !important;
+  box-shadow: var(--fs-shadow-danger);
+}
+
+@keyframes fs-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fs-panel-in {
+  animation: fs-panel-in var(--fs-dur-panel) var(--fs-ease-universe) both;
+}
+
+@keyframes fs-ai-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.fs-ai-pulse {
+  animation: fs-ai-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes fs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fs-spinner {
+  animation: fs-spin 0.72s linear infinite;
+}
+
+@keyframes fs-shimmer {
+  0% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+
+.fs-skeleton {
+  background-color: var(--fs-bg-subtle);
+  animation: fs-shimmer 1.45s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-control,
+  .fs-field-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .fs-control:active:not(:disabled) {
+    transform: none;
+  }
+  .fs-panel-in,
+  .fs-ai-pulse,
+  .fs-spinner,
+  .fs-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

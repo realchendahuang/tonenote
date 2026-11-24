@@ -1,0 +1,196 @@
+{
+  "id": "TN-BRAND-102",
+  "slug": "huawei-harmonyos",
+  "kind": "brand",
+  "category": "os-spatial-glass",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "HarmonyOS Design",
+    "en": "HarmonyOS Design"
+  },
+  "tagline": {
+    "zh": "寰宇蓝 #0A59F7、24px 连续超椭圆雪灰卡片、超级终端分布式协同与实况窗胶囊交互。",
+    "en": "Cosmic Blue #0A59F7, 24px continuous superellipse cards, Super Device orbital hub, and Live View capsules."
+  },
+  "shortTag": {
+    "zh": "鸿蒙智联",
+    "en": "HarmonyOS"
+  },
+  "tags": ["os", "spatial", "glass", "harmonyos", "chinese", "super-device", "cosmic-blue"],
+  "signatureTraits": {
+    "zh": [
+      "雪灰浅色画布（#f1f3f5）承托纯白 24px 连续超椭圆卡片（#ffffff），深色模式切入 OLED 纯黑画布（#000000）搭配 #191a1c / #26282b 分层表面",
+      "官方寰宇蓝（Cosmic Blue）交互主色：浅色 #0a59f7（配纯白前景对比度达标）、深色 #317af7 控制主色与 #5291ff 高可读强调文本色",
+      "标志性「超级终端」环形球体设备协同中心与「实况窗」灵动深色胶囊，支持航班、出行、导航与音频态平滑展开",
+      "控制中心圆角竖向亮度/音量滑块、2x2 / 2x4 万能卡片网格与华为风格分组系统设置列表"
+    ],
+    "en": [
+      "Snowy-gray light canvas (#f1f3f5) framing pure white 24px continuous superellipse cards (#ffffff), transitioning to pure OLED black (#000000) with #191a1c and #26282b elevated layers in dark mode",
+      "Signature Cosmic Blue interactive scale: #0a59f7 primary in light mode, #317af7 active controls and #5291ff readable accent ink in dark mode",
+      "Iconic Super Device spatial orbital hub for multi-device drag-and-tap handoff paired with expandable Live View pill capsules",
+      "Rounded vertical brightness and volume sliders for Control Center, 2x2 / 2x4 Service Widget grids, and clean grouped system settings lists"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Cosmic Blue",
+      "hex": "#0a59f7"
+    },
+    {
+      "label": "Dark Cosmic Blue",
+      "hex": "#317af7"
+    },
+    {
+      "label": "Snowy Canvas",
+      "hex": "#f1f3f5"
+    },
+    {
+      "label": "Superellipse White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "OLED Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#191a1c"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.7px rounded strokes matching HarmonyOS Symbol optical weight)",
+    "strokeWidth": 1.7,
+    "cornerStyle": "smooth rounded stroke caps and joins echoing 24px continuous superellipse geometry",
+    "sizeScale": "14px (xs capsule badges & meta) / 16px (sm settings & pills) / 18px (md toolbar & widgets) / 22px (lg Super Device orbital nodes)",
+    "activeTreatment": "Inactive device nodes and tiles sit on neutral translucent fills; active connections switch crisply to Cosmic Blue (--hm-primary) with soft orbital halo (--hm-orbit-glow)",
+    "spotIllustration": "Clean-room HarmonyRingMark concentric glowing blue horizon ring emblem — zero proprietary Huawei petal or official HarmonyOS trademark SVGs",
+    "rationale": "Even 1.7px rounded strokes harmonize with HarmonyOS Sans proportions and keep multi-device hubs, service widgets, and settings rows immediately legible across phone, tablet, and desktop viewports."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "引力回弹 · 丝滑流转 · 物理阻尼不浮夸",
+      "en": "Gravitational magnetic settle, fluid multi-device continuity, and damped spring precision"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.2, 1)",
+    "springPhysics": "Fast 150ms tactile press feedback on tiles and switches, 240ms smooth capsule morph for Live View, and 380ms magnetic orbital settle when docking devices into Super Device",
+    "durationScale": "150ms button/tile press · 240ms Live View expand & slider scrub · 380ms Super Device orbital dock · 2200ms subtle orbital ring breath",
+    "restraintRule": "Reserve orbital glow and magnetic settle for active Super Device connections and Live View state transitions; keep grouped settings lists and data widgets steady and distortion-free."
+  },
+  "attribution": {
+    "inspiredBy": "Huawei HarmonyOS Design Language (developer.huawei.com/consumer/cn/design/ & harmonyos.com)",
+    "referenceUrls": [
+      "https://developer.huawei.com/consumer/cn/design/",
+      "https://www.harmonyos.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Huawei HarmonyOS Design public guidelines (Cosmic Blue #0a59f7/#317af7, snowy-gray #f1f3f5 canvas, 24px continuous superellipse cards, Super Device orbital hub, Live View capsules, and Service Widgets). Uses open-source web fonts and the clean-room geometric HarmonyRingMark emblem with zero Huawei petal marks or official HarmonyOS trademark SVGs.",
+    "fontStrategy": [
+      {
+        "reference": "HarmonyOS Sans (Display & System UI)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Delivers open geometric counters, balanced stroke contrast, and crisp Simplified Chinese harmony referencing HarmonyOS Sans across multi-device layouts."
+      },
+      {
+        "reference": "HarmonyOS Sans Tabular & Telemetry",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps live flight countdowns, audio bitrates, battery percentages, and device transfer speeds aligned with tabular clarity."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "HarmonyOS Design Guidelines",
+      "url": "https://developer.huawei.com/consumer/cn/design/",
+      "kind": "official-docs",
+      "note": "Official HarmonyOS Design specification covering Cosmic Blue tokens, continuous curvature cards, Service Widgets, and multi-device architecture"
+    },
+    {
+      "label": "HarmonyOS Official Portal",
+      "url": "https://www.harmonyos.com/",
+      "kind": "official-docs",
+      "note": "Official product showcase for Super Device distributed collaboration, Live View capsules, and HarmonyOS NEXT interactions"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "harmony-os-showcase",
+      "title": {
+        "zh": "概览",
+        "en": "Overview"
+      },
+      "summary": {
+        "zh": "寰宇蓝微光天际线、可交互实况窗动态胶囊、2x2 / 2x4 万能卡片网格与多端协同特性展示。",
+        "en": "Cosmic Blue horizon hero, interactive Live View capsules, 2x2 / 2x4 Service Widgets, and cross-device continuity showcase."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "super-device-control-hub",
+      "title": {
+        "zh": "超级终端",
+        "en": "Super Device"
+      },
+      "summary": {
+        "zh": "环形分布式超级终端球体流转中心、控制中心圆角竖向亮度/音量滑块、多端任务接续与快捷磨砂开关网格。",
+        "en": "Orbital Super Device multi-device hub, Control Center vertical brightness and volume sliders, and frosted quick tiles."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "celia-continuity-assistant",
+      "title": {
+        "zh": "智慧助手",
+        "en": "Assistant"
+      },
+      "summary": {
+        "zh": "跨端意图流转与小艺智慧建议对话，内嵌实况航班卡片、平板文档接续与车载导航同步控制。",
+        "en": "Cross-device continuity stream and smart assistant thread with embedded Live View cards and device handoff actions."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "harmony-grouped-settings-auth",
+      "title": {
+        "zh": "设置与账号",
+        "en": "Settings"
+      },
+      "summary": {
+        "zh": "华为风格雪灰底纯白 24px 分组系统设置列表、多端可信设备管理与带实时校验的账号登录验证流。",
+        "en": "Snowy-gray grouped 24px system settings cards, trusted multi-device list, and validated account sign-in flow."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "寰宇蓝色阶、24px 连续超椭圆卡片、实况窗胶囊、控制中心竖向滑块、万能卡片与全态表单控件。",
+        "en": "Cosmic Blue scale, 24px superellipse cards, Live View capsules, vertical sliders, Service Widgets, and form states."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

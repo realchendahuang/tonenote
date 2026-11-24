@@ -1,0 +1,294 @@
+/* ==========================================================================
+ * Doubao (TN-BRAND-108) — Friendly Consumer AI Companion Tokens
+ * Grounded in live inspection of doubao.com/chat:
+ * - Light surface ladder: #ffffff / #f5f6f8 / #f2f4f7 / #eaeef4 / #e8ecf2
+ * - Dark surface ladder:  #141518 / #1c1e22 / #24272d / #2d3139 / #323640
+ * - Doubao Blue scale: #0057ff (hover #004ad9, pressed #003db3) light;
+ *   #3b7bff primary / #6ea0ff text dark
+ * - Active skill tint: #edf3ff (light) / #1d2b4a (dark)
+ * - Stark #000000 12px-radius login CTA & approachable 12px–20px rounded controls
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Friendly Soft Consumer-AI Surface Ladder (Light Mode) */
+  --db-bg: #ffffff;
+  --db-bg-canvas: #ffffff;
+  --db-bg-sidebar: #f5f6f8;
+  --db-bg-surface: #f2f4f7;
+  --db-bg-subtle: #eaeef4;
+  --db-bg-elevated: #ffffff;
+  --db-bg-hover: #e8ecf2;
+  --db-bg-bubble: #edf3ff;
+  --db-bg-code: #f7f8fa;
+  --db-bg-code-banner: #eef1f6;
+
+  /* 2. High-Legibility Neutral Ink Hierarchy */
+  --db-ink: #14161a;
+  --db-ink-strong: #000000;
+  --db-ink-body: #22262e;
+  --db-ink-secondary: #484f5c;
+  --db-ink-muted: #5c6370;
+  --db-ink-placeholder: #828a99;
+
+  /* 3. Official Doubao Blue Scale & Stark Login CTA */
+  --db-primary: #0057ff;
+  --db-primary-hover: #004ad9;
+  --db-primary-active: #003db3;
+  --db-primary-fg: #ffffff;
+  --db-primary-text: #0057ff;
+  --db-primary-soft: #edf3ff;
+  --db-primary-soft-hover: #e0ebff;
+  --db-primary-border: #bfd4ff;
+
+  --db-cta-bg: #000000;
+  --db-cta-hover: #1f232b;
+  --db-cta-fg: #ffffff;
+
+  /* 4. Semantic Status Tokens (Light AA Calibrated) */
+  --db-success: #16a34a;
+  --db-success-soft: #e8faee;
+  --db-success-ink: #15803d;
+
+  --db-warning: #d97706;
+  --db-warning-soft: #fef5e7;
+  --db-warning-ink: #b45309;
+
+  --db-danger: #e11d48;
+  --db-danger-soft: #fff0f3;
+  --db-danger-ink: #be123c;
+
+  /* 5. Hairline Borders & Focus Halos */
+  --db-border: #e8ecf2;
+  --db-border-subtle: rgba(20, 22, 26, 0.06);
+  --db-border-strong: #d1d8e3;
+  --db-border-focus: #0057ff;
+  --db-border-danger: rgba(225, 29, 72, 0.42);
+
+  /* 6. Gentle Welcome Horizon Ambient Glow */
+  --db-glow-blue: rgba(0, 87, 255, 0.065);
+  --db-glow-sky: rgba(110, 160, 255, 0.11);
+
+  /* 7. Typography Stacks (Plus Jakarta Sans + Inter + CJK + JetBrains Mono) */
+  --db-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --db-font-sans:
+    "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+    system-ui, -apple-system, sans-serif;
+  --db-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Friendly 12px–20px Rounded Control Geometry */
+  --db-radius-sm: 10px;
+  --db-radius-md: 12px;
+  --db-radius-lg: 16px;
+  --db-radius-composer: 20px;
+  --db-radius-pill: 9999px;
+
+  /* 9. Clean Soft Elevation */
+  --db-shadow-composer:
+    0 6px 24px rgba(20, 22, 26, 0.06), 0 1px 3px rgba(20, 22, 26, 0.04);
+  --db-shadow-card: 0 2px 12px rgba(20, 22, 26, 0.045);
+  --db-shadow-focus: 0 0 0 3px rgba(0, 87, 255, 0.16);
+  --db-shadow-danger: 0 0 0 3px rgba(225, 29, 72, 0.16);
+
+  /* 10. Companion Motion Tokens */
+  --db-dur-fast: 130ms;
+  --db-dur-base: 200ms;
+  --db-dur-voice: 280ms;
+  --db-ease-friendly: cubic-bezier(0.22, 1, 0.36, 1);
+  --db-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Calm Charcoal Dark Surface Ladder */
+  --db-bg: #141518;
+  --db-bg-canvas: #141518;
+  --db-bg-sidebar: #1c1e22;
+  --db-bg-surface: #24272d;
+  --db-bg-subtle: #2d3139;
+  --db-bg-elevated: #24272d;
+  --db-bg-hover: #2f333c;
+  --db-bg-bubble: #1d2b4a;
+  --db-bg-code: #101114;
+  --db-bg-code-banner: #1e2026;
+
+  /* 2. Dark Mode Content Inks */
+  --db-ink: #f3f5f8;
+  --db-ink-strong: #ffffff;
+  --db-ink-body: #e2e6ed;
+  --db-ink-secondary: #c2c8d3;
+  --db-ink-muted: #a3aab6;
+  --db-ink-placeholder: #757d8c;
+
+  /* 3. Dark Mode Doubao Blue & Inverse Login CTA */
+  --db-primary: #3b7bff;
+  --db-primary-hover: #2b6eff;
+  --db-primary-active: #538eff;
+  --db-primary-fg: #ffffff;
+  --db-primary-text: #6ea0ff;
+  --db-primary-soft: #1d2b4a;
+  --db-primary-soft-hover: #25375e;
+  --db-primary-border: #33508a;
+
+  --db-cta-bg: #f3f5f8;
+  --db-cta-hover: #ffffff;
+  --db-cta-fg: #141518;
+
+  /* 4. Semantic Status Tokens (Dark AA Calibrated) */
+  --db-success: #22c55e;
+  --db-success-soft: #153322;
+  --db-success-ink: #6ee79a;
+
+  --db-warning: #f59e0b;
+  --db-warning-soft: #342410;
+  --db-warning-ink: #fcd34d;
+
+  --db-danger: #fb7185;
+  --db-danger-soft: #3d141e;
+  --db-danger-ink: #fda4af;
+
+  /* 5. Crisp Dark Borders */
+  --db-border: #323640;
+  --db-border-subtle: rgba(255, 255, 255, 0.07);
+  --db-border-strong: #454b59;
+  --db-border-focus: #6ea0ff;
+  --db-border-danger: rgba(251, 113, 133, 0.45);
+
+  /* 6. Deep Welcome Horizon Glow */
+  --db-glow-blue: rgba(59, 123, 255, 0.12);
+  --db-glow-sky: rgba(110, 160, 255, 0.08);
+
+  /* 7. Dark Elevation */
+  --db-shadow-composer:
+    0 10px 28px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --db-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --db-shadow-focus: 0 0 0 3px rgba(110, 160, 255, 0.24);
+  --db-shadow-danger: 0 0 0 3px rgba(251, 113, 133, 0.24);
+}
+
+/* ==========================================================================
+ * 11. Companion Horizon Glow, Interactive Controls & Voice Motion Utilities
+ * ========================================================================== */
+.db-hero-wash {
+  background-color: var(--db-bg-canvas);
+  background-image:
+    radial-gradient(58% 48% at 50% 0%, var(--db-glow-sky), transparent 72%),
+    radial-gradient(44% 40% at 82% 22%, var(--db-glow-blue), transparent 70%);
+}
+
+.db-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.db-control {
+  transition:
+    background-color var(--db-dur-fast) var(--db-ease-io),
+    color var(--db-dur-fast) var(--db-ease-io),
+    border-color var(--db-dur-fast) var(--db-ease-io),
+    box-shadow var(--db-dur-base) var(--db-ease-io),
+    opacity var(--db-dur-fast) var(--db-ease-io),
+    transform var(--db-dur-fast) var(--db-ease-friendly);
+}
+
+.db-control:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.db-composer-ring {
+  transition:
+    box-shadow var(--db-dur-base) var(--db-ease-io),
+    border-color var(--db-dur-base) var(--db-ease-io),
+    background-color var(--db-dur-fast) var(--db-ease-io);
+}
+
+.db-composer-ring:focus-within,
+.db-composer-ring:focus-visible {
+  border-color: var(--db-border-focus);
+  box-shadow: var(--db-shadow-focus);
+}
+
+.db-input-error {
+  border-color: var(--db-danger) !important;
+  box-shadow: var(--db-shadow-danger);
+}
+
+@keyframes db-voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.36);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.db-voice-bar {
+  transform-origin: center;
+  animation: db-voice-bar 1.15s var(--db-ease-io) infinite;
+}
+
+@keyframes db-msg-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.db-msg-enter {
+  animation: db-msg-enter var(--db-dur-voice) var(--db-ease-friendly) both;
+}
+
+@keyframes db-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.db-spinner {
+  animation: db-spin 0.72s linear infinite;
+}
+
+@keyframes db-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.db-skeleton {
+  background-color: var(--db-bg-subtle);
+  animation: db-shimmer 1.45s var(--db-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-control,
+  .db-composer-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .db-control:active:not(:disabled) {
+    transform: none;
+  }
+  .db-voice-bar,
+  .db-msg-enter,
+  .db-spinner,
+  .db-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

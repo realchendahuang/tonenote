@@ -1,0 +1,209 @@
+{
+  "id": "TN-BRAND-110",
+  "slug": "qwen",
+  "kind": "brand",
+  "category": "ai-editorial",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "通义千问 Qwen",
+    "en": "Qwen"
+  },
+  "tagline": {
+    "zh": "冷薰衣草中性画布、#615CED 紫靛棱镜强调色、可控思考预算滑块与实时 Artifacts 分栏预览工作台。",
+    "en": "Cool lavender-neutral surfaces, #615CED violet-indigo prism accent, tunable thinking-budget controls, and live Artifacts split preview."
+  },
+  "shortTag": {
+    "zh": "千问棱镜",
+    "en": "Qwen Indigo"
+  },
+  "tags": ["ai", "chat", "artifacts", "open-weight", "reasoning", "qwen", "indigo"],
+  "signatureTraits": {
+    "zh": [
+      "冷薰衣草中性灰阶梯（#ffffff → #f7f8fc → #f2f3f9 → #eaeaf4；暗色 #111218 → #181a22 → #21232e → #2a2d3b）与高辨识紫靛主色（亮色 #615ced / 暗色 #7873f5）",
+      "顶部开源模型切换胶囊栏（Qwen3-Max / Qwen3-Coder / Qwen-VL / QwQ-Thinking）与内嵌于 20px 输入舱的思考预算滑块（0K / 4K / 16K / 32K tokens）",
+      "标志性对话 + 实时 Artifacts 分栏预览（点击对话中的 Artifact 卡片即可同步右侧交互式 HTML 渲染预览与源码视图）",
+      "面向开源生态的 DashScope 密钥与本地部署偏好面板（无缝切换百炼云端、本地 vLLM 与 Ollama 端点及 Apache-2.0 隐私控制）"
+    ],
+    "en": [
+      "Cool lavender-neutral surface ladder (#ffffff, #f7f8fc, #f2f3f9, #eaeaf4 in light; #111218, #181a22, #21232e, #2a2d3b in dark) anchored by Qwen Violet-Indigo (#615ced light / #7873f5 dark)",
+      "Model selector pill strip (Qwen3-Max, Qwen3-Coder, Qwen-VL, QwQ-Thinking) paired with an interactive thinking-budget slider (0K / 4K / 16K / 32K tokens) inside the 20px composer",
+      "Signature Chat + Live Artifacts split preview: clicking any Artifact card syncs the adjacent interactive HTML preview and code inspection pane",
+      "Open-weight developer preferences spanning DashScope API keys, cloud vs. local vLLM/Ollama endpoints, default thinking budgets, and Apache-2.0 privacy controls"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Lavender Rail",
+      "hex": "#f7f8fc"
+    },
+    {
+      "label": "Qwen Indigo",
+      "hex": "#615ced"
+    },
+    {
+      "label": "Iris Bubble",
+      "hex": "#f0efff"
+    },
+    {
+      "label": "Indigo Ink",
+      "hex": "#14151f"
+    },
+    {
+      "label": "Obsidian Base",
+      "hex": "#111218"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.65px geometric strokes balancing lavender-neutral chrome and technical split views)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "clean rounded joins echoing 20px composer corners, 12px Artifact cards, and pill model chips",
+    "sizeScale": "14px (xs inline pills & code bars) / 16px (sm nav & artifact controls) / 18px (md composer actions) / 20px (lg workspace headers)",
+    "activeTreatment": "Resting pills sit in --qw-ink-secondary over --qw-bg-elevated; active model pills and preview tabs switch to --qw-primary-text (#514bd8 light / #a29eff dark) over --qw-primary-soft",
+    "spotIllustration": "Clean-room QwenPrismMark hexagonal violet-indigo prism knot in #615ced — zero official Qwen trademark SVG",
+    "rationale": "Measured 1.65px geometric linework pairs cleanly with Plus Jakarta Sans headings and dense split-screen HTML/code workbenches."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "棱镜折射 · 分栏顺滑展开 · 预算切换即时反馈",
+      "en": "Prismatic clarity, smooth split-pane reveal, and crisp thinking-budget feedback"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Snappy 120ms model pill and tab transitions, 180ms indigo focus halo, and 240ms horizontal slide-in for the Live Artifacts split preview pane",
+    "durationScale": "120ms pill & nav hover · 180ms focus halo & tab switch · 240ms artifact split-pane & turn settle · 1500ms thinking pulse",
+    "restraintRule": "Animate functional state shifts only — split-pane sync, thinking-budget steps, and reasoning disclosure — never apply bouncy cards or distracting glow loops."
+  },
+  "attribution": {
+    "inspiredBy": "Qwen Chat, Qwen3 Open-Weight Ecosystem & DashScope Studio Design Language (chat.qwen.ai, qwenlm.github.io)",
+    "referenceUrls": [
+      "https://chat.qwen.ai/",
+      "https://qwenlm.github.io/",
+      "https://github.com/QwenLM/Qwen3"
+    ],
+    "disclaimer": "Unofficial open-source design study inspired by Qwen Chat (chat.qwen.ai), Qwen3 documentation, and DashScope studio surfaces. Uses a clean-room hexagonal prism emblem (QwenPrismMark) and open-source web fonts with zero proprietary Qwen or Alibaba Cloud trademark assets.",
+    "fontStrategy": [
+      {
+        "reference": "Plus Jakarta Sans + System CJK Sans (Display & Studio Headings)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Provides geometric warmth and crisp letterform symmetry for bilingual product titles and model selector headers."
+      },
+      {
+        "reference": "Inter + System CJK Sans (Chat Prose & Workbench UI)",
+        "implementation": "\"Inter\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Delivers high legibility across long reasoning traces, Artifact cards, and compact developer settings."
+      },
+      {
+        "reference": "JetBrains Mono (Artifacts Code & Token Telemetry)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps HTML/TSX Artifact source views, thinking-budget token steps, and DashScope endpoint paths crisp and tabular."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Qwen Chat Official Web App",
+      "url": "https://chat.qwen.ai/",
+      "kind": "official-docs",
+      "note": "Official Qwen Chat product interface with lavender-neutral surfaces, #615CED indigo accents, thinking-budget controls, and live Artifacts split preview"
+    },
+    {
+      "label": "Qwen Technical Blog & Docs",
+      "url": "https://qwenlm.github.io/",
+      "kind": "official-docs",
+      "note": "Official Qwen model family announcements covering Qwen3 hybrid thinking mode, Qwen3-Coder, Qwen-VL, and QwQ"
+    },
+    {
+      "label": "QwenLM/Qwen3",
+      "url": "https://github.com/QwenLM/Qwen3",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Open-weight Qwen3 model repository detailing thinking-budget token control and local vLLM/Ollama deployment workflows"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "open-weight-ai-entry",
+      "title": {
+        "zh": "入口",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "模型选择胶囊栏、20px 输入舱内嵌思考预算滑块、工程与 Artifact 快捷提示及 Apache-2.0 开源模型家族矩阵。",
+        "en": "Model selector strip, 20px composer with inline thinking-budget slider, engineering starter prompts, and Apache-2.0 open-weight lineup."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "chat-with-live-artifacts",
+      "title": {
+        "zh": "对话与预览",
+        "en": "Chat & Artifacts"
+      },
+      "summary": {
+        "zh": "左侧千问多模型对话流与可折叠思考预算读数，点击 Artifact 卡片实时联动右侧交互式 HTML 渲染预览与源码面板。",
+        "en": "Left Qwen chat thread with model switcher, collapsible thinking-budget readout, and clickable Artifact cards synced to a live HTML+Code split preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "live-artifacts-studio",
+      "title": {
+        "zh": "Artifacts 工坊",
+        "en": "Artifacts Studio"
+      },
+      "summary": {
+        "zh": "Qwen3-Coder 代码与实时交互预览双栏工坊，支持模板切换、桌面/移动视口切换、思考预算调节与 DashScope 部署参数。",
+        "en": "Split Code + Live Interactive Preview workbench with selectable Qwen3-Coder templates, Desktop/Mobile viewport toggle, and DashScope deployment settings."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "cloud-auth-and-dashscope-prefs",
+      "title": {
+        "zh": "登录与百炼",
+        "en": "Auth & DashScope"
+      },
+      "summary": {
+        "zh": "阿里云与通义千问账号登录页，以及 DashScope API Key 管理、云端/本地 vLLM/Ollama 端点切换与 Apache-2.0 隐私控制。",
+        "en": "Alibaba Cloud & Qwen Chat sign-in alongside DashScope API key management, cloud vs. vLLM/Ollama endpoints, and Apache-2.0 privacy controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "紫靛色阶与冷薰衣草表面、模型选择胶囊、0K–32K 思考预算滑块、验证态输入框与实时骨架组件实验室。",
+        "en": "Violet-indigo & lavender-neutral palette, model pills, 0K–32K thinking-budget slider, validated inputs, and interactive controls lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

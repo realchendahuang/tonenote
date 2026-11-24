@@ -1,0 +1,205 @@
+{
+  "id": "TN-BRAND-105",
+  "slug": "dingtalk",
+  "kind": "brand",
+  "category": "productivity-workspace",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "钉钉 DingTalk",
+    "en": "DingTalk"
+  },
+  "tagline": {
+    "zh": "冷静纯白与 #F5F7FA 模块化工作台、#007FFF 钉钉蓝信号体系、DING 已读未读回执、OA 审批流与斜杠 AI 助理。",
+    "en": "Crisp white and #F5F7FA modular workbench, #007FFF DingTalk Blue signals, DING read receipts, OA approvals, and slash AI Assistant."
+  },
+  "shortTag": {
+    "zh": "数字工作台",
+    "en": "DingTalk Blue"
+  },
+  "tags": [
+    "enterprise",
+    "im",
+    "oa",
+    "workspace",
+    "ai-assistant",
+    "chinese",
+    "dingtalk",
+    "blue"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "清爽冷静的企业级中性阶梯（亮色 #ffffff / #f5f7fa / #edf0f5 搭配实测 #171a1d 墨色；暗色 #121417 / #1b1e23 / #23272e / #2b3038）与高频高辨识钉钉蓝（#007fff / #0070e8 动作态；暗色 #389bff 配 #09131f 深蓝前景色）",
+      "官网标志性高对比黑白张力：600 字重纯黑标题（#000000，暗色 #ffffff）与纯黑胶囊主按钮（--dt-cta-bg）协同钉钉蓝工作台操作条与实时业务预览",
+      "面向组织执行的 DING 消息已读/未读回执计数器（如「已读 18/20」与可展开未读名单 + 一键 DING 催办）以及嵌入群聊的 OA 审批卡片与「/」AI 助理指令栏",
+      "模块化工作台磁贴矩阵（考勤打卡、OA 审批、智能人事、报销、日程、低代码）、企业组织架构部门筛选树与多租户组织切换登录/水印安全治理面板"
+    ],
+    "en": [
+      "Crisp enterprise neutral ladder (#ffffff, #f5f7fa, #edf0f5 with measured #171a1d ink in light; #121417, #1b1e23, #23272e, #2b3038 in dark) anchored by DingTalk Blue (#007fff brand / #0070e8 action; #389bff with #09131f ink in dark)",
+      "Signature dingtalk.com editorial contrast pairing bold 600-weight pure black headlines (#000000 light / #ffffff dark) and stark black pill CTAs with DingTalk Blue workspace chrome",
+      "Execution-first DING read-receipt telemetry (interactive 18/20 read counters with unread roster popover and one-click DING nudge), in-chat OA approval cards, and a slash-triggered AI Assistant command bar",
+      "Modular Workbench utility tiles (Attendance, OA Approval, Smart HR, Expense, Calendar, Low-Code), enterprise org-chart department filtering, and multi-tenant organization switching with watermark security controls"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Workbench Rail",
+      "hex": "#f5f7fa"
+    },
+    {
+      "label": "DingTalk Blue",
+      "hex": "#007fff"
+    },
+    {
+      "label": "Action Blue",
+      "hex": "#0070e8"
+    },
+    {
+      "label": "Hero Ink",
+      "hex": "#171a1d"
+    },
+    {
+      "label": "Dark Workbench",
+      "hex": "#121417"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.7px geometric strokes engineered for dense enterprise rails, OA forms, and mobile-desktop workbench tiles)",
+    "strokeWidth": 1.7,
+    "cornerStyle": "clean rounded joins and caps paired with 8px–12px modular enterprise card geometry and full-pill primary CTAs",
+    "sizeScale": "14px (xs read receipts & table badges) / 16px (sm sidebar nav & slash commands) / 18px (md toolbar & approval headers) / 20px (lg workbench app tiles)",
+    "activeTreatment": "Inactive enterprise nav items stay in --dt-ink-secondary (#434952 / #c5ccd6); active rail rows and selected tiles shift crisply to --dt-primary-text (#0066e6 light / #4da6ff dark) over --dt-primary-soft (#e8f3ff / #172b45)",
+    "spotIllustration": "Clean-room DingSparkMark geometric lightning-diamond emblem in DingTalk Blue — zero proprietary DingTalk wing trademark artwork",
+    "rationale": "Disciplined 1.7px icons keep high-density enterprise org trees, approval timelines, and IM read-receipt strips scannable without visual noise."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "效率优先 · 干脆利落的工单响应 · 零浮夸装饰动效",
+      "en": "Execution-first crispness, immediate approval feedback, and zero decorative fluff"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Snappy 120ms hover/press response on workbench tiles and buttons, 180ms focus ring and popover settle, and 240ms crisp slide-up for DING read-receipt panels and AI slash menus",
+    "durationScale": "120ms tile & button feedback · 180ms focus halo & tab indicator · 240ms DING popover & slash palette reveal · 1600ms urgent DING pulse",
+    "restraintRule": "Reserve motion strictly for task state transitions (approval confirmation, DING reminder feedback, slash menu disclosure) — never bounce enterprise cards or distract dense operational lists."
+  },
+  "attribution": {
+    "inspiredBy": "DingTalk Web, Workbench & Enterprise Design System (dingtalk.com & DingTalk Design)",
+    "referenceUrls": [
+      "https://www.dingtalk.com/",
+      "https://open.dingtalk.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of dingtalk.com and DingTalk enterprise workspace patterns (#ffffff canvas, #f5f7fa rail, #171a1d primary ink, #007fff / #0070e8 DingTalk Blue, stark black hero pills, DING read receipts, OA workflows, and AI Assistant slash commands). Uses clean-room geometric mark DingSparkMark and open-source web fonts with zero proprietary DingTalk wing logos or trademark assets.",
+    "fontStrategy": [
+      {
+        "reference": "DingTalk Sans / PingFang SC Enterprise Display & UI",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", system-ui, -apple-system, sans-serif",
+        "rationale": "Combines tight geometric Latin legibility from Inter with native Chinese CJK clarity across bold 600-weight marketing headlines, workbench tiles, and dense approval tables."
+      },
+      {
+        "reference": "Tabular Enterprise IDs, Slashes & Timestamps",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns OA ticket serial numbers, employee IDs, read-receipt ratios (18/20), timestamps, and slash commands cleanly with tabular numerals."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "DingTalk Official Site",
+      "url": "https://www.dingtalk.com/",
+      "kind": "official-docs",
+      "note": "Official DingTalk home featuring bold 600-weight black display typography, stark black pill CTAs, #171a1d ink, and AI workflow showcases"
+    },
+    {
+      "label": "DingTalk Open Platform",
+      "url": "https://open.dingtalk.com/",
+      "kind": "official-docs",
+      "note": "Official enterprise workbench, OA approval, org-chart directory, and AI Assistant integration guidelines"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "enterprise-ai-hero-and-suite",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "600 字重纯黑标题与纯黑胶囊主按钮，协同钉钉蓝工作台交互预览标签、AI 助理实景流与企业信任背书带。",
+        "en": "Bold 600-weight pure black hero and stark black pill CTA paired with interactive DingTalk Blue AI workflow tabs and enterprise trust strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "workbench-org-oa-approval",
+      "title": {
+        "zh": "工作台",
+        "en": "Workbench"
+      },
+      "summary": {
+        "zh": "模块化工作台磁贴（考勤打卡、OA 审批、智能人事、报销、日程、低代码）、企业组织架构部门筛选树与实时可批复 OA 审批流。",
+        "en": "Modular Workbench utility tiles, interactive enterprise org-chart filter, and live OA approval cards with step timelines and DING nudge."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "enterprise-im-ding-ai-slash",
+      "title": {
+        "zh": "消息",
+        "en": "Messages"
+      },
+      "summary": {
+        "zh": "组织认证企业群聊列表、可点击展开未读名单与一键催办的 DING 已读回执、群内审批卡片，以及斜杠「/」AI 助理指令栏。",
+        "en": "Org-verified enterprise IM list, clickable DING read-receipt popovers with one-click nudge, in-chat OA cards, and interactive / AI Assistant bar."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "enterprise-org-auth-and-admin",
+      "title": {
+        "zh": "登录与管理",
+        "en": "Auth & Admin"
+      },
+      "summary": {
+        "zh": "钉钉扫码与短信验证码双模式登录、多租户企业组织切换器，以及可切换的安全水印、截屏防护、DING 配额与 AI 助理权限管理台。",
+        "en": "Dual-mode QR and SMS sign-in with multi-tenant organization switcher plus admin security settings for watermarks, DING quotas, and AI permissions."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "钉钉蓝与纯黑胶囊按钮矩阵、DING 已读回执徽章、OA 审批状态标签、企业表单校验框、开关与紧凑加载骨架实验室。",
+        "en": "DingTalk Blue & black pill button matrix, DING read-receipt badges, OA status tags, validated fields, switches, and enterprise skeletons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

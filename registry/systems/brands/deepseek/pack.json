@@ -1,0 +1,216 @@
+{
+  "id": "TN-BRAND-101",
+  "slug": "deepseek",
+  "kind": "brand",
+  "category": "ai-editorial",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "DeepSeek",
+    "en": "DeepSeek"
+  },
+  "tagline": {
+    "zh": "冰蓝雾感网格画布、冷蓝中性灰阶梯、#3964FE 深度思考胶囊与可折叠思维链阅读体验。",
+    "en": "Misty cool-blue grid horizon, bluish-neutral ladder, #3964FE DeepThink pills, and collapsible chain-of-thought reading."
+  },
+  "shortTag": {
+    "zh": "冰蓝求索",
+    "en": "DeepSeek Blue"
+  },
+  "tags": ["ai", "chat", "reasoning", "chinese", "minimal", "deepseek", "blue"],
+  "signatureTraits": {
+    "zh": [
+      "冷蓝中性灰阶梯（#ffffff → #f9fafb → #f5f6f7 → #ebeef2；暗色 #151517 → #1b1b1c → #232324 → #2c2c2e）搭配标志性 DeepSeek 蓝（亮色 #3964fe / 暗色 #5686fe）",
+      "官网冰蓝雾感渐变与极淡方形建筑网格背景，居中 400 字重宽字距深海靛蓝标题（#152443）与悬浮 24px 胶囊输入舱",
+      "标志性「深度思考」与「智能搜索」冰蓝激活态胶囊开关（#edf3fe 底 / #b7c8fe 描边 / #3964fe 蓝字；暗色切换为 #283142 底 / #4868b2 描边 / #679efe 蓝字）及圆形蓝底发送键",
+      "可折叠思维链推理轨道（2px 冷灰左竖线 + 沉静次级字色）与 OpenAI/Anthropic 双兼容 API 文档工作台"
+    ],
+    "en": [
+      "Cool bluish-neutral surface ladder (#ffffff, #f9fafb, #f5f6f7, #ebeef2 in light; #151517, #1b1b1c, #232324, #2c2c2e in dark) paired with DeepSeek Blue (#3964fe light / #5686fe dark)",
+      "Misty sky-blue ambient gradient over a faint square grid on the landing horizon, framing a 400-weight wide-tracked abyssal navy (#152443) headline and floating 24px composer",
+      "Signature DeepThink and Search pill toggles with ice-blue active states (#edf3fe fill, #b7c8fe border, #3964fe ink in light; #283142 / #4868b2 / #679efe in dark) and circular blue submit disc",
+      "Collapsible chain-of-thought reasoning rail with a 2px hairline rule alongside dual-compatible API documentation and context-cache console surfaces"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Bluish Surface",
+      "hex": "#f5f6f7"
+    },
+    {
+      "label": "DeepSeek Blue",
+      "hex": "#3964fe"
+    },
+    {
+      "label": "Ice Pill Tint",
+      "hex": "#edf3fe"
+    },
+    {
+      "label": "Abyssal Navy",
+      "hex": "#152443"
+    },
+    {
+      "label": "Dark Bluish Base",
+      "hex": "#151517"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.65px geometric strokes matching DM Sans and Inter UI surfaces)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "round stroke caps and joins echoing full-pill toggles and 24px composer geometry",
+    "sizeScale": "14px (xs inline pills & citations) / 16px (sm toolbar & nav) / 18px (md composer & sidebar) / 20px (lg empty state & status)",
+    "activeTreatment": "Inactive mode pills stay neutral ink (#0f1115 / #cfd3d6); toggled DeepThink or Search icons switch crisply to --ds-primary-text (#3964fe light / #679efe dark) over --ds-primary-soft",
+    "spotIllustration": "Clean-room DeepCompassMark geometric oceanic contour emblem in DeepSeek Blue — zero proprietary whale logos",
+    "rationale": "Crisp 1.65px strokes complement DeepSeek's cool bluish-neutral surfaces and hairline #e1e5ee borders without competing with dense reasoning traces or technical API tables."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "静水深流 · 思维链平滑展开 · 零冗余弹性装饰",
+      "en": "Still-water precision, smooth reasoning disclosure, and zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Fast 120ms tint transitions on DeepThink/Search pills and sidebar rows, 180ms composer focus halo, and 260ms calm slide-reveal for reasoning traces and streaming turns",
+    "durationScale": "120ms pill & nav hover · 180ms focus ring & popover · 260ms reasoning collapse/expand & turn settle · 1600ms thinking pulse",
+    "restraintRule": "Keep motion functional and calm: animate reasoning trace disclosure, streaming caret, and pill state feedback only — never bounce cards or apply decorative parallax."
+  },
+  "attribution": {
+    "inspiredBy": "DeepSeek Web, Chat & API Platform Design Language (deepseek.com, chat.deepseek.com, api-docs.deepseek.com)",
+    "referenceUrls": [
+      "https://www.deepseek.com/",
+      "https://chat.deepseek.com/",
+      "https://api-docs.deepseek.com/",
+      "https://github.com/deepseek-ai/DeepSeek-R1"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of deepseek.com, chat.deepseek.com, and api-docs.deepseek.com design tokens (--dsw-static-deepseek-*, --dsw-static-neutral-bluish-*, --ds-*). Uses clean-room geometric mark DeepCompassMark and open-source web fonts with zero proprietary DeepSeek whale logos or trademark assets.",
+    "fontStrategy": [
+      {
+        "reference": "DM Sans + System CJK Sans (deepseek.com Display & Marketing)",
+        "implementation": "\"DM Sans\", \"Inter\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Matches deepseek.com's measured body and display typography with airy 400-weight Chinese hero tracking and crisp geometric Latin letterforms."
+      },
+      {
+        "reference": "Inter + CJK Patch Sans (chat.deepseek.com & api-docs.deepseek.com)",
+        "implementation": "\"Inter\", \"DM Sans\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Aligns directly with chat.deepseek.com and api-docs.deepseek.com for high-legibility long-form reasoning threads, Markdown prose, and documentation tables."
+      },
+      {
+        "reference": "Monospace Code & Token Telemetry",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Renders API base URLs, model slugs, JSON payloads, and tabular context-cache cost readouts cleanly beside bilingual prose."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "DeepSeek Official Site",
+      "url": "https://www.deepseek.com/",
+      "kind": "official-docs",
+      "note": "Official DeepSeek home featuring the misty blue ambient grid, #152443 slogan, and DeepThink/Search composer"
+    },
+    {
+      "label": "DeepSeek Chat",
+      "url": "https://chat.deepseek.com/",
+      "kind": "official-docs",
+      "note": "Official DeepSeek web chat and full-pill dual-column sign-in architecture"
+    },
+    {
+      "label": "DeepSeek API Docs",
+      "url": "https://api-docs.deepseek.com/",
+      "kind": "official-docs",
+      "note": "Official developer documentation with --ds-* light/dark surface tokens, ⌘K search, and OpenAI/Anthropic compatibility tables"
+    },
+    {
+      "label": "deepseek-ai/DeepSeek-R1",
+      "url": "https://github.com/deepseek-ai/DeepSeek-R1",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-weight reasoning model repository inspiring the collapsible chain-of-thought interface pattern"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "misty-horizon-ai-entry",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "冰蓝雾感网格天际线、宽字距 400 字重深海靛蓝标题、带深度思考/智能搜索开关的 24px 输入舱与快捷入口胶囊。",
+        "en": "Misty cool-blue grid horizon, wide-tracked abyssal navy headline, 24px DeepThink/Search composer, and pill entry links."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "reasoning-chat-thread",
+      "title": {
+        "zh": "对话",
+        "en": "Chat"
+      },
+      "summary": {
+        "zh": "冷蓝侧栏会话列表、冰蓝用户气泡、可折叠「已深度思考」思维链轨道、联网引用来源与交互式流式回答。",
+        "en": "Bluish sidebar rail, ice-blue user bubble, collapsible DeepThink chain-of-thought rail, web citations, and streaming composer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "api-docs-and-console",
+      "title": {
+        "zh": "开发平台",
+        "en": "API Docs"
+      },
+      "summary": {
+        "zh": "顶部蓝条公告、双层导航与 ⌘K 检索、OpenAI/Anthropic 双兼容代码片段、Markdown 复制与上下文缓存计费测算台。",
+        "en": "Blue announcement strip, two-tier docs nav with ⌘K search, dual SDK snippets, Copy Markdown, and context-cache cost calculator."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "pill-auth-and-keys",
+      "title": {
+        "zh": "登录",
+        "en": "Auth"
+      },
+      "summary": {
+        "zh": "全胶囊圆角手机号/邮箱验证码表单、右侧扫码登录卡片，以及可切换的 API 密钥与推理偏好管理面板。",
+        "en": "Full-pill phone/email verification form paired with a QR quick-scan card, plus switchable API keys and preference controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "DeepSeek 蓝与冷蓝中性灰阶、深度思考/智能搜索胶囊开关、思维链折叠组件、七态胶囊输入框与静水流深动效台。",
+        "en": "DeepSeek blue & bluish-neutral ladders, DeepThink/Search pills, collapsible CoT block, 7-state inputs, and calm motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -83,7 +83,7 @@ const tonenoteBundle = { systems: loadAllSystemPacksFromDisk() };
 describe("@tonenote/core system pack engine", () => {
   it("separates brands and themes cleanly across disk, catalog, gallery-index, and manifest-index", () => {
     const diskSlugs = tonenoteBundle.systems.map((s) => s.manifest.slug);
-    expect(diskSlugs.length).toBe(200);
+    expect(diskSlugs.length).toBe(210);
     expect(tonenoteCatalog.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteGalleryIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteManifestIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
@@ -93,10 +93,10 @@ describe("@tonenote/core system pack engine", () => {
 
     const brands = tonenoteCatalog.systems.filter((s) => s.kind === "brand");
     const themes = tonenoteCatalog.systems.filter((s) => s.kind === "theme");
-    expect(brands).toHaveLength(100);
+    expect(brands).toHaveLength(110);
     expect(themes).toHaveLength(100);
 
-    // Brands come first (TN-BRAND-001..100), Themes follow (TN-THEME-001..100)
+    // Brands come first (TN-BRAND-001..N), Themes follow (TN-THEME-001..N)
     brands.forEach((b, idx) => {
       expect(b.id).toBe(`TN-BRAND-${String(idx + 1).padStart(3, "0")}`);
       expect(b.category).not.toBe("style-theme");
