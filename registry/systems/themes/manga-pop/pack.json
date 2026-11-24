@@ -1,0 +1,200 @@
+{
+  "id": "TN-THEME-036",
+  "slug": "manga-pop",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "漫画网点波普",
+    "en": "Manga Halftone Pop"
+  },
+  "shortTag": {
+    "zh": "网点波普",
+    "en": "Manga Halftone"
+  },
+  "tagline": {
+    "zh": "纯 CSS 网点纸叠加、2.5px 浓墨分镜框、4px 硬偏移阴影、斜切动感飘带与速度线爆裂徽章。",
+    "en": "Pure-CSS halftone screentones, 2.5px sumi ink panel borders, 4px hard offset shadows, skewed ribbons, and speed-line starbursts."
+  },
+  "tags": [
+    "manga",
+    "comic",
+    "halftone",
+    "pop",
+    "japanese",
+    "bold",
+    "editorial"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "漫画原稿纸白 #fffdf7 浅色模式与深夜墨印黑 #111114 深色模式双轨官方适配，深色模式下自动切换明快米白边框与朱红/明黄硬投影，全量文字严格满足 >= 4.5:1 WCAG AA 对比度",
+      "零位图依赖的纯 CSS radial-gradient 网点纸系统（.mng-halftone / .mng-halftone-dense / .mng-halftone-pop），忠实还原日本印刷漫画 60 LPI 贴网质感",
+      "2.5px 浓墨漫画分镜框搭配 4px 4px 0 实体硬偏移阴影（.mng-panel），结合 -3deg 斜切动感飘带（.mng-ribbon）、SVG 速度线爆裂徽章与对话/思考/呐喊气泡",
+      "虚构独立漫画厂牌 Koma Press（分镜社）完整场景矩阵：连载刊物主页、分镜审稿台、实时交互式漫画跨页与拟声词网点排版器及创作者通行证设定"
+    ],
+    "en": [
+      "Dual official modes pairing pure comic paper #fffdf7 (Light) with midnight ink page #111114 (Dark), shifting Dark panels to crisp off-white ink borders with vivid vermilion/electric-yellow hard shadows while keeping every text pair >= 4.5:1 WCAG AA",
+      "Zero-raster pure-CSS radial-gradient halftone dot screentone overlays (.mng-halftone, .mng-halftone-dense, .mng-halftone-pop) recreating authentic Japanese 60 LPI printed manga tones",
+      "Heavy 2.5px ink panel borders with solid 4px 4px 0 hard offset shadows (.mng-panel), -3deg skewed dynamic ribbons (.mng-ribbon), SVG speed-line starburst badges, and speech/thought/shout callout bubbles",
+      "Complete clean-room Koma Press anthology showcase: serialized issue landing page, storyboard production desk, live Interactive Manga Page & Screentone Koma Composer, and RTL/LTR creator studio settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Comic Paper White",
+      "hex": "#fffdf7"
+    },
+    {
+      "label": "Screentone Cream",
+      "hex": "#f7f3e6"
+    },
+    {
+      "label": "Midnight Ink Black",
+      "hex": "#111114"
+    },
+    {
+      "label": "Pop Vermilion",
+      "hex": "#e61938"
+    },
+    {
+      "label": "Electric Yellow",
+      "hex": "#ffd500"
+    },
+    {
+      "label": "Non-Photo Cyan",
+      "hex": "#00a3e0"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 2.2px G-pen nib bold ink stroke)",
+    "strokeWidth": 2.2,
+    "cornerStyle": "crisp geometric comic-ink silhouettes inspired by manga G-pen nib linework, registration crop marks, and bold editorial stamps",
+    "sizeScale": "14px (xs koma badges & metadata · 2.3px) / 16px (sm toolbar & buttons · 2.2px) / 18px (md panel headers · 2.1px) / 22px (lg stamp marks · 2.0px)",
+    "activeTreatment": "High-contrast Vermilion (#e61938) or Electric Yellow (#ffd500) ink fill paired with 2.5px black ink framing and solid hard offset shadow — zero blurred SaaS glows",
+    "spotIllustration": "Clean-room high-contrast SVG manga panel artworks (MngPanelArt: shibuya-dash, rooftop-duel, midnight-ramen, mecha-hangar, subway-rush, shrine-rain) plus MngStarburst speed-line badges and MngSpeechBubble tails",
+    "rationale": "A confident 2.2px stroke balances heavy 2.5px comic panel gutters and dense halftone dot overlays so icons never vanish into the ink."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "硬朗分镜切入 · 印章脆落压感 · 速度线瞬间爆破",
+      "en": "Hard panel snap-cut, tactile stamp press offset, and punchy starburst impact"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--mng-ease-impact)",
+    "springPhysics": "Zero mushy fade-ins — instant 120ms offset-shadow button presses (translate +2px/+2px) and crisp 220ms panel snap-ins matching comic page-turn rhythm",
+    "durationScale": "120ms ink stamp snap · 220ms panel shift · 320ms splash slam reveal",
+    "restraintRule": "Keep comic frames and reading copy rock-steady; reserve burst rotations and panel slams for deliberate SFX cycling, approvals, and issue transitions."
+  },
+  "attribution": {
+    "inspiredBy": "Japanese print manga screentone sheets, weekly anthology panel gutters, classic pop-art Ben-Day dots, and independent serialized storyboard presses",
+    "referenceUrls": [
+      "https://fonts.google.com/specimen/Bangers",
+      "https://fonts.google.com/specimen/Space+Grotesk",
+      "https://fonts.google.com/specimen/JetBrains+Mono",
+      "https://en.wikipedia.org/wiki/Screentone"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement pack celebrating Japanese print manga screentones, bold comic panel composition, and pop-art graphic contrast. Features the fictional anthology studio Koma Press with zero trademarked manga characters, copyrighted series titles, publisher logos, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Comic Action Display & SFX Shout",
+        "implementation": "\"Bangers\", \"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Delivers unmistakable hand-lettered comic cover energy for SFX stamps (DON!!, ZAP!!), issue callouts, and starburst badges while falling back cleanly to heavy CJK sans."
+      },
+      {
+        "reference": "Punchy Editorial Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Pairs tight geometric display authority with ultra-legible bilingual dialogue bubbles, synopsis copy, and storyboard controls."
+      },
+      {
+        "reference": "Print Registration & Koma Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Renders crisp tabular panel indices (KOMA 01–04), halftone LPI specs (60 LPI · 45°), page folios, and studio press pass codes."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "分镜社刊主页",
+        "en": "Koma Anthology"
+      },
+      "summary": {
+        "zh": "斜切动感飘带首屏、不对称多格漫画刊物精选、速度线新刊爆裂徽章与签约作者连载名录。",
+        "en": "Skewed hero ribbon, multi-panel comic grid issue highlights, speed-line starburst callouts, and serialized creator roster."
+      },
+      "role": "core",
+      "archetype": "anthology-editorial"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "分镜与原稿审校台",
+        "en": "Storyboard Desk"
+      },
+      "summary": {
+        "zh": "草稿/勾线/贴网/嵌字四阶段原稿筛选、实时检索、一键恢复空态与编辑部校对盖章流。",
+        "en": "Roughs/Inking/Screentone/Lettering stage filters, live search, one-click empty recovery, and panel approval stamping."
+      },
+      "role": "core",
+      "archetype": "production-desk"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "交互式分镜网点排版器",
+        "en": "Koma Page Composer"
+      },
+      "summary": {
+        "zh": "自由切换分镜版式、网点密度与速度线，点击任意分镜格循环切换拟声词印章并实时编辑漫画对白气泡。",
+        "en": "Switch panel layouts, halftone density & radial speed-lines, click frames to cycle SFX stamps, and edit speech bubbles live."
+      },
+      "role": "signature",
+      "archetype": "interactive-composer"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "创作者与偏好",
+        "en": "Studio & Prefs"
+      },
+      "summary": {
+        "zh": "漫画家/编辑部登录实时表单校验、日漫右翻/左翻阅读方向切换、网点浓度与截稿提醒偏好设定。",
+        "en": "Mangaka & editor studio sign-in with live validation, RTL/LTR reading direction switch, halftone intensity, and deadline alerts."
+      },
+      "role": "core",
+      "archetype": "studio-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "纯 CSS 网点纸、2.5px 硬阴影漫画框、斜切飘带、速度线爆裂徽章、对白气泡与 2.2px G 笔图标矩阵。",
+        "en": "Pure-CSS halftones, 2.5px ink panels, skewed ribbons, speed-line starbursts, speech bubbles, and 2.2px G-pen icons."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

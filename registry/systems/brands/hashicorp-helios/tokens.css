@@ -1,0 +1,332 @@
+/* ==========================================================================
+ * HashiCorp Helios (TN-BRAND-056) — HCP & HDS Infrastructure Console Tokens
+ * 100% clean-room MIT study inspired by Helios Design System & HCP AppFrame:
+ * - Stark #000000 HCP top chrome with crisp white utility navigation
+ * - Light (Default): #f7f8fa faint canvas, #ffffff surface, #eff1f4 subtle well
+ * - Dark: #0d0e12 canvas, #15171e surface, #1d202a subtle well
+ * - Action Blue #1060ff / #0c56e9 + 6 official product hues
+ *   (Terraform, Vault, Consul, Nomad, Packer, Boundary)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Stark HCP Global Chrome (Consistent Dark Utility Bar & AppFrame Rail) */
+  --hls-chrome-bg: #000000;
+  --hls-chrome-surface: #14161d;
+  --hls-chrome-hover: #222633;
+  --hls-chrome-ink: #ffffff;
+  --hls-chrome-muted: #a8b0be;
+  --hls-chrome-border: #262932;
+
+  --hls-sidebar-bg: #12141b;
+  --hls-sidebar-hover: #1e212d;
+  --hls-sidebar-active: #262b3b;
+  --hls-sidebar-ink: #f1f4f9;
+  --hls-sidebar-muted: #98a2b3;
+  --hls-sidebar-border: #252936;
+
+  /* 2. Restrained Neutral Console Surfaces (Light Default) */
+  --hls-bg: #f7f8fa;
+  --hls-surface: #ffffff;
+  --hls-surface-subtle: #eff1f4;
+  --hls-surface-hover: #e7ebf0;
+  --hls-surface-code: #f3f5f8;
+
+  /* 3. Interactive Action Blue */
+  --hls-action: #1060ff;
+  --hls-action-hover: #0c56e9;
+  --hls-action-soft: rgba(16, 96, 255, 0.1);
+  --hls-action-ink: #0a49c6;
+  --hls-ink-on-action: #ffffff;
+
+  /* 4. Official 6-Product Infrastructure Palette */
+  --hls-prod-terraform: #7b42bc;
+  --hls-prod-terraform-soft: rgba(123, 66, 188, 0.12);
+  --hls-prod-terraform-ink: #5c2b96;
+  --hls-ink-on-terraform: #ffffff;
+
+  --hls-prod-vault: #ffcf25;
+  --hls-prod-vault-soft: rgba(255, 207, 37, 0.22);
+  --hls-prod-vault-ink: #7a5600;
+  --hls-ink-on-vault: #1a1600;
+
+  --hls-prod-consul: #e03875;
+  --hls-prod-consul-strong: #d01c5b;
+  --hls-prod-consul-soft: rgba(224, 56, 117, 0.12);
+  --hls-prod-consul-ink: #a8144b;
+  --hls-ink-on-consul: #ffffff;
+
+  --hls-prod-nomad: #06d092;
+  --hls-prod-nomad-strong: #008661;
+  --hls-prod-nomad-soft: rgba(6, 208, 146, 0.14);
+  --hls-prod-nomad-ink: #006b4d;
+  --hls-ink-on-nomad: #042219;
+
+  --hls-prod-packer: #02a8ef;
+  --hls-prod-packer-soft: rgba(2, 168, 239, 0.13);
+  --hls-prod-packer-ink: #006494;
+  --hls-ink-on-packer: #041926;
+
+  --hls-prod-boundary: #f24c53;
+  --hls-prod-boundary-soft: rgba(242, 76, 83, 0.12);
+  --hls-prod-boundary-ink: #b21b22;
+  --hls-ink-on-boundary: #1f0406;
+
+  /* 5. Policy & Security Semantic States */
+  --hls-critical: #c01a24;
+  --hls-critical-hover: #9e131b;
+  --hls-critical-soft: rgba(192, 26, 36, 0.1);
+  --hls-critical-ink: #a3161f;
+  --hls-ink-on-critical: #ffffff;
+
+  --hls-warning: #c47200;
+  --hls-warning-soft: rgba(196, 114, 0, 0.14);
+  --hls-warning-ink: #7d4700;
+
+  --hls-success: #008661;
+  --hls-success-soft: rgba(0, 134, 97, 0.12);
+  --hls-success-ink: #006b4d;
+
+  /* 6. Neutral Ink Hierarchy */
+  --hls-ink: #11161f;
+  --hls-ink-secondary: #3b4351;
+  --hls-ink-muted: #586173;
+
+  /* 7. Crisp Borders & Dividers */
+  --hls-border: #d7dce3;
+  --hls-border-strong: #adb6c4;
+  --hls-border-focus: #1060ff;
+  --hls-border-critical: rgba(192, 26, 36, 0.58);
+  --hls-divider: rgba(17, 22, 31, 0.09);
+
+  /* 8. Typography Stacks (with CJK Fallbacks) */
+  --hls-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --hls-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --hls-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 9. Disciplined Radii & Dual-Ring Focus Elevation */
+  --hls-radius-sm: 4px;
+  --hls-radius-md: 6px;
+  --hls-radius-lg: 8px;
+  --hls-radius-pill: 9999px;
+
+  --hls-shadow-low: 0 1px 2px rgba(17, 22, 31, 0.06);
+  --hls-shadow-mid: 0 4px 16px rgba(17, 22, 31, 0.09), 0 1px 2px rgba(17, 22, 31, 0.05);
+  --hls-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #1060ff;
+  --hls-shadow-critical: 0 0 0 2px #ffffff, 0 0 0 4px #c01a24;
+
+  /* 10. Utilitarian Console Motion */
+  --hls-dur-fast: 110ms;
+  --hls-dur-panel: 180ms;
+  --hls-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* HCP Global Chrome */
+  --hls-chrome-bg: #000000;
+  --hls-chrome-surface: #12141b;
+  --hls-chrome-hover: #212533;
+  --hls-chrome-ink: #ffffff;
+  --hls-chrome-muted: #a8b0be;
+  --hls-chrome-border: #252833;
+
+  --hls-sidebar-bg: #111319;
+  --hls-sidebar-hover: #1a1e28;
+  --hls-sidebar-active: #232836;
+  --hls-sidebar-ink: #f2f5f9;
+  --hls-sidebar-muted: #99a3b7;
+  --hls-sidebar-border: #232734;
+
+  /* Calibrated Deep HCP Dark Surfaces */
+  --hls-bg: #0d0e12;
+  --hls-surface: #15171e;
+  --hls-surface-subtle: #1d202a;
+  --hls-surface-hover: #262a36;
+  --hls-surface-code: #101218;
+
+  /* Interactive Action Blue (Dark AA) */
+  --hls-action: #1060ff;
+  --hls-action-hover: #0c56e9;
+  --hls-action-soft: rgba(75, 145, 255, 0.18);
+  --hls-action-ink: #8ab8ff;
+  --hls-ink-on-action: #ffffff;
+
+  /* Official 6-Product Palette (Dark Calibrated) */
+  --hls-prod-terraform: #a879e0;
+  --hls-prod-terraform-soft: rgba(168, 121, 224, 0.2);
+  --hls-prod-terraform-ink: #cca6ff;
+  --hls-ink-on-terraform: #140821;
+
+  --hls-prod-vault: #ffcf25;
+  --hls-prod-vault-soft: rgba(255, 207, 37, 0.18);
+  --hls-prod-vault-ink: #ffd95a;
+  --hls-ink-on-vault: #1a1600;
+
+  --hls-prod-consul: #ec5e92;
+  --hls-prod-consul-strong: #e03875;
+  --hls-prod-consul-soft: rgba(236, 94, 146, 0.2);
+  --hls-prod-consul-ink: #ff8ab4;
+  --hls-ink-on-consul: #1f0510;
+
+  --hls-prod-nomad: #06d092;
+  --hls-prod-nomad-strong: #28d9a1;
+  --hls-prod-nomad-soft: rgba(6, 208, 146, 0.18);
+  --hls-prod-nomad-ink: #5ce6ba;
+  --hls-ink-on-nomad: #042219;
+
+  --hls-prod-packer: #02a8ef;
+  --hls-prod-packer-soft: rgba(2, 168, 239, 0.2);
+  --hls-prod-packer-ink: #63cdff;
+  --hls-ink-on-packer: #041926;
+
+  --hls-prod-boundary: #f24c53;
+  --hls-prod-boundary-soft: rgba(242, 76, 83, 0.2);
+  --hls-prod-boundary-ink: #ff8c91;
+  --hls-ink-on-boundary: #1f0406;
+
+  /* Policy & Security Semantic States (Dark AA) */
+  --hls-critical: #c8232d;
+  --hls-critical-hover: #a81a23;
+  --hls-critical-soft: rgba(235, 76, 86, 0.2);
+  --hls-critical-ink: #ff9197;
+  --hls-ink-on-critical: #ffffff;
+
+  --hls-warning: #e8982a;
+  --hls-warning-soft: rgba(232, 152, 42, 0.18);
+  --hls-warning-ink: #f7bd63;
+
+  --hls-success: #2abd76;
+  --hls-success-soft: rgba(42, 189, 118, 0.18);
+  --hls-success-ink: #6be3a8;
+
+  /* Neutral Ink Hierarchy (Dark) */
+  --hls-ink: #f2f5f9;
+  --hls-ink-secondary: #c2cad8;
+  --hls-ink-muted: #99a3b7;
+
+  --hls-border: #2a2e3b;
+  --hls-border-strong: #41485c;
+  --hls-border-focus: #8ab8ff;
+  --hls-border-critical: rgba(255, 145, 151, 0.62);
+  --hls-divider: rgba(242, 245, 249, 0.09);
+
+  --hls-shadow-low: 0 1px 3px rgba(0, 0, 0, 0.42);
+  --hls-shadow-mid: 0 10px 26px rgba(0, 0, 0, 0.56);
+  --hls-shadow-focus: 0 0 0 2px #0d0e12, 0 0 0 4px #8ab8ff;
+  --hls-shadow-critical: 0 0 0 2px #0d0e12, 0 0 0 4px #ff9197;
+}
+
+/* ==========================================================================
+ * 11. HCP Console Utilities, Dual Focus Rings & Motion Primitives
+ * ========================================================================== */
+.hls-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.hls-btn-motion {
+  transition:
+    background-color var(--hls-dur-fast) var(--hls-ease-standard),
+    border-color var(--hls-dur-fast) var(--hls-ease-standard),
+    color var(--hls-dur-fast) var(--hls-ease-standard),
+    box-shadow var(--hls-dur-fast) var(--hls-ease-standard);
+}
+
+.hls-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--hls-border-focus);
+  box-shadow: var(--hls-shadow-focus);
+}
+
+.hls-input-shell {
+  transition:
+    border-color var(--hls-dur-fast) var(--hls-ease-standard),
+    box-shadow var(--hls-dur-fast) var(--hls-ease-standard);
+}
+
+.hls-input-shell:focus-within,
+.hls-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--hls-border-focus);
+  box-shadow: var(--hls-shadow-focus);
+}
+
+.hls-input-error {
+  border-color: var(--hls-critical) !important;
+  box-shadow: var(--hls-shadow-critical);
+}
+
+@keyframes hls-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hls-panel-in {
+  animation: hls-panel-in var(--hls-dur-panel) var(--hls-ease-standard) both;
+}
+
+@keyframes hls-pulse-run {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.36;
+  }
+}
+
+.hls-pulse-run {
+  animation: hls-pulse-run 1.9s ease-in-out infinite;
+}
+
+@keyframes hls-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hls-spinner {
+  animation: hls-spin 0.72s linear infinite;
+}
+
+@keyframes hls-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.hls-skeleton {
+  background-color: var(--hls-surface-subtle);
+  animation: hls-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hls-btn-motion,
+  .hls-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .hls-panel-in,
+  .hls-pulse-run,
+  .hls-spinner,
+  .hls-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,19 +1,19 @@
 import {
   appendCjkRulesToCss,
-  scopeBrandCss,
-  type BrandSceneId,
+  scopeSystemCss,
   type ColorMode,
   type Locale,
+  type SystemSceneId,
 } from "@tonenote/core";
 import * as React from "react";
-import { getBrandSceneComponent } from "@/lib/brand-components";
+import { getSystemSceneComponent } from "@/lib/brand-components";
 import { getGalleryCopy } from "@/lib/i18n";
 import { fetchPackText } from "@/lib/pack-client";
 
 interface BrandPreviewFrameProps {
   slug: string;
   fontImportUrls: readonly string[];
-  sceneId: BrandSceneId;
+  sceneId: SystemSceneId;
   mode: ColorMode;
   locale?: Locale;
   cjkEnabled?: boolean;
@@ -51,7 +51,7 @@ function scanPreloadedFonts() {
   }
 }
 
-function injectMissingFonts(fontImportUrls: readonly string[]) {
+export function injectBrandFonts(fontImportUrls: readonly string[]) {
   if (typeof document === "undefined") return;
   scanPreloadedFonts();
 
@@ -100,7 +100,7 @@ interface ErrorBoundaryState {
 class PreviewErrorBoundary extends React.Component<
   {
     slug: string;
-    sceneId: BrandSceneId;
+    sceneId: SystemSceneId;
     mode: ColorMode;
     locale: Locale;
     children: React.ReactNode;
@@ -158,9 +158,10 @@ export function BrandPreviewFrame({
   contained = false,
   className = "",
 }: BrandPreviewFrameProps) {
-  const SceneComponent = getBrandSceneComponent(slug, sceneId);
+  const SceneComponent = getSystemSceneComponent(slug, sceneId);
   const [loadedCss, setLoadedCss] = React.useState<{ slug: string; css: string } | null>(null);
   const [cssError, setCssError] = React.useState<string | null>(null);
+  const [retryCount, setRetryCount] = React.useState(0);
 
   React.useEffect(() => {
     let active = true;
@@ -177,23 +178,33 @@ export function BrandPreviewFrame({
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, retryCount]);
 
   const rawTokensCss = loadedCss?.slug === slug ? loadedCss.css : null;
 
   const scopedCss = React.useMemo(() => {
     if (!rawTokensCss) return "";
     const effectiveCss = appendCjkRulesToCss(rawTokensCss, cjkEnabled);
-    return scopeBrandCss(effectiveCss, slug);
+    return scopeSystemCss(effectiveCss, slug);
   }, [rawTokensCss, cjkEnabled, slug]);
 
   React.useEffect(() => {
-    injectMissingFonts(fontImportUrls);
+    injectBrandFonts(fontImportUrls);
   }, [fontImportUrls]);
 
   if (!SceneComponent) {
     return (
-      <div className="flex min-h-[420px] items-center justify-center bg-[var(--gallery-subtle)] p-8 text-sm text-[var(--gallery-muted)]">
+      <div
+        className={[
+          "flex min-h-[420px] items-center justify-center p-8 text-sm",
+          mode === "dark"
+            ? "bg-[#111110] text-white/60"
+            : "bg-[var(--gallery-subtle)] text-[var(--gallery-muted)]",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         Scene not found: {slug}/{sceneId}
       </div>
     );
@@ -208,7 +219,10 @@ export function BrandPreviewFrame({
         mode === "dark"
           ? "bg-[#0d0d0d] text-white/45"
           : "bg-[var(--gallery-subtle)] text-[var(--gallery-muted)]",
-      ].join(" ")}
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <span className="inline-flex items-center gap-2">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
@@ -220,12 +234,29 @@ export function BrandPreviewFrame({
   );
 
   if (cssError) {
+    const copy = getGalleryCopy(locale);
     return (
       <div
         role="alert"
-        className="flex min-h-[420px] items-center justify-center bg-[var(--gallery-subtle)] p-8 text-xs text-[var(--gallery-muted)]"
+        className={[
+          "flex min-h-[420px] w-full flex-col items-center justify-center gap-3 p-8 text-center text-xs",
+          mode === "dark"
+            ? "bg-[#111110] text-white/75"
+            : "bg-[var(--gallery-subtle)] text-[var(--gallery-secondary)]",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
-        {cssError}
+        <p className="font-mono">{slug}/tokens.css</p>
+        <p className="max-w-md opacity-80">{cssError}</p>
+        <button
+          type="button"
+          onClick={() => setRetryCount((c) => c + 1)}
+          className="rounded-full border border-current/25 px-3.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
+        >
+          {copy.actions.retry}
+        </button>
       </div>
     );
   }

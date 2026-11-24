@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-099",
+  "slug": "mecha-cockpit-anime",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "机甲驾驶舱与超算 HUD",
+    "en": "Mecha Cockpit Anime"
+  },
+  "shortTag": {
+    "zh": "机甲超算",
+    "en": "Mecha HUD"
+  },
+  "tags": [
+    "mecha-cockpit",
+    "anime-hud",
+    "honeycomb-hex",
+    "amber-vermilion",
+    "waveform-scope",
+    "bilingual-banner",
+    "scifi"
+  ],
+  "tagline": {
+    "zh": "经典 1990 年代日式机甲驾驶舱与超算战术 HUD——冷峻漆黑配琥珀/朱红蜂巢警告六边形（#0C0B0A 暗色 + #FFB020/#FF4D3D；日光技师手册浅色 #F6F2EA + #A34700/#B81D13）、极窄重体三语遥测横幅与神经同步波形示波器。",
+    "en": "Classic 1990s Japanese mecha tactical cockpit & supercomputer HUD — stark black-and-amber/vermilion warning hexagons (#0C0B0A Dark + #FFB020/#FF4D3D; daylight technical-manual Light #F6F2EA + #A34700/#B81D13), bold condensed multilingual telemetry banners, synchronized waveform monitors, and honeycomb status alerts."
+  },
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": [
+    "dark",
+    "light"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "冷峻机甲漆黑基底（#0C0B0A 驾驶舱黑 / #161412 战术面板 / #211D1A 合议层）配高压信号琥珀（#FFB020）与朱红警戒（#FF4D3D）实时切换，完整复刻 1990 年代日式超算终端张力",
+      "极窄重体日/中/英三语战术横幅（<MchBanner>）、双通道神经同步谐波示波器（<MchWaveMonitor>）与交互式蜂巢六边形阻隔告警阵（<MchHexAlertGrid>）",
+      "日光技术整备手册浅色态（#F6F2EA 米白档案纸 / #FFFDF9 校验表 / 深琥珀 #A34700 与警戒朱红 #B81D13），全双极色对及柔底警告徽章均通过 WCAG 2.1 AA >= 5.15:1",
+      "通过净室虚构机甲管制中枢「AIGIS-07 / 机甲统合管制室（三重演算核心 KAGURA-01 / TSUKIMI-02 / HIKARI-03）」完整交付出击指挥舱、合议子系统台账、神经同步波形台与驾驶员插栓鉴权页"
+    ],
+    "en": [
+      "Stark cockpit obsidian black strata (#0C0B0A hull black / #161412 HUD panel / #211D1A consensus deck) armed with switchable Signal Amber (#FFB020) and Emergency Vermilion (#FF4D3D) alert channels",
+      "Bold condensed Japanese/Chinese/English tactical telemetry banners (<MchBanner>), dual-channel harmonic neural waveform monitor (<MchWaveMonitor>), and interactive hexagonal honeycomb barrier alert matrix (<MchHexAlertGrid>)",
+      "Daylight technical-manual paper Light polarity (#F6F2EA archival manual stock / #FFFDF9 maintenance card inked in Deep Amber #A34700 and Vermilion #B81D13), mathematically verified >= 5.15:1 WCAG 2.1 AA across all rendered tokens",
+      "Delivered through the clean-room AIGIS-07 Tactical Command & Tri-Core Consensus Hub (KAGURA-01 / TSUKIMI-02 / HIKARI-03) spanning launch cockpit deck, subsystem consensus ledger, neural waveform workbench, and pilot plug calibration"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Cockpit Void Black",
+      "hex": "#0c0b0a"
+    },
+    {
+      "label": "Signal Tactical Amber",
+      "hex": "#ffb020"
+    },
+    {
+      "label": "Emergency Vermilion",
+      "hex": "#ff4d3d"
+    },
+    {
+      "label": "Technical Manual Paper",
+      "hex": "#f6f2ea"
+    },
+    {
+      "label": "Manual Deep Amber",
+      "hex": "#a34700"
+    },
+    {
+      "label": "Manual Alert Vermilion",
+      "hex": "#b81d13"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&family=Oswald:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.8px technical avionics & warning-signage vector stroke)",
+    "strokeWidth": 1.8,
+    "cornerStyle": "sharp 1.8px high-authority avionics strokes matching hexagonal containment cells, hazard chevrons, and oscilloscope calibration axes",
+    "sizeScale": "14px (xs hex-cell alerts & consensus pills · 1.85px) / 16px (sm cockpit triggers & tab controls · 1.8px) / 18px (md command deck headers · 1.75px) / 22px (lg core emblems · 1.7px)",
+    "activeTreatment": "Active HUD icons shift into the live alert channel (--mch-alert-text) seated atop a sharp 2px-radius warning tint (--mch-alert-soft) bounded by a solid 1px tactical rim",
+    "spotIllustration": "Clean-room hexagonal tri-core reticle mark (<MchHexEmblem>), condensed bilingual warning banner (<MchBanner>), interactive honeycomb alert grid (<MchHexAlertGrid>), and dual-channel harmonic oscilloscope (<MchWaveMonitor>)",
+    "rationale": "An assertive 1.8px technical line weight cuts cleanly beside heavy Oswald and Noto Serif SC warning banners while retaining micro-scale clarity in compact cockpit status columns."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "战术警戒瞬切 · 双曲线相位锁相 · 蜂巢单元脉冲告警",
+      "en": "Tactical alert snap, dual-curve harmonic phase lock, and rhythmic honeycomb cell beacon pulse"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 1, 0.3, 1) (--mch-ease-snap)",
+    "springPhysics": "Ultra-decisive zero-overshoot avionics latch — 90ms trigger snap, 170ms alert condition flip, 1.8s emergency warning beacon, and 4.6s oscilloscope phase sweep",
+    "durationScale": "90ms switch snap · 170ms amber/vermilion condition flip · 1.8s alert beacon pulse · 4.6s harmonic trace sweep",
+    "restraintRule": "Keep consensus tables, harmonic ratio readouts, and pilot plug inputs rock-still during tactical operations; limit animation strictly to status beacons and decorative waveform traces while honoring prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "Mecha Anime and Manga — 1990s Cockpit & Supercomputer UI Lineage",
+      "url": "https://en.wikipedia.org/wiki/Mecha_anime_and_manga",
+      "kind": "historical-archive",
+      "note": "Historical archive tracing 1990s Japanese mecha cockpit instrumentation, neural synchronization scopes, and high-contrast editorial-technical HUD typography."
+    },
+    {
+      "label": "Head-Up Display — Collimated Avionics Symbology & Warning Reticles",
+      "url": "https://en.wikipedia.org/wiki/Head-up_display",
+      "kind": "historical-archive",
+      "note": "Avionics engineering documentation of monochromatic amber/red vector reticles, pitch scales, and zero-clutter cockpit alert prioritization."
+    },
+    {
+      "label": "Oscilloscope — Dual-Channel Harmonic Phase & Lissajous Waveforms",
+      "url": "https://en.wikipedia.org/wiki/Oscilloscope",
+      "kind": "historical-archive",
+      "note": "Instrumentation reference for graticule-mounted dual sine-wave phase comparison and synchronization lock diagnostics."
+    },
+    {
+      "label": "Japanese Industrial Standards — Technical Safety & Hazard Typography",
+      "url": "https://en.wikipedia.org/wiki/Japanese_industrial_standards",
+      "kind": "historical-archive",
+      "note": "Reference for JIS hazard diagonal chevrons, high-density bilingual warning placards, and stark black-on-amber signage grammar."
+    },
+    {
+      "label": "Hexagonal Tiling — Honeycomb Containment & Modular Alert Matrices",
+      "url": "https://en.wikipedia.org/wiki/Hexagonal_tiling",
+      "kind": "historical-archive",
+      "note": "Geometric foundation of honeycomb shield walls, cell-level structural integrity matrices, and tessellated tactical status grids."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "1990s Japanese mecha tactical cockpit HUDs, tri-core supercomputer consensus displays, JIS hazard chevron signage, and analog dual-channel harmonic oscilloscopes",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Mecha_anime_and_manga",
+      "https://en.wikipedia.org/wiki/Head-up_display",
+      "https://en.wikipedia.org/wiki/Oscilloscope",
+      "https://en.wikipedia.org/wiki/Japanese_industrial_standards",
+      "https://en.wikipedia.org/wiki/Hexagonal_tiling"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by 1990s Japanese mecha cockpit instrumentation, JIS warning typography, and dual-channel oscilloscopes. Delivered through the fictional AIGIS-07 (机甲统合管制室) command system with original WCAG 2.1 AA dual-polarity tokens, custom inline SVG honeycomb/waveform primitives, and zero anime-franchise trademarks or character assets.",
+    "fontStrategy": [
+      {
+        "reference": "Condensed Tactical Warning Display",
+        "implementation": "\"Oswald\", \"Noto Serif SC\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Ultra-condensed uppercase Oswald headlines paired with high-weight Noto Serif SC deliver iconic 1990s Japanese mecha supercomputer placard authority."
+      },
+      {
+        "reference": "Technical Maintenance Manual Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Disciplined neutral neo-grotesque proportions keep dense cockpit checklists, consensus notes, and subsystem diagnostics sharp in dark and daylight manual modes."
+      },
+      {
+        "reference": "Harmonic Telemetry & Bus Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Enforces zero-drift tabular alignment for neural sync percentages (94.6%), phase offsets (+2.4 deg), reactor output (418 MW), and consensus vote codes."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "mecha-command-cockpit-deck",
+      "title": {
+        "zh": "机甲管制主舱",
+        "en": "AIGIS-07 Deck"
+      },
+      "summary": {
+        "zh": "漆黑配琥珀/朱红蜂巢警告六边形主驾驶舱，含极窄三语战术横幅、双通道神经同步示波器、交互蜂巢护盾阵与琥珀/朱红警戒态一键切换。",
+        "en": "Stark black-and-amber/vermilion cockpit hero with condensed multilingual warning banner, dual-channel neural waveform scope, interactive honeycomb alert grid, and Condition Amber/Red switch."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "tricore-consensus-subsystem-ledger",
+      "title": {
+        "zh": "超算系统台账",
+        "en": "Tri-Core Ledger"
+      },
+      "summary": {
+        "zh": "KAGURA-01 / TSUKIMI-02 / HIKARI-03 三重超算表决面板与可筛选机甲子系统台账（神经/反应堆/护盾），含可横滑数据表、空态复位与单元诊断检视卡。",
+        "en": "Tri-core supercomputer consensus panel (KAGURA-01 / TSUKIMI-02 / HIKARI-03) paired with a filterable Neural/Reactor/Barrier subsystem table, empty-state reset, and live node inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "neural-sync-waveform-workbench",
+      "title": {
+        "zh": "同步波形实验",
+        "en": "Neural Sync Lab"
+      },
+      "summary": {
+        "zh": "实时调节神经同步增益（40%–100%）与相位偏移（-18° 至 +18°）、切换四种作战预设并点击蜂巢单元检查护盾完整度，联动双通道波形示波器与战术指令流。",
+        "en": "Interactive harmonic cockpit lab: scrub neural sync gain (40%–100%) and phase offset (-18 to +18 deg), switch 4 combat presets, inspect clickable hex shield cells, and watch live dual curves & command logs."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "pilot-plug-auth-and-hud-calibration",
+      "title": {
+        "zh": "插入栓与校准",
+        "en": "Pilot & HUD"
+      },
+      "summary": {
+        "zh": "AGS07-* 驾驶员神经插栓密匙校验（含示范一键填入与无障碍朱红告警），以及斜纹警示边条、蜂巢栅格、谐波扫描、日光整备手册同步与实时 JSON 驾驶舱配置。",
+        "en": "Validated AGS07-* pilot plug authorization with demo autofill and accessible vermilion alerts, plus hazard chevrons, hex-grid overlay, harmonic sweep, manual light sync, and live JSON manifest."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "mecha-hud-primitives",
+      "title": {
+        "zh": "机甲驾驶原语",
+        "en": "Mecha Primitives"
+      },
+      "summary": {
+        "zh": "漆黑暗色与日光整备手册双极色阶、极窄三语警戒横幅、交互蜂巢六边形阵、双通道同步示波器、七态战术切角控件与 1.8px 航电图标体系。",
+        "en": "Obsidian cockpit & daylight manual swatch ladder, condensed multilingual warning banners, interactive honeycomb hex grid, dual-channel waveform scope, 7-state HUD controls, and 1.8px avionics icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

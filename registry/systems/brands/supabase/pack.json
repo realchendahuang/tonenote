@@ -1,0 +1,221 @@
+{
+  "id": "TN-BRAND-017",
+  "slug": "supabase",
+  "kind": "brand",
+  "name": {
+    "zh": "Supabase",
+    "en": "Supabase"
+  },
+  "tagline": {
+    "zh": "#121212/#171717/#1f1f1f 黑曜石画布、#2e2e2e 1px 精密描边与 #3ecf8e Postgres 祖母绿开发台。",
+    "en": "#121212/#171717/#1f1f1f obsidian canvas, #2e2e2e 1px hairlines, and #3ecf8e Postgres Emerald studio craft."
+  },
+  "shortTag": {
+    "zh": "翡翠数据",
+    "en": "Emerald DB"
+  },
+  "tags": ["supabase", "database", "postgres", "sql", "developer", "dashboard", "dark"],
+  "category": "developer-tool",
+  "sourceSurface": "product-app",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "经典三阶黑曜石开发画布（#121212 侧栏 → #171717 主舞台 → #1f1f1f 面板与代码槽）配 #2e2e2e 1px 清晰结构边框，零糊状阴影，并支持 #fcfcfc/#ffffff 亮色模式",
+      "精准双态 Supabase 祖母绿体系：高亮 #3ecf8e 按钮严格搭配深墨绿 #091911 文本（9.9:1 WCAG AAA），Studio 操作按钮采用 #006239/#047857 配纯白文字（>= 5.4:1 AA+）",
+      "可交互 Postgres Table Editor 与实时 SQL 查询控制台：支持筛选、实时插入数据行、切换 RLS 行级安全策略徽章与执行预设 SQL 诊断",
+      "Realtime 实时事件流（INSERT/UPDATE/Broadcast 脉搏推流）、Edge Functions 请求日志追踪与 Project API Keys / 连接池配置面板"
+    ],
+    "en": [
+      "Authentic 3-tier obsidian developer canvas (#121212 rail → #171717 stage → #1f1f1f panels) framed by #2e2e2e 1px crisp borders and #fcfcfc/#ffffff Light Mode parity",
+      "Dual-register Supabase Emerald contrast system: bright #3ecf8e paired with #091911 forest ink (9.9:1 AAA) and Studio #006239/#047857 paired with #ffffff (>= 5.4:1 AA+)",
+      "Interactive Postgres Table Editor & live SQL query console with row insertion, RLS Policy badges, schema sidebar, and simulated SQL execution output",
+      "Live Realtime event stream (INSERT/UPDATE/Broadcast), Edge Functions trace logs, and Project API Key / Postgres pooler security settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Deep Rail",
+      "hex": "#121212"
+    },
+    {
+      "label": "Studio Canvas",
+      "hex": "#171717"
+    },
+    {
+      "label": "Elevated Panel",
+      "hex": "#1f1f1f"
+    },
+    {
+      "label": "1px Hairline",
+      "hex": "#2e2e2e"
+    },
+    {
+      "label": "Supabase Emerald",
+      "hex": "#3ecf8e"
+    },
+    {
+      "label": "Light Canvas",
+      "hex": "#fcfcfc"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (1.5px precision technical strokes + custom Postgres column type pills, RLS shield badges, and clean-room geometric prism emblem)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "sharp technical 1.5px developer-grade strokes optimized for 14px–16px Studio table headers and sidebar icons",
+    "sizeScale": "13px (xs schema/column badge · 1.6px) / 15px (sm SQL toolbar & badges · 1.5px) / 16px (md Studio rail · 1.5px) / 18px (lg bento architecture · 1.45px)",
+    "activeTreatment": "Active Studio sidebar icons switch from #a1a1a1 muted gray to crisp primary ink or Supabase Emerald (--sup-brand-text) inside a 1px bordered #1f1f1f tile",
+    "spotIllustration": "Clean-room geometric emerald prism/bolt mark (SupabaseBoltMark) representing Postgres speed without any proprietary Supabase trademarks",
+    "rationale": "Grounded directly in live supabase.com and Supabase Studio: razor-crisp 1.5px technical glyphs keep dense database tables, SQL editors, and Edge logs scannable at high density."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "200ms 精密控制台切换 · 零冗余弹性 · 实时脉冲指示",
+      "en": "Crisp 200ms Studio transitions, zero rubbery bounce, and subtle Realtime pulse indicators"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--sup-ease-out · measured live on supabase.com buttons) + cubic-bezier(0.4, 0, 0.2, 1) (--sup-ease-nav)",
+    "springPhysics": "Strict non-bouncy tool precision (120ms hover highlights, 200ms button/tab settles) with a calm emerald pulse ring reserved strictly for live Realtime streams",
+    "durationScale": "100ms cell focus · 160ms row hover & badge toggle · 200ms primary button & SQL panel transition · 300ms navigation bar ease",
+    "restraintRule": "Database spreadsheets, SQL editors, and API key lists must remain rock-steady with zero floating bounce; reserve animated rings strictly for active Realtime connections."
+  },
+  "attribution": {
+    "inspiredBy": "Supabase Design System, Supabase Studio Dashboard, and supabase.com",
+    "referenceUrls": [
+      "https://supabase.com/",
+      "https://supabase.com/brand-assets",
+      "https://supabase.com/docs"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study aligned with official Supabase brand guidelines (Circular brand display, Inter Studio UI, Source Code Pro monospace; mapped cleanly to Manrope + Inter + JetBrains Mono) and live supabase.com / Studio inspection (#121212/#171717/#1f1f1f/#2e2e2e/#3ecf8e, 6px–8px radii, 0.2s cubic-bezier(0.22, 1, 0.36, 1) button easing). Uses original clean-room geometry with zero proprietary Supabase logos or trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Circular (Official Supabase Brand Display Font · Lineto)",
+        "implementation": "\"Manrope\", \"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Supabase's official brand identity uses Circular (proprietary) for flagship display headings; Manrope delivers a warm geometric open-source equivalent paired with PingFang SC / Noto Sans SC for clean CJK (zero Songti)."
+      },
+      {
+        "reference": "Inter (Official Supabase Studio & UI Sans)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Matches dense 13px–14px Supabase Studio tables, RLS policy badges, and security configuration lists."
+      },
+      {
+        "reference": "Source Code Pro (Official Supabase SQL & Code Monospace)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Official Supabase docs and Studio code blocks use Source Code Pro; JetBrains Mono serves as our high-x-height open-source monospace for SQL queries, UUIDs, JSONB payloads, and latency readouts."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/supabase/supabase",
+    "docsUrl": "https://supabase.com/docs",
+    "spdx": "Apache-2.0",
+    "tokenSource": "tailwind-theme",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Supabase monorepo is Apache-2.0 (packages/ui is MIT), while Supabase lightning-bolt trademarks and proprietary Circular display fonts (Lineto) are excluded and substituted with open-source Manrope and Inter.",
+    "note": {
+      "zh": "基于开源仓库 supabase/supabase（Apache-2.0，packages/ui 为 MIT）与 Supabase Studio 界面变量规范进行净室研读。",
+      "en": "Clean-room study grounded in supabase/supabase (Apache-2.0, packages/ui under MIT) and Supabase Studio dark-first developer console grammar."
+    }
+  },
+  "references": [
+    {
+      "label": "supabase/supabase",
+      "url": "https://github.com/supabase/supabase",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Supabase open-source monorepo including Studio & packages/ui"
+    },
+    {
+      "label": "Supabase Documentation",
+      "url": "https://supabase.com/docs",
+      "kind": "official-docs",
+      "note": "Official Supabase platform and Studio documentation"
+    },
+    {
+      "label": "Supabase Brand Assets",
+      "url": "https://supabase.com/brand-assets",
+      "kind": "official-docs",
+      "note": "Public brand palette and visual usage guidance"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "postgres-platform-hero",
+      "title": {
+        "zh": "平台官网",
+        "en": "Platform Hero"
+      },
+      "summary": {
+        "zh": "黑曜石开发者首页、交互式 Postgres/RLS/Edge 实时代码预览台与六大核心架构 Bento 网格。",
+        "en": "Obsidian developer hero, interactive Postgres/RLS/Edge live preview sandbox, and 6-module architecture Bento grid."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "table-editor-and-sql-studio",
+      "title": {
+        "zh": "数据表与 SQL",
+        "en": "Table & SQL Studio"
+      },
+      "summary": {
+        "zh": "交互式 Postgres Table Editor（支持行插入、过滤与 RLS 策略徽章）与可执行预设 SQL 查询引擎。",
+        "en": "Interactive Postgres Table Editor (live row insert, filter, RLS policy badges) paired with runnable SQL query console."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "realtime-stream-and-edge-logs",
+      "title": {
+        "zh": "实时流与日志",
+        "en": "Realtime & Logs"
+      },
+      "summary": {
+        "zh": "实时 Postgres Changes / Broadcast 事件推流器与可筛选的 Edge Functions 请求追踪日志。",
+        "en": "Live Realtime Postgres Changes/Broadcast event emitter alongside filterable Edge Functions invocation logs."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "api-keys-and-auth-providers",
+      "title": {
+        "zh": "密钥、鉴权与登录",
+        "en": "API Keys & Auth"
+      },
+      "summary": {
+        "zh": "Project URL 与 anon/service_role 密钥脱敏复制、Auth 登录源开关、连接池切换与 Studio 登录面板。",
+        "en": "Masked Project API keys with reveal/copy, Auth provider toggles, Postgres pooler switcher, and Studio sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "studio-primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "#121212–#1f1f1f 表面阶梯、双态祖母绿按钮对比、RLS 策略徽章、SQL 代码块与 200ms 控制台动效赛道。",
+        "en": "#121212–#1f1f1f obsidian ladder, dual-register Emerald buttons, RLS badges, SQL blocks, and 200ms motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

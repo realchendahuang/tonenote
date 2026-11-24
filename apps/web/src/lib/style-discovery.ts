@@ -1,6 +1,6 @@
-import type { CatalogBrandEntry } from "@tonenote/core";
+import type { GallerySystemEntry, SystemKind } from "@tonenote/core";
 
-export type MovementClusterId =
+export type ThemeClusterId =
   | "retro-computing"
   | "gaming-scifi"
   | "print-editorial"
@@ -8,7 +8,7 @@ export type MovementClusterId =
   | "art-pop"
   | "calm-organic";
 
-export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[]> = {
+export const THEME_CLUSTER_GROUPS: Record<ThemeClusterId, readonly string[]> = {
   "retro-computing": [
     "retro-os",
     "classic-mac-1bit",
@@ -123,17 +123,17 @@ export const MOVEMENT_CLUSTER_GROUPS: Record<MovementClusterId, readonly string[
   ],
 };
 
-const MOVEMENT_CLUSTER_BY_SLUG = new Map<string, MovementClusterId>();
-for (const [clusterId, slugs] of Object.entries(MOVEMENT_CLUSTER_GROUPS) as Array<
-  [MovementClusterId, readonly string[]]
+const THEME_CLUSTER_BY_SLUG = new Map<string, ThemeClusterId>();
+for (const [clusterId, slugs] of Object.entries(THEME_CLUSTER_GROUPS) as Array<
+  [ThemeClusterId, readonly string[]]
 >) {
   for (const slug of slugs) {
-    MOVEMENT_CLUSTER_BY_SLUG.set(slug, clusterId);
+    THEME_CLUSTER_BY_SLUG.set(slug, clusterId);
   }
 }
 
-export function getMovementCluster(slug: string): MovementClusterId | undefined {
-  return MOVEMENT_CLUSTER_BY_SLUG.get(slug);
+export function getThemeCluster(slug: string): ThemeClusterId | undefined {
+  return THEME_CLUSTER_BY_SLUG.get(slug);
 }
 
 export interface CuratedComparePair {
@@ -142,7 +142,35 @@ export interface CuratedComparePair {
   label: { zh: string; en: string };
 }
 
+export type ComparePairGroup = "brand" | "theme" | "cross";
+
+export function classifyComparePair(
+  pair: CuratedComparePair,
+  kindBySlug: ReadonlyMap<string, SystemKind>
+): ComparePairGroup {
+  const kindA = kindBySlug.get(pair.a) ?? "brand";
+  const kindB = kindBySlug.get(pair.b) ?? "brand";
+  if (kindA === "brand" && kindB === "brand") return "brand";
+  if (kindA === "theme" && kindB === "theme") return "theme";
+  return "cross";
+}
+
 export const CURATED_COMPARE_PAIRS: readonly CuratedComparePair[] = [
+  {
+    a: "claude",
+    b: "linear",
+    label: { zh: "人文暖纸 vs 暗黑光刃", en: "Claude Editorial vs Linear Dark" },
+  },
+  {
+    a: "apple",
+    b: "material-3",
+    label: { zh: "液态玻璃 vs Material 3", en: "Apple Liquid Glass vs Material 3" },
+  },
+  {
+    a: "notion",
+    b: "stripe",
+    label: { zh: "暖石工作台 vs 金融光感", en: "Notion Workspace vs Stripe Optics" },
+  },
   {
     a: "claude",
     b: "bloomberg-quant",
@@ -525,54 +553,66 @@ function hashSlug(slug: string): number {
 
 export function getDefaultComparePartner(
   slug: string,
-  allBrands: readonly CatalogBrandEntry[]
+  allSystems: readonly GallerySystemEntry[]
 ): string {
-  for (const pair of CURATED_COMPARE_PAIRS) {
-    if (pair.a === slug) return pair.b;
-    if (pair.b === slug) return pair.a;
-  }
-  const current = allBrands.find((b) => b.slug === slug);
+  const current = allSystems.find((s) => s.slug === slug);
   if (!current) return "linear";
-  // Pick a deterministic high-contrast partner (opposite default polarity & different category)
-  // spread across the catalog so non-curated entries do not pile up on the first dark/light pack.
-  const oppositePool = allBrands.filter(
-    (b) =>
-      b.slug !== slug && b.defaultMode !== current.defaultMode && b.category !== current.category
-  );
-  if (oppositePool.length > 0) {
-    const crossKindPool = oppositePool.filter((b) => b.kind !== current.kind);
-    const pool = crossKindPool.length > 0 ? crossKindPool : oppositePool;
-    return pool[hashSlug(slug) % pool.length].slug;
+
+  const bySlug = new Map(allSystems.map((s) => [s.slug, s]));
+
+  // 1. Prefer curated pair within the same gallery (brand↔brand or theme↔theme)
+  for (const pair of CURATED_COMPARE_PAIRS) {
+    const partnerSlug = pair.a === slug ? pair.b : pair.b === slug ? pair.a : null;
+    if (partnerSlug && bySlug.get(partnerSlug)?.kind === current.kind) {
+      return partnerSlug;
+    }
   }
-  const polarityFallback = allBrands.filter(
-    (b) => b.slug !== slug && b.defaultMode !== current.defaultMode
-  );
-  if (polarityFallback.length > 0) {
-    return polarityFallback[hashSlug(slug) % polarityFallback.length].slug;
+
+  // 2. Deterministic high-contrast partner inside the SAME gallery
+  const sameKind = allSystems.filter((s) => s.slug !== slug && s.kind === current.kind);
+  const currentCluster = current.kind === "theme" ? getThemeCluster(slug) : undefined;
+
+  const oppositeContrast = sameKind.filter((s) => {
+    if (s.defaultMode === current.defaultMode) return false;
+    if (current.kind === "brand") return s.category !== current.category;
+    return getThemeCluster(s.slug) !== currentCluster;
+  });
+  if (oppositeContrast.length > 0) {
+    return oppositeContrast[hashSlug(slug) % oppositeContrast.length].slug;
   }
+
+  const oppositePolarity = sameKind.filter((s) => s.defaultMode !== current.defaultMode);
+  if (oppositePolarity.length > 0) {
+    return oppositePolarity[hashSlug(slug) % oppositePolarity.length].slug;
+  }
+
+  if (sameKind.length > 0) {
+    return sameKind[hashSlug(slug) % sameKind.length].slug;
+  }
+
   return slug === "claude" ? "linear" : "claude";
 }
 
-export function getRelatedBrands(
+export function getRelatedSystems(
   slug: string,
-  allBrands: readonly CatalogBrandEntry[],
+  allSystems: readonly GallerySystemEntry[],
   limit = 3
-): CatalogBrandEntry[] {
-  const current = allBrands.find((b) => b.slug === slug);
+): GallerySystemEntry[] {
+  const current = allSystems.find((s) => s.slug === slug);
   if (!current) return [];
 
-  const currentCluster = getMovementCluster(slug);
+  const currentCluster = current.kind === "theme" ? getThemeCluster(slug) : undefined;
   const currentTags = new Set(current.tags ?? []);
 
-  const scored = allBrands
-    .filter((b) => b.slug !== slug)
+  // Strictly isolate recommendations within the same gallery (brand -> brand, theme -> theme)
+  const scored = allSystems
+    .filter((s) => s.slug !== slug && s.kind === current.kind)
     .map((candidate) => {
       let score = 0;
-      if (candidate.kind === current.kind) score += 2;
-      if (candidate.category === current.category && current.category !== "aesthetic-movement") {
+      if (current.kind === "brand" && candidate.category === current.category) {
         score += 5;
       }
-      if (currentCluster && getMovementCluster(candidate.slug) === currentCluster) {
+      if (currentCluster && getThemeCluster(candidate.slug) === currentCluster) {
         score += 5;
       }
       if (candidate.defaultMode === current.defaultMode) score += 1;

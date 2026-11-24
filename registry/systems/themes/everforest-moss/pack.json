@@ -1,0 +1,219 @@
+{
+  "id": "TN-THEME-053",
+  "slug": "everforest-moss",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "常青苔林",
+    "en": "Everforest Moss"
+  },
+  "shortTag": {
+    "zh": "护眼苔绿",
+    "en": "Forest Moss"
+  },
+  "tags": ["everforest", "moss", "sage", "eye-comfort", "parchment", "botanical", "calm"],
+  "tagline": {
+    "zh": "专为长时间护眼阅读打造的林地苔藓美学：炭松暖暗画布（#272e33 / #2d353b / #333c43）配淡羊皮纸浅色（#fffbef / #fdf6e3 / #f3ead3）与鼠尾草绿、松溪青、赤陶语义色。",
+    "en": "Eye-comfort forest-floor moss craft pairing Hard/Medium/Soft charcoal-pine dark tiers (#272e33 / #2d353b / #333c43) with warm parchment light (#fffbef / #fdf6e3 / #f3ead3) and muted sage, aqua, and terracotta pigments."
+  },
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "忠实还原 Everforest 护眼绿色基调与三档背景密度：炭松暗色 Hard / Medium / Soft（#272e33 / #2d353b / #333c43 配暖米墨 #d3c6aa）与羊皮纸浅色 Hard / Medium / Soft（#fffbef / #fdf6e3 / #f3ead3 配深松炭墨 #374248）",
+      "自然林地七色语义色板：鼠尾草绿 Sage（#a7c080）、林泉青 Aqua（#83c092）、溪蓝 Blue（#7fbbb3）、枯叶黄 Yellow（#dbbc7f）、松果橙 Orange（#e69875）、赤陶红 Terracotta（#e67e80）与苔莓紫 Purple（#d699b6），全对全阶满足 WCAG AA 对比度",
+      "Newsreader 植物志衬线刊头搭配久看护眼的 Source Sans 3 正文与 IBM Plex Mono 等宽标本索引，辅以 8px 标本纸卡片与静谧无噪边界",
+      "以自然博物知识库「苔原标本志（Bryophyte Field Herbarium）」呈现对开标本手册、三栏标本分类与 Markdown 索引台、林地生态长文手记及 Neovim/Obsidian/Alacritty 护眼配置导出"
+    ],
+    "en": [
+      "Authentic Everforest eye-comfort green base with live Hard / Medium / Soft background tiers in both charcoal-pine dark (#272e33 / #2d353b / #333c43 with #d3c6aa warm ink) and parchment light (#fffbef / #fdf6e3 / #f3ead3 with #374248 slate ink)",
+      "Seven organic forest-floor semantics — Sage (#a7c080), Aqua (#83c092), Stream Blue (#7fbbb3), Amber Leaf (#dbbc7f), Bark Orange (#e69875), Terracotta (#e67e80), and Berry Purple (#d699b6) — calibrated for effortless legibility across every tier",
+      "Botanical Newsreader display serif paired with glare-free Source Sans 3 bilingual copy, IBM Plex Mono accession indices, and organic 8px specimen sheets",
+      "Naturalist Bryophyte Field Herbarium suite featuring a double-page field-guide spread, 3-pane specimen vault workbench, botanical ecology monograph, and live Neovim/Obsidian/Alacritty profile exporter"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Pine Charcoal",
+      "hex": "#2d353b"
+    },
+    {
+      "label": "Moss Bark",
+      "hex": "#343f44"
+    },
+    {
+      "label": "Forest Sage",
+      "hex": "#a7c080"
+    },
+    {
+      "label": "Spring Aqua",
+      "hex": "#83c092"
+    },
+    {
+      "label": "Warm Parchment",
+      "hex": "#fdf6e3"
+    },
+    {
+      "label": "Terracotta",
+      "hex": "#e67e80"
+    },
+    {
+      "label": "Amber Leaf",
+      "hex": "#dbbc7f"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.6px organic botanical linework)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "soft rounded botanical junctions inspired by pressed-leaf herbarium ink illustrations",
+    "sizeScale": "14px (xs taxonomy tags & humidity metrics · 1.7px) / 16px (sm notebook controls · 1.6px) / 18px (md herbarium nav · 1.6px) / 22px (lg specimen cards · 1.5px)",
+    "activeTreatment": "Forest Sage text (--evf-sage-text) on translucent moss wash (--evf-sage-soft) bounded by a calm 1px --evf-sage outline — zero glaring white highlights",
+    "spotIllustration": "Pressed-fern specimen emblem (EvfHerbariumMark), habitat elevation cross-sections, humidity gauges, and botanical plate frames rendered purely via --evf-* variables",
+    "rationale": "A gentle 1.6px botanical stroke pairs comfortably with Newsreader serifs and Source Sans 3 prose during prolonged low-strain sessions."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "林荫落叶 · 舒缓呼吸 · 零眩光切换",
+      "en": "Canopy settle, unhurried botanical breath, and zero-flash polarity transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--evf-ease-canopy)",
+    "springPhysics": "Soft leaf-settle deceleration with zero elastic bounce (140ms tap, 230ms surface cross-fade, 380ms specimen settle)",
+    "durationScale": "140ms tap · 230ms surface shift · 380ms canopy settle",
+    "restraintRule": "Keep field essays, taxonomy ledgers, and Markdown previews completely stationary while reading; allow subtle motion only on intentional filter, stratum, or drawer selection."
+  },
+  "attribution": {
+    "inspiredBy": "The open-source Everforest comfortable & pleasant green color scheme (sainnhe/everforest) and tinted-theming/schemes Base16 definitions",
+    "referenceUrls": [
+      "https://github.com/sainnhe/everforest",
+      "https://github.com/tinted-theming/schemes",
+      "https://fonts.google.com/specimen/Newsreader"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement pack inspired by the Everforest eye-comfort dark charcoal-pine and soft parchment light palette. Presented through the fictional Bryophyte Field Herbarium knowledge base with custom React primitives, Google Fonts typography, and zero trademarked upstream assets.",
+    "fontStrategy": [
+      {
+        "reference": "Botanical Field-Guide Serif",
+        "implementation": "\"Newsreader\", Georgia, \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", serif",
+        "rationale": "Brings quiet naturalist monograph warmth to Latin headings and binomial species names while falling back cleanly to modern CJK sans weights."
+      },
+      {
+        "reference": "Eye-Comfort Humanist UI Sans",
+        "implementation": "\"Source Sans 3\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Open apertures and even stroke modulation reduce fatigue over warm parchment and charcoal-pine surfaces."
+      },
+      {
+        "reference": "Specimen Index & Config Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns elevation metrics, moisture percentages, accession codes, and Neovim/Obsidian/Alacritty theme blocks cleanly."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/sainnhe/everforest",
+    "docsUrl": "https://github.com/sainnhe/everforest#readme",
+    "spdx": "MIT",
+    "tokenSource": "base16-yaml",
+    "relationship": "palette-inspired",
+    "note": {
+      "zh": "受 MIT 许可的 sainnhe/everforest 护眼苔绿 Hard/Medium/Soft 暗/浅色板与 tinted-theming/schemes Base16 映射启发整理，并将浅色羊皮纸墨色与七色语义文本校准至 WCAG 2.1 AA（>= 4.51:1）。",
+      "en": "Normalized from MIT-licensed sainnhe/everforest Hard/Medium/Soft dark & light palettes and tinted-theming/schemes Base16 mappings, darkening light parchment inks and calibrating all semantic text pairs to WCAG 2.1 AA (>= 4.51:1)."
+    }
+  },
+  "references": [
+    {
+      "label": "sainnhe/everforest (GitHub)",
+      "url": "https://github.com/sainnhe/everforest",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Canonical Everforest dark & light soft/medium/hard eye-comfort green color scheme."
+    },
+    {
+      "label": "tinted-theming/schemes (Base16 Everforest)",
+      "url": "https://github.com/tinted-theming/schemes",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Standardized Base16 YAML mappings for Everforest Dark and Everforest Light."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "botanical-knowledge-home",
+      "title": {
+        "zh": "苔原标本志",
+        "en": "Herbarium Home"
+      },
+      "summary": {
+        "zh": "对开植物图鉴手记、Hard/Medium/Soft 实时画布切换、交互式苔藓生境剖面图版、护眼 Vim/Markdown 阅览台与七色林地色票带。",
+        "en": "Double-page botanical field-guide spread with live Hard/Medium/Soft canvas density switching, interactive moss strata plate, Vim/Markdown bench, and 7-pigment palette strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "herbarium-specimen-ledger",
+      "title": {
+        "zh": "标本分类工作台",
+        "en": "Specimen Ledger"
+      },
+      "summary": {
+        "zh": "三栏苔藓标本库：左侧分类树与湿度筛选、中栏可检索压制标本台账、右侧实时 Markdown YAML 前置头与微气候湿度仪表。",
+        "en": "3-pane bryophyte vault with taxonomy tree & moisture filters, searchable specimen ledger, live Markdown YAML frontmatter preview, and SVG humidity/shade gauge."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "forest-field-notebook",
+      "title": {
+        "zh": "林地田野手记",
+        "en": "Field Notebook"
+      },
+      "summary": {
+        "zh": "带字号与行距调节的护眼林地生态长文、林冠海拔与湿度剖面 SVG 探针以及带生境标签选择的实时观察记录流。",
+        "en": "Botanical monograph with font-size & line-height comfort controls, interactive canopy altitude/humidity cross-section SVG, and habitat-tagged observation stream."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "herbarium-sync-settings",
+      "title": {
+        "zh": "知识库与配置",
+        "en": "Vault & Exporter"
+      },
+      "summary": {
+        "zh": "含实时校验与示例填充的标本库签入，以及随 Soft/Medium/Hard 与护眼开关即时联动的 Neovim Lua、Obsidian CSS、Alacritty TOML 导出器。",
+        "en": "Validated herbarium vault sign-in with demo autofill plus live Neovim Lua, Obsidian CSS, and Alacritty TOML theme exporter synced to contrast & comfort toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "苔林原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "Hard/Medium/Soft 表面阶梯对照、七色交互植物色板、压制标本画框、湿度仪原语、七态表单控件、1.6px 植物图标与林荫动效台。",
+        "en": "Hard/Medium/Soft contrast ladder, interactive 7-pigment botanical palette, specimen frame, humidity gauge, 7-state controls, 1.6px botanical icons, and canopy motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

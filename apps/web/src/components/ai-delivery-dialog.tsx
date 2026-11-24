@@ -5,20 +5,20 @@ import {
   buildTailwindV4ThemeCss,
   renderDesignMd,
   renderTokensCss,
-  type BrandManifest,
-  type BrandSceneId,
+  type SystemManifest,
+  type SystemSceneId,
 } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Check, Copy, Download, ExternalLink, Terminal, X } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
-  DEFAULT_BRAND_SCENES,
-  fetchBrandPackForPrompt,
+  DEFAULT_SYSTEM_SCENES,
   fetchPackText,
-  getCachedBrandManifest,
-  loadBrandManifest,
-  loadBrandPack,
+  fetchSystemPackForPrompt,
+  getCachedSystemManifest,
+  loadSystemManifest,
+  loadSystemPack,
 } from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
 
@@ -53,7 +53,7 @@ export function AiDeliveryDialog() {
     locale,
     cjkEnabled,
     setCjkEnabled,
-    deliveryBrandSlug,
+    deliverySystemSlug,
     deliveryInitialScene,
     closeDelivery,
   } = useGallery();
@@ -64,7 +64,7 @@ export function AiDeliveryDialog() {
   const [cssFormat, setCssFormat] = React.useState<CssPresetFormat>("tailwind-v4");
   const [tokenFormat, setTokenFormat] = React.useState<TokenJsonFormat>("figma");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
-  const [selectedScenes, setSelectedScenes] = React.useState<BrandSceneId[]>(["landing"]);
+  const [selectedScenes, setSelectedScenes] = React.useState<SystemSceneId[]>(["landing"]);
 
   const [promptText, setPromptText] = React.useState<string>("");
   const [promptLoading, setPromptLoading] = React.useState<boolean>(false);
@@ -73,27 +73,27 @@ export function AiDeliveryDialog() {
   const [tokenJsonText, setTokenJsonText] = React.useState<string>("");
   const [tokenJsonLoading, setTokenJsonLoading] = React.useState<boolean>(false);
 
-  const brand = React.useMemo(
-    () => tonenoteGalleryIndex.brands.find((b) => b.slug === deliveryBrandSlug),
-    [deliveryBrandSlug]
+  const system = React.useMemo(
+    () => tonenoteGalleryIndex.systems.find((s) => s.slug === deliverySystemSlug),
+    [deliverySystemSlug]
   );
 
-  const [manifest, setManifest] = React.useState<BrandManifest | null>(() =>
-    deliveryBrandSlug ? getCachedBrandManifest(deliveryBrandSlug) : null
+  const [manifest, setManifest] = React.useState<SystemManifest | null>(() =>
+    deliverySystemSlug ? getCachedSystemManifest(deliverySystemSlug) : null
   );
 
   React.useEffect(() => {
-    if (!brand) {
+    if (!system) {
       setManifest(null);
       return;
     }
-    const cached = getCachedBrandManifest(brand.slug);
+    const cached = getCachedSystemManifest(system.slug);
     if (cached) {
       setManifest(cached);
       return;
     }
     let active = true;
-    loadBrandManifest(brand.slug)
+    loadSystemManifest(system.slug)
       .then((loaded) => {
         if (active) setManifest(loaded);
       })
@@ -103,33 +103,33 @@ export function AiDeliveryDialog() {
     return () => {
       active = false;
     };
-  }, [brand]);
+  }, [system]);
 
-  const activeManifest = brand && manifest?.slug === brand.slug ? manifest : null;
-  const brandScenes = activeManifest?.scenes ?? DEFAULT_BRAND_SCENES;
+  const activeManifest = system && manifest?.slug === system.slug ? manifest : null;
+  const systemScenes = activeManifest?.scenes ?? DEFAULT_SYSTEM_SCENES;
 
-  const activeInitialScene: BrandSceneId = React.useMemo(() => {
-    if (deliveryInitialScene && brandScenes.some((s) => s.id === deliveryInitialScene)) {
+  const activeInitialScene: SystemSceneId = React.useMemo(() => {
+    if (deliveryInitialScene && systemScenes.some((s) => s.id === deliveryInitialScene)) {
       return deliveryInitialScene;
     }
-    return brandScenes[0]?.id ?? "landing";
-  }, [brandScenes, deliveryInitialScene]);
+    return systemScenes[0]?.id ?? "landing";
+  }, [systemScenes, deliveryInitialScene]);
 
   React.useEffect(() => {
-    if (brand) {
+    if (system) {
       setSelectedScenes([activeInitialScene]);
       setTab("agent");
       setCssFormat("tailwind-v4");
       setCopiedKey(null);
     }
-  }, [brand, activeInitialScene]);
+  }, [system, activeInitialScene]);
 
-  // On-demand single-file prompt assembly (zero bundle.ts in client!)
+  // On-demand single-file prompt assembly
   React.useEffect(() => {
-    if (!brand || tab !== "prompt") return;
+    if (!system || tab !== "prompt") return;
     let active = true;
     setPromptLoading(true);
-    fetchBrandPackForPrompt(brand.slug, selectedScenes)
+    fetchSystemPackForPrompt(system.slug, selectedScenes)
       .then((pack) => {
         if (!active) return;
         const text = buildSingleFilePrompt(pack, {
@@ -148,19 +148,19 @@ export function AiDeliveryDialog() {
     return () => {
       active = false;
     };
-  }, [brand, tab, selectedScenes, cjkEnabled]);
+  }, [system, tab, selectedScenes, cjkEnabled]);
 
   // On-demand Tailwind v4 / shadcn/ui / tokens.css / DESIGN.md generation
   React.useEffect(() => {
-    if (!brand || tab !== "css") return;
+    if (!system || tab !== "css") return;
     let active = true;
     setCssExportLoading(true);
     const load = async () => {
       if (cssFormat === "design-md") {
-        const designMd = await fetchPackText(`/packs/${brand.slug}/DESIGN.md`);
+        const designMd = await fetchPackText(`/packs/${system.slug}/DESIGN.md`);
         return renderDesignMd({ designMd }, { includeCjk: cjkEnabled });
       }
-      const { manifest: loadedManifest, tokensCss } = await loadBrandPack(brand.slug);
+      const { manifest: loadedManifest, tokensCss } = await loadSystemPack(system.slug);
       if (cssFormat === "tailwind-v4") {
         return buildTailwindV4ThemeCss(
           { manifest: loadedManifest, tokensCss },
@@ -192,17 +192,17 @@ export function AiDeliveryDialog() {
     return () => {
       active = false;
     };
-  }, [brand, tab, cssFormat, cjkEnabled]);
+  }, [system, tab, cssFormat, cjkEnabled]);
 
   // On-demand W3C DTCG / Figma Variables JSON fetch
   React.useEffect(() => {
-    if (!brand || tab !== "figma") return;
+    if (!system || tab !== "figma") return;
     let active = true;
     setTokenJsonLoading(true);
     const endpoint =
       tokenFormat === "dtcg"
-        ? `/packs/${brand.slug}/tokens.json`
-        : `/packs/${brand.slug}/figma-variables.json`;
+        ? `/packs/${system.slug}/tokens.json`
+        : `/packs/${system.slug}/figma-variables.json`;
     fetchPackText(endpoint)
       .then((json) => {
         if (active) {
@@ -219,11 +219,11 @@ export function AiDeliveryDialog() {
     return () => {
       active = false;
     };
-  }, [brand, tab, tokenFormat]);
+  }, [system, tab, tokenFormat]);
 
-  if (!brand) return null;
+  if (!system) return null;
 
-  const slug = brand.slug;
+  const slug = system.slug;
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.cherrybook.cc";
   const cjkQuery = cjkEnabled ? "?cjk=1" : "";
@@ -249,10 +249,12 @@ export function AiDeliveryDialog() {
   const activeTokenFilename =
     tokenFormat === "dtcg" ? `${slug}.tokens.json` : `${slug}.figma-variables.json`;
 
+  const kindNounZh = system.kind === "theme" ? "风格主题" : "品牌参考";
+  const kindNounEn = system.kind === "theme" ? "style theme" : "design system";
   const agentPrompt =
     locale === "zh"
-      ? `请先阅读 ${brand.name.en} 设计系统的 SKILL 入口：${skillUrl}\n依目录按需查阅 DESIGN.md、tokens.css 与对应场景 examples/*.tsx，保持现有工程结构与状态逻辑不变，以同一视觉法度重构界面。`
-      : `Read ${brand.name.en}'s SKILL.md entry: ${skillUrl}\nInspect DESIGN.md, tokens.css, and the matching examples/*.tsx scenes on demand, then apply the design system cleanly within this codebase.`;
+      ? `请先阅读 ${system.name.en} ${kindNounZh}的 SKILL 入口：${skillUrl}\n依目录按需查阅 DESIGN.md、tokens.css 与对应场景 examples/*.tsx，保持现有工程结构与状态逻辑不变，以同一视觉法度重构界面。`
+      : `Read ${system.name.en}'s SKILL.md entry: ${skillUrl}\nInspect DESIGN.md, tokens.css, and the matching examples/*.tsx scenes on demand, then apply this ${kindNounEn} cleanly within this codebase.`;
 
   const cliCommand = `npx @tonenote/cli pull ${slug}${cjkEnabled ? " --cjk" : ""}`;
   const unixCommand = `mkdir -p .tonenote/${slug} && curl -fsSL "${zipUrl}" -o /tmp/tn-${slug}.zip && unzip -oq /tmp/tn-${slug}.zip -d .tonenote && rm -f /tmp/tn-${slug}.zip`;
@@ -269,7 +271,7 @@ export function AiDeliveryDialog() {
     }
   };
 
-  const toggleScene = (sceneId: BrandSceneId) => {
+  const toggleScene = (sceneId: SystemSceneId) => {
     setSelectedScenes((prev) =>
       prev.includes(sceneId) ? prev.filter((id) => id !== sceneId) : [...prev, sceneId]
     );
@@ -281,9 +283,9 @@ export function AiDeliveryDialog() {
     } else if (preset === "current") {
       setSelectedScenes([activeInitialScene]);
     } else if (preset === "core") {
-      setSelectedScenes(Array.from(new Set<BrandSceneId>(["primitives", activeInitialScene])));
+      setSelectedScenes(Array.from(new Set<SystemSceneId>(["primitives", activeInitialScene])));
     } else {
-      setSelectedScenes(brandScenes.map((s) => s.id));
+      setSelectedScenes(systemScenes.map((s) => s.id));
     }
   };
 
@@ -331,15 +333,20 @@ export function AiDeliveryDialog() {
   const activeCssMeta = cssFormatMeta[cssFormat];
 
   return (
-    <Dialog.Root open={Boolean(brand)} onOpenChange={(open) => !open && closeDelivery()}>
+    <Dialog.Root open={Boolean(system)} onOpenChange={(open) => !open && closeDelivery()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[1000] bg-black/35 backdrop-blur-[2px]" />
         <Dialog.Content className="fixed top-1/2 left-1/2 z-[1001] flex max-h-[86vh] w-[min(92vw,680px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-7 text-[var(--gallery-ink)] shadow-2xl focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none">
           {/* Header */}
           <div className="flex items-center justify-between">
-            <Dialog.Title className="text-base font-medium tracking-tight">
-              {brand.name[locale]}
-            </Dialog.Title>
+            <div className="flex items-center gap-2.5">
+              <Dialog.Title className="text-base font-medium tracking-tight">
+                {system.name[locale]}
+              </Dialog.Title>
+              <span className="rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-2 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)]">
+                {system.kind === "theme" ? copy.home.galleries.theme : copy.home.galleries.brand}
+              </span>
+            </div>
             <Dialog.Description className="sr-only">{copy.delivery.description}</Dialog.Description>
             <Dialog.Close asChild>
               <button
@@ -355,7 +362,7 @@ export function AiDeliveryDialog() {
           {/* ARIA Compliant Segmented Tabs */}
           <div
             role="tablist"
-            aria-label={brand.name[locale]}
+            aria-label={system.name[locale]}
             className="mt-5 flex flex-wrap items-center gap-5 border-b border-[var(--gallery-border)] text-xs"
           >
             {tabItems.map((item) => {
@@ -605,7 +612,7 @@ export function AiDeliveryDialog() {
                 {/* Scene Checkboxes + Live Size/Token Badge + Copy */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
-                    {brandScenes.map((scene) => {
+                    {systemScenes.map((scene) => {
                       const checked = selectedScenes.includes(scene.id);
                       return (
                         <button

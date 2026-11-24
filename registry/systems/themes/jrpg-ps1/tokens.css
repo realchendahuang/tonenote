@@ -1,0 +1,390 @@
+/* ==========================================================================
+ * PS1 JRPG Menu — Aether Crystal VII (TN-THEME-030) — Design Tokens
+ * Dual-Mode 32-Bit Console System:
+ *   1) Printed Strategy-Guide Sky-Cobalt Paper (:root — Light Mode)
+ *   2) Deep Midnight Battle Stage & Cobalt Windows (.dark — Default Mode)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --ps1-* / .ps1-* / ps1-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. 1990s Printed Strategy-Guide Sky-Cobalt Paper Palette (Light Mode) */
+  --ps1-bg: #eef3fb;
+  --ps1-bg-surface: #dfe9f8;
+  --ps1-bg-elevated: #ffffff;
+  --ps1-bg-stage: #0a1430;
+
+  /* Strategy-Guide Navy Ink Hierarchy (>= 6.4:1 AA+ on #eef3fb & #dfe9f8) */
+  --ps1-ink: #0b1736;
+  --ps1-ink-secondary: #1e315c;
+  --ps1-ink-muted: #3d517c;
+
+  /* Printed Guide Rules & Cobalt Framing */
+  --ps1-rule: #b8c9e6;
+  --ps1-rule-strong: #0039a6;
+  --ps1-rule-faint: #d0ddf2;
+  --ps1-panel-border: #0039a6;
+  --ps1-panel-shadow: 0 4px 0 rgba(0, 42, 128, 0.16), 0 8px 18px rgba(11, 23, 54, 0.08);
+
+  /* Iconic Vertical Cobalt Dialogue/Menu Window (Always crisp & AA-calibrated) */
+  --ps1-window-top: #003ca8;
+  --ps1-window-mid: #00216e;
+  --ps1-window-bottom: #001140;
+  --ps1-window-bg: linear-gradient(
+    180deg,
+    var(--ps1-window-top) 0%,
+    var(--ps1-window-mid) 56%,
+    var(--ps1-window-bottom) 100%
+  );
+  --ps1-window-bg-emerald: linear-gradient(180deg, #065a4e 0%, #03322c 56%, #011815 100%);
+  --ps1-window-bg-crimson: linear-gradient(180deg, #74162c 0%, #410b19 56%, #1f050b 100%);
+  --ps1-window-border: #ffffff;
+  --ps1-window-outer-ring: #0039a6;
+  --ps1-window-recess: #041033;
+  --ps1-window-shadow: 0 5px 0 rgba(0, 32, 102, 0.28), 0 12px 24px rgba(11, 23, 54, 0.18);
+
+  /* Ink Tokens Dedicated to Inside Cobalt Windows (>= 5.4:1 AA+ on #003ca8) */
+  --ps1-win-ink: #f4f7ff;
+  --ps1-win-ink-secondary: #d4e4ff;
+  --ps1-win-ink-muted: #abc6f2;
+  --ps1-win-cyan: #6be0ff;
+  --ps1-win-gold: #ffe078;
+  --ps1-win-hp: #5ce696;
+  --ps1-win-danger: #ff9ea8;
+  --ps1-win-rule: rgba(232, 240, 255, 0.28);
+
+  /* Royal Cobalt, Cyan, Gold & Status Accents (AA-calibrated for Light Paper) */
+  --ps1-accent: #0039a6;
+  --ps1-accent-fill: #0039a6;
+  --ps1-on-accent: #ffffff;
+  --ps1-accent-soft: rgba(0, 57, 166, 0.1);
+
+  --ps1-cyan: #0077b6;
+  --ps1-cyan-text: #005288;
+  --ps1-cyan-soft: rgba(0, 119, 182, 0.12);
+
+  --ps1-gold: #c98500;
+  --ps1-gold-text: #855200;
+  --ps1-gold-fill: #8f5c00;
+  --ps1-on-gold: #ffffff;
+  --ps1-gold-soft: rgba(201, 133, 0, 0.13);
+
+  --ps1-hp: #168a4b;
+  --ps1-hp-text: #0f6a38;
+  --ps1-hp-soft: rgba(22, 138, 75, 0.12);
+
+  --ps1-mp: #0077cc;
+  --ps1-danger: #c81e3a;
+  --ps1-danger-text: #b01430;
+  --ps1-danger-fill: #b51632;
+  --ps1-on-danger: #ffffff;
+  --ps1-danger-soft: rgba(200, 30, 58, 0.1);
+
+  /* Elemental Aether Orb Pigments */
+  --ps1-orb-fire: #ef4444;
+  --ps1-orb-ice: #38bdf8;
+  --ps1-orb-thunder: #facc15;
+  --ps1-orb-cure: #22c55e;
+  --ps1-orb-aether: #a855f7;
+  --ps1-orb-support: #60a5fa;
+
+  /* 2. 32-Bit Console Display, Pixel & Bilingual Dialogue Typography */
+  --ps1-font-display:
+    "Silkscreen", "Press Start 2P", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ps1-font-pixel: "Press Start 2P", "Silkscreen", "IBM Plex Mono", monospace;
+  --ps1-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ps1-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Beveled Console Window Geometry & 1.75px Tactical Stroke */
+  --ps1-radius-sharp: 2px;
+  --ps1-radius-window: 4px;
+  --ps1-icon-stroke: 1.75;
+
+  /* 4. D-Pad Cursor Snap & Window Unfold Motion Tokens */
+  --ps1-dur-cursor: 90ms;
+  --ps1-dur-window: 140ms;
+  --ps1-dur-confirm: 240ms;
+  --ps1-dur-bob: 900ms;
+  --ps1-ease-menu: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Midnight Battle Stage Palette (Default Mode) */
+  --ps1-bg: #060913;
+  --ps1-bg-surface: #0b1224;
+  --ps1-bg-elevated: #111c38;
+  --ps1-bg-stage: #040710;
+
+  /* Crisp Luminous Console Ink Hierarchy (>= 5.7:1 AA+ on #003399 & #111c38) */
+  --ps1-ink: #f4f7ff;
+  --ps1-ink-secondary: #cfe0ff;
+  --ps1-ink-muted: #a3bce8;
+
+  /* Beveled Silver-Blue Rules & Stage Framing */
+  --ps1-rule: #253b6e;
+  --ps1-rule-strong: #5c82cc;
+  --ps1-rule-faint: #17264a;
+  --ps1-panel-border: #8ba8de;
+  --ps1-panel-shadow: 0 6px 0 rgba(0, 4, 16, 0.65), 0 12px 24px rgba(0, 4, 18, 0.5);
+
+  /* Iconic Vertical Cobalt Gradient Dialogue Window (#003399 -> #00144d -> #000824) */
+  --ps1-window-top: #003399;
+  --ps1-window-mid: #00144d;
+  --ps1-window-bottom: #000824;
+  --ps1-window-bg: linear-gradient(
+    180deg,
+    var(--ps1-window-top) 0%,
+    var(--ps1-window-mid) 55%,
+    var(--ps1-window-bottom) 100%
+  );
+  --ps1-window-bg-emerald: linear-gradient(180deg, #064e44 0%, #032924 55%, #011412 100%);
+  --ps1-window-bg-crimson: linear-gradient(180deg, #691428 0%, #380915 55%, #1c040a 100%);
+  --ps1-window-border: #e8f0ff;
+  --ps1-window-outer-ring: #060913;
+  --ps1-window-recess: #040a1a;
+  --ps1-window-shadow: 0 7px 0 rgba(0, 4, 16, 0.72), 0 16px 32px rgba(0, 4, 18, 0.62);
+
+  /* Window Ink Tokens */
+  --ps1-win-ink: #f4f7ff;
+  --ps1-win-ink-secondary: #cfe0ff;
+  --ps1-win-ink-muted: #a6c0ed;
+  --ps1-win-cyan: #6ee0ff;
+  --ps1-win-gold: #ffe078;
+  --ps1-win-hp: #5ce696;
+  --ps1-win-danger: #ff9aa6;
+  --ps1-win-rule: rgba(232, 240, 255, 0.24);
+
+  /* Luminous Cyan, Gold & Battle Telemetry Accents (AA+ on #060913 / #003399) */
+  --ps1-accent: #56d4ff;
+  --ps1-accent-fill: #56d4ff;
+  --ps1-on-accent: #040a18;
+  --ps1-accent-soft: rgba(86, 212, 255, 0.16);
+
+  --ps1-cyan: #56d4ff;
+  --ps1-cyan-text: #6ee0ff;
+  --ps1-cyan-soft: rgba(86, 212, 255, 0.15);
+
+  --ps1-gold: #ffd452;
+  --ps1-gold-text: #ffe078;
+  --ps1-gold-fill: #ffd452;
+  --ps1-on-gold: #090c16;
+  --ps1-gold-soft: rgba(255, 212, 82, 0.16);
+
+  --ps1-hp: #4ade80;
+  --ps1-hp-text: #6ee7a0;
+  --ps1-hp-soft: rgba(74, 222, 128, 0.16);
+
+  --ps1-mp: #60c8ff;
+  --ps1-danger: #ff5c70;
+  --ps1-danger-text: #ff9aa6;
+  --ps1-danger-fill: #c81e3a;
+  --ps1-on-danger: #ffffff;
+  --ps1-danger-soft: rgba(255, 92, 112, 0.18);
+}
+
+/* ==========================================================================
+ * 5. Battle Stage Canvas, Printed Guide Texture & Beveled Cobalt Windows
+ * ========================================================================== */
+.ps1-root {
+  background-color: var(--ps1-bg);
+  color: var(--ps1-ink);
+  font-family: var(--ps1-font-ui);
+  background-image:
+    radial-gradient(rgba(0, 57, 166, 0.06) 1px, transparent 0),
+    linear-gradient(180deg, rgba(0, 57, 166, 0.04) 0%, transparent 240px);
+  background-size:
+    16px 16px,
+    100% 100%;
+}
+
+.dark .ps1-root {
+  background-image:
+    radial-gradient(ellipse 72% 42% at 50% 0%, rgba(0, 72, 204, 0.28), transparent 72%),
+    radial-gradient(rgba(139, 174, 240, 0.08) 1px, transparent 0);
+  background-size:
+    100% 100%,
+    24px 24px;
+}
+
+.ps1-display {
+  font-family: var(--ps1-font-display);
+  letter-spacing: 0.01em;
+}
+
+.ps1-pixel {
+  font-family: var(--ps1-font-pixel);
+  letter-spacing: 0.06em;
+}
+
+.ps1-mono {
+  font-family: var(--ps1-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Iconic PS1 Cobalt Gradient Double-Beveled Menu & Dialogue Window */
+.ps1-window {
+  position: relative;
+  background-image: var(--ps1-window-bg);
+  color: var(--ps1-win-ink);
+  border: 2px solid var(--ps1-window-border);
+  border-radius: var(--ps1-radius-window);
+  box-shadow:
+    0 0 0 1px var(--ps1-window-outer-ring),
+    inset 0 0 0 1px var(--ps1-window-recess),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    var(--ps1-window-shadow);
+}
+
+.ps1-window-emerald {
+  background-image: var(--ps1-window-bg-emerald);
+}
+
+.ps1-window-crimson {
+  background-image: var(--ps1-window-bg-crimson);
+}
+
+/* Strategy-Guide Framed Surface (Adapts to Sky-Cobalt Paper Light & Midnight Dark) */
+.ps1-panel {
+  position: relative;
+  background-color: var(--ps1-bg-elevated);
+  color: var(--ps1-ink);
+  border: 2px solid var(--ps1-panel-border);
+  border-radius: var(--ps1-radius-window);
+  box-shadow:
+    inset 0 0 0 1px var(--ps1-rule-faint),
+    var(--ps1-panel-shadow);
+}
+
+/* Crisp 1px Console Drop-Shadow for Dialogue Text inside Cobalt Windows */
+.ps1-text-shadow {
+  text-shadow: 1px 2px 0 rgba(0, 6, 20, 0.88);
+}
+
+/* Subtle 32-Bit CRT Interlaced Scanline Overlay */
+.ps1-scanline-grid {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Tactile D-Pad Transition */
+.ps1-transition {
+  transition:
+    color var(--ps1-dur-cursor) var(--ps1-ease-menu),
+    background-color var(--ps1-dur-cursor) var(--ps1-ease-menu),
+    border-color var(--ps1-dur-cursor) var(--ps1-ease-menu),
+    transform var(--ps1-dur-window) var(--ps1-ease-menu),
+    opacity var(--ps1-dur-window) var(--ps1-ease-menu);
+}
+
+/* ==========================================================================
+ * 6. Prefixed 32-Bit JRPG Keyframes
+ * ========================================================================== */
+@keyframes ps1-pointer-bob {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.ps1-pointer-bob {
+  animation: ps1-pointer-bob var(--ps1-dur-bob) ease-in-out infinite;
+}
+
+@keyframes ps1-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+.ps1-cursor-blink {
+  animation: ps1-cursor-blink 0.9s steps(2, end) infinite;
+}
+
+@keyframes ps1-atb-shimmer {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.3);
+  }
+}
+
+.ps1-atb-ready {
+  animation: ps1-atb-shimmer 1.1s ease-in-out infinite;
+}
+
+@keyframes ps1-window-open {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.ps1-window-open {
+  transform-origin: top center;
+  animation: ps1-window-open var(--ps1-dur-window) var(--ps1-ease-menu) both;
+}
+
+@keyframes ps1-crystal-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.ps1-crystal-spin {
+  animation: ps1-crystal-spin 1.1s linear infinite;
+}
+
+@keyframes ps1-crystal-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.ps1-crystal-float {
+  animation: ps1-crystal-float 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps1-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .ps1-pointer-bob,
+  .ps1-cursor-blink,
+  .ps1-atb-ready,
+  .ps1-window-open,
+  .ps1-crystal-spin,
+  .ps1-crystal-float {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

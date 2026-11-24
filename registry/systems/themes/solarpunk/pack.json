@@ -1,0 +1,199 @@
+{
+  "id": "TN-THEME-035",
+  "slug": "solarpunk",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "阳光朋克温室",
+    "en": "Solarpunk Conservatory"
+  },
+  "shortTag": {
+    "zh": "阳光温室",
+    "en": "Solarpunk Glass"
+  },
+  "tagline": {
+    "zh": "暖石灰石底色、植物园拱形玻璃穹顶卡片、实时太阳能微电网仪表与合作社区排班。",
+    "en": "Sunlit warm limestone cream, arched botanical-glass dome cards, live solar microgrid gauges, and cooperative civic scheduling."
+  },
+  "tags": [
+    "solarpunk",
+    "eco",
+    "renewable",
+    "greenhouse",
+    "utopian",
+    "civic",
+    "sustainable"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "暖石灰石奶油白（#faf7ee / #f1ebd8）日光温室与暮光植物园深翠（#111c17 / #192922）双模式，所有祖母绿、太阳蜂蜜金与陶土赤色文字令牌均严格通过 >= 5.0:1 WCAG AA 校准",
+      "标志性植物园拱形玻璃穹顶卡片（border-radius: 28px 28px 14px 14px），配有纯 CSS 日光玻璃高光折射、细黄铜窗棂分隔线与温润石灰石颗粒肌理",
+      "可交互实时光伏/风电/雨水蓄水池微电网 SVG 弧形仪表盘，支持调节云层遮蔽、蓄电池调度、温室百叶通风与邻里余电共享",
+      "以虚构洁净社区「向阳共生社区 · Helios Commons」承载绿道枢纽、工具图书馆/水培温室协作排班与居民互助微电网账本"
+    ],
+    "en": [
+      "Sunlit Warm Limestone Cream (#faf7ee / #f1ebd8) Light Mode and Twilight Conservatory (#111c17 / #192922) Dark Mode with every emerald, solar honey, clay, and cistern text token calibrated to >= 5.0:1 WCAG AA contrast",
+      "Signature arched botanical-glass dome cards (border-radius: 28px 28px 14px 14px) featuring pure-CSS conservatory glass top sheen, delicate mullion framing lines, and warm mineral limestone grain",
+      "Interactive live Solar / Wind / Rainwater Microgrid SVG arc gauges with cloud-cover simulation, battery dispatch controls, greenhouse louver venting, and neighborhood surplus sharing",
+      "Grounded in the clean-room civic cooperative Helios Commons across neighborhood greenway showcase, aquaponics & tool-library shift scheduling, and resident microgrid account settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Sunlit Limestone",
+      "hex": "#faf7ee"
+    },
+    {
+      "label": "Travertine Stone",
+      "hex": "#f1ebd8"
+    },
+    {
+      "label": "Sunlit Emerald",
+      "hex": "#147a42"
+    },
+    {
+      "label": "Solar Honey Gold",
+      "hex": "#d99000"
+    },
+    {
+      "label": "Terracotta Clay",
+      "hex": "#c25932"
+    },
+    {
+      "label": "Twilight Conservatory",
+      "hex": "#111c17"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.65px organic botanical ironwork stroke)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "rounded architectural linework echoing glasshouse iron mullions, leaf venation, and precision civic energy gauges",
+    "sizeScale": "14px (xs microgrid badge & cistern meta · 1.75px) / 16px (sm shift action & toolbar · 1.65px) / 18px (md conservatory nav · 1.65px) / 22px (lg dome header emblem · 1.55px)",
+    "activeTreatment": "Sunlit Emerald (#147a42 light / #34d399 dark) or Solar Honey Gold (#d99000 light / #facc15 dark) tinted botanical capsule with calibrated high-contrast text token",
+    "spotIllustration": "Clean-room SVG arched conservatory dome emblem (SlrConservatoryMark) and live dual-tone SVG microgrid arc gauges (SlrMicrogridGauge) showing real-time kW solar harvest, wind flow, and rainwater reserve",
+    "rationale": "A 1.65px rounded stroke balances the organic warmth of Fraunces headings and limestone stone while keeping microgrid telemetry and civic schedules crisp at dense mobile sizes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "温室百叶舒展 · 晨光缓升 · 风轮平稳流转",
+      "en": "Smooth conservatory louver opening, warm sunbeam rise, and steady turbine flow"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--slr-ease-canopy)",
+    "springPhysics": "Gentle organic deceleration with zero erratic bounce — 160ms control response, 280ms louver tilt, 420ms botanical bloom entry, and 680ms gauge arc sweep",
+    "durationScale": "160ms control tap · 280ms louver toggle · 420ms canopy bloom · 680ms solar gauge sweep",
+    "restraintRule": "Animate energy gauge arcs, louver transitions, and subtle sun-pulse telemetry dots; keep limestone reading surfaces and shift schedules calm and stationary."
+  },
+  "attribution": {
+    "inspiredBy": "Art Nouveau botanical conservatories, Solarpunk eco-futurist civic architecture, community solar microgrid telemetry, and cooperative neighborhood commons",
+    "referenceUrls": [
+      "https://fonts.google.com/specimen/Fraunces",
+      "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+      "https://fonts.google.com/specimen/JetBrains+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring Solarpunk botanical glasshouses, warm limestone materiality, and cooperative renewable microgrid interfaces. Centers on the fictional Helios Commons civic co-op with zero third-party logos, proprietary trademarks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Organic Architectural Display Serif",
+        "implementation": "\"Fraunces\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", Georgia, serif",
+        "rationale": "Soft optical-size serifs echo Art Nouveau conservatory signage and botanical field plates while falling back smoothly to modern CJK sans-serif."
+      },
+      {
+        "reference": "Humanist Civic UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Keeps neighborhood schedules, aquaponic care instructions, and cooperative bylaws welcoming and legible across bilingual interfaces."
+      },
+      {
+        "reference": "Microgrid Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Delivers tabular precision for kilowatt harvest readouts, battery state-of-charge percentages, cistern liters, and block dispatch IDs."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "civic-commons-hub",
+      "title": {
+        "zh": "向阳共生社区主页",
+        "en": "Helios Commons Hub"
+      },
+      "summary": {
+        "zh": "拱形植物园玻璃穹顶首屏、太阳能/风电/雨水蓄水池实时采集卡片与社区绿道共建展示。",
+        "en": "Arched botanical-glass dome hero, live solar/wind/rainwater harvest status cards, and civic greenway showcase."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "cooperative-scheduler",
+      "title": {
+        "zh": "温室排班看板",
+        "en": "Greenhouse Board"
+      },
+      "summary": {
+        "zh": "按光伏屋顶/鱼菜共生/工具图书馆/雨水池分区筛选排班、搜索空态一键恢复与志愿轮值认领。",
+        "en": "Zone-filtered cooperative schedule (Solar Roof / Aquaponics / Tool Library / Cistern), empty-state recovery, and shift claim toggles."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "microgrid-console",
+      "title": {
+        "zh": "微电网控制台",
+        "en": "Microgrid Deck"
+      },
+      "summary": {
+        "zh": "云量滑块、蓄电池调度、温室百叶通风与街区雨水互济联动控制，实时刷新 SVG 弧形仪表与余电动态。",
+        "en": "Interactive cloud-cover, battery dispatch, greenhouse louver, and rainwater cistern controls driving live SVG arc gauges and surplus feeds."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "cooperative-member-portal",
+      "title": {
+        "zh": "社员与微电网",
+        "en": "Co-op & Prefs"
+      },
+      "summary": {
+        "zh": "向阳共生社区居民社员登录校验、示例一键填充、峰谷余电互助开关、温室灌溉提醒与堆肥工具共享偏好。",
+        "en": "Helios Commons resident sign-in with real validation, demo fill, peak-sharing switch, irrigation alerts, and tool/compost preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "阳光温室原语",
+        "en": "Solar Primitives"
+      },
+      "summary": {
+        "zh": "拱形玻璃穹顶卡片、实时微电网弧形仪表、双模式 AA 色板、1.65px 植物窗棂图标与百叶舒展动效。",
+        "en": "Arched dome cards, live microgrid arc gauges, calibrated AA light/dark swatches, 1.65px icons, and canopy motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

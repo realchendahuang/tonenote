@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-081",
+  "slug": "desert-adobe-santa-fe",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "圣菲沙漠土坯工艺美学",
+    "en": "Desert Adobe Santa Fe"
+  },
+  "shortTag": {
+    "zh": "圣菲土坯",
+    "en": "Desert Adobe"
+  },
+  "tags": [
+    "adobe",
+    "santa-fe",
+    "southwestern",
+    "turquoise",
+    "canyon-sienna",
+    "pueblo-craft",
+    "calm-organic"
+  ],
+  "tagline": {
+    "zh": "美国西南新墨西哥日晒土坯泥墙（#F4E6D8 / #1E1713）、峡谷赭红（#9E3E1C / #F28A63）、绿松石镶银（#12656E / #6BD6DF）与手工凿木桁梁（Viga）高地沙漠美学。",
+    "en": "Sun-baked Southwestern adobe clay (#F4E6D8 Light / #1E1713 Dark), canyon sienna (#9E3E1C Light / #F28A63 Dark), turquoise silver inlay (#12656E Light / #6BD6DF Dark), and carved viga timber warmth."
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "圣菲日晒土坯泥墙浅色（#F4E6D8 土坯底 / #FBF4EC 抹灰卡 / #EEDCCB 雕木托盘）与峡谷暮夜深色（#1E1713 暗土坯 / #28201A 夜窑墙 / #322720 雕木架）双极共存",
+      "峡谷赭红（浅色 #9E3E1C / 深色 #F28A63）与西南绿松石镶银（浅色 #12656E / 深色 #6BD6DF）实时双主色切换，全量按钮、文本与软底徽章均经数学校验达 WCAG 2.1 AA >= 4.70:1",
+      "普韦布洛阶梯女儿墙木梁饰带（.adb-viga-rule）、交互式高地沙漠太阳高度角与土坯投影仪（<AdbMesaHorizon>）及手工锤纹绿松石银镶饰牌（<AdbTurquoiseInlay>）",
+      "通过净室虚构新墨西哥高地工艺坊「MESA & VIGA ATELIER（圣菲土坯工艺坊 · ADB-72）」完整交付沙漠庭院主页、泥墙与银匠工单台账、高地日照色温工坊及驻地通行设定"
+    ],
+    "en": [
+      "Sun-baked Santa Fe adobe plaster daylight (#F4E6D8 clay canvas / #FBF4EC hand-troweled card / #EEDCCB timber tray) paired with canyon night dark (#1E1713 dusk earth / #28201A kiln wall / #322720 viga shelf)",
+      "Live-switchable canyon sienna (#9E3E1C Light / #F28A63 Dark) and turquoise silver inlay (#12656E Light / #6BD6DF Dark), mathematically audited >= 4.70:1 WCAG 2.1 AA across all rendered surfaces and soft washes",
+      "Pueblo stepped-parapet viga timber rules (.adb-viga-rule), interactive high-desert solar elevation & adobe shadow study (<AdbMesaHorizon>), and hand-stamped turquoise silver bezel medallions (<AdbTurquoiseInlay>)",
+      "Delivered through clean-room Santa Fe workshop MESA & VIGA ATELIER (ADB-72) spanning courtyard home, adobe & silversmith ledger, high-desert sunlight pigment studio, and residency pass settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Sun-Baked Adobe Clay",
+      "hex": "#f4e6d8"
+    },
+    {
+      "label": "Hand-Troweled Plaster",
+      "hex": "#fbf4ec"
+    },
+    {
+      "label": "Canyon Sienna Light",
+      "hex": "#9e3e1c"
+    },
+    {
+      "label": "Canyon Sienna Dark",
+      "hex": "#f28a63"
+    },
+    {
+      "label": "Turquoise Silver Inlay",
+      "hex": "#12656e"
+    },
+    {
+      "label": "Canyon Dusk Earth",
+      "hex": "#1e1713"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (carved 1.55px Southwestern silver-stamp & timber joinery stroke)",
+    "strokeWidth": 1.55,
+    "cornerStyle": "grounded 1.55px hand-stamped strokes echoing sterling silver chisel marks, carved piñon viga beams, and stepped Pueblo parapets",
+    "sizeScale": "14px (xs mineral & alloy tags · 1.6px) / 16px (sm workshop controls · 1.55px) / 18px (md courtyard nav · 1.5px) / 22px (lg mesa emblem · 1.45px)",
+    "activeTreatment": "Active artisan icons warm into canyon sienna or turquoise silver (--adb-inlay-text) anchored by brushed-plaster borders without synthetic neon glow",
+    "spotIllustration": "Clean-room Pueblo stepped-parapet & solar altitude shadow SVG (<AdbMesaHorizon>), stamped sterling-silver turquoise cabochon medallion (<AdbTurquoiseInlay>), and terraced adobe mark (<AdbPuebloMark>)",
+    "rationale": "A tactile 1.55px line mirrors hand-stamped silver wire bezels and carved timber joists, pairing naturally with Newsreader editorial serifs and Space Mono elevation telemetry."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "高原日影缓移 · 银镶微辉 · 厚土沉稳",
+      "en": "Unhurried high-desert sun arc, quiet silver-inlay sheen, and grounded earthen settle"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--adb-ease-adobe)",
+    "springPhysics": "Zero elastic snap — solid earthen deceleration (190ms chisel button settle, 420ms mesa solar-shadow glide, and subtle 4.4s silver luster pulse honoring prefers-reduced-motion)",
+    "durationScale": "190ms tactile control press · 420ms desert sun-angle shadow shift · 4.4s turquoise bezel shimmer",
+    "restraintRule": "Keep commission ledgers, earthen recipes, and residency forms completely steady during reading; confine motion to solar-elevation shadow sweeps and quiet turquoise bezel luster."
+  },
+  "references": [
+    {
+      "label": "Adobe — Sun-Dried Earthen Brick & Mud Plaster Architecture Archive",
+      "url": "https://en.wikipedia.org/wiki/Adobe",
+      "kind": "historical-archive",
+      "note": "Architectural and material reference for hand-troweled earthen walls, rounded parapets, and thermal desert clay."
+    },
+    {
+      "label": "Pueblo Revival Architecture — Santa Fe Terraces & Viga Timber Beams",
+      "url": "https://en.wikipedia.org/wiki/Pueblo_Revival_architecture",
+      "kind": "historical-archive",
+      "note": "Structural reference for stepped adobe silhouettes, protruding cedar vigas, and shadowed courtyard portals."
+    },
+    {
+      "label": "Turquoise — Southwestern Mineral Gemstone & Silver Inlay Heritage",
+      "url": "https://en.wikipedia.org/wiki/Turquoise",
+      "kind": "historical-archive",
+      "note": "Chromatic reference for natural copper-mineral turquoise paired with oxidized silver bezels."
+    },
+    {
+      "label": "Sienna — Iron-Oxide Earth Pigment & Canyon Clay Archive",
+      "url": "https://en.wikipedia.org/wiki/Sienna",
+      "kind": "historical-archive",
+      "note": "Pigment reference for burnt iron-oxide canyon sienna and warm desert clay washes."
+    },
+    {
+      "label": "Santa Fe, New Mexico — High-Desert Craft & Vernacular Context",
+      "url": "https://en.wikipedia.org/wiki/Santa_Fe,_New_Mexico",
+      "kind": "historical-archive",
+      "note": "Regional cultural reference for 7,000-foot high-desert sunlight, earthen ateliers, and textile weaving craft."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Southwestern Pueblo Revival adobe architecture, Santa Fe hand-troweled clay plaster walls, protruding piñon viga timber beams, canyon sienna earth pigments, and stamped sterling-silver turquoise inlay",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Adobe",
+      "https://en.wikipedia.org/wiki/Pueblo_Revival_architecture",
+      "https://en.wikipedia.org/wiki/Turquoise",
+      "https://en.wikipedia.org/wiki/Sienna",
+      "https://en.wikipedia.org/wiki/Santa_Fe,_New_Mexico"
+    ],
+    "disclaimer": "Clean-room architectural and material aesthetic study inspired by Southwestern Pueblo Revival adobe earth craft, Santa Fe high-desert sunlight, and turquoise-silver metalwork. Delivered through the fictional workshop MESA & VIGA ATELIER (ADB-72) with original WCAG 2.1 AA dual-polarity tokens, inline SVG craft instruments, and zero commercial hospitality or museum trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Carved Architectural Book Serif",
+        "implementation": "\"Newsreader\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Newsreader carries organic optical contrast and quiet literary poise suited to Santa Fe monographs and architectural courtyard essays."
+      },
+      {
+        "reference": "High-Desert Geometric Humanist Sans",
+        "implementation": "\"Work Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Open, grounded letterforms keep clay mixture ratios, workshop notes, and form controls legible across sunlit plaster and canyon dark."
+      },
+      {
+        "reference": "Stamped-Silver Survey Monospace",
+        "implementation": "\"Space Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Delivers unmistakable stamped architectural rhythm for solar elevation angles (48° ALT), parcel codes (ADB-7204), and alloy specs."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "santa-fe-adobe-courtyard-home",
+      "title": {
+        "zh": "圣菲土坯庭院",
+        "en": "Adobe Courtyard"
+      },
+      "summary": {
+        "zh": "日晒土坯与峡谷夜色双极主页，含普韦布洛阶梯日照投影仪、绿松石银镶章、赭红/绿松石实时切换与三项西南高地工艺专题。",
+        "en": "Sun-baked adobe and canyon-dusk home featuring an interactive Pueblo solar-shadow study, turquoise silver medallion, sienna/turquoise switcher, and three high-desert craft studies."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "adobe-plaster-and-silver-ledger",
+      "title": {
+        "zh": "泥墙银匠台账",
+        "en": "Plaster Ledger"
+      },
+      "summary": {
+        "zh": "按工种（土坯泥灰/银镶松石/凿木桁梁）筛选的圣菲工坊委托清单、可横滑表格、空态复位与带木梁端头饰带的检视卡。",
+        "en": "Filterable workshop ledger across earthen plaster, turquoise silverwork, and viga timber with an overflow-x-auto table, empty-state reset, and carved-beam inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "high-desert-sunlight-and-pigment-studio",
+      "title": {
+        "zh": "沙漠土色工坊",
+        "en": "Pigment Studio"
+      },
+      "summary": {
+        "zh": "拖动太阳高度角（15°–75°）实时投射圣菲阶梯土坯墙阴影与色温变化，切换四段沙漠光影预设并阅读双语高地田野手记。",
+        "en": "Scrub high-desert solar elevation (15°–75°) to cast live shadows across stepped adobe walls across four desert light presets and bilingual earthen field notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "courtyard-residency-pass-and-plaster-settings",
+      "title": {
+        "zh": "驻地工坊设定",
+        "en": "Pass & Plaster"
+      },
+      "summary": {
+        "zh": "ADB72-* 驻地工坊证核验（含示范填充与无障碍辣椒红报错），以及松石银辉动效、凿木梁饰带、镶嵌主色切换与 JSON 导出。",
+        "en": "Validated ADB72-* residency pass check with demo fill and inline chili-red alerts, paired with silver shimmer, viga beam headers, inlay tone toggles, and live JSON export."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "desert-adobe-santa-fe-primitives",
+      "title": {
+        "zh": "沙漠土坯原语",
+        "en": "Adobe Primitives"
+      },
+      "summary": {
+        "zh": "日晒土坯与峡谷夜色双极色阶、阶梯土坯日照仪、绿松石银镶饰牌、木梁饰带卡、七态厚土控件及 1.55px 银凿图标。",
+        "en": "Sun-baked adobe & canyon-night strata, Pueblo solar horizon, turquoise silver inlay, viga-trimmed cards, 7-state earthen controls, and 1.55px silver-stamp icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

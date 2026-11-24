@@ -1,0 +1,226 @@
+{
+  "id": "TN-THEME-055",
+  "slug": "solarized-precision",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "日光精确双极",
+    "en": "Solarized Precision"
+  },
+  "shortTag": {
+    "zh": "CIELAB 双极",
+    "en": "CIELAB Dual"
+  },
+  "tags": ["solarized", "cielab", "scientific", "dual-mode", "reading", "developer", "precision"],
+  "tagline": {
+    "zh": "基于 CIELAB 感知对称理论的深青夜读与暖羊皮日读双极色板、八色光学校准强调色与科研计算长文工作台。",
+    "en": "CIELAB-symmetric dark teal-slate and warm solar parchment dual-polarity surfaces with AA-calibrated scientific accents for computation and long-form reading."
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "遵循 Ethan Schoonover 经典 CIELAB 感知亮度对称双极架构：日间暖羊皮纸画布（#fdf6e3 base3 / #eee8d5 base2）与夜间深海青石画布（#002b36 base03 / #073642 base02）零眩光镜像切换",
+      "完整保留 Solarized 八大标志性语义强调色（青 #2aa198、蓝 #268bd2、靛紫 #6c71c4、赤橙 #cb4b16、草绿 #859900、姜黄 #b58900、洋红 #d33682、朱红 #dc322f），并在明暗双模式下均提供严格 >= 4.5:1 WCAG AA 文本校准色",
+      "6px 精密光学仪器卡片圆角与 1px 实验室标尺分割线，搭配 Newsreader 学术衬线标题、IBM Plex Sans 双语界面与 IBM Plex Mono 等宽公式/数据列",
+      "通过虚构科研计算平台「曦尺科研工作台（HelioLab Scientific）」呈现实时四色光学通道切换、计算实验矩阵与长文边注阅读体验"
+    ],
+    "en": [
+      "Faithful CIELAB lightness-symmetric dual polarity inspired by Ethan Schoonover: warm daylight parchment (#fdf6e3 base3 / #eee8d5 base2) mirrored cleanly against nocturnal deep teal-slate (#002b36 base03 / #073642 base02)",
+      "All eight canonical Solarized accent hues — Cyan (#2aa198), Blue (#268bd2), Violet (#6c71c4), Orange (#cb4b16), Green (#859900), Yellow (#b58900), Magenta (#d33682), and Red (#dc322f) — paired with WCAG 2.1 AA (>= 4.5:1) text variants in both modes",
+      "Crisp 6px optical instrument cards and 1px hairline calibration rules uniting Newsreader editorial display serif, IBM Plex Sans bilingual UI, and IBM Plex Mono tabular equations",
+      "Presented through the clean-room HelioLab Scientific (曦尺科研工作台) platform with live 4-channel accent switching, simulation matrices, and annotated monograph reading"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Solarized Base3",
+      "hex": "#fdf6e3"
+    },
+    {
+      "label": "Solarized Base2",
+      "hex": "#eee8d5"
+    },
+    {
+      "label": "Solarized Base03",
+      "hex": "#002b36"
+    },
+    {
+      "label": "Solarized Base02",
+      "hex": "#073642"
+    },
+    {
+      "label": "Solarized Cyan",
+      "hex": "#2aa198"
+    },
+    {
+      "label": "Solarized Blue",
+      "hex": "#268bd2"
+    },
+    {
+      "label": "Solarized Orange",
+      "hex": "#cb4b16"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.6px optical instrument stroke)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "crisp technical joins and balanced round-cap terminals echoing precision spectrometers and vernier scales",
+    "sizeScale": "14px (xs inline equation & metadata badges · 1.7px) / 16px (sm toolbar & cell actions · 1.6px) / 18px (md section markers · 1.6px) / 22px (lg instrument emblems · 1.5px)",
+    "activeTreatment": "Active channel accent (--sol-accent-text) paired with translucent 11% tint wash (--sol-accent-soft) and crisp 1px rule — zero harsh bloom or drop shadows",
+    "spotIllustration": "Clean-room CIELAB meridian prism emblem (SolPrismMark), interactive 4-channel optical accent picker (SolChannelPicker), and syntax-calibrated computational notebook cell window (SolNotebookCell)",
+    "rationale": "A restrained 1.6px stroke harmonizes with Newsreader serif hairlines and IBM Plex Mono tabular indices without cluttering dense scientific formulas or footnotes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "光学阻尼校准 · 零回弹落位 · 静音护眼切换",
+      "en": "Optical instrument damping, zero-overshoot settle, and glare-free polarity transition"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.8, 0.25, 1) (--sol-ease-optical)",
+    "springPhysics": "Critically damped optical vernier settle with zero elastic overshoot (120ms toggle snap, 200ms channel calibration, 320ms notification settle)",
+    "durationScale": "120ms detent snap · 200ms polarity & accent calibration · 320ms banner & drawer settle",
+    "restraintRule": "Keep scientific prose, equations, and numerical matrices completely stationary while reading; confine motion strictly to optical accent transitions, active cursor pulse, and calibration spinners."
+  },
+  "attribution": {
+    "inspiredBy": "Ethan Schoonover's open-source Solarized 16-color CIELAB-symmetric dual-polarity precision palette (altercation/solarized)",
+    "referenceUrls": [
+      "https://github.com/altercation/solarized",
+      "https://ethanschoonover.com/solarized/",
+      "https://github.com/tinted-theming/schemes",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by the CIELAB-symmetric sixteen-color architecture of Solarized Light and Dark. Implemented through the fictional HelioLab Scientific (曦尺科研工作台) platform with original interactive components, WCAG AA contrast calibrations, Google Fonts typography, and zero trademarked third-party assets or binary fonts.",
+    "fontStrategy": [
+      {
+        "reference": "Long-Form Scientific Reading Serif",
+        "implementation": "\"Newsreader\", \"Songti SC\", \"Noto Serif SC\", Georgia, serif",
+        "rationale": "Brings optical-size editorial clarity to scientific monographs, theorems, and hero headlines without sacrificing screen legibility."
+      },
+      {
+        "reference": "Bilingual Laboratory UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Offers clean grotesque neutrality and balanced CJK/Latin weight pairing for navigation, forms, and dense research controls."
+      },
+      {
+        "reference": "Tabular Computation & Equation Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks CIELAB coordinates, simulation matrices, Julia/Python cells, and timestamp columns in strict vertical alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/altercation/solarized",
+    "docsUrl": "https://ethanschoonover.com/solarized/",
+    "spdx": "MIT",
+    "tokenSource": "base16-yaml",
+    "relationship": "palette-inspired",
+    "note": {
+      "zh": "基于 altercation/solarized（MIT）的十六色 CIELAB 对称色板理念进行净室再设计，并针对现代网页 WCAG 2.1 AA（>= 4.5:1）对比度与中英双语科研排版完成语义令牌校准。",
+      "en": "Clean-room web design system inspired by the MIT-licensed altercation/solarized 16-color CIELAB palette, with AA-calibrated semantic text tokens and bilingual scientific workstation ergonomics."
+    }
+  },
+  "references": [
+    {
+      "label": "altercation/solarized (GitHub)",
+      "url": "https://github.com/altercation/solarized",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Canonical Solarized precision palette specification and terminal/editor ports."
+    },
+    {
+      "label": "Solarized Color Theory & CIELAB Documentation",
+      "url": "https://ethanschoonover.com/solarized/",
+      "kind": "official-docs",
+      "note": "Ethan Schoonover's CIELAB L* symmetry rationale and 16-tone value tables."
+    },
+    {
+      "label": "tinted-theming/schemes (Base16 Solarized YAML)",
+      "url": "https://github.com/tinted-theming/schemes",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Normalized Base16 YAML scheme references for Solarized Light and Solarized Dark."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "scientific-workstation",
+      "title": {
+        "zh": "曦尺首页",
+        "en": "HelioLab Home"
+      },
+      "summary": {
+        "zh": "CIELAB 16 色阶感知对称检视器、Base3 与 Base03 镜像对比卡片、可运行 Julia 笔记本单元与科研工具模块。",
+        "en": "16-tone CIELAB L* symmetry inspector, Base3 vs Base03 mirror cards, runnable Julia notebook cell, and lab modules."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "notebook-matrix-workbench",
+      "title": {
+        "zh": "实验矩阵",
+        "en": "Sim Matrix"
+      },
+      "summary": {
+        "zh": "可检索筛选的物理/光学/气候/基因组实验矩阵表格（含空态复位、等宽数值排序、实时参数检查器与代码单元预览）。",
+        "en": "Searchable multi-discipline simulation ledger (Optics, Climate, Genomics, Quantum) with empty-state reset, tabular sorting, and live notebook parameter inspection."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "longform-paper-annotator",
+      "title": {
+        "zh": "科研专著",
+        "en": "Monograph"
+      },
+      "summary": {
+        "zh": "沉浸式科研长文阅读器：切换三篇双语技术专著、调节版心宽度与边注展开、交互式公式与参考文献校验栏。",
+        "en": "Long-form technical reader switching across three bilingual monographs with adjustable reading measure, interactive marginalia notes, and live citation verification."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "research-vault-prefs",
+      "title": {
+        "zh": "光学设定",
+        "en": "Optical Prefs"
+      },
+      "summary": {
+        "zh": "科研节点凭证校验登录（含示例填充与告警）、阅读光学昼夜/字号/通道偏好配置及实时 heliolab.toml 导出。",
+        "en": "Institutional lab token sign-in with validation, optical reading ergonomics preferences, and live heliolab.toml config export."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "Solarized 十六色阶账本、四色光学通道切换器、科学代码单元窗、七态交互边界、1.6px 仪器图标与阻尼动效测试台。",
+        "en": "16-tone swatch ledger, 4-channel optical picker, scientific code cell window, 7-state input/button boundaries, 1.6px instrument icons, and optical motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

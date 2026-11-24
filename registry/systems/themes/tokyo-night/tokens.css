@@ -1,0 +1,313 @@
+/* ==========================================================================
+ * Tokyo Night — YoruGrid Workspace (TN-THEME-058) — Design Tokens
+ * Midnight-Indigo Skyline Neon + Tokyo Night Day Light System:
+ *   1) Tokyo Night Day (:root — #E1E2E7 / #F0F1F5 Daylight Overcast)
+ *   2) Tokyo Night Dark (.dark — #1A1B26 Night / #24283B Storm Default Mode)
+ *   3) Live Skyline Accent Modifiers (.tkn-accent-blue / -violet / -teal / -amber)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --tkn-* / .tkn-* / tkn-*.
+ * All foreground/background pairs verified >= 4.5:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Tokyo Night Day Surface Ladder (Light Mode) */
+  --tkn-bg: #e1e2e7;
+  --tkn-bg-deep: #d5d6db;
+  --tkn-bg-surface: #f0f1f5;
+  --tkn-bg-card: #ffffff;
+  --tkn-bg-storm: #e9eaef;
+  --tkn-magenta: #d20065;
+  --tkn-orange: #b15c00;
+  --tkn-orange-text: #8f4700;
+  --tkn-variant-night: #1a1b26;
+  --tkn-variant-storm: #24283b;
+  --tkn-variant-moon: #222436;
+  --tkn-variant-day: #e1e2e7;
+
+  /* Deep Indigo Ink Hierarchy (>= 5.29:1 on #e1e2e7) */
+  --tkn-ink: #2a324b;
+  --tkn-ink-sub: #3f4968;
+  --tkn-ink-muted: #4f5a78;
+
+  /* Architectural Overcast Hairlines */
+  --tkn-border: #c4c8da;
+  --tkn-border-strong: #9aa2be;
+  --tkn-border-faint: #d6d9e6;
+
+  /* Tokyo Night Day Calibrated Accents (>= 5.26:1 on #e1e2e7) */
+  --tkn-blue: #2e7de9;
+  --tkn-blue-text: #2450ad;
+  --tkn-blue-fill: #2450ad;
+  --tkn-on-blue: #ffffff;
+  --tkn-blue-soft: rgba(36, 80, 173, 0.11);
+
+  --tkn-violet: #7847bd;
+  --tkn-violet-text: #63389c;
+  --tkn-violet-fill: #63389c;
+  --tkn-on-violet: #ffffff;
+  --tkn-violet-soft: rgba(99, 56, 156, 0.11);
+
+  --tkn-teal: #118c74;
+  --tkn-teal-text: #0e665f;
+  --tkn-teal-fill: #0e665f;
+  --tkn-on-teal: #ffffff;
+  --tkn-teal-soft: rgba(14, 102, 95, 0.11);
+
+  --tkn-amber: #8c6c3e;
+  --tkn-amber-text: #7d4f06;
+  --tkn-amber-fill: #7d4f06;
+  --tkn-on-amber: #ffffff;
+  --tkn-amber-soft: rgba(125, 79, 6, 0.12);
+
+  --tkn-cyan: #007197;
+  --tkn-cyan-text: #0d5f80;
+  --tkn-cyan-soft: rgba(13, 95, 128, 0.11);
+
+  --tkn-green: #587539;
+  --tkn-green-text: #2e641d;
+  --tkn-green-soft: rgba(46, 100, 29, 0.11);
+
+  --tkn-rose: #f52a65;
+  --tkn-rose-text: #ad1d3b;
+  --tkn-rose-fill: #ad1d3b;
+  --tkn-on-rose: #ffffff;
+  --tkn-rose-soft: rgba(173, 29, 59, 0.11);
+
+  /* Live Skyline Accent Aliases (Default = Electric Blue) */
+  --tkn-accent: var(--tkn-blue);
+  --tkn-accent-text: var(--tkn-blue-text);
+  --tkn-accent-fill: var(--tkn-blue-fill);
+  --tkn-on-accent: var(--tkn-on-blue);
+  --tkn-accent-soft: var(--tkn-blue-soft);
+
+  /* 2. Architectural Neovim Typography Stack */
+  --tkn-font-display:
+    "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --tkn-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --tkn-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Clean 8px Architectural Geometry & 1.65px Stroke */
+  --tkn-radius-card: 8px;
+  --tkn-radius-ctrl: 6px;
+  --tkn-radius-pill: 999px;
+  --tkn-icon-stroke: 1.65;
+
+  /* 4. Commuter-Rail Motion Tokens */
+  --tkn-dur-rail: 120ms;
+  --tkn-dur-skyline: 210ms;
+  --tkn-dur-signal: 320ms;
+  --tkn-ease-rail: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Tokyo Night Midnight-Indigo Surface Ladder (Default Mode) */
+  --tkn-bg: #1a1b26;
+  --tkn-bg-deep: #16161e;
+  --tkn-bg-surface: #24283b;
+  --tkn-bg-card: #1f2335;
+  --tkn-bg-storm: #292e42;
+  --tkn-magenta: #ff007c;
+  --tkn-orange: #ff9e64;
+  --tkn-orange-text: #ff9e64;
+  --tkn-variant-night: #1a1b26;
+  --tkn-variant-storm: #24283b;
+  --tkn-variant-moon: #222436;
+  --tkn-variant-day: #e1e2e7;
+
+  /* Soft Periwinkle Ink Hierarchy (>= 5.21:1 even on #292e42) */
+  --tkn-ink: #c0caf5;
+  --tkn-ink-sub: #a9b1d6;
+  --tkn-ink-muted: #98a3cb;
+
+  /* Precision Indigo Hairline Borders */
+  --tkn-border: #292e42;
+  --tkn-border-strong: #3b4261;
+  --tkn-border-faint: #23273a;
+
+  /* Tokyo Night Skyline Accents (AA-calibrated across #1a1b26, #24283b, #292e42) */
+  --tkn-blue: #7aa2f7;
+  --tkn-blue-text: #86abfa;
+  --tkn-blue-fill: #7aa2f7;
+  --tkn-on-blue: #16161e;
+  --tkn-blue-soft: rgba(122, 162, 247, 0.14);
+
+  --tkn-violet: #bb9af7;
+  --tkn-violet-text: #bb9af7;
+  --tkn-violet-fill: #bb9af7;
+  --tkn-on-violet: #16161e;
+  --tkn-violet-soft: rgba(187, 154, 247, 0.14);
+
+  --tkn-teal: #73daca;
+  --tkn-teal-text: #73daca;
+  --tkn-teal-fill: #73daca;
+  --tkn-on-teal: #16161e;
+  --tkn-teal-soft: rgba(115, 218, 202, 0.14);
+
+  --tkn-amber: #e0af68;
+  --tkn-amber-text: #e0af68;
+  --tkn-amber-fill: #e0af68;
+  --tkn-on-amber: #16161e;
+  --tkn-amber-soft: rgba(224, 175, 104, 0.14);
+
+  --tkn-cyan: #7dcfff;
+  --tkn-cyan-text: #7dcfff;
+  --tkn-cyan-soft: rgba(125, 207, 255, 0.14);
+
+  --tkn-green: #9ece6a;
+  --tkn-green-text: #9ece6a;
+  --tkn-green-soft: rgba(158, 206, 106, 0.14);
+
+  --tkn-rose: #f7768e;
+  --tkn-rose-text: #f88298;
+  --tkn-rose-fill: #f7768e;
+  --tkn-on-rose: #16161e;
+  --tkn-rose-soft: rgba(247, 118, 142, 0.15);
+
+  /* Live Skyline Accent Aliases (Default = Electric Blue) */
+  --tkn-accent: var(--tkn-blue);
+  --tkn-accent-text: var(--tkn-blue-text);
+  --tkn-accent-fill: var(--tkn-blue-fill);
+  --tkn-on-accent: var(--tkn-on-blue);
+  --tkn-accent-soft: var(--tkn-blue-soft);
+}
+
+/* ==========================================================================
+ * 5. Live Skyline Accent Modifiers
+ * ========================================================================== */
+.tkn-accent-blue {
+  --tkn-accent: var(--tkn-blue);
+  --tkn-accent-text: var(--tkn-blue-text);
+  --tkn-accent-fill: var(--tkn-blue-fill);
+  --tkn-on-accent: var(--tkn-on-blue);
+  --tkn-accent-soft: var(--tkn-blue-soft);
+}
+
+.tkn-accent-violet {
+  --tkn-accent: var(--tkn-violet);
+  --tkn-accent-text: var(--tkn-violet-text);
+  --tkn-accent-fill: var(--tkn-violet-fill);
+  --tkn-on-accent: var(--tkn-on-violet);
+  --tkn-accent-soft: var(--tkn-violet-soft);
+}
+
+.tkn-accent-teal {
+  --tkn-accent: var(--tkn-teal);
+  --tkn-accent-text: var(--tkn-teal-text);
+  --tkn-accent-fill: var(--tkn-teal-fill);
+  --tkn-on-accent: var(--tkn-on-teal);
+  --tkn-accent-soft: var(--tkn-teal-soft);
+}
+
+.tkn-accent-amber {
+  --tkn-accent: var(--tkn-amber);
+  --tkn-accent-text: var(--tkn-amber-text);
+  --tkn-accent-fill: var(--tkn-amber-fill);
+  --tkn-on-accent: var(--tkn-on-amber);
+  --tkn-accent-soft: var(--tkn-amber-soft);
+}
+
+/* ==========================================================================
+ * 6. Root Canvas, Architectural Panes & Typography Utilities
+ * ========================================================================== */
+.tkn-root {
+  background-color: var(--tkn-bg);
+  color: var(--tkn-ink);
+  font-family: var(--tkn-font-ui);
+  background-image:
+    radial-gradient(ellipse 66% 36% at 16% 0%, var(--tkn-accent-soft), transparent 64%),
+    radial-gradient(ellipse 52% 32% at 88% 8%, var(--tkn-teal-soft), transparent 62%);
+  transition:
+    background-color var(--tkn-dur-skyline) var(--tkn-ease-rail),
+    color var(--tkn-dur-skyline) var(--tkn-ease-rail);
+}
+
+.tkn-display {
+  font-family: var(--tkn-font-display);
+  letter-spacing: -0.02em;
+}
+
+.tkn-mono {
+  font-family: var(--tkn-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tkn-card {
+  background-color: var(--tkn-bg-card);
+  border: 1px solid var(--tkn-border);
+  border-radius: var(--tkn-radius-card);
+}
+
+.tkn-storm {
+  background-color: var(--tkn-bg-surface);
+  border: 1px solid var(--tkn-border);
+  border-radius: var(--tkn-radius-card);
+}
+
+.tkn-transition {
+  transition:
+    color var(--tkn-dur-rail) var(--tkn-ease-rail),
+    background-color var(--tkn-dur-skyline) var(--tkn-ease-rail),
+    border-color var(--tkn-dur-skyline) var(--tkn-ease-rail),
+    transform var(--tkn-dur-rail) var(--tkn-ease-rail),
+    opacity var(--tkn-dur-skyline) var(--tkn-ease-rail);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Skyline Signal & Orbit Keyframes
+ * ========================================================================== */
+@keyframes tkn-signal-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.22;
+  }
+}
+
+.tkn-signal-blink {
+  animation: tkn-signal-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes tkn-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tkn-orbit-spin {
+  animation: tkn-orbit-spin 0.92s linear infinite;
+}
+
+@keyframes tkn-rail-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tkn-rail-slide {
+  animation: tkn-rail-slide var(--tkn-dur-signal) var(--tkn-ease-rail) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tkn-root,
+  .tkn-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .tkn-signal-blink,
+  .tkn-orbit-spin,
+  .tkn-rail-slide {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

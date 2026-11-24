@@ -1,5 +1,5 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import type { BrandSceneId, Locale } from "@tonenote/core";
+import type { Locale, SystemSceneId } from "@tonenote/core";
 import * as React from "react";
 import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
 
@@ -8,9 +8,9 @@ interface GalleryContextValue {
   setLocale: (locale: Locale) => void;
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
-  deliveryBrandSlug: string | null;
-  deliveryInitialScene: BrandSceneId | null;
-  openDeliveryFor: (slug: string, sceneId?: BrandSceneId) => void;
+  deliverySystemSlug: string | null;
+  deliveryInitialScene: SystemSceneId | null;
+  openDeliveryFor: (slug: string, sceneId?: SystemSceneId) => void;
   closeDelivery: () => void;
 }
 
@@ -31,8 +31,10 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(true);
-  const [deliveryBrandSlug, setDeliveryBrandSlug] = React.useState<string | null>(null);
-  const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<BrandSceneId | null>(null);
+  const [deliverySystemSlug, setDeliverySystemSlug] = React.useState<string | null>(null);
+  const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<SystemSceneId | null>(
+    null
+  );
 
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
@@ -46,13 +48,13 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [location.pathname, location.searchStr, router]
   );
 
-  const openDeliveryFor = React.useCallback((slug: string, sceneId?: BrandSceneId) => {
-    setDeliveryBrandSlug(slug);
+  const openDeliveryFor = React.useCallback((slug: string, sceneId?: SystemSceneId) => {
+    setDeliverySystemSlug(slug);
     setDeliveryInitialScene(sceneId ?? null);
   }, []);
 
   const closeDelivery = React.useCallback(() => {
-    setDeliveryBrandSlug(null);
+    setDeliverySystemSlug(null);
     setDeliveryInitialScene(null);
   }, []);
 
@@ -62,7 +64,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       setLocale,
       cjkEnabled,
       setCjkEnabled,
-      deliveryBrandSlug,
+      deliverySystemSlug,
       deliveryInitialScene,
       openDeliveryFor,
       closeDelivery,
@@ -70,7 +72,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [
       cjkEnabled,
       closeDelivery,
-      deliveryBrandSlug,
+      deliverySystemSlug,
       deliveryInitialScene,
       locale,
       openDeliveryFor,

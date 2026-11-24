@@ -1,0 +1,354 @@
+/* ==========================================================================
+ * Zendesk Garden (TN-BRAND-061) — Nordic Calm Customer-Support Tokens
+ * Clean-room study referencing Apache-2.0 zendeskgarden/react-components:
+ * - Light (:root): #f8f9f9 calm paper canvas, #ffffff panes, #f6f4ef warm
+ *   sand cards, #03363d Deep Kale chrome, #1f73b7 Garden Blue (#ffffff ink),
+ *   #fff8e6 warm ochre Internal Note mode
+ * - Dark (.dark): #0f1618 deep spruce canvas, #151e21 panes, #072a2f Kale,
+ *   #66b6ee Sky Blue (#0a171c ink), #2b2211 Internal Note dark ochre
+ * Verified >= 5.0:1 WCAG 2.1 AA across all Light & Dark pairings.
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Nordic Calm Paper & Warm Sand Surfaces */
+  --zgd-bg: #f8f9f9;
+  --zgd-surface: #ffffff;
+  --zgd-surface-warm: #f6f4ef;
+  --zgd-surface-hover: #edf0f2;
+  --zgd-surface-selected: #edf7ff;
+
+  /* 2. Iconic Deep Kale Chrome & Warm Sand/Terracotta Accents */
+  --zgd-kale: #03363d;
+  --zgd-kale-hover: #064952;
+  --zgd-kale-ink: #ffffff;
+  --zgd-kale-muted: #b6d6d8;
+  --zgd-kale-border: #17525a;
+
+  --zgd-sand: #f4ebe1;
+  --zgd-terracotta: #b5451b;
+  --zgd-terracotta-ink: #983612;
+
+  /* 3. Garden Interactive Blue & Destructive Crimson */
+  --zgd-primary: #1f73b7;
+  --zgd-primary-hover: #144a75;
+  --zgd-primary-active: #0f3554;
+  --zgd-primary-ink: #1f73b7;
+  --zgd-primary-soft: #edf7ff;
+  --zgd-primary-soft-ink: #144a75;
+  --zgd-ink-on-primary: #ffffff;
+
+  --zgd-danger: #cc3340;
+  --zgd-danger-hover: #a1202c;
+  --zgd-ink-on-danger: #ffffff;
+
+  /* 4. Calm Charcoal Ink Hierarchy (Verified >= 5.77:1 AA on #f8f9f9 & #f6f4ef) */
+  --zgd-ink: #293239;
+  --zgd-ink-secondary: #47535c;
+  --zgd-ink-muted: #55616a;
+
+  /* 5. Hairline Dividers & Soft Halo Focus */
+  --zgd-border: #d8dcde;
+  --zgd-border-subtle: #e9ebed;
+  --zgd-border-strong: #87929d;
+  --zgd-focus: #1f73b7;
+  --zgd-focus-halo: rgba(31, 115, 183, 0.28);
+
+  /* 6. Five-State Support Ticket Semantics + Internal Note Ochre */
+  --zgd-new: #ad5e18;
+  --zgd-new-soft: #fff6df;
+  --zgd-new-ink: #7a4d00;
+
+  --zgd-open: #cc3340;
+  --zgd-open-soft: #fff0f1;
+  --zgd-open-ink: #9e242f;
+
+  --zgd-pending: #1f73b7;
+  --zgd-pending-soft: #edf7ff;
+  --zgd-pending-ink: #144a75;
+
+  --zgd-solved: #228f67;
+  --zgd-solved-soft: #eaf7f1;
+  --zgd-solved-ink: #225740;
+
+  --zgd-note-bg: #fff8e6;
+  --zgd-note-border: #d99b26;
+  --zgd-note-ink: #5e3d00;
+
+  /* 7. Open-Source Typography Stacks + Modern CJK Fallbacks */
+  --zgd-font-sans:
+    "DM Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --zgd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 8. Calm Support Geometry & Hairline Elevation */
+  --zgd-radius-sm: 4px;
+  --zgd-radius-md: 8px;
+  --zgd-radius-pill: 999px;
+
+  --zgd-shadow-sm: 0 1px 2px 0 rgba(3, 54, 61, 0.06);
+  --zgd-shadow-md: 0 6px 16px -4px rgba(3, 54, 61, 0.1);
+
+  /* 9. Nordic Calm Motion */
+  --zgd-dur-fast: 100ms;
+  --zgd-dur-normal: 150ms;
+  --zgd-dur-pane: 180ms;
+  --zgd-ease-calm: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Low-Fatigue Spruce-Slate Surfaces */
+  --zgd-bg: #0f1618;
+  --zgd-surface: #151e21;
+  --zgd-surface-warm: #1c2524;
+  --zgd-surface-hover: #212e32;
+  --zgd-surface-selected: #132a3b;
+
+  /* 2. Deep Kale Dark Chrome & Warm Terracotta */
+  --zgd-kale: #072a2f;
+  --zgd-kale-hover: #0c3b42;
+  --zgd-kale-ink: #eef2f3;
+  --zgd-kale-muted: #9dc2c6;
+  --zgd-kale-border: #174950;
+
+  --zgd-sand: #322019;
+  --zgd-terracotta: #f08a65;
+  --zgd-terracotta-ink: #f5a582;
+
+  /* 3. Dark Interactive Sky Blue (#66b6ee fill with #0a171c ink = 8.24:1 AAA) */
+  --zgd-primary: #66b6ee;
+  --zgd-primary-hover: #8ccaf5;
+  --zgd-primary-active: #add9f8;
+  --zgd-primary-ink: #66b6ee;
+  --zgd-primary-soft: #132a3b;
+  --zgd-primary-soft-ink: #8ccaf5;
+  --zgd-ink-on-primary: #0a171c;
+
+  --zgd-danger: #ff7a84;
+  --zgd-danger-hover: #ff99a1;
+  --zgd-ink-on-danger: #140b0c;
+
+  /* 4. Dark Ink Hierarchy (Verified >= 5.99:1 AA on #212e32) */
+  --zgd-ink: #eef2f3;
+  --zgd-ink-secondary: #c5d1d5;
+  --zgd-ink-muted: #99adb4;
+
+  /* 5. Dark Hairlines & Focus */
+  --zgd-border: #2a393e;
+  --zgd-border-subtle: #1f2b2f;
+  --zgd-border-strong: #587078;
+  --zgd-focus: #66b6ee;
+  --zgd-focus-halo: rgba(102, 182, 238, 0.32);
+
+  /* 6. Dark Ticket Semantics + Warm Ochre Internal Note (Verified >= 7.6:1 AAA) */
+  --zgd-new: #f5c55d;
+  --zgd-new-soft: #33260e;
+  --zgd-new-ink: #f5c55d;
+
+  --zgd-open: #ff7a84;
+  --zgd-open-soft: #3a171c;
+  --zgd-open-ink: #ff969e;
+
+  --zgd-pending: #66b6ee;
+  --zgd-pending-soft: #132a3b;
+  --zgd-pending-ink: #8ccaf5;
+
+  --zgd-solved: #52c496;
+  --zgd-solved-soft: #122c23;
+  --zgd-solved-ink: #7cd9b0;
+
+  --zgd-note-bg: #2b2211;
+  --zgd-note-border: #d49b38;
+  --zgd-note-ink: #f5d07a;
+
+  --zgd-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --zgd-shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.48);
+}
+
+/* ==========================================================================
+ * 10. Signature Garden Calm Primitives & Composer Modes
+ * ========================================================================== */
+
+.zgd-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.zgd-focus:focus-visible,
+.zgd-btn:focus-visible,
+.zgd-input:focus-visible {
+  outline: 2px solid var(--zgd-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px var(--zgd-focus-halo);
+}
+
+.zgd-pane {
+  background-color: var(--zgd-surface);
+  border: 1px solid var(--zgd-border);
+  border-radius: var(--zgd-radius-md);
+  box-shadow: var(--zgd-shadow-sm);
+}
+
+.zgd-well {
+  background-color: var(--zgd-surface-warm);
+  border: 1px solid var(--zgd-border);
+  border-radius: var(--zgd-radius-md);
+}
+
+.zgd-row-interactive:hover {
+  background-color: var(--zgd-surface-hover);
+}
+
+.zgd-btn {
+  border-radius: var(--zgd-radius-sm);
+  font-family: var(--zgd-font-sans);
+  transition:
+    background-color var(--zgd-dur-fast) var(--zgd-ease-calm),
+    border-color var(--zgd-dur-fast) var(--zgd-ease-calm),
+    color var(--zgd-dur-fast) var(--zgd-ease-calm);
+}
+
+.zgd-btn-primary {
+  background-color: var(--zgd-primary);
+  color: var(--zgd-ink-on-primary);
+  border: 1px solid transparent;
+}
+
+.zgd-btn-primary:hover:not(:disabled) {
+  background-color: var(--zgd-primary-hover);
+}
+
+.zgd-btn-primary:active:not(:disabled) {
+  background-color: var(--zgd-primary-active);
+}
+
+.zgd-btn-kale {
+  background-color: var(--zgd-kale);
+  color: var(--zgd-kale-ink);
+  border: 1px solid transparent;
+}
+
+.zgd-btn-kale:hover:not(:disabled) {
+  background-color: var(--zgd-kale-hover);
+}
+
+.zgd-btn-default {
+  background-color: var(--zgd-surface);
+  color: var(--zgd-primary-ink);
+  border: 1px solid var(--zgd-primary);
+}
+
+.zgd-btn-default:hover:not(:disabled) {
+  background-color: var(--zgd-primary-soft);
+}
+
+.zgd-btn-basic {
+  background-color: transparent;
+  color: var(--zgd-ink-secondary);
+  border: 1px solid var(--zgd-border);
+}
+
+.zgd-btn-basic:hover:not(:disabled) {
+  background-color: var(--zgd-surface-hover);
+  color: var(--zgd-ink);
+}
+
+.zgd-btn-danger {
+  background-color: var(--zgd-danger);
+  color: var(--zgd-ink-on-danger);
+  border: 1px solid transparent;
+}
+
+.zgd-btn-danger:hover:not(:disabled) {
+  background-color: var(--zgd-danger-hover);
+}
+
+.zgd-input {
+  background-color: var(--zgd-surface);
+  color: var(--zgd-ink);
+  border: 1px solid var(--zgd-border-strong);
+  border-radius: var(--zgd-radius-sm);
+  font-family: var(--zgd-font-sans);
+  transition:
+    border-color var(--zgd-dur-fast) var(--zgd-ease-calm),
+    background-color var(--zgd-dur-fast) var(--zgd-ease-calm);
+}
+
+.zgd-input:hover:not(:disabled) {
+  border-color: var(--zgd-primary);
+}
+
+.zgd-input:focus {
+  border-color: var(--zgd-primary);
+}
+
+.zgd-input-error {
+  border-color: var(--zgd-danger) !important;
+}
+
+/* ==========================================================================
+ * 11. Scoped Keyframes & Reduced-Motion Compliance
+ * ========================================================================== */
+
+@keyframes zgd-pane-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zgd-pane-reveal {
+  animation: zgd-pane-in var(--zgd-dur-pane) var(--zgd-ease-calm) both;
+}
+
+@keyframes zgd-dot-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.zgd-dot {
+  animation: zgd-dot-pulse 1200ms ease-in-out infinite;
+}
+
+@keyframes zgd-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+.zgd-skeleton {
+  border-radius: var(--zgd-radius-sm);
+  background-color: var(--zgd-surface-hover);
+  border: 1px solid var(--zgd-border-subtle);
+  animation: zgd-skeleton-pulse 1450ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zgd-btn,
+  .zgd-input {
+    transition-duration: 0.01ms !important;
+  }
+  .zgd-pane-reveal,
+  .zgd-dot,
+  .zgd-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

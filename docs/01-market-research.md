@@ -21,7 +21,7 @@
 
 ### 1. [vibedesign.tips](https://vibedesign.tips/)（Kubai / `@kubai087`）
 
-- **定位**：《999 个小技巧，让你 Vibe 的产品更有质感》（*999 small design tips for the products you vibe code*）。
+- **定位**：《999 个小技巧，让你 Vibe 的产品更有质感》（_999 small design tips for the products you vibe code_）。
 - **已上线规模（实测快照）**：连载至 `No. 019 / 999`（`Since 2026`），首页展示 **34.1 万阅读（341K reads）**、**1.2 万赞藏（11.9K likes & saves）**；其中爆款单篇 `010 Liquid glass（液态玻璃材质）` 单篇达 **12.9 万阅读、2,038 赞藏**。
 - **分类维度**：`All`、`Motion`、`Interaction`、`Components`、`Type & Layout`、`Effects`。
 - **本地化**：全站原生支持 **16 种语言**（含简体中文、繁体中文、英、日、韩、西、葡、法、德、意、俄、土、阿、印、印尼、越）。
@@ -51,23 +51,23 @@
 
 ### 阵营 1：AI 设计 Prompt + 预览库（直接对标“参考 + 喂给 AI”）
 
-| 产品 | 网址 | 核心形态与实测规模 | AI 交付方式 | 商业模式 |
-| :--- | :--- | :--- | :--- | :--- |
-| **VibeUI** | [vibeui.club](https://vibeui.club/) | 明确主打 *UI component library for vibe coding*，收录 **2,048 个** Components / Blocks / Animations | `shadcn` 兼容一键安装 + **Copy for AI** 提示词 | Freemium：免费每月 20 个；PRO **\$9/月**；Enterprise **\$18/月**（支持加密货币单次付费） |
-| **Jiro Build** | [jiro.build](https://jiro.build/) | 解决“心里有画面但不会向 AI 描述”，网页模板与区块预览，首页展示 **270+ builders** | Copy Prompt + **MCP** + Jiro Builder | 付费订阅/买断（活动页展示终身买断 **\$99**，原价 \$199） |
-| **DesignPrompts** | [designprompts.dev](https://designprompts.dev/) | AI 时代的“CSS Zen Garden”，同一数据结构渲染 **12 套整页审美风格** | 免登录预览并直接复制 Prompt + Builder | 免费预览复制 + Builder 进阶路线 |
-| **VCI Components** | [vibecodecomponents.com](https://vibecodecomponents.com/) | **200+** 面向 Lovable / Cursor / Bolt 的 UI 组件 Prompt 与 React 代码 | Copy-paste Prompt + React 组件 | 商业组件包 |
-| **Stitch Prompt** | [stitchprompt.com](https://stitchprompt.com/) | 垂直于 Google Stitch 的 **160+** 风格模板、8 篇教程与交互编辑器 | 风格模板 Prompt | 垂直提示词工具 |
+| 产品               | 网址                                                      | 核心形态与实测规模                                                                                  | AI 交付方式                                    | 商业模式                                                                                 |
+| :----------------- | :-------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **VibeUI**         | [vibeui.club](https://vibeui.club/)                       | 明确主打 _UI component library for vibe coding_，收录 **2,048 个** Components / Blocks / Animations | `shadcn` 兼容一键安装 + **Copy for AI** 提示词 | Freemium：免费每月 20 个；PRO **\$9/月**；Enterprise **\$18/月**（支持加密货币单次付费） |
+| **Jiro Build**     | [jiro.build](https://jiro.build/)                         | 解决“心里有画面但不会向 AI 描述”，网页模板与区块预览，首页展示 **270+ builders**                    | Copy Prompt + **MCP** + Jiro Builder           | 付费订阅/买断（活动页展示终身买断 **\$99**，原价 \$199）                                 |
+| **DesignPrompts**  | [designprompts.dev](https://designprompts.dev/)           | AI 时代的“CSS Zen Garden”，同一数据结构渲染 **12 套整页审美风格**                                   | 免登录预览并直接复制 Prompt + Builder          | 免费预览复制 + Builder 进阶路线                                                          |
+| **VCI Components** | [vibecodecomponents.com](https://vibecodecomponents.com/) | **200+** 面向 Lovable / Cursor / Bolt 的 UI 组件 Prompt 与 React 代码                               | Copy-paste Prompt + React 组件                 | 商业组件包                                                                               |
+| **Stitch Prompt**  | [stitchprompt.com](https://stitchprompt.com/)             | 垂直于 Google Stitch 的 **160+** 风格模板、8 篇教程与交互编辑器                                     | 风格模板 Prompt                                | 垂直提示词工具                                                                           |
 
 ### 阵营 2：AI 组件市场 & `shadcn` Registry 生态（强工程安装 + MCP）
 
-| 产品 | 网址 | 核心形态与实测规模 | AI 交付方式 | 商业模式 |
-| :--- | :--- | :--- | :--- | :--- |
-| **21st.dev** | [21st.dev](https://21st.dev/) | 社区化 React + Tailwind + shadcn 市场，标注 **12,000+ 组件/模板/主题**、**17,500+ 语义搜索图标**，首页展示 **13,576 位支持者** | CLI + **21st MCP** 直连 Cursor / Claude Code / Windsurf | Freemium：免费每天限复制 2 次；Builder 年付 **\$6/月**（原 \$8）；Builder + AI 年付 **\$15/月**；Team **\$7.50/席位/月** |
-| **Monet Design** | [monet.design](https://monet.design/) | **1,007+ React UI 组件**、**28 个完整落地页模板** | 单命令安装 + **Monet MCP** | 组件/SaaS 服务 |
-| **Shadcn Studio** | [shadcnstudio.com](https://shadcnstudio.com/) | **1,100+ blocks**、100+ 页面、30+ 模板、Figma Kit、Theme/Bento/拖拽构建器 | CLI + IDE 插件 + **MCP Server** | 免费层 + 一次付费终身买断 |
-| **Shadcnblocks / Tailark** | [shadcnblocks.com](https://shadcnblocks.com/) / [tailark.com](https://tailark.com/) | 专注 SaaS 营销页与功能区块的 `shadcn` 扩展库 | `shadcn` Registry CLI | 商业订阅 / 开源混合 |
-| **registry.directory** | [registry.directory](https://registry.directory/) | 全网公开 `shadcn` 第三方 Registry 聚合搜索浏览器 | 预览代码 + 复制 `npx shadcn` 安装命令 | 免费目录 |
+| 产品                       | 网址                                                                                | 核心形态与实测规模                                                                                                             | AI 交付方式                                             | 商业模式                                                                                                                 |
+| :------------------------- | :---------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------- |
+| **21st.dev**               | [21st.dev](https://21st.dev/)                                                       | 社区化 React + Tailwind + shadcn 市场，标注 **12,000+ 组件/模板/主题**、**17,500+ 语义搜索图标**，首页展示 **13,576 位支持者** | CLI + **21st MCP** 直连 Cursor / Claude Code / Windsurf | Freemium：免费每天限复制 2 次；Builder 年付 **\$6/月**（原 \$8）；Builder + AI 年付 **\$15/月**；Team **\$7.50/席位/月** |
+| **Monet Design**           | [monet.design](https://monet.design/)                                               | **1,007+ React UI 组件**、**28 个完整落地页模板**                                                                              | 单命令安装 + **Monet MCP**                              | 组件/SaaS 服务                                                                                                           |
+| **Shadcn Studio**          | [shadcnstudio.com](https://shadcnstudio.com/)                                       | **1,100+ blocks**、100+ 页面、30+ 模板、Figma Kit、Theme/Bento/拖拽构建器                                                      | CLI + IDE 插件 + **MCP Server**                         | 免费层 + 一次付费终身买断                                                                                                |
+| **Shadcnblocks / Tailark** | [shadcnblocks.com](https://shadcnblocks.com/) / [tailark.com](https://tailark.com/) | 专注 SaaS 营销页与功能区块的 `shadcn` 扩展库                                                                                   | `shadcn` Registry CLI                                   | 商业订阅 / 开源混合                                                                                                      |
+| **registry.directory**     | [registry.directory](https://registry.directory/)                                   | 全网公开 `shadcn` 第三方 Registry 聚合搜索浏览器                                                                               | 预览代码 + 复制 `npx shadcn` 安装命令                   | 免费目录                                                                                                                 |
 
 ### 阵营 3：高质感微交互与动效开源组件库（消除“AI 味”的真实代码底座）
 
@@ -103,9 +103,9 @@
 
 ## 四、 市场空白与 `ToneNote` 的核心机会
 
-| 市场现状空白 | `ToneNote ｜ 《格调手记》` 的切入点 |
-| :--- | :--- |
-| 很多优秀项目收费限流（如每日 2 次复制、月费订阅、付费买断） | **100% 全免费 + 开源**：零门槛试用、学习、安装与社区 PR 共建 |
-| 风格文档、组件源码、微交互拆解三者互相割裂，拼装变“缝合怪” | **三层正交统一**：所有组件只消费统一语义 Token，全站任意切换全局风格皮肤且保持高度一致 |
-| 偏重花哨落地页（Hero / Pricing），缺应用内部高频交互与设计决策 | **聚焦真实产品体验 + 微交互**：补足“何时用/何时不用”的判断规则与边界处理（多语言排版、安全区、加载连续性、键盘交互） |
-| 人类看爽了但 AI 改坏现有项目（重写掉原有状态与布局） | **Human + Agent 双交付**：既有 Before/After 可交互沙盒，又提供 `shadcn` Registry 一键安装、不破坏原工程的改造 Prompt、`DESIGN.md` 与轻量开源 MCP |
+| 市场现状空白                                                   | `ToneNote ｜ 《格调手记》` 的切入点                                                                                                              |
+| :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 很多优秀项目收费限流（如每日 2 次复制、月费订阅、付费买断）    | **100% 全免费 + 开源**：零门槛试用、学习、安装与社区 PR 共建                                                                                     |
+| 风格文档、组件源码、微交互拆解三者互相割裂，拼装变“缝合怪”     | **三层正交统一**：所有组件只消费统一语义 Token，全站任意切换全局风格皮肤且保持高度一致                                                           |
+| 偏重花哨落地页（Hero / Pricing），缺应用内部高频交互与设计决策 | **聚焦真实产品体验 + 微交互**：补足“何时用/何时不用”的判断规则与边界处理（多语言排版、安全区、加载连续性、键盘交互）                             |
+| 人类看爽了但 AI 改坏现有项目（重写掉原有状态与布局）           | **Human + Agent 双交付**：既有 Before/After 可交互沙盒，又提供 `shadcn` Registry 一键安装、不破坏原工程的改造 Prompt、`DESIGN.md` 与轻量开源 MCP |

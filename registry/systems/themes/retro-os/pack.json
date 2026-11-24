@@ -1,0 +1,232 @@
+{
+  "id": "TN-THEME-007",
+  "slug": "retro-os",
+  "name": {
+    "zh": "复古 90s 桌面",
+    "en": "Retro 90s Desktop"
+  },
+  "tagline": {
+    "zh": "90 年代像素斜角窗口、双纪元标题栏切换、棋盘抖动底纹与零过渡经典桌面交互。",
+    "en": "Classic 1990s 4-edge 3D pixel-bevel GUI, live Pinstripe vs 95 Navy titlebars, dither textures, and 0ms snap controls."
+  },
+  "shortTag": {
+    "zh": "像素桌面",
+    "en": "90s Desktop"
+  },
+  "tags": [
+    "retro",
+    "desktop",
+    "pixel",
+    "windows",
+    "bevel",
+    "nostalgia",
+    "90s"
+  ],
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "经典 4 边 2px 像素立体斜角（Raised 凸起：左上 #ffffff/#dfdfdf + 右下 #808080/#000000；Sunken 凹槽：严格反转），配战舰灰 #c0c0c0 窗体与 #008080 经典青绿桌面（暗色切至 #1a202c 午夜岩灰与 #2b303a 冷斜角）",
+      "实时双纪元标题栏切换：一键在经典 1px 横向细条纹标题栏（Classic Pinstripe）与 95 深蓝渐变标题栏（#000080 → #1084d0）之间无缝切换",
+      "严格 0px 锐利直角、白色凹陷列表框、按钮内嵌 1px 点状虚线焦点框、1px/2px 棋盘抖动（Dither）底纹与 16px 像素格栅图标",
+      "零过渡 0ms 瞬时响应（按压 1px 右下偏移）搭配 CRT 步进帧动效（steps() 分块进度条与像素均衡器），告别一切现代弹簧模糊"
+    ],
+    "en": [
+      "Authentic 4-edge 2px 3D pixel-bevel borders (raised: top/left #ffffff + #dfdfdf, bottom/right #808080 + #000000; sunken wells strictly reversed) on #c0c0c0 battleship gray chrome and #008080 teal desktop (Dark Mode: #1a202c midnight slate + #2b303a cool bevel)",
+      "Live Era Titlebar Switcher toggling seamlessly between Classic 1px horizontal Pinstripe titlebars and 95 Navy Gradient titlebars (#000080 to #1084d0)",
+      "Strict 0px sharp corners, sunken white listboxes, dotted 1px inner focus rects on pressed controls, checkerboard dither textures, and crisp 16px pixel-grid glyphs",
+      "Zero-transition 0ms instant-snap tactile clicks paired with stepped CRT-frame motion (block progress bars and pixel equalizer LEDs) — zero blur or elastic bounce"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Classic Teal",
+      "hex": "#008080"
+    },
+    {
+      "label": "Battleship Gray",
+      "hex": "#c0c0c0"
+    },
+    {
+      "label": "95 Navy",
+      "hex": "#000080"
+    },
+    {
+      "label": "Active Sky",
+      "hex": "#1084d0"
+    },
+    {
+      "label": "Midnight Slate",
+      "hex": "#1a202c"
+    },
+    {
+      "label": "Cool Bevel Dark",
+      "hex": "#2b303a"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "Clean-room 16x16 pixel-grid SVGs (RosPixelGlyph with shapeRendering=\"crispEdges\") paired with lucide-react at 2px sharp miter strokes",
+    "strokeWidth": 2,
+    "cornerStyle": "0px pixel-aligned crisp edges and sharp 90-degree miter joins",
+    "sizeScale": "12px (xs window controls) / 16px (sm menu & tree nodes) / 24px (md toolbar & dialog glyphs) / 32px (lg desktop icons)",
+    "activeTreatment": "Classic #000080 navy solid selection fill with crisp #ffffff foreground and 1px dotted focus rectangle; buttons invert bevels and shift 1px down-right",
+    "spotIllustration": "Clean-room 16px/24px pixel-grid hardware & filesystem icons (floppy, folder, workstation CRT, compact disc, notepad, modem, speaker, chip, globe, trash) — zero proprietary OS logos",
+    "rationale": "1990s personal computer GUIs achieved unmistakable spatial clarity on low-DPI CRT monitors using hard pixel edges, dithered highlights, and crisp 16x16 bitmap icon silhouettes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "零过渡 0ms 瞬时按压 · 分块步进 CRT 帧节奏",
+      "en": "Zero-transition 0ms instant-snap clicks with discrete CRT-frame stepped tickers"
+    },
+    "primaryCurve": "steps(1, end) (--ros-ease-snap) + steps(6, end) (--ros-ease-crt)",
+    "springPhysics": "Strictly disabled — classic 90s bit-blitted GUIs invert bevels and open menus in a single frame with zero easing or overshoot",
+    "durationScale": "0ms bevel press/menu snap · 180ms pixel EQ bar tick · 640ms floppy LED blink · 1400ms stepped block progress",
+    "restraintRule": "Keep window frames, taskbars, and dialog tabs completely instant (0ms); reserve stepped CRT-frame ticks exclusively for audio equalizers, dial-up indicators, and segmented progress blocks."
+  },
+  "attribution": {
+    "inspiredBy": "Early-to-mid 1990s personal computer desktop GUIs (System 7 pinstripe chrome, 95-era 3D pixel bevel dialogs, VGA 16-color dither patterns, and Poolsuite-style retro web revival)",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Desktop_metaphor",
+      "https://en.wikipedia.org/wiki/WIMP_(computing)",
+      "https://fonts.google.com/specimen/Silkscreen"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study interpreting 1990s pixel-bevel desktop interfaces, pinstripe chrome, and dithered bitmap craft for modern responsive web applications. Zero proprietary OS trademarks, boot logos, or copyrighted icon bitmaps are included.",
+    "fontStrategy": [
+      {
+        "reference": "Classic Bitmap Pixel Display",
+        "implementation": "\"Silkscreen\", \"IBM Plex Mono\", \"Noto Sans SC\", ui-monospace, monospace",
+        "rationale": "Delivers crisp pixel-stepped titles, Start button labels, and retro headers while falling back cleanly to Noto Sans SC for CJK without Songti."
+      },
+      {
+        "reference": "90s System Dialog & Mono UI",
+        "implementation": "\"IBM Plex Mono\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", ui-monospace, monospace",
+        "rationale": "Provides high-legibility tabular alignment for file trees, property sheets, menus, and bilingual CJK labels across light and dark modes."
+      },
+      {
+        "reference": "Hardware LCD / Synth Readout",
+        "implementation": "\"VT323\", \"IBM Plex Mono\", \"Noto Sans SC\", monospace",
+        "rationale": "Authenticates retro CD player track clocks, baud counters, and system telemetry readouts."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/jdan/98.css",
+    "docsUrl": "https://jdan.github.io/98.css/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Classic OS trademarks, proprietary Windows/Macintosh boot logos, and copyrighted system bitmaps are excluded.",
+    "note": {
+      "zh": "参考开源复古界面库 jdan/98.css（MIT）经典的 3D 像素斜边对话框、窗体标题栏与 1990 年代桌面美学进行现代响应式净室重构。",
+      "en": "Clean-room modern aesthetic interpretation referencing jdan/98.css (MIT) 3D pixel-bevel window chrome and early-1990s desktop GUI craft."
+    }
+  },
+  "references": [
+    {
+      "label": "jdan/98.css",
+      "url": "https://github.com/jdan/98.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Iconic open-source CSS library recreating 1990s 3D-bevel desktop GUIs"
+    },
+    {
+      "label": "98.css Live Showcase",
+      "url": "https://jdan.github.io/98.css/",
+      "kind": "official-docs",
+      "note": "Interactive component showcase for 98.css dialogs, tabs, and bevels"
+    },
+    {
+      "label": "Desktop Metaphor (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Desktop_metaphor",
+      "kind": "historical-archive",
+      "note": "Historical context of 1990s WIMP desktop interfaces"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "retro-90s-desktop-hero",
+      "title": {
+        "zh": "90s 桌面展示",
+        "en": "90s Desktop Hero"
+      },
+      "summary": {
+        "zh": "复古个人工作站桌面展台、可交互主窗口、硬件监控、迷你电台与开始菜单任务栏。",
+        "en": "Retro personal workstation desktop showcase with interactive main window, hardware monitor, mini radio, and Start Menu taskbar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "multi-window-file-explorer",
+      "title": {
+        "zh": "多窗口工作区",
+        "en": "Desktop Workspace"
+      },
+      "summary": {
+        "zh": "资源管理器目录树、可选软盘与文件夹视图、磁盘块检测窗格及实时任务栏与开始菜单弹窗。",
+        "en": "Multi-window File Explorer tree, selectable floppy/folder icons, disk utility, and live Taskbar with Start Menu popup."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "retro-cd-player-and-paint",
+      "title": {
+        "zh": "音频与画板",
+        "en": "Audio & Paint"
+      },
+      "summary": {
+        "zh": "复古 CD / 合成器电台播放器（带像素均衡器与 LCD 计时）与可交互 VGA 像素画板/记事本。",
+        "en": "Retro CD / Synth Radio Player with stepped pixel equalizer bars paired with an interactive VGA Pixel Paint & Note Pad."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "control-panel-and-logon",
+      "title": {
+        "zh": "控制面板登录",
+        "en": "Control Panel"
+      },
+      "summary": {
+        "zh": "经典三标签控制面板（显示 / 声音 / 调制解调器）与 95 风格局域网登录对话框。",
+        "en": "Classic tabbed Control Panel dialog (Display / Sound / Modem) paired with a 95-style Network Logon dialog."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "凸起与凹陷斜角检视器、棋盘抖动色板、16px 像素图标规范与 0ms 瞬切对比 CRT 步进动效实验室。",
+        "en": "Raised vs Sunken Bevel Inspector, Dither Pattern Swatches, 16px Pixel Icon Spec, and 0ms snap vs CRT-frame motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

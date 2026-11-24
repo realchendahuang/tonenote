@@ -1,0 +1,230 @@
+{
+  "id": "TN-THEME-100",
+  "slug": "holographic-iridescent",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "全息棱镜与薄膜虹彩",
+    "en": "Holographic Iridescent"
+  },
+  "shortTag": {
+    "zh": "全息棱镜",
+    "en": "Holographic"
+  },
+  "tags": [
+    "holographic",
+    "iridescent",
+    "spectral-prism",
+    "diffraction-foil",
+    "vinyl-studio",
+    "obsidian-pearl",
+    "spatial-audio"
+  ],
+  "tagline": {
+    "zh": "全息薄膜干涉与棱镜箔材美学：深黑曜石光学玻璃（#0B0D16 暗色）与珠光雪花石膏（#F7F8FC 浅色）上的 1.5px 折射渐变边框、倾角感应全息箔卡、微缩扭索防伪箔印与空间声场频谱仪。",
+    "en": "Spectral prism & thin-film iridescent foil UI: restrained 1.5px refractive borders on deep obsidian glass (#0B0D16 dark) and pearl alabaster (#F7F8FC light), angle-responsive holographic foil cards, embossed collector seals, and iridescent spatial audio spectrum meters."
+  },
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "深黑曜石光学玻璃暗色阶（#0B0D16 唱台底 / #121626 封套板 / #1A2036 控制盘）搭配珠光雪花石膏浅色阶（#F7F8FC 珠光纸 / #FFFFFF 纯光卡片），将全息折射克制地收束在 1.5px 箔边与柔和底层微光中",
+      "倾角感应全息箔面卡片（<HlgFoilTiltCard>）随指针或入射倾角实时转动虹彩边框与光泽反光，搭配纯 SVG 黑胶唱盘（<HlgVinylDisc>）与五段空间声场光谱仪（<HlgSpectrumMeter>）",
+      "微缩扭索纹全息防伪箔印（<HlgAuthSeal>）、可见光谱色散带（<HlgDispersionBar>）与 45° 棱镜青 / 135° 蛋白石玫实时光路切换",
+      "通过虚构典藏音乐厂牌「PRISMA PRESS // 棱镜黑胶典藏馆」完整呈现限量黑胶发行店面、版号压片藏品库、声场光谱调音台与藏家金库凭证室"
+    ],
+    "en": [
+      "Deep obsidian optical glass dark surfaces (#0B0D16 canvas / #121626 sleeve plate / #1A2036 deck) paired with pearl alabaster light surfaces (#F7F8FC field / #FFFFFF pure glass card), keeping prismatic refraction refined to 1.5px foil borders and whisper-thin surface sheen",
+      "Angle-responsive holographic foil card (<HlgFoilTiltCard>) pivoting live specular highlight and prism rim with pointer hover or tilt presets, paired with pure-SVG iridescent vinyl discs (<HlgVinylDisc>) and spatial spectrum meters (<HlgSpectrumMeter>)",
+      "Embossed micro-guilloché collector foil seal (<HlgAuthSeal>), visible-spectrum dispersion visualizer (<HlgDispersionBar>), and live 45-deg Prism / 135-deg Opal incidence switching",
+      "Showcased through the fictional PRISMA PRESS collector vinyl & spatial audio studio spanning limited vinyl drops, edition vault ledger, 5-band spectrum mastering room, and collector passkey lounge"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Obsidian Optical Glass",
+      "hex": "#0b0d16"
+    },
+    {
+      "label": "Prism Cyan 485nm",
+      "hex": "#47dcff"
+    },
+    {
+      "label": "Diffractive Iris Violet",
+      "hex": "#b78fff"
+    },
+    {
+      "label": "Iridescent Opal Rose",
+      "hex": "#ff7ed2"
+    },
+    {
+      "label": "Pearl Alabaster Light",
+      "hex": "#f7f8fc"
+    },
+    {
+      "label": "Optical Deep Teal",
+      "hex": "#0b6382"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.5px audio studio & optical prism stroke)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "faceted 1.5px geometric strokes echoing prism facets, vinyl grooves, and studio mastering verniers",
+    "sizeScale": "14px (xs wavelength & catalog tags · 1.55px) / 16px (sm mixer tabs & inputs · 1.5px) / 18px (md sleeve headers · 1.45px) / 22px (lg studio emblems · 1.4px)",
+    "activeTreatment": "Active studio icons refract into the live incidence accent (--hlg-angle-text) framed over a restrained translucent wash (--hlg-angle-soft)",
+    "spotIllustration": "Dispersive prism emblem (<HlgPrismMark>), angle-responsive foil sleeve card (<HlgFoilTiltCard>), iridescent vinyl record (<HlgVinylDisc>), embossed collector foil seal (<HlgAuthSeal>), spatial spectrum meter (<HlgSpectrumMeter>), and foil dispersion bar (<HlgDispersionBar>)",
+    "rationale": "A fine 1.5px line weight complements delicate 1.5px prismatic foil rims and engraved studio hardware legends without visual clutter."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "薄膜掠射微光 · 黑胶静谧旋转 · 箔印微轨缓动",
+      "en": "Grazing thin-film specular glide, calm vinyl platter rotation, and delicate foil seal orbit"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--hlg-ease-optic)",
+    "springPhysics": "Precision studio glide — 150ms hover refraction, 280ms angle switch, 9.5s slow background foil pan, 11s calm vinyl disc spin, and 18s outer guilloché seal orbit",
+    "durationScale": "150ms hover refraction · 280ms angle switch · 9.5s foil pan · 11s vinyl spin · 18s seal orbit",
+    "restraintRule": "Keep catalog numbers, mastering telemetry, and passkey inputs completely motionless; respect prefers-reduced-motion across every rotating disc and shimmer track."
+  },
+  "references": [
+    {
+      "label": "Thin-Film Interference — Constructive Spectral Iridescence Physics",
+      "url": "https://en.wikipedia.org/wiki/Thin-film_interference",
+      "kind": "historical-archive",
+      "note": "Optical physics reference explaining how sub-micron dielectric layers produce angle-dependent cyan, violet, and rose iridescence."
+    },
+    {
+      "label": "Diffraction Grating — Micro-Etched Optical Spectral Dispersion",
+      "url": "https://en.wikipedia.org/wiki/Diffraction_grating",
+      "kind": "historical-archive",
+      "note": "Optical engineering reference for periodic micro-grooves dispersing white light into discrete visible-spectrum bands."
+    },
+    {
+      "label": "Security Hologram — Embossed Optical Authentication Seals & Kinetograms",
+      "url": "https://en.wikipedia.org/wiki/Security_hologram",
+      "kind": "historical-archive",
+      "note": "Archive of embossed foil authentication medallions, micro-guilloché wave geometry, and high-legibility overprints."
+    },
+    {
+      "label": "Iridescence — Structural Coloration in Opal & Optical Coatings",
+      "url": "https://en.wikipedia.org/wiki/Iridescence",
+      "kind": "historical-archive",
+      "note": "Reference distinguishing structural angle-shifting optical color from static pigment saturation."
+    },
+    {
+      "label": "Dispersive Prism — Visible Spectrum Refraction (380–700 nm)",
+      "url": "https://en.wikipedia.org/wiki/Dispersive_prism",
+      "kind": "historical-archive",
+      "note": "Classical optics foundation for Snell's law refraction, chromatic dispersion curves, and optical glass geometry."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Thin-film optical interference coatings, embossed holographic vinyl sleeves, micro-etched diffraction gratings, and studio spatial audio instrumentation",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Thin-film_interference",
+      "https://en.wikipedia.org/wiki/Diffraction_grating",
+      "https://en.wikipedia.org/wiki/Security_hologram",
+      "https://en.wikipedia.org/wiki/Iridescence",
+      "https://en.wikipedia.org/wiki/Dispersive_prism"
+    ],
+    "disclaimer": "Open-source aesthetic movement study inspired by optical thin-film interference, diffraction gratings, embossed holographic vinyl sleeves, and spatial mastering consoles. Delivered through the fictional PRISMA PRESS collector studio with zero proprietary brand marks.",
+    "fontStrategy": [
+      {
+        "reference": "Faceted Optical Display Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Crisp geometric facets and tight proportions in Space Grotesk evoke luxury embossed vinyl sleeves and precision audio hardware alongside balanced Simplified Chinese."
+      },
+      {
+        "reference": "Obsidian & Alabaster Studio UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Smooth humanist clarity keeps liner notes, pressing ledger details, and listening room settings effortless to read in both dark and light themes."
+      },
+      {
+        "reference": "Catalog & Wavelength Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Guarantees rigid tabular alignment for catalog codes (PRSM-042), foil peak wavelengths (485 nm), RPM ratings, and spatial frequency bands."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "prismatic-vinyl-collector-storefront",
+      "title": {
+        "zh": "全息黑胶典藏馆",
+        "en": "Prism Vinyl Studio"
+      },
+      "summary": {
+        "zh": "PRISMA PRESS 全息黑胶与空间音频典藏馆首页，含倾角感应全息箔封套、旋转虹彩黑胶唱盘试听、限量箔压发行目录与双耳声场亮点。",
+        "en": "PRISMA PRESS collector storefront with pointer-tilted holographic vinyl sleeve, spinning disc track preview, curated limited foil drops, and spatial audio highlights."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "vinyl-edition-vault-ledger",
+      "title": {
+        "zh": "限量版号藏品库",
+        "en": "Edition Vault"
+      },
+      "summary": {
+        "zh": "按压制状态与箔材等级（棱镜青/蛋白石玫/铋晶/珠光）筛选的典藏版号台账，含横向滚动压片数据表、箔印核验与版号锁定检视面板。",
+        "en": "Filterable pressing ledger across pressing status and foil grades with horizontal-scroll catalog table, live foil seal inspector, and verify/reserve actions."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "spatial-spectrum-mastering-room",
+      "title": {
+        "zh": "声场光谱调音台",
+        "en": "Spectrum Mixer"
+      },
+      "summary": {
+        "zh": "五段虹彩空间声场调音台（超低/暖度/中频/空气/声场宽度）、实时谐波频谱波形、四类黑胶基底与 15°–75° 入射角标定，以及母带日志撰写流。",
+        "en": "5-band iridescent spatial spectrum mixer with live SVG harmonic waveform, 4 vinyl substrate presets, 15–75 deg incidence angle scrubber, and interactive mastering session notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "collector-vault-passkey-and-room-settings",
+      "title": {
+        "zh": "藏家凭证与偏好",
+        "en": "Vault Access"
+      },
+      "summary": {
+        "zh": "PRSM-* 藏家金库凭证校验门禁，联动唱盘频闪、封套虹彩流光、双耳追踪与开售提醒偏好，并实时预览倾角感应藏家全息箔片会员卡。",
+        "en": "Validated PRSM-* collector passkey gate paired with listening room & foil motion toggles plus a live interactive holographic membership foil pass preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "holographic-foil-and-audio-primitives",
+      "title": {
+        "zh": "全息虹彩原语",
+        "en": "Holo Primitives"
+      },
+      "summary": {
+        "zh": "倾角感应全息箔卡、纯 SVG 虹彩黑胶盘、空间声场频谱仪、微缩扭索箔印、薄膜色散带、黑曜石与珠光色阶及完整交互控件集。",
+        "en": "Angle-responsive holographic foil card, pure-SVG iridescent vinyl disc, spatial spectrum meter, embossed edition seal, dispersion bar, swatches, and studio controls."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

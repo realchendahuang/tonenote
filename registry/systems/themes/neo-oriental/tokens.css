@@ -1,0 +1,304 @@
+/* ==========================================================================
+ * Neo-Oriental Zen (TN-THEME-011) — Design Tokens & Xuan Paper Materials
+ * Song Dynasty Minimalism & Wabi-Sabi Specification (Xuan Paper / Inkstone)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* 1. Paper & Silk Architectural Surfaces (月白宣纸 / 素绢) */
+  --zen-bg: #f4f1ea;
+  --zen-bg-silk: #ece7dc;
+  --zen-bg-card: #f8f5ef;
+  --zen-bg-inset: #e5dfd2;
+
+  /* 2. Pine Ink & Ink Wash Typography (松烟墨 / 烟灰) */
+  --zen-ink: #1e1e1c;
+  --zen-ink-secondary: #43423c;
+  --zen-ink-wash: #67655e;
+  --zen-ink-faint: #7d7a70;
+  --zen-on-ink: #f4f1ea;
+  --zen-on-seal: #f9f6f0;
+
+  /* 3. Traditional Mineral Pigments (天青 / 朱砂 / 泥金 / 秋赭) */
+  --zen-celadon: #63827a;
+  --zen-celadon-ink: #3e5b53;
+  --zen-celadon-tint: rgba(99, 130, 122, 0.12);
+  --zen-celadon-rule: rgba(99, 130, 122, 0.34);
+
+  --zen-seal: #b5382a;
+  --zen-seal-fill: #b5382a;
+  --zen-seal-hover: #9b2d21;
+  --zen-seal-fill-hover: #9b2d21;
+  --zen-seal-ink: #a23023;
+  --zen-seal-tint: rgba(181, 56, 42, 0.085);
+  --zen-seal-rule: rgba(181, 56, 42, 0.38);
+
+  --zen-gold: #b29152;
+  --zen-gold-ink: #7b5f2b;
+  --zen-gold-tint: rgba(178, 145, 82, 0.13);
+  --zen-gold-rule: rgba(178, 145, 82, 0.38);
+
+  --zen-ochre: #9c6b43;
+  --zen-ochre-ink: #794e2c;
+  --zen-ochre-tint: rgba(156, 107, 67, 0.12);
+
+  /* 4. Window-Lattice Hairlines & Paper Grain */
+  --zen-rule: rgba(30, 30, 28, 0.14);
+  --zen-rule-soft: rgba(30, 30, 28, 0.08);
+  --zen-rule-strong: rgba(30, 30, 28, 0.28);
+  --zen-paper-fiber: rgba(112, 96, 72, 0.045);
+  --zen-shadow-whisper: 0 10px 28px -18px rgba(30, 30, 28, 0.18);
+
+  /* 5. Typography Stacks (Zero Legacy Songti on CJK) */
+  --zen-font-display:
+    "Cormorant Garamond", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --zen-font-sans: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --zen-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Architectural Geometry & Ink-Breath Motion */
+  --zen-radius-none: 0px;
+  --zen-radius-hair: 2px;
+  --zen-radius-soft: 4px;
+
+  --zen-dur-hover: 240ms;
+  --zen-dur-seal: 360ms;
+  --zen-dur-breath: 560ms;
+  --zen-dur-season: 720ms;
+  --zen-ease-breath: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  /* Deep Inkstone & Night Slate Surfaces (玄墨 / 黛瓦) */
+  --zen-bg: #131412;
+  --zen-bg-silk: #1d1f1c;
+  --zen-bg-card: #171916;
+  --zen-bg-inset: #0d0e0c;
+
+  /* Moon Bone & Ash Typography (月灰 / 烟灰) */
+  --zen-ink: #ebe6db;
+  --zen-ink-secondary: #c5c0b4;
+  --zen-ink-wash: #9e998c;
+  --zen-ink-faint: #787469;
+  --zen-on-ink: #131412;
+  --zen-on-seal: #fbf8f2;
+
+  /* Dark-Calibrated Mineral Pigments */
+  --zen-celadon: #7ea399;
+  --zen-celadon-ink: #9cc0b6;
+  --zen-celadon-tint: rgba(126, 163, 153, 0.14);
+  --zen-celadon-rule: rgba(126, 163, 153, 0.36);
+
+  --zen-seal: #d45042;
+  --zen-seal-fill: #b83a2c;
+  --zen-seal-hover: #e16153;
+  --zen-seal-fill-hover: #a93225;
+  --zen-seal-ink: #ea786c;
+  --zen-seal-tint: rgba(212, 80, 66, 0.16);
+  --zen-seal-rule: rgba(212, 80, 66, 0.45);
+
+  --zen-gold: #c9a767;
+  --zen-gold-ink: #dcc089;
+  --zen-gold-tint: rgba(201, 167, 103, 0.14);
+  --zen-gold-rule: rgba(201, 167, 103, 0.4);
+
+  --zen-ochre: #c28e62;
+  --zen-ochre-ink: #d9aa82;
+  --zen-ochre-tint: rgba(194, 142, 98, 0.15);
+
+  --zen-rule: rgba(235, 230, 219, 0.13);
+  --zen-rule-soft: rgba(235, 230, 219, 0.075);
+  --zen-rule-strong: rgba(235, 230, 219, 0.28);
+  --zen-paper-fiber: rgba(235, 230, 219, 0.028);
+  --zen-shadow-whisper: 0 14px 34px -20px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+ * 7. Xuan Paper Canvas & Silk Surface Classes
+ * ========================================================================== */
+.zen-paper {
+  background-color: var(--zen-bg);
+  background-image:
+    radial-gradient(circle at 18% 12%, var(--zen-paper-fiber) 0%, transparent 48%),
+    radial-gradient(circle at 84% 78%, var(--zen-paper-fiber) 0%, transparent 52%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      var(--zen-paper-fiber) 3px,
+      var(--zen-paper-fiber) 4px
+    );
+  color: var(--zen-ink);
+  font-family: var(--zen-font-sans);
+}
+
+.zen-paper-plain {
+  background-color: var(--zen-bg);
+  color: var(--zen-ink);
+  font-family: var(--zen-font-sans);
+}
+
+.zen-silk {
+  background-color: var(--zen-bg-silk);
+  border: 1px solid var(--zen-rule);
+}
+
+.zen-card {
+  background-color: var(--zen-bg-card);
+  border: 1px solid var(--zen-rule);
+  box-shadow: var(--zen-shadow-whisper);
+}
+
+/* ==========================================================================
+ * 8. Song Window-Lattice Hairline Frame & Vertical Rail
+ * ========================================================================== */
+.zen-lattice-frame {
+  position: relative;
+  background-color: var(--zen-bg-card);
+  border: 1px solid var(--zen-rule-strong);
+  box-shadow: var(--zen-shadow-whisper);
+}
+
+.zen-lattice-frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--zen-rule);
+  pointer-events: none;
+}
+
+.zen-lattice-subtle {
+  position: relative;
+  background-color: var(--zen-bg-card);
+  border: 1px solid var(--zen-rule);
+}
+
+.zen-vertical-rail {
+  writing-mode: horizontal-tb;
+}
+
+@media (min-width: 768px) {
+  .zen-vertical-rail {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+}
+
+/* ==========================================================================
+ * 9. Cinnabar Chop Seal (朱红方印 · 阳文 & 阴文)
+ * ========================================================================== */
+.zen-seal-stamp {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 2px;
+  font-family: var(--zen-font-sans);
+  font-weight: 600;
+  line-height: 1.08;
+  user-select: none;
+  transition:
+    transform var(--zen-dur-seal) var(--zen-ease-breath),
+    opacity var(--zen-dur-seal) var(--zen-ease-breath),
+    background-color var(--zen-dur-hover) var(--zen-ease-breath);
+}
+
+.zen-seal-yang {
+  background-color: transparent;
+  color: var(--zen-seal-ink);
+  border: 1.5px solid var(--zen-seal);
+  box-shadow: inset 0 0 0 1px var(--zen-seal-tint);
+}
+
+.zen-seal-yin {
+  background-color: var(--zen-seal-fill);
+  color: var(--zen-on-seal);
+  border: 1px solid var(--zen-seal);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 250, 242, 0.24);
+}
+
+/* ==========================================================================
+ * 10. Ink-Wash Quote Block, Hairline Buttons & Motion Keyframes
+ * ========================================================================== */
+.zen-quote-wash {
+  position: relative;
+  background: linear-gradient(90deg, var(--zen-bg-silk) 0%, transparent 100%);
+  border-left: 2px solid var(--zen-celadon);
+}
+
+.zen-btn {
+  transition:
+    background-color var(--zen-dur-breath) var(--zen-ease-breath),
+    color var(--zen-dur-breath) var(--zen-ease-breath),
+    border-color var(--zen-dur-breath) var(--zen-ease-breath),
+    transform var(--zen-dur-seal) var(--zen-ease-breath);
+}
+
+.zen-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@keyframes zen-ink-breath {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zen-ink-breath {
+  animation: zen-ink-breath var(--zen-dur-breath) var(--zen-ease-breath) both;
+}
+
+@keyframes zen-seal-imprint {
+  0% {
+    opacity: 0.45;
+    transform: scale(1.08);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.zen-seal-imprint {
+  animation: zen-seal-imprint var(--zen-dur-seal) var(--zen-ease-breath) both;
+}
+
+@keyframes zen-ink-diffuse {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0.4;
+  }
+}
+
+.zen-breath-bar {
+  animation: zen-ink-diffuse 1600ms var(--zen-ease-breath) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-btn,
+  .zen-seal-stamp {
+    transition-duration: 0.01ms !important;
+  }
+  .zen-ink-breath,
+  .zen-seal-imprint,
+  .zen-breath-bar {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

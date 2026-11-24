@@ -1,0 +1,272 @@
+/* ==========================================================================
+ * Cyberpunk 2077 Acid — NIGHTNET // KIRA (TN-THEME-040) — Design Tokens
+ * Dual-Voltage System:
+ *   1) High-Voltage Hazard Poster Yellow (:root — Light Mode)
+ *   2) Pitch Urban Night Netrunner (.dark — Default Mode)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --cpk-* / .cpk-* / cpk-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. High-Voltage Hazard Poster Yellow Surfaces (Light Mode) */
+  --cpk-bg: #fcee0a;
+  --cpk-bg-surface: #fffdf0;
+  --cpk-bg-elevated: #ffffff;
+  --cpk-bg-recessed: #f3e400;
+
+  /* Jet Ink Hierarchy on Hazard Yellow & Ivory */
+  --cpk-ink: #0a0a0f;
+  --cpk-ink-secondary: #22222c;
+  --cpk-ink-muted: #464656;
+
+  /* Signature Cyber Triad & Vitals (calibrated inks for bright yellow/ivory surfaces) */
+  --cpk-yellow: #fcee0a;
+  --cpk-yellow-fill: #0a0a0f;
+  --cpk-on-yellow: #fcee0a;
+  --cpk-yellow-text: #0a0a0f;
+  --cpk-yellow-soft: rgba(10, 10, 15, 0.08);
+
+  --cpk-crimson: #d90033;
+  --cpk-crimson-fill: #c7002e;
+  --cpk-on-crimson: #fffdf0;
+  --cpk-crimson-text: #a80026;
+  --cpk-crimson-soft: rgba(217, 0, 51, 0.11);
+
+  --cpk-cyan: #007d8c;
+  --cpk-cyan-fill: #005f73;
+  --cpk-on-cyan: #fffdf0;
+  --cpk-cyan-text: #005566;
+  --cpk-cyan-soft: rgba(0, 95, 115, 0.12);
+
+  --cpk-emerald: #0a7a4b;
+  --cpk-emerald-text: #06603b;
+  --cpk-emerald-soft: rgba(10, 122, 75, 0.12);
+
+  /* Mechanical Borders & Glitch Offset Shadows */
+  --cpk-rule: rgba(10, 10, 15, 0.24);
+  --cpk-rule-strong: #0a0a0f;
+  --cpk-glitch-shadow: 3px 3px 0 #d90033, -2px -2px 0 #007d8c;
+  --cpk-scanline-alpha: rgba(10, 10, 15, 0.045);
+  --cpk-grid-line: rgba(10, 10, 15, 0.07);
+
+  /* 2. Typography Stack (Angular Cyber Display & Hex Monospace) */
+  --cpk-font-display:
+    "Rajdhani", "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --cpk-font-ui: "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --cpk-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Pure-CSS 45-Degree Chamfer Geometry & Icon Calibration */
+  --cpk-cut-lg: 20px;
+  --cpk-cut-md: 14px;
+  --cpk-cut-sm: 9px;
+  --cpk-icon-stroke: 1.75;
+
+  /* 4. Glitch Shear & Telemetry Motion Tokens */
+  --cpk-dur-shear: 90ms;
+  --cpk-dur-lock: 160ms;
+  --cpk-dur-reveal: 280ms;
+  --cpk-ease-glitch: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Pitch Urban Night Netrunner Surfaces (Default Mode) */
+  --cpk-bg: #09090e;
+  --cpk-bg-surface: #13131d;
+  --cpk-bg-elevated: #1b1b29;
+  --cpk-bg-recessed: #050508;
+
+  /* High-Contrast Cyberdeck Ink on Nocturne Asphalt */
+  --cpk-ink: #f4f5f9;
+  --cpk-ink-secondary: #c9cde0;
+  --cpk-ink-muted: #9399b4;
+
+  /* Electric Acid Triad & Cyberware Vitals */
+  --cpk-yellow: #fcee0a;
+  --cpk-yellow-fill: #fcee0a;
+  --cpk-on-yellow: #09090e;
+  --cpk-yellow-text: #fcee0a;
+  --cpk-yellow-soft: rgba(252, 238, 10, 0.13);
+
+  --cpk-crimson: #ff003c;
+  --cpk-crimson-fill: #ff003c;
+  --cpk-on-crimson: #09090e;
+  --cpk-crimson-text: #ff5c82;
+  --cpk-crimson-soft: rgba(255, 0, 60, 0.16);
+
+  --cpk-cyan: #00f0ff;
+  --cpk-cyan-fill: #00f0ff;
+  --cpk-on-cyan: #09090e;
+  --cpk-cyan-text: #4cf4ff;
+  --cpk-cyan-soft: rgba(0, 240, 255, 0.13);
+
+  --cpk-emerald: #22e58a;
+  --cpk-emerald-text: #5cf2ab;
+  --cpk-emerald-soft: rgba(34, 229, 138, 0.14);
+
+  /* Mechanical Borders & Neon Glitch Offsets */
+  --cpk-rule: rgba(252, 238, 10, 0.22);
+  --cpk-rule-strong: rgba(252, 238, 10, 0.65);
+  --cpk-glitch-shadow: 3px 0 0 #ff003c, -3px 0 0 #00f0ff;
+  --cpk-scanline-alpha: rgba(0, 240, 255, 0.04);
+  --cpk-grid-line: rgba(0, 240, 255, 0.055);
+}
+
+/* ==========================================================================
+ * 5. Root Canvas, Pure-CSS 45-Degree Chamfer Clip-Paths & Hazard Utilities
+ * ========================================================================== */
+.cpk-root {
+  background-color: var(--cpk-bg);
+  color: var(--cpk-ink);
+  font-family: var(--cpk-font-ui);
+}
+
+.cpk-display {
+  font-family: var(--cpk-font-display);
+  letter-spacing: 0.02em;
+}
+
+.cpk-mono {
+  font-family: var(--cpk-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS 45-Degree Notched Chamfer Polygon (Large, Medium & Small) */
+.cpk-chamfer-lg {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cpk-cut-lg)) 0,
+    100% var(--cpk-cut-lg),
+    100% 100%,
+    var(--cpk-cut-lg) 100%,
+    0 calc(100% - var(--cpk-cut-lg))
+  );
+}
+
+.cpk-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cpk-cut-md)) 0,
+    100% var(--cpk-cut-md),
+    100% 100%,
+    var(--cpk-cut-md) 100%,
+    0 calc(100% - var(--cpk-cut-md))
+  );
+}
+
+.cpk-chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cpk-cut-sm)) 0,
+    100% var(--cpk-cut-sm),
+    100% 100%,
+    var(--cpk-cut-sm) 100%,
+    0 calc(100% - var(--cpk-cut-sm))
+  );
+}
+
+/* Subtle CRT Netrunner Scanline Texture */
+.cpk-scanlines {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent 3px,
+    var(--cpk-scanline-alpha) 3px,
+    var(--cpk-scanline-alpha) 4px
+  );
+}
+
+/* Kiroshi Optical Telemetry Coordinate Grid */
+.cpk-reticle-grid {
+  background-image:
+    linear-gradient(to right, var(--cpk-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cpk-grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Diagonal Industrial Hazard Stripe Bar */
+.cpk-hazard-bar {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--cpk-yellow-fill) 0,
+    var(--cpk-yellow-fill) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
+
+/* Glitch-Offset Mechanical Hover Shear */
+.cpk-glitch-hover {
+  transition:
+    transform var(--cpk-dur-shear) var(--cpk-ease-glitch),
+    filter var(--cpk-dur-shear) var(--cpk-ease-glitch),
+    background-color var(--cpk-dur-shear) var(--cpk-ease-glitch);
+}
+
+.cpk-glitch-hover:hover:not(:disabled) {
+  animation: cpk-glitch-slice 220ms steps(2, end);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Netrunner Glitch & Scanline Keyframes
+ * ========================================================================== */
+@keyframes cpk-glitch-slice {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  50% {
+    transform: translate(2px, -1px);
+  }
+  75% {
+    transform: translate(-1px, 0);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes cpk-scan-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.cpk-scan-sweep {
+  animation: cpk-scan-sweep 1.8s linear infinite;
+}
+
+@keyframes cpk-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.cpk-cursor-blink {
+  animation: cpk-cursor-blink 1.1s steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpk-glitch-hover {
+    transition-duration: 0.01ms !important;
+  }
+  .cpk-glitch-hover:hover:not(:disabled),
+  .cpk-scan-sweep,
+  .cpk-cursor-blink {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

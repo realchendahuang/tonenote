@@ -1,0 +1,187 @@
+{
+  "id": "TN-THEME-006",
+  "slug": "claymorphism",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "category": "style-theme",
+  "name": {
+    "zh": "黏土拟态 / 软拟物",
+    "en": "Claymorphism"
+  },
+  "tagline": {
+    "zh": "膨化三维黏土体块、三层内高光塑形与弹性果冻交互。",
+    "en": "Inflated matte-clay 3D depth, triple-layer inner highlights, and squishy elastic play."
+  },
+  "shortTag": {
+    "zh": "膨化黏土",
+    "en": "Tactile Clay"
+  },
+  "tags": ["claymorphism", "3d", "tactile", "playful", "pastel", "cozy", "rounded"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "三层立体塑形阴影（左上柔和内高光 inset 4px 4px 10px + 右下同色系内深度阴影 inset -6px -6px 14px + 底部彩色环境漂浮投影），呈现温润可触的哑光陶瓷 / 软黏土质感",
+      "克制高级的粉彩黏土色系：浅色云朵奶油画布 (#f6f3ff / #faf7f2) 搭配薰衣草紫 (#8b7cf6)、蜜桃珊瑚 (#ff8a70)、晴空薄荷 (#4cc9b0)、黄油暖黄 (#ffd166)、浆果玫瑰 (#f472b6)；暗色切至丝绒深靛 (#1a1829 / #25223a)",
+      "饱满抱枕圆角 (20px–32px) 与粗润 2.25px 圆头图标，搭配交互式黏土厚度/圆角/色相实验室，杜绝尖锐折角与生硬纯黑投影",
+      "弹性果冻回弹曲线 (cubic-bezier(0.34, 1.56, 0.64, 1)) 与按压微扁形变，让打卡砖块、闪卡答案与奖励徽章充满轻盈愉悦感"
+    ],
+    "en": [
+      "Signature triple-layer volumetric shadows (top-left bright inner specular highlight + bottom-right tinted inner depth shadow + colored ambient float underneath) for a warm matte-ceramic / polymer-clay finish",
+      "Balanced editorial pastel-clay palette: warm cloud-cream (#f6f3ff / #faf7f2) canvas with plush Lavender (#8b7cf6), Peach Coral (#ff8a70), Sky Mint (#4cc9b0), Butter Yellow (#ffd166), and Berry Rose (#f472b6), shifting to velvet-lit indigo-slate (#1a1829 / #25223a) in Dark Mode",
+      "Generous pillow corner radii (20px–32px) paired with chunky 2.25px rounded icons and an interactive Clay Depth & Cushion Lab",
+      "Playful squishy elastic motion (cubic-bezier(0.34, 1.56, 0.64, 1)) with soft press compression for habit streak tiles, flashcard pills, and reward badges"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Cloud Cream",
+      "hex": "#f6f3ff"
+    },
+    {
+      "label": "Plush Lavender",
+      "hex": "#8b7cf6"
+    },
+    {
+      "label": "Peach Coral",
+      "hex": "#ff8a70"
+    },
+    {
+      "label": "Sky Mint",
+      "hex": "#4cc9b0"
+    },
+    {
+      "label": "Butter Yellow",
+      "hex": "#ffd166"
+    },
+    {
+      "label": "Velvet Indigo",
+      "hex": "#1a1829"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (chunky 2.25px rounded stroke + sculpted matte-clay 3D SVG tokens)",
+    "strokeWidth": 2.25,
+    "cornerStyle": "plump rounded strokeLinecap & strokeLinejoin harmonized with 20px–32px pillow geometry",
+    "sizeScale": "15px (xs pill/tag · 2.35px) / 18px (sm button/row · 2.25px) / 21px (md clay tile · 2.2px) / 26px (lg reward badge · 2.1px)",
+    "activeTreatment": "Icons sit nested inside inflated tinted clay cushions with triple-layer specular depth; active states pop with a gentle squishy spring scale",
+    "spotIllustration": "Clean-room sculpted 3D matte-clay SVG tokens (flame, sprout, trophy, sparkle star, calm cloud, friendly heart) shaded with radial specular highlights and tinted inner rims — zero proprietary mascots",
+    "rationale": "Hairline icons feel brittle beside 28px inflated clay pillows; chunky 2.25px rounded strokes inside volumetric cushions maintain joyful toy-like harmony and instant clarity."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "弹性果冻回弹 · 软黏土按压形变 · 轻盈漂浮体块",
+      "en": "Squishy elastic spring rebound, soft clay press compression, and buoyant float"
+    },
+    "primaryCurve": "cubic-bezier(0.34, 1.56, 0.64, 1) (--cly-ease-squish)",
+    "springPhysics": "Playful elastic overshoot spring (380ms cubic-bezier(0.34, 1.56, 0.64, 1)) paired with soft vertical press squish scale(0.96, 0.92) translateY(2px)",
+    "durationScale": "120ms clay press squish · 260ms pillow hover lift · 380ms elastic spring settle · 480ms reward pop · 4400ms ambient cushion float",
+    "restraintRule": "Reserve elastic squish and gentle float for buttons, streak tiles, flashcards, and reward badges; keep reading body text, form fields, and settings rows comfortably stationary."
+  },
+  "attribution": {
+    "inspiredBy": "Modern Claymorphism 3D matte-polymer illustration systems, soft tactile skeuomorphism, and joyful habit-forming educational apps",
+    "referenceUrls": [
+      "https://hype4.academy/articles/design/claymorphism-in-user-interfaces",
+      "https://www.nngroup.com/articles/skeuomorphism/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source aesthetic movement pack exploring Claymorphism and soft tactile 3D UI engineering. Contains zero proprietary mascots, copyrighted characters, or brand logos.",
+    "fontStrategy": [
+      {
+        "reference": "Rounded Geometric Display",
+        "implementation": "\"Nunito\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Soft rounded Latin terminals pair naturally with 20px–32px pillow geometry and clean modern Chinese gothic glyphs (zero Songti)."
+      },
+      {
+        "reference": "Friendly Humanist UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"Nunito\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Keeps micro-lessons, habit tiles, and onboarding prose crisp and warm across Latin and CJK."
+      },
+      {
+        "reference": "Tabular Metric Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Stabilizes live XP counters, streak numbers, and interactive shadow CSS token previews."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "playful-habit-studio-landing",
+      "title": {
+        "zh": "轻盈首屏",
+        "en": "Playful Hero"
+      },
+      "summary": {
+        "zh": "愉悦学习与习惯养成应用首屏：3D 漂浮黏土指标徽章、果冻主按钮与迷你打卡交互。",
+        "en": "Playful learning & habit studio hero with 3D floating clay badges, squishy CTA, and mini check-in."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "habit-streak-workspace",
+      "title": {
+        "zh": "习惯工坊",
+        "en": "Habit Studio"
+      },
+      "summary": {
+        "zh": "可点击黏土打卡砖块、实时气泡进度环、每日节律条与可解锁 3D 奖章架。",
+        "en": "Clickable clay streak tiles, bubbly progress ring, weekly rhythm bar, and unlockable reward shelf."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "micro-lesson-flashcard-coach",
+      "title": {
+        "zh": "微课闪卡",
+        "en": "Flashcards"
+      },
+      "summary": {
+        "zh": "互动微课程与闪卡教练：果冻选项胶囊、即时庆祝反馈、提示切换与学习笔记。",
+        "en": "Interactive micro-lesson flashcard coach with squishy answer pills and celebratory feedback."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "avatar-glaze-onboarding",
+      "title": {
+        "zh": "引导与头像",
+        "en": "Onboarding"
+      },
+      "summary": {
+        "zh": "友好黏土新手引导卡、3D 黏土釉色头像定制器与圆润触感偏好开关。",
+        "en": "Friendly clay onboarding card, live 3D clay avatar glaze customizer, and squishy preference switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "黏土原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "交互式黏土厚度/圆角/色相实验室、2.25px 圆润图标、3D 徽章与弹性果冻动效赛道。",
+        "en": "Interactive Clay Depth & Cushion Lab, 2.25px rounded icons, sculpted 3D tokens, and squishy spring motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

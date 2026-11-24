@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-088",
+  "slug": "maritime-nautical-chart",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "海军水文航海图美学",
+    "en": "Maritime Nautical Chart"
+  },
+  "tagline": {
+    "zh": "英国海军部水文海图与等深线测绘美学：淡海沫绿与浅滩沙洲纸底（#F2F6F3 浅 / #0D1821 深）、纯 SVG 恒向线罗盘玫瑰、等宽水深测深数字、灯塔朱红扇区光与海军藏青墨线（#143A5C 浅 / #82C4FA 深）。",
+    "en": "Admiralty hydrographic sea chart aesthetic: pale bathymetric seafoam and sandbank paper (#F2F6F3 light / #0D1821 dark), rhumb-line SVG compass roses, depth-sounding tabular numerals, lighthouse signal crimson, and maritime navy ink (#143A5C light / #82C4FA dark)."
+  },
+  "shortTag": {
+    "zh": "水文海图",
+    "en": "Nautical Chart"
+  },
+  "tags": [
+    "nautical-chart",
+    "admiralty",
+    "bathymetry",
+    "compass-rose",
+    "rhumb-line",
+    "hydrography",
+    "print-editorial"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "淡海沫绿水域（#F2F6F3）、浅滩沙洲米黄（#EDE6D1）与五噚等深浅蓝（#DCE9F0）构筑经典海军部水文层次，深色模式无缝切换至暗夜舰桥海图桌（#0D1821 / #142330）",
+      "海军藏青墨线（#143A5C 浅 / #82C4FA 深）配灯塔信号朱红（#B02520 / #FF8078）、右舷航标绿（#1D5C4C / #6AD1B3）与六分仪黄铜金（#7D5616 / #E8BE6B），全双极文本与软底标签均通过 >= 5.22:1 WCAG 2.1 AA 校验",
+      "纯 SVG 恒向线罗盘玫瑰（NrtCompassRose · 真北与磁偏双刻度环）、六幅水文海图铜版插图（NrtSeaChartPlate）与经纬分度黑白交替图廓标尺",
+      "Cormorant Garamond 海图斜体海域名与 JetBrains Mono 等宽水深测深数字（14.6m · 50°04'18\"N · Fl(2) W 10s）搭配清晰中文字体栈"
+    ],
+    "en": [
+      "Classic Admiralty bathymetric strata uniting pale seafoam water (#F2F6F3), sandbank buff (#EDE6D1), and 5-fathom shoal blue (#DCE9F0), paired with a deep night-bridge chart table dark mode (#0D1821 / #142330)",
+      "Maritime navy copperplate ink (#143A5C light / #82C4FA dark) accented by lighthouse signal crimson (#B02520 / #FF8078), starboard kelp green (#1D5C4C / #6AD1B3), and sextant brass (#7D5616 / #E8BE6B), all verified >= 5.22:1 WCAG 2.1 AA",
+      "Pure-SVG Admiralty rhumb-line compass rose (NrtCompassRose) with true and magnetic rings, six hydrographic sea-chart plates (NrtSeaChartPlate), and alternating latitude-minute neatline collars",
+      "Cormorant Garamond italic sea-channel nomenclature paired with JetBrains Mono tabular depth soundings (14.6m · 50°04'18\"N · Fl(2) W 10s), IBM Plex Sans pilotage notes, and crisp CJK fallbacks"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Bathymetric Seafoam",
+      "hex": "#f2f6f3"
+    },
+    {
+      "label": "Sandbank Shoal Buff",
+      "hex": "#ede6d1"
+    },
+    {
+      "label": "Maritime Navy Ink",
+      "hex": "#143a5c"
+    },
+    {
+      "label": "Lighthouse Signal Crimson",
+      "hex": "#b02520"
+    },
+    {
+      "label": "Starboard Buoy Kelp",
+      "hex": "#1d5c4c"
+    },
+    {
+      "label": "Night Bridge Trench",
+      "hex": "#0d1821"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (fine 1.5px copperplate chart-engraving & navigational symbol stroke)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "precise 1.5px hydrographic drafting strokes echoing compass dividers, anchorages, lighthouse sectors, and depth-contour callouts",
+    "sizeScale": "14px (xs buoy & sounding · 1.6px) / 16px (sm bridge control · 1.5px) / 18px (md folio nav · 1.5px) / 22px (lg admiralty seal · 1.4px)",
+    "activeTreatment": "Active pilotage icons lock onto maritime navy ink or lighthouse crimson inside a crisp 2px neatline border without glowing radar halos",
+    "spotIllustration": "Six clean-room pure-SVG Admiralty hydrographic chart plates (NrtSeaChartPlate: strait-soundings, lighthouse-sector, sandbank-shoals, harbor-approach, tidal-stream-rose, night-bridge-plot) plus NrtCompassRose, NrtSoundingScale, and NrtAdmiraltySeal",
+    "rationale": "A disciplined 1.5px line weight preserves the razor-clean copperplate legibility of printed Admiralty charts even alongside dense sounding figures and rhumb rays."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "液浮罗盘阻尼 · 潮汐标尺平滑校准 · 零弹性海图沉稳",
+      "en": "Liquid-damped binnacle compass settle, smooth tidal vernier calibration, and zero-bounce chart poise"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.92, 0.34, 1) (--nrt-ease-compass)",
+    "springPhysics": "Zero elastic bounce — fluid-damped deceleration (170ms–460ms) mirroring a gimballed brass binnacle compass card settling smoothly onto a true course bearing",
+    "durationScale": "170ms sounding tick & focus · 320ms compass bearing rotation · 460ms chart plate unroll",
+    "restraintRule": "Never flash sonar radar sweeps or jitter chart sheets; restrict motion strictly to compass-card heading rotation, subtle chart unroll reveals, and steady sounding-lead sweeps."
+  },
+  "attribution": {
+    "inspiredBy": "19th- and 20th-Century Admiralty Hydrographic Sea Charts & Pilotage Folios: UK Hydrographic Office (Admiralty Charts) historical archive conventions, NOAA Coast Survey copperplate soundings, IHO INT1 nautical chart symbology, and classical Mercator rhumb-line compass roses",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Nautical_chart",
+      "https://en.wikipedia.org/wiki/Admiralty_chart",
+      "https://en.wikipedia.org/wiki/Compass_rose",
+      "https://en.wikipedia.org/wiki/Depth_sounding",
+      "https://en.wikipedia.org/wiki/Rhumb_line"
+    ],
+    "disclaimer": "Clean-room historical print-editorial movement study inspired by Admiralty hydrographic sea charts, bathymetric contours, and tabular depth soundings. Uses the fictional institution Northreach Hydrographic Office (NHO-1842) with zero official agency seals, navigational tiles, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Copperplate Chart Title & Italic Hydrographic Serif",
+        "implementation": "\"Cormorant Garamond\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Evokes 19th-century Admiralty copperplate cartouches and classic sloped italic nomenclature for straits, shoals, and estuaries with graceful CJK serif fallbacks."
+      },
+      {
+        "reference": "Notices to Mariners & Pilotage UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers razor-clear readability for tidal notes, navigational warnings, and bilingual table cells across desktop and 390px mobile screens."
+      },
+      {
+        "reference": "Depth Soundings, Lat/Lon & Light Characteristics Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks tabular depth soundings (14.6m / 8.2fm), geographic coordinates (50°04'18\"N 005°42'36\"W), and lighthouse flash codes (Fl(2) W 10s) into exact decimal alignment."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Nautical Chart — Hydrographic Cartography & Bathymetric Conventions",
+      "url": "https://en.wikipedia.org/wiki/Nautical_chart",
+      "kind": "historical-archive",
+      "note": "Historical overview of depth soundings, tidal datums (LAT/MLLW), shoal contour tints, and navigational symbols."
+    },
+    {
+      "label": "Admiralty Chart — UK Hydrographic Office Copperplate Heritage",
+      "url": "https://en.wikipedia.org/wiki/Admiralty_chart",
+      "kind": "historical-archive",
+      "note": "Evolution of British Admiralty sea charts from 19th-century engraved copperplates to modern seafoam/sandbank bathymetric color standards."
+    },
+    {
+      "label": "Compass Rose — True & Magnetic Degree Rings on Sea Charts",
+      "url": "https://en.wikipedia.org/wiki/Compass_rose",
+      "kind": "historical-archive",
+      "note": "Concentric 360-degree true outer ring and magnetic variation inner rose used for plotting parallel-ruler courses."
+    },
+    {
+      "label": "Depth Sounding — Lead-Line & Bathymetric Numeral Notation",
+      "url": "https://en.wikipedia.org/wiki/Depth_sounding",
+      "kind": "historical-archive",
+      "note": "Tabular numerals marking water depth below Lowest Astronomical Tide (LAT) across coastal straits and harbor channels."
+    },
+    {
+      "label": "Rhumb Line — Mercator Loxodrome Bearing Geometry",
+      "url": "https://en.wikipedia.org/wiki/Rhumb_line",
+      "kind": "historical-archive",
+      "note": "Constant-bearing navigational rays projecting cleanly across Mercator nautical charts."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "海军部海图馆",
+        "en": "Admiralty Hall"
+      },
+      "summary": {
+        "zh": "淡海沫绿与沙洲底色水文首屏、三幅经典海图铜版切换（海峡等深测深 / 灯塔扇区进港 / 浅滩沙洲测量）、恒向线与灯塔光扇开关及航海通告栏。",
+        "en": "Seafoam and sandbank Admiralty chart hero, interactive 3-plate sea chart switcher (Strait Soundings / Lighthouse Sector / Sandbank Shoals), rhumb-line & light-sector toggles, and Notices to Mariners."
+      },
+      "role": "core",
+      "archetype": "admiralty-chart-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "海图水深台账",
+        "en": "Sounding Ledger"
+      },
+      "summary": {
+        "zh": "按海区门类筛选的海图卷宗库、可横滑水深测深与灯质周期表（NHO-1842-* 图号/比例尺/最小水深/灯质）、空态复位与海图详单检视器。",
+        "en": "Filterable Admiralty chart folio catalog by sea zone, responsive overflow-x-auto depth sounding & light-characteristic ledger, empty-state recovery, and chart inspector."
+      },
+      "role": "core",
+      "archetype": "hydrographic-ledger-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "航向潮汐标绘",
+        "en": "Tidal Workbench"
+      },
+      "summary": {
+        "zh": "交互式航海标绘工作台：实时旋转真航向罗盘（000°–359°）、调节天文潮高（-0.8m 至 +4.2m）、切换米/噚水深单位，实时计算龙骨下富裕水深与扇区安全判读。",
+        "en": "Interactive pilotage workbench: dial true course heading (000°–359°), adjust tidal height (-0.8m to +4.2m), toggle meters/fathoms, and read live compass rotation and under-keel clearance."
+      },
+      "role": "signature",
+      "archetype": "rhumb-bearing-workbench"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "船长基准设定",
+        "en": "Mariner & Datum"
+      },
+      "summary": {
+        "zh": "NHO-1842 海图测绘官证号实时校验（凭照编号、舰桥电邮与密电口令错误提示及一键示例填充），配深度基准面（LAT/MLLW/WGS 84）、米/噚单位与灯塔光弧偏好。",
+        "en": "NHO-1842 hydrographer credential verification with live validation & demo fill, paired with chart datum (LAT/MLLW/WGS 84), sounding unit selection, and lighthouse sector display controls."
+      },
+      "role": "core",
+      "archetype": "mariner-datum-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "水文海图原语",
+        "en": "Nautical Lab"
+      },
+      "summary": {
+        "zh": "海沫绿至浅滩沙洲色阶、纯 SVG 恒向线罗盘玫瑰、水深比例尺、海军藏青与灯塔朱红七态控件矩阵、1.5px 铜版图标与阻尼罗盘动效。",
+        "en": "Seafoam-to-sandbank bathymetry ladder, pure-SVG rhumb-line compass rose, sounding scale bars, maritime navy & lighthouse crimson 7-state controls, 1.5px engraving icons, and compass motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

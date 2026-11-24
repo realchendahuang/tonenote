@@ -1,0 +1,301 @@
+/* ==========================================================================
+ * Datadog Ops & APM Observability (TN-BRAND-093) — HoundTrace Telemetry Tokens
+ * Clean-room study of high-density cloud observability & APM console grammar:
+ * - Light (Default): #f5f6fa technical slate canvas + #ffffff telemetry panels
+ * - Dark (On-Call Ops): #0e1017 deep slate-indigo + #161924 / #1f2433 plates
+ * - Observability Violet: #632ca6 (8.60:1 w/ #ffffff) | Dark: #b388ff (7.24:1 w/ #120826)
+ * - 4-Lane Distributed Trace Flamegraph Palette (HTTP / DB / Cache / Worker)
+ * - SLO Error-Budget Burn-Rate & Live Log Severity Semantics (OK / Warn / Danger)
+ * - Verified WCAG 2.1 AA (>= 5.28:1 across all text, hover, button & soft-badge pairs)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Technical Telemetry Surface Ladder (Light Default) */
+  --ddg-bg: #f5f6fa;
+  --ddg-surface: #ffffff;
+  --ddg-surface-elevated: #edf0f7;
+  --ddg-surface-hover: #e2e6f0;
+  --ddg-surface-inset: #eef0f6;
+  --ddg-surface-card: #ffffff;
+
+  /* 2. Signature Observability Violet Accent System */
+  --ddg-primary: #632ca6;
+  --ddg-primary-hover: #4f2287;
+  --ddg-primary-soft: rgba(99, 44, 166, 0.11);
+  --ddg-primary-ink: #4d1e88;
+  --ddg-ink-on-primary: #ffffff;
+
+  /* 3. High-Contrast Ops Action Button */
+  --ddg-ink-btn-bg: #1a1d2b;
+  --ddg-ink-btn-hover: #2d3247;
+  --ddg-ink-btn-fg: #ffffff;
+
+  /* 4. SLO Status & Live Log Severity Semantics */
+  --ddg-ok: #117a4d;
+  --ddg-ok-hover: #0d613d;
+  --ddg-ok-soft: rgba(17, 122, 77, 0.11);
+  --ddg-ok-ink: #0d5e3b;
+  --ddg-ink-on-ok: #ffffff;
+
+  --ddg-warn: #9a5400;
+  --ddg-warn-hover: #7d4400;
+  --ddg-warn-soft: rgba(154, 84, 0, 0.11);
+  --ddg-warn-ink: #753f00;
+  --ddg-ink-on-warn: #ffffff;
+
+  --ddg-danger: #c62828;
+  --ddg-danger-hover: #a31e1e;
+  --ddg-danger-soft: rgba(198, 40, 40, 0.11);
+  --ddg-danger-ink: #9c1b1b;
+  --ddg-ink-on-danger: #ffffff;
+
+  /* 5. Four-Lane Distributed Trace Flamegraph Palette */
+  --ddg-span-http: #632ca6;
+  --ddg-span-http-soft: rgba(99, 44, 166, 0.11);
+  --ddg-ink-on-span-http: #ffffff;
+
+  --ddg-span-db: #0f766e;
+  --ddg-span-db-soft: rgba(15, 118, 110, 0.11);
+  --ddg-span-db-ink: #0b5c55;
+  --ddg-ink-on-span-db: #ffffff;
+
+  --ddg-span-cache: #1d5fa8;
+  --ddg-span-cache-soft: rgba(29, 95, 168, 0.11);
+  --ddg-span-cache-ink: #164982;
+  --ddg-ink-on-span-cache: #ffffff;
+
+  --ddg-span-worker: #9a5400;
+  --ddg-span-worker-soft: rgba(154, 84, 0, 0.11);
+  --ddg-ink-on-span-worker: #ffffff;
+
+  /* 6. Crisp Telemetry Ink Hierarchy (All Verified >= 5.67:1) */
+  --ddg-ink: #14161f;
+  --ddg-ink-secondary: #373c4d;
+  --ddg-ink-muted: #52586b;
+
+  /* 7. Structural Hairlines, Panel Frames & Metric Gridlines */
+  --ddg-border: #d8dde8;
+  --ddg-border-strong: #9aa3b8;
+  --ddg-border-focus: #632ca6;
+  --ddg-chart-grid: rgba(20, 22, 31, 0.12);
+  --ddg-chart-axis: #52586b;
+
+  /* 8. Open-Source Observability Typography Stacks (with CJK Fallbacks) */
+  --ddg-font-display:
+    "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --ddg-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --ddg-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 9. High-Density Telemetry Control Geometry */
+  --ddg-control-h-sm: 28px;
+  --ddg-control-h: 34px;
+  --ddg-control-h-lg: 40px;
+  --ddg-radius-xs: 3px;
+  --ddg-radius-sm: 4px;
+  --ddg-radius-md: 6px;
+  --ddg-radius-pill: 9999px;
+
+  /* 10. Crisp Engineering Elevation & Accessible Focus Halos */
+  --ddg-shadow-card: 0 1px 2px rgba(20, 22, 31, 0.06);
+  --ddg-shadow-elevated: 0 10px 24px -10px rgba(20, 22, 31, 0.16);
+  --ddg-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #632ca6;
+  --ddg-shadow-danger: 0 0 0 2px rgba(198, 40, 40, 0.32);
+
+  /* 11. Zero-Bounce On-Call Motion Scale */
+  --ddg-dur-fast: 100ms;
+  --ddg-dur-data: 180ms;
+  --ddg-dur-reveal: 220ms;
+  --ddg-ease-ops: cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* On-Call Nocturnal Telemetry Surface Ladder */
+  --ddg-bg: #0e1017;
+  --ddg-surface: #161924;
+  --ddg-surface-elevated: #1f2433;
+  --ddg-surface-hover: #282e40;
+  --ddg-surface-inset: #0a0c12;
+  --ddg-surface-card: #161924;
+
+  /* Calibrated Luminous Observability Violet (Dark Mode) */
+  --ddg-primary: #b388ff;
+  --ddg-primary-hover: #c6a6ff;
+  --ddg-primary-soft: rgba(179, 136, 255, 0.16);
+  --ddg-primary-ink: #ceb0ff;
+  --ddg-ink-on-primary: #120826;
+
+  /* Inverted High-Contrast Ops Action Button */
+  --ddg-ink-btn-bg: #f2f4fa;
+  --ddg-ink-btn-hover: #d8ddeb;
+  --ddg-ink-btn-fg: #0e1017;
+
+  /* Nocturnal SLO Status & Live Log Severity Semantics */
+  --ddg-ok: #4cd495;
+  --ddg-ok-hover: #6be0a9;
+  --ddg-ok-soft: rgba(76, 212, 149, 0.16);
+  --ddg-ok-ink: #76e4b0;
+  --ddg-ink-on-ok: #061a11;
+
+  --ddg-warn: #f5b841;
+  --ddg-warn-hover: #f8c866;
+  --ddg-warn-soft: rgba(245, 184, 65, 0.16);
+  --ddg-warn-ink: #fbd079;
+  --ddg-ink-on-warn: #1c1202;
+
+  --ddg-danger: #ff6b6b;
+  --ddg-danger-hover: #ff8787;
+  --ddg-danger-soft: rgba(255, 107, 107, 0.16);
+  --ddg-danger-ink: #ff9999;
+  --ddg-ink-on-danger: #1c0505;
+
+  /* Nocturnal Four-Lane Distributed Trace Flamegraph Palette */
+  --ddg-span-http: #b388ff;
+  --ddg-span-http-soft: rgba(179, 136, 255, 0.16);
+  --ddg-ink-on-span-http: #120826;
+
+  --ddg-span-db: #4fd1c5;
+  --ddg-span-db-soft: rgba(79, 209, 197, 0.16);
+  --ddg-span-db-ink: #79e3d8;
+  --ddg-ink-on-span-db: #051a19;
+
+  --ddg-span-cache: #6cb4ff;
+  --ddg-span-cache-soft: rgba(108, 180, 255, 0.16);
+  --ddg-span-cache-ink: #99cbff;
+  --ddg-ink-on-span-cache: #071626;
+
+  --ddg-span-worker: #f5b841;
+  --ddg-span-worker-soft: rgba(245, 184, 65, 0.16);
+  --ddg-ink-on-span-worker: #1c1202;
+
+  /* Nocturnal Crisp Telemetry Ink Hierarchy */
+  --ddg-ink: #f2f4fa;
+  --ddg-ink-secondary: #ccd2e3;
+  --ddg-ink-muted: #a4adc4;
+
+  /* Nocturnal Structural Borders & Chart Grids */
+  --ddg-border: #2a3042;
+  --ddg-border-strong: #4e5873;
+  --ddg-border-focus: #c6a6ff;
+  --ddg-chart-grid: rgba(242, 244, 250, 0.14);
+  --ddg-chart-axis: #a4adc4;
+
+  --ddg-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --ddg-shadow-elevated: 0 16px 32px -12px rgba(0, 0, 0, 0.72);
+  --ddg-shadow-focus: 0 0 0 2px #0e1017, 0 0 0 4px #c6a6ff;
+  --ddg-shadow-danger: 0 0 0 2px rgba(255, 153, 153, 0.38);
+}
+
+/* ==========================================================================
+ * 12. Telemetry Utilities, Tabular Alignment & Prefixed Keyframes
+ * ========================================================================== */
+.ddg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ddg-ctrl {
+  transition:
+    background-color var(--ddg-dur-fast) var(--ddg-ease-ops),
+    border-color var(--ddg-dur-fast) var(--ddg-ease-ops),
+    color var(--ddg-dur-fast) var(--ddg-ease-ops),
+    box-shadow var(--ddg-dur-fast) var(--ddg-ease-ops);
+}
+
+.ddg-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--ddg-shadow-focus);
+}
+
+.ddg-input-shell {
+  transition:
+    border-color var(--ddg-dur-fast) var(--ddg-ease-ops),
+    box-shadow var(--ddg-dur-fast) var(--ddg-ease-ops),
+    background-color var(--ddg-dur-fast) var(--ddg-ease-ops);
+}
+
+.ddg-input-shell:focus-within,
+.ddg-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--ddg-border-focus);
+  box-shadow: var(--ddg-shadow-focus);
+}
+
+.ddg-input-error {
+  border-color: var(--ddg-danger) !important;
+  box-shadow: var(--ddg-shadow-danger);
+}
+
+@keyframes ddg-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ddg-panel-in {
+  animation: ddg-panel-in var(--ddg-dur-reveal) var(--ddg-ease-ops) both;
+}
+
+@keyframes ddg-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+.ddg-live-dot {
+  animation: ddg-live-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ddg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ddg-spinner {
+  animation: ddg-spin 0.68s linear infinite;
+}
+
+@keyframes ddg-shimmer {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.ddg-skeleton {
+  background-color: var(--ddg-surface-elevated);
+  animation: ddg-shimmer 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ddg-ctrl,
+  .ddg-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .ddg-panel-in,
+  .ddg-live-dot,
+  .ddg-spinner,
+  .ddg-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

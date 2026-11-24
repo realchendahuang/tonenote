@@ -1,0 +1,270 @@
+/* ==========================================================================
+ * Teenage Engineering (TN-BRAND-075) — Klangverk Stockholm Field Audio Tokens
+ * 100% clean-room original CSS tokens inspired by Stockholm Field System /
+ * OP-1 / EP-133 Scandinavian portable synthesizer & industrial product UI:
+ * - Light: Bead-blasted anodized aluminum #EAEAE6 / #F6F6F3 / #FFFFFF / #DEDED8
+ * - Dark: Obsidian matte anodized aluminum #141416 / #1C1C20 / #26262B / #0E0E10
+ * - Signal Orange: #CC3D00 (+ #FFFFFF, 4.96:1 AA) Light / #FF5719 (+ #120703, 6.27:1 AA+) Dark
+ * - Four Color-Coded Rotary Encoder Channels (Signal Orange / Cobalt / Ochre / Mint)
+ * - Flush Pitch-Black OLED Oscilloscope Viewport (#09090B)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Bead-Blasted Anodized Aluminum Surface Ladder */
+  --tge-bg: #eaeae6;
+  --tge-surface: #f6f6f3;
+  --tge-elevated: #ffffff;
+  --tge-recessed: #deded8;
+  --tge-hover: #d4d4cd;
+  --tge-oled: #09090b;
+  --tge-oled-grid: #1e1e24;
+
+  /* 2. Signal Orange Primary & WCAG AA Calibrated Action Ramp */
+  --tge-signal: #ff5719;
+  --tge-primary: #cc3d00;
+  --tge-primary-hover: #a83200;
+  --tge-primary-active: #8a2900;
+  --tge-on-primary: #ffffff;
+  --tge-primary-ink: #a83000;
+  --tge-primary-soft: #fff1eb;
+  --tge-primary-border: #f5a687;
+
+  /* 3. Machined Aluminum Silk-Screen Ink Hierarchy (Verified >= 5.04:1 AA+) */
+  --tge-ink: #141416;
+  --tge-ink-secondary: #3d3d42;
+  --tge-ink-muted: #54545b;
+  --tge-ink-disabled: #8a8a92;
+
+  /* 4. Precision 1px Machined Seam Lines & Control Outlines */
+  --tge-hairline: #d0d0c9;
+  --tge-line: #babab2;
+  --tge-line-strong: #96968e;
+  --tge-border-focus: #cc3d00;
+
+  /* 5. Four-Channel Rotary Encoder Color-Coding (Cobalt / Ochre / Mint / Danger) */
+  --tge-cobalt: #1456b8;
+  --tge-cobalt-ink: #114aa1;
+  --tge-cobalt-soft: #ebf3ff;
+  --tge-cobalt-border: #99c2ff;
+
+  --tge-ochre: #8a5a00;
+  --tge-ochre-ink: #7a4f00;
+  --tge-ochre-soft: #fef6e4;
+  --tge-ochre-border: #e8c77b;
+
+  --tge-mint: #0f6e4a;
+  --tge-mint-ink: #0c5e3f;
+  --tge-mint-soft: #eaf8f2;
+  --tge-mint-border: #8ad6b8;
+
+  --tge-danger: #c41e2e;
+  --tge-danger-hover: #a11724;
+  --tge-on-danger: #ffffff;
+  --tge-danger-ink: #b01928;
+  --tge-danger-soft: #fef0f1;
+  --tge-danger-border: #f0a8b0;
+
+  /* 6. Flush Pitch-Black OLED Oscilloscope Readouts (Invariant High Contrast) */
+  --tge-oled-ink: #f4f4f1;
+  --tge-oled-muted: #a1a1aa;
+  --tge-oled-orange: #ff6b35;
+  --tge-oled-cobalt: #5ca8ff;
+  --tge-oled-ochre: #f5c242;
+  --tge-oled-mint: #3ee0a4;
+
+  /* 7. Stockholm Industrial Typography (with CJK Fallbacks) */
+  --tge-font-display:
+    "Space Grotesk", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    sans-serif;
+  --tge-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --tge-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Tight Machined Hardware Geometry */
+  --tge-radius-xs: 2px;
+  --tge-radius-sm: 4px;
+  --tge-radius-md: 6px;
+  --tge-radius-lg: 10px;
+  --tge-radius-pill: 9999px;
+
+  /* 9. Flat Machined Depth & Dual Focus Ring */
+  --tge-shadow-key: 0 1px 0 rgba(20, 20, 22, 0.14);
+  --tge-shadow-panel: 0 1px 2px rgba(20, 20, 22, 0.06);
+  --tge-shadow-focus: 0 0 0 2px #eaeae6, 0 0 0 4px #cc3d00;
+  --tge-shadow-danger: 0 0 0 2px #eaeae6, 0 0 0 4px #c41e2e;
+
+  /* 10. Mechanical Scissor-Switch & Detent Motion Scale */
+  --tge-dur-snap: 90ms;
+  --tge-dur-panel: 150ms;
+  --tge-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Obsidian Matte Anodized Aluminum Surfaces */
+  --tge-bg: #141416;
+  --tge-surface: #1c1c20;
+  --tge-elevated: #26262b;
+  --tge-recessed: #0e0e10;
+  --tge-hover: #2e2e35;
+  --tge-oled: #09090b;
+  --tge-oled-grid: #1e1e24;
+
+  /* High-Visibility Signal Orange Primary on Obsidian (6.27:1 AA+ with #120703 Ink) */
+  --tge-signal: #ff5719;
+  --tge-primary: #ff5719;
+  --tge-primary-hover: #ff723d;
+  --tge-primary-active: #e0460d;
+  --tge-on-primary: #120703;
+  --tge-primary-ink: #ff7a47;
+  --tge-primary-soft: #2e150b;
+  --tge-primary-border: #6e3118;
+
+  /* Obsidian Silk-Screen Ink Hierarchy (Verified >= 5.20:1 AA+) */
+  --tge-ink: #f4f4f1;
+  --tge-ink-secondary: #c8c8ce;
+  --tge-ink-muted: #a0a0aa;
+  --tge-ink-disabled: #65656f;
+
+  /* Crisp 1px Obsidian Machined Seams */
+  --tge-hairline: #2a2a30;
+  --tge-line: #3c3c44;
+  --tge-line-strong: #565660;
+  --tge-border-focus: #ff7a47;
+
+  /* Dark Mode Rotary Encoder Channels (Verified >= 6.85:1 AA+) */
+  --tge-cobalt: #4a9eff;
+  --tge-cobalt-ink: #6eb3ff;
+  --tge-cobalt-soft: #10243d;
+  --tge-cobalt-border: #255185;
+
+  --tge-ochre: #f0b429;
+  --tge-ochre-ink: #f5c754;
+  --tge-ochre-soft: #2b2009;
+  --tge-ochre-border: #614914;
+
+  --tge-mint: #34d399;
+  --tge-mint-ink: #5ee2b1;
+  --tge-mint-soft: #0e2920;
+  --tge-mint-border: #1e5946;
+
+  --tge-danger: #c92434;
+  --tge-danger-hover: #d93242;
+  --tge-on-danger: #ffffff;
+  --tge-danger-ink: #ff808c;
+  --tge-danger-soft: #331216;
+  --tge-danger-border: #6e242c;
+
+  --tge-shadow-key: 0 1px 0 rgba(0, 0, 0, 0.55);
+  --tge-shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --tge-shadow-focus: 0 0 0 2px #141416, 0 0 0 4px #ff7a47;
+  --tge-shadow-danger: 0 0 0 2px #141416, 0 0 0 4px #ff808c;
+}
+
+/* ==========================================================================
+ * Silk-Screen Telemetry, Tactile Switch Utilities & Prefixed Keyframes
+ * ========================================================================== */
+.tge-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.tge-silk {
+  font-family: var(--tge-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tge-ctrl {
+  transition:
+    background-color var(--tge-dur-snap) var(--tge-ease-snap),
+    border-color var(--tge-dur-snap) var(--tge-ease-snap),
+    color var(--tge-dur-snap) var(--tge-ease-snap),
+    transform var(--tge-dur-snap) var(--tge-ease-snap),
+    box-shadow var(--tge-dur-snap) var(--tge-ease-snap);
+}
+
+.tge-focus:focus-visible,
+.tge-focus:focus-within {
+  outline: none;
+  border-color: var(--tge-border-focus);
+  box-shadow: var(--tge-shadow-focus);
+}
+
+.tge-input-error {
+  border-color: var(--tge-danger) !important;
+  box-shadow: var(--tge-shadow-danger);
+}
+
+@keyframes tge-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tge-panel-in {
+  animation: tge-panel-in var(--tge-dur-panel) var(--tge-ease-snap) both;
+}
+
+@keyframes tge-rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.tge-rec-pulse {
+  animation: tge-rec-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tge-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tge-spinner {
+  animation: tge-spin 0.65s linear infinite;
+}
+
+@keyframes tge-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.tge-skeleton {
+  background-color: var(--tge-recessed);
+  animation: tge-shimmer 1.3s var(--tge-ease-snap) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tge-ctrl {
+    transition-duration: 0.01ms !important;
+  }
+  .tge-panel-in,
+  .tge-rec-pulse,
+  .tge-spinner,
+  .tge-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

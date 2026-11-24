@@ -5,8 +5,8 @@ import {
   createCompressedZipArchive,
   renderDesignMd,
   renderSkillMd,
-  type BrandManifest,
-  type BrandManifestIndexEntry,
+  type SystemManifest,
+  type SystemManifestIndexEntry,
 } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { Hono, type Context } from "hono";
@@ -32,12 +32,12 @@ app.use("/llms.txt", cors());
 app.use("/llms-full.txt", cors());
 app.use("/mcp", cors());
 
-const BRAND_BY_SLUG = new Map<string, BrandManifestIndexEntry>(
-  tonenoteManifestIndex.brands.map((b) => [b.slug, b])
+const SYSTEM_BY_SLUG = new Map<string, SystemManifestIndexEntry>(
+  tonenoteManifestIndex.systems.map((s) => [s.slug, s])
 );
 
-function findBrand(slug: string): BrandManifestIndexEntry | undefined {
-  return BRAND_BY_SLUG.get(slug);
+function findSystem(slug: string): SystemManifestIndexEntry | undefined {
+  return SYSTEM_BY_SLUG.get(slug);
 }
 
 function isCjkEnabled(flag: string | undefined): boolean {
@@ -112,68 +112,68 @@ async function readPackAssetText(c: AppContext, relPath: string): Promise<string
   return new TextDecoder().decode(bytes);
 }
 
-async function renderBrandThemeCss(
+async function renderSystemThemeCss(
   c: AppContext,
   slug: string,
-  kind: "tailwind-v4" | "shadcn",
+  format: "tailwind-v4" | "shadcn",
   includeCjk: boolean
 ): Promise<string | null> {
-  const staticFile = kind === "tailwind-v4" ? "tailwind-v4.css" : "shadcn-theme.css";
+  const staticFile = format === "tailwind-v4" ? "tailwind-v4.css" : "shadcn-theme.css";
   if (!includeCjk) {
     const prebuilt = await readPackAssetText(c, `${slug}/${staticFile}`);
     if (prebuilt) return prebuilt;
   }
 
-  const [brandJson, tokensCss] = await Promise.all([
-    readPackAssetText(c, `${slug}/brand.json`),
+  const [packJson, tokensCss] = await Promise.all([
+    readPackAssetText(c, `${slug}/pack.json`),
     readPackAssetText(c, `${slug}/tokens.css`),
   ]);
-  if (!brandJson || !tokensCss) return null;
+  if (!packJson || !tokensCss) return null;
 
-  const manifest = JSON.parse(brandJson) as BrandManifest;
-  return kind === "tailwind-v4"
+  const manifest = JSON.parse(packJson) as SystemManifest;
+  return format === "tailwind-v4"
     ? buildTailwindV4ThemeCss({ manifest, tokensCss }, { includeCjk })
     : buildShadcnCssVariables({ manifest, tokensCss }, { includeCjk });
 }
 
-function filterBrands(params: {
+function filterSystems(params: {
   q?: string;
   kind?: string;
   mode?: string;
   category?: string;
-}): BrandManifestIndexEntry[] {
+}): SystemManifestIndexEntry[] {
   const qTokens = (params.q ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
   const kind = params.kind?.trim().toLowerCase();
   const mode = params.mode?.trim().toLowerCase();
   const category = params.category?.trim().toLowerCase();
 
-  return tonenoteManifestIndex.brands.filter((b) => {
-    if (kind && kind !== "all" && b.kind !== kind) return false;
+  return tonenoteManifestIndex.systems.filter((s) => {
+    if (kind && kind !== "all" && s.kind !== kind) return false;
     if (mode && mode !== "all") {
       if (mode !== "light" && mode !== "dark") return false;
-      if (!b.supportsModes.includes(mode) && b.defaultMode !== mode) return false;
+      if (!s.supportsModes.includes(mode) && s.defaultMode !== mode) return false;
     }
-    if (category && category !== "all" && b.category.toLowerCase() !== category) return false;
+    if (category && category !== "all" && s.category.toLowerCase() !== category) return false;
     if (qTokens.length > 0) {
       const haystack = [
-        b.slug,
-        b.id,
-        b.name.zh,
-        b.name.en,
-        b.shortTag?.zh ?? "",
-        b.shortTag?.en ?? "",
-        b.tagline.zh,
-        b.tagline.en,
-        b.category,
-        b.kind,
-        ...(b.tags ?? []),
-        b.openSource?.spdx ?? "",
-        b.openSource?.repoUrl ?? "",
-        b.openSource?.relationship ?? "",
-        b.openSource?.tokenSource ?? "",
-        ...(b.references?.map((r) => `${r.label} ${r.kind} ${r.spdx ?? ""}`) ?? []),
-        ...b.signatureTraits.zh,
-        ...b.signatureTraits.en,
+        s.slug,
+        s.id,
+        s.name.zh,
+        s.name.en,
+        s.shortTag?.zh ?? "",
+        s.shortTag?.en ?? "",
+        s.tagline.zh,
+        s.tagline.en,
+        s.category,
+        s.kind,
+        ...(s.tags ?? []),
+        s.openSource?.spdx ?? "",
+        s.openSource?.repoUrl ?? "",
+        s.openSource?.relationship ?? "",
+        s.openSource?.tokenSource ?? "",
+        ...(s.references?.map((r) => `${r.label} ${r.kind} ${r.spdx ?? ""}`) ?? []),
+        ...s.signatureTraits.zh,
+        ...s.signatureTraits.en,
       ]
         .join(" ")
         .toLowerCase();
@@ -187,42 +187,42 @@ function filterBrands(params: {
  * 1. Progressive Context Pack Endpoints (/packs/:slug/*)
  * ============================================================================ */
 
-app.get("/packs/:slug/brand.json", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.json({ error: "Brand not found" }, 404);
-  const etag = buildEtag(`${brand.slug}-brand-json`);
+app.get("/packs/:slug/pack.json", async (c) => {
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.json({ error: "System pack not found" }, 404);
+  const etag = buildEtag(`${system.slug}-pack-json`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const text = await readPackAssetText(c, `${brand.slug}/brand.json`);
+  const text = await readPackAssetText(c, `${system.slug}/pack.json`);
   if (!text) return c.json({ error: "Pack file not found" }, 404);
   return c.body(text, 200, baseHeaders("application/json; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/SKILL.md", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const origin = resolveAllowedOrigin(new URL(c.req.url));
   const includeCjk = isCjkEnabled(c.req.query("cjk"));
-  const etag = buildEtag(`${brand.slug}-skill-${includeCjk ? "cjk" : "base"}-${origin}`);
+  const etag = buildEtag(`${system.slug}-skill-${includeCjk ? "cjk" : "base"}-${origin}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const rawSkill = await readPackAssetText(c, `${brand.slug}/SKILL.md`);
+  const rawSkill = await readPackAssetText(c, `${system.slug}/SKILL.md`);
   if (!rawSkill) return c.text("Pack file not found", 404);
-  const rendered = renderSkillMd({ skillMd: rawSkill, manifest: brand }, { origin, includeCjk });
+  const rendered = renderSkillMd({ skillMd: rawSkill, manifest: system }, { origin, includeCjk });
   return c.text(rendered, 200, baseHeaders("text/markdown; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/DESIGN.md", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const includeCjk = isCjkEnabled(c.req.query("cjk"));
-  const etag = buildEtag(`${brand.slug}-design-${includeCjk ? "cjk" : "base"}`);
+  const etag = buildEtag(`${system.slug}-design-${includeCjk ? "cjk" : "base"}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const rawDesign = await readPackAssetText(c, `${brand.slug}/DESIGN.md`);
+  const rawDesign = await readPackAssetText(c, `${system.slug}/DESIGN.md`);
   if (!rawDesign) return c.text("Pack file not found", 404);
   return c.text(
     renderDesignMd({ designMd: rawDesign }, { includeCjk }),
@@ -232,15 +232,15 @@ app.get("/packs/:slug/DESIGN.md", async (c) => {
 });
 
 app.get("/packs/:slug/tokens.css", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const includeCjk = isCjkEnabled(c.req.query("cjk"));
-  const etag = buildEtag(`${brand.slug}-tokens-css-${includeCjk ? "cjk" : "base"}`);
+  const etag = buildEtag(`${system.slug}-tokens-css-${includeCjk ? "cjk" : "base"}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
   // Static _packs/<slug>/tokens.css already has fontImportUrls auto-injected at build time.
-  const baseCss = await readPackAssetText(c, `${brand.slug}/tokens.css`);
+  const baseCss = await readPackAssetText(c, `${system.slug}/tokens.css`);
   if (!baseCss) return c.text("Pack file not found", 404);
   return c.text(
     appendCjkRulesToCss(baseCss, includeCjk),
@@ -250,94 +250,94 @@ app.get("/packs/:slug/tokens.css", async (c) => {
 });
 
 app.get("/packs/:slug/tailwind-v4.css", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const includeCjk = isCjkEnabled(c.req.query("cjk"));
-  const etag = buildEtag(`${brand.slug}-tailwind-v4-${includeCjk ? "cjk" : "base"}`);
+  const etag = buildEtag(`${system.slug}-tailwind-v4-${includeCjk ? "cjk" : "base"}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const css = await renderBrandThemeCss(c, brand.slug, "tailwind-v4", includeCjk);
+  const css = await renderSystemThemeCss(c, system.slug, "tailwind-v4", includeCjk);
   if (!css) return c.text("Pack file not found", 404);
   return c.text(css, 200, baseHeaders("text/css; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/shadcn-theme.css", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const includeCjk = isCjkEnabled(c.req.query("cjk"));
-  const etag = buildEtag(`${brand.slug}-shadcn-theme-${includeCjk ? "cjk" : "base"}`);
+  const etag = buildEtag(`${system.slug}-shadcn-theme-${includeCjk ? "cjk" : "base"}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const css = await renderBrandThemeCss(c, brand.slug, "shadcn", includeCjk);
+  const css = await renderSystemThemeCss(c, system.slug, "shadcn", includeCjk);
   if (!css) return c.text("Pack file not found", 404);
   return c.text(css, 200, baseHeaders("text/css; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/tokens.json", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.json({ error: "Brand not found" }, 404);
-  const etag = buildEtag(`${brand.slug}-tokens-json`);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.json({ error: "System pack not found" }, 404);
+  const etag = buildEtag(`${system.slug}-tokens-json`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const text = await readPackAssetText(c, `${brand.slug}/tokens.json`);
+  const text = await readPackAssetText(c, `${system.slug}/tokens.json`);
   if (!text) return c.json({ error: "Pack file not found" }, 404);
   return c.body(text, 200, baseHeaders("application/json; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/figma-variables.json", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.json({ error: "Brand not found" }, 404);
-  const etag = buildEtag(`${brand.slug}-figma-vars`);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.json({ error: "System pack not found" }, 404);
+  const etag = buildEtag(`${system.slug}-figma-vars`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const text = await readPackAssetText(c, `${brand.slug}/figma-variables.json`);
+  const text = await readPackAssetText(c, `${system.slug}/figma-variables.json`);
   if (!text) return c.json({ error: "Pack file not found" }, 404);
   return c.body(text, 200, baseHeaders("application/json; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/primitives.tsx", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
-  const etag = buildEtag(`${brand.slug}-primitives`);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
+  const etag = buildEtag(`${system.slug}-primitives`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const code = await readPackAssetText(c, `${brand.slug}/primitives.tsx`);
+  const code = await readPackAssetText(c, `${system.slug}/primitives.tsx`);
   if (!code) return c.text("Pack file not found", 404);
   return c.text(code, 200, baseHeaders("text/plain; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/examples/:scene", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const sceneId = c.req.param("scene").replace(/\.tsx$/i, "");
   // Strict scene whitelist: prevents prototype lookup (e.g. "constructor", "toString") & path traversal
-  const matchedScene = brand.scenes.find((s) => s.id !== "primitives" && s.id === sceneId);
+  const matchedScene = system.scenes.find((s) => s.id !== "primitives" && s.id === sceneId);
   if (!matchedScene) {
     return c.text(`Scene "${sceneId}" not found`, 404, {
       "X-Content-Type-Options": "nosniff",
     });
   }
 
-  const etag = buildEtag(`${brand.slug}-ex-${matchedScene.id}`);
+  const etag = buildEtag(`${system.slug}-ex-${matchedScene.id}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const code = await readPackAssetText(c, `${brand.slug}/${matchedScene.file}`);
+  const code = await readPackAssetText(c, `${system.slug}/${matchedScene.file}`);
   if (!code) return c.text(`Scene "${sceneId}" not found`, 404);
   return c.text(code, 200, baseHeaders("text/plain; charset=utf-8", etag));
 });
 
 app.get("/packs/:slug/bundle.zip", async (c) => {
-  const brand = findBrand(c.req.param("slug"));
-  if (!brand) return c.text("Brand not found", 404);
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
   const origin = resolveAllowedOrigin(new URL(c.req.url));
   const includeCjk = isCjkEnabled(c.req.query("cjk"));
-  const etag = buildEtag(`${brand.slug}-zip-${includeCjk ? "cjk" : "base"}-${origin}`);
+  const etag = buildEtag(`${system.slug}-zip-${includeCjk ? "cjk" : "base"}-${origin}`);
   const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
   if (notMod) return notMod;
 
@@ -345,56 +345,56 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
   if (origin === CANONICAL_PRODUCTION_ORIGIN) {
     zipBytes = await readPackAssetBytes(
       c,
-      `${brand.slug}/${includeCjk ? "bundle-cjk.zip" : "bundle.zip"}`
+      `${system.slug}/${includeCjk ? "bundle-cjk.zip" : "bundle.zip"}`
     );
   }
 
   if (!zipBytes) {
     // Dynamic DEFLATE ZIP for whitelisted localhost/127.0.0.1 dev origins
-    const [brandJson, rawSkill, rawDesign, baseCss, tokensJson, figmaJson, primitives] =
+    const [packJson, rawSkill, rawDesign, baseCss, tokensJson, figmaJson, primitives] =
       await Promise.all([
-        readPackAssetText(c, `${brand.slug}/brand.json`),
-        readPackAssetText(c, `${brand.slug}/SKILL.md`),
-        readPackAssetText(c, `${brand.slug}/DESIGN.md`),
-        readPackAssetText(c, `${brand.slug}/tokens.css`),
-        readPackAssetText(c, `${brand.slug}/tokens.json`),
-        readPackAssetText(c, `${brand.slug}/figma-variables.json`),
-        readPackAssetText(c, `${brand.slug}/primitives.tsx`),
+        readPackAssetText(c, `${system.slug}/pack.json`),
+        readPackAssetText(c, `${system.slug}/SKILL.md`),
+        readPackAssetText(c, `${system.slug}/DESIGN.md`),
+        readPackAssetText(c, `${system.slug}/tokens.css`),
+        readPackAssetText(c, `${system.slug}/tokens.json`),
+        readPackAssetText(c, `${system.slug}/figma-variables.json`),
+        readPackAssetText(c, `${system.slug}/primitives.tsx`),
       ]);
-    if (!brandJson || !rawSkill || !rawDesign || !baseCss || !primitives) {
+    if (!packJson || !rawSkill || !rawDesign || !baseCss || !primitives) {
       return c.text("Pack archive unavailable", 500);
     }
 
-    const manifest = JSON.parse(brandJson) as BrandManifest;
+    const manifest = JSON.parse(packJson) as SystemManifest;
     const files: Array<{ name: string; content: string }> = [
-      { name: `${brand.slug}/brand.json`, content: brandJson },
+      { name: `${system.slug}/pack.json`, content: packJson },
       {
-        name: `${brand.slug}/SKILL.md`,
-        content: renderSkillMd({ skillMd: rawSkill, manifest: brand }, { origin, includeCjk }),
+        name: `${system.slug}/SKILL.md`,
+        content: renderSkillMd({ skillMd: rawSkill, manifest: system }, { origin, includeCjk }),
       },
       {
-        name: `${brand.slug}/DESIGN.md`,
+        name: `${system.slug}/DESIGN.md`,
         content: renderDesignMd({ designMd: rawDesign }, { includeCjk }),
       },
-      { name: `${brand.slug}/tokens.css`, content: appendCjkRulesToCss(baseCss, includeCjk) },
+      { name: `${system.slug}/tokens.css`, content: appendCjkRulesToCss(baseCss, includeCjk) },
       {
-        name: `${brand.slug}/tailwind-v4.css`,
+        name: `${system.slug}/tailwind-v4.css`,
         content: buildTailwindV4ThemeCss({ manifest, tokensCss: baseCss }, { includeCjk }),
       },
       {
-        name: `${brand.slug}/shadcn-theme.css`,
+        name: `${system.slug}/shadcn-theme.css`,
         content: buildShadcnCssVariables({ manifest, tokensCss: baseCss }, { includeCjk }),
       },
-      ...(tokensJson ? [{ name: `${brand.slug}/tokens.json`, content: tokensJson }] : []),
-      ...(figmaJson ? [{ name: `${brand.slug}/figma-variables.json`, content: figmaJson }] : []),
-      { name: `${brand.slug}/primitives.tsx`, content: primitives },
+      ...(tokensJson ? [{ name: `${system.slug}/tokens.json`, content: tokensJson }] : []),
+      ...(figmaJson ? [{ name: `${system.slug}/figma-variables.json`, content: figmaJson }] : []),
+      { name: `${system.slug}/primitives.tsx`, content: primitives },
     ];
 
-    for (const scene of brand.scenes) {
+    for (const scene of system.scenes) {
       if (scene.id === "primitives") continue;
-      const code = await readPackAssetText(c, `${brand.slug}/${scene.file}`);
+      const code = await readPackAssetText(c, `${system.slug}/${scene.file}`);
       if (code) {
-        files.push({ name: `${brand.slug}/${scene.file}`, content: code });
+        files.push({ name: `${system.slug}/${scene.file}`, content: code });
       }
     }
 
@@ -407,7 +407,7 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
     status: 200,
     headers: {
       ...baseHeaders("application/zip", etag),
-      "Content-Disposition": `attachment; filename="tonenote-${brand.slug}.zip"`,
+      "Content-Disposition": `attachment; filename="tonenote-${system.slug}.zip"`,
     },
   });
 });
@@ -420,10 +420,10 @@ app.all("/packs/*", (c) =>
 );
 
 /* ============================================================================
- * 2. Catalog & Filterable API Endpoints (/api/brands, /api/brands.json)
+ * 2. Design Systems Catalog API Endpoints (/api/systems, /api/systems.json)
  * ============================================================================ */
 
-function handleBrandsCatalog(c: AppContext) {
+function handleSystemsCatalog(c: AppContext) {
   const url = new URL(c.req.url);
   const origin = resolveAllowedOrigin(url);
   const q = c.req.query("q");
@@ -432,44 +432,45 @@ function handleBrandsCatalog(c: AppContext) {
   const category = c.req.query("category");
 
   const filterSig = `${q ?? ""}|${kind ?? ""}|${mode ?? ""}|${category ?? ""}|${origin}`;
-  const etag = buildEtag(`brands-${filterSig}`);
+  const etag = buildEtag(`systems-${filterSig}`);
   const notMod = checkNotModified(c, etag, META_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const filtered = filterBrands({ q, kind, mode, category });
+  const filtered = filterSystems({ q, kind, mode, category });
 
   return c.json(
     {
       generatedAt: tonenoteManifestIndex.generatedAt,
       contentHash: tonenoteManifestIndex.contentHash,
       total: filtered.length,
-      brands: filtered.map((b) => ({
-        id: b.id,
-        slug: b.slug,
-        name: b.name,
-        tagline: b.tagline,
-        kind: b.kind,
-        category: b.category,
-        defaultMode: b.defaultMode,
-        supportsModes: b.supportsModes,
-        ...(b.modeProvenance ? { modeProvenance: b.modeProvenance } : {}),
-        ...(b.sourceSurface ? { sourceSurface: b.sourceSurface } : {}),
-        ...(b.openSource ? { openSource: b.openSource } : {}),
-        ...(b.references && b.references.length > 0 ? { references: b.references } : {}),
-        swatches: b.swatches,
-        signatureTraits: b.signatureTraits,
-        scenes: b.scenes,
+      systems: filtered.map((s) => ({
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        tagline: s.tagline,
+        kind: s.kind,
+        category: s.category,
+        defaultMode: s.defaultMode,
+        supportsModes: s.supportsModes,
+        ...(s.modeProvenance ? { modeProvenance: s.modeProvenance } : {}),
+        ...(s.sourceSurface ? { sourceSurface: s.sourceSurface } : {}),
+        ...(s.openSource ? { openSource: s.openSource } : {}),
+        ...(s.references && s.references.length > 0 ? { references: s.references } : {}),
+        swatches: s.swatches,
+        signatureTraits: s.signatureTraits,
+        scenes: s.scenes,
+        pageUrl: `${origin}/zh/${s.kind === "theme" ? "themes" : "brands"}/${s.slug}`,
         endpoints: {
-          brandJson: `${origin}/packs/${b.slug}/brand.json`,
-          skillMd: `${origin}/packs/${b.slug}/SKILL.md`,
-          designMd: `${origin}/packs/${b.slug}/DESIGN.md`,
-          tokensCss: `${origin}/packs/${b.slug}/tokens.css`,
-          tailwindV4Css: `${origin}/packs/${b.slug}/tailwind-v4.css`,
-          shadcnThemeCss: `${origin}/packs/${b.slug}/shadcn-theme.css`,
-          tokensJson: `${origin}/packs/${b.slug}/tokens.json`,
-          figmaVariablesJson: `${origin}/packs/${b.slug}/figma-variables.json`,
-          primitivesTsx: `${origin}/packs/${b.slug}/primitives.tsx`,
-          bundleZip: `${origin}/packs/${b.slug}/bundle.zip`,
+          packJson: `${origin}/packs/${s.slug}/pack.json`,
+          skillMd: `${origin}/packs/${s.slug}/SKILL.md`,
+          designMd: `${origin}/packs/${s.slug}/DESIGN.md`,
+          tokensCss: `${origin}/packs/${s.slug}/tokens.css`,
+          tailwindV4Css: `${origin}/packs/${s.slug}/tailwind-v4.css`,
+          shadcnThemeCss: `${origin}/packs/${s.slug}/shadcn-theme.css`,
+          tokensJson: `${origin}/packs/${s.slug}/tokens.json`,
+          figmaVariablesJson: `${origin}/packs/${s.slug}/figma-variables.json`,
+          primitivesTsx: `${origin}/packs/${s.slug}/primitives.tsx`,
+          bundleZip: `${origin}/packs/${s.slug}/bundle.zip`,
         },
       })),
     },
@@ -478,8 +479,8 @@ function handleBrandsCatalog(c: AppContext) {
   );
 }
 
-app.get("/api/brands.json", handleBrandsCatalog);
-app.get("/api/brands", handleBrandsCatalog);
+app.get("/api/systems.json", handleSystemsCatalog);
+app.get("/api/systems", handleSystemsCatalog);
 
 // Explicit 404 guard for unknown /api/* endpoints
 app.all("/api/*", (c) =>
@@ -498,19 +499,19 @@ app.get("/llms.txt", (c) => {
   const notMod = checkNotModified(c, etag, META_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const brandRows = tonenoteManifestIndex.brands
-    .filter((b) => b.kind === "brand")
+  const brandRows = tonenoteManifestIndex.systems
+    .filter((s) => s.kind === "brand")
     .map(
-      (b) =>
-        `- **${b.name.en}** (\`${b.slug}\`, ${b.defaultMode}-first): ${b.tagline.en} — ${origin}/packs/${b.slug}/SKILL.md`
+      (s) =>
+        `- **${s.name.en}** (\`${s.slug}\`, ${s.defaultMode}-first): ${s.tagline.en} — ${origin}/packs/${s.slug}/SKILL.md`
     )
     .join("\n");
 
-  const movementRows = tonenoteManifestIndex.brands
-    .filter((b) => b.kind === "movement")
+  const themeRows = tonenoteManifestIndex.systems
+    .filter((s) => s.kind === "theme")
     .map(
-      (b) =>
-        `- **${b.name.en}** (\`${b.slug}\`, ${b.defaultMode}-first): ${b.tagline.en} — ${origin}/packs/${b.slug}/SKILL.md`
+      (s) =>
+        `- **${s.name.en}** (\`${s.slug}\`, ${s.defaultMode}-first): ${s.tagline.en} — ${origin}/packs/${s.slug}/SKILL.md`
     )
     .join("\n");
 
@@ -521,16 +522,16 @@ app.get("/llms.txt", (c) => {
 
 ## Discovery & Machine Endpoints
 - **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)**: ${origin}/mcp
-- **Filterable Catalog JSON**: ${origin}/api/brands?q=&kind=brand|movement&mode=light|dark&category=
+- **Filterable Systems Catalog JSON**: ${origin}/api/systems?q=&kind=brand|theme&mode=light|dark&category=
 - **Full Expanded Index (all scene URLs)**: ${origin}/llms-full.txt
-- **Per-System Files**: \`/packs/<slug>/{SKILL.md,DESIGN.md,tokens.css,tailwind-v4.css,shadcn-theme.css,tokens.json,figma-variables.json,brand.json,primitives.tsx,examples/<scene>.tsx,bundle.zip}\`
+- **Per-System Files**: \`/packs/<slug>/{SKILL.md,DESIGN.md,tokens.css,tailwind-v4.css,shadcn-theme.css,tokens.json,figma-variables.json,pack.json,primitives.tsx,examples/<scene>.tsx,bundle.zip}\`
 - **CJK Mixed Typography Guardrails**: Append \`?cjk=1\` to \`SKILL.md\`, \`DESIGN.md\`, \`tokens.css\`, \`tailwind-v4.css\`, \`shadcn-theme.css\`, or \`bundle.zip\`.
 
-## Brand Design Systems (${tonenoteManifestIndex.brands.filter((b) => b.kind === "brand").length})
+## Brand References
 ${brandRows}
 
-## Visual Aesthetic Movements (${tonenoteManifestIndex.brands.filter((b) => b.kind === "movement").length})
-${movementRows}
+## Style Themes
+${themeRows}
 `;
 
   return c.text(doc, 200, baseHeaders("text/plain; charset=utf-8", etag, META_CACHE_CONTROL));
@@ -542,18 +543,18 @@ app.get("/llms-full.txt", (c) => {
   const notMod = checkNotModified(c, etag, META_CACHE_CONTROL);
   if (notMod) return notMod;
 
-  const brandSections = tonenoteManifestIndex.brands
-    .map((b) => {
-      const slug = b.slug;
-      const examples = b.scenes
-        .filter((s) => s.id !== "primitives")
-        .map((s) => `  - ${s.title.en}: ${origin}/packs/${slug}/${s.file}`)
+  const systemSections = tonenoteManifestIndex.systems
+    .map((s) => {
+      const slug = s.slug;
+      const examples = s.scenes
+        .filter((scene) => scene.id !== "primitives")
+        .map((scene) => `  - ${scene.title.en}: ${origin}/packs/${slug}/${scene.file}`)
         .join("\n");
-      return `## ${b.name.en} (\`${slug}\`)
-> ${b.tagline.en}
+      return `## ${s.name.en} (\`${slug}\` · ${s.kind})
+> ${s.tagline.en}
 
 - Entry Skill (Read First): ${origin}/packs/${slug}/SKILL.md
-- Manifest Metadata: ${origin}/packs/${slug}/brand.json
+- Manifest Metadata: ${origin}/packs/${slug}/pack.json
 - Design Bible: ${origin}/packs/${slug}/DESIGN.md
 - Design Tokens CSS: ${origin}/packs/${slug}/tokens.css
 - Tailwind CSS v4 Theme: ${origin}/packs/${slug}/tailwind-v4.css
@@ -573,10 +574,10 @@ ${examples}
 > Curating iconic UI aesthetics into context packs coding agents actually follow.
 > 收藏顶级界面美学，写成 AI 读得懂的氛围手册。
 > Compact Index: ${origin}/llms.txt
-> Catalog JSON: ${origin}/api/brands.json
+> Catalog JSON: ${origin}/api/systems.json
 > Remote MCP: ${origin}/mcp
 
-${brandSections}
+${systemSections}
 `;
 
   return c.text(doc, 200, baseHeaders("text/plain; charset=utf-8", etag, META_CACHE_CONTROL));
@@ -586,11 +587,11 @@ const MCP_TOOLS = [
   {
     name: "list_design_systems",
     description:
-      "List ToneNote's curated design systems and visual movements with optional kind, mode, and category filters.",
+      "List ToneNote's curated Brand References (kind='brand') and Style Themes (kind='theme') with optional kind, mode, and category filters.",
     inputSchema: {
       type: "object",
       properties: {
-        kind: { type: "string", enum: ["all", "brand", "movement"] },
+        kind: { type: "string", enum: ["all", "brand", "theme"] },
         mode: { type: "string", enum: ["all", "light", "dark"] },
         category: { type: "string" },
       },
@@ -599,13 +600,13 @@ const MCP_TOOLS = [
   {
     name: "search_design_systems",
     description:
-      "Search ToneNote design systems by aesthetic keywords, brand name, traits, or style cues.",
+      "Search ToneNote Brand References and Style Themes by aesthetic keywords, brand name, traits, or style cues.",
     inputSchema: {
       type: "object",
       required: ["query"],
       properties: {
         query: { type: "string", description: "Search keywords (English or Chinese)" },
-        kind: { type: "string", enum: ["all", "brand", "movement"] },
+        kind: { type: "string", enum: ["all", "brand", "theme"] },
         mode: { type: "string", enum: ["all", "light", "dark"] },
         category: { type: "string" },
         limit: { type: "number", minimum: 1, maximum: 200 },
@@ -615,12 +616,15 @@ const MCP_TOOLS = [
   {
     name: "get_system_skill",
     description:
-      "Fetch the progressive entry SKILL.md for a specific design system slug (read this first before fetching detailed files).",
+      "Fetch the progressive entry SKILL.md for a specific system pack slug (read this first before fetching detailed files).",
     inputSchema: {
       type: "object",
       required: ["slug"],
       properties: {
-        slug: { type: "string", description: "Brand slug, e.g. claude, notion, apple, linear" },
+        slug: {
+          type: "string",
+          description: "System pack slug, e.g. claude, notion, apple, bauhaus, kyoto-matcha-tea",
+        },
         cjk: { type: "boolean", description: "Include CJK + Latin mixed typography guardrails" },
       },
     },
@@ -628,7 +632,7 @@ const MCP_TOOLS = [
   {
     name: "get_system_file",
     description:
-      "Fetch a specific file from a ToneNote context pack (brand.json, SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, primitives.tsx, or examples/<scene>.tsx).",
+      "Fetch a specific file from a ToneNote context pack (pack.json, SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, primitives.tsx, or examples/<scene>.tsx).",
     inputSchema: {
       type: "object",
       required: ["slug", "file"],
@@ -637,7 +641,7 @@ const MCP_TOOLS = [
         file: {
           type: "string",
           description:
-            "File path within the pack, e.g. DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, primitives.tsx, examples/landing.tsx",
+            "File path within the pack, e.g. pack.json, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, primitives.tsx, examples/landing.tsx",
         },
         cjk: { type: "boolean" },
       },
@@ -646,7 +650,7 @@ const MCP_TOOLS = [
   {
     name: "get_design_tokens",
     description:
-      "Fetch design tokens for a brand in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), or Figma Variables native JSON ('figma').",
+      "Fetch design tokens for a system pack in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), or Figma Variables native JSON ('figma').",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -700,50 +704,50 @@ async function executeMcpTool(
   args: Record<string, unknown>
 ) {
   if (name === "list_design_systems") {
-    const items = filterBrands({
+    const items = filterSystems({
       kind: typeof args.kind === "string" ? args.kind : undefined,
       mode: typeof args.mode === "string" ? args.mode : undefined,
       category: typeof args.category === "string" ? args.category : undefined,
-    }).map((b) => ({
-      slug: b.slug,
-      name: b.name,
-      kind: b.kind,
-      category: b.category,
-      defaultMode: b.defaultMode,
-      supportsModes: b.supportsModes,
-      tagline: b.tagline,
-      ...(b.openSource ? { openSource: b.openSource } : {}),
-      ...(b.references && b.references.length > 0 ? { references: b.references } : {}),
-      skillUrl: `${origin}/packs/${b.slug}/SKILL.md`,
+    }).map((s) => ({
+      slug: s.slug,
+      name: s.name,
+      kind: s.kind,
+      category: s.category,
+      defaultMode: s.defaultMode,
+      supportsModes: s.supportsModes,
+      tagline: s.tagline,
+      ...(s.openSource ? { openSource: s.openSource } : {}),
+      ...(s.references && s.references.length > 0 ? { references: s.references } : {}),
+      skillUrl: `${origin}/packs/${s.slug}/SKILL.md`,
     }));
     return mcpTextResult(JSON.stringify({ total: items.length, systems: items }, null, 2));
   }
 
   if (name === "search_design_systems") {
     const query = typeof args.query === "string" ? args.query : "";
-    const maxLimit = Math.max(200, tonenoteManifestIndex.brands.length);
+    const maxLimit = Math.max(200, tonenoteManifestIndex.systems.length);
     const limit =
       typeof args.limit === "number" && args.limit > 0
         ? Math.min(maxLimit, Math.floor(args.limit))
         : 12;
-    const matches = filterBrands({
+    const matches = filterSystems({
       q: query,
       kind: typeof args.kind === "string" ? args.kind : undefined,
       mode: typeof args.mode === "string" ? args.mode : undefined,
       category: typeof args.category === "string" ? args.category : undefined,
     })
       .slice(0, limit)
-      .map((b) => ({
-        slug: b.slug,
-        name: b.name,
-        kind: b.kind,
-        category: b.category,
-        defaultMode: b.defaultMode,
-        tagline: b.tagline,
-        signatureTraits: b.signatureTraits.en,
-        ...(b.openSource ? { openSource: b.openSource } : {}),
-        ...(b.references && b.references.length > 0 ? { references: b.references } : {}),
-        skillUrl: `${origin}/packs/${b.slug}/SKILL.md`,
+      .map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        kind: s.kind,
+        category: s.category,
+        defaultMode: s.defaultMode,
+        tagline: s.tagline,
+        signatureTraits: s.signatureTraits.en,
+        ...(s.openSource ? { openSource: s.openSource } : {}),
+        ...(s.references && s.references.length > 0 ? { references: s.references } : {}),
+        skillUrl: `${origin}/packs/${s.slug}/SKILL.md`,
       }));
     return mcpTextResult(
       JSON.stringify({ query, total: matches.length, systems: matches }, null, 2)
@@ -752,13 +756,13 @@ async function executeMcpTool(
 
   if (name === "get_system_skill") {
     const slug = typeof args.slug === "string" ? args.slug : "";
-    const brand = findBrand(slug);
-    if (!brand) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
-    const rawSkill = await readPackAssetText(c, `${brand.slug}/SKILL.md`);
+    const system = findSystem(slug);
+    if (!system) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
+    const rawSkill = await readPackAssetText(c, `${system.slug}/SKILL.md`);
     if (!rawSkill) return mcpTextResult(`SKILL.md unavailable for "${slug}".`, true);
     const includeCjk = Boolean(args.cjk);
     return mcpTextResult(
-      renderSkillMd({ skillMd: rawSkill, manifest: brand }, { origin, includeCjk })
+      renderSkillMd({ skillMd: rawSkill, manifest: system }, { origin, includeCjk })
     );
   }
 
@@ -766,11 +770,11 @@ async function executeMcpTool(
     const slug = typeof args.slug === "string" ? args.slug : "";
     const file = typeof args.file === "string" ? args.file.replace(/^\/+/, "") : "";
     const includeCjk = Boolean(args.cjk);
-    const brand = findBrand(slug);
-    if (!brand) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
+    const system = findSystem(slug);
+    if (!system) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
 
     const allowedStaticFiles = new Set([
-      "brand.json",
+      "pack.json",
       "SKILL.md",
       "DESIGN.md",
       "tokens.css",
@@ -779,7 +783,7 @@ async function executeMcpTool(
       "tokens.json",
       "figma-variables.json",
       "primitives.tsx",
-      ...brand.scenes.filter((s) => s.id !== "primitives").map((s) => s.file),
+      ...system.scenes.filter((s) => s.id !== "primitives").map((s) => s.file),
     ]);
     if (!allowedStaticFiles.has(file)) {
       return mcpTextResult(
@@ -789,20 +793,20 @@ async function executeMcpTool(
     }
 
     if (file === "tailwind-v4.css" || file === "shadcn-theme.css") {
-      const css = await renderBrandThemeCss(
+      const css = await renderSystemThemeCss(
         c,
-        brand.slug,
+        system.slug,
         file === "tailwind-v4.css" ? "tailwind-v4" : "shadcn",
         includeCjk
       );
       return css ? mcpTextResult(css) : mcpTextResult(`Unable to read "${slug}/${file}".`, true);
     }
 
-    const text = await readPackAssetText(c, `${brand.slug}/${file}`);
+    const text = await readPackAssetText(c, `${system.slug}/${file}`);
     if (!text) return mcpTextResult(`Unable to read "${slug}/${file}".`, true);
     if (file === "SKILL.md") {
       return mcpTextResult(
-        renderSkillMd({ skillMd: text, manifest: brand }, { origin, includeCjk })
+        renderSkillMd({ skillMd: text, manifest: system }, { origin, includeCjk })
       );
     }
     if (file === "DESIGN.md") {
@@ -818,28 +822,28 @@ async function executeMcpTool(
     const slug = typeof args.slug === "string" ? args.slug : "";
     const format = typeof args.format === "string" ? args.format : "css";
     const includeCjk = Boolean(args.cjk);
-    const brand = findBrand(slug);
-    if (!brand) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
+    const system = findSystem(slug);
+    if (!system) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
 
     if (format === "tailwind-v4" || format === "shadcn") {
-      const css = await renderBrandThemeCss(c, brand.slug, format, includeCjk);
+      const css = await renderSystemThemeCss(c, system.slug, format, includeCjk);
       return css
         ? mcpTextResult(css)
         : mcpTextResult(`${format} theme CSS unavailable for "${slug}".`, true);
     }
     if (format === "dtcg") {
-      const text = await readPackAssetText(c, `${brand.slug}/tokens.json`);
+      const text = await readPackAssetText(c, `${system.slug}/tokens.json`);
       return text
         ? mcpTextResult(text)
         : mcpTextResult(`DTCG tokens unavailable for "${slug}".`, true);
     }
     if (format === "figma") {
-      const text = await readPackAssetText(c, `${brand.slug}/figma-variables.json`);
+      const text = await readPackAssetText(c, `${system.slug}/figma-variables.json`);
       return text
         ? mcpTextResult(text)
         : mcpTextResult(`Figma variables unavailable for "${slug}".`, true);
     }
-    const baseCss = await readPackAssetText(c, `${brand.slug}/tokens.css`);
+    const baseCss = await readPackAssetText(c, `${system.slug}/tokens.css`);
     if (!baseCss) return mcpTextResult(`tokens.css unavailable for "${slug}".`, true);
     return mcpTextResult(appendCjkRulesToCss(baseCss, includeCjk));
   }
@@ -948,11 +952,12 @@ app.get("/sitemap.xml", (c) => {
 
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
+    { path: "/themes", priority: "0.95" },
     { path: "/compare", priority: "0.88" },
     { path: "/playground", priority: "0.88" },
     { path: "/about", priority: "0.85" },
-    ...tonenoteManifestIndex.brands.map((b) => ({
-      path: `/brands/${b.slug}`,
+    ...tonenoteManifestIndex.systems.map((s) => ({
+      path: s.kind === "theme" ? `/themes/${s.slug}` : `/brands/${s.slug}`,
       priority: "0.9",
     })),
   ];
@@ -1020,23 +1025,25 @@ export function resolvePageMeta(url: URL): {
   const ogLocale = locale === "en" ? "en_US" : "zh_CN";
   const strippedPath = url.pathname.replace(/^\/(zh|en)(?=\/|$)/, "") || "/";
 
-  const brandMatch = strippedPath.match(/^\/brands\/([^/]+)(?:\/preview\/([^/]+))?\/?$/);
-  if (brandMatch) {
-    const brand = findBrand(brandMatch[1]);
-    if (brand) {
-      const zhAlternateUrl = `${seoOrigin}/zh/brands/${brand.slug}`;
-      const enAlternateUrl = `${seoOrigin}/en/brands/${brand.slug}`;
+  const detailMatch = strippedPath.match(/^\/(brands|themes)\/([^/]+)(?:\/preview\/([^/]+))?\/?$/);
+  if (detailMatch) {
+    const routeSegment = detailMatch[1] as "brands" | "themes";
+    const expectedKind = routeSegment === "themes" ? "theme" : "brand";
+    const system = findSystem(detailMatch[2]);
+    if (system && system.kind === expectedKind) {
+      const zhAlternateUrl = `${seoOrigin}/zh/${routeSegment}/${system.slug}`;
+      const enAlternateUrl = `${seoOrigin}/en/${routeSegment}/${system.slug}`;
       return {
         htmlLang,
         ogLocale,
         title:
           locale === "en"
-            ? `${brand.name.en} — ToneNote`
-            : `${brand.name.zh} ｜ ToneNote · 氛围手册`,
+            ? `${system.name.en} — ToneNote`
+            : `${system.name.zh} ｜ ToneNote · 氛围手册`,
         description:
           locale === "en"
-            ? `${brand.tagline.en} — ${brand.tagline.zh}`
-            : `${brand.tagline.zh} — ${brand.tagline.en}`,
+            ? `${system.tagline.en} — ${system.tagline.zh}`
+            : `${system.tagline.zh} — ${system.tagline.en}`,
         canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
         zhAlternateUrl,
         enAlternateUrl,
@@ -1046,6 +1053,23 @@ export function resolvePageMeta(url: URL): {
   }
 
   const normalizedSection = strippedPath.replace(/\/+$/, "") || "/";
+  if (normalizedSection === "/themes") {
+    const zhAlternateUrl = `${seoOrigin}/zh/themes`;
+    const enAlternateUrl = `${seoOrigin}/en/themes`;
+    return {
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "Style Themes — ToneNote" : "风格主题 ｜ ToneNote · 氛围手册",
+      description:
+        locale === "en"
+          ? "Curated non-brand UI Style Themes distilled from visual movements, craft materials, print heritage, and retro computing—delivered as context packs for coding agents."
+          : "从艺术流派、材质工艺、出版排印与复古计算文化演绎的非品牌 UI 风格主题，附带 AI 可读的 SKILL.md、tokens.css 与同源 React 源码。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl,
+    };
+  }
   if (normalizedSection === "/compare") {
     const zhAlternateUrl = `${seoOrigin}/zh/compare`;
     const enAlternateUrl = `${seoOrigin}/en/compare`;
@@ -1058,8 +1082,8 @@ export function resolvePageMeta(url: URL): {
           : "双风格同屏对比 ｜ ToneNote · 氛围手册",
       description:
         locale === "en"
-          ? `Compare any two of ToneNote's ${tonenoteManifestIndex.brands.length} open-source design systems and visual aesthetic movements side by side in live interactive scenes.`
-          : `在 ToneNote 的 ${tonenoteManifestIndex.brands.length} 套开源品牌设计与美学流派中任选两套，同屏实时交互对比布局、排版与材质。`,
+          ? "Compare Brand References and Style Themes side by side in live interactive scenes, inspect token diffs, and export dual-theme CSS."
+          : "任选两套品牌参考或风格主题，在相同交互场景下同屏对比布局节奏、排版与材质，并一键导出双主题 CSS。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -1078,8 +1102,8 @@ export function resolvePageMeta(url: URL): {
           : "交互式 Token 实验室 ｜ ToneNote · 氛围手册",
       description:
         locale === "en"
-          ? `Customize any of ToneNote's ${tonenoteManifestIndex.brands.length} curated design systems live — tune colors, polarity, radii, typography, inspect WCAG 2.1 AA contrast, and export Tailwind v4, shadcn/ui, or W3C DTCG tokens.`
-          : `基于 ToneNote 的 ${tonenoteManifestIndex.brands.length} 套设计系统在线实时调优明暗、色板、圆角与字型，实时验算 WCAG 2.1 AA 对比度并导出 Tailwind v4、shadcn/ui 与 W3C DTCG Token。`,
+          ? "Start from any Brand Reference or Style Theme, tune colors, polarity, radii, and typography live with WCAG 2.1 AA audits, and export production tokens."
+          : "以任意品牌参考或风格主题为基底，实时调优明暗、色板、圆角与字型，在线验算 WCAG 2.1 AA 对比度并导出多格式 Token。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -1104,9 +1128,6 @@ export function resolvePageMeta(url: URL): {
     };
   }
 
-  const totalCount = tonenoteManifestIndex.brands.length;
-  const brandCount = tonenoteManifestIndex.brands.filter((b) => b.kind === "brand").length;
-  const movementCount = totalCount - brandCount;
   const zhAlternateUrl = `${seoOrigin}/zh`;
   const enAlternateUrl = `${seoOrigin}/en`;
   return {
@@ -1114,12 +1135,12 @@ export function resolvePageMeta(url: URL): {
     ogLocale,
     title:
       locale === "en"
-        ? "ToneNote — Open-Source UI Design Systems & Visual Aesthetics"
-        : "ToneNote · 氛围手册 — 开源 UI 设计系统与美学图鉴",
+        ? "ToneNote — Open-Source UI Brand References & Style Themes"
+        : "ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴",
     description:
       locale === "en"
-        ? `Curating iconic UI aesthetics into context packs coding agents actually follow. ${totalCount} open-source design systems (${brandCount} brands + ${movementCount} visual movements: SKILL.md + DESIGN.md + tokens.css + React).`
-        : `收藏顶级界面美学，写成 AI 读得懂的氛围手册。收录 ${totalCount} 套精选开源设计系统（${brandCount} 品牌系统 + ${movementCount} 视觉流派：SKILL.md + DESIGN.md + tokens.css + React 源码）。`,
+        ? "Curating iconic UI aesthetics into context packs coding agents actually follow. Explore Brand References and Style Themes with SKILL.md, DESIGN.md, tokens.css, and live React source."
+        : "收藏顶级界面美学，写成 AI 读得懂的氛围手册。分馆收录真实科技产品的品牌参考与自由演绎的风格主题（SKILL.md + DESIGN.md + tokens.css + React 源码）。",
     canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
     zhAlternateUrl,
     enAlternateUrl,

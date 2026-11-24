@@ -1,0 +1,193 @@
+{
+  "id": "TN-THEME-015",
+  "slug": "skeuomorphism",
+  "kind": "theme",
+  "name": {
+    "zh": "经典拟物 / 手工材质",
+    "en": "Classic Skeuomorphism"
+  },
+  "tagline": {
+    "zh": "缝线鞍革、拉丝精钢、横线棉纸与嵌入式高光机械硬件。",
+    "en": "Stitched saddle leather, brushed stainless steel, ruled ivory stationery, and recessed glossy hardware."
+  },
+  "shortTag": {
+    "zh": "经典拟物",
+    "en": "Tactile Craft"
+  },
+  "tags": ["skeuomorphism", "tactile", "leather", "hardware", "craft", "glossy", "retro"],
+  "category": "style-theme",
+  "sourceSurface": "theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "四大纯 CSS + 轻量内联 SVG 物理材质合成（零外部位图依赖）：缝线栗棕鞍革顶栏、拉丝阳极精钢面板与凹印字母阴影、横线棉麻纸张多层页边厚影与黄铜活页环、嵌入式暗色高光仪表玻璃槽",
+      "与单色新拟态（Neumorphism）和哑光极简工业风（Tactile Industrial）彻底区隔：拥抱多材质混搭工艺、真实高光镜面反射、缝线针脚细节、凹刻/浮雕文字质感与温润老工坊桌面氛围",
+      "可触碰的真实机械控件体系：镜面镀铬拨动开关、滚花黄铜/精钢旋钮、凹槽刻度推子、镶边宝石 LED 指示灯、高光暗斜边按压键以及火漆/墨印签章反馈",
+      "清晰的双模对比度与双语排版纪律：正文与纸面对比度均达 WCAG AA/AAA，拉丁纸面标题采用经典 Georgia 衬线而中文严守 PingFang SC / Noto Sans SC 无衬线，零宋体污染"
+    ],
+    "en": [
+      "Four physical materials synthesized in pure CSS + lightweight inline SVG (zero external raster images): stitched chestnut saddle leather, brushed anodized stainless steel with letterpress text, warm ruled ivory paper with stacked page shadows and brass binder rings, and recessed smoked glossy instrument glass",
+      "Unmistakably distinct from monochromatic Soft UI Neumorphism and matte minimalist Tactile Industrial: celebrates multi-material craft, crisp specular highlights, inset cream thread stitching, slotted metal screws, and warm artisan desk realism",
+      "Tactile mechanical control language: specular chrome flip switches, knurled brass/steel rotary knobs with conical brushed reflections, milled channel faders, bezel-mounted jewel LEDs, glossy dark-bevel push buttons, and embossed wax/ink stamps",
+      "High-legibility Light & Dark craft polarity with disciplined typography: Georgia serif strictly for Latin paper stationery titles paired with crisp Plus Jakarta Sans, Inter, JetBrains Mono, and PingFang SC / Noto Sans SC (zero Songti on CJK)"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Saddle Chestnut",
+      "hex": "#6a4326"
+    },
+    {
+      "label": "Deep Espresso Hide",
+      "hex": "#4a2c17"
+    },
+    {
+      "label": "Brushed Steel",
+      "hex": "#cfd4da"
+    },
+    {
+      "label": "Ivory Linen Paper",
+      "hex": "#fdfbf3"
+    },
+    {
+      "label": "Recessed Obsidian Glass",
+      "hex": "#15181d"
+    },
+    {
+      "label": "Amber Jewel Glow",
+      "hex": "#f5a623"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px embossed/letterpress mechanical hardware strokes)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean round joins with subtle directional drop-shadow bevels mimicking stamped steel and brass engravings",
+    "sizeScale": "14px (xs screw/tag · 1.85px) / 16px (sm toolbar/button · 1.75px) / 18px (md hardware bay · 1.75px) / 22px (lg deck medallion · 1.65px)",
+    "activeTreatment": "Inactive glyphs sit in etched charcoal steel or warm sepia ink with letterpress catchlights; active controls pair crisp illuminated ivory/amber/emerald glyphs with a lit bezel-mounted jewel LED",
+    "spotIllustration": "Six clean-room physical material craft specimens (SkmMaterialSpecimen: Saddle Stitch, Brushed Bevel, Ruled Folio, Smoked Glass Dome, Brass Knurl, Wax Seal) synthesized in pure SVG/CSS with zero proprietary hardware trademarks",
+    "rationale": "Classic physical-craft interfaces demand icons that feel stamped into brushed steel or inked onto cotton stationery; 1.75px balanced strokes hold crisp letterpress shadows without muddying at small sizes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "配重机械弹簧手感 · 滚花旋钮棘轮停顿 · 镀铬开关干脆翻转",
+      "en": "Weighted mechanical spring tension, crisp knurled rotary detents, and snappy chrome toggle flips"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1.18, 0.36, 1) (--skm-ease-spring · weighted latch spring with subtle 4% mechanical settle)",
+    "springPhysics": "Weighted metal switch throw (200ms subtle brass latch rebound) paired with 85ms glossy button physical travel (translateY(1.5px)) and 150ms knurled detent click",
+    "durationScale": "85ms gloss button press · 150ms rotary knob detent · 210ms chrome toggle flip · 280ms ribbon/page reveal · 2400ms warm jewel LED filament pulse",
+    "restraintRule": "Keep structural leather headers, steel faceplates, and stacked paper books grounded like heavy real-world objects — reserve kinetic spring motion strictly for switches, dials, faders, reel spindles, and ink/wax stamps."
+  },
+  "attribution": {
+    "inspiredBy": "Classic Physical-Material Skeuomorphism (early desktop audio racks, hand-bound stitched leather folios, brushed stainless studio hardware, and archival ruled cotton stationery)",
+    "referenceUrls": [
+      "https://www.nngroup.com/articles/skeuomorphism/",
+      "https://www.interaction-design.org/literature/topics/skeuomorphism",
+      "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+    ],
+    "disclaimer": "Clean-room open-source design movement study celebrating classic physical-material skeuomorphism using 100% pure CSS gradients, procedural micro-grain patterns, and lightweight inline SVG hardware details (zero external raster textures, zero proprietary brand logos or trademarked OS icons).",
+    "fontStrategy": [
+      {
+        "reference": "Craft UI Display Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Crisp high-legibility headings that hold sharp embossed letterpress shadows on brushed stainless steel and stitched saddle leather across Latin and CJK."
+      },
+      {
+        "reference": "Stationery Editorial Title (Latin Georgia + CJK Sans)",
+        "implementation": "\"Georgia\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Renders classic bookish Georgia serif strictly for Latin ruled-paper journal titles while seamlessly falling back to crisp PingFang SC / Noto Sans SC for Chinese characters with zero legacy Songti distortion."
+      },
+      {
+        "reference": "Precision UI Body Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Balanced proportions and generous x-height preserve effortless legibility on ivory cotton paper, aged parchment, and dark recessed glass."
+      },
+      {
+        "reference": "Instrument Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Tabular monospaced figures for analog VU dB scales, reel timecodes, brass lock tumblers, and material layer formulas."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "tactile-craft-desk-showcase",
+      "title": {
+        "zh": "匠心展示",
+        "en": "Showcase"
+      },
+      "summary": {
+        "zh": "缝线皮革手账封面、拉丝精钢模拟音台与实时物理开关旋钮体验。",
+        "en": "Craftsmanship desk hero uniting stitched leather cover, brushed-steel audio deck, and live switches/dials."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "leather-and-steel-studio-desk",
+      "title": {
+        "zh": "匠造工作台",
+        "en": "Studio Desk"
+      },
+      "summary": {
+        "zh": "缝线鞍革顶栏、精钢仪表工具条、黄铜书夹横线任务簿与实时 VU 进度表。",
+        "en": "Stitched leather header, brushed-steel toolbar, brass-clipped ruled task ledger, and live VU meter."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "bound-leather-field-journal",
+      "title": {
+        "zh": "皮革手账",
+        "en": "Field Journal"
+      },
+      "summary": {
+        "zh": "皮面手账与横线棉纸阅读器、层叠页边厚影、丝带书签切换与开盘录音机。",
+        "en": "Leather-bound ruled paper journal with stacked page edges, silk bookmark ribbons, and reel-to-reel player."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "brass-vault-and-rack-controls",
+      "title": {
+        "zh": "保险柜设置",
+        "en": "Vault & Rack"
+      },
+      "summary": {
+        "zh": "拉丝精钢黄铜密码锁鉴权面板、物理机架镀铬拨动开关与推子偏好调校。",
+        "en": "Brushed-steel safe with brass combination dial lock paired with physical rack toggle and fader controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "material-bench-primitives-lab",
+      "title": {
+        "zh": "材质原语",
+        "en": "Material Bench"
+      },
+      "summary": {
+        "zh": "四大物理材质采样器、实时凹印与高光检验仪、镀铬机械控件与配重弹簧实验室。",
+        "en": "4-material swatch explorer, live letterpress & gloss inspector, chrome hardware rig, and weighted spring lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

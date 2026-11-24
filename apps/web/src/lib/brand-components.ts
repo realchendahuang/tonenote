@@ -1,7 +1,7 @@
-import type { BrandSceneId, Locale } from "@tonenote/core";
+import type { Locale, SystemSceneId } from "@tonenote/core";
 import * as React from "react";
 
-export type BrandSceneComponent =
+export type SystemSceneComponent =
   | React.ComponentType<{ locale?: Locale }>
   | React.LazyExoticComponent<React.ComponentType<{ locale?: Locale }>>;
 
@@ -9,38 +9,42 @@ interface SceneModule {
   default: React.ComponentType<{ locale?: Locale }>;
 }
 
-const EXAMPLE_MODULES = import.meta.glob<SceneModule>(
-  "../../../../registry/brands/*/examples/*.tsx"
-);
-const PRIMITIVES_MODULES = import.meta.glob<SceneModule>(
-  "../../../../registry/brands/*/primitives.tsx"
-);
+const EXAMPLE_MODULES = import.meta.glob<SceneModule>([
+  "../../../../registry/systems/brands/*/examples/*.tsx",
+  "../../../../registry/systems/themes/*/examples/*.tsx",
+]);
+const PRIMITIVES_MODULES = import.meta.glob<SceneModule>([
+  "../../../../registry/systems/brands/*/primitives.tsx",
+  "../../../../registry/systems/themes/*/primitives.tsx",
+]);
 
-const LAZY_COMPONENT_CACHE = new Map<string, BrandSceneComponent>();
+const LAZY_COMPONENT_CACHE = new Map<string, SystemSceneComponent>();
 
 function resolveSceneLoader(
   slug: string,
-  sceneId: BrandSceneId
+  sceneId: SystemSceneId
 ): (() => Promise<SceneModule>) | undefined {
   if (sceneId === "primitives") {
-    const suffix = `/registry/brands/${slug}/primitives.tsx`;
+    const brandSuffix = `/registry/systems/brands/${slug}/primitives.tsx`;
+    const themeSuffix = `/registry/systems/themes/${slug}/primitives.tsx`;
     for (const [key, loader] of Object.entries(PRIMITIVES_MODULES)) {
-      if (key.endsWith(suffix)) return loader;
+      if (key.endsWith(brandSuffix) || key.endsWith(themeSuffix)) return loader;
     }
     return undefined;
   }
 
-  const suffix = `/registry/brands/${slug}/examples/${sceneId}.tsx`;
+  const brandSuffix = `/registry/systems/brands/${slug}/examples/${sceneId}.tsx`;
+  const themeSuffix = `/registry/systems/themes/${slug}/examples/${sceneId}.tsx`;
   for (const [key, loader] of Object.entries(EXAMPLE_MODULES)) {
-    if (key.endsWith(suffix)) return loader;
+    if (key.endsWith(brandSuffix) || key.endsWith(themeSuffix)) return loader;
   }
   return undefined;
 }
 
-export function getBrandSceneComponent(
+export function getSystemSceneComponent(
   slug: string,
-  sceneId: BrandSceneId
-): BrandSceneComponent | undefined {
+  sceneId: SystemSceneId
+): SystemSceneComponent | undefined {
   const cacheKey = `${slug}/${sceneId}`;
   const cached = LAZY_COMPONENT_CACHE.get(cacheKey);
   if (cached) return cached;

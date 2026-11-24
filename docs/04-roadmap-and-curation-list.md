@@ -7,18 +7,22 @@
 ## 一、 已完成里程碑
 
 ### Phase 1 · V2 中性美术馆重构与首发标杆
+
 - [x] 收敛产品定位：100% 聚焦品牌设计系统与视觉美学流派，采用「中性美术馆外壳 + CSS 作用域隔离 + 渐进式 AI Context Pack」架构
 - [x] 完成 `claude`、`notion`、`apple` 官网实测取样与同源交付闭环
 
 ### Phase 2 · V3 架构升级与 Remote MCP / DTCG 分发
+
 - [x] 轻量化核心包 `@tonenote/core`：自动 CSS 作用域隔离与 XSS 加固、DEFLATE ZIP 打包、按需 `?cjk=1` 中英文混排护栏、W3C DTCG 2025.10 (`tokens.json`) 与 Figma Variables (`figma-variables.json`) 原生导出
 - [x] Cloudflare Workers + Hono 边缘分发：`/packs/*`、`/api/brands`、`/llms.txt`、`/llms-full.txt`、`/sitemap.xml` 与无状态 Streamable HTTP Remote MCP (`/mcp`)
 
 ### Phase 3 · 百套广度扩容与发现体验升级
+
 - [x] **百套级承载底座**：拆离 `registry/brands/<slug>/cover.tsx` 视口懒加载封套、移除 15 MB 测试产物 `bundle.ts`、补齐全部 `shortTag` / `tags` / `scenes[].role` / `scenes[].archetype` 元数据、4 大跨行业分类与流派六大谱系筛选
 - [x] **广度翻倍（48 → 72 → 100 套）**：覆盖 50 套全球品牌设计系统与 50 套视觉美学流派，上线 `/compare` 双风格同屏交互对比台、详情页相似风格推荐、以及弹窗内一键复制 Cursor / Claude Code / Antigravity `mcpServers` JSON 配置
 
 ### Phase 4 · 150 套开源生态广度扩容、多格式 CSS 导出与质量门禁硬化
+
 - [x] **全量 150 套封面拆离**：首批 48 个历史封面全部迁移至各自 `registry/brands/<slug>/cover.tsx`（150/150 覆盖、0 `var(--...)` 依赖），首屏 JS 体积保持极简
 - [x] **Tailwind CSS v4 & shadcn/ui 原生导出器**：在 `@tonenote/core` 新增 `buildTailwindV4ThemeCss`（`@theme` + `@custom-variant dark`）与 `buildShadcnCssVariables`（`:root` / `.dark` / `@theme inline`），集成至交付抽屉与 `bundle.zip`，150/150 全量通过确定性测试
 - [x] **发现体验升级**：首页筛选器支持 URL 查询参数双向同步（`?kind=` / `?category=` / `?cluster=` / `?polarity=` / `?q=`）与 `/` 快捷键聚焦搜索；`CURATED_COMPARE_PAIRS` 扩充至 **48 组**精选反差组合；六大流派谱系 **70/70 零孤儿**全覆盖
@@ -54,6 +58,7 @@
     - 视觉美学流派（六大谱系 70/70 零孤儿）：`synthwave-outrun` (SynthWave '84 Outrun, MIT · `gaming-scifi` 12 套)、`monokai-classic` (Monokai Classic, MIT · `retro-computing` 14 套)、`topographic-cartography` (Topographic Cartography · `print-editorial` 11 套)、`terracotta-mediterranean` (Terracotta Mediterranean · `calm-organic` 11 套)
 
 ### Phase 5 · 160 套图鉴扩容、零依赖 `@tonenote/cli` 与 CSS 主题 HTTP 端点
+
 - [x] **零依赖轻量 CLI（`packages/cli` · `@tonenote/cli`）**：发布零第三方依赖 Node.js CLI（`npx @tonenote/cli pull <slug> [--cjk] [--format all|core|tailwind|shadcn|dtcg|figma] [--dir <path>]`，支持 `list` / `search` / `info` / `pull` 原子落盘至 `.tonenote/<slug>/`），并内置进站内「交付 AI」弹窗一键复制栏
 - [x] **Tailwind v4 / shadcn/ui 边缘 HTTP 端点**：Cloudflare Worker 新增 `/packs/:slug/tailwind-v4.css` 与 `/packs/:slug/shadcn-theme.css`（支持 `?cjk=1`、ETag/304 条件缓存与 CORS），同步透出至 `/api/brands`、`SKILL.md`、`/llms.txt` 与 Remote MCP
 - [x] **新增 10 套 Wave D 精品设计系统（`TN-BRAND-151`..`160`，品牌 80 → 86、流派 70 → 74、共 800 个交互场景、87 套 OSS 溯源、106 套结构化参考）**：
@@ -63,6 +68,7 @@
 - [x] **对比与资产同步升级**：`CURATED_COMPARE_PAIRS` 扩充至 **54 组**精选反差组合（新增 Chakra vs Radix、daisyUI vs HeroUI、Volvo vs Polestar、Economist vs FT、Xbox vs PlayStation、Spatial Vision Glass vs Win7 Aero），重绘 `160 Systems` OG 分享图与 `site.webmanifest`，全仓 160/160 通过 8 项严格门禁与 3 套 Vitest 单元测试
 
 ### Phase 6 · 170 套图鉴扩容、交互式 Token 实验室与双主题对比导出
+
 - [x] **交互式 Token 实验室（`/playground` / `/$lang/playground`）**：支持以全站设计系统为基底，60fps 实时调优明暗极性、主色 / 前景色、画布与表面色、圆角尺度（`0px`–`22px`）及字体搭配（含 CJK 混排开关）；内置 4 组实时 **WCAG 2.1 AA 对比度验算**（`Canvas/Ink`、`Surface/Ink`、`Accent/On-Accent`、`Muted/Canvas`）与一键对比度自动修正、URL 查询参数状态分享，以及即时多格式导出（Tailwind v4 `@theme`、shadcn/ui CSS、W3C DTCG JSON、自定义 `tokens.css`），同步接入边缘 SEO Meta 与多语言 `/sitemap.xml`
 - [x] **Dual-Theme Compare Export（双主题对比导出工作流）**：在 `@tonenote/core` 新增 `buildDualThemeComparisonCss`、`extractBrandTokens`、`computeWcagContrast` 与 `pickReadableForeground`；在 `/compare` 页面集成并排 Token Diff 面板，一键复制 / 下载可切换 `[data-theme="a"]` 与 `[data-theme="b"]` 的明暗双主题 CSS 包，并支持从任意对比面板一键跳转至 `/playground` 继续微调
 - [x] **新增 10 套 Wave E 精品设计系统（`TN-BRAND-161`..`170`，品牌 86 → 92、流派 74 → 78、共 850 个交互场景、91 套 OSS 溯源、116 套结构化参考）**：
@@ -72,6 +78,7 @@
 - [x] **对比与资产同步升级**：`CURATED_COMPARE_PAIRS` 扩充至 **60 组**精选反差组合（新增 `shadcn-zinc` vs `vercel-geist`、`storybook-ui` vs `figma-ui3`、`nuxt-ui` vs `naive-ui`、`nyt-editorial` vs `economist-print`、`ikea-skapa` vs `shopify-polaris`、`gov-singapore` vs `gov-uk`），重绘 `170 Systems` OG 分享图与 `site.webmanifest`，全仓 170/170 通过 8 项严格门禁与 3 套 Vitest 单元测试（25/25）
 
 ### Phase 7 · 双百图鉴 200 套里程碑与客户端极速瘦身（当前）
+
 - [x] **客户端分包瘦身（Client Bundle Slimming）**：新增超轻量 `@tonenote/core/gallery` 浏览器索引（`gallery-index.ts`，剥离重型 `signatureTraits` / `references` / `scenes` / `fontImportUrls`），将详情页、预览帧、对比台、实验室与 AI 交付抽屉迁移至 `apps/web/src/lib/pack-client.ts` 按需懒加载 `/packs/:slug/brand.json`；在 **200 套 / 1,000 场景** 规模下，客户端 `gallery-index` chunk 仅 **198.82 kB**（`70.25 kB` gzip）、`pack-client` chunk 仅 **11.07 kB**（`4.67 kB` gzip）、最大客户端 JS chunk 仅 **244.24 kB**（`76.62 kB` gzip），彻底消除 Vite `> 500 kB` 客户端分包告警
 - [x] **新增 30 套 Wave F 双百收官设计系统（`TN-BRAND-171`..`200`，品牌 92 → 100、流派 78 → 100、共 1,000 个同源交互场景、94 套 OSS 溯源、146 套结构化参考）**：
   - **8 套标杆品牌设计系统（`TN-BRAND-171`..`178`，品牌满 100 套）**：

@@ -1,0 +1,209 @@
+{
+  "id": "TN-BRAND-028",
+  "slug": "france-dsfr",
+  "kind": "brand",
+  "category": "civic-public",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "France DSFR",
+    "en": "France DSFR"
+  },
+  "shortTag": {
+    "zh": "法式政务",
+    "en": "French Civic"
+  },
+  "tags": ["government", "civic", "public", "accessibility", "dsfr", "editorial", "minimal"],
+  "tagline": {
+    "zh": "法兰西蓝 #000091、三色顶栏纪律、严苛 0px 锐角、底边实线输入框与 RGAA 无障碍政务体系。",
+    "en": "Official Bleu France #000091, Rouge Marianne accents, strict 0px civic corners, bottom-bordered inputs, and RGAA-grade accessibility."
+  },
+  "signatureTraits": {
+    "zh": [
+      "标志性法兰西蓝 (#000091，悬停 #1212ff) 与玛丽安红 (#e1000f) 三色顶栏秩序；官方深色模式切换为高可读浅靛蓝 (#8585f6) 配深法兰西蓝文字 (#000091) 的实心主按钮，绝不牺牲 RGAA 对比度",
+      "纯粹三层政务中性面：亮色采用 #ffffff / #f6f6f6 / #eeeeee 对比层级，官方暗色对应 #161616 / #1e1e1e / #242424，搭配严苛 0px 锐角架构（杜绝圆润气泡式 SaaS 圆角）",
+      "极具辨识度的法式政务组件语法：#eeeeee / #242424 浅底配 2px 底部实线输入框、4px 左侧着重竖线的 Mise en avant 提示块、4px 底部蓝边 Tuiles 服务瓦片与分段式 Indicateur d'étapes 步骤指示器",
+      "基于公开开源规范打造的洁净室虚拟门户 Portail Civique Public（公共政务门户），使用 Public Sans + IBM Plex Mono + Noto Sans SC 替代专有 Marianne 字体，零官方国徽与玛丽安剪影商标"
+    ],
+    "en": [
+      "Signature Bleu France (#000091, hover #1212ff) and Rouge Marianne (#e1000f) tricolor discipline; official Dark Mode shifts filled CTAs to #8585f6 paired with #000091 ink to preserve RGAA AA contrast",
+      "Pure three-tier institutional contrast surfaces: #ffffff / #f6f6f6 / #eeeeee in Light Mode and #161616 / #1e1e1e / #242424 in official Dark Mode, anchored by uncompromising 0px sharp civic corners",
+      "Unmistakable DSFR structural grammar: #eeeeee / #242424 bottom-bordered institutional inputs (2px bottom rule), 4px left-accented Mise en avant callouts, 4px blue-footed Tuiles service tiles, and segmented Indicateur d'étapes steppers",
+      "Clean-room fictional civic portal (Portail Civique Public) using open-source Public Sans + IBM Plex Mono + Noto Sans SC in place of proprietary Marianne binaries, with zero French Republic crest or Marianne trademarks"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Bleu France",
+      "hex": "#000091"
+    },
+    {
+      "label": "Rouge Marianne",
+      "hex": "#e1000f"
+    },
+    {
+      "label": "Bleu France Dark",
+      "hex": "#8585f6"
+    },
+    {
+      "label": "Civic White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Contrast Grey",
+      "hex": "#eeeeee"
+    },
+    {
+      "label": "Obsidian Dark",
+      "hex": "#161616"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px civic utility strokes paired with a clean-room geometric tricolor mark)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean square-aligned utility strokes paired with explicit text labels for RGAA clarity",
+    "sizeScale": "14px (xs inline status & field error · 1.9px) / 16px (sm button & badge · 1.75px) / 18px (md tile & alert rail · 1.75px) / 22px (lg service tile & callout · 1.75px)",
+    "activeTreatment": "Icons inherit Bleu France (#000091 Light / #8585f6 Dark) in interactive navigation and invert to #ffffff Light / #000091 Dark inside filled primary CTAs; semantic alert icons sit inside solid left icon rails",
+    "spotIllustration": "Clean-room geometric CivicTricolorMark bar emblem only — zero French Republic crest, Marianne bust silhouette, or decorative SaaS illustrations",
+    "rationale": "Public portals serving all citizens require unambiguous iconography with high figure-ground contrast across Light and official Dark modes, never relying on icon shape alone without paired text."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "克制庄重 · 明确线性切换 · 严格遵守减弱动态偏好",
+      "en": "Measured institutional clarity, crisp state shifts, and strict prefers-reduced-motion compliance"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--dfr-ease-standard · disciplined civic transition)",
+    "springPhysics": "Prohibited — zero elastic overshoot, zero parallax, and zero floating card bounce; interactions respond via crisp color shifts and subtle 100ms–260ms step reveals",
+    "durationScale": "100ms button & input border shift · 180ms accordion disclosure · 260ms stepper panel reveal",
+    "restraintRule": "Keep legal notices, dossier identifiers, and form labels completely stationary; apply brief 100ms–260ms transitions only to state borders, hover fills, accordion panels, and step transitions, collapsing to 0.01ms under prefers-reduced-motion."
+  },
+  "attribution": {
+    "inspiredBy": "Système de Design de l'État — France DSFR (SIG / GouvernementFR/dsfr)",
+    "referenceUrls": [
+      "https://www.systeme-de-design.gouv.fr/",
+      "https://github.com/GouvernementFR/dsfr"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the open-source Système de Design de l'État (France DSFR, GouvernementFR/dsfr) covering both official Light (#ffffff/#f6f6f6/#eeeeee, Bleu France #000091, Rouge Marianne #e1000f) and official Dark (#161616/#1e1e1e/#242424, Bleu France #8585f6 with #000091 ink on filled CTAs) modes. Uses fictional civic portal Portail Civique Public, an abstract geometric tricolor mark, and open-source Google Fonts (Public Sans, IBM Plex Mono, Noto Sans SC) with zero French Republic official crests, Marianne trademarks, or proprietary Marianne font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Marianne (Proprietary French State Sans)",
+        "implementation": "\"Public Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Public Sans is an open-source civic humanist-geometric sans engineered for government legibility, matching Marianne's authoritative proportions and open counters while pairing cleanly with modern Simplified Chinese sans-serifs."
+      },
+      {
+        "reference": "Tabular Dossier & Reference Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Ensures crisp tabular alignment for dossier reference numbers (PCP-2026-4812), RGAA conformance codes, timestamps, and security verification tokens."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/GouvernementFR/dsfr",
+    "docsUrl": "https://www.systeme-de-design.gouv.fr/",
+    "spdx": "Etalab-2.0",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "DSFR code is published under Licence Ouverte 2.0 (Etalab-2.0), but official DSFR usage is strictly restricted to French State administrations (*.gouv.fr) under its CGU; French Republic crests, Marianne trademarks, and proprietary Marianne font binaries are excluded.",
+    "note": {
+      "zh": "以净室方式研读法国国家设计系统 GouvernementFR/dsfr（Etalab-2.0）官方明暗语义色阶与公共政务组件规范，不含任何法国政府徽标与专有字体。",
+      "en": "Clean-room study of France's Système de Design de l'État (GouvernementFR/dsfr, Etalab-2.0) official light/dark tokens and civic accessibility rules, excluding all state emblems and Marianne fonts."
+    }
+  },
+  "references": [
+    {
+      "label": "GouvernementFR/dsfr",
+      "url": "https://github.com/GouvernementFR/dsfr",
+      "kind": "github-repo",
+      "spdx": "Etalab-2.0",
+      "note": "Official Système de Design de l'État (France DSFR) source repository"
+    },
+    {
+      "label": "Système de Design de l'État",
+      "url": "https://www.systeme-de-design.gouv.fr/",
+      "kind": "official-docs",
+      "note": "Official DSFR color scheme, accessibility, and civic component docs"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "civic-portal",
+      "title": {
+        "zh": "公共政务门户",
+        "en": "Civic Portal"
+      },
+      "summary": {
+        "zh": "三色顶栏秩序、法兰西蓝检索页头、4px 竖线 Mise en avant 公告、双色政务图标、3 列 0px 服务 Tuiles 瓦片与官方页脚。",
+        "en": "Tricolor header discipline, Bleu France search bar, 4px left-bordered Callout with two-tone civic pictogram, 3-column 0px service Tuiles, and official notice footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "dossier-tracker",
+      "title": {
+        "zh": "政务办件追踪",
+        "en": "Dossier Tracker"
+      },
+      "summary": {
+        "zh": "可筛选公民办件列表（审核中 / 需补件 / 已核准 / 已归档）、底线检索框、官方证明下载瓦片与零结果恢复空状态。",
+        "en": "Filterable citizen procedure tracker (In Review / Action Required / Approved / Archived), bottom-bordered search, document download tiles, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "civic-stepper-guidance",
+      "title": {
+        "zh": "分步申办指南",
+        "en": "Stepper Guide"
+      },
+      "summary": {
+        "zh": "标志性 4 步 Indicateur d'étapes 分段步骤条公共申办流、真实字段校验、4px 法规提示块与可展开 Accordéon 办事指南。",
+        "en": "Signature 4-step Indicateur d'étapes civic procedure workflow with segmented progress bar, step validation, 4px legal callouts, and expandable Accordéon guidance."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "civic-access-rgaa",
+      "title": {
+        "zh": "政务通行设置",
+        "en": "Civic Access"
+      },
+      "summary": {
+        "zh": "统一政务认证表单（底线输入框与实时无障碍报错）、RGAA 无障碍与通俗易读偏好开关、以及安全登录审计日志。",
+        "en": "Validated Accès Civique sign-in with DSFR bottom-bordered fields, RGAA accessibility & notification switches, and security audit log."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "0px 按钮矩阵、亮/暗法兰西蓝极性校验、底线输入校验态、4px Callout、分段步骤条、警告条、开关与加载骨架屏。",
+        "en": "0px button matrix, Light/Dark Bleu France polarity proof, bottom-bordered validation fields, 4px callouts, stepper, alerts, switches, and loading skeletons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

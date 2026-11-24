@@ -1,0 +1,247 @@
+/* ==========================================================================
+ * Organic Biophilic / Botanical Earth (TN-THEME-021)
+ * Warm Linen & Sage Leaf Light Canvas / Forest Dusk & Soft Sage Dark Canvas
+ * Web fonts load via pack.json fontImportUrls.
+ * Strictly prefixed --bio-* / .bio-* / bio-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Warm Linen Paper & Oat Clay Surfaces (Light Mode Default) */
+  --bio-bg: #f6f2ea;
+  --bio-bg-wash: #efe8da;
+  --bio-surface: #fcfaf5;
+  --bio-surface-alt: #ebe4d6;
+  --bio-surface-soft: #e5ece4;
+
+  /* 2. Grounded Botanical Inks (Verified >= 5.6:1 on Linen & Oat Clay) */
+  --bio-ink: #1d2e22;
+  --bio-ink-secondary: #3e5044;
+  --bio-ink-muted: #4a5c50;
+
+  /* 3. Living Botanical & Earth Accents (WCAG AA/AAA Calibrated) */
+  --bio-sage: #3f6249;
+  --bio-sage-deep: #2e4a36;
+  --bio-sage-soft: #dfeae1;
+  --bio-sage-ink: #294732;
+  --bio-on-sage: #ffffff;
+
+  --bio-terracotta: #b85a3a;
+  --bio-terracotta-deep: #944429;
+  --bio-terracotta-soft: #f4e3da;
+  --bio-terracotta-ink: #873c22;
+  --bio-on-terracotta: #ffffff;
+
+  --bio-ochre: #946b1c;
+  --bio-ochre-soft: #f3ead2;
+  --bio-ochre-ink: #6b4b0e;
+
+  --bio-dew: #366863;
+  --bio-dew-soft: #dcece9;
+  --bio-dew-ink: #214a46;
+
+  /* 4. Hairline Organic Borders, Contours & Diffused Daylight Shadows */
+  --bio-border: rgba(29, 46, 34, 0.14);
+  --bio-border-strong: rgba(29, 46, 34, 0.24);
+  --bio-contour: rgba(63, 98, 73, 0.16);
+  --bio-linen-fiber: rgba(62, 80, 68, 0.045);
+
+  --bio-shadow-soft:
+    0 14px 32px -14px rgba(29, 46, 34, 0.12), 0 3px 10px -4px rgba(29, 46, 34, 0.06);
+  --bio-shadow-float:
+    0 20px 44px -16px rgba(29, 46, 34, 0.16), 0 6px 14px -6px rgba(63, 98, 73, 0.1);
+  --bio-orb-glow: rgba(63, 98, 73, 0.24);
+
+  /* 5. Signature Asymmetric Pebble & Leaf Geometry */
+  --bio-radius-pebble: 28px 18px 28px 18px;
+  --bio-radius-leaf: 32px 12px 32px 12px;
+  --bio-radius-stone: 24px 28px 20px 26px;
+  --bio-radius-pill: 9999px;
+
+  /* 6. Typography Stacks (Fraunces Latin + Clean Sans CJK) */
+  --bio-font-display:
+    "Fraunces", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --bio-font-sans:
+    "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --bio-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Calm Breathing Motion Tokens */
+  --bio-dur-press: 180ms;
+  --bio-dur-settle: 340ms;
+  --bio-dur-circadian: 520ms;
+  --bio-ease-breathe: cubic-bezier(0.37, 0, 0.23, 1);
+  --bio-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Forest Dusk, Moss Bark & Soft Canopy Canopy (Dark Mode) */
+  --bio-bg: #121a14;
+  --bio-bg-wash: #17221a;
+  --bio-surface: #1c2820;
+  --bio-surface-alt: #243329;
+  --bio-surface-soft: #203026;
+
+  /* Warm Sand & Dried Oat Inks (Verified >= 5.7:1 on Bark & Deep Fern) */
+  --bio-ink: #ece6da;
+  --bio-ink-secondary: #c6bfb0;
+  --bio-ink-muted: #a3aea1;
+
+  /* Luminous Soft Sage & Sunbaked Clay in Dusk (Paired with #121a14 ink) */
+  --bio-sage: #88b895;
+  --bio-sage-deep: #6fa37d;
+  --bio-sage-soft: #203427;
+  --bio-sage-ink: #b8e0c2;
+  --bio-on-sage: #121a14;
+
+  --bio-terracotta: #df886a;
+  --bio-terracotta-deep: #ca7153;
+  --bio-terracotta-soft: #3a251e;
+  --bio-terracotta-ink: #f4b69e;
+  --bio-on-terracotta: #121a14;
+
+  --bio-ochre: #deb462;
+  --bio-ochre-soft: #362e1c;
+  --bio-ochre-ink: #f0d08a;
+
+  --bio-dew: #7dc2ba;
+  --bio-dew-soft: #1d3331;
+  --bio-dew-ink: #a7ded8;
+
+  --bio-border: rgba(236, 230, 218, 0.13);
+  --bio-border-strong: rgba(236, 230, 218, 0.24);
+  --bio-contour: rgba(136, 184, 149, 0.18);
+  --bio-linen-fiber: rgba(236, 230, 218, 0.035);
+
+  --bio-shadow-soft: 0 18px 36px -14px rgba(4, 9, 6, 0.56), 0 4px 12px -4px rgba(4, 9, 6, 0.34);
+  --bio-shadow-float:
+    0 24px 48px -16px rgba(4, 9, 6, 0.68), 0 6px 18px -6px rgba(136, 184, 149, 0.12);
+  --bio-orb-glow: rgba(136, 184, 149, 0.26);
+}
+
+/* ==========================================================================
+ * 8. Organic Linen Canvas, Pebble Geometry & Gentle Motion Classes
+ * ========================================================================== */
+.bio-canvas {
+  background-color: var(--bio-bg);
+  color: var(--bio-ink);
+  font-family: var(--bio-font-sans);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 14% 0%, var(--bio-sage-soft), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 92% 100%, var(--bio-terracotta-soft), transparent 66%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 5px,
+      var(--bio-linen-fiber) 5px,
+      var(--bio-linen-fiber) 6px
+    );
+}
+
+.bio-pebble {
+  border-radius: var(--bio-radius-pebble);
+}
+
+.bio-leaf {
+  border-radius: var(--bio-radius-leaf);
+}
+
+.bio-stone {
+  border-radius: var(--bio-radius-stone);
+}
+
+.bio-card-surface {
+  background-color: var(--bio-surface);
+  border: 1px solid var(--bio-border);
+  box-shadow: var(--bio-shadow-soft);
+}
+
+.bio-oat-surface {
+  background-color: var(--bio-surface-alt);
+  border: 1px solid var(--bio-border);
+}
+
+.bio-interactive {
+  transition:
+    transform var(--bio-dur-settle) var(--bio-ease-settle),
+    box-shadow var(--bio-dur-settle) var(--bio-ease-settle),
+    background-color var(--bio-dur-settle) ease-out,
+    border-color var(--bio-dur-settle) ease-out;
+}
+
+.bio-interactive:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--bio-shadow-float);
+}
+
+.bio-interactive:active:not(:disabled) {
+  transform: translateY(0px) scale(0.985);
+  transition-duration: var(--bio-dur-press);
+}
+
+/* ==========================================================================
+ * 9. Prefixed Biophilic Keyframes
+ * ========================================================================== */
+@keyframes bio-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.bio-breathe-idle {
+  animation: bio-breathe 7200ms var(--bio-ease-breathe) infinite;
+}
+
+@keyframes bio-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.bio-sway {
+  animation: bio-sway 6400ms var(--bio-ease-breathe) infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes bio-ripple {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.16);
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.bio-ripple {
+  animation: bio-ripple 4800ms var(--bio-ease-breathe) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-interactive {
+    transition-duration: 0.01ms !important;
+  }
+  .bio-breathe-idle,
+  .bio-sway,
+  .bio-ripple {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

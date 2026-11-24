@@ -1,0 +1,218 @@
+{
+  "id": "TN-BRAND-020",
+  "slug": "gov-uk",
+  "kind": "brand",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "extrapolated"
+  },
+  "name": {
+    "zh": "GOV.UK",
+    "en": "GOV.UK"
+  },
+  "tagline": {
+    "zh": "全球无障碍黄金标杆：govuk-frontend v6 品牌蓝顶栏、#ffdd00 4px 黑底焦点黄、0px 锐角与一页一事公共服务范式。",
+    "en": "Global accessibility benchmark: govuk-frontend v6 Brand Blue header, #ffdd00 4px black-underlined focus, 0px geometry, and one-thing-per-page civic forms."
+  },
+  "shortTag": {
+    "zh": "无障碍典范",
+    "en": "Civic Clarity"
+  },
+  "tags": ["govuk", "government", "civic", "accessibility", "public", "forms", "minimal"],
+  "category": "enterprise-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "govuk-frontend v6 品牌改版顶栏与清新色阶：标志性 #1d70b8 政务蓝全局顶栏配 #00ffe0 点缀与 #f4f8fb 浅蓝服务导航过渡区，正文墨黑 #0b0c0c、次级文本 #484949、边框 #cecece 与 #f3f3f3 浅灰表面",
+      "标志性高可见焦点黄：#ffdd00 背景配 4px 黑色底线（box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c），输入框叠加 3px #ffdd00 外框与 2px 黑色内描边",
+      "严苛 0px 直角与 v6 语义高对比色：起步/提交按钮采用 v6 新绿 #0f7a52（配 2px #083d29 底阴影），错误摘要与校验字段使用 5px #ca3535 新红边框，已访问链接为 #54319f",
+      "一页一事（One Thing Per Page）公共表单范式与诚实暗色声明：完整还原 Phase Banner、锚点联动错误摘要与 Summary List；并如实声明 GDS 官方尚未发布 Dark Mode，深色态为 ToneNote 非官方预览外推"
+    ],
+    "en": [
+      "govuk-frontend v6 brand refresh chrome & palette: #1d70b8 Brand Blue global header with #00ffe0 dot accent, #f4f8fb light-blue service navigation transition, #0b0c0c ink, #484949 secondary text, #cecece borders, and #f3f3f3 light grey",
+      "Signature high-visibility focus yellow: #ffdd00 fill with 4px bottom black underline (box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c) and 3px yellow + 2px black inset rings on inputs",
+      "Uncompromising 0px corners & v6 high-contrast semantics: #0f7a52 Start/Submit green with 2px #083d29 bottom shadow, 5px #ca3535 error frames, and #54319f visited links",
+      "One-Thing-Per-Page public service pattern & honest dark-mode provenance: authentic Phase Banner, anchor-linked Error Summary, and Summary List; explicitly notes that GDS has not shipped an official Dark Mode (ToneNote Dark Mode is an unofficial preview extrapolation)"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Brand Blue",
+      "hex": "#1d70b8"
+    },
+    {
+      "label": "Blue Tint 95",
+      "hex": "#f4f8fb"
+    },
+    {
+      "label": "Focus Yellow",
+      "hex": "#ffdd00"
+    },
+    {
+      "label": "GDS Black",
+      "hex": "#0b0c0c"
+    },
+    {
+      "label": "Start Green v6",
+      "hex": "#0f7a52"
+    },
+    {
+      "label": "Error Red v6",
+      "hex": "#ca3535"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to GDS high-legibility 1.75px utilitarian civic symbols)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean open strokes with generous interior counters for low-vision clarity at 16px–20px",
+    "sizeScale": "16px (sm inline/chevron/warning · 1.9px) / 18px (md button/banner · 1.75px) / 22px (lg service panel · 1.75px)",
+    "activeTreatment": "Text labels always carry primary meaning; icons never replace text. On focus, icons invert cleanly to #0b0c0c over #ffdd00 alongside their paired label.",
+    "spotIllustration": "Clean-room geometric civic crest mark (GovCrestMark) and strict structural diagrams — zero UK Royal Crown trademarks or decorative illustrations",
+    "rationale": "Public services must remain readable at 200%–400% zoom, under Windows High Contrast / Forced Colors, and for users with low vision. Sparse 1.75px utilitarian icons reinforce hierarchy without visual clutter."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "零炫技 · 即时确定 · 严格遵循 prefers-reduced-motion",
+      "en": "Zero flourish, instant deterministic feedback, strict prefers-reduced-motion compliance"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--gov-ease-standard · crisp utilitarian state transitions)",
+    "springPhysics": "Strictly forbidden — zero spring overshoot, zero parallax, and zero hover-lift animations; buttons depress a tactile 2px downward matching their bottom shadow height",
+    "durationScale": "0ms focus-snap · 80ms button-press · 140ms details-disclosure",
+    "restraintRule": "Focus highlights (#ffdd00) snap instantaneously at 0ms so keyboard and screen-magnifier users never chase lagging focus rings; reserve subtle 80–140ms transitions solely for non-blocking button feedback and disclosure panels."
+  },
+  "attribution": {
+    "inspiredBy": "GOV.UK Design System (Government Digital Service — GDS) & govuk-frontend v6 (2025 Brand Refresh)",
+    "referenceUrls": [
+      "https://design-system.service.gov.uk/",
+      "https://design-system.service.gov.uk/styles/colour/",
+      "https://design-system.service.gov.uk/components/error-summary/",
+      "https://design-system.service.gov.uk/patterns/question-pages/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study aligned to govuk-frontend v6 (post-June 2025 Brand Refresh: #1d70b8 Brand Blue header with #00ffe0 accent, #f4f8fb template tint, #f3f3f3 light grey, #cecece border, #484949 secondary text, #0f7a52 green, #ca3535 red, #54319f visited purple, #ffdd00 + 4px bottom underline focus, and 0px sharp geometry). Note: GDS has NOT published an official Dark Mode; the .dark theme in this study is an unofficial high-contrast preview extrapolation by ToneNote. Uses open-source Atkinson Hyperlegible + Noto Sans SC and a clean-room geometric crest mark with zero UK Government Crown trademarks or proprietary GDS Transport font files.",
+    "fontStrategy": [
+      {
+        "reference": "GDS Transport",
+        "implementation": "\"Atkinson Hyperlegible\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", Arial, sans-serif",
+        "rationale": "Atkinson Hyperlegible was engineered by the Braille Institute for maximal low-vision character disambiguation (1/I/l, 0/O), echoing GDS Transport's civic humanist clarity while pairing cleanly with modern CJK sans-serifs (zero Songti)."
+      },
+      {
+        "reference": "Tabular Reference Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Clear tabular alignment for application reference numbers (e.g. HDJ2123F), postcodes, verification codes, and fee tables."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/alphagov/govuk-frontend",
+    "docsUrl": "https://design-system.service.gov.uk/",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "govuk-frontend source code is MIT-licensed (Crown Copyright), but the Royal Coat of Arms / Tudor Crown emblems and GDS Transport font are restricted strictly to official UK government (*.gov.uk) services and are excluded here.",
+    "note": {
+      "zh": "基于英国政府数字服务部开源仓库 alphagov/govuk-frontend v6（MIT）2025 品牌色阶与无障碍表单规范进行净室研读。",
+      "en": "Clean-room study aligned with Government Digital Service's alphagov/govuk-frontend v6 (MIT), 2025 brand color refresh, and WCAG AAA form clarity."
+    }
+  },
+  "references": [
+    {
+      "label": "alphagov/govuk-frontend",
+      "url": "https://github.com/alphagov/govuk-frontend",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official GOV.UK Frontend v6 Sass tokens and accessible components"
+    },
+    {
+      "label": "alphagov/govuk-design-system",
+      "url": "https://github.com/alphagov/govuk-design-system",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official GOV.UK Design System documentation source repository"
+    },
+    {
+      "label": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/",
+      "kind": "official-docs",
+      "note": "Official styles, components, error summaries, and question page patterns"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "civic-service-start-page",
+      "title": {
+        "zh": "服务起步页",
+        "en": "Start Page"
+      },
+      "summary": {
+        "zh": "v6 #1d70b8 品牌蓝顶栏与 #f4f8fb 服务导航带、BETA 阶段横幅、2/3 主栏、相关内容侧栏及 #0f7a52 起步按钮。",
+        "en": "v6 #1d70b8 Brand Blue header with #f4f8fb service strip, BETA phase banner, 2/3 start column, related links, and #0f7a52 Start CTA."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "one-thing-per-page-service-form",
+      "title": {
+        "zh": "一页一事表单",
+        "en": "Service Form"
+      },
+      "summary": {
+        "zh": "多步骤「一页一事」公共申办流：真实 5px #ca3535 错误摘要、锚点聚焦、Summary List 检查与 #0f7a52 确认回执。",
+        "en": "Interactive One-Thing-Per-Page multi-step form with live 5px #ca3535 Error Summary, focus jump, Check-your-answers list, and #0f7a52 confirmation."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "citizen-eligibility-guidance",
+      "title": {
+        "zh": "公民办事指南",
+        "en": "Citizen Guidance"
+      },
+      "summary": {
+        "zh": "数字通行证申请资格与费用手册：目录导航、通知横幅、可折叠 Accordion/Details、白话通知对照与工本费清单。",
+        "en": "Digital pass eligibility and fee handbook: contents navigation, notification banner, Accordion/Details disclosures, plain-language notice helper, and fee schedule."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "one-login-and-service-prefs",
+      "title": {
+        "zh": "统一登录与设置",
+        "en": "One Login"
+      },
+      "summary": {
+        "zh": "两步一页一事安全登录、6 位验证码真实校验、Summary List 偏好修改与近期服务会话审计。",
+        "en": "Two-step One-Thing-Per-Page sign-in, 6-digit code validation, Summary List preferences, and recent session history."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "gds-accessibility-primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "govuk-frontend v6 焦点黄实验室、0px 阴影按钮、加载态、5px 错误摘要、v6 语义标签与零炫技动效规范。",
+        "en": "govuk-frontend v6 focus simulator, 0px shadowed buttons, loading states, 5px error summary, v6 semantic tags, and restrained motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

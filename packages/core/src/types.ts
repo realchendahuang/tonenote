@@ -1,16 +1,16 @@
 export type Locale = "zh" | "en";
 export type ColorMode = "light" | "dark";
 
-export type BrandSceneId =
+export type SystemSceneId =
   | "landing"
   | "workspace"
   | "content-or-chat"
   | "auth-and-settings"
   | "primitives";
 
-export type BrandSceneRole = "core" | "signature" | "optional";
+export type SystemSceneRole = "core" | "signature" | "optional";
 
-export type BrandKind = "brand" | "movement";
+export type SystemKind = "brand" | "theme";
 
 export type ModeProvenanceLevel = "official" | "experimental" | "extrapolated" | "unsupported";
 
@@ -19,14 +19,9 @@ export interface ModeProvenance {
   dark?: ModeProvenanceLevel;
 }
 
-export type SourceSurface =
-  | "design-system"
-  | "product-app"
-  | "marketing"
-  | "editorial"
-  | "movement";
+export type SourceSurface = "design-system" | "product-app" | "marketing" | "editorial" | "theme";
 
-export type BrandCategory =
+export type SystemCategory =
   | "ai-editorial"
   | "productivity-workspace"
   | "os-spatial-glass"
@@ -38,7 +33,7 @@ export type BrandCategory =
   | "civic-public"
   | "automotive-industrial"
   | "gaming-entertainment"
-  | "aesthetic-movement";
+  | "style-theme";
 
 export interface LocalizedText {
   zh: string;
@@ -69,29 +64,29 @@ export interface MotionSignature {
   restraintRule: string;
 }
 
-export interface BrandSceneMeta {
-  id: BrandSceneId;
+export interface SystemSceneMeta {
+  id: SystemSceneId;
   file: string;
   title: LocalizedText;
   summary: LocalizedText;
-  role?: BrandSceneRole;
+  role?: SystemSceneRole;
   archetype?: string;
 }
 
-export interface BrandSceneIndexEntry {
-  id: BrandSceneId;
+export interface SystemSceneIndexEntry {
+  id: SystemSceneId;
   file: string;
   title: LocalizedText;
-  role?: BrandSceneRole;
+  role?: SystemSceneRole;
   archetype?: string;
 }
 
-export interface BrandSwatch {
+export interface SystemSwatch {
   label: string;
   hex: string;
 }
 
-export type BrandTokenSource =
+export type SystemTokenSource =
   | "w3c-dtcg"
   | "css-variables"
   | "tailwind-theme"
@@ -100,23 +95,23 @@ export type BrandTokenSource =
   | "scss-less"
   | "manual-study";
 
-export type BrandOpenSourceRelationship =
+export type SystemOpenSourceRelationship =
   | "clean-room-study"
   | "token-normalized"
   | "palette-inspired"
   | "aesthetic-reference";
 
-export interface BrandOpenSourceProvenance {
+export interface SystemOpenSourceProvenance {
   repoUrl: string;
   docsUrl?: string;
   spdx: string;
-  tokenSource?: BrandTokenSource;
-  relationship: BrandOpenSourceRelationship;
+  tokenSource?: SystemTokenSource;
+  relationship: SystemOpenSourceRelationship;
   assetRestrictions?: string;
   note?: LocalizedText;
 }
 
-export type BrandReferenceKind =
+export type SystemReferenceKind =
   | "github-repo"
   | "token-package"
   | "official-docs"
@@ -124,23 +119,23 @@ export type BrandReferenceKind =
   | "css-framework"
   | "historical-archive";
 
-export interface BrandReferenceLink {
+export interface SystemReferenceLink {
   label: string;
   url: string;
-  kind: BrandReferenceKind;
+  kind: SystemReferenceKind;
   spdx?: string;
   note?: string;
 }
 
-export interface BrandManifest {
+export interface SystemManifest {
   id: string;
   slug: string;
   name: LocalizedText;
   tagline: LocalizedText;
   shortTag?: LocalizedText;
   tags?: string[];
-  kind?: BrandKind;
-  category: BrandCategory;
+  kind: SystemKind;
+  category: SystemCategory;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;
@@ -149,7 +144,7 @@ export interface BrandManifest {
     zh: string[];
     en: string[];
   };
-  swatches: BrandSwatch[];
+  swatches: SystemSwatch[];
   fontImportUrls: string[];
   iconStrategy?: IconStrategy;
   motionSignature?: MotionSignature;
@@ -159,29 +154,29 @@ export interface BrandManifest {
     disclaimer: string;
     fontStrategy: FontStrategyEntry[];
   };
-  openSource?: BrandOpenSourceProvenance;
-  references?: BrandReferenceLink[];
-  scenes: BrandSceneMeta[];
+  openSource?: SystemOpenSourceProvenance;
+  references?: SystemReferenceLink[];
+  scenes: SystemSceneMeta[];
   license: "MIT";
   status: "published" | "draft";
 }
 
-export interface CatalogBrandEntry {
+export interface CatalogSystemEntry {
   id: string;
   slug: string;
   name: LocalizedText;
   tagline: LocalizedText;
   shortTag?: LocalizedText;
   tags?: string[];
-  kind: BrandKind;
-  category: BrandCategory;
+  kind: SystemKind;
+  category: SystemCategory;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;
   sourceSurface?: SourceSurface;
-  openSource?: BrandOpenSourceProvenance;
-  references?: BrandReferenceLink[];
-  swatches: BrandSwatch[];
+  openSource?: SystemOpenSourceProvenance;
+  references?: SystemReferenceLink[];
+  swatches: SystemSwatch[];
   signatureTraits?: {
     zh: string[];
     en: string[];
@@ -192,21 +187,21 @@ export interface CatalogBrandEntry {
 export interface ToneNoteCatalog {
   generatedAt: string;
   contentHash: string;
-  brands: CatalogBrandEntry[];
+  systems: CatalogSystemEntry[];
 }
 
-export interface GalleryBrandEntry {
+export interface GallerySystemEntry {
   id: string;
   slug: string;
   name: LocalizedText;
   shortTag?: LocalizedText;
   tagline: LocalizedText;
   tags?: string[];
-  kind: BrandKind;
-  category: BrandCategory;
+  kind: SystemKind;
+  category: SystemCategory;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
-  swatches: BrandSwatch[];
+  swatches: SystemSwatch[];
   sceneCount: number;
   hasOpenSource: boolean;
   openSourceSpdx?: string;
@@ -215,41 +210,41 @@ export interface GalleryBrandEntry {
 export interface ToneNoteGalleryIndex {
   generatedAt: string;
   contentHash: string;
-  brands: GalleryBrandEntry[];
+  systems: GallerySystemEntry[];
 }
 
-export interface BrandManifestIndexEntry {
+export interface SystemManifestIndexEntry {
   id: string;
   slug: string;
   name: LocalizedText;
   tagline: LocalizedText;
   shortTag?: LocalizedText;
   tags?: string[];
-  kind: BrandKind;
-  category: BrandCategory;
+  kind: SystemKind;
+  category: SystemCategory;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;
   sourceSurface?: SourceSurface;
-  openSource?: BrandOpenSourceProvenance;
-  references?: BrandReferenceLink[];
-  swatches: BrandSwatch[];
+  openSource?: SystemOpenSourceProvenance;
+  references?: SystemReferenceLink[];
+  swatches: SystemSwatch[];
   signatureTraits: {
     zh: string[];
     en: string[];
   };
   fontImportUrls: string[];
-  scenes: BrandSceneIndexEntry[];
+  scenes: SystemSceneIndexEntry[];
 }
 
 export interface ToneNoteManifestIndex {
   generatedAt: string;
   contentHash: string;
-  brands: BrandManifestIndexEntry[];
+  systems: SystemManifestIndexEntry[];
 }
 
-export interface BrandPack {
-  manifest: BrandManifest;
+export interface SystemPack {
+  manifest: SystemManifest;
   skillMd: string;
   designMd: string;
   tokensCss: string;
@@ -257,8 +252,8 @@ export interface BrandPack {
   examples: Record<string, string>;
 }
 
-export interface ToneNoteBrandBundle {
+export interface ToneNoteSystemBundle {
   generatedAt: string;
   contentHash?: string;
-  brands: BrandPack[];
+  systems: SystemPack[];
 }

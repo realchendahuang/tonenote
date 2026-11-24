@@ -1,0 +1,231 @@
+{
+  "id": "TN-BRAND-081",
+  "slug": "chakra-ui",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Chakra UI v3 组合式套件",
+    "en": "Chakra UI"
+  },
+  "shortTag": {
+    "zh": "松石绿 · Ark",
+    "en": "Chakra Teal"
+  },
+  "tagline": {
+    "zh": "由 Ark UI 状态机驱动的模块化无障碍 React 设计系统：标志性静谧松石绿（#319795 / #0D9488，经 WCAG AA 校准）、明快 Zinc 浅色与 #09090B/#111114 深空暗色表面、solid/subtle/surface/outline 组合式 Recipe 变体，以及精准焦点环与抽屉浮层体验。",
+    "en": "Ark-powered modular accessible React design system featuring unmistakable calm Chakra Teal (#319795 / #0D9488 calibrated to WCAG AA), crisp Zinc light and #09090B/#111114 dark surfaces, composable solid/subtle/surface/outline recipes, crisp focus rings, and accessible drawer/popover ergonomics."
+  },
+  "tags": ["react", "chakra", "ark-ui", "recipes", "accessible", "teal", "tokens"],
+  "signatureTraits": {
+    "zh": [
+      "经典松石绿基因与 v3 语义色阶融合：保留标志性 Chakra Teal（#319795 传承锚点与 #0D9488 图形强调色），并将正文与实心按钮精准校准至 WCAG 2.1 AA/AAA（亮色 #0F766E 配纯白 5.47:1；暗色 #2DD4BF 配深青墨 #042F2E 7.77:1）",
+      "Chakra v3 组合式 Recipe 四态语法（solid / subtle / surface / outline，辅以 ghost 与 danger），让卡片、按钮、徽章共享同一套语义令牌，清晰区分主操作、浅青轻强调、有边框表面与纯线框层级",
+      "明快 Zinc 中性阶梯精准对偶：亮色以 #FAFAFA 画布 + #FFFFFF 卡片 + #F4F4F5 柔和槽构建通透呼吸感；暗色严格阶梯化为 #09090B 画布 / #111114 表面 / #18181B 浮层，细腻隔离抽屉与浮层边界",
+      "无障碍优先的 Ark UI 状态机交互工学：双偏移松石绿焦点环、可即时唤起的无障碍侧边抽屉（Drawer）、锚定弹出浮层（Popover）以及严格 aria-invalid + role=\"alert\" 表单校验"
+    ],
+    "en": [
+      "Heritage Chakra Teal meets v3 semantic calibration: preserves iconic #319795 and v3 #0D9488 accents for marks and focus rings while calibrating text-bearing primary fills to WCAG 2.1 AA/AAA (#0F766E with #FFFFFF at 5.47:1 Light; #2DD4BF with #042F2E at 7.77:1 Dark)",
+      "Composable Chakra v3 Recipe grammar (solid / subtle / surface / outline alongside ghost and danger) unifying buttons, badges, and interactive cards under one semantic colorPalette model",
+      "Crisp Zinc neutral surface ladder pairing #FAFAFA canvas / #FFFFFF card / #F4F4F5 subtle well in Light with #09090B canvas / #111114 surface / #18181B elevated drawer and popover planes in Dark",
+      "Accessibility-first Ark UI state-machine ergonomics featuring crisp dual-offset teal focus rings, slide-over accessible Drawers, anchored Popovers, and semantic aria-invalid + role=\"alert\" form feedback"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Chakra Heritage Teal",
+      "hex": "#319795"
+    },
+    {
+      "label": "Chakra v3 Teal 600",
+      "hex": "#0D9488"
+    },
+    {
+      "label": "AA Solid Teal 700",
+      "hex": "#0F766E"
+    },
+    {
+      "label": "Dark Mode Teal 400",
+      "hex": "#2DD4BF"
+    },
+    {
+      "label": "Teal Soft Tint 50",
+      "hex": "#F0FDFA"
+    },
+    {
+      "label": "Zinc 50 Canvas",
+      "hex": "#FAFAFA"
+    },
+    {
+      "label": "Zinc 950 Dark Canvas",
+      "hex": "#09090B"
+    },
+    {
+      "label": "Zinc Dark Surface",
+      "hex": "#111114"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react tuned to crisp 1.75px accessible strokes harmonizing with Chakra UI v3 modular recipes",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean 2px rounded linecaps aligning with Chakra's 6px control radius and 10px card geometry",
+    "sizeScale": "12px (xs badge & kbd icon · 1.85px) / 14px (sm button & popover action · 1.75px) / 16px (md drawer header & nav icon · 1.75px) / 20px (lg empty-state & feature icon · 1.65px)",
+    "activeTreatment": "Active recipe chips, open Popover triggers, and subtle/surface selected controls adopt --chk-primary-soft with --chk-primary-ink-soft icons",
+    "spotIllustration": "Clean-room KinetixMark geometric teal interlocking facets SVG — zero Chakra UI trademarks",
+    "rationale": "Accessible React engineering consoles pair compact status cues, drawer close triggers, and keyboard affordances. Balanced 1.75px strokes remain crisp alongside Inter, JetBrains Mono, and PingFang SC at every viewport."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "沉静精准响应 · 抽屉丝滑展开 · 零花哨弹跳",
+      "en": "Calm accessible precision, smooth drawer/popover reveal, disciplined zero-bounce easing"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 1, 0.3, 1) (--chk-ease-standard)",
+    "springPhysics": "Decelerating Expo-like curve cubic-bezier(0.16, 1, 0.3, 1) powers 110ms recipe hover feedback, 160ms popover pop-in, and 220ms accessible drawer slide-over transitions",
+    "durationScale": "110ms recipe & input state change · 160ms popover & segmented swap · 220ms slide-over drawer reveal · 1350ms skeleton shimmer",
+    "restraintRule": "Keep bundle telemetry, WAI-ARIA audit scores, and token contrast counters strictly static in tabular-nums; animate only interactive hover/press feedback, popover emergence, drawer slide-in, and loading spinners."
+  },
+  "attribution": {
+    "inspiredBy": "Chakra UI v3 & Ark UI Accessible React Design System (chakra-ui/chakra-ui & chakra-ui.com)",
+    "referenceUrls": [
+      "https://github.com/chakra-ui/chakra-ui",
+      "https://chakra-ui.com/",
+      "https://chakra-ui.com/docs/theming/overview",
+      "https://github.com/chakra-ui/ark"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from Chakra UI's MIT CSS variable and Panda-inspired recipe architecture (calm Chakra Teal #319795/#0D9488 calibrated for WCAG AA, crisp Zinc light and #09090B/#111114 dark surfaces, solid/subtle/surface/outline variants, and Ark-powered accessible drawer/popover patterns). Illustrated through the fictional developer suite Kinetix UI Lab (灵动组合台) with open-source web fonts and zero Chakra UI trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter / PingFang SC / Noto Sans SC (Accessible Modular UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Mirrors Chakra UI v3's crisp neutral sans typography while guaranteeing clean Simplified Chinese and Latin baseline harmony across drawers, forms, and recipe docs."
+      },
+      {
+        "reference": "JetBrains Mono (Recipe Props, CLI & ARIA Telemetry Monospace)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Renders defineRecipe snippets, data-state attributes, colorPalette tokens, and tabular contrast metrics with unambiguous technical legibility."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/chakra-ui/chakra-ui",
+    "docsUrl": "https://chakra-ui.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 chakra-ui/chakra-ui v3 语义令牌与组合式 Recipe 变体归一化，在传承经典松石绿（#319795 / #0D9488）辨识度的同时完成亮暗双极 WCAG 2.1 AA 对比度校准，并以虚构“Kinetix UI Lab 灵动组合台”呈现完整无障碍抽屉、浮层与表单工作流。",
+      "en": "Token-normalized from the MIT-licensed chakra-ui/chakra-ui v3 semantic token and recipe system, preserving unmistakable Chakra Teal identity with strict Light/Dark WCAG 2.1 AA calibration across the fictional Kinetix UI Lab suite."
+    }
+  },
+  "references": [
+    {
+      "label": "chakra-ui/chakra-ui — Accessible Modular React Component System",
+      "url": "https://github.com/chakra-ui/chakra-ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository defining Chakra UI v3 semantic tokens, Teal & Zinc palettes, and composable solid/subtle/surface/outline component recipes."
+    },
+    {
+      "label": "Chakra UI v3 Official Documentation",
+      "url": "https://chakra-ui.com/",
+      "kind": "official-docs",
+      "note": "Official home for Chakra UI v3 architecture, accessible component specifications, and recipe authoring guides."
+    },
+    {
+      "label": "Chakra UI v3 Theming & Semantic Tokens Guide",
+      "url": "https://chakra-ui.com/docs/theming/overview",
+      "kind": "official-docs",
+      "note": "Reference documentation for createSystem, defineRecipe, colorPalette inheritance, and light/dark semantic token layering."
+    },
+    {
+      "label": "chakra-ui/ark — Headless Accessible State-Machine UI Primitives",
+      "url": "https://github.com/chakra-ui/ark",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "MIT headless state-machine library powering Chakra UI v3 Drawer, Popover, Dialog, Switch, and Focus management."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "accessible-recipe-portal",
+      "title": {
+        "zh": "Chakra 官网",
+        "en": "Chakra Home"
+      },
+      "summary": {
+        "zh": "仿官网风格居中英雄首屏、CLI 片段安装器、实时 colorPalette 与变体交互式组件演练场（支持预览/代码双视图）与模块化架构特性。",
+        "en": "Chakra v3 home with centered developer hero, CLI snippet installer, live colorPalette & recipe playground (Preview/Code views), and modular architecture highlights."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "ark-drawer-recipe-workbench",
+      "title": {
+        "zh": "抽屉工作台",
+        "en": "Drawer Studio"
+      },
+      "summary": {
+        "zh": "Kinetix 组件发布管理台：可展开侧边抽屉（Drawer）查看组件发布详情、锚定筛选浮层（Popover）、搜索表与状态发布开关。",
+        "en": "Kinetix package release studio featuring a live slide-over Drawer inspector, anchored Popover filters, searchable component table, and release toggles."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "recipe-playground-a11y-review",
+      "title": {
+        "zh": "Recipe 沙箱",
+        "en": "Recipe Sandbox"
+      },
+      "summary": {
+        "zh": "交互式 defineRecipe 变体、尺寸、加载与禁用状态构建器（实时生成 TypeScript 配方代码），搭配团队开发评审讨论流。",
+        "en": "Interactive defineRecipe variant, size, and state builder outputting TypeScript config alongside a live team engineering discussion thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "chakra-provider-auth-settings",
+      "title": {
+        "zh": "登录与配置",
+        "en": "Auth & Config"
+      },
+      "summary": {
+        "zh": "工作区令牌与邮箱双模登录表单，搭配全局 colorPalette 默认配色、CLI 代码片段目录与发布通道偏好开关。",
+        "en": "Workspace token and email sign-in with inline validation alongside default colorPalette, CLI snippet path, and release channel settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "solid/subtle/surface/outline/ghost/danger 按钮矩阵 × 7 态检验、Chakra Teal 10 级阶梯、即时抽屉/浮层演示、表单校验、分段控制与微动效轨道。",
+        "en": "Composable solid/subtle/surface/outline/ghost/danger button matrix × 7 states, Chakra Teal ramp, live Drawer & Popover demos, validated forms, and motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

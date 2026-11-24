@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-073",
+  "slug": "botanical-herbarium",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "植物标本馆版画美学",
+    "en": "Botanical Herbarium"
+  },
+  "tagline": {
+    "zh": "18 世纪压制植物标本图版与铜版雕绘美学：陈年棉质羊皮纸底、铁胆墨铜版雕线、压制苔藓绿、干玫瑰果赭红、馆藏双线装裱框、斜体拉丁双名分类卡与深色标本柜暗房模式。",
+    "en": "18th-century pressed botanical specimen plate aesthetic: aged archival cotton vellum, copperplate iron-gall ink, pressed botanical moss, dried rosehip ochre, museum accession frames, italic Latin binomial taxonomy cards, and cabinet-drawer dark conservatory mode."
+  },
+  "shortTag": {
+    "zh": "植物标本馆",
+    "en": "Herbarium"
+  },
+  "tags": [
+    "botanical",
+    "herbarium",
+    "pressed-flora",
+    "copperplate",
+    "taxonomy",
+    "archival",
+    "calm-organic"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "陈年棉质档案羊皮纸基底（#f6f1e3 / #ece4d1）与植物标本柜暗房深色模式（#141914 / #1c231b）双轨官方适配，全量浅/深正文、按钮、悬停态与柔和标签严格通过 >= 4.5:1 WCAG 2.1 AA 对比度校验",
+      "18 世纪植物学图谱馆藏色彩体系：铁胆铜版墨（#1d231b）、压制苔藓绿（#345934）、干玫瑰果赭红（#9c4326）、菘蓝水洗（#2b4c6f）与蜡封琥珀（#78501a）",
+      "馆藏双线标本装裱框（.hrb-folio）、亚麻胶条贴片（.hrb-linen-strip）、厘米标尺刻度条与六幅纯 SVG 压制植物铜版图版（蕨叶、银杏、玫瑰果、橡实、铁线蕨、荚果）",
+      "EB Garamond 经典斜体拉丁双名分类排版（Polypodium vulgare L.）配 IBM Plex Sans、JetBrains Mono 馆藏登录号（ARH-1784-042）与温润中文字体栈"
+    ],
+    "en": [
+      "Dual official modes pairing aged archival cotton vellum (#f6f1e3 / #ece4d1) with cabinet-drawer dark conservatory mode (#141914 / #1c231b), with every light & dark text, button, hover, and soft badge pair mathematically verified >= 4.5:1 WCAG 2.1 AA",
+      "18th-century botanical monograph palette uniting copperplate iron-gall ink (#1d231b), pressed botanical moss (#345934), dried rosehip ochre (#9c4326), botanical woad indigo (#2b4c6f), and archival gum ochre (#78501a)",
+      "Museum accession folio borders (.hrb-folio), linen specimen mounting strips (.hrb-linen-strip), centimeter specimen scale bars, and six clean-room pure-SVG copperplate botanical plates (fern frond, ginkgo, rosehip sprig, oak acorn, maidenhair fern, seed pod)",
+      "EB Garamond italic Latin binomial taxonomy typography (Polypodium vulgare L.) paired with IBM Plex Sans scholarly notes, JetBrains Mono accession numbers (ARH-1784-042), and balanced CJK serif/sans fallbacks"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Archival Cotton Vellum",
+      "hex": "#f6f1e3"
+    },
+    {
+      "label": "Folio Backing Rag",
+      "hex": "#ece4d1"
+    },
+    {
+      "label": "Pressed Botanical Moss",
+      "hex": "#345934"
+    },
+    {
+      "label": "Dried Rosehip Ochre",
+      "hex": "#9c4326"
+    },
+    {
+      "label": "Iron-Gall Copperplate Ink",
+      "hex": "#1d231b"
+    },
+    {
+      "label": "Dark Conservatory Cabinet",
+      "hex": "#141914"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (fine 1.4px copperplate engraving burin stroke)",
+    "strokeWidth": 1.4,
+    "cornerStyle": "delicate 1.4px botanical copperplate strokes echoing hand-etched leaf venation, herbarium press screws, and museum accession rulers",
+    "sizeScale": "14px (xs accession stamp · 1.5px) / 16px (sm folio control · 1.4px) / 18px (md cabinet nav · 1.4px) / 22px (lg herbarium crest · 1.35px)",
+    "activeTreatment": "Active botanical icons shift cleanly to pressed moss or rosehip ochre inside a fine double-ruled accession border without synthetic shadows or neon glow",
+    "spotIllustration": "Six clean-room pure-SVG copperplate pressed specimen plates (HrbSpecimenPlate: fern-frond, ginkgo-biloba, rosehip-sprig, oak-acorn, maidenhair-fern, botanical-seed-pod) plus HrbAccessionStamp and HrbScaleBar",
+    "rationale": "A restrained 1.4px stroke honors 18th-century intaglio copperplate linework so interface glyphs feel etched beside pressed leaf veins rather than stamped in heavy SaaS chrome."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "棉纸轻落归档 · 压花夹缓释阻尼 · 零弹跳馆藏静谧",
+      "en": "Archival folio settle, botanical-press damping, and zero-bounce museum stillness"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--hrb-ease-press)",
+    "springPhysics": "Zero elastic bounce or snappy arcade pop — serene, measured paper-weight deceleration (180ms–480ms) evoking linen-bound herbarium sheets turning gently in a quiet conservatory",
+    "durationScale": "180ms ink & border focus · 300ms folio plate switch · 480ms specimen plate reveal",
+    "restraintRule": "Never shake, glow, or bounce specimen frames; confine motion to gentle folio transitions, loupe magnification scaling, and slow archival indexing sweeps."
+  },
+  "attribution": {
+    "inspiredBy": "18th- and 19th-Century Botanical Herbarium Archives & Copperplate Flora Monographs: Royal Botanic Gardens Kew Herbarium mounting standards, Biodiversity Heritage Library historic plates, Carl Linnaeus Species Plantarum taxonomy sheets, and Curtis's Botanical Magazine (est. 1787)",
+    "referenceUrls": [
+      "https://www.kew.org/science/collections-and-resources/collections/herbarium",
+      "https://www.biodiversitylibrary.org/",
+      "https://en.wikipedia.org/wiki/Herbarium",
+      "https://en.wikipedia.org/wiki/Botanical_illustration",
+      "https://en.wikipedia.org/wiki/Curtis%27s_Botanical_Magazine"
+    ],
+    "disclaimer": "Clean-room historical botanical design movement study inspired by 18th-century pressed herbarium sheets and copperplate botanical plates. Uses the fictional institution Alderney Royal Herbarium Archive (ARH-1784) with zero institutional trademarks, copyrighted specimen photography, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "18th-Century Botanical Monograph & Italic Binomial Serif",
+        "implementation": "\"EB Garamond\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Delivers classical 18th-century old-style serif proportions and expressive italic Latin binomial nomenclature (e.g. Polypodium vulgare L.) alongside dignified Song/Ming CJK serif fallbacks."
+      },
+      {
+        "reference": "Archival Field-Note & Cabinet Legend Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Keeps specimen collection localities, soil acidity remarks, and dense multi-column catalog descriptions crisp and readable down to 390px viewports."
+      },
+      {
+        "reference": "Accession Code & Centimeter Scale Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns accession numbers (ARH-1784-042), collection dates (14 JUN 1792), and metric millimeter scales into crisp museum-grade tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Royal Botanic Gardens, Kew — Herbarium Collection",
+      "url": "https://www.kew.org/science/collections-and-resources/collections/herbarium",
+      "kind": "historical-archive",
+      "note": "World-reference botanical herbarium preserving millions of pressed plant specimens mounted on cotton-rag archival sheets with collector labels."
+    },
+    {
+      "label": "Biodiversity Heritage Library (BHL) — Historic Botanical Plates",
+      "url": "https://www.biodiversitylibrary.org/",
+      "kind": "historical-archive",
+      "note": "Open-access digital archive of historic natural history literature, hand-colored botanical monographs, and copperplate taxonomy engravings."
+    },
+    {
+      "label": "Herbarium — Archival Specimen Mounting & Taxonomy History",
+      "url": "https://en.wikipedia.org/wiki/Herbarium",
+      "kind": "historical-archive",
+      "note": "Historical methods of pressing, drying, linen-stripping, and cataloging botanical specimens inside protective herbarium cabinets."
+    },
+    {
+      "label": "Botanical Illustration — Copperplate Engraving Tradition",
+      "url": "https://en.wikipedia.org/wiki/Botanical_illustration",
+      "kind": "historical-archive",
+      "note": "Scientific botanical drawing conventions uniting exact floral morphology, venation hatching, and muted watercolor washes."
+    },
+    {
+      "label": "Curtis's Botanical Magazine (est. 1787) — Plate Archive Reference",
+      "url": "https://en.wikipedia.org/wiki/Curtis%27s_Botanical_Magazine",
+      "kind": "historical-archive",
+      "note": "Longest-running illustrated botanical periodical establishing 18th-century folio plate numbering and Latin binomial caption discipline."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "植物标本展厅",
+        "en": "Herbarium Folio"
+      },
+      "summary": {
+        "zh": "18 世纪棉质羊皮纸标本图版首屏、三幅压制植物铜版图谱交互切换（欧亚多足蕨 / 犬蔷薇果 / 扇叶银杏）、双名分类卡与馆藏装裱准则。",
+        "en": "Archival cotton-vellum specimen folio hero, interactive 3-plate botanical switcher (Common Polypody Fern / Dog Rosehip / Maidenhair Ginkgo), italic binomial taxonomy cards, and curatorial preservation principles."
+      },
+      "role": "core",
+      "archetype": "herbarium-folio-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "标本柜台账",
+        "en": "Cabinet Ledger"
+      },
+      "summary": {
+        "zh": "按植物科属与保存等级筛选的压制标本柜档案、可横滑馆藏登录台账（ARH-1784-* 编号/采集人/海拔/装裱品相）、空检索复位与单叶标本检视 drawer。",
+        "en": "Filterable herbarium cabinet archive by botanical family and preservation state, responsive overflow-x-auto accession ledger, empty-state recovery, and pressed specimen drawer inspector."
+      },
+      "role": "core",
+      "archetype": "specimen-cabinet-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "铜版图版研习",
+        "en": "Plate Study Lab"
+      },
+      "summary": {
+        "zh": "自由切换六幅纯 SVG 压制标本铜版画、开关亚麻装裱胶条与厘米标本标尺、调节放大镜倍率（1.0x / 1.4x / 1.8x）并实时批注拉丁双名分类笔记。",
+        "en": "Interactive botanical plate workbench: switch 6 pure-SVG copperplate flora studies, toggle linen mounting strips & centimeter scale bar, adjust loupe magnification, and edit Latin binomial curator annotations."
+      },
+      "role": "signature",
+      "archetype": "botanical-plate-workbench"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "策展通行设定",
+        "en": "Curator & Prefs"
+      },
+      "summary": {
+        "zh": "ARH-1784 策展人登录号实时校验（ARH-* 编号、机构邮箱与密库口令报错及一键示例填充），配羊皮纸肌理、亚麻胶条样式与深色温室标本柜偏好。",
+        "en": "ARH-1784 curator access verification with live ARH-* badge validation & demo fill, plus archival vellum grain, linen mounting strip style, italic binomial, and dark conservatory cabinet preferences."
+      },
+      "role": "core",
+      "archetype": "curator-conservatory-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "标本馆原语",
+        "en": "Herbarium Lab"
+      },
+      "summary": {
+        "zh": "棉质羊皮纸与深色标本柜色阶、苔藓/玫瑰果/菘蓝/蜡封琥珀语义令牌、馆藏装裱框、七态交互控件、1.4px 铜版图标与压花缓释动效。",
+        "en": "Cotton vellum & dark conservatory surface ladder, moss/rosehip/woad/ochre semantic tokens, accession folio frames, 7-state archival controls, 1.4px copperplate icons, and press-damped motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

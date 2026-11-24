@@ -1,4 +1,4 @@
-import type { BrandManifest, BrandPack, ColorMode } from "./types.ts";
+import type { ColorMode, SystemManifest, SystemPack } from "./types.ts";
 
 export interface DtcgColorValue {
   colorSpace: "srgb";
@@ -52,12 +52,12 @@ export interface DtcgDocument {
       format: "w3c-dtcg-2025.10";
       id: string;
       slug: string;
-      name: BrandManifest["name"];
-      kind: NonNullable<BrandManifest["kind"]>;
+      name: SystemManifest["name"];
+      kind: NonNullable<SystemManifest["kind"]>;
       defaultMode: ColorMode;
       supportsModes: ColorMode[];
-      modeProvenance?: BrandManifest["modeProvenance"];
-      sourceSurface?: BrandManifest["sourceSurface"];
+      modeProvenance?: SystemManifest["modeProvenance"];
+      sourceSurface?: SystemManifest["sourceSurface"];
       fontImportUrls: string[];
     };
   };
@@ -646,9 +646,9 @@ function tokenKeyFromCssVar(cssVar: string): string {
 
 /**
  * Generates a W3C Design Tokens Community Group (DTCG 2025.10) JSON document
- * from a brand's `tokens.css` and `BrandManifest`.
+ * from a brand's `tokens.css` and `SystemManifest`.
  */
-export function buildDtcgTokens(brand: Pick<BrandPack, "manifest" | "tokensCss">): DtcgDocument {
+export function buildDtcgTokens(brand: Pick<SystemPack, "manifest" | "tokensCss">): DtcgDocument {
   const { manifest, tokensCss } = brand;
   const { light, dark } = extractCssVariablesByMode(tokensCss);
 
@@ -763,7 +763,7 @@ export function buildDtcgTokens(brand: Pick<BrandPack, "manifest" | "tokensCss">
  * `scopes` and `codeSyntax.WEB`, plus per-mode collections for Light/Dark).
  */
 export function buildFigmaVariables(
-  brand: Pick<BrandPack, "manifest" | "tokensCss">
+  brand: Pick<SystemPack, "manifest" | "tokensCss">
 ): FigmaVariablesDocument {
   const { manifest, tokensCss } = brand;
   const { light, dark } = extractCssVariablesByMode(tokensCss);

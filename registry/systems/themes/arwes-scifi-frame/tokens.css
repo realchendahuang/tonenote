@@ -1,0 +1,299 @@
+/* ==========================================================================
+ * Arwes Sci-Fi Frame — Helios Arwes Deck (TN-THEME-060) — Design Tokens
+ * Canonical Arwes (arwes.dev) Dual-Polarity Parametric Wireframe System:
+ *   1) Orbital Daylight Blueprint (:root — Light Mode, #EDF6F8 / #FFFFFF)
+ *   2) Abyssal Cyan & Solar Amber Command Void (.dark — Default Mode, #021114 / #061C22)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --arw-* / .arw-* / arw-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Orbital Daylight Blueprint Surfaces */
+  --arw-bg: #edf6f8;
+  --arw-bg-surface: #f5fafb;
+  --arw-bg-elevated: #ffffff;
+  --arw-bg-sunken: #e1eff3;
+  --arw-grid-dot: rgba(0, 101, 122, 0.14);
+  --arw-scanline: rgba(0, 101, 122, 0.04);
+
+  /* High-Contrast Daylight Blueprint Ink (>= 6.2:1 AA+ on #ffffff & #f5fafb) */
+  --arw-ink: #072229;
+  --arw-ink-secondary: #1b434d;
+  --arw-ink-muted: #375f69;
+
+  /* Primary Cyan Wireframe & Solar Amber Priority Channels (WCAG AA Verified) */
+  --arw-cyan: #00657a;
+  --arw-cyan-bright: #00829b;
+  --arw-cyan-text: #005466;
+  --arw-cyan-soft: #d7eff5;
+  --arw-cyan-glow: rgba(0, 101, 122, 0.24);
+  --arw-on-cyan: #ffffff;
+
+  --arw-amber: #8f5600;
+  --arw-amber-text: #7a4800;
+  --arw-amber-soft: #faecd4;
+  --arw-amber-glow: rgba(143, 86, 0, 0.24);
+  --arw-on-amber: #ffffff;
+
+  --arw-nominal: #076e4b;
+  --arw-nominal-text: #055c3e;
+  --arw-nominal-soft: #d7f3e8;
+
+  --arw-alert: #b51f3b;
+  --arw-alert-text: #96162e;
+  --arw-alert-soft: #fce3e8;
+
+  /* Structural SVG Wireframe Rules & Focus */
+  --arw-border: #00657a;
+  --arw-border-subtle: #9ec5cf;
+  --arw-border-accent: #8f5600;
+  --arw-focus: #005466;
+
+  /* 2. Typography Stack (Faceted Sci-Fi Sans & Telemetry Mono) */
+  --arw-font-display:
+    "Titillium Web", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --arw-font-ui: "Titillium Web", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --arw-font-mono: "Share Tech Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Parametric Chamfer Geometry (Zero Pill Radii) */
+  --arw-chamfer-sm: 8px;
+  --arw-chamfer-md: 14px;
+  --arw-chamfer-lg: 20px;
+  --arw-icon-stroke: 1.75;
+
+  /* 4. Telemetry Beam Motion Tokens */
+  --arw-dur-snap: 120ms;
+  --arw-dur-energize: 240ms;
+  --arw-dur-pulse: 1800ms;
+  --arw-dur-scan: 3600ms;
+  --arw-ease-beam: cubic-bezier(0.16, 0.92, 0.28, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Abyssal Cyan-Black Command Deck Surfaces (Default Mode) */
+  --arw-bg: #021114;
+  --arw-bg-surface: #061c22;
+  --arw-bg-elevated: #092730;
+  --arw-bg-sunken: #03151a;
+  --arw-grid-dot: rgba(38, 218, 253, 0.16);
+  --arw-scanline: rgba(38, 218, 253, 0.045);
+
+  /* Luminous Sci-Fi Ink Hierarchy (>= 6.3:1 AA+ on #061c22 & #092730) */
+  --arw-ink: #e4fbff;
+  --arw-ink-secondary: #a8e4f0;
+  --arw-ink-muted: #7bc0d1;
+
+  /* Canonical Electric Cyan, Solar Amber & Bio-Emerald (WCAG AA Verified) */
+  --arw-cyan: #26dafd;
+  --arw-cyan-bright: #6ce9ff;
+  --arw-cyan-text: #5ee6ff;
+  --arw-cyan-soft: #0a333e;
+  --arw-cyan-glow: rgba(38, 218, 253, 0.34);
+  --arw-on-cyan: #021418;
+
+  --arw-amber: #ffb833;
+  --arw-amber-text: #ffc966;
+  --arw-amber-soft: #2e2008;
+  --arw-amber-glow: rgba(255, 184, 51, 0.32);
+  --arw-on-amber: #1c1202;
+
+  --arw-nominal: #2ee6a6;
+  --arw-nominal-text: #6ef0c2;
+  --arw-nominal-soft: #093026;
+
+  --arw-alert: #ff5c77;
+  --arw-alert-text: #ff94a6;
+  --arw-alert-soft: #361019;
+
+  /* Luminous Wireframe Borders & Focus */
+  --arw-border: #26dafd;
+  --arw-border-subtle: #154e5e;
+  --arw-border-accent: #ffb833;
+  --arw-focus: #6ce9ff;
+}
+
+/* ==========================================================================
+ * 5. Helios Arwes Shell, Telemetry Grid & Chamfer Polygon Clips
+ * ========================================================================== */
+.arw-root {
+  background-color: var(--arw-bg);
+  color: var(--arw-ink);
+  font-family: var(--arw-font-ui);
+  background-image:
+    radial-gradient(var(--arw-grid-dot) 1px, transparent 1px),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 3px,
+      var(--arw-scanline) 3px,
+      var(--arw-scanline) 4px
+    );
+  background-size:
+    20px 20px,
+    100% 4px;
+}
+
+.arw-display {
+  font-family: var(--arw-font-display);
+}
+
+.arw-mono {
+  font-family: var(--arw-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.arw-clip-octa {
+  clip-path: polygon(
+    var(--arw-chamfer-md) 0%,
+    calc(100% - var(--arw-chamfer-md)) 0%,
+    100% var(--arw-chamfer-md),
+    100% calc(100% - var(--arw-chamfer-md)),
+    calc(100% - var(--arw-chamfer-md)) 100%,
+    var(--arw-chamfer-md) 100%,
+    0% calc(100% - var(--arw-chamfer-md)),
+    0% var(--arw-chamfer-md)
+  );
+}
+
+.arw-clip-kranox {
+  clip-path: polygon(
+    var(--arw-chamfer-lg) 0%,
+    100% 0%,
+    100% calc(100% - var(--arw-chamfer-lg)),
+    calc(100% - var(--arw-chamfer-lg)) 100%,
+    0% 100%,
+    0% var(--arw-chamfer-lg)
+  );
+}
+
+.arw-clip-underline {
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% calc(100% - var(--arw-chamfer-md)),
+    calc(100% - var(--arw-chamfer-md)) 100%,
+    0% 100%
+  );
+}
+
+.arw-clip-btn {
+  clip-path: polygon(
+    var(--arw-chamfer-sm) 0%,
+    100% 0%,
+    100% calc(100% - var(--arw-chamfer-sm)),
+    calc(100% - var(--arw-chamfer-sm)) 100%,
+    0% 100%,
+    0% var(--arw-chamfer-sm)
+  );
+}
+
+.arw-btn {
+  position: relative;
+  border: 1px solid var(--arw-border);
+  background-color: var(--arw-cyan-soft);
+  color: var(--arw-cyan-text);
+  transition:
+    background-color var(--arw-dur-snap) var(--arw-ease-beam),
+    color var(--arw-dur-snap) var(--arw-ease-beam),
+    box-shadow var(--arw-dur-snap) var(--arw-ease-beam);
+}
+
+.arw-btn:hover:not(:disabled) {
+  background-color: var(--arw-cyan);
+  color: var(--arw-on-cyan);
+  box-shadow: 0 0 14px var(--arw-cyan-glow);
+}
+
+.arw-btn-amber {
+  position: relative;
+  border: 1px solid var(--arw-amber);
+  background-color: var(--arw-amber-soft);
+  color: var(--arw-amber-text);
+  transition:
+    background-color var(--arw-dur-snap) var(--arw-ease-beam),
+    color var(--arw-dur-snap) var(--arw-ease-beam),
+    box-shadow var(--arw-dur-snap) var(--arw-ease-beam);
+}
+
+.arw-btn-amber:hover:not(:disabled) {
+  background-color: var(--arw-amber);
+  color: var(--arw-on-amber);
+  box-shadow: 0 0 14px var(--arw-amber-glow);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Arwes Sci-Fi Keyframes
+ * ========================================================================== */
+@keyframes arw-frame-energize {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.arw-frame-energize {
+  animation: arw-frame-energize var(--arw-dur-energize) var(--arw-ease-beam) both;
+}
+
+@keyframes arw-border-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.arw-border-pulse {
+  animation: arw-border-pulse var(--arw-dur-pulse) ease-in-out infinite;
+}
+
+@keyframes arw-scan-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.arw-scan-sweep {
+  animation: arw-scan-sweep var(--arw-dur-scan) linear infinite;
+}
+
+@keyframes arw-radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.arw-radar-sweep {
+  transform-origin: 100px 100px;
+  animation: arw-radar-sweep 6.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arw-btn,
+  .arw-btn-amber {
+    transition-duration: 0.01ms !important;
+  }
+  .arw-frame-energize,
+  .arw-border-pulse,
+  .arw-scan-sweep,
+  .arw-radar-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

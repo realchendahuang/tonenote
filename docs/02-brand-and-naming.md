@@ -39,14 +39,14 @@
 
 选定 `ToneNote` 前，对多组候选词做过 npm、GitHub 主页、Google 检索与 DNS 初筛：
 
-| 候选词 | 初筛结果（仅作当时快照记录） | 弃用或备注原因 |
-| :--- | :--- | :--- |
-| **`tonenote`** | npm 404（未占用）、GitHub 404（未占用）、`.dev`/`.design` 无 DNS 解析记录、搜索无主流软件冲突 | **最终选用** |
-| `uifieldbook` / `bookofui` / `patternnote` | npm/GitHub/DNS 初筛干净 | 作为备选概念词 |
-| `craftnote` / `vibenote` / `sensenote` / `formanote` | 已有同名 AI 笔记软件或效率应用 | 弃用 |
-| `uinotes` | `uinotes.com` 已是知名 UI 截图灵感网站 | 弃用 |
-| `craftbook` / `specbook` / `vibebook` / `fieldbook` / `tastebook` / `tonebook` | 已有同名 App、硬件品牌或 GitHub/npm 占用 | 弃用 |
-| `vibesystem` / `styleframe` / `madeui` / `tastekit` | 分别与已有产品或站点撞车 | 弃用 |
+| 候选词                                                                         | 初筛结果（仅作当时快照记录）                                                                  | 弃用或备注原因 |
+| :----------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- | :------------- |
+| **`tonenote`**                                                                 | npm 404（未占用）、GitHub 404（未占用）、`.dev`/`.design` 无 DNS 解析记录、搜索无主流软件冲突 | **最终选用**   |
+| `uifieldbook` / `bookofui` / `patternnote`                                     | npm/GitHub/DNS 初筛干净                                                                       | 作为备选概念词 |
+| `craftnote` / `vibenote` / `sensenote` / `formanote`                           | 已有同名 AI 笔记软件或效率应用                                                                | 弃用           |
+| `uinotes`                                                                      | `uinotes.com` 已是知名 UI 截图灵感网站                                                        | 弃用           |
+| `craftbook` / `specbook` / `vibebook` / `fieldbook` / `tastebook` / `tonebook` | 已有同名 App、硬件品牌或 GitHub/npm 占用                                                      | 弃用           |
+| `vibesystem` / `styleframe` / `madeui` / `tastekit`                            | 分别与已有产品或站点撞车                                                                      | 弃用           |
 
 ---
 

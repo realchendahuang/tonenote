@@ -1,0 +1,187 @@
+{
+  "id": "TN-THEME-005",
+  "slug": "tactile-industrial",
+  "kind": "theme",
+  "category": "style-theme",
+  "name": {
+    "zh": "工业硬件 / 博朗",
+    "en": "Tactile Industrial"
+  },
+  "tagline": {
+    "zh": "博朗功能主义、实体键帽阻尼与精密仪器面板美学。",
+    "en": "Dieter Rams functionalism, mechanical detent dials, and machined instrument panels."
+  },
+  "shortTag": {
+    "zh": "博朗仪盘",
+    "en": "Hardware Dial"
+  },
+  "tags": ["industrial", "hardware", "tactile", "braun", "audio", "precision", "minimal"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "喷砂暖铝机壳 (#e9e7e2 / #dcd9d2) 与深色内嵌 LCD 视窗 (#1c201e + #d7e5c6/#ff5500)，暗色模式切换为阳极氧化哑光枪灰 (#18191b / #232528)",
+      "严格遵循拉姆斯功能色编码：中性铝灰底盘与炭黑/骨白键帽，仅将博朗信号橙 (#ff4f00) 留给电源/录制/确认、仪器橄榄绿 (#2e8b57) 留给激活 LED、警告赭黄 (#d99b00) 留给过载警示",
+      "精密实体硬件细节：冲孔扬声器点阵、微凹发光 LED 指示点、可交互棘轮旋钮、按压可见下陷 2px 的三维斜切键帽，以及 10px 大写等宽丝印标识 (CH-01 / GAIN dB / SYNC)",
+      "零弹性工业阻尼动效 (cubic-bezier(0.2, 0.9, 0.3, 1)) 与 1.5px 工程制图线框图标，杜绝无意义装饰性彩色渐变"
+    ],
+    "en": [
+      "Bead-blasted warm aluminum chassis (#e9e7e2 / #dcd9d2) with recessed dark LCD display wells (#1c201e with #d7e5c6 / #ff5500 readouts), shifting to anodized matte gunmetal (#18191b / #232528) in Dark Mode",
+      "Dieter Rams functional color coding: neutral chassis + bone/charcoal keycaps, reserving Braun Signal Orange (#ff4f00) for power/record/confirm, Instrument Olive (#2e8b57) for armed LEDs, and Warning Ochre (#d99b00) for caution",
+      "Machined hardware details: speaker-grille dot perforations, recessed micro-LED status pips, interactive knurled rotary dials, 3D beveled keycaps with visible 2px press travel, and 10px uppercase monospace silk-screen legends",
+      "Critically damped mechanical detent motion (cubic-bezier(0.2, 0.9, 0.3, 1)) and 1.5px technical drafting iconography with zero decorative rainbow clutter"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Anodized Aluminum",
+      "hex": "#e9e7e2"
+    },
+    {
+      "label": "Recessed Well",
+      "hex": "#dcd9d2"
+    },
+    {
+      "label": "LCD Matrix",
+      "hex": "#1c201e"
+    },
+    {
+      "label": "Braun Signal Orange",
+      "hex": "#ff4f00"
+    },
+    {
+      "label": "Armed Olive",
+      "hex": "#2e8b57"
+    },
+    {
+      "label": "Gunmetal Chassis",
+      "hex": "#18191b"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.5px technical drafting strokes + machined SVG hardware marks)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "crisp technical joints and uniform silk-screen stroke weight matched to industrial faceplate engravings",
+    "sizeScale": "12px (xs silk-screen legend · 1.7px) / 15px (sm keycap symbol · 1.5px) / 18px (md transport deck · 1.5px) / 22px (lg module graphic · 1.4px)",
+    "activeTreatment": "Unlit silk-screen charcoal/ash glyphs illuminate with recessed LED pips in Signal Orange (#ff4f00) or Armed Olive (#2e8b57) alongside physical 2px keycap travel",
+    "spotIllustration": "Clean-room machined hardware specimens (speaker perforation matrices, knurled rotary encoders, recessed LCD oscilloscopes, hex chassis screws, rocker banks) with zero proprietary brand marks",
+    "rationale": "Guided by Dieter Rams' functional minimalism: crisp 1.5px technical drafting symbols read like precision silk-screened legends on anodized aluminum without visual noise."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "机械棘轮定位 · 2px 实体键程 · 零回弹工业阻尼",
+      "en": "Mechanical detent clicks, 2px physical keycap travel, and crisp zero-overshoot damping"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.3, 1) (--ind-ease-detent)",
+    "springPhysics": "Critically damped mechanical actuation with zero rubbery overshoot: 65ms keycap compression (2px vertical travel), 140ms discrete rotary stepping, and 220ms LCD refresh",
+    "durationScale": "65ms micro-switch press · 95ms keycap return · 140ms rotary detent & rocker flip · 220ms LCD telemetry refresh · 1400ms armed LED heartbeat",
+    "restraintRule": "Anodized faceplates, panel seams, and silk-screened legends never float or bounce. Reserve motion strictly for physical control actuation, step-sequencer playheads, LED VU meters, and recessed display readouts."
+  },
+  "attribution": {
+    "inspiredBy": "Dieter Rams' Ten Principles for Good Design, mid-century German industrial audio equipment, and modern pocket modular synthesizers",
+    "referenceUrls": [
+      "https://www.vitsoe.com/gb/about/good-design",
+      "https://en.wikipedia.org/wiki/Dieter_Rams"
+    ],
+    "disclaimer": "Unofficial clean-room open-source aesthetic movement pack inspired by functionalist industrial hardware design traditions. Contains zero proprietary brand logos, patented chassis molds, or commercial product photography.",
+    "fontStrategy": [
+      {
+        "reference": "Akzidenz-Grotesk / Industrial Neo-Grotesque",
+        "implementation": "\"Space Grotesk\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Delivers crisp geometric faceplate headings with clean modern CJK gothic fallback (never Songti)."
+      },
+      {
+        "reference": "Technical Manual Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Ensures high legibility across operating manual prose, spec callouts, and calibration labels."
+      },
+      {
+        "reference": "Silk-Screened Panel Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Provides exact tabular alignment for CH-01 legends, dB gain figures, timecodes, and recessed LCD telemetry."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "hardware-instrument-showcase",
+      "title": {
+        "zh": "仪器首页",
+        "en": "Instrument"
+      },
+      "summary": {
+        "zh": "精密音频/AI 硬件主机首屏、实时 LCD 波形视窗与可交互实体走带键帽。",
+        "en": "Precision audio/AI hardware hero with live recessed LCD waveform and physical transport deck."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "modular-synth-parameter-rack",
+      "title": {
+        "zh": "合成机架",
+        "en": "Modular Rack"
+      },
+      "summary": {
+        "zh": "模块化合成器与参数工作台：棘轮旋钮、推子通道、步进音序矩阵与 LED 电平表。",
+        "en": "Modular synth & AI parameter rack with knurled encoders, faders, step sequencer, and LED VU meters."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "field-recorder-and-manual",
+      "title": {
+        "zh": "技术手册",
+        "en": "Field Manual"
+      },
+      "summary": {
+        "zh": "外景录音机带仓与工程技术手册，附可点击机箱标注热区与参数表。",
+        "en": "Field recorder deck and technical operating manual with interactive annotated hardware callouts."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hardware-pin-and-calibration",
+      "title": {
+        "zh": "校准与解锁",
+        "en": "Calibration"
+      },
+      "summary": {
+        "zh": "实体 4 位 PIN 码硬件按键锁、翘板开关校准台与固件自检诊断面板。",
+        "en": "Physical 4-digit PIN keypad lock, rocker-switch calibration bay, and firmware self-test diagnostics."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "硬件原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "三维斜切键帽、棘轮旋钮、翘板开关、LED 指示阵列、1.5px 制图图标与阻尼动效实验台。",
+        "en": "Beveled keycaps, knurled rotary dials, rocker switches, LED banks, drafting icons, and detent motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

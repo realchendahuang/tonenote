@@ -1,0 +1,222 @@
+{
+  "id": "TN-THEME-095",
+  "slug": "amiga-workbench-13",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "阿米加工作台 1.3",
+    "en": "Amiga Workbench 1.3"
+  },
+  "shortTag": {
+    "zh": "阿米加四色",
+    "en": "Workbench 1.3"
+  },
+  "tags": ["amiga", "workbench", "commodore", "topaz", "floppy", "retro-os", "4-color"],
+  "tagline": {
+    "zh": "1985 经典四色抢占式多任务工作台：阿米加钴蓝（#0055AA / #004488）、纯白窗框（#FFFFFF）、深黑硬边（#000000）与工作台橙（#FF8822 深色 / #B84A00 浅色 AA），配以 Topaz 风格等宽排版、前后台叠层按钮与 3.5 寸软盘抽屉图标。",
+    "en": "Iconic 1985 4-color preemptive multitasking desktop: Amiga Blue (#0055AA / #004488), crisp white (#FFFFFF), deep black (#000000), and vivid Workbench Orange (#FF8822 Dark / #B84A00 Light AA), anchored by Topaz-inspired monospace clarity, depth-arrangement gadgets, and 3.5-inch floppy drawer icons."
+  },
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "经典 1985 四色工作台架构：深色模式还原阿米加钴蓝桌面与深蓝窗口层次（#004488 / #0055AA / #00366E / #00234A 配纯白墨水 #FFFFFF），浅色模式切换为高反差白底蓝条工作表（#F4F7FB / #FFFFFF 配纯黑 #000000 与 #0055AA 标题栏）",
+      "标志性工作台橙高亮系统（深色 #FF8822 按钮与 #FFBA70 AA 文本，浅色 #B84A00 按钮与 #8F3800 AA 文本），全量双极文本、按钮与软徽章均经数学审计达 WCAG 2.1 AA >= 4.69:1",
+      "原汁原味 Intuition 窗口骨架：左上角关闭方钮、双线水平标题轨、右上角重叠双方块前后台叠层按钮（Depth Gadgets）、3.5 寸软盘与抽屉双态反色图标及顶部可用内存状态条",
+      "通过净室虚构多任务桌面系统「铜板工作台 1.3（CopperBench 1.3 · DF0:）」完整交付桌面首屏、DF0: 软盘与抽屉管理器、AmigaDOS Shell 与铜协处理器实验台及 Kickstart 1.3 偏好面板"
+    ],
+    "en": [
+      "Canonical 1985 4-color Workbench architecture: Dark mode recreates the unmistakable Amiga Blue desktop and deep-blue window strata (#004488 / #0055AA / #00366E / #00234A with crisp #FFFFFF ink), while Light mode shifts to a crisp white-paper technical sheet (#F4F7FB / #FFFFFF with #000000 ink and #0055AA titlebars)",
+      "Vivid Workbench Orange selection & action highlights (#FF8822 solid / #FFBA70 AA text in Dark; #B84A00 solid / #8F3800 AA text in Light) mathematically verified >= 4.69:1 WCAG 2.1 AA across every rendered surface and soft badge",
+      "Authentic Intuition window chrome featuring top-left close gadgets, twin horizontal titlebar rails, top-right overlapping front/back depth-arrangement gadgets, two-state 3.5-inch floppy & drawer icons, and top free-memory screen bars",
+      "Delivered through the clean-room CopperBench 1.3 (铜板工作台 1.3 · DF0:) multitasking workstation spanning desktop overview, DF0: floppy drawer manager, AmigaDOS CLI & Copper palette lab, and Kickstart 1.3 ROM preferences"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Amiga Classic Blue",
+      "hex": "#0055aa"
+    },
+    {
+      "label": "Workbench Deep Blue",
+      "hex": "#004488"
+    },
+    {
+      "label": "Workbench Orange ($F80)",
+      "hex": "#ff8800"
+    },
+    {
+      "label": "Workbench Orange Light",
+      "hex": "#b84a00"
+    },
+    {
+      "label": "Crisp Window White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "OCS Deep Black ($002)",
+      "hex": "#000020"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 2.0px square-pixel Intuition stroke) + custom 4-color floppy/drawer SVGs",
+    "strokeWidth": 2,
+    "cornerStyle": "hard 90-degree square miter joints mirroring 640x200 non-interlaced Amiga bitmap gadgets and 2px black outlines",
+    "sizeScale": "14px (xs titlebar depth & close gadgets · 2.0px) / 16px (sm toolbar & shell actions · 2.0px) / 18px (md drawer headers · 2.0px) / 24px (lg 3.5-inch floppy & drawer tiles · 2.0px)",
+    "activeTreatment": "Selected icons invert into vivid Workbench Orange (--amg-orange-fill) framed by crisp 2px black boundaries — zero translucent blur or rounded SaaS pills",
+    "spotIllustration": "Clean-room 4-color 3.5-inch floppy disk & open-drawer vector tiles (<AmgFloppyTile>), dual-square depth-arrangement window gadgets inside <AmgWindow>, and stepped busy-disk loader (<AmgLoader>)",
+    "rationale": "A firm 2.0px orthogonal stroke pairs seamlessly with Silkscreen display headers and IBM Plex Mono Topaz-style buffers while staying unmistakable at 640px-inspired bitmap densities."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "硬边光栅瞬切 · 软盘寻道阶跃 · 零弹性插值",
+      "en": "Crisp raster snap, stepped floppy-seek indicators, and zero elastic easing"
+    },
+    "primaryCurve": "steps(2, end) (--amg-ease-raster)",
+    "springPhysics": "True 60Hz NTSC / 50Hz PAL Blitter immediacy with zero spring overshoot — 60ms gadget invert, 120ms depth-layer swap, and 520ms stepped CLI block caret",
+    "durationScale": "60ms gadget invert · 120ms window depth swap · 520ms AmigaDOS block caret · 840ms floppy seek step",
+    "restraintRule": "Keep directory tables, disk capacity bars, and preferences forms completely stationary while inspecting; confine stepped motion strictly to active Shell block carets, disk-seek loaders, and Guru Meditation border pulses."
+  },
+  "references": [
+    {
+      "label": "Workbench (AmigaOS) — 1985 4-Color Graphical Environment Archive",
+      "url": "https://en.wikipedia.org/wiki/Workbench_(AmigaOS)",
+      "kind": "historical-archive",
+      "note": "Primary computing-history record of the iconic 1985–1988 Amiga Workbench 1.x blue, white, black, and orange 4-color desktop, floppy icons, and drawer metaphors."
+    },
+    {
+      "label": "Amiga 1000 — Original 1985 Personal Computer & Custom Chipset Archive",
+      "url": "https://en.wikipedia.org/wiki/Amiga_1000",
+      "kind": "historical-archive",
+      "note": "Hardware heritage of the OCS chipset (Agnus, Denise, Paula, Copper, Blitter) that powered preemptive multitasking and draggable screen palettes."
+    },
+    {
+      "label": "AmigaOS — Preemptive Multitasking Exec & Intuition Architecture",
+      "url": "https://en.wikipedia.org/wiki/AmigaOS",
+      "kind": "historical-archive",
+      "note": "Architectural overview of Intuition window gadgets, Topaz monospace system typography, and AmigaDOS CLI conventions."
+    },
+    {
+      "label": "Kickstart (Amiga) — Bootstrap ROM & Hand-Holding-Floppy Screen Archive",
+      "url": "https://en.wikipedia.org/wiki/Kickstart_(Amiga)",
+      "kind": "historical-archive",
+      "note": "Historical documentation of Kickstart 1.3 ROM bootstrap firmware and DF0: floppy boot workflows."
+    },
+    {
+      "label": "Guru Meditation — Iconic Amiga Hardware Fault Banner Archive",
+      "url": "https://en.wikipedia.org/wiki/Guru_Meditation",
+      "kind": "historical-archive",
+      "note": "Reference for the unmistakable flashing crimson-framed black software failure alert in early Amiga systems."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "1985–1988 Commodore Amiga Workbench 1.3 4-color graphical desktop, Intuition depth-arrangement window gadgets, Topaz monospace clarity, and AmigaDOS 1.3 floppy computing",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Workbench_(AmigaOS)",
+      "https://en.wikipedia.org/wiki/Amiga_1000",
+      "https://en.wikipedia.org/wiki/AmigaOS",
+      "https://en.wikipedia.org/wiki/Kickstart_(Amiga)",
+      "https://en.wikipedia.org/wiki/Guru_Meditation"
+    ],
+    "disclaimer": "Clean-room computing-history aesthetic movement study inspired by 1985–1988 4-color Amiga Workbench 1.3 graphical desktops and Intuition windowing conventions. Presented through the fictional CopperBench 1.3 (铜板工作台 1.3) multitasking system with original WCAG 2.1 AA dual-polarity tokens, Google Fonts typography, and zero Commodore or Amiga trademarks, ROM binaries, or copyrighted artwork.",
+    "fontStrategy": [
+      {
+        "reference": "Topaz-8 Bitmap Screenbar & Gadget Display",
+        "implementation": "\"Silkscreen\", \"IBM Plex Mono\", \"PingFang SC\", \"Noto Sans SC\", monospace",
+        "rationale": "Delivers unmistakable crisp 1985 raster bitmap authority for screen memory bars, window title plaques, and floppy volume labels."
+      },
+      {
+        "reference": "Topaz Proportional/Fixed Monospace Shell & Directory Listing",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, \"PingFang SC\", \"Noto Sans SC\", monospace",
+        "rationale": "Preserves strict 80-column AmigaDOS Shell alignment, sector/block tables, and Startup-Sequence scripts across Latin and Simplified Chinese."
+      },
+      {
+        "reference": "Bilingual Technical Manual & Preferences UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Provides crisp, calm technical readability for bilingual preference descriptions and computing-history notes without bitmap fatigue."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "amiga-workbench-13-desktop",
+      "title": {
+        "zh": "工作台 1.3 桌面",
+        "en": "Workbench Desktop"
+      },
+      "summary": {
+        "zh": "顶部可用内存屏幕栏、可点选 3.5 寸软盘与抽屉图标、带前后台叠层按钮的双层 Intuition 窗口及 AmigaDOS 快速启动条。",
+        "en": "Top free-memory screen bar, selectable 3.5-inch floppy and drawer icons, dual-layer Intuition windows with interactive depth gadgets, and copyable boot CLI strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "amiga-floppy-drawer-manager",
+      "title": {
+        "zh": "DF0: 软盘抽屉",
+        "en": "DF0: Floppy Desk"
+      },
+      "summary": {
+        "zh": "按 System / Devs / Utilities / Demos 筛选的 880 KB 软盘抽屉浏览器、带空态复位的检索框、可横滑扇区权限表与卷信息检视器。",
+        "en": "Filterable 880 KB floppy drawer manager across System, Devs, Utilities, and Demos with empty-state reset, overflow-x-auto block/flag table, and Disk Info gauge."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "amigados-shell-and-copper-lab",
+      "title": {
+        "zh": "系统终端",
+        "en": "AmigaDOS & Copper"
+      },
+      "summary": {
+        "zh": "可交互执行 dir / avail / info / version 命令的 1.DF0:> 终端窗口、S:Startup-Sequence 启动脚本浏览、四色光栅预设切换与 Guru Meditation 故障恢复演示。",
+        "en": "Interactive 1.DF0:> AmigaDOS CLI running dir, avail, info, and version commands alongside S:Startup-Sequence, 4-color Copper scanline inspector, and Guru Meditation recovery lab."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "kickstart-rom-and-wb-prefs",
+      "title": {
+        "zh": "启动偏好",
+        "en": "Kickstart Prefs"
+      },
+      "summary": {
+        "zh": "KS13-* ROM 校验码与卷名挂载核验表单（含示例填充、行内告警与软盘寻道加载态），配对 1985 Workbench Preferences 制式、光标与配置导出。",
+        "en": "Validated KS13-* ROM checksum & volume mount form with demo fill, accessible alerts, and seek loader, paired with 1985 Preferences NTSC/PAL toggles and live config preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "workbench-13-primitives-lab",
+      "title": {
+        "zh": "阿米加 1.3 原语",
+        "en": "Amiga Primitives"
+      },
+      "summary": {
+        "zh": "四色阿米加蓝/白/黑/橙双极色板、带关闭与叠层按钮的 Intuition 窗口、3.5 寸软盘双态图标、七态硬边控件、2.0px 位图图标与阶跃动效。",
+        "en": "4-color Amiga blue/white/black/orange dual-polarity ledger, Intuition depth-gadget windows, 2-state floppy tiles, 7-state square controls, 2.0px icons, and stepped raster motion."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

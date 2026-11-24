@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-082",
+  "slug": "ayurveda-indigo-dye",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "草木靛蓝绞缬织染美学",
+    "en": "Ayurveda Indigo Dye"
+  },
+  "shortTag": {
+    "zh": "草木靛染",
+    "en": "Indigo & Khadi"
+  },
+  "tags": [
+    "indigo",
+    "shibori",
+    "khadi",
+    "natural-dye",
+    "ayurveda",
+    "madder-root",
+    "calm-organic"
+  ],
+  "tagline": {
+    "zh": "手工绞缬（Shibori）与天然发酵草木靛蓝（#1A3461 / #8BB3F5）、原色未漂卡迪棉布（#F7F3EA / #121720）、茜草根砖红（#9B3222 / #F28575）与手工平针织边（Selvedge）织染美学。",
+    "en": "Hand-loomed shibori and fermented natural indigo textile dye (#1A3461 Light / #8BB3F5 Dark), unbleached khadi cotton (#F7F3EA Light / #121720 Dark), madder-root brick (#9B3222 Light / #F28575 Dark), and stitched selvedge craft."
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "未漂原色手纺卡迪棉布浅色（#F7F3EA 棉布底 / #FDFBF5 织样卡 / #F0EADE 染坊案台）与午夜发酵靛蓝染缸深色（#121720 深染缸 / #1A212E 夜色织机 / #222B3B 浸染槽）双极共存",
+      "天然发酵木蓝靛青（浅色 #1A3461 / 深色 #8BB3F5）与茜草根明矾砖红（浅色 #9B3222 / 深色 #F28575）双色实时切换，全套文本、按钮、悬停态与软底徽章均经数学审计达 WCAG 2.1 AA >= 5.11:1",
+      "手缝平针赤红织边饰线（.idg-selvedge-rule）、交互式 1–8 次多浸氧化靛蓝染缸色阶仪（<IdgDyeVatSwatch>）与四种绞缬防染纹样布片（<IdgShiboriSwatch>）",
+      "通过净室虚构草木染织工坊「NEEL & KHADI DYEHOUSE（靛蓝草木染织坊 · IDG-54）」完整交付染坊主页、手纺布匹与染缸台账、绞缬防染浸染工坊及织工通行设定"
+    ],
+    "en": [
+      "Unbleached hand-spun khadi cotton light (#F7F3EA khadi canvas / #FDFBF5 swatch card / #F0EADE loom bench) paired with midnight fermented indigo vat dark (#121720 vat shell / #1A212E indigo loom / #222B3B dye trough)",
+      "Live-switchable fermented botanical indigo (#1A3461 Light / #8BB3F5 Dark) and madder-root brick (#9B3222 Light / #F28575 Dark), mathematically verified >= 5.11:1 WCAG 2.1 AA across all rendered pairs and soft badges",
+      "Running-stitch selvedge hem dividers (.idg-selvedge-rule), interactive 1-to-8 dip indigo vat oxidation swatches (<IdgDyeVatSwatch>), and four pure-SVG shibori resist-tie textile plates (<IdgShiboriSwatch>)",
+      "Delivered through clean-room botanical atelier NEEL & KHADI DYEHOUSE (IDG-54) spanning dyehouse home, handloom cloth & vat ledger, shibori immersion studio, and artisan guild pass settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Unbleached Khadi Cotton",
+      "hex": "#f7f3ea"
+    },
+    {
+      "label": "Loom Bench Linen",
+      "hex": "#f0eade"
+    },
+    {
+      "label": "Natural Vat Indigo Light",
+      "hex": "#1a3461"
+    },
+    {
+      "label": "Sky-Dip Indigo Dark",
+      "hex": "#8bb3f5"
+    },
+    {
+      "label": "Madder-Root Brick",
+      "hex": "#9b3222"
+    },
+    {
+      "label": "Midnight Dye Vat",
+      "hex": "#121720"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (stitched 1.5px hand-loom needle & botanical thread stroke)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "clean 1.5px woven strokes echoing sashiko/kantha running stitches, wooden shuttle tips, and folded shibori resist clamps",
+    "sizeScale": "14px (xs dye-dip & mordant stamps · 1.55px) / 16px (sm loom controls · 1.5px) / 18px (md dyehouse nav · 1.45px) / 22px (lg shuttle crest · 1.4px)",
+    "activeTreatment": "Active textile icons deepen to botanical vat indigo or madder-root brick (--idg-dye-text) inside crisp selvedge-framed panels without neon glare",
+    "spotIllustration": "Clean-room multi-dip indigo oxidation swatch bar (<IdgDyeVatSwatch>), four SVG shibori resist textile patterns (<IdgShiboriSwatch>), and handloom shuttle mark (<IdgLoomMark>)",
+    "rationale": "A poised 1.5px stroke mirrors spun khadi warp threads and pairs effortlessly with Lora literary serifs and Source Sans 3 body prose across daylight cotton and midnight vat surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "靛液缓渗 · 氧化渐深 · 织梭落定",
+      "en": "Unhurried vat immersion, calm air-oxidation deepening, and measured shuttle settle"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--idg-ease-loom)",
+    "springPhysics": "Zero elastic snap — calm fluid textile inertia (190ms stitched control focus, 380ms dip-oxidation transition, and serene 4.2s vat surface ripple honoring prefers-reduced-motion)",
+    "durationScale": "190ms shuttle click · 380ms indigo dip oxidation · 4.2s botanical dye vat breath",
+    "restraintRule": "Keep textile ledgers, mordant recipes, and guild forms completely motionless during reading; confine continuous animation strictly to subtle dye-vat surface shimmer."
+  },
+  "references": [
+    {
+      "label": "Indigo Dye — Botanical Fermentation Vat & Oxidation Craft Archive",
+      "url": "https://en.wikipedia.org/wiki/Indigo_dye",
+      "kind": "historical-archive",
+      "note": "Botanical and chemical craft reference for Indigofera tinctoria fermentation vats and multi-dip air oxidation."
+    },
+    {
+      "label": "Shibori — Manual Resist-Dyeing Folding, Binding & Stitching Archive",
+      "url": "https://en.wikipedia.org/wiki/Shibori",
+      "kind": "historical-archive",
+      "note": "Pattern reference for Kanoko tie-dots, Arashi pole-wraps, Itajime clamp-folds, and Kumo pleated webs."
+    },
+    {
+      "label": "Khadi — Hand-Spun & Hand-Woven Unbleached Cotton Archive",
+      "url": "https://en.wikipedia.org/wiki/Khadi",
+      "kind": "historical-archive",
+      "note": "Material inspiration for unbleached off-white cotton light surfaces (#F7F3EA) and irregular slub warp texture."
+    },
+    {
+      "label": "Rubia tinctorum — Madder-Root Botanical Red Mordant Archive",
+      "url": "https://en.wikipedia.org/wiki/Rubia_tinctorum",
+      "kind": "historical-archive",
+      "note": "Pigment reference for alum-mordanted madder-root brick accents (#9B3222 Light / #F28575 Dark)."
+    },
+    {
+      "label": "Ayurveda — Classical Botanical Herbs & Natural Dye Material Context",
+      "url": "https://en.wikipedia.org/wiki/Ayurveda",
+      "kind": "historical-archive",
+      "note": "Botanical reference for Ayurvastra herbal textiles dyed with indigo, madder, turmeric, myrobalan, and neem."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Ayurvedic botanical dyeing (Ayurvastra), fermented natural indigo vats, hand-spun unbleached khadi cotton, Japanese shibori resist-binding patterns, madder-root brick pigments, and stitched selvedge edges",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Indigo_dye",
+      "https://en.wikipedia.org/wiki/Shibori",
+      "https://en.wikipedia.org/wiki/Khadi",
+      "https://en.wikipedia.org/wiki/Rubia_tinctorum",
+      "https://en.wikipedia.org/wiki/Ayurveda"
+    ],
+    "disclaimer": "Clean-room textile and botanical craft movement inspired by Ayurvedic herbal dyeing, fermented indigo vats, hand-loomed khadi cotton, shibori resist folding, and madder-root mordants. Delivered through the fictional studio NEEL & KHADI DYEHOUSE (IDG-54) with original WCAG 2.1 AA dual-polarity tokens, inline SVG resist swatches, and zero commercial textile trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Calligraphic Textile Monograph Serif",
+        "implementation": "\"Lora\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Lora brings balanced brushed curves suited to dye recipes, shibori pattern names, and calm bilingual editorial titles."
+      },
+      {
+        "reference": "Breathable Khadi-Weave Humanist Sans",
+        "implementation": "\"Source Sans 3\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Clean humanist openness keeps mordant notes, vat telemetry descriptions, and form controls relaxed across khadi cotton and deep indigo."
+      },
+      {
+        "reference": "Dye-Vat pH & Thread-Count Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns vat pH (pH 10.6), dip count (6 DIPS), yarn count (60s KHADI), and lot numbers (IDG-5401) cleanly."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "botanical-indigo-dyehouse-home",
+      "title": {
+        "zh": "草木靛染织坊",
+        "en": "Indigo Dyehouse"
+      },
+      "summary": {
+        "zh": "未漂卡迪棉浅底与午夜靛蓝染缸深底双极首页，含 1–8 次多浸氧化靛蓝条、绞缬防染纹样片、靛青/茜草红实时切换与三道草木染方。",
+        "en": "Unbleached khadi cotton and midnight dye-vat home featuring an interactive 1–8 dip oxidation bar, shibori resist swatch, indigo/madder tone switcher, and three botanical dye recipes."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "handloom-cloth-and-dye-vat-ledger",
+      "title": {
+        "zh": "卡迪染缸台账",
+        "en": "Dye-Vat Ledger"
+      },
+      "summary": {
+        "zh": "按染浴（靛蓝发酵缸/茜草媒染/草药调色）检索的织布批次档案、可横滑表格、空态复位与带手缝织边饰线的样布检视卡。",
+        "en": "Filterable handloom textile ledger across indigo vats, madder root, and herbal baths with an overflow-x-auto batch table, empty-state reset, and selvedge-stitched inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "shibori-resist-and-vat-oxidation-studio",
+      "title": {
+        "zh": "绞缬浸染工坊",
+        "en": "Shibori Studio"
+      },
+      "summary": {
+        "zh": "滑动调节浸染次数（1–8 次）并切换四种传统绞缬技法（鹿子/岚绞/板缔/蜘蛛）实时重绘 SVG 布片，同步查阅双语草木媒染笔记。",
+        "en": "Scrub vat immersion dips (1–8) and switch four shibori resist patterns (Kanoko, Arashi, Itajime, Kumo) to live-render SVG cloth beside bilingual Ayurvedic mordant notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "dyehouse-guild-pass-and-loom-settings",
+      "title": {
+        "zh": "织染行会设定",
+        "en": "Guild & Loom"
+      },
+      "summary": {
+        "zh": "IDG54-* 织染匠人行会证核验（含示范填入与无障碍茜红告警），以及染缸波纹、手缝织边线、主染浴切换与实时 JSON 档案导出。",
+        "en": "Validated IDG54-* guild pass check with demo fill and inline madder alerts, paired with vat ripple motion, stitched selvedge borders, dye accent switcher, and live JSON export."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "ayurveda-indigo-khadi-primitives",
+      "title": {
+        "zh": "草木靛蓝原语",
+        "en": "Indigo Primitives"
+      },
+      "summary": {
+        "zh": "卡迪棉与靛蓝染缸双极色阶、多浸氧化色条、四式绞缬布片、织边缝线卡、七态织染控件及 1.5px 织梭线框图标。",
+        "en": "Khadi cotton & midnight vat strata, multi-dip oxidation swatch, 4-pattern shibori plate, selvedge-stitched cards, 7-state loom controls, and 1.5px stitched icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

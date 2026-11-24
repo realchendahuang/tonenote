@@ -1,0 +1,217 @@
+{
+  "id": "TN-THEME-060",
+  "slug": "arwes-scifi-frame",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "星舰切角线框",
+    "en": "Arwes Sci-Fi Frame"
+  },
+  "tagline": {
+    "zh": "SVG 参数化 45° 切角发光框体（Octa / Kranox / Nefrex / Lines / Underline）、电光青与太阳琥珀双通道照明、轨道雷达与科幻舰桥指令台。",
+    "en": "Parametric SVG 45-degree illuminated frames (Octa / Kranox / Nefrex / Lines / Underline), Electric Cyan & Solar Amber optics, orbital radar, and futuristic sci-fi command decks."
+  },
+  "shortTag": {
+    "zh": "切角线框",
+    "en": "Arwes Sci-Fi"
+  },
+  "tags": ["scifi", "arwes", "wireframe", "chamfer", "cyber", "hud", "futuristic"],
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "参数化 45° 切角与发光角锚节点（Octa / Kranox / Nefrex / Lines / Underline 五套 SVG 线框拓扑），彻底区别于圆角消费卡片",
+      "深渊青黑（#021114 / #061C22）配电光青（#26DAFD）、太阳琥珀（#FFB833）与生物青（#2EE6A6）双通道照明，浅色模式切换为轨道蓝图白昼（#EDF6F8 + #00657A / #8F5600）",
+      "点阵遥测坐标网格（--arw-grid-dot）、细微扫描线纹理（--arw-scanline）、轨道雷达向量图与序列激活节拍器",
+      "通过赫利俄斯星舰指令台（Helios Arwes Deck）完整呈现轨道主控舰桥、中继波形诊断矩阵、深空任务简报与舰桥生物密匙校准导出台"
+    ],
+    "en": [
+      "Five parametric 45-degree illuminated SVG frame topologies (Octa, Kranox, Nefrex, Lines, Underline) with crisp corner anchor nodes — zero soft rounded pills",
+      "Canonical abyssal cyan-black (#021114 / #061C22) with Electric Cyan (#26DAFD), Solar Amber (#FFB833), and Bio-Emerald (#2EE6A6); light mode shifts to crisp Orbital Blueprint (#EDF6F8 + #00657A / #8F5600)",
+      "Telemetry dot-matrix grids (--arw-grid-dot), subtle scanline depth (--arw-scanline), live orbital radar displays, and sequenced Animator staggers",
+      "Complete Helios Arwes Deck bilingual suite: orbital radar command bridge, waveform diagnostics matrix, multi-chapter mission dossier, and biometric clearance + Arwes config exporter"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Abyssal Command Void",
+      "hex": "#021114"
+    },
+    {
+      "label": "Deck Hull Surface",
+      "hex": "#061c22"
+    },
+    {
+      "label": "Electric Cyan Wireframe",
+      "hex": "#26dafd"
+    },
+    {
+      "label": "Solar Amber Priority",
+      "hex": "#ffb833"
+    },
+    {
+      "label": "Bio-Emerald Nominal",
+      "hex": "#2ee6a6"
+    },
+    {
+      "label": "Orbital Daylight Blueprint",
+      "hex": "#edf6f8"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Share+Tech+Mono&family=Titillium+Web:wght@400;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px angular telemetry wireframe stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "sharp geometric technical vector icons aligned with 45-degree SVG chamfer angles and 1px corner anchor ticks",
+    "sizeScale": "14px (xs status chips & frame ticks · 1.85px) / 16px (sm command actions & table rows · 1.75px) / 18px (md deck headers · 1.75px) / 22px (lg orbital module badges · 1.6px)",
+    "activeTreatment": "Electric Cyan (#26dafd dark / #00657a light) wireframe stroke amplified by Solar Amber (#ffb833 dark / #8f5600 light) priority highlights inside chamfered polygons",
+    "spotIllustration": "Clean-room octagonal orbital reticle emblem (ArwDeckEmblem), illuminated SVG frames (ArwFrame), and live orbital radar trajectory display (ArwRadarDisplay)",
+    "rationale": "A razor-clean 1.75px vector line mirrors SVG frame stroke geometry so icons read like native vector instruments rather than pasted consumer app symbols."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "线框逐段点亮 · 遥测扫描束匀速巡航 · 切角面板无回弹锁定",
+      "en": "Sequenced wireframe energize, steady telemetry scanline sweep, and zero-overshoot chamfered lock-in"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 0.92, 0.28, 1) (--arw-ease-beam)",
+    "springPhysics": "Strict non-elastic aerospace telemetry precision — crisp 120ms chamfer highlight snap, 240ms frame energize reveal, and 3.6s scanline trace",
+    "durationScale": "120ms beam hover snap · 240ms frame energize · 1800ms pulse cadence · 3600ms telemetry scan sweep",
+    "restraintRule": "Reserve animated scan beams, radar sweeps, and border pulses for frame perimeters and telemetry instruments; keep tables and mission prose rock-steady."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/arwes/arwes",
+    "docsUrl": "https://arwes.dev/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "note": {
+      "zh": "净室研学 arwes/arwes 与 propjockey/augmented-ui 开源科幻界面体系，独立构建双极无障碍 SVG 切角框体、轨道雷达与遥测令牌。",
+      "en": "Clean-room aesthetic study inspired by arwes/arwes and propjockey/augmented-ui, delivering independent WCAG AA SVG chamfered frame primitives, radar displays, and dual-polarity tokens."
+    }
+  },
+  "references": [
+    {
+      "label": "arwes/arwes",
+      "url": "https://github.com/arwes/arwes",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Futuristic Sci-Fi UI Web Framework pioneering SVG parametric frames, bleeps/animator cadence, and cyan/amber wireframe decks."
+    },
+    {
+      "label": "Arwes Official Documentation",
+      "url": "https://arwes.dev/",
+      "kind": "official-docs",
+      "spdx": "MIT",
+      "note": "Reference for Octagon, Kranox, Nefrex, Lines, and Underline parametric SVG frame topologies."
+    },
+    {
+      "label": "propjockey/augmented-ui",
+      "url": "https://github.com/propjockey/augmented-ui",
+      "kind": "css-framework",
+      "spdx": "BSD-2-Clause",
+      "note": "Cyberpunk & sci-fi CSS clip-path chamfered polygon border toolkit cited for 45-degree corner cut ergonomics."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Futuristic sci-fi web interface frameworks arwes/arwes (MIT) and propjockey/augmented-ui (BSD-2-Clause)",
+    "referenceUrls": [
+      "https://github.com/arwes/arwes",
+      "https://arwes.dev/",
+      "https://github.com/propjockey/augmented-ui"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by parametric SVG sci-fi wireframe frameworks and chamfered CSS clip-path geometry. Uses the fictional clean-room deck identity Helios Arwes Deck with zero copied third-party code or proprietary sci-fi franchise marks.",
+    "fontStrategy": [
+      {
+        "reference": "Titillium Web Sci-Fi Geometric Humanist Display",
+        "implementation": "\"Titillium Web\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Signature faceted, squared-off humanist curves echoing futuristic spacecraft HUD typography while keeping bilingual headings crisp and legible."
+      },
+      {
+        "reference": "Share Tech Mono & JetBrains Mono Telemetry Code",
+        "implementation": "\"Share Tech Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Renders orbital vectors, subspace frequency IDs, cipher tokens, and signal logs with clean tabular sci-fi character proportions."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "arwes-orbital-deck",
+      "title": {
+        "zh": "赫利俄斯舰桥",
+        "en": "Helios Bridge"
+      },
+      "summary": {
+        "zh": "顶部遥测警戒轨、Kranox 主控甲板与实时交互轨道雷达向量图、功率矩阵调控及可点击对比的五形态 SVG 发光框体画廊。",
+        "en": "Bridge telemetry rail, Kranox command deck with live interactive orbital radar SVG, power matrix controls, and clickable 5-frame SVG geometry comparator."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "arwes-telemetry-matrix",
+      "title": {
+        "zh": "轨道遥测矩阵",
+        "en": "Relay Matrix"
+      },
+      "summary": {
+        "zh": "可筛选检索的轨道中继阵列控制台，内置实时 SVG 载波信号波形监视器、主动诊断脉冲触发及空态重置。",
+        "en": "Filterable orbital relay & fleet diagnostics console featuring a live SVG carrier waveform monitor, diagnostic pulse trigger, and empty-state reset."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "arwes-transmission-log",
+      "title": {
+        "zh": "任务简报与通讯",
+        "en": "Mission Dossier"
+      },
+      "summary": {
+        "zh": "深空多章节轨道任务简报（含转移轨道 SVG 原理图与密级切换）以及可实时追加密文报文的子空间舰桥通讯流。",
+        "en": "Multi-chapter deep-space mission briefing with orbital trajectory SVG schematics, classification toggle, and live appendable subspace bridge dispatches."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "arwes-clearance-and-deck-config",
+      "title": {
+        "zh": "鉴权与框体校准",
+        "en": "Deck Calibrator"
+      },
+      "summary": {
+        "zh": "舰桥军官生物密匙鉴权台（ARW-* 校验 + 生物瞄准图）与实时切换五形态 SVG 框体、Bleeps 音效与 Animator 节拍的配置导出台。",
+        "en": "Bridge officer biometric/cipher auth paired with a live 5-frame SVG geometry, Bleeps, and Animator config exporter (TS / JSON)."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "arwes-frame-primitives-lab",
+      "title": {
+        "zh": "切角原语实验室",
+        "en": "Arwes Primitives"
+      },
+      "summary": {
+        "zh": "Octa / Kranox / Nefrex / Lines / Underline 五类发光 SVG 切角框体、Animator 序列点亮器、轨道雷达组件、七态输入与青/琥珀双通道实验室。",
+        "en": "5 illuminated SVG frame topologies (Octa/Kranox/Nefrex/Lines/Underline), Animator sequencer, ArwRadarDisplay SVG, 7-state inputs, and Cyan/Amber optics lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

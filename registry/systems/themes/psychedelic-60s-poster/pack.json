@@ -1,0 +1,230 @@
+{
+  "id": "TN-THEME-092",
+  "slug": "psychedelic-60s-poster",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "六十年代迷幻音乐海报",
+    "en": "Psychedelic 60s Poster"
+  },
+  "tagline": {
+    "zh": "1967 旧金山菲尔莫尔音乐会海报美学：新艺术运动融合六十年代的律动曲线、饱满李子紫（#681a78 / #e48fff）、金盏花橙（#945600 / #ffc845）与孔雀青（#0b686e / #5ae5eb）双色调油墨及复古撕口门票卡片。",
+    "en": "1967 San Francisco Fillmore concert poster aesthetic: swirling organic art-nouveau-meets-60s curves, saturated plum (#681a78 / #e48fff), marigold (#945600 / #ffc845), and peacock teal (#0b686e / #5ae5eb) WCAG AA ink duotones, and vintage perforated concert ticket-stub cards."
+  },
+  "shortTag": {
+    "zh": "迷幻音乐海报",
+    "en": "60s Psychedelic"
+  },
+  "tags": [
+    "psychedelic",
+    "fillmore-1967",
+    "concert-poster",
+    "duotone-ink",
+    "ticket-stub",
+    "organic-curves",
+    "art-pop"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "暖奶油海报宣纸（#fcf6e8 / #f3e9d2 / #fffbf0）与天鹅绒午夜舞厅暗底（#140d1e / #1d132b / #271a38）官方双模式，全量文字与双色油墨配对严格 >= 4.86:1 WCAG 2.1 AA",
+      "精准调校的 1967 菲尔莫尔三主油墨双色调系统：饱满李子紫（#681a78 浅 / #e48fff 深）、金盏花橙（#945600 浅 / #ffc845 深）、孔雀青（#0b686e 浅 / #5ae5eb 深）与玫瑰绯红（#a81d4f 浅 / #ff85b3 深）",
+      "复古打孔撕口演唱会票根卡片（.psy-ticket-stub）、纯 CSS 同心日冕光环底纹（.psy-sunburst-wash / .psy-ripple-rings）与融合新艺术流动弧线的六幅纯 SVG 音乐会海报版画",
+      "Fraunces 饱满柔和复古弯曲衬线展示标题配 DM Sans 清晰演出节目单正文与 Space Mono 票根流水号（ADMIT ONE · NO. 0674），彻底区别于高饱和不可读荧光迷幻废料"
+    ],
+    "en": [
+      "Official dual polarity uniting warm cream concert-poster rag (#fcf6e8 / #f3e9d2 / #fffbf0) with velvet midnight ballroom dark (#140d1e / #1d132b / #271a38), mathematically calibrated >= 4.86:1 WCAG 2.1 AA across every ink pair",
+      "Signature 1967 Fillmore ink duotone triad: Saturated Plum (#681a78 light / #e48fff dark), Marigold (#945600 light / #ffc845 dark), and Peacock Teal (#0b686e light / #5ae5eb dark), paired with Electric Rose (#a81d4f / #ff85b3) alert ink",
+      "Vintage notched concert ticket-stub cards (.psy-ticket-stub) with perforated tear lines, pure-CSS concentric sunburst and wave backdrops (.psy-sunburst-wash, .psy-ripple-rings), and six organic art-nouveau-meets-60s SVG poster plates",
+      "Fraunces expressive soft-serif poster lettering paired with DM Sans concert program copy and Space Mono admission serials (ADMIT ONE · NO. 0674) — expressive 1967 warmth without illegible neon vibration"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Warm Poster Cream",
+      "hex": "#fcf6e8"
+    },
+    {
+      "label": "Saturated Plum",
+      "hex": "#681a78"
+    },
+    {
+      "label": "Fillmore Marigold",
+      "hex": "#945600"
+    },
+    {
+      "label": "Peacock Teal",
+      "hex": "#0b686e"
+    },
+    {
+      "label": "Nocturnal Marigold",
+      "hex": "#ffc845"
+    },
+    {
+      "label": "Velvet Ballroom Dark",
+      "hex": "#140d1e"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Space+Mono:wght@400;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (organic 2.0px rounded poster-ink stroke)",
+    "strokeWidth": 2,
+    "cornerStyle": "buoyant 2.0px fluid strokes echoing 1967 hand-inked Fillmore lithograph borders and curved concert ticket crests",
+    "sizeScale": "14px (xs ticket stub tag · 2.1px) / 16px (sm press control · 2.0px) / 18px (md ballroom nav · 1.95px) / 22px (lg sunburst crest · 1.9px)",
+    "activeTreatment": "Active concert icons bloom into Saturated Plum, Fillmore Marigold, or Peacock Teal medallions framed by crisp 2px ink borders and solid offset shadows",
+    "spotIllustration": "Six clean-room 1967 San Francisco SVG concert poster plates (PsyPosterPlate: fillmore-sunburst, peacock-mandala, serpentine-waves, electric-lotus, cosmic-archway, ticket-crest) plus PsyTicketStub and PsyWaveDivider",
+    "rationale": "A supple 2.0px stroke balances Fraunces high-contrast curved serifs and decorative organic frames without looking brittle beside bold duotone ink washes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "丝印起伏涟漪 · 票根清脆按压 · 双色调柔和显影",
+      "en": "Fluid organic wave bloom, crisp ticket-stub press settle, and smooth duotone ink reveal"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.88, 0.34, 1) (--psy-ease-swirl)",
+    "springPhysics": "Expressive 140ms tactile stub press paired with unhurried 260ms–420ms organic wave reveals — fluid yet always readable without dizzying spin",
+    "durationScale": "140ms ink press · 260ms duotone switch · 420ms poster plate bloom",
+    "restraintRule": "Keep concert bills, ticket tables, and authentication forms completely calm; confine gentle organic reveals to poster plate switches and duotone studio previews."
+  },
+  "attribution": {
+    "inspiredBy": "1967 San Francisco Fillmore & Avalon Ballroom Rock Posters: Wes Wilson's swirling Secessionist lettering, Victor Moscoso's optical ink duotones, Bonnie MacLean's arched peacock compositions, and vintage lithograph admission stubs",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Psychedelic_art",
+      "https://en.wikipedia.org/wiki/Wes_Wilson",
+      "https://en.wikipedia.org/wiki/Fillmore_Auditorium",
+      "https://www.vam.ac.uk/articles/psychedelic-posters",
+      "https://www.sfmoma.org/essay/the-san-francisco-rock-poster/"
+    ],
+    "disclaimer": "Clean-room historical visual movement study celebrating 1967 San Francisco rock-poster typography, art-nouveau curves, and WCAG-calibrated ink duotones. Uses the fictional Sunburst Ballroom Press (SBP-67) with zero band trademarks, copyrighted posters, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "1967 San Francisco Art-Nouveau Revival Display",
+        "implementation": "\"Fraunces\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", serif",
+        "rationale": "Fraunces captures buoyant wonky-serif curves reminiscent of 1967 Fillmore hand-lettering while remaining effortlessly legible across responsive web viewports."
+      },
+      {
+        "reference": "Clean Concert Program & Editorial Sans",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Geometric warmth keeps venue schedules, edition specs, and forms crisp against cream poster rag and velvet ballroom dark surfaces."
+      },
+      {
+        "reference": "Admission Stub & Litho Run Numbering Mono",
+        "implementation": "\"Space Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Evokes stamped 1967 concert ticket serials (ADMIT ONE · NO. 0674) and lithograph run dates with distinct retro-mechanical character."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Psychedelic Art — 1960s Visual Movement Overview",
+      "url": "https://en.wikipedia.org/wiki/Psychedelic_art",
+      "kind": "historical-archive",
+      "note": "Historical context on 1960s swirling organic ornament, saturated complementary ink palettes, and counterculture print design."
+    },
+    {
+      "label": "Victoria & Albert Museum: Psychedelic Posters",
+      "url": "https://www.vam.ac.uk/articles/psychedelic-posters",
+      "kind": "historical-archive",
+      "note": "Curatorial analysis linking 1890s Art Nouveau sinuous borders to 1967 San Francisco offset lithograph concert bills."
+    },
+    {
+      "label": "SFMOMA Essay: The San Francisco Rock Poster",
+      "url": "https://www.sfmoma.org/essay/the-san-francisco-rock-poster/",
+      "kind": "historical-archive",
+      "note": "Archival overview of Fillmore and Avalon Ballroom print runs, collector handbills, and dual-ink lithographic craft."
+    },
+    {
+      "label": "Wes Wilson — Fillmore Concert Poster Lineage",
+      "url": "https://en.wikipedia.org/wiki/Wes_Wilson",
+      "kind": "historical-archive",
+      "note": "Reference on billowing flame-curve typography and hand-drawn arched concert poster framing."
+    },
+    {
+      "label": "Fillmore Auditorium — 1967 Poster & Ticket History",
+      "url": "https://en.wikipedia.org/wiki/Fillmore_Auditorium",
+      "kind": "historical-archive",
+      "note": "Historical record of numbered weekly concert bills, perforated admission stubs, and San Francisco ballroom culture."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "日冕舞厅展厅",
+        "en": "Sunburst Hall"
+      },
+      "summary": {
+        "zh": "1967 菲尔莫尔双色调音乐会海报首屏、三场经典演出海报交互切换（金盏花日冕 / 孔雀蔓藤曼陀罗 / 霓虹拱门之夜）、打孔复古票根栏与迷幻海报三原则。",
+        "en": "1967 Fillmore duotone poster showcase, live 3-show concert bill switcher, perforated vintage ticket-stub pass bar, and organic curve printmaking tenets."
+      },
+      "role": "core",
+      "archetype": "fillmore-concert-poster-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "海报票根典藏",
+        "en": "Concert Archive"
+      },
+      "summary": {
+        "zh": "按双色调油墨组合（李子紫 / 金盏花 / 孔雀青 / 绯红）与印次状态筛选的演出海报工作台、可横滑票根台账、空态一键复位与打孔票根检视器。",
+        "en": "Filterable 1967 concert poster vault by duotone ink family and edition status, overflow-x-auto bill ledger, empty-state reset, and ticket-stub inspector."
+      },
+      "role": "core",
+      "archetype": "concert-bill-archive"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "双色调套印坊",
+        "en": "Duotone Press"
+      },
+      "summary": {
+        "zh": "实时切换六幅融合新艺术曲线的纯 SVG 1967 海报插画、自由切换李子紫/金盏花/孔雀青双色调套色、调节日冕涟漪圈数与票根打孔框并实时编辑压轴乐队抬头。",
+        "en": "Interactive 1967 duotone litho studio: switch 6 organic SVG concert poster plates, pair Plum/Marigold/Peacock inks, vary sunburst wave rings, toggle notched ticket frame, and edit headliner billing live."
+      },
+      "role": "signature",
+      "archetype": "duotone-poster-press-studio"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "后台票根设定",
+        "en": "Pass & Press"
+      },
+      "summary": {
+        "zh": "SBP-67 藏家与后台票根实时校验（SBP67-* 票号、邮箱与口令报错及一键示例填充），配双色调预设、波纹底纹开关、撕口票根边框与高对比阅读锁定。",
+        "en": "SBP-67 backstage pass authentication with live SBP67-* stub validation and demo fill, plus duotone ink presets, sunburst backdrop toggle, notched stub frames, and AA ink lock."
+      },
+      "role": "core",
+      "archetype": "ballroom-pass-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "迷幻海报原语",
+        "en": "Poster Primitives"
+      },
+      "summary": {
+        "zh": "奶油海报纸与天鹅绒午夜色阶、李子紫/金盏花/孔雀青/玫瑰绯红双色调卡、纯 CSS 日冕波纹、复古打孔票根组件、七态控件与六幅纯 SVG 海报版画。",
+        "en": "Warm poster cream and velvet midnight surfaces, Plum/Marigold/Peacock/Rose duotones, pure-CSS sunburst washes, vintage notched ticket-stub cards, 7-state controls, and 6 SVG poster plates."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

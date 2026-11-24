@@ -1,0 +1,208 @@
+{
+  "id": "TN-BRAND-037",
+  "slug": "openai",
+  "kind": "brand",
+  "category": "ai-editorial",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "OpenAI",
+    "en": "OpenAI"
+  },
+  "tagline": {
+    "zh": "极净留白画布、#f4f4f4 柔和胶囊表面、#0d0d0d 圆形发送/停止按钮与克制 #10a37f 接口健康指示。",
+    "en": "Radical airy whitespace, #f4f4f4 pill surfaces, stark #0d0d0d circular send/stop controls, and restrained #10a37f API health signals."
+  },
+  "shortTag": {
+    "zh": "极净对话",
+    "en": "OpenAI Clarity"
+  },
+  "tags": ["ai", "chat", "llm", "minimal", "clean", "openai", "monochrome"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "极致克制的无色差留白体系：亮色采用纯白画布 (#ffffff)、#f9f9f9 侧栏与 #f4f4f4 胶囊输入表面；暗色切换至 #212121 主区、#171717 侧栏与 #2f2f2f 对话气泡",
+      "标志性黑白极性控制：圆形发送/停止动作钮在亮色固定为 #0d0d0d 实心黑配纯白箭头，暗色彻底反转为 #ffffff 纯白配深黑箭头，零装饰渐变与拟物高光",
+      "唯一点缀色 #10a37f 严格保留给 API 端点健康指示灯、模型可用性心跳与验证通过状态，绝不铺满大面积按钮或营销横幅",
+      "核心对话与开发者工坊交互：24px 悬浮对话输入舱、无气泡宽栏流式助手回复、模型版本切换器及带实时 Token/延迟计量的 API 演练台"
+    ],
+    "en": [
+      "Radical monochrome whitespace ladder: pure #ffffff canvas, #f9f9f9 rail, and #f4f4f4 pill surfaces in light mode; #212121 main canvas, #171717 sidebar, and #2f2f2f composer surfaces in dark mode",
+      "Stark high-contrast circular send/stop controls (#0d0d0d fill with #ffffff icon in light; clean #ffffff inversion with #0d0d0d icon in dark) with zero decorative gradients",
+      "Crisp #10a37f emerald strictly reserved for subtle API health dots, endpoint uptime signals, and verified token states — never loud marketing fills",
+      "Flagship conversational AI workflows: 24px floating composer capsule, bubble-free streaming assistant thread, instant model switcher, and real-time API token playground"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Sidebar Tint",
+      "hex": "#f9f9f9"
+    },
+    {
+      "label": "Pill Surface",
+      "hex": "#f4f4f4"
+    },
+    {
+      "label": "Stark Ink",
+      "hex": "#0d0d0d"
+    },
+    {
+      "label": "API Health Emerald",
+      "hex": "#10a37f"
+    },
+    {
+      "label": "Dark Canvas",
+      "hex": "#212121"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (quiet 1.65px geometric line strokes designed to recede behind conversational prose)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "smooth rounded stroke caps and joins echoing 24px composer capsules and circular action controls",
+    "sizeScale": "14px (xs metadata & copy toolbar · 1.75px) / 16px (sm pill controls & model switcher · 1.65px) / 18px (md composer actions & sidebar · 1.65px) / 20px (lg empty state & status · 1.55px)",
+    "activeTreatment": "Resting actions remain muted monochrome (#5d5d5d / #b4b4b4) and step cleanly to primary ink (#0d0d0d / #ececec) on hover; primary submit sits in a solid circular high-contrast disc",
+    "spotIllustration": "Clean-room geometric VeritasMark concentric optical aperture glyph — zero OpenAI blossom or interwoven knot trademarks",
+    "rationale": "In long-form conversational AI, chrome must disappear so the user's prompt and streaming answer own the viewport. Quiet 1.65px icons keep toolbars legible without visual chatter."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "静谧流式吐字 · 圆形发送瞬态切换 · 零冗余弹性装饰",
+      "en": "Quiet streaming cadence, instant circular send/stop toggle, and zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Subtle 120ms hover tint on pill buttons and sidebar items, 180ms model menu reveal, and smooth 260ms message row settle — no bouncy springs or parallax theatrics",
+    "durationScale": "120ms pill & icon hover · 180ms menu & composer ring · 260ms assistant turn reveal · 900ms streaming caret cadence · 2400ms API health pulse",
+    "restraintRule": "Never animate body copy line-heights or token counters jitterily; reserve motion strictly for streaming token insertion, stop-square transitions, and subtle health-dot heartbeats."
+  },
+  "attribution": {
+    "inspiredBy": "OpenAI / ChatGPT Web Interface & OpenAI API Platform",
+    "referenceUrls": [
+      "https://openai.com/",
+      "https://chatgpt.com/",
+      "https://platform.openai.com/docs"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the minimalist conversational clarity of the OpenAI / ChatGPT web interface and OpenAI Platform (#ffffff / #f9f9f9 / #f4f4f4 light surfaces, #212121 / #171717 / #2f2f2f dark surfaces, #0d0d0d circular send/stop controls, 24px composer capsules, and subtle #10a37f API health indicators). Uses fictional AI entity Veritas AI (清朗智能), clean-room geometric marks, and open-source web fonts with zero OpenAI blossom logos or proprietary brand assets.",
+    "fontStrategy": [
+      {
+        "reference": "OpenAI Sans (Geometric-Humanist Display & Navigation)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Echoes OpenAI Sans's circular geometric warmth and tight negative tracking across headings and centered prompts, paired seamlessly with Simplified Chinese."
+      },
+      {
+        "reference": "Conversational Reading Prose Sans",
+        "implementation": "\"Inter\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures the quiet, even texture of long-form conversational AI threads with crisp Simplified Chinese pairing and zero Songti fallback."
+      },
+      {
+        "reference": "Code Fence & Token Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Separates fenced code blocks, API keys, model IDs, and tabular token/latency figures cleanly from conversational prose."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "OpenAI",
+      "url": "https://openai.com/",
+      "kind": "official-docs",
+      "note": "Official OpenAI editorial home, research index, and OpenAI Sans typographic grammar"
+    },
+    {
+      "label": "ChatGPT Web",
+      "url": "https://chatgpt.com/",
+      "kind": "official-docs",
+      "note": "Official ChatGPT web shell: collapsible sidebar, 24px composer capsule, Search/Deep Research/Canvas controls"
+    },
+    {
+      "label": "OpenAI API Platform Docs",
+      "url": "https://platform.openai.com/docs",
+      "kind": "official-docs",
+      "note": "Official developer platform playground, token telemetry, and model API documentation"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "minimal-ai-entry-hero",
+      "title": {
+        "zh": "极净对话入口",
+        "en": "Minimal AI Entry"
+      },
+      "summary": {
+        "zh": "可折叠历史会话侧栏、带 Search/Deep Research/Canvas 工具切换的 24px 悬浮输入舱、流式回答与 OpenAI 风格研究发布目录。",
+        "en": "Collapsible thread rail, 24px composer with Search/Deep Research/Canvas toggles, streaming answers, and an OpenAI editorial research index."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "api-token-playground",
+      "title": {
+        "zh": "API 演练台",
+        "en": "API Playground"
+      },
+      "summary": {
+        "zh": "系统指令与模型参数调优、实时 Token 预算与延迟计量、提示模板筛选及零匹配空状态恢复。",
+        "en": "Model and system-prompt playground, live token/latency budgeting, preset search filter, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "streaming-assistant-thread",
+      "title": {
+        "zh": "流式对话线程",
+        "en": "Streaming Thread"
+      },
+      "summary": {
+        "zh": "标志性无气泡助手流式输出、模型切换器、代码围栏复制、圆形发送/停止钮与 24px 悬浮输入舱。",
+        "en": "Bubble-free streaming assistant thread, model switcher, fenced code copy, circular send/stop disc, and 24px composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "api-key-data-privacy",
+      "title": {
+        "zh": "密钥与数据隐私",
+        "en": "API Keys & Privacy"
+      },
+      "summary": {
+        "zh": "带严格表单校验与无障碍报错的 API 密钥签发与组织认证流、模型训练退出与零数据留存开关。",
+        "en": "Validated API key issuance and org sign-in form with accessible errors, plus training opt-out and data controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "极净黑白层次、24px 胶囊输入舱、圆形发送/停止按钮、七态表单边界、健康心跳点与静谧动效台。",
+        "en": "Monochrome surface ladder, 24px composer capsule, circular send/stop controls, 7-state boundaries, and calm motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,216 @@
+{
+  "id": "TN-BRAND-049",
+  "slug": "semi-design",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Semi Design",
+    "en": "Semi Design"
+  },
+  "tagline": {
+    "zh": "现代企业中台清晰美学、四级半透明中性填充阶梯、字节皇家蓝与多主题 DSM 实时换肤体系。",
+    "en": "Modern enterprise clarity, a 4-step translucent neutral fill ladder, Royal Blue precision, and live multi-skin DSM theming."
+  },
+  "shortTag": {
+    "zh": "字节中台",
+    "en": "Semi Design"
+  },
+  "tags": ["enterprise", "saas", "bytedance", "semi", "b2b", "tables", "tokens"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "四级半透明中性填充阶梯：基于 rgba(46, 50, 56, 0.05..0.13) 的渐进式控制层填充，让高密度中台表格、筛选标签与抽屉无需厚重边框也能形成细腻空间层级",
+      "精准冷中性画布与深空暗色对偶：亮色以纯白 #ffffff 与柔和灰底 #f9f9f9 承托皇家蓝 #0064fa 主操作，暗色平滑切入 #16161a / #232429 / #2e3038 深阶面与 #54a9ff 高亮主蓝",
+      "克制利落的 3px–6px 企业控件几何：3px 标签与复选框、4px 按钮与输入框、6px 卡片与侧边抽屉，兼顾信息密度与清晰点击靶区",
+      "标志性企业中台交互能力：支持批量勾选与标签筛选的高密度数据表、实时多皮肤令牌切换（Default 皇家蓝 / Feishu Teal / Studio Indigo）与侧滑审批工作流抽屉"
+    ],
+    "en": [
+      "Signature 4-step translucent neutral fill ladder (rgba(46, 50, 56, 0.05..0.13)) layering dense tables, filter chips, and hover wells cleanly without heavy borders",
+      "Cool neutral Light Mode (#ffffff / #f9f9f9 with #0064fa Royal Blue) paired with stepped enterprise Dark Mode (#16161a / #232429 / #2e3038 with #54a9ff primary blue)",
+      "Crisp 3px–6px control geometry: 3px tags and checkboxes, 4px buttons and inputs, and 6px cards and side drawers tuned for high-density B2B clarity",
+      "Flagship enterprise console workflows: dense bulk-select data tables with tag filtering, live multi-skin token switching (Default / Feishu Teal / Studio Indigo), and slide-over approval drawers"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Royal Blue",
+      "hex": "#0064fa"
+    },
+    {
+      "label": "Dark Sky Blue",
+      "hex": "#54a9ff"
+    },
+    {
+      "label": "Canvas White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Cool Subtle",
+      "hex": "#f9f9f9"
+    },
+    {
+      "label": "Dark Base",
+      "hex": "#16161a"
+    },
+    {
+      "label": "Dark Elevated",
+      "hex": "#2e3038"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px enterprise UI strokes matched to 3px–6px controls and compact table rows)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded joins with compact optical padding aligned to 12px–14px B2B typography",
+    "sizeScale": "14px (xs table tag & filter chip · 1.85px) / 16px (sm button & form input · 1.75px) / 18px (md nav & drawer header · 1.75px) / 20px (lg empty state & module header · 1.65px)",
+    "activeTreatment": "Selected sidebar items and filter pills highlight with primary-soft translucent fill and Royal Blue (#0064fa / #54a9ff) icon stroke rather than heavy solid blocks",
+    "spotIllustration": "Clean-room OrbitAdmin hexagonal node emblem SVG and modular skin swatch indicators — zero ByteDance or Semi trademarks",
+    "rationale": "Enterprise consoles demand rapid visual scanning across hundreds of table cells and status tags. Balanced 1.75px strokes preserve crispness at 14px–16px without visual clutter."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "干脆中台响应 · 抽屉丝滑进出 · 零多余装饰弹跳",
+      "en": "Snappy enterprise response, smooth drawer glide, and zero decorative overshoot"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--smi-ease-standard) + cubic-bezier(0.32, 0.72, 0, 1) (--smi-ease-drawer)",
+    "springPhysics": "Fast 120ms translucent fill hover transitions paired with 220ms side-drawer slide-in and 180ms skin-token crossfade — strictly non-bouncing for high-frequency data work",
+    "durationScale": "120ms fill/hover snap · 180ms tab & skin switch · 220ms workflow drawer slide · 300ms bulk bar reveal",
+    "restraintRule": "Keep table row metrics, pagination counts, and SKU/tenant IDs strictly stationary with tabular-nums; restrict motion to translucent fill shifts, drawer entrances, and loading indicators."
+  },
+  "attribution": {
+    "inspiredBy": "ByteDance Semi Design (open-source bytedance/semi-design & semi.design)",
+    "referenceUrls": [
+      "https://github.com/DouyinFE/semi-design",
+      "https://semi.design/",
+      "https://semi.design/en-US/basic/tokens"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Semi Design's public design language (cool neutral #ffffff/#f9f9f9 Light and #16161a/#232429/#2e3038 Dark surfaces, 4-step rgba(46,50,56,0.05..0.13) translucent fill hierarchy, #0064fa/#54a9ff Royal Blue accents, 3px–6px control geometry, and multi-skin DSM theming). Uses fictional entity OrbitAdmin Console (星环企业中台) and open-source web fonts with zero ByteDance or Semi trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter / PingFang SC (Enterprise UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers razor-sharp legibility at 12px–14px dense table sizes and balanced CJK/Latin baseline alignment for enterprise consoles."
+      },
+      {
+        "reference": "Tabular Data & Token Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Formats tenant slugs, CSS custom property names, audit trace IDs, and API keys with unambiguous character width."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/DouyinFE/semi-design",
+    "docsUrl": "https://semi.design/",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "ByteDance and Semi Design trademarks, logos, and corporate brand marks are excluded.",
+    "note": {
+      "zh": "基于开源企业级设计系统 DouyinFE/semi-design（MIT）四阶半透明填充层级、冷中性明暗表面与 DSM 多肤色 Token 架构开展净室研读。",
+      "en": "Clean-room study grounded in DouyinFE/semi-design (MIT) 4-step translucent fill hierarchy, cool neutral enterprise surfaces, and DSM theme token architecture."
+    }
+  },
+  "references": [
+    {
+      "label": "DouyinFE/semi-design",
+      "url": "https://github.com/DouyinFE/semi-design",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Semi Design open-source React components & SCSS token system"
+    },
+    {
+      "label": "Semi Design Documentation",
+      "url": "https://semi.design/",
+      "kind": "official-docs",
+      "note": "Official Semi Design foundations, design tokens, and DSM theming docs"
+    },
+    {
+      "label": "Semi Design Token Specification",
+      "url": "https://semi.design/en-US/basic/tokens",
+      "kind": "official-docs",
+      "note": "Official Semi Design color, fill ladder, radius, and dark mode variable reference"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "enterprise-console-portal",
+      "title": {
+        "zh": "星环中台门户",
+        "en": "Console Overview"
+      },
+      "summary": {
+        "zh": "可折叠 Semi 左侧导航、跨业务线皮肤切换、7 日审批吞吐趋势图、加急签核队列与业务应用矩阵。",
+        "en": "Collapsible Semi navigation shell, multi-business skin switcher, 7-day approval trend chart, urgent queue, and app directory."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "bulk-approval-data-table",
+      "title": {
+        "zh": "审批数据表",
+        "en": "Enterprise Table"
+      },
+      "summary": {
+        "zh": "高密度多选数据表、标签与状态组合筛选、空态一键恢复及侧滑工作流审批抽屉。",
+        "en": "Dense bulk-selection enterprise data table with tag filters, empty-state recovery, and slide-over workflow drawer."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "enterprise-ai-ops-workbench",
+      "title": {
+        "zh": "AI 运营协同台",
+        "en": "AI Ops & Threads"
+      },
+      "summary": {
+        "zh": "多频道企业 AI 诊断对话流、结构化策略变更卡片、快捷指令输入栏与右侧工单人工复核清单。",
+        "en": "Multi-channel enterprise AI assistant dialogue, structured policy diff cards, prompt chips, and right-hand approval checklist."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "enterprise-sso-rbac-policy",
+      "title": {
+        "zh": "SSO 与权限策略",
+        "en": "SSO & RBAC Policy"
+      },
+      "summary": {
+        "zh": "企业租户域 SSO 表单校验与报错边界、细粒度 RBAC 角色开关与审计合规策略配置。",
+        "en": "Validated enterprise SSO tenant sign-in with inline errors, RBAC permission toggles, and audit retention settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "7 态边界校验台、四级半透明填充色阶、3px–6px 控件几何、多皮肤实时切换与动效轨道。",
+        "en": "7-state boundary lab, 4-step translucent fill ladder, 3px–6px radii, live multi-skin preview, and motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

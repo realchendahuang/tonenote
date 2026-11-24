@@ -1,0 +1,219 @@
+{
+  "id": "TN-BRAND-053",
+  "slug": "atlassian-ads",
+  "kind": "brand",
+  "category": "productivity-workspace",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Atlassian Design System",
+    "en": "Atlassian Design System"
+  },
+  "tagline": {
+    "zh": "敏捷看板与工程 Wiki 视觉范式：#0C66E4 钴蓝主操作、语义 Lozenge 徽章与四级表面海拔体系。",
+    "en": "Agile board and wiki workspace grammar: #0C66E4 cobalt actions, semantic lozenge badges, and crisp sunken-to-overlay elevation tokens."
+  },
+  "shortTag": {
+    "zh": "敏捷看板",
+    "en": "Agile Workspace"
+  },
+  "tags": ["agile", "kanban", "wiki", "productivity", "lozenge", "tokens", "atlassian"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "标志性四级表面海拔令牌：sunken (#f7f8f9 / #161a1d) 承载看板泳道，default (#ffffff / #1d2125) 为文档画布，raised (#ffffff 配锐利双层阴影 / #22272b) 托起任务卡片，overlay (#ffffff / #282e33) 承载浮层抽屉",
+      "精准 #0C66E4 钴蓝主按钮与 3px 紧凑控件圆角：兼具工程密度与友善团队协作感，深海蓝灰正文墨色 (#172b4d) 带来温和清晰的阅读对比",
+      "六态大写加粗语义 Lozenge 状态徽章 (Default / In Progress / Success / Moved / Removed / New)，同时支持 Subtle 浅底与 Bold 高饱和双模式",
+      "真实可拖拽/推进的敏捷冲刺看板（To Do → In Progress → In Review → Done）与带结构化信息面板的工程 RFC Wiki 工作流"
+    ],
+    "en": [
+      "Canonical four-tier elevation surface ladder: sunken (#f7f8f9 / #161a1d) board columns, default (#ffffff / #1d2125) wiki canvases, raised (#ffffff crisp shadow / #22272b) issue cards, and overlay (#ffffff / #282e33) detail sheets",
+      "Signature #0C66E4 cobalt primary actions with tight 3px control radii and deep slate-navy ink (#172b4d) balancing engineering rigor with team warmth",
+      "Six semantic uppercase Lozenge badges (Default, In Progress, Success, Moved, Removed, New) in both Subtle and Bold appearances calibrated to WCAG AA",
+      "Interactive multi-column agile sprint board (To Do, In Progress, In Review, Done) paired with structured engineering RFC wiki pages and decision callouts"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Cobalt Brand",
+      "hex": "#0c66e4"
+    },
+    {
+      "label": "Navy Ink",
+      "hex": "#172b4d"
+    },
+    {
+      "label": "Sunken Well",
+      "hex": "#f7f8f9"
+    },
+    {
+      "label": "Success Leaf",
+      "hex": "#216e4e"
+    },
+    {
+      "label": "Discovery Purple",
+      "hex": "#5e4db2"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#1d2125"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to ADS 1.75px balanced geometric workspace icons)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "crisp 1.75px uniform strokes matching 3px control corners, compact issue type chips, and 2px focus rings",
+    "sizeScale": "12px (xs lozenge & story-point chip · 1.9px) / 14px (sm button & card metadata · 1.75px) / 16px (md column header & wiki sidebar · 1.75px) / 20px (lg banner & empty state · 1.65px)",
+    "activeTreatment": "Selected sidebar items and active workflow filters shift into Cobalt Soft (#e9f2ff light / #1c2b41 dark) with #0055cc / #85b8ff icon ink",
+    "spotIllustration": "Clean-room geometric RelaySprint Workspace relay-chevron emblem and sprint velocity charts — zero Atlassian, Jira, or Confluence marks",
+    "rationale": "Cross-functional agile teams scan issue keys, priority indicators, and wiki tree structures rapidly; uniform 1.75px icons preserve scannable density without competing with uppercase Lozenges."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "轻快卡片切换 · 清晰层级浮起 · 零拖沓延迟",
+      "en": "Snappy card transitions, crisp elevation cues, zero sluggish drag"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 110ms button and filter pill shifts, 160ms board card entrance and state promotion, and 200ms issue detail drawer slide — zero distracting bounce across dense columns",
+    "durationScale": "110ms button & lozenge hover · 160ms card column transition · 200ms detail sheet reveal · 1600ms live sprint sync dot",
+    "restraintRule": "Keep issue keys (RS-412), story-point totals, sprint burndown counts, and wiki headings steady in tabular-nums; animate only card state moves, focus rings, and detail panels."
+  },
+  "attribution": {
+    "inspiredBy": "Atlassian Design System (@atlaskit/tokens & atlassian-frontend-mirror)",
+    "referenceUrls": [
+      "https://atlassian.design/",
+      "https://atlassian.design/foundations/color-new/",
+      "https://atlassian.design/foundations/elevation/",
+      "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
+      "https://www.npmjs.com/package/@atlaskit/tokens"
+    ],
+    "disclaimer": "Unofficial clean-room study inspired by the Apache-2.0 @atlaskit/tokens CSS variable taxonomy in atlassian-frontend-mirror. Models sunken/default/raised/overlay surface elevations, #0C66E4 cobalt blue, semantic uppercase Lozenges, and agile sprint board + wiki workflows under the fictional platform RelaySprint Workspace (接力冲刺工作台) with zero Atlassian trademarks, proprietary brand marks, or copied docs.",
+    "fontStrategy": [
+      {
+        "reference": "Atlassian Sans / Charlie Sans (Proprietary UI Font)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides crisp, neutral high-legibility proportions for sprint boards, compact 11px uppercase Lozenges, and long-form bilingual RFC docs."
+      },
+      {
+        "reference": "Code & Issue Key Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps issue keys (RS-412), branch slugs, webhook URLs, and story-point metrics aligned in crisp tabular numerals."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
+    "docsUrl": "https://atlassian.design/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Design tokens code Apache-2.0; official brand marks and docs proprietary — all logos/icons authored clean-room.",
+    "note": {
+      "zh": "基于 Apache-2.0 协议的 Atlassian Frontend Mirror (@atlaskit/tokens) 语义 CSS 变量体系进行净室研究，原创实现看板海拔层级、语义 Lozenge 与 RFC 文档界面。",
+      "en": "Clean-room study of Apache-2.0 @atlaskit/tokens CSS variables from atlassian-frontend-mirror, authoring original agile board elevations, semantic lozenges, and RFC wiki scenes."
+    }
+  },
+  "references": [
+    {
+      "label": "atlassian/atlassian-frontend-mirror",
+      "url": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Public Apache-2.0 mirror housing @atlaskit/tokens and foundational design token code."
+    },
+    {
+      "label": "@atlaskit/tokens",
+      "url": "https://www.npmjs.com/package/@atlaskit/tokens",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "Semantic CSS custom property contract for elevation surfaces, brand blue, and status tones."
+    },
+    {
+      "label": "Atlassian Design System",
+      "url": "https://atlassian.design/",
+      "kind": "official-docs",
+      "note": "Reference guidance on elevation layering, semantic lozenges, and focus accessibility."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "agile-suite-overview",
+      "title": {
+        "zh": "敏捷协作总览",
+        "en": "Agile Overview"
+      },
+      "summary": {
+        "zh": "顶部产品导航、冲刺速率与发布就绪度预览、语义 Lozenge 体系与四级海拔卡片。",
+        "en": "Product header bar, interactive sprint velocity and release readiness card, semantic lozenges, and elevation preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "agile-sprint-kanban-board",
+      "title": {
+        "zh": "敏捷冲刺看板",
+        "en": "Sprint Board"
+      },
+      "summary": {
+        "zh": "标志性四列 Sunken 泳道看板（To Do / In Progress / In Review / Done）：支持按史诗与关键词筛选、一键推进卡片列状态与右侧详情面板。",
+        "en": "Signature four-column sunken agile board (To Do, In Progress, In Review, Done) with live epic filters, card status progression, and detail drawer."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "engineering-rfc-wiki-doc",
+      "title": {
+        "zh": "知识库与 RFC",
+        "en": "Wiki & RFC Doc"
+      },
+      "summary": {
+        "zh": "左侧页面树、结构化 RFC 技术提案正文、ADS 信息与决策提示条、交互式审阅清单与评论流。",
+        "en": "Sidebar page tree, structured engineering RFC document with decision callouts, interactive review checklist, and comment thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "workflow-automation-settings",
+      "title": {
+        "zh": "工作流与权限设置",
+        "en": "Workflow & Access"
+      },
+      "summary": {
+        "zh": "带实时无障碍校验的项目键与自动化 Webhook 表单、权限策略开关与规则清单表。",
+        "en": "Validated project key & webhook automation form with accessible errors, permission toggles, and scrollable rule table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "四级海拔表面阶梯（Sunken / Default / Raised / Overlay）、全套 Subtle/Bold Lozenge 徽章矩阵、3px 控件按钮与七态校验表单。",
+        "en": "Four-tier elevation ladder, full Subtle/Bold Lozenge matrix, 3px buttons, banner callouts, 7-state inputs, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

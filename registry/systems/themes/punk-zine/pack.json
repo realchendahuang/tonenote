@@ -1,0 +1,199 @@
+{
+  "id": "TN-THEME-046",
+  "slug": "punk-zine",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "朋克复印拼贴",
+    "en": "Punk Zine"
+  },
+  "shortTag": {
+    "zh": "复印拼贴",
+    "en": "Xerox Zine"
+  },
+  "tags": [
+    "punk",
+    "zine",
+    "collage",
+    "xerox",
+    "anti-design",
+    "grunge",
+    "print"
+  ],
+  "tagline": {
+    "zh": "再生新闻纸底色、热洋红别针撞荧光酸黄、旋转剪切勒索信标题与纯 CSS 胶带影印拼贴。",
+    "en": "Raw recycled newsprint, photocopier black, safety-pin magenta & acid yellow, rotated ransom-note strips, masking tape, and scissor-cut coupons."
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "粗粝再生新闻纸（#efeae0 / #e3dccd）浅色影印稿与高浓碳粉黑（#111010 / #1c1a19）深色地下暗页，搭配纯 CSS 复印机碳粉噪点网纹与硬边偏移阴影",
+      "安全别针热洋红（#d90467 / 深色 #ff4da6）与荧光马克笔酸黄（#f4e409）高对比撞色，全部文字与高亮条严格保持 >= 4.5:1 WCAG AA 清晰可读",
+      "标志性 -1.5deg / +1deg 旋转剪贴标题纸条、纯 CSS 半透明牛皮纸胶带封角、2px 虚线剪刀优惠券边框与粗糙打字机等宽排印",
+      "完整呈现纯净原创地下发行社「STATIC // ZINE #09（噪点影印社）」的演出传单墙、卡带与志书发行目录、读者剪贴留言板及影印台设定"
+    ],
+    "en": [
+      "Raw recycled newsprint (#efeae0 / #e3dccd) Light Mode and pitch toner ink (#111010 / #1c1a19) Dark Mode layered with pure-CSS Xerox halftone speckle grain and hard offset ink shadows",
+      "Safety-pin hot magenta (#d90467 light / #ff4da6 dark) and acid highlighter yellow (#f4e409) anchored against stark photocopier black (#0e0e0e) with WCAG AA >= 4.5:1 contrast throughout",
+      "Signature -1.5deg / +1deg rotated cut-out headline strips, pure-CSS translucent masking-tape corner tabs, dashed scissor-cut coupons, and experimental ransom-note typography",
+      "Full clean-room STATIC // ZINE #09 underground distro suite featuring a taped flyer cover wall, searchable distro catalog with coupon clipper, pit letters zine spread, and press-pass settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Recycled Newsprint",
+      "hex": "#efeae0"
+    },
+    {
+      "label": "Copy Stock",
+      "hex": "#e3dccd"
+    },
+    {
+      "label": "Photocopier Black",
+      "hex": "#0e0e0e"
+    },
+    {
+      "label": "Safety-Pin Magenta",
+      "hex": "#d90467"
+    },
+    {
+      "label": "Highlighter Acid Yellow",
+      "hex": "#f4e409"
+    },
+    {
+      "label": "Pitch Toner Ink",
+      "hex": "#111010"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;700;900&family=Space+Grotesk:wght@500;700&family=Special+Elite&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 2.2px felt-tip marker & xerox line-cut stroke)",
+    "strokeWidth": 2.2,
+    "cornerStyle": "blunt angular linework with chunky 2.2px marker weight evoking hand-cut stencils, safety pins, and rubber-stamped gig flyers",
+    "sizeScale": "14px (xs cut-line ticks & stamp meta · 2.3px) / 16px (sm distro actions · 2.2px) / 18px (md zine bar · 2.2px) / 22px (lg flyer emblems · 2.1px)",
+    "activeTreatment": "Acid Yellow (#f4e409) highlight bar behind stark #0e0e0e ink or Hot Magenta (#d90467 / #ff4da6) cut-out badge with hard 2px ink offset shadow",
+    "spotIllustration": "Clean-room high-contrast Xerox collage SVG plates (ZneFlyerPlate: Basement Amp Stack, Safety-Pin Star, Bootleg C-60 Cassette, Toner Jam Burst) with halftone dot fills and stark cut-out silhouettes",
+    "rationale": "A heavy 2.2px stroke survives high-contrast photocopying and matches blocky ransom-note display type without thinning out on noisy newsprint."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "订书机重击 · 复印机步进 · 胶带硬贴",
+      "en": "Heavy stapler snap, stepped photocopier advance, and raw cut-out slam"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.3, 1) (--zne-ease-slam)",
+    "springPhysics": "Zero soft SaaS easing — abrupt 90ms ink-offset button press and stepped photocopier shutter ticks (steps(6)) honoring raw analog print machinery",
+    "durationScale": "90ms press offset · 160ms stamp settle · 240ms flyer tilt shift · 750ms stepped toner loader",
+    "restraintRule": "Keep long-form zine text blocks completely static and upright for readability; apply slight -1.5deg / +1deg tilts only to decorative headline strips, badges, and pinned cards."
+  },
+  "attribution": {
+    "inspiredBy": "1970s–90s DIY Xerox photocopier fanzines, basement punk gig flyers, hand-cut Letraset & ransom-note collage spreads, and independent cassette distro catalogs",
+    "referenceUrls": [
+      "https://fonts.google.com/specimen/Archivo+Black",
+      "https://fonts.google.com/specimen/Special+Elite",
+      "https://en.wikipedia.org/wiki/Punk_zine"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study celebrating 1970s–90s DIY Xerox zine typography, cut-and-paste gig flyers, and independent print collectives. Uses the original clean-room collective STATIC // ZINE #09 with zero real band trademarks, copyrighted photography, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Cut-Out Ransom Headline Display",
+        "implementation": "\"Archivo Black\", \"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Delivers heavy blackletter-weight blocky capitals ideal for rotated cut-and-paste headline strips and stark Xerox black banners."
+      },
+      {
+        "reference": "DIY Copy-Shop UI Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Provides punchy geometric readability for bilingual distro listings, ticket specs, and underground press controls."
+      },
+      {
+        "reference": "Typewriter & Copy-Run Monospace",
+        "implementation": "\"IBM Plex Mono\", \"Special Elite\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Captures raw typewriter column notes, issue numbers (#09), cassette run editions, and scissor-cut coupon codes."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "zine-cover-flyer-wall",
+      "title": {
+        "zh": "影印传单墙",
+        "en": "Zine Flyer Wall"
+      },
+      "summary": {
+        "zh": "旋转剪贴勒索信刊头、纯 CSS 胶带贴角地下演出海报墙、可裁剪虚线入场券与独立印制宣言。",
+        "en": "Rotated ransom-note masthead, masking-taped gig flyer collage wall, clippable dashed ticket coupon, and DIY manifesto."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "underground-distro-catalog",
+      "title": {
+        "zh": "地下发行目录",
+        "en": "Distro Catalog"
+      },
+      "summary": {
+        "zh": "可检索的志书、磁带与传单发行目录、剪贴袋统计、影印规格检视台与复印机缺纸空态恢复。",
+        "en": "Searchable zine, cassette, and gig flyer distro catalog with live clip-bag tally, spec inspector, and toner-jam empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "xerox-spread-and-pit-board",
+      "title": {
+        "zh": "影印专栏贴墙",
+        "en": "Issue & Pit Board"
+      },
+      "summary": {
+        "zh": "双栏 DIY 复印专栏、胶带粘贴金句条、影印印量成本估算器与可实时张贴纸条的地下留言墙。",
+        "en": "Double-column photocopier essay, taped pull-quotes, DIY print-run cost estimator, and live-pinnable Letters to the Pit wall."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "press-pass-copier-prefs",
+      "title": {
+        "zh": "通行影印设定",
+        "en": "Pass & Copier"
+      },
+      "summary": {
+        "zh": "带完整表单校验的社团成员检入、碳粉对比度与装订工艺设定及实时胶带贴角记者通行证。",
+        "en": "Validated collective member sign-in, toner contrast and binding settings, and a live masking-taped Press Pass card."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "再生新闻纸与碳粉黑双模式、胶带拼贴卡、剪刀虚线券、七态校验控件、2.2px 粗线图标与步进动效。",
+        "en": "Recycled newsprint & pitch toner tokens, taped collage cards, scissor coupons, 7-state controls, 2.2px icons, and stepped motion."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

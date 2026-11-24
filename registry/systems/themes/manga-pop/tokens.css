@@ -1,0 +1,269 @@
+/* ==========================================================================
+ * Manga Halftone Pop (TN-THEME-036) — Design Tokens
+ * Dual Official Print Modes:
+ *   1) Pure Comic Paper Light Mode (:root — Default Mode)
+ *   2) Midnight Ink Page Dark Mode (.dark)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --mng-* / .mng-* / mng-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Pure Comic Paper & Sumi Ink Surfaces (Light Mode — Default) */
+  --mng-bg: #fffdf7;
+  --mng-bg-surface: #f7f3e6;
+  --mng-bg-elevated: #ffffff;
+  --mng-bg-ink: #111114;
+  --mng-on-ink: #fffdf7;
+  --mng-on-ink-muted: #d7d4cb;
+  --mng-on-ink-rule: #3e3e4a;
+
+  /* Sumi Ink Hierarchy (>= 7.0:1 AA+ on #fffdf7 & #f7f3e6) */
+  --mng-ink: #111114;
+  --mng-ink-secondary: #2a2a30;
+  --mng-ink-muted: #52525c;
+
+  /* Comic Panel Borders & Gutter Guides */
+  --mng-border: #111114;
+  --mng-rule: #c9c2b2;
+  --mng-rule-faint: #e6dfd0;
+
+  /* Pop Vermilion, Electric Yellow & Non-Photo Cyan (WCAG AA >= 4.5:1 Calibrated) */
+  --mng-vermilion: #e61938;
+  --mng-vermilion-text: #c4102b;
+  --mng-on-vermilion: #fffdf7;
+  --mng-vermilion-soft: rgba(230, 25, 56, 0.11);
+
+  --mng-yellow: #ffd500;
+  --mng-yellow-text: #7a5c00;
+  --mng-on-yellow: #111114;
+  --mng-yellow-soft: rgba(255, 213, 0, 0.28);
+
+  --mng-cyan: #00a3e0;
+  --mng-cyan-fill: #00a3e0;
+  --mng-cyan-text: #00658f;
+  --mng-on-cyan: #111114;
+  --mng-cyan-soft: rgba(0, 163, 224, 0.12);
+
+  /* Halftone Screentone Dot Colors */
+  --mng-dot-color: rgba(17, 17, 20, 0.13);
+  --mng-dot-dense-color: rgba(17, 17, 20, 0.24);
+  --mng-dot-accent: rgba(230, 25, 56, 0.18);
+
+  /* Hard Offset Comic Shadows & Panel Geometry */
+  --mng-shadow-color: #111114;
+  --mng-shadow: 4px 4px 0px #111114;
+  --mng-shadow-sm: 3px 3px 0px #111114;
+  --mng-shadow-lg: 6px 6px 0px #111114;
+  --mng-shadow-pop: 4px 4px 0px #e61938;
+
+  /* 2. Typography Stack: Bangers SFX × Space Grotesk Editorial × JetBrains Mono */
+  --mng-font-comic: "Bangers", "Space Grotesk", "PingFang SC", "Noto Sans SC", sans-serif;
+  --mng-font-display:
+    "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --mng-font-ui: "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --mng-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Panel Borders, Radii & Calibrated 2.2px G-Pen Stroke */
+  --mng-border-width: 2.5px;
+  --mng-radius-panel: 2px;
+  --mng-radius-chip: 2px;
+  --mng-radius-bubble: 16px;
+  --mng-icon-stroke: 2.2;
+
+  /* 4. Snap-Cut & Stamp Impact Motion Tokens */
+  --mng-dur-snap: 120ms;
+  --mng-dur-panel: 220ms;
+  --mng-dur-slam: 320ms;
+  --mng-ease-impact: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Midnight Ink Page Surfaces (Dark Mode) */
+  --mng-bg: #111114;
+  --mng-bg-surface: #1a1a20;
+  --mng-bg-elevated: #23232b;
+  --mng-bg-ink: #09090c;
+  --mng-on-ink: #fffdf7;
+  --mng-on-ink-muted: #d7d4cb;
+  --mng-on-ink-rule: #3e3e4a;
+
+  /* Crisp Paper-On-Ink Hierarchy (>= 5.9:1 AA+ on #23232b) */
+  --mng-ink: #fffdf7;
+  --mng-ink-secondary: #d7d4cb;
+  --mng-ink-muted: #a3a098;
+
+  /* Crisp Off-White Panel Borders & Dark Gutters */
+  --mng-border: #f4f1e8;
+  --mng-rule: #3e3e4a;
+  --mng-rule-faint: #2c2c36;
+
+  /* Pop Vermilion, Electric Yellow & Cyan Calibrated for Midnight Ink */
+  --mng-vermilion: #e61938;
+  --mng-vermilion-text: #ff6b81;
+  --mng-on-vermilion: #fffdf7;
+  --mng-vermilion-soft: rgba(230, 25, 56, 0.24);
+
+  --mng-yellow: #ffd500;
+  --mng-yellow-text: #ffd500;
+  --mng-on-yellow: #111114;
+  --mng-yellow-soft: rgba(255, 213, 0, 0.18);
+
+  --mng-cyan: #38bdf8;
+  --mng-cyan-fill: #38bdf8;
+  --mng-cyan-text: #67d5ff;
+  --mng-on-cyan: #111114;
+  --mng-cyan-soft: rgba(56, 189, 248, 0.18);
+
+  /* Reverse Screentone Dot Overlays */
+  --mng-dot-color: rgba(255, 253, 247, 0.11);
+  --mng-dot-dense-color: rgba(255, 213, 0, 0.18);
+  --mng-dot-accent: rgba(230, 25, 56, 0.26);
+
+  /* Vivid Vermilion & Electric Yellow Hard Offset Shadows in Dark Mode */
+  --mng-shadow-color: #e61938;
+  --mng-shadow: 4px 4px 0px #e61938;
+  --mng-shadow-sm: 3px 3px 0px #e61938;
+  --mng-shadow-lg: 6px 6px 0px #ffd500;
+  --mng-shadow-pop: 4px 4px 0px #ffd500;
+}
+
+/* ==========================================================================
+ * 5. Root Canvas, Typography & Pure-CSS Halftone Screentone Overlays
+ * ========================================================================== */
+.mng-root {
+  background-color: var(--mng-bg);
+  color: var(--mng-ink);
+  font-family: var(--mng-font-ui);
+}
+
+.mng-comic {
+  font-family: var(--mng-font-comic);
+  letter-spacing: 0.05em;
+}
+
+.mng-display {
+  font-family: var(--mng-font-display);
+  letter-spacing: -0.025em;
+}
+
+.mng-mono {
+  font-family: var(--mng-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS 60 LPI Radial-Gradient Halftone Dot Screentone */
+.mng-halftone {
+  background-image: radial-gradient(var(--mng-dot-color) 1.25px, transparent 1.25px);
+  background-size: 9px 9px;
+}
+
+/* Dense Staggered Dual-Layer Comic Screentone */
+.mng-halftone-dense {
+  background-image:
+    radial-gradient(var(--mng-dot-dense-color) 1.45px, transparent 1.45px),
+    radial-gradient(var(--mng-dot-dense-color) 1.45px, transparent 1.45px);
+  background-size: 8px 8px;
+  background-position:
+    0 0,
+    4px 4px;
+}
+
+/* Pop Vermilion Ben-Day Accent Screentone */
+.mng-halftone-pop {
+  background-image: radial-gradient(var(--mng-dot-accent) 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+/* Heavy 2.5px Ink Comic Panel with Solid 4px Hard Offset Shadow */
+.mng-panel {
+  border: var(--mng-border-width) solid var(--mng-border);
+  border-radius: var(--mng-radius-panel);
+  background-color: var(--mng-bg-elevated);
+  box-shadow: var(--mng-shadow);
+}
+
+.mng-panel-pop {
+  border: var(--mng-border-width) solid var(--mng-border);
+  border-radius: var(--mng-radius-panel);
+  background-color: var(--mng-bg-elevated);
+  box-shadow: var(--mng-shadow-pop);
+}
+
+/* Skewed -3deg Dynamic Comic Ribbon */
+.mng-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: var(--mng-border-width) solid var(--mng-border);
+  border-radius: var(--mng-radius-chip);
+  box-shadow: var(--mng-shadow-sm);
+  transform: rotate(-3deg) skewX(-3deg);
+}
+
+/* Crisp Ink Stamp Transition */
+.mng-transition {
+  transition:
+    transform var(--mng-dur-snap) var(--mng-ease-impact),
+    box-shadow var(--mng-dur-snap) var(--mng-ease-impact),
+    background-color var(--mng-dur-snap) var(--mng-ease-impact),
+    border-color var(--mng-dur-snap) var(--mng-ease-impact),
+    color var(--mng-dur-snap) var(--mng-ease-impact);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Manga Impact Keyframes & Reduced Motion Guard
+ * ========================================================================== */
+@keyframes mng-panel-slam {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, -4px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.mng-panel-slam {
+  animation: mng-panel-slam var(--mng-dur-slam) var(--mng-ease-impact) both;
+}
+
+@keyframes mng-burst-pulse {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: rotate(2deg) scale(1.05);
+  }
+}
+
+.mng-burst-pulse {
+  animation: mng-burst-pulse 2.4s var(--mng-ease-impact) infinite;
+}
+
+@keyframes mng-ink-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mng-ink-spin {
+  animation: mng-ink-spin 0.85s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mng-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .mng-panel-slam,
+  .mng-burst-pulse,
+  .mng-ink-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

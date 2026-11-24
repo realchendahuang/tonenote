@@ -1,0 +1,209 @@
+{
+  "id": "TN-BRAND-002",
+  "slug": "notion",
+  "name": {
+    "zh": "Notion",
+    "en": "Notion"
+  },
+  "tagline": {
+    "zh": "暖石肌理、零回弹速度感与 Tatami 块秩序。",
+    "en": "Crisp paper, warm stone hierarchy, and zero-bounce Tatami utility."
+  },
+  "shortTag": {
+    "zh": "暖石秩序",
+    "en": "Stone Grid"
+  },
+  "tags": ["workspace", "productivity", "docs", "wiki", "minimal", "warm", "notion"],
+  "kind": "brand",
+  "category": "productivity-workspace",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "实测 Tatami 双态体系：官网 #0075de/#e6f3fe 8px 按钮与行内状态胶囊（• Ship），工作区 6px 5% 墨色低语悬停",
+      "600/500 紧字距展示标题（1.04 行高）搭配文档三字体切换（Default 无衬线 / Serif 衬线 / Mono 等宽）",
+      "完整 10 色 Tatami 粉彩底色配深色文字谱系（含 Brown）与 4 阶微环境阴影（仅浮层投射 --notion-shadow-popover）",
+      "零回弹工具动效（75ms linear 低语悬停、150ms Expo Out 浮层弹出、200ms Tatami Cubic 滑块与 1.75px 紧凑图标体系）"
+    ],
+    "en": [
+      "Measured Tatami dual-register grammar: #0075de/#e6f3fe 8px CTAs & inline hero status pills (• Ship) vs 6px 5%-ink whisper workspace rows",
+      "Tight 500/600 display typography (1.04 leading) paired with authentic 3-font document switching (Default / Serif / Mono)",
+      "Full 10-hue Tatami pastel-to-ink spectrum (including Brown) and 4-step ambient shadows reserved strictly for floating surfaces",
+      "Zero-bounce utilitarian motion (75ms linear hover wash, 150ms Expo Out popovers, 200ms Tatami Cubic tabs) and 1.75px compact icon grid"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Pure Canvas",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Warm Stone 200",
+      "hex": "#f6f5f4"
+    },
+    {
+      "label": "Ink Charcoal",
+      "hex": "#37352f"
+    },
+    {
+      "label": "Notion Blue",
+      "hex": "#0075de"
+    },
+    {
+      "label": "Ship Mint",
+      "hex": "#d0f4d8"
+    },
+    {
+      "label": "Dark Canvas",
+      "hex": "#191919"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (compact 20px-grid utilitarian outline)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "crisp round strokeLinecap & strokeLinejoin",
+    "sizeScale": "14px (xs sidebar/meta · 1.85px) / 16px (sm toolbar/menu · 1.75px) / 18px (md card · 1.75px) / 20px (lg page · 1.65px)",
+    "activeTreatment": "Muted warm stone (--notion-ink-muted) snaps to --notion-ink-strong or --notion-blue-600 over a 75ms linear whisper wash (5% ink)",
+    "spotIllustration": "Clean-room 1.9px charcoal ink workspace stickers accented with 1–2 flat Tatami pastel fills (zero proprietary faces or characters)",
+    "rationale": "Slightly firmer than editorial serifs (1.75px vs 1.5px) so dense 13–14px sidebar trees, database columns, and slash menus stay crisp at glance speed without ever feeling heavy like default 2px outlines."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "零回弹 · 75ms 低语悬停 · 瞬时工具效率",
+      "en": "Zero-bounce utility, 75ms whisper hover, instant popover clarity"
+    },
+    "primaryCurve": "cubic-bezier(0.645, 0.045, 0.355, 1) (--tatami-motion-timing-function-ease-in-out-cubic)",
+    "springPhysics": "No spring overshoot — pure critically damped Expo Out cubic-bezier(0.16, 1, 0.3, 1) for 150ms slash/popover pop-ins",
+    "durationScale": "75ms whisper hover · 100ms micro-fade · 150ms toggle/popover · 200ms button/tab/shadow · 250ms drawer · 1400ms AI shimmer",
+    "restraintRule": "Never bounce, rubber-band, or lift static cards with drop shadows; keep row hovers at 75ms linear and reserve scale(0.97→1) strictly for floating menus and quick-find dialogs."
+  },
+  "attribution": {
+    "inspiredBy": "Notion Web & Tatami Design System (notion.com, notion.com/pricing, Notion Workspace)",
+    "referenceUrls": [
+      "https://www.notion.com/",
+      "https://www.notion.com/product",
+      "https://www.notion.com/pricing",
+      "https://www.notion.com/help"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of notion.com Tatami CSS tokens and Notion Workspace typography, shadow ladder, and zero-bounce motion curves. Zero proprietary icons, Notion Faces, brand marks, or licensed font binaries are included.",
+    "fontStrategy": [
+      {
+        "reference": "NotionInter / System UI Sans (Default)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Preserves Notion's calibrated Inter and native system sans proportions, tight 600-weight display tracking, and crisp 15px workspace legibility across Latin and CJK."
+      },
+      {
+        "reference": "Lyon Text (Document Serif)",
+        "implementation": "\"Newsreader\", Georgia, \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", serif",
+        "rationale": "Powers Notion's signature 3-font page switcher (Default / Serif / Mono): refined book serif for Latin prose while keeping CJK clean on modern sans-serif rather than legacy Songti."
+      },
+      {
+        "reference": "iA Writer Mono (Document & UI Mono)",
+        "implementation": "\"JetBrains Mono\", SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Consistent code blocks, coral-ink inline code badges, database IDs, and ⌘K keyboard shortcut legibility."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Notion Official Website",
+      "url": "https://www.notion.com/",
+      "kind": "official-docs",
+      "note": "Primary Notion web product and Tatami visual system reference."
+    },
+    {
+      "label": "Notion Product Overview",
+      "url": "https://www.notion.com/product",
+      "kind": "official-docs",
+      "note": "Workspace block editor, wiki page tree, and multi-view database workflows."
+    },
+    {
+      "label": "Notion Help Center",
+      "url": "https://www.notion.com/help",
+      "kind": "official-docs",
+      "note": "Official documentation on workspace typography, block structure, and keyboard shortcuts."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "workspace-product-landing",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "行内状态胶囊主视觉、四卡模板切换与双簇定价矩阵。",
+        "en": "Inline status-pill hero, 4-card template switcher, and dual-cluster pricing."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "page-tree-database-workspace",
+      "title": {
+        "zh": "工作台",
+        "en": "Workspace"
+      },
+      "summary": {
+        "zh": "可折叠嵌套页树、⌘K 快速搜索弹窗与多视图数据库。",
+        "en": "Collapsible page tree, ⌘K Quick Find modal, and Table/Board/List database."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "block-document-editor",
+      "title": {
+        "zh": "文档",
+        "en": "Docs"
+      },
+      "summary": {
+        "zh": "三字体页面风格切换、属性表、动效 / 斜杠菜单与 AI Shimmer。",
+        "en": "3-font page style switcher, properties, animated / menu, and AI shimmer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "workspace-auth-and-settings",
+      "title": {
+        "zh": "设置",
+        "en": "Settings"
+      },
+      "summary": {
+        "zh": "极简登录与三分栏实时交互工作区设置弹窗。",
+        "en": "Quiet sign-in and 3-tab interactive workspace settings dialog."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "三字体排印、10 色 Tatami 矩阵、1.75px 图标规范与零回弹动效实验室。",
+        "en": "3-font type lab, 10-hue Tatami matrix, 1.75px Iconography Spec, and Zero-Bounce Motion Lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

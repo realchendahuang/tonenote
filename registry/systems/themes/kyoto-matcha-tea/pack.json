@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-080",
+  "slug": "kyoto-matcha-tea",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "京都宇治抹茶茶室美学",
+    "en": "Kyoto Matcha Tea"
+  },
+  "shortTag": {
+    "zh": "宇治茶室",
+    "en": "Kyoto Matcha"
+  },
+  "tags": [
+    "matcha",
+    "kyoto",
+    "tatami",
+    "raku-ware",
+    "chashitsu",
+    "tea-ceremony",
+    "calm-organic"
+  ],
+  "tagline": {
+    "zh": "京都宇治石臼抹茶绿（#2F592C / #8CD186）、蔺草编织榻榻米浅色（#EFEAD8）、黑乐窑釉深色茶室（#171A16）与非对称床之间留白茶道静谧美学。",
+    "en": "Uji stone-milled matcha green (#2F592C Light / #8CD186 Dark), woven igusa tatami straw light (#EFEAD8), raku kiln black-glaze dark (#171A16), and serene asymmetric chashitsu tea-room calm."
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "京都蔺草编织榻榻米浅色（#EFEAD8 叠席底 / #F8F5EA 和纸卡 / #E9E3CD 障子托盘）与黑乐窑釉深色茶室（#171A16 乐烧黑釉 / #20241E 茶室炭木 / #292E26 点茶案台）双极官方支持",
+      "宇治石臼抹茶绿（浅色 #2F592C / 深色 #8CD186）与炭焙焙茶琥珀（浅色 #7F4E1A / 深色 #DFAD72）实时双色切换，全量按钮、文本与软底徽章均经数学审计达 WCAG 2.1 AA >= 4.94:1",
+      "榻榻米素锦缘边（.mtc-tatami-edge）、竖排床之间题跋轴（.mtc-tokonoma-scroll）、交互式黑乐茶碗茶筅微沫仪（<MtcChawanBowl>）与汤温点茶节律表（<MtcBrewGauge>）",
+      "通过净室虚构京都宇治四叠半茶室「茶室 宇治翠（CHASHITSU UJISUI · MTC-08）」完整呈现茶亭主页、石臼碾茶与乐烧档案、茶筅点茶调温工坊及茶会席贴核验设定"
+    ],
+    "en": [
+      "Woven igusa tatami straw daylight (#EFEAD8 tatami canvas / #F8F5EA shoji card / #E9E3CD tea tray) paired with raku kiln black-glaze dark (#171A16 raku shell / #20241E charred cedar / #292E26 chashitsu shelf)",
+      "Live-switchable Uji stone-milled matcha green (#2F592C Light / #8CD186 Dark) and roasted hojicha cedar (#7F4E1A Light / #DFAD72 Dark), verified >= 4.94:1 WCAG 2.1 AA across all surfaces and soft washes",
+      "Woven tatami border hems (.mtc-tatami-edge), vertical tokonoma hanging-scroll calligraphy bands (.mtc-tokonoma-scroll), interactive black-raku chawan matcha whisk SVG (<MtcChawanBowl>), and water-temp steep gauge (<MtcBrewGauge>)",
+      "Delivered through clean-room Uji tea pavilion CHASHITSU UJISUI (茶室 宇治翠 · MTC-08) spanning pavilion home, stone-mill cultivar & raku kiln archive, chasen whisking studio, and chakai guest pass settings"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Woven Tatami Straw",
+      "hex": "#efead8"
+    },
+    {
+      "label": "Shoji Washi Card",
+      "hex": "#f8f5ea"
+    },
+    {
+      "label": "Uji Stone-Milled Matcha",
+      "hex": "#2f592c"
+    },
+    {
+      "label": "Matcha Foam Luminous",
+      "hex": "#8cd186"
+    },
+    {
+      "label": "Roasted Hojicha Stem",
+      "hex": "#7f4e1a"
+    },
+    {
+      "label": "Raku Kiln Black Glaze",
+      "hex": "#171a16"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (serene 1.45px bamboo chasen & joinery drafting stroke)",
+    "strokeWidth": 1.45,
+    "cornerStyle": "restrained 1.45px tapered strokes mirroring split bamboo chasen tines, cedar shoji mullions, and woven tatami seams",
+    "sizeScale": "14px (xs harvest & cultivar stamps · 1.5px) / 16px (sm tea-room controls · 1.45px) / 18px (md alcove navigation · 1.4px) / 22px (lg chashitsu crest · 1.35px)",
+    "activeTreatment": "Active tea-room glyphs shift cleanly to stone-milled Uji matcha or roasted hojicha (--mtc-tea-text) inside quiet shoji-framed tracks without artificial neon glow",
+    "spotIllustration": "Clean-room black-raku chawan tea bowl with whisked microfoam & bamboo chasen (<MtcChawanBowl>), water-temperature kettle gauge (<MtcBrewGauge>), and tatami seal emblem (<MtcTeaSealMark>)",
+    "rationale": "A poised 1.45px line weight echoes Kyoto wooden lattice joinery and harmonizes calmly with Shippori Mincho and Zen Kaku Gothic New across woven straw and raku black surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "茶筅慢旋 · 汤雾轻浮 · 静坐落碗",
+      "en": "Unhurried bamboo whisk swirl, soft kettle steam rise, and still chawan placement"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--mtc-ease-tea)",
+    "springPhysics": "Zero elastic snap — quiet chanoyu deceleration (200ms control focus, 380ms scroll alcove settle, 8.5s meditative matcha surface swirl honoring prefers-reduced-motion)",
+    "durationScale": "200ms utensil press · 380ms alcove transition · 4.6s kettle steam rise · 8.5s matcha microfoam swirl",
+    "restraintRule": "Keep cultivar ledgers, tea notes, and guest invitations completely motionless during reading; confine continuous animation strictly to toggleable chawan microfoam swirl and subtle kettle mist."
+  },
+  "references": [
+    {
+      "label": "Matcha — Shade-Grown Uji Tencha & Stone-Milled Tea Archive",
+      "url": "https://en.wikipedia.org/wiki/Matcha",
+      "kind": "historical-archive",
+      "note": "Botanical and craft reference for shade-cultivated Uji tencha leaves, granite stone mills, and microfoam whisking."
+    },
+    {
+      "label": "Japanese Tea Ceremony — Chanoyu Ritual & Utensil Heritage",
+      "url": "https://en.wikipedia.org/wiki/Japanese_tea_ceremony",
+      "kind": "historical-archive",
+      "note": "Cultural framework for koicha (thick tea), usucha (thin tea), bamboo chasen whisks, and unhurried seasonal hospitality."
+    },
+    {
+      "label": "Raku Ware — Hand-Shaped Kyoto Black-Glaze Ceramic Archive",
+      "url": "https://en.wikipedia.org/wiki/Raku_ware",
+      "kind": "historical-archive",
+      "note": "Material inspiration for the dark-mode black-raku kiln palette (#171A16) and hand-formed tea bowl silhouettes."
+    },
+    {
+      "label": "Tatami — Woven Igusa Rush Mats & Border Hem Proportions",
+      "url": "https://en.wikipedia.org/wiki/Tatami",
+      "kind": "historical-archive",
+      "note": "Chromatic and modular layout reference for straw-colored tatami surfaces (#EFEAD8) and brocade border hems."
+    },
+    {
+      "label": "Chashitsu — Japanese Tea-Room Architecture & Tokonoma Alcove",
+      "url": "https://en.wikipedia.org/wiki/Chashitsu",
+      "kind": "historical-archive",
+      "note": "Spatial inspiration for asymmetric four-and-a-half-mat geometry, shoji paper light diffusion, and vertical scroll alcoves."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Kyoto Uji stone-milled matcha craft, four-and-a-half-mat chashitsu tea-room architecture, woven igusa tatami mats, hand-pinched black raku chawan ceramics, and bamboo chasen whisking rituals",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Matcha",
+      "https://en.wikipedia.org/wiki/Japanese_tea_ceremony",
+      "https://en.wikipedia.org/wiki/Raku_ware",
+      "https://en.wikipedia.org/wiki/Tatami",
+      "https://en.wikipedia.org/wiki/Chashitsu"
+    ],
+    "disclaimer": "Clean-room cultural and architectural aesthetic movement inspired by Kyoto Uji matcha culture, woven tatami rooms, black raku ceramics, and chanoyu spatial restraint. Delivered through the fictional tea pavilion CHASHITSU UJISUI (茶室 宇治翠 · MTC-08) with original WCAG 2.1 AA dual-polarity tokens, inline SVG tea vessels, and zero commercial tea-house trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Kyoto Scroll & Tea-Room Mincho Serif",
+        "implementation": "\"Shippori Mincho\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Shippori Mincho delivers classical Japanese brush-carved serif serenity for cultivar names, hanging scroll phrases, and quiet tea notes."
+      },
+      {
+        "reference": "Serene Japanese Kaku-Gothic Body Sans",
+        "implementation": "\"Zen Kaku Gothic New\", \"Noto Sans SC\", \"PingFang SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Clean, calm Japanese gothic proportions harmonize gracefully with Chinese prose and subtle tatami margins without feeling sterile."
+      },
+      {
+        "reference": "Harvest Lot & Water-Temp Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Keeps stone-mill harvest codes (MTC-0801), water temperatures (78°C), chasen tine counts (100-TINE), and whisking seconds aligned."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "uji-chashitsu-tea-pavilion-home",
+      "title": {
+        "zh": "宇治翠茶亭",
+        "en": "Ujisui Pavilion"
+      },
+      "summary": {
+        "zh": "蔺草榻榻米浅底与黑乐窑深底的非对称床之间茶亭首页，内置可切换浓茶/薄茶的黑乐茶碗 SVG、汤温计与三款宇治单株碾茶。",
+        "en": "Asymmetric tokonoma tea-room hero pairing woven tatami light and raku black dark with an interactive Koicha/Usucha chawan bowl, kettle gauge, and three Uji cultivars."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "uji-tencha-cultivar-and-kiln-archive",
+      "title": {
+        "zh": "碾茶乐烧档案",
+        "en": "Tea & Raku Vault"
+      },
+      "summary": {
+        "zh": "按茶品级（浓茶/薄茶/焙茶）与关键词检索的茶室典藏名录、可横滑表格、空态复位与带竖排挂轴题跋的茶铭检视卡。",
+        "en": "Filterable Uji tea harvest archive by grade (Koicha/Usucha/Hojicha) with an overflow-x-auto matrix table, empty-state reset, and tokonoma scroll inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "chasen-whisk-and-water-steep-studio",
+      "title": {
+        "zh": "茶筅点茶工坊",
+        "en": "Chasen Studio"
+      },
+      "summary": {
+        "zh": "滑动调节铁釜汤温（68°C–90°C）与茶筅拂击节拍实时驱动黑乐茶碗细沫纹理，切换四套点茶制式并品读双语茶席札记。",
+        "en": "Scrub iron-kettle temperature (68°C–90°C) and whisking cadence to animate raku chawan foam texture across four tea preparations and bilingual chashitsu essays."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "tea-gathering-invitation-and-alcove-settings",
+      "title": {
+        "zh": "茶会席贴设定",
+        "en": "Chakai & Alcove"
+      },
+      "summary": {
+        "zh": "MTC08-* 茶会席贴编号核验（含示范填入与无障碍朱印报错），以及茶沫微旋、榻榻米缘边、抹茶/焙茶主色切换与 JSON 档案导出。",
+        "en": "Validated MTC08-* chakai invitation check with demo fill and inline hanko alerts, paired with foam swirl, tatami hem border, tea tone toggles, and live JSON profile."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "kyoto-matcha-chashitsu-primitives",
+      "title": {
+        "zh": "京都抹茶原语",
+        "en": "Matcha Primitives"
+      },
+      "summary": {
+        "zh": "榻榻米与黑乐窑双极色阶、黑乐茶碗微沫仪、铁釜汤温计、床之间挂轴卡、七态茶道控件及 1.45px 竹艺线框图标。",
+        "en": "Woven tatami & raku kiln strata, black-raku chawan bowl, kettle temp gauge, tokonoma scroll cards, 7-state chanoyu controls, and 1.45px bamboo-stroke icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,237 @@
+{
+  "id": "TN-BRAND-056",
+  "slug": "hashicorp-helios",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "extrapolated"
+  },
+  "name": {
+    "zh": "HashiCorp Helios",
+    "en": "HashiCorp Helios"
+  },
+  "tagline": {
+    "zh": "HCP 云基础设施控制台语言：纯黑顶栏与冷静中性画布、六大官方产品色标、HCL 计划差异树与 Sentinel 策略门禁。",
+    "en": "HCP infrastructure console grammar: stark black chrome over calm neutral surfaces, 6 official product hues, HCL plan diffs, and Sentinel policy gates."
+  },
+  "shortTag": {
+    "zh": "IaC 云控台",
+    "en": "IaC Console"
+  },
+  "tags": ["helios", "hashicorp", "iac", "terraform", "vault", "cloud-console", "devops"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "纯黑 #000000 HCP 顶栏与冷静中性画布（亮色 #F7F8FA / #FFFFFF，暗色 #0D0E12 / #15171E / #1D202A），让高密度资源表与 HCL 变更零视觉噪音",
+      "六大官方基础设施产品色标：Terraform 紫 (#7B42BC)、Vault 金 (#FFCF25 配 #1A1600 深墨)、Consul 粉 (#E03875)、Nomad 翡翠 (#06D092)、Packer 天蓝 (#02A8EF) 与 Boundary 红 (#F24C53)",
+      "专属 Action Blue (#1060FF / #0C56E9) 承担主交互与双环键盘焦点，与语义色、产品色及破坏性红色严格解耦",
+      "面向基础设施生命周期的核心交互：HCP AppFrame 侧栏框架、+/-/~ HCL Plan 差异树、Sentinel 策略覆盖门禁与 Vault OIDC 动态租约表单"
+    ],
+    "en": [
+      "Stark #000000 HCP top utility bar over restrained neutral surfaces (#F7F8FA / #FFFFFF light, #0D0E12 / #15171E / #1D202A dark) keeping dense cloud tables calm",
+      "Official six-product color taxonomy: Terraform (#7B42BC), Vault (#FFCF25 with #1A1600 ink), Consul (#E03875), Nomad (#06D092), Packer (#02A8EF), and Boundary (#F24C53)",
+      "Dedicated Action Blue (#1060FF / #0C56E9) reserved for interactive CTAs and dual-ring focus indicators, cleanly separated from product accents",
+      "Authentic infrastructure workflows: HCP AppFrame navigation shell, +/-/~ HCL Plan diff trees, Sentinel policy gates, and Vault OIDC workload identity controls"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "HCP Chrome",
+      "hex": "#000000"
+    },
+    {
+      "label": "Action Blue",
+      "hex": "#1060ff"
+    },
+    {
+      "label": "Terraform Purple",
+      "hex": "#7b42bc"
+    },
+    {
+      "label": "Vault Gold",
+      "hex": "#ffcf25"
+    },
+    {
+      "label": "Consul Magenta",
+      "hex": "#e03875"
+    },
+    {
+      "label": "Nomad Emerald",
+      "hex": "#06d092"
+    },
+    {
+      "label": "Packer Sky",
+      "hex": "#02a8ef"
+    },
+    {
+      "label": "Boundary Red",
+      "hex": "#f24c53"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.65px architectural utility strokes calibrated to Helios Flight 16px and 24px grids)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "restrained geometric joins matching 4px–6px button and badge radii",
+    "sizeScale": "12px (xs badge & table meta · 1.8px) / 14px (sm buttons & rail links · 1.65px) / 16px (md alerts & page headers · 1.65px) / 20px (lg suite panels & empty states · 1.6px)",
+    "activeTreatment": "Interactive controls and active console tabs highlight in Action Blue (#1060FF light / #8AB8FF dark ink) while product badges carry domain-specific colors",
+    "spotIllustration": "Clean-room HeliosPrismMark layered geometric hexagon prism — zero copied official SVG logos or MPL-2.0 assets",
+    "rationale": "Cloud operators rapidly triage drift, Sentinel blocks, and secret leases; disciplined 1.65px strokes reinforce scannability without competing against semantic status pills."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "110ms 利落控制台响应 · 零弹性过冲 · 清晰差异展开",
+      "en": "110ms crisp console feedback, zero decorative bounce, clear diff disclosure"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Utilitarian enterprise transitions with strict zero-overshoot deceleration: 110ms button/tab snaps and 180ms plan diff and drawer reveals",
+    "durationScale": "110ms action hover & focus ring · 180ms workspace drawer & plan diff reveal · 1900ms active run indicator pulse",
+    "restraintRule": "Keep resource addresses, HCL diff lines, state serial numbers, and policy verdicts stationary; animate only active run heartbeats and expandable diff disclosures."
+  },
+  "attribution": {
+    "inspiredBy": "HashiCorp Helios Design System (hashicorp/design-system & helios.hashicorp.design)",
+    "referenceUrls": [
+      "https://www.hashicorp.com/",
+      "https://helios.hashicorp.design/",
+      "https://github.com/hashicorp/design-system",
+      "https://www.npmjs.com/package/@hashicorp/design-system-tokens"
+    ],
+    "disclaimer": "Unofficial 100% clean-room MIT study inspired by the HashiCorp Helios Design System (HDS) and HashiCorp Cloud Platform (HCP) console grammar: stark #000000 utility chrome, restrained neutral surfaces, Action Blue focus rings, six-product color tokens, and HCL/Sentinel workflows. Zero files, icons, or binaries copied from MPL-2.0 upstream packages; uses open-source web fonts and clean-room geometric marks.",
+    "fontStrategy": [
+      {
+        "reference": "Gilmer / Metro Geometric Display",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures HashiCorp's crisp geometric display proportions for platform hero headlines and section titles with balanced Simplified Chinese pairing."
+      },
+      {
+        "reference": "Inter / Metro Cloud Console UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers high-legibility neutral cloud UI typography across HCP navigation rails, Terraform workspace tables, and Vault policy forms."
+      },
+      {
+        "reference": "HCL / CLI Resource Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps Terraform resource addresses, +/-/~ plan diff prefixes, Vault lease IDs, and OIDC JSON policies sharp and tabular."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/hashicorp/design-system",
+    "docsUrl": "https://helios.hashicorp.design/",
+    "spdx": "MPL-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Upstream repo uses MPL-2.0; all CSS tokens, specs, geometric marks, and React components in this pack are authored 100% clean-room under MIT with zero copied files.",
+    "note": {
+      "zh": "严格遵守上游 MPL-2.0 文件级许可边界：零复制任何上游源码、Flight 图标 SVG 或商业字体，全部 Token、文档与场景组件 100% 净室原创编写并以 MIT 发布。",
+      "en": "Strict MPL-2.0 boundary compliance: zero upstream source files, Flight SVG assets, or proprietary fonts copied; all tokens, specs, and scenes authored 100% clean-room under MIT."
+    }
+  },
+  "references": [
+    {
+      "label": "HashiCorp Official Website",
+      "url": "https://www.hashicorp.com/",
+      "kind": "official-docs",
+      "note": "Official HashiCorp Cloud Platform (HCP) and Infrastructure Lifecycle product portal."
+    },
+    {
+      "label": "Helios Design System Documentation",
+      "url": "https://helios.hashicorp.design/",
+      "kind": "official-docs",
+      "note": "Official HDS foundations on neutral surface hierarchy, multi-product color tokens, AppFrame chrome, and accessibility."
+    },
+    {
+      "label": "hashicorp/design-system Repository",
+      "url": "https://github.com/hashicorp/design-system",
+      "kind": "github-repo",
+      "spdx": "MPL-2.0",
+      "note": "Upstream Helios monorepo studied strictly for conceptual design-system grammar (zero files copied)."
+    },
+    {
+      "label": "@hashicorp/design-system-tokens",
+      "url": "https://www.npmjs.com/package/@hashicorp/design-system-tokens",
+      "kind": "token-package",
+      "spdx": "MPL-2.0",
+      "note": "Official HDS design token npm package documenting surface, foreground, action, and product palette semantics."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "iac-platform-overview",
+      "title": {
+        "zh": "HCP 平台总览",
+        "en": "HCP Overview"
+      },
+      "summary": {
+        "zh": "纯黑 HCP 顶栏与基础设施生命周期首屏，支持 Terraform、Vault、Consul、Nomad、Packer 与 Boundary 交互切换、实时 HCL 片段与多区域架构遥测。",
+        "en": "Stark #000000 HCP top bar and editorial hero with interactive Terraform/Vault/Consul/Nomad/Packer/Boundary suite tabs, live HCL/CLI code, multi-region telemetry, and full developer footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "hcp-appframe-workspaces",
+      "title": {
+        "zh": "工作区与漂移台",
+        "en": "HCP Workspaces"
+      },
+      "summary": {
+        "zh": "HCP AppFrame 纯黑顶栏与左侧导航框架、Terraform 工作区运行队列、交互式状态锁切换与带外配置漂移 Diff 抽屉。",
+        "en": "HCP AppFrame with black utility bar, product navigation sidebar, Terraform workspace run queue, interactive state lock toggles, and live drift diff drawer."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "hcl-plan-sentinel-gate",
+      "title": {
+        "zh": "计划差异与策略",
+        "en": "Plan & Sentinel"
+      },
+      "summary": {
+        "zh": "Terraform HCL +/-/~ 资源变更差异树、模块源码检视、Sentinel 强/软策略门禁覆写流程与 Confirm & Apply 运行时间线。",
+        "en": "Terraform +/-/~ expandable resource diff tree, HCL module inspector, Sentinel hard/soft-mandatory policy override flow, and live Confirm & Apply timeline."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "vault-oidc-settings",
+      "title": {
+        "zh": "密钥与身份设置",
+        "en": "Vault & OIDC"
+      },
+      "summary": {
+        "zh": "HCP Vault 动态密钥租约 TTL 调控、AWS/GCP OIDC 信任策略校验编辑器、服务主体 API 密钥管理与审计流开关。",
+        "en": "HCP Vault dynamic lease TTL controls, validated AWS/GCP OIDC trust policy editor, API service principal keys, and audit stream toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "HDS 按钮、Badge/BadgeCount、六大产品色矩阵、AppFrame 预览、表单/分页/表格、Reveal/CopySnippet 与控制台动效阶梯。",
+        "en": "HDS buttons, Badge/BadgeCount, 6-product swatch matrix, AppFrame preview, forms/tables/pagination, Reveal/CopySnippet, and console motion ramp."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,15 +1,15 @@
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
 import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
 import type {
-  BrandManifest,
-  BrandManifestIndexEntry,
-  BrandPack,
-  CatalogBrandEntry,
-  GalleryBrandEntry,
+  CatalogSystemEntry,
+  GallerySystemEntry,
+  SystemManifest,
+  SystemManifestIndexEntry,
+  SystemPack,
 } from "./types.ts";
 import { createCompressedZipArchive, createZipArchive, type ZipArchiveOptions } from "./zip.ts";
 
-export function buildBrandSummary(manifest: BrandManifest): CatalogBrandEntry {
+export function buildSystemSummary(manifest: SystemManifest): CatalogSystemEntry {
   return {
     id: manifest.id,
     slug: manifest.slug,
@@ -17,7 +17,7 @@ export function buildBrandSummary(manifest: BrandManifest): CatalogBrandEntry {
     tagline: manifest.tagline,
     ...(manifest.shortTag ? { shortTag: manifest.shortTag } : {}),
     ...(manifest.tags && manifest.tags.length > 0 ? { tags: manifest.tags } : {}),
-    kind: manifest.kind ?? "brand",
+    kind: manifest.kind,
     category: manifest.category,
     defaultMode: manifest.defaultMode,
     supportsModes: manifest.supportsModes,
@@ -33,7 +33,7 @@ export function buildBrandSummary(manifest: BrandManifest): CatalogBrandEntry {
   };
 }
 
-export function buildGalleryEntry(manifest: BrandManifest): GalleryBrandEntry {
+export function buildGalleryEntry(manifest: SystemManifest): GallerySystemEntry {
   return {
     id: manifest.id,
     slug: manifest.slug,
@@ -41,7 +41,7 @@ export function buildGalleryEntry(manifest: BrandManifest): GalleryBrandEntry {
     ...(manifest.shortTag ? { shortTag: manifest.shortTag } : {}),
     tagline: manifest.tagline,
     ...(manifest.tags && manifest.tags.length > 0 ? { tags: manifest.tags } : {}),
-    kind: manifest.kind ?? "brand",
+    kind: manifest.kind,
     category: manifest.category,
     defaultMode: manifest.defaultMode,
     supportsModes: manifest.supportsModes,
@@ -119,38 +119,38 @@ export function appendCjkRulesToCss(tokensCss: string, includeCjk: boolean): str
 }
 
 export function renderTokensCss(
-  brand: Pick<BrandPack, "tokensCss"> & {
-    manifest: Pick<BrandManifestIndexEntry, "fontImportUrls">;
+  pack: Pick<SystemPack, "tokensCss"> & {
+    manifest: Pick<SystemManifestIndexEntry, "fontImportUrls">;
   },
   options: { includeCjk?: boolean } = {}
 ): string {
-  const withFonts = synthesizeFontImportsIntoCss(brand.tokensCss, brand.manifest.fontImportUrls);
+  const withFonts = synthesizeFontImportsIntoCss(pack.tokensCss, pack.manifest.fontImportUrls);
   return appendCjkRulesToCss(withFonts, Boolean(options.includeCjk));
 }
 
 export function renderDesignMd(
-  brand: Pick<BrandPack, "designMd">,
+  pack: Pick<SystemPack, "designMd">,
   options: { includeCjk?: boolean } = {}
 ): string {
-  if (!options.includeCjk) return brand.designMd;
-  return `${brand.designMd.trimEnd()}\n${CJK_DESIGN_SECTION}`;
+  if (!options.includeCjk) return pack.designMd;
+  return `${pack.designMd.trimEnd()}\n${CJK_DESIGN_SECTION}`;
 }
 
 export function renderSkillMd(
-  brand: {
+  pack: {
     skillMd: string;
     manifest: Pick<
-      BrandManifestIndexEntry,
-      "slug" | "fontImportUrls" | "scenes" | "openSource" | "references"
+      SystemManifestIndexEntry,
+      "slug" | "kind" | "fontImportUrls" | "scenes" | "openSource" | "references"
     >;
   },
   options: { origin?: string; includeCjk?: boolean } = {}
 ): string {
-  const slug = brand.manifest.slug;
+  const slug = pack.manifest.slug;
   const cjkSuffix = options.includeCjk ? "?cjk=1" : "";
-  let out = brand.skillMd.trimEnd();
+  let out = pack.skillMd.trimEnd();
 
-  const missingFontUrls = (brand.manifest.fontImportUrls ?? []).filter(
+  const missingFontUrls = (pack.manifest.fontImportUrls ?? []).filter(
     (url) => url && !out.includes(url)
   );
   if (missingFontUrls.length > 0) {
@@ -171,10 +171,11 @@ ${linkTags}
 `;
   }
 
-  const { openSource, references } = brand.manifest;
+  const { openSource, references } = pack.manifest;
   if (
     (openSource || (references && references.length > 0)) &&
-    !out.includes("## Open-Source Provenance")
+    !out.includes("## Open-Source Provenance") &&
+    !out.includes("## Inspiration & References")
   ) {
     const provenanceLines: string[] = [];
     if (openSource) {
@@ -184,7 +185,7 @@ ${linkTags}
       if (openSource.docsUrl) {
         provenanceLines.push(`- **Official Documentation**: ${openSource.docsUrl}`);
       }
-      provenanceLines.push(`- **Clean-Room Relationship**: \`${openSource.relationship}\``);
+      provenanceLines.push(`- **Relationship**: \`${openSource.relationship}\``);
       if (openSource.tokenSource) {
         provenanceLines.push(`- **Token Source**: \`${openSource.tokenSource}\``);
       }
@@ -204,11 +205,16 @@ ${linkTags}
       }
     }
 
+    const sectionTitle =
+      pack.manifest.kind === "theme" && !openSource
+        ? "## Inspiration & References"
+        : "## Open-Source Provenance & References";
+
     out += `
 
 ---
 
-## Open-Source Provenance & References
+${sectionTitle}
 
 ${provenanceLines.join("\n")}
 `;
@@ -216,7 +222,7 @@ ${provenanceLines.join("\n")}
 
   if (options.origin) {
     const base = `${options.origin.replace(/\/+$/, "")}/packs/${slug}`;
-    const exampleLines = brand.manifest.scenes
+    const exampleLines = pack.manifest.scenes
       .filter((s) => s.id !== "primitives")
       .map((s) => `- **${s.title.en}** (\`${s.file}\`): ${base}/${s.file}`)
       .join("\n");
@@ -228,7 +234,7 @@ ${provenanceLines.join("\n")}
 ## Direct Online Endpoints (Served Live by ToneNote)
 
 Fetch only the files you need for the current task:
-- **Manifest Metadata (\`brand.json\`)**: ${base}/brand.json
+- **Manifest Metadata (\`pack.json\`)**: ${base}/pack.json
 - **Design Bible (\`DESIGN.md\`)**: ${base}/DESIGN.md${cjkSuffix}
 - **Design Tokens & Materials (\`tokens.css\`)**: ${base}/tokens.css${cjkSuffix}
 - **Tailwind CSS v4 Theme (\`tailwind-v4.css\`)**: ${base}/tailwind-v4.css${cjkSuffix}
@@ -247,7 +253,7 @@ ${exampleLines}
 ---
 
 ## Active Option: CJK + Latin Typography Guardrails
-- Brand-neutral CJK mixed-script legibility rules are appended to \`DESIGN.md\` and \`tokens.css\` (\`.tn-prose-cjk\`, \`tabular-nums\`, calibrated Chinese font fallbacks), and CJK fallbacks are injected into \`tailwind-v4.css\` and \`shadcn-theme.css\`.
+- Neutral CJK mixed-script legibility rules are appended to \`DESIGN.md\` and \`tokens.css\` (\`.tn-prose-cjk\`, \`tabular-nums\`, calibrated Chinese font fallbacks), and CJK fallbacks are injected into \`tailwind-v4.css\` and \`shadcn-theme.css\`.
 `;
   }
 
@@ -255,31 +261,31 @@ ${exampleLines}
 }
 
 export function buildSingleFilePrompt(
-  brand: BrandPack,
+  pack: SystemPack,
   options: { sceneIds?: string[]; includeCjk?: boolean } = {}
 ): string {
   const selectedIds =
     options.sceneIds !== undefined
       ? new Set(options.sceneIds)
-      : new Set(brand.manifest.scenes.map((s) => s.id));
+      : new Set(pack.manifest.scenes.map((s) => s.id));
 
   const includePrimitives = selectedIds.has("primitives");
-  const exampleSections = brand.manifest.scenes
+  const exampleSections = pack.manifest.scenes
     .filter((s) => s.id !== "primitives" && selectedIds.has(s.id))
     .map((scene) => {
-      const code = brand.examples[scene.id] ?? "";
+      const code = pack.examples[scene.id] ?? "";
       return `### Reference Example: \`${scene.file}\` (${scene.title.en})\n\n\`\`\`tsx\n${code.trim()}\n\`\`\``;
     })
     .join("\n\n");
 
-  const skillText = renderSkillMd(brand, { includeCjk: options.includeCjk });
-  const designText = renderDesignMd(brand, { includeCjk: options.includeCjk });
-  const cssText = renderTokensCss(brand, { includeCjk: options.includeCjk });
+  const skillText = renderSkillMd(pack, { includeCjk: options.includeCjk });
+  const designText = renderDesignMd(pack, { includeCjk: options.includeCjk });
+  const cssText = renderTokensCss(pack, { includeCjk: options.includeCjk });
 
-  return `# ToneNote Context Pack — ${brand.manifest.name.en} (${brand.manifest.slug})
+  return `# ToneNote Context Pack — ${pack.manifest.name.en} (${pack.manifest.slug})
 
-Use this complete design system and reference code to craft UI in the exact visual language of **${brand.manifest.name.en}**.
-Adapt cleanly to the target project's existing stack, routes, and state management—do NOT blindly overwrite project files or copy fictional brand placeholder names verbatim.
+Use this complete design system and reference code to craft UI in the exact visual language of **${pack.manifest.name.en}**.
+Adapt cleanly to the target project's existing stack, routes, and state management—do NOT blindly overwrite project files or copy fictional placeholder names verbatim.
 
 ---
 
@@ -308,7 +314,7 @@ ${
 ## Part 4: Signature Primitives (\`primitives.tsx\`)
 
 \`\`\`tsx
-${brand.primitivesCode.trim()}
+${pack.primitivesCode.trim()}
 \`\`\`
 `
     : ""
@@ -325,53 +331,53 @@ ${exampleSections}
   }`;
 }
 
-function collectBrandZipFiles(
-  brand: BrandPack,
+function collectSystemZipFiles(
+  pack: SystemPack,
   options: { origin?: string; includeCjk?: boolean } = {}
 ): Array<{ name: string; content: string }> {
-  const prefix = brand.manifest.slug;
+  const prefix = pack.manifest.slug;
   const files: Array<{ name: string; content: string }> = [
     {
-      name: `${prefix}/brand.json`,
-      content: `${JSON.stringify(brand.manifest, null, 2)}\n`,
+      name: `${prefix}/pack.json`,
+      content: `${JSON.stringify(pack.manifest, null, 2)}\n`,
     },
     {
       name: `${prefix}/SKILL.md`,
-      content: renderSkillMd(brand, options),
+      content: renderSkillMd(pack, options),
     },
     {
       name: `${prefix}/DESIGN.md`,
-      content: renderDesignMd(brand, options),
+      content: renderDesignMd(pack, options),
     },
     {
       name: `${prefix}/tokens.css`,
-      content: renderTokensCss(brand, { includeCjk: options.includeCjk }),
+      content: renderTokensCss(pack, { includeCjk: options.includeCjk }),
     },
     {
       name: `${prefix}/tailwind-v4.css`,
-      content: buildTailwindV4ThemeCss(brand, { includeCjk: options.includeCjk }),
+      content: buildTailwindV4ThemeCss(pack, { includeCjk: options.includeCjk }),
     },
     {
       name: `${prefix}/shadcn-theme.css`,
-      content: buildShadcnCssVariables(brand, { includeCjk: options.includeCjk }),
+      content: buildShadcnCssVariables(pack, { includeCjk: options.includeCjk }),
     },
     {
       name: `${prefix}/tokens.json`,
-      content: `${JSON.stringify(buildDtcgTokens(brand), null, 2)}\n`,
+      content: `${JSON.stringify(buildDtcgTokens(pack), null, 2)}\n`,
     },
     {
       name: `${prefix}/figma-variables.json`,
-      content: `${JSON.stringify(buildFigmaVariables(brand), null, 2)}\n`,
+      content: `${JSON.stringify(buildFigmaVariables(pack), null, 2)}\n`,
     },
     {
       name: `${prefix}/primitives.tsx`,
-      content: brand.primitivesCode,
+      content: pack.primitivesCode,
     },
   ];
 
-  for (const scene of brand.manifest.scenes) {
+  for (const scene of pack.manifest.scenes) {
     if (scene.id === "primitives") continue;
-    const code = brand.examples[scene.id];
+    const code = pack.examples[scene.id];
     if (code) {
       files.push({
         name: `${prefix}/${scene.file}`,
@@ -383,18 +389,18 @@ function collectBrandZipFiles(
   return files;
 }
 
-export function buildBrandZipBytes(
-  brand: BrandPack,
+export function buildSystemZipBytes(
+  pack: SystemPack,
   options: { origin?: string; includeCjk?: boolean } & ZipArchiveOptions = {}
 ): Uint8Array {
-  return createZipArchive(collectBrandZipFiles(brand, options), { compress: options.compress });
+  return createZipArchive(collectSystemZipFiles(pack, options), { compress: options.compress });
 }
 
-export async function buildBrandZipBytesCompressed(
-  brand: BrandPack,
+export async function buildSystemZipBytesCompressed(
+  pack: SystemPack,
   options: { origin?: string; includeCjk?: boolean } = {}
 ): Promise<Uint8Array> {
-  return createCompressedZipArchive(collectBrandZipFiles(brand, options));
+  return createCompressedZipArchive(collectSystemZipFiles(pack, options));
 }
 
 function splitSelectorsOutsideParens(selectorList: string): string[] {
@@ -450,7 +456,7 @@ function scopeSingleSelector(selector: string, slug: string): string {
     return trimmed.replace(/^\[data-(?:theme|tn-mode)=["']dark["']\]/, darkAttr);
   }
 
-  // Handle .tn-prose-cjk on either the brand root element itself or any descendant
+  // Handle .tn-prose-cjk on either the system root element itself or any descendant
   if (/^\.tn-prose-cjk(?=($|[\s>+~.:[#]))/.test(trimmed)) {
     const onRoot = trimmed.replace(/^\.tn-prose-cjk/, `${baseAttr}.tn-prose-cjk`);
     return `${onRoot}, ${baseAttr} ${trimmed}`;
@@ -477,15 +483,15 @@ function escapeRegExp(input: string): string {
 
 function collectKeyframeRenames(css: string, slug: string): Map<string, string> {
   const renames = new Map<string, string>();
-  const brandPrefixes = new Set<string>([slug]);
+  const prefixes = new Set<string>([slug]);
   for (const match of css.matchAll(/--([a-z0-9]+)-/g)) {
-    brandPrefixes.add(match[1]);
+    prefixes.add(match[1]);
   }
   const slugPrefix = `${slug}-`;
   for (const match of css.matchAll(/@(?:-\w+-)?keyframes\s+([a-zA-Z0-9_-]+)/gi)) {
     const name = match[1];
-    const hasBrandNamespace = [...brandPrefixes].some((prefix) => name.startsWith(`${prefix}-`));
-    if (!hasBrandNamespace) {
+    const hasNamespace = [...prefixes].some((prefix) => name.startsWith(`${prefix}-`));
+    if (!hasNamespace) {
       renames.set(name, `${slugPrefix}${name}`);
     }
   }
@@ -621,11 +627,11 @@ function scopeCssBlock(css: string, slug: string, keyframeRenames: Map<string, s
 }
 
 /**
- * Isolates a brand's tokens.css strictly within `[data-tn-brand="<slug>"]`
- * and `[data-tn-brand="<slug>"][data-tn-mode="dark"]` so previewed brands never leak
+ * Isolates a system's tokens.css strictly within `[data-tn-brand="<slug>"]`
+ * and `[data-tn-brand="<slug>"][data-tn-mode="dark"]` so previewed systems never leak
  * into ToneNote's neutral gallery chrome, while sanitizing unsafe patterns and isolating `@keyframes`.
  */
-export function scopeBrandCss(tokensCss: string, slug: string): string {
+export function scopeSystemCss(tokensCss: string, slug: string): string {
   const sanitized = sanitizeCssForStyleTag(tokensCss);
   const keyframeRenames = collectKeyframeRenames(sanitized, slug);
   return scopeCssBlock(sanitized, slug, keyframeRenames);

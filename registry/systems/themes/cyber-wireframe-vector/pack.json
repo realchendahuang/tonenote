@@ -1,0 +1,215 @@
+{
+  "id": "TN-THEME-072",
+  "slug": "cyber-wireframe-vector",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "矢量线框示波器 '82",
+    "en": "Cyber Wireframe Vector"
+  },
+  "shortTag": {
+    "zh": "矢量线框",
+    "en": "Vector '82"
+  },
+  "tags": ["wireframe", "vector", "oscilloscope", "vectrex", "crt", "phosphor", "scifi"],
+  "tagline": {
+    "zh": "1982 阴极射线黑底（#05080C / #0A1118）、磷光青（#3BF4FB）与矢量翡翠（#47F58B）1px 纯线框多边形、三维透视地平线网与零实心纯线稿哲学。",
+    "en": "1982 cathode pitch-black (#05080C / #0A1118), luminous phosphor cyan (#3BF4FB) and vector emerald (#47F58B) 1px pure-outline polygons, perspective 3D horizon wire mesh, and zero-fill line-art discipline."
+  },
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "严格零实心填充的 1px 纯矢量线稿秩序：深黑阴极射线画布（#05080C 主场 / #0A1118 视窗平面）配空心 1px 多边形线框、四角 [+] 顶点十字准星与实时磷光青（#3BF4FB）/ 矢量翡翠（#47F58B）双电子束切换",
+      "纯代码三维透视地平线线框网格（<VctHorizonMesh>）与空心 SVG 多面体（正八面体 / 光轨网格 / 轨道环面）及双通道 XY 利萨如示波器波形台（<VctScopePlot>）",
+      "浅色模式忠实映射为高对比技术工程绘图纸白昼态（#F2F7FA 绘图纸 / #FFFFFF 纯线框图版配深工程青 #005568 与示波翡翠 #065E33），全双极组合均通过 >= 5.72:1 WCAG 2.1 AA 对比度校验",
+      "通过净室虚构 1982 矢量图形与示波控制台「矢量 82（VECTRA-82）」完整呈现透视主页、矢量显示列表矩阵、XY 示波器指令实验室与偏转校准终端"
+    ],
+    "en": [
+      "Strict zero-solid-fill 1px pure-outline wireframe discipline over deep cathode pitch-black (#05080C void / #0A1118 viewport plane), accented with corner [+] vertex crosshairs and live Phosphor Cyan (#3BF4FB) / Vector Emerald (#47F58B) beam switching",
+      "Pure-CSS & inline-SVG perspective 3D horizon wire mesh (<VctHorizonMesh>), hollow wireframe polyhedra (Octahedron / Light-Cycle Grid / Orbital Torus), and dual-beam XY Lissajous oscilloscope plots (<VctScopePlot>)",
+      "Crisp Technical Blueprint-Drafting Light mode (#F2F7FA sheet / #FFFFFF hollow plate inked in deep drafting cyan #005568 and oscilloscope emerald #065E33), mathematically verified >= 5.72:1 WCAG 2.1 AA across all rendered tokens",
+      "Delivered through the clean-room VECTRA-82 (矢量 82) vector graphics & oscilloscope console spanning 3D wireframe home, display-list vertex matrix, interactive XY oscilloscope lab, and CRT deflection calibration"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Cathode Pitch Void",
+      "hex": "#05080c"
+    },
+    {
+      "label": "CRT Viewport Plane",
+      "hex": "#0a1118"
+    },
+    {
+      "label": "Phosphor Vector Cyan",
+      "hex": "#3bf4fb"
+    },
+    {
+      "label": "Oscilloscope Emerald",
+      "hex": "#47f58b"
+    },
+    {
+      "label": "Beam Overdrive Amber",
+      "hex": "#ffd15c"
+    },
+    {
+      "label": "Drafting Paper Light",
+      "hex": "#f2f7fa"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Share+Tech+Mono&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.45px razor-thin oscilloscope beam stroke)",
+    "strokeWidth": 1.45,
+    "cornerStyle": "crisp geometric vector-beam line terminals mirroring 1px hollow polygon frames and [+] vertex ticks",
+    "sizeScale": "14px (xs vertex & opcode tags · 1.55px) / 16px (sm outline controls & table headers · 1.45px) / 18px (md console panels · 1.45px) / 22px (lg polyhedron medallions · 1.35px)",
+    "activeTreatment": "1px luminous phosphor outline (--vct-beam) with subtle cathode beam halo (--vct-beam-glow) or high-contrast inverted beam fill (--vct-beam-fill with --vct-on-beam) reserved strictly for active triggers",
+    "spotIllustration": "Clean-room hollow wireframe octahedron emblem (<VctPolyMark>), perspective 3D horizon wire mesh (<VctHorizonMesh>), and live XY Lissajous oscilloscope trace canvas (<VctScopePlot>)",
+    "rationale": "A razor-sharp 1.45px stroke matches 1px cathode vector polygons and SVG polyhedra so icons read as native electron-beam geometry rather than heavy solid app glyphs."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "矢量束瞬时偏转 · 透视网格匀速扫描 · 示波波形精密稳定",
+      "en": "Crisp electron-beam deflection snap, steady 3D horizon wire-mesh glide, and disciplined oscilloscope trace sweep"
+    },
+    "primaryCurve": "cubic-bezier(0.16, 1, 0.3, 1) (--vct-ease-beam)",
+    "springPhysics": "Strict non-elastic CRT deflection precision — zero rubbery overshoot; 90ms beam-lock hover, 180ms wireframe mode switch, and linear 5.6s perspective wire-mesh cruise",
+    "durationScale": "90ms vector beam snap · 180ms channel & mode switch · 260ms wireframe frame draw · 5.6s horizon mesh sweep",
+    "restraintRule": "Keep coordinate tables, opcode buffers, and calibration forms completely stationary during inspection; restrict continuous motion strictly to the optional perspective wire mesh and oscilloscope reticle pulse, honoring prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "Vectrex — Home Vector Display System Archive",
+      "url": "https://en.wikipedia.org/wiki/Vectrex",
+      "kind": "historical-archive",
+      "note": "Historical reference for 1982 pure-vector CRT console graphics drawn entirely from sharp glowing electron-beam line segments."
+    },
+    {
+      "label": "Tektronix 4010 — Storage-Tube Vector Terminal Archive",
+      "url": "https://en.wikipedia.org/wiki/Tektronix_4010",
+      "kind": "historical-archive",
+      "note": "Foundational emerald phosphor direct-view storage-tube CAD and scientific oscilloscope terminal aesthetic."
+    },
+    {
+      "label": "Vector Monitor — Calligraphic CRT Graphics Archive",
+      "url": "https://en.wikipedia.org/wiki/Vector_monitor",
+      "kind": "historical-archive",
+      "note": "Technical history of X-Y calligraphic deflection monitors powering early 3D wireframe cinematography and radar scopes."
+    },
+    {
+      "label": "Orbitron Typeface Specimen (Google Fonts)",
+      "url": "https://fonts.google.com/specimen/Orbitron",
+      "kind": "official-docs",
+      "note": "Open-source geometric vector display typeface evoking 1982 polygonal computer graphics lettering."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "1982 Vectrex calligraphic vector CRT systems, early 1980s glowing wireframe cinematography, and Tektronix 4010 emerald phosphor storage-tube oscilloscopes",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Vectrex",
+      "https://en.wikipedia.org/wiki/Tektronix_4010",
+      "https://en.wikipedia.org/wiki/Vector_monitor",
+      "https://fonts.google.com/specimen/Orbitron"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study honoring 1982 calligraphic vector graphics, Vectrex pure-outline displays, and Tektronix phosphor oscilloscopes. Delivered through the fictional VECTRA-82 (矢量 82) console with original WCAG AA dual-polarity tokens, inline SVG wireframe geometry, and zero trademarked film stills, console logos, or proprietary font files.",
+    "fontStrategy": [
+      {
+        "reference": "1982 Vector-Stroke Geometric Display",
+        "implementation": "\"Orbitron\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Angular geometric strokes mirror 1982 wireframe plotter lettering while pairing cleanly with modern Simplified Chinese sans-serif."
+      },
+      {
+        "reference": "Technical Blueprint & Console UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Keeps bilingual explanations, calibration descriptions, and drafting labels crisp on both pitch-black CRT screens and technical drafting paper."
+      },
+      {
+        "reference": "XY Vector Coordinate & Opcode Monospace",
+        "implementation": "\"JetBrains Mono\", \"Share Tech Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Enforces exact tabular alignment for X/Y/Z vertex coordinates, microsecond beam times, Lissajous ratios, and vector opcodes."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "vectrex-wireframe-console-home",
+      "title": {
+        "zh": "矢量透视主页",
+        "en": "Vectra-82 Stage"
+      },
+      "summary": {
+        "zh": "1982 阴极画布三维纯线框舞台（八面体 / 光轨 / 环面 / 矢量峡谷）、网格密度与扫描速率调节、双束切换及实时 XY 利萨如示波绘图台。",
+        "en": "1982 calligraphic 3D wireframe stage (Octahedron / Light Cycle / Torus / Canyon) with grid density, scan speed, dual-beam controls, and live XY Lissajous oscilloscope plotter."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "vector-display-list-matrix",
+      "title": {
+        "zh": "显示列表工作台",
+        "en": "Draw-List Bench"
+      },
+      "summary": {
+        "zh": "可检索与按类筛选的矢量显示列表工作台，实时统计顶点数、微秒偏转预算与线框视口检视窗，支持单行启停与投影步进旋转。",
+        "en": "Searchable vector primitives & draw-calls workbench with live 60Hz beam budget bar, per-object visibility toggle, SVG wireframe inspector, and empty-state reset."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "oscilloscope-beam-and-shader-lab",
+      "title": {
+        "zh": "硬件手册示波台",
+        "en": "CRT Tech Manual"
+      },
+      "summary": {
+        "zh": "1982 矢量 CRT 硬件技术手册（含 1px 偏转线圈原理图与交互探针、利萨如谐波示波器）及可实时追加诊断记录的示波器指令流。",
+        "en": "1982 calligraphic CRT hardware manual featuring interactive 1px deflection-coil SVG schematics, Lissajous harmonic lab, and live appendable oscilloscope telemetry log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "crt-terminal-auth-and-deflection",
+      "title": {
+        "zh": "鉴权与偏转校准",
+        "en": "Beam Calibration"
+      },
+      "summary": {
+        "zh": "VCT82-* 操作员密匙鉴权台，配余辉衰减、网格密度、顶点准星实时校准测试图与 JSON / VEC 配置文件导出。",
+        "en": "Validated VCT82-* operator sign-in paired with phosphor persistence, grid density, vertex-tick test pattern, and live JSON/VEC deflection config exporter."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "cyber-wireframe-primitives-lab",
+      "title": {
+        "zh": "矢量原语实验室",
+        "en": "Vector Primitives"
+      },
+      "summary": {
+        "zh": "阴极暗色与工程绘图纸浅色双极色板、三维透视地平线网、XY 示波器波形台、双束切换器、零实心七态线框控件与 1.45px 矢量图标。",
+        "en": "Cathode-black & drafting-light swatch ledger, 3D perspective wire mesh, XY oscilloscope plot, dual-beam switcher, zero-fill 7-state controls, and 1.45px vector icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

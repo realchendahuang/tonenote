@@ -1,0 +1,231 @@
+{
+  "id": "TN-BRAND-082",
+  "slug": "radix-themes",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Radix Themes 十二阶精密套件",
+    "en": "Radix Themes"
+  },
+  "shortTag": {
+    "zh": "鸢尾紫 · 12 阶",
+    "en": "Iris 12-Step"
+  },
+  "tagline": {
+    "zh": "融合 Radix Themes 与 Radix Colors 十二阶感知色标精度：标志性鸢尾紫与靛蓝强调色（#5B5BD6 / #3E63DD，亮暗双极 WCAG AA 校准）、classic/surface/soft 半透明玻璃质感卡片、#FCFCFD 浅岩灰与 #111113 深岩灰十二阶中性色梯，以及微距精密排版与键盘优先交互控件。",
+    "en": "Radix Themes paired with Radix Colors 12-step perceptual precision: Iris and Indigo signature accents (#5B5BD6 / #3E63DD WCAG AA calibrated), translucent glass-surface classic/surface/soft cards, 12-step Slate neutrals (#FCFCFD Light ↔ #111113 Dark), crisp micro-typography, and keyboard-first interactive controls."
+  },
+  "tags": ["react", "radix", "iris", "indigo", "slate", "12-step", "accessible"],
+  "signatureTraits": {
+    "zh": [
+      "严谨的 Radix Colors 十二阶感知色阶体系：完整声明 Slate 1–12（亮色 #FCFCFD → #1C2024；暗色 #111113 → #EDEEF0）与 Iris 1–12，明确划分背景（1–2）、交互态（3–5）、边框（6–8）、纯色填充（9–10）与可读文本（11–12）",
+      "鸢尾紫 #5B5BD6 与靛蓝 #3E63DD 双强调色精确校准：亮色主按钮 #5B5BD6 配纯白 5.37:1（悬停 #5151CD 6.16:1），暗色主按钮 #5B5BD6 配纯白 5.37:1（悬停 #6464DB 4.79:1），连同半透明 alpha 合成的 soft 徽章均严守 >= 4.5:1",
+      "标志性 classic / surface / soft 三重材质语法：classic 呈现精致微斜面高光与内阴影，surface 通过 backdrop-filter 呈现通透毛玻璃表面，soft 以柔和半透明鸢尾紫晕染承载高频轻量操作",
+      "微距精密排版与键盘优先控制：所有色阶坐标、缩放系数（90%–110%）、对比度读数均采用 tabular-nums 等宽对齐，并配合焦点清晰、快捷键直达的面板与表单原语"
+    ],
+    "en": [
+      "Authentic Radix Colors 12-step perceptual scale: full Slate 1–12 (#FCFCFD → #1C2024 Light; #111113 → #EDEEF0 Dark) and Iris 1–12 mapping steps 1–2 to canvas, 3–5 to interactive fills, 6–8 to hairlines, 9–10 to solid fills, and 11–12 to accessible text",
+      "WCAG 2.1 AA calibrated Iris (#5B5BD6) and Indigo (#3E63DD) accents: #5B5BD6 with #FFFFFF achieves 5.37:1 in both Light and Dark (hover #5151CD 6.16:1 L / #6464DB 4.79:1 D), while alpha-composited translucent soft badges stay >= 5.77:1",
+      "Signature classic / surface / soft material variants: classic adds subtle inset bevel depth, surface renders translucent glass cards over backdrop blur, and soft delivers low-glare alpha-tinted controls",
+      "Crisp micro-typography and keyboard-first ergonomics featuring tabular-nums scale telemetry, live scaling controls (90%–110%), roving shortcut badges, and calibrated focus halos"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Radix Iris 9",
+      "hex": "#5B5BD6"
+    },
+    {
+      "label": "Radix Indigo 9",
+      "hex": "#3E63DD"
+    },
+    {
+      "label": "Iris 11 Light Ink",
+      "hex": "#4C48B8"
+    },
+    {
+      "label": "Iris 11 Dark Ink",
+      "hex": "#B1A9FF"
+    },
+    {
+      "label": "Slate 1 Light Canvas",
+      "hex": "#FCFCFD"
+    },
+    {
+      "label": "Slate 3 Subtle Well",
+      "hex": "#F0F0F3"
+    },
+    {
+      "label": "Slate 1 Dark Canvas",
+      "hex": "#111113"
+    },
+    {
+      "label": "Slate 2 Dark Surface",
+      "hex": "#18191B"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to crisp 1.5px optical strokes echoing Radix Icons' 15x15 micro-precision",
+    "strokeWidth": 1.5,
+    "cornerStyle": "crisp 1.5px geometric joins matching Radix Themes' refined 6px control radius and hairline inset bevels",
+    "sizeScale": "12px (xs micro-badge & kbd glyph · 1.65px) / 14px (sm button & segmented icon · 1.5px) / 16px (md card & command nav · 1.5px) / 18px (lg inspector header · 1.5px)",
+    "activeTreatment": "Selected keyboard items, soft triggers, and active scale steps illuminate in --rdx-primary-soft with --rdx-primary-ink glyphs",
+    "spotIllustration": "Clean-room ScaleFrameMark concentric graduated reticle SVG — zero Radix trademarks",
+    "rationale": "Radix Themes is celebrated for 15px optical icon clarity and dense micro-typography. Crisp 1.5px strokes harmonize seamlessly with Inter, JetBrains Mono, and PingFang SC across translucent glass surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "光学微距精准 · 瞬时焦点响应 · 玻璃表面安静过渡",
+      "en": "Optical micro-precision, crisp keyboard focus transitions, serene glass-surface cadence"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.8, 0.2, 1) (--rdx-ease-standard)",
+    "springPhysics": "Taut optical deceleration cubic-bezier(0.2, 0.8, 0.2, 1) drives 90ms classic bevel press feedback, 140ms panel & segmented swaps, and 180ms glass-surface inspector reveals",
+    "durationScale": "90ms classic/soft button press · 140ms tab & filter swap · 180ms translucent panel entrance · 1250ms skeleton shimmer",
+    "restraintRule": "Keep 12-step contrast readouts, APCA/WCAG scores, and scaling percentages strictly static in tabular-nums; confine animation to subtle bevel depression, panel reveal, and loading indicators."
+  },
+  "attribution": {
+    "inspiredBy": "Radix Themes & Radix Colors 12-Step Perceptual System (radix-ui/themes & radix-ui/colors)",
+    "referenceUrls": [
+      "https://github.com/radix-ui/themes",
+      "https://github.com/radix-ui/colors",
+      "https://www.radix-ui.com/themes",
+      "https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from Radix Themes and Radix Colors MIT CSS variable specifications (12-step perceptual Slate #FCFCFD/#111113 and Iris #5B5BD6 / Indigo #3E63DD scales, classic/surface/soft translucent card and control variants, micro-typography, and keyboard-first controls). Illustrated through the fictional ScaleFrame Studio (标尺帧工坊) workbench with open-source web fonts and zero Radix trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter / PingFang SC / Noto Sans SC (Optical Micro-Typography Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Preserves Radix Themes' crisp negative tracking and optical legibility at 11px–14px micro-typography sizes while ensuring clean Simplified Chinese baseline alignment."
+      },
+      {
+        "reference": "JetBrains Mono (12-Step Scale Indices, Hex & Keyboard Monospace)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Renders step indices (slate-1..12, iris-9), translucent alpha values, CSS variable names, and shortcut keycaps with crisp tabular alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/radix-ui/themes",
+    "docsUrl": "https://www.radix-ui.com/themes",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 radix-ui/themes 与 radix-ui/colors 十二阶感知色标体系归一化，保留 Iris #5B5BD6、Indigo #3E63DD、Slate #FCFCFD/#111113 与 classic/surface/soft 材质变体，并对所有实色、悬停态与半透明 alpha 合成徽章执行 WCAG 2.1 AA 对比度校准。",
+      "en": "Token-normalized from the MIT-licensed radix-ui/themes and radix-ui/colors 12-step perceptual scale architecture, preserving Iris #5B5BD6, Indigo #3E63DD, Slate #FCFCFD/#111113, and classic/surface/soft variants with strict WCAG 2.1 AA calibration."
+    }
+  },
+  "references": [
+    {
+      "label": "radix-ui/themes — Pre-Styled Accessible React Component System",
+      "url": "https://github.com/radix-ui/themes",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository defining Radix Themes classic/solid/soft/surface/outline variants, radius/scaling tokens, and translucent panel surfaces."
+    },
+    {
+      "label": "radix-ui/colors — 12-Step Perceptual Color Scale System",
+      "url": "https://github.com/radix-ui/colors",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "MIT open-source perceptual color package specifying the 12-step Slate, Iris, Indigo, Jade, Amber, Ruby, and Cyan scales for Light and Dark polarities."
+    },
+    {
+      "label": "Radix Themes Official Documentation",
+      "url": "https://www.radix-ui.com/themes",
+      "kind": "official-docs",
+      "note": "Official guide covering Theme panelBackground translucent glass surfaces, accentColor presets, and keyboard-first component ergonomics."
+    },
+    {
+      "label": "Radix Colors — Understanding the 12-Step Scale",
+      "url": "https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale",
+      "kind": "official-docs",
+      "note": "Canonical step-by-step usage contract mapping steps 1–2 (backgrounds), 3–5 (interactive), 6–8 (borders), 9–10 (solid), and 11–12 (text)."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "twelve-step-theme-portal",
+      "title": {
+        "zh": "主题画廊",
+        "en": "Themes Gallery"
+      },
+      "summary": {
+        "zh": "交互式悬浮 Theme Panel（Accent 色板、Radius 圆角、Translucent/Solid 表面与缩放实时切换）驱动的 6 卡片真实 SaaS 组件拼贴画廊。",
+        "en": "Live floating Theme Panel (accent color, radius, panel translucency, and scaling) controlling a 6-card real-world SaaS component gallery."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "twelve-step-scale-inspector",
+      "title": {
+        "zh": "团队工作台",
+        "en": "Team Workspace"
+      },
+      "summary": {
+        "zh": "ScaleFrame 云账户与账单工作台：侧栏导航、客户订阅筛选表、半透明毛玻璃右侧详单抽屉与快捷键动作栏。",
+        "en": "ScaleFrame customer & billing workspace with sidebar navigation, searchable subscription ledger, translucent detail inspector, and keyboard shortcuts."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "variant-material-sandbox-rfc",
+      "title": {
+        "zh": "文档与评审",
+        "en": "Docs & Review"
+      },
+      "summary": {
+        "zh": "产品功能提案文档（多区域计量与计费引擎）配交互式版本切换、发布检查项与实时团队评审评论流。",
+        "en": "Product engineering RFC for multi-region billing metering paired with release milestones and a live team review discussion thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "theme-provider-auth-settings",
+      "title": {
+        "zh": "登录与偏好",
+        "en": "Auth & Settings"
+      },
+      "summary": {
+        "zh": "邮箱与访问令牌双模工作区登录校验，搭配界面表面质感、默认圆角、通知渠道与键盘导航偏好设置。",
+        "en": "Dual-mode email and token workspace sign-in with inline validation alongside appearance, radius, notification, and keyboard preference controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "classic / solid / soft / surface / outline / ghost / danger 按钮矩阵、完整 12 阶 Slate & Iris 色尺、毛玻璃卡片对比、微距表单校验与动效轨道。",
+        "en": "Full classic/solid/soft/surface/outline/ghost/danger button matrix, 12-step Slate & Iris scales, translucent glass card showcase, micro-forms, and motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

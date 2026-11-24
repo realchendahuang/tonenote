@@ -1,0 +1,219 @@
+{
+  "id": "TN-BRAND-024",
+  "slug": "the-verge",
+  "kind": "brand",
+  "name": {
+    "zh": "The Verge",
+    "en": "The Verge"
+  },
+  "tagline": {
+    "zh": "电光紫外线、酸性薄荷绿与亮黄高能色块、超窄大标题及评测计分卡科技媒体系统。",
+    "en": "Ultraviolet, acid mint & electric yellow color blocks, ultra-condensed headlines, Story Stream rails, and review scorecards."
+  },
+  "shortTag": {
+    "zh": "酸性媒体",
+    "en": "Acid Media"
+  },
+  "tags": ["the-verge", "media", "editorial", "journalism", "news", "bold", "vibrant"],
+  "category": "ai-editorial",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "sourceSurface": "editorial",
+  "signatureTraits": {
+    "zh": [
+      "2022+ 改版高能四色色块与双极画布：以 #131313 暗黑新闻室与 #ffffff 锐利亮色版面为基底，搭配电光紫外线 (#5200ff)、酸性薄荷绿 (#3cffd0 配 #0a1a16 深墨)、标志亮黄 (#ffea00 配 #131313 碳墨) 与洋红 (#e5127d) 实色块与 1px 新闻网格线",
+      "四层编辑字体阶梯（映射官方 Manuka / PolySans / FK Roman / PolySans Mono）：Oswald / Barlow Condensed 超窄大标题、Space Grotesk 几何导语、Newsreader 长文衬线（中文回落 Noto Sans SC 拒绝宋体）与 IBM Plex Mono 大写时间戳",
+      "标志性 Live Story Stream 垂直时间轴轨道：2px 紫外线/薄荷绿纵轨串联快讯短评、外部链接与频道筛选，搭配斜杠排版语法（SECTION / DECK）",
+      "Verge 10 分制硬件评测计分卡与选购指南对比矩阵：大号压缩数字刻度、动态分段进度条、优点（The Good Stuff）与缺点（The Bad Stuff）双列拆解、编辑精选徽章与多机横向参数对比"
+    ],
+    "en": [
+      "2022+ redesign high-voltage solid color-block palette: #131313 dark newsroom and crisp #ffffff Light Mode energized by Ultraviolet (#5200ff), Acid Mint (#3cffd0 on #0a1a16 ink), Verge Yellow (#ffea00 on #131313 ink), and Hot Magenta (#e5127d) solid blocks + 1px newsroom grid lines",
+      "Four-tier editorial typography ladder (mapping official Manuka, PolySans, FK Roman, and PolySans Mono): ultra-condensed Oswald / Barlow Condensed display headers, Space Grotesk UI decks, Newsreader long-form serif (clean HeiTi/Noto Sans SC CJK fallback), and IBM Plex Mono timestamps",
+      "Signature Live Story Stream vertical timestamp rail: 2px ultraviolet/mint timeline connecting Quick Posts, links, and beat filters alongside slash section kickers (SECTION / DECK)",
+      "Interactive 10-Point Hardware Review Scorecards & Buying Guide Comparison Index: monumental condensed score readout, segmented neon bar, side-by-side Good Stuff / Bad Stuff verdicts, and head-to-head spec tables"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Newsroom Black",
+      "hex": "#131313"
+    },
+    {
+      "label": "Ultraviolet",
+      "hex": "#5200ff"
+    },
+    {
+      "label": "Acid Mint",
+      "hex": "#3cffd0"
+    },
+    {
+      "label": "Verge Yellow",
+      "hex": "#ffea00"
+    },
+    {
+      "label": "Hot Magenta",
+      "hex": "#e5127d"
+    },
+    {
+      "label": "Crisp Paper",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Deep Mint AA",
+      "hex": "#006b52"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Oswald:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to sharp 2px newsroom wireframe strokes paired with editorial slash typography (/)",
+    "strokeWidth": 2,
+    "cornerStyle": "crisp editorial sharp 0px–2px grid rules paired with clean 8px–16px solid color-block promo containers",
+    "sizeScale": "12px (xs timestamp/tag · 2px) / 14px (sm stream meta · 2px) / 16px (md nav & controls · 2px) / 20px (lg scorecard & guide header · 2px)",
+    "activeTreatment": "High-contrast Acid Mint (#3cffd0 with #0a1a16 ink), Verge Yellow (#ffea00 with #131313 ink), or solid Ultraviolet (#5200ff with #ffffff ink) fills paired with crisp 2px structural rules",
+    "spotIllustration": "Clean-room avant-garde duotone editorial SVG plates (VrgEditorialPlate: silicon, audio, prism, neural, optics) built from solid high-voltage color blocks (#5200ff, #3cffd0, #ffea00, #e5127d) and technical wireframe grids",
+    "rationale": "Echoes theverge.com's 2022+ visual discipline: high-voltage solid color blocks and razor-sharp editorial typography slice through dense tech reporting and hardware evaluations without soft SaaS fluff."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "快切新闻播报节奏 · 利落硬切转场 · 零软糯弹簧",
+      "en": "Snappy broadcast newsroom cuts, crisp solid sweeps, zero soft SaaS bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.2, 1) (--vrg-ease-cut)",
+    "springPhysics": "Intentionally restrained — editorial newsrooms favor decisive 110ms–220ms broadcast cuts and live pulse dots over bouncy springs",
+    "durationScale": "110ms link/filter snap · 160ms scorecard meter sweep · 220ms stream entry reveal · 1600ms live pulse dot",
+    "restraintRule": "Keep long-form reading columns, review comparison tables, and Story Stream text rock-steady; reserve motion strictly for breaking-news pulse indicators, scorecard meter updates, and tab switches."
+  },
+  "attribution": {
+    "inspiredBy": "The Verge (theverge.com) 2022+ Redesign, Story Stream Feed, Hardware Review Scorecards & Reader Newsletters",
+    "referenceUrls": [
+      "https://www.theverge.com/",
+      "https://www.theverge.com/2022/9/13/23349876/the-verge-website-redesign-new-newsfeed-blogs-logo",
+      "https://www.theverge.com/reviews",
+      "https://www.theverge.com/newsletters",
+      "https://www.theverge.com/subscribe"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study grounded in The Verge's 2022+ redesign and live theverge.com tokens (#131313, #ffffff, #5200ff Ultraviolet, #3cffd0 Acid Mint, #ffea00 Verge Yellow, #e5127d Hot Magenta), four-tier editorial typography ladder, Story Stream rail pattern, and hardware review scorecard anatomy. Uses open-source Google Fonts substitutes and fictional clean-room publication Signal Wire with zero proprietary trademarks or logos.",
+    "fontStrategy": [
+      {
+        "reference": "Manuka (Ultra-Condensed Display)",
+        "implementation": "\"Oswald\", \"Barlow Condensed\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Captures the compressed, towering editorial display headers and monumental 10-point scorecard numerals while preserving clean CJK geometry."
+      },
+      {
+        "reference": "PolySans (Editorial UI & Decks)",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Delivers bold geometric section titles, slash-separated sub-decks, and tight newsroom controls across Latin and CJK."
+      },
+      {
+        "reference": "FK Roman Standard (Long-Form Feature Serif)",
+        "implementation": "\"Newsreader\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", Georgia, serif",
+        "rationale": "Provides authoritative editorial serif rhythm for Latin feature essays while strictly pairing crisp sans-serif CJK fallbacks (zero legacy Songti)."
+      },
+      {
+        "reference": "PolySans Mono (Story Stream Timestamps & Specs)",
+        "implementation": "\"IBM Plex Mono\", \"PingFang SC\", \"Noto Sans SC\", ui-monospace, SFMono-Regular, monospace",
+        "rationale": "Locks uppercase 11px Story Stream timestamps, hardware benchmark specs, and scorecard metrics onto crisp tabular columns."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "The Verge Official Site",
+      "url": "https://www.theverge.com/",
+      "kind": "official-docs",
+      "note": "Official Verge tech newsroom featuring high-voltage color blocks, Story Stream feed, and 10-point scorecards"
+    },
+    {
+      "label": "The Verge Redesign Story",
+      "url": "https://www.theverge.com/2022/9/13/23349876/the-verge-website-redesign-new-newsfeed-blogs-logo",
+      "kind": "official-docs",
+      "note": "Official redesign manifesto introducing the Story Stream frontpage, Manuka/PolySans type, and acid palette"
+    },
+    {
+      "label": "The Verge Reviews",
+      "url": "https://www.theverge.com/reviews",
+      "kind": "official-docs",
+      "note": "Official hardware review scorecards, Good Stuff / Bad Stuff breakdowns, and buying guides"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "tech-frontpage-and-story-stream",
+      "title": {
+        "zh": "科技新闻头版",
+        "en": "Tech Frontpage"
+      },
+      "summary": {
+        "zh": "超窄大标题头版、Live Story Stream 垂直快讯轨、亮黄/紫外线专题色块与硬件评测速览带。",
+        "en": "Ultra-condensed frontpage hero, live Story Stream vertical rail, electric color-block promos, and review strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "review-scorecard-and-buying-guide",
+      "title": {
+        "zh": "评测与选购",
+        "en": "Reviews & Guides"
+      },
+      "summary": {
+        "zh": "交互式 10 分制硬件评测索引、品类与编辑精选筛选、选购指南榜单及双机横向参数与优缺点对比台。",
+        "en": "Interactive 10-point hardware review index, category & Editors' Choice filters, buying guide picks, and side-by-side device comparison."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "feature-review-and-reader-discussion",
+      "title": {
+        "zh": "深度评测",
+        "en": "Feature Review"
+      },
+      "summary": {
+        "zh": "长篇硬件深度评测阅读器、嵌入式 8.5 / 10 计分卡、高能引文栏与编辑参与的读者评论流。",
+        "en": "Long-form hardware review reader, embedded 8.5 / 10 scorecard, high-voltage pull quotes, and staff-joined reader discussion."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "reader-pass-newsletters-and-prefs",
+      "title": {
+        "zh": "订阅与偏好",
+        "en": "Member & Feed"
+      },
+      "summary": {
+        "zh": "年/月订阅通行证通栏与严格邮箱校验、多档专栏 Newsletter 精选订阅矩阵及个性化阅读排版设置。",
+        "en": "Full-width annual/monthly reader pass with validated checkout, curated beat newsletter subscriptions, and reading typography controls."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "scorecard-and-colorblock-primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "四色高能双极校准板、交互式评测计分卡、Story Stream 时间轴、加载/骨架边界态与快切动效实验室。",
+        "en": "Four-color dual-polarity calibration, interactive Scorecard Lab, Story Stream rail, loading/skeleton states, and cut-motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

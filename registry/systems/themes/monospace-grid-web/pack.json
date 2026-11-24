@@ -1,0 +1,212 @@
+{
+  "id": "TN-THEME-061",
+  "slug": "monospace-grid-web",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "纯等宽字符栅格",
+    "en": "Monospace Grid Web"
+  },
+  "tagline": {
+    "zh": "严格 1ch × 1lh 字符栅格对齐、Unicode 框线排版（┌─┬─┐）、绝对 0px 直角零投影与硬核纯文本超文本秩序。",
+    "en": "Strict 1ch × 1lh monospace character-grid alignment, Unicode box-drawing borders (┌─┬─┐), zero rounded corners, and austere plain-text hypertext clarity."
+  },
+  "shortTag": {
+    "zh": "等宽栅格",
+    "en": "Monospace Grid"
+  },
+  "tags": ["monospace", "grid", "plaintext", "ascii", "minimal", "editorial", "unicode"],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "严格以 1ch 字符宽度与 1lh（1.5rem）基准行高构建页面垂直与水平节奏，内置可一键切换的字符栅格标尺叠加层（.mgw-grid-debug）",
+      "零圆角（0px）、零高斯模糊、零渐变与零立体投影；所有容器、表格与元数据头表皆由 1px/2px 实线与 Unicode 框线字符（┌─┬─┐ / ├─┼─┤ / └─┴─┘）精准拼接",
+      "纯文本超文本控件体系：方括号指令按钮（[ ACTION ]）、ASCII 方块进度槽（[████████░░]）、树状目录连线（├── / └──）与双线表头索引",
+      "浅色还原建筑工程图纸纯白碳墨（#ffffff / #111111，18.8:1 对比度），深色反转为哑光石墨底与粉笔白墨（#0e0f0e / #ededeb），全双极色阶严格满足 WCAG AA"
+    ],
+    "en": [
+      "Strict 1ch character-width and 1lh (1.5rem) baseline vertical rhythm with a live toggleable character-grid debug ruler overlay (.mgw-grid-debug)",
+      "Absolute 0px corners, zero shadows, zero blur, and zero gradients — every table, specification header, and callout snaps to crisp hairline rules and Unicode box-drawing glyphs (┌─┬─┐)",
+      "Plain-text hypertext control language featuring bracketed action triggers ([ ACTION ]), ASCII block meters ([████████░░]), directory tree branches (├── / └──), and double-rule ledgers",
+      "Daylit drafting-paper white and carbon ink (#ffffff / #111111) in light mode paired with matte graphite sheet and chalk-white ink (#0e0f0e / #ededeb) in dark mode, verified for WCAG AA"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Drafting Paper White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Pure Carbon Ink",
+      "hex": "#111111"
+    },
+    {
+      "label": "Hypertext Reference Blue",
+      "hex": "#0044aa"
+    },
+    {
+      "label": "Graphite Matte Sheet",
+      "hex": "#0e0f0e"
+    },
+    {
+      "label": "Editorial Forest OK",
+      "hex": "#165c32"
+    },
+    {
+      "label": "Rust Errata Red",
+      "hex": "#992416"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px square-cell drafting stroke, secondary to Unicode box glyphs)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "austere orthogonal geometry paired primarily with literal Unicode symbols (┌ ┐ └ ┘ ├ ┤ ▸ ■ □) so prose and controls share identical character metrics",
+    "sizeScale": "14px (xs inline glyph · 1.85px) / 16px (sm toolbar & table controls · 1.75px) / 18px (md section markers · 1.75px) / 20px (lg empty-state markers · 1.6px)",
+    "activeTreatment": "Hard ink-on-paper inversion (--mgw-ink background with --mgw-bg foreground) — zero soft hover glows or pill backgrounds",
+    "spotIllustration": "Clean-room ASCII box-drawing monogram ([MG]) and pure-text schematic architecture diagrams aligned strictly to character cells",
+    "rationale": "Where ordinary apps reach for decorative icons, Monospace Grid Web prefers literal text tokens and disciplined 1.75px drafting glyphs that never disturb the 1ch × 1lh rhythm."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "瞬时反色切帧 · 字符光标阶跃 · 零弹性零模糊",
+      "en": "Instant ink inversion, stepped terminal cursor blink, and zero elastic easing"
+    },
+    "primaryCurve": "steps(2, end) (--mgw-ease-step)",
+    "springPhysics": "Strict non-animated typographic stillness — 0ms–60ms ink inversion on hover/focus and a 900ms stepped cursor pulse only inside active command prompts",
+    "durationScale": "0ms focus border lock · 60ms ink invert · 900ms stepped prompt cursor blink",
+    "restraintRule": "Reading surfaces, Unicode tables, and hypertext essays must remain completely motionless; never introduce smooth bounce, parallax, or sliding blur transitions."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/owickstrom/the-monospace-web",
+    "docsUrl": "https://owickstrom.github.io/the-monospace-web/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "note": {
+      "zh": "净室研学 owickstrom/the-monospace-web 与 Gioni06/terminal.css 开源等宽排版规范，构建双极 1ch × 1lh 语义令牌与四套交互场景。",
+      "en": "Clean-room aesthetic study inspired by owickstrom/the-monospace-web and Gioni06/terminal.css, providing dual-polarity 1ch × 1lh CSS tokens and four bilingual hypertext scenes."
+    }
+  },
+  "references": [
+    {
+      "label": "owickstrom/the-monospace-web",
+      "url": "https://github.com/owickstrom/the-monospace-web",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary inspiration for strict 1ch × 1lh monospace layout rhythm, debug grid overlay, and spec-table headers."
+    },
+    {
+      "label": "The Monospace Web Live Manifesto",
+      "url": "https://owickstrom.github.io/the-monospace-web/",
+      "kind": "official-docs",
+      "spdx": "MIT",
+      "note": "Live typographic demonstration of character-grid alignment, ASCII trees, and minimalist HTML tables."
+    },
+    {
+      "label": "Gioni06/terminal.css",
+      "url": "https://github.com/Gioni06/terminal.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Minimalist modern CSS framework for clean monospace plain-text websites without retro CRT gimmicks."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "The Monospace Web (owickstrom/the-monospace-web, MIT) and terminal.css (Gioni06/terminal.css, MIT) minimalist character-grid hypertext movements",
+    "referenceUrls": [
+      "https://github.com/owickstrom/the-monospace-web",
+      "https://owickstrom.github.io/the-monospace-web/",
+      "https://github.com/Gioni06/terminal.css"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring strict 1ch × 1lh character-grid web typography and Unicode box-drawing interfaces. Uses the fictional clean-room publication Monogrid Almanac with zero copied third-party assets or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "JetBrains Mono & IBM Plex Mono Strict Character-Cell Grid",
+        "implementation": "\"JetBrains Mono\", \"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", monospace",
+        "rationale": "Guarantees exact 1ch horizontal advance for Latin text, numbers, and Unicode box-drawing borders while pairing cleanly with full-width CJK glyphs."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "monospace-grid-manifesto",
+      "title": {
+        "zh": "等宽格志主页",
+        "en": "Monogrid Home"
+      },
+      "summary": {
+        "zh": "纯文本规格表头、可开关 1ch × 1lh 标尺、字符列刻度条、Unicode 宣言与四模式可复制 ASCII 架构图。",
+        "en": "Specification header table, toggleable 1ch x 1lh grid overlay, character column ruler, Unicode manifesto, and 4-mode copyable ASCII schematics."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "monospace-directory-ledger",
+      "title": {
+        "zh": "纯文本 RFC 台账",
+        "en": "RFC Ledger"
+      },
+      "summary": {
+        "zh": "方括号状态过滤、排序与检索、可滚动 RFC 台账表、统一 Diff 检视窗与空态重置。",
+        "en": "Bracketed status filters, sort & search, box-ruled RFC table, plain-text diff inspector, and empty-state reset."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "monospace-hypertext-essay",
+      "title": {
+        "zh": "超文本专论",
+        "en": "Monograph"
+      },
+      "summary": {
+        "zh": "实时行宽标尺与四章节技术专论、ASCII 示意图、编号脚注高亮与纯文本批注记录。",
+        "en": "Live measure ruler, 4-chapter technical monograph, ASCII diagrams, numbered footnote highlighter, and plain-text marginalia."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "monospace-key-and-grid-prefs",
+      "title": {
+        "zh": "密匙与栅格",
+        "en": "Key & Grid"
+      },
+      "summary": {
+        "zh": "编者代号与 MGW-* 密匙校验表单，搭配可实时复制 CSS 的字符标尺、框线样式与栏宽校准器。",
+        "en": "Validated editor handle & MGW-* key sign-in paired with a live grid ruler, box border style, and measure configurator."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "monospace-grid-primitives-lab",
+      "title": {
+        "zh": "等宽原语实验",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "1ch × 1lh 标尺开关、字符刻度条、Unicode 框线盒、ASCII 火花线、七态纯文本输入与阶跃光标实验室。",
+        "en": "Interactive 1ch x 1lh grid overlay, character ruler, Unicode box frames, ASCII sparklines, 7-state inputs, and stepped cursor lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

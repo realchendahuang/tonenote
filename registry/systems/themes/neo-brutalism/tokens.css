@@ -1,0 +1,252 @@
+/* ==========================================================================
+ * Neo-Brutalism (Raw High-Contrast) — Design Tokens (TN-THEME-002)
+ * Fonts are loaded dynamically via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* 1. Newsprint Paper Substrate & Heavy Ink Frames (Light Mode) */
+  --brt-bg: #fffdf5;
+  --brt-surface: #ffffff;
+  --brt-surface-alt: #f4efe1;
+  --brt-ink: #111111;
+  --brt-ink-secondary: #3c3c36;
+  --brt-ink-muted: #5a5a52;
+  --brt-border-ink: #111111;
+  --brt-inverse-bg: #111111;
+  --brt-inverse-ink: #fffdf5;
+
+  /* Always-Crisp Ink on Vivid Flat Pop Fills (Never white on yellow!) */
+  --brt-on-pop: #111111;
+  --brt-on-pop-muted: #444440;
+  --brt-chip-paper: #fffdf5;
+  --brt-sticker-paper: #ffffff;
+
+  /* 2. Vivid Flat Pop-Zine Palette */
+  --brt-yellow: #ffde00;
+  --brt-cyan: #00d9ff;
+  --brt-coral: #ff5c5c;
+  --brt-mint: #7bf1a8;
+  --brt-violet: #a78bfa;
+  --brt-pink: #ff90e8;
+
+  /* 3. Zero-Blur Hard Offset Shadows */
+  --brt-shadow-xs: 2px 2px 0 var(--brt-border-ink);
+  --brt-shadow-sm: 3px 3px 0 var(--brt-border-ink);
+  --brt-shadow-md: 4px 4px 0 var(--brt-border-ink);
+  --brt-shadow-lg: 6px 6px 0 var(--brt-border-ink);
+  --brt-shadow-xl: 8px 8px 0 var(--brt-border-ink);
+
+  /* 4. Border Thickness & Hard Geometry */
+  --brt-border-w: 2.5px;
+  --brt-border-heavy: 3px;
+  --brt-radius-none: 0px;
+  --brt-radius-sm: 4px;
+  --brt-radius-md: 8px;
+  --brt-radius-pill: 9999px;
+
+  /* 5. Typography Stacks (Zero Songti on CJK) */
+  --brt-font-display:
+    "Syne", "Space Grotesk", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --brt-font-sans: "Space Grotesk", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --brt-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Mechanical Step / Snap Motion Tokens */
+  --brt-dur-press: 75ms;
+  --brt-dur-snap: 95ms;
+  --brt-dur-stamp: 140ms;
+  --brt-dur-marquee: 20s;
+  --brt-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --brt-ease-step: steps(3, end);
+}
+
+.dark {
+  color-scheme: dark;
+  /* Deep Comic Charcoal Substrate & Chalk Ink Frames (Dark Mode) */
+  --brt-bg: #141413;
+  --brt-surface: #1e1e1b;
+  --brt-surface-alt: #282824;
+  --brt-ink: #f5f5f0;
+  --brt-ink-secondary: #cfcfc5;
+  --brt-ink-muted: #a6a69c;
+  --brt-border-ink: #f5f5f0;
+  --brt-inverse-bg: #f5f5f0;
+  --brt-inverse-ink: #111111;
+
+  /* Vivid Pop Fills keep #111111 dark ink for razor-sharp readability in Dark Mode */
+  --brt-on-pop: #111111;
+  --brt-on-pop-muted: #444440;
+  --brt-chip-paper: #fffdf5;
+  --brt-sticker-paper: #ffffff;
+
+  --brt-yellow: #ffde00;
+  --brt-cyan: #00d9ff;
+  --brt-coral: #ff5c5c;
+  --brt-mint: #7bf1a8;
+  --brt-violet: #b69cff;
+  --brt-pink: #ff90e8;
+
+  --brt-shadow-xs: 2px 2px 0 var(--brt-border-ink);
+  --brt-shadow-sm: 3px 3px 0 var(--brt-border-ink);
+  --brt-shadow-md: 4px 4px 0 var(--brt-border-ink);
+  --brt-shadow-lg: 6px 6px 0 var(--brt-border-ink);
+  --brt-shadow-xl: 8px 8px 0 var(--brt-border-ink);
+}
+
+/* ==========================================================================
+ * Core Neo-Brutalist Surface & Physical Press-Into-Shadow Mechanics
+ * ========================================================================== */
+.brt-canvas {
+  background-color: var(--brt-bg);
+  color: var(--brt-ink);
+  font-family: var(--brt-font-sans);
+}
+
+/* Subtle halftone / architectural graph dot texture for editorial surfaces */
+.brt-dot-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--brt-border-ink) 18%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 16px 16px;
+}
+
+.brt-box-sm {
+  border: 2px solid var(--brt-border-ink);
+  box-shadow: var(--brt-shadow-xs);
+}
+
+.brt-box {
+  border: var(--brt-border-w) solid var(--brt-border-ink);
+  box-shadow: var(--brt-shadow-md);
+}
+
+.brt-box-lg {
+  border: var(--brt-border-heavy) solid var(--brt-border-ink);
+  box-shadow: var(--brt-shadow-lg);
+}
+
+/* Physical Press Mechanics: translate DIRECTLY into hard offset shadow */
+.brt-pressable-sm {
+  border: 2px solid var(--brt-border-ink);
+  box-shadow: var(--brt-shadow-sm);
+  transition:
+    transform var(--brt-dur-press) var(--brt-ease-snap),
+    box-shadow var(--brt-dur-press) var(--brt-ease-snap);
+}
+
+.brt-pressable-sm:hover:not(:disabled) {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1.5px 1.5px 0 var(--brt-border-ink);
+}
+
+.brt-pressable-sm:active:not(:disabled),
+.brt-pressable-sm[data-pressed="true"] {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0 var(--brt-border-ink);
+}
+
+.brt-pressable {
+  border: var(--brt-border-w) solid var(--brt-border-ink);
+  box-shadow: 4px 4px 0 var(--brt-border-ink);
+  transition:
+    transform var(--brt-dur-press) var(--brt-ease-snap),
+    box-shadow var(--brt-dur-press) var(--brt-ease-snap);
+}
+
+.brt-pressable:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--brt-border-ink);
+}
+
+.brt-pressable:active:not(:disabled),
+.brt-pressable[data-pressed="true"] {
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0 var(--brt-border-ink);
+}
+
+.brt-pressable-lg {
+  border: var(--brt-border-heavy) solid var(--brt-border-ink);
+  box-shadow: 6px 6px 0 var(--brt-border-ink);
+  transition:
+    transform var(--brt-dur-snap) var(--brt-ease-snap),
+    box-shadow var(--brt-dur-snap) var(--brt-ease-snap);
+}
+
+.brt-pressable-lg:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0 var(--brt-border-ink);
+}
+
+.brt-pressable-lg:active:not(:disabled),
+.brt-pressable-lg[data-pressed="true"] {
+  transform: translate(6px, 6px);
+  box-shadow: 0px 0px 0 var(--brt-border-ink);
+}
+
+/* Chunky High-Contrast Focus Outline */
+.brt-focusable:focus-visible {
+  outline: 3px solid var(--brt-cyan);
+  outline-offset: 2px;
+}
+
+/* Striped Bold Progress Bar Pattern */
+.brt-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(17, 17, 17, 0.14) 8px,
+    rgba(17, 17, 17, 0.14) 16px
+  );
+}
+
+/* ==========================================================================
+ * Prefixed Keyframes (Mechanical Stamp + Continuous Linear Ticker)
+ * ========================================================================== */
+@keyframes brt-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.brt-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: brt-marquee var(--brt-dur-marquee) linear infinite;
+}
+
+@keyframes brt-stamp-in {
+  0% {
+    transform: scale(1.16) rotate(-4deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.96) rotate(1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.brt-stamp-enter {
+  animation: brt-stamp-in var(--brt-dur-stamp) var(--brt-ease-step) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brt-pressable-sm,
+  .brt-pressable,
+  .brt-pressable-lg {
+    transition-duration: 0.01ms !important;
+  }
+  .brt-marquee-track,
+  .brt-stamp-enter {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

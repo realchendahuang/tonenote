@@ -1,0 +1,235 @@
+{
+  "id": "TN-THEME-029",
+  "slug": "fantasy-rpg",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "奇幻卷轴 RPG",
+    "en": "Fantasy RPG Scroll"
+  },
+  "shortTag": {
+    "zh": "奇幻卷轴",
+    "en": "Fantasy RPG"
+  },
+  "tags": [
+    "gaming",
+    "rpg",
+    "fantasy",
+    "parchment",
+    "medieval",
+    "tabletop",
+    "gold"
+  ],
+  "tagline": {
+    "zh": "黑曜橡木酒馆与古旧羊皮卷双模式、双倒角做旧鎏金花纹框、宝石血魔经验条与 4×4 背包格及 d20 掷骰叙事界面。",
+    "en": "Obsidian tavern oak and illuminated vellum themes, double-bevel tarnished gold frames, ruby/sapphire/emerald stat meters, 4x4 inventory grids, and d20 chronicles."
+  },
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": [
+    "dark",
+    "light"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "黑曜酒馆橡木深色（#17120e / #241c15 / #2f241b）与古旧泥金羊皮卷浅色（#f4ead5 / #e8d8b7 / #fbf5e6）双模式，搭配铁胆墨与羊皮象牙白高对比文字",
+      "纯 CSS 绘制双倒角做旧鎏金边框与四角菱纹饰件（.rpg-frame）及羊皮纸细腻颗粒纹理（.rpg-parchment），零外链位图资源",
+      "红宝石生命值 HP（#c92a2a）、蓝宝石法力值 MP（#2b5ea8）与祖母绿经验值 XP（#2b8a4e）经典状态槽，内置明暗双模式 AA 对比度文本校准 Token",
+      "面向《烬谷编年史》洁净原创世界观的 4×4 装备背包矩阵、任务日志、人物六维属性表与 d20/2d6 掷骰分支互动叙事卷轴"
+    ],
+    "en": [
+      "Dual-realm surfaces pairing Obsidian Tavern Oak dark mode (#17120e / #241c15 / #2f241b) with Aged Illuminated Vellum light mode (#f4ead5 / #e8d8b7 / #fbf5e6) and AA-calibrated parchment and iron-gall inks",
+      "Pure-CSS ornate double-bevel tarnished gold frames with illuminated corner diamond filigree (.rpg-frame) and tactile parchment grain (.rpg-parchment) with zero external bitmap dependencies",
+      "Classic ruby HP (#c92a2a), sapphire MP (#2b5ea8), and emerald XP (#2b8a4e) vitality bars with dedicated WCAG AA text tokens (--rpg-gold-text, --rpg-hp-text, --rpg-mp-text, --rpg-xp-text)",
+      "Clean-room Chronicle of Ashvale interactive 4x4 RPG inventory matrix, quest journal, character attribute sheet, and branching d20/2d6 tabletop encounter chronicle"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Obsidian Tavern Oak",
+      "hex": "#17120e"
+    },
+    {
+      "label": "Carved Timber Card",
+      "hex": "#2f241b"
+    },
+    {
+      "label": "Aged Illuminated Vellum",
+      "hex": "#f4ead5"
+    },
+    {
+      "label": "Tarnished Gold Bevel",
+      "hex": "#c9a24b"
+    },
+    {
+      "label": "Burnished Gold Seal",
+      "hex": "#8f6716"
+    },
+    {
+      "label": "Ruby Vitality HP",
+      "hex": "#c92a2a"
+    },
+    {
+      "label": "Sapphire Arcana MP",
+      "hex": "#2b5ea8"
+    },
+    {
+      "label": "Emerald Chronicle XP",
+      "hex": "#2b8a4e"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.65px forged-brass manuscript engraving stroke)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "beveled medieval metalwork and heraldic sigil geometry matching double-bevel gilded borders and carved inventory slots",
+    "sizeScale": "14px (xs crest badges & stat tags · 1.75px) / 16px (sm tavern actions & toolbar · 1.65px) / 18px (md inventory relics & tabs · 1.6px) / 22px (lg encounter seals · 1.55px)",
+    "activeTreatment": "Burnished gold highlight (--rpg-gold-text) with recessed oak/vellum bevel frames and jewel-toned vitality dots — zero neon cyber glow or glassmorphism",
+    "spotIllustration": "Clean-room heraldic crest SVG (RpgCrestMark) combining an octagonal guild seal, lantern diamond, and engraved compass points for Chronicle of Ashvale",
+    "rationale": "A deliberate 1.65px engraving stroke harmonizes with Cinzel capitals and Crimson Pro serif passages while keeping 4x4 inventory slot silhouettes crisp at small sizes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "重木扣锁落位 · 羊皮卷轴舒展 · 骰面沉稳止动",
+      "en": "Weighted brass clasp detent, parchment scroll unfurl, and grounded tabletop die settle"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--rpg-ease-tome)",
+    "springPhysics": "Zero elastic cartoon bounce — tactile carved-wood button detents (120ms latch) paired with stately 240ms folio turn and 380ms parchment unfurl",
+    "durationScale": "120ms brass clasp detent · 240ms folio tab shift · 380ms scroll unfurl · 480ms d20 roll settle",
+    "restraintRule": "Keep inventory slots, stat sheets, and narrative parchment still while reading; reserve motion for meter deltas, dice rolls, and newly appended chronicle entries."
+  },
+  "attribution": {
+    "inspiredBy": "Classic isometric CRPG interfaces, medieval illuminated manuscripts, tabletop character folios, and RonenNess/RPGUI",
+    "referenceUrls": [
+      "https://github.com/RonenNess/RPGUI",
+      "https://fonts.google.com/specimen/Cinzel",
+      "https://fonts.google.com/specimen/Crimson+Pro",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by classic CRPG panels, tabletop parchment folios, and community RPG UI patterns. Built around the original fictional realm Chronicle of Ashvale with zero copyrighted RPG trademarks, game studio assets, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Inscribed Romanesque Display Serif",
+        "implementation": "\"Cinzel\", \"Crimson Pro\", \"Noto Sans SC\", \"PingFang SC\", Georgia, serif",
+        "rationale": "Delivers chiseled chivalric chapter titles and heraldic guild banners without relying on proprietary fantasy display fonts."
+      },
+      {
+        "reference": "Literary Chronicle Folio Serif",
+        "implementation": "\"Crimson Pro\", \"Noto Sans SC\", \"PingFang SC\", Georgia, serif",
+        "rationale": "Provides warm book-grade legibility for quest lore, tavern dialogue branches, and illuminated parchment entries."
+      },
+      {
+        "reference": "Tabular Dice & Stat Ledger Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns d20 skill checks, HP/MP/XP ratios, armor modifiers, and gold coin ledgers with strict tabular numerals."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/RonenNess/RPGUI",
+    "docsUrl": "https://ronenness.github.io/RPGUI/",
+    "spdx": "Zlib",
+    "tokenSource": "manual-study",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Copyrighted CRPG/tabletop game studio trademarks and bitmap texture assets are excluded; all ornamental frames are clean-room CSS/SVG.",
+    "note": {
+      "zh": "参考开源奇幻角色扮演界面库 RonenNess/RPGUI（Zlib）的羊皮卷轴框架、铭文衬线与属性面板层次，以净室 CSS/SVG 重建双极性界面。",
+      "en": "Aesthetic reference inspired by RonenNess/RPGUI (Zlib) fantasy frame geometry, parchment folios, and stat-bar hierarchy rebuilt cleanly in CSS/SVG."
+    }
+  },
+  "references": [
+    {
+      "label": "RonenNess/RPGUI",
+      "url": "https://github.com/RonenNess/RPGUI",
+      "kind": "css-framework",
+      "spdx": "Zlib",
+      "note": "Open-source lightweight CSS/JS framework for classic RPG web interfaces"
+    },
+    {
+      "label": "RPGUI Live Demo",
+      "url": "https://ronenness.github.io/RPGUI/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of RPGUI frames, sliders, and progress bars"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "realm-chronicle-hero",
+      "title": {
+        "zh": "烬谷编年史主页",
+        "en": "Ashvale Realm Home"
+      },
+      "summary": {
+        "zh": "王国编年史卷轴首屏、冒险小队徽章横幅、可交互 HP/MP/XP 实时预览槽与公会典籍卡。",
+        "en": "Realm chronicle scroll hero, companion party emblem banner, live HP/MP/XP preview meters, and lore codex cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "inventory-grid-and-quests",
+      "title": {
+        "zh": "背包矩阵与任务志",
+        "en": "Inventory & Quests"
+      },
+      "summary": {
+        "zh": "可交互任务日志、4×4 RPG 装备背包格矩阵（含分类筛选、空态恢复与穿戴/饮用药水）及六维属性表。",
+        "en": "Interactive quest log, 4x4 RPG inventory slot matrix with category filtering and empty-state recovery, and character attribute sheet."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "tavern-encounter-dice-log",
+      "title": {
+        "zh": "酒馆遭遇与掷骰志",
+        "en": "Tavern Chronicle"
+      },
+      "summary": {
+        "zh": "桌面酒馆遭遇与分支叙事卷轴，支持 d20/2d6 技能检定掷骰并实时联动 HP/MP/XP 与编年史日志。",
+        "en": "Interactive tabletop tavern encounter chronicle with d20/2d6 skill checks and narrative branches updating HP/MP/XP and the parchment log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "guild-crest-auth-prefs",
+      "title": {
+        "zh": "公会卷轴设定",
+        "en": "Guild & Scrolls"
+      },
+      "summary": {
+        "zh": "冒险者公会纹章登记登录校验（邮箱、ASH-* 纹章号与口令）、掷骰偏好设定与实时角色火漆印章卡。",
+        "en": "Adventurer guild sign-in with real validation (email, ASH-* crest ID, passphrase), dice/scroll preferences, and live character seal card."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "卷轴原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "双倒角鎏金花纹框、宝石血魔经验槽、4×4 道具格、加载/禁用/错误七态控件与 1.65px 锻铜图标矩阵。",
+        "en": "Double-bevel gold frames, ruby/sapphire/emerald meters, inventory slot tiles, 7-state controls, and 1.65px forged-brass icons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

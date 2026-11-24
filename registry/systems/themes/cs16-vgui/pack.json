@@ -1,0 +1,211 @@
+{
+  "id": "TN-THEME-042",
+  "slug": "cs16-vgui",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "VGUI 军绿战术窗",
+    "en": "Retro VGUI Tactical"
+  },
+  "tagline": {
+    "zh": "经典军绿 #4a5942 金属面板、#889180 / #21261c 1px 立体斜面、沉降 #2b3126 服务器列表井与黄铜金 #c4b550 选中高亮。",
+    "en": "Iconic #4a5942 olive-khaki VGUI panels, crisp 1px #889180/#21261c bevels, sunken #2b3126 server wells, 0px corners, and brass-gold #c4b550 headers."
+  },
+  "shortTag": {
+    "zh": "军绿弹窗",
+    "en": "Retro VGUI"
+  },
+  "tags": ["gaming", "vgui", "cs16", "tactical", "olive", "retro", "lan"],
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性军绿卡其金属表面（#4a5942 / #3e4637）配沉降深军绿列表井（#2b3126），浅色模式切换至战地手册卡其纸面（#e6e8de / #d5d9cb）配 #6e6210 达标黄铜墨色",
+      "严格 0px 直角与经典 1px 双色斜面边界：凸起控件左上 #889180 高光 + 右下 #21261c 阴影，沉降输入井与按下态即时反转斜面方向",
+      "暖黄铜金（#c4b550 深色 / #6e6210 浅色 AA 达标）选中标签头、战术准星指示器与分段方块加载进度条（[■■■□□□]）",
+      "完整的局域网战术大厅（LAN-OPS 1.6）交互场景：服务器浏览器延迟排序表（含空态恢复）、战术装备配装器与开发者控制台（~）、以及呼号鉴权与准星选项面板"
+    ],
+    "en": [
+      "Iconic olive-khaki tactical metal surfaces (#4a5942 / #3e4637) with sunken #2b3126 list wells, paired with field manual khaki paper (#e6e8de / #d5d9cb) and #6e6210 AA brass ink in Light Mode",
+      "Strict 0px corners and crisp 1px dual-tone bevels: #889180 top-left highlight with #21261c bottom-right shadow that invert cleanly for sunken wells and pressed controls",
+      "Warm brass-gold (#c4b550 dark / #6e6210 AA light ink) active dialog tabs, crosshair telemetry indicators, and chunky segmented block progress meters",
+      "Complete LAN-OPS 1.6 interactive suite: sortable server browser ping table with empty-state recovery, tactical gear buy-menu & developer console (~), and operator callsign & crosshair options"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Olive Tactical Metal",
+      "hex": "#4a5942"
+    },
+    {
+      "label": "Khaki Dialog Slate",
+      "hex": "#3e4637"
+    },
+    {
+      "label": "Sunken List Well",
+      "hex": "#2b3126"
+    },
+    {
+      "label": "Brass Gold Accent",
+      "hex": "#c4b550"
+    },
+    {
+      "label": "Bevel Highlight",
+      "hex": "#889180"
+    },
+    {
+      "label": "Field Manual Khaki",
+      "hex": "#e6e8de"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px milled tactical instrument stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "sharp 0px military-utility geometry echoing 2000s PC game server browsers, crosshair reticles, and stamped metal dialog icons",
+    "sizeScale": "14px (xs latency & lock flags · 1.8px) / 16px (sm dialog bar & toolbar · 1.75px) / 18px (md loadout slot · 1.75px) / 22px (lg lobby emblem · 1.6px)",
+    "activeTreatment": "Warm brass-gold (#c4b550 dark / #6e6210 light) active glyphs paired with inverted 1px bevel buttons — zero neon bloom or soft glass highlights",
+    "spotIllustration": "Clean-room tactical crosshair reticle emblem (VguiEmblemMark) and minimalist vector loadout silhouettes inside sunken specimen bays",
+    "rationale": "A sturdy 1.75px stroke balances crispness against 1px VGUI bevel edges and tabular server latency tables without blurring at compact desktop densities."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "机械斜面瞬切 · 分段方格步进 · 零弹跳战术响应",
+      "en": "Instant 1px bevel depression, stepped segmented progress blocks, and zero-bounce tactical snap"
+    },
+    "primaryCurve": "steps(2, end) (--vgu-ease-click)",
+    "springPhysics": "Strict zero-bounce 2000s PC VGUI physics — 0ms bevel inversion on click, 80ms tab selection swap, and discrete 720ms segmented block sweeps",
+    "durationScale": "0ms button bevel press · 80ms row highlight · 720ms segmented progress pulse · 1400ms LAN radar scan",
+    "restraintRule": "Keep server latency rows and dialog frames rock-solid; restrict animation strictly to pressed bevel inversion, segmented loaders, and crosshair preview adjustments."
+  },
+  "attribution": {
+    "inspiredBy": "Classic early-2000s PC tactical LAN lobby interfaces, Valve VGUI 1.6 dialog bevels, server browser latency tables, and the open-source cs16.css community project",
+    "referenceUrls": [
+      "https://github.com/ekmas/cs16.css",
+      "https://en.wikipedia.org/wiki/VGUI",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono",
+      "https://fonts.google.com/specimen/IBM+Plex+Sans"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by early-2000s olive-khaki tactical PC game VGUI dialogs and LAN server browsers. Uses the clean-room entity LAN-OPS 1.6 with fictional maps (de_foundry, cs_depot, de_harbor) and fictional gear designations — zero proprietary trademarks, logos, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Classic 2000s VGUI Tahoma / Verdana Utility Sans",
+        "implementation": "\"IBM Plex Sans\", \"Tahoma\", \"Verdana\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Reproduces compact, high-legibility early-2000s PC game dialog typography across English and Simplified Chinese tactical UIs."
+      },
+      {
+        "reference": "LAN Server IP, Ping Latency & Console Cvar Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Keeps server ping columns (12 ms), IP:PORT addresses, round budgets ($16,000), and developer console cvars aligned in strict tabular columns."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/ekmas/cs16.css",
+    "docsUrl": "https://cs16.samke.me/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Valve, Steam, Counter-Strike trademarks, logos, and proprietary game map assets are excluded.",
+    "note": {
+      "zh": "参考社区开源项目 ekmas/cs16.css（MIT）的橄榄卡其斜边弹窗、局域网服务器延迟表与经典 2000 年代 VGUI 控件美学开展净室重构。",
+      "en": "Aesthetic reference grounded in ekmas/cs16.css (MIT) olive-khaki beveled dialogs, LAN server latency tables, and early-2000s VGUI ergonomics."
+    }
+  },
+  "references": [
+    {
+      "label": "ekmas/cs16.css",
+      "url": "https://github.com/ekmas/cs16.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS library recreating classic tactical VGUI 1.6 UI controls"
+    },
+    {
+      "label": "cs16.css Live Showcase",
+      "url": "https://cs16.samke.me/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of olive-khaki VGUI buttons, tabs, and modals"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "vgui-lan-lobby",
+      "title": {
+        "zh": "战术大厅主页",
+        "en": "Tactical Lobby"
+      },
+      "summary": {
+        "zh": "经典军绿 VGUI 主菜单与浮动服务器快连窗口：支持切换大厅页签、查看局域网延迟预览、一键连入节点与底部 net_graph 遥测条。",
+        "en": "Classic olive VGUI lobby menu paired with a floating Find Servers quick-connect dialog, live LAN ping preview, and bottom net_graph telemetry strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "server-browser-ping-table",
+      "title": {
+        "zh": "服务器浏览器",
+        "en": "Server Browser"
+      },
+      "summary": {
+        "zh": "沉降深军绿井内建可排序服务器延迟列表（Internet / Favorites / LAN）、地图筛选、满员/低延迟过滤、实时玩家名册检视及空态一键恢复。",
+        "en": "Sunken-well sortable server browser ping table (Internet / Favorites / LAN) with map search, low-ping filters, live player roster inspector, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "tactical-loadout-and-console",
+      "title": {
+        "zh": "装备与控制台",
+        "en": "Buy Menu & Console"
+      },
+      "summary": {
+        "zh": "交互式 1–6 号战术装备采购菜单（$16,000 回合预算、装备属性分段条、一键复购）与沉降式开发者控制台（支持输入 net_graph / status 等指令）。",
+        "en": "Interactive 1-6 tactical gear buy menu ($16,000 round budget, segmented stat bars, rebuy) paired with an interactive sunken developer console (~)."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "callsign-auth-and-vgui-options",
+      "title": {
+        "zh": "呼号与选项窗",
+        "en": "Callsign & Options"
+      },
+      "summary": {
+        "zh": "局域网战员呼号、战队标签（OPS-*）与 RCON 口令表单校验，配合多页签 VGUI 选项面板与实时准星尺寸/色彩预览盒。",
+        "en": "LAN callsign, squad tag (OPS-*), and RCON credential validation paired with multi-tab VGUI options and a live tactical crosshair preview well."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "vgui-primitives-lab",
+      "title": {
+        "zh": "VGUI 原语台",
+        "en": "VGUI Primitives"
+      },
+      "summary": {
+        "zh": "1px 凸起/沉降斜面容器、VGUI 顶部页签、七态按钮与校验输入、方块分段进度条、1.75px 战术图标与零弹跳斜面动效实验室。",
+        "en": "1px raised/sunken bevel panels, VGUI dialog tabs, 7-state buttons & validated inputs, segmented block loaders, 1.75px tactical icons, and bevel motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

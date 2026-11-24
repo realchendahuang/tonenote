@@ -1,0 +1,199 @@
+{
+  "id": "TN-THEME-021",
+  "slug": "biophilic",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "category": "style-theme",
+  "name": {
+    "zh": "有机自然 / 植物疗愈",
+    "en": "Organic Biophilic"
+  },
+  "tagline": {
+    "zh": "温润亚麻纸感、非对称鹅卵石曲面、植物脉络与 4-7-8 呼吸节律。",
+    "en": "Warm linen craft, asymmetric pebble geometry, botanical contour rings, and 4-7-8 breathing calm."
+  },
+  "shortTag": {
+    "zh": "有机植愈",
+    "en": "Biophilic Earth"
+  },
+  "tags": [
+    "biophilic",
+    "organic",
+    "botanical",
+    "eco",
+    "sustainable",
+    "wellness",
+    "warm"
+  ],
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "非对称鹅卵石与叶片曲面容器（28px 18px 28px 18px / 32px 12px 32px 12px），摒弃生硬直角与工业霓虹",
+      "可呼吸的大地植物色盘：浅色温润亚麻 (#f6f2ea)、燕麦陶土 (#ebe4d6)、鼠尾草叶 (#3f6249)、赤陶暖土 (#b85a3a) 与深苔墨 (#1d2e22)；暗色沉静切至林间暮色 (#121a14)、苔皮深绿 (#1c2820)、柔雾鼠尾草 (#88b895) 与暖沙纸 (#ece6da)",
+      "纤细植物等高线年轮与 6 枚净室手绘草本枝叶纹样，配合 1.65px 圆润草本描边图标，营造平静的可持续疗愈质感",
+      "交互式 4-7-8 引导呼吸光球与缓慢舒展动效曲线（cubic-bezier(0.37, 0, 0.23, 1)），让界面随自然呼吸节律轻柔律动"
+    ],
+    "en": [
+      "Asymmetric organic pebble and botanical leaf container radii (28px 18px 28px 18px and 32px 12px 32px 12px) replacing stark industrial boxes",
+      "Grounded earth-and-canopy palette: Warm Linen (#f6f2ea), Oat Clay (#ebe4d6), Sage Leaf (#3f6249), Terracotta Earth (#b85a3a), and Deep Moss Ink (#1d2e22) in Light Mode; Forest Dusk (#121a14), Moss Bark (#1c2820), Soft Sage (#88b895), and Warm Sand (#ece6da) in Dark Mode",
+      "Delicate botanical SVG topographic contour rings and 6 clean-room herbarium sprig illustrations paired with 1.65px organic rounded icons",
+      "Interactive 4-7-8 Guided Breathing Pace Orb and unhurried exhale-cadence motion (cubic-bezier(0.37, 0, 0.23, 1)) honoring calm circadian rhythm"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Warm Linen",
+      "hex": "#f6f2ea"
+    },
+    {
+      "label": "Oat Clay",
+      "hex": "#ebe4d6"
+    },
+    {
+      "label": "Sage Leaf",
+      "hex": "#3f6249"
+    },
+    {
+      "label": "Terracotta Earth",
+      "hex": "#b85a3a"
+    },
+    {
+      "label": "Deep Moss Ink",
+      "hex": "#1d2e22"
+    },
+    {
+      "label": "Forest Dusk",
+      "hex": "#121a14"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calm 1.65px rounded botanical stroke + clean-room herbarium SVG sprigs)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "soft rounded strokeLinecap and strokeLinejoin echoing hand-drawn botanical stems",
+    "sizeScale": "14px (xs pill/meta · 1.75px) / 16px (sm button/nav · 1.65px) / 20px (md ritual card · 1.6px) / 24px (lg sanctuary hero · 1.55px)",
+    "activeTreatment": "Active botanical icons nest inside soft pebble tints (Sage Soft or Terracotta Soft) with gentle contrast lift and zero harsh neon glow",
+    "spotIllustration": "Six clean-room botanical SVG sprigs (eucalyptus, fern, olive, seed, dew droplet, morning sun) plus subtle concentric topographic contour rings — zero proprietary logos",
+    "rationale": "Heavy brutalist strokes shatter serene wellness atmosphere; a calm 1.65px rounded line mirrors pressed botanical ink drawings while keeping crisp legibility at every size."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "缓慢呼吸舒展 · 轻柔叶脉摇曳 · 零压迫昼夜过渡",
+      "en": "Unhurried breathing expansion, gentle botanical sway, and calm circadian transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.37, 0, 0.23, 1) (--bio-ease-breathe)",
+    "springPhysics": "No sharp elastic overshoot; organic damped settlement (380ms cubic-bezier(0.22, 1, 0.36, 1)) paired with continuous 4-7-8 breath-cycle scaling",
+    "durationScale": "180ms pebble press · 320ms calm hover settle · 480ms circadian state fade · 4000ms inhale / 7000ms hold / 8000ms exhale breath orb",
+    "restraintRule": "Reserve ambient movement strictly for the interactive Guided Breathing Orb and faint hero botanical sprigs; keep apothecary essays, care schedules, and circadian controls serenely grounded."
+  },
+  "attribution": {
+    "inspiredBy": "Biophilic architecture, botanical herbarium craft, sustainable apothecary packaging, and mindful circadian wellness interfaces",
+    "referenceUrls": [
+      "https://www.terrapinbrightgreen.com/reports/14-patterns/",
+      "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
+      "https://en.wikipedia.org/wiki/Biophilic_design"
+    ],
+    "disclaimer": "Unofficial clean-room open-source aesthetic movement pack studying Organic Biophilic design, botanical geometry, and mindful wellness UI craft. Contains zero proprietary brand assets or copyrighted photography.",
+    "fontStrategy": [
+      {
+        "reference": "Organic Soft-Serif Display",
+        "implementation": "\"Fraunces\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Fraunces delivers warm artisanal Latin headlines with organic wonk and soft curves while Chinese text renders cleanly in modern PingFang SC / Noto Sans SC (zero Songti)."
+      },
+      {
+        "reference": "Warm Humanist UI Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Preserves serene readability across plant-care telemetry, apothecary essays, and circadian settings in both Latin and CJK."
+      },
+      {
+        "reference": "Botanical Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps 4-7-8 breath timers, soil moisture percentages, and harvest coordinates cleanly aligned with tabular figures."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "botanical-sanctuary-breathing-hero",
+      "title": {
+        "zh": "植物疗愈首屏",
+        "en": "Botanical Home"
+      },
+      "summary": {
+        "zh": "温润亚麻首屏、植物等高线年轮与交互式 4-7-8 引导呼吸光球。",
+        "en": "Warm linen sanctuary hero, botanical contour rings, and live 4-7-8 Guided Breathing Pace Orb."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "plant-care-rituals-workbench",
+      "title": {
+        "zh": "植护工坊",
+        "en": "Botanical Rituals"
+      },
+      "summary": {
+        "zh": "每日植物养护与身心仪式面板：实时浇水记录、土壤湿度条与光照节律。",
+        "en": "Plant-care and mindful ritual workspace with interactive hydration logging and sunlight rhythm."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "seasonal-apothecary-journal",
+      "title": {
+        "zh": "草本手记",
+        "en": "Apothecary Journal"
+      },
+      "summary": {
+        "zh": "季候草本散文与产地手记：可展开标本注释、香气层次卡片与个人感悟记录。",
+        "en": "Seasonal apothecary essay and origin journal with expandable specimen notes and reflection log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "circadian-phase-and-sanctuary-prefs",
+      "title": {
+        "zh": "昼夜节律",
+        "en": "Circadian Settings"
+      },
+      "summary": {
+        "zh": "静谧入会通行卡与正念昼夜通知偏好：晨雾/正午/林暮时段切换与轻柔开关。",
+        "en": "Calm sanctuary sign-in card paired with circadian phase preview and mindful notification switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "organic-pebble-primitives-lab",
+      "title": {
+        "zh": "自然原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "非对称鹅卵石曲面实验室、4-7-8 呼吸动效赛道、1.65px 草本图标与 6 枚植物纹样。",
+        "en": "Organic pebble radius lab, 4-7-8 breathing motion lab, 1.65px botanical icons, and 6 herbarium sprigs."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

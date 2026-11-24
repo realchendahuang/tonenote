@@ -3,51 +3,76 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import {
-  buildBrandSummary,
-  buildBrandZipBytes,
   buildDtcgTokens,
   buildFigmaVariables,
   buildGalleryEntry,
   buildShadcnCssVariables,
+  buildSystemSummary,
+  buildSystemZipBytes,
   buildTailwindV4ThemeCss,
   renderTokensCss,
-  type BrandManifest,
-  type BrandManifestIndexEntry,
-  type BrandPack,
-  type CatalogBrandEntry,
-  type GalleryBrandEntry,
+  type CatalogSystemEntry,
+  type GallerySystemEntry,
+  type SystemKind,
+  type SystemManifest,
+  type SystemManifestIndexEntry,
+  type SystemPack,
   type ToneNoteCatalog,
   type ToneNoteGalleryIndex,
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const BRANDS_ROOT = join(ROOT, "registry/brands");
+const SYSTEMS_ROOT = join(ROOT, "registry/systems");
+const SYSTEM_GROUPS: ReadonlyArray<{ kind: SystemKind; root: string }> = [
+  { kind: "brand", root: join(SYSTEMS_ROOT, "brands") },
+  { kind: "theme", root: join(SYSTEMS_ROOT, "themes") },
+];
 const OUT_DIR = join(ROOT, "packages/core/src/generated");
 const PUBLIC_PACKS_DIR = join(ROOT, "apps/web/public/_packs");
 const HASH_PATH = join(OUT_DIR, ".build-hash");
 const CANONICAL_ORIGIN = "https://tonenote.cherrybook.cc";
 
-function listBrandDirs(): string[] {
-  if (!existsSync(BRANDS_ROOT)) return [];
-  return readdirSync(BRANDS_ROOT, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
-    .map((entry) => entry.name)
-    .sort((a, b) => {
-      const aPath = join(BRANDS_ROOT, a, "brand.json");
-      const bPath = join(BRANDS_ROOT, b, "brand.json");
-      if (existsSync(aPath) && existsSync(bPath)) {
-        const aId = (JSON.parse(readFileSync(aPath, "utf-8")) as BrandManifest).id;
-        const bId = (JSON.parse(readFileSync(bPath, "utf-8")) as BrandManifest).id;
-        return aId.localeCompare(bId);
-      }
-      return a.localeCompare(b);
-    });
+interface SystemDirRef {
+  dirPath: string;
+  slug: string;
+  expectedKind: SystemKind;
 }
 
-function readBrandPack(dirName: string): BrandPack {
-  const base = join(BRANDS_ROOT, dirName);
-  const manifest = JSON.parse(readFileSync(join(base, "brand.json"), "utf-8")) as BrandManifest;
+function listSystemDirs(): SystemDirRef[] {
+  const collected: SystemDirRef[] = [];
+
+  for (const group of SYSTEM_GROUPS) {
+    if (!existsSync(group.root)) continue;
+    const names = readdirSync(group.root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
+      .map((entry) => entry.name)
+      .sort((a, b) => {
+        const aPath = join(group.root, a, "pack.json");
+        const bPath = join(group.root, b, "pack.json");
+        if (existsSync(aPath) && existsSync(bPath)) {
+          const aId = (JSON.parse(readFileSync(aPath, "utf-8")) as SystemManifest).id;
+          const bId = (JSON.parse(readFileSync(bPath, "utf-8")) as SystemManifest).id;
+          return aId.localeCompare(bId);
+        }
+        return a.localeCompare(b);
+      });
+
+    for (const slug of names) {
+      collected.push({
+        dirPath: join(group.root, slug),
+        slug,
+        expectedKind: group.kind,
+      });
+    }
+  }
+
+  return collected;
+}
+
+function readSystemPack(ref: SystemDirRef): SystemPack {
+  const base = ref.dirPath;
+  const manifest = JSON.parse(readFileSync(join(base, "pack.json"), "utf-8")) as SystemManifest;
   const skillMd = readFileSync(join(base, "SKILL.md"), "utf-8");
   const designMd = readFileSync(join(base, "DESIGN.md"), "utf-8");
   const tokensCss = readFileSync(join(base, "tokens.css"), "utf-8");
@@ -72,7 +97,7 @@ function readBrandPack(dirName: string): BrandPack {
   };
 }
 
-function computeContentHash(brands: BrandPack[]): string {
+function computeContentHash(systems: SystemPack[]): string {
   const hash = createHash("sha256");
   // Include generator source files so changes to pack/dtcg/zip logic trigger rebuilds
   for (const rel of [
@@ -90,16 +115,16 @@ function computeContentHash(brands: BrandPack[]): string {
     }
   }
 
-  for (const brand of brands) {
-    hash.update(`__brand:${brand.manifest.slug}\n`);
-    hash.update(JSON.stringify(brand.manifest));
-    hash.update(brand.skillMd);
-    hash.update(brand.designMd);
-    hash.update(brand.tokensCss);
-    hash.update(brand.primitivesCode);
-    for (const key of Object.keys(brand.examples).sort()) {
+  for (const system of systems) {
+    hash.update(`__system:${system.manifest.kind}:${system.manifest.slug}\n`);
+    hash.update(JSON.stringify(system.manifest));
+    hash.update(system.skillMd);
+    hash.update(system.designMd);
+    hash.update(system.tokensCss);
+    hash.update(system.primitivesCode);
+    for (const key of Object.keys(system.examples).sort()) {
       hash.update(`__ex:${key}\n`);
-      hash.update(brand.examples[key]);
+      hash.update(system.examples[key]);
     }
   }
 
@@ -125,19 +150,19 @@ function writeBytesIfChanged(filePath: string, bytes: Uint8Array) {
   writeFileSync(filePath, bytes);
 }
 
-function outputsComplete(brands: BrandPack[]): boolean {
+function outputsComplete(systems: SystemPack[]): boolean {
   const requiredGenerated = [
     join(OUT_DIR, "catalog.ts"),
     join(OUT_DIR, "gallery-index.ts"),
     join(OUT_DIR, "manifest-index.ts"),
   ];
   if (requiredGenerated.some((p) => !existsSync(p))) return false;
-  if (brands.length === 0) return true;
+  if (systems.length === 0) return true;
 
-  for (const brand of brands) {
-    const slugDir = join(PUBLIC_PACKS_DIR, brand.manifest.slug);
+  for (const system of systems) {
+    const slugDir = join(PUBLIC_PACKS_DIR, system.manifest.slug);
     for (const file of [
-      "brand.json",
+      "pack.json",
       "SKILL.md",
       "DESIGN.md",
       "tokens.css",
@@ -161,42 +186,44 @@ function deflateRawNode(data: Uint8Array): Uint8Array {
 }
 
 function main() {
-  const brands = listBrandDirs().map(readBrandPack);
-  const contentHash = computeContentHash(brands);
+  const systems = listSystemDirs().map(readSystemPack);
+  const contentHash = computeContentHash(systems);
   const forceRebuild = process.argv.includes("--force");
 
   if (
     !forceRebuild &&
     existsSync(HASH_PATH) &&
     readFileSync(HASH_PATH, "utf-8").trim() === contentHash &&
-    outputsComplete(brands)
+    outputsComplete(systems)
   ) {
     console.log(
-      `[build-registry] Up-to-date (${brands.length} brands, hash=${contentHash}); skipping rewrite.`
+      `[build-registry] Up-to-date (${systems.length} systems, hash=${contentHash}); skipping rewrite.`
     );
     return;
   }
 
   const generatedAt = new Date().toISOString();
 
-  // 1. Slim catalog for homepage / about (~103 KiB raw)
-  const catalogEntries: CatalogBrandEntry[] = brands.map(({ manifest: m }) => buildBrandSummary(m));
+  // 1. Slim catalog
+  const catalogEntries: CatalogSystemEntry[] = systems.map(({ manifest: m }) =>
+    buildSystemSummary(m)
+  );
 
   const catalog: ToneNoteCatalog = {
     generatedAt,
     contentHash,
-    brands: catalogEntries,
+    systems: catalogEntries,
   };
 
-  // 2. Slim manifest index for Worker routes, SEO, /llms.txt, /api/brands, /mcp (~139 KiB raw)
-  const manifestEntries: BrandManifestIndexEntry[] = brands.map(({ manifest: m }) => ({
+  // 2. Slim manifest index for Worker routes, SEO, /llms.txt, /api/systems, /mcp
+  const manifestEntries: SystemManifestIndexEntry[] = systems.map(({ manifest: m }) => ({
     id: m.id,
     slug: m.slug,
     name: m.name,
     tagline: m.tagline,
     ...(m.shortTag ? { shortTag: m.shortTag } : {}),
     ...(m.tags && m.tags.length > 0 ? { tags: m.tags } : {}),
-    kind: m.kind ?? "brand",
+    kind: m.kind,
     category: m.category,
     defaultMode: m.defaultMode,
     supportsModes: m.supportsModes,
@@ -219,16 +246,18 @@ function main() {
   const manifestIndex: ToneNoteManifestIndex = {
     generatedAt,
     contentHash,
-    brands: manifestEntries,
+    systems: manifestEntries,
   };
 
   // 3. Ultra-slim gallery index for browser SPA cards, search, filters, Compare/Playground pickers
-  const galleryEntries: GalleryBrandEntry[] = brands.map(({ manifest: m }) => buildGalleryEntry(m));
+  const galleryEntries: GallerySystemEntry[] = systems.map(({ manifest: m }) =>
+    buildGalleryEntry(m)
+  );
 
   const galleryIndex: ToneNoteGalleryIndex = {
     generatedAt,
     contentHash,
-    brands: galleryEntries,
+    systems: galleryEntries,
   };
 
   mkdirSync(OUT_DIR, { recursive: true });
@@ -252,7 +281,7 @@ function main() {
 
   // 4. Static pack files in apps/web/public/_packs/<slug>/ for edge ASSETS & on-demand client fetch
   mkdirSync(PUBLIC_PACKS_DIR, { recursive: true });
-  const activeSlugs = new Set(brands.map((b) => b.manifest.slug));
+  const activeSlugs = new Set(systems.map((s) => s.manifest.slug));
   for (const existing of readdirSync(PUBLIC_PACKS_DIR, { withFileTypes: true })) {
     if (existing.isDirectory() && !activeSlugs.has(existing.name)) {
       rmSync(join(PUBLIC_PACKS_DIR, existing.name), { recursive: true, force: true });
@@ -260,47 +289,53 @@ function main() {
   }
 
   let totalZipBytes = 0;
-  for (const brand of brands) {
-    const slug = brand.manifest.slug;
+  for (const system of systems) {
+    const slug = system.manifest.slug;
     const slugDir = join(PUBLIC_PACKS_DIR, slug);
     mkdirSync(slugDir, { recursive: true });
 
-    writeTextIfChanged(join(slugDir, "brand.json"), `${JSON.stringify(brand.manifest, null, 2)}\n`);
-    writeTextIfChanged(join(slugDir, "SKILL.md"), brand.skillMd);
-    writeTextIfChanged(join(slugDir, "DESIGN.md"), brand.designMd);
-    writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(brand, { includeCjk: false }));
+    // Remove legacy brand.json if present from previous builds
+    const legacyManifest = join(slugDir, "brand.json");
+    if (existsSync(legacyManifest)) {
+      rmSync(legacyManifest, { force: true });
+    }
+
+    writeTextIfChanged(join(slugDir, "pack.json"), `${JSON.stringify(system.manifest, null, 2)}\n`);
+    writeTextIfChanged(join(slugDir, "SKILL.md"), system.skillMd);
+    writeTextIfChanged(join(slugDir, "DESIGN.md"), system.designMd);
+    writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(system, { includeCjk: false }));
     writeTextIfChanged(
       join(slugDir, "tailwind-v4.css"),
-      buildTailwindV4ThemeCss(brand, { includeCjk: false })
+      buildTailwindV4ThemeCss(system, { includeCjk: false })
     );
     writeTextIfChanged(
       join(slugDir, "shadcn-theme.css"),
-      buildShadcnCssVariables(brand, { includeCjk: false })
+      buildShadcnCssVariables(system, { includeCjk: false })
     );
     writeTextIfChanged(
       join(slugDir, "tokens.json"),
-      `${JSON.stringify(buildDtcgTokens(brand), null, 2)}\n`
+      `${JSON.stringify(buildDtcgTokens(system), null, 2)}\n`
     );
     writeTextIfChanged(
       join(slugDir, "figma-variables.json"),
-      `${JSON.stringify(buildFigmaVariables(brand), null, 2)}\n`
+      `${JSON.stringify(buildFigmaVariables(system), null, 2)}\n`
     );
-    writeTextIfChanged(join(slugDir, "primitives.tsx"), brand.primitivesCode);
+    writeTextIfChanged(join(slugDir, "primitives.tsx"), system.primitivesCode);
 
-    for (const scene of brand.manifest.scenes) {
+    for (const scene of system.manifest.scenes) {
       if (scene.id === "primitives") continue;
-      const code = brand.examples[scene.id];
+      const code = system.examples[scene.id];
       if (code) {
         writeTextIfChanged(join(slugDir, scene.file), code);
       }
     }
 
-    const zipBytes = buildBrandZipBytes(brand, {
+    const zipBytes = buildSystemZipBytes(system, {
       origin: CANONICAL_ORIGIN,
       includeCjk: false,
       compress: deflateRawNode,
     });
-    const zipCjkBytes = buildBrandZipBytes(brand, {
+    const zipCjkBytes = buildSystemZipBytes(system, {
       origin: CANONICAL_ORIGIN,
       includeCjk: true,
       compress: deflateRawNode,
@@ -312,9 +347,11 @@ function main() {
 
   writeFileSync(HASH_PATH, `${contentHash}\n`, "utf-8");
 
-  const avgZipKiB = brands.length > 0 ? (totalZipBytes / brands.length / 1024).toFixed(1) : "0.0";
+  const brandCount = systems.filter((s) => s.manifest.kind === "brand").length;
+  const themeCount = systems.length - brandCount;
+  const avgZipKiB = systems.length > 0 ? (totalZipBytes / systems.length / 1024).toFixed(1) : "0.0";
   console.log(
-    `[build-registry] Built ${brands.length} brands (hash=${contentHash}, avg DEFLATE zip=${avgZipKiB} KiB) -> catalog.ts, gallery-index.ts, manifest-index.ts, apps/web/public/_packs/`
+    `[build-registry] Built ${systems.length} systems (${brandCount} brands + ${themeCount} themes, hash=${contentHash}, avg DEFLATE zip=${avgZipKiB} KiB) -> catalog.ts, gallery-index.ts, manifest-index.ts, apps/web/public/_packs/`
   );
 }
 

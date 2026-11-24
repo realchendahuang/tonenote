@@ -18,7 +18,7 @@
     ".wrangler/**",
     "apps/web/.wrangler/**",
     "packages/core/src/generated/**",
-    "registry/brands/**",
+    "registry/systems/**",
     "docs/**",
     "AGENTS.md",
     "README.md",

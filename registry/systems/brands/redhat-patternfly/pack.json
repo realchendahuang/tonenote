@@ -1,0 +1,218 @@
+{
+  "id": "TN-BRAND-059",
+  "slug": "redhat-patternfly",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Red Hat PatternFly",
+    "en": "Red Hat PatternFly"
+  },
+  "shortTag": {
+    "zh": "混合云控制台",
+    "en": "Hybrid Cloud"
+  },
+  "tags": ["hybrid-cloud", "kubernetes", "enterprise", "console", "topology", "redhat", "modular"],
+  "tagline": {
+    "zh": "混合云与 OpenShift/K8s 拓扑控制台文法：工业冷灰层级、Red Hat Display/Text 排印、恒驻深色顶栏与滑出式抽屉面板。",
+    "en": "Hybrid-cloud and Kubernetes topology console grammar: cool industrial neutral layers, Red Hat Display/Text typography, persistent dark masthead, and slide-out drawers."
+  },
+  "signatureTraits": {
+    "zh": [
+      "恒驻工业炭黑顶栏 (#151515) 搭配 3px 绯红品牌引导线 (#c9190b) 与高可读交互蓝 (#0066cc 亮色 / #73bcf7 暗色配深墨文字 #11161c)，在繁杂集群视图中保持清晰空间锚点",
+      "PatternFly v6 工业冷灰三层结构面：亮色以 #f2f2f2 控制台画布托起 #ffffff 卡片与抽屉，暗色以 #151515 / #1f2226 / #292d33 阶梯递进，辅以 4px–12px 理性几何圆角",
+      "标志性云原生控制台组件语法：顶部状态条 Alert、可交互 SVG 集群拓扑画布配右侧滑出式 Drawer 详情面板、胶囊状态 Label 与紧凑操作符表格",
+      "使用开源 SIL OFL 字体 Red Hat Display / Red Hat Text / Red Hat Mono 搭配现代简体中文黑体，配合虚构混合云控制台 StrataMesh Cloud，零红帽商标与专有徽标"
+    ],
+    "en": [
+      "Persistent charcoal masthead (#151515) accented by a 3px crimson brand bar (#c9190b) and high-contrast PatternFly blue (#0066cc Light / #73bcf7 Dark with #11161c ink) anchoring dense cluster views",
+      "PatternFly v6 cool industrial neutral hierarchy: #f2f2f2 console canvas elevating #ffffff cards and drawers in Light mode, stepping across #151515 / #1f2226 / #292d33 in Dark mode with disciplined 4px–12px radii",
+      "Signature cloud-native console grammar: top-accented Alerts, interactive Kubernetes topology graph paired with a slide-out detail Drawer, pill status Labels, and high-density workload tables",
+      "Open-source SIL OFL Red Hat Display, Red Hat Text, and Red Hat Mono paired with modern CJK sans fallbacks across the fictional StrataMesh Cloud console, with zero Red Hat or OpenShift trademarks"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "PatternFly Blue",
+      "hex": "#0066cc"
+    },
+    {
+      "label": "Dark Mode Sky",
+      "hex": "#73bcf7"
+    },
+    {
+      "label": "Crimson Accent",
+      "hex": "#c9190b"
+    },
+    {
+      "label": "Masthead Charcoal",
+      "hex": "#151515"
+    },
+    {
+      "label": "Industrial Canvas",
+      "hex": "#f2f2f2"
+    },
+    {
+      "label": "Operator Purple",
+      "hex": "#4c2c92"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Red+Hat+Text:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px industrial console strokes paired with clean-room ClusterHexMark)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "crisp technical utility strokes with clear inline status glyphs and explicit operational labels",
+    "sizeScale": "14px (xs table/label glyph · 1.85px) / 16px (sm button & nav item · 1.75px) / 18px (md alert & drawer header · 1.75px) / 22px (lg topology node icon · 1.65px)",
+    "activeTreatment": "Active sidebar and tab icons adopt --pfy-blue-ink (#0066cc Light / #73bcf7 Dark) accompanied by a 3px blue indicator bar; masthead icons stay --pfy-masthead-ink (#f2f2f2)",
+    "spotIllustration": "Clean-room geometric ClusterHexMark emblem and technical SVG Kubernetes topology nodes only — zero Red Hat shadowman/fedora logos or OpenShift marks",
+    "rationale": "Cluster operators scan alerts, pod states, and topology edges under high cognitive load; consistent 1.75px icon weights paired with semantic text labels prevent color-only ambiguity."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "工程果断 · 抽屉平稳滑入 · 拓扑脉冲克制",
+      "en": "Engineered precision, smooth drawer slide-ins, and restrained topology telemetry motion"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--pfy-ease-standard · crisp industrial deceleration)",
+    "springPhysics": "Prohibited — zero bouncy overshoots or playful card floats; slide-out drawers, tabs, and accordion disclosures resolve monotonically in 120ms–240ms",
+    "durationScale": "100ms button & tab state · 160ms dropdown & row wash · 220ms slide-out topology drawer reveal",
+    "restraintRule": "Keep cluster metrics, topology coordinates, and YAML logs stable; animate only interactive drawer reveals, hover washes, and subtle flow dashes, collapsing to 0.01ms under prefers-reduced-motion."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/patternfly/patternfly",
+    "docsUrl": "https://www.patternfly.org/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "assetRestrictions": "Red Hat trademarks, fedora/shadowman emblems, and OpenShift brand logos are proprietary and excluded; this clean-room study uses an abstract geometric ClusterHexMark and open-source SIL OFL Red Hat Display/Text/Mono fonts.",
+    "note": {
+      "zh": "基于 MIT 协议的 PatternFly v6 CSS 变量语义层级（--pf-t--global--*）归一化为独立 --pfy-* 双极性前缀，并逐对校准亮/暗模式 WCAG 2.1 AA 对比度。",
+      "en": "Normalized from MIT-licensed PatternFly v6 CSS custom property semantics (--pf-t--global--*) into a scoped --pfy-* Light/Dark token system with verified WCAG 2.1 AA contrast across both modes."
+    }
+  },
+  "references": [
+    {
+      "label": "patternfly/patternfly",
+      "url": "https://github.com/patternfly/patternfly",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Core PatternFly v6 HTML/CSS design token architecture and component styles"
+    },
+    {
+      "label": "patternfly/patternfly-react",
+      "url": "https://github.com/patternfly/patternfly-react",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official React component library and topology drawer interaction reference"
+    },
+    {
+      "label": "PatternFly Design System Documentation",
+      "url": "https://www.patternfly.org/",
+      "kind": "official-docs",
+      "note": "Design guidelines for hybrid-cloud consoles, topology views, and dark theme polarity"
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Red Hat PatternFly v6 Open-Source Design System (patternfly/patternfly)",
+    "referenceUrls": ["https://www.patternfly.org/", "https://github.com/patternfly/patternfly"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Red Hat PatternFly (MIT, patternfly/patternfly). Uses fictional hybrid-cloud platform StrataMesh Cloud, an abstract geometric ClusterHexMark emblem, and SIL OFL Red Hat Display, Red Hat Text, and Red Hat Mono fonts with zero Red Hat or OpenShift proprietary trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Red Hat Display (SIL OFL)",
+        "implementation": "\"Red Hat Display\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Open-source geometric-humanist display typeface designed specifically for PatternFly headers, cluster metrics, and masthead branding, paired cleanly with modern Simplified Chinese sans-serifs."
+      },
+      {
+        "reference": "Red Hat Text (SIL OFL)",
+        "implementation": "\"Red Hat Text\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Optimized open counters and slightly wider tracking for long-duration console reading, form inputs, alert copy, and dense workload tables."
+      },
+      {
+        "reference": "Red Hat Mono (SIL OFL)",
+        "implementation": "\"Red Hat Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Provides crisp tabular alignment for pod identifiers, CIDR ranges, YAML snippets, CPU/memory quotas, and Kubernetes event timestamps."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "hybrid-cloud-console",
+      "title": {
+        "zh": "混合云控制台",
+        "en": "Cloud Overview"
+      },
+      "summary": {
+        "zh": "恒驻炭黑 Masthead 顶栏、跨区集群健康卡、环境筛选器、Operator 扩展目录与实时资源配额总览。",
+        "en": "Persistent charcoal masthead, multi-region cluster health summary cards, environment filters, Operator catalog, and live quota breakdown."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "k8s-topology-drawer",
+      "title": {
+        "zh": "集群拓扑与抽屉",
+        "en": "Cluster Topology"
+      },
+      "summary": {
+        "zh": "标志性可交互 Kubernetes 服务拓扑画布、右侧滑出式 Drawer 详情面板（副本扩缩容与标签页）及可筛选工作负载表。",
+        "en": "Signature interactive Kubernetes service topology canvas paired with a slide-out detail Drawer (live replica scaling & tabs) and filterable workload table."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "cluster-diagnostics-events",
+      "title": {
+        "zh": "集群事件与诊断",
+        "en": "Cluster Events"
+      },
+      "summary": {
+        "zh": "按严重级别筛选的实时 Pod 事件流、顶部状态条告警、可复制 CLI/YAML 排障片断与可展开运维 Runbook。",
+        "en": "Severity-filterable live Pod event stream, top-bordered PatternFly alerts, interactive YAML/CLI diagnostic inspector, and expandable Operator runbook."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "rbac-identity-provider",
+      "title": {
+        "zh": "认证与配额设置",
+        "en": "RBAC Auth & Quotas"
+      },
+      "summary": {
+        "zh": "集群 OAuth 身份提供商表单校验、命名空间自动扩缩策略开关、只读审计令牌管理与角色绑定清单。",
+        "en": "Validated cluster OAuth sign-in, namespace autoscaling and network-policy switches, API token audit trail, and RBAC binding list."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "按钮矩阵、亮/暗蓝红极性校验、顶部着重色 Alert、状态 Label 胶囊、输入校验态、开关、抽屉片段与骨架加载器。",
+        "en": "Button matrix, Light/Dark polarity proof, top-accented Alerts, status Label pills, validated form fields, switches, drawer preview, and skeletons."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

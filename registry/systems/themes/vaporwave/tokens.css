@@ -1,0 +1,325 @@
+/* ==========================================================================
+ * Vaporwave & 80s Synthwave (TN-THEME-018) — Design Tokens & 3D Laser Grid
+ * Pastel Mallsoft Lavender-Cream Light (:root) & Midnight Plum Outrun (.dark)
+ * Every foreground/background pairing calibrated >= 4.5:1 WCAG AA.
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Pastel Mallsoft Lavender-Cream Light Palette */
+  --vap-bg: #faf2fb;
+  --vap-surface: #ffffff;
+  --vap-elevated: #f3e6f7;
+  --vap-inset: #ead9f0;
+
+  /* 2. Razor-Crisp Deep Plum Typography (16:1 primary, >6.7:1 muted) */
+  --vap-ink: #240842;
+  --vap-ink-secondary: #431c6b;
+  --vap-ink-muted: #5d3685;
+
+  /* 3. Calibrated Neon & Chrome Accents (Light Mode AA+ Verified) */
+  --vap-magenta: #c81766;
+  --vap-magenta-fill: #b8115c;
+  --vap-magenta-text: #a60c52;
+  --vap-on-magenta: #ffffff;
+  --vap-magenta-tint: rgba(184, 17, 92, 0.1);
+  --vap-magenta-border: rgba(184, 17, 92, 0.45);
+  --vap-magenta-glow: rgba(200, 23, 102, 0.22);
+
+  --vap-cyan: #00f0ff;
+  --vap-cyan-fill: #00f0ff;
+  --vap-cyan-text: #005a6b;
+  --vap-on-cyan: #0d0221;
+  --vap-cyan-tint: rgba(0, 90, 107, 0.1);
+  --vap-cyan-border: #005a6b;
+  --vap-cyan-glow: rgba(0, 140, 165, 0.22);
+
+  --vap-gold: #ffbe0b;
+  --vap-gold-fill: #ffbe0b;
+  --vap-gold-text: #7a4800;
+  --vap-on-gold: #0d0221;
+  --vap-gold-tint: rgba(122, 72, 0, 0.1);
+  --vap-gold-border: #8a5200;
+
+  --vap-violet: #7b2cbf;
+  --vap-violet-text: #661bb3;
+  --vap-violet-tint: rgba(102, 27, 179, 0.1);
+
+  /* Chrome Borders & Perspective Grid Colors (Light Mallsoft) */
+  --vap-border: rgba(36, 8, 66, 0.24);
+  --vap-border-strong: #5d3685;
+  --vap-chrome-edge: rgba(255, 255, 255, 0.85);
+  --vap-grid-line: rgba(184, 17, 92, 0.42);
+  --vap-grid-sky-top: #e8d5f2;
+  --vap-grid-sky-mid: #f6dcf4;
+  --vap-grid-sky-horizon: #ffe0ec;
+  --vap-grid-ground: #ede0f7;
+  --vap-mountain-fill: #3b1363;
+  --vap-mountain-stroke: #c81766;
+  --vap-scanline-alpha: 0.03;
+
+  /* 4. Typography Stacks (Orbitron Display + Space Grotesk + Noto Sans SC) */
+  --vap-font-display: "Orbitron", "Space Grotesk", "PingFang SC", "Noto Sans SC", sans-serif;
+  --vap-font-sans: "Space Grotesk", "Inter", "PingFang SC", "Noto Sans SC", sans-serif;
+  --vap-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 5. Geometry & Synth Timing */
+  --vap-radius-sm: 4px;
+  --vap-radius-md: 8px;
+  --vap-dur-snap: 80ms;
+  --vap-dur-ignite: 180ms;
+  --vap-dur-deck: 320ms;
+  --vap-ease-synth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Midnight Plum Outrun Dark Palette (Default Mode) */
+  --vap-bg: #0d0221;
+  --vap-surface: #170736;
+  --vap-elevated: #220b4d;
+  --vap-inset: #080115;
+
+  /* Illuminated Retro-Plum Typography (All >= 6.2:1 on #220b4d) */
+  --vap-ink: #f8f0ff;
+  --vap-ink-secondary: #d7c3f0;
+  --vap-ink-muted: #b59fde;
+
+  /* Electric 1980s Neon Accents (AA+ Verified) */
+  --vap-magenta: #ff2a85;
+  --vap-magenta-fill: #c81766;
+  --vap-magenta-text: #ff6eb4;
+  --vap-on-magenta: #ffffff;
+  --vap-magenta-tint: rgba(255, 42, 133, 0.16);
+  --vap-magenta-border: rgba(255, 42, 133, 0.58);
+  --vap-magenta-glow: rgba(255, 42, 133, 0.42);
+
+  --vap-cyan: #00f0ff;
+  --vap-cyan-fill: #00f0ff;
+  --vap-cyan-text: #3cf5ff;
+  --vap-on-cyan: #0d0221;
+  --vap-cyan-tint: rgba(0, 240, 255, 0.14);
+  --vap-cyan-border: rgba(0, 240, 255, 0.58);
+  --vap-cyan-glow: rgba(0, 240, 255, 0.38);
+
+  --vap-gold: #ffbe0b;
+  --vap-gold-fill: #ffbe0b;
+  --vap-gold-text: #ffd24d;
+  --vap-on-gold: #0d0221;
+  --vap-gold-tint: rgba(255, 190, 11, 0.16);
+  --vap-gold-border: rgba(255, 190, 11, 0.62);
+
+  --vap-violet: #9d4edd;
+  --vap-violet-text: #cf9aff;
+  --vap-violet-tint: rgba(157, 78, 221, 0.18);
+
+  --vap-border: rgba(181, 159, 222, 0.28);
+  --vap-border-strong: rgba(0, 240, 255, 0.56);
+  --vap-chrome-edge: rgba(248, 240, 255, 0.28);
+  --vap-grid-line: rgba(255, 42, 133, 0.68);
+  --vap-grid-sky-top: #070114;
+  --vap-grid-sky-mid: #1a063b;
+  --vap-grid-sky-horizon: #4d0d5c;
+  --vap-grid-ground: #0c021f;
+  --vap-mountain-fill: #12032b;
+  --vap-mountain-stroke: #00f0ff;
+  --vap-scanline-alpha: 0.065;
+}
+
+/* ==========================================================================
+ * 6. Vaporwave Structural Utilities & Chrome Framing
+ * ========================================================================== */
+.vap-root {
+  background-color: var(--vap-bg);
+  color: var(--vap-ink);
+  font-family: var(--vap-font-sans);
+}
+
+.vap-display {
+  font-family: var(--vap-font-display);
+  letter-spacing: 0.04em;
+}
+
+.vap-mono {
+  font-family: var(--vap-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.vap-chrome-panel {
+  background-color: var(--vap-surface);
+  border: 1.5px solid var(--vap-border);
+  box-shadow:
+    inset 0 1px 0 var(--vap-chrome-edge),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.vap-neon-magenta-ring {
+  border-color: var(--vap-magenta-border);
+  box-shadow:
+    inset 0 1px 0 var(--vap-chrome-edge),
+    0 0 18px -4px var(--vap-magenta-glow);
+}
+
+.vap-neon-cyan-ring {
+  border-color: var(--vap-cyan-border);
+  box-shadow:
+    inset 0 1px 0 var(--vap-chrome-edge),
+    0 0 18px -4px var(--vap-cyan-glow);
+}
+
+/* Subtle CRT Scanlines (low opacity so WCAG AA contrast stays untouched) */
+.vap-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, var(--vap-scanline-alpha)) 0px,
+    rgba(0, 0, 0, var(--vap-scanline-alpha)) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* ==========================================================================
+ * 7. Pure CSS 3D Perspective Laser Grid & Segmented Outrun Sunset
+ * ========================================================================== */
+.vap-horizon-sky {
+  background: linear-gradient(
+    180deg,
+    var(--vap-grid-sky-top) 0%,
+    var(--vap-grid-sky-mid) 56%,
+    var(--vap-grid-sky-horizon) 100%
+  );
+}
+
+.vap-sun-disc {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffbe0b 0%, #ff8826 42%, #ff2a85 82%, #b8115c 100%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 50%,
+    transparent 50%,
+    transparent 54%,
+    #000 54%,
+    #000 63%,
+    transparent 63%,
+    transparent 68%,
+    #000 68%,
+    #000 76%,
+    transparent 76%,
+    transparent 82%,
+    #000 82%,
+    #000 89%,
+    transparent 89%,
+    transparent 94%,
+    #000 94%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 50%,
+    transparent 50%,
+    transparent 54%,
+    #000 54%,
+    #000 63%,
+    transparent 63%,
+    transparent 68%,
+    #000 68%,
+    #000 76%,
+    transparent 76%,
+    transparent 82%,
+    #000 82%,
+    #000 89%,
+    transparent 89%,
+    transparent 94%,
+    #000 94%,
+    #000 100%
+  );
+}
+
+.vap-grid-stage {
+  perspective: 320px;
+  perspective-origin: 50% 0%;
+  overflow: hidden;
+  background-color: var(--vap-grid-ground);
+  background-image: linear-gradient(180deg, var(--vap-magenta-tint) 0%, transparent 55%);
+}
+
+.vap-grid-plane {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  right: -60%;
+  height: 180%;
+  transform: rotateX(60deg);
+  transform-origin: 50% 0%;
+  background-image:
+    linear-gradient(
+      to right,
+      var(--vap-grid-override, var(--vap-grid-line)) 1.5px,
+      transparent 1.5px
+    ),
+    linear-gradient(
+      to bottom,
+      var(--vap-grid-override, var(--vap-grid-line)) 1.5px,
+      transparent 1.5px
+    );
+  background-size: 40px 28px;
+}
+
+@keyframes vap-grid-scroll {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 0px 28px;
+  }
+}
+
+.vap-grid-cruise {
+  animation: vap-grid-scroll 3.6s linear infinite;
+}
+
+.vap-grid-turbo {
+  animation: vap-grid-scroll 1.3s linear infinite;
+}
+
+@keyframes vap-reel-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.vap-reel-spin {
+  animation: vap-reel-spin 4.2s linear infinite;
+}
+
+.vap-loader-spin {
+  animation: vap-reel-spin 1s linear infinite;
+}
+
+.vap-snap {
+  transition:
+    background-color var(--vap-dur-snap) var(--vap-ease-synth),
+    border-color var(--vap-dur-snap) var(--vap-ease-synth),
+    color var(--vap-dur-snap) var(--vap-ease-synth),
+    box-shadow var(--vap-dur-ignite) var(--vap-ease-synth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vap-grid-cruise,
+  .vap-grid-turbo,
+  .vap-reel-spin,
+  .vap-loader-spin {
+    animation: none !important;
+  }
+  .vap-snap {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,384 @@
+:root {
+  color-scheme: light;
+
+  /* ==========================================================================
+   * 1. GOV.UK Design System Core Civic Palette — Light Mode (Official)
+   *    Aligned strictly to govuk-frontend v6 (June 2025 Brand Refresh)
+   * ========================================================================== */
+  --gov-bg: #ffffff;
+  --gov-template-bg: #f4f8fb; /* blue.tint-95: service navigation & transition wash */
+  --gov-surface: #f3f3f3; /* black.tint-95: light grey panels & cards */
+  --gov-surface-alt: #f4f8fb; /* subtle civic wash for inset callouts */
+  --gov-surface-hover: #e6e7e7;
+
+  /* Primary & Secondary Ink (WCAG AAA/AA+ on #ffffff and #f3f3f3) */
+  --gov-ink: #0b0c0c;
+  --gov-ink-secondary: #484949; /* v6 black.tint-25 */
+  --gov-ink-inverse: #ffffff;
+
+  /* Structural Borders (Strict 0px geometry) */
+  --gov-border: #cecece; /* v6 black.tint-80 */
+  --gov-border-subtle: #e2e2e2;
+  --gov-border-strong: #0b0c0c;
+
+  /* Global Header Chrome (v6 Brand Refresh: #1d70b8 Brand Blue + #00ffe0 accent dot) */
+  --gov-header-bg: #1d70b8;
+  --gov-header-ink: #ffffff;
+  --gov-header-accent: #00ffe0; /* v6 teal.accent wordmark dot */
+  --gov-header-border: #cecece;
+
+  /* ==========================================================================
+   * 2. Signature High-Visibility Focus Yellow (#ffdd00 + 4px bottom underline)
+   * ========================================================================== */
+  --gov-focus: #ffdd00;
+  --gov-focus-ink: #0b0c0c;
+  --gov-focus-underline: #0b0c0c;
+  --gov-focus-input-ring: #0b0c0c;
+
+  /* ==========================================================================
+   * 3. Civic Interactive & Status Colors (govuk-frontend v6 Official Palette)
+   * ========================================================================== */
+  --gov-green: #0f7a52; /* v6 brand green */
+  --gov-green-hover: #0b5c3e;
+  --gov-green-shadow: #083d29;
+  --gov-green-ink: #0f7a52;
+  --gov-green-panel: #0f7a52;
+
+  --gov-blue: #1d70b8;
+  --gov-blue-hover: #003078;
+  --gov-blue-visited: #54319f; /* v6 purple visited link */
+  --gov-blue-solid: #1d70b8;
+  --gov-blue-soft: #f4f8fb;
+
+  --gov-red: #ca3535; /* v6 error red */
+  --gov-red-hover: #982828;
+  --gov-red-shadow: #651b1b;
+  --gov-red-solid: #ca3535;
+  --gov-red-soft: #f4d7d7;
+
+  --gov-btn-secondary-bg: #f3f3f3;
+  --gov-btn-secondary-hover: #dbdad9;
+  --gov-btn-secondary-ink: #0b0c0c;
+  --gov-btn-secondary-shadow: #929191;
+
+  --gov-btn-inverse-bg: #ffffff;
+  --gov-btn-inverse-hover: #f4f8fb;
+  --gov-btn-inverse-ink: #1d70b8;
+  --gov-btn-inverse-shadow: #144e81;
+
+  /* ==========================================================================
+   * 4. GOV.UK Frontend v6 Semantic Tag Palette
+   * ========================================================================== */
+  --gov-tag-blue-bg: #d2e2f1;
+  --gov-tag-blue-ink: #0f385c;
+  --gov-tag-green-bg: #cfe4dc;
+  --gov-tag-green-ink: #083d29;
+  --gov-tag-red-bg: #f4d7d7;
+  --gov-tag-red-ink: #651b1b;
+  --gov-tag-yellow-bg: #fff7bf;
+  --gov-tag-yellow-ink: #594d00;
+  --gov-tag-purple-bg: #ddd6ec;
+  --gov-tag-purple-ink: #2a1950;
+  --gov-tag-grey-bg: #eeefef;
+  --gov-tag-grey-ink: #282d30;
+  --gov-tag-turquoise-bg: #d0e6e7;
+  --gov-tag-turquoise-ink: #0b4144;
+  --gov-tag-solid-bg: #1d70b8;
+  --gov-tag-solid-ink: #ffffff;
+
+  /* ==========================================================================
+   * 5. Typography & Strict 0px Geometry (Modern CJK Sans Fallback)
+   * ========================================================================== */
+  --gov-font-sans:
+    "Atkinson Hyperlegible", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+  --gov-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --gov-radius: 0px;
+  --gov-border-width-form: 2px;
+  --gov-border-width-error: 5px;
+  --gov-border-width-inset: 10px;
+
+  /* Restrained Deterministic Motion */
+  --gov-dur-instant: 0ms;
+  --gov-dur-fast: 80ms;
+  --gov-dur-normal: 140ms;
+  --gov-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* ==========================================================================
+   * UNOFFICIAL PREVIEW EXTRAPOLATION (modeProvenance.dark = "extrapolated")
+   * GDS has NOT published an official GOV.UK Dark Mode as of govuk-frontend v6.
+   * These tokens extrapolate v6 hues onto high-contrast dark surfaces for
+   * ToneNote dark-preview compatibility while preserving #ffdd00 focus rules.
+   * ========================================================================== */
+  --gov-bg: #0b0c0c;
+  --gov-template-bg: #111820;
+  --gov-surface: #16181a;
+  --gov-surface-alt: #1a2129;
+  --gov-surface-hover: #24292e;
+
+  --gov-ink: #ffffff;
+  --gov-ink-secondary: #c2c7cc;
+  --gov-ink-inverse: #0b0c0c;
+
+  --gov-border: #485056;
+  --gov-border-subtle: #2f3439;
+  --gov-border-strong: #d4d8dc;
+
+  --gov-header-bg: #144e81;
+  --gov-header-ink: #ffffff;
+  --gov-header-accent: #00ffe0;
+  --gov-header-border: #2f3a45;
+
+  /* Signature Focus Yellow stays #ffdd00 with crisp white 4px contrast bar on dark */
+  --gov-focus: #ffdd00;
+  --gov-focus-ink: #0b0c0c;
+  --gov-focus-underline: #ffffff;
+  --gov-focus-input-ring: #0b0c0c;
+
+  --gov-green: #0f7a52;
+  --gov-green-hover: #148f61;
+  --gov-green-shadow: #083d29;
+  --gov-green-ink: #72e0b4;
+  --gov-green-panel: #0f7a52;
+
+  --gov-blue: #6cb4ee;
+  --gov-blue-hover: #a5d3f8;
+  --gov-blue-visited: #c8aff7;
+  --gov-blue-solid: #1d70b8;
+  --gov-blue-soft: #102438;
+
+  --gov-red: #ff8585;
+  --gov-red-hover: #ffa3a3;
+  --gov-red-shadow: #651b1b;
+  --gov-red-solid: #ca3535;
+  --gov-red-soft: #2e1414;
+
+  --gov-btn-secondary-bg: #25292e;
+  --gov-btn-secondary-hover: #33383f;
+  --gov-btn-secondary-ink: #ffffff;
+  --gov-btn-secondary-shadow: #000000;
+
+  --gov-btn-inverse-bg: #f3f3f3;
+  --gov-btn-inverse-hover: #ffffff;
+  --gov-btn-inverse-ink: #0b0c0c;
+  --gov-btn-inverse-shadow: #000000;
+
+  --gov-tag-blue-bg: #12304d;
+  --gov-tag-blue-ink: #b8dbf8;
+  --gov-tag-green-bg: #083d29;
+  --gov-tag-green-ink: #9ae6c7;
+  --gov-tag-red-bg: #4d1717;
+  --gov-tag-red-ink: #ffb8b8;
+  --gov-tag-yellow-bg: #3d3200;
+  --gov-tag-yellow-ink: #ffe975;
+  --gov-tag-purple-bg: #2a1950;
+  --gov-tag-purple-ink: #d8c7f7;
+  --gov-tag-grey-bg: #2c3035;
+  --gov-tag-grey-ink: #dce0e3;
+  --gov-tag-turquoise-bg: #0b4144;
+  --gov-tag-turquoise-ink: #9ae3e6;
+  --gov-tag-solid-bg: #1d70b8;
+  --gov-tag-solid-ink: #ffffff;
+}
+
+/* ==========================================================================
+ * 6. Authentic GOV.UK Link Underline & High-Visibility #ffdd00 Focus System
+ * ========================================================================== */
+
+.gov-link {
+  color: var(--gov-blue);
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1578em;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+}
+
+.gov-link:hover {
+  color: var(--gov-blue-hover);
+  text-decoration-thickness: max(3px, 0.1875rem, 0.12em);
+}
+
+.gov-link:focus-visible,
+.gov-focus-link-preview {
+  outline: 3px solid transparent;
+  color: var(--gov-focus-ink) !important;
+  background-color: var(--gov-focus) !important;
+  box-shadow:
+    0 -2px var(--gov-focus),
+    0 4px var(--gov-focus-underline);
+  text-decoration: none !important;
+}
+
+/* Error link inside Error Summary */
+.gov-error-link {
+  color: var(--gov-red);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1578em;
+  cursor: pointer;
+}
+
+.gov-error-link:hover {
+  text-decoration-thickness: max(3px, 0.1875rem, 0.12em);
+}
+
+.gov-error-link:focus-visible {
+  outline: 3px solid transparent;
+  color: var(--gov-focus-ink) !important;
+  background-color: var(--gov-focus) !important;
+  box-shadow:
+    0 -2px var(--gov-focus),
+    0 4px var(--gov-focus-underline);
+  text-decoration: none !important;
+}
+
+/* ==========================================================================
+ * 7. GOV.UK Tactile 0px Shadowed Buttons & Focus States
+ * ========================================================================== */
+
+.gov-btn {
+  border-radius: 0px;
+  border: 2px solid transparent;
+  position: relative;
+  transition: background-color var(--gov-dur-fast) var(--gov-ease-standard);
+}
+
+.gov-btn:active:not(:disabled) {
+  top: 2px;
+  box-shadow: none !important;
+}
+
+.gov-btn:focus-visible,
+.gov-focus-btn-preview {
+  border-color: var(--gov-focus) !important;
+  outline: 3px solid transparent;
+  color: var(--gov-focus-ink) !important;
+  background-color: var(--gov-focus) !important;
+  box-shadow: 0 2px 0 var(--gov-focus-underline) !important;
+}
+
+/* ==========================================================================
+ * 8. GOV.UK Inputs, Radios, Checkboxes & 5px Error Summary Borders
+ * ========================================================================== */
+
+.gov-input {
+  border-radius: 0px;
+  border: 2px solid var(--gov-border-strong);
+  background-color: var(--gov-bg);
+  color: var(--gov-ink);
+  font-family: var(--gov-font-sans);
+}
+
+.gov-input-error {
+  border-color: var(--gov-red);
+}
+
+.gov-input:focus,
+.gov-focus-input-preview {
+  outline: 3px solid var(--gov-focus) !important;
+  outline-offset: 0px !important;
+  box-shadow: inset 0 0 0 2px var(--gov-focus-input-ring) !important;
+  border-color: var(--gov-border-strong);
+}
+
+.gov-control-focus:focus-visible {
+  outline: 3px solid var(--gov-focus);
+  outline-offset: 0px;
+  box-shadow: 0 0 0 5px var(--gov-focus-underline);
+}
+
+.gov-error-summary {
+  border: 5px solid var(--gov-red);
+  border-radius: 0px;
+  background-color: var(--gov-bg);
+}
+
+.gov-form-group-error {
+  border-left: 5px solid var(--gov-red);
+  padding-left: 15px;
+}
+
+.gov-inset-text {
+  border-left: 10px solid var(--gov-border);
+  padding: 15px;
+  border-radius: 0px;
+}
+
+.gov-notification-banner {
+  border: 5px solid var(--gov-blue-solid);
+  border-radius: 0px;
+  background-color: var(--gov-blue-solid);
+}
+
+.gov-notification-banner-success {
+  border-color: var(--gov-green);
+  background-color: var(--gov-green);
+}
+
+/* ==========================================================================
+ * 9. Loading Boundary States (Spinner & Skeleton) & Reduced Motion
+ * ========================================================================== */
+
+@keyframes gov-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gov-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: gov-spin 720ms linear infinite;
+}
+
+@keyframes gov-pulse {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.gov-skeleton {
+  border-radius: 0px;
+  background-color: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  animation: gov-pulse 1400ms ease-in-out infinite;
+}
+
+@keyframes gov-reveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.gov-reveal {
+  animation: gov-reveal var(--gov-dur-normal) var(--gov-ease-standard) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gov-btn,
+  .gov-link,
+  .gov-error-link {
+    transition-duration: 0.01ms !important;
+  }
+  .gov-reveal,
+  .gov-spinner,
+  .gov-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

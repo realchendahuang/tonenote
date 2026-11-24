@@ -1,0 +1,259 @@
+/* ==========================================================================
+ * OpenAI (TN-BRAND-037) — Radical Airy Conversational AI Design Tokens
+ * Inspired by OpenAI / ChatGPT web interface & OpenAI API Platform:
+ * - Light (:root): #ffffff canvas, #f9f9f9 sidebar, #f4f4f4 pill surfaces
+ * - Dark (.dark): #212121 canvas, #171717 sidebar, #2f2f2f pill surfaces
+ * - Stark #0d0d0d circular send/stop controls (#ffffff in dark)
+ * - Restrained #10a37f reserved strictly for API health & live verification
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Airy Monochrome Surface Ladder (Light Mode) */
+  --oai-bg: #ffffff;
+  --oai-bg-canvas: #ffffff;
+  --oai-bg-sidebar: #f9f9f9;
+  --oai-bg-surface: #f4f4f4;
+  --oai-bg-elevated: #ffffff;
+  --oai-bg-hover: #ececec;
+  --oai-bg-bubble: #f4f4f4;
+  --oai-bg-code: #f9f9f9;
+
+  /* 2. Crisp Neutral Ink Hierarchy */
+  --oai-ink: #0d0d0d;
+  --oai-ink-secondary: #5d5d5d;
+  --oai-ink-muted: #686868;
+
+  /* 3. Stark Circular Send / Stop & Primary Monochrome Action */
+  --oai-action: #0d0d0d;
+  --oai-action-hover: #2b2b2b;
+  --oai-action-ink: #ffffff;
+
+  /* 4. Restrained API Health Emerald & Semantic States */
+  --oai-health: #10a37f;
+  --oai-health-soft: rgba(16, 163, 127, 0.12);
+  --oai-health-ink: #086e55;
+
+  --oai-warning: #d97706;
+  --oai-warning-soft: rgba(217, 119, 6, 0.12);
+  --oai-warning-ink: #92400e;
+
+  --oai-danger: #dc2626;
+  --oai-danger-soft: rgba(220, 38, 38, 0.1);
+  --oai-danger-ink: #b91c1c;
+
+  /* 5. Whisper-Quiet Borders & Focus Hairlines */
+  --oai-border: rgba(13, 13, 13, 0.08);
+  --oai-border-strong: rgba(13, 13, 13, 0.16);
+  --oai-border-focus: #0d0d0d;
+  --oai-border-danger: rgba(220, 38, 38, 0.42);
+
+  /* 6. Typography Stacks (OpenAI Sans Geometric-Humanist Cadence + Monospace) */
+  --oai-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --oai-font-sans:
+    "Inter", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --oai-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Capsule Geometry & Whisper Elevation */
+  --oai-radius-sm: 8px;
+  --oai-radius-md: 12px;
+  --oai-radius-bubble: 18px;
+  --oai-radius-composer: 24px;
+  --oai-radius-pill: 9999px;
+
+  --oai-shadow-composer: 0 2px 12px rgba(13, 13, 13, 0.05), 0 0 0 1px rgba(13, 13, 13, 0.08);
+  --oai-shadow-popover: 0 12px 32px rgba(13, 13, 13, 0.09), 0 2px 6px rgba(13, 13, 13, 0.04);
+  --oai-shadow-focus: 0 0 0 3px rgba(13, 13, 13, 0.16);
+  --oai-shadow-danger: 0 0 0 3px rgba(220, 38, 38, 0.18);
+
+  /* 8. Calm Motion Durations & Easing */
+  --oai-dur-fast: 120ms;
+  --oai-dur-base: 180ms;
+  --oai-dur-stream: 260ms;
+
+  --oai-ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --oai-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Official Dark Conversational Surface Ladder */
+  --oai-bg: #212121;
+  --oai-bg-canvas: #212121;
+  --oai-bg-sidebar: #171717;
+  --oai-bg-surface: #2f2f2f;
+  --oai-bg-elevated: #2a2a2a;
+  --oai-bg-hover: #3a3a3a;
+  --oai-bg-bubble: #2f2f2f;
+  --oai-bg-code: #171717;
+
+  /* 2. Dark Mode Content Inks */
+  --oai-ink: #ececec;
+  --oai-ink-secondary: #b4b4b4;
+  --oai-ink-muted: #a3a3a3;
+
+  /* 3. Clean Polarity Inversion for Circular Send / Stop */
+  --oai-action: #ffffff;
+  --oai-action-hover: #d9d9d9;
+  --oai-action-ink: #0d0d0d;
+
+  /* 4. API Health Emerald & Semantic Accents (Dark AA) */
+  --oai-health: #10a37f;
+  --oai-health-soft: rgba(16, 163, 127, 0.18);
+  --oai-health-ink: #34d399;
+
+  --oai-warning: #fbbf24;
+  --oai-warning-soft: rgba(251, 191, 36, 0.16);
+  --oai-warning-ink: #fcd34d;
+
+  --oai-danger: #f87171;
+  --oai-danger-soft: rgba(248, 113, 113, 0.16);
+  --oai-danger-ink: #fca5a5;
+
+  /* 5. Subtle Translucent Hairlines */
+  --oai-border: rgba(255, 255, 255, 0.1);
+  --oai-border-strong: rgba(255, 255, 255, 0.2);
+  --oai-border-focus: #ffffff;
+  --oai-border-danger: rgba(248, 113, 113, 0.45);
+
+  /* 6. Deep Calm Elevation */
+  --oai-shadow-composer: 0 4px 18px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --oai-shadow-popover: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --oai-shadow-focus: 0 0 0 3px rgba(255, 255, 255, 0.22);
+  --oai-shadow-danger: 0 0 0 3px rgba(248, 113, 113, 0.25);
+}
+
+/* ==========================================================================
+ * 9. Conversational Utilities, Focus Rings & Streaming Motion Primitives
+ * ========================================================================== */
+.oai-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.oai-control {
+  transition:
+    background-color var(--oai-dur-fast) var(--oai-ease-io),
+    color var(--oai-dur-fast) var(--oai-ease-io),
+    border-color var(--oai-dur-fast) var(--oai-ease-io),
+    opacity var(--oai-dur-fast) var(--oai-ease-io),
+    transform var(--oai-dur-fast) var(--oai-ease-calm);
+}
+
+.oai-control:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.oai-composer-ring {
+  transition:
+    box-shadow var(--oai-dur-base) var(--oai-ease-io),
+    border-color var(--oai-dur-base) var(--oai-ease-io),
+    background-color var(--oai-dur-fast) var(--oai-ease-io);
+}
+
+.oai-composer-ring:focus-within,
+.oai-composer-ring:focus-visible {
+  border-color: var(--oai-border-focus);
+  box-shadow: var(--oai-shadow-focus);
+}
+
+.oai-input-error {
+  border-color: var(--oai-danger) !important;
+  box-shadow: var(--oai-shadow-danger);
+}
+
+@keyframes oai-cursor-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0.18;
+  }
+}
+
+.oai-stream-dot {
+  animation: oai-cursor-blink 0.9s var(--oai-ease-io) infinite;
+}
+
+@keyframes oai-health-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.oai-health-pulse {
+  animation: oai-health-pulse 2.4s var(--oai-ease-io) infinite;
+}
+
+@keyframes oai-msg-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.oai-msg-in {
+  animation: oai-msg-in var(--oai-dur-stream) var(--oai-ease-calm) both;
+}
+
+@keyframes oai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.oai-spinner {
+  animation: oai-spin 0.72s linear infinite;
+}
+
+@keyframes oai-shimmer {
+  0% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0.48;
+  }
+}
+
+.oai-skeleton {
+  background-color: var(--oai-bg-surface);
+  animation: oai-shimmer 1.5s var(--oai-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oai-control,
+  .oai-composer-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .oai-control:active:not(:disabled) {
+    transform: none;
+  }
+  .oai-stream-dot,
+  .oai-health-pulse,
+  .oai-msg-in,
+  .oai-spinner,
+  .oai-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

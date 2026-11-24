@@ -1,0 +1,372 @@
+/* ==========================================================================
+ * Neumorphism (Soft UI) — Modern Accessible Design Tokens (TN-THEME-001)
+ * Fonts are loaded dynamically via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Calibrated Monochromatic Clay / Silicone Substrate (NEVER pure #fff) */
+  --neu-bg: #e6ebf2;
+  --neu-bg-subtle: #edf1f7;
+  --neu-bg-deep: #dce3ec;
+
+  /* Dual-Light Physical Casts (Top-Left Light Source at 145deg) */
+  --neu-shadow-light: #ffffff;
+  --neu-shadow-dark: #c5cedb;
+  --neu-shadow-dark-deep: #b7c2d2;
+
+  /* Convex & Concave Gradient Endpoints */
+  --neu-grad-convex-start: #f2f6fb;
+  --neu-grad-convex-end: #d5dde8;
+  --neu-grad-concave-start: #d3dbe6;
+  --neu-grad-concave-end: #f4f7fc;
+
+  /* Accessible 1px Edge-Defining Whispers */
+  --neu-edge-whisper: rgba(255, 255, 255, 0.72);
+  --neu-edge-subtle: rgba(166, 179, 198, 0.36);
+  --neu-divider: rgba(166, 179, 198, 0.42);
+
+  /* 2. High-Contrast Accessible Typography (>= 7:1 body on #e6ebf2) */
+  --neu-ink: #2b3445; /* ~10.3:1 on #e6ebf2 */
+  --neu-ink-strong: #1b2332; /* ~13.5:1 on #e6ebf2 */
+  --neu-ink-secondary: #435066; /* ~6.6:1 on #e6ebf2 */
+  --neu-ink-muted: #526078; /* ~5.3:1 on #e6ebf2 */
+
+  /* 3. Vivid Hardware LED & Focus Accents */
+  --neu-accent: #2f62eb;
+  --neu-accent-hi: #60a5fa;
+  --neu-accent-strong: #2558e0;
+  --neu-on-accent: #ffffff;
+  --neu-accent-soft: rgba(59, 111, 245, 0.14);
+  --neu-accent-glow: rgba(59, 111, 245, 0.42);
+  --neu-teal: #10b981;
+  --neu-teal-hi: #34d399;
+  --neu-teal-soft: rgba(16, 185, 129, 0.14);
+  --neu-teal-glow: rgba(16, 185, 129, 0.45);
+  --neu-amber: #d97706;
+  --neu-amber-hi: #fbbf24;
+  --neu-amber-glow: rgba(217, 119, 6, 0.38);
+  --neu-coral: #e11d48;
+  --neu-coral-glow: rgba(225, 29, 72, 0.38);
+  --neu-focus-ring: rgba(59, 111, 245, 0.55);
+
+  /* 4. Pre-Calibrated 4-Surface Elevation Shadows */
+  --neu-elev-sm: -4px -4px 9px var(--neu-shadow-light), 4px 4px 9px var(--neu-shadow-dark);
+  --neu-elev-md: -8px -8px 16px var(--neu-shadow-light), 8px 8px 16px var(--neu-shadow-dark);
+  --neu-elev-lg: -12px -12px 24px var(--neu-shadow-light), 12px 12px 24px var(--neu-shadow-dark);
+
+  --neu-inset-sm:
+    inset 3px 3px 7px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
+  --neu-inset-md:
+    inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+  --neu-inset-lg:
+    inset 9px 9px 18px var(--neu-shadow-dark), inset -9px -9px 18px var(--neu-shadow-light);
+
+  /* 5. Typography Stacks (Zero Songti on CJK) */
+  --neu-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --neu-font-sans: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --neu-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Radii & Soft Iconography Metrics */
+  --neu-radius-sm: 12px;
+  --neu-radius-md: 18px;
+  --neu-radius-lg: 26px;
+  --neu-radius-pill: 9999px;
+
+  /* 7. Overdamped Silicone Tactile Motion */
+  --neu-dur-press: 120ms;
+  --neu-dur-invert: 180ms;
+  --neu-dur-settle: 240ms;
+  --neu-dur-dial: 340ms;
+  --neu-dur-led: 2800ms;
+  --neu-ease-press: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --neu-ease-settle: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Calibrated Dark Silicone Substrate (NEVER pure #000) */
+  --neu-bg: #232730;
+  --neu-bg-subtle: #282d37;
+  --neu-bg-deep: #1d2028;
+
+  /* Dual-Light Physical Casts in Dark Mode */
+  --neu-shadow-light: #2d323e;
+  --neu-shadow-dark: #171a20;
+  --neu-shadow-dark-deep: #111318;
+
+  /* Convex & Concave Gradient Endpoints */
+  --neu-grad-convex-start: #292e39;
+  --neu-grad-convex-end: #1e222a;
+  --neu-grad-concave-start: #1d2028;
+  --neu-grad-concave-end: #2a2f3a;
+
+  /* Accessible 1px Edge-Defining Whispers (Dark) */
+  --neu-edge-whisper: rgba(255, 255, 255, 0.065);
+  --neu-edge-subtle: rgba(255, 255, 255, 0.09);
+  --neu-divider: rgba(255, 255, 255, 0.08);
+
+  /* High-Contrast Accessible Typography (>= 7:1 body on #232730) */
+  --neu-ink: #e6ecf5; /* ~12.4:1 on #232730 */
+  --neu-ink-strong: #f4f7fc; /* ~14.2:1 on #232730 */
+  --neu-ink-secondary: #a8b4ca; /* ~7.1:1 on #232730 */
+  --neu-ink-muted: #8c98b0; /* ~5.1:1 on #232730 */
+
+  /* Vivid Hardware LED & Focus Accents (Dark) */
+  --neu-accent: #5c8dff;
+  --neu-accent-hi: #8ab0ff;
+  --neu-accent-strong: #4e80fa;
+  --neu-on-accent: #141926;
+  --neu-accent-soft: rgba(92, 141, 255, 0.18);
+  --neu-accent-glow: rgba(92, 141, 255, 0.5);
+  --neu-teal: #22d399;
+  --neu-teal-hi: #5eead4;
+  --neu-teal-soft: rgba(34, 211, 153, 0.18);
+  --neu-teal-glow: rgba(34, 211, 153, 0.5);
+  --neu-amber: #f59e0b;
+  --neu-amber-hi: #fcd34d;
+  --neu-amber-glow: rgba(245, 158, 11, 0.45);
+  --neu-coral: #fb7185;
+  --neu-coral-glow: rgba(251, 113, 133, 0.45);
+  --neu-focus-ring: rgba(92, 141, 255, 0.65);
+
+  --neu-elev-sm: -4px -4px 9px var(--neu-shadow-light), 4px 4px 9px var(--neu-shadow-dark);
+  --neu-elev-md: -8px -8px 16px var(--neu-shadow-light), 8px 8px 16px var(--neu-shadow-dark);
+  --neu-elev-lg: -12px -12px 24px var(--neu-shadow-light), 12px 12px 24px var(--neu-shadow-dark);
+
+  --neu-inset-sm:
+    inset 3px 3px 7px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
+  --neu-inset-md:
+    inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+  --neu-inset-lg:
+    inset 9px 9px 18px var(--neu-shadow-dark), inset -9px -9px 18px var(--neu-shadow-light);
+}
+
+/* ==========================================================================
+ * 4-Surface Relief Material Classes (With 1px Accessible Edge Whispers)
+ * ========================================================================== */
+.neu-canvas {
+  background-color: var(--neu-bg);
+  color: var(--neu-ink);
+  font-family: var(--neu-font-sans);
+}
+
+.neu-flat-sm {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-elev-sm);
+  border: 1px solid var(--neu-edge-whisper);
+}
+
+.neu-flat {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-elev-md);
+  border: 1px solid var(--neu-edge-whisper);
+}
+
+.neu-flat-lg {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-elev-lg);
+  border: 1px solid var(--neu-edge-whisper);
+}
+
+.neu-inset-sm {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid var(--neu-edge-subtle);
+}
+
+.neu-inset {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-md);
+  border: 1px solid var(--neu-edge-subtle);
+}
+
+.neu-inset-lg {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-lg);
+  border: 1px solid var(--neu-edge-subtle);
+}
+
+.neu-convex {
+  background: linear-gradient(145deg, var(--neu-grad-convex-start), var(--neu-grad-convex-end));
+  box-shadow: var(--neu-elev-md);
+  border: 1px solid var(--neu-edge-whisper);
+}
+
+.neu-concave {
+  background: linear-gradient(145deg, var(--neu-grad-concave-start), var(--neu-grad-concave-end));
+  box-shadow: var(--neu-elev-md);
+  border: 1px solid var(--neu-edge-subtle);
+}
+
+/* Interactive Tactile Button: Extruded -> Debossed Collapse on Press */
+.neu-pressable {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-elev-sm);
+  border: 1px solid var(--neu-edge-whisper);
+  transition:
+    box-shadow var(--neu-dur-invert) var(--neu-ease-press),
+    transform var(--neu-dur-press) var(--neu-ease-press),
+    color var(--neu-dur-press) var(--neu-ease-press),
+    border-color var(--neu-dur-press) var(--neu-ease-press);
+}
+
+.neu-pressable:hover:not(:disabled) {
+  border-color: var(--neu-edge-subtle);
+  box-shadow: var(--neu-elev-md);
+}
+
+.neu-pressable:active:not(:disabled),
+.neu-pressable[data-pressed="true"] {
+  box-shadow: var(--neu-inset-sm);
+  transform: scale(0.985);
+}
+
+.neu-pressable-convex {
+  background: linear-gradient(145deg, var(--neu-grad-convex-start), var(--neu-grad-convex-end));
+  box-shadow: var(--neu-elev-md);
+  border: 1px solid var(--neu-edge-whisper);
+  transition:
+    box-shadow var(--neu-dur-invert) var(--neu-ease-press),
+    transform var(--neu-dur-press) var(--neu-ease-press);
+}
+
+.neu-pressable-convex:active:not(:disabled),
+.neu-pressable-convex[data-pressed="true"] {
+  background: linear-gradient(145deg, var(--neu-grad-concave-start), var(--neu-grad-concave-end));
+  box-shadow: var(--neu-inset-md);
+  transform: scale(0.975);
+}
+
+/* Accent Cobalt Tactile Pill */
+.neu-accent-btn {
+  background: linear-gradient(145deg, var(--neu-accent), var(--neu-accent-strong));
+  color: var(--neu-on-accent);
+  box-shadow:
+    -4px -4px 10px var(--neu-shadow-light),
+    4px 4px 12px var(--neu-shadow-dark),
+    0 4px 14px var(--neu-accent-glow);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition:
+    box-shadow var(--neu-dur-invert) var(--neu-ease-press),
+    transform var(--neu-dur-press) var(--neu-ease-press),
+    filter var(--neu-dur-press) var(--neu-ease-press);
+}
+
+.neu-accent-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.neu-accent-btn:active:not(:disabled) {
+  transform: scale(0.978);
+  box-shadow:
+    inset 3px 3px 8px rgba(15, 31, 82, 0.42),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.22);
+}
+
+/* Focus Accessibility Ring */
+.neu-focusable:focus-visible {
+  outline: 2px solid var(--neu-accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--neu-focus-ring);
+}
+
+/* Range Slider Reset Inside Recessed Trough */
+.neu-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.neu-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, var(--neu-grad-convex-start), var(--neu-grad-convex-end));
+  border: 2px solid var(--neu-accent);
+  box-shadow: var(--neu-elev-sm);
+  transition: transform var(--neu-dur-press) var(--neu-ease-press);
+}
+
+.neu-range::-webkit-slider-thumb:active {
+  transform: scale(0.92);
+}
+
+.neu-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, var(--neu-grad-convex-start), var(--neu-grad-convex-end));
+  border: 2px solid var(--neu-accent);
+  box-shadow: var(--neu-elev-sm);
+  transition: transform var(--neu-dur-press) var(--neu-ease-press);
+}
+
+/* ==========================================================================
+ * Prefixed Keyframes & Tactile Motion Helpers
+ * ========================================================================== */
+@keyframes neu-led-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.neu-led-pulse {
+  animation: neu-led-breathe var(--neu-dur-led) var(--neu-ease-settle) infinite;
+}
+
+@keyframes neu-disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.neu-disc-spinning {
+  animation: neu-disc-spin 18s linear infinite;
+}
+
+@keyframes neu-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.neu-panel-enter {
+  animation: neu-panel-enter var(--neu-dur-settle) var(--neu-ease-press) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neu-pressable,
+  .neu-pressable-convex,
+  .neu-accent-btn,
+  .neu-range::-webkit-slider-thumb,
+  .neu-range::-moz-range-thumb {
+    transition-duration: 0.01ms !important;
+  }
+  .neu-led-pulse,
+  .neu-disc-spinning,
+  .neu-panel-enter {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

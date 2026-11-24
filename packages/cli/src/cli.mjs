@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 export const DEFAULT_ORIGIN = "https://tonenote.cherrybook.cc";
 
-export const VALID_KINDS = new Set(["brand", "movement", "all"]);
+export const VALID_KINDS = new Set(["brand", "theme", "all"]);
 export const VALID_MODES = new Set(["light", "dark", "all"]);
 export const VALID_FORMATS = new Set(["all", "core", "tailwind", "shadcn", "dtcg", "figma"]);
 
@@ -18,9 +18,9 @@ export const FORMAT_FILES = {
     "shadcn-theme.css",
     "tokens.json",
     "figma-variables.json",
-    "brand.json",
+    "pack.json",
   ],
-  core: ["SKILL.md", "DESIGN.md", "tokens.css", "brand.json"],
+  core: ["SKILL.md", "DESIGN.md", "tokens.css", "pack.json"],
   tailwind: ["tailwind-v4.css"],
   shadcn: ["shadcn-theme.css"],
   dtcg: ["tokens.json"],
@@ -73,7 +73,7 @@ function validateSlug(slug) {
   const trimmed = slug.trim();
   if (!/^[a-z0-9][a-z0-9-]*$/i.test(trimmed)) {
     throw new CliUsageError(
-      `Invalid slug "${slug}". Expected a lowercase system slug such as "claude", "linear", or "apple".`
+      `Invalid slug "${slug}". Expected a lowercase system slug such as "claude", "linear", or "bauhaus".`
     );
   }
   return trimmed.toLowerCase();
@@ -109,14 +109,14 @@ class CliRequestError extends Error {
 
 export function formatRootHelp(version) {
   return `ToneNote CLI (@tonenote/cli v${version})
-Zero-dependency CLI to browse, search, inspect, and pull ToneNote design system packs.
+Zero-dependency CLI to browse, search, inspect, and pull ToneNote Brand Reference & Style Theme packs.
 
 Usage:
   tonenote <command> [arguments] [options]
 
 Commands:
-  list [options]                 List curated design systems and visual movements
-  search <query> [options]       Search design systems by name, traits, or aesthetic keywords
+  list [options]                 List curated Brand References and Style Themes
+  search <query> [options]       Search design systems by name, traits, or style keywords
   info <slug> [options]          Inspect manifest metadata, swatches, scenes, and endpoints
   pull <slug> [options]          Pull a context pack or token preset into your project
 
@@ -128,6 +128,7 @@ Global Options:
 
 Examples:
   tonenote list --kind brand --category developer-tool
+  tonenote list --kind theme
   tonenote search "liquid glass"
   tonenote info claude
   tonenote pull claude --cjk
@@ -139,39 +140,39 @@ export function formatCommandHelp(command) {
   if (command === "list") {
     return `Usage: tonenote list [options]
 
-List ToneNote curated design systems and visual aesthetic movements.
+List ToneNote curated Brand References and Style Themes.
 
 Options:
-  --kind <brand|movement>        Filter by system kind
-  --category <cat>               Filter by category slug (e.g. developer-tool, ai-editorial)
+  --kind <brand|theme>           Filter by pack kind (brand = Brand References, theme = Style Themes)
+  --category <cat>               Filter by category slug (e.g. developer-tool, ai-editorial, style-theme)
   --mode <light|dark>            Filter by supported color mode
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
-  --json                         Output raw JSON from /api/brands
+  --json                         Output raw JSON from /api/systems
   -h, --help                     Show this help message
 `;
   }
   if (command === "search") {
     return `Usage: tonenote search <query> [options]
 
-Search ToneNote design systems by English or Chinese keywords, traits, or style cues.
+Search ToneNote Brand References and Style Themes by English or Chinese keywords, traits, or style cues.
 
 Options:
-  --kind <brand|movement>        Filter by system kind
+  --kind <brand|theme>           Filter by pack kind
   --category <cat>               Filter by category slug
   --mode <light|dark>            Filter by supported color mode
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
-  --json                         Output raw JSON from /api/brands
+  --json                         Output raw JSON from /api/systems
   -h, --help                     Show this help message
 `;
   }
   if (command === "info") {
     return `Usage: tonenote info <slug> [options]
 
-Inspect manifest metadata, color swatches, scenes, and HTTP endpoints for a design system.
+Inspect manifest metadata, color swatches, scenes, and HTTP endpoints for a system pack.
 
 Options:
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
-  --json                         Output raw brand.json manifest
+  --json                         Output raw pack.json manifest
   -h, --help                     Show this help message
 `;
   }
@@ -311,7 +312,7 @@ async function fetchJson(fetchFn, url, label) {
   }
 }
 
-function formatBrandTable(brands) {
+function formatSystemTable(systems) {
   const headers = {
     slug: "SLUG",
     name: "NAME",
@@ -320,12 +321,12 @@ function formatBrandTable(brands) {
     category: "CATEGORY",
   };
 
-  const rows = brands.map((b) => ({
-    slug: String(b.slug ?? ""),
-    name: truncateText(String(b.name?.en ?? b.slug ?? ""), 24),
-    kind: String(b.kind ?? "brand"),
-    mode: String(b.defaultMode ?? "light"),
-    category: String(b.category ?? ""),
+  const rows = systems.map((s) => ({
+    slug: String(s.slug ?? ""),
+    name: truncateText(String(s.name?.en ?? s.slug ?? ""), 24),
+    kind: String(s.kind ?? "brand"),
+    mode: String(s.defaultMode ?? "light"),
+    category: String(s.category ?? ""),
   }));
 
   const widths = {
@@ -356,8 +357,8 @@ function formatBrandTable(brands) {
   return [formatRow(headers), separator, ...rows.map(formatRow)].join("\n");
 }
 
-function buildBrandsQueryUrl(origin, { q, kind, category, mode }) {
-  const url = new URL("/api/brands", origin);
+function buildSystemsQueryUrl(origin, { q, kind, category, mode }) {
+  const url = new URL("/api/systems", origin);
   if (q) url.searchParams.set("q", q);
   if (kind && kind !== "all") url.searchParams.set("kind", kind);
   if (category && category !== "all") url.searchParams.set("category", category);
@@ -368,7 +369,7 @@ function buildBrandsQueryUrl(origin, { q, kind, category, mode }) {
 async function handleList({ options, fetchFn, stdout }) {
   if (options.kind && !VALID_KINDS.has(options.kind)) {
     throw new CliUsageError(
-      `Invalid --kind "${options.kind}". Expected one of: brand, movement, all.`
+      `Invalid --kind "${options.kind}". Expected one of: brand, theme, all.`
     );
   }
   if (options.mode && !VALID_MODES.has(options.mode)) {
@@ -376,7 +377,7 @@ async function handleList({ options, fetchFn, stdout }) {
   }
 
   const origin = normalizeOrigin(options.origin);
-  const url = buildBrandsQueryUrl(origin, {
+  const url = buildSystemsQueryUrl(origin, {
     kind: options.kind,
     category: options.category,
     mode: options.mode,
@@ -388,22 +389,22 @@ async function handleList({ options, fetchFn, stdout }) {
     return 0;
   }
 
-  const brands = Array.isArray(payload.brands) ? payload.brands : [];
+  const systems = Array.isArray(payload.systems) ? payload.systems : [];
   const activeFilters = [
     options.kind ? `kind=${options.kind}` : null,
     options.category ? `category=${options.category}` : null,
     options.mode ? `mode=${options.mode}` : null,
   ].filter(Boolean);
 
-  if (brands.length === 0) {
+  if (systems.length === 0) {
     const suffix = activeFilters.length > 0 ? ` (${activeFilters.join(", ")})` : "";
     stdout(`No design systems matched${suffix}.\n`);
     return 0;
   }
 
   const filterNote = activeFilters.length > 0 ? ` · ${activeFilters.join(", ")}` : "";
-  stdout(`ToneNote Design Systems (${brands.length} systems${filterNote})\n\n`);
-  stdout(`${formatBrandTable(brands)}\n\n`);
+  stdout(`ToneNote Design Systems (${systems.length} systems${filterNote})\n\n`);
+  stdout(`${formatSystemTable(systems)}\n\n`);
   stdout(`Tip: run "tonenote info <slug>" or "tonenote pull <slug>" to inspect or install.\n`);
   return 0;
 }
@@ -415,7 +416,7 @@ async function handleSearch({ args, options, fetchFn, stdout }) {
   }
   if (options.kind && !VALID_KINDS.has(options.kind)) {
     throw new CliUsageError(
-      `Invalid --kind "${options.kind}". Expected one of: brand, movement, all.`
+      `Invalid --kind "${options.kind}". Expected one of: brand, theme, all.`
     );
   }
   if (options.mode && !VALID_MODES.has(options.mode)) {
@@ -423,7 +424,7 @@ async function handleSearch({ args, options, fetchFn, stdout }) {
   }
 
   const origin = normalizeOrigin(options.origin);
-  const url = buildBrandsQueryUrl(origin, {
+  const url = buildSystemsQueryUrl(origin, {
     q: query,
     kind: options.kind,
     category: options.category,
@@ -436,15 +437,15 @@ async function handleSearch({ args, options, fetchFn, stdout }) {
     return 0;
   }
 
-  const brands = Array.isArray(payload.brands) ? payload.brands : [];
-  if (brands.length === 0) {
+  const systems = Array.isArray(payload.systems) ? payload.systems : [];
+  if (systems.length === 0) {
     stdout(`No design systems found for "${query}".\n`);
     return 0;
   }
 
-  stdout(`Search results for "${query}" (${brands.length} matched)\n\n`);
-  stdout(`${formatBrandTable(brands)}\n\n`);
-  stdout(`Tip: run "tonenote pull ${brands[0].slug}" to download the top match.\n`);
+  stdout(`Search results for "${query}" (${systems.length} matched)\n\n`);
+  stdout(`${formatSystemTable(systems)}\n\n`);
+  stdout(`Tip: run "tonenote pull ${systems[0].slug}" to download the top match.\n`);
   return 0;
 }
 
@@ -454,7 +455,7 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
   }
   const slug = validateSlug(args[0]);
   const origin = normalizeOrigin(options.origin);
-  const url = `${origin}/packs/${slug}/brand.json`;
+  const url = `${origin}/packs/${slug}/pack.json`;
 
   let manifest;
   try {
@@ -512,6 +513,7 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
   lines.push(
     "",
     "Pack Endpoints:",
+    `  pack.json:            ${base}/pack.json`,
     `  SKILL.md:             ${base}/SKILL.md`,
     `  DESIGN.md:            ${base}/DESIGN.md`,
     `  tokens.css:           ${base}/tokens.css`,

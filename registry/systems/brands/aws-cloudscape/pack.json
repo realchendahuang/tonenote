@@ -1,0 +1,228 @@
+{
+  "id": "TN-BRAND-052",
+  "slug": "aws-cloudscape",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "AWS Cloudscape",
+    "en": "AWS Cloudscape"
+  },
+  "tagline": {
+    "zh": "超大规模云控制台范式：深岩蓝顶栏、可折叠导航抽屉、堆叠 Flashbar 告警条与高密度分栏资源表。",
+    "en": "Cloud-scale console grammar: crisp slate-blue top bars, collapsible drawer navigation, alert flashbars, and high-density split-panel tables."
+  },
+  "shortTag": {
+    "zh": "云控制台",
+    "en": "Cloud Console"
+  },
+  "tags": ["cloud", "console", "enterprise", "tables", "cloudscape", "devops", "infrastructure"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "经典深岩蓝全局顶栏 (#0f1b2a) 与 Visual Refresh 16px 圆角卡片容器，在亮色 (#f4f6f8 / #ffffff) 与深海军岩暗色 (#0f1b2a / #162436) 间保持严苛层次感",
+      "标志性堆叠式 Alert Flashbar 告警通知条：横贯控制台顶部，支持蓝/绿/琥珀/红四态实时状态广播与一键关闭",
+      "可折叠左侧服务抽屉导航 + 高密度计算资源表格与可展开 Split Panel 分栏详情面板，单屏完成实例筛选、指标监控与标签审计",
+      "Cloudscape 标志性全圆角药丸主按钮 (#0972d3 亮色 / #539fe5 暗色配深海黑字 #000716) 与严格等宽资源 ARN / CIDR / 区域指标排布"
+    ],
+    "en": [
+      "Unmistakable deep slate-blue global top header (#0f1b2a) paired with Visual Refresh 16px rounded containers across crisp light (#f4f6f8 / #ffffff) and deep navy-slate dark (#0f1b2a / #162436) polarities",
+      "Stacked full-width Alert Flashbars supporting info, success, warning, and critical system broadcasts with accessible live-region dismissal",
+      "Collapsible side drawer navigation and high-density resource tables linked to an interactive Split Panel inspecting instance metrics, security groups, and tags",
+      "Cloudscape pill primary actions (#0972d3 light / #539fe5 dark with #000716 high-contrast ink) and strict tabular-nums alignment for CIDR blocks, instance IDs, and quotas"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Console Blue",
+      "hex": "#0972d3"
+    },
+    {
+      "label": "Slate Topbar",
+      "hex": "#0f1b2a"
+    },
+    {
+      "label": "Cloud Sky Dark",
+      "hex": "#539fe5"
+    },
+    {
+      "label": "Canvas Mist",
+      "hex": "#f4f6f8"
+    },
+    {
+      "label": "Dark Container",
+      "hex": "#162436"
+    },
+    {
+      "label": "Ops Green",
+      "hex": "#037f0c"
+    },
+    {
+      "label": "Service Orange",
+      "hex": "#ec7211"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to Cloudscape 1.75px crisp infrastructure console iconography)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded-cap 1.75px operational strokes paired with solid status indicator dots and directional chevrons",
+    "sizeScale": "12px (xs table badge & status dot · 1.9px) / 14px (sm button & flashbar · 1.75px) / 16px (md nav drawer & header · 1.75px) / 20px (lg service widget & empty state · 1.65px)",
+    "activeTreatment": "Active drawer navigation links and selected split-panel tabs shift into Console Blue ink (#065fb0 light / #8ac4f8 dark) with a crisp 2px vertical or bottom indicator",
+    "spotIllustration": "Clean-room geometric StrataGrid Cloud isometric mesh cube emblem and SVG utilization gauges — zero AWS or Amazon trademarks",
+    "rationale": "Cloud operators inspect dozens of instance IDs, availability zones, and IAM policies per screen; clear 1.75px operational icons separate health states without obscuring tabular data."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "稳健抽屉滑入 · 瞬时告警条反馈 · 零花哨弹跳",
+      "en": "Steady drawer reveals, immediate flashbar transitions, zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Deterministic 115ms button and row selection states, 180ms collapsible drawer and Split Panel slide-ins, and 160ms Alert Flashbar entrance — zero elastic overshoot in production consoles",
+    "durationScale": "115ms button & table row selection · 160ms alert flashbar reveal · 180ms side drawer & split panel transition · 1800ms live cluster heartbeat",
+    "restraintRule": "Keep instance IDs, IPv4/CIDR addresses, vCPU utilization numbers, and billing totals strictly motionless in tabular-nums; confine motion to drawer toggles, flashbars, and split panels."
+  },
+  "attribution": {
+    "inspiredBy": "AWS Cloudscape Design System (cloudscape-design/components & cloudscape-design/design-tokens)",
+    "referenceUrls": [
+      "https://cloudscape.design/",
+      "https://github.com/cloudscape-design/components",
+      "https://github.com/cloudscape-design/design-tokens",
+      "https://aws.amazon.com/console/"
+    ],
+    "disclaimer": "Unofficial clean-room token normalization study inspired by the Apache-2.0 AWS Cloudscape Design System (cloudscape-design/components & cloudscape-design/design-tokens). Captures Visual Refresh 16px cards, slate-blue top navigation bars, collapsible side drawers, alert flashbars, and split-panel compute tables under the fictional console StrataGrid Cloud (层格云控制台), using open-source fonts and custom geometric marks with zero AWS/Amazon trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Open Sans / Amazon Ember (Cloudscape UI Font)",
+        "implementation": "\"Open Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches Cloudscape's open-aperture humanist readability in dense cloud tables paired with crisp Simplified Chinese sans-serif fallbacks."
+      },
+      {
+        "reference": "Monospace Resource IDs & CLI",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps instance IDs (sg-09a4f2), CIDR subnets (10.24.0.0/16), ARNs, and CLI flags sharply legible and strictly tabular."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/cloudscape-design/components",
+    "docsUrl": "https://cloudscape.design/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "w3c-dtcg",
+    "relationship": "token-normalized",
+    "assetRestrictions": "Cloudscape components and design tokens are Apache-2.0; Amazon Ember font and AWS logos are proprietary — replaced clean-room with Open Sans, IBM Plex Mono, and custom geometric cloud-mesh marks.",
+    "note": {
+      "zh": "基于 Apache-2.0 协议的 cloudscape-design/components 与 cloudscape-design/design-tokens 语义令牌进行净室归一化，完整保留深岩蓝顶栏、Flashbar 与分栏表格交互范式。",
+      "en": "Clean-room token normalization of Apache-2.0 cloudscape-design/components and cloudscape-design/design-tokens, modeling slate-blue console headers, flashbars, and split-panel tables."
+    }
+  },
+  "references": [
+    {
+      "label": "Cloudscape Design System Documentation",
+      "url": "https://cloudscape.design/",
+      "kind": "official-docs",
+      "note": "Public patterns for cloud-scale data tables, navigation drawers, and alert flashbars."
+    },
+    {
+      "label": "cloudscape-design/components",
+      "url": "https://github.com/cloudscape-design/components",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official React component library implementing AppLayout, Flashbar, Table, and SplitPanel."
+    },
+    {
+      "label": "cloudscape-design/design-tokens",
+      "url": "https://github.com/cloudscape-design/design-tokens",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "Official CTI semantic design token catalog for Visual Refresh light and dark modes."
+    },
+    {
+      "label": "AWS Management Console",
+      "url": "https://aws.amazon.com/console/",
+      "kind": "official-docs",
+      "note": "Reference cloud console shell showcasing TopNavigation, Console Home grids, PropertyFilter, and SplitPanel."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "cloud-console-service-hub",
+      "title": {
+        "zh": "云控制台首页",
+        "en": "Console Home"
+      },
+      "summary": {
+        "zh": "深岩蓝全局顶栏、实时系统 Flashbar、区域容量总览卡与快速部署向导入口。",
+        "en": "Slate-blue global top bar, live system flashbar, multi-region capacity widgets, and service quick-launch cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "split-panel-compute-table",
+      "title": {
+        "zh": "分栏实例控制台",
+        "en": "Split-Panel Table"
+      },
+      "summary": {
+        "zh": "标志性 Cloudscape AppLayout：可折叠左侧抽屉导航、堆叠 Flashbar、高密度计算实例表与底部/侧栏 Split Panel 详情切换。",
+        "en": "Signature Cloudscape AppLayout with collapsible navigation drawer, dismissible flashbars, dense compute table, and interactive Split Panel."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "ops-runbook-help-drawer",
+      "title": {
+        "zh": "运维手册与帮助",
+        "en": "Runbook & Help"
+      },
+      "summary": {
+        "zh": "带可展开右侧帮助面板（Help Panel）的故障排查手册、多语言 CLI 命令切换与健康检查步骤。",
+        "en": "Operational troubleshooting runbook paired with a toggleable Cloudscape Help Panel drawer and CLI snippet tabs."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "vpc-iam-quota-settings",
+      "title": {
+        "zh": "VPC 与配额设置",
+        "en": "VPC & Quotas"
+      },
+      "summary": {
+        "zh": "带实时无障碍表单校验的 VPC CIDR 与 IAM 角色配置、跨区容灾开关与配额明细表。",
+        "en": "Validated VPC CIDR & IAM role form with accessible error states, replication switches, and scrollable quota table."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "深岩蓝顶栏与亮/暗表面阶梯、堆叠 Flashbar 实验室、药丸主按钮、状态指示器与七态表单控件。",
+        "en": "Slate-blue header & container surfaces, stacked Flashbar lab, pill buttons, StatusIndicators, 7-state inputs, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

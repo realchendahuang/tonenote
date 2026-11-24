@@ -1,6 +1,11 @@
-import type { BrandManifest, BrandPack, BrandSceneId, BrandSceneIndexEntry } from "@tonenote/core";
+import type {
+  SystemManifest,
+  SystemPack,
+  SystemSceneId,
+  SystemSceneIndexEntry,
+} from "@tonenote/core";
 
-export const DEFAULT_BRAND_SCENES: readonly BrandSceneIndexEntry[] = [
+export const DEFAULT_SYSTEM_SCENES: readonly SystemSceneIndexEntry[] = [
   { id: "landing", file: "examples/landing.tsx", title: { zh: "落地页", en: "Landing" } },
   { id: "workspace", file: "examples/workspace.tsx", title: { zh: "工作台", en: "Workspace" } },
   {
@@ -16,14 +21,14 @@ export const DEFAULT_BRAND_SCENES: readonly BrandSceneIndexEntry[] = [
   { id: "primitives", file: "primitives.tsx", title: { zh: "原语实验室", en: "Primitives" } },
 ];
 
-export interface LoadedBrandTokenPack {
-  manifest: BrandManifest;
+export interface LoadedSystemTokenPack {
+  manifest: SystemManifest;
   tokensCss: string;
 }
 
 const textCache = new Map<string, Promise<string>>();
-const manifestCache = new Map<string, Promise<BrandManifest>>();
-const manifestValueCache = new Map<string, BrandManifest>();
+const manifestCache = new Map<string, Promise<SystemManifest>>();
+const manifestValueCache = new Map<string, SystemManifest>();
 
 export function fetchPackText(url: string): Promise<string> {
   const existing = textCache.get(url);
@@ -45,21 +50,21 @@ export function fetchPackText(url: string): Promise<string> {
   return req;
 }
 
-export function getCachedBrandManifest(slug: string): BrandManifest | null {
+export function getCachedSystemManifest(slug: string): SystemManifest | null {
   return manifestValueCache.get(slug) ?? null;
 }
 
-export function loadBrandManifest(slug: string): Promise<BrandManifest> {
+export function loadSystemManifest(slug: string): Promise<SystemManifest> {
   const existing = manifestCache.get(slug);
   if (existing) return existing;
 
-  const url = `/packs/${slug}/brand.json`;
+  const url = `/packs/${slug}/pack.json`;
   const req = fetch(url)
     .then(async (res) => {
       if (!res.ok) {
         throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`);
       }
-      const manifest = (await res.json()) as BrandManifest;
+      const manifest = (await res.json()) as SystemManifest;
       manifestValueCache.set(slug, manifest);
       return manifest;
     })
@@ -72,22 +77,20 @@ export function loadBrandManifest(slug: string): Promise<BrandManifest> {
   return req;
 }
 
-export const fetchBrandManifest = loadBrandManifest;
-
-export async function loadBrandPack(slug: string): Promise<LoadedBrandTokenPack> {
+export async function loadSystemPack(slug: string): Promise<LoadedSystemTokenPack> {
   const [manifest, tokensCss] = await Promise.all([
-    loadBrandManifest(slug),
+    loadSystemManifest(slug),
     fetchPackText(`/packs/${slug}/tokens.css`),
   ]);
   return { manifest, tokensCss };
 }
 
-export async function fetchBrandPackForPrompt(
+export async function fetchSystemPackForPrompt(
   slug: string,
-  sceneIds: readonly BrandSceneId[]
-): Promise<BrandPack> {
+  sceneIds: readonly SystemSceneId[]
+): Promise<SystemPack> {
   const selectedSet = new Set(sceneIds);
-  const manifest = await loadBrandManifest(slug);
+  const manifest = await loadSystemManifest(slug);
 
   const [skillMd, designMd, tokensCss, primitivesCode] = await Promise.all([
     fetchPackText(`/packs/${slug}/SKILL.md`),

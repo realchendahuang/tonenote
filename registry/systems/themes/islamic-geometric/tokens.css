@@ -1,0 +1,225 @@
+/* ==========================================================================
+ * Islamic Geometric — Qasr Tessera Studio (TN-THEME-047) — Design Tokens
+ * Dual-Mode Architectural Tilework System:
+ *   1) Warm Carved Alabaster (:root — Default Mode)
+ *   2) Deep Celestial Lapis (.dark — Nocturne Vault)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --geo-* / .geo-* / geo-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Warm Carved Alabaster Courtyard Surfaces (Default Light Mode) */
+  --geo-bg: #faf6ee;
+  --geo-bg-surface: #f0e9da;
+  --geo-bg-elevated: #fffdf9;
+  --geo-bg-tile: #e6dcc8;
+
+  /* Carved Stone & Lapis Ink Hierarchy (>= 5.5:1 AA+ on #faf6ee & #f0e9da) */
+  --geo-ink: #162233;
+  --geo-ink-secondary: #354357;
+  --geo-ink-muted: #4e5b6e;
+
+  /* Stucco Grout & Architectural Rules */
+  --geo-rule: #d6cab3;
+  --geo-rule-strong: #a89779;
+  --geo-rule-faint: #e7decb;
+
+  /* Signature Ceramic Glaze Triad (WCAG AA >= 4.8:1 calibrated) */
+  --geo-cobalt: #1a4b8c;
+  --geo-cobalt-text: #153e75;
+  --geo-cobalt-fill: #1a4b8c;
+  --geo-on-cobalt: #faf6ee;
+  --geo-cobalt-soft: rgba(26, 75, 140, 0.1);
+
+  --geo-turquoise: #0e7c7b;
+  --geo-turquoise-text: #0a6362;
+  --geo-turquoise-fill: #0e7c7b;
+  --geo-on-turquoise: #faf6ee;
+  --geo-turquoise-soft: rgba(14, 124, 123, 0.11);
+
+  --geo-gold: #b08328;
+  --geo-gold-text: #7d5a12;
+  --geo-gold-fill: #8f6716;
+  --geo-on-gold: #fffdf9;
+  --geo-gold-soft: rgba(176, 131, 40, 0.13);
+
+  /* Alhambra Red Clay Terracotta (Validation & Alert Accent) */
+  --geo-terracotta: #a9372a;
+  --geo-terracotta-text: #922a1e;
+  --geo-terracotta-soft: rgba(169, 55, 42, 0.11);
+
+  /* Inset Dark Lapis Medallion Plate Tokens */
+  --geo-plate-bg: #102036;
+  --geo-plate-surface: #182e4d;
+  --geo-plate-ink: #f5efe2;
+  --geo-plate-muted: #b8c7dc;
+  --geo-plate-gold: #e6b85c;
+  --geo-plate-rule: #2a466b;
+
+  /* 2. Monumental Inscription & Bilingual Studio Typography */
+  --geo-font-display: "Cinzel", "Cormorant Garamond", "PingFang SC", "Noto Sans SC", Georgia, serif;
+  --geo-font-editorial: "Cormorant Garamond", "PingFang SC", "Noto Sans SC", Georgia, serif;
+  --geo-font-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --geo-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Architectural Proportions & 1.5px Compass Stroke */
+  --geo-radius-tile: 4px;
+  --geo-radius-arch: 12px;
+  --geo-icon-stroke: 1.5;
+
+  /* 4. Compass-Measured Motion Scale */
+  --geo-dur-snap: 140ms;
+  --geo-dur-fold: 280ms;
+  --geo-dur-kiln: 460ms;
+  --geo-ease-compass: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Celestial Lapis Nocturne Vault */
+  --geo-bg: #0c1726;
+  --geo-bg-surface: #132338;
+  --geo-bg-elevated: #1a2f4a;
+  --geo-bg-tile: #1f3754;
+
+  /* Illuminated Alabaster Ink (>= 5.0:1 AA+ on #1a2f4a) */
+  --geo-ink: #f5efe2;
+  --geo-ink-secondary: #cad4e3;
+  --geo-ink-muted: #96aac4;
+
+  /* Nocturne Vault Masonry Rules */
+  --geo-rule: #243d5c;
+  --geo-rule-strong: #3b5c85;
+  --geo-rule-faint: #1a2f4a;
+
+  /* Luminous Night-Glaze Triad (>= 7.5:1 on #132338) */
+  --geo-cobalt: #7cb3ff;
+  --geo-cobalt-text: #8dc0ff;
+  --geo-cobalt-fill: #7cb3ff;
+  --geo-on-cobalt: #0c1726;
+  --geo-cobalt-soft: rgba(124, 179, 255, 0.14);
+
+  --geo-turquoise: #38d9c0;
+  --geo-turquoise-text: #4ce3cc;
+  --geo-turquoise-fill: #38d9c0;
+  --geo-on-turquoise: #0c1726;
+  --geo-turquoise-soft: rgba(56, 217, 192, 0.14);
+
+  --geo-gold: #e6b85c;
+  --geo-gold-text: #f0c975;
+  --geo-gold-fill: #e6b85c;
+  --geo-on-gold: #0c1726;
+  --geo-gold-soft: rgba(230, 184, 92, 0.16);
+
+  /* Lantern Terracotta Alert */
+  --geo-terracotta: #f07167;
+  --geo-terracotta-text: #ff9188;
+  --geo-terracotta-soft: rgba(240, 113, 103, 0.16);
+
+  /* Deep Celestial Inset Medallion Plate */
+  --geo-plate-bg: #08111d;
+  --geo-plate-surface: #102036;
+  --geo-plate-ink: #f5efe2;
+  --geo-plate-muted: #9eb4d0;
+  --geo-plate-gold: #e6b85c;
+  --geo-plate-rule: #243d5c;
+}
+
+/* ==========================================================================
+ * 5. Root Canvas, Geometric Lattice & Typography Utilities
+ * ========================================================================== */
+.geo-root {
+  background-color: var(--geo-bg);
+  color: var(--geo-ink);
+  font-family: var(--geo-font-ui);
+  background-image:
+    radial-gradient(circle at 18% 8%, var(--geo-gold-soft), transparent 46%),
+    radial-gradient(circle at 86% 14%, var(--geo-turquoise-soft), transparent 44%);
+}
+
+.geo-tessera-bg {
+  background-image:
+    linear-gradient(45deg, var(--geo-rule-faint) 1px, transparent 1px),
+    linear-gradient(-45deg, var(--geo-rule-faint) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.geo-display {
+  font-family: var(--geo-font-display);
+  letter-spacing: 0.02em;
+}
+
+.geo-editorial {
+  font-family: var(--geo-font-editorial);
+}
+
+.geo-mono {
+  font-family: var(--geo-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.geo-transition {
+  transition:
+    color var(--geo-dur-snap) var(--geo-ease-compass),
+    background-color var(--geo-dur-snap) var(--geo-ease-compass),
+    border-color var(--geo-dur-snap) var(--geo-ease-compass),
+    transform var(--geo-dur-fold) var(--geo-ease-compass),
+    opacity var(--geo-dur-fold) var(--geo-ease-compass);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Compass & Kiln Keyframes
+ * ========================================================================== */
+@keyframes geo-star-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.geo-star-rotate {
+  animation: geo-star-rotate 3.2s linear infinite;
+}
+
+@keyframes geo-tile-emerge {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.geo-tile-emerge {
+  animation: geo-tile-emerge var(--geo-dur-kiln) var(--geo-ease-compass) both;
+}
+
+@keyframes geo-glaze-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.geo-glaze-shimmer {
+  animation: geo-glaze-shimmer 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .geo-star-rotate,
+  .geo-tile-emerge,
+  .geo-glaze-shimmer {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

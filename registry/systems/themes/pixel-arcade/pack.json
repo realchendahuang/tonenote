@@ -1,0 +1,226 @@
+{
+  "id": "TN-THEME-016",
+  "slug": "pixel-arcade",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "8-Bit 像素街机",
+    "en": "8-Bit Pixel Arcade"
+  },
+  "tagline": {
+    "zh": "纯 CSS 阶梯像素折角边框、三卡带实时色板切换（NES / DMG 掌机 / 纸质说明书）与 JRPG 交互界面。",
+    "en": "Pure CSS stepped pixel-notch borders, live NES / DMG Game Boy / Manual cartridge palettes, and JRPG UI."
+  },
+  "shortTag": {
+    "zh": "8-Bit 街机",
+    "en": "8-Bit Arcade"
+  },
+  "tags": [
+    "pixel",
+    "8bit",
+    "arcade",
+    "gaming",
+    "retro",
+    "rpg",
+    "console"
+  ],
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": [
+    "dark",
+    "light"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "纯 CSS 阶梯像素折角边框（致敬 NES.css）：严格 0px 圆角，利用多层离散 box-shadow 绘制外框像素缺角与内嵌高光/阴影倒角，零图片依赖且 390px 零溢出",
+      "三卡带实时色板切换器：NES 街机暗色机柜（#14121d + 红 #e52521 / 金 #fbd000 / 绿 #43b047 / 蓝 #049cd8）、DMG-01 掌机四阶橄榄绿（#0f380f / #306230 / #8bac0f / #9bbc0f）与暖白像素说明书亮色模式（#f8f5e4 / #181622）",
+      "8-Bit 像素排版与锐边精灵图：Press Start 2P / Silkscreen 像素标题搭配 JetBrains Mono + Noto Sans SC（严格拒绝宋体），辅以 shape-rendering='crispEdges' 矢量像素红心、金币、刀剑与角色头像",
+      "经典街机与 JRPG 交互原语：steps(1, end) 闪烁 ▶ 菜单光标、逐字打字机 RPG 对话框与分支选项、像素血条/魔力分段槽、背包网格与三槽 SRAM 存档管理器"
+    ],
+    "en": [
+      "Pure CSS stepped pixel-notch borders (homage to NES.css): strict 0px radius with multi-layer box-shadow pixel corners and inner highlight/shade bevels that keep 0px overflow at 390px",
+      "Live Cartridge Palette Switcher: NES Arcade dark cabinet (#14121d + #e52521 / #fbd000 / #43b047 / #049cd8), authentic 4-shade DMG Game Boy olive (#0f380f / #306230 / #8bac0f / #9bbc0f), and Light Pixel Manual (#f8f5e4 / #181622)",
+      "Crisp 8-bit typography & sprites: Press Start 2P / Silkscreen pixel headers paired with JetBrains Mono + Noto Sans SC (zero Songti), plus shape-rendering='crispEdges' pixel SVG hearts, coins, weapons, and portraits",
+      "Authentic JRPG & Arcade interactions: blinking ▶ menu cursor on steps(1, end), typewriter NPC dialogue box with branching choices, segmented HP/MP/XP meters, quest inventory grid, and 3-slot SRAM save manager"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "NES Cabinet",
+      "hex": "#14121d"
+    },
+    {
+      "label": "Arcade Red",
+      "hex": "#e52521"
+    },
+    {
+      "label": "Coin Gold",
+      "hex": "#fbd000"
+    },
+    {
+      "label": "1-UP Green",
+      "hex": "#43b047"
+    },
+    {
+      "label": "DMG Olive",
+      "hex": "#9bbc0f"
+    },
+    {
+      "label": "Pixel Manual",
+      "hex": "#f8f5e4"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "Custom crispEdges pixel-grid SVG sprites (PxlSprite: heart, coin, sword, shield, potion, cartridge, trophy, hero) paired with square-cap 2px lucide-react utility glyphs",
+    "strokeWidth": 2,
+    "cornerStyle": "hard 90-degree pixel steps — strictly 0px border-radius and crispEdges raster alignment",
+    "sizeScale": "14px (sm menu cursor & badge) / 16px (md inventory & HUD heart) / 24px (lg item slot sprite) / 36px (xl NPC dialogue portrait)",
+    "activeTreatment": "Blinking ▶ cursor prefix + stepped pixel border highlight + solid cartridge color fill with inverted high-contrast ink",
+    "spotIllustration": "Clean-room 12x12 and 16x16 pixel-grid SVG sprites rendered with shape-rendering='crispEdges' across all three cartridge palettes (zero copyrighted game characters)",
+    "rationale": "True 8-bit hardware draws icons onto fixed integer grids without anti-aliased softness; pairing crispEdges SVG sprites with stepped CSS pixel frames keeps every component authentic at any DPI."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "离散 steps() 像素时钟 · 闪烁 ▶ 光标 · 零平滑插值",
+      "en": "Discrete steps() pixel clockwork, blinking ▶ cursor, zero smooth spring easing"
+    },
+    "primaryCurve": "steps(1, end) (--pxl-ease-step) + steps(4, end) (--pxl-ease-sprite)",
+    "springPhysics": "Strictly prohibited — 8-bit PPU sprites snap between integer pixel coordinates and frame indices",
+    "durationScale": "0ms button bevel press · 32ms/char RPG dialogue typewriter · 560ms cursor half-blink · 880ms 2-frame coin bob",
+    "restraintRule": "Keep pixel inventory grids, leaderboards, and save slots rock-steady; reserve discrete steps() motion strictly for menu cursors, sprite idle bobs, and active typewriter text."
+  },
+  "attribution": {
+    "inspiredBy": "NES.css open-source pixel framework, 8-bit Famicom/NES arcade HUDs, classic 1989 Game Boy DMG-01 4-shade LCD palettes, and golden-era JRPG menu systems",
+    "referenceUrls": [
+      "https://nostalgic-css.github.io/NES.css/",
+      "https://fonts.google.com/specimen/Press+Start+2P",
+      "https://fonts.google.com/specimen/Silkscreen"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study paying homage to NES.css stepped pixel borders, 8-bit arcade HUDs, and 4-shade DMG handheld palettes. All pixel sprites, characters, and adventure copy are original clean-room creations with zero proprietary game trademarks or ROM assets.",
+    "fontStrategy": [
+      {
+        "reference": "8-Bit Bitmap Arcade Display",
+        "implementation": "\"Press Start 2P\", \"Silkscreen\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", monospace",
+        "rationale": "Delivers unmistakable 8x8 arcade title headers and HUD score counters with crisp HeiTi CJK fallback (zero Songti)."
+      },
+      {
+        "reference": "Pixel UI & Button Labels",
+        "implementation": "\"Silkscreen\", \"JetBrains Mono\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", monospace",
+        "rationale": "Maintains blocky pixel character at compact 11px–14px button and badge sizes without overflowing narrow mobile widths."
+      },
+      {
+        "reference": "Dialogue & Stats Monospace",
+        "implementation": "\"JetBrains Mono\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", ui-monospace, monospace",
+        "rationale": "Ensures RPG dialogue lines, inventory descriptions, and leaderboard tables read effortlessly across Latin and Chinese."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/nostalgic-css/NES.css",
+    "docsUrl": "https://nostalgic-css.github.io/NES.css/",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Nintendo, Famicom, Game Boy trademarks, proprietary game characters, and copyrighted ROM assets are excluded.",
+    "note": {
+      "zh": "致敬开源像素框架 nostalgic-css/NES.css（MIT）的阶梯像素边框、8-bit 街机 HUD 与掌机 4 阶像素美学，以净室原创素材重建双模式界面。",
+      "en": "Aesthetic reference honoring nostalgic-css/NES.css (MIT) stepped pixel borders, 8-bit arcade HUD framing, and DMG-era monochrome contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "nostalgic-css/NES.css",
+      "url": "https://github.com/nostalgic-css/NES.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "NES-style 8-bit pixel CSS framework built in SCSS"
+    },
+    {
+      "label": "NES.css Live Showcase",
+      "url": "https://nostalgic-css.github.io/NES.css/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of pixel containers, buttons, and RPG balloons"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "arcade-title-and-hiscore-board",
+      "title": {
+        "zh": "街机高分榜",
+        "en": "Arcade Hi-Score"
+      },
+      "summary": {
+        "zh": "1UP / HI-SCORE 顶部 HUD、闪烁 ▶ 模式选单、交互式街机三字母高分录入榜与卡带色板切换。",
+        "en": "1UP / HI-SCORE HUD, blinking ▶ start menu, live 3-initial arcade leaderboard, and cartridge switcher."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "rpg-quest-inventory-and-hud",
+      "title": {
+        "zh": "RPG 背包任务",
+        "en": "Quest & HUD"
+      },
+      "summary": {
+        "zh": "像素红心 HP 与分段 MP/XP 槽、可点选装备/使用的 8-Bit 背包网格及实时任务追踪面板。",
+        "en": "Pixel heart HP & segmented MP/XP meters, interactive 8-bit inventory grid with equip/use actions, and quest log."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "typewriter-rpg-dialogue-and-log",
+      "title": {
+        "zh": "RPG 对话日志",
+        "en": "RPG Chronicle"
+      },
+      "summary": {
+        "zh": "逐字打字机 NPC 对话框、闪烁 ▶ 分支选项菜单、可切换像素角色头像与实时冒险编年史。",
+        "en": "Typewriter NPC dialogue box, blinking ▶ branching choices, switchable pixel portraits, and live battle log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "sram-save-slots-and-chiptune-config",
+      "title": {
+        "zh": "存档音效设置",
+        "en": "Saves & Audio"
+      },
+      "summary": {
+        "zh": "三槽 SRAM 存档读写与新建角色、三卡带色板切换、8-Bit 芯片四声道音量条与文本速度设置。",
+        "en": "3-slot SRAM save manager with hero creation, live cartridge switcher, 4-channel chiptune mixer, and text speed."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "pixel-cartridge-primitives-lab",
+      "title": {
+        "zh": "像素原语台",
+        "en": "Pixel Primitives"
+      },
+      "summary": {
+        "zh": "NES / DMG-01 / 说明书实时切换器、纯 CSS 阶梯像素框、红心血条模拟器、锐边精灵图与 steps() 动效实验室。",
+        "en": "Live NES / DMG / Manual cartridge switcher, stepped pixel frames, heart/bar simulator, crisp sprites, and steps() motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

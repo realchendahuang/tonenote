@@ -1,0 +1,240 @@
+/* ==========================================================================
+ * Deutsche Bahn UX (TN-BRAND-032) — Railway Wayfinding Design Tokens
+ * Grounded in Deutsche Bahn UX Design System (@db-ux/core-foundations / core-web)
+ * - Light (:root): Cool concourse canvas (#f0f3f5), #ffffff timetable cards,
+ *   #d7dce1 hairline rules, #282d37 deep slate rail ink, #257fa8 focus ring
+ * - Dark (.dark): Night station concourse (#131821), #1c2330 board cards,
+ *   #252e3f elevated decks, #ff4d5a calibrated dark Pulse Red CTA
+ * - Iconic 4px Pulse Red (#ec0016) top beam & AA ink (#c50014 Light / #ff7a84 Dark)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Cool Railway Station Concourse Surfaces (Light · @db-ux neutral levels) */
+  --dbx-bg: #f0f3f5;
+  --dbx-bg-canvas: #f0f3f5;
+  --dbx-bg-surface: #ffffff;
+  --dbx-bg-elevated: #f8fafb;
+  --dbx-bg-subtle: #e4e9ed;
+  --dbx-bg-hover: rgba(40, 45, 55, 0.06);
+  --dbx-bg-hero: #1f2530;
+  --dbx-hero-ink: #ffffff;
+  --dbx-hero-muted: #c8d1dc;
+
+  /* 2. Deep Slate Blue-Gray Ink Hierarchy (WCAG AA/AAA on #f0f3f5 & #ffffff) */
+  --dbx-ink: #282d37;
+  --dbx-ink-secondary: #434c5b;
+  --dbx-ink-muted: #566173;
+
+  /* 3. Iconic DB Pulse Red & Accessible CTA Polarity */
+  --dbx-pulse: #ec0016;
+  --dbx-pulse-bar: #ec0016;
+  --dbx-pulse-hover: #c50014;
+  --dbx-pulse-soft: rgba(236, 0, 22, 0.09);
+  --dbx-pulse-ink: #c50014;
+  --dbx-cta-bg: #ec0016;
+  --dbx-cta-fg: #ffffff;
+
+  /* 4. Transit Status Semantics (On-Time / Delay / Warning / Informational) */
+  --dbx-ontime: #006f35;
+  --dbx-ontime-soft: rgba(0, 111, 53, 0.11);
+  --dbx-ontime-ink: #005c2c;
+
+  --dbx-delay: #c50014;
+  --dbx-delay-soft: rgba(236, 0, 22, 0.11);
+  --dbx-delay-ink: #b30012;
+
+  --dbx-warning: #d97706;
+  --dbx-warning-soft: rgba(243, 146, 0, 0.15);
+  --dbx-warning-ink: #7d4a00;
+
+  --dbx-info: #0066a1;
+  --dbx-info-soft: rgba(0, 102, 161, 0.1);
+  --dbx-info-ink: #005180;
+
+  /* 5. Platform Badge (Gl. 7) & 1st Class Stripe */
+  --dbx-platform-bg: #282d37;
+  --dbx-platform-fg: #ffffff;
+  --dbx-first-class: #d99b00;
+  --dbx-bistro: #9b1c2c;
+
+  /* 6. Structural Borders & Official DB Focus Blue (#257fa8) */
+  --dbx-border: #d7dce1;
+  --dbx-border-strong: #8792a2;
+  --dbx-border-focus: #257fa8;
+  --dbx-border-error: #c50014;
+
+  /* 7. Typography Stacks (DB Screen Head / DB Screen Sans Clean-Room Equivalents) */
+  --dbx-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --dbx-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --dbx-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8. Wayfinding 4px-8px Geometry & Elevation */
+  --dbx-radius-sm: 4px;
+  --dbx-radius-md: 8px;
+  --dbx-radius-pill: 9999px;
+
+  --dbx-shadow-card: 0 1px 3px rgba(40, 45, 55, 0.08);
+  --dbx-shadow-elevated: 0 10px 26px -8px rgba(40, 45, 55, 0.18);
+  --dbx-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #257fa8;
+  --dbx-shadow-error: 0 0 0 2px rgba(197, 0, 20, 0.24);
+
+  /* 9. Transit Motion Tokens */
+  --dbx-dur-fast: 150ms;
+  --dbx-dur-base: 220ms;
+  --dbx-dur-slide: 280ms;
+
+  --dbx-ease-transit: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Night Station Concourse Surfaces (Dark) */
+  --dbx-bg: #131821;
+  --dbx-bg-canvas: #131821;
+  --dbx-bg-surface: #1c2330;
+  --dbx-bg-elevated: #252e3f;
+  --dbx-bg-subtle: #2c374b;
+  --dbx-bg-hover: rgba(244, 246, 248, 0.08);
+  --dbx-bg-hero: #0d1118;
+  --dbx-hero-ink: #f4f6f8;
+  --dbx-hero-muted: #a6b3c6;
+
+  /* 2. Dark Content Ink Hierarchy */
+  --dbx-ink: #f4f6f8;
+  --dbx-ink-secondary: #cfd6e0;
+  --dbx-ink-muted: #9aa7b8;
+
+  /* 3. Pulse Red Calibrated for Night Departure Boards */
+  --dbx-pulse: #ff4d5a;
+  --dbx-pulse-bar: #ec0016;
+  --dbx-pulse-hover: #ff6b76;
+  --dbx-pulse-soft: rgba(255, 77, 90, 0.18);
+  --dbx-pulse-ink: #ff828c;
+  --dbx-cta-bg: #ff4d5a;
+  --dbx-cta-fg: #131821;
+
+  /* 4. Transit Status Semantics (Dark Mode) */
+  --dbx-ontime: #4ad976;
+  --dbx-ontime-soft: rgba(74, 217, 118, 0.16);
+  --dbx-ontime-ink: #7ae89b;
+
+  --dbx-delay: #ff4d5a;
+  --dbx-delay-soft: rgba(255, 77, 90, 0.18);
+  --dbx-delay-ink: #ff858e;
+
+  --dbx-warning: #f5b83d;
+  --dbx-warning-soft: rgba(245, 184, 61, 0.18);
+  --dbx-warning-ink: #ffd475;
+
+  --dbx-info: #59b6f0;
+  --dbx-info-soft: rgba(89, 182, 240, 0.16);
+  --dbx-info-ink: #89ccf5;
+
+  /* 5. Platform Badge & 1st Class Stripe (Dark Mode) */
+  --dbx-platform-bg: #f4f6f8;
+  --dbx-platform-fg: #131821;
+  --dbx-first-class: #f5be2e;
+  --dbx-bistro: #e05263;
+
+  /* 6. Structural Borders & Focus */
+  --dbx-border: #313d52;
+  --dbx-border-strong: #53637d;
+  --dbx-border-focus: #72c2f5;
+  --dbx-border-error: #ff5c68;
+
+  --dbx-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.42);
+  --dbx-shadow-elevated: 0 14px 30px -8px rgba(0, 0, 0, 0.65);
+  --dbx-shadow-focus: 0 0 0 2px #131821, 0 0 0 4px #72c2f5;
+  --dbx-shadow-error: 0 0 0 2px rgba(255, 92, 104, 0.34);
+}
+
+/* ==========================================================================
+ * 10. DB Red Pulse Top Bar, Tabular Timetables & Keyframes
+ * ========================================================================== */
+.dbx-pulse-bar {
+  border-top: 4px solid var(--dbx-pulse-bar);
+}
+
+.dbx-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dbx-motion {
+  transition:
+    background-color var(--dbx-dur-fast) var(--dbx-ease-transit),
+    border-color var(--dbx-dur-fast) var(--dbx-ease-transit),
+    color var(--dbx-dur-fast) var(--dbx-ease-transit),
+    box-shadow var(--dbx-dur-base) var(--dbx-ease-transit);
+}
+
+.dbx-input-ring:focus-within,
+.dbx-input-ring:focus-visible {
+  border-color: var(--dbx-border-focus);
+  box-shadow: var(--dbx-shadow-focus);
+}
+
+.dbx-input-error {
+  border-color: var(--dbx-border-error) !important;
+  box-shadow: var(--dbx-shadow-error);
+}
+
+@keyframes dbx-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dbx-arrive {
+  animation: dbx-arrive var(--dbx-dur-slide) var(--dbx-ease-transit) both;
+}
+
+@keyframes dbx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dbx-spinner {
+  animation: dbx-spin 0.75s linear infinite;
+}
+
+@keyframes dbx-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.dbx-skeleton {
+  background-color: var(--dbx-bg-subtle);
+  animation: dbx-shimmer 1.45s var(--dbx-ease-transit) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dbx-motion {
+    transition-duration: 0.01ms !important;
+  }
+  .dbx-arrive,
+  .dbx-spinner,
+  .dbx-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

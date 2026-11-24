@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@source "../../../../registry/brands";
+@source "../../../../registry/systems";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

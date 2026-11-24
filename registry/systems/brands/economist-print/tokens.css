@@ -1,0 +1,295 @@
+/* ==========================================================================
+ * Economist Print & Data (TN-BRAND-085) — The Weekly Ledger Design Tokens
+ * Clean-room study of analytical weekly newsmagazine & data-journalism grammar:
+ * - Light (Default): #ffffff crisp newsprint + #f4f3ee Graphic Detail plate
+ * - Dark (Extrapolated): #121417 deep ink-slate + #191c21 / #22272e surfaces
+ * - Signature Red Flag: #c81010 (5.94:1 w/ #ffffff) | Dark CTA: #ff5c5c (6.10:1 w/ #121417)
+ * - Analytical Chart Palette: Steel-Teal #0d6e78/#4cc3cf & Policy Cobalt #1a568c/#70b5f9
+ * - Verified WCAG 2.1 AA (>= 4.5:1) across all text, hover, button & chart label pairs
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Editorial Newsprint Surface Ladder */
+  --ecn-bg: #ffffff;
+  --ecn-surface: #f4f3ee;
+  --ecn-surface-elevated: #ebe9e1;
+  --ecn-surface-hover: #e2dfd5;
+  --ecn-surface-inset: #f9f8f5;
+  --ecn-surface-card: #ffffff;
+
+  /* 2. Signature Economist Red & Masthead Flag */
+  --ecn-flag-bg: #c81010;
+  --ecn-flag-ink: #ffffff;
+  --ecn-primary: #c81010;
+  --ecn-primary-hover: #a60c0c;
+  --ecn-primary-soft: rgba(200, 16, 16, 0.1);
+  --ecn-primary-ink: #a80c0c;
+  --ecn-ink-on-primary: #ffffff;
+
+  /* 3. Analytical Data-Journalism Chart Palette */
+  --ecn-teal: #0d6e78;
+  --ecn-teal-hover: #09555d;
+  --ecn-teal-soft: rgba(13, 110, 120, 0.11);
+  --ecn-teal-ink: #0a575f;
+  --ecn-ink-on-teal: #ffffff;
+
+  --ecn-cobalt: #1a568c;
+  --ecn-cobalt-hover: #13426d;
+  --ecn-cobalt-soft: rgba(26, 86, 140, 0.11);
+  --ecn-cobalt-ink: #144570;
+  --ecn-ink-on-cobalt: #ffffff;
+
+  --ecn-slate-series: #4e6d84;
+  --ecn-ochre: #8f5600;
+  --ecn-ochre-soft: rgba(143, 86, 0, 0.12);
+  --ecn-ochre-ink: #6e4200;
+
+  /* 4. Semantic Status & Editorial Utility Accents */
+  --ecn-success: #156f3d;
+  --ecn-success-soft: rgba(21, 111, 61, 0.11);
+  --ecn-success-ink: #11562f;
+
+  --ecn-danger: #b80e0e;
+  --ecn-danger-hover: #940a0a;
+  --ecn-danger-soft: rgba(184, 14, 14, 0.1);
+  --ecn-danger-ink: #a80c0c;
+  --ecn-ink-on-danger: #ffffff;
+
+  --ecn-ink-btn-bg: #121212;
+  --ecn-ink-btn-hover: #2b2d30;
+  --ecn-ink-btn-fg: #ffffff;
+
+  /* 5. Print Ink Hierarchy (All Verified >= 4.5:1 AA on All Surfaces) */
+  --ecn-ink: #121212;
+  --ecn-ink-secondary: #36383c;
+  --ecn-ink-muted: #52565c;
+
+  /* 6. Hairline Column Rules, Chart Gridlines & Focus Rings */
+  --ecn-border: #d7d5cc;
+  --ecn-border-strong: #9c9a90;
+  --ecn-border-focus: #121212;
+  --ecn-rule-hairline: #dfddd5;
+  --ecn-rule-accent: #c81010;
+  --ecn-chart-grid: rgba(18, 18, 18, 0.14);
+  --ecn-chart-axis: #52565c;
+
+  /* 7. Open-Source Editorial Typography Stacks (with CJK Fallbacks) */
+  --ecn-font-serif:
+    "Source Serif 4", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", Georgia, serif;
+  --ecn-font-sans:
+    "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --ecn-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 8. Sharp Print Geometry & Control Dimensions */
+  --ecn-control-h-sm: 28px;
+  --ecn-control-h: 36px;
+  --ecn-control-h-lg: 42px;
+  --ecn-radius-none: 0px;
+  --ecn-radius-xs: 2px;
+  --ecn-radius-sm: 3px;
+  --ecn-top-rule-w: 2px;
+  --ecn-tab-mark-w: 24px;
+  --ecn-tab-mark-h: 6px;
+
+  /* 9. Restrained Print Elevation & Keyboard Focus Shadows */
+  --ecn-shadow-card: 0 1px 0 rgba(18, 18, 18, 0.08);
+  --ecn-shadow-elevated: 0 10px 24px -10px rgba(18, 18, 18, 0.16);
+  --ecn-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #c81010;
+  --ecn-shadow-danger: 0 0 0 2px rgba(184, 14, 14, 0.34);
+
+  /* 10. Composed Editorial Motion Scale */
+  --ecn-dur-fast: 120ms;
+  --ecn-dur-chart: 180ms;
+  --ecn-dur-reveal: 220ms;
+  --ecn-ease-print: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Ink-Slate Night Edition Surfaces */
+  --ecn-bg: #121417;
+  --ecn-surface: #191c21;
+  --ecn-surface-elevated: #22272e;
+  --ecn-surface-hover: #2a3038;
+  --ecn-surface-inset: #0e1013;
+  --ecn-surface-card: #191c21;
+
+  /* Preserved Red Masthead Flag + Calibrated Dark Signal Red CTA */
+  --ecn-flag-bg: #c81010;
+  --ecn-flag-ink: #ffffff;
+  --ecn-primary: #ff5c5c;
+  --ecn-primary-hover: #ff7878;
+  --ecn-primary-soft: rgba(255, 92, 92, 0.16);
+  --ecn-primary-ink: #ff9494;
+  --ecn-ink-on-primary: #121417;
+
+  /* Dark-Mode Calibrated Steel-Teal & Policy Cobalt Chart Palette */
+  --ecn-teal: #4cc3cf;
+  --ecn-teal-hover: #6cd3de;
+  --ecn-teal-soft: rgba(76, 195, 207, 0.15);
+  --ecn-teal-ink: #75dce6;
+  --ecn-ink-on-teal: #0b171a;
+
+  --ecn-cobalt: #70b5f9;
+  --ecn-cobalt-hover: #8ec6fc;
+  --ecn-cobalt-soft: rgba(112, 181, 249, 0.15);
+  --ecn-cobalt-ink: #8fc8ff;
+  --ecn-ink-on-cobalt: #0b141f;
+
+  --ecn-slate-series: #9db9cf;
+  --ecn-ochre: #f2bd63;
+  --ecn-ochre-soft: rgba(242, 189, 99, 0.15);
+  --ecn-ochre-ink: #f5c573;
+
+  /* Semantic Status & High-Contrast Dark Ink CTA */
+  --ecn-success: #4ccc84;
+  --ecn-success-soft: rgba(76, 204, 132, 0.15);
+  --ecn-success-ink: #7de8aa;
+
+  --ecn-danger: #d92b2b;
+  --ecn-danger-hover: #b81f1f;
+  --ecn-danger-soft: rgba(255, 92, 92, 0.16);
+  --ecn-danger-ink: #ff9494;
+  --ecn-ink-on-danger: #ffffff;
+
+  --ecn-ink-btn-bg: #f2f1ec;
+  --ecn-ink-btn-hover: #dedcd4;
+  --ecn-ink-btn-fg: #121417;
+
+  /* Archival Warm-White Ink Hierarchy on Deep Ink-Slate */
+  --ecn-ink: #f2f1ec;
+  --ecn-ink-secondary: #cfd3d9;
+  --ecn-ink-muted: #a5adb8;
+
+  /* Dark Hairline Rules, Chart Gridlines & Focus Rings */
+  --ecn-border: #2e343d;
+  --ecn-border-strong: #515a68;
+  --ecn-border-focus: #ff7878;
+  --ecn-rule-hairline: #282d35;
+  --ecn-rule-accent: #ff5c5c;
+  --ecn-chart-grid: rgba(242, 241, 236, 0.16);
+  --ecn-chart-axis: #a5adb8;
+
+  --ecn-shadow-card: 0 1px 0 rgba(0, 0, 0, 0.55);
+  --ecn-shadow-elevated: 0 14px 30px -10px rgba(0, 0, 0, 0.72);
+  --ecn-shadow-focus: 0 0 0 2px #121417, 0 0 0 4px #ff7878;
+  --ecn-shadow-danger: 0 0 0 2px rgba(255, 148, 148, 0.42);
+}
+
+/* ==========================================================================
+ * 11. Editorial Utilities, Print Focus Rings & Prefixed Keyframes
+ * ========================================================================== */
+.ecn-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ecn-serif-heading {
+  font-family: var(--ecn-font-serif);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.ecn-ctrl {
+  transition:
+    background-color var(--ecn-dur-fast) var(--ecn-ease-print),
+    border-color var(--ecn-dur-fast) var(--ecn-ease-print),
+    color var(--ecn-dur-fast) var(--ecn-ease-print),
+    box-shadow var(--ecn-dur-fast) var(--ecn-ease-print);
+}
+
+.ecn-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--ecn-shadow-focus);
+}
+
+.ecn-input-shell {
+  transition:
+    border-color var(--ecn-dur-fast) var(--ecn-ease-print),
+    box-shadow var(--ecn-dur-fast) var(--ecn-ease-print),
+    background-color var(--ecn-dur-fast) var(--ecn-ease-print);
+}
+
+.ecn-input-shell:focus-within,
+.ecn-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--ecn-border-focus);
+  box-shadow: var(--ecn-shadow-focus);
+}
+
+.ecn-input-error {
+  border-color: var(--ecn-danger) !important;
+  box-shadow: var(--ecn-shadow-danger);
+}
+
+@keyframes ecn-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ecn-panel-in {
+  animation: ecn-panel-in var(--ecn-dur-reveal) var(--ecn-ease-print) both;
+}
+
+@keyframes ecn-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.ecn-pulse {
+  animation: ecn-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ecn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ecn-spinner {
+  animation: ecn-spin 0.72s linear infinite;
+}
+
+@keyframes ecn-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.ecn-skeleton {
+  background-color: var(--ecn-surface-elevated);
+  animation: ecn-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecn-ctrl,
+  .ecn-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .ecn-panel-in,
+  .ecn-pulse,
+  .ecn-spinner,
+  .ecn-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

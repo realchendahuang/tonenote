@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { DEFAULT_ORIGIN, runCli } from "../cli.mjs";
 
-const MOCK_BRANDS = [
+const MOCK_SYSTEMS = [
   {
     id: "TN-BRAND-001",
     slug: "claude",
@@ -68,15 +68,15 @@ const MOCK_BRANDS = [
     ],
   },
   {
-    id: "TN-BRAND-041",
+    id: "TN-THEME-041",
     slug: "synthwave-outrun",
     name: { en: "Synthwave Outrun", zh: "合成波霓虹公路" },
     tagline: {
       en: "Chrome sunset grids and magenta-cyan CRT luminescence.",
       zh: "复古霓虹落日网格与赛博荧光。",
     },
-    kind: "movement",
-    category: "aesthetic-movement",
+    kind: "theme",
+    category: "style-theme",
     defaultMode: "dark",
     supportsModes: ["light", "dark"],
     swatches: [{ label: "Neon Magenta", hex: "#ff2a85" }],
@@ -97,24 +97,24 @@ function createMockFetch() {
     calls.push(urlStr);
     const url = new URL(urlStr);
 
-    if (url.pathname === "/api/brands" || url.pathname === "/api/brands.json") {
+    if (url.pathname === "/api/systems" || url.pathname === "/api/systems.json") {
       const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
       const kind = (url.searchParams.get("kind") ?? "").trim().toLowerCase();
       const category = (url.searchParams.get("category") ?? "").trim().toLowerCase();
       const mode = (url.searchParams.get("mode") ?? "").trim().toLowerCase();
 
-      const filtered = MOCK_BRANDS.filter((b) => {
-        if (kind && kind !== "all" && b.kind !== kind) return false;
-        if (category && category !== "all" && b.category !== category) return false;
-        if (mode && mode !== "all" && !b.supportsModes.includes(mode)) return false;
+      const filtered = MOCK_SYSTEMS.filter((s) => {
+        if (kind && kind !== "all" && s.kind !== kind) return false;
+        if (category && category !== "all" && s.category !== category) return false;
+        if (mode && mode !== "all" && !s.supportsModes.includes(mode)) return false;
         if (q) {
-          const hay = `${b.slug} ${b.name.en} ${b.tagline.en} ${b.category}`.toLowerCase();
+          const hay = `${s.slug} ${s.name.en} ${s.tagline.en} ${s.category}`.toLowerCase();
           if (!q.split(/\s+/).every((tok) => hay.includes(tok))) return false;
         }
         return true;
       });
 
-      return new Response(JSON.stringify({ total: filtered.length, brands: filtered }), {
+      return new Response(JSON.stringify({ total: filtered.length, systems: filtered }), {
         status: 200,
         headers: { "Content-Type": "application/json; charset=utf-8" },
       });
@@ -123,9 +123,9 @@ function createMockFetch() {
     const packMatch = url.pathname.match(/^\/packs\/([^/]+)\/([^/]+)$/);
     if (packMatch) {
       const [, slug, filename] = packMatch;
-      const brand = MOCK_BRANDS.find((b) => b.slug === slug);
-      if (!brand) {
-        return new Response(JSON.stringify({ error: "Brand not found" }), {
+      const system = MOCK_SYSTEMS.find((s) => s.slug === slug);
+      if (!system) {
+        return new Response(JSON.stringify({ error: "System pack not found" }), {
           status: 404,
           statusText: "Not Found",
           headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -136,16 +136,16 @@ function createMockFetch() {
       const cjkTag = cjk ? "\n/* CJK=1 */" : "";
 
       const files: Record<string, { body: string; type: string }> = {
-        "brand.json": {
-          body: `${JSON.stringify(brand, null, 2)}\n`,
+        "pack.json": {
+          body: `${JSON.stringify(system, null, 2)}\n`,
           type: "application/json; charset=utf-8",
         },
         "SKILL.md": {
-          body: `# ${brand.name.en} SKILL${cjk ? " (CJK)" : ""}\n`,
+          body: `# ${system.name.en} SKILL${cjk ? " (CJK)" : ""}\n`,
           type: "text/markdown; charset=utf-8",
         },
         "DESIGN.md": {
-          body: `# ${brand.name.en} DESIGN${cjk ? " (CJK)" : ""}\n`,
+          body: `# ${system.name.en} DESIGN${cjk ? " (CJK)" : ""}\n`,
           type: "text/markdown; charset=utf-8",
         },
         "tokens.css": {
@@ -168,7 +168,9 @@ function createMockFetch() {
           type: "application/json; charset=utf-8",
         },
         "figma-variables.json": {
-          body: JSON.stringify({ $extensions: { "com.figma": { collectionName: brand.name.en } } }),
+          body: JSON.stringify({
+            $extensions: { "com.figma": { collectionName: system.name.en } },
+          }),
           type: "application/json; charset=utf-8",
         },
       };
@@ -247,7 +249,7 @@ describe("@tonenote/cli", () => {
     expect(emptyRes.stdout).toContain("Usage:");
   });
 
-  it("lists design systems with kind, category, custom origin, and --json", async () => {
+  it("lists design systems with kind (brand|theme), category, custom origin, and --json", async () => {
     const { mockFetch, calls } = createMockFetch();
 
     const tableRes = await execCli(
@@ -264,20 +266,24 @@ describe("@tonenote/cli", () => {
     );
     expect(tableRes.code).toBe(0);
     expect(tableRes.stderr).toBe("");
-    expect(calls[0]).toBe("http://localhost:5173/api/brands?kind=brand&category=developer-tool");
+    expect(calls[0]).toBe("http://localhost:5173/api/systems?kind=brand&category=developer-tool");
     expect(tableRes.stdout).toContain("linear");
     expect(tableRes.stdout).toContain("developer-tool");
     expect(tableRes.stdout).not.toContain("claude");
 
-    const jsonRes = await execCli(["list", "--kind=movement", "--json"], { fetch: mockFetch });
+    const jsonRes = await execCli(["list", "--kind=theme", "--json"], { fetch: mockFetch });
     expect(jsonRes.code).toBe(0);
     const parsed = JSON.parse(jsonRes.stdout) as {
       total: number;
-      brands: Array<{ slug: string; kind: string }>;
+      systems: Array<{ slug: string; kind: string }>;
     };
     expect(parsed.total).toBe(1);
-    expect(parsed.brands[0].slug).toBe("synthwave-outrun");
-    expect(parsed.brands[0].kind).toBe("movement");
+    expect(parsed.systems[0].slug).toBe("synthwave-outrun");
+    expect(parsed.systems[0].kind).toBe("theme");
+
+    const legacyKindRes = await execCli(["list", "--kind=movement"], { fetch: mockFetch });
+    expect(legacyKindRes.code).toBe(1);
+    expect(legacyKindRes.stderr).toContain("brand, theme, all");
   });
 
   it("searches design systems by multi-word query and supports --json", async () => {
@@ -285,29 +291,33 @@ describe("@tonenote/cli", () => {
 
     const searchRes = await execCli(["search", "warm", "terracotta"], { fetch: mockFetch });
     expect(searchRes.code).toBe(0);
-    expect(calls[0]).toBe(`${DEFAULT_ORIGIN}/api/brands?q=warm+terracotta`);
+    expect(calls[0]).toBe(`${DEFAULT_ORIGIN}/api/systems?q=warm+terracotta`);
     expect(searchRes.stdout).toContain("claude");
     expect(searchRes.stdout).toContain("tonenote pull claude");
 
     const jsonRes = await execCli(["search", "chrome", "--json"], { fetch: mockFetch });
     expect(jsonRes.code).toBe(0);
-    const parsed = JSON.parse(jsonRes.stdout) as { total: number; brands: Array<{ slug: string }> };
+    const parsed = JSON.parse(jsonRes.stdout) as {
+      total: number;
+      systems: Array<{ slug: string }>;
+    };
     expect(parsed.total).toBe(1);
-    expect(parsed.brands[0].slug).toBe("synthwave-outrun");
+    expect(parsed.systems[0].slug).toBe("synthwave-outrun");
 
     const missingQuery = await execCli(["search"], { fetch: mockFetch });
     expect(missingQuery.code).toBe(1);
     expect(missingQuery.stderr).toContain("Missing search query");
   });
 
-  it("shows system info in human and JSON modes and rejects invalid or missing slugs", async () => {
+  it("shows system info from pack.json in human and JSON modes and rejects invalid or missing slugs", async () => {
     const { mockFetch, calls } = createMockFetch();
 
     const infoRes = await execCli(["info", "claude"], { fetch: mockFetch });
     expect(infoRes.code).toBe(0);
-    expect(calls[0]).toBe(`${DEFAULT_ORIGIN}/packs/claude/brand.json`);
+    expect(calls[0]).toBe(`${DEFAULT_ORIGIN}/packs/claude/pack.json`);
     expect(infoRes.stdout).toContain("Claude");
     expect(infoRes.stdout).toContain("#d97757");
+    expect(infoRes.stdout).toContain("/packs/claude/pack.json");
     expect(infoRes.stdout).toContain("/packs/claude/tailwind-v4.css");
     expect(infoRes.stdout).toContain("/packs/claude/shadcn-theme.css");
     expect(infoRes.stdout).toContain("tonenote pull claude --cjk");
@@ -329,7 +339,7 @@ describe("@tonenote/cli", () => {
     expect(calls.length).toBe(beforeCount);
   });
 
-  it("pulls full default pack atomically to .tonenote/<slug> and prints agent next steps", async () => {
+  it("pulls full default pack atomically to .tonenote/<slug> with pack.json", async () => {
     const cwd = await makeTempDir();
     const { mockFetch, calls } = createMockFetch();
 
@@ -342,15 +352,14 @@ describe("@tonenote/cli", () => {
     expect(writtenFiles).toEqual([
       "DESIGN.md",
       "SKILL.md",
-      "brand.json",
       "figma-variables.json",
+      "pack.json",
       "shadcn-theme.css",
       "tailwind-v4.css",
       "tokens.css",
       "tokens.json",
     ]);
 
-    // No ?cjk=1 without --cjk
     expect(calls.every((u) => !u.includes("?cjk=1"))).toBe(true);
     expect(await readFile(path.join(outDir, "tailwind-v4.css"), "utf8")).toContain("@theme {");
     expect(await readFile(path.join(outDir, "shadcn-theme.css"), "utf8")).toContain(
@@ -383,8 +392,8 @@ describe("@tonenote/cli", () => {
     expect(sortedCalls).toEqual([
       "http://127.0.0.1:8787/packs/claude/DESIGN.md?cjk=1",
       "http://127.0.0.1:8787/packs/claude/SKILL.md?cjk=1",
-      "http://127.0.0.1:8787/packs/claude/brand.json",
       "http://127.0.0.1:8787/packs/claude/figma-variables.json",
+      "http://127.0.0.1:8787/packs/claude/pack.json",
       "http://127.0.0.1:8787/packs/claude/shadcn-theme.css?cjk=1",
       "http://127.0.0.1:8787/packs/claude/tailwind-v4.css?cjk=1",
       "http://127.0.0.1:8787/packs/claude/tokens.css?cjk=1",
@@ -404,7 +413,7 @@ describe("@tonenote/cli", () => {
       {
         format: "core",
         cjk: false,
-        expectedFiles: ["DESIGN.md", "SKILL.md", "brand.json", "tokens.css"],
+        expectedFiles: ["DESIGN.md", "SKILL.md", "pack.json", "tokens.css"],
       },
       {
         format: "tailwind",
@@ -473,7 +482,6 @@ describe("@tonenote/cli", () => {
     expect(forced.code).toBe(0);
     expect(await readFile(path.join(targetDir, "SKILL.md"), "utf8")).toContain("# Claude SKILL");
 
-    // Empty existing directory succeeds without --force
     const emptyDir = path.join(cwd, "empty-pack");
     await mkdir(emptyDir, { recursive: true });
     const emptyPull = await execCli(
@@ -488,7 +496,7 @@ describe("@tonenote/cli", () => {
     const cwd = await makeTempDir();
     const { mockFetch } = createMockFetch();
 
-    const notFound = await execCli(["pull", "unknown-brand", "--dir", "should-not-exist"], {
+    const notFound = await execCli(["pull", "unknown-system", "--dir", "should-not-exist"], {
       fetch: mockFetch,
       cwd,
     });

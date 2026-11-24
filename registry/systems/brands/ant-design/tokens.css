@@ -1,0 +1,438 @@
+:root {
+  color-scheme: light;
+
+  /* ==========================================================================
+   * 1. Ant Design 5 Neutral Surfaces & Typography (Light Mode — Official)
+   *    Aligned to antd v5 defaultAlgorithm (#f5f5f5 layout, #ffffff 8px cards)
+   * ========================================================================== */
+  --ant-bg-layout: #f5f5f5;
+  --ant-bg-container: #ffffff;
+  --ant-bg-elevated: #ffffff;
+  --ant-bg-spotlight: #fafafa;
+  --ant-bg-fill: rgba(0, 0, 0, 0.04);
+  --ant-bg-fill-hover: rgba(0, 0, 0, 0.06);
+
+  /* Ink Hierarchy */
+  --ant-text: rgba(0, 0, 0, 0.88);
+  --ant-text-secondary: rgba(0, 0, 0, 0.68);
+  --ant-text-tertiary: rgba(0, 0, 0, 0.58);
+  --ant-text-on-primary: #ffffff;
+  --ant-switch-thumb: #ffffff;
+
+  /* Borders & Hairlines */
+  --ant-border: #d9d9d9;
+  --ant-border-secondary: #f0f0f0;
+
+  /* ==========================================================================
+   * 2. Official Default Seed: Daybreak Blue (#1677ff) — Hover Lightens (#4096ff)
+   * ========================================================================== */
+  --ant-seed-primary: #1677ff;
+  --ant-primary: #0e69ec; /* WCAG AA calibrated Daybreak Blue (4.94:1 with #fff) */
+  --ant-primary-hover: #4096ff; /* blue-5 (Official Lighter Hover) */
+  --ant-primary-active: #0958d9; /* blue-7 (Official Darker Active) */
+  --ant-primary-text: #0958d9;
+  --ant-primary-bg: #e6f4ff;
+  --ant-primary-bg-hover: #bae0ff;
+  --ant-primary-border: #91caff;
+  --ant-primary-shadow: 0 2px 0 rgba(5, 145, 255, 0.1);
+  --ant-primary-ring: rgba(22, 119, 255, 0.22);
+
+  /* ==========================================================================
+   * 3. Semantic Status Palette (Success / Warning / Error / Info)
+   * ========================================================================== */
+  --ant-success: #52c41a;
+  --ant-success-text: #237804;
+  --ant-success-bg: #f6ffed;
+  --ant-success-border: #b7eb8f;
+
+  --ant-warning: #faad14;
+  --ant-warning-text: #874d00;
+  --ant-warning-bg: #fffbe6;
+  --ant-warning-border: #ffe58f;
+
+  --ant-error: #ff4d4f;
+  --ant-error-solid: #ff4d4f;
+  --ant-error-hover: #ff7875;
+  --ant-error-text: #cf1322;
+  --ant-error-bg: #fff2f0;
+  --ant-error-border: #ffccc7;
+
+  --ant-info: #1677ff;
+  --ant-info-text: #0958d9;
+  --ant-info-bg: #e6f4ff;
+  --ant-info-border: #91caff;
+
+  /* ==========================================================================
+   * 4. Density Algorithm Tokens (Official Default Algorithm Baseline)
+   * ========================================================================== */
+  --ant-control-h: 32px;
+  --ant-control-h-lg: 40px;
+  --ant-control-px: 15px;
+  --ant-card-pad: 20px;
+  --ant-cell-py: 12px;
+  --ant-cell-px: 16px;
+  --ant-section-gap: 16px;
+  --ant-font-base: 14px;
+  --ant-font-sm: 13px;
+
+  /* Geometry & Elevation */
+  --ant-radius-sm: 4px;
+  --ant-radius: 6px;
+  --ant-radius-lg: 8px;
+  --ant-shadow-card:
+    0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02),
+    0 2px 4px 0 rgba(0, 0, 0, 0.02);
+  --ant-shadow-drawer: -6px 0 16px 0 rgba(0, 0, 0, 0.08), -3px 0 6px -4px rgba(0, 0, 0, 0.12);
+  --ant-shadow-popup:
+    0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12),
+    0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+  /* ==========================================================================
+   * 5. Typography & Live-Measured Ant Design 5 Motion Curves (Modern CJK Sans)
+   * ========================================================================== */
+  --ant-font-sans:
+    -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans SC", "Segoe UI",
+    "Microsoft YaHei", sans-serif;
+  --ant-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ant-dur-fast: 100ms;
+  --ant-dur-mid: 200ms;
+  --ant-dur-slow: 300ms;
+  --ant-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ant-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ant-ease-out-circ: cubic-bezier(0.08, 0.82, 0.17, 1);
+  --ant-ease-out-back: cubic-bezier(0.12, 0.4, 0.29, 1.46);
+  --ant-ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ==========================================================================
+ * 6. Official Ant Design 5 Dark Algorithm (.dark with color-scheme: dark)
+ * ========================================================================== */
+.dark {
+  color-scheme: dark;
+
+  --ant-bg-layout: #141414;
+  --ant-bg-container: #1f1f1f;
+  --ant-bg-elevated: #262626;
+  --ant-bg-spotlight: #1a1a1a;
+  --ant-bg-fill: rgba(255, 255, 255, 0.06);
+  --ant-bg-fill-hover: rgba(255, 255, 255, 0.1);
+
+  --ant-text: rgba(255, 255, 255, 0.88);
+  --ant-text-secondary: rgba(255, 255, 255, 0.65);
+  --ant-text-tertiary: rgba(255, 255, 255, 0.55);
+  --ant-text-on-primary: #ffffff;
+  --ant-switch-thumb: #ffffff;
+
+  --ant-border: #424242;
+  --ant-border-secondary: #303030;
+
+  --ant-seed-primary: #1677ff;
+  --ant-primary: #1668dc; /* Official Dark Primary */
+  --ant-primary-hover: #3c89e8; /* Official Dark Hover */
+  --ant-primary-active: #1554ad; /* Official Dark Active */
+  --ant-primary-text: #69b1ff;
+  --ant-primary-bg: #111a2c;
+  --ant-primary-bg-hover: #15325b;
+  --ant-primary-border: #15395b;
+  --ant-primary-shadow: 0 2px 0 rgba(0, 40, 120, 0.45);
+  --ant-primary-ring: rgba(60, 137, 232, 0.34);
+
+  --ant-success: #49aa19;
+  --ant-success-text: #95de64;
+  --ant-success-bg: #162312;
+  --ant-success-border: #274916;
+
+  --ant-warning: #d89614;
+  --ant-warning-text: #ffd666;
+  --ant-warning-bg: #2b2111;
+  --ant-warning-border: #594214;
+
+  --ant-error: #dc4446;
+  --ant-error-solid: #d32029;
+  --ant-error-hover: #e84749;
+  --ant-error-text: #ff9c9e;
+  --ant-error-bg: #2c1618;
+  --ant-error-border: #58181c;
+
+  --ant-info: #1668dc;
+  --ant-info-text: #69b1ff;
+  --ant-info-bg: #111a2c;
+  --ant-info-border: #15395b;
+
+  --ant-shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.25), 0 1px 6px -1px rgba(0, 0, 0, 0.2);
+  --ant-shadow-drawer: -8px 0 24px 0 rgba(0, 0, 0, 0.48);
+  --ant-shadow-popup: 0 6px 16px 0 rgba(0, 0, 0, 0.45), 0 3px 6px -4px rgba(0, 0, 0, 0.52);
+}
+
+/* ==========================================================================
+ * 7. Dynamic Seed Color Scopes (Light & Dark Derived Map Tokens)
+ * ========================================================================== */
+
+[data-ant-seed="blue"] {
+  --ant-seed-primary: #1677ff;
+  --ant-primary: #0e69ec;
+  --ant-primary-hover: #4096ff;
+  --ant-primary-active: #0958d9;
+  --ant-primary-text: #0958d9;
+  --ant-primary-bg: #e6f4ff;
+  --ant-primary-bg-hover: #bae0ff;
+  --ant-primary-border: #91caff;
+  --ant-primary-shadow: 0 2px 0 rgba(5, 145, 255, 0.1);
+  --ant-primary-ring: rgba(22, 119, 255, 0.22);
+}
+
+.dark [data-ant-seed="blue"] {
+  --ant-seed-primary: #1677ff;
+  --ant-primary: #1668dc;
+  --ant-primary-hover: #3c89e8;
+  --ant-primary-active: #1554ad;
+  --ant-primary-text: #69b1ff;
+  --ant-primary-bg: #111a2c;
+  --ant-primary-bg-hover: #15325b;
+  --ant-primary-border: #15395b;
+  --ant-primary-shadow: 0 2px 0 rgba(0, 40, 120, 0.45);
+  --ant-primary-ring: rgba(60, 137, 232, 0.34);
+}
+
+[data-ant-seed="purple"] {
+  --ant-seed-primary: #722ed1;
+  --ant-primary: #722ed1;
+  --ant-primary-hover: #9254de;
+  --ant-primary-active: #531dab;
+  --ant-primary-text: #531dab;
+  --ant-primary-bg: #f9f0ff;
+  --ant-primary-bg-hover: #efdbff;
+  --ant-primary-border: #d3adf7;
+  --ant-primary-shadow: 0 2px 0 rgba(114, 46, 209, 0.14);
+  --ant-primary-ring: rgba(114, 46, 209, 0.22);
+}
+
+.dark [data-ant-seed="purple"] {
+  --ant-seed-primary: #722ed1;
+  --ant-primary: #642ab5;
+  --ant-primary-hover: #854eca;
+  --ant-primary-active: #51258f;
+  --ant-primary-text: #b37feb;
+  --ant-primary-bg: #1a1325;
+  --ant-primary-bg-hover: #24163a;
+  --ant-primary-border: #301c4d;
+  --ant-primary-shadow: 0 2px 0 rgba(57, 16, 133, 0.5);
+  --ant-primary-ring: rgba(146, 84, 222, 0.36);
+}
+
+[data-ant-seed="green"] {
+  --ant-seed-primary: #52c41a;
+  --ant-primary: #237804;
+  --ant-primary-hover: #52c41a;
+  --ant-primary-active: #237804;
+  --ant-primary-text: #237804;
+  --ant-primary-bg: #f6ffed;
+  --ant-primary-bg-hover: #d9f7be;
+  --ant-primary-border: #b7eb8f;
+  --ant-primary-shadow: 0 2px 0 rgba(56, 158, 13, 0.14);
+  --ant-primary-ring: rgba(82, 196, 26, 0.24);
+}
+
+.dark [data-ant-seed="green"] {
+  --ant-seed-primary: #52c41a;
+  --ant-primary: #3c8618;
+  --ant-primary-hover: #49aa19;
+  --ant-primary-active: #274916;
+  --ant-primary-text: #73d13d;
+  --ant-primary-bg: #162312;
+  --ant-primary-bg-hover: #1d3712;
+  --ant-primary-border: #274916;
+  --ant-primary-shadow: 0 2px 0 rgba(9, 43, 0, 0.55);
+  --ant-primary-ring: rgba(115, 209, 61, 0.3);
+}
+
+/* Official Volcano (#fa541c / volcano-6) — note: Sunset Orange is #fa8c16 */
+[data-ant-seed="volcano"] {
+  --ant-seed-primary: #fa541c;
+  --ant-primary: #d4380d;
+  --ant-primary-hover: #fa541c;
+  --ant-primary-active: #ad2102;
+  --ant-primary-text: #d4380d;
+  --ant-primary-bg: #fff2e8;
+  --ant-primary-bg-hover: #ffd8bf;
+  --ant-primary-border: #ffbb96;
+  --ant-primary-shadow: 0 2px 0 rgba(250, 84, 28, 0.14);
+  --ant-primary-ring: rgba(250, 84, 28, 0.22);
+}
+
+.dark [data-ant-seed="volcano"] {
+  --ant-seed-primary: #fa541c;
+  --ant-primary: #d84a1b;
+  --ant-primary-hover: #e87040;
+  --ant-primary-active: #aa3e19;
+  --ant-primary-text: #ff9c6e;
+  --ant-primary-bg: #2b1611;
+  --ant-primary-bg-hover: #441d12;
+  --ant-primary-border: #592716;
+  --ant-primary-shadow: 0 2px 0 rgba(97, 11, 0, 0.55);
+  --ant-primary-ring: rgba(255, 156, 110, 0.32);
+}
+
+/* ==========================================================================
+ * 8. Official Ant Design v5 Compact Density Algorithm (28px height / 12px font)
+ * ========================================================================== */
+[data-ant-density="compact"] {
+  --ant-control-h: 28px;
+  --ant-control-h-lg: 36px;
+  --ant-control-px: 11px;
+  --ant-card-pad: 12px;
+  --ant-cell-py: 8px;
+  --ant-cell-px: 12px;
+  --ant-section-gap: 12px;
+  --ant-font-base: 12px;
+  --ant-font-sm: 12px;
+}
+
+/* ==========================================================================
+ * 9. Authentic Ant Design 5 Component Utilities & Motion Keyframes
+ * ========================================================================== */
+
+.ant-card {
+  background-color: var(--ant-bg-container);
+  border: 1px solid var(--ant-border-secondary);
+  border-radius: var(--ant-radius-lg);
+  box-shadow: var(--ant-shadow-card);
+  transition:
+    padding var(--ant-dur-mid) var(--ant-ease-in-out),
+    border-color var(--ant-dur-mid) var(--ant-ease-in-out),
+    background-color var(--ant-dur-mid) var(--ant-ease-in-out);
+}
+
+.ant-btn-motion {
+  transition:
+    background-color var(--ant-dur-mid) var(--ant-ease-in-out),
+    border-color var(--ant-dur-mid) var(--ant-ease-in-out),
+    color var(--ant-dur-mid) var(--ant-ease-in-out),
+    box-shadow var(--ant-dur-mid) var(--ant-ease-in-out),
+    height var(--ant-dur-mid) var(--ant-ease-in-out),
+    padding var(--ant-dur-mid) var(--ant-ease-in-out);
+}
+
+.ant-focus:focus-visible {
+  outline: 2px solid var(--ant-primary-border);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px var(--ant-primary-ring);
+}
+
+.ant-input {
+  border-radius: var(--ant-radius);
+  border: 1px solid var(--ant-border);
+  background-color: var(--ant-bg-container);
+  color: var(--ant-text);
+  transition:
+    border-color var(--ant-dur-mid) var(--ant-ease-in-out),
+    box-shadow var(--ant-dur-mid) var(--ant-ease-in-out),
+    height var(--ant-dur-mid) var(--ant-ease-in-out);
+}
+
+.ant-input:hover {
+  border-color: var(--ant-primary-hover);
+}
+
+.ant-input:focus {
+  outline: none;
+  border-color: var(--ant-primary);
+  box-shadow: 0 0 0 2px var(--ant-primary-ring);
+}
+
+@keyframes ant-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ant-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: ant-spin 720ms linear infinite;
+}
+
+@keyframes ant-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.ant-skeleton {
+  border-radius: var(--ant-radius-sm);
+  background-color: var(--ant-bg-fill-hover);
+  animation: ant-skeleton-pulse 1400ms var(--ant-ease-in-out) infinite;
+}
+
+@keyframes ant-drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.ant-drawer-enter {
+  animation: ant-drawer-in var(--ant-dur-slow) var(--ant-ease-out-circ) both;
+}
+
+@keyframes ant-notice-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ant-notice-enter {
+  animation: ant-notice-in var(--ant-dur-mid) var(--ant-ease-out-back) both;
+}
+
+@keyframes ant-status-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.ant-status-processing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--ant-seed-primary);
+  animation: ant-status-ping 1.2s var(--ant-ease-in-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-card,
+  .ant-btn-motion,
+  .ant-input {
+    transition-duration: 0.01ms !important;
+  }
+  .ant-drawer-enter,
+  .ant-notice-enter,
+  .ant-spinner,
+  .ant-skeleton,
+  .ant-status-processing::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

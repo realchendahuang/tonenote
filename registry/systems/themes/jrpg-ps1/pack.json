@@ -1,0 +1,229 @@
+{
+  "id": "TN-THEME-030",
+  "slug": "jrpg-ps1",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "PS1 蓝框对话",
+    "en": "PS1 JRPG Menu"
+  },
+  "shortTag": {
+    "zh": "蓝框对话",
+    "en": "PS1 JRPG"
+  },
+  "tagline": {
+    "zh": "垂直钴蓝渐变对话窗口、银白双层倒角边框、白手套跳动指针、ATB 实时行动条与以太晶球插槽矩阵。",
+    "en": "Vertical cobalt-gradient RPG windows, beveled silver-white double borders, bouncing gloved-hand cursors, live ATB gauges, and Aether Orb socket matrices."
+  },
+  "tags": [
+    "gaming",
+    "jrpg",
+    "ps1",
+    "retro",
+    "menu",
+    "cobalt",
+    "console"
+  ],
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": [
+    "dark",
+    "light"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "深邃午夜战场深色模式（#060913 / #0b1224）搭配标志性垂直钴蓝渐变窗口（#003399 → #00144d → #000824）与银白双层倒角边框；浅色模式还原 90 年代官方攻略本天蓝纸感（#eef3fb / #dfe9f8）与皇家蓝框线",
+      "标志性 SVG 白手套手指光标（Ps1PointerCursor，配 ps1-pointer-bob 水平律动）驱动标题菜单、指令选择与晶球插槽切换",
+      "实时蓄力 ATB（Active Time Battle）行动条、HP/MP 数值槽与经典打字机式逐字对话窗口，支持速度调节与等待/实时模式切换",
+      "支持经典 32-bit 窗口渐变配色自定义（钴蓝 / 翠玉 / 绯红）及 Weapon/Armor 联动以太晶球插槽系统，全程零版权商标且双模式严格满足 WCAG AA"
+    ],
+    "en": [
+      "Deep midnight battle stage dark mode (#060913 / #0b1224) with iconic vertical cobalt-gradient windows (#003399 → #00144d → #000824) and beveled silver-white double frames, paired with a 1990s printed strategy-guide sky-cobalt paper light mode (#eef3fb / #dfe9f8)",
+      "Signature animated SVG white gloved-hand pointer cursor (Ps1PointerCursor with ps1-pointer-bob) guiding title commands, battle menus, and orb sockets",
+      "Live charging Active Time Battle (ATB) gauges, tabular HP/MP status meters, and typewriter RPG dialogue boxes with interactive advance and replay controls",
+      "Customizable 32-bit window gradient tints (Cobalt / Emerald / Crimson) and linked Weapon/Armor Aether Orb socket matrices with clean-room lore and strict WCAG AA contrast"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Midnight Stage",
+      "hex": "#060913"
+    },
+    {
+      "label": "Cobalt Window Top",
+      "hex": "#003399"
+    },
+    {
+      "label": "Cobalt Window Deep",
+      "hex": "#00144d"
+    },
+    {
+      "label": "Bevel Silver Frame",
+      "hex": "#e8f0ff"
+    },
+    {
+      "label": "ATB Luminous Cyan",
+      "hex": "#56d4ff"
+    },
+    {
+      "label": "Limit Break Gold",
+      "hex": "#ffd452"
+    },
+    {
+      "label": "Strategy Guide Paper",
+      "hex": "#eef3fb"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px crisp 32-bit menu bezel stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "sharp beveled console geometry pairing clean 1.75px tactical icons with bespoke SVG white gloved-hand cursors and faceted crystal emblems",
+    "sizeScale": "14px (xs status pills & orb badges · 1.85px) / 16px (sm menu commands · 1.75px) / 18px (md party strip & toolbar · 1.75px) / 22px (lg command headers · 1.65px)",
+    "activeTreatment": "Animated white gloved-hand pointer (Ps1PointerCursor) alongside luminous cyan (#56d4ff dark / #0039a6 light) or gold (#ffd452) command highlights inside beveled cobalt frames",
+    "spotIllustration": "Clean-room faceted Aether Crystal emblem (Ps1CrystalMark), animated gloved-hand menu cursor (Ps1PointerCursor), linked elemental Aether Orb sockets (Ps1OrbSocket), and Crystalline Sentinel battle SVG diorama",
+    "rationale": "A sturdy 1.75px stroke balances crisp pixel-inspired display headers and beveled double-line window borders without melting into deep cobalt gradients."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "白手套轻快律动 · 32位蓝框利落展开 · ATB 蓄力充能",
+      "en": "Bouncing gloved-hand pointer, crisp 32-bit cobalt window snap, and steady ATB gauge charge"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.25, 1) (--ps1-ease-menu)",
+    "springPhysics": "Zero elastic SaaS wobble — snappy 90ms D-pad cursor ticks, 140ms vertical window unfolds, and rhythmic 900ms gloved-hand pointer bobs",
+    "durationScale": "90ms D-pad cursor snap · 140ms window expand · 240ms command confirm · 900ms pointer bob cycle",
+    "restraintRule": "Reserve looping animations strictly for the active gloved-hand pointer, ready ATB shimmer, and dialogue prompt arrow; pause all loops under prefers-reduced-motion."
+  },
+  "attribution": {
+    "inspiredBy": "1990s 32-bit PlayStation-era JRPG menu architecture, vertical cobalt gradient dialogue windows, printed strategy-guide layouts, and the open-source 98mprice/PSone.css movement",
+    "referenceUrls": [
+      "https://github.com/98mprice/PSone.css",
+      "https://fonts.google.com/specimen/Press+Start+2P",
+      "https://fonts.google.com/specimen/Silkscreen",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement pack inspired by classic 1990s 32-bit console JRPG menu architecture and PSone.css. All characters, locations, equipment, and lore belong to the original fictional saga Aether Crystal VII (以太水晶 VII) with zero copyrighted game trademarks, console logos, or proprietary font files.",
+    "fontStrategy": [
+      {
+        "reference": "32-Bit Console Menu Display",
+        "implementation": "\"Silkscreen\", \"Press Start 2P\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers razor-sharp bitmap-inspired RPG menu titles and battle banners while keeping CJK headings crisp in modern sans-serif."
+      },
+      {
+        "reference": "Arcade Pixel Micro-Counters",
+        "implementation": "\"Press Start 2P\", \"Silkscreen\", \"IBM Plex Mono\", monospace",
+        "rationale": "Frames LV/HP/MP badges, Memory Card slot headers, and title screen commands with unmistakable 1990s console authority."
+      },
+      {
+        "reference": "Bilingual Dialogue & Strategy-Guide Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Ensures long typewriter RPG dialogue, orb descriptions, and strategy-guide panels remain effortless to read in both Chinese and English."
+      },
+      {
+        "reference": "Tabular Battle & Save Telemetry Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns live ATB percentages, damage figures, play timers, and Memory Card block codes with zero horizontal jitter."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/98mprice/PSone.css",
+    "spdx": "MIT",
+    "tokenSource": "scss-less",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Sony PlayStation trademarks, console logos, and copyrighted 1990s JRPG franchise assets are excluded.",
+    "note": {
+      "zh": "参考开源样式库 98mprice/PSone.css（MIT）的 32-bit 钴蓝纵向渐变对话框、双层描边菜单与指令光标美学进行现代净室演绎。",
+      "en": "Aesthetic reference inspired by 98mprice/PSone.css (MIT) 32-bit cobalt-gradient dialogue boxes, bordered command menus, and retro strategy-guide tables."
+    }
+  },
+  "references": [
+    {
+      "label": "98mprice/PSone.css",
+      "url": "https://github.com/98mprice/PSone.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS framework inspired by classic 1990s PlayStation-era JRPG UI"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "jrpg-title-command-menu",
+      "title": {
+        "zh": "以太水晶标题",
+        "en": "Title & Saga"
+      },
+      "summary": {
+        "zh": "经典钴蓝渐变主菜单、白手套跳动指针选择器、活跃队伍 ATB 状态条与索拉里斯空岛群区域档案。",
+        "en": "Iconic cobalt-gradient command menu with bouncing gloved-hand selector, active party ATB roster strip, and Solarius world sectors."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "party-formation-orb-matrix",
+      "title": {
+        "zh": "队伍编成与晶球插槽",
+        "en": "Party & Orb Matrix"
+      },
+      "summary": {
+        "zh": "切换队伍角色与前后排站位、在武器/防具联动插槽中嵌合或卸下彩色以太晶球，并支持筛选与空态恢复。",
+        "en": "Switch party members and row formation, socket or unsocket elemental Aether Orbs across linked weapon/armor slots, and filter inventory with empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "atb-battle-typewriter-box",
+      "title": {
+        "zh": "ATB 战斗对话",
+        "en": "ATB Battle Lab"
+      },
+      "summary": {
+        "zh": "实时跳动 ATB 行动条、白手套指令选择（攻击/以太魔法/道具/防御）、逐字打字机剧情框与战斗日志。",
+        "en": "Live ticking ATB gauges, gloved-hand Attack/Aether Magic/Item/Guard command menu, interactive typewriter dialogue box, and combat log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "memory-card-save-config",
+      "title": {
+        "zh": "记忆卡与设定",
+        "en": "Memory Card"
+      },
+      "summary": {
+        "zh": "记忆卡槽 1/2 存档档案校验登录、战斗速度/窗口渐变色/光标音效与文本流速设定及实时存档块预览。",
+        "en": "Memory Card Slot 1/2 profile sign-in with validation, Battle Speed, Window Gradient Tint, Cursor Sound & Text Speed prefs, and live Save Block preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "蓝框原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "钴蓝双层倒角窗口、白手套指针、ATB 行动条、以太晶球插槽、表单校验态与 32 位菜单动效实验室。",
+        "en": "Beveled cobalt windows, gloved-hand pointer cursor, ATB bars, Aether Orb sockets, error/loading controls, and 32-bit motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

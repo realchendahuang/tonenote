@@ -1,5 +1,5 @@
 import { extractCssVariablesByMode } from "./dtcg.ts";
-import type { BrandPack } from "./types.ts";
+import type { SystemPack } from "./types.ts";
 
 export interface CssExportOptions {
   /**
@@ -107,7 +107,7 @@ export interface WcagContrastAudit {
 }
 
 export type ThemeExportMeta = Pick<
-  BrandPack["manifest"],
+  SystemPack["manifest"],
   "name" | "slug" | "defaultMode" | "supportsModes" | "fontImportUrls"
 >;
 
@@ -504,7 +504,7 @@ function pickBestForeground(
 function findPrimaryFromSwatches(
   entries: ResolvedTokenEntry[],
   allModeMaps: { light: Map<string, string>; dark: Map<string, string> },
-  swatches: BrandPack["manifest"]["swatches"],
+  swatches: SystemPack["manifest"]["swatches"],
   bgParsed: RgbaColor | null
 ): ResolvedTokenEntry | null {
   const excludeSwatchNoise =
@@ -565,7 +565,7 @@ function extractModePalette(
   mode: "light" | "dark",
   entries: ResolvedTokenEntry[],
   allModeMaps: { light: Map<string, string>; dark: Map<string, string> },
-  manifest: BrandPack["manifest"]
+  manifest: SystemPack["manifest"]
 ): ModePalette {
   const defaultBg = mode === "dark" ? "#0a0a0a" : "#ffffff";
   const defaultFg = mode === "dark" ? "#f5f5f5" : "#111111";
@@ -1282,7 +1282,7 @@ function extractRadii(entries: ResolvedTokenEntry[]): RadiusTokens {
 
 function extractMotion(
   entries: ResolvedTokenEntry[],
-  manifest: BrandPack["manifest"]
+  manifest: SystemPack["manifest"]
 ): MotionTokens {
   const easeEntry = entries.find(
     (e) =>
@@ -1309,7 +1309,7 @@ function extractMotion(
   };
 }
 
-function extractSwatches(manifest: BrandPack["manifest"]): Array<{ key: string; hex: string }> {
+function extractSwatches(manifest: SystemPack["manifest"]): Array<{ key: string; hex: string }> {
   const seen = new Set<string>();
   const out: Array<{ key: string; hex: string }> = [];
   for (const sw of manifest.swatches) {
@@ -1405,10 +1405,10 @@ export function pickReadableForeground(
 
 /**
  * Extracts normalized light/dark palettes, typography stacks, radii, motion, and swatches
- * from any ToneNote `BrandPack`.
+ * from any ToneNote `SystemPack`.
  */
 export function extractBrandTokens(
-  pack: Pick<BrandPack, "manifest" | "tokensCss">,
+  pack: Pick<SystemPack, "manifest" | "tokensCss">,
   options: CssExportOptions = {}
 ): ExtractedBrandTokens {
   const { manifest, tokensCss } = pack;
@@ -1609,10 +1609,10 @@ export function formatTailwindV4ThemeCss(
 
 /**
  * Generates a deterministic, zero-dependency Tailwind CSS v4 `@theme` stylesheet
- * with `.dark` overrides from any ToneNote `BrandPack`.
+ * with `.dark` overrides from any ToneNote `SystemPack`.
  */
 export function buildTailwindV4ThemeCss(
-  pack: Pick<BrandPack, "manifest" | "tokensCss">,
+  pack: Pick<SystemPack, "manifest" | "tokensCss">,
   options: CssExportOptions = {}
 ): string {
   const tokens = extractBrandTokens(pack, options);
@@ -1792,10 +1792,10 @@ export function formatShadcnCssVariables(
 
 /**
  * Generates a deterministic, zero-dependency shadcn/ui CSS variables preset
- * (`:root`, `.dark`, and Tailwind v4 `@theme inline` bridge) from any ToneNote `BrandPack`.
+ * (`:root`, `.dark`, and Tailwind v4 `@theme inline` bridge) from any ToneNote `SystemPack`.
  */
 export function buildShadcnCssVariables(
-  pack: Pick<BrandPack, "manifest" | "tokensCss">,
+  pack: Pick<SystemPack, "manifest" | "tokensCss">,
   options: CssExportOptions = {}
 ): string {
   const tokens = extractBrandTokens(pack, options);
@@ -1924,8 +1924,8 @@ function appendDualThemeDarkBlock(
  * plus a shared Tailwind CSS v4 / shadcn/ui `@theme inline` bridge for multi-brand apps.
  */
 export function buildDualThemeComparisonCss(
-  leftPack: Pick<BrandPack, "manifest" | "tokensCss">,
-  rightPack: Pick<BrandPack, "manifest" | "tokensCss">,
+  leftPack: Pick<SystemPack, "manifest" | "tokensCss">,
+  rightPack: Pick<SystemPack, "manifest" | "tokensCss">,
   options: CssExportOptions = {}
 ): string {
   const includeFontImports = options.includeFontImports ?? true;

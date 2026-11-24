@@ -1,0 +1,232 @@
+{
+  "id": "TN-THEME-039",
+  "slug": "winxp-luna",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "千禧蓝绿桌面",
+    "en": "XP Luna Desktop"
+  },
+  "tagline": {
+    "zh": "高光钴蓝渐变窗口标题栏、草绿开始胶囊键、暖米白对话框画布与可折叠资源管理器蓝卡。",
+    "en": "Glossy cobalt-blue window titlebars, grassy-green Start pills, warm beige dialog canvases, and collapsible Explorer blue task panes."
+  },
+  "shortTag": {
+    "zh": "千禧蓝绿",
+    "en": "XP Luna"
+  },
+  "tags": [
+    "retro",
+    "windows",
+    "xp",
+    "luna",
+    "desktop",
+    "nostalgia",
+    "glossy"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "经典高光钴蓝渐变窗口标题栏（#0997ff → #0053ee → #0050ee → #06f）搭配 8px 顶部圆角、白字深蓝投影与右上角最小化/最大化/珊瑚红关闭三键",
+      "浅色模式还原千禧年暖米白对话框画布（#ece9d8 / #ffffff）与青草绿开始胶囊按钮（#3c9a3c），深色模式切换至 Royale Noir / Zune 炭黑（#1e1f24 / #2b2d34）配暖橙高亮（#f59e0b）",
+      "标志性 3px 立体斜角按钮（1px 深海蓝描边 + 悬停暖橙内光晕）、可折叠天蓝资源管理器侧边任务卡、绿块分段进度条与高亮顶部橙条属性选项卡",
+      "内置可交互 LunaDesk 2001 完整桌面生态：草原晴空桌面壁纸、双栏资源管理器、千禧即时通讯窗口以及带实时显示器预览的登录与显示属性面板"
+    ],
+    "en": [
+      "Iconic glossy cobalt-blue window titlebars (#0997ff → #0053ee → #0050ee → #06f) with 8px top corner radii, crisp white drop-shadowed titles, and tactile minimize/maximize/coral-red close caption buttons",
+      "Light mode preserves classic warm beige dialog canvases (#ece9d8 / #ffffff) and grassy-green Start pills (#3c9a3c); Dark mode switches to Zune / Royale Noir charcoal (#1e1f24 / #2b2d34) with warm amber-orange (#f59e0b) accents",
+      "Signature 3px beveled push buttons with warm orange hover glow, collapsible sky-blue Explorer task-pane cards, segmented green progress blocks, and active-orange property sheet tabs",
+      "Complete LunaDesk 2001 interactive desktop suite featuring clean-room meadow wallpaper, two-pane Explorer workspace, Y2K instant messenger, and validated logon + Display Properties studio"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Luna Cobalt Titlebar",
+      "hex": "#0053ee"
+    },
+    {
+      "label": "Start Meadow Green",
+      "hex": "#3c9a3c"
+    },
+    {
+      "label": "Dialog Warm Beige",
+      "hex": "#ece9d8"
+    },
+    {
+      "label": "Explorer Sky Pane",
+      "hex": "#7ba2e7"
+    },
+    {
+      "label": "Focus Warm Orange",
+      "hex": "#f59e0b"
+    },
+    {
+      "label": "Royale Noir Charcoal",
+      "hex": "#1e1f24"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px crisp desktop bitmap-era vector stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean rounded-bevel geometry inspired by early-2000s 32-bit desktop utility glyphs, folder badges, and system tray icons",
+    "sizeScale": "14px (xs menu & tray meta · 1.85px) / 16px (sm toolbar & task pane · 1.75px) / 18px (md dialog headers · 1.75px) / 22px (lg desktop shortcut · 1.6px)",
+    "activeTreatment": "Luna Cobalt (#0053ee light) or Zune Warm Orange (#f59e0b dark) icon tint paired with crisp 3px beveled hover wells — never flat monochrome SaaS ghost buttons",
+    "spotIllustration": "Clean-room four-pane glossy prism desktop emblem (XpFlagMark) and rolling meadow/twilight SVG desktop backdrop (XpBlissBackdrop) with zero trademarked OS logos",
+    "rationale": "A sturdy 1.75px stroke recalls the high-contrast clarity of 96-DPI early-2000s desktop icons while remaining razor-sharp across modern high-DPI displays."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "窗口轻快弹出 · 任务栏胶囊稳步回弹 · 进度绿块匀速推进",
+      "en": "Snappy window pop, tactile beveled button detent, and rhythmic segmented progress advance"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.85, 0.3, 1) (--wxp-ease-shell)",
+    "springPhysics": "Zero jelly overshoot — crisp desktop window-manager snaps (90ms button press, 160ms task-pane collapse) paired with brisk 240ms dialog reveal",
+    "durationScale": "90ms bevel press · 160ms task-pane fold · 240ms window pop · 1400ms segmented marquee loop",
+    "restraintRule": "Keep dialog chrome and document lists rock-steady during reading; reserve animation for Start menu popups, collapsible Explorer cards, and segmented progress blocks."
+  },
+  "attribution": {
+    "inspiredBy": "Windows XP Luna (2001), Zune & Royale Noir desktop themes, and the open-source botoxparty/XP.css preservation project",
+    "referenceUrls": [
+      "https://botoxparty.github.io/XP.css/",
+      "https://en.wikipedia.org/wiki/Windows_XP_visual_styles",
+      "https://fonts.google.com/specimen/IBM+Plex+Sans"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study celebrating the 2001 Luna glossy blue-and-green desktop UI language and its dark Zune / Royale Noir counterpart. Uses the clean-room brand LunaDesk 2001 with zero trademarked Microsoft or Windows logos, copyrighted wallpapers, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Trebuchet MS Window Titlebar Sans",
+        "implementation": "\"IBM Plex Sans\", \"Trebuchet MS\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Captures the friendly humanist proportions of early-2000s glossy window titlebars with crisp bold legibility across Latin and Simplified Chinese."
+      },
+      {
+        "reference": "Tahoma 8pt Desktop Dialog UI Sans",
+        "implementation": "\"IBM Plex Sans\", \"Tahoma\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Provides tight, highly legible metrics for dense dialog forms, Explorer task panes, and property sheets at both desktop and 390px mobile widths."
+      },
+      {
+        "reference": "Lucida Console Path & System Tray Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Renders file paths (C:\\LunaDesk\\), drive volumes, IP telemetry, and taskbar system tray clocks with crisp tabular alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/botoxparty/XP.css",
+    "docsUrl": "https://botoxparty.github.io/XP.css/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "Microsoft and Windows trademarks, copyrighted wallpapers, and proprietary Segoe/Tahoma font binaries are excluded.",
+    "note": {
+      "zh": "参考开源复古保存项目 botoxparty/XP.css（MIT）2001 Luna 高光蓝绿窗体与 Zune/Royale 暗色主题语法，净室重建现代双模式桌面界面。",
+      "en": "Aesthetic reference grounded in botoxparty/XP.css (MIT) glossy Luna blue-and-green window chrome paired with dark Zune/Royale Noir contrast."
+    }
+  },
+  "references": [
+    {
+      "label": "botoxparty/XP.css",
+      "url": "https://github.com/botoxparty/XP.css",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Open-source CSS library preserving classic Windows XP Luna UI styling"
+    },
+    {
+      "label": "XP.css Live Showcase",
+      "url": "https://botoxparty.github.io/XP.css/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of Luna window frames, tabs, and glossy controls"
+    },
+    {
+      "label": "Windows XP Visual Styles (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Windows_XP_visual_styles",
+      "kind": "historical-archive",
+      "note": "Historical documentation of Luna, Royale Noir, and Zune themes"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "luna-desktop-showcase",
+      "title": {
+        "zh": "露娜桌面主页",
+        "en": "LunaDesk Home"
+      },
+      "summary": {
+        "zh": "露娜桌面 2001 晴空草坡首屏、可展开开始菜单、高光钴蓝导览窗口、功能面板与底部任务栏通知托盘。",
+        "en": "LunaDesk 2001 meadow desktop showcase with interactive Start menu, glossy cobalt tour window, Explorer cards, and taskbar tray."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "xp-file-explorer",
+      "title": {
+        "zh": "资源管理器工作区",
+        "en": "Luna File Explorer"
+      },
+      "summary": {
+        "zh": "经典双栏资源管理器：左侧可折叠天蓝任务卡、地址路径栏、文件分类筛选与检索、右侧详情检视及空态一键重置。",
+        "en": "Two-pane XP File Explorer with collapsible sky-blue task panes, address bar, filterable directory grid, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "y2k-instant-messenger",
+      "title": {
+        "zh": "千禧即时通讯窗口",
+        "en": "LunaMessenger 2001"
+      },
+      "summary": {
+        "zh": "千禧年在线好友列表与即时对话窗口：支持切换在线状态、发送窗口震动提醒、表情短语与实时文件传输进度条。",
+        "en": "Nostalgic Y2K instant messenger window with buddy presence list, window nudge action, quick status replies, and segmented transfer bar."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "xp-logon-and-display-properties",
+      "title": {
+        "zh": "登录显示属性",
+        "en": "Logon & Display"
+      },
+      "summary": {
+        "zh": "露娜欢迎登录表单（含用户名、LUNA-* 产品密钥与密码校验）及经典多选项卡显示属性面板与实时小显示器预览。",
+        "en": "LunaDesk logon validation form paired with a tabbed XP Display Properties studio and live mini-monitor theme preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "optional",
+      "archetype": "luna-primitives-lab",
+      "title": {
+        "zh": "千禧桌面原语",
+        "en": "Luna Primitives"
+      },
+      "summary": {
+        "zh": "高光钴蓝窗口、3px 立体斜角按钮与暖橙悬停光晕、可折叠蓝卡、分段绿块进度条、七态控件边界与任务栏托盘实验室。",
+        "en": "Glossy cobalt windows, 3px beveled buttons with warm orange glow, collapsible task cards, segmented progress bars, and 7-state lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

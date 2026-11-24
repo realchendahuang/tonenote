@@ -1,0 +1,199 @@
+{
+  "id": "TN-THEME-050",
+  "slug": "split-flap",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "机械翻牌大厅",
+    "en": "Split-Flap Departure Board"
+  },
+  "tagline": {
+    "zh": "哑光阳极氧化炭黑机柜、纯 CSS 上下分片翻牌字符格、发光出发黄与可交互实时航班翻牌总控台。",
+    "en": "Matte anodized charcoal cabinets, pure-CSS hinged split-flap character cells, glowing departure yellow signals, and an interactive live flapping departure board."
+  },
+  "shortTag": {
+    "zh": "机械翻牌",
+    "en": "Split-Flap Board"
+  },
+  "tags": [
+    "aviation",
+    "airport",
+    "split-flap",
+    "solari",
+    "mechanical",
+    "timetable",
+    "retro"
+  ],
+  "category": "style-theme",
+  "defaultMode": "dark",
+  "supportsModes": [
+    "dark",
+    "light"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "哑光阳极氧化炭黑深色机柜（#121316 / #1b1d22，默认模式）与拉丝铝材航站大厅浅色模式（#e7e9ec / #ffffff，内嵌深色机械翻牌盒），双模式满足 >= 4.5:1 WCAG AA 对比度",
+      "纯 CSS 机械翻牌字符格：每枚字母由上/下两片深色翻页、1px 水平轴缝与左右金属转轴销钉构成，配合 @keyframes flp-hinge 实现真实级联翻牌动效",
+      "高识别度航站信号色系：出发黄 #f5c518（浅色 AA 字色 #9a6f00）、登机翡翠绿 #22c55e 与延误警示珊瑚红 #ef4444，复刻中世纪末 Solari 机械时刻表秩序",
+      "可交互实时翻牌编辑器与四号航站航班总控台：自由编辑 12 列机械翻牌标语、切换登机口与状态灯、触发全板波浪级联翻牌"
+    ],
+    "en": [
+      "Matte anodized charcoal cabinet dark mode (#121316 / #1b1d22, default) paired with brushed aluminum terminal hall light mode (#e7e9ec / #ffffff holding dark mechanical flap cassettes), calibrated for >= 4.5:1 WCAG AA contrast",
+      "Individual pure-CSS split-flap character tiles built from upper/lower shaded flaps, a crisp 1px horizontal hinge seam, metallic side pins, and staggered @keyframes flp-hinge cascade flips",
+      "Mid-century concourse signal chromatics pairing glowing departure yellow (#f5c518 / #9a6f00 AA light ink), signal emerald (#22c55e), and coral delay alerts (#ef4444)",
+      "Interactive Live Flapping Board Composer & Flight/Gate Departure Schedule allowing dispatchers to type live board messages, reassign gates, flip status lamps, and trigger staggered mechanical cascades"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Anodized Charcoal Cabinet",
+      "hex": "#121316"
+    },
+    {
+      "label": "Recessed Chassis Slate",
+      "hex": "#1b1d22"
+    },
+    {
+      "label": "Departure Signal Yellow",
+      "hex": "#f5c518"
+    },
+    {
+      "label": "Boarding Signal Emerald",
+      "hex": "#22c55e"
+    },
+    {
+      "label": "Delay Alert Coral",
+      "hex": "#ef4444"
+    },
+    {
+      "label": "Brushed Aluminum Hall",
+      "hex": "#e7e9ec"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.6px concourse signage & electro-mechanical switch stroke)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "tight industrial signage geometry echoing mid-century European airport pictograms, gate indicators, and anodized control panels",
+    "sizeScale": "14px (xs gate & schedule badges · 1.7px) / 16px (sm dispatch toolbar · 1.6px) / 18px (md terminal navigation · 1.6px) / 22px (lg concourse header · 1.5px)",
+    "activeTreatment": "Glowing Departure Yellow (#f5c518 dark / #9a6f00 light ink) paired with riveted dark cassette bevels and high-contrast status lamps — zero translucent SaaS gradients",
+    "spotIllustration": "Pure-CSS & SVG mechanical split-flap drum modules (SplitFlapCell & SplitFlapWord) with split upper/lower tile shading, 1px horizontal hinge seam, metallic side pins, and live 3D cascade flipping",
+    "rationale": "A sturdy 1.6px industrial stroke matches silkscreened concourse legends and brass-riveted departure cabinet markings."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "机械轴心脆响翻页 · 级联波浪刷新 · 信号灯干脆切换",
+      "en": "Decisive hinged drum drop, staggered left-to-right cascade wave, and crisp lamp switching"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.85, 0.3, 1) (--flp-ease-mechanical)",
+    "springPhysics": "Physical gravity-drop flap impulse with a crisp 190ms top-to-bottom hinge rotation (@keyframes flp-hinge) and subtle mechanical stop settling cleanly to 0deg",
+    "durationScale": "140ms signal lamp snap · 190ms single flap drop · 320ms multi-cell cascade ripple",
+    "restraintRule": "Trigger hinge animations exclusively on user dispatch updates, preset switches, and explicit wave refreshes; never loop idle flaps continuously on unread rows."
+  },
+  "attribution": {
+    "inspiredBy": "Mid-century Solari mechanical split-flap airport departure boards, railway concourse timetable cabinets, and industrial electro-mechanical drum signage",
+    "referenceUrls": [
+      "https://fonts.google.com/specimen/Oswald",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono",
+      "https://en.wikipedia.org/wiki/Split-flap_display"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement inspired by mid-century mechanical split-flap airport and rail departure boards. Uses original clean-room concourse identity Solari Terminal 04 (四号航站翻牌大厅) and fictional flight codes with zero airline trademarks or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Condensed Terminal Timetable Display",
+        "implementation": "\"Oswald\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Captures the tall condensed proportions of screen-printed airport departure lettering and concourse bulkhead headers."
+      },
+      {
+        "reference": "Concourse Control Desk UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Keeps bilingual passenger announcements, gate notes, and operator forms crystal clear across charcoal cabinets and brushed aluminum."
+      },
+      {
+        "reference": "Split-Flap Character & Timecode Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Guarantees uniform tile width for fixed-pitch split-flap cells, flight codes (SL-402), gate numbers (B14), and UTC timestamps."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "split-flap-concourse-hero",
+      "title": {
+        "zh": "航站翻牌大厅",
+        "en": "Terminal 04 Home"
+      },
+      "summary": {
+        "zh": "阳极氧化深黑机械翻牌总览板、实时级联翻牌按钮、三项机电结构规格与登机口通道状态矩阵。",
+        "en": "Anodized charcoal master split-flap departure hero, live wave-flip trigger, mechanical drum specs, and concourse gate matrix."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "split-flap-flight-timetable",
+      "title": {
+        "zh": "航班登机控台",
+        "en": "Flight Schedule"
+      },
+      "summary": {
+        "zh": "可筛选机械翻牌时刻表（含空状态一键重置）、登机口改派面板与实时状态翻牌刷新。",
+        "en": "Filterable split-flap departure timetable with empty-state recovery, gate dispatch inspector, and live mechanical status flips."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "live-flap-board-composer",
+      "title": {
+        "zh": "翻牌广播日志",
+        "en": "Board & PA Log"
+      },
+      "summary": {
+        "zh": "三行 12 列实时翻牌标语编辑器、一键情景预设触发级联翻牌与航站 PA 广播记录流。",
+        "en": "Interactive 3-row 12-column live flapping board composer, preset cascade triggers, and concourse PA dispatch log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "dispatcher-auth-drum-prefs",
+      "title": {
+        "zh": "调度翻牌校准",
+        "en": "Dispatch & Prefs"
+      },
+      "summary": {
+        "zh": "航站调度员表单校验登录、翻牌鼓轮节奏与夜班信号灯校准设定及实时翻牌工牌预览。",
+        "en": "Validated dispatcher console sign-in, flap drum cadence & lamp preferences, and live split-flap operator badge preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "可输入实时翻牌字符格实验、阳极氧化机柜容器、7 态边界控件、1.6px 航站图标与机械铰链动效演示。",
+        "en": "Interactive split-flap cell composer, anodized cabinet shells, 7-state boundary controls, 1.6px signage icons, and hinge motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

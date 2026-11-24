@@ -1,0 +1,239 @@
+{
+  "id": "TN-BRAND-026",
+  "slug": "the-guardian",
+  "kind": "brand",
+  "category": "media-publishing",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "The Guardian Source",
+    "en": "The Guardian Source"
+  },
+  "shortTag": {
+    "zh": "卫报大报",
+    "en": "Guardian News"
+  },
+  "tagline": {
+    "zh": "深海军蓝报头与明黄支持按钮、五色新闻支柱体系、权威大报衬线排印与实时突发新闻流。",
+    "en": "Deep Guardian Navy mastheads, bright yellow supporter CTAs, 5-Pillar editorial color architecture, authoritative broadsheet serif typography, and live breaking-news timelines."
+  },
+  "tags": ["media", "journalism", "news", "broadsheet", "editorial", "pillars", "source"],
+  "signatureTraits": {
+    "zh": [
+      "标志性深海军蓝报头 (#052962) 搭配高能明黄支持按钮 (#ffe500)，严格执行深海军蓝 (#052962) / 近黑 (#121212) 墨色落明黄底（对比度 11.8:1–15.2:1），严禁白字落明黄",
+      "独树一帜的五色新闻支柱体系（News 绯红 #c70000、Opinion 暖橙 #e05e00、Sport 钴蓝 #0084c6、Culture 暖褐金 #a1845c、Lifestyle 玫红 #bb3b80）驱动卡片顶部 4px 支柱色条、版面选项卡与暗色无障碍提亮色阶",
+      "现代大报多栏细线网格与编辑衬线排印（Newsreader / Libre Baskerville 配现代简体无衬线 Noto Sans SC 回落，杜绝宋体），亮色洁白新闻纸 (#ffffff / #f6f6f6) 与暗色深夜印刷面 (#12151a / #1c2028) 双极清晰",
+      "实时突发新闻博客时间轴（LIVE 呼吸红点、置顶 Key Events 要闻摘要、记者署名分时快讯与读者问答）及读者独立资助订阅流"
+    ],
+    "en": [
+      "Signature deep Guardian Navy (#052962) masthead anchored by iconic bright yellow (#ffe500) supporter CTAs strictly paired with #052962 / #121212 ink (11.8:1–15.2:1 AAA) — never white on yellow",
+      "Unmistakable 5-Pillar editorial color architecture (News #c70000, Opinion #e05e00, Sport #0084c6, Culture #a1845c, Lifestyle #bb3b80) with accessible dark-mode luminous tints driving 4px card top bars and section tabs",
+      "Crisp multi-column broadsheet hairline grids paired with authoritative editorial serif typography (Newsreader / Libre Baskerville with clean Noto Sans SC CJK sans fallback, zero Songti) on #ffffff/#f6f6f6 light and #12151a/#1c2028 dark newsprint",
+      "Flagship live breaking-news blog timeline (pulsing LIVE dot, pinned Key Events strip, timestamped correspondent dispatches, and live reader Q&A) plus reader-funded supporter contribution workflows"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Guardian Navy",
+      "hex": "#052962"
+    },
+    {
+      "label": "Support Yellow",
+      "hex": "#ffe500"
+    },
+    {
+      "label": "News Pillar",
+      "hex": "#c70000"
+    },
+    {
+      "label": "Opinion Pillar",
+      "hex": "#e05e00"
+    },
+    {
+      "label": "Sport Pillar",
+      "hex": "#0084c6"
+    },
+    {
+      "label": "Culture Pillar",
+      "hex": "#a1845c"
+    },
+    {
+      "label": "Lifestyle Pillar",
+      "hex": "#bb3b80"
+    },
+    {
+      "label": "Newsprint Canvas",
+      "hex": "#f6f6f6"
+    },
+    {
+      "label": "Night Edition",
+      "hex": "#12151a"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to crisp 1.75px–2px broadsheet utility strokes paired with 4px solid pillar bars and 1px column hairlines",
+    "strokeWidth": 1.85,
+    "cornerStyle": "sharp 0px broadsheet card frames and column dividers paired with 9999px full-pill supporter and utility action buttons",
+    "sizeScale": "12px (xs live timestamp & kicker · 2px) / 14px (sm badge & meta · 1.85px) / 16px (md buttons & search · 1.85px) / 20px (lg masthead & desk header · 1.75px)",
+    "activeTreatment": "Active navigation tabs illuminate with a bottom or top 4px pillar color bar; active supporter actions fill with Support Yellow (#ffe500) and Deep Navy (#052962) strokes",
+    "spotIllustration": "Clean-room CivicDispatchMark broadsheet column monogram and pure-CSS multi-column hairline & 5-pillar color strip plates — zero proprietary Guardian logos or roundels",
+    "rationale": "Public-interest broadsheet journalism prioritizes rapid scannability across breaking news, analysis, and reader support without decorative UI noise. Crisp 1.85px strokes balance authoritative serif headlines and hairline rules."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "稳重报社电传节奏 · 干脆支柱切色 · 克制无弹簧",
+      "en": "Composed newsroom wire cadence, crisp pillar accent switches, zero bouncy springs"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.8, 0.2, 1) (--gdn-ease-editorial)",
+    "springPhysics": "Intentionally restrained — authoritative newsrooms use crisp 120ms tab/button responses and 280ms wire-dispatch reveals with a steady 1.8s LIVE breaking dot pulse, avoiding playful bounce",
+    "durationScale": "120ms pill & tab hover · 200ms pillar accent switch & focus transition · 280ms live dispatch slide-in · 1800ms LIVE indicator pulse",
+    "restraintRule": "Keep long-form headlines, multi-column frontpage layouts, and reading queues completely stationary; reserve motion strictly for LIVE breaking beacons, new dispatch entries, and tactile pill focus/hover states."
+  },
+  "attribution": {
+    "inspiredBy": "The Guardian Source Design System (guardian/csnx & theguardian.design)",
+    "referenceUrls": [
+      "https://theguardian.design/",
+      "https://github.com/guardian/csnx",
+      "https://www.theguardian.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source design study inspired by The Guardian Source Design System (guardian/csnx & theguardian.design), studying its #052962 brand navy masthead, #ffe500 supporter CTA contrast rules, 5-Pillar editorial color architecture (News, Opinion, Sport, Culture, Lifestyle), broadsheet hairline grid, and live breaking-news blog patterns. All copy, journalists, stories, and the fictional publication The Civic Dispatch (公民邮报) are clean-room assets using open-source Google Fonts with zero Guardian trademarks, roundels, or proprietary Guardian Egyptian font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Guardian Headline / Guardian Egyptian (Editorial Display & Body Serif)",
+        "implementation": "\"Newsreader\", \"Libre Baskerville\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", Georgia, serif",
+        "rationale": "Delivers authoritative broadsheet editorial serif rhythm and crisp optical headline weight in Latin while routing Simplified Chinese directly to modern sans-serif (PingFang SC / Noto Sans SC) with zero legacy Songti fallback."
+      },
+      {
+        "reference": "Guardian Text Sans (Navigation, UI Controls & Metadata)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides high-legibility compact UI labels, section tabs, supporter pledge controls, and clean bilingual readability."
+      },
+      {
+        "reference": "Newsroom Wire & Timestamp Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns live blog UTC/local timestamps, edition numbers, Most Viewed ranks, and tabular pledge figures cleanly."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/guardian/csnx",
+    "docsUrl": "https://theguardian.design/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "guardian/csnx source code is Apache-2.0, while The Guardian masthead, roundel trademarks, and proprietary Guardian Egyptian / Guardian Text Sans typefaces are excluded.",
+    "note": {
+      "zh": "基于卫报开源设计系统仓库 guardian/csnx（Apache-2.0）与 Source 五大新闻栏目色板规范进行净室研读。",
+      "en": "Clean-room study grounded in The Guardian Source monorepo guardian/csnx (Apache-2.0) and its 5-pillar editorial color architecture."
+    }
+  },
+  "references": [
+    {
+      "label": "The Guardian Source Design System",
+      "url": "https://theguardian.design/",
+      "kind": "official-docs",
+      "note": "Official editorial color pillars, 4-line hairline dividers, grid, and typography guidelines"
+    },
+    {
+      "label": "guardian/csnx",
+      "url": "https://github.com/guardian/csnx",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Guardian Source Design System foundations & UI monorepo"
+    },
+    {
+      "label": "The Guardian — Official Digital Broadsheet",
+      "url": "https://www.theguardian.com/",
+      "kind": "official-docs",
+      "note": "Live production broadsheet applying Guardian Navy masthead, Support Yellow CTAs, and 5-Pillar frontpage grids"
+    },
+    {
+      "label": "Guardian CSNX Storybook",
+      "url": "https://guardian.github.io/csnx/",
+      "kind": "official-docs",
+      "note": "Public interactive component documentation for @guardian/source"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "大报头版",
+        "en": "News Frontpage"
+      },
+      "summary": {
+        "zh": "深海军蓝报头与明黄支持入口、五色支柱动态换肤导航、四线平行发丝分隔线、多栏细线大报头版网格及热门阅读与突发快讯侧栏。",
+        "en": "Deep navy masthead with bright yellow supporter CTA, interactive 5-pillar tabs, 4-line hairline section dividers, multi-column broadsheet grid, Most Viewed rail, and multi-column Navy footer."
+      },
+      "role": "core",
+      "archetype": "broadsheet-frontpage"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "编辑台与队列",
+        "en": "Curation Desk"
+      },
+      "summary": {
+        "zh": "按五大支柱与关键词筛选当日编排稿件、实时加入/移出稍后阅读书签队列，并内置完整零结果空态一键恢复。",
+        "en": "Edition curation desk and saved reading queue filterable across all 5 pillars and keyword search, with bookmark management and full empty-state reset recovery."
+      },
+      "role": "core",
+      "archetype": "editorial-curation-desk"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "突发直播流",
+        "en": "Live News Blog"
+      },
+      "summary": {
+        "zh": "脉动 LIVE 标识、置顶 Key Events 要闻目录、按支柱筛选的分时记者电传快讯以及实时读者提问与互动发稿台。",
+        "en": "Signature live breaking-news timeline featuring pulsing LIVE status, pinned Key Events rail, pillar-filtered correspondent dispatches, and interactive reader Q&A."
+      },
+      "role": "signature",
+      "archetype": "live-breaking-blog"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "读者资助与订阅",
+        "en": "Reader Support"
+      },
+      "summary": {
+        "zh": "明黄支持按钮驱动的月付/年付/单次读者资助档位选择、五支柱专题邮件简报开关与严格校验的读者登录/资助邮箱表单。",
+        "en": "Bright yellow monthly/annual/single supporter contribution selector, 5-pillar beat newsletter switches, and validated reader sign-in and receipt email form."
+      },
+      "role": "core",
+      "archetype": "supporter-contribution-auth"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "五色支柱色阶与 4px 顶条卡片实验室、明黄/深蓝 11.8:1 对比铁律、七态交互边界校验台与新闻电传动效测试轨。",
+        "en": "5-Pillar palette and 4px top-bar card lab, 11.8:1 yellow-navy contrast proof, 7-state interactive boundary checks, and newsroom wire motion tracks."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

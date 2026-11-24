@@ -1,0 +1,204 @@
+{
+  "id": "TN-THEME-034",
+  "slug": "art-nouveau",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "新艺术藤蔓版画",
+    "en": "Art Nouveau"
+  },
+  "shortTag": {
+    "zh": "藤蔓曲线",
+    "en": "Art Nouveau"
+  },
+  "tags": [
+    "art-nouveau",
+    "botanical",
+    "ornate",
+    "vintage",
+    "poster",
+    "curves",
+    "editorial"
+  ],
+  "tagline": {
+    "zh": "美好年代石版画藤蔓拱框、象牙羊皮纸肌理、鼠尾草绿与古赭金叶的有机曲线美学。",
+    "en": "Belle Époque whiplash botanical arches, warm ivory parchment textures, sage-ochre-terracotta pigments, and calligraphic serif craft."
+  },
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "暖象牙羊皮纸（#f7f1e3 / #ede3cc）浅色展陈画幅与深午夜温室（#161a17 / #202721）深色暗房，纯 CSS 纸纹微噪与暗角晕染",
+      "标志性鞭梢曲线（Whiplash Curve）SVG 拱形画框与四角鸢尾藤蔓卷饰，以有机生长弧线截然区分于装饰艺术的刚性直线几何",
+      "低饱和植物矿石色谱：鼠尾草绿（#4a6b53）、古赭金（#b88b32）、威尼斯赤陶（#a64636），明暗双模式文本色全部精准校准 >= 4.5:1 WCAG AA",
+      "Cormorant Garamond / Cinzel 雕版书法衬线与 Plus Jakarta Sans / Noto Sans SC 混排，完整呈现「花韵版画馆（Atelier Floréal）」分色石版画工作流"
+    ],
+    "en": [
+      "Warm Ivory Parchment (#f7f1e3 / #ede3cc) light gallery canvas and Deep Midnight Botanical (#161a17 / #202721) dark conservatory mode with pure-CSS rag-paper grain and vignette",
+      "Organic Whiplash SVG arch frames and asymmetrical corner iris-tendril filigree — flowing botanical S-curves unmistakably distinct from Art Deco straight geometry",
+      "Muted mineral-botanical palette of Sage Green (#4a6b53), Antique Ochre Gold (#b88b32), and Venetian Terracotta (#a64636) with AA >= 4.5:1 calibrated text tokens across both modes",
+      "Cormorant Garamond & Cinzel calligraphic display serifs paired with Plus Jakarta Sans / Noto Sans SC inside the clean-room Atelier Floréal Belle Époque lithograph studio"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Ivory Parchment",
+      "hex": "#f7f1e3"
+    },
+    {
+      "label": "Aged Vellum",
+      "hex": "#ede3cc"
+    },
+    {
+      "label": "Botanical Sage",
+      "hex": "#4a6b53"
+    },
+    {
+      "label": "Antique Ochre Gold",
+      "hex": "#b88b32"
+    },
+    {
+      "label": "Venetian Terracotta",
+      "hex": "#a64636"
+    },
+    {
+      "label": "Midnight Botanical",
+      "hex": "#161a17"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.45px copperplate-engraved botanical stem stroke)",
+    "strokeWidth": 1.45,
+    "cornerStyle": "graceful rounded stroke caps and organic botanical finials inspired by Parisian wrought-iron grilles and lithographic penwork",
+    "sizeScale": "14px (xs plate index & wax tags · 1.55px) / 16px (sm atelier actions · 1.45px) / 18px (md salon nav · 1.45px) / 22px (lg crest medallions · 1.35px)",
+    "activeTreatment": "Burnished Antique Ochre (#704d0b light / #e3bc68 dark) or Botanical Sage ink paired with slender filigree hairlines and subtle vellum halos — zero neon glow",
+    "spotIllustration": "Clean-room organic Belle Époque SVG frames and botanical lithograph plates (NvuWhiplashFrame, NvuBotanicalCrest, NvuLithoSpecimen: Iris of Dawn, Lily & Gilded Halo, Wisteria Conservatory, Poppy & Autumn Vine) featuring curved arch canopies and corner tendrils",
+    "rationale": "A delicate 1.45px stroke echoes fine Parisian lithographic nib lines and hammered botanical ironwork without fighting high-contrast calligraphic serifs."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "藤蔓舒展弧度 · 羊皮纸墨韵渗透 · 金箔微光流转",
+      "en": "Unfurling botanical tendril arc, parchment ink bloom, and tranquil gilded settle"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--nvu-ease-whiplash)",
+    "springPhysics": "Zero elastic bounce or mechanical jerk — languid S-curve organic deceleration (180ms stem hover, 320ms medallion toggle, 520ms lithograph sheet reveal)",
+    "durationScale": "180ms stem hover · 320ms crest & panel glide · 520ms parchment bloom reveal",
+    "restraintRule": "Keep archival plate galleries calm and legible; reserve organic draw and ink-bloom transitions for hero arches, press proof switches, and gold-leaf inspection."
+  },
+  "attribution": {
+    "inspiredBy": "Belle Époque Parisian stone lithograph posters (Alphonse Mucha), Viennese Secession ornament, and Hector Guimard wrought-iron botanical grilles",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Art_Nouveau",
+      "https://fonts.google.com/specimen/Cormorant+Garamond",
+      "https://fonts.google.com/specimen/Cinzel"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by late-19th-century Art Nouveau posters, botanical lithography, and Parisian ironwork. Presented through the fictional Atelier Floréal (花韵版画馆) with original SVG compositions, Google Fonts typography, and zero copyrighted artworks or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Belle Époque Calligraphic Display Serif",
+        "implementation": "\"Cormorant Garamond\", \"Cinzel\", \"PingFang SC\", \"Noto Sans SC\", Georgia, serif",
+        "rationale": "Captures the tall, lyrical, flared serif proportions of 1890s Parisian poster lettering with italic flourish for Latin exhibition titles."
+      },
+      {
+        "reference": "Engraved Poster Capitals & Edition Marks",
+        "implementation": "\"Cinzel\", \"Cormorant Garamond\", Georgia, serif",
+        "rationale": "Renders stone-carved Roman capitals for exhibition Roman numerals, atelier seals, and gilded arch banners."
+      },
+      {
+        "reference": "Warm Editorial UI Sans & CJK Copy",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Preserves crisp legibility across bilingual collector forms, plate catalogs, and proofing bench controls."
+      },
+      {
+        "reference": "Archival Edition & Registration Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Aligns edition numbering (14/60), lithograph stone indices, pigment percentages, and archival dimensions."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "exhibition-home",
+      "title": {
+        "zh": "花韵版画馆",
+        "en": "Floréal Gallery"
+      },
+      "summary": {
+        "zh": "美好年代石版画首屏拱门、四季植物版画联展画廊、威尼斯赤陶与古赭金版次席位预约。",
+        "en": "Belle Époque whiplash-arch hero, Four Seasons botanical lithograph showcase, printmaker chronicle, and salon reservation."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "archival-catalog",
+      "title": {
+        "zh": "石版母版校样",
+        "en": "Plate Archive"
+      },
+      "summary": {
+        "zh": "植物石版画母版检索与工艺筛选、空态一键复原、分色版次检视抽屉与签章入档。",
+        "en": "Searchable lithograph plate archive with medium/series filters, true empty-state recovery, and slide-over plate inspection drawer."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "interactive-compositor",
+      "title": {
+        "zh": "石版纹章工坊",
+        "en": "Poster & Crest"
+      },
+      "summary": {
+        "zh": "交互式美好年代海报与植物纹章分色印台：自由切换鞭梢拱框、植物矿石油墨层、烫金箔层并实时生成版画师手记。",
+        "en": "Interactive Belle Époque Poster & Botanical Crest Compositor: combine whiplash arch frames, color-separation ink plates, and gold-leaf overlays with live printmaker notes."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "patron-salon",
+      "title": {
+        "zh": "沙龙纸张设定",
+        "en": "Patron & Prefs"
+      },
+      "summary": {
+        "zh": "藏家会员登录校验（含示例一键填充与无障碍错误提示）、手工棉纸克重、金箔工艺与展览画册订阅偏好。",
+        "en": "Collector salon sign-in with real validation, demo credentials, cotton rag paper stock selection, gilding craft, and exhibition folio preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "藤蔓原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "有机鞭梢拱框、四角鸢尾卷饰、植物纹章、AA 校色色谱矩阵、1.45px 雕版图标与舒展动效试验台。",
+        "en": "Whiplash SVG arch frame, corner tendrils, botanical crests, AA pigment swatches, 1.45px engraved icons, and unfurling motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

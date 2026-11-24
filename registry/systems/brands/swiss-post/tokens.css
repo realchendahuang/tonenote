@@ -1,0 +1,244 @@
+/* ==========================================================================
+ * Swiss Post (TN-BRAND-048) — Swiss Postal & Wayfinding Design Tokens
+ * Clean-room implementation inspired by design-system.post.ch:
+ * - Signature Swiss Signal Yellow #ffcc00 STRICTLY paired with #050505 jet black
+ *   (13.4:1 WCAG AAA contrast — NEVER white text on yellow!)
+ * - Light: #ffffff / #f0efed / #e4e3df clean Swiss postal neutrals
+ * - Dark:  #141412 / #1f1f1c / #2b2b27 night depot charcoal
+ * - Crisp 2px sharp parcel cards & modernist Swiss grid borders
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Clean Swiss Postal Surfaces (Light) */
+  --swp-bg: #ffffff;
+  --swp-bg-canvas: #ffffff;
+  --swp-bg-card: #ffffff;
+  --swp-bg-subtle: #f0efed;
+  --swp-bg-muted: #e4e3df;
+  --swp-bg-hover: #e9e8e4;
+
+  /* 2. Signature Swiss Signal Yellow & Pure Jet Black (13.4:1 AAA) */
+  --swp-yellow: #ffcc00;
+  --swp-yellow-hover: #f0bf00;
+  --swp-yellow-active: #d9ac00;
+  --swp-yellow-soft: #fff6cc;
+  --swp-ink-on-yellow: #050505;
+  --swp-ink-on-yellow-sub: #292824;
+
+  --swp-black: #050505;
+  --swp-black-hover: #242421;
+  --swp-ink-on-black: #ffffff;
+
+  /* 3. Content Ink Hierarchy */
+  --swp-ink: #050505;
+  --swp-ink-secondary: #474642;
+  --swp-ink-muted: #666560;
+
+  /* 4. Crisp Grid Borders & Focus */
+  --swp-border: #d4d3cd;
+  --swp-border-strong: #050505;
+  --swp-border-subtle: #e4e3df;
+  --swp-border-focus: #050505;
+  --swp-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #050505;
+
+  /* 5. Logistics Semantic States */
+  --swp-success: #146b3a;
+  --swp-success-soft: #e6f5ec;
+  --swp-success-ink: #0f542d;
+
+  --swp-warning: #b35c00;
+  --swp-warning-soft: #fff2e0;
+  --swp-warning-ink: #8a4600;
+
+  --swp-danger: #c4122e;
+  --swp-danger-soft: #fdebee;
+  --swp-danger-ink: #a30d24;
+  --swp-shadow-danger: 0 0 0 3px rgba(196, 18, 46, 0.2);
+
+  --swp-info: #005b96;
+  --swp-info-soft: #e6f3fb;
+  --swp-info-ink: #004573;
+
+  /* 6. Swiss Modernist Typography (DM Sans geometric-humanist + CJK + Tabular Mono) */
+  --swp-font-display:
+    "DM Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --swp-font-sans:
+    "DM Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --swp-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 7. Crisp 2px Sharp Parcel Card Radii & Structural Elevation */
+  --swp-radius-xs: 2px;
+  --swp-radius-sm: 2px;
+  --swp-radius-md: 4px;
+  --swp-shadow-card: 0 1px 2px rgba(5, 5, 5, 0.06);
+  --swp-shadow-elevated: 0 8px 24px -8px rgba(5, 5, 5, 0.14);
+
+  /* 8. Swiss Timetable Mechanical Motion */
+  --swp-dur-snap: 120ms;
+  --swp-dur-select: 180ms;
+  --swp-dur-scan: 220ms;
+  --swp-ease-grid: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Night Depot Charcoal Surfaces (Dark) */
+  --swp-bg: #141412;
+  --swp-bg-canvas: #141412;
+  --swp-bg-card: #1f1f1c;
+  --swp-bg-subtle: #1f1f1c;
+  --swp-bg-muted: #2b2b27;
+  --swp-bg-hover: #2d2d28;
+
+  /* 2. Swiss Signal Yellow remains electric, strictly paired with #050505 jet black */
+  --swp-yellow: #ffcc00;
+  --swp-yellow-hover: #ffd633;
+  --swp-yellow-active: #e6b800;
+  --swp-yellow-soft: rgba(255, 204, 0, 0.16);
+  --swp-ink-on-yellow: #050505;
+  --swp-ink-on-yellow-sub: #1f1e1a;
+
+  --swp-black: #f7f6f2;
+  --swp-black-hover: #e4e3df;
+  --swp-ink-on-black: #050505;
+
+  /* 3. Content Ink Hierarchy (Dark) */
+  --swp-ink: #f7f6f2;
+  --swp-ink-secondary: #d4d3cd;
+  --swp-ink-muted: #a3a199;
+
+  /* 4. Crisp Grid Borders & Focus (Dark) */
+  --swp-border: #363630;
+  --swp-border-strong: #737268;
+  --swp-border-subtle: #2b2b27;
+  --swp-border-focus: #ffcc00;
+  --swp-shadow-focus: 0 0 0 2px #141412, 0 0 0 4px #ffcc00;
+
+  /* 5. Logistics Semantic States (Dark) */
+  --swp-success: #4ade80;
+  --swp-success-soft: rgba(74, 222, 128, 0.15);
+  --swp-success-ink: #86efac;
+
+  --swp-warning: #fbbf24;
+  --swp-warning-soft: rgba(251, 191, 36, 0.16);
+  --swp-warning-ink: #fde68a;
+
+  --swp-danger: #ff6b81;
+  --swp-danger-soft: rgba(255, 107, 129, 0.16);
+  --swp-danger-ink: #ff99a8;
+  --swp-shadow-danger: 0 0 0 3px rgba(255, 107, 129, 0.25);
+
+  --swp-info: #6ec6ff;
+  --swp-info-soft: rgba(110, 198, 255, 0.16);
+  --swp-info-ink: #a8ddff;
+
+  --swp-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --swp-shadow-elevated: 0 12px 28px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+ * 9. Swiss Signal Signage & Mechanical Utilities
+ * ========================================================================== */
+.swp-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.swp-signage-band {
+  background-color: var(--swp-yellow);
+  color: var(--swp-ink-on-yellow);
+}
+
+.swp-snap {
+  transition:
+    background-color var(--swp-dur-snap) var(--swp-ease-grid),
+    color var(--swp-dur-snap) var(--swp-ease-grid),
+    border-color var(--swp-dur-snap) var(--swp-ease-grid),
+    box-shadow var(--swp-dur-snap) var(--swp-ease-grid);
+}
+
+.swp-snap:focus-visible {
+  outline: none;
+  box-shadow: var(--swp-shadow-focus);
+}
+
+.swp-input-error {
+  border-color: var(--swp-danger) !important;
+  box-shadow: var(--swp-shadow-danger);
+}
+
+.swp-input-error:focus-visible {
+  box-shadow: var(--swp-shadow-focus);
+}
+
+@keyframes swp-scan-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.swp-scan-slide {
+  animation: swp-scan-slide var(--swp-dur-scan) var(--swp-ease-grid) both;
+}
+
+@keyframes swp-beacon {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.swp-beacon {
+  animation: swp-beacon 2s ease-in-out infinite;
+}
+
+@keyframes swp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.swp-spinner {
+  animation: swp-spin 0.72s linear infinite;
+}
+
+@keyframes swp-shimmer {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.swp-skeleton {
+  background-color: var(--swp-bg-muted);
+  animation: swp-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swp-snap {
+    transition-duration: 0.01ms !important;
+  }
+  .swp-scan-slide,
+  .swp-beacon,
+  .swp-spinner,
+  .swp-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

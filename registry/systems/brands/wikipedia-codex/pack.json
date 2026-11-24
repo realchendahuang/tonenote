@@ -1,0 +1,226 @@
+{
+  "id": "TN-BRAND-027",
+  "slug": "wikipedia-codex",
+  "kind": "brand",
+  "category": "media-publishing",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Wikipedia Codex",
+    "en": "Wikipedia Codex"
+  },
+  "shortTag": {
+    "zh": "百科典范",
+    "en": "Wikimedia Codex"
+  },
+  "tagline": {
+    "zh": "冷静中性的百科白底、1px 精细框线、渐进蓝链接与可溯源修订差异的公共知识体系。",
+    "en": "Calm encyclopedic white, crisp 1px borders, progressive blue links, and verifiable revision diffs for open knowledge."
+  },
+  "tags": ["wiki", "encyclopedia", "knowledge", "reference", "codex", "documentation", "open"],
+  "signatureTraits": {
+    "zh": [
+      "冷静克制的百科画布与官方夜间模式：亮色采用纯白 #ffffff 正文画布、#f8f9fa 信息框/目录浅灰表面与 #eaecf0 1px 细线，暗色对应官方 Wikimedia Night Mode（#101418 / #202122 / #27292d）",
+      "标志性 Codex 语义色彩与 2px 锐利微圆角：渐进蓝链接与主动作 #3366cc（暗色 #6b9eff）、已访问紫 #795cb2（暗色 #a799e0）、破坏/红链警示红 #d73333（暗色 #ff6b6b），所有按钮、输入框与消息框恪守 2px 几何圆角",
+      "古典衬线标题配无衬线正文的知识排印：以 EB Garamond / Newsreader 承袭 Linux Libertine 词条主标题并附 1px 底线（#a2a9b1），正文采用 Inter + Noto Sans SC 保障中英双语长文零疲劳阅读",
+      "完整的百科核心交互范式：可点击跳转并高亮参考文献的 [1] 脚注徽标与浮层预览、右侧结构化信息框 (Infobox)、版本巡查队列与 +/- 字节增量 Wikitext 修订差异对比器"
+    ],
+    "en": [
+      "Calm encyclopedic canvas with official Wikimedia Night Mode: pure white #ffffff reading canvas, #f8f9fa Infobox & TOC surfaces, and crisp 1px #eaecf0 borders paired with official dark surfaces (#101418 / #202122 / #27292d)",
+      "Canonical Codex semantic palette & 2px radii: progressive blue #3366cc (dark #6b9eff), visited purple #795cb2 (dark #a799e0), destructive/redlink red #d73333 (dark #ff6b6b), and disciplined 2px radii across controls",
+      "Encyclopedic serif-ruled title over neutral sans body: EB Garamond / Newsreader article headings with a 1px bottom rule (#a2a9b1) paired with Inter + Noto Sans SC body copy for long-form bilingual legibility",
+      "Authentic reference workflows: interactive [1] footnote citation popovers with reference highlight jump, right-hand structured Infobox tables, recent-changes patrol queue, and Wikitext revision diff comparison with byte deltas"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Progressive Blue",
+      "hex": "#3366cc"
+    },
+    {
+      "label": "Visited Purple",
+      "hex": "#795cb2"
+    },
+    {
+      "label": "Destructive Red",
+      "hex": "#d73333"
+    },
+    {
+      "label": "Encyclopedia White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Infobox Subtle",
+      "hex": "#f8f9fa"
+    },
+    {
+      "label": "Night Mode Base",
+      "hex": "#101418"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.75px neutral-weight monochrome icons matching Wikimedia Codex 20px / 16px utility iconography)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "restrained geometric strokes with crisp ends that stay secondary to encyclopedic prose and labels",
+    "sizeScale": "14px (xs inline citation/diff badge · 1.85px) / 16px (sm button & field · 1.75px) / 18px (md tab & notice banner · 1.75px) / 20px (lg Codex standard toolbar icon · 1.75px)",
+    "activeTreatment": "Icons inherit current semantic ink (--wki-ink, --wki-progressive, or --wki-destructive) with zero decorative drop shadows or gradients; selected tabs pair a 2px progressive bottom border with progressive text.",
+    "spotIllustration": "Clean-room geometric OpenPediaMark (open folio & knowledge lattice) and clean structural Infobox SVG schematics — strictly zero Wikipedia puzzle-globe trademarks",
+    "rationale": "Reference software puts verified prose and citations first. Compact monochrome icons clarify edit, talk, watchlist, patrol, and citation actions without distracting from dense reading."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "静默克制 · 100ms 即时反馈 · 参考文献高亮脉冲",
+      "en": "Silent restraint, 100ms instant state feedback, and gentle citation-jump highlight pulse"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--wki-ease-system · fast neutral Codex transitions)",
+    "springPhysics": "Intentionally absent — zero bounce, zero hover-lift transforms, and zero theatrical page transitions so long-form reading stays anchored",
+    "durationScale": "100ms control hover/focus (--wki-dur-fast) · 200ms switch & citation popover (--wki-dur-medium) · 1200ms reference jump flash (--wki-dur-highlight)",
+    "restraintRule": "Keep encyclopedic prose, Infobox rows, and diff columns strictly stationary; reserve brief motion exclusively for focus rings, ToggleSwitch thumbs, citation preview popovers, and footnote jump highlights."
+  },
+  "attribution": {
+    "inspiredBy": "Wikimedia Codex Design System & Vector 2022 Encyclopedic Reading Architecture",
+    "referenceUrls": [
+      "https://github.com/wikimedia/codex",
+      "https://doc.wikimedia.org/codex/latest/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the open-source Wikimedia Codex Design System (Light Mode and official Wikimedia Night Mode, progressive/destructive/quiet button taxonomy, 2px geometry, and Vector 2022 encyclopedic reading conventions). All content belongs to the fictional clean-room encyclopedia OpenPedia Commons with an original geometric folio mark and open-source web fonts; contains zero Wikipedia puzzle-globe logos or Wikimedia trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Linux Libertine / Georgia (Article Title Serif)",
+        "implementation": "\"EB Garamond\", \"Newsreader\", \"Linux Libertine\", Georgia, \"Noto Serif SC\", serif",
+        "rationale": "Preserves the scholarly serif gravitas of Vector 2022 encyclopedia headings above the 1px horizontal rule using open-source Google Fonts."
+      },
+      {
+        "reference": "System Sans-Serif (Body & Codex UI)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "rationale": "Delivers crisp, neutral readability across dense articles, Infoboxes, navigation tabs, and Simplified Chinese paragraphs without serif clutter."
+      },
+      {
+        "reference": "Wikitext & Diff Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Aligns Wikitext markup, revision IDs, byte deltas (+248 / -64), and inline diff lines with tabular precision."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/wikimedia/design-codex",
+    "docsUrl": "https://doc.wikimedia.org/codex/latest/",
+    "spdx": "GPL-2.0-or-later",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Wikimedia Codex is licensed under GPL-2.0-or-later (so this ToneNote pack is an independent MIT clean-room study rather than a code derivative); Wikipedia puzzle-globe logos and Wikimedia trademarks are excluded.",
+    "note": {
+      "zh": "以净室方式研读维基媒体开源设计系统 wikimedia/design-codex（GPL-2.0-or-later）官方明暗模式 Token 与百科阅读排印规范。",
+      "en": "Independent MIT clean-room study of Wikimedia Codex (wikimedia/design-codex, GPL-2.0-or-later), its official Night Mode tokens, and Vector 2022 reading ergonomics."
+    }
+  },
+  "references": [
+    {
+      "label": "Wikimedia Codex Documentation",
+      "url": "https://doc.wikimedia.org/codex/latest/",
+      "kind": "official-docs",
+      "note": "Official Wikimedia Codex design tokens, Option vs Decision architecture, light/night mode palette, and component specs"
+    },
+    {
+      "label": "wikimedia/design-codex",
+      "url": "https://github.com/wikimedia/design-codex",
+      "kind": "github-repo",
+      "spdx": "GPL-2.0-or-later",
+      "note": "Official GitHub mirror of Wikimedia Codex design tokens and Vue/CSS components"
+    },
+    {
+      "label": "MediaWiki Vector 2022 Desktop Architecture",
+      "url": "https://www.mediawiki.org/wiki/Reading/Web/Desktop_Improvements",
+      "kind": "official-docs",
+      "note": "Official Vector 2022 three-column reading layout, sticky TOC, and Appearance tools specification"
+    },
+    {
+      "label": "Wikipedia",
+      "url": "https://www.wikipedia.org/",
+      "kind": "official-docs",
+      "note": "Live multilingual encyclopedia reference powered by Wikimedia Codex and Vector 2022"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "encyclopedia-portal",
+      "title": {
+        "zh": "百科首页",
+        "en": "Main Page Portal"
+      },
+      "summary": {
+        "zh": "开放百科首页：Vector 顶栏与 TypeaheadSearch、薄荷绿今日典范条目与你知道吗、淡蓝新闻动态与历史上的今天、薰衣草紫互动特色天体图及多语言版本条。",
+        "en": "Encyclopedic Main Page portal with Vector header and TypeaheadSearch, twin mint/blue Wikipedia boxes, interactive astronomical Featured Picture diagram, and multilingual strip."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "revision-diff-workbench",
+      "title": {
+        "zh": "监视与修订对比",
+        "en": "Watchlist & Diff"
+      },
+      "summary": {
+        "zh": "近期更改巡查队列、Codex 筛选胶囊（未巡查/小编辑/讨论页/已核验）、并排与行内 Wikitext 差异对比与字节增量标记。",
+        "en": "Recent Changes & Watchlist patrol queue with Codex filter chips, side-by-side and inline Wikitext diff inspector, byte deltas, and patrol/undo controls."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "encyclopedia-article",
+      "title": {
+        "zh": "百科词条阅读",
+        "en": "Article Reader"
+      },
+      "summary": {
+        "zh": "三栏 Vector 2022 词条页：左侧吸顶可折叠目录、中间衬线底线标题与浮动信息框（含 [1] 脚注浮层与参考文献折叠）、右侧实时字号/版宽/色彩外观面板。",
+        "en": "Three-column Vector 2022 encyclopedia article with sticky collapsible TOC, ruled serif H1, right-floated Infobox, interactive [1] citations, and live Appearance Tools panel."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "contributor-preferences",
+      "title": {
+        "zh": "外观与编者登录",
+        "en": "Appearance & Login"
+      },
+      "summary": {
+        "zh": "阅读外观偏好（字号、版宽、脚注预览、内链下划线）、监视列表邮件摘要开关与带字段校验的编者账户登录表单。",
+        "en": "Reading appearance preferences (text size, width, citation popovers, link underlines), Watchlist digest toggles, and validated contributor login form."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "codex-primitives-lab",
+      "title": {
+        "zh": "Codex 原语",
+        "en": "Codex Primitives"
+      },
+      "summary": {
+        "zh": "Codex 四类按钮（Progressive/Destructive/Normal/Quiet）、消息横幅、校验输入框、脚注徽标、开关与静默动效规范。",
+        "en": "Codex button weight/action matrix, Message banners, validated inputs, citation chips, toggles, loading skeletons, and restrained motion specs."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

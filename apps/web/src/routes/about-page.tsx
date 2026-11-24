@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
@@ -12,14 +11,6 @@ export function AboutPage() {
   React.useEffect(() => {
     document.title = locale === "zh" ? "关于 ｜ ToneNote · 氛围手册" : "About — ToneNote";
   }, [locale]);
-
-  const stats = React.useMemo(() => {
-    const total = tonenoteGalleryIndex.brands.length;
-    const brandCount = tonenoteGalleryIndex.brands.filter((b) => b.kind === "brand").length;
-    const movementCount = total - brandCount;
-    const totalScenes = tonenoteGalleryIndex.brands.reduce((acc, b) => acc + b.sceneCount, 0);
-    return { total, brandCount, movementCount, totalScenes };
-  }, []);
 
   const principles =
     locale === "zh"
@@ -36,20 +27,20 @@ export function AboutPage() {
           },
           {
             no: "03",
-            title: "Clean-room 开源与字体合规",
-            body: "全站所有品牌设计系统均标注为 Unofficial Clean-room Open-Source Study：零原厂商标矢量 Logo、零闭源专有字体二进制文件、全部业务文案原创构建，并为每套系统实测标定光学等效的开源字型替代栈。",
+            title: "品牌参考与风格主题各归其位",
+            body: "品牌参考坚持 Unofficial Clean-room 净室研读，零原厂商标矢量与闭源字体二进制；风格主题则从艺术流派、材质工艺与复古文化自由演绎，无品牌包袱、不撞脸、可直接二创落地。",
           },
           {
             no: "04",
             title: "中英混排同样不将就",
-            body: "再经典的英文设计系统，直接落到中文界面也容易行距拥挤、数字抖动。所有上下文端点原生支持 ?cjk=1 按需注入中文字体回退、1.72 呼吸行高与 tabular-nums 等宽数字护栏。",
+            body: "再经典的英文界面语言，直接落到中文场景也容易行距拥挤、数字抖动。所有上下文端点原生支持 ?cjk=1 按需注入中文字体回退、1.72 呼吸行高与 tabular-nums 等宽数字护栏。",
           },
         ]
       : [
           {
             no: "01",
             title: "What you preview is what the AI reads",
-            body: "Every system is backed by live, runnable React and Tailwind source. The interactive scenes you inspect fullscreen are the exact same files delivered to coding agents—eliminating spec-to-code drift.",
+            body: "Every pack is backed by live, runnable React and Tailwind source. The interactive scenes you inspect fullscreen are the exact same files delivered to coding agents—eliminating spec-to-code drift.",
           },
           {
             no: "02",
@@ -58,8 +49,8 @@ export function AboutPage() {
           },
           {
             no: "03",
-            title: "Clean-room & open typography",
-            body: "Every brand entry is an Unofficial Clean-room Open-Source Study with zero trademarked logos or proprietary font binaries—paired with optically calibrated open-source font stacks and original copy.",
+            title: "Clear separation of Brand References & Style Themes",
+            body: "Brand References are Unofficial Clean-room Open-Source Studies with zero trademarked logos or proprietary font binaries; Style Themes distill visual movements, craft materials, and retro computing into distinctive non-brand UI systems.",
           },
           {
             no: "04",
@@ -99,7 +90,7 @@ export function AboutPage() {
                 <strong className="font-medium text-[var(--gallery-ink)]">
                   ToneNote · 氛围手册
                 </strong>{" "}
-                想同时做好两件事：一方面，它是一座安静的视觉展馆，收藏值得反复细品的标杆品牌系统与设计美学流派；另一方面，它是一本写给人类与
+                想同时做好两件事：一方面，它是一座安静的视觉展馆，将「品牌参考」与「风格主题」分馆陈列，让你按意图快速找到心仪气质；另一方面，它是一本写给人类与
                 Coding Agent 共读的实用手册——你用眼睛挑定「氛围」，AI 翻开同源「手册」照章落地。
               </p>
             </>
@@ -113,45 +104,60 @@ export function AboutPage() {
               </p>
               <p>
                 <strong className="font-medium text-[var(--gallery-ink)]">ToneNote</strong> bridges
-                both sides: a quiet gallery of iconic brand design systems and visual aesthetic
-                movements for humans to browse, paired with source-of-truth context packs that
-                coding agents can read progressively and follow faithfully.
+                both sides: a quiet gallery separating real-world Brand References from non-brand
+                Style Themes for humans to browse cleanly, paired with source-of-truth context packs
+                that coding agents read progressively and follow faithfully.
               </p>
             </>
           )}
         </div>
       </section>
 
-      {/* Live Catalog Metrics */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          {
-            value: String(stats.total),
-            label: locale === "zh" ? "收录设计系统" : "Curated Systems",
-          },
-          {
-            value: String(stats.brandCount),
-            label: locale === "zh" ? "标杆品牌系统" : "Brand Systems",
-          },
-          {
-            value: String(stats.movementCount),
-            label: locale === "zh" ? "视觉美学流派" : "Aesthetic Movements",
-          },
-          {
-            value: String(stats.totalScenes),
-            label: locale === "zh" ? "同源交互场景" : "Live Code Scenes",
-          },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4"
-          >
-            <div className="font-mono text-2xl font-medium text-[var(--gallery-ink)] tabular-nums">
-              {item.value}
-            </div>
-            <div className="mt-1 text-xs text-[var(--gallery-muted)]">{item.label}</div>
+      {/* Dual Galleries Overview */}
+      <section className="grid gap-4 sm:grid-cols-2">
+        <Link
+          to="/$lang"
+          params={{ lang: locale }}
+          className="group flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)]"
+        >
+          <div className="space-y-2">
+            <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--gallery-faint)] uppercase">
+              01 · BRAND REFERENCES
+            </span>
+            <h2 className="text-base font-medium text-[var(--gallery-ink)]">
+              {copy.home.galleries.brand}
+            </h2>
+            <p className="text-xs leading-[1.75] text-[var(--gallery-muted)]">
+              {copy.home.galleryDescriptions.brand}
+            </p>
           </div>
-        ))}
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--gallery-ink)] group-hover:opacity-75">
+            <span>{locale === "zh" ? "逛品牌参考" : "Explore Brand References"}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+
+        <Link
+          to="/$lang/themes"
+          params={{ lang: locale }}
+          className="group flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)]"
+        >
+          <div className="space-y-2">
+            <span className="font-mono text-[10px] tracking-[0.12em] text-[var(--gallery-faint)] uppercase">
+              02 · STYLE THEMES
+            </span>
+            <h2 className="text-base font-medium text-[var(--gallery-ink)]">
+              {copy.home.galleries.theme}
+            </h2>
+            <p className="text-xs leading-[1.75] text-[var(--gallery-muted)]">
+              {copy.home.galleryDescriptions.theme}
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--gallery-ink)] group-hover:opacity-75">
+            <span>{locale === "zh" ? "逛风格主题" : "Explore Style Themes"}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
       </section>
 
       {/* Four Design Principles */}
@@ -183,8 +189,8 @@ export function AboutPage() {
           </h2>
           <p className="text-xs leading-relaxed text-[var(--gallery-muted)]">
             {locale === "zh"
-              ? "欢迎在 GitHub 查阅源码、提交新的品牌系统或设计美学流派，一起扩充这本氛围手册。"
-              : "Inspect the registry, propose new brand studies or aesthetic movements, and build with us on GitHub."}
+              ? "欢迎在 GitHub 查阅源码、提交新的品牌参考或风格主题，一起扩充这本氛围手册。"
+              : "Inspect the registry, propose new Brand References or Style Themes, and build with us on GitHub."}
           </p>
         </div>
 
@@ -194,9 +200,7 @@ export function AboutPage() {
             params={{ lang: locale }}
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
           >
-            <span>
-              {locale === "zh" ? `浏览 ${stats.total} 套氛围` : `Browse ${stats.total} Systems`}
-            </span>
+            <span>{locale === "zh" ? "浏览展馆" : "Open Gallery"}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 

@@ -1,0 +1,217 @@
+{
+  "id": "TN-BRAND-001",
+  "slug": "claude",
+  "name": {
+    "zh": "Claude",
+    "en": "Claude"
+  },
+  "tagline": {
+    "zh": "温润素纸暖灰、500 字重光学衬线、三态寄存器排版与克制陶土点缀。",
+    "en": "Warm parchment neutrals, 500-weight serifs, and quiet terracotta."
+  },
+  "shortTag": {
+    "zh": "素纸衬线",
+    "en": "Warm Serif"
+  },
+  "tags": ["ai", "editorial", "serif", "warm", "chat", "agent", "claude"],
+  "kind": "brand",
+  "category": "ai-editorial",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "实测 21 阶暖中性灰阶（#faf9f5 至 #141413）与明暗反色粉彩对（Heather↔Plum / Cactus↔Mineral / Peach↔Clay）",
+      "三套官方寄存器：claude.com 暗炭产品风（500 字重衬线）、anthropic.com 暖纸刊物风（400）与平台文档风（300）",
+      "高反差墨纸主按钮（480/500 字重）与高对比陶土 #c6613f 聚焦发送动作，零渐变装饰与零斜体标题腔",
+      "完整 15 级流体字阶、18 档间距、9 条实测缓动曲线、linear() 按压弹簧与 Agent 工具轨迹原语"
+    ],
+    "en": [
+      "Measured 21-step warm neutral scale (#faf9f5 to #141413) with light/dark inverse pastel pairs (Heather/Plum, Cactus/Mineral, Peach/Clay)",
+      "Tri-register architecture: claude.com dark product (500-weight serif), anthropic.com parchment editorial (400), and developer docs (300)",
+      "High-contrast ink/paper primary CTAs (480/500 weight) and WCAG-calibrated #c6613f clay action controls with zero decorative gradients",
+      "Full 15-step fluid type scale, 18-step spacing grid, 9 measured easing curves, linear() press spring, and agentic tool-trace primitives"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Parchment 050",
+      "hex": "#faf9f5"
+    },
+    {
+      "label": "Stone 100",
+      "hex": "#f5f4ed"
+    },
+    {
+      "label": "Ink 950",
+      "hex": "#141413"
+    },
+    {
+      "label": "Terracotta Clay",
+      "hex": "#d97757"
+    },
+    {
+      "label": "Mineral Sage",
+      "hex": "#629987"
+    },
+    {
+      "label": "Heather",
+      "hex": "#cbcadb"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@300;400;500;600&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (open-source humanist geometric outline)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "round strokeLinecap & strokeLinejoin",
+    "sizeScale": "14px (xs inline) / 16px (sm UI) / 18px (md toolbar) / 20px (lg header)",
+    "activeTreatment": "Subtle color shift to --claude-ink or --claude-clay; avoid heavy solid fill swaps or gradient icon badges",
+    "spotIllustration": "Clean-room 1.35px single-stroke editorial & botanical glyphs paired over flat solid pastel surfaces",
+    "rationale": "A restrained 1.5px stroke weight balances visually with Newsreader 400/500 serifs and warm stone hairlines, preventing the heavy 2px default icons from overpowering quiet editorial surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "沉静阻尼 · 纸感按压 · 零滚动花活",
+      "en": "Calm damping, tactile spring press, zero scroll gimmicks"
+    },
+    "primaryCurve": "cubic-bezier(0.165, 0.84, 0.44, 1) (--claude-ease-out-quart)",
+    "springPhysics": "15-point CSS linear() micro-spring (120ms, scale 0.985 + 0.5px press settle)",
+    "durationScale": "60ms color · 120ms snap · 220ms disclosure · 280ms toast · 450ms stage · 2400ms calm pulse",
+    "restraintRule": "Animate user-triggered state changes only (press, tab slide, 0fr→1fr disclosure, stream reveal, toast); never apply scroll fade-in-up or card lift-bounce animations."
+  },
+  "attribution": {
+    "inspiredBy": "Claude & Anthropic Web Design Language (claude.com, anthropic.com, platform.claude.com)",
+    "referenceUrls": [
+      "https://claude.com/product/overview",
+      "https://claude.com/pricing",
+      "https://claude.com/product/claude-code",
+      "https://www.anthropic.com/",
+      "https://platform.claude.com/docs/en/home",
+      "https://github.com/anthropics/skills"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in live inspection of claude.com, anthropic.com, claude.ai, and platform.claude.com design tokens, combined with open-source craft methodologies from anthropics/skills and anthropics/knowledge-work-plugins. Zero proprietary logos, brand illustrations, or licensed font binaries are included.",
+    "fontStrategy": [
+      {
+        "reference": "Anthropic Serif (Variable Optical; evolved from Tiempos / Copernicus)",
+        "implementation": "\"Newsreader\", Georgia, \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", serif",
+        "rationale": "Matches Anthropic's bespoke optical serif (500 product, 400 editorial, 300 docs) while intentionally falling back CJK glyphs to PingFang SC / Noto Sans SC / Microsoft YaHei rather than legacy Songti serif."
+      },
+      {
+        "reference": "Anthropic Sans / Display (evolved from Styrene)",
+        "implementation": "\"Inter\", system-ui, -apple-system, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Quiet humanist sans geometry for UI controls, body copy, and navigation chrome that stays subordinate to serif display headlines."
+      },
+      {
+        "reference": "Anthropic Mono / JetBrains Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+        "rationale": "Officially paired alongside Anthropic Mono on anthropic.com for crisp tabular figures, inline code pills, and diff inspection."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Claude Official Product",
+      "url": "https://claude.ai/",
+      "kind": "official-docs",
+      "note": "Official Claude web workspace featuring warm parchment neutrals, serif typography, and Artifacts"
+    },
+    {
+      "label": "Anthropic Official Site",
+      "url": "https://www.anthropic.com/",
+      "kind": "official-docs",
+      "note": "Official Anthropic editorial site for research dispatches, pastel blocks, and 400-weight serif register"
+    },
+    {
+      "label": "Anthropic Developer Docs",
+      "url": "https://docs.anthropic.com/",
+      "kind": "official-docs",
+      "note": "Official Claude API documentation and 300-weight technical documentation register"
+    },
+    {
+      "label": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "kind": "github-repo",
+      "note": "Official Anthropic Skills repository (mixed Apache-2.0 example skills and source-available folders)"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "editorial-ai-landing",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "双层导航、粉彩叠卡工作流、刊物卡片、4 档定价与手风琴页脚。",
+        "en": "Two-tier header, stacked pastel cards, dispatches, 4-tier pricing, and accordion footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "agent-session-diff-workbench",
+      "title": {
+        "zh": "工作台",
+        "en": "Workspace"
+      },
+      "summary": {
+        "zh": "Agent 分组侧栏、折叠式工具轨迹、审批条与 Artifact / Diff 分栏。",
+        "en": "Agent session sidebar, collapsible tool traces, review bar, and Artifact/Diff split pane."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "editorial-ai-chat",
+      "title": {
+        "zh": "对话",
+        "en": "Chat"
+      },
+      "summary": {
+        "zh": "64ch 舒适阅读流、字体声音切换、思考轨迹与悬浮输入舱。",
+        "en": "64ch reading column, voice switcher, thought trace, and floating composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "split-auth-and-preferences",
+      "title": {
+        "zh": "登录",
+        "en": "Auth"
+      },
+      "summary": {
+        "zh": "对半认证流、暖燕麦实景框架与官方双色开关偏好页。",
+        "en": "Split authentication with oat showcase frame and official switch preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "三态字重、按钮、官方开关、图标体系与 1.35px 刊物线稿、动效物理实验室及明暗粉彩谱系。",
+        "en": "Tri-register type, controls, 1.5px iconography & editorial glyphs, interactive motion lab, and pastel pairings."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

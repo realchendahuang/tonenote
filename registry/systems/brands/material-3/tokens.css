@@ -1,0 +1,736 @@
+/* ==========================================================================
+ * Google Material 3 + M3 Expressive Design Tokens (Clean-Room Spec)
+ * Grounded in live inspection of m3.material.io (HCT Tonal Surfaces,
+ * Standard/Medium/High Contrast Levels, Tone 30 Vibrant Container Ink,
+ * 4-Seed Dynamic Color, Expressive Organic Shapes, and 350ms Spring Physics).
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* ------------------------------------------------------------------------
+   * 1. Baseline Indigo/Lavender HCT Tonal Palette (Light Mode · Seed #6750a4)
+   * ------------------------------------------------------------------------ */
+  --m3-primary: #6750a4;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #eaddff;
+  --m3-on-primary-container: #21005d;
+  /* Official M3 Tone 30 vibrant ink role on Tone 90 primary-container */
+  --m3-on-primary-container-vibrant: #4f378b;
+
+  --m3-secondary: #625b71;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #e8def8;
+  --m3-on-secondary-container: #1d192b;
+
+  --m3-tertiary: #7d5260;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #ffd8e4;
+  --m3-on-tertiary-container: #31111d;
+
+  --m3-error: #b3261e;
+  --m3-on-error: #ffffff;
+  --m3-error-container: #f9dedc;
+  --m3-on-error-container: #410e0b;
+
+  /* 5-Tier Tonal Surface Elevation Ladder (Light) */
+  --m3-surface: #fef7ff;
+  --m3-surface-dim: #ded8e1;
+  --m3-surface-bright: #fef7ff;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #f7f2fa;
+  --m3-surface-container: #f3edf7;
+  --m3-surface-container-high: #ece6f0;
+  --m3-surface-container-highest: #e6e0e9;
+
+  --m3-on-surface: #1d1b20;
+  --m3-on-surface-variant: #49454f;
+  --m3-outline: #79747e;
+  --m3-outline-variant: #cac4d0;
+
+  --m3-inverse-surface: #322f35;
+  --m3-inverse-on-surface: #f5eff7;
+  --m3-inverse-primary: #d0bcff;
+  --m3-on-swatch: #ffffff;
+
+  /* State Layer Overlays */
+  --m3-state-hover: rgba(29, 27, 32, 0.08);
+  --m3-state-press: rgba(29, 27, 32, 0.12);
+  --m3-primary-hover: rgba(103, 80, 164, 0.08);
+
+  /* Tonal Elevation Shadows (Restrained — depth comes mainly from tone!) */
+  --m3-elev-1: 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 3px 1px rgba(0, 0, 0, 0.06);
+  --m3-elev-2: 0 2px 6px 2px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --m3-elev-3: 0 4px 12px 3px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.16);
+
+  /* ------------------------------------------------------------------------
+   * 2. Typography Stacks (Official Open-Source Google Sans Flex + CJK Sans)
+   * ------------------------------------------------------------------------ */
+  --m3-font-display:
+    "Google Sans Flex", "Roboto Flex", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --m3-font-body:
+    "Google Sans Flex", "Roboto Flex", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --m3-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ------------------------------------------------------------------------
+   * 3. Expressive Shape Corner Scale
+   * ------------------------------------------------------------------------ */
+  --m3-radius-xs: 4px;
+  --m3-radius-sm: 8px;
+  --m3-radius-md: 12px;
+  --m3-radius-lg: 16px;
+  --m3-radius-xl: 28px;
+  --m3-radius-2xl: 36px;
+  --m3-radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+   * 4. M3 Expressive Spring Motion Physics (Mathematically Solved linear())
+   *    Aligned to Official m3.material.io/styles/motion/overview/specs (350ms Fast)
+   * ------------------------------------------------------------------------ */
+  --m3-dur-effects-fast: 150ms;
+  --m3-dur-effects-default: 200ms;
+  --m3-dur-effects-slow: 300ms;
+  --m3-dur-standard-fast: 350ms;
+  --m3-dur-expressive-fast: 350ms;
+  --m3-dur-expressive-default: 500ms;
+  --m3-dur-expressive-slow: 650ms;
+
+  /* Expressive Fast Spatial: dampingRatio=0.6, stiffness=800 (~9.5% bounce, 350ms web) */
+  --m3-spring-expressive-fast: linear(
+    0,
+    0.0972,
+    0.3111,
+    0.5521,
+    0.7655,
+    0.9258,
+    1.0281,
+    1.08,
+    1.0948,
+    1.0862,
+    1.0662,
+    1.0433,
+    1.0229,
+    1.0075,
+    0.9976,
+    0.9925,
+    0.991,
+    0.9918,
+    0.9936,
+    0.9958,
+    0.9978,
+    0.9992,
+    1
+  );
+
+  /* Expressive Default Spatial: dampingRatio=0.8, stiffness=380 (~1.5% settle, 500ms web) */
+  --m3-spring-expressive-default: linear(
+    0,
+    0.0773,
+    0.243,
+    0.4293,
+    0.5999,
+    0.7393,
+    0.8439,
+    0.917,
+    0.9645,
+    0.9928,
+    1.0077,
+    1.014,
+    1.0151,
+    1.0136,
+    1.011,
+    1.0082,
+    1.0056,
+    1.0036,
+    1.0021,
+    1.0011,
+    1.0004,
+    1.0001,
+    1
+  );
+
+  /* Standard Fast Spatial: dampingRatio=0.9, stiffness=1400 (calm damped, 350ms web) */
+  --m3-spring-standard-fast: linear(
+    0,
+    0.1071,
+    0.3119,
+    0.5156,
+    0.6813,
+    0.8023,
+    0.8841,
+    0.9362,
+    0.9675,
+    0.9853,
+    0.9946,
+    0.9992,
+    1.001,
+    1.0015,
+    1.0014,
+    1.0011,
+    1.0008,
+    1.0005,
+    1.0003,
+    1.0002,
+    1.0001,
+    1.0001,
+    1
+  );
+
+  /* Effects Fast: dampingRatio=1.0, stiffness=3800 (zero overshoot, 150ms web) */
+  --m3-spring-effects-fast: linear(
+    0,
+    0.0671,
+    0.2059,
+    0.3593,
+    0.5009,
+    0.6208,
+    0.7171,
+    0.792,
+    0.8488,
+    0.8911,
+    0.9222,
+    0.9448,
+    0.961,
+    0.9726,
+    0.9808,
+    0.9866,
+    0.9907,
+    0.9936,
+    0.9956,
+    0.9969,
+    0.9979,
+    0.9986,
+    1
+  );
+
+  /* Live m3.material.io/styles/motion/overview/specs Web Curves */
+  --m3-curve-expressive-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --m3-curve-expressive-default: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --m3-curve-standard-spatial: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --m3-curve-effects-fast: cubic-bezier(0.31, 0.94, 0.34, 1);
+}
+
+/* ==========================================================================
+ * Dark Mode — Baseline Indigo/Lavender HCT Tonal Palette
+ * ========================================================================== */
+.dark {
+  color-scheme: dark;
+  --m3-primary: #d0bcff;
+  --m3-on-primary: #381e72;
+  --m3-primary-container: #4f378b;
+  --m3-on-primary-container: #eaddff;
+  --m3-on-primary-container-vibrant: #eaddff;
+
+  --m3-secondary: #ccc2dc;
+  --m3-on-secondary: #332d41;
+  --m3-secondary-container: #4a4458;
+  --m3-on-secondary-container: #e8def8;
+
+  --m3-tertiary: #efb8c8;
+  --m3-on-tertiary: #492532;
+  --m3-tertiary-container: #633b48;
+  --m3-on-tertiary-container: #ffd8e4;
+
+  --m3-error: #f2b8b5;
+  --m3-on-error: #601410;
+  --m3-error-container: #8c1d18;
+  --m3-on-error-container: #f9dedc;
+
+  /* 5-Tier Tonal Surface Elevation Ladder (Dark — lighter = higher!) */
+  --m3-surface: #141218;
+  --m3-surface-dim: #141218;
+  --m3-surface-bright: #3b383e;
+  --m3-surface-container-lowest: #0f0d13;
+  --m3-surface-container-low: #1d1b20;
+  --m3-surface-container: #211f26;
+  --m3-surface-container-high: #2b2930;
+  --m3-surface-container-highest: #36343b;
+
+  --m3-on-surface: #e6e0e9;
+  --m3-on-surface-variant: #cac4d0;
+  --m3-outline: #938f99;
+  --m3-outline-variant: #49454f;
+
+  --m3-inverse-surface: #e6e0e9;
+  --m3-inverse-on-surface: #322f35;
+  --m3-inverse-primary: #6750a4;
+
+  --m3-state-hover: rgba(230, 224, 233, 0.08);
+  --m3-state-press: rgba(230, 224, 233, 0.12);
+  --m3-primary-hover: rgba(208, 188, 255, 0.1);
+
+  --m3-elev-1: 0 1px 3px 1px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --m3-elev-2: 0 2px 8px 2px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --m3-elev-3: 0 6px 18px 4px rgba(0, 0, 0, 0.52), 0 2px 4px rgba(0, 0, 0, 0.56);
+}
+
+/* ==========================================================================
+ * Dynamic HCT Seed Palettes (Sage Teal, Terracotta Clay, Sunset Rose)
+ * Automatically honor both Light and Dark modes via scoped cascade!
+ * ========================================================================== */
+
+/* Seed 2: Sage Teal (#006a60) */
+[data-m3-seed="sage"] {
+  --m3-primary: #006a60;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #9ef2e4;
+  --m3-on-primary-container: #00201c;
+  --m3-on-primary-container-vibrant: #005048;
+  --m3-secondary: #4a635f;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #cce8e2;
+  --m3-on-secondary-container: #06201c;
+  --m3-tertiary: #456179;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #cce5ff;
+  --m3-on-tertiary-container: #001e31;
+  --m3-surface: #f4fbf8;
+  --m3-surface-dim: #d5dbd9;
+  --m3-surface-bright: #f4fbf8;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #eef5f2;
+  --m3-surface-container: #e8efec;
+  --m3-surface-container-high: #e3eae7;
+  --m3-surface-container-highest: #dde4e1;
+  --m3-on-surface: #161d1b;
+  --m3-on-surface-variant: #3f4946;
+  --m3-outline: #6f7976;
+  --m3-outline-variant: #bec9c5;
+}
+
+.dark [data-m3-seed="sage"] {
+  --m3-primary: #82d5c8;
+  --m3-on-primary: #003731;
+  --m3-primary-container: #005048;
+  --m3-on-primary-container: #9ef2e4;
+  --m3-on-primary-container-vibrant: #9ef2e4;
+  --m3-secondary: #b1ccc6;
+  --m3-on-secondary: #1c3531;
+  --m3-secondary-container: #334b47;
+  --m3-on-secondary-container: #cce8e2;
+  --m3-tertiary: #adc9e6;
+  --m3-on-tertiary: #143349;
+  --m3-tertiary-container: #2d4961;
+  --m3-on-tertiary-container: #cce5ff;
+  --m3-surface: #0e1513;
+  --m3-surface-dim: #0e1513;
+  --m3-surface-bright: #343b39;
+  --m3-surface-container-lowest: #090f0e;
+  --m3-surface-container-low: #161d1b;
+  --m3-surface-container: #1b2220;
+  --m3-surface-container-high: #252c2a;
+  --m3-surface-container-highest: #303735;
+  --m3-on-surface: #dde4e1;
+  --m3-on-surface-variant: #bec9c5;
+  --m3-outline: #899390;
+  --m3-outline-variant: #3f4946;
+}
+
+/* Seed 3: Terracotta Clay (#9a4522) */
+[data-m3-seed="terracotta"] {
+  --m3-primary: #9a4522;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #ffdbce;
+  --m3-on-primary-container: #370e00;
+  --m3-on-primary-container-vibrant: #7c2e0d;
+  --m3-secondary: #77574b;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #ffdbce;
+  --m3-on-secondary-container: #2c160d;
+  --m3-tertiary: #695e2f;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #f2e2a7;
+  --m3-on-tertiary-container: #221b00;
+  --m3-surface: #fff8f6;
+  --m3-surface-dim: #e8d6d0;
+  --m3-surface-bright: #fff8f6;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #fdf1ec;
+  --m3-surface-container: #f7ebe6;
+  --m3-surface-container-high: #f1e5e0;
+  --m3-surface-container-highest: #ebe0db;
+  --m3-on-surface: #231a16;
+  --m3-on-surface-variant: #53433e;
+  --m3-outline: #85736d;
+  --m3-outline-variant: #d8c2ba;
+}
+
+.dark [data-m3-seed="terracotta"] {
+  --m3-primary: #ffb59a;
+  --m3-on-primary: #5b1b00;
+  --m3-primary-container: #7c2e0d;
+  --m3-on-primary-container: #ffdbce;
+  --m3-on-primary-container-vibrant: #ffdbce;
+  --m3-secondary: #e7bdb0;
+  --m3-on-secondary: #442a20;
+  --m3-secondary-container: #5d4035;
+  --m3-on-secondary-container: #ffdbce;
+  --m3-tertiary: #d5c68e;
+  --m3-on-tertiary: #393005;
+  --m3-tertiary-container: #50461a;
+  --m3-on-tertiary-container: #f2e2a7;
+  --m3-surface: #1a110e;
+  --m3-surface-dim: #1a110e;
+  --m3-surface-bright: #423733;
+  --m3-surface-container-lowest: #140c09;
+  --m3-surface-container-low: #231a16;
+  --m3-surface-container: #271e1a;
+  --m3-surface-container-high: #322824;
+  --m3-surface-container-highest: #3d322e;
+  --m3-on-surface: #f1dfda;
+  --m3-on-surface-variant: #d8c2ba;
+  --m3-outline: #a08d86;
+  --m3-outline-variant: #53433e;
+}
+
+/* Seed 4: Sunset Rose (#984061) */
+[data-m3-seed="rose"] {
+  --m3-primary: #984061;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #ffd9e2;
+  --m3-on-primary-container: #3e001d;
+  --m3-on-primary-container-vibrant: #7b2949;
+  --m3-secondary: #74565f;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #ffd9e2;
+  --m3-on-secondary-container: #2b151c;
+  --m3-tertiary: #7c5635;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #ffdcc2;
+  --m3-on-tertiary-container: #2e1500;
+  --m3-surface: #fff8f8;
+  --m3-surface-dim: #e5d6d9;
+  --m3-surface-bright: #fff8f8;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #fdf0f2;
+  --m3-surface-container: #f7eaec;
+  --m3-surface-container-high: #f1e4e7;
+  --m3-surface-container-highest: #ebdfe1;
+  --m3-on-surface: #22191c;
+  --m3-on-surface-variant: #514347;
+  --m3-outline: #837377;
+  --m3-outline-variant: #d5c2c6;
+}
+
+.dark [data-m3-seed="rose"] {
+  --m3-primary: #ffb1c8;
+  --m3-on-primary: #5e1133;
+  --m3-primary-container: #7b2949;
+  --m3-on-primary-container: #ffd9e2;
+  --m3-on-primary-container-vibrant: #ffd9e2;
+  --m3-secondary: #e3bdc6;
+  --m3-on-secondary: #422931;
+  --m3-secondary-container: #5b3f47;
+  --m3-on-secondary-container: #ffd9e2;
+  --m3-tertiary: #efbd94;
+  --m3-on-tertiary: #48290c;
+  --m3-tertiary-container: #623f20;
+  --m3-on-tertiary-container: #ffdcc2;
+  --m3-surface: #191113;
+  --m3-surface-dim: #191113;
+  --m3-surface-bright: #413739;
+  --m3-surface-container-lowest: #140c0e;
+  --m3-surface-container-low: #22191c;
+  --m3-surface-container: #261d20;
+  --m3-surface-container-high: #31282a;
+  --m3-surface-container-highest: #3c3235;
+  --m3-on-surface: #efdfe1;
+  --m3-on-surface-variant: #d5c2c6;
+  --m3-outline: #9e8c91;
+  --m3-outline-variant: #514347;
+}
+
+/* ==========================================================================
+ * 5. Official Material 3 Contrast Levels (Medium & High · Light & Dark)
+ *    Apply via `data-m3-contrast="standard | medium | high"`
+ * ========================================================================== */
+
+/* Medium Contrast — Universal Ink & Outline Boost */
+[data-m3-contrast="medium"] {
+  --m3-on-surface: #151318;
+  --m3-on-surface-variant: #3b3741;
+  --m3-outline: #57535d;
+  --m3-outline-variant: #79747e;
+}
+
+[data-m3-contrast="medium"]:not([data-m3-seed]),
+[data-m3-seed="indigo"][data-m3-contrast="medium"] {
+  --m3-primary: #4f378b;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #6750a4;
+  --m3-on-primary-container: #ffffff;
+  --m3-on-primary-container-vibrant: #ffffff;
+  --m3-secondary: #4a4458;
+  --m3-secondary-container: #625b71;
+  --m3-on-secondary-container: #ffffff;
+  --m3-tertiary: #633b48;
+  --m3-tertiary-container: #7d5260;
+  --m3-on-tertiary-container: #ffffff;
+}
+
+.dark [data-m3-contrast="medium"] {
+  --m3-on-surface: #ffffff;
+  --m3-on-surface-variant: #e6e0e9;
+  --m3-outline: #b5b0ba;
+  --m3-outline-variant: #938f99;
+}
+
+.dark [data-m3-contrast="medium"]:not([data-m3-seed]),
+.dark [data-m3-seed="indigo"][data-m3-contrast="medium"] {
+  --m3-primary: #eaddff;
+  --m3-on-primary: #21005d;
+  --m3-primary-container: #9a82db;
+  --m3-on-primary-container: #000000;
+  --m3-on-primary-container-vibrant: #000000;
+  --m3-secondary: #e8def8;
+  --m3-on-secondary: #1d192b;
+  --m3-secondary-container: #958da5;
+  --m3-on-secondary-container: #000000;
+  --m3-tertiary: #ffd8e4;
+  --m3-on-tertiary: #31111d;
+  --m3-tertiary-container: #b58392;
+  --m3-on-tertiary-container: #000000;
+}
+
+/* High Contrast — AAA 7:1 Ink, Outline & Container Boost */
+[data-m3-contrast="high"] {
+  --m3-on-surface: #000000;
+  --m3-on-surface-variant: #1d1b20;
+  --m3-outline: #2b2930;
+  --m3-outline-variant: #49454f;
+  --m3-error: #8c0009;
+}
+
+[data-m3-contrast="high"]:not([data-m3-seed]),
+[data-m3-seed="indigo"][data-m3-contrast="high"] {
+  --m3-primary: #21005d;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #4f378b;
+  --m3-on-primary-container: #ffffff;
+  --m3-on-primary-container-vibrant: #ffffff;
+  --m3-secondary: #1d192b;
+  --m3-secondary-container: #4a4458;
+  --m3-on-secondary-container: #ffffff;
+  --m3-tertiary: #31111d;
+  --m3-tertiary-container: #633b48;
+  --m3-on-tertiary-container: #ffffff;
+}
+
+[data-m3-seed="sage"][data-m3-contrast="high"] {
+  --m3-primary: #00201c;
+  --m3-primary-container: #005048;
+  --m3-on-primary-container: #ffffff;
+  --m3-on-primary-container-vibrant: #ffffff;
+}
+
+[data-m3-seed="terracotta"][data-m3-contrast="high"] {
+  --m3-primary: #370e00;
+  --m3-primary-container: #7c2e0d;
+  --m3-on-primary-container: #ffffff;
+  --m3-on-primary-container-vibrant: #ffffff;
+}
+
+[data-m3-seed="rose"][data-m3-contrast="high"] {
+  --m3-primary: #3e001d;
+  --m3-primary-container: #7b2949;
+  --m3-on-primary-container: #ffffff;
+  --m3-on-primary-container-vibrant: #ffffff;
+}
+
+.dark [data-m3-contrast="high"] {
+  --m3-on-surface: #ffffff;
+  --m3-on-surface-variant: #f5eff7;
+  --m3-outline: #e6e0e9;
+  --m3-outline-variant: #cac4d0;
+  --m3-error: #ffdad6;
+}
+
+.dark [data-m3-contrast="high"]:not([data-m3-seed]),
+.dark [data-m3-seed="indigo"][data-m3-contrast="high"] {
+  --m3-primary: #f6edff;
+  --m3-on-primary: #000000;
+  --m3-primary-container: #d0bcff;
+  --m3-on-primary-container: #000000;
+  --m3-on-primary-container-vibrant: #000000;
+  --m3-secondary: #f6edff;
+  --m3-on-secondary: #000000;
+  --m3-secondary-container: #ccc2dc;
+  --m3-on-secondary-container: #000000;
+  --m3-tertiary: #ffecf1;
+  --m3-on-tertiary: #000000;
+  --m3-tertiary-container: #efb8c8;
+  --m3-on-tertiary-container: #000000;
+}
+
+.dark [data-m3-seed="sage"][data-m3-contrast="high"] {
+  --m3-primary: #c2fff5;
+  --m3-on-primary: #000000;
+  --m3-primary-container: #82d5c8;
+  --m3-on-primary-container: #000000;
+  --m3-on-primary-container-vibrant: #000000;
+}
+
+.dark [data-m3-seed="terracotta"][data-m3-contrast="high"] {
+  --m3-primary: #ffece6;
+  --m3-on-primary: #000000;
+  --m3-primary-container: #ffb59a;
+  --m3-on-primary-container: #000000;
+  --m3-on-primary-container-vibrant: #000000;
+}
+
+.dark [data-m3-seed="rose"][data-m3-contrast="high"] {
+  --m3-primary: #ffebf0;
+  --m3-on-primary: #000000;
+  --m3-primary-container: #ffb1c8;
+  --m3-on-primary-container: #000000;
+  --m3-on-primary-container-vibrant: #000000;
+}
+
+/* ==========================================================================
+ * 6. Material 3 Expressive Interactive, Focus & Boundary-State Utilities
+ * ========================================================================== */
+.m3-focus:focus-visible {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 2px;
+}
+
+.m3-state-layer {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color var(--m3-dur-effects-fast) var(--m3-spring-effects-fast),
+    color var(--m3-dur-effects-fast) var(--m3-spring-effects-fast),
+    border-color var(--m3-dur-effects-fast) var(--m3-spring-effects-fast),
+    border-radius var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    transform var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    box-shadow var(--m3-dur-effects-default) var(--m3-spring-effects-fast);
+}
+
+/* M3 Expressive Signature: pill buttons morph slightly squarer on active press! */
+.m3-expressive-press:active:not(:disabled) {
+  border-radius: 12px !important;
+  transform: scale(0.965);
+}
+
+.m3-shape-morph {
+  transition:
+    transform var(--m3-dur-expressive-default) var(--m3-spring-expressive-fast),
+    border-radius var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    background-color var(--m3-dur-effects-default) var(--m3-spring-effects-fast),
+    color var(--m3-dur-effects-default) var(--m3-spring-effects-fast);
+}
+
+.m3-floating-toolbar {
+  background-color: var(--m3-surface-container-high);
+  box-shadow: var(--m3-elev-3);
+  border-radius: var(--m3-radius-full);
+  transition:
+    background-color var(--m3-dur-effects-default) var(--m3-spring-effects-fast),
+    transform var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast);
+}
+
+.m3-floating-toolbar[data-vibrant="true"] {
+  background-color: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+.m3-rail-pill {
+  transition:
+    background-color var(--m3-dur-effects-fast) var(--m3-spring-effects-fast),
+    transform var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    width var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast);
+}
+
+.m3-switch-thumb {
+  transition:
+    transform var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    width var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    height var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast),
+    background-color var(--m3-dur-effects-fast) var(--m3-spring-effects-fast);
+}
+
+@keyframes m3-menu-bloom {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.m3-menu-bloom {
+  animation: m3-menu-bloom var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast) both;
+}
+
+@keyframes m3-fab-item-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.m3-fab-item-in {
+  animation: m3-fab-item-in var(--m3-dur-expressive-fast) var(--m3-spring-expressive-fast) both;
+}
+
+@keyframes m3-shape-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.m3-shape-spin {
+  animation: m3-shape-spin 28s linear infinite;
+}
+
+@keyframes m3-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.m3-spinner {
+  animation: m3-spin 0.8s linear infinite;
+}
+
+@keyframes m3-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.m3-skeleton {
+  background-color: var(--m3-surface-container-highest);
+  border-radius: var(--m3-radius-md);
+  animation: m3-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-state-layer,
+  .m3-shape-morph,
+  .m3-floating-toolbar,
+  .m3-rail-pill,
+  .m3-switch-thumb {
+    transition-duration: 0.01ms !important;
+  }
+  .m3-menu-bloom,
+  .m3-fab-item-in,
+  .m3-shape-spin,
+  .m3-spinner,
+  .m3-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

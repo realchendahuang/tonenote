@@ -1,0 +1,206 @@
+{
+  "id": "TN-BRAND-031",
+  "slug": "siemens-ix",
+  "kind": "brand",
+  "category": "automotive-industrial",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Siemens iX",
+    "en": "Siemens iX"
+  },
+  "tagline": {
+    "zh": "西门子工业体验设计系统：深藏青 SCADA 画布、左侧折叠应用导航轨、电光青绿 #00CCCC 与薄荷绿激活灯、P&ID 工艺拓扑与实时波形遥测。",
+    "en": "Siemens Industrial Experience (iX): deep-navy SCADA surfaces, collapsible left app-menu rail, vivid #00cccc teal & #00ffb9 mint indicators, P&ID topology, and live telemetry."
+  },
+  "shortTag": {
+    "zh": "工业智控",
+    "en": "Industrial iX"
+  },
+  "tags": ["industrial", "scada", "iot", "manufacturing", "siemens", "dark", "enterprise"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "经典西门子工业深藏青四层表面阶梯：暗色采用 #000028 基底、#161634 应用顶栏/侧轨、#23233c SCADA 面板与 #37374d 浮层检视器；亮色车间巡检模式切至 #f3f3f0 铝灰与纯白 #ffffff",
+      "高辨识工业青绿 #00cccc（搭配 #000028 深蓝墨色达 10.1:1 AAA）与动态薄荷绿 #00ffb9 心跳运行灯，构建零疲劳的双班制主控室层级",
+      "标志性 Siemens iX 应用架构原语：左侧可折叠 ix-menu 工业导航轨、4px 色条 ix-event-list 告警流、ix-kpi 读数卡、实时 SVG P&ID 联合循环透平工艺拓扑与多通道遥测波形图",
+      "完整 SCADA 工控场景：全厂 P&ID 总览与告警签收、带分类芯片的 PLC 设备巡检工作台、实时响应曲线联动的 PID 调优仪及双人复核工控权限台"
+    ],
+    "en": [
+      "Classic Siemens iX deep-navy 4-tier ladder (#000028 base, #161634 app-menu/header rail, #23233c SCADA panel, #37374d elevated deck) paired with #f3f3f0 / #ffffff daylight shop-floor mode",
+      "Unmistakable vivid Industrial Teal (#00cccc with #000028 ink at 10.1:1 AAA) and Dynamic Mint (#00ffb9) live machine heartbeat indicators",
+      "Authentic Siemens iX application shell: collapsible vertical left ix-menu rail, 4px left-bordered ix-event-list feed, ix-kpi tiles, interactive P&ID steam-turbine topology SVG, and live telemetry trend charts",
+      "Production SCADA workflows: live plant topology overview with alarm ACK, category-filtered PLC fleet monitor, live PID step-response setpoint tuner, and dual-operator shift authorization"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Deep Navy Base",
+      "hex": "#000028"
+    },
+    {
+      "label": "SCADA Surface",
+      "hex": "#23233c"
+    },
+    {
+      "label": "Elevated Deck",
+      "hex": "#37374d"
+    },
+    {
+      "label": "Industrial Teal",
+      "hex": "#00cccc"
+    },
+    {
+      "label": "Dynamic Mint",
+      "hex": "#00ffb9"
+    },
+    {
+      "label": "Daylight Aluminum",
+      "hex": "#f3f3f0"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px technical SCADA glyph strokes paired with custom P&ID process schematics and waveform charts)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "tight 2px-4px rectilinear engineering junctions with clean open apertures",
+    "sizeScale": "14px (xs alarm pill & PLC register · 1.85px) / 16px (sm toolbar & button · 1.75px) / 18px (md navigation rail · 1.75px) / 22px (lg turbine KPI card · 1.65px)",
+    "activeTreatment": "Active menu items and selected nodes highlight with 2px-3px Industrial Teal (#00cccc) left indicator bars and Dynamic Mint (#00ffb9) running LEDs",
+    "spotIllustration": "Clean-room TurbineOS rotary-blade emblem, interactive Combined-Cycle P&ID process schematic SVG, and dual-channel SCADA telemetry trend charts — zero Siemens trademarks",
+    "rationale": "Plant engineers scanning 40+ PLC variables across dual-shift monitors depend on unmistakable silhouette clarity and crisp contrast between nominal teal-mint states and red/amber alarms."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "工业继电器直切 · 稳态脉冲监控 · 零拖影参数切换",
+      "en": "PLC relay crispness, steady machine heartbeat, and zero-lag parameter transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--smx-ease-plc)",
+    "springPhysics": "Strict non-overshooting 110ms control snap and 180ms menu/panel transitions modeled on industrial HMI switchboards",
+    "durationScale": "110ms switch & button actuation · 180ms navigation rail & panel focus · 2000ms live PLC heartbeat indicator",
+    "restraintRule": "Keep RPM, pressure bar, MW output, and OPC-UA addresses strictly stationary with tabular-nums; confine motion to running LED heartbeats, loading spinners, and state borders."
+  },
+  "attribution": {
+    "inspiredBy": "Siemens Industrial Experience (open-source iX Design System, ix.siemens.io & github.com/siemens/ix)",
+    "referenceUrls": ["https://ix.siemens.io/", "https://github.com/siemens/ix"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the open-source Siemens Industrial Experience (iX) design system (#000028/#161634/#23233c/#37374d deep industrial navy dark surfaces, #f3f3f0/#ffffff light mode, vivid #00cccc teal and #00ffb9 mint active accents, collapsible ix-menu shell, and 2px-4px engineering geometry). Uses the fictional plant suite TurbineOS SCADA and open-source IBM Plex typography with zero Siemens trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Siemens Sans (Industrial Technical Neo-Grotesque)",
+        "implementation": "\"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers DIN-inspired engineering crispness, open apertures, and fatigue-free legibility for dense SCADA panels, alarm event lists, and bilingual Chinese engineering copy."
+      },
+      {
+        "reference": "PLC Register & Telemetry Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Guarantees strict fixed-width alignment across OPC-UA tags, turbine RPMs, steam pressure, and fault timestamps."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/siemens/ix",
+    "docsUrl": "https://ix.siemens.io/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "siemens/ix source code is MIT-licensed, while Siemens corporate trademarks, logos, and proprietary Siemens Sans brand typography are excluded.",
+    "note": {
+      "zh": "基于西门子开源工业体验系统 siemens/ix（MIT）深海军蓝 SCADA 暗色表面、折叠应用导航轨与高可见青绿告警语义开展净室研读。",
+      "en": "Clean-room study grounded in Siemens Industrial Experience (siemens/ix, MIT) deep navy industrial dark surfaces, collapsible app-menu rail, and teal/mint control accents."
+    }
+  },
+  "references": [
+    {
+      "label": "siemens/ix",
+      "url": "https://github.com/siemens/ix",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Siemens Industrial Experience (iX) component & theme repo"
+    },
+    {
+      "label": "Siemens iX Documentation",
+      "url": "https://ix.siemens.io/",
+      "kind": "official-docs",
+      "note": "Official industrial HMI guidelines, ix-application shell, dark/light themes, and tokens"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "scada-plant-overview",
+      "title": {
+        "zh": "产线总览台",
+        "en": "Plant Overview"
+      },
+      "summary": {
+        "zh": "Siemens iX 折叠导航轨壳层、交互式 P&ID 联合循环透平工艺拓扑、SVG 实时负荷波形曲线与告警事件流签收。",
+        "en": "Siemens iX collapsible app-menu shell, interactive P&ID turbine topology, SVG load trend chart, and live alarm event list."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "plc-fleet-monitor",
+      "title": {
+        "zh": "PLC 设备台",
+        "en": "PLC Fleet"
+      },
+      "summary": {
+        "zh": "高密度产线 PLC 设备表格、分类芯片筛选器、空态重置恢复、单机诊断趋势与告警联锁签收。",
+        "en": "High-density PLC fleet monitor with category filter chips, empty-state recovery, and live node diagnostic inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "plc-pid-parameter-tuner",
+      "title": {
+        "zh": "PID 调优仪",
+        "en": "PID Tuner"
+      },
+      "summary": {
+        "zh": "交互式透平机组 PID 设定点与蒸汽压滑块、实时响应曲线 SVG 仿真与 OPC-UA 写入审计日志。",
+        "en": "Interactive PLC setpoint tuner with live SVG PID response curve, thermal guardrails, and OPC-UA write audit log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "shift-operator-alarm-policy",
+      "title": {
+        "zh": "工控与告警",
+        "en": "Shift & Alarms"
+      },
+      "summary": {
+        "zh": "值班工程师工牌与硬件令牌校验（aria-invalid / role=\"alert\"）、班组值守表及告警联锁升级策略。",
+        "en": "Shift engineer badge & hardware token validation, active shift roster, and alarm escalation & polling policies."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "折叠导航轨、ix-kpi 读数卡、ix-event-list 告警条、P&ID 工艺图与 110ms/180ms 继电器动效检验。",
+        "en": "Collapsible rail, ix-kpi tiles, ix-event-list items, P&ID schematics, 2px-4px controls, and 7-state verification."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

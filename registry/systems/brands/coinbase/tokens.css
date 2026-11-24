@@ -1,0 +1,243 @@
+/* ==========================================================================
+ * Coinbase (TN-BRAND-042) — CDS-Inspired Financial Clarity Design Tokens
+ * Clean-room token architecture inspired by Coinbase Design System (CDS):
+ * - Stark pure #ffffff / #f5f7fb Light surfaces & #0a0b0d / #141519 Dark
+ * - Signature Coinbase Cobalt #0052ff (#3773ff Dark) 9999px full-pill CTAs
+ * - Emerald #098551 (#27ad75 Dark) & Crimson #cf202f (#f0616d Dark) deltas
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Stark Financial Canvases & Ledger Surfaces (Light) */
+  --cbs-bg: #ffffff;
+  --cbs-bg-canvas: #ffffff;
+  --cbs-bg-subtle: #f5f7fb;
+  --cbs-bg-card: #ffffff;
+  --cbs-bg-elevated: #ffffff;
+  --cbs-bg-hover: #eef1f7;
+  --cbs-bg-wash: #ebf1ff;
+
+  /* 2. Signature Coinbase Cobalt */
+  --cbs-blue: #0052ff;
+  --cbs-blue-hover: #0045d8;
+  --cbs-blue-active: #0038b0;
+  --cbs-blue-soft: #ebf1ff;
+  --cbs-blue-ink: #0045d8;
+  --cbs-ink-on-blue: #ffffff;
+
+  /* 3. High-Contrast Content Inks */
+  --cbs-ink: #0a0b0d;
+  --cbs-ink-secondary: #4d535f;
+  --cbs-ink-muted: #626975;
+
+  /* 4. Structural Hairlines & Focus Rings */
+  --cbs-border: #dfe3ec;
+  --cbs-border-strong: #c2c9d6;
+  --cbs-border-focus: #0052ff;
+  --cbs-border-danger: rgba(207, 32, 47, 0.45);
+
+  /* 5. Financial Sentiment (Emerald Gain / Crimson Drop) */
+  --cbs-positive: #098551;
+  --cbs-positive-soft: #e6f6ef;
+  --cbs-positive-ink: #076c41;
+
+  --cbs-negative: #cf202f;
+  --cbs-negative-soft: #fcebec;
+  --cbs-negative-ink: #ab1825;
+
+  --cbs-warning: #d98200;
+  --cbs-warning-soft: #fff5e3;
+  --cbs-warning-ink: #8f5400;
+
+  /* 6. Typography Stacks */
+  --cbs-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --cbs-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --cbs-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. CDS Container Radii & Full-Pill Primary Geometry */
+  --cbs-radius-sm: 8px;
+  --cbs-radius-md: 12px;
+  --cbs-radius-lg: 16px;
+  --cbs-radius-xl: 24px;
+  --cbs-radius-pill: 9999px;
+
+  --cbs-shadow-card: 0 1px 2px rgba(10, 11, 13, 0.04), 0 4px 12px rgba(10, 11, 13, 0.03);
+  --cbs-shadow-elevated: 0 12px 32px -8px rgba(10, 11, 13, 0.12), 0 2px 6px rgba(10, 11, 13, 0.05);
+  --cbs-shadow-focus: 0 0 0 3px rgba(0, 82, 255, 0.28);
+  --cbs-shadow-danger: 0 0 0 3px rgba(207, 32, 47, 0.22);
+
+  /* 8. Damped Financial Motion Scale */
+  --cbs-dur-snap: 140ms;
+  --cbs-dur-panel: 220ms;
+  --cbs-dur-chart: 320ms;
+  --cbs-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --cbs-ease-io: ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Obsidian Dark Financial Surfaces */
+  --cbs-bg: #0a0b0d;
+  --cbs-bg-canvas: #0a0b0d;
+  --cbs-bg-subtle: #141519;
+  --cbs-bg-card: #141519;
+  --cbs-bg-elevated: #1c1e24;
+  --cbs-bg-hover: #23262f;
+  --cbs-bg-wash: rgba(55, 115, 255, 0.16);
+
+  /* Lifted Cobalt Blue for Dark Mode Legibility (AA >= 5.0:1 with #ffffff) */
+  --cbs-blue: #2864f0;
+  --cbs-blue-hover: #3b74f5;
+  --cbs-blue-active: #1e54d4;
+  --cbs-blue-soft: rgba(40, 100, 240, 0.2);
+  --cbs-blue-ink: #82a8ff;
+  --cbs-ink-on-blue: #ffffff;
+
+  /* Dark Mode Ink Hierarchy */
+  --cbs-ink: #ffffff;
+  --cbs-ink-secondary: #a2a9b5;
+  --cbs-ink-muted: #9098a8;
+
+  /* Dark Hairlines */
+  --cbs-border: #262932;
+  --cbs-border-strong: #3a3f4c;
+  --cbs-border-focus: #5286ff;
+  --cbs-border-danger: rgba(240, 97, 109, 0.5);
+
+  /* Lifted Emerald & Crimson 24h Deltas */
+  --cbs-positive: #27ad75;
+  --cbs-positive-soft: rgba(39, 173, 117, 0.16);
+  --cbs-positive-ink: #57d6a0;
+
+  --cbs-negative: #f0616d;
+  --cbs-negative-soft: rgba(240, 97, 109, 0.16);
+  --cbs-negative-ink: #ff909a;
+
+  --cbs-warning: #f5b942;
+  --cbs-warning-soft: rgba(245, 185, 66, 0.16);
+  --cbs-warning-ink: #fcd479;
+
+  --cbs-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --cbs-shadow-elevated: 0 18px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --cbs-shadow-focus: 0 0 0 3px rgba(82, 134, 255, 0.42);
+  --cbs-shadow-danger: 0 0 0 3px rgba(240, 97, 109, 0.3);
+}
+
+/* ==========================================================================
+ * 9. Tabular Pricing, Full-Pill Tactile Response & Loading Utilities
+ * ========================================================================== */
+.cbs-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.cbs-pill-motion {
+  transition:
+    background-color var(--cbs-dur-snap) var(--cbs-ease-io),
+    border-color var(--cbs-dur-snap) var(--cbs-ease-io),
+    color var(--cbs-dur-snap) var(--cbs-ease-io),
+    transform var(--cbs-dur-snap) var(--cbs-ease-snap),
+    box-shadow var(--cbs-dur-snap) var(--cbs-ease-io);
+}
+
+.cbs-pill-motion:active:not(:disabled) {
+  transform: scale(0.984);
+}
+
+.cbs-input-ring {
+  transition:
+    border-color var(--cbs-dur-snap) var(--cbs-ease-io),
+    box-shadow var(--cbs-dur-snap) var(--cbs-ease-io),
+    background-color var(--cbs-dur-snap) var(--cbs-ease-io);
+}
+
+.cbs-input-ring:focus-within,
+.cbs-input-ring:focus-visible {
+  border-color: var(--cbs-border-focus);
+  box-shadow: var(--cbs-shadow-focus);
+}
+
+.cbs-input-error {
+  border-color: var(--cbs-negative) !important;
+  box-shadow: var(--cbs-shadow-danger);
+}
+
+@keyframes cbs-slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cbs-slide-up {
+  animation: cbs-slide-up var(--cbs-dur-panel) var(--cbs-ease-snap) both;
+}
+
+@keyframes cbs-tick {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+.cbs-tick {
+  animation: cbs-tick 2.4s ease-in-out infinite;
+}
+
+@keyframes cbs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cbs-spinner {
+  animation: cbs-spin 0.72s linear infinite;
+}
+
+@keyframes cbs-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.cbs-skeleton {
+  background-color: var(--cbs-bg-subtle);
+  animation: cbs-shimmer 1.45s var(--cbs-ease-io) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbs-pill-motion,
+  .cbs-input-ring {
+    transition-duration: 0.01ms !important;
+  }
+  .cbs-pill-motion:active:not(:disabled) {
+    transform: none;
+  }
+  .cbs-slide-up,
+  .cbs-tick,
+  .cbs-spinner,
+  .cbs-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

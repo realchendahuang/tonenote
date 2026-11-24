@@ -1,0 +1,213 @@
+{
+  "id": "TN-BRAND-071",
+  "slug": "element-plus",
+  "kind": "brand",
+  "category": "enterprise-system",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Element Plus 企业中台体系",
+    "en": "Element Plus"
+  },
+  "shortTag": {
+    "zh": "经典 Vue 中台蓝",
+    "en": "Vue Admin Blue"
+  },
+  "tagline": {
+    "zh": "经典 APAC Vue 企业后台语法：标志性 #409EFF 亮蓝信号与 AA 校准交互蓝、清爽 #F5F7FA/#141414 中性层级、4px 圆角表单、树形筛选 CRUD 数据表与浅底语义标签。",
+    "en": "Iconic APAC Vue enterprise back-office grammar: signature #409EFF brand signal with WCAG AA calibrated fills, clean #F5F7FA/#141414 neutral hierarchy, 4px rounded inputs, tree-filtered CRUD tables, and light-tint status tags."
+  },
+  "tags": ["element-plus", "vue", "enterprise", "crud", "back-office", "admin", "tokens"],
+  "signatureTraits": {
+    "zh": [
+      "标志性 Element 亮蓝信号 (#409EFF) 贯穿进度条、树节点激活线与暗色主按钮 (#409EFF 配 #081829 墨字 6.44:1 AA+)，亮色实心主按钮与行内文字校准至 #1A6FD1 / #1868C7 (4.95:1–5.46:1 AA+)，兼顾品牌辨识度与无障碍可读性",
+      "明快克制的后台中性层阶：亮色以 #F5F7FA 页面底与 #F0F2F5 表头托举纯白 #FFFFFF 4px 面板及 #DCDFE6 描边；暗色忠实对齐 theme-chalk 暗黑变量的 #0A0A0A / #141414 / #1D1E1F / #262727 四阶深炭层级",
+      "标志性 4px 统一表单控件几何与三档表单密度 (Compact 28px / Default 32px / Large 40px)，搭配清晰星号必填提示、实时校验红框与浅底语义标签 (Light / Plain / Dark 三态)",
+      "高频企业后台经典范式：左侧组织/区域树形筛选面板联动可检索 CRUD 表格、Descriptions 结构化元数据网格、审批 Steps 时间轴以及批量状态操作与分页栏"
+    ],
+    "en": [
+      "Signature Element Blue (#409EFF) driving progress indicators, tree selection indicators, and dark-mode primary buttons (#081829 ink at 6.44:1 AA+), paired with WCAG AA calibrated light fills (#1A6FD1 / #1868C7 at 4.95:1–5.46:1)",
+      "Clean enterprise neutral stratification: #F5F7FA page canvas and #F0F2F5 table headers framing crisp #FFFFFF 4px panels and #DCDFE6 hairlines in Light, stepping cleanly to #0A0A0A / #141414 / #1D1E1F / #262727 in Dark",
+      "Consistent 4px rounded input & button geometry across three form densities (28px / 32px / 40px) with inline validation alerts and iconic light-tint bordered semantic tags (Success, Warning, Danger, Info)",
+      "Canonical APAC back-office workflows: collapsible department tree filter paired with a full CRUD data table, structured Descriptions metadata grids, multi-step approval workflows, and pagination controls"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Element Signal Blue",
+      "hex": "#409eff"
+    },
+    {
+      "label": "Accessible Primary Blue",
+      "hex": "#1a6fd1"
+    },
+    {
+      "label": "Fill Light Canvas",
+      "hex": "#f5f7fa"
+    },
+    {
+      "label": "Dark Base Surface",
+      "hex": "#141414"
+    },
+    {
+      "label": "Success Signal",
+      "hex": "#67c23a"
+    },
+    {
+      "label": "Warning Signal",
+      "hex": "#e6a23c"
+    },
+    {
+      "label": "Danger Signal",
+      "hex": "#f56c6c"
+    },
+    {
+      "label": "Border Base",
+      "hex": "#dcdfe6"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react tuned to crisp 1.7px strokes echoing Element Plus's clean geometric 14px–16px back-office iconography",
+    "strokeWidth": 1.7,
+    "cornerStyle": "subtle rounded terminals matching 4px input/button radii and compact table toolbars",
+    "sizeScale": "12px (xs tag & pagination chevrons · 1.8px) / 14px (sm button, tree caret & table action · 1.7px) / 16px (md alert banner, form prefix & section header · 1.7px) / 20px (lg empty state & module emblem · 1.6px)",
+    "activeTreatment": "Selected tree branches, active navigation tabs, and plain action buttons highlight with --elp-primary-soft fill and --elp-primary-ink strokes",
+    "spotIllustration": "Clean-room QingzhouMark four-quadrant modular enterprise grid SVG emblem — zero Element Plus or Element UI trademarks",
+    "rationale": "Enterprise ERP operators scan hundreds of table rows, tree nodes, and approval steps per hour; uniform 1.7px icons provide calm structural wayfinding without adding visual noise to dense CRUD workspaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "轻快利落的后台响应 · 150ms 控件切换 · 零冗余装饰弹跳",
+      "en": "Snappy back-office responsiveness, 150ms control transitions, zero decorative bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.645, 0.045, 0.355, 1) (--elp-ease-standard)",
+    "springPhysics": "Classic theme-chalk smooth cubic easing drives crisp 120ms button/border hover transitions, 180ms tree branch expansions, and 220ms panel/drawer reveals with zero spring overshoot",
+    "durationScale": "120ms input border & button hover · 180ms tree node & tab transition · 220ms detail drawer & validation alert reveal",
+    "restraintRule": "Keep table row heights, SKU codes, financial totals, and approval timestamps stationary with tabular numerals; confine animation to border focus transitions, switch thumbs, and async loading spinners."
+  },
+  "attribution": {
+    "inspiredBy": "Element Plus Design System (element-plus/element-plus)",
+    "referenceUrls": ["https://github.com/element-plus/element-plus", "https://element-plus.org/"],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from MIT-licensed element-plus/element-plus (signature #409EFF blue ramp, #F5F7FA/#FFFFFF Light and #0A0A0A/#141414/#1D1E1F Dark surfaces, 4px rounded controls, tree-filtered CRUD tables, and light-tint semantic status tags), with WCAG 2.1 AA contrast calibration for all interactive text/fill pairs. Uses fictional platform Qingzhou Ops ERP (青舟企业中台) and open-source web fonts with zero Element Plus trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Helvetica Neue / PingFang SC / Noto Sans SC (Enterprise Admin Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Preserves Element Plus's crisp CJK-first administrative clarity across high-density tables, tree filters, and multi-column forms."
+      },
+      {
+        "reference": "Order ID, SKU & Ledger Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns purchase order IDs, SKU codes, warehouse batch numbers, and financial figures cleanly in CRUD columns."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/element-plus/element-plus",
+    "docsUrl": "https://element-plus.org/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 element-plus/element-plus theme-chalk 亮暗 CSS 变量体系归一化，针对主色按钮、浅底标签与次级灰阶完成 WCAG 2.1 AA 无障碍校准，采用虚构“青舟企业中台”ERP 业务场景。",
+      "en": "Normalized from the MIT-licensed element-plus/element-plus theme-chalk Light and Dark CSS custom properties with WCAG 2.1 AA contrast calibration for primary fills, light-tint tags, and muted ink using fictional Qingzhou Ops ERP scenarios."
+    }
+  },
+  "references": [
+    {
+      "label": "element-plus/element-plus — Vue 3 Enterprise Component Library",
+      "url": "https://github.com/element-plus/element-plus",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Canonical MIT repository containing packages/theme-chalk SCSS maps and dark/css-vars.css custom properties."
+    },
+    {
+      "label": "Element Plus Official Documentation & Theming Guide",
+      "url": "https://element-plus.org/",
+      "kind": "official-docs",
+      "note": "Official design specification covering color ramps, border hierarchy, 4px form controls, tables, trees, and dark mode."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "enterprise-admin-portal",
+      "title": {
+        "zh": "青舟运营门户",
+        "en": "Admin Portal"
+      },
+      "summary": {
+        "zh": "清爽 #F5F7FA 后台门户画布、业务域切换器（供应链 / 财务总账 / 门店履约）、tabular KPI 指标卡与工单 SLA 进度条。",
+        "en": "Clean #F5F7FA operations portal with business-unit switcher (Supply Chain / Finance Ledger / Retail Fulfillment), tabular KPI tiles, and SLA progress tracks."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "crud-tree-table-console",
+      "title": {
+        "zh": "组织树与业务表",
+        "en": "Tree & CRUD Table"
+      },
+      "summary": {
+        "zh": "经典左侧组织/区域树形筛选器联动可搜索 CRUD 数据表、浅底语义状态标签、批量启用/冻结操作、行详情面板与分页栏。",
+        "en": "Classic department/region tree filter paired with a searchable CRUD data table, light-tint status tags, batch actions, row inspector, and pagination."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "approval-workflow-detail",
+      "title": {
+        "zh": "采购单与审批流",
+        "en": "PO & Approvals"
+      },
+      "summary": {
+        "zh": "Element 经典 Descriptions 结构化键值网格、多节点审批 Steps 进度轴、交互式通过/驳回流转与审批意见记录流。",
+        "en": "Signature Descriptions metadata grid, multi-stage approval stepper, interactive approve/return actions, and audit comment thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "admin-rbac-form-settings",
+      "title": {
+        "zh": "租户鉴权与设置",
+        "en": "Auth & Form Sizing"
+      },
+      "summary": {
+        "zh": "带必填星号与实时错误校验的企业租户登录/角色表单，搭配 28px/32px/40px 三档表单密度切换与系统通知开关。",
+        "en": "Validated enterprise tenant auth and RBAC configuration form paired with Compact/Default/Large density controls and audit notification toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "6 类按钮变体 × 7 态、Light/Plain/Dark 三效语义标签、4px 校验输入框、提示横幅、分页与平滑缓动轨道。",
+        "en": "6 button variants across 7 states, Light/Plain/Dark semantic tags, 4px validated inputs, alert banners, pagination, and smooth motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

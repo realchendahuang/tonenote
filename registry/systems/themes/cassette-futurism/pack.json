@@ -1,0 +1,230 @@
+{
+  "id": "TN-THEME-031",
+  "slug": "cassette-futurism",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "宇航磁带未来主义",
+    "en": "Cassette Futurism"
+  },
+  "tagline": {
+    "zh": "暖灰白模塑 ABS 宇航机箱、纯 CSS 散热百叶格栅、双轴数据磁带卷盘、物理拨动开关与燃橙琥珀荧光读数。",
+    "en": "Warm putty-beige molded ABS flight decks, pure-CSS ribbed vent grilles, dual-spool data cassette reels, physical flip toggles, and burnt-orange phosphor telemetry."
+  },
+  "shortTag": {
+    "zh": "宇航磁带",
+    "en": "Cassette Future"
+  },
+  "tags": [
+    "retro-futurism",
+    "cassette",
+    "nasa",
+    "apollo",
+    "hardware",
+    "industrial",
+    "amber"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "暖灰白模塑 ABS 宇航外壳浅色模式（#ddd8cb / #cfc9b8 / #ebe7dc）与夜间飞行甲板深石板模式（#181a1c / #232629 / #2d3135），双模式文本与状态色严格达成 WCAG AA >= 4.5:1 对比度",
+      "纯 CSS 凹陷棱纹扬声器散热百叶格栅（.cst-vent-grille）与立体斜切硬件机箱倒角（.cst-chassis），零位图纹理即呈现 1970s–80s 航天器控制台触感",
+      "可实时正转/倒带/播放的双轴 SVG 磁带卷盘进度舱（CstTapeReel）与阻尼拨片物理开关（CstFlipSwitch），搭配燃橙宇航识别条（#d9480f）、琥珀荧光 LED（#f59f00）与橄榄绿遥测灯（#2f9e44）",
+      "面向七号轨道磁带终端（ORBIT-7 Flight Systems）的完整交互样板：双卷盘前舱面板、磁带遥测归档库、地空指令荧光终端与飞行工程师授权拨码盘"
+    ],
+    "en": [
+      "Warm molded putty-beige ABS Light Mode (#ddd8cb / #cfc9b8 / #ebe7dc) and Night Flight-Deck Slate Dark Mode (#181a1c / #232629 / #2d3135), both AA-calibrated to >= 4.5:1 contrast across every stencil and telemetry readout",
+      "Pure-CSS recessed ribbed speaker and ventilation grilles (.cst-vent-grille) paired with beveled hardware chassis enclosures (.cst-chassis) delivering tactile 1970s–80s spacecraft console depth without raster assets",
+      "Interactive dual-spool SVG magnetic data cassette deck (CstTapeReel) with forward/rewind/play rotation and physical toggle switches (CstFlipSwitch), accented by burnt signal orange (#d9480f), amber phosphor LEDs (#f59f00), and olive telemetry green (#2f9e44)",
+      "Complete ORBIT-7 Flight Systems clean-room suite featuring a flight-deck console hero, magnetic tape archive bay, interactive amber phosphor uplink terminal, and flight engineer console authorization switchboard"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Molded Putty ABS",
+      "hex": "#ddd8cb"
+    },
+    {
+      "label": "Recessed Deck Beige",
+      "hex": "#cfc9b8"
+    },
+    {
+      "label": "Burnt Signal Orange",
+      "hex": "#d9480f"
+    },
+    {
+      "label": "Phosphor Amber LED",
+      "hex": "#f59f00"
+    },
+    {
+      "label": "Olive Telemetry Green",
+      "hex": "#2f9e44"
+    },
+    {
+      "label": "Night Flight Slate",
+      "hex": "#181a1c"
+    },
+    {
+      "label": "Stenciled Charcoal",
+      "hex": "#1a1b19"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px silkscreened aerospace panel engraving stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "chamfered 45-degree technical silhouettes inspired by Apollo flight-deck annunciators, oscilloscope bezels, and magnetic tape transport legends",
+    "sizeScale": "14px (xs bus tag & LED meta · 1.8px) / 16px (sm console buttons · 1.75px) / 18px (md module bay headers · 1.75px) / 22px (lg flight deck instrument · 1.65px)",
+    "activeTreatment": "Burnt signal orange (#962c05 light / #ff8049 dark) or phosphor amber LED glow (#f59f00) paired with crisp beveled keycap frames — zero glossy consumer gradients",
+    "spotIllustration": "Bespoke clean-room dual-spool magnetic data cassette transport SVGs (CstTapeReel), orbital flight emblem (CstOrbitMark), and pure-CSS ribbed acoustic/thermal vent grilles",
+    "rationale": "A sturdy 1.75px mechanical stroke matches silkscreened aluminum faceplates and backlit annunciator caps while staying crisp alongside Chakra Petch headings and tabular IBM Plex Mono telemetry."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "拨片开关卡扣脆响 · 磁带双轴匀速卷绕 · 继电器面板利落归位",
+      "en": "Mechanical toggle latch snap, steady dual-spool tape transport rotation, and relay panel settle"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.3, 1) (--cst-ease-detent)",
+    "springPhysics": "Zero elastic rubber bounce — crisp physical switch latches (120ms toggle throw, 200ms breaker settle) combined with steady linear magnetic reel drive",
+    "durationScale": "120ms flip-switch throw · 200ms breaker detent · 320ms deck boot reveal · 2.4s steady tape reel revolution",
+    "restraintRule": "Reserve continuous motion strictly for active tape reels (CstTapeReel) and telemetry heartbeat LEDs; honor prefers-reduced-motion across every reel, relay, and phosphor pulse."
+  },
+  "attribution": {
+    "inspiredBy": "1970s–80s Cassette Futurism industrial design, Apollo command-module flight decks, magnetic data-tape terminals, and open-source retro hardware studies such as NovusGFX/retro-design-system",
+    "referenceUrls": [
+      "https://github.com/NovusGFX/retro-design-system",
+      "https://fonts.google.com/specimen/Chakra+Petch",
+      "https://fonts.google.com/specimen/IBM+Plex+Mono"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement pack celebrating 1970s–80s Cassette Futurism, aerospace instrumentation, and tactile molded-chassis computing. Built around the fictional ORBIT-7 Flight Systems program with zero NASA logos, proprietary space agency trademarks, or bundled binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Chamfered Aerospace Panel Display",
+        "implementation": "\"Chakra Petch\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers iconic squared-off 45-degree technical geometry reminiscent of silkscreened flight-deck headers and spacecraft bay placards."
+      },
+      {
+        "reference": "Instrument Telemetry & Tape Counter Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Renders tabular footage counters, orbital vectors, baud rates, and console command logs with authentic 1980s engineering clarity."
+      },
+      {
+        "reference": "Bilingual Flight Manual UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Keeps bilingual Chinese and English subsystem instructions, checklists, and alert banners crisp and effortless to scan."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/NovusGFX/retro-design-system",
+    "docsUrl": "https://novusgfx.github.io/retro-design-system/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "assetRestrictions": "NASA and third-party aerospace agency logos and proprietary hardware trademarks are excluded.",
+    "note": {
+      "zh": "参考开源复古硬件设计系统 NovusGFX/retro-design-system（MIT）与 1970–80 年代磁带未来主义仪表盘规范进行净室重构。",
+      "en": "Aesthetic reference inspired by NovusGFX/retro-design-system (MIT) alongside 1970s–80s aerospace flight-deck and magnetic-tape instrumentation."
+    }
+  },
+  "references": [
+    {
+      "label": "NovusGFX/retro-design-system",
+      "url": "https://github.com/NovusGFX/retro-design-system",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-source retro hardware & cassette-futurist CSS design system study"
+    },
+    {
+      "label": "Retro Design System Showcase",
+      "url": "https://novusgfx.github.io/retro-design-system/",
+      "kind": "official-docs",
+      "note": "Interactive showcase of retro hardware controls and panel geometry"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "orbital-flight-deck-console",
+      "title": {
+        "zh": "七号轨道主控",
+        "en": "ORBIT-7 Deck"
+      },
+      "summary": {
+        "zh": "模塑 ABS 前舱面板、实时动画双轴磁带传输舱、纯 CSS 散热百叶格栅、物理任务总线拨片与轨道硬件模块规格。",
+        "en": "Molded ABS front-panel console hero with live dual-reel magnetic cassette transport, ribbed vent grilles, mission-bus flip toggles, and orbital module specs."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "telemetry-cassette-archive",
+      "title": {
+        "zh": "遥测磁带归档舱",
+        "en": "Telemetry Tape Bay"
+      },
+      "summary": {
+        "zh": "按子系统与状态筛选任务磁带（含空态恢复面板）、装载所选磁带至卷盘舱、检视轨道传感器读数与切换断路器。",
+        "en": "Filter mission data cassettes by subsystem and status (with empty-state recovery), load tapes into the active reel bay, inspect orbital sensors, and toggle breakers."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "cassette-uplink-terminal",
+      "title": {
+        "zh": "磁带指令终端",
+        "en": "Tape Uplink"
+      },
+      "summary": {
+        "zh": "控制磁带快进/倒带/播放、拨动遥测继电器开关、向琥珀荧光日志屏发送结构化地空指令并实时追踪磁带英尺计数。",
+        "en": "Drive cassette play/fast-forward/rewind, flip telemetry relay switches, send structured uplink commands to the amber phosphor log, and track live tape footage."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "engineer-auth-switchboard",
+      "title": {
+        "zh": "授权与拨码盘",
+        "en": "Auth & Switch"
+      },
+      "summary": {
+        "zh": "带完整表单校验的飞行工程师控制台登录（邮箱、ORB-* 徽章号与口令）、物理拨码偏好开关及实时轨道通行铭牌。",
+        "en": "Flight engineer console authorization with real validation (email, ORB-* badge ID, passcode), physical switchboard preferences, and live flight badge plate."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "模塑倒角机箱、纯 CSS 散热百叶格栅、双轴数据磁带舱、物理拨动开关、LED 指示灯与 7 态边界控件实验台。",
+        "en": "Beveled ABS chassis panels, pure-CSS vent grilles, dual-spool cassette reels, flip toggles, telemetry LEDs, and full 7-state control specimens."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

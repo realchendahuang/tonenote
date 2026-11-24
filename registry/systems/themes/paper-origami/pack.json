@@ -1,0 +1,199 @@
+{
+  "id": "TN-THEME-049",
+  "slug": "paper-origami",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "折纸层叠",
+    "en": "Paper Origami"
+  },
+  "tagline": {
+    "zh": "纯 CSS 折角卡片、山谷折痕线、朱印蓝印工坊印记与可交互折痕图工坊的立体纸艺系统。",
+    "en": "Pure-CSS folded dog-ear cardstock, Yoshizawa mountain/valley crease lines, vermilion & indigo fold stamps, and an interactive crease-diagram studio."
+  },
+  "shortTag": {
+    "zh": "折纸层叠",
+    "en": "Origami Craft"
+  },
+  "tags": [
+    "origami",
+    "paper",
+    "tactile",
+    "craft",
+    "folded",
+    "geometric",
+    "stationery"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "白垩棉卡纸浅色画布（#f7f5f0 / #ede9e0 / #ffffff，默认模式）与靛蓝墨染牛皮纸深色模式（#161920 / #1f242e），全色阶严格满足 >= 4.5:1 WCAG AA 对比度",
+      "纯 CSS 折角卡片（clip-path 切角 + 三角对角折页反面高光 + 实体投影层叠），无需任何位图纹理即可呈现真实纸张折痕与浮雕深度",
+      "遵循吉泽章-兰德莱特记法的山折点划线（朱红 #cc3d2e / 深色 #ff6b5b）与谷折虚线（蓝染 #24477a / 深色 #78a9ff），搭配和风工坊朱印标牌",
+      "可交互折痕图工坊（纸鹤、三浦折叠、建筑折面、八瓣星棱四套原创几何折痕图），支持分步折痕高亮、克重切换与层叠纸艺手账记录"
+    ],
+    "en": [
+      "Tactile chalk cotton cardstock light mode (#f7f5f0 / #ede9e0 / #ffffff, default) paired with indigo sumi kraft cardstock dark mode (#161920 / #1f242e), calibrated for >= 4.5:1 WCAG AA contrast",
+      "Pure-CSS folded dog-ear card corners combining clip-path bevels, turned-back triangular crease flaps, and crisp directional paper relief shadows with zero raster textures",
+      "Authentic Yoshizawa-Randlett mountain dash-dot creases in Japanese vermilion (#cc3d2e / #ff6b5b dark) and valley dashed creases in aizome indigo (#24477a / #78a9ff dark) with geometric fold stamps",
+      "Interactive Crease-Diagram Studio & Layered Paper Notebook featuring four clean-room geometric models (Crane Relief, Miura-Ori, Facet Pavilion, Star Lotus) with step progression and gsm stock controls"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Chalk Cotton Cardstock",
+      "hex": "#f7f5f0"
+    },
+    {
+      "label": "Cut-Cardstock Layer",
+      "hex": "#ede9e0"
+    },
+    {
+      "label": "Hanko Vermilion",
+      "hex": "#cc3d2e"
+    },
+    {
+      "label": "Aizome Indigo",
+      "hex": "#24477a"
+    },
+    {
+      "label": "Indigo Sumi Kraft",
+      "hex": "#161920"
+    },
+    {
+      "label": "Dark Kraft Surface",
+      "hex": "#1f242e"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.5px bone-folder & craft-knife scored line weight)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "sharp faceted geometry echoing paper-knife bevel cuts, 45-degree fold creases, and architectural scale-model edges",
+    "sizeScale": "14px (xs gsm & angle stamps · 1.6px) / 16px (sm studio toolbars · 1.5px) / 18px (md sheet navigation · 1.5px) / 22px (lg crease diagram emblems · 1.4px)",
+    "activeTreatment": "Hanko Vermilion (#cc3d2e light / #ff6b5b dark) or Aizome Indigo (#24477a light / #78a9ff dark) scored fold borders and crisp 2px cut-paper geometry — zero glossy SaaS gradients",
+    "spotIllustration": "Interactive clean-room geometric SVG origami crease-pattern plates (OrigamiCreaseDiagram: Crane Relief, Miura-Ori Tessellation, Faceted Pavilion, Star Lotus) with toggleable mountain creases, valley creases, and relief facets",
+    "rationale": "A 1.5px stroke matches the hairline precision of a bone-folder score across 240gsm cotton cardstock without competing with geometric crease diagrams."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "折页利落翻展 · 纸角轻柔贴合 · 零弹簧漂浮感",
+      "en": "Decisive paper hinge crease, tactile sheet settle, and zero rubbery bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--org-ease-fold)",
+    "springPhysics": "Zero elastic overshoot — physical cardstock resists spring wobble, settling cleanly along a 140ms crease detent and 240ms hinge fold with a calm 420ms sheet unfold reveal",
+    "durationScale": "140ms crease detent · 240ms dog-ear fold shift · 420ms 3D paper sheet unfold",
+    "restraintRule": "Reserve hinge-unfold motion for sheet swaps, crease-step changes, and card hover lift; keep crease blueprints and notebook typography completely still while reading."
+  },
+  "attribution": {
+    "inspiredBy": "Japanese origami paper folding, Yoshizawa-Randlett crease diagramming, architectural relief maquettes, and layered cut-cardstock stationery craft",
+    "referenceUrls": [
+      "https://fonts.google.com/specimen/Space+Grotesk",
+      "https://fonts.google.com/specimen/DM+Sans",
+      "https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement celebrating Japanese paper folding, architectural relief models, and tactile cardstock stationery. Uses original clean-room studio identity Oru Paper Lab (折纸造物局) with zero proprietary logos, copyrighted artworks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Geometric Fold Display Sans",
+        "implementation": "\"Space Grotesk\", \"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Mirrors crisp folded planar angles and exhibition stationery titling while pairing seamlessly with modern CJK sans-serif."
+      },
+      {
+        "reference": "Tactile Editorial Body Sans",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Provides calm, open counterforms legible across warm chalk cardstock and deep indigo sumi kraft surfaces."
+      },
+      {
+        "reference": "Crease Ratio & GSM Spec Mono",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Delivers aligned tabular numerals for paper gsm weights (240gsm), fold angles (45° / 180°), sheet dimensions, and diagram step codes."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "paper-craft-showcase",
+      "title": {
+        "zh": "折纸造物局主页",
+        "en": "Oru Paper Lab Home"
+      },
+      "summary": {
+        "zh": "白垩棉卡纸折角首屏、可交互几何折痕图预览、三层浮雕工艺规格与原创纸艺系列档案。",
+        "en": "Chalk cotton dog-ear hero, interactive geometric crease-pattern switcher, relief craft specs, and original paper series archive."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "crease-diagram-catalog",
+      "title": {
+        "zh": "折痕图工坊",
+        "en": "Crease Studio"
+      },
+      "summary": {
+        "zh": "可筛选折纸模型库（含空状态一键恢复）、分步折痕检视台、山谷折线开关与纸张克重公差调试。",
+        "en": "Filterable origami model catalog with empty-state recovery, step-by-step crease inspector, mountain/valley layer toggles, and gsm tolerance studio."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "layered-fold-notebook",
+      "title": {
+        "zh": "层叠纸艺手账",
+        "en": "Paper Notebook"
+      },
+      "summary": {
+        "zh": "多页层叠纸卡手账切换、可批注山折/谷折实验日志、纤维纹路与折角耐折度实测记录。",
+        "en": "Multi-sheet layered paper notebook switcher, interactive mountain/valley fold journal annotations, and fiber hinge endurance records."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "atelier-pass-paper-prefs",
+      "title": {
+        "zh": "工坊纸张设定",
+        "en": "Pass & Paper"
+      },
+      "summary": {
+        "zh": "折纸造物局成员表单校验登录、默认纸张克重与吉泽折痕记法偏好设置及实时折角通行证预览。",
+        "en": "Validated Oru Paper Lab member sign-in, cardstock weight & crease notation preferences, and live dog-ear Atelier Pass preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "纯 CSS 折角卡片、山谷折痕分隔线、朱印/蓝印徽章、7 态边界控件、1.5px 刀刻图标与折页动效实验台。",
+        "en": "Pure-CSS dog-ear cards, mountain/valley crease rules, vermilion & indigo stamps, 7-state controls, 1.5px icons, and fold motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

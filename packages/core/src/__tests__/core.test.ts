@@ -7,15 +7,15 @@ import { tonenoteGalleryIndex } from "../generated/gallery-index.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
   appendCjkRulesToCss,
-  buildBrandSummary,
-  buildBrandZipBytes,
-  buildBrandZipBytesCompressed,
   buildDtcgTokens,
   buildDualThemeComparisonCss,
   buildFigmaVariables,
   buildGalleryEntry,
   buildShadcnCssVariables,
   buildSingleFilePrompt,
+  buildSystemSummary,
+  buildSystemZipBytes,
+  buildSystemZipBytesCompressed,
   buildTailwindV4ThemeCss,
   computeWcagContrast,
   createZipArchive,
@@ -24,304 +24,123 @@ import {
   renderDesignMd,
   renderSkillMd,
   renderTokensCss,
-  scopeBrandCss,
-  type BrandManifest,
-  type BrandOpenSourceProvenance,
-  type BrandPack,
-  type BrandReferenceLink,
+  scopeSystemCss,
+  type SystemKind,
+  type SystemManifest,
+  type SystemOpenSourceProvenance,
+  type SystemPack,
+  type SystemReferenceLink,
 } from "../index.ts";
 
-function loadAllBrandPacksFromDisk(): BrandPack[] {
-  const brandsRoot = resolve(import.meta.dirname, "../../../../registry/brands");
-  const dirs = readdirSync(brandsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
-    .map((entry) => entry.name)
-    .sort((a, b) => {
-      const aId = (
-        JSON.parse(readFileSync(join(brandsRoot, a, "brand.json"), "utf-8")) as BrandManifest
-      ).id;
-      const bId = (
-        JSON.parse(readFileSync(join(brandsRoot, b, "brand.json"), "utf-8")) as BrandManifest
-      ).id;
-      return aId.localeCompare(bId);
-    });
+function loadAllSystemPacksFromDisk(): SystemPack[] {
+  const systemsRoot = resolve(import.meta.dirname, "../../../../registry/systems");
+  const groups: Array<{ kind: SystemKind; root: string }> = [
+    { kind: "brand", root: join(systemsRoot, "brands") },
+    { kind: "theme", root: join(systemsRoot, "themes") },
+  ];
 
-  return dirs.map((dir) => {
-    const base = join(brandsRoot, dir);
-    const manifest = JSON.parse(readFileSync(join(base, "brand.json"), "utf-8")) as BrandManifest;
-    const examples: Record<string, string> = {};
-    for (const scene of manifest.scenes) {
-      if (scene.id === "primitives") continue;
-      const scenePath = join(base, scene.file);
-      if (existsSync(scenePath)) {
-        examples[scene.id] = readFileSync(scenePath, "utf-8");
+  const packs: SystemPack[] = [];
+  for (const group of groups) {
+    const dirs = readdirSync(group.root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
+      .map((entry) => entry.name)
+      .sort((a, b) => {
+        const aId = (
+          JSON.parse(readFileSync(join(group.root, a, "pack.json"), "utf-8")) as SystemManifest
+        ).id;
+        const bId = (
+          JSON.parse(readFileSync(join(group.root, b, "pack.json"), "utf-8")) as SystemManifest
+        ).id;
+        return aId.localeCompare(bId);
+      });
+
+    for (const dir of dirs) {
+      const base = join(group.root, dir);
+      const manifest = JSON.parse(readFileSync(join(base, "pack.json"), "utf-8")) as SystemManifest;
+      const examples: Record<string, string> = {};
+      for (const scene of manifest.scenes) {
+        if (scene.id === "primitives") continue;
+        const scenePath = join(base, scene.file);
+        if (existsSync(scenePath)) {
+          examples[scene.id] = readFileSync(scenePath, "utf-8");
+        }
       }
+      packs.push({
+        manifest,
+        skillMd: readFileSync(join(base, "SKILL.md"), "utf-8"),
+        designMd: readFileSync(join(base, "DESIGN.md"), "utf-8"),
+        tokensCss: readFileSync(join(base, "tokens.css"), "utf-8"),
+        primitivesCode: readFileSync(join(base, "primitives.tsx"), "utf-8"),
+        examples,
+      });
     }
-    return {
-      manifest,
-      skillMd: readFileSync(join(base, "SKILL.md"), "utf-8"),
-      designMd: readFileSync(join(base, "DESIGN.md"), "utf-8"),
-      tokensCss: readFileSync(join(base, "tokens.css"), "utf-8"),
-      primitivesCode: readFileSync(join(base, "primitives.tsx"), "utf-8"),
-      examples,
-    };
-  });
+  }
+  return packs;
 }
 
-const tonenoteBundle = { brands: loadAllBrandPacksFromDisk() };
+const tonenoteBundle = { systems: loadAllSystemPacksFromDisk() };
 
-const EXPECTED_SLUGS = [
-  "claude",
-  "notion",
-  "apple",
-  "material-3",
-  "linear",
-  "stripe",
-  "vercel-geist",
-  "ibm-carbon",
-  "nothing-os",
-  "neumorphism",
-  "neo-brutalism",
-  "swiss-international",
-  "retro-terminal",
-  "tactile-industrial",
-  "claymorphism",
-  "fluent-2",
-  "figma-ui3",
-  "duolingo",
-  "airbnb",
-  "shopify-polaris",
-  "github-primer",
-  "retro-os",
-  "frutiger-aero",
-  "luxury-editorial",
-  "hand-drawn",
-  "neo-oriental",
-  "tactical-hud",
-  "risograph",
-  "art-deco",
-  "skeuomorphism",
-  "spotify",
-  "supabase",
-  "raycast",
-  "discord",
-  "gov-uk",
-  "ant-design",
-  "wise",
-  "posthog",
-  "the-verge",
-  "pixel-arcade",
-  "e-ink",
-  "vaporwave",
-  "y2k-chrome",
-  "aurora-glass",
-  "biophilic",
-  "memphis-pop",
-  "dark-academia",
-  "analog-film",
-  "tufte-editorial",
-  "latex-academic",
-  "lcars-starship",
-  "classic-mac-1bit",
-  "fantasy-rpg",
-  "jrpg-ps1",
-  "cassette-futurism",
-  "blueprint-cad",
-  "bauhaus",
-  "art-nouveau",
-  "solarpunk",
-  "manga-pop",
-  "financial-times",
-  "the-guardian",
-  "wikipedia-codex",
-  "france-dsfr",
-  "astro-uxds",
-  "porsche",
-  "siemens-ix",
-  "deutsche-bahn",
-  "lobe-ui",
-  "elastic-eui",
-  "uber-base",
-  "playstation",
-  "bloomberg-quant",
-  "teletext-ceefax",
-  "winxp-luna",
-  "cyberpunk-2077",
-  "msdos-pascal",
-  "cs16-vgui",
-  "winamp-hi-fi",
-  "kawaii-pastel",
-  "nordic-kinfolk",
-  "punk-zine",
-  "islamic-geometric",
-  "catppuccin-pastel",
-  "paper-origami",
-  "split-flap",
-  "openai",
-  "cursor",
-  "grafana",
-  "gitlab-pajamas",
-  "sentry",
-  "coinbase",
-  "revolut",
-  "nike",
-  "pinterest-gestalt",
-  "mozilla-protocol",
-  "digital-agency-jp",
-  "swiss-post",
-  "semi-design",
-  "tesla",
-  "adobe-spectrum",
-  "aws-cloudscape",
-  "atlassian-ads",
-  "salesforce-lightning",
-  "palantir-blueprint",
-  "hashicorp-helios",
-  "mongodb-leafygreen",
-  "twilio-paste",
-  "redhat-patternfly",
-  "sap-fiori",
-  "zendesk-garden",
-  "uswds-civic",
-  "bbc-gel",
-  "arco-design",
-  "tencent-tdesign",
-  "wechat-weui",
-  "nord-arctic",
-  "rose-pine",
-  "everforest-moss",
-  "kanagawa-wave",
-  "solarized-precision",
-  "gruvbox-retro",
-  "dracula-vampire",
-  "tokyo-night",
-  "win7-aero-glass",
-  "arwes-scifi-frame",
-  "monospace-grid-web",
-  "charm-glam-tui",
-  "de-stijl-neoplastic",
-  "constructivist-agitprop",
-  "midcentury-atomic",
-  "beton-brut-architecture",
-  "heroui",
-  "tremor-bi",
-  "mantine-ui",
-  "naive-ui",
-  "element-plus",
-  "cloudflare-kumo",
-  "jetbrains-ring",
-  "kiwicom-orbit",
-  "teenage-engineering",
-  "leica-kamera",
-  "polestar-ev",
-  "nintendo-switch",
-  "steam-deck",
-  "twitch-live",
-  "synthwave-outrun",
-  "monokai-classic",
-  "topographic-cartography",
-  "terracotta-mediterranean",
-  "chakra-ui",
-  "radix-themes",
-  "daisy-ui",
-  "volvo-nordic",
-  "economist-print",
-  "xbox-fluent",
-  "spatial-vision-glass",
-  "cyber-wireframe-vector",
-  "botanical-herbarium",
-  "pop-art-benday",
-  "shadcn-zinc",
-  "storybook-ui",
-  "nuxt-ui",
-  "nyt-editorial",
-  "ikea-skapa",
-  "gov-singapore",
-  "cathedral-illuminated",
-  "kinetic-swiss-poster",
-  "cyber-bioluminescent",
-  "japanese-kissa-vinyl",
-  "datadog-ops",
-  "miro-whiteboard",
-  "monocle-magazine",
-  "audi-ui",
-  "dyson-engineering",
-  "riot-valorant",
-  "prime-vue",
-  "vuetify-studio",
-  "scandinavian-hygge",
-  "kyoto-matcha-tea",
-  "desert-adobe-santa-fe",
-  "ayurveda-indigo-dye",
-  "frosted-acrylic-fluent",
-  "porcelain-celadon-glaze",
-  "brushed-titanium-watch",
-  "stained-glass-tiffany",
-  "letterpress-woodtype",
-  "maritime-nautical-chart",
-  "vintage-passport-stamp",
-  "astronomical-star-atlas",
-  "op-art-vasarely",
-  "psychedelic-60s-poster",
-  "soviet-space-mosaic",
-  "ukiyo-woodblock-poster",
-  "amiga-workbench-13",
-  "nextstep-cube-ui",
-  "one-dark-atom",
-  "pipboy-phosphor-crt",
-  "mecha-cockpit-anime",
-  "holographic-iridescent",
-] as const;
-
-describe("@tonenote/core V3 brand pack engine", () => {
-  it("bundles all 200 flagship packs and generates lightweight catalog & manifest-index layers", () => {
-    expect(tonenoteBundle.brands.map((b) => b.manifest.slug)).toEqual([...EXPECTED_SLUGS]);
-    expect(tonenoteCatalog.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
-    expect(tonenoteGalleryIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
-    expect(tonenoteManifestIndex.brands.map((b) => b.slug)).toEqual([...EXPECTED_SLUGS]);
+describe("@tonenote/core system pack engine", () => {
+  it("separates brands and themes cleanly across disk, catalog, gallery-index, and manifest-index", () => {
+    const diskSlugs = tonenoteBundle.systems.map((s) => s.manifest.slug);
+    expect(diskSlugs.length).toBe(200);
+    expect(tonenoteCatalog.systems.map((s) => s.slug)).toEqual(diskSlugs);
+    expect(tonenoteGalleryIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
+    expect(tonenoteManifestIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteCatalog.contentHash).toMatch(/^[a-f0-9]{16}$/);
     expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteCatalog.contentHash);
     expect(tonenoteManifestIndex.contentHash).toBe(tonenoteCatalog.contentHash);
 
-    const brandCount = tonenoteCatalog.brands.filter((b) => b.kind === "brand").length;
-    const movementCount = tonenoteCatalog.brands.filter((b) => b.kind === "movement").length;
-    expect(brandCount).toBe(100);
-    expect(movementCount).toBe(100);
-    expect(tonenoteCatalog.brands.filter((b) => b.openSource).length).toBeGreaterThanOrEqual(94);
+    const brands = tonenoteCatalog.systems.filter((s) => s.kind === "brand");
+    const themes = tonenoteCatalog.systems.filter((s) => s.kind === "theme");
+    expect(brands).toHaveLength(100);
+    expect(themes).toHaveLength(100);
+
+    // Brands come first (TN-BRAND-001..100), Themes follow (TN-THEME-001..100)
+    brands.forEach((b, idx) => {
+      expect(b.id).toBe(`TN-BRAND-${String(idx + 1).padStart(3, "0")}`);
+      expect(b.category).not.toBe("style-theme");
+    });
+    themes.forEach((t, idx) => {
+      expect(t.id).toBe(`TN-THEME-${String(idx + 1).padStart(3, "0")}`);
+      expect(t.category).toBe("style-theme");
+    });
+
+    expect(tonenoteCatalog.systems.filter((s) => s.openSource).length).toBeGreaterThanOrEqual(94);
     expect(
-      tonenoteCatalog.brands.filter((b) => b.references && b.references.length > 0).length
+      tonenoteCatalog.systems.filter((s) => s.references && s.references.length > 0).length
     ).toBeGreaterThanOrEqual(146);
 
-    for (const brand of tonenoteBundle.brands) {
-      expect(brand.skillMd.length).toBeGreaterThan(400);
-      expect(brand.designMd.length).toBeGreaterThan(1500);
-      expect(brand.tokensCss).toContain(":root");
-      if (brand.manifest.supportsModes.includes("dark")) {
-        expect(brand.tokensCss).toContain(".dark");
+    for (const pack of tonenoteBundle.systems) {
+      expect(pack.skillMd.length).toBeGreaterThan(400);
+      expect(pack.designMd.length).toBeGreaterThan(1500);
+      expect(pack.tokensCss).toContain(":root");
+      if (pack.manifest.supportsModes.includes("dark")) {
+        expect(pack.tokensCss).toContain(".dark");
       }
-      expect(brand.primitivesCode.length).toBeGreaterThan(200);
-      expect(Object.keys(brand.examples).sort()).toEqual([
+      expect(pack.primitivesCode.length).toBeGreaterThan(200);
+      expect(Object.keys(pack.examples).sort()).toEqual([
         "auth-and-settings",
         "content-or-chat",
         "landing",
         "workspace",
       ]);
 
-      expect(brand.manifest.iconStrategy).toBeDefined();
-      expect(brand.manifest.iconStrategy?.strokeWidth).toBeGreaterThan(0);
-      expect(brand.manifest.motionSignature).toBeDefined();
-      expect(brand.manifest.motionSignature?.primaryCurve.length).toBeGreaterThan(3);
+      expect(pack.manifest.iconStrategy).toBeDefined();
+      expect(pack.manifest.iconStrategy?.strokeWidth).toBeGreaterThan(0);
+      expect(pack.manifest.motionSignature).toBeDefined();
+      expect(pack.manifest.motionSignature?.primaryCurve.length).toBeGreaterThan(3);
     }
   });
 
-  it("isolates brand CSS safely with scopeBrandCss (XSS hardening, body.dark, :not(.dark), keyframes)", () => {
-    for (const brand of tonenoteBundle.brands) {
-      const slug = brand.manifest.slug;
-      const scoped = scopeBrandCss(brand.tokensCss, slug);
+  it("isolates system CSS safely with scopeSystemCss (XSS hardening, body.dark, :not(.dark), keyframes)", () => {
+    for (const pack of tonenoteBundle.systems) {
+      const slug = pack.manifest.slug;
+      const scoped = scopeSystemCss(pack.tokensCss, slug);
 
       expect(scoped).not.toContain("@import url");
       expect(scoped).toContain(`[data-tn-brand="${slug}"]`);
-      if (brand.manifest.supportsModes.includes("dark")) {
+      if (pack.manifest.supportsModes.includes("dark")) {
         expect(scoped).toContain(`[data-tn-brand="${slug}"][data-tn-mode="dark"]`);
       }
       expect(scoped).not.toContain(`[data-tn-brand="${slug}"] 0%`);
@@ -329,27 +148,27 @@ describe("@tonenote/core V3 brand pack engine", () => {
       expect(scoped).toContain("@keyframes ");
     }
 
-    // Preserve brand-namespaced keyframes
-    const apple = tonenoteBundle.brands.find((b) => b.manifest.slug === "apple")!;
-    const scopedApple = scopeBrandCss(apple.tokensCss, "apple");
+    // Preserve namespaced keyframes
+    const apple = tonenoteBundle.systems.find((s) => s.manifest.slug === "apple")!;
+    const scopedApple = scopeSystemCss(apple.tokensCss, "apple");
     expect(scopedApple).toContain('[data-tn-brand="apple"] .apple-lg-regular');
     expect(scopedApple).toContain('[data-tn-brand="apple"][data-tn-mode="dark"] .apple-lg-regular');
     expect(scopedApple).toContain("@keyframes apple-sheet-enter");
     expect(scopedApple).toContain("@keyframes apple-halo-breathe");
 
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
-    const scopedClaude = scopeBrandCss(claude.tokensCss, "claude");
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
+    const scopedClaude = scopeSystemCss(claude.tokensCss, "claude");
     expect(scopedClaude).toContain("@keyframes claude-thinking-pulse");
 
-    // Verify .tn-prose-cjk matches the brand root element directly (not only descendants)
-    const scopedClaudeCjk = scopeBrandCss(appendCjkRulesToCss(claude.tokensCss, true), "claude");
+    // Verify .tn-prose-cjk matches the root element directly (not only descendants)
+    const scopedClaudeCjk = scopeSystemCss(appendCjkRulesToCss(claude.tokensCss, true), "claude");
     expect(scopedClaudeCjk).toContain('[data-tn-brand="claude"].tn-prose-cjk');
     expect(scopedClaudeCjk).toContain(
       '[data-tn-brand="claude"].tn-prose-cjk :is(p, li, blockquote)'
     );
 
-    const notion = tonenoteBundle.brands.find((b) => b.manifest.slug === "notion")!;
-    const scopedNotion = scopeBrandCss(notion.tokensCss, "notion");
+    const notion = tonenoteBundle.systems.find((s) => s.manifest.slug === "notion")!;
+    const scopedNotion = scopeSystemCss(notion.tokensCss, "notion");
     expect(scopedNotion).toContain("@keyframes notion-popover-enter");
     expect(scopedNotion).toContain("@keyframes notion-shimmer-sweep");
 
@@ -362,7 +181,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
       .evil { background: url(javascript:alert(1)); width: expression(alert(1)); animation: fadeIn 200ms ease; }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     `;
-    const hardened = scopeBrandCss(hostileCss, "demo");
+    const hardened = scopeSystemCss(hostileCss, "demo");
     expect(hardened).not.toContain("</style>");
     expect(hardened).toContain("<\\/style>");
     expect(hardened).not.toMatch(/javascript\s*:/i);
@@ -373,9 +192,8 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(hardened).toContain("animation: demo-fadeIn 200ms ease");
   });
 
-  it("auto-injects fontImportUrls and brand-neutral CJK rules across all brands", () => {
-    // Brands without @import in source tokens.css (e.g. linear, pixel-arcade) must get auto-injected @import
-    const linear = tonenoteBundle.brands.find((b) => b.manifest.slug === "linear")!;
+  it("auto-injects fontImportUrls, neutral CJK rules, and pack.json endpoints", () => {
+    const linear = tonenoteBundle.systems.find((s) => s.manifest.slug === "linear")!;
     const linearCss = renderTokensCss(linear, { includeCjk: true });
     for (const url of linear.manifest.fontImportUrls) {
       expect(linearCss).toContain(`@import url("${url}");`);
@@ -384,14 +202,12 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(linearCss).toContain("PingFang SC");
     expect(linearCss).toContain("Hiragino Sans GB");
 
-    // Claude already has @import -> must not duplicate it
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
     const claudeCss = renderTokensCss(claude, { includeCjk: false });
     const importMatches = claudeCss.match(/@import url\(/g) ?? [];
     expect(importMatches.length).toBe(claude.manifest.fontImportUrls.length);
 
-    // Non-Claude DESIGN.md?cjk=1 must be 100% brand-neutral (no Anthropic hardcode!)
-    const apple = tonenoteBundle.brands.find((b) => b.manifest.slug === "apple")!;
+    const apple = tonenoteBundle.systems.find((s) => s.manifest.slug === "apple")!;
     const appleDesignCjk = renderDesignMd(apple, { includeCjk: true });
     expect(appleDesignCjk).toContain("CJK + Latin Mixed Typography Rules");
     expect(appleDesignCjk).not.toContain("--font-anthropic-serif");
@@ -403,12 +219,24 @@ describe("@tonenote/core V3 brand pack engine", () => {
     });
     expect(skill).toContain("## Font Loading");
     expect(skill).toContain('<link rel="stylesheet" href="https://fonts.googleapis.com/');
-    expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/brand.json");
+    expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/pack.json");
     expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/tokens.json");
     expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/figma-variables.json");
     expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/DESIGN.md?cjk=1");
 
-    // Empty sceneIds yields slim Spec + Token prompt (no primitives / examples)
+    // Style Theme without openSource uses Inspiration & References heading when references exist
+    const kyoto = tonenoteBundle.systems.find((s) => s.manifest.slug === "kyoto-matcha-tea")!;
+    const kyotoSkill = renderSkillMd(kyoto, { origin: "https://tonenote.cherrybook.cc" });
+    expect(kyotoSkill).toContain("https://tonenote.cherrybook.cc/packs/kyoto-matcha-tea/pack.json");
+    if (
+      kyoto.manifest.references &&
+      kyoto.manifest.references.length > 0 &&
+      !kyoto.manifest.openSource
+    ) {
+      expect(kyotoSkill).toContain("## Inspiration & References");
+    }
+
+    // Empty sceneIds yields slim Spec + Token prompt
     const slimPrompt = buildSingleFilePrompt(claude, {
       sceneIds: [],
       includeCjk: false,
@@ -428,16 +256,16 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(partialPrompt).not.toContain("### Reference Example: `examples/workspace.tsx`");
   });
 
-  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all 200 brands", () => {
-    for (const brand of tonenoteBundle.brands) {
-      const dtcg = buildDtcgTokens(brand);
+  it("exports valid W3C DTCG 2025.10 and Figma Variables native JSON across all system packs", () => {
+    for (const pack of tonenoteBundle.systems) {
+      const dtcg = buildDtcgTokens(pack);
       expect(dtcg.$schema).toBe("https://www.designtokens.org/tr/2025.10/format/");
       expect(dtcg.$extensions["com.tonenote"].format).toBe("w3c-dtcg-2025.10");
-      expect(dtcg.$extensions["com.tonenote"].slug).toBe(brand.manifest.slug);
+      expect(dtcg.$extensions["com.tonenote"].slug).toBe(pack.manifest.slug);
       expect(Object.keys(dtcg.color).length).toBeGreaterThanOrEqual(3);
 
-      const figma = buildFigmaVariables(brand);
-      expect(figma.$extensions["com.figma"].collectionName).toContain(brand.manifest.name.en);
+      const figma = buildFigmaVariables(pack);
+      expect(figma.$extensions["com.figma"].collectionName).toContain(pack.manifest.name.en);
       expect(Object.keys(figma.color).length).toBeGreaterThanOrEqual(3);
       const firstColor = Object.values(figma.color)[0];
       expect(firstColor.$type).toBe("color");
@@ -445,8 +273,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
       expect(firstColor.$extensions["com.figma"].scopes.length).toBeGreaterThan(0);
     }
 
-    // Verify rich typed parsing on claude
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
     const claudeDtcg = buildDtcgTokens(claude);
     const firstDtcgColor = Object.values(claudeDtcg.color)[0];
     expect(firstDtcgColor.$type).toBe("color");
@@ -454,7 +281,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(Object.keys(claudeDtcg.fontFamily).length).toBeGreaterThan(0);
   });
 
-  it("creates valid PKZIP archives supporting both STORE and DEFLATE (method 8) compression", async () => {
+  it("creates valid PKZIP archives containing pack.json with STORE and DEFLATE compression", async () => {
     const sampleText = "ToneNote Design System Context Pack ".repeat(40);
     const storeZip = createZipArchive([{ name: "hello.txt", content: sampleText }]);
     const deflateZip = createZipArchive([{ name: "hello.txt", content: sampleText }], {
@@ -472,19 +299,17 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(deflateZip[8]).toBe(8); // DEFLATE
     expect(deflateZip.byteLength).toBeLessThan(storeZip.byteLength * 0.25);
 
-    // Verify raw DEFLATE payload inside local header inflates cleanly back to original text
     const nameLen = new DataView(deflateZip.buffer).getUint16(26, true);
     const compSize = new DataView(deflateZip.buffer).getUint32(18, true);
     const compressedSlice = deflateZip.subarray(30 + nameLen, 30 + nameLen + compSize);
     expect(inflateRawSync(compressedSlice).toString("utf-8")).toBe(sampleText);
 
-    // Verify full brand DEFLATE zip (async Web CompressionStream) includes tokens.json & figma-variables.json
-    const apple = tonenoteBundle.brands.find((b) => b.manifest.slug === "apple")!;
-    const appleStore = buildBrandZipBytes(apple, {
+    const apple = tonenoteBundle.systems.find((s) => s.manifest.slug === "apple")!;
+    const appleStore = buildSystemZipBytes(apple, {
       origin: "https://tonenote.cherrybook.cc",
       includeCjk: true,
     });
-    const appleDeflate = await buildBrandZipBytesCompressed(apple, {
+    const appleDeflate = await buildSystemZipBytesCompressed(apple, {
       origin: "https://tonenote.cherrybook.cc",
       includeCjk: true,
     });
@@ -494,7 +319,8 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(appleDeflate.byteLength).toBeLessThan(appleStore.byteLength * 0.35);
 
     const storeText = new TextDecoder().decode(appleStore);
-    expect(storeText).toContain("apple/brand.json");
+    expect(storeText).toContain("apple/pack.json");
+    expect(storeText).not.toContain("apple/brand.json");
     expect(storeText).toContain("apple/tokens.css");
     expect(storeText).toContain("apple/tailwind-v4.css");
     expect(storeText).toContain("apple/shadcn-theme.css");
@@ -507,7 +333,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(storeText).toContain("--card-foreground:");
   });
 
-  it("generates deterministic Tailwind CSS v4 @theme and shadcn/ui CSS presets across all 200 packs", () => {
+  it("generates deterministic Tailwind CSS v4 @theme and shadcn/ui CSS presets across all packs", () => {
     const requiredTailwindVars = [
       "--color-brand-bg:",
       "--color-brand-surface:",
@@ -554,15 +380,13 @@ describe("@tonenote/core V3 brand pack engine", () => {
       "--font-mono:",
     ];
 
-    for (const brand of tonenoteBundle.brands) {
-      const tw = buildTailwindV4ThemeCss(brand);
-      const sh = buildShadcnCssVariables(brand);
+    for (const pack of tonenoteBundle.systems) {
+      const tw = buildTailwindV4ThemeCss(pack);
+      const sh = buildShadcnCssVariables(pack);
 
-      // Deterministic output
-      expect(tw).toBe(buildTailwindV4ThemeCss(brand));
-      expect(sh).toBe(buildShadcnCssVariables(brand));
+      expect(tw).toBe(buildTailwindV4ThemeCss(pack));
+      expect(sh).toBe(buildShadcnCssVariables(pack));
 
-      // No unresolved var() or broken values in emitted token blocks
       expect(tw).not.toContain("undefined");
       expect(tw).not.toMatch(/var\(--/);
       expect(tw).not.toMatch(/gradient\(/i);
@@ -584,7 +408,6 @@ describe("@tonenote/core V3 brand pack engine", () => {
         expect(sh).toContain(token);
       }
 
-      // Light & dark backgrounds/foregrounds must be distinct
       const rootBlock = sh.match(/:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
       const darkBlock = sh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
       const rootBg = rootBlock.match(/  --background:\s*([^;]+);/)?.[1]?.trim();
@@ -599,8 +422,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
       expect(darkBg).not.toBe(darkFg);
     }
 
-    // 1. Light-default editorial serif pack (claude)
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
     const claudeTw = buildTailwindV4ThemeCss(claude);
     const claudeSh = buildShadcnCssVariables(claude);
     expect(claudeTw).toContain("@import url(");
@@ -615,8 +437,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(claudeSh).toContain("--primary: #d97757;");
     expect(claudeSh).toContain("--radius: 8px;");
 
-    // 2. Dark-default precision pack with translucent dark secondary surface (linear)
-    const linear = tonenoteBundle.brands.find((b) => b.manifest.slug === "linear")!;
+    const linear = tonenoteBundle.systems.find((s) => s.manifest.slug === "linear")!;
     const linearTw = buildTailwindV4ThemeCss(linear);
     const linearSh = buildShadcnCssVariables(linear);
     expect(linearTw).toContain("dark-first");
@@ -624,12 +445,10 @@ describe("@tonenote/core V3 brand pack engine", () => {
     const linearDarkBlock = linearSh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(linearDarkBlock).toContain("--background: #08090a;");
     expect(linearDarkBlock).toContain("--foreground: #f7f8f8;");
-    // Translucent dark secondary must resolve readable light foreground (not dark ink)
     expect(linearDarkBlock).toContain("--secondary-foreground: #f7f8f8;");
     expect(linearDarkBlock).toContain("--accent-foreground: #f7f8f8;");
 
-    // 3. Material 3 on-surface & primary tonal tokens
-    const m3 = tonenoteBundle.brands.find((b) => b.manifest.slug === "material-3")!;
+    const m3 = tonenoteBundle.systems.find((s) => s.manifest.slug === "material-3")!;
     const m3Sh = buildShadcnCssVariables(m3);
     expect(m3Sh).toContain("--background: #fef7ff;");
     expect(m3Sh).toContain("--foreground: #1d1b20;");
@@ -640,8 +459,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(m3DarkBlock).toContain("--primary: #d0bcff;");
     expect(m3DarkBlock).toContain("--primary-foreground: #381e72;");
 
-    // 4. Sharp 0px geometry & custom fonts (ibm-carbon)
-    const carbon = tonenoteBundle.brands.find((b) => b.manifest.slug === "ibm-carbon")!;
+    const carbon = tonenoteBundle.systems.find((s) => s.manifest.slug === "ibm-carbon")!;
     const carbonTw = buildTailwindV4ThemeCss(carbon);
     const carbonSh = buildShadcnCssVariables(carbon);
     expect(carbonTw).toContain("--radius-card: 0px;");
@@ -651,11 +469,10 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(carbonSh).toContain("--radius: 0px;");
     expect(carbonSh).toContain("--primary: #0f62fe;");
 
-    // 5. Generous custom radii (claymorphism) & yellow-canvas light collision guard (cyberpunk-2077)
-    const clay = tonenoteBundle.brands.find((b) => b.manifest.slug === "claymorphism")!;
+    const clay = tonenoteBundle.systems.find((s) => s.manifest.slug === "claymorphism")!;
     expect(buildShadcnCssVariables(clay)).toContain("--radius: 22px;");
 
-    const cyber = tonenoteBundle.brands.find((b) => b.manifest.slug === "cyberpunk-2077")!;
+    const cyber = tonenoteBundle.systems.find((s) => s.manifest.slug === "cyberpunk-2077")!;
     const cyberSh = buildShadcnCssVariables(cyber);
     const cyberRoot = cyberSh.match(/:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
     const cyberDark = cyberSh.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
@@ -665,11 +482,10 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(cyberDark).toContain("--primary: #fcee0a;");
     expect(cyberDark).toContain("--primary-foreground: #09090e;");
 
-    // 6. Options: includeFontImports: false and includeCjk: true
     const noImports = buildTailwindV4ThemeCss(claude, { includeFontImports: false });
     expect(noImports).not.toContain("@import url(");
 
-    const syntheticLatinPack: Pick<BrandPack, "manifest" | "tokensCss"> = {
+    const syntheticLatinPack: Pick<SystemPack, "manifest" | "tokensCss"> = {
       manifest: {
         ...claude.manifest,
         slug: "latin-only",
@@ -705,11 +521,13 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(cjkShadcn).toContain("--radius: 10px;");
   });
 
-  it("supports optional openSource provenance & structured references across schema, summary, ZIP & SKILL.md", () => {
-    const schemaPath = resolve(import.meta.dirname, "../../../../specs/brand.schema.json");
+  it("supports optional openSource provenance & structured references across system-pack schema, summary, ZIP & SKILL.md", () => {
+    const schemaPath = resolve(import.meta.dirname, "../../../../specs/system-pack.schema.json");
     const schema = JSON.parse(readFileSync(schemaPath, "utf-8")) as {
       required: string[];
       properties: {
+        id: { pattern: string };
+        kind: { enum: string[] };
         openSource: {
           required: string[];
           additionalProperties: boolean;
@@ -731,6 +549,8 @@ describe("@tonenote/core V3 brand pack engine", () => {
       };
     };
 
+    expect(schema.properties.id.pattern).toBe("^TN-(BRAND|THEME)-[0-9]{3}$");
+    expect(schema.properties.kind.enum).toEqual(["brand", "theme"]);
     expect(schema.required).not.toContain("openSource");
     expect(schema.required).not.toContain("references");
     expect(schema.properties.openSource.additionalProperties).toBe(false);
@@ -761,7 +581,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
       "historical-archive",
     ]);
 
-    const openSource: BrandOpenSourceProvenance = {
+    const openSource: SystemOpenSourceProvenance = {
       repoUrl: "https://github.com/adobe/spectrum-design-data",
       docsUrl: "https://spectrum.adobe.com/",
       spdx: "Apache-2.0",
@@ -773,7 +593,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
         en: "Clean-room normalized from Spectrum public W3C DTCG design data.",
       },
     };
-    const references: BrandReferenceLink[] = [
+    const references: SystemReferenceLink[] = [
       {
         label: "adobe/spectrum-design-data",
         url: "https://github.com/adobe/spectrum-design-data",
@@ -788,22 +608,30 @@ describe("@tonenote/core V3 brand pack engine", () => {
       },
     ];
 
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
-    const baseSummary = buildBrandSummary(claude.manifest);
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
+    const liveClaudeSummary = buildSystemSummary(claude.manifest);
+    expect(claude.manifest.references?.length).toBeGreaterThan(0);
+    expect(liveClaudeSummary.references).toEqual(claude.manifest.references);
+
+    const strippedManifest: SystemManifest = { ...claude.manifest };
+    delete strippedManifest.openSource;
+    delete strippedManifest.references;
+    const strippedPack: SystemPack = { ...claude, manifest: strippedManifest };
+    const baseSummary = buildSystemSummary(strippedManifest);
     expect(baseSummary.openSource).toBeUndefined();
     expect(baseSummary.references).toBeUndefined();
-    expect(renderSkillMd(claude)).not.toContain("## Open-Source Provenance");
+    expect(renderSkillMd(strippedPack)).not.toContain("## Open-Source Provenance");
 
-    const enrichedManifest: BrandManifest = {
+    const enrichedManifest: SystemManifest = {
       ...claude.manifest,
       openSource,
       references,
     };
-    const enrichedSummary = buildBrandSummary(enrichedManifest);
+    const enrichedSummary = buildSystemSummary(enrichedManifest);
     expect(enrichedSummary.openSource).toEqual(openSource);
     expect(enrichedSummary.references).toEqual(references);
 
-    const enrichedPack: BrandPack = {
+    const enrichedPack: SystemPack = {
       ...claude,
       manifest: enrichedManifest,
     };
@@ -819,16 +647,16 @@ describe("@tonenote/core V3 brand pack engine", () => {
     const promptWithProvenance = buildSingleFilePrompt(enrichedPack, { sceneIds: [] });
     expect(promptWithProvenance).toContain("## Open-Source Provenance & References");
 
-    const zipText = new TextDecoder().decode(buildBrandZipBytes(enrichedPack));
+    const zipText = new TextDecoder().decode(buildSystemZipBytes(enrichedPack));
     expect(zipText).toContain('"openSource"');
     expect(zipText).toContain('"token-normalized"');
     expect(zipText).toContain('"adobe/spectrum-design-data"');
   });
 
   it("generates deterministic dual-theme comparison CSS bundles and accurate WCAG 2.1 contrast audits", () => {
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
-    const linear = tonenoteBundle.brands.find((b) => b.manifest.slug === "linear")!;
-    const carbon = tonenoteBundle.brands.find((b) => b.manifest.slug === "ibm-carbon")!;
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
+    const linear = tonenoteBundle.systems.find((s) => s.manifest.slug === "linear")!;
+    const carbon = tonenoteBundle.systems.find((s) => s.manifest.slug === "ibm-carbon")!;
 
     const dualCss = buildDualThemeComparisonCss(claude, linear);
     expect(dualCss).toBe(buildDualThemeComparisonCss(claude, linear));
@@ -852,18 +680,15 @@ describe("@tonenote/core V3 brand pack engine", () => {
     expect(dualCss).toContain("--background: #08090a;");
     expect(dualCss).toContain("--primary: #5e6ad2;");
 
-    // Options: includeFontImports: false & includeCjk: true
     const noFonts = buildDualThemeComparisonCss(claude, carbon, { includeFontImports: false });
     expect(noFonts).not.toContain("@import url(");
     const withCjk = buildDualThemeComparisonCss(linear, carbon, { includeCjk: true });
     expect(withCjk).toContain("PingFang SC");
 
-    // Same-slug comparison cleanly aliases the second selector without colliding
     const sameSlugCss = buildDualThemeComparisonCss(claude, claude);
     expect(sameSlugCss).toContain('[data-theme="claude"]');
     expect(sameSlugCss).toContain('[data-theme="claude-alt"]');
 
-    // Token extraction + WCAG 2.1 contrast audit math
     const extracted = extractBrandTokens(claude);
     expect(extracted.light.background).toBe("#faf9f5");
     expect(extracted.light.primary).toBe("#d97757");
@@ -890,15 +715,15 @@ describe("@tonenote/core V3 brand pack engine", () => {
   });
 
   it("generates slim gallery-index (< 260 kB) with zero drift against catalog", () => {
-    expect(tonenoteGalleryIndex.brands.length).toBe(tonenoteCatalog.brands.length);
+    expect(tonenoteGalleryIndex.systems.length).toBe(tonenoteCatalog.systems.length);
     expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteCatalog.contentHash);
 
     const serializedBytes = Buffer.byteLength(JSON.stringify(tonenoteGalleryIndex), "utf-8");
     expect(serializedBytes).toBeLessThan(260 * 1024);
 
-    for (let i = 0; i < tonenoteCatalog.brands.length; i += 1) {
-      const gallery = tonenoteGalleryIndex.brands[i];
-      const catalog = tonenoteCatalog.brands[i];
+    for (let i = 0; i < tonenoteCatalog.systems.length; i += 1) {
+      const gallery = tonenoteGalleryIndex.systems[i];
+      const catalog = tonenoteCatalog.systems[i];
 
       expect(gallery.id).toBe(catalog.id);
       expect(gallery.slug).toBe(catalog.slug);
@@ -915,7 +740,6 @@ describe("@tonenote/core V3 brand pack engine", () => {
       expect(gallery.hasOpenSource).toBe(Boolean(catalog.openSource));
       expect(gallery.openSourceSpdx).toBe(catalog.openSource?.spdx);
 
-      // Must omit heavy manifest/catalog fields to keep client SPA bundles slim
       expect("signatureTraits" in gallery).toBe(false);
       expect("references" in gallery).toBe(false);
       expect("scenes" in gallery).toBe(false);
@@ -923,7 +747,7 @@ describe("@tonenote/core V3 brand pack engine", () => {
       expect("fontImportUrls" in gallery).toBe(false);
     }
 
-    const claude = tonenoteBundle.brands.find((b) => b.manifest.slug === "claude")!;
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
     const plainGallery = buildGalleryEntry(claude.manifest);
     expect(plainGallery.hasOpenSource).toBe(false);
     expect(plainGallery.openSourceSpdx).toBeUndefined();

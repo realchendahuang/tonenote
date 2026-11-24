@@ -41,7 +41,7 @@
     ".wrangler/**",
     "apps/web/.wrangler/**",
     "packages/core/src/generated/**",
-    "registry/brands/**"
+    "registry/systems/**"
   ],
   "overrides": [
     {

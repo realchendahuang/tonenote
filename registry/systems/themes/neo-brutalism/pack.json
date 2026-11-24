@@ -1,0 +1,196 @@
+{
+  "id": "TN-THEME-002",
+  "slug": "neo-brutalism",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "name": {
+    "zh": "新粗野主义",
+    "en": "Neo-Brutalism"
+  },
+  "tagline": {
+    "zh": "粗墨硬边、零模糊偏移硬阴影、高饱和撞色贴纸与机械按压反馈。",
+    "en": "Thick ink borders, zero-blur hard offset shadows, bold pop-zine palette, and mechanical press snap."
+  },
+  "shortTag": {
+    "zh": "硬核涂鸦",
+    "en": "Raw Contrast"
+  },
+  "tags": ["brutalism", "bold", "pop", "zine", "high-contrast", "playful", "stickers"],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "毫不妥协的硬核图形张力：2px–3px 实线粗黑墨边（#111111 浅色 / #f5f5f0 暗色）搭配零模糊实心偏移阴影（4px 4px 0 / 6px 6px 0），彻底拒绝柔和渐变与虚化光晕",
+      "暖新闻纸米白（#fffdf5）与漫画炭黑（#141413）基底上铺陈高饱和平涂色块：酸性黄 #ffde00、电光青 #00d9ff、热珊瑚 #ff5c5c、薄荷绿 #7bf1a8、皇家紫 #a78bfa",
+      "真实机械按压物理：悬停与按下时按钮与卡片沿对角线真正位移 (2px,2px) / (4px,4px) 压入阴影中，阴影同步归零 0px 0px 0，带来利落机械咔嗒手感",
+      "2.25px 粗犷几何图标、独立杂志贴纸徽章与 Space Grotesk + Syne + Noto Sans SC 强表现力标题排版"
+    ],
+    "en": [
+      "Unapologetic graphic punch: 2px–3px solid ink borders (#111111 light / #f5f5f0 dark) with zero-blur hard offset shadows (4px 4px 0, 6px 6px 0) — zero muddy gradients or soft blurs",
+      "Bold flat pop-art palette on warm newsprint cream (#fffdf5) and deep comic charcoal (#141413): Acid Yellow #ffde00, Electric Cyan #00d9ff, Hot Coral #ff5c5c, Mint Lime #7bf1a8, Royal Violet #a78bfa",
+      "Physical press-into-shadow mechanics: hover and active states translate controls (2px,2px) / (4px,4px) directly into their offset shadow while collapsing shadow distance to 0px 0px 0",
+      "2.25px chunky bold icons, tilted indie zine stickers, and Space Grotesk + Syne + Noto Sans SC headline rhythm"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Newsprint Cream",
+      "hex": "#fffdf5"
+    },
+    {
+      "label": "Ink Black",
+      "hex": "#111111"
+    },
+    {
+      "label": "Acid Yellow",
+      "hex": "#ffde00"
+    },
+    {
+      "label": "Electric Cyan",
+      "hex": "#00d9ff"
+    },
+    {
+      "label": "Hot Coral",
+      "hex": "#ff5c5c"
+    },
+    {
+      "label": "Mint Lime",
+      "hex": "#7bf1a8"
+    },
+    {
+      "label": "Royal Violet",
+      "hex": "#a78bfa"
+    },
+    {
+      "label": "Comic Charcoal",
+      "hex": "#141413"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 2.25px chunky high-contrast strokes)",
+    "strokeWidth": 2.25,
+    "cornerStyle": "chunky bold 2.25px strokes echoing 2.5px ink borders and print-zine woodcut clarity",
+    "sizeScale": "14px (xs sticker/tag · 2.4px) / 16px (sm button/input · 2.25px) / 18px (md toolbar/tab · 2.25px) / 22px (lg manifesto block · 2.25px)",
+    "activeTreatment": "Icons sit in crisp #111111 ink on vivid pop fills (Acid Yellow, Electric Cyan, Mint Lime) or invert cleanly inside solid ink badges — zero translucent opacity fades",
+    "spotIllustration": "Clean-room Neo-Brutalist zine stickers (BrtSticker: starburst, lightning stamp, floppy disk, megaphone, arrow cursor, barcode tag) constructed with thick 2.5px ink strokes and hard flat color fills",
+    "rationale": "Standard 1.5px delicate strokes visually evaporate beside 2.5px–3px hard borders; bumping icon stroke to 2.25px locks icons and frame borders into a unified comic/print weight."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "零模糊机械压印 · 阶跃顿挫感 · 丝滑走马灯横幅",
+      "en": "Zero-blur mechanical press snap, stepped print-stamp punch, and crisp linear marquee"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--brt-ease-snap) + steps(3, end) (--brt-ease-step)",
+    "springPhysics": "Zero elastic bounce — physical translation into the hard offset shadow (translate(4px, 4px) + box-shadow: 0 0 0) in 80ms crisp snap",
+    "durationScale": "70ms active bottom-out · 90ms hover press-in · 140ms stamp pop (steps) · 18s linear manifesto ticker",
+    "restraintRule": "Never use dreamy 600ms fades, soft blur blooms, or rubbery spring bounce. Every state transition must feel like an instant mechanical keycap click or rubber ink stamp."
+  },
+  "attribution": {
+    "inspiredBy": "Neo-Brutalism Web & Indie Creator Movement (Gumroad, Figma Config zine graphics, raw Swiss-punk digital print systems)",
+    "referenceUrls": [
+      "https://www.nngroup.com/articles/neobrutalism/",
+      "https://gumroad.com/",
+      "https://brutalistwebsites.com/"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study exploring modern Neo-Brutalist web interfaces: thick ink frames, zero-blur hard offset shadows, high-contrast pop colors with strict ink legibility, and mechanical press physics. Zero proprietary brand logos or trademarked creator platform assets are included.",
+    "fontStrategy": [
+      {
+        "reference": "Poster Brutalist Display",
+        "implementation": "\"Syne\", \"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Wide architectural Syne headlines paired with heavy 700/900 Noto Sans SC create poster-grade manifesto tension with zero Songti fallback."
+      },
+      {
+        "reference": "Geometric Raw UI Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Quirky ink-trap geometry keeps dense Kanban cards, billing tables, and community threads unmistakably raw yet effortless to scan."
+      },
+      {
+        "reference": "Zine Ledger Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Bold uppercase monospaced stamps, issue numbers, invoice codes, and tabular sprint counters."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "indie-manifesto-landing",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "独立造物社宣言首屏、滚动标语条、斜角贴纸徽章与硬边定价卡。",
+        "en": "Loud indie creator manifesto hero, marquee ticker, sticker badges, and bold pricing cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "maker-sprint-kanban",
+      "title": {
+        "zh": "看板",
+        "en": "Sprint Board"
+      },
+      "summary": {
+        "zh": "独立开发者发布看板、实时进度条、可切换优先级标签与任务流转。",
+        "en": "Indie maker launch Kanban workspace with clickable priority tags, filters, and bold progress bar."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "pop-zine-community-thread",
+      "title": {
+        "zh": "杂志社区",
+        "en": "Zine & Thread"
+      },
+      "summary": {
+        "zh": "独立印刷志宣言正文、盖章点赞计数、贴纸表情反应与实时社区评论。",
+        "en": "Zine editorial feature with interactive upvote stamps, sticker reactions, and live thread."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "bold-auth-and-billing",
+      "title": {
+        "zh": "账单认证",
+        "en": "Auth & Billing"
+      },
+      "summary": {
+        "zh": "高对比粗边登录表单、方案选择器、创作者收款账单与机械拨动开关。",
+        "en": "High-contrast sign-in card, bold plan switcher, payout invoice ledger, and chunky switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "硬阴影偏移测试仪（2/4/8px）、撞色贴纸令牌、2.25px 粗图标与机械步进动效。",
+        "en": "Shadow-offset tester (2px/4px/8px), sticker color tokens, 2.25px bold icons, and snap motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

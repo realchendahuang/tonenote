@@ -1,0 +1,231 @@
+{
+  "id": "TN-BRAND-075",
+  "slug": "teenage-engineering",
+  "kind": "brand",
+  "category": "hardware-minimal",
+  "sourceSurface": "product-app",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Teenage Engineering 斯德哥尔摩合成器美学",
+    "en": "Teenage Engineering"
+  },
+  "shortTag": {
+    "zh": "铝壳合成器",
+    "en": "Field Synth"
+  },
+  "tagline": {
+    "zh": "斯德哥尔摩 Field System / OP-1 / EP-133 便携合成器与工业硬件界面语法：哑光阳极氧化铝与曜石黑机壳、四色编码器环（信号橙/钴蓝/赭黄/薄荷绿）、1px 丝印微标与纯黑嵌入式 OLED 波形步进音序器。",
+    "en": "Stockholm Field System, OP-1, and EP-133 portable synthesizer UI grammar: matte bead-blasted anodized aluminum and obsidian matte chassis, four-channel color-coded rotary encoders, 1px silk-screen micro-labels, and flush pitch-black OLED vector waveform & step-sequencer decks."
+  },
+  "tags": [
+    "teenage-engineering",
+    "synthesizer",
+    "hardware",
+    "scandinavian",
+    "anodized-aluminum",
+    "oled",
+    "industrial"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "斯德哥尔摩喷砂阳极氧化铝双极机壳：亮色采用冷静中性铝灰 #EAEAE6 基底、#F6F6F3 按键面板与 #DEDED8 编码器凹槽，暗色无缝翻转为哑光曜石铝黑 #141416 / #1C1C20 / #26262B，与拉姆斯暖米色博朗仪器形成鲜明当代北欧区分",
+      "四通道硬件编码器色码与无障碍校准信号橙：以信号橙（亮色 #CC3D00 配白字 4.96:1 AA / 暗色 #FF5719 配深炭墨 #120703 6.27:1 AA+）领衔，联动钴蓝、赭黄、薄荷绿四枚实体编码器环，将旋钮物理位置直接映射到 OLED 参数曲线",
+      "纯黑玻璃齐平嵌入式 OLED 示波器视窗（#09090B）：在亮暗双模式下均保持深邃高对比矢量示波屏，实时呈现多轨道矢量波形、16 步复节奏音序矩阵与 4 轨道磁带走带读数",
+      "1px 机械接缝与精密丝印微排印：2px–6px 克制工业倒角、零装饰性投影、Space Grotesk 几何标题搭配 JetBrains Mono 大写丝印编号（SYNTH · 01 / BPM 124.0 / ENC-A），90ms 瞬时机械触发无回弹"
+    ],
+    "en": [
+      "Stockholm bead-blasted anodized aluminum dual-polarity chassis: crisp neutral aluminum #EAEAE6 floor, #F6F6F3 keydeck, and #DEDED8 encoder wells in Light flipping cleanly to obsidian matte aluminum #141416 / #1C1C20 / #26262B in Dark—distinct from warm mid-century Braun housings",
+      "Four-channel color-coded rotary encoder architecture anchored by WCAG-calibrated Signal Orange (#CC3D00 with #FFFFFF ink at 4.96:1 AA in Light; #FF5719 with #120703 ink at 6.27:1 AA+ in Dark), paired with Cobalt, Ochre, and Mint synth encoder rings linking hardware turns directly to OLED curves",
+      "Flush pitch-black OLED oscilloscope & sequencer window (#09090B): maintains a razor-sharp vector instrument screen across both Light and Dark modes for live waveforms, 16-step polyrhythmic grids, and 4-track tape telemetry",
+      "Precision 1px machined seams and silk-screen micro-typography: disciplined 2px–6px hardware radii, zero consumer drop shadows, Space Grotesk geometric headings paired with JetBrains Mono uppercase legends (SYNTH · 01 / BPM 124.0 / ENC-A), and 90ms critically damped detent motion"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Signal Orange AA",
+      "hex": "#cc3d00"
+    },
+    {
+      "label": "Field Signal Orange",
+      "hex": "#ff5719"
+    },
+    {
+      "label": "Anodized Aluminum",
+      "hex": "#eaeae6"
+    },
+    {
+      "label": "Keydeck Surface",
+      "hex": "#f6f6f3"
+    },
+    {
+      "label": "Obsidian Matte",
+      "hex": "#141416"
+    },
+    {
+      "label": "Flush OLED Black",
+      "hex": "#09090b"
+    },
+    {
+      "label": "Encoder Cobalt",
+      "hex": "#1456b8"
+    },
+    {
+      "label": "Encoder Ochre",
+      "hex": "#8a5a00"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react tuned to razor-crisp 1.5px technical silk-screen line strokes plus custom geometric OLED vector marks",
+    "strokeWidth": 1.5,
+    "cornerStyle": "precision 90-degree mechanical joins matching 1px chassis seams and laser-etched aluminum legends",
+    "sizeScale": "12px (xs silk-screen encoder legend · 1.7px) / 14px (sm sequencer keycap & transport control · 1.5px) / 16px (md panel headers & firmware rails · 1.5px) / 20px (lg hardware spec tiles & empty states · 1.45px)",
+    "activeTreatment": "Active sequencer steps, selected tape tracks, and armed synth channels switch cleanly to Signal Orange (--tge-primary / --tge-oled-orange) or matched encoder channel inks (Cobalt, Ochre, Mint) with zero soft glow",
+    "spotIllustration": "Clean-room KlangverkMark geometric quad-encoder & waveform emblem plus programmatic SVG OLED oscilloscopes — zero Teenage Engineering logos or patented hardware outlines",
+    "rationale": "Musicians and sound designers operate portable field rigs in bright daylight and dim studio booths alike; uniform 1.5px technical icons mirror silk-screened faceplate legends and preserve instantaneous visual scan."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "90ms 瞬时微动开关 · 零回弹机械卡点 · 步进指针扫描",
+      "en": "90ms instant micro-switch snap, zero-overshoot rotary detent, stepped sequencer sweep"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--tge-ease-snap)",
+    "springPhysics": "Ultra-taut mechanical actuation calibrated to tactile low-profile scissor switches and endless rotary encoders: 90ms keypad/button response, 150ms OLED parameter bank transition, and 1600ms live transport REC pulse with zero spring wobble",
+    "durationScale": "90ms micro-switch & pad toggle · 150ms patch inspector & tab switch · 1600ms tape REC pulse",
+    "restraintRule": "Anodized aluminum chassis surfaces, silk-screen legends, and tabular BPM/Hz/dB numerals remain strictly locked in place; limit animation to physical pad actuation, OLED oscilloscope traces, and the single active transport indicator."
+  },
+  "attribution": {
+    "inspiredBy": "Teenage Engineering Field System (OP-1 Field, TX-6, TP-7, CM-15) and EP-133 K.O. II Scandinavian industrial hardware & interface language",
+    "referenceUrls": [
+      "https://teenage.engineering/",
+      "https://teenage.engineering/products/op-1",
+      "https://teenage.engineering/products/ep-133",
+      "https://teenage.engineering/designs"
+    ],
+    "disclaimer": "Unofficial 100% clean-room industrial design study inspired by Teenage Engineering's Stockholm Field System, OP-1, and EP-133 portable hardware interface grammar (anodized aluminum and obsidian surfaces, color-coded four-encoder parameter binding, 1px silk-screen micro-labels, and flush OLED vector displays). All interactive scenes use the fictional Stockholm audio rig Klangverk Field Audio (声场工坊) and open-source web fonts with zero Teenage Engineering trademarks or hardware CAD assets.",
+    "fontStrategy": [
+      {
+        "reference": "Scandinavian Industrial Neo-Grotesque (Faceplate & Model Titles)",
+        "implementation": "\"Space Grotesk\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Captures crisp geometric hardware model numbers and Stockholm product headings while pairing cleanly with modern simplified CJK sans fallbacks."
+      },
+      {
+        "reference": "Interface Controls & Bilingual Documentation Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Ensures clean legibility across firmware calibration menus, bilingual field manuals, and dense mobile viewports."
+      },
+      {
+        "reference": "1px Silk-Screen Micro-Labels & OLED Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Enforces exact tabular alignment across BPM clocks, Hz filter cutoffs, 16-step addresses, dB meters, and MIDI channel telemetry."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Teenage Engineering — Official Stockholm Hardware & Design Studio",
+      "url": "https://teenage.engineering/",
+      "kind": "official-docs",
+      "note": "Primary product catalog showcasing Field System anodized aluminum materiality, high-contrast minimalist web grid, and color-coded hardware taxonomy."
+    },
+    {
+      "label": "Teenage Engineering OP-1 Field Product & Interface Overview",
+      "url": "https://teenage.engineering/products/op-1",
+      "kind": "official-docs",
+      "note": "Reference for flush glass OLED graphic synthesizer screens, four color-coded rotary encoders, and four-track virtual tape workflows."
+    },
+    {
+      "label": "Teenage Engineering EP-133 K.O. II Sampler & Sequencer",
+      "url": "https://teenage.engineering/products/ep-133",
+      "kind": "official-docs",
+      "note": "Reference for grid-locked step-sequencer pads, high-contrast monochrome + signal orange punch-in ergonomics, and precision silk-screen micro-labels."
+    },
+    {
+      "label": "Teenage Engineering Designs Archive",
+      "url": "https://teenage.engineering/designs",
+      "kind": "official-docs",
+      "note": "Industrial design monograph documenting Scandinavian structural minimalism, machined tolerances, and flat mechanical geometry."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "field-synth-product-showcase",
+      "title": {
+        "zh": "便携合成器总览",
+        "en": "Field Synth Home"
+      },
+      "summary": {
+        "zh": "阳极氧化铝/曜石黑工业规格首屏、便携主机切换器（KV-1 / KV-133 / KV-6）、嵌入式纯黑 OLED 实时矢量示波屏与四色编码器读数条。",
+        "en": "Anodized aluminum/obsidian hardware showcase with rig switcher (KV-1 / KV-133 / KV-6), live flush OLED vector oscilloscope, and four-channel encoder bar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "oled-step-sequencer-and-encoder-deck",
+      "title": {
+        "zh": "OLED 步进音序台",
+        "en": "Step Sequencer"
+      },
+      "summary": {
+        "zh": "可点击 16 步 × 4 轨复节奏步进音序器、信号橙/钴蓝/赭黄/薄荷绿四通道编码器调节、四轨磁带走带切换与可横向滚动 MIDI 跳线路由表。",
+        "en": "Interactive 16-step × 4-track polyrhythmic sequencer, four color-coded encoder controls, 4-track tape selector, and scrollable MIDI patch routing table."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "patch-library-and-field-manual",
+      "title": {
+        "zh": "音色库与笔记",
+        "en": "Patch Library"
+      },
+      "summary": {
+        "zh": "引擎分类检索（FM / PULSE / DRUM / TAPE）、四编码器坐标参数卡、纯黑 OLED 谐波频谱预览与可追加的外景采样记录流。",
+        "en": "Searchable synth engine patch index (FM / PULSE / DRUM / TAPE), quad-encoder coordinate cards, OLED harmonic spectrum preview, and field-session log composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "firmware-midi-usb-calibration",
+      "title": {
+        "zh": "固件与校准",
+        "en": "Firmware & MIDI"
+      },
+      "summary": {
+        "zh": "带序列号实时校验的硬件配对表单（KV1-XXXX-XXXX）、纯黑 OLED 四通道编码器与 USB-C 信号路由矩阵、32-bit 浮点音频及蓝牙 MIDI 开关。",
+        "en": "Validated hardware serial pairing form (KV1-XXXX-XXXX), flush OLED USB-C audio & four-encoder calibration deck, 32-bit float audio, BLE MIDI, and tape lock switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "阳极铝/曜石表面层级标尺、5 类机械按键 × 7 态、四色交互编码器环、纯黑 OLED 矢量视窗、丝印输入校验域与 90ms 卡点动效轨。",
+        "en": "Anodized/obsidian surface inspector, 5 tactile button variants × 7 states, interactive four-color encoder rings, flush OLED frame, validated inputs, and 90ms motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

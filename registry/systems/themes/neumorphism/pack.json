@@ -1,0 +1,188 @@
+{
+  "id": "TN-THEME-001",
+  "slug": "neumorphism",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "name": {
+    "zh": "新拟态 / Soft UI",
+    "en": "Neumorphism (Soft UI)"
+  },
+  "tagline": {
+    "zh": "单色软塑浮雕、四态光影物理与现代高对比无障碍秩序。",
+    "en": "Monochromatic soft-clay extrusion, 4-surface relief physics, and modern accessible contrast."
+  },
+  "shortTag": {
+    "zh": "软塑光影",
+    "en": "Soft Extrusion"
+  },
+  "tags": ["neumorphism", "soft-ui", "tactile", "extruded", "minimal", "3d", "hardware"],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "严格校准的单色软塑基底：浅色 #e6ebf2（左上光 #ffffff / 右下影 #c5cedb）与深色 #232730（左上光 #2d323e / 右下影 #171a20），永不使用纯白或纯黑以保留双侧光影余量",
+      "完整四态浮雕物理体系：Flat 平面凸起（双外阴影）、Debossed/Inset 凹陷按压（双内阴影）、Convex 穹顶微凸（表面渐变）、Concave 凹皿微陷（内收渐变）",
+      "现代无障碍纪律（破解经典新拟态痛点）：正文对比度 >= 7:1（#2b3445 / #e6ecf5）、高饱和钴蓝与翠绿 LED 指示灯（#3b6ff5 / #10b981）、叠加 1px 边缘低语描边确保控件清晰可点",
+      "阻尼软硅胶按压动效：按下时由双外阴影平滑坍缩为内嵌凹影，配合 1.85px 圆润线框图标与 Plus Jakarta Sans + Noto Sans SC 现代无衬线字体"
+    ],
+    "en": [
+      "Calibrated monochromatic clay/silicone substrate: Light #e6ebf2 (highlight #ffffff / shadow #c5cedb) and Dark #232730 (#2d323e / #171a20) — never pure white or black so light and shadow preserve luminance headroom",
+      "Full 4-surface relief physics: Flat Extruded (dual outer shadows), Debossed / Pressed (dual inset shadows), Convex Dome (highlight slope), and Concave Dish (recessed inner slope)",
+      "Modern accessible discipline: >= 7:1 body text contrast (#2b3445 light / #e6ecf5 dark), vivid cobalt/teal LED indicators (#3b6ff5 / #10b981), and 1px edge-defining border whispers for unmistakable affordance",
+      "Damped silicone press-depth motion collapsing outer extrusion into inset wells, paired with 1.85px soft-rounded icons and Plus Jakarta Sans + Noto Sans SC typography"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Clay Mist",
+      "hex": "#e6ebf2"
+    },
+    {
+      "label": "Light Catch",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Cool Shadow",
+      "hex": "#c5cedb"
+    },
+    {
+      "label": "Deep Slate Ink",
+      "hex": "#2b3445"
+    },
+    {
+      "label": "Cobalt LED",
+      "hex": "#3b6ff5"
+    },
+    {
+      "label": "Dark Silicone",
+      "hex": "#232730"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated soft-rounded strokes paired with recessed LED dots)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "soft round strokeLinecap & strokeLinejoin harmonizing with 16px–28px pillow radii",
+    "sizeScale": "14px (xs badge/meta · 1.95px) / 16px (sm button/input · 1.85px) / 18px (md control tile · 1.85px) / 22px (lg dial/deck · 1.75px)",
+    "activeTreatment": "Inactive icons sit in calibrated slate (#526078 / #9aa6bd); active controls flip icon color to vivid Cobalt (#3b6ff5 / #5c8dff) or Emerald (#10b981 / #22d399) paired with a recessed glowing LED pip",
+    "spotIllustration": "Clean-room concentric relief medallions (NeuReliefMedallion) sculpted from CSS dual-shadows and clean geometric linework — zero proprietary hardware trademarks",
+    "rationale": "Soft UI relies on tactile contour continuity; 1.85px rounded strokes echo molded silicone curves while high-contrast ink and cobalt LED accents prevent washed-out legibility."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "软硅胶阻尼按压 · 零弹跳深度回弹 · 呼吸式 LED 光晕",
+      "en": "Damped silicone press-depth, zero-overshoot tactile settle, and breathing LED glow"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.61, 0.36, 1) (--neu-ease-press)",
+    "springPhysics": "Overdamped silicone cushion transition (180ms shadow collapse to inset well + 260ms smooth elevation recovery, zero rubber-band bounce)",
+    "durationScale": "120ms tactile press · 180ms shadow invert · 240ms toggle/slider settle · 340ms dial sweep · 2800ms LED standby breathe",
+    "restraintRule": "Keep relief containers stationary on the XY plane — convey interaction strictly through Z-axis shadow inversion (extruded to debossed), subtle 0.985 press scale, and LED state luminance."
+  },
+  "attribution": {
+    "inspiredBy": "Modern Accessible Neumorphism / Soft UI Movement (Alexander Plyuto's 2019 Soft UI paradigm evolved with WCAG AAA typography and physical hardware lighting discipline)",
+    "referenceUrls": [
+      "https://uxdesign.cc/neumorphism-in-user-interfaces-b47cef3bf3a6",
+      "https://neumorphism.io/",
+      "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+    ],
+    "disclaimer": "Clean-room open-source design movement study modernizing classic Neumorphism / Soft UI with calibrated dual-shadow luminance headroom, 1px accessible edge whispers, >= 7:1 slate typography, and vivid LED status accents. Zero proprietary brand logos or trademarked industrial hardware marks are included.",
+    "fontStrategy": [
+      {
+        "reference": "Geometric Soft Display",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "Soft geometric counters echo extruded silicone radii while keeping Chinese headings crisp without legacy Songti serifs."
+      },
+      {
+        "reference": "Accessible UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif",
+        "rationale": "High x-height and open apertures preserve >= 7:1 legibility across soft cool-gray and dark charcoal substrates."
+      },
+      {
+        "reference": "Hardware Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Tabular monospaced numerals for temperatures, frequencies, watts, dB levels, and live CSS shadow coordinates."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "tactile-acoustic-product-landing",
+      "title": {
+        "zh": "官网",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "软塑声境硬件展示页、交互式桌面音箱模块与四态材质剖析。",
+        "en": "Tactile acoustic product hero, interactive sculpted console, and 4-surface showcase."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "smart-home-control-deck",
+      "title": {
+        "zh": "智控面板",
+        "en": "Smart Deck"
+      },
+      "summary": {
+        "zh": "智能家居温控圆盘、凸起实体开关、凹槽滑杆与房间场景一键切换。",
+        "en": "Interactive smart home deck with circular thermostat dial, extruded toggles, and recessed sliders."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "hifi-podcast-audio-studio",
+      "title": {
+        "zh": "Hi-Fi 播客",
+        "en": "Audio Studio"
+      },
+      "summary": {
+        "zh": "凹盘黑胶视效、微凸播放键、凹槽进度条与 5 段实时均衡器推子。",
+        "en": "Tactile Hi-Fi player & podcast studio with recessed trough, convex play dome, and 5-band EQ faders."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "debossed-auth-and-haptics",
+      "title": {
+        "zh": "认证设置",
+        "en": "Auth & Haptics"
+      },
+      "summary": {
+        "zh": "凹陷表单与密钥登录面板、触觉阻尼与无障碍边缘对比度实时调校。",
+        "en": "Debossed sign-in card paired with live haptic & accessible edge-contrast preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "实时光源角度与高度雕塑实验室、四态浮雕物理、圆润图标与阻尼动效赛道。",
+        "en": "Live Light-Angle & Elevation Sculptor, 4-surface relief physics, soft icons, and tactile motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

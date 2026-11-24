@@ -1,0 +1,196 @@
+{
+  "id": "TN-THEME-033",
+  "slug": "bauhaus",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "包豪斯原色几何",
+    "en": "Bauhaus Primary"
+  },
+  "tagline": {
+    "zh": "德绍工坊暖骨纸底、2.5px 纯黑非对称网格线、红黄蓝三原色色块与零圆角正圆几何秩序。",
+    "en": "Dessau exhibition bone canvas, 2.5px jet-black asymmetric modular rules, primary crimson/yellow/cobalt blocks, and strict 0px/circle geometry."
+  },
+  "shortTag": {
+    "zh": "原色几何",
+    "en": "Bauhaus Primary"
+  },
+  "tags": [
+    "bauhaus",
+    "constructivism",
+    "geometric",
+    "primary-colors",
+    "poster",
+    "modernist",
+    "art"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "暖展厅海报骨白 #f5f1e6（深色 #121210）画布上以 2.5px 纯黑 #111111 结构线切分非对称模块化海报栅格",
+      "经典康定斯基红（#d62828）、镉黄（#f2be22）、包豪斯钴蓝（#1d4ed8）三原色配比，并针对浅/深双模式校准 >= 4.5:1 WCAG AA 文字对比度",
+      "严苛几何圆角纪律：所有卡片、按钮、输入框与标签一律保持 0px 锐利直角，仅纯几何正圆徽章与滑块圆点使用 9999px",
+      "Jost + Space Grotesk 几何无衬线标题搭配可交互构图海报工坊、器物台账空态恢复与 2px 几何工程图标体系"
+    ],
+    "en": [
+      "Warm exhibition poster bone #f5f1e6 (dark #121210) partitioned by bold 2.5px jet-black #111111 structural rules into asymmetric modular blocks",
+      "Canonical primary triad — crimson #d62828, cadmium yellow #f2be22, and Bauhaus cobalt #1d4ed8 — calibrated with >= 4.5:1 WCAG AA text pairs in both Light and Dark modes",
+      "Strict geometric radius discipline: zero border-radius (0px) across every panel, control, and input, reserving 9999px exclusively for pure Kandinsky circles and switches",
+      "Jost + Space Grotesk modernist geometric sans paired with an interactive Constructivist Poster Composer, object archive with empty-state recovery, and 2px geometric iconography"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Exhibition Poster Bone",
+      "hex": "#f5f1e6"
+    },
+    {
+      "label": "Jet Structural Black",
+      "hex": "#111111"
+    },
+    {
+      "label": "Bauhaus Crimson",
+      "hex": "#d62828"
+    },
+    {
+      "label": "Cadmium Yellow",
+      "hex": "#f2be22"
+    },
+    {
+      "label": "Bauhaus Cobalt",
+      "hex": "#1d4ed8"
+    },
+    {
+      "label": "Nocturne Slate",
+      "hex": "#121210"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Jost:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 2px geometric drafting-pen stroke)",
+    "strokeWidth": 2,
+    "cornerStyle": "crisp geometric 2px line weight echoing compass-and-straightedge architectural plates and stencil exhibition signage",
+    "sizeScale": "14px (xs plate code · 2.1px) / 16px (sm control bar · 2px) / 18px (md workshop nav · 2px) / 22px (lg geometric totem · 1.9px)",
+    "activeTreatment": "Icons lock inside sharp 0px primary-color square blocks or pure 9999px circle medallions framed by 2.5px structural rules",
+    "spotIllustration": "Six clean-room Constructivist SVG poster plates (BhsGeometricMotif: kandinsky-triad, dessau-stair, diagonal-axis, primary-balance, circle-grid, signal-tower) built exclusively from circles, triangles, squares, and bars",
+    "rationale": "A decisive 2px stroke balances 2.5px poster grid dividers without visual drift, maintaining modernist clarity at every viewport size."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "机械直尺落位 · 几何色块切入 · 零回弹干脆阻尼",
+      "en": "Architectural T-square snap, crisp modular block entry, and zero-overshoot geometric settle"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.2, 1) (--bhs-ease-construct)",
+    "springPhysics": "Zero elastic bounce — sharp 110ms press detent translating into the 4px block shadow, paired with disciplined 220ms–380ms geometric translation",
+    "durationScale": "110ms press detent · 220ms tab/switch shift · 380ms modular poster block reveal",
+    "restraintRule": "Reserve motion for modular tab switches, poster axis updates, and circle switch travel; keep catalog rows and reading plates structurally stationary."
+  },
+  "attribution": {
+    "inspiredBy": "Dessau Bauhaus Workshop (1919–1933), Wassily Kandinsky form-color studies, Herbert Bayer geometric typography, and Constructivist exhibition posters",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Bauhaus",
+      "https://fonts.google.com/specimen/Jost",
+      "https://fonts.google.com/specimen/Space+Grotesk"
+    ],
+    "disclaimer": "Clean-room open-source aesthetic movement study inspired by 1919–1933 Bauhaus and Constructivist print geometry. Uses the fictional workshop Werkstatt Form 19 with zero institutional trademarks, copyrighted artwork reproductions, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Geometric Futura-Lineage Display Sans",
+        "implementation": "\"Jost\", \"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Jost delivers pure compass-drawn circles and pointed apices inspired by 1920s German geometric sans while pairing seamlessly with bold Noto Sans SC."
+      },
+      {
+        "reference": "Constructivist UI Sans",
+        "implementation": "\"Space Grotesk\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Keeps bilingual exhibition descriptions, technical tables, and workshop metadata crisp and compact across desktop and 390px viewports."
+      },
+      {
+        "reference": "Catalog & Grid Coordinate Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Enforces tabular alignment for catalog codes (WF19-01), grid ratios (3:5:8), and millimeter workshop specs."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "造型工坊展厅",
+        "en": "Exhibition Hall"
+      },
+      "summary": {
+        "zh": "2.5px 纯黑结构线切分的非对称海报首屏、德绍展陈切换、四大工坊车间矩阵与三原色宣言。",
+        "en": "Asymmetric 2.5px rule-divided poster hero, interactive exhibition plate switcher, four craft workshops, and primary-form manifesto."
+      },
+      "role": "core",
+      "archetype": "exhibition-poster-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "器物与展品台账",
+        "en": "Object Archive"
+      },
+      "summary": {
+        "zh": "按工坊车间与原色标签筛选的包豪斯工业原型台账、空检索状态一键重置与结构尺寸检视面板。",
+        "en": "Filterable Bauhaus industrial prototype archive by workshop & primary hue, one-click empty-state recovery, and blueprint dimension inspector."
+      },
+      "role": "core",
+      "archetype": "modular-catalog-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "康定斯基海报构图台",
+        "en": "Poster Composer"
+      },
+      "summary": {
+        "zh": "交互式构图工坊：自由调配红黄蓝与圆/三角/方原形关系、倾斜构成轴与 2.5px 栅格线并实时检视版式比例。",
+        "en": "Interactive Constructivist Poster Composer: assign primary colors to circle/triangle/square forms, adjust diagonal axis & grid lines, and audit layout proportions live."
+      },
+      "role": "signature",
+      "archetype": "interactive-poster-composer"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "研究员登记与版式设定",
+        "en": "Fellow Registry"
+      },
+      "summary": {
+        "zh": "Werkstatt Form 19 研究员身份校验表单（含实时报错提示）、示范填充与工坊展板默认原色/网格偏好设定。",
+        "en": "Werkstatt Form 19 fellow sign-in with real field validation, demo credential fill, and exhibition grid & primary-accent preferences."
+      },
+      "role": "core",
+      "archetype": "registry-auth-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "三原色几何色块、零圆角/正圆边界纪律、七态交互矩阵、2px 几何图标与零回弹动效轨道。",
+        "en": "Primary color triad, strict 0px/circle boundary discipline, 7-state interactive matrix, 2px geometric icons, and zero-overshoot motion tracks."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,246 @@
+/* ==========================================================================
+ * Kinetic Swiss Poster (TN-THEME-076) — Design Tokens
+ * Modes:
+ *   1) Stark Chalk White Poster Stock (:root — Default Light)
+ *   2) Stage Obsidian Concert Hall (.dark — Nocturnal Performance Mode)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --knt-* / .knt-* / knt-*.
+ * Every rendered light & dark text, button, hover, badge, and muted pair
+ * is mathematically verified >= 4.5:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Stark Chalk White Poster Stock Surface Ladder */
+  --knt-bg: #f8f8f6;
+  --knt-bg-surface: #eeeeea;
+  --knt-bg-elevated: #ffffff;
+  --knt-bg-recess: #e2e2dc;
+  --knt-bg-stage: #0d0d0d;
+
+  /* 2. Stage Obsidian Poster Ink Hierarchy (>= 6.03:1 across every light band) */
+  --knt-ink: #0d0d0d;
+  --knt-ink-secondary: #2c2c2a;
+  --knt-ink-muted: #52524e;
+  --knt-on-ink: #f8f8f6;
+  --knt-on-stage: #f8f8f6;
+
+  /* 3. Sharp Architectural Cut Lines & Acoustic Poster Grid */
+  --knt-border: #c9c9c2;
+  --knt-border-strong: #0d0d0d;
+  --knt-grid-line: rgba(13, 13, 13, 0.08);
+
+  /* 4. Primary Accent — Electric Concert Cobalt (#0d47a1) */
+  --knt-accent: #0d47a1;
+  --knt-on-accent: #f8f8f6;
+  --knt-cobalt: #0d47a1;
+  --knt-cobalt-hover: #083276;
+  --knt-cobalt-text: #0b3d8c;
+  --knt-on-cobalt: #f8f8f6;
+  --knt-cobalt-soft: rgba(13, 71, 161, 0.11);
+
+  /* 5. Secondary Accents — Signal Vermilion (#c81d11), Acoustic Ochre & Kinetic Teal */
+  --knt-vermilion: #c81d11;
+  --knt-vermilion-hover: #9e150b;
+  --knt-vermilion-text: #a8170d;
+  --knt-on-vermilion: #f8f8f6;
+  --knt-vermilion-soft: rgba(200, 29, 17, 0.11);
+
+  --knt-ochre: #824c00;
+  --knt-ochre-hover: #663b00;
+  --knt-ochre-text: #6e4000;
+  --knt-on-ochre: #f8f8f6;
+  --knt-ochre-soft: rgba(130, 76, 0, 0.11);
+
+  --knt-teal: #0b6355;
+  --knt-teal-hover: #074c41;
+  --knt-teal-text: #095448;
+  --knt-on-teal: #f8f8f6;
+  --knt-teal-soft: rgba(11, 99, 85, 0.11);
+
+  /* 6. Hard Offset Poster Depth (Zero Blurry Glow) */
+  --knt-shadow-poster: 6px 6px 0 0 #0d0d0d;
+  --knt-shadow-chip: 3px 3px 0 0 #0d0d0d;
+
+  /* 7. Monumental Grotesk Poster Typography with CJK Fallbacks */
+  --knt-font-display: "Archivo", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --knt-font-numeral:
+    "Space Grotesk", "Archivo", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --knt-font-sans: "Archivo", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --knt-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 8. Razor-Sharp 0px Poster Geometry & 1.75px Stroke */
+  --knt-radius-poster: 0px;
+  --knt-radius-control: 0px;
+  --knt-icon-stroke: 1.75;
+
+  /* 9. Metronomic Kinetic Rhythm */
+  --knt-dur-snap: 90ms;
+  --knt-dur-step: 180ms;
+  --knt-dur-crescendo: 320ms;
+  --knt-ease-tempo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Stage Obsidian Concert Hall Surfaces (#0d0d0d) */
+  --knt-bg: #0d0d0d;
+  --knt-bg-surface: #171717;
+  --knt-bg-elevated: #212121;
+  --knt-bg-recess: #060606;
+  --knt-bg-stage: #141414;
+
+  /* Stark Chalk White Ink Hierarchy (>= 6.57:1 on elevated) */
+  --knt-ink: #f8f8f6;
+  --knt-ink-secondary: #d4d4ce;
+  --knt-ink-muted: #a6a69e;
+  --knt-on-ink: #0d0d0d;
+  --knt-on-stage: #f8f8f6;
+
+  /* Nocturnal Stage Cut Lines & Acoustic Hairlines */
+  --knt-border: #333330;
+  --knt-border-strong: #f8f8f6;
+  --knt-grid-line: rgba(248, 248, 246, 0.08);
+
+  /* Primary Accent — Nocturnal Electric Concert Cobalt (#6ea8ff) */
+  --knt-accent: #6ea8ff;
+  --knt-on-accent: #060606;
+  --knt-cobalt: #6ea8ff;
+  --knt-cobalt-hover: #91beff;
+  --knt-cobalt-text: #85b7ff;
+  --knt-on-cobalt: #060606;
+  --knt-cobalt-soft: rgba(110, 168, 255, 0.16);
+
+  /* Nocturnal Signal Vermilion, Acoustic Ochre & Kinetic Teal */
+  --knt-vermilion: #ff766b;
+  --knt-vermilion-hover: #ff968e;
+  --knt-vermilion-text: #ff9087;
+  --knt-on-vermilion: #0d0d0d;
+  --knt-vermilion-soft: rgba(255, 112, 102, 0.16);
+
+  --knt-ochre: #f2b749;
+  --knt-ochre-hover: #f7c96e;
+  --knt-ochre-text: #f5c15d;
+  --knt-on-ochre: #0d0d0d;
+  --knt-ochre-soft: rgba(242, 183, 73, 0.16);
+
+  --knt-teal: #5fd6be;
+  --knt-teal-hover: #82e3cf;
+  --knt-teal-text: #72ddc7;
+  --knt-on-teal: #060606;
+  --knt-teal-soft: rgba(95, 214, 190, 0.16);
+
+  --knt-shadow-poster: 6px 6px 0 0 #6ea8ff;
+  --knt-shadow-chip: 3px 3px 0 0 #6ea8ff;
+}
+
+/* ==========================================================================
+ * 10. Kinetic Poster Surfaces, Diagonal Rhythm Grid & Stage Bands
+ * ========================================================================== */
+.knt-root {
+  background-color: var(--knt-bg);
+  color: var(--knt-ink);
+  font-family: var(--knt-font-sans);
+}
+
+.knt-display {
+  font-family: var(--knt-font-display);
+  letter-spacing: -0.04em;
+}
+
+.knt-numeral {
+  font-family: var(--knt-font-numeral);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+}
+
+.knt-mono {
+  font-family: var(--knt-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mathematical 32px poster construction grid + faint 45-degree acoustic diagonal */
+.knt-poster-grid {
+  background-image:
+    linear-gradient(to right, var(--knt-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--knt-grid-line) 1px, transparent 1px),
+    repeating-linear-gradient(
+      -45deg,
+      var(--knt-grid-line) 0px,
+      var(--knt-grid-line) 1px,
+      transparent 1px,
+      transparent 64px
+    );
+  background-size:
+    32px 32px,
+    32px 32px,
+    auto;
+}
+
+/* Crisp 0px cut poster sheet with graphic offset slab */
+.knt-poster-sheet {
+  background-color: var(--knt-bg-elevated);
+  border: 2px solid var(--knt-border-strong);
+  border-radius: var(--knt-radius-poster);
+  box-shadow: var(--knt-shadow-poster);
+}
+
+/* Stark obsidian concert stage ribbon */
+.knt-stage-band {
+  background-color: var(--knt-bg-stage);
+  color: var(--knt-on-stage);
+  border: 2px solid var(--knt-border-strong);
+}
+
+.knt-transition {
+  transition:
+    color var(--knt-dur-snap) var(--knt-ease-tempo),
+    background-color var(--knt-dur-snap) var(--knt-ease-tempo),
+    border-color var(--knt-dur-snap) var(--knt-ease-tempo),
+    box-shadow var(--knt-dur-step) var(--knt-ease-tempo),
+    transform var(--knt-dur-step) var(--knt-ease-tempo);
+}
+
+/* ==========================================================================
+ * 11. Prefixed Kinetic Swiss Poster Keyframes
+ * ========================================================================== */
+@keyframes knt-bar-step {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.knt-bar-step {
+  animation: knt-bar-step var(--knt-dur-crescendo) var(--knt-ease-tempo) both;
+}
+
+@keyframes knt-tempo-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.knt-tempo-sweep {
+  animation: knt-tempo-sweep 1.2s var(--knt-ease-tempo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knt-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .knt-bar-step,
+  .knt-tempo-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

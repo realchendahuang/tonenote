@@ -1,7 +1,7 @@
 {
   "name": "ToneNote · 氛围手册",
   "short_name": "ToneNote",
-  "description": "收藏顶级界面美学，写成 AI 读得懂的氛围手册。收录 200 套开源 UI 设计系统与美学流派（100 品牌 + 100 流派）。",
+  "description": "收藏顶级界面美学，写成 AI 读得懂的氛围手册。涵盖品牌参考与风格主题的开源 UI 设计系统上下文包。",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafaf9",

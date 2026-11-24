@@ -30,6 +30,8 @@
       "/en",
       "/en/*",
       "/brands/*",
+      "/themes",
+      "/themes/*",
     ],
   },
   "observability": {

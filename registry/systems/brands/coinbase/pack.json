@@ -1,0 +1,225 @@
+{
+  "id": "TN-BRAND-042",
+  "slug": "coinbase",
+  "kind": "brand",
+  "category": "fintech-commerce",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Coinbase",
+    "en": "Coinbase"
+  },
+  "tagline": {
+    "zh": "纯白金融明晰画布、标志性钴蓝全胶囊主按钮、等宽资产报价与祖母绿/绯红涨跌刻度。",
+    "en": "Stark financial clarity, signature Cobalt full-pill CTAs, tabular asset pricing, and Emerald/Crimson 24h deltas."
+  },
+  "shortTag": {
+    "zh": "加密蓝金",
+    "en": "Coinbase CDS"
+  },
+  "tags": ["fintech", "crypto", "exchange", "blue", "finance", "trading", "coinbase"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "极简克制的金融级画布对比：亮色采用纯白 #ffffff 与柔和冷灰 #f5f7fb 分层，暗色切换至冷黑 #0a0b0d 与深石墨卡片 #141519，零冗余装饰渐变",
+      "一眼可辨的 Coinbase 钴蓝 (#0052ff 亮色 / #3773ff 暗色) 全胶囊主按钮 (9999px)，与极黑墨字 #0a0b0d 及纯白背景形成清晰金融信赖感",
+      "严格等宽数字 (tabular-nums) 报价排版，配合高辨识度祖母绿 (#098551 / #27ad75) 涨幅与绯红 (#cf202f / #f0616d) 跌幅双色曲线与涨跌胶囊",
+      "旗舰数字资产交易交互：实时现货买入/卖出订单票据计算器（含快捷金额与手续费拆解）、交互式 SVG 资产价格波形图、可筛选观察列表与冷存储提币白名单校验"
+    ],
+    "en": [
+      "Stark financial clarity across pure #ffffff and soft #f5f7fb Light surfaces inverting cleanly to #0a0b0d and #141519 obsidian Dark surfaces with zero decorative gradients",
+      "Unmistakable Coinbase Cobalt (#0052ff light / #3773ff dark) 9999px full-pill primary buttons anchored against crisp #0a0b0d ink and high-trust whitespace",
+      "Strict tabular-nums price readouts paired with calibrated Emerald (#098551 / #27ad75) positive deltas and Crimson (#cf202f / #f0616d) negative deltas",
+      "Flagship digital-asset workflows: live spot buy/sell ticket calculator with fee breakdown, interactive SVG price sparklines & timeframe scrubber, filterable watchlist, and 2FA withdrawal whitelist"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Coinbase Cobalt",
+      "hex": "#0052ff"
+    },
+    {
+      "label": "Cobalt Dark Lift",
+      "hex": "#3773ff"
+    },
+    {
+      "label": "Pure Financial White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Soft Ledger Wash",
+      "hex": "#f5f7fb"
+    },
+    {
+      "label": "Emerald Gain",
+      "hex": "#098551"
+    },
+    {
+      "label": "Crimson Drop",
+      "hex": "#cf202f"
+    },
+    {
+      "label": "Obsidian Dark Canvas",
+      "hex": "#0a0b0d"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.85px geometric financial utility strokes paired with circular vector token emblems)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "clean circular geometry harmonized with 9999px full-pill CTAs and 16px ledger containers",
+    "sizeScale": "14px (xs delta arrow & badge · 2px) / 16px (sm pill & ticket input · 1.85px) / 18px (md market toolbar & security row · 1.85px) / 22px (lg vault empty state · 1.75px)",
+    "activeTreatment": "Active primary pills fill solid Cobalt (#0052ff / #3773ff) with pure white icons; active secondary tabs use soft cobalt wash (#ebf1ff) with cobalt strokes",
+    "spotIllustration": "Clean-room ClearVault Exchange geometric hexagonal vault emblem and minimalist vector asset emblems (BTC, ETH, SOL, USDC, AVAX, LINK) — zero Coinbase C-logo trademarks",
+    "rationale": "Traders compare live spot prices, 24h percentage moves, and security approvals at speed; crisp 1.85px strokes maintain clarity without visual noise."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "全胶囊干脆反馈 · 报价零抖动等宽刷新 · 资产曲线平滑切换",
+      "en": "Crisp full-pill tactile feedback, jitter-free tabular ticks, and smooth price-curve transitions"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 140ms pill press (scale 0.984), 220ms buy/sell tab switch, and 320ms SVG timeframe curve transition — strictly damped for financial confidence",
+    "durationScale": "140ms pill & input ring · 220ms buy/sell panel switch · 320ms chart timeframe redraw · 2400ms live quote pulse",
+    "restraintRule": "Keep USD prices, crypto quantities, fee breakdowns, and wallet addresses strictly stationary in tabular-nums; restrict motion to full-pill presses, order previews, and timeframe switches."
+  },
+  "attribution": {
+    "inspiredBy": "Coinbase Design System (CDS · cds.coinbase.com) and Coinbase Web Exchange",
+    "referenceUrls": [
+      "https://cds.coinbase.com/",
+      "https://github.com/coinbase/cds",
+      "https://www.coinbase.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the Coinbase Design System (CDS) and Coinbase web exchange (stark #ffffff/#f5f7fb Light and #0a0b0d/#141519 Dark surfaces, signature Cobalt #0052ff/#3773ff 9999px full-pill CTAs, tabular price precision, and Emerald #098551/#27ad75 vs Crimson #cf202f/#f0616d 24h deltas). Uses fictional exchange entity ClearVault Exchange (澄库数字资产) and open-source web fonts with zero Coinbase C-logos or proprietary Coinbase Sans font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Coinbase Display (Geometric Financial Display)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Echoes CDS's confident geometric headlines and clean portfolio totals while keeping Simplified Chinese crisp and modern."
+      },
+      {
+        "reference": "Coinbase Sans (UI & Spot Ledger)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers institutional legibility across dense asset rows, order preview receipts, and 2FA security flows with strict tabular numerals."
+      },
+      {
+        "reference": "Address & Order Hash Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Separates on-chain withdrawal addresses, 6-digit TOTP codes, and order reference IDs cleanly from prose."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/coinbase/cds",
+    "docsUrl": "https://cds.coinbase.com/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "coinbase/cds source code is Apache-2.0, while Coinbase trademarks, C-logos, and proprietary Coinbase Sans / Coinbase Display font binaries are excluded.",
+    "note": {
+      "zh": "基于开源 Coinbase Design System（coinbase/cds，Apache-2.0）高对比金融明暗层级、标志钴蓝全圆角按钮与等宽行情排版开展净室研读。",
+      "en": "Clean-room study grounded in the open-source Coinbase Design System (coinbase/cds, Apache-2.0) stark financial surfaces, cobalt full-pill CTAs, and tabular pricing."
+    }
+  },
+  "references": [
+    {
+      "label": "coinbase/cds",
+      "url": "https://github.com/coinbase/cds",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official Coinbase Design System cross-platform monorepo and tokens"
+    },
+    {
+      "label": "Coinbase Design System (CDS)",
+      "url": "https://cds.coinbase.com/",
+      "kind": "official-docs",
+      "note": "Official CDS foundations, color tokens, and component documentation"
+    },
+    {
+      "label": "Coinbase",
+      "url": "https://www.coinbase.com/",
+      "kind": "official-docs",
+      "note": "Official Coinbase exchange storefront, spot order ticket, and live markets layout"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "digital-asset-exchange-hero",
+      "title": {
+        "zh": "数字资产主页",
+        "en": "Exchange Hero"
+      },
+      "summary": {
+        "zh": "纯白金融首屏、内嵌即时现货买币试算卡、含 24h 涨跌曲线的实时行情表与合规托管指标。",
+        "en": "Stark financial hero, embedded quick-buy calculator, live markets table with SVG sparklines, and custody metrics."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "portfolio-spot-trade-desk",
+      "title": {
+        "zh": "资产与现货台",
+        "en": "Portfolio & Spot"
+      },
+      "summary": {
+        "zh": "等宽总资产估值、可搜索筛选及空态恢复的行情观察表，联动右侧买入/卖出即时现货下单票据。",
+        "en": "Tabular portfolio overview, searchable asset watchlist with empty-state recovery, and live spot buy/sell ticket calculator."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "multi-timeframe-price-chart",
+      "title": {
+        "zh": "行情与成交",
+        "en": "Charts & Fills"
+      },
+      "summary": {
+        "zh": "多周期 (1H/1D/1W/1M/1Y) 交互式 SVG 价格曲线点选检视、核心市值参数与实时现货成交流水。",
+        "en": "Interactive multi-timeframe SVG price chart with point scrubbing, market fundamentals, and live spot fill feed."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "vault-whitelist-2fa-auth",
+      "title": {
+        "zh": "冷库安全",
+        "en": "Vault Security"
+      },
+      "summary": {
+        "zh": "硬件密钥与提币延时保护开关，以及带绯红无障碍报错的链上白名单地址与 6 位动态验证码表单。",
+        "en": "Hardware key & withdrawal-lock toggles plus strictly validated on-chain whitelist address and 6-digit 2FA form."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "钴蓝全胶囊按钮七态边界、祖母绿/绯红 24h 涨跌徽标、SVG 价格微曲线与表单错误校验实验台。",
+        "en": "Cobalt 9999px pill 7-state CTA lab, Emerald/Crimson 24h deltas, SVG price sparklines, and validation tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

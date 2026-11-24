@@ -1,0 +1,217 @@
+{
+  "id": "TN-BRAND-011",
+  "slug": "figma-ui3",
+  "kind": "brand",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Figma UI3",
+    "en": "Figma UI3"
+  },
+  "tagline": {
+    "zh": "24px 高密度紧凑控件、纯净中性画布（#e5e5e5 / #1e1e1e）、240px 悬浮面板、#0d99ff/#0c8ce9 选区蓝与 #9747ff/#8a38f5 组件紫。",
+    "en": "24px compact controls, solid neutral canvas (#e5e5e5 / #1e1e1e), 240px floating panels, #0d99ff/#0c8ce9 Selection Blue, and #9747ff/#8a38f5 Component Purple."
+  },
+  "shortTag": {
+    "zh": "画布检视",
+    "en": "Canvas UI3"
+  },
+  "tags": ["design-tool", "canvas", "editor", "workspace", "dark", "tokens", "figma"],
+  "category": "productivity-workspace",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "正统 Figma Design UI3 悬浮画布架构：纯净无点阵中性画布（深色 #1e1e1e / 亮色 #e5e5e5）之上悬浮 13px 圆角 240px 图层树、属性检查器与底部居中工具岛",
+      "对齐官方插件变量的深浅双色语义：选区蓝（亮色 #0d99ff / 深色 #0c8ce9）用于画板选框与 8px 缩放角点；组件紫（亮色 #9747ff / 深色 #8a38f5）严格标识母组件 ❖、变体集与实例 ◇",
+      "UI3 标志性 24px 高密度紧凑控件与数值输入槽（11px–12px 等宽数字）：支持拖拽微调 X/Y/W/H、圆角、不透明度，内置加载态、校验报错态与焦点环",
+      "实时多人彩色光标标签与 1.25px 超锐利工具图标，配 120ms 画布即刻响应微动效（cubic-bezier(0.2, 0, 0, 1)）"
+    ],
+    "en": [
+      "Authentic Figma Design UI3 floating canvas architecture: clean solid neutral canvas (#1e1e1e Dark / #e5e5e5 Light, no FigJam dot-grid) beneath floating 13px-radius 240px panels and centered bottom tool dock",
+      "Official Figma plugin variable dual-accent semantics: Selection Blue (#0d99ff Light / #0c8ce9 Dark) for frames and 8px resize handles; Component Purple (#9747ff Light / #8a38f5 Dark) for master components ❖, variant sets, and instances ◇",
+      "Signature UI3 24px compact controls & scrubbable property wells (11px–12px tabular-nums) with interactive X/Y/W/H, radius, opacity scrubbing, plus loading, error, and focus states",
+      "Live multiplayer colored cursor tags, 1.25px ultra-crisp vector tool icons, and snappy 120ms canvas micro-motion (cubic-bezier(0.2, 0, 0, 1))"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Canvas Dark",
+      "hex": "#1e1e1e"
+    },
+    {
+      "label": "Canvas Light",
+      "hex": "#e5e5e5"
+    },
+    {
+      "label": "Floating Panel",
+      "hex": "#2c2c2c"
+    },
+    {
+      "label": "Brand Blue Dark",
+      "hex": "#0c8ce9"
+    },
+    {
+      "label": "Component Dark",
+      "hex": "#8a38f5"
+    },
+    {
+      "label": "Selection Light",
+      "hex": "#0d99ff"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to 1.25px ultra-crisp vector tool strokes + bespoke Frame #, Component 4-diamond ❖, Instance ◇, and Auto-Layout SVG glyphs)",
+    "strokeWidth": 1.25,
+    "cornerStyle": "razor-crisp 1.25px geometric vector tool geometry optimized for 14px–16px bounding boxes",
+    "sizeScale": "12px (xs layer tree · 1.35px) / 14px (sm inspector control · 1.25px) / 16px (md bottom dock tool · 1.25px) / 18px (lg modal header · 1.3px)",
+    "activeTreatment": "Bottom island tool dock illuminates the active tool inside a 32×32px solid brand blue (--fig-blue) rounded 6px pill with white stroke; layer rows swap neutral gray to Selection Blue tint or Component Purple tint",
+    "spotIllustration": "Clean-room geometric vector node & Bezier handle emblem (FigmaVectorMark), 8px corner resize handles, and colored multiplayer pointer cursors (zero proprietary Figma logos)",
+    "rationale": "Grounded directly in Figma UI3's compact 240px inspector chrome: ultra-crisp 1.25px vector strokes keep 24px dense coordinate and layer controls uncluttered and surgical."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "120ms 瞬时吸附 · 零延迟工具切换 · 精准指针滑行",
+      "en": "Snappy 120ms canvas snap, 60ms instant tool clicks, and fluid multiplayer cursor glides"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--fig-ease-snap) + cubic-bezier(0.22, 1.15, 0.36, 1) (--fig-ease-pin for comment pins)",
+    "springPhysics": "Strictly crisp zero-overshoot snap (60ms–120ms) on selection boxes, tool dock switches, and 24px inspector wells; light tactile pin pop (180ms) reserved exclusively for pinned canvas comments",
+    "durationScale": "60ms tool click · 120ms selection/inspector snap · 180ms floating panel/pin pop · 260ms multiplayer cursor glide",
+    "restraintRule": "Never float or bounce inspector rows, layer items, or bounding boxes. Direct manipulation on a design canvas demands immediate, tool-grade visual certainty."
+  },
+  "attribution": {
+    "inspiredBy": "Figma UI3 Design Editor, Figma Plugin CSS Variables, and Figma Simple Design System (SDS)",
+    "referenceUrls": [
+      "https://developers.figma.com/docs/plugins/css-variables/",
+      "https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma",
+      "https://github.com/figma/sds"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study aligned to Figma UI3 official plugin CSS variables and editor architecture (clean solid #1e1e1e Dark / #e5e5e5 Light Figma Design canvas without FigJam dots, #2c2c2c floating 240px panels with 13px radius, 24px compact input wells, Dark #0c8ce9 / #8a38f5 and Light #0d99ff / #9747ff brand & component variables). Uses open-source Inter as clean-room substitute for proprietary Figma Sans, with zero proprietary Figma logos or trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Figma Sans (UI3 Editor Primary)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", \"Helvetica Neue\", sans-serif",
+        "rationale": "UI3 adopted proprietary Figma Sans across the editor; open-source Inter preserves Figma's long-standing crisp 11px–12px tabular inspector geometry, paired with PingFang SC / Noto Sans SC for CJK (zero Songti)."
+      },
+      {
+        "reference": "Figma Mono / JetBrains Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Precision monospace for hex color values, coordinate readouts, CSS variable names, and keyboard shortcuts."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/figma/sds",
+    "docsUrl": "https://developers.figma.com/docs/plugins/css-variables/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Only Figma Simple Design System (figma/sds, MIT) and public plugin CSS variables are open references; Figma UI3 editor chrome, Figma Sans font binaries, and Figma trademarks are proprietary and excluded.",
+    "note": {
+      "zh": "结合开源仓库 figma/sds（MIT）与公开 Figma Plugin CSS Variables 文档对 UI3 编辑器深浅界面变量进行净室研究。",
+      "en": "Clean-room study combining open-source figma/sds (MIT) with official Figma Plugin CSS Variables documentation for UI3 editor surfaces."
+    }
+  },
+  "references": [
+    {
+      "label": "figma/sds (Simple Design System)",
+      "url": "https://github.com/figma/sds",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Figma Simple Design System reference codebase and CSS tokens"
+    },
+    {
+      "label": "Figma Plugin CSS Variables",
+      "url": "https://developers.figma.com/docs/plugins/css-variables/",
+      "kind": "official-docs",
+      "note": "Official UI3 light and dark semantic CSS custom properties reference"
+    },
+    {
+      "label": "terrazzoapp/dtcg-examples (Figma SDS)",
+      "url": "https://github.com/terrazzoapp/dtcg-examples/tree/main/figma-sds",
+      "kind": "token-package",
+      "spdx": "MIT",
+      "note": "Community W3C DTCG resolver benchmark for Figma SDS tokens"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "floating-canvas-hero",
+      "title": {
+        "zh": "悬浮画布主视觉",
+        "en": "Canvas Hero"
+      },
+      "summary": {
+        "zh": "UI3 纯净中性画布展示：可选中画板与 8px 缩放角点、24px 紧凑圆角/填充调控卡、悬浮底部工具岛与多人光标。",
+        "en": "UI3 solid neutral canvas hero with selectable artboard, 8px corner handles, 24px live property controls, bottom tool dock, and multiplayer cursors."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "vector-design-editor",
+      "title": {
+        "zh": "迷你设计编辑器",
+        "en": "Design Editor"
+      },
+      "summary": {
+        "zh": "完整 UI3 编辑器工作台：240px 悬浮图层树（Frame / ❖ / ◇）、纯净选区画布与右侧 24px 紧凑属性检查器。",
+        "en": "Interactive mini-design editor with floating 240px Layer Tree, solid selectable Canvas nodes, and right-side 24px Inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "multiplayer-canvas-critique",
+      "title": {
+        "zh": "多人评审与画布批注",
+        "en": "Canvas Critique"
+      },
+      "summary": {
+        "zh": "多人设计评审与画布编号批注图钉（Pins）：支持切换图钉定位、筛选未解决/已解决批注、实时回复与标记完成。",
+        "en": "Multiplayer design critique with interactive pinned canvas comments, status filters, resolve toggles, and live thread replies."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "variables-publish-and-sso",
+      "title": {
+        "zh": "变量发布与团队登录",
+        "en": "Variables & Auth"
+      },
+      "summary": {
+        "zh": "设计系统 Variables/Tokens 发布弹窗（Light/Dark 双列实时编辑与 Diff 发布）与带邮箱校验报错的悬浮团队登录面板。",
+        "en": "Design System Variables publish modal with live Light/Dark token editing plus a validated floating team SSO sign-in panel."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "24px 紧凑微调输入槽、官方深浅蓝紫变量对比、加载/报错边界态、1.25px 超锐利工具图标与 120ms 画布微动效赛道。",
+        "en": "Compact 24px scrubbable inputs, official Light/Dark brand & component variables, loading/error states, 1.25px icons, and 120ms Motion Lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

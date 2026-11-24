@@ -1,0 +1,282 @@
+/* ==========================================================================
+ * Sci-Fi Tactical HUD (TN-THEME-012) — Design Tokens & FUI Geometry
+ * Dual-Polarity Cockpit: Daylight Avionics (:root) & Tactical Void (.dark)
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* 1. Crisp Daylight Avionics Surfaces (High-Contrast Light Mode) */
+  --hud-bg: #ebf0f5;
+  --hud-bg-panel: #ffffff;
+  --hud-bg-elevated: #f3f7fa;
+  --hud-bg-inset: #dfe8f0;
+
+  /* 2. Avionics Coordinate Grid & Borders */
+  --hud-grid-line: rgba(12, 27, 42, 0.055);
+  --hud-grid-major: rgba(0, 119, 182, 0.14);
+  --hud-border: rgba(12, 27, 42, 0.2);
+  --hud-border-soft: rgba(12, 27, 42, 0.11);
+  --hud-border-strong: rgba(0, 119, 182, 0.52);
+
+  /* 3. Daylight Typography Readouts */
+  --hud-ink: #0c1b2a;
+  --hud-ink-secondary: #304b65;
+  --hud-ink-muted: #4f6982;
+  --hud-on-accent: #ffffff;
+  --hud-on-amber: #ffffff;
+  --hud-on-danger: #ffffff;
+
+  /* 4. Daylight-Calibrated Tactical Signals (WCAG AA+ on #ffffff / #ebf0f5) */
+  --hud-cyan: #0077b6;
+  --hud-cyan-ink: #005b8f;
+  --hud-cyan-tint: rgba(0, 119, 182, 0.1);
+  --hud-cyan-border: rgba(0, 119, 182, 0.42);
+  --hud-cyan-glow: rgba(0, 119, 182, 0.22);
+
+  --hud-amber: #b45309;
+  --hud-amber-ink: #8f3f05;
+  --hud-amber-tint: rgba(180, 83, 9, 0.11);
+  --hud-amber-border: rgba(180, 83, 9, 0.44);
+  --hud-amber-glow: rgba(180, 83, 9, 0.22);
+
+  --hud-crimson: #dc2626;
+  --hud-crimson-fill: #c81e1e;
+  --hud-crimson-ink: #b31919;
+  --hud-crimson-tint: rgba(220, 38, 38, 0.1);
+  --hud-crimson-border: rgba(220, 38, 38, 0.45);
+  --hud-crimson-glow: rgba(220, 38, 38, 0.24);
+
+  --hud-green: #047857;
+  --hud-green-ink: #065f46;
+  --hud-green-tint: rgba(4, 120, 87, 0.11);
+
+  /* 5. Typography Stacks (Zero Songti on CJK) */
+  --hud-font-display: "Orbitron", "Chakra Petch", "PingFang SC", "Noto Sans SC", sans-serif;
+  --hud-font-ui: "Chakra Petch", "PingFang SC", "Noto Sans SC", sans-serif;
+  --hud-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Chamfer Geometry & Tactical Lock-On Motion */
+  --hud-chamfer-sm: 8px;
+  --hud-chamfer-md: 12px;
+  --hud-chamfer-lg: 18px;
+
+  --hud-dur-lock: 90ms;
+  --hud-dur-deploy: 180ms;
+  --hud-dur-radar: 3600ms;
+  --hud-ease-lock: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  /* Deep Tactical Void Surfaces (Default Mode) */
+  --hud-bg: #05090e;
+  --hud-bg-panel: #0a121c;
+  --hud-bg-elevated: #101d2c;
+  --hud-bg-inset: #03060a;
+
+  /* Coordinate Grid & Edge Lines */
+  --hud-grid-line: rgba(0, 240, 255, 0.055);
+  --hud-grid-major: rgba(0, 240, 255, 0.13);
+  --hud-border: rgba(120, 186, 224, 0.24);
+  --hud-border-soft: rgba(120, 186, 224, 0.12);
+  --hud-border-strong: rgba(0, 240, 255, 0.52);
+
+  /* Illuminated Cockpit Typography */
+  --hud-ink: #e5f5fc;
+  --hud-ink-secondary: #9bbacc;
+  --hud-ink-muted: #7093a8;
+  --hud-on-accent: #041018;
+  --hud-on-amber: #131103;
+  --hud-on-danger: #ffffff;
+
+  /* Disciplined High-Energy Tactical Signals */
+  --hud-cyan: #00f0ff;
+  --hud-cyan-ink: #47f5ff;
+  --hud-cyan-tint: rgba(0, 240, 255, 0.11);
+  --hud-cyan-border: rgba(0, 240, 255, 0.44);
+  --hud-cyan-glow: rgba(0, 240, 255, 0.38);
+
+  --hud-amber: #fcee0a;
+  --hud-amber-ink: #fcee0a;
+  --hud-amber-tint: rgba(252, 238, 10, 0.12);
+  --hud-amber-border: rgba(252, 238, 10, 0.46);
+  --hud-amber-glow: rgba(252, 238, 10, 0.36);
+
+  --hud-crimson: #ff2a55;
+  --hud-crimson-fill: #c9183e;
+  --hud-crimson-ink: #ff6180;
+  --hud-crimson-tint: rgba(255, 42, 85, 0.15);
+  --hud-crimson-border: rgba(255, 42, 85, 0.52);
+  --hud-crimson-glow: rgba(255, 42, 85, 0.42);
+
+  --hud-green: #00e676;
+  --hud-green-ink: #57ffa8;
+  --hud-green-tint: rgba(0, 230, 118, 0.13);
+}
+
+/* ==========================================================================
+ * 7. Tactical Coordinate Grid Backdrop & Plain Canvas
+ * ========================================================================== */
+.hud-cockpit {
+  background-color: var(--hud-bg);
+  background-image:
+    linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
+    linear-gradient(var(--hud-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hud-grid-major) 1px, transparent 1px);
+  background-size:
+    20px 20px,
+    20px 20px,
+    100px 100px,
+    100px 100px;
+  color: var(--hud-ink);
+  font-family: var(--hud-font-ui);
+}
+
+.hud-cockpit-plain {
+  background-color: var(--hud-bg);
+  color: var(--hud-ink);
+  font-family: var(--hud-font-ui);
+}
+
+/* ==========================================================================
+ * 8. 45-Degree Chamfered Polygon Frames (Edged Bevel Wrapper + Inner Clip)
+ * ========================================================================== */
+.hud-chamfer {
+  clip-path: polygon(
+    var(--hud-chamfer-md) 0,
+    100% 0,
+    100% calc(100% - var(--hud-chamfer-md)),
+    calc(100% - var(--hud-chamfer-md)) 100%,
+    0 100%,
+    0 var(--hud-chamfer-md)
+  );
+}
+
+.hud-chamfer-sm {
+  clip-path: polygon(
+    var(--hud-chamfer-sm) 0,
+    100% 0,
+    100% calc(100% - var(--hud-chamfer-sm)),
+    calc(100% - var(--hud-chamfer-sm)) 100%,
+    0 100%,
+    0 var(--hud-chamfer-sm)
+  );
+}
+
+.hud-chamfer-lg {
+  clip-path: polygon(
+    var(--hud-chamfer-lg) 0,
+    100% 0,
+    100% calc(100% - var(--hud-chamfer-lg)),
+    calc(100% - var(--hud-chamfer-lg)) 100%,
+    0 100%,
+    0 var(--hud-chamfer-lg)
+  );
+}
+
+.hud-frame-shell {
+  padding: 1px;
+  background-color: var(--hud-border);
+  transition:
+    background-color var(--hud-dur-lock) var(--hud-ease-lock),
+    filter var(--hud-dur-deploy) var(--hud-ease-lock);
+}
+
+.hud-frame-inner {
+  background-color: var(--hud-bg-panel);
+  height: 100%;
+  width: 100%;
+}
+
+/* ==========================================================================
+ * 9. Tactical Trigger Buttons & Keyframe Telemetry Animations
+ * ========================================================================== */
+.hud-btn {
+  transition:
+    background-color var(--hud-dur-lock) var(--hud-ease-lock),
+    color var(--hud-dur-lock) var(--hud-ease-lock),
+    border-color var(--hud-dur-lock) var(--hud-ease-lock),
+    transform var(--hud-dur-lock) var(--hud-ease-lock),
+    filter var(--hud-dur-lock) var(--hud-ease-lock);
+}
+
+.hud-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@keyframes hud-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hud-radar-sweep {
+  transform-origin: 100px 100px;
+  animation: hud-radar-spin var(--hud-dur-radar) linear infinite;
+}
+
+@keyframes hud-beacon-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.hud-beacon {
+  animation: hud-beacon-pulse 950ms ease-in-out infinite;
+}
+
+@keyframes hud-scan-vertical {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(320%);
+    opacity: 0.25;
+  }
+}
+
+.hud-scan-line {
+  animation: hud-scan-vertical 1800ms linear infinite;
+}
+
+@keyframes hud-lock-in {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hud-lock-in {
+  animation: hud-lock-in var(--hud-dur-deploy) var(--hud-ease-lock) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-btn,
+  .hud-frame-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .hud-radar-sweep,
+  .hud-beacon,
+  .hud-scan-line,
+  .hud-lock-in {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

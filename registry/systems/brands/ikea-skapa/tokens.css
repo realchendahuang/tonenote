@@ -1,0 +1,279 @@
+/* ==========================================================================
+ * IKEA Skapa Democratic Design (TN-BRAND-091) — NORDKUB Living Design Tokens
+ * Clean-room study of Scandinavian democratic retail & flat-pack home grammar:
+ * - Light (Default): #ffffff stark gallery white + #f5f5f5 showroom stage
+ * - Dark (Extrapolated): #111111 warm Nordic charcoal + #1c1c1e / #27272a plates
+ * - Signature Cobalt Blue: #0058a3 (7.18:1 w/ #ffffff) | Dark: #6bb3ff (8.27:1 w/ #081624)
+ * - Signal Yellow Price Tag: #ffdb00 w/ #111111 ink (13.83:1 AAA across both polarities!)
+ * - Pill-Rounded Retail Buttons (9999px) + Crisp 0px/4px Architectural Showroom Grids
+ * - Verified WCAG 2.1 AA (>= 4.5:1) across all text, hover, button & soft-badge pairs
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Stark Gallery White & Showroom Surface Ladder */
+  --ika-bg: #ffffff;
+  --ika-surface: #f5f5f5;
+  --ika-surface-elevated: #ebebeb;
+  --ika-surface-hover: #e0e0e0;
+  --ika-surface-inset: #fafafa;
+  --ika-surface-card: #ffffff;
+
+  /* 2. Signature Scandinavian Cobalt Blue & Brand Emblem */
+  --ika-flag-bg: #0058a3;
+  --ika-flag-yellow: #ffdb00;
+  --ika-primary: #0058a3;
+  --ika-primary-hover: #004682;
+  --ika-primary-soft: rgba(0, 88, 163, 0.1);
+  --ika-primary-ink: #004785;
+  --ika-ink-on-primary: #ffffff;
+
+  /* 3. Iconic Signal Yellow Bevel Price-Tag System */
+  --ika-yellow: #ffdb00;
+  --ika-yellow-hover: #ebc800;
+  --ika-yellow-soft: rgba(255, 219, 0, 0.24);
+  --ika-yellow-ink: #5e4b00;
+  --ika-ink-on-yellow: #111111;
+  --ika-price-bevel: #111111;
+
+  /* 4. High-Contrast Retail Ink Pill CTA */
+  --ika-ink-btn-bg: #111111;
+  --ika-ink-btn-hover: #2e2e2e;
+  --ika-ink-btn-fg: #ffffff;
+
+  /* 5. Warehouse Stock, Assembly & Semantic Status Accents */
+  --ika-success: #0a6b39;
+  --ika-success-soft: rgba(10, 107, 57, 0.11);
+  --ika-success-ink: #08572e;
+  --ika-ink-on-success: #ffffff;
+
+  --ika-danger: #c41e1e;
+  --ika-danger-hover: #9e1616;
+  --ika-danger-soft: rgba(196, 30, 30, 0.1);
+  --ika-danger-ink: #9c1616;
+  --ika-ink-on-danger: #ffffff;
+
+  /* 6. Clean Nordic Ink Hierarchy (All Verified >= 4.5:1 AA on All Surfaces) */
+  --ika-ink: #111111;
+  --ika-ink-secondary: #373737;
+  --ika-ink-muted: #545454;
+
+  /* 7. Showroom Grid Borders, Assembly Line Art & Focus Rings */
+  --ika-border: #dfdfdf;
+  --ika-border-strong: #929292;
+  --ika-border-focus: #0058a3;
+  --ika-diagram-stroke: #111111;
+  --ika-diagram-muted: #545454;
+  --ika-diagram-fill: #f5f5f5;
+
+  /* 8. Open-Source Democratic Typography Stacks (Noto Sans + CJK Fallbacks) */
+  --ika-font-sans:
+    "Noto Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --ika-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 9. Pill Retail Controls vs. Architectural Flat-Pack Card Geometry */
+  --ika-control-h-sm: 32px;
+  --ika-control-h: 40px;
+  --ika-control-h-lg: 48px;
+  --ika-radius-none: 0px;
+  --ika-radius-sm: 4px;
+  --ika-radius-md: 8px;
+  --ika-radius-pill: 9999px;
+
+  /* 10. Crisp Showroom Elevation, Price-Tag Bevel & Keyboard Focus */
+  --ika-shadow-card: 0 1px 0 rgba(17, 17, 17, 0.08);
+  --ika-shadow-price-tag: 3px 3px 0 #111111;
+  --ika-shadow-elevated: 0 12px 28px -12px rgba(17, 17, 17, 0.16);
+  --ika-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #0058a3;
+  --ika-shadow-danger: 0 0 0 2px rgba(196, 30, 30, 0.34);
+
+  /* 11. Brisk Scandinavian Motion Scale */
+  --ika-dur-fast: 130ms;
+  --ika-dur-step: 200ms;
+  --ika-dur-reveal: 220ms;
+  --ika-ease-skapa: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Warm Nordic Charcoal Dark Surfaces */
+  --ika-bg: #111111;
+  --ika-surface: #1c1c1e;
+  --ika-surface-elevated: #27272a;
+  --ika-surface-hover: #323236;
+  --ika-surface-inset: #0c0c0d;
+  --ika-surface-card: #1c1c1e;
+
+  /* Preserved Emblem + Dark-Mode Calibrated Sky Cobalt Primary */
+  --ika-flag-bg: #0058a3;
+  --ika-flag-yellow: #ffdb00;
+  --ika-primary: #6bb3ff;
+  --ika-primary-hover: #8ac4ff;
+  --ika-primary-soft: rgba(107, 179, 255, 0.16);
+  --ika-primary-ink: #94c8ff;
+  --ika-ink-on-primary: #081624;
+
+  /* Iconic Signal Yellow Bevel Tag Preserved at 13.83:1 AAA in Dark Mode */
+  --ika-yellow: #ffdb00;
+  --ika-yellow-hover: #ffe447;
+  --ika-yellow-soft: rgba(255, 219, 0, 0.16);
+  --ika-yellow-ink: #ffe447;
+  --ika-ink-on-yellow: #111111;
+  --ika-price-bevel: #6bb3ff;
+
+  /* Inverted High-Contrast Pill CTA */
+  --ika-ink-btn-bg: #f5f5f5;
+  --ika-ink-btn-hover: #dcdce0;
+  --ika-ink-btn-fg: #111111;
+
+  /* Dark-Mode Calibrated Warehouse Stock & Error Semantics */
+  --ika-success: #4fd18b;
+  --ika-success-soft: rgba(79, 209, 139, 0.16);
+  --ika-success-ink: #7ce6ac;
+  --ika-ink-on-success: #07180f;
+
+  --ika-danger: #d12929;
+  --ika-danger-hover: #b01f1f;
+  --ika-danger-soft: rgba(255, 117, 117, 0.16);
+  --ika-danger-ink: #ff9999;
+  --ika-ink-on-danger: #ffffff;
+
+  /* High-Clarity Nordic Light Ink on Charcoal */
+  --ika-ink: #f5f5f5;
+  --ika-ink-secondary: #d4d4d8;
+  --ika-ink-muted: #a8a8b0;
+
+  /* Dark Showroom Grid Borders, Inverted Assembly Line Art & Focus */
+  --ika-border: #2e2e32;
+  --ika-border-strong: #585860;
+  --ika-border-focus: #8ac4ff;
+  --ika-diagram-stroke: #f5f5f5;
+  --ika-diagram-muted: #a8a8b0;
+  --ika-diagram-fill: #27272a;
+
+  --ika-shadow-card: 0 1px 0 rgba(0, 0, 0, 0.6);
+  --ika-shadow-price-tag: 3px 3px 0 #6bb3ff;
+  --ika-shadow-elevated: 0 14px 32px -12px rgba(0, 0, 0, 0.72);
+  --ika-shadow-focus: 0 0 0 2px #111111, 0 0 0 4px #8ac4ff;
+  --ika-shadow-danger: 0 0 0 2px rgba(255, 153, 153, 0.42);
+}
+
+/* ==========================================================================
+ * 12. Retail Utilities, Iconic Yellow Bevel Price Tag & Prefixed Keyframes
+ * ========================================================================== */
+.ika-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ika-price-tag {
+  background-color: var(--ika-yellow);
+  color: var(--ika-ink-on-yellow);
+  box-shadow: var(--ika-shadow-price-tag);
+  border-radius: var(--ika-radius-none);
+  font-variant-numeric: tabular-nums;
+}
+
+.ika-ctrl {
+  transition:
+    background-color var(--ika-dur-fast) var(--ika-ease-skapa),
+    border-color var(--ika-dur-fast) var(--ika-ease-skapa),
+    color var(--ika-dur-fast) var(--ika-ease-skapa),
+    box-shadow var(--ika-dur-fast) var(--ika-ease-skapa),
+    transform var(--ika-dur-fast) var(--ika-ease-skapa);
+}
+
+.ika-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--ika-shadow-focus);
+}
+
+.ika-input-shell {
+  transition:
+    border-color var(--ika-dur-fast) var(--ika-ease-skapa),
+    box-shadow var(--ika-dur-fast) var(--ika-ease-skapa),
+    background-color var(--ika-dur-fast) var(--ika-ease-skapa);
+}
+
+.ika-input-shell:focus-within,
+.ika-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--ika-border-focus);
+  box-shadow: var(--ika-shadow-focus);
+}
+
+.ika-input-error {
+  border-color: var(--ika-danger) !important;
+  box-shadow: var(--ika-shadow-danger);
+}
+
+@keyframes ika-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ika-panel-in {
+  animation: ika-panel-in var(--ika-dur-reveal) var(--ika-ease-skapa) both;
+}
+
+@keyframes ika-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.ika-pulse {
+  animation: ika-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ika-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ika-spinner {
+  animation: ika-spin 0.72s linear infinite;
+}
+
+@keyframes ika-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.ika-skeleton {
+  background-color: var(--ika-surface-elevated);
+  animation: ika-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ika-ctrl,
+  .ika-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .ika-panel-in,
+  .ika-pulse,
+  .ika-spinner,
+  .ika-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

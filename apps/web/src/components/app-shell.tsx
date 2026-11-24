@@ -142,10 +142,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               /llms.txt
             </a>
             <a
-              href="/api/brands.json"
+              href="/api/systems.json"
               className="transition-colors hover:text-[var(--gallery-ink)]"
             >
-              /api/brands.json
+              /api/systems.json
             </a>
             <span className="text-[var(--gallery-faint)]">MIT</span>
           </div>

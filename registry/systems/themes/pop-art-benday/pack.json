@@ -1,0 +1,230 @@
+{
+  "id": "TN-THEME-074",
+  "slug": "pop-art-benday",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "波普艺术本戴网点",
+    "en": "Pop Art Ben-Day"
+  },
+  "tagline": {
+    "zh": "1960 年代利希滕斯坦与沃霍尔纽约画廊丝网版画与本戴网点美学：纯 CSS 径向本戴半色调网屏、3px 浓印度墨框与错位网点影、主钴蓝、波普朱红与金丝雀黄 AAA 对比色块。",
+    "en": "1960s Roy Lichtenstein & Warhol New York gallery screenprint and Ben-Day halftone aesthetic: pure-CSS radial Ben-Day dot screens, bold 3px India ink borders & offset halftone shadows, primary cobalt, pop vermilion, and canary yellow AAA panels."
+  },
+  "shortTag": {
+    "zh": "本戴波普",
+    "en": "Pop Ben-Day"
+  },
+  "tags": [
+    "pop-art",
+    "ben-day",
+    "halftone",
+    "screenprint",
+    "silkscreen",
+    "primary-colors",
+    "gallery"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "纯白画廊展墙（#ffffff / #f5f3ec）与午夜画廊暗展厅（#111318 / #191d26）双极性官方模式，配 3px 浓印度墨线框与错位半色调网点阴影，全量对比度 >= 4.5:1 WCAG 2.1 AA",
+      "零位图纯 CSS 45° 错排本戴网点屏幕（.bdy-benday-cobalt / .bdy-benday-vermilion / .bdy-benday-canary / .bdy-benday-coarse），忠实呈现 1960 年代丝网套印半色调层次",
+      "高张力波普原色系统：主钴蓝（#144bb8）、波普朱红（#c81d1d）、金丝雀黄（#f6c90e 严配 #111111 印度墨 11.94:1 AAA）、丝网品红（#ad1457）与套色青绿（#0f6a5e）",
+      "Archivo Black 美式丝网海报粗黑标题配 Work Sans 展册正文、IBM Plex Mono 版次编号（ED. 14/50）与交互式四色丝网套印工坊（区别于日漫速度线与 80 年代孟菲斯波浪）"
+    ],
+    "en": [
+      "Dual official gallery modes uniting stark exhibition white (#ffffff / #f5f3ec) with midnight gallery dark (#111318 / #191d26), bold 3px India ink borders, offset halftone shadows, and full >= 4.5:1 WCAG 2.1 AA contrast",
+      "Zero-raster pure-CSS staggered 45-degree Ben-Day halftone screens (.bdy-benday-cobalt, .bdy-benday-vermilion, .bdy-benday-canary, .bdy-benday-coarse) recreating authentic 1960s silkscreen dot separation",
+      "Punchy 1960s Pop Art primary triad plus screenprint accents: Primary Cobalt (#144bb8), Pop Vermilion (#c81d1d), Canary Yellow (#f6c90e strictly paired with #111111 India ink at 11.94:1 AAA), Screenprint Magenta (#ad1457), and Registration Kelly (#0f6a5e)",
+      "Archivo Black silkscreen poster display paired with Work Sans neo-grotesque catalog copy, IBM Plex Mono edition numbering (ED. 14/50), and a live 4-screen Ben-Day separation studio — distinctly separate from Japanese manga speedlines or 1980s Memphis squiggles"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Gallery Stark White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Primary Cobalt",
+      "hex": "#144bb8"
+    },
+    {
+      "label": "Pop Vermilion",
+      "hex": "#c81d1d"
+    },
+    {
+      "label": "Canary Yellow",
+      "hex": "#f6c90e"
+    },
+    {
+      "label": "Screenprint Magenta",
+      "hex": "#ad1457"
+    },
+    {
+      "label": "Midnight Gallery Dark",
+      "hex": "#111318"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Work+Sans:wght@500;600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (bold 2.25px India-ink screenprint stroke)",
+    "strokeWidth": 2.25,
+    "cornerStyle": "confident 2.25px uniform silkscreen keyplate strokes echoing 3px India ink panel borders and 1960s gallery registration crosshairs",
+    "sizeScale": "14px (xs edition tag · 2.35px) / 16px (sm press control · 2.25px) / 18px (md gallery nav · 2.25px) / 22px (lg wall emblem · 2.15px)",
+    "activeTreatment": "Active screenprint icons snap into solid Primary Cobalt, Pop Vermilion, or Canary Yellow blocks framed by crisp 3px India ink borders and hard 4px offset shadows",
+    "spotIllustration": "Six clean-room 1960s Pop Art SVG silkscreen gallery plates (BdyPrintPlate: brushstroke-ribbon, soup-vessel-pop, telephone-burst, sunglasses-reflection, cmyk-quad-grid, gallery-star-callout) plus BdyRegistrationBar and BdyCaptionPlaque",
+    "rationale": "A thick 2.25px uniform keyplate stroke locks seamlessly with 3px India ink panel rules and high-density Ben-Day dot fields so icons stay razor-bold at every viewport size."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "丝网刮墨落版 · 硬影瞬压回弹 · 套色精准对位",
+      "en": "Silkscreen squeegee pass, crisp offset-shadow press snap, and tight registration lock"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.3, 1) (--bdy-ease-press)",
+    "springPhysics": "Tactile print-press mechanical snap (110ms offset shadow collapse translate(3px, 3px)) paired with crisp 220ms–340ms silkscreen plate reveal — zero mushy SaaS float",
+    "durationScale": "110ms ink press snap · 220ms screen layer toggle · 340ms silkscreen plate reveal",
+    "restraintRule": "Keep edition ledgers, catalog essays, and collector forms rock-steady; reserve press-snap translation and color-separation reveals for interactive print controls, buttons, and studio proofs."
+  },
+  "attribution": {
+    "inspiredBy": "1960s American & British Pop Art Gallery Screenprints & Ben-Day Halftone Printing: Roy Lichtenstein's magnified Ben-Day dot canvases, Andy Warhol's serialized silkscreen color-way editions, and 1960s New York printmaking studios",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Pop_art",
+      "https://en.wikipedia.org/wiki/Ben_Day_process",
+      "https://www.tate.org.uk/art/art-terms/p/pop-art",
+      "https://www.moma.org/collection/terms/pop-art",
+      "https://en.wikipedia.org/wiki/Screen_printing"
+    ],
+    "disclaimer": "Clean-room historical visual movement study celebrating 1960s Pop Art Ben-Day halftone printing and New York silkscreen gallery craft. Uses the fictional institution Mercer Screenprint Gallery (MSG-64) with zero artist estate trademarks, copyrighted artworks, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "1960s Silkscreen Gallery Poster Display",
+        "implementation": "\"Archivo Black\", \"Work Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers unapologetic heavy 1960s American commercial print and gallery poster authority without borrowing Japanese manga lettering or 1980s postmodern quirks."
+      },
+      {
+        "reference": "Mid-Century Exhibition Catalog Neo-Grotesque",
+        "implementation": "\"Work Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Clean geometric-grotesque letterforms maintain sharp contrast over stark gallery white, rag paper, and midnight exhibition rooms."
+      },
+      {
+        "reference": "Edition Numbering & Halftone LPI Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks silkscreen edition numbers (ED. 14/50), screen pass specs (4-SCREEN · 45°), and proof timestamps into unmistakable tabular alignment."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Pop Art — Historical Visual Movement Overview",
+      "url": "https://en.wikipedia.org/wiki/Pop_art",
+      "kind": "historical-archive",
+      "note": "1950s–1960s art movement elevating mass-media commercial printing, bold primary palettes, and serialized gallery screenprints."
+    },
+    {
+      "label": "Ben-Day Process — Halftone Dot Screen Printing History",
+      "url": "https://en.wikipedia.org/wiki/Ben_Day_process",
+      "kind": "historical-archive",
+      "note": "Mechanical color-dot printing process invented by Benjamin Henry Day Jr. and magnified into iconic 1960s Pop Art dot matrices."
+    },
+    {
+      "label": "Tate Art Term: Pop Art",
+      "url": "https://www.tate.org.uk/art/art-terms/p/pop-art",
+      "kind": "historical-archive",
+      "note": "Curatorial reference examining primary color fields, commercial graphic irony, and mechanical reproduction."
+    },
+    {
+      "label": "MoMA Collection Terms: Pop Art",
+      "url": "https://www.moma.org/collection/terms/pop-art",
+      "kind": "historical-archive",
+      "note": "Archival catalog essays on silkscreen series, bold black keyplates, and American gallery exhibition printmaking."
+    },
+    {
+      "label": "Screen Printing — Silkscreen Multi-Pass Edition Archive",
+      "url": "https://en.wikipedia.org/wiki/Screen_printing",
+      "kind": "historical-archive",
+      "note": "Technical history of mesh-stencil ink passes, color registration targets, and fine-art serigraph editions."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "丝网波普画廊",
+        "en": "Mercer Pop Gallery"
+      },
+      "summary": {
+        "zh": "1960 年代本戴网点展墙首屏、三组丝网代表作交互切换（钴蓝巨笔触 / 金丝雀电话波普 / 四格套色变体）、套色对位条与波普制版宣言。",
+        "en": "1960s Ben-Day gallery wall hero, interactive 3-screenprint retrospective switcher (Cobalt Brushstroke / Canary Telephone / Warhol-style Quad Print), CMYK registration proofs, and Pop Art printmaking tenets."
+      },
+      "role": "core",
+      "archetype": "pop-gallery-exhibition-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "丝网版次库",
+        "en": "Edition Vault"
+      },
+      "summary": {
+        "zh": "按主色系（主钴蓝 / 朱红 / 金丝雀黄 / 丝网品红）与版次状态筛选的画廊版画库、可横滑版次校样表、空态一键复位与画框检视面板。",
+        "en": "Filterable silkscreen edition catalog by primary colorway and proof status, responsive overflow-x-auto edition ledger, empty-state recovery, and framed print inspector."
+      },
+      "role": "core",
+      "archetype": "silkscreen-edition-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "四色分色工坊",
+        "en": "Silkscreen Studio"
+      },
+      "summary": {
+        "zh": "实时切换六幅波普丝网纯 SVG 版画、独立开关钴蓝/朱红/金丝雀黄/印度墨分色版、调节本戴网点粗细与单幅/四格变体排布并编辑展签字幕。",
+        "en": "Live 1960s Pop Art separation studio: switch 6 pure-SVG gallery prints, toggle Cobalt/Vermilion/Canary/Ink screens independently, vary Ben-Day dot pitch, switch single vs. 2x2 quad colorway grid, and edit wall caption live."
+      },
+      "role": "signature",
+      "archetype": "benday-silkscreen-studio"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "藏家通行设定",
+        "en": "Pass & Print Prefs"
+      },
+      "summary": {
+        "zh": "MSG-64 藏家预展码实时核验（MSG64-* 编号、邮箱与口令报错及一键示例填充），配本戴网点密度、3px 硬墨影与套色十字准星偏好设定。",
+        "en": "MSG-64 collector preview pass authentication with live MSG64-* validation & demo fill, plus Ben-Day dot screen density, offset halftone shadow, and registration target preferences."
+      },
+      "role": "core",
+      "archetype": "gallery-collector-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "本戴波普原语",
+        "en": "Ben-Day Primitives"
+      },
+      "summary": {
+        "zh": "纯白与午夜画廊色阶、钴蓝/朱红/金丝雀黄（11.94:1 AAA）/品红原色卡、纯 CSS 本戴网屏样本、3px 印度墨错位影框架、七态控件与 2.25px 丝网图标。",
+        "en": "Stark white & midnight gallery tiers, Cobalt/Vermilion/Canary (11.94:1 AAA)/Magenta tokens, pure-CSS Ben-Day dot screen explorer, 3px India-ink offset shadow frames, 7-state controls, and 2.25px screenprint icons."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

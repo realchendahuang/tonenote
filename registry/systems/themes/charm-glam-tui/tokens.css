@@ -1,0 +1,324 @@
+/* ==========================================================================
+ * Charm Glam TUI — VelvetCLI Studio (TN-THEME-062) — Design Tokens
+ * Calibrated to Charmbracelet Lip Gloss / Bubbletea / Gum / Huh AdaptiveColor:
+ *   1) AdaptiveColor Warm Cream Light Terminal (:root — Light Mode)
+ *   2) Velvet Dark Truecolor Glam Terminal (.dark — Default Mode)
+ * Canonical Charm Accents:
+ *   Charm Violet #7D56F4 · Charm Pink #FF75B5 · Gum Rose #F25D94
+ *   Charm Mint   #04B575 · Warm Cream #FFFDF5
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --chm-* / .chm-* / chm-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Lip Gloss AdaptiveColor Warm Cream Light Terminal Surfaces */
+  --chm-bg: #fffdf5;
+  --chm-bg-surface: #f7f4ec;
+  --chm-bg-elevated: #ffffff;
+  --chm-bg-sunken: #efeae0;
+  --chm-bg-chrome: #eae3d6;
+
+  /* High-Contrast Deep Plum Ink Hierarchy (>= 7.0:1 AA+ on #fffdf5 & #f7f4ec) */
+  --chm-ink: #1d1829;
+  --chm-ink-secondary: #3e3554;
+  --chm-ink-muted: #574e6b;
+
+  /* Canonical AdaptiveColor Charm Accents (AA-Calibrated Light Polarity) */
+  --chm-primary: #5a32c9;
+  --chm-on-primary: #fffdf5;
+
+  --chm-pink: #b31d6b;
+  --chm-pink-text: #9c1b5f;
+  --chm-pink-soft: #fce8f3;
+  --chm-on-pink: #fffdf5;
+
+  /* Legacy Orchid Aliases Mapped Directly to Canonical Charm Pink */
+  --chm-orchid: #b31d6b;
+  --chm-orchid-text: #9c1b5f;
+  --chm-orchid-soft: #fce8f3;
+  --chm-on-orchid: #fffdf5;
+
+  --chm-rose: #b8205b;
+  --chm-rose-text: #9c174b;
+  --chm-rose-soft: #fde8ef;
+  --chm-on-rose: #fffdf5;
+
+  --chm-violet: #5a32c9;
+  --chm-violet-text: #4d27b5;
+  --chm-violet-soft: #ede8fc;
+  --chm-on-violet: #fffdf5;
+
+  --chm-mint: #046c49;
+  --chm-mint-text: #046041;
+  --chm-mint-soft: #ddf5eb;
+  --chm-on-mint: #fffdf5;
+
+  --chm-cream: #fffdf5;
+
+  --chm-peach: #964a00;
+  --chm-peach-text: #7e3d00;
+  --chm-peach-soft: #fcefd9;
+
+  --chm-coral: #b31d3c;
+  --chm-coral-text: #961431;
+  --chm-coral-soft: #fde6eb;
+
+  /* Signature Charm Pink -> Charm Violet -> Charm Mint Gradient Bar */
+  --chm-grad-bar: linear-gradient(90deg, #c72476 0%, #6439db 52%, #048056 100%);
+  --chm-border: #6c46db;
+  --chm-border-subtle: #d6cec0;
+  --chm-focus: #9c1b5f;
+  --chm-keycap-bg: #ffffff;
+  --chm-keycap-border: #b9afc7;
+
+  /* 2. Typography Stack (Monospace TUI Grid + Geometric Sticker Banner) */
+  --chm-font-mono:
+    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", "Noto Sans SC",
+    "Hiragino Sans GB", monospace;
+  --chm-font-display:
+    "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+
+  /* 3. Lip Gloss Unicode Geometry */
+  --chm-radius-box: 8px;
+  --chm-radius-pill: 4px;
+  --chm-icon-stroke: 1.75;
+
+  /* 4. Snappy Bubbletea Event-Loop Motion Tokens */
+  --chm-dur-hop: 100ms;
+  --chm-dur-reveal: 180ms;
+  --chm-dur-bar: 240ms;
+  --chm-dur-shimmer: 1600ms;
+  --chm-ease-tea: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 1. Velvet Dark Truecolor Terminal Surfaces (Default Mode) */
+  --chm-bg: #17151f;
+  --chm-bg-surface: #1f1c2b;
+  --chm-bg-elevated: #282438;
+  --chm-bg-sunken: #110f17;
+  --chm-bg-chrome: #2c273e;
+
+  /* Warm Cream Ink Hierarchy (>= 5.9:1 AA+ across #17151f / #1f1c2b / #282438) */
+  --chm-ink: #fffdf5;
+  --chm-ink-secondary: #d5cde6;
+  --chm-ink-muted: #ada4c9;
+
+  /* Official Charmbracelet Truecolor Palette (WCAG AA Calibrated) */
+  --chm-primary: #7d56f4;
+  --chm-on-primary: #fffdf5;
+
+  --chm-pink: #ff75b5;
+  --chm-pink-text: #ff99c9;
+  --chm-pink-soft: #38182c;
+  --chm-on-pink: #17151f;
+
+  /* Legacy Orchid Aliases Mapped Directly to Official Charm Pink */
+  --chm-orchid: #ff75b5;
+  --chm-orchid-text: #ff99c9;
+  --chm-orchid-soft: #38182c;
+  --chm-on-orchid: #17151f;
+
+  --chm-rose: #f25d94;
+  --chm-rose-text: #ff96bc;
+  --chm-rose-soft: #391627;
+  --chm-on-rose: #17151f;
+
+  --chm-violet: #7d56f4;
+  --chm-violet-text: #b89bff;
+  --chm-violet-soft: #261b47;
+  --chm-on-violet: #fffdf5;
+
+  --chm-mint: #04b575;
+  --chm-mint-text: #56ebb1;
+  --chm-mint-soft: #0d2e23;
+  --chm-on-mint: #071b14;
+
+  --chm-cream: #fffdf5;
+
+  --chm-peach: #ffb86c;
+  --chm-peach-text: #ffd099;
+  --chm-peach-soft: #362410;
+
+  --chm-coral: #ff6e84;
+  --chm-coral-text: #ff9ead;
+  --chm-coral-soft: #3b161e;
+
+  /* Canonical Charm Pink (#FF75B5) -> Charm Violet (#7D56F4) -> Charm Mint (#04B575) */
+  --chm-grad-bar: linear-gradient(90deg, #ff75b5 0%, #7d56f4 52%, #04b575 100%);
+  --chm-border: #7d56f4;
+  --chm-border-subtle: #3d3657;
+  --chm-focus: #ff99c9;
+  --chm-keycap-bg: #2e2942;
+  --chm-keycap-border: #594f7d;
+}
+
+/* ==========================================================================
+ * 5. VelvetCLI Shell, Lip Gloss Frames & Tactile Keycap Controls
+ * ========================================================================== */
+.chm-root {
+  background-color: var(--chm-bg);
+  color: var(--chm-ink);
+  font-family: var(--chm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.chm-display {
+  font-family: var(--chm-font-display);
+}
+
+.chm-mono {
+  font-family: var(--chm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.chm-frame {
+  background-color: var(--chm-bg-surface);
+  border: 1.5px solid var(--chm-border);
+  border-radius: var(--chm-radius-box);
+}
+
+.chm-frame-double {
+  background-color: var(--chm-bg-surface);
+  border: 3px double var(--chm-border);
+  border-radius: 2px;
+}
+
+.chm-btn {
+  border: 1.5px solid var(--chm-border);
+  border-radius: var(--chm-radius-pill);
+  background-color: var(--chm-bg-elevated);
+  color: var(--chm-ink);
+  transition:
+    background-color var(--chm-dur-hop) var(--chm-ease-tea),
+    border-color var(--chm-dur-hop) var(--chm-ease-tea),
+    color var(--chm-dur-hop) var(--chm-ease-tea);
+}
+
+.chm-btn:hover:not(:disabled) {
+  border-color: var(--chm-pink);
+  background-color: var(--chm-pink-soft);
+  color: var(--chm-pink-text);
+}
+
+.chm-btn-orchid {
+  border: 1.5px solid var(--chm-pink);
+  border-radius: var(--chm-radius-pill);
+  background-color: var(--chm-pink);
+  color: var(--chm-on-pink);
+  transition:
+    filter var(--chm-dur-hop) var(--chm-ease-tea),
+    transform var(--chm-dur-hop) var(--chm-ease-tea);
+}
+
+.chm-btn-orchid:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.chm-btn-violet {
+  border: 1.5px solid var(--chm-violet);
+  border-radius: var(--chm-radius-pill);
+  background-color: var(--chm-violet);
+  color: var(--chm-on-violet);
+  transition:
+    filter var(--chm-dur-hop) var(--chm-ease-tea),
+    transform var(--chm-dur-hop) var(--chm-ease-tea);
+}
+
+.chm-btn-violet:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.chm-btn-mint {
+  border: 1.5px solid var(--chm-mint);
+  border-radius: var(--chm-radius-pill);
+  background-color: var(--chm-mint);
+  color: var(--chm-on-mint);
+  transition:
+    filter var(--chm-dur-hop) var(--chm-ease-tea),
+    transform var(--chm-dur-hop) var(--chm-ease-tea);
+}
+
+.chm-btn-mint:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.chm-keycap {
+  border: 1px solid var(--chm-keycap-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background-color: var(--chm-keycap-bg);
+}
+
+.chm-grad-fill {
+  background-image: var(--chm-grad-bar);
+  background-size: 165% 100%;
+}
+
+/* ==========================================================================
+ * 6. Prefixed Glam TUI Keyframes
+ * ========================================================================== */
+@keyframes chm-grad-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.chm-grad-animated {
+  animation: chm-grad-shift var(--chm-dur-shimmer) ease-in-out infinite;
+}
+
+@keyframes chm-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chm-panel-in {
+  animation: chm-panel-in var(--chm-dur-reveal) var(--chm-ease-tea) both;
+}
+
+@keyframes chm-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.chm-cursor-blink {
+  animation: chm-cursor-blink 1050ms steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chm-btn,
+  .chm-btn-orchid,
+  .chm-btn-violet,
+  .chm-btn-mint {
+    transition-duration: 0.01ms !important;
+  }
+  .chm-grad-animated,
+  .chm-panel-in,
+  .chm-cursor-blink {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

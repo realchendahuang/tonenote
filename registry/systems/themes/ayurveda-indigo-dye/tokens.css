@@ -1,0 +1,293 @@
+/* ==========================================================================
+ * Ayurveda Indigo Dye — NEEL & KHADI DYEHOUSE (TN-THEME-082) — Design Tokens
+ * Hand-Loomed Shibori, Fermented Natural Indigo & Khadi Cotton System:
+ *   1) Unbleached Khadi Cotton Light (:root Default — #F7F3EA / #FDFBF5 / #F0EADE)
+ *   2) Midnight Fermented Indigo Vat Dark (.dark — #121720 / #1A212E / #222B3B)
+ *   3) Live Dyehouse Accent Modifiers (.idg-dye-indigo / .idg-dye-madder)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --idg-* / .idg-* / idg-*.
+ * All rendered light & dark inks, fills, hovers & soft badges >= 5.11:1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Unbleached Hand-Spun Khadi Cotton Surface Ladder (Default Light Mode) */
+  --idg-bg: #f7f3ea;
+  --idg-bg-deep: #ece5d6;
+  --idg-bg-card: #fdfbf5;
+  --idg-bg-surface: #f0eade;
+  --idg-bg-active: #e5dccb;
+
+  /* Deep Fermented Indigo-Charcoal Ink Hierarchy (>= 5.44:1 even on #e5dccb) */
+  --idg-ink: #121720;
+  --idg-ink-sub: #2f394a;
+  --idg-ink-muted: #4b5669;
+
+  /* Spun Cotton Warp & Selvedge Thread Dividers */
+  --idg-border: #cfc7b5;
+  --idg-border-strong: #92949c;
+  --idg-border-faint: #e4ddd0;
+
+  /* Natural Vat Indigo (#1A3461) & Madder-Root Brick (#9B3222) — All >= 5.44:1 AA */
+  --idg-indigo: #1a3461;
+  --idg-indigo-text: #1a3461;
+  --idg-indigo-fill: #1a3461;
+  --idg-indigo-hover: #12264a;
+  --idg-on-indigo: #fdfbf5;
+  --idg-indigo-soft: rgba(26, 52, 97, 0.1);
+  --idg-indigo-glow: 0 14px 28px -18px rgba(26, 52, 97, 0.34);
+
+  --idg-madder: #9b3222;
+  --idg-madder-text: #86281a;
+  --idg-madder-fill: #9b3222;
+  --idg-madder-hover: #802719;
+  --idg-on-madder: #fdfbf5;
+  --idg-madder-soft: rgba(155, 50, 34, 0.1);
+  --idg-madder-glow: 0 14px 28px -18px rgba(155, 50, 34, 0.34);
+
+  --idg-turmeric: #7c5610;
+  --idg-turmeric-text: #69470b;
+  --idg-turmeric-fill: #7c5610;
+  --idg-turmeric-hover: #66450b;
+  --idg-on-turmeric: #fdfbf5;
+  --idg-turmeric-soft: rgba(124, 86, 16, 0.1);
+
+  --idg-neem: #2b5b3e;
+  --idg-neem-text: #245036;
+  --idg-neem-fill: #2b5b3e;
+  --idg-neem-hover: #204730;
+  --idg-on-neem: #fdfbf5;
+  --idg-neem-soft: rgba(43, 91, 62, 0.1);
+
+  /* Canonical Primary Accent Bridge */
+  --idg-accent: var(--idg-indigo-fill);
+  --idg-on-accent: var(--idg-on-indigo);
+
+  /* Live Dyehouse Accent Aliases (Default = Natural Vat Indigo) */
+  --idg-dye: var(--idg-indigo);
+  --idg-dye-text: var(--idg-indigo-text);
+  --idg-dye-fill: var(--idg-indigo-fill);
+  --idg-dye-hover: var(--idg-indigo-hover);
+  --idg-on-dye: var(--idg-on-indigo);
+  --idg-dye-soft: var(--idg-indigo-soft);
+  --idg-dye-glow: var(--idg-indigo-glow);
+
+  /* Decorative Multi-Dip Vat Ramp, Selvedge Thread & Khadi Wash */
+  --idg-vat-deep: #1a3461;
+  --idg-vat-mid: #3a5d96;
+  --idg-vat-pale: #89a8d8;
+  --idg-selvedge-thread: #9b3222;
+  --idg-khadi-wash:
+    radial-gradient(ellipse 80% 54% at 14% 10%, rgba(255, 253, 248, 0.85) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 52% at 88% 86%, rgba(26, 52, 97, 0.08) 0%, transparent 64%);
+  --idg-shadow-cloth: 0 14px 28px -18px rgba(18, 23, 32, 0.22);
+
+  /* 2. Botanical Textile Monograph Typography Stack (with CJK Fallbacks) */
+  --idg-font-display: "Lora", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", Georgia, serif;
+  --idg-font-ui: "Source Sans 3", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --idg-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Woven Cloth Swatch & Stitched Loom Geometry */
+  --idg-radius-cloth: 10px;
+  --idg-radius-ctrl: 6px;
+  --idg-radius-pill: 999px;
+  --idg-icon-stroke: 1.5;
+
+  /* 4. Vat Immersion & Oxidation Motion Tokens */
+  --idg-dur-stitch: 190ms;
+  --idg-dur-steep: 380ms;
+  --idg-dur-ripple: 4.2s;
+  --idg-ease-loom: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Midnight Fermented Indigo Vat Surface Ladder */
+  --idg-bg: #121720;
+  --idg-bg-deep: #0b0f16;
+  --idg-bg-card: #1a212e;
+  --idg-bg-surface: #222b3b;
+  --idg-bg-active: #283346;
+
+  /* Unbleached Khadi Cream Ink Hierarchy (>= 6.72:1 even on #283346) */
+  --idg-ink: #f7f3ea;
+  --idg-ink-sub: #d9deea;
+  --idg-ink-muted: #b3bdd0;
+
+  /* Deep Indigo Loom & Warp Dividers */
+  --idg-border: #334057;
+  --idg-border-strong: #516382;
+  --idg-border-faint: #253042;
+
+  /* Luminous Sky-Dip Indigo (#8BB3F5) & Madder-Root Coral (#F28575) — All >= 5.11:1 AA */
+  --idg-indigo: #8bb3f5;
+  --idg-indigo-text: #99bef7;
+  --idg-indigo-fill: #8bb3f5;
+  --idg-indigo-hover: #a5c5f8;
+  --idg-on-indigo: #121720;
+  --idg-indigo-soft: rgba(139, 179, 245, 0.12);
+  --idg-indigo-glow: 0 0 26px -8px rgba(139, 179, 245, 0.34);
+
+  --idg-madder: #f28575;
+  --idg-madder-text: #f99c8e;
+  --idg-madder-fill: #f28575;
+  --idg-madder-hover: #f79f92;
+  --idg-on-madder: #121720;
+  --idg-madder-soft: rgba(242, 133, 117, 0.12);
+  --idg-madder-glow: 0 0 26px -8px rgba(242, 133, 117, 0.32);
+
+  --idg-turmeric: #e5bc68;
+  --idg-turmeric-text: #ebc678;
+  --idg-turmeric-fill: #e5bc68;
+  --idg-turmeric-hover: #f0ce88;
+  --idg-on-turmeric: #121720;
+  --idg-turmeric-soft: rgba(229, 188, 104, 0.12);
+
+  --idg-neem: #8ac99e;
+  --idg-neem-text: #92d1a6;
+  --idg-neem-fill: #8ac99e;
+  --idg-neem-hover: #a3d8b4;
+  --idg-on-neem: #121720;
+  --idg-neem-soft: rgba(138, 201, 158, 0.12);
+
+  /* Canonical Primary Accent Bridge */
+  --idg-accent: var(--idg-indigo-fill);
+  --idg-on-accent: var(--idg-on-indigo);
+
+  /* Live Dyehouse Accent Aliases (Default = Natural Vat Indigo) */
+  --idg-dye: var(--idg-indigo);
+  --idg-dye-text: var(--idg-indigo-text);
+  --idg-dye-fill: var(--idg-indigo-fill);
+  --idg-dye-hover: var(--idg-indigo-hover);
+  --idg-on-dye: var(--idg-on-indigo);
+  --idg-dye-soft: var(--idg-indigo-soft);
+  --idg-dye-glow: var(--idg-indigo-glow);
+
+  /* Decorative Multi-Dip Vat Ramp, Selvedge Thread & Vat Midnight Wash */
+  --idg-vat-deep: #1e3b6e;
+  --idg-vat-mid: #4a74b8;
+  --idg-vat-pale: #8bb3f5;
+  --idg-selvedge-thread: #f28575;
+  --idg-khadi-wash:
+    radial-gradient(ellipse 74% 52% at 18% 12%, rgba(139, 179, 245, 0.1) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 52% at 86% 84%, rgba(242, 133, 117, 0.08) 0%, transparent 64%);
+  --idg-shadow-cloth: 0 18px 34px -20px rgba(4, 7, 12, 0.85);
+}
+
+/* ==========================================================================
+ * 5. Live Dyehouse Accent Modifiers
+ * ========================================================================== */
+.idg-dye-indigo {
+  --idg-dye: var(--idg-indigo);
+  --idg-dye-text: var(--idg-indigo-text);
+  --idg-dye-fill: var(--idg-indigo-fill);
+  --idg-dye-hover: var(--idg-indigo-hover);
+  --idg-on-dye: var(--idg-on-indigo);
+  --idg-dye-soft: var(--idg-indigo-soft);
+  --idg-dye-glow: var(--idg-indigo-glow);
+}
+
+.idg-dye-madder {
+  --idg-dye: var(--idg-madder);
+  --idg-dye-text: var(--idg-madder-text);
+  --idg-dye-fill: var(--idg-madder-fill);
+  --idg-dye-hover: var(--idg-madder-hover);
+  --idg-on-dye: var(--idg-on-madder);
+  --idg-dye-soft: var(--idg-madder-soft);
+  --idg-dye-glow: var(--idg-madder-glow);
+}
+
+/* ==========================================================================
+ * 6. Khadi Cotton Canvas, Selvedge-Stitched Cards & Dye Vat Troughs
+ * ========================================================================== */
+.idg-root {
+  background-color: var(--idg-bg);
+  color: var(--idg-ink);
+  font-family: var(--idg-font-ui);
+  background-image: var(--idg-khadi-wash);
+  transition:
+    background-color var(--idg-dur-steep) var(--idg-ease-loom),
+    color var(--idg-dur-steep) var(--idg-ease-loom);
+}
+
+.idg-display {
+  font-family: var(--idg-font-display);
+  letter-spacing: -0.01em;
+}
+
+.idg-mono {
+  font-family: var(--idg-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.idg-cloth {
+  position: relative;
+  background-color: var(--idg-bg-card);
+  border: 1px solid var(--idg-border);
+  border-radius: var(--idg-radius-cloth);
+  box-shadow: var(--idg-shadow-cloth);
+}
+
+.idg-cloth-active {
+  position: relative;
+  background-color: var(--idg-bg-card);
+  border: 1px solid var(--idg-dye);
+  border-radius: var(--idg-radius-cloth);
+  box-shadow: var(--idg-dye-glow), var(--idg-shadow-cloth);
+}
+
+.idg-selvedge-rule {
+  border-left: 3px dashed var(--idg-selvedge-thread);
+}
+
+.idg-loom {
+  background-color: var(--idg-bg-surface);
+  border: 1px solid var(--idg-border);
+  border-radius: var(--idg-radius-ctrl);
+}
+
+.idg-vat {
+  background-color: var(--idg-bg-deep);
+  border: 1px solid var(--idg-border);
+  border-radius: var(--idg-radius-ctrl);
+}
+
+.idg-transition {
+  transition:
+    color var(--idg-dur-stitch) var(--idg-ease-loom),
+    background-color var(--idg-dur-stitch) var(--idg-ease-loom),
+    border-color var(--idg-dur-stitch) var(--idg-ease-loom),
+    box-shadow var(--idg-dur-steep) var(--idg-ease-loom),
+    transform var(--idg-dur-stitch) var(--idg-ease-loom),
+    opacity var(--idg-dur-stitch) var(--idg-ease-loom);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Indigo Vat Ripple Keyframes
+ * ========================================================================== */
+@keyframes idg-vat-ripple {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.56;
+  }
+}
+
+.idg-vat-ripple {
+  animation: idg-vat-ripple var(--idg-dur-ripple) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idg-root,
+  .idg-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .idg-vat-ripple {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

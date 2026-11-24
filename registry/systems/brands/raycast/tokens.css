@@ -1,0 +1,338 @@
+/* ==========================================================================
+ * Raycast Design System Tokens (Clean-Room Spec · raycast.com & macOS Launcher)
+ * Deep obsidian canvas (#0a0a0d / #07080a) with official Coral-Crimson (#ff6363)
+ * brand accent, accessible text token (--ray-crimson-text), frosted glass
+ * launcher surfaces, and crisp Light translucent parity.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ------------------------------------------------------------------------
+   * 1. Crisp Frosted Light Mode Surfaces (macOS Light Translucent Register)
+   * ------------------------------------------------------------------------ */
+  --ray-bg: #f5f5f8;
+  --ray-bg-canvas: #eeeef3;
+  --ray-bg-surface: #ffffff;
+  --ray-bg-panel: #f7f7fa;
+  --ray-bg-elevated: #ffffff;
+  --ray-glass: rgba(255, 255, 255, 0.84);
+  --ray-glass-popover: rgba(255, 255, 255, 0.96);
+  --ray-bg-hover: rgba(15, 16, 20, 0.045);
+  --ray-bg-selected: rgba(15, 16, 20, 0.085);
+  --ray-bg-translucent: rgba(15, 16, 20, 0.04);
+
+  /* Crisp 1px Structural Borders & Specular Catchlights */
+  --ray-border: rgba(15, 16, 20, 0.12);
+  --ray-border-subtle: rgba(15, 16, 20, 0.075);
+  --ray-border-strong: rgba(15, 16, 20, 0.22);
+  --ray-specular-top: rgba(255, 255, 255, 0.95);
+  --ray-header-bg: rgba(245, 245, 248, 0.82);
+
+  /* Ink Hierarchy (Light — WCAG AA >= 5.1:1 across all tiers) */
+  --ray-ink: #111216;
+  --ray-ink-secondary: #373942;
+  --ray-ink-muted: #555866;
+  --ray-ink-subtle: #626573;
+
+  /* Brand Coral-Crimson (#ff6363) + Dedicated WCAG AA Text & Solid Action Tokens */
+  --ray-crimson: #ff6363;
+  --ray-crimson-text: #be202a;
+  --ray-crimson-deep: #a81c25;
+  --ray-crimson-solid: #be202a;
+  --ray-crimson-soft: rgba(190, 32, 42, 0.09);
+  --ray-crimson-border: rgba(190, 32, 42, 0.28);
+
+  --ray-cta-bg: #14151a;
+  --ray-cta-fg: #ffffff;
+  --ray-cta-shadow: 0 2px 10px rgba(15, 16, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  /* Semantic Extension Palette (Light AA-Calibrated) */
+  --ray-blue: #0969da;
+  --ray-green: #16794b;
+  --ray-amber: #9a5b00;
+  --ray-purple: #6e40c9;
+
+  /* Keycap Sculpted Surface */
+  --ray-kbd-bg: #ffffff;
+  --ray-kbd-fg: #373942;
+  --ray-kbd-border: rgba(15, 16, 20, 0.16);
+  --ray-kbd-bezel: rgba(15, 16, 20, 0.12);
+
+  /* Floating Launcher & Popover Shadows + Ambient Glow */
+  --ray-shadow-launcher:
+    0 24px 64px -16px rgba(15, 16, 20, 0.2), 0 4px 16px rgba(15, 16, 20, 0.08),
+    0 0 0 1px rgba(15, 16, 20, 0.08);
+  --ray-shadow-popover: 0 18px 42px -10px rgba(15, 16, 20, 0.22), 0 0 0 1px rgba(15, 16, 20, 0.1);
+  --ray-glow-hero: radial-gradient(
+    ellipse 72% 52% at 50% -6%,
+    rgba(229, 72, 77, 0.14) 0%,
+    rgba(255, 99, 99, 0.06) 40%,
+    transparent 74%
+  );
+  --ray-glow-panel: radial-gradient(
+    ellipse 85% 60% at 50% 0%,
+    rgba(229, 72, 77, 0.09) 0%,
+    transparent 70%
+  );
+
+  /* ------------------------------------------------------------------------
+   * 2. Typography Stacks (Web: Inter ss03 + Geist Mono · macOS: SF Pro/Mono)
+   * ------------------------------------------------------------------------ */
+  --ray-font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue",
+    sans-serif;
+  --ray-font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, Monaco, monospace;
+
+  /* ------------------------------------------------------------------------
+   * 3. Radii & Snappy Launcher Motion Curves
+   * ------------------------------------------------------------------------ */
+  --ray-radius-xs: 4px;
+  --ray-radius-sm: 6px;
+  --ray-radius-md: 8px;
+  --ray-radius-lg: 12px;
+  --ray-radius-xl: 16px;
+  --ray-radius-launcher: 14px;
+
+  --ray-dur-snap: 80ms;
+  --ray-dur-press: 100ms;
+  --ray-dur-popover: 140ms;
+  --ray-dur-launcher: 180ms;
+  --ray-dur-overlay: 220ms;
+
+  --ray-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ray-ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+ * Dark Mode (Default Flagship Register · Obsidian + Coral-Crimson Ambient Glow)
+ * ========================================================================== */
+.dark {
+  color-scheme: dark;
+
+  --ray-bg: #0a0a0d;
+  --ray-bg-canvas: #07080a;
+  --ray-bg-surface: #111216;
+  --ray-bg-panel: #17181d;
+  --ray-bg-elevated: #202229;
+  --ray-glass: rgba(20, 21, 27, 0.78);
+  --ray-glass-popover: rgba(24, 26, 33, 0.94);
+  --ray-bg-hover: rgba(255, 255, 255, 0.06);
+  --ray-bg-selected: rgba(255, 255, 255, 0.11);
+  --ray-bg-translucent: rgba(255, 255, 255, 0.055);
+
+  /* Signature 1px Translucent Hairline & Specular Top Rim */
+  --ray-border: rgba(255, 255, 255, 0.12);
+  --ray-border-subtle: rgba(255, 255, 255, 0.075);
+  --ray-border-strong: rgba(255, 255, 255, 0.22);
+  --ray-specular-top: rgba(255, 255, 255, 0.16);
+  --ray-header-bg: rgba(10, 10, 13, 0.76);
+
+  /* Ink Hierarchy (Dark Obsidian — WCAG AA >= 5.2:1 across all tiers) */
+  --ray-ink: #f5f5f7;
+  --ray-ink-secondary: #c8cad0;
+  --ray-ink-muted: #989ba6;
+  --ray-ink-subtle: #9498a6;
+
+  /* Official Brand Coral-Crimson (#ff6363) + High-Contrast Text Token (#ff8a8a) */
+  --ray-crimson: #ff6363;
+  --ray-crimson-text: #ff8a8a;
+  --ray-crimson-deep: #e5484d;
+  --ray-crimson-solid: #c92a35;
+  --ray-crimson-soft: rgba(255, 99, 99, 0.14);
+  --ray-crimson-border: rgba(255, 99, 99, 0.36);
+
+  --ray-cta-bg: #e6e6e6;
+  --ray-cta-fg: #141518;
+  --ray-cta-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 255, 255, 0.19),
+    inset 0 -1px 0.4px rgba(0, 0, 0, 0.2);
+
+  /* Live-Measured Extension Palette (Dark) */
+  --ray-blue: #56c2ff;
+  --ray-green: #5fc992;
+  --ray-amber: #ffbc33;
+  --ray-purple: #b88cff;
+
+  /* Keycap Sculpted Surface (Dark) */
+  --ray-kbd-bg: rgba(255, 255, 255, 0.08);
+  --ray-kbd-fg: #d7d9df;
+  --ray-kbd-border: rgba(255, 255, 255, 0.15);
+  --ray-kbd-bezel: rgba(0, 0, 0, 0.48);
+
+  --ray-shadow-launcher:
+    0 30px 80px -12px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0 48px -12px rgba(255, 99, 99, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --ray-shadow-popover:
+    0 20px 50px -8px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --ray-glow-hero: radial-gradient(
+    ellipse 74% 55% at 50% -8%,
+    rgba(255, 99, 99, 0.26) 0%,
+    rgba(229, 72, 77, 0.12) 38%,
+    rgba(255, 99, 99, 0.03) 60%,
+    transparent 78%
+  );
+  --ray-glow-panel: radial-gradient(
+    ellipse 90% 65% at 50% -10%,
+    rgba(255, 99, 99, 0.16) 0%,
+    rgba(229, 72, 77, 0.05) 45%,
+    transparent 76%
+  );
+}
+
+/* ==========================================================================
+ * 4. Signature Frosted Launcher Glass, Ambient Glow & Keycap Primitives
+ * ========================================================================== */
+.ray-root-type {
+  font-family: var(--ray-font-sans);
+  font-feature-settings: "ss03", "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.ray-ambient-hero {
+  background-image: var(--ray-glow-hero);
+}
+
+.ray-ambient-panel {
+  background-image: var(--ray-glow-panel);
+}
+
+/* Frosted Floating macOS Command Launcher Window */
+.ray-launcher-shell {
+  background-color: var(--ray-glass);
+  border: 1px solid var(--ray-border);
+  box-shadow: var(--ray-shadow-launcher);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* Floating ⌘K Action Panel Popover */
+.ray-popover {
+  background-color: var(--ray-glass-popover);
+  border: 1px solid var(--ray-border);
+  box-shadow: var(--ray-shadow-popover);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* Specular Hairline Surface Card */
+.ray-surface-card {
+  background-color: var(--ray-bg-panel);
+  border: 1px solid var(--ray-border-subtle);
+  box-shadow: inset 0 1px 0 0 var(--ray-specular-top);
+}
+
+/* Razor-Crisp Sculpted Keyboard Keycap */
+.ray-kbd {
+  font-family: var(--ray-font-mono);
+  background-color: var(--ray-kbd-bg);
+  color: var(--ray-kbd-fg);
+  border: 1px solid var(--ray-kbd-border);
+  box-shadow:
+    inset 0 -1.5px 0 0 var(--ray-kbd-bezel),
+    inset 0 1px 0 0 var(--ray-specular-top);
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform var(--ray-dur-press) var(--ray-ease-out),
+    background-color var(--ray-dur-snap) var(--ray-ease-out),
+    border-color var(--ray-dur-snap) var(--ray-ease-out);
+}
+
+.ray-kbd:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+/* Snappy Launcher Interactive Micro-Motion */
+.ray-micro {
+  transition:
+    background-color var(--ray-dur-popover) var(--ray-ease-out),
+    border-color var(--ray-dur-popover) var(--ray-ease-out),
+    color var(--ray-dur-popover) var(--ray-ease-out),
+    box-shadow var(--ray-dur-popover) var(--ray-ease-out),
+    transform var(--ray-dur-press) var(--ray-ease-out),
+    opacity var(--ray-dur-popover) var(--ray-ease-out);
+}
+
+.ray-micro:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Ultra-Fast 80ms Launcher Command Row Highlight */
+.ray-row {
+  transition: background-color var(--ray-dur-snap) var(--ray-ease-out);
+}
+
+.ray-row:hover {
+  background-color: var(--ray-bg-hover);
+}
+
+@keyframes ray-launcher-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ray-launcher-enter {
+  animation: ray-launcher-enter var(--ray-dur-launcher) var(--ray-ease-smooth) both;
+}
+
+@keyframes ray-popover-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ray-popover-enter {
+  animation: ray-popover-enter var(--ray-dur-popover) var(--ray-ease-smooth) both;
+}
+
+@keyframes ray-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ray-spinner {
+  animation: ray-spin 720ms linear infinite;
+}
+
+@keyframes ray-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.ray-skeleton {
+  background-color: var(--ray-bg-selected);
+  animation: ray-shimmer 1400ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ray-micro,
+  .ray-row,
+  .ray-kbd,
+  .ray-launcher-enter,
+  .ray-popover-enter,
+  .ray-spinner,
+  .ray-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,345 @@
+/* ==========================================================================
+ * Cyber Bioluminescent — PELAGOS-IV Observatory (TN-THEME-077) — Design Tokens
+ * Bathypelagic Deep-Sea Bioluminescence & Oceanic Telemetry System:
+ *   1) Sunlit Coastal-Reef Pelagic Light (:root — #F2F8FA / #FFFFFF)
+ *   2) Abyssal Trench Indigo Dark (.dark — #040C17 / #091728 / #10243D Default)
+ *   3) Live Dual-Photophore Channels (.blm-channel-cyan / .blm-channel-violet)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --blm-* / .blm-* / blm-*.
+ * All rendered dark & light inks, buttons, hovers & soft washes >= 4.67:1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Sunlit Coastal-Reef Pelagic Surface Ladder (Light Mode) */
+  --blm-bg: #f2f8fa;
+  --blm-bg-deep: #e5f1f5;
+  --blm-bg-card: #ffffff;
+  --blm-bg-surface: #e8f3f7;
+  --blm-bg-active: #d9ecf2;
+
+  /* Crisp Coastal Marine Ink Hierarchy (>= 6.22:1 even on #d9ecf2) */
+  --blm-ink: #061b26;
+  --blm-ink-sub: #1c3b4c;
+  --blm-ink-muted: #385869;
+
+  /* Pelagic Membrane & Bathymetric Structural Lines */
+  --blm-border: #b4d2dc;
+  --blm-border-strong: #6899aa;
+  --blm-border-faint: #d5e8ef;
+
+  /* Deep Marine Teal & Ocean Indigo Accents (All >= 5.86:1 AA on soft washes) */
+  --blm-cyan: #086963;
+  --blm-cyan-text: #065953;
+  --blm-cyan-fill: #086963;
+  --blm-cyan-hover: #06544f;
+  --blm-on-cyan: #ffffff;
+  --blm-cyan-soft: rgba(8, 105, 99, 0.1);
+  --blm-cyan-halo: 0 10px 26px -14px rgba(8, 105, 99, 0.34);
+
+  --blm-violet: #3d2f9e;
+  --blm-violet-text: #3d2f9e;
+  --blm-violet-fill: #3d2f9e;
+  --blm-violet-hover: #312582;
+  --blm-on-violet: #ffffff;
+  --blm-violet-soft: rgba(61, 47, 158, 0.09);
+  --blm-violet-halo: 0 10px 26px -14px rgba(61, 47, 158, 0.34);
+
+  --blm-plankton: #0d613b;
+  --blm-plankton-text: #0d613b;
+  --blm-plankton-fill: #0d613b;
+  --blm-on-plankton: #ffffff;
+  --blm-plankton-soft: rgba(13, 97, 59, 0.09);
+
+  --blm-amber: #7a4500;
+  --blm-amber-text: #7a4500;
+  --blm-amber-fill: #7a4500;
+  --blm-on-amber: #ffffff;
+  --blm-amber-soft: rgba(122, 69, 0, 0.09);
+
+  --blm-coral: #a11b2d;
+  --blm-coral-text: #a11b2d;
+  --blm-coral-fill: #a11b2d;
+  --blm-on-coral: #ffffff;
+  --blm-coral-soft: rgba(161, 27, 45, 0.09);
+
+  /* Canonical Primary Accent Bridge */
+  --blm-accent: var(--blm-cyan-fill);
+  --blm-on-accent: var(--blm-on-cyan);
+
+  /* Live Photophore Channel Aliases (Default = Deep Marine Teal / Jellyfish Cyan) */
+  --blm-channel: var(--blm-cyan);
+  --blm-channel-text: var(--blm-cyan-text);
+  --blm-channel-fill: var(--blm-cyan-fill);
+  --blm-channel-hover: var(--blm-cyan-hover);
+  --blm-on-channel: var(--blm-on-cyan);
+  --blm-channel-soft: var(--blm-cyan-soft);
+  --blm-channel-halo: var(--blm-cyan-halo);
+
+  /* Decorative Contour Membranes & Sonar Bathymetry */
+  --blm-contour-line: rgba(8, 105, 99, 0.22);
+  --blm-contour-secondary: rgba(61, 47, 158, 0.18);
+  --blm-sonar-ring: rgba(8, 105, 99, 0.26);
+  --blm-membrane-wash:
+    radial-gradient(ellipse 78% 54% at 16% 8%, rgba(8, 105, 99, 0.09) 0%, transparent 64%),
+    radial-gradient(ellipse 68% 50% at 86% 84%, rgba(61, 47, 158, 0.08) 0%, transparent 66%);
+  --blm-shadow-panel: 0 14px 32px -20px rgba(6, 27, 38, 0.22);
+
+  /* 2. Bathypelagic Telemetry Typography Stack (with CJK Fallbacks) */
+  --blm-font-display: "Syne", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --blm-font-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --blm-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Organic Membrane Geometry & Icon Scale */
+  --blm-radius-shell: 18px;
+  --blm-radius-panel: 14px;
+  --blm-radius-ctrl: 10px;
+  --blm-radius-pill: 999px;
+  --blm-icon-stroke: 1.6;
+
+  /* 4. Hydrodynamic Pelagic Motion Tokens */
+  --blm-dur-fast: 140ms;
+  --blm-dur-base: 260ms;
+  --blm-dur-sonar: 3.4s;
+  --blm-dur-drift: 7.2s;
+  --blm-ease-pelagic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Abyssal Trench Indigo Surface Ladder (Default Mode) */
+  --blm-bg: #040c17;
+  --blm-bg-deep: #020811;
+  --blm-bg-card: #091728;
+  --blm-bg-surface: #10243d;
+  --blm-bg-active: #16304f;
+
+  /* Luminous Bathypelagic Ink Hierarchy (>= 6.81:1 even on #16304f) */
+  --blm-ink: #eaf9ff;
+  --blm-ink-sub: #bddfeb;
+  --blm-ink-muted: #94bfd6;
+
+  /* Abyssal Membrane Borders & Depth Dividers */
+  --blm-border: #1b3857;
+  --blm-border-strong: #2d5c86;
+  --blm-border-faint: #112640;
+
+  /* Jellyfish Cyan (#2CF6DF) & Pelagic Violet (#B185FF) Photophores (All >= 5.33:1 AA) */
+  --blm-cyan: #2cf6df;
+  --blm-cyan-text: #2cf6df;
+  --blm-cyan-fill: #2cf6df;
+  --blm-cyan-hover: #5ef9e7;
+  --blm-on-cyan: #040c17;
+  --blm-cyan-soft: rgba(44, 246, 223, 0.11);
+  --blm-cyan-halo: 0 0 24px -6px rgba(44, 246, 223, 0.36);
+
+  --blm-violet: #b185ff;
+  --blm-violet-text: #c5a3ff;
+  --blm-violet-fill: #b185ff;
+  --blm-violet-hover: #c5a3ff;
+  --blm-on-violet: #040c17;
+  --blm-violet-soft: rgba(177, 133, 255, 0.13);
+  --blm-violet-halo: 0 0 24px -6px rgba(177, 133, 255, 0.4);
+
+  --blm-plankton: #4df5a9;
+  --blm-plankton-text: #59f5ae;
+  --blm-plankton-fill: #4df5a9;
+  --blm-on-plankton: #040c17;
+  --blm-plankton-soft: rgba(77, 245, 169, 0.11);
+
+  --blm-amber: #ffc857;
+  --blm-amber-text: #ffd066;
+  --blm-amber-fill: #ffc857;
+  --blm-on-amber: #040c17;
+  --blm-amber-soft: rgba(255, 200, 87, 0.11);
+
+  --blm-coral: #ff7a8a;
+  --blm-coral-text: #ff94a1;
+  --blm-coral-fill: #ff8594;
+  --blm-on-coral: #040c17;
+  --blm-coral-soft: rgba(255, 122, 138, 0.12);
+
+  /* Canonical Primary Accent Bridge */
+  --blm-accent: var(--blm-cyan-fill);
+  --blm-on-accent: var(--blm-on-cyan);
+
+  /* Live Photophore Channel Aliases (Default = Jellyfish Cyan 472nm) */
+  --blm-channel: var(--blm-cyan);
+  --blm-channel-text: var(--blm-cyan-text);
+  --blm-channel-fill: var(--blm-cyan-fill);
+  --blm-channel-hover: var(--blm-cyan-hover);
+  --blm-on-channel: var(--blm-on-cyan);
+  --blm-channel-soft: var(--blm-cyan-soft);
+  --blm-channel-halo: var(--blm-cyan-halo);
+
+  /* Abyssal Contour-Membrane & Acoustic Sonar Glows */
+  --blm-contour-line: rgba(44, 246, 223, 0.24);
+  --blm-contour-secondary: rgba(177, 133, 255, 0.24);
+  --blm-sonar-ring: rgba(44, 246, 223, 0.28);
+  --blm-membrane-wash:
+    radial-gradient(ellipse 76% 52% at 14% 10%, rgba(44, 246, 223, 0.12) 0%, transparent 62%),
+    radial-gradient(ellipse 66% 54% at 88% 82%, rgba(177, 133, 255, 0.13) 0%, transparent 64%);
+  --blm-shadow-panel: 0 18px 36px -22px rgba(2, 8, 17, 0.85);
+}
+
+/* ==========================================================================
+ * 5. Live Dual-Photophore Spectral Channel Modifiers
+ * ========================================================================== */
+.blm-channel-cyan {
+  --blm-channel: var(--blm-cyan);
+  --blm-channel-text: var(--blm-cyan-text);
+  --blm-channel-fill: var(--blm-cyan-fill);
+  --blm-channel-hover: var(--blm-cyan-hover);
+  --blm-on-channel: var(--blm-on-cyan);
+  --blm-channel-soft: var(--blm-cyan-soft);
+  --blm-channel-halo: var(--blm-cyan-halo);
+}
+
+.blm-channel-violet {
+  --blm-channel: var(--blm-violet);
+  --blm-channel-text: var(--blm-violet-text);
+  --blm-channel-fill: var(--blm-violet-fill);
+  --blm-channel-hover: var(--blm-violet-hover);
+  --blm-on-channel: var(--blm-on-violet);
+  --blm-channel-soft: var(--blm-violet-soft);
+  --blm-channel-halo: var(--blm-violet-halo);
+}
+
+/* ==========================================================================
+ * 6. Bathypelagic Canvas, Organic Contour Membrane & Telemetry Surfaces
+ * ========================================================================== */
+.blm-root {
+  background-color: var(--blm-bg);
+  color: var(--blm-ink);
+  font-family: var(--blm-font-ui);
+  background-image: var(--blm-membrane-wash);
+  transition:
+    background-color var(--blm-dur-base) var(--blm-ease-pelagic),
+    color var(--blm-dur-base) var(--blm-ease-pelagic);
+}
+
+.blm-display {
+  font-family: var(--blm-font-display);
+  letter-spacing: -0.015em;
+}
+
+.blm-mono {
+  font-family: var(--blm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.blm-panel {
+  position: relative;
+  background-color: var(--blm-bg-card);
+  border: 1px solid var(--blm-border);
+  border-radius: var(--blm-radius-panel);
+  box-shadow: var(--blm-shadow-panel);
+}
+
+.blm-panel-active {
+  position: relative;
+  background-color: var(--blm-bg-card);
+  border: 1px solid var(--blm-channel);
+  border-radius: var(--blm-radius-panel);
+  box-shadow: var(--blm-channel-halo), var(--blm-shadow-panel);
+}
+
+.blm-deck {
+  background-color: var(--blm-bg-surface);
+  border: 1px solid var(--blm-border);
+  border-radius: var(--blm-radius-ctrl);
+}
+
+.blm-chamber {
+  background-color: var(--blm-bg-deep);
+  border: 1px solid var(--blm-border);
+  border-radius: var(--blm-radius-ctrl);
+}
+
+.blm-transition {
+  transition:
+    color var(--blm-dur-fast) var(--blm-ease-pelagic),
+    background-color var(--blm-dur-fast) var(--blm-ease-pelagic),
+    border-color var(--blm-dur-fast) var(--blm-ease-pelagic),
+    box-shadow var(--blm-dur-base) var(--blm-ease-pelagic),
+    transform var(--blm-dur-fast) var(--blm-ease-pelagic),
+    opacity var(--blm-dur-fast) var(--blm-ease-pelagic);
+}
+
+/* ==========================================================================
+ * 7. Prefixed Bioluminescent & Sonar Telemetry Keyframes
+ * ========================================================================== */
+@keyframes blm-membrane-drift {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.blm-membrane-drift {
+  animation: blm-membrane-drift var(--blm-dur-drift) ease-in-out infinite;
+}
+
+@keyframes blm-sonar-ping {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+.blm-sonar-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blm-sonar-ping var(--blm-dur-sonar) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes blm-pulse-beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.blm-pulse-beacon {
+  animation: blm-pulse-beacon 2.4s ease-in-out infinite;
+}
+
+@keyframes blm-spinner-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.blm-spinner-orbit {
+  animation: blm-spinner-orbit 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blm-root,
+  .blm-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .blm-membrane-drift,
+  .blm-sonar-ping,
+  .blm-pulse-beacon,
+  .blm-spinner-orbit {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,261 @@
+/* ==========================================================================
+ * Twilio Paste (TN-BRAND-058) — RelayPulse API Communications Console Tokens
+ * Token-normalized from twilio-labs/paste (@twilio-paste/design-tokens, MIT):
+ * - Light (Default): #f4f4f6 warm paper-slate, #ffffff panels, #121c2d navy ink & rail
+ * - Dark: #0e1522 deep ink-slate, #161f30 panels, #f4f6fa crisp ink
+ * - Signature Accessibility: bold high-contrast dual focus rings & crisp 4px/8px geometry
+ * - WCAG 2.1 AA (>= 4.5:1) verified across all text, badge & button pairs
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Warm Paper-Slate Surfaces (Light Default) */
+  --pst-bg: #f4f4f6;
+  --pst-surface: #ffffff;
+  --pst-surface-subtle: #eaecee;
+  --pst-surface-hover: #e1e4ea;
+  --pst-surface-code: #f7f8fa;
+
+  /* 1b. Signature Twilio Deep Navy Console Chrome Rail */
+  --pst-rail: #121c2d;
+  --pst-rail-surface: #1d2b44;
+  --pst-rail-hover: #253655;
+  --pst-rail-border: #283854;
+  --pst-rail-ink: #f4f6fa;
+  --pst-rail-muted: #a3b1c9;
+
+  /* 2. Paste Cobalt Primary & Comms Semantics (Light AA) */
+  --pst-primary: #0263e0;
+  --pst-primary-hover: #004ab0;
+  --pst-primary-soft: #e8f2ff;
+  --pst-primary-ink: #0251b8;
+  --pst-ink-on-primary: #ffffff;
+
+  /* Brand Signal Red (marks/accents) + AA Error Crimson (buttons/text) */
+  --pst-signal-red: #f22f46;
+  --pst-crimson: #c21b22;
+  --pst-crimson-hover: #9e1218;
+  --pst-crimson-soft: #feeced;
+  --pst-crimson-ink: #a3141a;
+  --pst-ink-on-crimson: #ffffff;
+
+  --pst-success: #0d7537;
+  --pst-success-hover: #095c2b;
+  --pst-success-soft: #eafaf0;
+  --pst-success-ink: #0a612d;
+  --pst-ink-on-success: #ffffff;
+
+  --pst-warning: #c47200;
+  --pst-warning-soft: #fff5db;
+  --pst-warning-ink: #7d4400;
+
+  --pst-neutral-soft: #e6e8ee;
+  --pst-neutral-ink: #3f495c;
+
+  /* 3. Deep Navy-Ink Hierarchy (colorText: #121c2d, colorTextWeak: #606b85 -> AA calibrated) */
+  --pst-ink: #121c2d;
+  --pst-ink-secondary: #424d61;
+  --pst-ink-muted: #576277;
+
+  /* 4. Disciplined Borders & High-Contrast Focus (colorBorderWeak: #cacdd8) */
+  --pst-border: #cacdd8;
+  --pst-border-strong: #8891aa;
+  --pst-border-focus: #0263e0;
+  --pst-border-error: #c21b22;
+  --pst-divider: rgba(18, 28, 45, 0.1);
+
+  /* 5. Typography Stacks (with CJK Fallbacks) */
+  --pst-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --pst-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --pst-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 6. Accessible Geometry & Iconic Dual Focus Rings */
+  --pst-radius-sm: 4px;
+  --pst-radius-md: 8px;
+  --pst-radius-pill: 9999px;
+
+  --pst-shadow-card: 0 1px 2px rgba(18, 28, 45, 0.06);
+  --pst-shadow-elevated: 0 6px 18px rgba(18, 28, 45, 0.1), 0 1px 2px rgba(18, 28, 45, 0.05);
+  --pst-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #0263e0;
+  --pst-shadow-error: 0 0 0 2px #ffffff, 0 0 0 4px #c21b22;
+
+  /* 7. Accessibility-First Motion Scale */
+  --pst-dur-fast: 100ms;
+  --pst-dur-panel: 170ms;
+  --pst-ease-paste: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Navy-Slate Dark Surfaces */
+  --pst-bg: #0e1522;
+  --pst-surface: #161f30;
+  --pst-surface-subtle: #1f2a3f;
+  --pst-surface-hover: #27354f;
+  --pst-surface-code: #111827;
+
+  /* Console Chrome Rail in Dark Mode */
+  --pst-rail: #0a101b;
+  --pst-rail-surface: #162135;
+  --pst-rail-hover: #1f2e47;
+  --pst-rail-border: #24334d;
+  --pst-rail-ink: #f4f6fa;
+  --pst-rail-muted: #9ca8bd;
+
+  /* Luminous Dark Interactive Cobalt & Comms Semantics (AA) */
+  --pst-primary: #1c6ee8;
+  --pst-primary-hover: #115ad0;
+  --pst-primary-soft: rgba(75, 152, 255, 0.2);
+  --pst-primary-ink: #8ec2ff;
+  --pst-ink-on-primary: #ffffff;
+
+  --pst-signal-red: #ff4d61;
+  --pst-crimson: #cc242b;
+  --pst-crimson-hover: #ab1b21;
+  --pst-crimson-soft: rgba(235, 76, 86, 0.2);
+  --pst-crimson-ink: #ff969a;
+  --pst-ink-on-crimson: #ffffff;
+
+  --pst-success: #127d3e;
+  --pst-success-hover: #0d6631;
+  --pst-success-soft: rgba(44, 196, 104, 0.18);
+  --pst-success-ink: #6ee39c;
+  --pst-ink-on-success: #ffffff;
+
+  --pst-warning: #f2a92c;
+  --pst-warning-soft: rgba(242, 169, 44, 0.18);
+  --pst-warning-ink: #ffce70;
+
+  --pst-neutral-soft: rgba(156, 168, 189, 0.18);
+  --pst-neutral-ink: #cbd3e1;
+
+  /* Crisp Light Ink Hierarchy on Deep Navy */
+  --pst-ink: #f4f6fa;
+  --pst-ink-secondary: #c4cddb;
+  --pst-ink-muted: #9ca8bd;
+
+  --pst-border: #2a3750;
+  --pst-border-strong: #465778;
+  --pst-border-focus: #8ec2ff;
+  --pst-border-error: #ff969a;
+  --pst-divider: rgba(244, 246, 250, 0.11);
+
+  --pst-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --pst-shadow-elevated: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --pst-shadow-focus: 0 0 0 2px #0e1522, 0 0 0 4px #8ec2ff;
+  --pst-shadow-error: 0 0 0 2px #0e1522, 0 0 0 4px #ff969a;
+}
+
+/* ==========================================================================
+ * 8. RelayPulse Accessibility Utilities, Dual Focus Rings & Motion
+ * ========================================================================== */
+.pst-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pst-btn-motion {
+  transition:
+    background-color var(--pst-dur-fast) var(--pst-ease-paste),
+    border-color var(--pst-dur-fast) var(--pst-ease-paste),
+    color var(--pst-dur-fast) var(--pst-ease-paste),
+    box-shadow var(--pst-dur-fast) var(--pst-ease-paste);
+}
+
+.pst-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--pst-border-focus);
+  box-shadow: var(--pst-shadow-focus);
+}
+
+.pst-input-shell {
+  transition:
+    border-color var(--pst-dur-fast) var(--pst-ease-paste),
+    box-shadow var(--pst-dur-fast) var(--pst-ease-paste);
+}
+
+.pst-input-shell:focus-within,
+.pst-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--pst-border-focus);
+  box-shadow: var(--pst-shadow-focus);
+}
+
+.pst-input-error {
+  border-color: var(--pst-border-error) !important;
+  box-shadow: var(--pst-shadow-error);
+}
+
+@keyframes pst-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pst-panel-in {
+  animation: pst-panel-in var(--pst-dur-panel) var(--pst-ease-paste) both;
+}
+
+@keyframes pst-pulse-relay {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.pst-pulse-relay {
+  animation: pst-pulse-relay 1.8s ease-in-out infinite;
+}
+
+@keyframes pst-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pst-spinner {
+  animation: pst-spin 0.72s linear infinite;
+}
+
+@keyframes pst-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.pst-skeleton {
+  background-color: var(--pst-surface-subtle);
+  animation: pst-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pst-btn-motion,
+  .pst-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .pst-panel-in,
+  .pst-pulse-relay,
+  .pst-spinner,
+  .pst-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

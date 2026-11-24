@@ -1,0 +1,239 @@
+/* ==========================================================================
+ * Béton Brut Architecture (TN-THEME-066) — Design Tokens
+ * Modes:
+ *   1) Daylit Poured Limestone Concrete (:root — Default Light Mode)
+ *   2) Monolithic Twilight Basalt Vault (.dark — Nocturne Gallery)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --btn-* / .btn-* / btn-*.
+ * Museum-grade architectural restraint (opposite of pop neo-brutalism).
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Cast Limestone Concrete Tonal Strata */
+  --btn-bg: #e5e3dd;
+  --btn-bg-surface: #d7d4cc;
+  --btn-bg-elevated: #f0eee9;
+  --btn-bg-recess: #c9c5bc;
+
+  /* Deep Architectural Graphite Ink (>= 5.26:1 AA+ across all surfaces) */
+  --btn-ink: #1a1b19;
+  --btn-ink-secondary: #333531;
+  --btn-ink-muted: #51534d;
+  --btn-on-ink: #f0eee9;
+
+  /* Formwork Cast Seams & Structural Cornice Lintels */
+  --btn-seam: #a9a499;
+  --btn-seam-strong: #575852;
+  --btn-lintel: #1a1b19;
+  --btn-lintel-width: 4px;
+
+  /* Restrained Architectural Polychromy — WCAG 2.1 AA >= 4.5:1 Verified */
+  --btn-ochre: #d19a41;
+  --btn-ochre-fill: #d19a41;
+  --btn-ochre-text: #6b470c;
+  --btn-on-ochre: #1a1b19;
+  --btn-ochre-soft: rgba(209, 154, 65, 0.18);
+
+  --btn-umber: #873523;
+  --btn-umber-fill: #873523;
+  --btn-umber-text: #7a2e1d;
+  --btn-on-umber: #f5f2ec;
+  --btn-umber-soft: rgba(135, 53, 35, 0.12);
+
+  --btn-steel: #2f4a61;
+  --btn-steel-fill: #2f4a61;
+  --btn-steel-text: #2c465c;
+  --btn-on-steel: #f2f4f5;
+  --btn-steel-soft: rgba(47, 74, 97, 0.12);
+
+  /* Architectural Deep Shadow Recesses & Sunlight Shafts (Zero Pop Offset Stickers) */
+  --btn-shadow-soffit: 0 12px 28px -16px rgba(26, 27, 25, 0.38), 0 2px 4px rgba(26, 27, 25, 0.12);
+  --btn-shadow-recess: inset 0 3px 8px rgba(26, 27, 25, 0.16), inset 0 1px 0 rgba(26, 27, 25, 0.12);
+  --btn-grain-line: rgba(26, 27, 25, 0.055);
+  --btn-tie-hole: rgba(26, 27, 25, 0.18);
+  --btn-sun-beam: rgba(255, 249, 232, 0.56);
+
+  /* 2. Monumental Architectural Wayfinding & Technical Typography */
+  --btn-font-display:
+    "Antonio", "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --btn-font-ui: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --btn-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Sharp Cast-Formwork Edge Geometry */
+  --btn-radius-cast: 0px;
+  --btn-radius-bevel: 1px;
+  --btn-icon-stroke: 1.55;
+
+  /* 4. Monolithic Stone & Daylight Motion */
+  --btn-dur-seam: 180ms;
+  --btn-dur-slab: 320ms;
+  --btn-dur-sun: 540ms;
+  --btn-ease-monolith: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Monolithic Twilight Basalt Concrete Strata */
+  --btn-bg: #141514;
+  --btn-bg-surface: #1d1f1d;
+  --btn-bg-elevated: #262926;
+  --btn-bg-recess: #0d0e0d;
+
+  /* Limestone Chalk Ink Hierarchy (>= 5.61:1 AA+ on elevated) */
+  --btn-ink: #eae8e2;
+  --btn-ink-secondary: #cbc8c0;
+  --btn-ink-muted: #a2a097;
+  --btn-on-ink: #141514;
+
+  /* Formwork Cast Seams & Structural Cornice Lintels */
+  --btn-seam: #383b38;
+  --btn-seam-strong: #686b65;
+  --btn-lintel: #eae8e2;
+  --btn-lintel-width: 4px;
+
+  /* Restrained Architectural Polychromy — Dark-Mode AA Calibrated */
+  --btn-ochre: #d9a44c;
+  --btn-ochre-fill: #d9a44c;
+  --btn-ochre-text: #e5b766;
+  --btn-on-ochre: #141514;
+  --btn-ochre-soft: rgba(217, 164, 76, 0.18);
+
+  --btn-umber: #d97a64;
+  --btn-umber-fill: #d97a64;
+  --btn-umber-text: #eb947f;
+  --btn-on-umber: #141514;
+  --btn-umber-soft: rgba(217, 122, 100, 0.18);
+
+  --btn-steel: #7ea9cf;
+  --btn-steel-fill: #7ea9cf;
+  --btn-steel-text: #92b9db;
+  --btn-on-steel: #141514;
+  --btn-steel-soft: rgba(126, 169, 207, 0.18);
+
+  --btn-shadow-soffit: 0 16px 34px -14px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.45);
+  --btn-shadow-recess: inset 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(0, 0, 0, 0.4);
+  --btn-grain-line: rgba(234, 232, 226, 0.045);
+  --btn-tie-hole: rgba(234, 232, 226, 0.14);
+  --btn-sun-beam: rgba(229, 183, 102, 0.14);
+}
+
+/* ==========================================================================
+ * 5. Board-Formed Concrete Grain, Tie-Rod Cones & Diagonal Sunlight Shafts
+ * ========================================================================== */
+.btn-root {
+  background-color: var(--btn-bg);
+  color: var(--btn-ink);
+  font-family: var(--btn-font-ui);
+}
+
+.btn-display {
+  font-family: var(--btn-font-display);
+  letter-spacing: 0.03em;
+}
+
+.btn-mono {
+  font-family: var(--btn-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS Pine Board-Formed Concrete Horizontal Planks + Tie-Rod Cones */
+.btn-board-formed {
+  background-image:
+    radial-gradient(circle at 24px 20px, var(--btn-tie-hole) 2px, transparent 2.5px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 38px,
+      var(--btn-grain-line) 38px,
+      var(--btn-grain-line) 40px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 6px,
+      var(--btn-grain-line) 6px,
+      var(--btn-grain-line) 7px
+    );
+  background-size:
+    120px 80px,
+    100% 40px,
+    100% 14px;
+}
+
+/* Dramatic Diagonal Architectural Daylight Shaft */
+.btn-sun-shaft {
+  background-image: linear-gradient(
+    128deg,
+    transparent 12%,
+    var(--btn-sun-beam) 30%,
+    var(--btn-sun-beam) 44%,
+    transparent 62%
+  );
+}
+
+.btn-recess {
+  background-color: var(--btn-bg-recess);
+  box-shadow: var(--btn-shadow-recess);
+}
+
+.btn-monolith-slab {
+  background-color: var(--btn-bg-elevated);
+  border: 1px solid var(--btn-seam);
+  border-top: var(--btn-lintel-width) solid var(--btn-lintel);
+  border-radius: var(--btn-radius-cast);
+  box-shadow: var(--btn-shadow-soffit);
+}
+
+.btn-transition {
+  transition:
+    color var(--btn-dur-seam) var(--btn-ease-monolith),
+    background-color var(--btn-dur-seam) var(--btn-ease-monolith),
+    border-color var(--btn-dur-seam) var(--btn-ease-monolith),
+    box-shadow var(--btn-dur-slab) var(--btn-ease-monolith),
+    transform var(--btn-dur-slab) var(--btn-ease-monolith);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Monolithic Daylight Keyframes
+ * ========================================================================== */
+@keyframes btn-slab-emerge {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btn-slab-emerge {
+  animation: btn-slab-emerge var(--btn-dur-sun) var(--btn-ease-monolith) both;
+}
+
+@keyframes btn-light-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(230%);
+  }
+}
+
+.btn-light-sweep {
+  animation: btn-light-sweep 1.8s var(--btn-ease-monolith) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .btn-slab-emerge,
+  .btn-light-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "id": "TN-THEME-059",
+  "slug": "win7-aero-glass",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "视窗 7 折射玻璃",
+    "en": "Win7 Aero Glass"
+  },
+  "tagline": {
+    "zh": "曲面高光蓝色玻璃标题栏、发光红宝石关闭键、斜向反光窗口边框、双层高光按钮与熏黑玻璃任务栏。",
+    "en": "Curved-specular blue glass titlebars, glowing ruby close buttons, diagonal-glint window frames, split-gloss buttons, and smoked glass superbars."
+  },
+  "shortTag": {
+    "zh": "折射玻璃",
+    "en": "Aero Glass"
+  },
+  "tags": ["windows7", "aero", "glass", "desktop", "chrome", "glossy", "retro"],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "标志性曲面高光蓝色玻璃标题栏（--w7a-glass-specular）叠加斜向玻璃反光边框（--w7a-glass-frame），7px 玻璃圆角配 1px 纯白内高光棱线与清晰工作区内胆",
+      "右上角贴顶连体玻璃标题栏三键：磨砂最小化/最大化键紧邻宽幅发光红宝石关闭键（--w7a-close-bg），悬停释放标志性绯红外溢光晕（--w7a-close-glow）",
+      "上白下冰蓝双段折射按钮（--w7a-btn-bg）、悬停晴空微光（--w7a-btn-hover）、金属玻璃命令条、翡翠扫光进度条与微凸起开始圆球熏黑任务栏",
+      "浅色还原 2009 晴空极光玻璃桌面（Sky Aurora Glass），深色呈现经典午夜石墨玻璃（Midnight Slate Glass），提供完整双语桌面交互体验"
+    ],
+    "en": [
+      "Curved-specular blue glass titlebars (--w7a-glass-specular) framed by diagonal-glint translucent rims (--w7a-glass-frame), 7px architectural radii, 1px white inner bevels, and crisp opaque client wells",
+      "Top-anchored joined caption cluster pairing frosted Minimize and Maximize buttons with a wider glowing ruby Close button (--w7a-close-bg) and radiant crimson hover bloom (--w7a-close-glow)",
+      "Split-bevel silver-ice push buttons (--w7a-btn-bg) with cyan hover radiance (--w7a-btn-hover), metallic Explorer command bars, shimmering emerald progress bars, and a smoked Superbar with raised Start orb",
+      "Authentic light and dark desktop chrome transitioning from Daylit Sky-Aurora Glass to Midnight Slate Glass across five interactive bilingual Windows 7 scenes"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Aero Glass Sky",
+      "hex": "#5ba4e5"
+    },
+    {
+      "label": "Ruby Close Orb",
+      "hex": "#c92a22"
+    },
+    {
+      "label": "Aurora Deep Azure",
+      "hex": "#0c5ea8"
+    },
+    {
+      "label": "Explorer Frost Client",
+      "hex": "#f2f6fb"
+    },
+    {
+      "label": "Emerald Shimmer Bar",
+      "hex": "#0b7a38"
+    },
+    {
+      "label": "Midnight Slate Glass",
+      "hex": "#131c28"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.75px crisp DWM glass-era vector stroke)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean crisp-chamfer humanist vector geometry recalling 2009 Desktop Window Manager glass toolbars and Explorer icons",
+    "sizeScale": "14px (xs caption & breadcrumb · 1.85px) / 16px (sm command bar & controls · 1.75px) / 18px (md pane headers & gadgets · 1.75px) / 22px (lg Start orb & superbar tiles · 1.6px)",
+    "activeTreatment": "Deep Aero Azure (#0c5ea8 light) or Luminous Ice Cyan (#67c7ff dark) icon tint seated inside split-gloss hovered wells with subtle inner white highlight",
+    "spotIllustration": "Four-facet refractive crystal prism emblem (AeroPrismOrb) and multi-ribbon Aurora desktop wallpaper SVG (AeroAuroraBackdrop) crafted without trademarked OS marks",
+    "rationale": "A disciplined 1.75px stroke stays crystal clear over frosted translucent headers and bright white Explorer lists alike without feeling heavy or cartoonish."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "玻璃窗轻透浮现 · 红宝石键瞬时暖光 · 进度条光波匀速掠过",
+      "en": "Crisp DWM glass window fade-scale, responsive ruby/cyan button glow, and steady emerald progress specular sweep"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 0.9, 0.32, 1) (--w7a-ease-dwm)",
+    "springPhysics": "Restrained compositor smoothness — zero rubbery overshoot; 110ms hover luminescence, 220ms Aero Peek window transitions, and continuous 2.2s progress sheen",
+    "durationScale": "110ms glass glow hover · 180ms tab & tree reveal · 220ms DWM window appear · 2200ms emerald progress sheen",
+    "restraintRule": "Keep Explorer tables, breadcrumbs, and form inputs motionless during reading; apply glint and sheen exclusively to active window chrome, hovered caption clusters, and live progress meters."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/khang-nd/7.css",
+    "docsUrl": "https://khang-nd.github.io/7.css/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "aesthetic-reference",
+    "note": {
+      "zh": "研学 khang-nd/7.css 开源 CSS 复刻项目所呈现的 2009 桌面玻璃窗体视觉语法，以独立 MIT 令牌体系重构浅色晴空与深色石墨玻璃外观。",
+      "en": "Independent MIT aesthetic study referencing khang-nd/7.css to capture 2009 translucent desktop glass chrome across light Sky Aurora and dark Midnight Slate modes."
+    }
+  },
+  "references": [
+    {
+      "label": "khang-nd/7.css",
+      "url": "https://github.com/khang-nd/7.css",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary open-source CSS framework reference for Aero glass window chrome, caption buttons, command bars, and progress shimmer."
+    },
+    {
+      "label": "7.css Live Component Showcase",
+      "url": "https://khang-nd.github.io/7.css/",
+      "kind": "official-docs",
+      "spdx": "MIT",
+      "note": "Interactive component reference covering glass windows, split-bevel buttons, tabs, sliders, and Explorer dialogs."
+    },
+    {
+      "label": "Windows Aero Visual Architecture Archive",
+      "url": "https://en.wikipedia.org/wiki/Windows_Aero",
+      "kind": "historical-archive",
+      "note": "Historical reference for Desktop Window Manager translucent chrome, Aero Peek, and Superbar ergonomics."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Windows 7 Aero Glass Desktop Window Manager (2009) and the open-source khang-nd/7.css design preservation framework",
+    "referenceUrls": [
+      "https://github.com/khang-nd/7.css",
+      "https://khang-nd.github.io/7.css/",
+      "https://en.wikipedia.org/wiki/Windows_Aero"
+    ],
+    "disclaimer": "Independent MIT aesthetic study celebrating 2009 translucent desktop glass chrome, curved specular titlebars, glowing ruby close clusters, and frosted superbars under the fictional PrismGlass 7 identity, containing no trademarked Microsoft or Windows logos, copyrighted wallpapers, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Segoe UI 9pt Desktop Glass Humanist Sans",
+        "implementation": "\"Inter\", \"IBM Plex Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers open humanist counters and clean titlebar legibility across both Latin and Simplified Chinese without relying on proprietary OS system font binaries."
+      },
+      {
+        "reference": "Consolas Diagnostic & Explorer Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Formats drive capacities, file timestamps, SHA checksums, and system tray clocks with clean tabular precision."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "aero-glass-desktop-shell",
+      "title": {
+        "zh": "玻璃桌面总览",
+        "en": "Aero Desktop"
+      },
+      "summary": {
+        "zh": "晴空极光壁纸桌面快捷方式、叠加折射玻璃计算机窗口与体验指数 7.4、真实 Aero Peek 透视、双栏开始菜单与熏黑玻璃任务栏。",
+        "en": "2009 Aero Glass desktop with shortcut icons, overlapping Computer window and 7.4 Experience Index, live Aero Peek ghosting, two-column Start menu, and smoked Superbar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "aero-libraries-explorer",
+      "title": {
+        "zh": "资源管理器",
+        "en": "Aero Explorer"
+      },
+      "summary": {
+        "zh": "圆形玻璃前进后退球、半透明路径面包屑栏、金属命令条、左侧库与磁盘树、可排序筛选文件表及带缩略图星标的底部详情面板。",
+        "en": "Libraries Explorer featuring glass Back/Forward orbs, breadcrumb address bar, interactive metallic command strip, Libraries tree, sortable files, and bottom Details Pane."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "aero-media-and-gadgets",
+      "title": {
+        "zh": "媒体与小工具",
+        "en": "Media & Gadgets"
+      },
+      "summary": {
+        "zh": "带唱片封面、频谱均衡器与圆形玻璃播控的媒体播放器 12，搭配模拟玻璃时钟、CPU/内存双表盘、城市天气卡与黄色桌面便笺。",
+        "en": "Aero Glass Media Player with album art, reactive EQ visualizer, circular glass controls, and emerald seek bar paired with Clock, CPU/RAM Speedometer, Weather, and Sticky Note gadgets."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "aero-personalization-and-uac",
+      "title": {
+        "zh": "提权与调色台",
+        "en": "UAC & Glass Mixer"
+      },
+      "summary": {
+        "zh": "蓝金盾牌 UAC 安装程序提权验证弹窗，搭配 8 色经典窗口玻璃调色板、颜色浓度滑块、透明开关与实时玻璃窗口预览。",
+        "en": "Blue-gold shield UAC elevation prompt for Prism Codec Suite 7.2 paired with an 8-swatch Window Color & Appearance mixer, intensity slider, transparency toggle, and live glass preview."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "aero-glass-primitives-lab",
+      "title": {
+        "zh": "折射玻璃原语",
+        "en": "Aero Primitives"
+      },
+      "summary": {
+        "zh": "曲面高光玻璃窗体、连体红宝石关闭键、双段高光按钮、翡翠扫光进度条、玻璃属性页签与可交互熏黑玻璃任务栏工作台。",
+        "en": "Specular curved glass windows, ruby close clusters, split-gloss buttons, emerald shimmer bars, dialog tabs, and interactive smoked Superbar primitives workbench."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

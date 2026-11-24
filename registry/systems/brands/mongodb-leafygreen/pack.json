@@ -1,0 +1,237 @@
+{
+  "id": "TN-BRAND-057",
+  "slug": "mongodb-leafygreen",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "MongoDB LeafyGreen",
+    "en": "MongoDB LeafyGreen"
+  },
+  "tagline": {
+    "zh": "MongoDB Black #001E2B 深林岩蓝、Spring Green #00ED64、Forest Green #00684A 与三体衬线排印驱动的 Atlas 文档数据库与向量检索工作台。",
+    "en": "MongoDB Black #001E2B forest-slate, Spring Green #00ED64, Forest Green #00684A, and three-tier serif typography engineered for Atlas document clusters and vector search."
+  },
+  "shortTag": {
+    "zh": "文档库集群",
+    "en": "Document DB"
+  },
+  "tags": [
+    "leafygreen",
+    "mongodb",
+    "database",
+    "document-db",
+    "vector-search",
+    "forest-slate",
+    "serif-display",
+    "developer-console"
+  ],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "LeafyGreen 植物岩蓝色阶：暗色以 MongoDB Black #001E2B 为画布、Gray Dark 4 #112733 与 #1C2D38 阶梯分层、Spring Green #00ED64 点亮焦点；亮色采用 #F9FBFA / #FFFFFF、Soft Green #E3FCF7 与 Forest Green #00684A 主操作按钮",
+      "三体排印体系：Source Serif 4 / Noto Serif SC 呼应 MongoDB Value Serif 编辑衬线标题，Plus Jakarta Sans 呼应 Euclid Circular A 几何无衬线 UI，Source Code Pro 承载 BSON 与聚合管道代码",
+      "6px 控件圆角与 12px–20px 集群卡片的清晰结构张力，支持多云副本集拓扑、Compass 集合索引检视与 $vectorSearch 管道构建器",
+      "严格双极对比度规范：Spring Green #00ED64 填充始终配 #001E2B 深墨（10.89:1），Forest Green #00684A 配纯白 #FFFFFF（6.82:1），LeafyGreen Blue #016BF8 负责链接与索引焦点"
+    ],
+    "en": [
+      "Authentic LeafyGreen botanical-slate palette: MongoDB Black #001E2B canvas, Gray Dark 4 #112733 and #1C2D38 elevated surfaces with Spring Green #00ED64 in dark mode; #F9FBFA / #FFFFFF, Soft Green #E3FCF7, and Forest Green #00684A in light mode",
+      "Three-tier typography pairing Source Serif 4 / Noto Serif SC display headings (echoing MongoDB Value Serif), Plus Jakarta Sans geometric UI copy (echoing Euclid Circular A), and Source Code Pro for BSON documents",
+      "Balanced 6px controls and 12px–20px cluster panels engineered for multi-cloud replica topologies, Compass collection/index explorers, and $vectorSearch aggregation pipelines",
+      "Dual-polarity contrast discipline: Spring Green #00ED64 always carries #001E2B deep ink (10.89:1), Forest Green #00684A carries pure #FFFFFF (6.82:1), and LeafyGreen Blue #016BF8 anchors focus rings and index scans"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "MongoDB Black",
+      "hex": "#001e2b"
+    },
+    {
+      "label": "Spring Green",
+      "hex": "#00ed64"
+    },
+    {
+      "label": "Forest Green",
+      "hex": "#00684a"
+    },
+    {
+      "label": "Gray Dark 4",
+      "hex": "#112733"
+    },
+    {
+      "label": "Soft Green",
+      "hex": "#e3fcf7"
+    },
+    {
+      "label": "LeafyGreen Blue",
+      "hex": "#016bf8"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.7px technical strokes pairing Value-Serif-style headlines with 6px LeafyGreen controls)",
+    "strokeWidth": 1.7,
+    "cornerStyle": "clean rounded joins harmonizing 6px controls and 12px cluster cards",
+    "sizeScale": "12px (xs replica pill & operator chip · 1.85px) / 14px (sm toolbar & sidebar nav · 1.7px) / 16px (md banner & card header · 1.7px) / 20px (lg topology & empty state · 1.6px)",
+    "activeTreatment": "Selected sidebar items, primary nodes, and active pipeline stages highlight in Spring Green (#00ed64 dark) or Forest Green (#00684a light) with Soft Green (#e3fcf7) wash",
+    "spotIllustration": "Clean-room geometric AtlasDocumentMark (document braces with emerald leaf-diamond prism) plus multi-cloud replica topology SVG — zero proprietary MongoDB leaf trademarks",
+    "rationale": "Database engineers scan deeply nested BSON trees, explain plans, and CIDR rules; crisp 1.7px icons provide calm technical scaffolding beneath editorial serif headings."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "120ms 干脆数据库控制台响应 · 平稳阶段切换 · 零冗余弹跳",
+      "en": "120ms crisp database console response, calm stage transitions, zero overshoot"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Grounded engineering cadence: 120ms button, tab, and segmented-control transitions; 200ms panel and BSON output reveals",
+    "durationScale": "120ms controls, sidebar active indicators & toggle switches · 200ms pipeline output & explain drawers · 2000ms primary replica heartbeat pulse",
+    "restraintRule": "Keep BSON keys, explain() millisecond latencies, shard metrics, and SRV connection strings strictly stationary; reserve ambient motion solely for live replica heartbeats."
+  },
+  "attribution": {
+    "inspiredBy": "MongoDB LeafyGreen UI Design System (mongodb/leafygreen-ui & mongodb.design)",
+    "referenceUrls": [
+      "https://www.mongodb.design/",
+      "https://github.com/mongodb/leafygreen-ui",
+      "https://www.mongodb.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study normalizing MongoDB LeafyGreen UI tokens (#001E2B MongoDB Black, #00ED64 Spring Green with #001E2B ink, #00684A Forest Green with #FFFFFF ink, #E3FCF7 Soft Green, #112733 / #1C2D38 / #3D4F58 dark slate steps, #F9FBFA / #FFFFFF / #E8EDEB light steps, and #016BF8 LeafyGreen Blue). Uses open-source Google Fonts (Source Serif 4, Plus Jakarta Sans, Source Code Pro) and clean-room geometric icons with zero proprietary MongoDB trademarks or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "MongoDB Value Serif (Editorial Display H1 / H2)",
+        "implementation": "\"Source Serif 4\", \"Noto Serif SC\", Georgia, serif",
+        "rationale": "Echoes MongoDB Value Serif's refined editorial serif weight and optical sharpness on hero headlines and cluster titles with matched Noto Serif SC support."
+      },
+      {
+        "reference": "Euclid Circular A (LeafyGreen Geometric UI Sans)",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures Euclid Circular A's friendly geometric proportions for Atlas navigation, forms, and tabular telemetry alongside crisp CJK fallbacks."
+      },
+      {
+        "reference": "Source Code Pro (Official MongoDB Monospace)",
+        "implementation": "\"Source Code Pro\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Matches LeafyGreen's official monospace family for BSON documents, $vectorSearch aggregation stages, ObjectIds, CIDR blocks, and SRV URIs."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/mongodb/leafygreen-ui",
+    "docsUrl": "https://www.mongodb.design/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "assetRestrictions": "MongoDB leaf trademarks, MongoDB Value Serif binaries, and Euclid Circular A proprietary font files are excluded.",
+    "note": {
+      "zh": "基于开源 mongodb/leafygreen-ui（Apache-2.0）官方色阶与三体排版规范完成双极 AA 归一化，使用开源字体与净室几何图形以 MIT 许可发布。",
+      "en": "Normalized from mongodb/leafygreen-ui (Apache-2.0) official palette scales and three-tier typography into dual-polarity AA tokens with open-source fonts under MIT."
+    }
+  },
+  "references": [
+    {
+      "label": "mongodb/leafygreen-ui",
+      "url": "https://github.com/mongodb/leafygreen-ui",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official LeafyGreen React component library, palette tokens, and dark/light theme definitions."
+    },
+    {
+      "label": "MongoDB Design (LeafyGreen Docs)",
+      "url": "https://www.mongodb.design/",
+      "kind": "official-docs",
+      "note": "Official LeafyGreen design foundations, color polarity rules, and developer console patterns."
+    },
+    {
+      "label": "MongoDB Atlas Platform",
+      "url": "https://www.mongodb.com/",
+      "kind": "official-docs",
+      "note": "Official MongoDB developer data platform covering Atlas Cloud, Vector Search, and Compass."
+    },
+    {
+      "label": "@leafygreen-ui/palette",
+      "url": "https://www.npmjs.com/package/@leafygreen-ui/palette",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "Published LeafyGreen color token package defining MongoDB Black, Spring Green, Forest Green, and slate gray scales."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "developer-data-platform-landing",
+      "title": {
+        "zh": "文档数据平台",
+        "en": "Atlas Platform"
+      },
+      "summary": {
+        "zh": "MongoDB Atlas 开发者数据平台着陆页：顶栏导航、Value Serif 风格编辑首屏、BSON 与 $vectorSearch 多云分屏演示、AWS/GCP/Azure 多区副本拓扑与能力 Bento。",
+        "en": "Editorial developer data platform landing with top navigation, serif hero split switching live BSON vs $vectorSearch & multi-cloud views, AWS/GCP/Azure replica topology, capability bento, and multi-column footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "atlas-database-console",
+      "title": {
+        "zh": "Atlas 控制台",
+        "en": "Atlas Console"
+      },
+      "summary": {
+        "zh": "Atlas 组织/项目面包屑与左侧导航栏（部署、向量检索、集合、触发器、性能顾问、网络访问），搭配集合与索引浏览器、explain() 延迟柱条与 BSON 模式预览。",
+        "en": "Atlas organization/project header and left sidebar navigation paired with an interactive collection & index explorer, explain-plan latency & hit-ratio meters, and live BSON schema inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "compass-aggregation-studio",
+      "title": {
+        "zh": "聚合管道工作室",
+        "en": "Pipeline Studio"
+      },
+      "summary": {
+        "zh": "Compass 交互式聚合管道与 $vectorSearch 工作室：阶段开关、顺序重排与预设新增、BSON/JSON/Explain 视图切换、输入输出双栏对比与余弦相似度条。",
+        "en": "Compass aggregation pipeline & $vectorSearch studio with stage toggles, reorder/preset controls, BSON/JSON/Explain view switcher, split input-vs-output preview, and vector similarity score bars."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "atlas-access-network-security",
+      "title": {
+        "zh": "访问与网络安全",
+        "en": "Access & Network"
+      },
+      "summary": {
+        "zh": "Atlas 安全设置壳层：SCRAM / X.509 / AWS IAM 数据库角色创建校验、IP 访问列表 CIDR 管理表、静态 KMS 加密与 PrivateLink VPC 对等开关。",
+        "en": "Atlas security settings shell with validated SCRAM/X.509/AWS IAM database user creation, IP Access List CIDR table, Encryption-at-Rest KMS controls, and PrivateLink VPC peering toggles."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "LeafyGreen 完整组件实验室：Primary/Default/Danger 按钮、徽章、Banner/Callout、Source Code Pro 代码块、表单校验、SegmentedControl、Toggle、Tabs 与三体排印标本。",
+        "en": "LeafyGreen component lab covering Primary/Default/Danger buttons, badges, callout banners, Source Code Pro code blocks, validated inputs, segmented controls, toggles, tabs, cards, and three-tier typography."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

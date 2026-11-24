@@ -1,0 +1,213 @@
+{
+  "id": "TN-BRAND-039",
+  "slug": "grafana",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Grafana",
+    "en": "Grafana"
+  },
+  "tagline": {
+    "zh": "深石墨可观测画布、火焰橙与天蓝多序列时序图、半圆阈值仪表盘与交互式 PromQL 探索台。",
+    "en": "Deep graphite observability canvas, Flame Orange & Sky multi-series time-series charts, semi-circle threshold gauges, and an interactive PromQL explorer."
+  },
+  "shortTag": {
+    "zh": "监控大盘",
+    "en": "Grafana Ops"
+  },
+  "tags": ["observability", "metrics", "grafana", "prometheus", "dashboard", "dark", "devops"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "标志性深石墨可观测三层画布：暗色采用 #111217 底层、#181b1f 面板与 #22252b 悬浮/代码区，亮色无缝切换至 #f4f5f5 画布与 #ffffff 纯白面板",
+      "高识别度遥测数据色谱：火焰橙 (#ff9830 / #f46800，亮色 AA 文本 #c24d00)、亮天蓝 (#5794f2)、健康翡翠绿 (#73bf69) 与告警深红 (#f2495c)",
+      "锐利 2px–4px 高密度遥测面板容器，配合严格 tabular-nums 等宽指标、细网格辅助线与紧凑标题栏",
+      "核心运维交互模式：多序列 SVG 时序折线/面积图、带绿/黄/红阈值段的半圆仪表盘，以及支持即时执行的交互式 PromQL 查询探索器"
+    ],
+    "en": [
+      "Iconic three-tier graphite observability canvas: #111217 backdrop, #181b1f panels, and #22252b interactive wells in dark mode, paired with #f4f5f5 / #ffffff crisp light mode",
+      "Signature telemetry spectrum: Grafana Flame Orange (#ff9830 / #f46800 with AA #c24d00 light ink), bright sky (#5794f2), emerald (#73bf69), and alert crimson (#f2495c)",
+      "Sharp 2px–4px dense telemetry panel cards with compact header bars, hairline grid axes, and strict tabular-nums metric readouts",
+      "Flagship NOC workflows: multi-series SVG time-series graphs, semi-circle threshold gauges with emerald/amber/crimson bands, and an interactive PromQL explorer"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Graphite Canvas",
+      "hex": "#111217"
+    },
+    {
+      "label": "Panel Surface",
+      "hex": "#181b1f"
+    },
+    {
+      "label": "Flame Orange",
+      "hex": "#ff9830"
+    },
+    {
+      "label": "Telemetry Sky",
+      "hex": "#5794f2"
+    },
+    {
+      "label": "Health Emerald",
+      "hex": "#73bf69"
+    },
+    {
+      "label": "Alert Crimson",
+      "hex": "#f2495c"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px telemetry utility strokes sized for dense 2px–4px dashboard headers and PromQL toolbars)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "sharp precision technical joins harmonized with 2px–4px panel corners and hairline grid strokes",
+    "sizeScale": "12px (xs series tag & alert pill · 1.9px) / 14px (sm toolbar button & PromQL input · 1.75px) / 16px (md panel header & drawer · 1.75px) / 20px (lg empty state & status banner · 1.65px)",
+    "activeTreatment": "Active time-range buttons, selected series legend items, and focused PromQL controls highlight in Sky (#5794f2 / #3274d9) or Flame Orange (#ff9830 / #f46800) with crisp 1px borders",
+    "spotIllustration": "Clean-room geometric SignalBoardMark telemetry signal bars plus custom SVG multi-series time-series graphs and semi-circle threshold gauges — zero Grafana logos or swirl trademarks",
+    "rationale": "On-call SREs scan dozens of simultaneous charts on dark graphite walls; restrained 1.75px strokes keep time pickers, alert severities, and PromQL controls legible without competing with plotted data series."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "100ms 瞬时工具栏反馈 · 零回弹面板切换 · 稳定指标跃迁",
+      "en": "100ms instant toolbar feedback, zero-bounce panel reveals, and steady metric updates"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Strict instrument-grade precision with zero decorative overshoot: 100ms button and time-range snaps, 160ms panel hover/drawer reveals, and 240ms SVG gauge arc and series visibility transitions",
+    "durationScale": "100ms toolbar & legend toggle · 160ms panel highlight & popover · 240ms threshold gauge arc glide · 2000ms live firing alert pulse",
+    "restraintRule": "Keep PromQL expressions, metric timestamps, series legends, and tabular KPI values strictly stationary; reserve motion for threshold gauge needles, active scrubbers, and firing alert heartbeat dots."
+  },
+  "attribution": {
+    "inspiredBy": "Grafana Saga Design System & @grafana/ui (grafana/grafana)",
+    "referenceUrls": ["https://github.com/grafana/grafana", "https://developers.grafana.com/ui/"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Grafana Saga and @grafana/ui observability conventions (#111217 / #181b1f / #22252b dark graphite and #f4f5f5 / #ffffff light canvases, Flame Orange #ff9830 / #f46800 with AA #c24d00 light ink, Sky #5794f2, Emerald #73bf69, Crimson #f2495c, sharp 2px–4px panel cards, SVG time-series charts, semi-circle threshold gauges, and PromQL query workflows). Uses fictional platform SignalBoard Ops (信标监控台) and open-source web fonts with zero Grafana logos or trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter (Grafana Saga Standard UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches @grafana/ui's crisp Inter UI typography paired with modern Simplified Chinese sans-serif for compact panel headers, legends, and alert annotations."
+      },
+      {
+        "reference": "Roboto Mono / PromQL Code Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps PromQL expressions, metric labels ({job=\"api-gw\"}), RFC3339 timestamps, and scrape endpoints razor-sharp in tabular alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/grafana/grafana",
+    "docsUrl": "https://developers.grafana.com/ui/",
+    "spdx": "AGPL-3.0-only",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "The grafana/grafana monorepo is licensed under AGPL-3.0-only while @grafana/ui (packages/grafana-ui) is Apache-2.0; this ToneNote pack is an independent MIT clean-room study excluding all Grafana trademarks and logos.",
+    "note": {
+      "zh": "以净室方式研读 Grafana Saga 与 @grafana/ui（packages/grafana-ui 为 Apache-2.0，主仓 AGPL-3.0-only）深石墨监控画布与时序数据可视化规范。",
+      "en": "Independent MIT clean-room study of Grafana Saga and @grafana/ui (Apache-2.0 package within AGPL-3.0-only grafana/grafana) dark graphite observability UI."
+    }
+  },
+  "references": [
+    {
+      "label": "grafana/grafana",
+      "url": "https://github.com/grafana/grafana",
+      "kind": "github-repo",
+      "spdx": "AGPL-3.0-only",
+      "note": "Official Grafana monorepo"
+    },
+    {
+      "label": "@grafana/ui (packages/grafana-ui)",
+      "url": "https://github.com/grafana/grafana/tree/main/packages/grafana-ui",
+      "kind": "token-package",
+      "spdx": "Apache-2.0",
+      "note": "Apache-2.0 Grafana UI component library and theme tokens"
+    },
+    {
+      "label": "Grafana UI Storybook & Docs",
+      "url": "https://developers.grafana.com/ui/",
+      "kind": "official-docs",
+      "note": "Official Grafana UI theme, color, and panel component reference"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "sre-telemetry-overview",
+      "title": {
+        "zh": "遥测大盘总览",
+        "en": "Telemetry Overview"
+      },
+      "summary": {
+        "zh": "深石墨 SRE 运维首屏、时间窗口选择器、多序列 SVG 时序图与三联半圆阈值仪表盘。",
+        "en": "Deep graphite SRE hero, time-range selector, multi-series SVG time-series panel, and semi-circle threshold gauges."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "cluster-metrics-dashboard",
+      "title": {
+        "zh": "集群监控大盘",
+        "en": "Cluster Dashboard"
+      },
+      "summary": {
+        "zh": "高密度多面板运维工作台：集群变量切换、告警状态筛选、半圆阈值仪表与零命中空状态恢复。",
+        "en": "Dense multi-panel ops dashboard with cluster variables, alert severity filters, threshold gauges, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "promql-timeseries-explorer",
+      "title": {
+        "zh": "PromQL 探索器",
+        "en": "PromQL Explorer"
+      },
+      "summary": {
+        "zh": "交互式 PromQL 查询编辑器、预设表达式切换、可隔离多序列 SVG 时序图与实时标签样本表。",
+        "en": "Interactive PromQL query editor, preset expression chips, isolatable multi-series SVG graph, and live label sample inspector."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "datasource-alert-routing",
+      "title": {
+        "zh": "数据源与告警设置",
+        "en": "Sources & Alerts"
+      },
+      "summary": {
+        "zh": "带无障碍实时校验的 Prometheus 数据源与告警联系点配置表单、TLS 安全开关与服务账号令牌。",
+        "en": "Accessible validated Prometheus data source and contact point form, TLS & exemplar switches, and service account tokens."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "深石墨与火焰橙色板、2px–4px 锐利面板、交互式半圆阈值仪表、多序列折线图与七态校验原语。",
+        "en": "Graphite & Flame Orange palette, sharp 2px–4px panels, live threshold gauge, multi-series chart, and 7-state primitives."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,230 @@
+{
+  "id": "TN-BRAND-099",
+  "slug": "prime-vue",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "PrimeVue v4 Aura 主题系统",
+    "en": "PrimeVue v4 Aura"
+  },
+  "shortTag": {
+    "zh": "Aura 祖母绿 · Vue",
+    "en": "Aura · Emerald"
+  },
+  "tagline": {
+    "zh": "PrimeVue v4 Aura 三层令牌设计系统：明澈祖母绿（#047857 亮色 AA / #34D399 暗色）配洁净 Aura 中性 Slate/Zinc 表面阶梯、列内联筛选 DataTable、层级 TreeSelect、SplitButton 分裂按钮与 Pass-Through (pt) 深度覆写架构。",
+    "en": "PrimeVue v4 Aura three-tier design token system: crisp Emerald (#047857 Light AA / #34D399 Dark) over clean Aura Slate/Zinc neutral surfaces, DataTable inline column filters, hierarchical TreeSelect, SplitButton dropdowns, and Pass-Through (pt) theming."
+  },
+  "tags": ["primevue", "vue", "aura", "emerald", "datatable", "treeselect", "passthrough"],
+  "signatureTraits": {
+    "zh": [
+      "PrimeVue v4 Aura 三层 CSS 变量架构（Primitive 原始阶 → Semantic 语义映射 → Component 组件覆写）：亮色以清爽 Slate-50 画布（#F8FAFC）与纯白卡片（#FFFFFF）呈现企业可读性；暗色无缝切换为 Aura Zinc（#09090B / #18181B / #27272A）零眩光表面",
+      "标志性 Aura 祖母绿主色双极无障碍校准：亮色 #047857 配纯白达 5.48:1 AA+，暗色提亮至 #34D399 配深绿墨 #042014 达 8.94:1 AAA，与暗夜霓虹风的 Nuxt UI 明显区隔，专注高密度企业数据界面",
+      "企业级 Vue 特色交互原语组合：支持每列内联输入框筛选的 DataTable、可展开多层级部门节点的 TreeSelect、左侧主触发 + 右侧菜单分离的 SplitButton 分裂按钮与 severity 语义标签体系",
+      "基于 MIT 协议开源仓库 primefaces/primevue 归一化至独立 --prv-* 命名空间，通过虚构企业数据工台 AuraGrid Enterprise（灵境组件台 · auragrid.example）演示 Pass-Through (pt) 与 definePreset 主题配置"
+    ],
+    "en": [
+      "PrimeVue v4 Aura 3-tier CSS custom property architecture (Primitive -> Semantic -> Component): crisp Light Slate-50 canvas (#F8FAFC) with #FFFFFF cards transitioning into calm Aura Zinc dark surfaces (#09090B / #18181B / #27272A)",
+      "Dual-polarity WCAG AA+ Aura Emerald: #047857 with #FFFFFF (5.48:1) in Light shifting to #34D399 with #042014 deep emerald ink (8.94:1 AAA) in Dark—bright, enterprise-ready, and distinct from midnight-neon Vue kits",
+      "Canonical enterprise Vue widget trio: DataTable with per-column inline filters and paginator, collapsible hierarchical TreeSelect picker, SplitButton (primary trigger + chevron dropdown), and severity Tag pills",
+      "Token-normalized from MIT-licensed primefaces/primevue into isolated --prv-* variables and demonstrated inside clean-room AuraGrid Enterprise (auragrid.example) with interactive Pass-Through (pt) and definePreset studios"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Aura Emerald Light AA",
+      "hex": "#047857"
+    },
+    {
+      "label": "Aura Emerald Dark 400",
+      "hex": "#34d399"
+    },
+    {
+      "label": "Emerald Highlight Tint",
+      "hex": "#ecfdf5"
+    },
+    {
+      "label": "Aura Light Canvas",
+      "hex": "#f8fafc"
+    },
+    {
+      "label": "Aura Surface Card",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Aura Dark Ground",
+      "hex": "#09090b"
+    },
+    {
+      "label": "Aura Dark Surface 900",
+      "hex": "#18181b"
+    },
+    {
+      "label": "Aura Dark Border 800",
+      "hex": "#27272a"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to clean 1.7px strokes matching PrimeIcons optical weight inside Aura controls",
+    "strokeWidth": 1.7,
+    "cornerStyle": "clean 6px Aura control corners, crisp chevron splitters, and rounded-cap geometric glyphs",
+    "sizeScale": "12px (xs tree chevron & tag · 1.8px) / 14px (sm button, SplitButton & inline filter · 1.7px) / 16px (md card header & toolbar · 1.7px) / 20px (lg empty state · 1.6px)",
+    "activeTreatment": "Selected TreeSelect nodes, active inline filter inputs, and highlighted DataTable rows adopt --prv-primary-soft fill with --prv-primary-ink glyphs and 1px --prv-primary-border emphasis",
+    "spotIllustration": "Clean-room geometric AuraGridMark emerald facet grid icon — zero PrimeTek or PrimeVue trademarks",
+    "rationale": "Enterprise Vue data consoles pair nested tree selectors, inline filter inputs, and split action buttons on dense screens; balanced 1.7px strokes preserve immediate scannability across both Light Slate and Dark Zinc surfaces."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "轻快精准 · 下拉菜单利落展开 · 企业级零干扰动效",
+      "en": "Crisp Aura snappiness, clean SplitButton/TreeSelect dropdowns, distraction-free enterprise timing"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.85, 0.25, 1) (--prv-ease-aura)",
+    "springPhysics": "Crisp zero-overshoot Aura easing cubic-bezier(0.2, 0.85, 0.25, 1) drives 120ms hover and border state shifts alongside 150ms SplitButton menu and TreeSelect popover entrances",
+    "durationScale": "120ms button/input border transition · 150ms SplitButton & TreeSelect popover reveal · 1400ms DataTable skeleton shimmer",
+    "restraintRule": "Keep inline filter counts, paginator totals, SKU figures, and token JSON outputs strictly stationary in tabular-nums; collapse all transitions and animations to 0.01ms under prefers-reduced-motion."
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/primefaces/primevue",
+    "docsUrl": "https://primevue.org/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 primefaces/primevue v4 Aura 主题三层 CSS 变量体系归一化至 --prv-* 独立命名空间，保留 Aura 祖母绿与 Slate/Zinc 中性表面阶梯，并将亮色主色校准为 Emerald-700（#047857，纯白对比度 5.48:1 AA+）以确保全界面严格满足 WCAG 2.1 AA。",
+      "en": "Token-normalized from MIT-licensed primefaces/primevue v4 Aura CSS variable architecture into isolated --prv-* tokens, calibrating Light primary to Emerald-700 (#047857, 5.48:1 with #FFFFFF) and Dark primary to Emerald-400 (#34D399, 8.94:1 with #042014) for strict WCAG 2.1 AA compliance."
+    }
+  },
+  "references": [
+    {
+      "label": "primefaces/primevue — Next Generation Vue UI Component Library",
+      "url": "https://github.com/primefaces/primevue",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source repository for PrimeVue v4 components, DataTable, TreeSelect, SplitButton, and Pass-Through architecture."
+    },
+    {
+      "label": "PrimeVue v4 Official Documentation",
+      "url": "https://primevue.org/",
+      "kind": "official-docs",
+      "note": "Official PrimeVue v4 documentation showcasing the Aura design system, Emerald default palette, and interactive enterprise components."
+    },
+    {
+      "label": "PrimeVue v4 Styled Mode & Aura Design Tokens",
+      "url": "https://primevue.org/theming/styled/",
+      "kind": "official-docs",
+      "note": "Canonical documentation of Primitive, Semantic, and Component CSS variable layers (--p-* prefix), definePreset, and surface scales."
+    },
+    {
+      "label": "PrimeVue Pass-Through (pt) Customization Architecture",
+      "url": "https://primevue.org/passthrough/",
+      "kind": "official-docs",
+      "note": "Official specification for targeting internal component DOM sections (root, header, bodyRow, paginator) via declarative pt props."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "PrimeVue v4 Aura Design System, Styled Tokens & Pass-Through Architecture (primefaces/primevue, MIT)",
+    "referenceUrls": [
+      "https://github.com/primefaces/primevue",
+      "https://primevue.org/",
+      "https://primevue.org/theming/styled/",
+      "https://primevue.org/passthrough/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from MIT-licensed PrimeVue v4 Aura CSS variables (Aura Emerald #047857/#34D399, Light Slate #F8FAFC/#FFFFFF & Dark Zinc #09090B/#18181B/#27272A surfaces, DataTable inline filters, TreeSelect, SplitButton, and Pass-Through pt theming). Demonstrated through the fictional clean-room workspace AuraGrid Enterprise (auragrid.example) with open-source fonts and zero PrimeTek or PrimeVue trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Inter (PrimeVue v4 Aura Official Documentation Sans, OFL-1.1)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches primevue.org's crisp enterprise legibility across dense DataTables, hierarchical TreeSelect menus, and form controls while pairing cleanly with Simplified Chinese sans."
+      },
+      {
+        "reference": "JetBrains Mono (Pass-Through pt Props, $dt() Paths & Tabular Data Monospace)",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Provides clear optical alignment for definePreset snippets, CSS custom property tables, SKU codes, and Pass-Through DOM section keys."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "aura-theme-showcase-portal",
+      "title": {
+        "zh": "Aura 官网",
+        "en": "Official Home"
+      },
+      "summary": {
+        "zh": "primevue.org 官方风格 v4 首页：含顶部主导航、Aura / Lara / Nora 实时主题预设切换器、企业级内联筛选 DataTable、TreeSelect 与 PassThrough 实时预览及页脚。",
+        "en": "Authentic primevue.org v4 homepage featuring a real nav bar, live Aura/Lara/Nora preset switcher, enterprise inline-filter DataTable, TreeSelect, PassThrough inspector, and footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "signature",
+      "archetype": "datatable-inline-filters-and-treeselect",
+      "title": {
+        "zh": "企业数据台",
+        "en": "Enterprise Grid"
+      },
+      "summary": {
+        "zh": "标志性 PrimeVue 企业工作台：支持逐列内联文本筛选与严重度过滤的 DataTable、部门层级 TreeSelect 选择器、分页器及 SplitButton 多格式导出菜单。",
+        "en": "Signature PrimeVue enterprise workbench combining per-column inline DataTable filters, collapsible hierarchical TreeSelect, paginator controls, and SplitButton export actions."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "passthrough-pt-docs-and-design-review",
+      "title": {
+        "zh": "PT 覆写沙箱",
+        "en": "PassThrough Lab"
+      },
+      "summary": {
+        "zh": "可实时勾选 pt.root / pt.header / pt.bodyRow 覆写项并即时预览组件形态与 JSON 代码的 Pass-Through 沙箱，右侧配套前端团队架构讨论流。",
+        "en": "Interactive Pass-Through (pt) customization sandbox toggling pt.root, pt.header, and pt.bodyRow with live preview and JSON output alongside a frontend architecture review stream."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "aura-workspace-auth-and-theme-config",
+      "title": {
+        "zh": "鉴权与预设",
+        "en": "Auth & Preset"
+      },
+      "summary": {
+        "zh": "带表单校验的操作员登录卡，搭配实时 definePreset(Aura / Lara / Nora) 主题工作室（前缀、暗色选择器、CSS Layer、涟漪反馈开关及生成的 Vue 初始化代码）。",
+        "en": "Validated operator sign-in card paired with a live definePreset(Aura/Lara/Nora) configurator (surface scale, cssLayer, ripple, unstyled switches) generating live Vue plugin code."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "控件原语",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "Aura 祖母绿按钮矩阵、交互式 SplitButton 分裂按钮、层级 TreeSelect 树形选择器、Severity 状态标签、表单校验输入、消息提示条与表格骨架实验室。",
+        "en": "Aura Emerald button matrix, interactive SplitButton dropdown, collapsible TreeSelect hierarchy picker, severity Tags, validated inputs, Aura Messages, and table skeleton lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

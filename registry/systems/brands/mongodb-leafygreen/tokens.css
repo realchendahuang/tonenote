@@ -1,0 +1,271 @@
+/* ==========================================================================
+ * MongoDB LeafyGreen (TN-BRAND-057) — Official LeafyGreen Palette & 3-Tier Type
+ * Normalized from mongodb/leafygreen-ui (Apache-2.0):
+ * - Dark (Default): #001E2B MongoDB Black canvas, #112733 Gray Dark 4 surface,
+ *   #1C2D38 elevated card, #3D4F58 Gray Dark 2 borders
+ * - Light: #F9FBFA canvas, #FFFFFF card, #E8EDEB Gray Light 3 subtle,
+ *   #E3FCF7 Soft Green tint, #00684A Forest Green AA primary CTA
+ * - Electric Accent: #00ED64 Spring Green (ALWAYS paired with #001E2B ink!)
+ * - Blue Focus/Index: #016BF8 LeafyGreen Blue
+ * - Three-Tier Typography: Source Serif 4 + Plus Jakarta Sans + Source Code Pro
+ * Web fonts load via pack.json fontImportUrls.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Light Botanical Paper & Gray Light Surfaces */
+  --lfg-bg: #f9fbfa;
+  --lfg-surface: #ffffff;
+  --lfg-surface-elevated: #e8edeb;
+  --lfg-surface-hover: #dde5e2;
+  --lfg-surface-code: #f3f7f5;
+  --lfg-surface-green: #e3fcf7;
+
+  /* 2. Polarity-Aware Primary & Signature Botanical Greens */
+  --lfg-primary: #00684a;
+  --lfg-primary-hover: #00553c;
+  --lfg-ink-on-primary: #ffffff;
+
+  --lfg-forest: #00684a;
+  --lfg-forest-hover: #00553c;
+  --lfg-ink-on-forest: #ffffff;
+
+  --lfg-spring: #00ed64;
+  --lfg-spring-hover: #26f37d;
+  --lfg-spring-soft: #e3fcf7;
+  --lfg-spring-ink: #005a40;
+  --lfg-ink-on-spring: #001e2b;
+
+  /* 3. Semantic Database States (Light AA) */
+  --lfg-blue: #016bf8;
+  --lfg-blue-soft: rgba(1, 107, 248, 0.11);
+  --lfg-blue-ink: #0054c6;
+
+  --lfg-warn: #c47200;
+  --lfg-warn-soft: rgba(196, 114, 0, 0.13);
+  --lfg-warn-ink: #8a4b00;
+
+  --lfg-error: #cf222e;
+  --lfg-error-hover: #b01a23;
+  --lfg-error-soft: rgba(207, 34, 46, 0.1);
+  --lfg-error-ink: #b01a23;
+  --lfg-ink-on-error: #ffffff;
+
+  --lfg-purple: #741db8;
+  --lfg-purple-soft: rgba(116, 29, 184, 0.1);
+  --lfg-purple-ink: #5e0c9e;
+
+  /* 4. MongoDB Black & Gray Dark Ink Hierarchy */
+  --lfg-ink: #001e2b;
+  --lfg-ink-secondary: #3d4f58;
+  --lfg-ink-muted: #53636b;
+
+  /* 5. Crisp Borders & Dividers */
+  --lfg-border: #d5dedb;
+  --lfg-border-strong: #889397;
+  --lfg-border-focus: #016bf8;
+  --lfg-border-error: rgba(207, 34, 46, 0.55);
+  --lfg-divider: rgba(0, 30, 43, 0.1);
+
+  /* 6. Three-Tier Typography (Value Serif / Euclid Circular A / Source Code Pro) */
+  --lfg-font-serif: "Source Serif 4", "Noto Serif SC", Georgia, serif;
+  --lfg-font-sans:
+    "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --lfg-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 7. Radii & Shadows */
+  --lfg-radius-sm: 6px;
+  --lfg-radius-md: 12px;
+  --lfg-radius-lg: 20px;
+  --lfg-radius-pill: 9999px;
+
+  --lfg-shadow-card: 0 1px 3px rgba(0, 30, 43, 0.06);
+  --lfg-shadow-elevated: 0 10px 28px rgba(0, 30, 43, 0.1), 0 1px 3px rgba(0, 30, 43, 0.06);
+  --lfg-shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #016bf8;
+  --lfg-shadow-error: 0 0 0 2px #ffffff, 0 0 0 4px #cf222e;
+
+  /* 8. Motion Scale */
+  --lfg-dur-fast: 120ms;
+  --lfg-dur-panel: 200ms;
+  --lfg-ease-botanical: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Official LeafyGreen Dark Slate Hierarchy (#001E2B -> #112733 -> #1C2D38) */
+  --lfg-bg: #001e2b;
+  --lfg-surface: #112733;
+  --lfg-surface-elevated: #1c2d38;
+  --lfg-surface-hover: #243946;
+  --lfg-surface-code: #081822;
+  --lfg-surface-green: #05332a;
+
+  /* Polarity-Aware Primary (Spring Green + #001E2B Ink) & Forest Green */
+  --lfg-primary: #00ed64;
+  --lfg-primary-hover: #26f37d;
+  --lfg-ink-on-primary: #001e2b;
+
+  --lfg-forest: #00684a;
+  --lfg-forest-hover: #007d59;
+  --lfg-ink-on-forest: #ffffff;
+
+  --lfg-spring: #00ed64;
+  --lfg-spring-hover: #26f37d;
+  --lfg-spring-soft: rgba(0, 237, 100, 0.14);
+  --lfg-spring-ink: #00ed64;
+  --lfg-ink-on-spring: #001e2b;
+
+  /* Semantic Database States (Dark AA) */
+  --lfg-blue: #4ba3ff;
+  --lfg-blue-soft: rgba(75, 163, 255, 0.16);
+  --lfg-blue-ink: #7ec2ff;
+
+  --lfg-warn: #ffc010;
+  --lfg-warn-soft: rgba(255, 192, 16, 0.15);
+  --lfg-warn-ink: #ffc010;
+
+  --lfg-error: #cf222e;
+  --lfg-error-hover: #b01a23;
+  --lfg-error-soft: rgba(255, 143, 135, 0.16);
+  --lfg-error-ink: #ff8f87;
+  --lfg-ink-on-error: #ffffff;
+
+  --lfg-purple: #b68cff;
+  --lfg-purple-soft: rgba(182, 140, 255, 0.16);
+  --lfg-purple-ink: #d4b5ff;
+
+  /* Botanical Slate Ink Hierarchy (Dark AA/AAA) */
+  --lfg-ink: #f9fbfa;
+  --lfg-ink-secondary: #c1c7c6;
+  --lfg-ink-muted: #9fb1ad;
+
+  /* Gray Dark 2 Borders & Dividers */
+  --lfg-border: #2a3e49;
+  --lfg-border-strong: #3d4f58;
+  --lfg-border-focus: #00ed64;
+  --lfg-border-error: rgba(255, 143, 135, 0.6);
+  --lfg-divider: rgba(249, 251, 250, 0.1);
+
+  --lfg-shadow-card: 0 1px 4px rgba(0, 0, 0, 0.36);
+  --lfg-shadow-elevated: 0 14px 34px rgba(0, 0, 0, 0.5);
+  --lfg-shadow-focus: 0 0 0 2px #001e2b, 0 0 0 4px #00ed64;
+  --lfg-shadow-error: 0 0 0 2px #001e2b, 0 0 0 4px #ff8f87;
+}
+
+/* ==========================================================================
+ * 9. LeafyGreen Database Utilities, Focus Rings & Motion Primitives
+ * ========================================================================== */
+.lfg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.lfg-serif {
+  font-family: var(--lfg-font-serif);
+}
+
+.lfg-mono {
+  font-family: var(--lfg-font-mono);
+}
+
+.lfg-btn-motion {
+  transition:
+    background-color var(--lfg-dur-fast) var(--lfg-ease-botanical),
+    border-color var(--lfg-dur-fast) var(--lfg-ease-botanical),
+    color var(--lfg-dur-fast) var(--lfg-ease-botanical),
+    box-shadow var(--lfg-dur-fast) var(--lfg-ease-botanical);
+}
+
+.lfg-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--lfg-border-focus);
+  box-shadow: var(--lfg-shadow-focus);
+}
+
+.lfg-input-shell {
+  transition:
+    border-color var(--lfg-dur-fast) var(--lfg-ease-botanical),
+    box-shadow var(--lfg-dur-fast) var(--lfg-ease-botanical);
+}
+
+.lfg-input-shell:focus-within,
+.lfg-input-shell:focus-visible {
+  outline: none;
+  border-color: var(--lfg-border-focus);
+  box-shadow: var(--lfg-shadow-focus);
+}
+
+.lfg-input-error {
+  border-color: var(--lfg-error) !important;
+  box-shadow: var(--lfg-shadow-error);
+}
+
+@keyframes lfg-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lfg-panel-in {
+  animation: lfg-panel-in var(--lfg-dur-panel) var(--lfg-ease-botanical) both;
+}
+
+@keyframes lfg-pulse-node {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+.lfg-pulse-node {
+  animation: lfg-pulse-node 2s ease-in-out infinite;
+}
+
+@keyframes lfg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lfg-spinner {
+  animation: lfg-spin 0.72s linear infinite;
+}
+
+@keyframes lfg-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.lfg-skeleton {
+  background-color: var(--lfg-surface-elevated);
+  animation: lfg-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lfg-btn-motion,
+  .lfg-input-shell {
+    transition-duration: 0.01ms !important;
+  }
+  .lfg-panel-in,
+  .lfg-pulse-node,
+  .lfg-spinner,
+  .lfg-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

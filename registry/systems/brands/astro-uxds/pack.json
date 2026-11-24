@@ -1,0 +1,215 @@
+{
+  "id": "TN-BRAND-029",
+  "slug": "astro-uxds",
+  "kind": "brand",
+  "category": "automotive-industrial",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Astro UXDS",
+    "en": "Astro UXDS"
+  },
+  "tagline": {
+    "zh": "航天地面站深海测控画布、六级任务状态符号体系与精确 UTC 轨道过境控制台。",
+    "en": "Aerospace ground-control telemetry surfaces, 6-tier mission status symbols, and precision UTC pass operations."
+  },
+  "shortTag": {
+    "zh": "航天测控",
+    "en": "Space Mission"
+  },
+  "tags": ["aerospace", "space", "telemetry", "mission-control", "dark", "dashboard", "astro"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "经典卫星地面测控深蓝三层阶梯画布：暗色模式采用 #101923 基底、#172635 面板与 #1b2d3e 浮层，亮色日间运维模式切换至 #eef3f8 画布与 #ffffff 面板，配高辨识度测控亮蓝 #4dacff 交互高亮",
+      "标志性六级航天任务状态符号系统（Critical #ff3838 菱形告警 / Serious #ffb302 方形重警 / Caution #fce83a 三角注意 / Normal #56f000 圆形正常 / Standby #2dccff 待命 / Off #9ea7b0 离线），结合独立几何轮廓确保色觉障碍操作员毫秒级识别",
+      "克制的 3px 战术倒角（--ast-radius-md: 3px）与紧凑高密度数据表格，配合 Inter 无衬线与 Roboto Mono / IBM Plex Mono 等宽字体实现零抖动轨道参数排布",
+      "核心航天测控交互：实时 UTC / 年积日（DOY）全球状态栏时钟、卫星过境接触计划表、地面天线波束追踪面板与六级子系统遥测指令台"
+    ],
+    "en": [
+      "Authentic aerospace ground-control dark surface ladder (#101923 base, #172635 surface, #1b2d3e elevated) paired with daylight operations mode (#eef3f8 / #ffffff) and bright telemetry blue (#4dacff) interactive accents",
+      "Unmistakable 6-tier mission status symbol palette (Critical #ff3838, Serious #ffb302, Caution #fce83a, Normal #56f000, Standby #2dccff, Off #9ea7b0) combining distinct geometric shapes with calibrated luminance for rapid anomaly triage",
+      "Crisp 3px tactical corner geometry (--ast-radius-md: 3px), disciplined hairline framing, and Inter + Roboto Mono / IBM Plex Mono tabular-nums typography for high-density orbital pass tables",
+      "Flagship mission-control workflows: Global Status Bar with live UTC/DOY clock, filterable satellite contact schedule, interactive command uplink queue, and operator console clearance controls"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Mission Base",
+      "hex": "#101923"
+    },
+    {
+      "label": "Telemetry Surface",
+      "hex": "#172635"
+    },
+    {
+      "label": "Elevated Deck",
+      "hex": "#1b2d3e"
+    },
+    {
+      "label": "Interactive Blue",
+      "hex": "#4dacff"
+    },
+    {
+      "label": "Status Normal",
+      "hex": "#56f000"
+    },
+    {
+      "label": "Status Critical",
+      "hex": "#ff3838"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (1.75px crisp technical strokes paired with bespoke 6-tier Astro SVG geometric status symbols)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "crisp technical joins with minimal 2px–3px corner geometry matching tactical telemetry frames",
+    "sizeScale": "14px (xs table/status glyph · 1.85px) / 16px (sm toolbar & button · 1.75px) / 18px (md global status bar · 1.75px) / 22px (lg subsystem badge · 1.65px)",
+    "activeTreatment": "Active orbital channels and selected toolbar controls glow with Interactive Blue (#4dacff in dark / #005a8f in light) and a 2px bottom or left indicator bar",
+    "spotIllustration": "Clean-room Orbital Telemetry Network (OTN) satellite-arc emblem and canonical 6-tier geometric status symbols (zero military or space-force insignia)",
+    "rationale": "Operators monitoring multi-orbit constellations for 12-hour shifts require zero-ambiguity icon silhouettes. Distinct 6-tier geometric symbols ensure severity levels remain legible independent of color perception."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "零冗余战术瞬切 · 线性扫描节拍 · 遥测读数绝对静止",
+      "en": "Zero-flourish tactical snap, steady radar sweep cadence, and rock-steady telemetry numerals"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--ast-ease-tactical) + linear (--ast-ease-linear)",
+    "springPhysics": "Strict non-overshooting 120ms tactical state transitions for buttons and table rows, paired with 180ms panel focus rings and linear continuous telemetry sweeps — zero bouncy springs in mission control",
+    "durationScale": "120ms tactical button/row snap · 180ms status state & focus transition · 2400ms subtle uplink heartbeat",
+    "restraintRule": "Keep UTC clocks, elevation angles, downlink frequencies, and pass countdowns strictly stationary with tabular-nums; restrict animation to active uplink heartbeats, loading indicators, and alert focus transitions."
+  },
+  "attribution": {
+    "inspiredBy": "Astro Space UX Design System (Rocket Communications, open-source astrouxds.com)",
+    "referenceUrls": [
+      "https://www.astrouxds.com/",
+      "https://github.com/RocketCommunicationsInc/astro"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the open-source Astro Space UX Design System (dark telemetry layers #101923/#172635/#1b2d3e, daylight #eef3f8/#ffffff mode, bright interactive blue #4dacff, 6-tier mission status symbol colors, and 3px tactical geometry). Uses the fictional Orbital Telemetry Network (OTN) ground segment entity and open-source web fonts with zero US Space Force or third-party military emblems.",
+    "fontStrategy": [
+      {
+        "reference": "Roboto / Inter (Astro UXDS Primary UI Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides high x-height legibility for dense telemetry labels, status bar readouts, and bilingual Simplified Chinese mission copy without serif fallback."
+      },
+      {
+        "reference": "Roboto Mono / IBM Plex Mono (Telemetry & UTC Readouts)",
+        "implementation": "\"Roboto Mono\", \"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Guarantees zero-jitter fixed-width alignment across UTC clocks, DOY counters, NORAD-style catalog IDs, azimuth/elevation telemetry, and S-band frequencies."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/RocketCommunicationsInc/astro",
+    "docsUrl": "https://www.astrouxds.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Commissioned by the US government (public domain in the US with custom warranty/waiver notice; @astrouxds/astro-web-components published under MIT); US Space Force and third-party military emblems are excluded.",
+    "note": {
+      "zh": "基于开源航天测控设计系统 RocketCommunicationsInc/astro（@astrouxds/astro-web-components 为 MIT）六级任务状态色与暗色遥测界面规范净室研读。",
+      "en": "Clean-room study grounded in RocketCommunicationsInc/astro (@astrouxds/astro-web-components under MIT) dark telemetry hierarchy and 6-tier mission status symbols."
+    }
+  },
+  "references": [
+    {
+      "label": "RocketCommunicationsInc/astro",
+      "url": "https://github.com/RocketCommunicationsInc/astro",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official Astro Space UX Web Components & framework wrappers"
+    },
+    {
+      "label": "RocketCommunicationsInc/astro-design-tokens",
+      "url": "https://github.com/RocketCommunicationsInc/astro-design-tokens",
+      "kind": "token-package",
+      "note": "Official @astrouxds/tokens color, status, and telemetry CSS variables"
+    },
+    {
+      "label": "Astro Space UX Design System",
+      "url": "https://www.astrouxds.com/",
+      "kind": "official-docs",
+      "note": "Official spacecraft ground-segment UX patterns and status guidelines"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "mission-control-overview",
+      "title": {
+        "zh": "测控总览",
+        "en": "Mission Overview"
+      },
+      "summary": {
+        "zh": "全球状态栏实时 UTC/DOY 时钟、星座测控网覆盖总览与地面天线站健康矩阵。",
+        "en": "Global status bar with live UTC/DOY clock, constellation telemetry overview, and ground-station health matrix."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "orbital-pass-schedule",
+      "title": {
+        "zh": "过境调度台",
+        "en": "Pass Schedule"
+      },
+      "summary": {
+        "zh": "高密度卫星过境接触表、六级状态筛选、空态恢复与地面站天线锁定检视面板。",
+        "en": "High-density orbital contact schedule table, 6-tier severity filtering, empty-state recovery, and antenna inspector."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "telemetry-command-console",
+      "title": {
+        "zh": "遥测指令台",
+        "en": "Command Console"
+      },
+      "summary": {
+        "zh": "实时卫星遥测子系统监控、上行指令序列队列派发与六级告警研判日志。",
+        "en": "Live satellite subsystem telemetry monitor, interactive command uplink queue, and 6-tier anomaly triage log."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "operator-clearance-alerts",
+      "title": {
+        "zh": "值守权限与告警",
+        "en": "Operator & Alerts"
+      },
+      "summary": {
+        "zh": "飞控席位呼号与密钥表单校验、告警声音与阈值策略配置及 UTC 时钟偏好设置。",
+        "en": "Flight console callsign and clearance key validation, severity alarm routing toggles, and UTC clock preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "六级几何状态符号矩阵、实时 UTC 时钟、3px 战术按钮、加载/错误态与克制动效校验台。",
+        "en": "6-tier geometric status matrix, live UTC clock, 3px tactical buttons, loading/error states, and restrained motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -4,10 +4,11 @@ import {
   computeWcagContrast,
   extractBrandTokens,
   normalizeHexOrNull,
-  type BrandManifest,
-  type BrandSceneId,
   type ColorMode,
   type ExtractedBrandTokens,
+  type SystemKind,
+  type SystemManifest,
+  type SystemSceneId,
 } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
@@ -25,13 +26,18 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
-import { loadBrandPack } from "@/lib/pack-client";
-import { CURATED_COMPARE_PAIRS } from "@/lib/style-discovery";
+import { loadSystemPack } from "@/lib/pack-client";
+import {
+  classifyComparePair,
+  CURATED_COMPARE_PAIRS,
+  type ComparePairGroup,
+} from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
 type CompareTone = "auto" | ColorMode;
+type CuratedGroupFilter = "all" | ComparePairGroup;
 
-const VALID_SCENES: BrandSceneId[] = [
+const VALID_SCENES: SystemSceneId[] = [
   "landing",
   "workspace",
   "content-or-chat",
@@ -39,7 +45,7 @@ const VALID_SCENES: BrandSceneId[] = [
   "primitives",
 ];
 
-const SCENE_LABELS: Record<BrandSceneId, { zh: string; en: string }> = {
+const SCENE_LABELS: Record<SystemSceneId, { zh: string; en: string }> = {
   landing: { zh: "落地页", en: "Landing" },
   workspace: { zh: "工作台", en: "Workspace" },
   "content-or-chat": { zh: "核心交互", en: "Core Scene" },
@@ -47,16 +53,16 @@ const SCENE_LABELS: Record<BrandSceneId, { zh: string; en: string }> = {
   primitives: { zh: "原语实验室", en: "Primitives" },
 };
 
-function resolveBrandSlug(candidate: string | undefined, fallback: string): string {
-  if (candidate && tonenoteGalleryIndex.brands.some((b) => b.slug === candidate)) {
+function resolveSystemSlug(candidate: string | undefined, fallback: string): string {
+  if (candidate && tonenoteGalleryIndex.systems.some((s) => s.slug === candidate)) {
     return candidate;
   }
   return fallback;
 }
 
-function resolveScene(candidate: string | undefined): BrandSceneId {
-  if (candidate && VALID_SCENES.includes(candidate as BrandSceneId)) {
-    return candidate as BrandSceneId;
+function resolveScene(candidate: string | undefined): SystemSceneId {
+  if (candidate && VALID_SCENES.includes(candidate as SystemSceneId)) {
+    return candidate as SystemSceneId;
   }
   return "landing";
 }
@@ -88,7 +94,7 @@ function downloadCssFile(filename: string, content: string) {
 
 interface LoadedComparePack {
   slug: string;
-  manifest: BrandManifest;
+  manifest: SystemManifest;
   tokensCss: string;
 }
 
@@ -107,17 +113,18 @@ export function ComparePage({
   const copy = getGalleryCopy(locale);
   const router = useRouter();
 
-  const [slugA, setSlugA] = React.useState(() => resolveBrandSlug(initialA, "claude"));
-  const [slugB, setSlugB] = React.useState(() => resolveBrandSlug(initialB, "bloomberg-quant"));
-  const [sceneId, setSceneId] = React.useState<BrandSceneId>(() => resolveScene(initialScene));
+  const [slugA, setSlugA] = React.useState(() => resolveSystemSlug(initialA, "claude"));
+  const [slugB, setSlugB] = React.useState(() => resolveSystemSlug(initialB, "linear"));
+  const [sceneId, setSceneId] = React.useState<SystemSceneId>(() => resolveScene(initialScene));
   const [tone, setTone] = React.useState<CompareTone>(() => resolveTone(initialTone));
+  const [curatedGroup, setCuratedGroup] = React.useState<CuratedGroupFilter>("all");
 
   React.useEffect(() => {
-    if (initialA) setSlugA(resolveBrandSlug(initialA, "claude"));
+    if (initialA) setSlugA(resolveSystemSlug(initialA, "claude"));
   }, [initialA]);
 
   React.useEffect(() => {
-    if (initialB) setSlugB(resolveBrandSlug(initialB, "bloomberg-quant"));
+    if (initialB) setSlugB(resolveSystemSlug(initialB, "linear"));
   }, [initialB]);
 
   React.useEffect(() => {
@@ -128,26 +135,38 @@ export function ComparePage({
     if (initialTone) setTone(resolveTone(initialTone));
   }, [initialTone]);
 
-  const brandA = React.useMemo(
+  const systemA = React.useMemo(
     () =>
-      tonenoteGalleryIndex.brands.find((b) => b.slug === slugA) ?? tonenoteGalleryIndex.brands[0],
+      tonenoteGalleryIndex.systems.find((s) => s.slug === slugA) ?? tonenoteGalleryIndex.systems[0],
     [slugA]
   );
-  const brandB = React.useMemo(
+  const systemB = React.useMemo(
     () =>
-      tonenoteGalleryIndex.brands.find((b) => b.slug === slugB) ?? tonenoteGalleryIndex.brands[1],
+      tonenoteGalleryIndex.systems.find((s) => s.slug === slugB) ?? tonenoteGalleryIndex.systems[1],
     [slugB]
   );
+
+  const kindBySlug = React.useMemo(
+    () => new Map<string, SystemKind>(tonenoteGalleryIndex.systems.map((s) => [s.slug, s.kind])),
+    []
+  );
+
+  const visibleCuratedPairs = React.useMemo(() => {
+    if (curatedGroup === "all") return CURATED_COMPARE_PAIRS;
+    return CURATED_COMPARE_PAIRS.filter(
+      (pair) => classifyComparePair(pair, kindBySlug) === curatedGroup
+    );
+  }, [curatedGroup, kindBySlug]);
 
   React.useEffect(() => {
     document.title =
       locale === "zh"
-        ? `${brandA.name.zh} vs ${brandB.name.zh} · ${copy.compare.title} ｜ ToneNote`
-        : `${brandA.name.en} vs ${brandB.name.en} · ${copy.compare.title} — ToneNote`;
-  }, [brandA.name, brandB.name, copy.compare.title, locale]);
+        ? `${systemA.name.zh} vs ${systemB.name.zh} · ${copy.compare.title} ｜ ToneNote`
+        : `${systemA.name.en} vs ${systemB.name.en} · ${copy.compare.title} — ToneNote`;
+  }, [systemA.name, systemB.name, copy.compare.title, locale]);
 
   const syncUrl = React.useCallback(
-    (nextA: string, nextB: string, nextScene: BrandSceneId, nextTone: CompareTone) => {
+    (nextA: string, nextB: string, nextScene: SystemSceneId, nextTone: CompareTone) => {
       void router.navigate({
         to: "/$lang/compare",
         params: { lang: locale },
@@ -180,17 +199,18 @@ export function ComparePage({
   };
 
   const handleShuffle = () => {
-    const others = CURATED_COMPARE_PAIRS.filter(
+    const source = visibleCuratedPairs.length > 0 ? visibleCuratedPairs : CURATED_COMPARE_PAIRS;
+    const others = source.filter(
       (p) => !(p.a === slugA && p.b === slugB) && !(p.a === slugB && p.b === slugA)
     );
-    const pool = others.length > 0 ? others : CURATED_COMPARE_PAIRS;
+    const pool = others.length > 0 ? others : source;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     setSlugA(pick.a);
     setSlugB(pick.b);
     syncUrl(pick.a, pick.b, sceneId, tone);
   };
 
-  const handleSceneChange = (nextScene: BrandSceneId) => {
+  const handleSceneChange = (nextScene: SystemSceneId) => {
     setSceneId(nextScene);
     syncUrl(slugA, slugB, nextScene, tone);
   };
@@ -201,16 +221,16 @@ export function ComparePage({
   };
 
   const brandGroup = React.useMemo(
-    () => tonenoteGalleryIndex.brands.filter((b) => b.kind === "brand"),
+    () => tonenoteGalleryIndex.systems.filter((s) => s.kind === "brand"),
     []
   );
-  const movementGroup = React.useMemo(
-    () => tonenoteGalleryIndex.brands.filter((b) => b.kind === "movement"),
+  const themeGroup = React.useMemo(
+    () => tonenoteGalleryIndex.systems.filter((s) => s.kind === "theme"),
     []
   );
 
-  const modeA: ColorMode = tone === "auto" ? brandA.defaultMode : tone;
-  const modeB: ColorMode = tone === "auto" ? brandB.defaultMode : tone;
+  const modeA: ColorMode = tone === "auto" ? systemA.defaultMode : tone;
+  const modeB: ColorMode = tone === "auto" ? systemB.defaultMode : tone;
 
   const [packPair, setPackPair] = React.useState<{
     left: LoadedComparePack;
@@ -223,7 +243,7 @@ export function ComparePage({
   React.useEffect(() => {
     let active = true;
     setDiffLoading(true);
-    Promise.all([loadBrandPack(slugA), loadBrandPack(slugB)])
+    Promise.all([loadSystemPack(slugA), loadSystemPack(slugB)])
       .then(([leftPack, rightPack]) => {
         if (!active) return;
         setPackPair({
@@ -257,7 +277,7 @@ export function ComparePage({
     };
   }, [cjkEnabled, packPair, slugA, slugB]);
 
-  const rightThemeAttr = brandB.slug === brandA.slug ? `${brandB.slug}-alt` : brandB.slug;
+  const rightThemeAttr = systemB.slug === systemA.slug ? `${systemB.slug}-alt` : systemB.slug;
 
   const handleCopyDualCss = async () => {
     if (!tokenDiffData) return;
@@ -271,9 +291,16 @@ export function ComparePage({
   };
 
   const panels = [
-    { key: "left", brand: brandA, mode: modeA },
-    { key: "right", brand: brandB, mode: modeB },
+    { key: "left", system: systemA, mode: modeA },
+    { key: "right", system: systemB, mode: modeB },
   ] as const;
+
+  const curatedGroupOptions: Array<{ id: CuratedGroupFilter; label: string }> = [
+    { id: "all", label: copy.compare.curatedGroups.all },
+    { id: "brand", label: copy.compare.curatedGroups.brand },
+    { id: "theme", label: copy.compare.curatedGroups.theme },
+    { id: "cross", label: copy.compare.curatedGroups.cross },
+  ];
 
   return (
     <div className="space-y-6">
@@ -285,7 +312,7 @@ export function ComparePage({
               {copy.compare.title}
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--gallery-muted)] sm:text-[13px]">
-              {copy.compare.subtitle(tonenoteGalleryIndex.brands.length)}
+              {copy.compare.subtitle}
             </p>
           </div>
 
@@ -313,17 +340,17 @@ export function ComparePage({
               aria-label={copy.compare.leftLabel}
               className="h-9.5 w-full rounded-[10px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-3 text-xs font-medium text-[var(--gallery-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)]"
             >
-              <optgroup label={`${copy.home.filters.brand} (${brandGroup.length})`}>
-                {brandGroup.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
+              <optgroup label={copy.home.galleries.brand}>
+                {brandGroup.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name[locale]} · {s.shortTag?.[locale] ?? s.slug}
                   </option>
                 ))}
               </optgroup>
-              <optgroup label={`${copy.home.filters.movement} (${movementGroup.length})`}>
-                {movementGroup.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
+              <optgroup label={copy.home.galleries.theme}>
+                {themeGroup.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name[locale]} · {s.shortTag?.[locale] ?? s.slug}
                   </option>
                 ))}
               </optgroup>
@@ -351,17 +378,17 @@ export function ComparePage({
               aria-label={copy.compare.rightLabel}
               className="h-9.5 w-full rounded-[10px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-3 text-xs font-medium text-[var(--gallery-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)]"
             >
-              <optgroup label={`${copy.home.filters.brand} (${brandGroup.length})`}>
-                {brandGroup.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
+              <optgroup label={copy.home.galleries.brand}>
+                {brandGroup.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name[locale]} · {s.shortTag?.[locale] ?? s.slug}
                   </option>
                 ))}
               </optgroup>
-              <optgroup label={`${copy.home.filters.movement} (${movementGroup.length})`}>
-                {movementGroup.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
+              <optgroup label={copy.home.galleries.theme}>
+                {themeGroup.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name[locale]} · {s.shortTag?.[locale] ?? s.slug}
                   </option>
                 ))}
               </optgroup>
@@ -441,53 +468,80 @@ export function ComparePage({
           </div>
         </div>
 
-        {/* Curated High-Contrast Preset Chips */}
-        <div className="flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto pt-0.5 [&::-webkit-scrollbar]:hidden">
-          <span className="inline-flex shrink-0 items-center gap-1 pr-1 font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-faint)] uppercase">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span>{copy.compare.curatedLabel}</span>
-          </span>
-          {CURATED_COMPARE_PAIRS.map((pair) => {
-            const active =
-              (pair.a === slugA && pair.b === slugB) || (pair.a === slugB && pair.b === slugA);
-            return (
-              <button
-                key={`${pair.a}:${pair.b}`}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setSlugA(pair.a);
-                  setSlugB(pair.b);
-                  syncUrl(pair.a, pair.b, sceneId, tone);
-                }}
-                className={[
-                  "shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors",
-                  active
-                    ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
-                    : "border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
-                ].join(" ")}
-              >
-                {pair.label[locale]}
-              </button>
-            );
-          })}
+        {/* Curated Pair Group Switcher + Preset Chips */}
+        <div className="space-y-2 border-t border-[var(--gallery-border)]/70 pt-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex shrink-0 items-center gap-1 pr-1 font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-faint)] uppercase">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span>{copy.compare.curatedLabel}</span>
+            </span>
+            {curatedGroupOptions.map((opt) => {
+              const active = curatedGroup === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCuratedGroup(opt.id)}
+                  className={[
+                    "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                    active
+                      ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
+                      : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+                  ].join(" ")}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto pt-0.5 [&::-webkit-scrollbar]:hidden">
+            {visibleCuratedPairs.map((pair) => {
+              const active =
+                (pair.a === slugA && pair.b === slugB) || (pair.a === slugB && pair.b === slugA);
+              return (
+                <button
+                  key={`${pair.a}:${pair.b}`}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setSlugA(pair.a);
+                    setSlugB(pair.b);
+                    syncUrl(pair.a, pair.b, sceneId, tone);
+                  }}
+                  className={[
+                    "shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors",
+                    active
+                      ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
+                      : "border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+                  ].join(" ")}
+                >
+                  {pair.label[locale]}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Split Live Interactive Comparison Stage */}
       <section className="grid gap-5 xl:grid-cols-2">
-        {panels.map(({ key, brand, mode }) => {
-          const shortTag = brand.shortTag?.[locale] ?? "";
-          const iframeSrc = `/${locale}/brands/${brand.slug}/preview/${sceneId}?mode=${mode}&embed=1&cjk=${cjkEnabled ? "1" : "0"}`;
+        {panels.map(({ key, system, mode }) => {
+          const shortTag = system.shortTag?.[locale] ?? "";
+          const routeSeg = system.kind === "theme" ? "themes" : "brands";
+          const detailRoute =
+            system.kind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
+          const iframeSrc = `/${locale}/${routeSeg}/${system.slug}/preview/${sceneId}?mode=${mode}&embed=1&cjk=${cjkEnabled ? "1" : "0"}`;
           return (
             <div
-              key={`${key}:${brand.slug}`}
+              key={`${key}:${system.slug}`}
               className="flex min-w-0 flex-col overflow-hidden rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--gallery-border)] bg-[var(--gallery-bg)]/80 px-4 py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex shrink-0 items-center gap-1">
-                    {brand.swatches.slice(0, 3).map((sw) => (
+                    {system.swatches.slice(0, 3).map((sw) => (
                       <span
                         key={sw.label}
                         title={`${sw.label} (${sw.hex})`}
@@ -497,13 +551,18 @@ export function ComparePage({
                     ))}
                   </div>
                   <span className="truncate text-xs font-medium text-[var(--gallery-ink)]">
-                    {brand.name[locale]}
+                    {system.name[locale]}
                   </span>
                   {shortTag ? (
                     <span className="hidden shrink-0 text-[11px] text-[var(--gallery-muted)] sm:inline">
                       {shortTag}
                     </span>
                   ) : null}
+                  <span className="shrink-0 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] text-[var(--gallery-muted)]">
+                    {system.kind === "theme"
+                      ? copy.home.galleries.theme
+                      : copy.home.galleries.brand}
+                  </span>
                   <span className="shrink-0 rounded-full border border-[var(--gallery-border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--gallery-muted)] uppercase">
                     {mode}
                   </span>
@@ -512,14 +571,14 @@ export function ComparePage({
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => openDeliveryFor(brand.slug, sceneId)}
+                    onClick={() => openDeliveryFor(system.slug, sceneId)}
                     className="rounded-full bg-[var(--gallery-ink)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-surface)] transition-opacity hover:opacity-85"
                   >
                     {copy.actions.useWithAi}
                   </button>
                   <Link
-                    to="/$lang/brands/$slug"
-                    params={{ lang: locale, slug: brand.slug }}
+                    to={detailRoute}
+                    params={{ lang: locale, slug: system.slug }}
                     search={{ scene: sceneId, mode }}
                     className="rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
                   >
@@ -532,7 +591,7 @@ export function ComparePage({
                 <iframe
                   key={`${key}-${iframeSrc}`}
                   src={iframeSrc}
-                  title={`${brand.name[locale]} · ${SCENE_LABELS[sceneId][locale]}`}
+                  title={`${system.name[locale]} · ${SCENE_LABELS[sceneId][locale]}`}
                   className="block h-full w-full border-0 bg-transparent"
                 />
               </div>
@@ -549,7 +608,7 @@ export function ComparePage({
               {copy.compare.tokenDiffTitle}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--gallery-muted)]">
-              {copy.compare.tokenDiffSubtitle(brandA.slug, rightThemeAttr)}
+              {copy.compare.tokenDiffSubtitle(systemA.slug, rightThemeAttr)}
             </p>
           </div>
 
@@ -574,7 +633,7 @@ export function ComparePage({
               onClick={() =>
                 tokenDiffData &&
                 downloadCssFile(
-                  `tonenote-${brandA.slug}-vs-${rightThemeAttr}.css`,
+                  `tonenote-${systemA.slug}-vs-${rightThemeAttr}.css`,
                   tokenDiffData.dualCss
                 )
               }
@@ -597,20 +656,20 @@ export function ComparePage({
                 [
                   {
                     side: "left",
-                    brand: brandA,
+                    system: systemA,
                     mode: modeA,
-                    themeAttr: brandA.slug,
+                    themeAttr: systemA.slug,
                     tokens: tokenDiffData.left,
                   },
                   {
                     side: "right",
-                    brand: brandB,
+                    system: systemB,
                     mode: modeB,
                     themeAttr: rightThemeAttr,
                     tokens: tokenDiffData.right,
                   },
                 ] as const
-              ).map(({ side, brand, mode, themeAttr, tokens }) => {
+              ).map(({ side, system, mode, themeAttr, tokens }) => {
                 const pal = tokens[mode];
                 const contrast = computeWcagContrast(pal.foreground, pal.background);
                 const swatchItems = [
@@ -624,13 +683,13 @@ export function ComparePage({
 
                 return (
                   <div
-                    key={`${side}-${brand.slug}`}
+                    key={`${side}-${system.slug}`}
                     className="min-w-0 space-y-3 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)]/70 p-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="truncate text-xs font-medium text-[var(--gallery-ink)]">
-                          {brand.name[locale]}
+                          {system.name[locale]}
                         </span>
                         <code className="shrink-0 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--gallery-muted)]">
                           data-theme=&quot;{themeAttr}&quot;
@@ -640,7 +699,7 @@ export function ComparePage({
                       <Link
                         to="/$lang/playground"
                         params={{ lang: locale }}
-                        search={{ base: brand.slug, mode }}
+                        search={{ base: system.slug, mode }}
                         className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
                       >
                         <Sliders className="h-3 w-3" aria-hidden="true" />

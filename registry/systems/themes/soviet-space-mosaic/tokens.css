@@ -1,0 +1,267 @@
+/* ==========================================================================
+ * Soviet Space Mosaic (TN-THEME-093) — Design Tokens
+ * Modes:
+ *   1) Architectural Travertine & Smalt Daylight (:root — Default Light)
+ *   2) Deep Orbital Basalt Dome (.dark — Nocturnal Cosmic Dark)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS @import).
+ * Strictly prefixed --svm-* / .svm-* / svm-*.
+ * Cosmic Cobalt (#14428a L / #7ab6ff D), Cosmonaut Vermilion (#b82218 L /
+ * #ff7b70 D), and Sputnik Brass-Gold (#8a5a00 L / #f2c554 D) — every
+ * rendered pair mathematically verified >= 4.83:1 WCAG 2.1 AA!
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Architectural Travertine & Limestone Grout Surface Ladder */
+  --svm-bg: #f5f1e6;
+  --svm-bg-surface: #ebe4d4;
+  --svm-bg-elevated: #fdfbf5;
+  --svm-bg-recess: #dfd6c2;
+  --svm-bg-band: #e5ecf7;
+
+  /* 2. Deep Basalt Stone Ink Hierarchy (>= 5.27:1 across every light surface) */
+  --svm-ink: #141924;
+  --svm-ink-secondary: #283142;
+  --svm-ink-muted: #4b5466;
+  --svm-on-ink: #fdfbf5;
+
+  /* 3. Smalt Grout Rules & Pure-CSS Tessera Grid Channels */
+  --svm-border: #c2b8a3;
+  --svm-border-strong: #141924;
+  --svm-grout-line: rgba(20, 25, 36, 0.1);
+  --svm-tile-cobalt: rgba(20, 66, 138, 0.12);
+  --svm-tile-brass: rgba(138, 90, 0, 0.12);
+
+  /* 4. Primary Smalt Tile — Cosmic Cobalt (#14428a) */
+  --svm-accent: #14428a;
+  --svm-on-accent: #fdfbf5;
+  --svm-cobalt: #14428a;
+  --svm-cobalt-hover: #0e336e;
+  --svm-cobalt-text: #14428a;
+  --svm-on-cobalt: #fdfbf5;
+  --svm-cobalt-soft: rgba(20, 66, 138, 0.11);
+
+  /* 5. Cosmonaut Vermilion (#b82218), Sputnik Brass-Gold & Telemetry Pine */
+  --svm-vermilion: #b82218;
+  --svm-vermilion-hover: #941a12;
+  --svm-vermilion-text: #a61e14;
+  --svm-on-vermilion: #fdfbf5;
+  --svm-vermilion-soft: rgba(184, 34, 24, 0.11);
+
+  --svm-brass: #8a5a00;
+  --svm-brass-hover: #6e4700;
+  --svm-brass-text: #7a4f00;
+  --svm-on-brass: #fdfbf5;
+  --svm-brass-soft: rgba(138, 90, 0, 0.12);
+  --svm-brass-tile: #d9a426;
+  --svm-on-brass-tile: #141924;
+
+  --svm-pine: #126152;
+  --svm-pine-hover: #0d4c40;
+  --svm-pine-text: #0f5648;
+  --svm-on-pine: #fdfbf5;
+  --svm-pine-soft: rgba(18, 97, 82, 0.11);
+
+  /* 6. Monumental Stone-Bevel Offset Shadows */
+  --svm-shadow-monument: 5px 5px 0 #14428a;
+  --svm-shadow-control: 3px 3px 0 #141924;
+  --svm-shadow-vermilion: 5px 5px 0 #b82218;
+
+  /* 7. Monumental Geometric Slab Typography with CJK Fallbacks */
+  --svm-font-display:
+    "Chakra Petch", "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --svm-font-sans: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --svm-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 8. Architectural Slab & Grout Geometry */
+  --svm-radius-monument: 2px;
+  --svm-radius-control: 2px;
+  --svm-border-width: 2px;
+  --svm-icon-stroke: 2;
+
+  /* 9. Angular Orbital Detent Motion */
+  --svm-dur-detent: 130ms;
+  --svm-dur-orbit: 260ms;
+  --svm-dur-mural: 380ms;
+  --svm-ease-orbit: cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Orbital Basalt Dome Surfaces (#101521 / #171f30 / #202b42) */
+  --svm-bg: #101521;
+  --svm-bg-surface: #171f30;
+  --svm-bg-elevated: #202b42;
+  --svm-bg-recess: #090c14;
+  --svm-bg-band: #1a2844;
+
+  /* Travertine Ivory Starlight Ink Hierarchy (>= 6.27:1 on elevated) */
+  --svm-ink: #f4f0e4;
+  --svm-ink-secondary: #d4d8e4;
+  --svm-ink-muted: #a4adc0;
+  --svm-on-ink: #101521;
+
+  /* Luminous Grout Seams & Dark-Dome Tessera Channels */
+  --svm-border: #3a4866;
+  --svm-border-strong: #f2c554;
+  --svm-grout-line: rgba(244, 240, 228, 0.09);
+  --svm-tile-cobalt: rgba(122, 182, 255, 0.14);
+  --svm-tile-brass: rgba(242, 197, 84, 0.14);
+
+  /* Nocturnal Cosmic Cobalt (#7ab6ff) */
+  --svm-accent: #7ab6ff;
+  --svm-on-accent: #090c14;
+  --svm-cobalt: #7ab6ff;
+  --svm-cobalt-hover: #99c8ff;
+  --svm-cobalt-text: #94c4ff;
+  --svm-on-cobalt: #090c14;
+  --svm-cobalt-soft: rgba(122, 182, 255, 0.16);
+
+  /* Nocturnal Cosmonaut Vermilion (#ff7b70), Sputnik Brass (#f2c554) & Pine */
+  --svm-vermilion: #ff7b70;
+  --svm-vermilion-hover: #ff978f;
+  --svm-vermilion-text: #ff948b;
+  --svm-on-vermilion: #090c14;
+  --svm-vermilion-soft: rgba(255, 123, 112, 0.16);
+
+  --svm-brass: #f2c554;
+  --svm-brass-hover: #f7d479;
+  --svm-brass-text: #f5cf6e;
+  --svm-on-brass: #090c14;
+  --svm-brass-soft: rgba(242, 197, 84, 0.16);
+  --svm-brass-tile: #f2c554;
+  --svm-on-brass-tile: #090c14;
+
+  --svm-pine: #58dcb8;
+  --svm-pine-hover: #7de6ca;
+  --svm-pine-text: #72e3c5;
+  --svm-on-pine: #090c14;
+  --svm-pine-soft: rgba(88, 220, 184, 0.16);
+
+  /* Nocturnal Basalt Offset Shadows */
+  --svm-shadow-monument: 5px 5px 0 #7ab6ff;
+  --svm-shadow-control: 3px 3px 0 #f2c554;
+  --svm-shadow-vermilion: 5px 5px 0 #ff7b70;
+}
+
+/* ==========================================================================
+ * 10. Pure-CSS Smalt Glass Tessera Grids & Monumental Architectural Frames
+ * ========================================================================== */
+.svm-root {
+  background-color: var(--svm-bg);
+  color: var(--svm-ink);
+  font-family: var(--svm-font-sans);
+}
+
+.svm-display {
+  font-family: var(--svm-font-display);
+  letter-spacing: 0.015em;
+}
+
+.svm-mono {
+  font-family: var(--svm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS Glazed Smalt Tile Tessera Grout Grid (18px square tiles) */
+.svm-tessera-grid {
+  background-image:
+    linear-gradient(to right, var(--svm-grout-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--svm-grout-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Pure-CSS Cosmic Cobalt & Brass Stepped Mosaic Backdrop */
+.svm-cobalt-mosaic {
+  background-image:
+    linear-gradient(to right, var(--svm-tile-cobalt) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--svm-tile-cobalt) 1px, transparent 1px),
+    linear-gradient(135deg, var(--svm-tile-brass) 25%, transparent 25%);
+  background-size:
+    16px 16px,
+    16px 16px,
+    32px 32px;
+}
+
+/* Pure-CSS Angular Orbital Coordinate Grid */
+.svm-orbital-grid {
+  background-image:
+    linear-gradient(to right, var(--svm-grout-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--svm-grout-line) 1px, transparent 1px),
+    repeating-linear-gradient(
+      -30deg,
+      var(--svm-tile-cobalt) 0px,
+      var(--svm-tile-cobalt) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  background-size:
+    24px 24px,
+    24px 24px,
+    auto;
+}
+
+/* Monumental Architectural Smalt Panel Frame */
+.svm-monument-frame {
+  background-color: var(--svm-bg-elevated);
+  border: var(--svm-border-width) solid var(--svm-border-strong);
+  border-radius: var(--svm-radius-monument);
+  box-shadow: var(--svm-shadow-monument);
+}
+
+.svm-recess {
+  background-color: var(--svm-bg-recess);
+}
+
+.svm-transition {
+  transition:
+    color var(--svm-dur-detent) var(--svm-ease-orbit),
+    background-color var(--svm-dur-detent) var(--svm-ease-orbit),
+    border-color var(--svm-dur-detent) var(--svm-ease-orbit),
+    box-shadow var(--svm-dur-detent) var(--svm-ease-orbit),
+    transform var(--svm-dur-detent) var(--svm-ease-orbit);
+}
+
+/* ==========================================================================
+ * 11. Prefixed Space Mosaic Orbital Keyframes
+ * ========================================================================== */
+@keyframes svm-mural-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.svm-mural-settle {
+  animation: svm-mural-settle var(--svm-dur-mural) var(--svm-ease-orbit) both;
+}
+
+@keyframes svm-orbit-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.svm-orbit-sweep {
+  animation: svm-orbit-sweep 1.35s var(--svm-ease-orbit) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svm-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .svm-mural-settle,
+  .svm-orbit-sweep {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

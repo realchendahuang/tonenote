@@ -1,0 +1,298 @@
+/* ==========================================================================
+ * Paper Origami — Oru Paper Lab (TN-THEME-049) — Design Tokens
+ * Dual-Surface Cardstock Architecture:
+ *   1) Chalk Cotton Cardstock (:root — Default Mode)
+ *   2) Indigo Sumi Kraft Cardstock (.dark)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --org-* / .org-* / org-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Chalk Cotton Cardstock Surfaces (Default Mode) */
+  --org-bg: #f7f5f0;
+  --org-bg-surface: #ede9e0;
+  --org-bg-elevated: #ffffff;
+  --org-bg-recess: #e3ded3;
+
+  /* Sumi Folding Ink Hierarchy (>= 5.6:1 WCAG AA on #ede9e0 & #f7f5f0) */
+  --org-ink: #1c1a17;
+  --org-ink-secondary: #433e36;
+  --org-ink-muted: #635c51;
+
+  /* Scored Hairlines & Cardstock Cut Rules */
+  --org-rule: #d4cdc0;
+  --org-rule-strong: #a79e8e;
+  --org-rule-faint: #e4dfd4;
+
+  /* Japanese Vermilion Mountain-Fold & Hanko Stamp (AA >= 4.7:1) */
+  --org-vermilion: #cc3d2e;
+  --org-vermilion-text: #a82c1f;
+  --org-vermilion-fill: #cc3d2e;
+  --org-on-vermilion: #ffffff;
+  --org-vermilion-soft: rgba(204, 61, 46, 0.1);
+
+  /* Aizome Indigo Valley-Fold Stamp (AA >= 8.5:1) */
+  --org-indigo: #24477a;
+  --org-indigo-text: #1f3e6b;
+  --org-indigo-fill: #24477a;
+  --org-on-indigo: #ffffff;
+  --org-indigo-soft: rgba(36, 71, 122, 0.1);
+
+  /* Washi Moss Confirmation Accent */
+  --org-sage: #2d6a4f;
+  --org-sage-text: #22543d;
+  --org-sage-soft: rgba(45, 106, 79, 0.11);
+
+  /* Pure-CSS Folded Dog-Ear Flap & Relief Shadows */
+  --org-fold-face: #ded8cb;
+  --org-fold-edge: #c7bfb0;
+  --org-fold-shadow: rgba(28, 26, 23, 0.14);
+  --org-shadow-sheet: 0 2px 0 rgba(28, 26, 23, 0.06), 0 8px 20px -10px rgba(28, 26, 23, 0.14);
+  --org-shadow-lift: 0 4px 0 rgba(28, 26, 23, 0.08), 0 16px 28px -12px rgba(28, 26, 23, 0.2);
+
+  /* 2. Geometric Display Sans & Crease Telemetry Mono */
+  --org-font-display:
+    "Space Grotesk", "DM Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --org-font-ui: "DM Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --org-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Cut-Paper Geometry & 1.5px Bone-Folder Stroke */
+  --org-radius-cut: 2px;
+  --org-radius-stamp: 3px;
+  --org-icon-stroke: 1.5;
+
+  /* 4. Tactile Paper-Fold Motion Scale */
+  --org-dur-crease: 140ms;
+  --org-dur-fold: 240ms;
+  --org-dur-unfold: 420ms;
+  --org-ease-fold: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Indigo Sumi Kraft Cardstock Surfaces */
+  --org-bg: #161920;
+  --org-bg-surface: #1f242e;
+  --org-bg-elevated: #272d3a;
+  --org-bg-recess: #11141a;
+
+  /* Unbleached Washi Chalk Ink Hierarchy (>= 5.1:1 WCAG AA on #272d3a) */
+  --org-ink: #f3efe6;
+  --org-ink-secondary: #cfc9bc;
+  --org-ink-muted: #9c9689;
+
+  /* Kraft Cardstock Rules */
+  --org-rule: #353c4c;
+  --org-rule-strong: #535d73;
+  --org-rule-faint: #282e3b;
+
+  /* Luminous Vermilion Stamp & Mountain Crease (>= 5.7:1 AA on dark) */
+  --org-vermilion: #ff6b5b;
+  --org-vermilion-text: #ff8476;
+  --org-vermilion-fill: #ff6b5b;
+  --org-on-vermilion: #161920;
+  --org-vermilion-soft: rgba(255, 107, 91, 0.16);
+
+  /* Moonlit Indigo Valley Crease (>= 7.3:1 AA on dark) */
+  --org-indigo: #78a9ff;
+  --org-indigo-text: #92bbff;
+  --org-indigo-fill: #78a9ff;
+  --org-on-indigo: #161920;
+  --org-indigo-soft: rgba(120, 169, 255, 0.16);
+
+  /* Washi Jade Confirmation Accent */
+  --org-sage: #52c48c;
+  --org-sage-text: #72d6a4;
+  --org-sage-soft: rgba(82, 196, 140, 0.15);
+
+  /* Dark Dog-Ear Flap & Cast Relief Shadows */
+  --org-fold-face: #323a4b;
+  --org-fold-edge: #4c566c;
+  --org-fold-shadow: rgba(0, 0, 0, 0.45);
+  --org-shadow-sheet: 0 2px 0 rgba(0, 0, 0, 0.34), 0 10px 24px -10px rgba(0, 0, 0, 0.52);
+  --org-shadow-lift: 0 4px 0 rgba(0, 0, 0, 0.45), 0 18px 30px -12px rgba(0, 0, 0, 0.68);
+}
+
+/* ==========================================================================
+ * 5. Cardstock Canvas, Dog-Ear Corners & Yoshizawa Crease Utilities
+ * ========================================================================== */
+.org-root {
+  background-color: var(--org-bg);
+  color: var(--org-ink);
+  font-family: var(--org-font-ui);
+  background-image:
+    radial-gradient(rgba(128, 120, 108, 0.08) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, transparent 48%);
+  background-size:
+    18px 18px,
+    100% 100%;
+  transition:
+    background-color var(--org-dur-fold) var(--org-ease-fold),
+    color var(--org-dur-fold) var(--org-ease-fold);
+}
+
+.org-display {
+  font-family: var(--org-font-display);
+  letter-spacing: -0.02em;
+}
+
+.org-mono {
+  font-family: var(--org-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pure-CSS Folded Dog-Ear Card Corner (Outer shadow wrapper + Clipped sheet) */
+.org-dogear-shell {
+  position: relative;
+  filter: drop-shadow(0 6px 12px var(--org-fold-shadow));
+}
+
+.org-dogear {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  border-radius: var(--org-radius-cut);
+}
+
+.org-dogear::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(
+    225deg,
+    transparent 49%,
+    var(--org-fold-edge) 49%,
+    var(--org-fold-edge) 53%,
+    var(--org-fold-face) 53%
+  );
+  box-shadow: -2px 2px 5px var(--org-fold-shadow);
+  pointer-events: none;
+}
+
+.org-dogear-sm {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  border-radius: var(--org-radius-cut);
+}
+
+.org-dogear-sm::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(
+    225deg,
+    transparent 48%,
+    var(--org-fold-edge) 48%,
+    var(--org-fold-edge) 54%,
+    var(--org-fold-face) 54%
+  );
+  box-shadow: -1.5px 1.5px 4px var(--org-fold-shadow);
+  pointer-events: none;
+}
+
+/* Yoshizawa-Randlett Valley (Dashed Indigo) & Mountain (Dash-Dot Vermilion) Creases */
+.org-crease-valley {
+  height: 2px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--org-indigo) 0,
+    var(--org-indigo) 8px,
+    transparent 8px,
+    transparent 14px
+  );
+}
+
+.org-crease-mountain {
+  height: 2px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--org-vermilion) 0,
+    var(--org-vermilion) 10px,
+    transparent 10px,
+    transparent 14px,
+    var(--org-vermilion) 14px,
+    var(--org-vermilion) 17px,
+    transparent 17px,
+    transparent 21px
+  );
+}
+
+.org-relief-sheet {
+  box-shadow: var(--org-shadow-sheet);
+}
+
+.org-transition {
+  transition:
+    color var(--org-dur-crease) var(--org-ease-fold),
+    background-color var(--org-dur-crease) var(--org-ease-fold),
+    border-color var(--org-dur-crease) var(--org-ease-fold),
+    transform var(--org-dur-fold) var(--org-ease-fold),
+    box-shadow var(--org-dur-fold) var(--org-ease-fold),
+    opacity var(--org-dur-fold) var(--org-ease-fold);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Origami Unfold & Crease Keyframes
+ * ========================================================================== */
+@keyframes org-unfold-reveal {
+  0% {
+    opacity: 0;
+    transform: perspective(720px) rotateX(-7deg) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(720px) rotateX(0deg) translateY(0);
+  }
+}
+
+.org-unfold-reveal {
+  transform-origin: top center;
+  animation: org-unfold-reveal var(--org-dur-unfold) var(--org-ease-fold) both;
+}
+
+@keyframes org-crease-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.org-crease-pulse {
+  animation: org-crease-pulse 2s ease-in-out infinite;
+}
+
+@keyframes org-fold-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.org-fold-spin {
+  animation: org-fold-spin 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org-root,
+  .org-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .org-unfold-reveal,
+  .org-crease-pulse,
+  .org-fold-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

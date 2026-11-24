@@ -1,0 +1,237 @@
+{
+  "id": "TN-BRAND-034",
+  "slug": "elastic-eui",
+  "kind": "brand",
+  "category": "developer-tool",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Elastic EUI",
+    "en": "Elastic EUI"
+  },
+  "tagline": {
+    "zh": "EUI Borealis 可观测语言：蓝/粉/青数据色谱、Kibana 面包屑顶栏与左侧导航、ES|QL 与 KQL 实时检索、Lens 直方图与 APM 链路瀑布图。",
+    "en": "EUI Borealis observability grammar: Blue/Pink/Teal telemetry palette, Kibana breadcrumb chrome, live ES|QL & KQL builders, Lens histograms, and APM waterfalls."
+  },
+  "shortTag": {
+    "zh": "可观测台",
+    "en": "Observability UI"
+  },
+  "tags": ["observability", "elastic", "kibana", "eui", "borealis", "apm", "kql"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "EUI Borealis 高密度面板层级：亮色采用 #F7F8FC 画布配 #FFFFFF 6px 面板与 #EFF2F8 槽位，暗色映射至 #141519 / #1D1E24 / #252730",
+      "标志性 Borealis 信号色系统：主操作蓝 #0B64DD（暗色 #489BFF 配 #071324 深墨）、品红 #BC1E70、青绿 #008B87、健康绿 #008A5E、警示黄 #FACB3D（配 #1A1400 深墨）与危急红 #C61E25",
+      "原汁原味的 Kibana 控制台骨架：顶部应用面包屑栏（Observability / APM / Services）、可折叠左侧导航栏与实时时间窗选择器",
+      "高密度可观测工作流：交互式 KQL / ES|QL 查询栏与字段胶囊、Lens SVG 堆叠日志直方图、APM 分布式链路瀑布图与 JSON/Table 文档检视器"
+    ],
+    "en": [
+      "EUI Borealis high-density surfaces: #F7F8FC canvas with crisp #FFFFFF 6px panels and #EFF2F8 wells in light mode, #141519 / #1D1E24 / #252730 in dark mode",
+      "Official Borealis telemetry palette: Primary Blue (#0B64DD light / #489BFF dark with #071324 ink), Accent Pink (#BC1E70), Teal (#008B87), Success (#008A5E), Warning (#FACB3D with #1A1400 ink), and Danger (#C61E25)",
+      "Authentic Kibana chrome architecture: top breadcrumb header bar (Observability / APM / Services), collapsible left nav rail, and quick time-range picker",
+      "Flagship observability workflows: interactive KQL & ES|QL query bars with filter pills, Lens SVG time-bucket histograms, APM trace waterfalls, and Table/JSON document drawers"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Borealis Blue",
+      "hex": "#0b64dd"
+    },
+    {
+      "label": "Borealis Sky",
+      "hex": "#489bff"
+    },
+    {
+      "label": "Borealis Pink",
+      "hex": "#bc1e70"
+    },
+    {
+      "label": "Borealis Teal",
+      "hex": "#008b87"
+    },
+    {
+      "label": "Borealis Success",
+      "hex": "#008a5e"
+    },
+    {
+      "label": "Borealis Warning",
+      "hex": "#facb3d"
+    },
+    {
+      "label": "Borealis Danger",
+      "hex": "#c61e25"
+    },
+    {
+      "label": "Dark Panel",
+      "hex": "#1d1e24"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px technical utility strokes calibrated for dense Kibana headers, KQL filter pills, and APM waterfall rows)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "clean geometric joins aligned with 6px EuiPanel radii and 4px KQL filter pills",
+    "sizeScale": "12px (xs KQL pill & table badge · 1.9px) / 14px (sm buttons & Kibana breadcrumbs · 1.75px) / 16px (md callouts & nav rail · 1.75px) / 20px (lg empty states & metrics · 1.65px)",
+    "activeTreatment": "Active filter pills, nav rail entries, and selected Lens histogram bars tint into Borealis Blue soft fills with solid 1px primary borders",
+    "spotIllustration": "Clean-room BorealisPulseMark geometric stacked telemetry emblem and custom SVG Lens histograms — zero copied Elastic brand logos",
+    "rationale": "Incident responders scan dense logs and APM waterfalls under time pressure; calibrated 1.75px strokes differentiate statuses and KQL operators without crowding tabular numbers."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "120ms 利落工具栏反馈 · 180ms 链路抽屉展开 · 260ms Lens 直方图同步",
+      "en": "120ms snappy toolbar feedback, 180ms trace drawer reveals, and 260ms Lens histogram sync"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 120ms button and KQL pill snaps, 180ms JSON document drawer slide-in, and 260ms SVG histogram transitions with zero decorative overshoot",
+    "durationScale": "120ms filter pill & button feedback · 180ms document drawer & toast reveal · 260ms Lens bar resize · 1800ms live stream heartbeat",
+    "restraintRule": "Keep timestamps, trace IDs, latency percentiles, and KQL expressions strictly motionless in tabular-nums; animate only drawers, toasts, histogram transitions, and live stream dots."
+  },
+  "attribution": {
+    "inspiredBy": "Elastic UI Framework — Borealis Theme (elastic/eui & eui.elastic.co)",
+    "referenceUrls": [
+      "https://www.elastic.co/",
+      "https://eui.elastic.co/",
+      "https://github.com/elastic/eui",
+      "https://www.npmjs.com/package/@elastic/eui"
+    ],
+    "disclaimer": "Unofficial clean-room MIT open-source study inspired by the Elastic UI Framework (EUI) Borealis theme and Kibana Observability console architecture (#f7f8fc / #ffffff light and #141519 / #1d1e24 dark panels, 6px radii, Borealis Blue #0b64dd / #489bff, Pink #bc1e70, Teal #008b87, Success #008a5e, Warning #facb3d, Danger #c61e25). Zero upstream SSPL/Elastic-2.0 source files or official logos copied; uses open-source web fonts and clean-room geometric emblems.",
+    "fontStrategy": [
+      {
+        "reference": "Elastic Display Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean geometric presence for Search AI Platform marketing headlines and Kibana dashboard page titles with crisp CJK balance."
+      },
+      {
+        "reference": "Inter (Elastic EUI Standard UI Font)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Aligns with EUI Borealis's Inter UI stack for high-density APM service tables, breadcrumbs, callouts, and alerting forms."
+      },
+      {
+        "reference": "Roboto Mono / Code Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps ES|QL pipes, KQL predicates, trace IDs, HTTP status codes, and expandable JSON documents sharply tabular."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/elastic/eui",
+    "docsUrl": "https://eui.elastic.co/",
+    "spdx": "SSPL-1.0 OR Elastic-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Upstream elastic/eui uses dual SSPL-1.0 / Elastic-2.0 licensing; all tokens, specs, geometric marks, and React scenes in this pack are authored independently clean-room under MIT.",
+    "note": {
+      "zh": "以净室方式独立编写全部 Token、文档与组件，参考 elastic/eui Borealis 主题的面板层级、色板关系与 Kibana 交互语法，不复制任何上游源码或品牌徽标。",
+      "en": "Independent MIT clean-room implementation studying elastic/eui Borealis surface hierarchy, palette architecture, and Kibana observability patterns with zero copied upstream source or logos."
+    }
+  },
+  "references": [
+    {
+      "label": "Elastic Official Website",
+      "url": "https://www.elastic.co/",
+      "kind": "official-docs",
+      "note": "Official Elastic Search AI Platform, Observability, and Security product portal."
+    },
+    {
+      "label": "Elastic UI Framework Docs",
+      "url": "https://eui.elastic.co/",
+      "kind": "official-docs",
+      "note": "Official EUI Borealis theme guidelines, accessibility standards, and component documentation."
+    },
+    {
+      "label": "elastic/eui Repository",
+      "url": "https://github.com/elastic/eui",
+      "kind": "github-repo",
+      "spdx": "SSPL-1.0 OR Elastic-2.0",
+      "note": "Official Elastic UI Framework monorepo studied strictly for conceptual design grammar."
+    },
+    {
+      "label": "@elastic/eui",
+      "url": "https://www.npmjs.com/package/@elastic/eui",
+      "kind": "token-package",
+      "spdx": "SSPL-1.0 OR Elastic-2.0",
+      "note": "Official EUI React package and Borealis design token distribution."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "search-ai-observability-platform",
+      "title": {
+        "zh": "可观测平台总览",
+        "en": "Elastic Platform"
+      },
+      "summary": {
+        "zh": "Elastic Search AI 平台首屏、ES|QL 与 KQL 实时交互切换（Logs / APM / Vector / SIEM）、Lens SVG 直方图延迟图与完整多栏页脚。",
+        "en": "Elastic Search AI Platform hero with interactive ES|QL/KQL workload switcher (Logs, APM, Vector, SIEM), Lens SVG latency histogram, stack strip, and multi-column footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "kibana-apm-observability-console",
+      "title": {
+        "zh": "APM 观测控制台",
+        "en": "Kibana APM"
+      },
+      "summary": {
+        "zh": "Kibana 顶栏与可折叠左侧导航栏、面包屑与时间窗选择器、Lens 请求/错误直方图、APM 分布式链路瀑布图与服务健康清单表。",
+        "en": "Kibana header, collapsible left nav rail, breadcrumb bar, time picker, interactive Lens histogram, APM distributed trace waterfall, and searchable service inventory."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "kibana-discover-kql-explorer",
+      "title": {
+        "zh": "日志检索工作台",
+        "en": "Kibana Discover"
+      },
+      "summary": {
+        "zh": "Kibana Discover 交互式 KQL 查询构建器、字段过滤胶囊、可点击 SVG 时间桶直方图、字段统计侧栏与 Table/JSON 双视图文档检视器。",
+        "en": "Kibana Discover interactive KQL builder, clickable field filter pills, SVG time-bucket histogram, field statistics sidebar, and Table/JSON expandable document viewer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "kibana-stack-management",
+      "title": {
+        "zh": "告警与堆栈管理",
+        "en": "Stack Management"
+      },
+      "summary": {
+        "zh": "Kibana Stack Management 分页设置壳：告警规则与 SLO 阈值实时校验、Fleet 采集 API 密钥签发、Toast 反馈与数据留存开关。",
+        "en": "Kibana Stack Management tabbed console with validated alerting & SLO rules, Fleet ingest API key manager, Kibana toast notifications, and EUI switches."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "EUI Borealis 组件实验室：EuiButton/Empty、Badge/Health、CallOut、Kibana 面包屑头、SearchBar/KQL、EuiStat、Progress、DataGrid、CodeBlock 与 Tabs。",
+        "en": "EUI Borealis lab featuring EuiButton/Empty, Badge/Health, CallOut, Kibana Header breadcrumbs, SearchBar/KQL pills, Stat, Progress, DataGrid, CodeBlock, and Tabs."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

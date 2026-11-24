@@ -8,12 +8,13 @@ import {
   formatTailwindV4ThemeCss,
   normalizeHexOrNull,
   pickReadableForeground,
-  type BrandManifest,
   type ColorMode,
   type ExtractedBrandTokens,
-  type GalleryBrandEntry,
+  type GallerySystemEntry,
   type ModePalette,
   type RadiusTokens,
+  type SystemKind,
+  type SystemManifest,
   type ThemeExportMeta,
   type TypographyTokens,
   type WcagContrastAudit,
@@ -42,7 +43,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
-import { loadBrandPack } from "@/lib/pack-client";
+import { loadSystemPack } from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
 
 type RadiusPresetId = "base" | "0" | "4" | "8" | "14" | "22";
@@ -61,7 +62,9 @@ export interface PlaygroundPageProps {
   initialFont?: string;
 }
 
-const QUICK_PRESET_SLUGS = [
+type SystemScopeFilter = "all" | SystemKind;
+
+const BRAND_QUICK_PRESETS = [
   "claude",
   "linear",
   "apple",
@@ -71,7 +74,17 @@ const QUICK_PRESET_SLUGS = [
   "ibm-carbon",
   "notion",
   "supabase",
+] as const;
+
+const THEME_QUICK_PRESETS = [
+  "bauhaus",
+  "kyoto-matcha-tea",
   "cyberpunk-2077",
+  "neo-brutalism",
+  "swiss-international",
+  "catppuccin-pastel",
+  "porcelain-celadon-glaze",
+  "holographic-iridescent",
 ] as const;
 
 const UNIVERSAL_ACCENT_SWATCHES = [
@@ -181,15 +194,17 @@ function buildFontPresetTypography(
   };
 }
 
-function resolveBrandSlug(candidate: string | undefined): string {
-  if (candidate && tonenoteGalleryIndex.brands.some((b) => b.slug === candidate)) {
+function resolveSystemSlug(candidate: string | undefined): string {
+  if (candidate && tonenoteGalleryIndex.systems.some((s) => s.slug === candidate)) {
     return candidate;
   }
   return "claude";
 }
 
-function findBrandEntry(slug: string): GalleryBrandEntry {
-  return tonenoteGalleryIndex.brands.find((b) => b.slug === slug) ?? tonenoteGalleryIndex.brands[0];
+function findSystemEntry(slug: string): GallerySystemEntry {
+  return (
+    tonenoteGalleryIndex.systems.find((s) => s.slug === slug) ?? tonenoteGalleryIndex.systems[0]
+  );
 }
 
 function resolveModeParam(candidate: string | undefined, fallback: ColorMode): ColorMode {
@@ -232,7 +247,7 @@ function parseFontParam(candidate: string | undefined): FontPresetId {
   return "base";
 }
 
-function buildFallbackTokensFromIndex(entry: GalleryBrandEntry): ExtractedBrandTokens {
+function buildFallbackTokensFromIndex(entry: GallerySystemEntry): ExtractedBrandTokens {
   const accentHex = normalizeHexOrNull(entry.swatches[0]?.hex ?? "#2563eb") ?? "#2563eb";
   const accentFg = pickReadableForeground(accentHex);
 
@@ -643,11 +658,11 @@ export function PlaygroundPage({
   const copy = getGalleryCopy(locale);
 
   const initialBrand = React.useMemo(
-    () => findBrandEntry(resolveBrandSlug(initialBase)),
+    () => findSystemEntry(resolveSystemSlug(initialBase)),
     [initialBase]
   );
 
-  const [baseSlug, setBaseSlug] = React.useState<string>(() => resolveBrandSlug(initialBase));
+  const [baseSlug, setBaseSlug] = React.useState<string>(() => resolveSystemSlug(initialBase));
   const [mode, setMode] = React.useState<ColorMode>(() =>
     resolveModeParam(initialMode, initialBrand.defaultMode)
   );
@@ -676,6 +691,7 @@ export function PlaygroundPage({
     parseFontParam(initialFont)
   );
 
+  const [systemScope, setSystemScope] = React.useState<SystemScopeFilter>("all");
   const [systemQuery, setSystemQuery] = React.useState("");
   const [exportFormat, setExportFormat] = React.useState<ExportFormatId>("tailwind-v4");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
@@ -690,12 +706,12 @@ export function PlaygroundPage({
   // Fetched pack data
   const [loadedPack, setLoadedPack] = React.useState<{
     slug: string;
-    manifest: BrandManifest;
+    manifest: SystemManifest;
     tokensCss: string;
   } | null>(null);
   const [loadingPack, setLoadingPack] = React.useState(false);
 
-  const activeBrandEntry = React.useMemo(() => findBrandEntry(baseSlug), [baseSlug]);
+  const activeBrandEntry = React.useMemo(() => findSystemEntry(baseSlug), [baseSlug]);
 
   React.useEffect(() => {
     document.title =
@@ -708,7 +724,7 @@ export function PlaygroundPage({
   React.useEffect(() => {
     let active = true;
     setLoadingPack(true);
-    loadBrandPack(baseSlug)
+    loadSystemPack(baseSlug)
       .then(({ manifest, tokensCss }) => {
         if (!active) return;
         setLoadedPack({ slug: baseSlug, manifest, tokensCss });
@@ -955,8 +971,8 @@ export function PlaygroundPage({
 
   // Handlers
   const handleSelectBase = (nextSlug: string) => {
-    const resolved = resolveBrandSlug(nextSlug);
-    const entry = findBrandEntry(resolved);
+    const resolved = resolveSystemSlug(nextSlug);
+    const entry = findSystemEntry(resolved);
     setBaseSlug(resolved);
     setMode(entry.defaultMode);
     setAccentOverride(null);
@@ -1094,43 +1110,55 @@ export function PlaygroundPage({
     }
   };
 
-  // Searchable system lists
+  // Searchable & gallery-scoped system lists
+  const scopedSystems = React.useMemo(
+    () =>
+      systemScope === "all"
+        ? tonenoteGalleryIndex.systems
+        : tonenoteGalleryIndex.systems.filter((s) => s.kind === systemScope),
+    [systemScope]
+  );
+
   const filteredBrands = React.useMemo(() => {
     const q = systemQuery.trim().toLowerCase();
-    if (!q) return tonenoteGalleryIndex.brands;
+    if (!q) return scopedSystems;
     const tokens = q.split(/\s+/).filter(Boolean);
-    return tonenoteGalleryIndex.brands.filter((b) => {
+    return scopedSystems.filter((s) => {
       const hay = [
-        b.slug,
-        b.name.zh,
-        b.name.en,
-        b.shortTag?.zh ?? "",
-        b.shortTag?.en ?? "",
-        b.category,
-        ...(b.tags ?? []),
+        s.slug,
+        s.name.zh,
+        s.name.en,
+        s.shortTag?.zh ?? "",
+        s.shortTag?.en ?? "",
+        s.category,
+        ...(s.tags ?? []),
       ]
         .join(" ")
         .toLowerCase();
       return tokens.every((t) => hay.includes(t));
     });
-  }, [systemQuery]);
+  }, [scopedSystems, systemQuery]);
 
   const brandGroup = React.useMemo(
-    () => filteredBrands.filter((b) => b.kind === "brand"),
+    () => filteredBrands.filter((s) => s.kind === "brand"),
     [filteredBrands]
   );
-  const movementGroup = React.useMemo(
-    () => filteredBrands.filter((b) => b.kind === "movement"),
+  const themeGroup = React.useMemo(
+    () => filteredBrands.filter((s) => s.kind === "theme"),
     [filteredBrands]
   );
 
-  const quickPresets = React.useMemo(
-    () =>
-      QUICK_PRESET_SLUGS.map((slug) =>
-        tonenoteGalleryIndex.brands.find((b) => b.slug === slug)
-      ).filter((b): b is GalleryBrandEntry => Boolean(b)),
-    []
-  );
+  const quickPresets = React.useMemo(() => {
+    const slugs =
+      systemScope === "brand"
+        ? BRAND_QUICK_PRESETS
+        : systemScope === "theme"
+          ? THEME_QUICK_PRESETS
+          : [...BRAND_QUICK_PRESETS.slice(0, 5), ...THEME_QUICK_PRESETS.slice(0, 4)];
+    return slugs
+      .map((slug) => tonenoteGalleryIndex.systems.find((s) => s.slug === slug))
+      .filter((s): s is GallerySystemEntry => Boolean(s));
+  }, [systemScope]);
 
   const accentSwatches = React.useMemo(() => {
     const seen = new Set<string>();
@@ -1266,7 +1294,7 @@ export function PlaygroundPage({
               </span>
             </div>
             <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[var(--gallery-muted)] sm:text-[13px]">
-              {copy.playground.subtitle(tonenoteGalleryIndex.brands.length)}
+              {copy.playground.subtitle}
             </p>
           </div>
 
@@ -1303,8 +1331,36 @@ export function PlaygroundPage({
         </div>
       </section>
 
-      {/* Base System Selector Bar (All 200 Curated Systems + Quick Pills) */}
+      {/* Base System Selector Bar */}
       <section className="space-y-3 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: "all", label: copy.playground.scopeAll },
+              { id: "brand", label: copy.home.galleries.brand },
+              { id: "theme", label: copy.home.galleries.theme },
+            ] as const
+          ).map((opt) => {
+            const active = systemScope === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSystemScope(opt.id)}
+                className={[
+                  "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                  active
+                    ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
+                    : "border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+                ].join(" ")}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="grid gap-3 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto]">
           {/* Search filter */}
           <div className="min-w-0 space-y-1.5">
@@ -1314,7 +1370,7 @@ export function PlaygroundPage({
             >
               <span>{copy.playground.baseSystemLabel}</span>
               <span>
-                {filteredBrands.length} / {tonenoteGalleryIndex.brands.length}
+                {filteredBrands.length} / {scopedSystems.length}
               </span>
             </label>
             <div className="relative">
@@ -1343,7 +1399,7 @@ export function PlaygroundPage({
             </div>
           </div>
 
-          {/* Curated 200 select */}
+          {/* Curated select */}
           <div className="min-w-0 space-y-1.5">
             <label
               htmlFor="pg-system-select"
@@ -1360,25 +1416,25 @@ export function PlaygroundPage({
               onChange={(e) => handleSelectBase(e.target.value)}
               className="h-9.5 w-full rounded-[10px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-3 text-xs font-medium text-[var(--gallery-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)]"
             >
-              {!filteredBrands.some((b) => b.slug === baseSlug) ? (
+              {!filteredBrands.some((s) => s.slug === baseSlug) ? (
                 <option value={baseSlug}>
                   {activeBrandEntry.name[locale]} · {activeBrandEntry.slug}
                 </option>
               ) : null}
               {brandGroup.length > 0 ? (
-                <optgroup label={`${copy.home.filters.brand} (${brandGroup.length})`}>
-                  {brandGroup.map((b) => (
-                    <option key={b.slug} value={b.slug}>
-                      {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
+                <optgroup label={copy.home.galleries.brand}>
+                  {brandGroup.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.name[locale]} · {s.shortTag?.[locale] ?? s.slug}
                     </option>
                   ))}
                 </optgroup>
               ) : null}
-              {movementGroup.length > 0 ? (
-                <optgroup label={`${copy.home.filters.movement} (${movementGroup.length})`}>
-                  {movementGroup.map((b) => (
-                    <option key={b.slug} value={b.slug}>
-                      {b.name[locale]} · {b.shortTag?.[locale] ?? b.slug}
+              {themeGroup.length > 0 ? (
+                <optgroup label={copy.home.galleries.theme}>
+                  {themeGroup.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.name[locale]} · {s.shortTag?.[locale] ?? s.slug}
                     </option>
                   ))}
                 </optgroup>
@@ -1397,7 +1453,7 @@ export function PlaygroundPage({
               <span>{copy.playground.compareWithBase}</span>
             </Link>
             <Link
-              to="/$lang/brands/$slug"
+              to={activeBrandEntry.kind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug"}
               params={{ lang: locale, slug: baseSlug }}
               search={{ mode }}
               className="inline-flex h-9.5 items-center gap-1 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 text-xs font-medium text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"

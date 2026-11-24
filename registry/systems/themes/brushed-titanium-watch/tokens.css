@@ -1,0 +1,402 @@
+/* ==========================================================================
+ * Brushed Titanium Watch — Atelier Calibre-V (TN-THEME-085) — Design Tokens
+ * Swiss Horology & Brushed Grade-5 Titanium Tactile-Optical System:
+ *   1) Daylight Bead-Blasted Silver Titanium Light (:root — #ECEFF2 / #F8FAFB / #E0E5EA)
+ *   2) Smoked Brushed Grade-5 Titanium Dark (.dark — #0F1317 / #181E24 / #222A32 Default)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --ttn-* / .ttn-* / ttn-*.
+ * All directional grain overlays enforce isolation: isolate + z-index: -1 + pointer-events: none.
+ * All rendered foreground, button, active row & alpha soft-badge pairs >= 5.27:1 WCAG 2.1 AA.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Daylight Bead-Blasted Silver Titanium Surface Ladder (Light Mode) */
+  --ttn-bg: #eceff2;
+  --ttn-bg-deep: #e0e5ea;
+  --ttn-bg-card: #f8fafb;
+  --ttn-bg-surface: #e6ebef;
+  --ttn-bg-active: #d6dde4;
+
+  /* High-Contrast Horological Engraving Ink Hierarchy (>= 6.04:1 even on #d6dde4) */
+  --ttn-ink: #10161c;
+  --ttn-ink-sub: #2a3540;
+  --ttn-ink-muted: #42505d;
+
+  /* Machined Titanium Bezel Seams & Chamfer Highlights */
+  --ttn-border: #c1cbd4;
+  --ttn-border-strong: #7b8a99;
+  --ttn-border-faint: #d8e0e6;
+  --ttn-chamfer-light: rgba(255, 255, 255, 0.92);
+  --ttn-chamfer-dark: rgba(16, 22, 28, 0.16);
+
+  /* Super-LumiNova Mineral Teal (#0B6B58 Light / #4EF2C8 Dark) — Primary Luminous Marker */
+  --ttn-lume: #0b6b58;
+  --ttn-lume-text: #085949;
+  --ttn-lume-fill: #0b6b58;
+  --ttn-lume-hover: #085445;
+  --ttn-on-lume: #ffffff;
+  --ttn-lume-soft: rgba(11, 107, 88, 0.09);
+  --ttn-lume-halo: 0 12px 26px -14px rgba(11, 107, 88, 0.34);
+
+  /* Sapphire Crystal AR Coating & Thermal-Blued Steel Screws */
+  --ttn-sapphire: #1b568a;
+  --ttn-sapphire-text: #154875;
+  --ttn-sapphire-fill: #1b568a;
+  --ttn-sapphire-hover: #14436d;
+  --ttn-on-sapphire: #ffffff;
+  --ttn-sapphire-soft: rgba(27, 86, 138, 0.09);
+
+  /* Glucydur Balance Wheel Gold & Escapement Caution */
+  --ttn-gold: #824c0c;
+  --ttn-gold-text: #734208;
+  --ttn-gold-fill: #824c0c;
+  --ttn-on-gold: #ffffff;
+  --ttn-gold-soft: rgba(130, 76, 12, 0.09);
+
+  /* Synthetic Corundum Ruby Bearing & Tolerance Alert */
+  --ttn-ruby: #a81f33;
+  --ttn-ruby-text: #94182a;
+  --ttn-ruby-fill: #a81f33;
+  --ttn-on-ruby: #ffffff;
+  --ttn-ruby-soft: rgba(168, 31, 51, 0.09);
+
+  /* Canonical Primary Accent Bridge */
+  --ttn-accent: var(--ttn-lume-fill);
+  --ttn-on-accent: var(--ttn-on-lume);
+
+  /* Directional Brushed Titanium Hairline Grain, Knurled Flutes & Sapphire Shadows */
+  --ttn-brush-grain:
+    repeating-linear-gradient(
+      0deg,
+      rgba(16, 22, 28, 0.024) 0px,
+      rgba(16, 22, 28, 0.024) 1px,
+      rgba(255, 255, 255, 0.036) 1px,
+      rgba(255, 255, 255, 0.036) 2.5px
+    ),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(16, 22, 28, 0.035) 100%
+    );
+  --ttn-knurl-pattern: repeating-linear-gradient(
+    90deg,
+    rgba(16, 22, 28, 0.14) 0px,
+    rgba(16, 22, 28, 0.14) 2px,
+    rgba(255, 255, 255, 0.45) 2px,
+    rgba(255, 255, 255, 0.45) 4px
+  );
+  --ttn-ambient-bench:
+    radial-gradient(ellipse 76% 48% at 14% 6%, rgba(255, 255, 255, 0.72), transparent 64%),
+    radial-gradient(ellipse 62% 46% at 88% 88%, rgba(27, 86, 138, 0.06), transparent 66%);
+  --ttn-sapphire-glint: linear-gradient(
+    132deg,
+    rgba(27, 86, 138, 0.14) 0%,
+    rgba(255, 255, 255, 0.36) 28%,
+    rgba(255, 255, 255, 0) 58%
+  );
+  --ttn-shadow-case:
+    0 18px 36px -22px rgba(16, 22, 28, 0.24), 0 4px 12px -6px rgba(16, 22, 28, 0.12),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.92), inset -1px -1px 0 rgba(16, 22, 28, 0.08);
+  --ttn-shadow-recessed:
+    inset 0 2px 6px rgba(16, 22, 28, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+
+  /* 2. Horological Typography Stack (with CJK Fallbacks) */
+  --ttn-font-display:
+    "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ttn-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --ttn-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Machined Watch-Case Geometry & Instrument Stroke */
+  --ttn-radius-case: 18px;
+  --ttn-radius-bezel: 14px;
+  --ttn-radius-ctrl: 10px;
+  --ttn-radius-pill: 999px;
+  --ttn-icon-stroke: 1.55;
+
+  /* 4. Mechanical Escapement Motion Tokens */
+  --ttn-dur-detent: 120ms;
+  --ttn-dur-bezel: 220ms;
+  --ttn-dur-sweep: 320ms;
+  --ttn-dur-lume: 4.2s;
+  --ttn-ease-escapement: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Smoked Brushed Grade-5 Titanium Surface Ladder (Default Mode) */
+  --ttn-bg: #0f1317;
+  --ttn-bg-deep: #090c0f;
+  --ttn-bg-card: #181e24;
+  --ttn-bg-surface: #222a32;
+  --ttn-bg-active: #2a343e;
+
+  /* Luminous Brushed Silver Ink Hierarchy (>= 6.36:1 even on #2a343e) */
+  --ttn-ink: #f2f5f8;
+  --ttn-ink-sub: #ccd4dc;
+  --ttn-ink-muted: #aeb9c5;
+
+  /* Smoked Grade-5 Titanium Seams & Diamond-Cut Chamfers */
+  --ttn-border: #2c3640;
+  --ttn-border-strong: #475666;
+  --ttn-border-faint: #1f2730;
+  --ttn-chamfer-light: rgba(236, 242, 248, 0.22);
+  --ttn-chamfer-dark: rgba(0, 0, 0, 0.54);
+
+  /* Super-LumiNova Grade X1 Night Teal (#4EF2C8) — Primary Luminous Marker */
+  --ttn-lume: #4ef2c8;
+  --ttn-lume-text: #4ef2c8;
+  --ttn-lume-fill: #4ef2c8;
+  --ttn-lume-hover: #75f7d5;
+  --ttn-on-lume: #091012;
+  --ttn-lume-soft: rgba(78, 242, 200, 0.11);
+  --ttn-lume-halo: 0 0 24px -8px rgba(78, 242, 200, 0.34);
+
+  /* Sapphire Crystal Anti-Reflective Blue Glint */
+  --ttn-sapphire: #7cbcff;
+  --ttn-sapphire-text: #94c9ff;
+  --ttn-sapphire-fill: #7cbcff;
+  --ttn-sapphire-hover: #9dceff;
+  --ttn-on-sapphire: #0a1017;
+  --ttn-sapphire-soft: rgba(124, 188, 255, 0.11);
+
+  /* Glucydur Balance Wheel Rose-Brass */
+  --ttn-gold: #f0be67;
+  --ttn-gold-text: #f5cb80;
+  --ttn-gold-fill: #f0be67;
+  --ttn-on-gold: #120e07;
+  --ttn-gold-soft: rgba(240, 190, 103, 0.11);
+
+  /* Synthetic Corundum Ruby Bearing & Tolerance Alert */
+  --ttn-ruby: #ff7d8d;
+  --ttn-ruby-text: #ff99a6;
+  --ttn-ruby-fill: #ff8090;
+  --ttn-on-ruby: #14080a;
+  --ttn-ruby-soft: rgba(255, 125, 141, 0.11);
+
+  /* Canonical Primary Accent Bridge */
+  --ttn-accent: var(--ttn-lume-fill);
+  --ttn-on-accent: var(--ttn-on-lume);
+
+  /* Smoked Grade-5 Directional Satin Grain, Knurled Flutes & Sapphire Shadows */
+  --ttn-brush-grain:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.026) 0px,
+      rgba(255, 255, 255, 0.026) 1px,
+      rgba(0, 0, 0, 0.045) 1px,
+      rgba(0, 0, 0, 0.045) 2.5px
+    ),
+    linear-gradient(
+      118deg,
+      rgba(220, 232, 244, 0.065) 0%,
+      rgba(220, 232, 244, 0) 44%,
+      rgba(0, 0, 0, 0.16) 100%
+    );
+  --ttn-knurl-pattern: repeating-linear-gradient(
+    90deg,
+    rgba(242, 245, 248, 0.16) 0px,
+    rgba(242, 245, 248, 0.16) 2px,
+    rgba(0, 0, 0, 0.42) 2px,
+    rgba(0, 0, 0, 0.42) 4px
+  );
+  --ttn-ambient-bench:
+    radial-gradient(ellipse 74% 48% at 16% 6%, rgba(124, 188, 255, 0.09), transparent 62%),
+    radial-gradient(ellipse 64% 48% at 86% 88%, rgba(78, 242, 200, 0.07), transparent 64%);
+  --ttn-sapphire-glint: linear-gradient(
+    132deg,
+    rgba(124, 188, 255, 0.14) 0%,
+    rgba(242, 245, 248, 0.07) 26%,
+    rgba(242, 245, 248, 0) 56%
+  );
+  --ttn-shadow-case:
+    0 22px 42px -22px rgba(0, 0, 0, 0.78), 0 6px 16px -8px rgba(0, 0, 0, 0.56),
+    inset 1px 1px 0 rgba(236, 242, 248, 0.18), inset -1px -1px 0 rgba(0, 0, 0, 0.46);
+  --ttn-shadow-recessed:
+    inset 0 2px 8px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(236, 242, 248, 0.1);
+}
+
+/* ==========================================================================
+ * 5. Brushed Titanium Root Canvas, Machined Cases, Subdials & Knurled Surfaces
+ * ========================================================================== */
+.ttn-root {
+  background-color: var(--ttn-bg);
+  background-image: var(--ttn-ambient-bench);
+  color: var(--ttn-ink);
+  font-family: var(--ttn-font-ui);
+  transition:
+    background-color var(--ttn-dur-bezel) var(--ttn-ease-escapement),
+    color var(--ttn-dur-bezel) var(--ttn-ease-escapement);
+}
+
+.ttn-display {
+  font-family: var(--ttn-font-display);
+  letter-spacing: -0.02em;
+}
+
+.ttn-mono {
+  font-family: var(--ttn-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Machined Grade-5 Titanium Case with isolated directional brushed hairline grain */
+.ttn-case {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--ttn-bg-card);
+  border: 1px solid var(--ttn-border);
+  border-top-color: var(--ttn-chamfer-light);
+  border-left-color: var(--ttn-chamfer-light);
+  border-radius: var(--ttn-radius-case);
+  box-shadow: var(--ttn-shadow-case);
+}
+
+.ttn-case::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--ttn-brush-grain);
+  pointer-events: none;
+}
+
+.ttn-case-active {
+  border-color: var(--ttn-lume);
+  box-shadow: var(--ttn-lume-halo), var(--ttn-shadow-case);
+}
+
+/* Elevated Brushed Titanium Deck Plate */
+.ttn-brushed-plate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--ttn-bg-surface);
+  border: 1px solid var(--ttn-border);
+  border-top-color: var(--ttn-chamfer-light);
+  border-radius: var(--ttn-radius-ctrl);
+}
+
+.ttn-brushed-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--ttn-brush-grain);
+  pointer-events: none;
+}
+
+/* Recessed Chronograph Subdial Well & Instrument Pit */
+.ttn-subdial-well {
+  position: relative;
+  background-color: var(--ttn-bg-deep);
+  border: 1px solid var(--ttn-border);
+  border-radius: var(--ttn-radius-bezel);
+  box-shadow: var(--ttn-shadow-recessed);
+}
+
+/* Sapphire-Crystal Anti-Reflective Glint Frame */
+.ttn-sapphire-ring {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--ttn-border-strong);
+  border-top-color: var(--ttn-chamfer-light);
+  border-left-color: var(--ttn-chamfer-light);
+}
+
+.ttn-sapphire-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--ttn-sapphire-glint);
+  pointer-events: none;
+}
+
+/* Machined Knurled Crown Surface */
+.ttn-knurled {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--ttn-bg-surface);
+  border: 1px solid var(--ttn-border-strong);
+  border-radius: var(--ttn-radius-ctrl);
+}
+
+.ttn-knurled::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--ttn-knurl-pattern);
+  pointer-events: none;
+}
+
+.ttn-transition {
+  transition:
+    color var(--ttn-dur-detent) var(--ttn-ease-escapement),
+    background-color var(--ttn-dur-detent) var(--ttn-ease-escapement),
+    border-color var(--ttn-dur-detent) var(--ttn-ease-escapement),
+    box-shadow var(--ttn-dur-bezel) var(--ttn-ease-escapement),
+    transform var(--ttn-dur-detent) var(--ttn-ease-escapement),
+    opacity var(--ttn-dur-detent) var(--ttn-ease-escapement);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Mechanical Horology Keyframes
+ * ========================================================================== */
+@keyframes ttn-lume-breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+.ttn-lume-breath {
+  animation: ttn-lume-breath var(--ttn-dur-lume) ease-in-out infinite;
+}
+
+@keyframes ttn-balance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ttn-balance-spin {
+  animation: ttn-balance-spin 0.85s linear infinite;
+}
+
+@keyframes ttn-sweep-tick {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.ttn-sweep-tick {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ttn-sweep-tick 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttn-root,
+  .ttn-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .ttn-lume-breath,
+  .ttn-balance-spin,
+  .ttn-sweep-tick {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "id": "TN-BRAND-097",
+  "slug": "dyson-engineering",
+  "kind": "brand",
+  "category": "hardware-minimal",
+  "sourceSurface": "marketing",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Dyson 精密空气动力学",
+    "en": "Dyson Engineering"
+  },
+  "shortTag": {
+    "zh": "气旋精密 · 工程品红",
+    "en": "Aero · Magenta"
+  },
+  "tagline": {
+    "zh": "英国精密空气动力学与洁净室工业硬件 UI 体系：哑光碳黑与拉丝镍灰分层（#F2F3F5 / #FFFFFF 亮色实验室 ↔ #18191B / #202226 暗色机壳）、标志性工程品红（#B0135B 亮色 AA / #FF6EB0 暗色）与拉丝古铜 CMF 重点色、剖面气流粒子遥测图解及工程参数矩阵。",
+    "en": "British precision aerodynamics and clean-room hardware UI: matte carbon and brushed nickel layering (#F2F3F5/#FFFFFF Light lab ↔ #18191B/#202226 Dark chassis), signature Engineered Fuchsia-Magenta (#B0135B Light AA / #FF6EB0 Dark) with brushed copper CMF accents, cutaway airflow telemetry diagrams, and engineered spec matrices."
+  },
+  "tags": ["dyson", "hardware", "aerodynamics", "industrial", "magenta", "copper", "telemetry"],
+  "signatureTraits": {
+    "zh": [
+      "拉丝镍灰实验室亮色（#F2F3F5 洁净台面 / #FFFFFF 规格图纸 / #E5E7EB 阳极铝导轨）与哑光碳黑机壳暗色（#18191B 机身底 / #202226 仪表面板 / #2A2D33 旋钮凹槽）形成强工业层次，无冗余装饰渐变",
+      "硬件 CMF 色彩语言精准转译为无障碍界面重点色：标志性工程品红（亮色 #B0135B 配纯白 6.80:1 AA+ / 暗色 #FF6EB0 配深碳墨 #180610 达 7.56:1 AAA）与拉丝古铜（#92491B L / #E3945E D），映射物理释放键与马达定子环",
+      "剖面气流与微粒遥测可视化原语：交互式多级气旋与 HEPA H13 过滤剖面图解、Eco / Auto / Boost 实时工况切换器（125,000 RPM / Airwatts / dBA 等宽数字）、声学与 PM0.1 传感器监测台",
+      "严格洁净室工程架构：全部场景通过虚构空气动力学实验室 AeroVortex Labs（气旋工程实验室 · aerovortex.example）与开源几何字体 Space Grotesk + Inter + JetBrains Mono + Noto Sans SC 呈现，零 Dyson 商标或专利图样"
+    ],
+    "en": [
+      "Clean-room brushed nickel Light planes (#F2F3F5 lab bench / #FFFFFF spec sheet / #E5E7EB machined rail) paired with matte carbon Dark chassis elevation (#18191B ground / #202226 deck / #2A2D33 recessed well) with zero decorative gradients",
+      "Hardware CMF accents calibrated to strict WCAG 2.1 AA+: Engineered Fuchsia-Magenta (#B0135B with #FFFFFF at 6.80:1 in Light; #FF6EB0 with #180610 at 7.56:1 AAA in Dark) and Brushed Copper (#92491B L / #E3945E D) echoing mechanical release latches and motor stators",
+      "Cutaway aerodynamic & particle telemetry primitives: interactive multi-stage cyclone and HEPA H13 cutaway diagram, live Eco/Auto/Boost performance mode switcher (125,000 RPM / Airwatts / dBA tabular metrics), and PM0.1 acoustic test matrix",
+      "Strict clean-room implementation via the fictional British lab AeroVortex Labs (aerovortex.example) using open-source Space Grotesk, Inter, JetBrains Mono, and Noto Sans SC with zero Dyson trademarks or proprietary photography"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Matte Carbon Chassis",
+      "hex": "#18191b"
+    },
+    {
+      "label": "Brushed Nickel Bench",
+      "hex": "#f2f3f5"
+    },
+    {
+      "label": "Engineered Fuchsia AA",
+      "hex": "#b0135b"
+    },
+    {
+      "label": "Luminous Magenta Dark",
+      "hex": "#ff6eb0"
+    },
+    {
+      "label": "Brushed Copper Light",
+      "hex": "#92491b"
+    },
+    {
+      "label": "Anodized Copper Dark",
+      "hex": "#e3945e"
+    },
+    {
+      "label": "HEPA Laser Cyan",
+      "hex": "#0b6b78"
+    },
+    {
+      "label": "Machined Graphite Deck",
+      "hex": "#202226"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to clean 1.65px machined technical draft strokes harmonizing with cutaway airflow schematics",
+    "strokeWidth": 1.65,
+    "cornerStyle": "crisp precision geometric terminals paired with 2px–8px machined hardware corners and radial rotor gauges",
+    "sizeScale": "12px (xs micron/unit tag · 1.75px) / 14px (sm spec row & sensor filter · 1.65px) / 16px (md mode selector & action button · 1.65px) / 20px (lg cutaway stage callout · 1.55px)",
+    "activeTreatment": "Selected airflow stages, active CMF hardware finishes, and primary actuators illuminate in --dys-primary (#B0135B L / #FF6EB0 D) or --dys-copper (#92491B L / #E3945E D) with crisp 1px structural framing",
+    "spotIllustration": "Clean-room geometric AeroVortexMark radial turbine emblem and token-driven SVG cutaway cyclone airflow schematics — zero Dyson trademarks or product photographs",
+    "rationale": "Precision hardware interfaces communicate physics rather than decoration: thin 1.65px technical iconography lets airflow vectors, micron tolerances, and RPM telemetry command immediate authority."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "精密机械阻尼 · 稳态气流脉冲 · 零浮夸弹跳",
+      "en": "Machined mechanical damping, laminar airflow pulse, zero ornamental bounce"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0.9, 0.25, 1) (--dys-ease-machined)",
+    "springPhysics": "Critically damped precision curve cubic-bezier(0.2, 0.9, 0.25, 1) governs 120ms tactile switch detents, 180ms telemetry stage transitions, and continuous laminar dash flow along SVG airflow vectors",
+    "durationScale": "120ms mechanical detent & hover · 180ms chamber stage reveal · 1400ms laminar airflow dash cycle · 1500ms sensor calibration shimmer",
+    "restraintRule": "Keep live RPM, Airwatts, PM0.1 concentration, and dBA acoustic measurements rock-steady in tabular-nums; collapse all transitions and SVG airflow loops to 0.01ms under prefers-reduced-motion."
+  },
+  "references": [
+    {
+      "label": "Dyson Official Global Store & Product Engineering",
+      "url": "https://www.dyson.com/",
+      "kind": "official-docs",
+      "note": "Primary reference for British industrial hardware layout restraint, matte carbon/nickel surfaces, fuchsia/copper CMF accents, and specification matrices."
+    },
+    {
+      "label": "Dyson Discover Innovation & Engineering Showcase",
+      "url": "https://www.dyson.com/discover/innovation",
+      "kind": "official-docs",
+      "note": "Reference for cutaway aerodynamic storytelling, hyper-speed motor metrics, acoustic chamber testing, and clean-room engineering typography."
+    },
+    {
+      "label": "Dyson Air Treatment & HEPA Filtration Engineering",
+      "url": "https://www.dyson.com/air-treatment",
+      "kind": "official-docs",
+      "note": "Reference for PM0.1 optical particle telemetry, sealed HEPA H13 filtration stages, and real-time environmental sensor visualizations."
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Dyson Industrial Hardware Engineering, CMF Language & Clean-Room Specification UI (dyson.com)",
+    "referenceUrls": [
+      "https://www.dyson.com/",
+      "https://www.dyson.com/discover/innovation",
+      "https://www.dyson.com/air-treatment"
+    ],
+    "disclaimer": "Unofficial clean-room design system study inspired by Dyson's British industrial engineering aesthetic (matte carbon #18191B & brushed nickel #F2F3F5 layering, Engineered Fuchsia-Magenta #B0135B/#FF6EB0 & Brushed Copper #92491B/#E3945E CMF accents, cutaway airflow telemetry diagrams, and precision specification matrices). Proprietary Dyson fonts, trademarks, and hardware photography are excluded and replaced clean-room via the fictional AeroVortex Labs (气旋工程实验室 · aerovortex.example) domain using Space Grotesk, Inter, JetBrains Mono, and Noto Sans SC.",
+    "fontStrategy": [
+      {
+        "reference": "Geometric British Industrial Display Sans (Dyson Futura-derived headline authority)",
+        "implementation": "\"Space Grotesk\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers crisp machined display geometry and punchy oversized engineering metrics (125,000 RPM, 0.1µm) while harmonizing cleanly with Simplified Chinese geometric sans."
+      },
+      {
+        "reference": "Clean-Room Specification & Telemetry UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Ensures optical clarity across dense engineering tables, acoustic test logs, warranty matrices, and bilingual technical documentation."
+      },
+      {
+        "reference": "Aerodynamic Instrumentation & Micron Telemetry Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "rationale": "Guarantees rigid tabular alignment for RPM, Airwatts (AW), sound pressure (dBA), filtration percentages (99.97%), and serial codes."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "signature",
+      "archetype": "aerodynamics-hardware-showroom",
+      "title": {
+        "zh": "精密工程旗舰",
+        "en": "Engineering Home"
+      },
+      "summary": {
+        "zh": "哑光黑旗舰导航、14 锥径向气旋与 Piezo 5 段激光微粒计数直方图、Eco/Auto/Boost 实时性能切换及 V15 Detect / Big+Quiet / Supersonic Nural 旗舰对比。",
+        "en": "Matte-black dyson.com showroom with Radial Root Cyclone & 5-bar Piezo laser particle histogram, Eco/Auto/Boost telemetry, and flagship hardware comparison."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "particle-telemetry-lab-console",
+      "title": {
+        "zh": "气流风洞监测",
+        "en": "Airflow Console"
+      },
+      "summary": {
+        "zh": "实时风洞与微粒测试工作台：PM0.1 / PM2.5 / VOC / NO₂ 传感器通道筛选、可排序与点击检视的实验室工况记录表、滤芯压降仪表与一键重置空态。",
+        "en": "Wind-tunnel and particle chamber telemetry workbench with PM0.1/PM2.5/VOC/NO2 sensor filters, sortable & inspectable lab test run table, filter pressure-drop telemetry, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "engineering-whitepaper-and-lab-log",
+      "title": {
+        "zh": "实验技术报告",
+        "en": "Tech Briefing"
+      },
+      "summary": {
+        "zh": "可切换叶轮定子 / 径向气旋 / 声学消音腔剖面章节的工程白皮书阅读器，右侧同步呈现实验室声学工程师评审记录与实时测量日志提交器。",
+        "en": "Tabbed technical whitepaper inspecting Impeller Stator, Radial Cyclone, and Acoustic Baffle stages paired with an engineering review feed and live lab measurement composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "hardware-registration-and-calibration",
+      "title": {
+        "zh": "设备保养注册",
+        "en": "Machine Support"
+      },
+      "summary": {
+        "zh": "XXX-XX-XXXXXXXX 主机序列号注册、HEPA/K-Carbon 滤芯寿命仪表、自动净化空气质量阈值与 MyDyson 质保保养日程。",
+        "en": "Machine serial registration (XXX-XX-XXXXXXXX), HEPA/K-Carbon filter lifecycle gauges, auto-purify AQI thresholds, and MyDyson warranty service schedule."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "工程品红与拉丝古铜按钮矩阵、交互式四级气旋剖面图解、机械分段工况拨片、微粒遥测徽章、校验输入与传感器校准骨架屏实验室。",
+        "en": "Engineered Fuchsia & Brushed Copper button matrix, interactive 4-stage cutaway airflow diagram, mechanical mode selector, particle telemetry badges, validated inputs, and calibration skeleton lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

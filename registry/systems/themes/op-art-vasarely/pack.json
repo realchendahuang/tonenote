@@ -1,0 +1,230 @@
+{
+  "id": "TN-THEME-091",
+  "slug": "op-art-vasarely",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "欧普光动几何",
+    "en": "Op Art Vasarely"
+  },
+  "tagline": {
+    "zh": "1960 年代瓦萨雷利与布里奇特·赖利欧普光动艺术美学：极高反差黑白光栅摩尔波纹、渐缩棋盘格透视矩阵、瓦萨雷利钴蓝与动感朱红焦点方块及催眠级几何节律精度。",
+    "en": "1960s Victor Vasarely & Bridget Riley Op Art kinetic illusion: crisp high-contrast monochrome optical moire and stepped-checker SVG waves, cobalt and vermilion optical focal squares, and hypnotic rhythmic geometric precision."
+  },
+  "shortTag": {
+    "zh": "欧普光动",
+    "en": "Op Art Kinetic"
+  },
+  "tags": [
+    "op-art",
+    "kinetic-illusion",
+    "moire-wave",
+    "stepped-checker",
+    "vasarely",
+    "monochrome-optical",
+    "art-pop"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "极高反差光学纯白展壁（#ffffff / #f4f4f6）与光学暗室黑曜（#0c0d10 / #14161c / #1c1f28）双极性官方模式（19.43:1 / 18.16:1），配 2px 锐利直角光学框线与零模糊硬投影",
+      "零位图纯 CSS 光学干扰底纹（.opa-checker-field 阶梯棋盘格 / .opa-moire-vertical 垂直摩尔光栅 / .opa-moire-wave 交替波纹阵 / .opa-axon-grid 轴测几何网），在内容区外精确建立视网膜节奏",
+      "克制而锐利的焦点色块系统：瓦萨雷利钴蓝（#1240a8 浅 / #73a9ff 深）、动感朱红（#c21c18 浅 / #ff7a70 深）、视差翠绿（#0b6b50 浅 / #52dfa8 深）与光学金块（#f2c21a 严锁 #0c0d10 墨字 11.57:1 AAA），全量渲染配对 >= 5.49:1 WCAG 2.1 AA",
+      "Syne 几何先锋展示标题配 Plus Jakarta Sans 清晰双语正文与 JetBrains Mono 光学相位频谱坐标（FREQ 18 HZ · PHASE 45°），呈现六幅实时可调相位与频率的纯 SVG 欧普幻觉图版"
+    ],
+    "en": [
+      "Stark high-contrast dual official polarity pairing optical gallery white (#ffffff / #f4f4f6) with optical chamber obsidian (#0c0d10 / #14161c / #1c1f28) at 19.43:1 and 18.16:1, locked inside razor-sharp 0px frames with 2px optical rules",
+      "Zero-raster pure-CSS retinal interference backdrops (.opa-checker-field, .opa-moire-vertical, .opa-moire-wave, .opa-axon-grid) establishing controlled kinetic moire outside primary reading planes",
+      "Surgical optical focal accents — Vasarely Cobalt (#1240a8 light / #73a9ff dark), Kinetic Vermilion (#c21c18 light / #ff7a70 dark), Parallax Emerald (#0b6b50 light / #52dfa8 dark), and Optical Gold (#f2c21a strictly locked to #0c0d10 at 11.57:1 AAA) — all verified >= 5.49:1 WCAG 2.1 AA",
+      "Syne geometric avant-garde display headlines paired with Plus Jakarta Sans bilingual catalog prose, JetBrains Mono optical phase coordinates (FREQ 18 HZ · PHASE 45°), and six interactive pure-SVG kinetic illusion plates"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Optical Gallery White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Optical Chamber Obsidian",
+      "hex": "#0c0d10"
+    },
+    {
+      "label": "Vasarely Cobalt",
+      "hex": "#1240a8"
+    },
+    {
+      "label": "Kinetic Vermilion",
+      "hex": "#c21c18"
+    },
+    {
+      "label": "Parallax Emerald",
+      "hex": "#0b6b50"
+    },
+    {
+      "label": "Optical Gold",
+      "hex": "#f2c21a"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.9px geometric optical keyline stroke)",
+    "strokeWidth": 1.9,
+    "cornerStyle": "surgical 1.9px uniform strokes matching 2px monochrome optical grid rules and Vasarely unit-plastic geometry",
+    "sizeScale": "14px (xs phase badge · 2.0px) / 16px (sm optical control · 1.9px) / 18px (md chamber nav · 1.85px) / 22px (lg geometric emblem · 1.8px)",
+    "activeTreatment": "Active optical icons snap into inverted monochrome blocks or Vasarely Cobalt / Kinetic Vermilion focal squares inside crisp 2px borders",
+    "spotIllustration": "Six clean-room 1960s Op Art pure-SVG kinetic illusion plates (OpaIllusionPlate: vega-sphere, riley-wave, checker-vortex, axon-cubes, diamond-parity, moire-grating) plus OpaOpticalMark and OpaPhaseScaleBar",
+    "rationale": "A calibrated 1.9px mathematical stroke holds razor legibility beside high-frequency checker matrices and moire gratings without bleeding visually into adjacent stripes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "相位阶跃锁定 · 光学微震节律 · 零惯性精确切换",
+      "en": "Discrete phase-step snapping, measured optical cadence, and zero-overshoot geometric precision"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--opa-ease-kinetic)",
+    "springPhysics": "Crisp 120ms discrete parity snap for button/switch inversions paired with disciplined 240ms–360ms optical plate transitions; zero bouncy overshoot or uncontrolled strobe",
+    "durationScale": "120ms parity snap · 240ms phase toggle · 360ms plate calibration settle",
+    "restraintRule": "Strictly forbid rapid high-contrast flashing (> 3 Hz) to protect vestibular and photosensitive comfort; keep body copy on quiet monochrome planes and honor prefers-reduced-motion instantaneously."
+  },
+  "attribution": {
+    "inspiredBy": "1960s Op Art & Kinetic Geometric Abstraction: Victor Vasarely's Alphabet Plastique and Vega spheres, Bridget Riley's high-contrast optical wave paintings, the 1965 MoMA 'The Responsive Eye' exhibition, and Paris GRAV perceptual research",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Op_art",
+      "https://www.moma.org/calendar/exhibitions/2914",
+      "https://www.tate.org.uk/art/art-terms/o/op-art",
+      "https://en.wikipedia.org/wiki/Victor_Vasarely",
+      "https://en.wikipedia.org/wiki/Bridget_Riley"
+    ],
+    "disclaimer": "Clean-room historical visual movement study celebrating 1960s Op Art perceptual geometry and kinetic optical precision. Uses the fictional institution Atelier Cinetique Lumiere (ACL-65) with zero estate trademarks, copyrighted reproductions, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "1960s Paris Optical Exhibition Geometric Display",
+        "implementation": "\"Syne\", \"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Syne's expanded architectural proportions and crisp counters project avant-garde 1960s geometric monumentality alongside monochrome checker grids."
+      },
+      {
+        "reference": "High-Clarity Perceptual Catalog Sans",
+        "implementation": "\"Plus Jakarta Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Open geometric apertures keep long Bilingual exhibition essays and mathematical parameter labels effortlessly scannable beside dense optical borders."
+      },
+      {
+        "reference": "Optical Frequency & Phase Telemetry Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Locks wave frequency, angular phase, checker density, and plate catalog serials into strict tabular alignment."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Op Art — Historical Visual Movement Overview",
+      "url": "https://en.wikipedia.org/wiki/Op_art",
+      "kind": "historical-archive",
+      "note": "Survey of 1960s optical art utilizing high-contrast monochrome gratings, stepped checker warps, and chromatic focal vibration."
+    },
+    {
+      "label": "MoMA Archive: The Responsive Eye (1965)",
+      "url": "https://www.moma.org/calendar/exhibitions/2914",
+      "kind": "historical-archive",
+      "note": "Landmark 1965 Museum of Modern Art exhibition codifying perceptual abstraction, moire optics, and kinetic geometry."
+    },
+    {
+      "label": "Tate Art Term: Op Art",
+      "url": "https://www.tate.org.uk/art/art-terms/o/op-art",
+      "kind": "historical-archive",
+      "note": "Curatorial analysis of visual illusions produced through mathematical grids, repeating wave curves, and black-white polarity."
+    },
+    {
+      "label": "Victor Vasarely — Plastic Alphabet & Vega Series",
+      "url": "https://en.wikipedia.org/wiki/Victor_Vasarely",
+      "kind": "historical-archive",
+      "note": "Documentation of modular unit-square chromatic grids, spherical grid deformation, and geometric focal accents."
+    },
+    {
+      "label": "Bridget Riley — High-Contrast Optical Wave Studies",
+      "url": "https://en.wikipedia.org/wiki/Bridget_Riley",
+      "kind": "historical-archive",
+      "note": "Archival context on monochrome sine-wave curvature, rhythmic black-and-white modulation, and controlled optical shimmer."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "光动几何展厅",
+        "en": "Op Art Gallery"
+      },
+      "summary": {
+        "zh": "1965 巴黎欧普光动首屏、三幅经典视错觉图版实时切换（维加球面矩阵 / 赖利摩尔波浪 / 阶梯棋盘漩涡）、相位步进条与欧普几何三定律。",
+        "en": "1965 Paris Op Art gallery hero, live 3-plate kinetic illusion switcher (Vega Sphere Matrix / Riley Moire Wave / Stepped Checker Vortex), optical phase scale bar, and perceptual geometry tenets."
+      },
+      "role": "core",
+      "archetype": "op-art-exhibition-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "视错觉图版库",
+        "en": "Plate Archive"
+      },
+      "summary": {
+        "zh": "按几何拓扑（摩尔波纹 / 棋盘变形 / 轴测立方 / 焦点色块）与归档状态筛选的欧普图版工作台、可横滑参数台账、空态复位与实时图版检视器。",
+        "en": "Filterable Op Art plate archive by geometric topology and exhibition status, responsive overflow-x-auto parameter ledger, empty-state recovery, and live plate inspector."
+      },
+      "role": "core",
+      "archetype": "optical-plate-archive"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "摩尔波纹实验",
+        "en": "Moire & Vega Lab"
+      },
+      "summary": {
+        "zh": "实时切换六幅纯 SVG 欧普幻觉图版、调节光栅密度（低/中/高）、相位偏移与正反反转、独立启闭钴蓝与朱红光学焦点方块并编辑展厅题签。",
+        "en": "Interactive 1960s Op Art laboratory: switch 6 pure-SVG optical plates, adjust grating density, phase offset, and parity inversion, toggle Cobalt/Vermilion focal squares, and edit wall title live."
+      },
+      "role": "signature",
+      "archetype": "kinetic-moire-laboratory"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "策展凭证校准",
+        "en": "Curator Settings"
+      },
+      "summary": {
+        "zh": "ACL-65 研究员通行证实时校验（ACL65-* 编号、邮箱与口令报错及一键填充），配摩尔底纹降噪、焦点色块模式、网格反相与护眼减动偏好。",
+        "en": "ACL-65 curator credential form with live ACL65-* validation and demo fill, plus moire backdrop attenuation, focal square hue, grid polarity, and vestibular-safe reduced-motion controls."
+      },
+      "role": "core",
+      "archetype": "optical-curator-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "欧普光动原语",
+        "en": "Op Art Primitives"
+      },
+      "summary": {
+        "zh": "纯白与暗室黑曜极性色阶、钴蓝/朱红/翠绿/光学金焦点方块、纯 CSS 摩尔与阶梯棋盘底纹、2px 锐角光学框、七态控件与六幅 SVG 视错觉图版。",
+        "en": "Optical gallery white and obsidian tiers, Cobalt/Vermilion/Emerald/Gold focal squares, pure-CSS moire and checker surfaces, 2px sharp optical frames, 7-state controls, and 6 SVG illusion plates."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

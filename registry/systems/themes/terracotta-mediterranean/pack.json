@@ -1,0 +1,233 @@
+{
+  "id": "TN-THEME-070",
+  "slug": "terracotta-mediterranean",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "地中海陶土石灰美学",
+    "en": "Terracotta Mediterranean"
+  },
+  "tagline": {
+    "zh": "阳光炙暖的洞石石灰抹面与手作拉坯赤陶美学：建筑圆拱廊影、窑烧赤陶红、爱琴海钴蓝、日晒橄榄林绿与暮色橄榄褐深色庭院，诠释慢生活杂志级静谧松弛。",
+    "en": "Architectural Mediterranean limewash and hand-thrown ceramic aesthetic: sun-warmed travertine plaster, arched shadow loggias, kiln-fired terracotta, Aegean cobalt, sun-cured olive grove, and twilight olive-umber calm."
+  },
+  "shortTag": {
+    "zh": "陶土拱廊",
+    "en": "Terracotta"
+  },
+  "tags": [
+    "terracotta",
+    "mediterranean",
+    "limewash",
+    "ceramic",
+    "aegean-cobalt",
+    "olive-grove",
+    "slow-living"
+  ],
+  "category": "style-theme",
+  "defaultMode": "light",
+  "supportsModes": [
+    "light",
+    "dark"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "日晒洞石石灰抹面双层浅色基底（#f6efe6 / #efe5d8）与暮色橄榄褐深色庭院（#1c1814 / #27221c），以纯 CSS 手工抹灰矿物肌理呈现温润呼吸感",
+      "精准校验的三原色地中海窑变色阶：窑烧赤陶（#b34022 / #f07c5b）、爱琴海钴蓝（#1d549b / #7eb2f0）与日晒橄榄绿（#3f5c36 / #99be87），浅/深双模式全部 >= 4.5:1 WCAG 2.1 AA",
+      "圆拱壁龛几何（.trc-arch-top）、手工拉坯陶器与石灰拱廊纯 SVG 建筑版画，配 Fraunces 温润衬线与 DM Sans / Noto Serif SC 中西混排",
+      "零冷灰霓虹与工业锯齿，内置交互式地中海日光时辰与窑变釉色庭院工作台、手作陶器烧制档案台账及驻地工坊认证系统"
+    ],
+    "en": [
+      "Sun-warmed travertine limewash light strata (#f6efe6 / #efe5d8) paired with twilight olive-umber dark courtyards (#1c1814 / #27221c) and pure-CSS hand-troweled mineral plaster warmth",
+      "Calibrated Mediterranean triad — kiln-fired terracotta (#b34022 Light / #f07c5b Dark), Aegean cobalt (#1d549b / #7eb2f0), and sun-cured olive grove (#3f5c36 / #99be87) — verified >= 4.5:1 WCAG 2.1 AA",
+      "Architectural rounded-arch niches (.trc-arch-top), clean-room hand-thrown ceramic & Cycladic loggia SVG plates, and warm Fraunces serif paired with DM Sans & CJK serif/sans fallbacks",
+      "Zero sterile gray SaaS chrome: features an interactive Mediterranean Sun-Hour & Kiln Glaze Courtyard Workbench, vessel firing ledger, and Casa Solis artisan residency portal"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Travertine Limewash",
+      "hex": "#f6efe6"
+    },
+    {
+      "label": "Troweled Plaster",
+      "hex": "#efe5d8"
+    },
+    {
+      "label": "Kiln-Fired Terracotta",
+      "hex": "#b34022"
+    },
+    {
+      "label": "Aegean Cobalt Glaze",
+      "hex": "#1d549b"
+    },
+    {
+      "label": "Sun-Cured Olive Grove",
+      "hex": "#3f5c36"
+    },
+    {
+      "label": "Twilight Olive-Umber",
+      "hex": "#1c1814"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (warm 1.6px artisan ceramic & architectural drafting stroke)",
+    "strokeWidth": 1.6,
+    "cornerStyle": "softly rounded 1.6px organic craft strokes echoing hand-turned stoneware rims, arched plaster doorways, and Mediterranean olive leaves",
+    "sizeScale": "14px (xs kiln tag · 1.65px) / 16px (sm studio control · 1.6px) / 18px (md gallery nav · 1.55px) / 22px (lg courtyard mark · 1.5px)",
+    "activeTreatment": "Active craft icons warm into kiln terracotta or rest inside a shallow arched travertine alcove without harsh synthetic glow",
+    "spotIllustration": "Six clean-room architectural arch and hand-thrown ceramic SVG plates (TrcVillaPlate: aegean-archway, terracotta-amphora, olive-courtyard, limewash-loggia, kiln-glaze-vessels, twilight-lantern-niche) studying coastal light and earthenware form",
+    "rationale": "A tactile 1.6px stroke complements soft optical serif curves and breathable limewash walls without looking thin, clinical, or mechanical."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "午后日光漫移 · 陶轮温润阻尼 · 零急躁慢生活节奏",
+      "en": "Unhurried Mediterranean afternoon drift, potter's-wheel ceramic settle, and warm zero-jitter calm"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--trc-ease-clay)",
+    "springPhysics": "Zero elastic snap or abrupt mechanical jumps — smooth, tactile deceleration (220ms–520ms) evoking sunlit courtyard shadows shifting across curved lime plaster",
+    "durationScale": "220ms clay control focus · 340ms courtyard collection switch · 520ms sunlit arch reveal",
+    "restraintRule": "Never bounce, flash, or shake; let soft tonal warming and slow solar drift establish serene slow-living hospitality."
+  },
+  "attribution": {
+    "inspiredBy": "Mediterranean Vernacular Architecture & Ceramic Craft Heritage: Cycladic limewash arches, Tuscan & Andalusian kiln-fired terracotta masonry, Aegean cobalt wooden shutters, and sun-cured olive grove courtyards",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/Terracotta",
+      "https://en.wikipedia.org/wiki/Whitewash#Limewash",
+      "https://en.wikipedia.org/wiki/Cycladic_architecture",
+      "https://en.wikipedia.org/wiki/Mediterranean_Revival_architecture",
+      "https://en.wikipedia.org/wiki/Travertine"
+    ],
+    "disclaimer": "Clean-room architectural and ceramic heritage study inspired by vernacular Mediterranean limewash dwellings, arches, and hand-thrown terracotta craft. Uses the fictional studio Casa Solis · Atelier Calce & Argilla (CS-08) with zero hospitality trademarks, copyrighted photographs, or binary font files.",
+    "fontStrategy": [
+      {
+        "reference": "Warm Sculpted Ceramic Display Serif",
+        "implementation": "\"Fraunces\", \"Noto Serif SC\", \"PingFang SC\", \"Hiragino Sans GB\", Georgia, serif",
+        "rationale": "Fraunces offers soft, expressive optical-size serif curves that evoke hand-thrown pottery silhouettes and timeless editorial monographs alongside CJK serif."
+      },
+      {
+        "reference": "Mediterranean Slow-Living Humanist Sans",
+        "implementation": "\"DM Sans\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Open, low-contrast humanist geometry keeps essays, kiln specifications, and bilingual UI labels airy and effortless on both desktop and 390px screens."
+      },
+      {
+        "reference": "Kiln Batch & Arch Ratio Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Formats firing temperatures (1,020°C), studio catalog numbers (CS08-14), and clay shrinkage ratios with calm tabular clarity."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Terracotta — Ceramic & Architectural Heritage Archive",
+      "url": "https://en.wikipedia.org/wiki/Terracotta",
+      "kind": "historical-archive",
+      "note": "Historical kiln-fired unglazed earthenware clay vessels, roof tiles, and warm architectural reliefs across the Mediterranean basin."
+    },
+    {
+      "label": "Limewash — Traditional Mineral Plaster Reference",
+      "url": "https://en.wikipedia.org/wiki/Whitewash#Limewash",
+      "kind": "historical-archive",
+      "note": "Slaked-lime breathable mineral wall coatings prized for soft light diffusion and hand-troweled matte warmth."
+    },
+    {
+      "label": "Cycladic Architecture — Aegean Vernacular Geometry",
+      "url": "https://en.wikipedia.org/wiki/Cycladic_architecture",
+      "kind": "historical-archive",
+      "note": "Sun-carved plaster archways, vaulted alcoves, stepped terraces, and Aegean cobalt shutters."
+    },
+    {
+      "label": "Mediterranean Revival Architecture — Courtyard & Loggia Studies",
+      "url": "https://en.wikipedia.org/wiki/Mediterranean_Revival_architecture",
+      "kind": "historical-archive",
+      "note": "Arched colonnades, travertine courtyards, deep solar eaves, and indoor-outdoor slow-living spatial rhythm."
+    },
+    {
+      "label": "Travertine — Sedimentary Limestone Material Archive",
+      "url": "https://en.wikipedia.org/wiki/Travertine",
+      "kind": "historical-archive",
+      "note": "Warm cream and sand mineral limestone surfaces grounding classical Mediterranean architecture."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "title": {
+        "zh": "索利斯庄园",
+        "en": "Solis Courtyard"
+      },
+      "summary": {
+        "zh": "拱门光影石灰抹面首屏、三大地中海手作主题切换（爱琴海石灰拱廊/托斯卡纳赤陶窑器/安达卢西亚橄榄庭院）与慢生活材质宣言。",
+        "en": "Arched limewash courtyard hero, interactive 3-collection Mediterranean craft switcher (Cycladic Arch / Kiln Terracotta / Olive Courtyard), tactile manifesto, and firing calendar."
+      },
+      "role": "core",
+      "archetype": "mediterranean-editorial-landing"
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "title": {
+        "zh": "窑烧陶器档案",
+        "en": "Kiln Archive"
+      },
+      "summary": {
+        "zh": "按材质工艺（赤陶坯体/洞石石灰/爱琴海釉）与烧制状态筛选的工坊台账、可横滑窑温批次记录表、空态复位与拱门器物检视卡。",
+        "en": "Filterable artisan archive by clay/plaster medium and firing status, responsive overflow-x-auto kiln batch ledger, empty-state reset, and arched specimen inspector."
+      },
+      "role": "core",
+      "archetype": "ceramic-atelier-workspace"
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "title": {
+        "zh": "日光窑变釉台",
+        "en": "Kiln Glaze Lab"
+      },
+      "summary": {
+        "zh": "滑动调节地中海日光时辰（07:00 晨曦至 19:00 暮色）、切换四座拱门庭院空间、调配赤陶/钴蓝/橄榄灰釉彩并开关手工抹灰肌理。",
+        "en": "Interactive Mediterranean atmosphere workbench: scrub coastal sun hour (07:00–19:00), switch 4 arched villa plates, balance terracotta/cobalt/olive glazes, and toggle limewash texture."
+      },
+      "role": "signature",
+      "archetype": "limewash-kiln-studio"
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "title": {
+        "zh": "陶艺工坊偏好",
+        "en": "Resident Prefs"
+      },
+      "summary": {
+        "zh": "Casa Solis 驻地密钥核验（CS08-* 编码、邮箱与窑房口令实时报错与示范填充）及石灰抹面肌理、拱门曲率与釉色主题偏好。",
+        "en": "Casa Solis artisan residency authentication with live CS08-* key validation & demo fill, plus limewash finish, ceramic glaze accent, and arched framing preferences."
+      },
+      "role": "core",
+      "archetype": "atelier-residency-settings"
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "title": {
+        "zh": "陶土石灰原语",
+        "en": "Ceramic Lab"
+      },
+      "summary": {
+        "zh": "洞石石灰/暮色橄榄褐表面层次、赤陶/钴蓝/橄榄三色阶、拱门壁龛卡片、七态手作控件矩阵、1.6px 工艺图标与温润陶轮动效。",
+        "en": "Travertine limewash & twilight olive-umber strata, terracotta/cobalt/olive triad, arched niche cards, 7-state tactile controls, 1.6px craft icons, and clay-wheel motion."
+      },
+      "role": "core",
+      "archetype": "primitives-lab"
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

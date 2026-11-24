@@ -12,5 +12,5 @@
       "lucide-react": ["./node_modules/lucide-react"]
     }
   },
-  "include": ["src", "worker", "../../registry/brands"]
+  "include": ["src", "worker", "../../registry/systems"]
 }

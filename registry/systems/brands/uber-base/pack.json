@@ -1,0 +1,225 @@
+{
+  "id": "TN-BRAND-035",
+  "slug": "uber-base",
+  "kind": "brand",
+  "category": "fintech-commerce",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Uber Base",
+    "en": "Uber Base"
+  },
+  "tagline": {
+    "zh": "纯黑顶栏与极致黑白高对比出行语言、#f6f6f6 柔灰输入井、8px 实心黑矩形按钮与实时路线蓝 (#276ef1)。",
+    "en": "Stark black-and-white mobility clarity, pure black navigation bar, #f6f6f6 soft input wells, 8px solid black CTAs, and #276ef1 live route geometry."
+  },
+  "shortTag": {
+    "zh": "黑白出行",
+    "en": "Base Mobility"
+  },
+  "tags": ["mobility", "dispatch", "monochrome", "minimal", "black-white", "maps", "baseweb"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "标志性纯黑顶部导航栏 (#000000 底配纯白文字与白色胶囊注册按钮) 与极致黑白 21:1 画布对比，零装饰渐变",
+      "Base Web 4px 栅格与三层语义 Token 体系：#f6f6f6 / #eeeeee 柔灰输入井（暗色 #000000 / #141414 / #262626）与果断利落的 8px 实心矩形主按钮",
+      "唯一功能强调色 Uber Blue (#276ef1) 严格保留给实时 GPS 路径轨迹、活跃车队定位与键盘焦点环",
+      "真实官网与出行产品流：出行/闪送/预约模式切换、圆点至方块路线输入井、Suggestions 灰底卡片矩阵、自定义几何车型轮廓估价器与车队调度地图台"
+    ],
+    "en": [
+      "Signature pure-black global navigation bar (#000000 fill, crisp white links & pill sign-up) anchored to radical 21:1 black-and-white surfaces with zero decorative gradients",
+      "Base Web 4px spacing grid and 3-layer semantic token architecture: #f6f6f6 / #eeeeee soft gray input wells (#000000 / #141414 / #262626 dark) and confident 8px rectangular primary CTAs",
+      "Uber Blue (#276ef1) strictly reserved for live GPS street routes, active vehicle beacons, and keyboard focus rings",
+      "Authentic mobility workflows: Ride/Package/Reserve mode tabs, circle-to-square route wells, flat #f6f6f6 Suggestions tile grid, geometric vehicle silhouettes, and live fleet dispatch map"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Pure Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "Pure White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Input Well Gray",
+      "hex": "#f6f6f6"
+    },
+    {
+      "label": "Secondary Gray",
+      "hex": "#eeeeee"
+    },
+    {
+      "label": "Uber Route Blue",
+      "hex": "#276ef1"
+    },
+    {
+      "label": "Positive EV Green",
+      "hex": "#05944f"
+    },
+    {
+      "label": "Dark Surface",
+      "hex": "#141414"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (confident 2px geometric strokes paired with custom minimalist vehicle silhouettes and circle-to-square transit markers)",
+    "strokeWidth": 2,
+    "cornerStyle": "clean geometric joins paired with stark circle-origin and square-destination transit markers",
+    "sizeScale": "14px (xs route tag & ETA badge · 2px) / 16px (sm button & input well · 2px) / 18px (md vehicle tier & dispatch row · 2px) / 22px (lg empty state & status · 1.85px)",
+    "activeTreatment": "Selected vehicle tiers receive a crisp 2px solid primary border (#000000 light / #ffffff dark), while live map waypoints glow strictly in #276ef1",
+    "spotIllustration": "Clean-room geometric MetroRide Dispatch monogram, architectural vector city street maps with #276ef1 route path, and side-profile vehicle silhouettes — zero Uber logos",
+    "rationale": "Riders and dispatchers check ETAs, pickup streets, and fare numbers in bright sunlight or moving vehicles; bold 2px black-and-white iconography stays legible in a single glance."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "干脆物理点按 · 零渐变硬朗切换 · 路线脉冲克制提示",
+      "en": "Crisp physical press, flat border snaps, and restrained live-route beacons"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1)",
+    "springPhysics": "Decisive 130ms rectangular button press (scale 0.985), 200ms tier selection border snap, and smooth 240ms booking confirmation reveal — zero squishy bounce",
+    "durationScale": "130ms button & well response · 200ms vehicle tier snap · 240ms booking confirmation slide · 2000ms live pickup beacon pulse",
+    "restraintRule": "Keep fare totals, ETA minutes, and license plates strictly motionless in tabular-nums; restrict animation to pickup beacon pings, route progress ticks, and focus rings."
+  },
+  "attribution": {
+    "inspiredBy": "Official Uber Base Design System (uber/baseweb, baseweb.design) & Uber.com monochrome mobility web language",
+    "referenceUrls": [
+      "https://baseweb.design/",
+      "https://github.com/uber/baseweb",
+      "https://www.uber.com/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Uber Base Web's monochrome mobility design language (#000000 pure black navigation & CTAs, #ffffff canvas, #f6f6f6 / #eeeeee light input wells, #000000 / #141414 / #262626 dark surfaces, 8px solid black CTAs, zero decorative gradients, and #276ef1 strictly reserved for live routes and focus states). Uses fictional mobility platform MetroRide Dispatch (都市即行), original vector maps & vehicle silhouettes, and open-source web fonts with zero Uber trademarks or proprietary Uber Move font binaries.",
+    "fontStrategy": [
+      {
+        "reference": "Uber Move Display (Bold Geometric Transit Sans)",
+        "implementation": "\"DM Sans\", \"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures Uber Move Display's crisp geometric transit headlines and unmistakable fare callouts using open-source web fonts with clean Simplified Chinese parity."
+      },
+      {
+        "reference": "Uber Move Text / Base Web UI",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers high-legibility street addresses, Suggestions tiles, and multi-tier ride comparisons on mobile and desktop."
+      },
+      {
+        "reference": "Uber Move Mono / License Plate & Dispatch",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps vehicle plates, 4-digit pickup PINs, trip IDs, and tabular fare breakdowns sharply scannable."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/uber/baseweb",
+    "docsUrl": "https://baseweb.design/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "uber/baseweb source code is MIT-licensed, while Uber trademarks, logos, and proprietary Uber Move Display / Uber Move Text / Uber Move Mono font binaries are excluded.",
+    "note": {
+      "zh": "基于优步开源设计系统 uber/baseweb（MIT）与官方黑白高对比出行规范开展净室研读。",
+      "en": "Clean-room study grounded in uber/baseweb (MIT) monochrome high-contrast controls, 4px baseline grid, and restrained route blue."
+    }
+  },
+  "references": [
+    {
+      "label": "Base Web Documentation",
+      "url": "https://baseweb.design/",
+      "kind": "official-docs",
+      "note": "Official Uber Base Web primitive/semantic/component token architecture and React specs"
+    },
+    {
+      "label": "uber/baseweb GitHub Repository",
+      "url": "https://github.com/uber/baseweb",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official open-source Base Web React component library and design token definitions"
+    },
+    {
+      "label": "Uber Official Site",
+      "url": "https://www.uber.com/",
+      "kind": "official-docs",
+      "note": "Pure black global nav bar, Ride/Package/Reserve booking hero, and flat #f6f6f6 Suggestions tile layout"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "urban-mobility-hero",
+      "title": {
+        "zh": "出行主页",
+        "en": "Mobility Home"
+      },
+      "summary": {
+        "zh": "纯黑顶栏、Ride/Package/Reserve 模式切换、柔灰输入井、建筑感矢量街区地图、Suggestions 推荐磁贴与黑色官网页脚。",
+        "en": "Pure black nav bar, Ride/Package/Reserve tabs, soft pickup wells, architectural vector city map, Suggestions tiles, and full dark footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "live-fleet-dispatch-board",
+      "title": {
+        "zh": "车队调度台",
+        "en": "Fleet Dispatch"
+      },
+      "summary": {
+        "zh": "实时车队运营指标、可筛选行程列表、右侧交互式车辆地图与司机遥测抽屉以及零匹配空状态恢复。",
+        "en": "Live fleet metrics, filterable trip queue, interactive selected-trip map and driver telemetry inspector, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "route-timeline-fare-picker",
+      "title": {
+        "zh": "路线与估价",
+        "en": "Route & Fares"
+      },
+      "summary": {
+        "zh": "圆点至方块路线时间轴、定制几何车型轮廓四档实时估价、AA 分账与支付选择以及司机接驾实时状态卡。",
+        "en": "Circle-to-square route rail, 4-tier vehicle fare picker with custom silhouettes, split-fare payment selector, and live driver ETA card."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "rider-safety-pin-auth",
+      "title": {
+        "zh": "安全与核验",
+        "en": "Safety & Auth"
+      },
+      "summary": {
+        "zh": "严格手机号与 4 位上车码校验、紧急联系人名单管理、RideCheck 行程守护开关与个人/企业自动开票档案。",
+        "en": "Validated mobile and 4-digit pickup PIN form, trusted contacts list, RideCheck safety toggles, and business receipt profile."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "黑白 21:1 语义阶梯、自定义车型矢量轮廓、#f6f6f6 输入井、8px 实心矩形七态按钮、路线时间轴与动效曲线。",
+        "en": "21:1 monochrome hierarchy, custom vehicle silhouettes, #f6f6f6 input wells, 8px solid 7-state CTAs, route rails, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,216 @@
+{
+  "id": "TN-BRAND-005",
+  "slug": "linear",
+  "kind": "brand",
+  "name": {
+    "zh": "Linear",
+    "en": "Linear"
+  },
+  "tagline": {
+    "zh": "黑曜石级暗黑工艺、1px 镜面描边与键盘优先微动效。",
+    "en": "Obsidian dark-first craft, 1px hairline specular edges, and keyboard-first micro-motion."
+  },
+  "shortTag": {
+    "zh": "暗黑光刃",
+    "en": "Dark Precision"
+  },
+  "tags": ["developer", "dark", "minimal", "precision", "keyboard", "saas", "linear"],
+  "category": "developer-tool",
+  "sourceSurface": "product-app",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "signatureTraits": {
+    "zh": [
+      "2024 改版 LCH 3 参数主题架构（Base / Accent / Contrast）与克制黑曜石单色精度：#08090a → #0f1011 → #141516 → #191a1b 递进表面，零糊状阴影与零浮夸霓虹光束",
+      "克制的品牌靛蓝（#5e6ad2 / #7170ff）配高对比粉笔白按钮（#e5e5e6）：支持高对比模式缩放，兼顾干净锐利的亮色模式",
+      "Inter Display 标题光学体 + Inter Variable（cv01 / ss03 + 510/590 字重）与 JetBrains Mono 等宽任务编号，配合 1.5px 手术级图标与状态/优先级矢量符号",
+      "零延迟键盘优先交互：0ms 高亮进入 + 140ms ease-out-quad 微动效、原生 ⌘K 命令面板、内联筛选与可点击状态流转"
+    ],
+    "en": [
+      "2024 UI Redesign LCH 3-parameter theme engine (Base / Accent / Contrast) and monochrome obsidian precision: #08090a → #0f1011 → #141516 → #191a1b stepped surfaces with crisp 1px hairlines and zero garish neon beams",
+      "Restrained Linear Indigo (#5e6ad2 / #7170ff) paired with high-contrast Chalk CTAs (#e5e5e6), perceptual high-contrast scaling, and a crisp Light Mode (#ffffff / #f7f8f8)",
+      "Inter Display headings paired with optical Inter Variable (cv01, ss03, 510/590 weights), tabular JetBrains Mono issue IDs, calibrated 1.5px icons, and custom issue status/priority glyphs",
+      "Zero-latency keyboard-first UX: 0ms hover-in / 140ms ease-out-quad micro-motion, live ⌘K Command Palette, inline filtering, and instant status cycling"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Obsidian Canvas",
+      "hex": "#08090a"
+    },
+    {
+      "label": "Stepped Panel",
+      "hex": "#141516"
+    },
+    {
+      "label": "Linear Indigo",
+      "hex": "#5e6ad2"
+    },
+    {
+      "label": "Bright Indigo",
+      "hex": "#7170ff"
+    },
+    {
+      "label": "Chalk Ink",
+      "hex": "#f7f8f8"
+    },
+    {
+      "label": "Light Canvas",
+      "hex": "#ffffff"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated to 1.5px surgical hairline stroke + custom issue status & priority glyphs)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "precise crisp 1.5px geometric lines with compact 14–16px bounding boxes",
+    "sizeScale": "13px (xs metadata/kbd · 1.6px) / 15px (sm issue row/toolbar · 1.5px) / 16px (md sidebar/command · 1.5px) / 18px (lg hero/bento · 1.45px)",
+    "activeTreatment": "Sidebar and command rows swap muted slate (#8a8f98) to crisp chalk (#f7f8f8) on translucent surface highlight; workflow status uses bespoke SVG rings (dashed Backlog, ring Todo, amber In Progress, indigo Done)",
+    "spotIllustration": "Clean-room geometric orbital aperture mark (LinearApertureMark), precision status rings, and 4-bar priority signal glyphs (zero proprietary Linear logos)",
+    "rationale": "Grounded directly in linear.app: razor-thin 1.5px iconography preserves airiness inside dense 32–36px engineering rows and command palettes."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "零迟滞触发 · 140ms 锐利减速 · 零多余弹性",
+      "en": "Zero-latency response, 140ms ease-out-quad micro-snaps, and zero bouncy overshoot"
+    },
+    "primaryCurve": "cubic-bezier(0.25, 0.46, 0.45, 0.94) (--lin-ease-quad · measured live on linear.app)",
+    "springPhysics": "Critically restrained deceleration without rubbery overshoot: 0ms highlight-in, 140ms–160ms quad settle for controls, 220ms–250ms quint reveal (cubic-bezier(0.23, 1, 0.32, 1)) for ⌘K palettes and drawers",
+    "durationScale": "0ms row highlight-in · 100ms quick snap · 140ms micro-control · 220ms ⌘K palette · 250ms panel reveal",
+    "restraintRule": "Never bounce issue rows, sidebar items, or command menus. Keep hover feedback instantaneous (0ms in / 140ms out) so power users feel sub-frame responsiveness."
+  },
+  "attribution": {
+    "inspiredBy": "Linear (linear.app) product engineering design language & dark-first interface craft",
+    "referenceUrls": [
+      "https://linear.app/",
+      "https://linear.app/brand",
+      "https://linear.app/now/how-we-redesigned-the-linear-ui",
+      "https://linear.app/changelog",
+      "https://linear.app/method"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study grounded in Linear's 2024 UI Redesign (LCH 3-parameter theme system, Inter Display + Inter Variable cv01/ss03) and live inspection of linear.app. Uses clean-room geometric marks and fictional workspace names with zero proprietary Linear trademarks or logos.",
+    "fontStrategy": [
+      {
+        "reference": "Inter Display (2024 Redesign Headings)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif (font-optical-sizing: auto; font-variation-settings: \"opsz\" 32)",
+        "rationale": "Introduced in Linear's 2024 UI redesign for sharper, more expressive headings; delivered natively via Inter Variable's optical size axis (opsz 32)."
+      },
+      {
+        "reference": "Inter Variable (cv01, ss03 UI & Body)",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+        "rationale": "Exact open-source Latin UI typeface used by linear.app for dense issue lists and controls, paired with PingFang SC / Noto Sans SC for crisp modern CJK rendering (zero Songti)."
+      },
+      {
+        "reference": "Berkeley Mono / SF Mono",
+        "implementation": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "rationale": "Crisp tabular monospace for issue identifiers (LIN-412), git branches, timestamps, and ⌘K keyboard shortcuts."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "Linear Official Website",
+      "url": "https://linear.app/",
+      "kind": "official-docs",
+      "note": "Official Linear product interface, obsidian palette, Inter Display typography, and keyboard-first motion reference."
+    },
+    {
+      "label": "How We Redesigned the Linear UI",
+      "url": "https://linear.app/now/how-we-redesigned-the-linear-ui",
+      "kind": "official-docs",
+      "note": "Official engineering post documenting the 2024 LCH 3-parameter theme system (Base / Accent / Contrast) and monochrome hierarchy."
+    },
+    {
+      "label": "Linear Brand Guidelines",
+      "url": "https://linear.app/brand",
+      "kind": "official-docs",
+      "note": "Official Linear visual identity, color discipline, and typographic guidelines."
+    },
+    {
+      "label": "Linear Method",
+      "url": "https://linear.app/method",
+      "kind": "official-docs",
+      "note": "Official principles for high-velocity Cycles, issue triage, and roadmap workflows."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "obsidian-saas-landing",
+      "title": {
+        "zh": "官网主页",
+        "en": "Landing"
+      },
+      "summary": {
+        "zh": "克制黑曜石单色主视觉、粉笔白高对比按钮、可交互任务舞台与 1px 精密 Bento 卡。",
+        "en": "Restrained monochrome obsidian hero, Chalk primary CTAs, live issue preview, and precision Bento cards."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "keyboard-issue-tracker",
+      "title": {
+        "zh": "任务追踪器",
+        "en": "Issues"
+      },
+      "summary": {
+        "zh": "键盘优先 Issue 工作台：实装 ⌘K 命令面板、可点击状态图标、优先级筛选与零延迟行高亮。",
+        "en": "Keyboard-first issue tracker with interactive ⌘K Command Palette, status icons, and priority filters."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "changelog-and-project-spec",
+      "title": {
+        "zh": "更新与路线图",
+        "en": "Changelog"
+      },
+      "summary": {
+        "zh": "工程变更日志（Changelog）与项目规范（Spec）双视图、迭代进度条与实时状态发布框。",
+        "en": "Changelog timeline & engineering project spec view with cycle progress and live status composer."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "shortcuts-settings-and-auth",
+      "title": {
+        "zh": "偏好与登录",
+        "en": "Settings"
+      },
+      "summary": {
+        "zh": "工作区工程偏好、可测试快捷键映射表（⌘K / C / L）与极简黑曜石登录卡。",
+        "en": "Workspace preferences, interactive keyboard shortcut tester, and minimal obsidian sign-in."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives"
+      },
+      "summary": {
+        "zh": "黑曜石递进表面阶梯、1px 镜面描边、1.5px 图标标尺与 140ms 微动效赛道。",
+        "en": "Obsidian surface ladder, hairline specular elevation, 1.5px icons, and 140ms micro-motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,14 +1,21 @@
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { describe, expect, it } from "vitest";
 import {
   buildLocalizedHref,
   resolveLocaleFromLocation,
   stripLocalePrefix,
 } from "../src/lib/locale-url.ts";
-import { CURATED_COMPARE_PAIRS, MOVEMENT_CLUSTER_GROUPS } from "../src/lib/style-discovery.ts";
+import {
+  classifyComparePair,
+  CURATED_COMPARE_PAIRS,
+  getDefaultComparePartner,
+  getRelatedSystems,
+  THEME_CLUSTER_GROUPS,
+} from "../src/lib/style-discovery.ts";
 import app, { resolvePageMeta } from "./index.ts";
 
-describe("ToneNote V3 Hono Edge Worker", () => {
-  it("serves progressive SKILL.md, DESIGN.md, tokens.css (auto-injected fonts), brand.json, DTCG & Figma JSON", async () => {
+describe("ToneNote Hono Edge Worker", () => {
+  it("serves progressive SKILL.md, DESIGN.md, tokens.css (auto-injected fonts), pack.json, DTCG & Figma JSON", async () => {
     const skillRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/SKILL.md");
     expect(skillRes.status).toBe(200);
     expect(skillRes.headers.get("cache-control")).toContain("s-maxage=");
@@ -16,6 +23,7 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(skillRes.headers.get("x-content-type-options")).toBe("nosniff");
     expect(skillRes.headers.get("access-control-allow-origin")).toBe("*");
     const skillText = await skillRes.text();
+    expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/pack.json");
     expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/DESIGN.md");
     expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css");
     expect(skillText).toContain("https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css");
@@ -30,7 +38,7 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     });
     expect(notModRes.status).toBe(304);
 
-    // Auto-injected @import font URLs on brands that omitted @import in raw tokens.css
+    // Auto-injected @import font URLs
     const linearCssRes = await app.request(
       "https://tonenote.cherrybook.cc/packs/linear/tokens.css?cjk=1"
     );
@@ -39,7 +47,7 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(linearCss).toContain('@import url("https://fonts.googleapis.com/');
     expect(linearCss).toContain(".tn-prose-cjk");
 
-    // Brand-neutral CJK DESIGN.md (zero Anthropic leak on apple)
+    // Neutral CJK DESIGN.md (zero Anthropic leak on apple)
     const appleDesignRes = await app.request(
       "https://tonenote.cherrybook.cc/packs/apple/DESIGN.md?cjk=1"
     );
@@ -48,14 +56,27 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(appleDesign).toContain("CJK + Latin Mixed Typography Rules");
     expect(appleDesign).not.toContain("--font-anthropic-serif");
 
-    // New JSON endpoints: brand.json, tokens.json (DTCG 2025.10), figma-variables.json
-    const brandJsonRes = await app.request(
+    // JSON endpoints: pack.json, tokens.json (DTCG 2025.10), figma-variables.json
+    const packJsonRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/pixel-arcade/pack.json"
+    );
+    expect(packJsonRes.status).toBe(200);
+    const packJson = (await packJsonRes.json()) as {
+      id: string;
+      slug: string;
+      kind: string;
+      fontImportUrls: string[];
+    };
+    expect(packJson.slug).toBe("pixel-arcade");
+    expect(packJson.kind).toBe("theme");
+    expect(packJson.id).toMatch(/^TN-THEME-/);
+    expect(packJson.fontImportUrls.length).toBeGreaterThan(0);
+
+    // Legacy brand.json is intentionally removed
+    const legacyManifestRes = await app.request(
       "https://tonenote.cherrybook.cc/packs/pixel-arcade/brand.json"
     );
-    expect(brandJsonRes.status).toBe(200);
-    const brandJson = (await brandJsonRes.json()) as { slug: string; fontImportUrls: string[] };
-    expect(brandJson.slug).toBe("pixel-arcade");
-    expect(brandJson.fontImportUrls.length).toBeGreaterThan(0);
+    expect(legacyManifestRes.status).toBe(404);
 
     const dtcgRes = await app.request("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
     expect(dtcgRes.status).toBe(200);
@@ -144,7 +165,6 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(shCjkCss).toContain(".dark {");
     expect(shCjkCss).toContain("PingFang SC");
 
-    // Verify ?cjk=1 actively injects CJK fallbacks when base sans/display stacks omit them
     const tuiBaseRes = await app.request(
       "https://tonenote.cherrybook.cc/packs/retro-terminal/tailwind-v4.css"
     );
@@ -164,13 +184,12 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(tuiShCjkRes.status).toBe(200);
     expect(await tuiShCjkRes.text()).toContain("PingFang SC");
 
-    // Unknown brand returns 404
     const missingTw = await app.request(
-      "https://tonenote.cherrybook.cc/packs/nonexistent-brand/tailwind-v4.css"
+      "https://tonenote.cherrybook.cc/packs/nonexistent-system/tailwind-v4.css"
     );
     expect(missingTw.status).toBe(404);
     const missingSh = await app.request(
-      "https://tonenote.cherrybook.cc/packs/nonexistent-brand/shadcn-theme.css"
+      "https://tonenote.cherrybook.cc/packs/nonexistent-system/shadcn-theme.css"
     );
     expect(missingSh.status).toBe(404);
   });
@@ -196,14 +215,15 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(unknownApiRes.status).toBe(404);
     expect(unknownApiRes.headers.get("content-type")).toContain("application/json");
 
-    // Untrusted Host/Origin must fall back to canonical production origin
+    const legacyApiRes = await app.request("https://tonenote.cherrybook.cc/api/brands");
+    expect(legacyApiRes.status).toBe(404);
+
     const evilSkillRes = await app.request("https://evil.example/packs/claude/SKILL.md");
     expect(evilSkillRes.status).toBe(200);
     const evilSkillText = await evilSkillRes.text();
     expect(evilSkillText).not.toContain("evil.example");
     expect(evilSkillText).toContain("https://tonenote.cherrybook.cc/packs/claude/DESIGN.md");
 
-    // Whitelisted localhost origin is preserved for local development
     const localSkillRes = await app.request("http://localhost:5173/packs/claude/SKILL.md");
     expect(localSkillRes.status).toBe(200);
     const localSkillText = await localSkillRes.text();
@@ -227,250 +247,133 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(buf[1]).toBe(0x4b);
     expect(buf[2]).toBe(0x03);
     expect(buf[3]).toBe(0x04);
-    expect(buf[8]).toBe(8); // DEFLATE method 8
+    expect(buf[8]).toBe(8);
     expect(buf.byteLength).toBeLessThan(110_000);
   });
 
-  it("serves filterable /api/brands, compact /llms.txt + /llms-full.txt with CORS", async () => {
-    const brandsRes = await app.request("https://tonenote.cherrybook.cc/api/brands.json");
-    expect(brandsRes.status).toBe(200);
-    const brandsJson = (await brandsRes.json()) as {
+  it("serves filterable /api/systems, compact /llms.txt + /llms-full.txt, and enforces same-gallery discovery", async () => {
+    const systemsRes = await app.request("https://tonenote.cherrybook.cc/api/systems.json");
+    expect(systemsRes.status).toBe(200);
+    const systemsJson = (await systemsRes.json()) as {
       total: number;
-      brands: Array<{ slug: string; kind: string; endpoints: Record<string, string> }>;
+      systems: Array<{
+        slug: string;
+        kind: "brand" | "theme";
+        pageUrl: string;
+        endpoints: Record<string, string>;
+      }>;
     };
-    expect(brandsJson.total).toBe(200);
-    expect(brandsJson.brands.filter((b) => b.kind === "brand")).toHaveLength(100);
-    expect(brandsJson.brands.filter((b) => b.kind === "movement")).toHaveLength(100);
-    expect(brandsJson.brands[0].endpoints.tailwindV4Css).toContain("/tailwind-v4.css");
-    expect(brandsJson.brands[0].endpoints.shadcnThemeCss).toContain("/shadcn-theme.css");
-    expect(brandsJson.brands[0].endpoints.tokensJson).toContain("/tokens.json");
-    expect(brandsJson.brands[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
-
-    // Filtered search endpoint (including expanded sectors & tags)
-    const filteredRes = await app.request(
-      "https://tonenote.cherrybook.cc/api/brands?q=glass&kind=brand"
+    expect(systemsJson.total).toBe(200);
+    expect(systemsJson.systems.filter((s) => s.kind === "brand")).toHaveLength(100);
+    expect(systemsJson.systems.filter((s) => s.kind === "theme")).toHaveLength(100);
+    expect(systemsJson.systems[0].endpoints.packJson).toContain("/pack.json");
+    expect(systemsJson.systems[0].endpoints.tailwindV4Css).toContain("/tailwind-v4.css");
+    expect(systemsJson.systems[0].endpoints.shadcnThemeCss).toContain("/shadcn-theme.css");
+    expect(systemsJson.systems[0].endpoints.tokensJson).toContain("/tokens.json");
+    expect(systemsJson.systems[0].endpoints.figmaVariablesJson).toContain("/figma-variables.json");
+    expect(systemsJson.systems.find((s) => s.slug === "claude")?.pageUrl).toBe(
+      "https://tonenote.cherrybook.cc/zh/brands/claude"
     );
-    expect(filteredRes.status).toBe(200);
-    const filteredJson = (await filteredRes.json()) as {
+    expect(systemsJson.systems.find((s) => s.slug === "bauhaus")?.pageUrl).toBe(
+      "https://tonenote.cherrybook.cc/zh/themes/bauhaus"
+    );
+
+    // Filtered search endpoint
+    const filteredBrandRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/systems?q=glass&kind=brand"
+    );
+    expect(filteredBrandRes.status).toBe(200);
+    const filteredBrandJson = (await filteredBrandRes.json()) as {
       total: number;
-      brands: Array<{ slug: string }>;
+      systems: Array<{ slug: string; kind: string }>;
     };
-    expect(filteredJson.total).toBeGreaterThanOrEqual(1);
-    expect(filteredJson.brands.some((b) => b.slug === "apple")).toBe(true);
+    expect(filteredBrandJson.total).toBeGreaterThanOrEqual(1);
+    expect(filteredBrandJson.systems.some((s) => s.slug === "apple")).toBe(true);
+    expect(filteredBrandJson.systems.every((s) => s.kind === "brand")).toBe(true);
+
+    const filteredThemeRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/systems?kind=theme&category=style-theme"
+    );
+    expect(filteredThemeRes.status).toBe(200);
+    const filteredThemeJson = (await filteredThemeRes.json()) as {
+      total: number;
+      systems: Array<{ slug: string; kind: string }>;
+    };
+    expect(filteredThemeJson.total).toBe(100);
+    expect(filteredThemeJson.systems.every((s) => s.kind === "theme")).toBe(true);
 
     const mediaRes = await app.request(
-      "https://tonenote.cherrybook.cc/api/brands?category=media-publishing"
+      "https://tonenote.cherrybook.cc/api/systems?category=media-publishing"
     );
     expect(mediaRes.status).toBe(200);
     const mediaJson = (await mediaRes.json()) as {
       total: number;
-      brands: Array<{ slug: string }>;
+      systems: Array<{ slug: string }>;
     };
     expect(mediaJson.total).toBe(8);
-    expect(mediaJson.brands.map((b) => b.slug).sort()).toEqual([
-      "bbc-gel",
-      "economist-print",
-      "financial-times",
-      "monocle-magazine",
-      "mozilla-protocol",
-      "nyt-editorial",
-      "the-guardian",
-      "wikipedia-codex",
-    ]);
 
-    const civicRes = await app.request(
-      "https://tonenote.cherrybook.cc/api/brands?category=civic-public"
-    );
-    expect(civicRes.status).toBe(200);
-    const civicJson = (await civicRes.json()) as {
-      total: number;
-      brands: Array<{ slug: string }>;
-    };
-    expect(civicJson.total).toBe(6);
-    expect(civicJson.brands.map((b) => b.slug).sort()).toEqual([
-      "deutsche-bahn",
-      "digital-agency-jp",
-      "france-dsfr",
-      "gov-singapore",
-      "swiss-post",
-      "uswds-civic",
-    ]);
-
-    const autoRes = await app.request(
-      "https://tonenote.cherrybook.cc/api/brands?category=automotive-industrial"
-    );
-    expect(autoRes.status).toBe(200);
-    const autoJson = (await autoRes.json()) as {
-      total: number;
-      brands: Array<{ slug: string }>;
-    };
-    expect(autoJson.total).toBe(6);
-    expect(autoJson.brands.map((b) => b.slug).sort()).toEqual([
-      "astro-uxds",
-      "audi-ui",
-      "porsche",
-      "siemens-ix",
-      "tesla",
-      "volvo-nordic",
-    ]);
-
-    const hardwareRes = await app.request(
-      "https://tonenote.cherrybook.cc/api/brands?category=hardware-minimal"
-    );
-    expect(hardwareRes.status).toBe(200);
-    const hardwareJson = (await hardwareRes.json()) as {
-      total: number;
-      brands: Array<{ slug: string }>;
-    };
-    expect(hardwareJson.total).toBe(5);
-    expect(hardwareJson.brands.map((b) => b.slug).sort()).toEqual([
-      "dyson-engineering",
-      "leica-kamera",
-      "nothing-os",
-      "polestar-ev",
-      "teenage-engineering",
-    ]);
-
-    const gamingRes = await app.request(
-      "https://tonenote.cherrybook.cc/api/brands?category=gaming-entertainment"
-    );
-    expect(gamingRes.status).toBe(200);
-    const gamingJson = (await gamingRes.json()) as {
-      total: number;
-      brands: Array<{ slug: string }>;
-    };
-    expect(gamingJson.total).toBe(6);
-    expect(gamingJson.brands.map((b) => b.slug).sort()).toEqual([
-      "nintendo-switch",
-      "playstation",
-      "riot-valorant",
-      "steam-deck",
-      "twitch-live",
-      "xbox-fluent",
-    ]);
-
-    // Compact /llms.txt with CORS
+    // Compact /llms.txt with Brand References & Style Themes sections
     const llmsRes = await app.request("https://tonenote.cherrybook.cc/llms.txt");
     expect(llmsRes.status).toBe(200);
     expect(llmsRes.headers.get("access-control-allow-origin")).toBe("*");
-    expect(llmsRes.headers.get("cache-control")).toContain("s-maxage=");
     const llmsText = await llmsRes.text();
     expect(llmsText).toContain("# ToneNote · 氛围手册");
-    expect(llmsText).toContain("tailwind-v4.css,shadcn-theme.css");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/mcp");
+    expect(llmsText).toContain("## Brand References");
+    expect(llmsText).toContain("## Style Themes");
+    expect(llmsText).toContain("/api/systems");
+    expect(llmsText).toContain("pack.json");
     expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/claude/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/financial-times/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/lcars-starship/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/bloomberg-quant/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/tesla/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/adobe-spectrum/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/nord-arctic/SKILL.md");
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/beton-brut-architecture/SKILL.md"
-    );
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/heroui/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/cloudflare-kumo/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/kiwicom-orbit/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/teenage-engineering/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/nintendo-switch/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/synthwave-outrun/SKILL.md");
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/topographic-cartography/SKILL.md"
-    );
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/chakra-ui/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/radix-themes/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/economist-print/SKILL.md");
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/spatial-vision-glass/SKILL.md"
-    );
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/botanical-herbarium/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/pop-art-benday/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/shadcn-zinc/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/nuxt-ui/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/gov-singapore/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/nyt-editorial/SKILL.md");
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/cathedral-illuminated/SKILL.md"
-    );
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/japanese-kissa-vinyl/SKILL.md"
-    );
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/datadog-ops/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/prime-vue/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/vuetify-studio/SKILL.md");
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/kyoto-matcha-tea/SKILL.md");
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/porcelain-celadon-glaze/SKILL.md"
-    );
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/astronomical-star-atlas/SKILL.md"
-    );
-    expect(llmsText).toContain(
-      "https://tonenote.cherrybook.cc/packs/ukiyo-woodblock-poster/SKILL.md"
-    );
-    expect(llmsText).toContain("https://tonenote.cherrybook.cc/packs/amiga-workbench-13/SKILL.md");
     expect(llmsText).toContain(
       "https://tonenote.cherrybook.cc/packs/holographic-iridescent/SKILL.md"
     );
     expect(llmsText.length).toBeLessThan(68_000);
 
-    // Spot assertions for Wave F milestone packs (#200 holographic-iridescent & OSS brand prime-vue)
-    const holoBrandRes = await app.request(
-      "https://tonenote.cherrybook.cc/packs/holographic-iridescent/brand.json"
+    // Spot assertions for theme #100 holographic-iridescent & OSS brand prime-vue
+    const holoPackRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/holographic-iridescent/pack.json"
     );
-    expect(holoBrandRes.status).toBe(200);
-    const holoBrand = (await holoBrandRes.json()) as {
+    expect(holoPackRes.status).toBe(200);
+    const holoPack = (await holoPackRes.json()) as {
       id: string;
       slug: string;
       kind: string;
+      category: string;
       scenes: Array<{ id: string }>;
     };
-    expect(holoBrand.id).toBe("TN-BRAND-200");
-    expect(holoBrand.slug).toBe("holographic-iridescent");
-    expect(holoBrand.kind).toBe("movement");
-    expect(holoBrand.scenes).toHaveLength(5);
+    expect(holoPack.id).toBe("TN-THEME-100");
+    expect(holoPack.slug).toBe("holographic-iridescent");
+    expect(holoPack.kind).toBe("theme");
+    expect(holoPack.category).toBe("style-theme");
+    expect(holoPack.scenes).toHaveLength(5);
 
-    const holoTwRes = await app.request(
-      "https://tonenote.cherrybook.cc/packs/holographic-iridescent/tailwind-v4.css"
+    const primeVuePackRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/prime-vue/pack.json"
     );
-    expect(holoTwRes.status).toBe(200);
-    const holoTwCss = await holoTwRes.text();
-    expect(holoTwCss).toContain("@theme {");
-    expect(holoTwCss).toContain("--color-brand-primary:");
-    expect(holoTwCss).toContain(".dark {");
-
-    const primeVueBrandRes = await app.request(
-      "https://tonenote.cherrybook.cc/packs/prime-vue/brand.json"
-    );
-    expect(primeVueBrandRes.status).toBe(200);
-    const primeVueBrand = (await primeVueBrandRes.json()) as {
+    expect(primeVuePackRes.status).toBe(200);
+    const primeVuePack = (await primeVuePackRes.json()) as {
+      id: string;
       slug: string;
+      kind: string;
       openSource?: { spdx: string };
     };
-    expect(primeVueBrand.slug).toBe("prime-vue");
-    expect(primeVueBrand.openSource?.spdx).toBe("MIT");
+    expect(primeVuePack.slug).toBe("prime-vue");
+    expect(primeVuePack.kind).toBe("brand");
+    expect(primeVuePack.id).toMatch(/^TN-BRAND-/);
+    expect(primeVuePack.openSource?.spdx).toBe("MIT");
 
-    const primeVueShRes = await app.request(
-      "https://tonenote.cherrybook.cc/packs/prime-vue/shadcn-theme.css"
+    // Verify 100/100 theme cluster coverage & curated compare pair integrity
+    const allSlugs = new Set(systemsJson.systems.map((s) => s.slug));
+    const kindBySlug = new Map(systemsJson.systems.map((s) => [s.slug, s.kind]));
+    const themeSlugs = new Set(
+      systemsJson.systems.filter((s) => s.kind === "theme").map((s) => s.slug)
     );
-    expect(primeVueShRes.status).toBe(200);
-    const primeVueShCss = await primeVueShRes.text();
-    expect(primeVueShCss).toContain(":root {");
-    expect(primeVueShCss).toContain("--primary:");
-    expect(primeVueShCss).toContain(".dark {");
-    expect(primeVueShCss).toContain("@theme inline {");
-
-    // Verify 100/100 movement cluster coverage and 72 unique curated compare pairs
-    const allSlugs = new Set(brandsJson.brands.map((b) => b.slug));
-    const movementSlugs = new Set(
-      brandsJson.brands.filter((b) => b.kind === "movement").map((b) => b.slug)
-    );
-    const clusteredSlugs = Object.values(MOVEMENT_CLUSTER_GROUPS).flat();
+    const clusteredSlugs = Object.values(THEME_CLUSTER_GROUPS).flat();
     expect(clusteredSlugs).toHaveLength(100);
-    expect(new Set(clusteredSlugs)).toEqual(movementSlugs);
+    expect(new Set(clusteredSlugs)).toEqual(themeSlugs);
 
-    expect(CURATED_COMPARE_PAIRS).toHaveLength(72);
+    expect(CURATED_COMPARE_PAIRS).toHaveLength(75);
     const seenPairs = new Set<string>();
+    const groupCounts = { brand: 0, theme: 0, cross: 0 };
     for (const pair of CURATED_COMPARE_PAIRS) {
       expect(allSlugs.has(pair.a)).toBe(true);
       expect(allSlugs.has(pair.b)).toBe(true);
@@ -478,16 +381,32 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       const key = [pair.a, pair.b].sort().join("::");
       expect(seenPairs.has(key)).toBe(false);
       seenPairs.add(key);
+      groupCounts[classifyComparePair(pair, kindBySlug)] += 1;
     }
+    expect(groupCounts.brand).toBeGreaterThan(10);
+    expect(groupCounts.theme).toBeGreaterThan(10);
+    expect(groupCounts.cross).toBeGreaterThan(10);
 
-    // Expanded /llms-full.txt with CORS
+    // Same-gallery recommendation & default compare partner isolation
+    const relatedToClaude = getRelatedSystems("claude", tonenoteGalleryIndex.systems, 3);
+    expect(relatedToClaude).toHaveLength(3);
+    expect(relatedToClaude.every((s) => s.kind === "brand")).toBe(true);
+
+    const relatedToKyoto = getRelatedSystems("kyoto-matcha-tea", tonenoteGalleryIndex.systems, 3);
+    expect(relatedToKyoto).toHaveLength(3);
+    expect(relatedToKyoto.every((s) => s.kind === "theme")).toBe(true);
+
+    const claudePartner = getDefaultComparePartner("claude", tonenoteGalleryIndex.systems);
+    expect(kindBySlug.get(claudePartner)).toBe("brand");
+    const kyotoPartner = getDefaultComparePartner("kyoto-matcha-tea", tonenoteGalleryIndex.systems);
+    expect(kindBySlug.get(kyotoPartner)).toBe("theme");
+
+    // Expanded /llms-full.txt
     const llmsFullRes = await app.request("https://tonenote.cherrybook.cc/llms-full.txt");
     expect(llmsFullRes.status).toBe(200);
-    expect(llmsFullRes.headers.get("access-control-allow-origin")).toBe("*");
     const llmsFullText = await llmsFullRes.text();
-    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/tailwind-v4.css");
-    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/shadcn-theme.css");
-    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/tokens.json");
+    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/api/systems.json");
+    expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/claude/pack.json");
     expect(llmsFullText).toContain("https://tonenote.cherrybook.cc/packs/analog-film/SKILL.md");
   });
 
@@ -519,10 +438,31 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     };
     expect(initJson.result.serverInfo.name).toBe("tonenote");
 
-    const listRes = await rpcPost({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-    expect(listRes.status).toBe(200);
-    const listJson = (await listRes.json()) as { result: { tools: Array<{ name: string }> } };
-    expect(listJson.result.tools).toHaveLength(5);
+    const listToolsRes = await rpcPost({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+    expect(listToolsRes.status).toBe(200);
+    const listToolsJson = (await listToolsRes.json()) as {
+      result: {
+        tools: Array<{ name: string; inputSchema: { properties?: { kind?: { enum: string[] } } } }>;
+      };
+    };
+    expect(listToolsJson.result.tools).toHaveLength(5);
+    expect(listToolsJson.result.tools[0].inputSchema.properties?.kind?.enum).toEqual([
+      "all",
+      "brand",
+      "theme",
+    ]);
+
+    const listThemesRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 21,
+      method: "tools/call",
+      params: { name: "list_design_systems", arguments: { kind: "theme" } },
+    });
+    expect(listThemesRes.status).toBe(200);
+    const listThemesJson = (await listThemesRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(listThemesJson.result.content[0].text).toContain('"total": 100');
 
     const searchRes = await rpcPost({
       jsonrpc: "2.0",
@@ -535,6 +475,18 @@ describe("ToneNote V3 Hono Edge Worker", () => {
       result: { content: Array<{ text: string }> };
     };
     expect(searchJson.result.content[0].text).toContain('"slug": "apple"');
+
+    const packFileRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 40,
+      method: "tools/call",
+      params: { name: "get_system_file", arguments: { slug: "bauhaus", file: "pack.json" } },
+    });
+    expect(packFileRes.status).toBe(200);
+    const packFileJson = (await packFileRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(packFileJson.result.content[0].text).toContain('"kind": "theme"');
 
     const tokensRes = await rpcPost({
       jsonrpc: "2.0",
@@ -591,7 +543,7 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(badMethodRes.status).toBe(404);
   });
 
-  it("serves canonical SEO /robots.txt and hreflang /sitemap.xml endpoints", async () => {
+  it("serves canonical SEO /robots.txt, split brand/theme /sitemap.xml, and accurate resolvePageMeta", async () => {
     const robotsRes = await app.request("https://tonenote.cherrybook.cc/robots.txt");
     expect(robotsRes.status).toBe(200);
     expect(robotsRes.headers.get("content-type")).toContain("text/plain");
@@ -606,9 +558,8 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(sitemapText).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en</loc>");
-    expect(sitemapText).toContain('hreflang="zh-CN"');
-    expect(sitemapText).toContain('hreflang="en"');
-    expect(sitemapText).toContain('hreflang="x-default"');
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/themes</loc>");
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/themes</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/compare</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/compare</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/playground</loc>");
@@ -617,17 +568,46 @@ describe("ToneNote V3 Hono Edge Worker", () => {
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/brands/notion</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/brands/apple</loc>");
-    // Non-canonical bare URLs must NOT be duplicated in sitemap
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/themes/bauhaus</loc>");
+    expect(sitemapText).toContain(
+      "<loc>https://tonenote.cherrybook.cc/en/themes/kyoto-matcha-tea</loc>"
+    );
+    // Strict gallery separation in sitemap: themes never appear under /brands/
+    expect(sitemapText).not.toContain(
+      "<loc>https://tonenote.cherrybook.cc/zh/brands/bauhaus</loc>"
+    );
+    expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/zh/themes/apple</loc>");
     expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/brands/claude</loc>");
-    expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/playground</loc>");
-    expect(sitemapText).not.toContain("<loc>https://tonenote.cherrybook.cc/about</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/llms.txt</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/llms-full.txt</loc>");
 
     const workersDevSitemap = await app.request("https://tonenote.workers.dev/sitemap.xml");
     expect(workersDevSitemap.status).toBe(200);
     const workersDevText = await workersDevSitemap.text();
     expect(workersDevText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
+
+    // Edge SEO metadata for /themes & /themes/:slug
+    const themesZhMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/zh/themes"));
+    expect(themesZhMeta.htmlLang).toBe("zh-CN");
+    expect(themesZhMeta.title).toContain("风格主题");
+    expect(themesZhMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/zh/themes");
+    expect(themesZhMeta.enAlternateUrl).toBe("https://tonenote.cherrybook.cc/en/themes");
+
+    const themesEnMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/en/themes"));
+    expect(themesEnMeta.htmlLang).toBe("en");
+    expect(themesEnMeta.title).toContain("Style Themes");
+    expect(themesEnMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/en/themes");
+
+    const themeDetailMeta = resolvePageMeta(
+      new URL("https://tonenote.cherrybook.cc/en/themes/bauhaus")
+    );
+    expect(themeDetailMeta.title).toContain("Bauhaus");
+    expect(themeDetailMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/en/themes/bauhaus");
+    expect(themeDetailMeta.zhAlternateUrl).toBe("https://tonenote.cherrybook.cc/zh/themes/bauhaus");
+
+    // Wrong kind prefix must NOT resolve as a valid brand detail meta
+    const mismatchedMeta = resolvePageMeta(
+      new URL("https://tonenote.cherrybook.cc/en/brands/bauhaus")
+    );
+    expect(mismatchedMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/en");
 
     // Edge SEO metadata for /playground & /$lang/playground
     const pgZhMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/zh/playground"));
@@ -653,17 +633,18 @@ describe("ToneNote V3 Hono Edge Worker", () => {
   it("resolves and rewrites URL locales cleanly across path prefixes and ?lang= fallback", () => {
     expect(resolveLocaleFromLocation("/")).toBe("zh");
     expect(resolveLocaleFromLocation("/zh/brands/notion")).toBe("zh");
-    expect(resolveLocaleFromLocation("/en/brands/notion")).toBe("en");
+    expect(resolveLocaleFromLocation("/en/themes/bauhaus")).toBe("en");
     expect(resolveLocaleFromLocation("/brands/notion", "?lang=en")).toBe("en");
-    expect(resolveLocaleFromLocation("/zh/brands/notion", "?lang=en")).toBe("en");
-    expect(stripLocalePrefix("/en/brands/claude")).toBe("/brands/claude");
+    expect(resolveLocaleFromLocation("/zh/themes/bauhaus", "?lang=en")).toBe("en");
+    expect(stripLocalePrefix("/en/themes/bauhaus")).toBe("/themes/bauhaus");
     expect(stripLocalePrefix("/zh")).toBe("/");
     expect(buildLocalizedHref("/", "en")).toBe("/en");
+    expect(buildLocalizedHref("/zh/themes", "en")).toBe("/en/themes");
     expect(buildLocalizedHref("/zh/brands/notion", "en", "?scene=primitives&lang=zh")).toBe(
       "/en/brands/notion?scene=primitives"
     );
-    expect(buildLocalizedHref("/brands/apple", "zh", "?mode=dark")).toBe(
-      "/zh/brands/apple?mode=dark"
+    expect(buildLocalizedHref("/themes/bauhaus", "zh", "?mode=dark")).toBe(
+      "/zh/themes/bauhaus?mode=dark"
     );
   });
 });

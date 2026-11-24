@@ -5,16 +5,18 @@ import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = join(ROOT, "apps/web/public");
-const BRANDS_DIR = join(ROOT, "registry/brands");
+const BRANDS_DIR = join(ROOT, "registry/systems/brands");
+const THEMES_DIR = join(ROOT, "registry/systems/themes");
+
 const BRAND_DIRS = readdirSync(BRANDS_DIR, { withFileTypes: true }).filter(
   (entry) => entry.isDirectory() && !entry.name.startsWith("_")
 );
-const TOTAL_SYSTEMS = BRAND_DIRS.length;
-const BRAND_COUNT = BRAND_DIRS.filter((entry) => {
-  const manifest = JSON.parse(readFileSync(join(BRANDS_DIR, entry.name, "brand.json"), "utf-8"));
-  return (manifest.kind ?? "brand") === "brand";
-}).length;
-const MOVEMENT_COUNT = TOTAL_SYSTEMS - BRAND_COUNT;
+const THEME_DIRS = readdirSync(THEMES_DIR, { withFileTypes: true }).filter(
+  (entry) => entry.isDirectory() && !entry.name.startsWith("_")
+);
+const BRAND_COUNT = BRAND_DIRS.length;
+const THEME_COUNT = THEME_DIRS.length;
+const TOTAL_SYSTEMS = BRAND_COUNT + THEME_COUNT;
 
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <rect width="32" height="32" rx="7.5" fill="#111110" />
@@ -68,7 +70,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
   <!-- Center quiet title block -->
   <text x="104" y="268" fill="#111110" font-family="Songti SC, STSong, Noto Serif SC, serif" font-size="44" font-weight="400" letter-spacing="0.02em">收藏顶级界面美学，</text>
   <text x="104" y="328" fill="#111110" font-family="Songti SC, STSong, Noto Serif SC, serif" font-size="44" font-weight="400" letter-spacing="0.02em">写成 AI 读得懂的氛围手册。</text>
-  <text x="106" y="378" fill="#787670" font-family="Helvetica Neue, Inter, sans-serif" font-size="20" font-weight="400" letter-spacing="-0.01em">Curating iconic UI aesthetics into context packs coding agents actually follow.</text>
+  <text x="106" y="378" fill="#787670" font-family="Helvetica Neue, Inter, sans-serif" font-size="20" font-weight="400" letter-spacing="-0.01em">Brand References &amp; Style Themes packaged as context packs for coding agents.</text>
 
   <!-- Bottom specimen strips + domain -->
   <g transform="translate(104, 464)">
@@ -87,9 +89,9 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
     <circle cx="384" cy="27" r="6" fill="#0071e3" />
     <text x="402" y="32" fill="#1d1d1f" font-family="Helvetica Neue, Inter, sans-serif" font-size="15.5" font-weight="500">Apple</text>
 
-    <!-- Total count badge -->
-    <rect x="540" y="0" width="144" height="54" rx="10" fill="#111110" />
-    <text x="612" y="32" text-anchor="middle" fill="#fafaf9" font-family="Menlo, JetBrains Mono, monospace" font-size="14" font-weight="500">${TOTAL_SYSTEMS} Systems</text>
+    <!-- Dual gallery badge -->
+    <rect x="540" y="0" width="218" height="54" rx="10" fill="#111110" />
+    <text x="649" y="32" text-anchor="middle" fill="#fafaf9" font-family="Menlo, JetBrains Mono, monospace" font-size="13.5" font-weight="500">Brands · Style Themes</text>
   </g>
 
   <text x="1096" y="497" text-anchor="end" fill="#787670" font-family="Menlo, JetBrains Mono, monospace" font-size="15">tonenote.cherrybook.cc</text>
@@ -99,7 +101,8 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
 const SITE_WEBMANIFEST = {
   name: "ToneNote · 氛围手册",
   short_name: "ToneNote",
-  description: `收藏顶级界面美学，写成 AI 读得懂的氛围手册。收录 ${TOTAL_SYSTEMS} 套开源 UI 设计系统与美学流派（${BRAND_COUNT} 品牌 + ${MOVEMENT_COUNT} 流派）。`,
+  description:
+    "收藏顶级界面美学，写成 AI 读得懂的氛围手册。涵盖品牌参考与风格主题的开源 UI 设计系统上下文包。",
   start_url: "/",
   display: "standalone",
   background_color: "#fafaf9",
@@ -196,7 +199,7 @@ function main() {
     renderPngFromSvg(ogSvgPath, join(PUBLIC_DIR, "og-image.png"), 1200, 630);
 
     console.log(
-      `[generate-brand-assets] Generated public assets for ${TOTAL_SYSTEMS} Systems (${BRAND_COUNT} Brands + ${MOVEMENT_COUNT} Movements) in ${PUBLIC_DIR} (favicon.ico=${icoBuf.length}B).`
+      `[generate-brand-assets] Generated public assets for ${TOTAL_SYSTEMS} Systems (${BRAND_COUNT} Brands + ${THEME_COUNT} Themes) in ${PUBLIC_DIR} (favicon.ico=${icoBuf.length}B).`
     );
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });

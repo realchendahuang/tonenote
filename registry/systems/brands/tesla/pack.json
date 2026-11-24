@@ -1,0 +1,211 @@
+{
+  "id": "TN-BRAND-050",
+  "slug": "tesla",
+  "kind": "brand",
+  "category": "automotive-industrial",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Tesla",
+    "en": "Tesla"
+  },
+  "tagline": {
+    "zh": "极致克制电驱极简美学、#000000 座舱暗黑画布、4px 扁平几何操作键与中央触控屏能耗遥测。",
+    "en": "Ultra-reductive electric vehicle minimalism, #000000 cabin dark canvases, crisp 4px flat geometric buttons, and center-touchscreen telemetry."
+  },
+  "shortTag": {
+    "zh": "极简电驱",
+    "en": "Tesla Drive"
+  },
+  "tags": ["automotive", "ev", "minimal", "cockpit", "tesla", "electric", "telemetry", "energy"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "极简零装饰座舱暗黑层级：以纯黑 #000000 为座舱底色，#14171d 与 #1f232b 构建清晰中控卡片深度，日间模式切换至极净 #ffffff 与 #f4f4f4 浅灰",
+      "精准电驱蓝主操作色（日间 #3e6ae1 / 暗黑 #6d92ff）与 4px 扁平几何按钮体系：舍弃厚重投影与花哨渐变，靠字号层级与干脆边角确立第一视觉焦点",
+      "35/65 中央触控屏分栏与纯矢量电驱遥测：左侧俯视车道辅助可视化与 PRND 档位条，右侧 SVG 续航充电上限滑块、双区空调、驾驶模式与 V4 超充导航",
+      "全链路电驱与光储生态：全出血暗黑展厅购车配置器、Solar + Powerwall 能源流向图，以及 UWB 手机钥匙、PIN 驾驶保护与哨兵安全守卫"
+    ],
+    "en": [
+      "Ultra-reductive cabin dark mode (#000000 base with #14171d / #1f232b console cards) balanced by daylight minimalism (#ffffff / #f4f4f4)",
+      "Precision Electric Blue primary actions (#3e6ae1 light / #6d92ff dark) inside crisp 4px flat geometric buttons with zero decorative gloss or heavy drop shadows",
+      "35/65 center-touchscreen HMI architecture: top-down lane-assist driving visualization + PRND rail paired with SVG battery charge-limit slider, dual-zone climate, and V4 Supercharger routing",
+      "Unified vehicle & home energy grammar: full-bleed dark showroom configurator, Solar + Powerwall power-flow diagram, UWB Phone Key pairing, PIN-to-Drive, and Sentry guard"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Cabin Pitch Black",
+      "hex": "#000000"
+    },
+    {
+      "label": "Cockpit Surface",
+      "hex": "#14171d"
+    },
+    {
+      "label": "Elevated Panel",
+      "hex": "#1f232b"
+    },
+    {
+      "label": "Electric Blue Dark",
+      "hex": "#6d92ff"
+    },
+    {
+      "label": "Electric Blue Light",
+      "hex": "#3e6ae1"
+    },
+    {
+      "label": "Daylight Canvas",
+      "hex": "#ffffff"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.65px automotive cockpit iconography calibrated for high-glare cabin touchscreens)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "crisp minimal strokes with ample hit targets suited for in-cabin touchscreens and configurator steps",
+    "sizeScale": "14px (xs status/badge · 1.75px) / 16px (sm button & field · 1.65px) / 18px (md climate & drive bar · 1.65px) / 22px (lg telemetry & cabin tile · 1.55px)",
+    "activeTreatment": "Active cockpit icons illuminate in Electric Blue (#6d92ff dark / #3e6ae1 light) or Charge Green (#34d399) while inactive indicators stay muted slate",
+    "spotIllustration": "Original Voltaic Motors geometric V-crest emblem, studio-lit fastback EV silhouette, top-down lane-assist driving visualization, battery pack gauge, and Solar/Powerwall power-flow schematic",
+    "rationale": "Drivers glance at cabin touchscreens in fractions of a second. Uniform 1.65px icons with stark contrast eliminate cognitive friction in both midnight cabins and bright daylight."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "电驱瞬时响应 · 阻尼无回弹 · 遥测数字稳如磐石",
+      "en": "Instant electric torque response, clean damped glides, and rock-steady telemetry"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--tsl-ease-drive) + cubic-bezier(0.2, 0, 0, 1) (--tsl-ease-snap)",
+    "springPhysics": "Crisp 140ms flat button press paired with 260ms drive-mode & charge-limit bar interpolation — zero rubbery overshoot on cockpit touch targets",
+    "durationScale": "140ms touch-target snap · 240ms climate/drive mode shift · 320ms battery charge bar sweep · 1800ms live supercharge flow pulse",
+    "restraintRule": "Keep speedometer, remaining range (km), battery percentage, and kWh consumption figures strictly stationary with tabular-nums; restrict motion to charge bar sweeps and deliberate mode transitions."
+  },
+  "references": [
+    {
+      "label": "Tesla Official Website & Showroom",
+      "url": "https://www.tesla.com/",
+      "kind": "official-docs"
+    },
+    {
+      "label": "Tesla Model S Design Studio & Specs",
+      "url": "https://www.tesla.com/models",
+      "kind": "official-docs"
+    },
+    {
+      "label": "Tesla Supercharger Network",
+      "url": "https://www.tesla.com/supercharger",
+      "kind": "official-docs"
+    },
+    {
+      "label": "Tesla Powerwall & Home Energy",
+      "url": "https://www.tesla.com/powerwall",
+      "kind": "official-docs"
+    }
+  ],
+  "attribution": {
+    "inspiredBy": "Tesla.com online Design Studio, Supercharger & Powerwall ecosystem, and minimalist EV center-touchscreen HMI",
+    "referenceUrls": [
+      "https://www.tesla.com/",
+      "https://www.tesla.com/models",
+      "https://www.tesla.com/supercharger",
+      "https://www.tesla.com/powerwall"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by Tesla.com and minimalist EV center-touchscreen HMI aesthetics (#000000/#14171d/#1f232b cabin dark mode, #ffffff/#f4f4f4 daylight mode, #3e6ae1/#6d92ff Electric Blue actions, 4px flat geometric buttons, top-down driving visualization, battery charge-limit telemetry, and Powerwall energy flow). Uses original EV marque Voltaic Motors (伏特电驱) and open-source web fonts with zero Tesla T-logo or proprietary trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "Universal Sans / Gotham (EV Display & Model Titles)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers clean, wide-aperture geometric neutrality for EV model headers, range numerals, and minimalist configurator sections."
+      },
+      {
+        "reference": "Cabin HMI UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Ensures glanceable legibility for climate readouts, charging stops, and vehicle settings on dark and daylight screens."
+      },
+      {
+        "reference": "EV Telemetry & VIN Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Keeps battery kWh metrics, supercharger kW rates, VIN serials, and firmware hashes strictly tabular."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "ev-order-configurator",
+      "title": {
+        "zh": "购车展厅配置",
+        "en": "Order Configurator"
+      },
+      "summary": {
+        "zh": "全出血暗黑电驱展厅与实时 Design Studio 配置器：车型切换、金融/全款月供、车漆轮毂内饰选装及家庭光储联动。",
+        "en": "Full-bleed dark showroom & live Design Studio configurator with model switch, Cash/Lease/Finance toggle, paint/wheel/interior options, and Powerwall ecosystem."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "ev-cockpit-charge-console",
+      "title": {
+        "zh": "座舱中控台",
+        "en": "Cockpit Console"
+      },
+      "summary": {
+        "zh": "35/65 中央触控屏分栏：左侧俯视辅助驾驶可视化与 PRND 档位，右侧充电上限、双区空调、驾驶模式与超充导航及底栏。",
+        "en": "35/65 center-touchscreen HMI with top-down Autopilot lane visualization, PRND selector, battery charge-limit slider, dual-zone climate, V4 Superchargers, and cabin dock."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "trip-energy-voice-hmi",
+      "title": {
+        "zh": "能耗与光储遥测",
+        "en": "Energy & Voice HMI"
+      },
+      "summary": {
+        "zh": "行程电耗衰减曲线与 Rated/Projected 对比、家庭 Solar + Powerwall 3 能源流向图，以及极简座舱语音交互流。",
+        "en": "Trip energy consumption graph with rated vs projected delta, interactive Solar + Powerwall 3 home energy flow schematic, and in-cabin voice command feed."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "vehicle-keys-pin-safety",
+      "title": {
+        "zh": "钥匙与驾驶安全",
+        "en": "Keys & Safety"
+      },
+      "summary": {
+        "zh": "UWB 手机钥匙与实体卡片钥匙管理、4 位 PIN 驾驶保护校验、哨兵/过热保护开关、限速滑块与 OTA 固件更新日志。",
+        "en": "UWB Phone Key & Key Card inventory, validated 4-digit PIN-to-Drive setup, Sentry/overheat toggles, speed-limit cap, and OTA release notes."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "7 态交互边界校验台、4px 扁平几何按钮组、俯视辅助驾驶车道可视化、SVG 电量上限仪表与阻尼动效轨。",
+        "en": "7-state boundary lab, 4px flat geometric buttons, top-down Autopilot lane canvas, vector battery charge meter, and HMI motion tracks."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

@@ -1,0 +1,416 @@
+:root {
+  color-scheme: light;
+  /* ==========================================================================
+   * 1. Stripe Official Light Register (Marketing HDS + Dashboard Sail)
+   *    Grounded in live stripe.com HDS CSS & Sail financial optics
+   * ========================================================================== */
+  --str-bg: #ffffff;
+  --str-bg-canvas: #f6f9fc;
+  --str-bg-subtle: #edf2f7;
+  --str-bg-card: #ffffff;
+  --str-bg-elevated: #ffffff;
+  --str-bg-hover: rgba(10, 37, 64, 0.04);
+  --str-bg-active: rgba(99, 91, 255, 0.08);
+
+  /* Live stripe.com HDS Scale Tokens */
+  --str-hds-brand: #533afd;
+  --str-hds-brand-500: #665efd;
+  --str-hds-surface-subdued: #f8fafd;
+  --str-hds-neutral-50: #e5edf5;
+  --str-hds-neutral-800: #273951;
+  --str-hds-neutral-990: #061b31;
+
+  /* Midnight Developer Code Console (persists deep navy in Light Mode) */
+  --str-code-bg: #0a2540;
+  --str-code-header: #061b31;
+  --str-code-surface: #061121;
+  --str-code-border: rgba(168, 195, 222, 0.16);
+  --str-code-ink: #e3ecf7;
+  --str-code-ink-secondary: #c0cee6;
+  --str-code-muted: #839bc8;
+  --str-code-accent: #635bff;
+  --str-code-accent-soft: rgba(99, 91, 255, 0.2);
+  --str-code-cyan: #00d4ff;
+  --str-code-cyan-soft: rgba(0, 212, 255, 0.15);
+  --str-code-green: #2dd4bf;
+  --str-code-green-soft: rgba(45, 212, 191, 0.15);
+  --str-code-green-ink: #5eead4;
+
+  /* Crisp Slate Navy Ink Hierarchy (Sail + HDS) */
+  --str-ink: #0a2540;
+  --str-ink-strong: #061b31;
+  --str-ink-secondary: #425466;
+  --str-ink-muted: #697386;
+  --str-ink-faint: #8792a2;
+  --str-on-color: #ffffff;
+  --str-on-cyan: #061b31;
+  --str-hero-pill-bg: rgba(10, 37, 64, 0.65);
+  --str-slider-pin-bg: #ffffff;
+  --str-slider-pin-ring: #0a2540;
+
+  /* Borders & Hairlines */
+  --str-border: rgba(10, 37, 64, 0.1);
+  --str-border-strong: rgba(10, 37, 64, 0.18);
+  --str-border-accent: rgba(99, 91, 255, 0.34);
+
+  /* Interactive Brand & Mesh Spectrum (Classic Blurple + Live HDS Purple) */
+  --str-accent: #635bff;
+  --str-accent-strong: #533afd;
+  --str-accent-hover: #4b31d0;
+  --str-accent-soft: rgba(99, 91, 255, 0.1);
+  --str-accent-ink: #533afd;
+
+  --str-cyan: #00d4ff;
+  --str-cyan-ink: #0073a8;
+  --str-cyan-soft: rgba(0, 212, 255, 0.15);
+
+  --str-coral: #ff7a59;
+  --str-gold: #ffcb57;
+  --str-ruby: #ea2261;
+
+  /* Semantic Financial States */
+  --str-green: #00a67d;
+  --str-green-fill: #007d5e;
+  --str-on-green: #ffffff;
+  --str-green-soft: rgba(0, 166, 125, 0.12);
+  --str-green-ink: #007458;
+
+  --str-amber: #d97706;
+  --str-amber-soft: rgba(245, 158, 11, 0.15);
+  --str-amber-ink: #924e00;
+
+  --str-red: #df1b41;
+  --str-red-soft: rgba(223, 27, 65, 0.12);
+  --str-red-ink: #b01231;
+
+  /* ==========================================================================
+   * 2. Typography Stacks (Söhne-inspired Display + ss01 + Zero Songti on CJK)
+   * ========================================================================== */
+  --str-font-display:
+    "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --str-font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --str-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ==========================================================================
+   * 3. Multi-Layer Physical Shadow Ladder (Live-Measured Navy-Tinted Optics)
+   * ========================================================================== */
+  --str-shadow-xs: 0 2px 5px -1px rgba(50, 50, 93, 0.14), 0 1px 3px -1px rgba(0, 0, 0, 0.12);
+  --str-shadow-sm: 0 6px 12px -2px rgba(50, 50, 93, 0.18), 0 3px 7px -3px rgba(0, 0, 0, 0.14);
+  --str-shadow-md: 0 13px 27px -5px rgba(50, 50, 93, 0.22), 0 8px 16px -8px rgba(0, 0, 0, 0.16);
+  --str-shadow-lg: 0 30px 60px -10px rgba(50, 50, 93, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.18);
+  --str-shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.28);
+
+  /* ==========================================================================
+   * 4. Geometry & Live-Measured stripe.com Motion Tokens
+   * ========================================================================== */
+  --str-radius-xs: 4px;
+  --str-radius-sm: 6px;
+  --str-radius-md: 10px;
+  --str-radius-lg: 14px;
+  --str-radius-xl: 18px;
+
+  --str-dur-snap: 150ms;
+  --str-dur-arrow: 180ms;
+  --str-dur-color: 240ms;
+  --str-dur-cta: 300ms;
+  --str-dur-panel: 500ms;
+  --str-dur-mesh: 16s;
+
+  --str-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --str-ease-hds-color: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --str-ease-reveal: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --str-ease-panel: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  /* ==========================================================================
+   * Extrapolated Midnight Fintech Dark Mode (modeProvenance.dark: "extrapolated")
+   * Derived from stripe.com Midnight sections (#0a2540 / #061b31) & Elements night
+   * ========================================================================== */
+  --str-bg: #0a1929;
+  --str-bg-canvas: #0d1738;
+  --str-bg-subtle: #112236;
+  --str-bg-card: #112236;
+  --str-bg-elevated: #172d47;
+  --str-bg-hover: rgba(168, 195, 222, 0.08);
+  --str-bg-active: rgba(122, 115, 255, 0.16);
+
+  --str-hds-brand: #7a73ff;
+  --str-hds-brand-500: #8d87ff;
+  --str-hds-surface-subdued: #112236;
+  --str-hds-neutral-50: #172d47;
+  --str-hds-neutral-800: #c0cee6;
+  --str-hds-neutral-990: #ffffff;
+
+  --str-code-bg: #06101f;
+  --str-code-header: #09172b;
+  --str-code-surface: #040c18;
+  --str-code-border: rgba(168, 195, 222, 0.18);
+  --str-code-ink: #eaf2ff;
+  --str-code-ink-secondary: #c0cee6;
+  --str-code-muted: #839bc8;
+
+  --str-ink: #f2f7fe;
+  --str-ink-strong: #ffffff;
+  --str-ink-secondary: #c0cee6;
+  --str-ink-muted: #839bc8;
+  --str-ink-faint: #5b739c;
+  --str-on-color: #ffffff;
+  --str-on-cyan: #061b31;
+  --str-hero-pill-bg: rgba(6, 27, 49, 0.72);
+  --str-slider-pin-bg: #f2f7fe;
+  --str-slider-pin-ring: #061b31;
+
+  --str-border: rgba(168, 195, 222, 0.16);
+  --str-border-strong: rgba(168, 195, 222, 0.28);
+  --str-border-accent: rgba(122, 115, 255, 0.48);
+
+  --str-accent: #7a73ff;
+  --str-accent-strong: #635bff;
+  --str-accent-hover: #8d87ff;
+  --str-accent-soft: rgba(122, 115, 255, 0.18);
+  --str-accent-ink: #b5b2ff;
+
+  --str-cyan: #00d4ff;
+  --str-cyan-ink: #5ce4ff;
+  --str-cyan-soft: rgba(0, 212, 255, 0.16);
+
+  --str-coral: #ff8a6c;
+  --str-gold: #ffd470;
+  --str-ruby: #ff477e;
+
+  --str-green: #2dd4bf;
+  --str-green-fill: #2dd4bf;
+  --str-on-green: #061b31;
+  --str-green-soft: rgba(45, 212, 191, 0.16);
+  --str-green-ink: #5eead4;
+
+  --str-amber: #fbbf24;
+  --str-amber-soft: rgba(251, 191, 36, 0.16);
+  --str-amber-ink: #fde047;
+
+  --str-red: #fb7185;
+  --str-red-soft: rgba(251, 113, 133, 0.16);
+  --str-red-ink: #fda4af;
+
+  --str-shadow-xs: 0 2px 6px rgba(2, 8, 23, 0.45), 0 0 0 1px rgba(168, 195, 222, 0.12);
+  --str-shadow-sm: 0 8px 18px -4px rgba(2, 8, 23, 0.55), 0 0 0 1px rgba(168, 195, 222, 0.14);
+  --str-shadow-md: 0 18px 34px -8px rgba(2, 8, 23, 0.65), 0 0 0 1px rgba(168, 195, 222, 0.16);
+  --str-shadow-lg: 0 30px 60px -12px rgba(2, 8, 23, 0.78), 0 0 0 1px rgba(168, 195, 222, 0.2);
+  --str-shadow-focus: 0 0 0 3px rgba(0, 212, 255, 0.32);
+}
+
+/* ==========================================================================
+ * 5. Iconic Animated Diagonal Mesh Gradient Light-Field & HDS Typography
+ * ========================================================================== */
+.str-display-hds {
+  font-family: var(--str-font-display);
+  font-feature-settings: "ss01" 1;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+@keyframes str-mesh-drift {
+  0% {
+    background-position:
+      0% 45%,
+      100% 15%,
+      45% 95%,
+      15% 15%;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    background-position:
+      28% 18%,
+      74% 48%,
+      68% 72%,
+      38% 36%;
+    transform: scale(1.06) translate3d(-1.5%, 1%, 0);
+  }
+  100% {
+    background-position:
+      12% 62%,
+      88% 24%,
+      30% 82%,
+      22% 10%;
+    transform: scale(1.02) translate3d(1%, -1%, 0);
+  }
+}
+
+.str-mesh-field {
+  background-color: #635bff;
+  background-image:
+    radial-gradient(at 14% 22%, #635bff 0px, transparent 54%),
+    radial-gradient(at 86% 18%, #00d4ff 0px, transparent 52%),
+    radial-gradient(at 78% 82%, #ff7a59 0px, transparent 56%),
+    radial-gradient(at 24% 84%, #ffcb57 0px, transparent 54%),
+    linear-gradient(125deg, #533afd 0%, #635bff 32%, #00b8ff 64%, #ff7a59 100%);
+  background-size:
+    145% 145%,
+    140% 140%,
+    145% 145%,
+    140% 140%,
+    100% 100%;
+  animation: str-mesh-drift var(--str-dur-mesh) ease-in-out infinite alternate;
+}
+
+.dark .str-mesh-field {
+  background-color: #161448;
+  background-image:
+    radial-gradient(at 16% 24%, rgba(99, 91, 255, 0.92) 0px, transparent 56%),
+    radial-gradient(at 86% 18%, rgba(0, 212, 255, 0.72) 0px, transparent 52%),
+    radial-gradient(at 76% 84%, rgba(255, 122, 89, 0.68) 0px, transparent 55%),
+    radial-gradient(at 22% 84%, rgba(255, 203, 87, 0.56) 0px, transparent 54%),
+    linear-gradient(125deg, #0d1738 0%, #3725a8 42%, #084d7a 75%, #66243d 100%);
+}
+
+.str-diagonal-cut {
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%);
+}
+
+/* ==========================================================================
+ * 6. Stripe Motion Primitives, Focus Rings, Loading & Signature Hover Arrow
+ * ========================================================================== */
+.str-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--str-shadow-focus);
+}
+
+.str-btn-motion {
+  transition:
+    background-color var(--str-dur-cta) var(--str-ease-out-quart),
+    color var(--str-dur-cta) var(--str-ease-out-quart),
+    border-color var(--str-dur-color) var(--str-ease-hds-color),
+    box-shadow var(--str-dur-cta) var(--str-ease-out-quart),
+    transform var(--str-dur-snap) var(--str-ease-out-quart);
+}
+
+.str-btn-motion:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.988);
+}
+
+.str-card-lift {
+  transition:
+    transform var(--str-dur-cta) var(--str-ease-out-quart),
+    box-shadow var(--str-dur-cta) var(--str-ease-out-quart),
+    border-color var(--str-dur-color) var(--str-ease-hds-color);
+}
+
+.str-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--str-shadow-md);
+}
+
+/* Signature Stripe morphing chevron -> full arrow on hover */
+.str-arrow-stem {
+  opacity: 0;
+  transition: opacity var(--str-dur-arrow) var(--str-ease-out-quart);
+}
+
+.str-arrow-head {
+  transform: translateX(0);
+  transition: transform var(--str-dur-arrow) var(--str-ease-out-quart);
+}
+
+.str-arrow-trigger:hover .str-arrow-stem,
+.str-arrow-trigger:focus-visible .str-arrow-stem {
+  opacity: 1;
+}
+
+.str-arrow-trigger:hover .str-arrow-head,
+.str-arrow-trigger:focus-visible .str-arrow-head {
+  transform: translateX(3px);
+}
+
+.str-tab-indicator {
+  transition:
+    transform var(--str-dur-arrow) var(--str-ease-out-quart),
+    width var(--str-dur-arrow) var(--str-ease-out-quart);
+}
+
+@keyframes str-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.str-panel-enter {
+  animation: str-panel-enter var(--str-dur-panel) var(--str-ease-panel) both;
+}
+
+@keyframes str-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.str-live-pulse {
+  animation: str-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes str-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.str-spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border-style: solid;
+  border-color: var(--str-border-strong);
+  border-top-color: var(--str-accent);
+  animation: str-spin 650ms linear infinite;
+}
+
+@keyframes str-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.str-skeleton {
+  border-radius: var(--str-radius-sm);
+  background-color: var(--str-bg-subtle);
+  animation: str-skeleton-pulse 1400ms var(--str-ease-hds-color) infinite;
+}
+
+.str-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .str-mesh-field,
+  .str-panel-enter,
+  .str-live-pulse,
+  .str-spinner,
+  .str-skeleton {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .str-btn-motion,
+  .str-card-lift,
+  .str-arrow-stem,
+  .str-arrow-head,
+  .str-tab-indicator {
+    transition-duration: 0.01ms !important;
+  }
+}

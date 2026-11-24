@@ -1,0 +1,224 @@
+/* ==========================================================================
+ * Bauhaus Primary / Constructivist Poster (TN-THEME-033) — Design Tokens
+ * Modes:
+ *   1) Exhibition Poster Bone (:root — Default Light Mode)
+ *   2) Nocturne Exhibition Slate (.dark)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --bhs-* / .bhs-* / bhs-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Exhibition Poster Bone Surfaces */
+  --bhs-bg: #f5f1e6;
+  --bhs-bg-surface: #ece6d6;
+  --bhs-bg-elevated: #fbf9f2;
+
+  /* Pure Jet Black Ink Hierarchy (>= 6.0:1 AA+ on #f5f1e6 & #ece6d6) */
+  --bhs-ink: #111111;
+  --bhs-ink-secondary: #2e2d29;
+  --bhs-ink-muted: #57544c;
+  --bhs-on-ink: #f5f1e6;
+
+  /* Bold 2.5px Structural Poster Rules & Interior Hairlines */
+  --bhs-rule: #111111;
+  --bhs-rule-subtle: #c8c1b0;
+  --bhs-rule-width: 2.5px;
+
+  /* Canonical Primary Triad — Calibrated for >= 4.5:1 WCAG AA */
+  --bhs-red: #d62828;
+  --bhs-red-fill: #c92222;
+  --bhs-red-text: #a81b1b;
+  --bhs-on-red: #ffffff;
+  --bhs-red-soft: rgba(214, 40, 40, 0.12);
+
+  --bhs-yellow: #f2be22;
+  --bhs-yellow-fill: #f2be22;
+  --bhs-yellow-text: #7a5800;
+  --bhs-on-yellow: #111111;
+  --bhs-yellow-soft: rgba(242, 190, 34, 0.26);
+
+  --bhs-blue: #1d4ed8;
+  --bhs-blue-fill: #1d4ed8;
+  --bhs-blue-text: #173fb3;
+  --bhs-on-blue: #ffffff;
+  --bhs-blue-soft: rgba(29, 78, 216, 0.12);
+
+  /* Structural Constructivist Block Shadow */
+  --bhs-shadow-block: 4px 4px 0 #111111;
+  --bhs-shadow-press: 1px 1px 0 #111111;
+  --bhs-grid-line: rgba(17, 17, 17, 0.06);
+  --bhs-hatch-line: rgba(17, 17, 17, 0.12);
+
+  /* 2. Geometric Modernist Typography */
+  --bhs-font-display:
+    "Jost", "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --bhs-font-ui: "Space Grotesk", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --bhs-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Strict 0px Architectural Radius + Pure Circle Exception */
+  --bhs-radius-zero: 0px;
+  --bhs-radius-circle: 9999px;
+  --bhs-icon-stroke: 2;
+
+  /* 4. T-Square Snap & Modular Block Motion */
+  --bhs-dur-snap: 110ms;
+  --bhs-dur-shift: 220ms;
+  --bhs-dur-construct: 380ms;
+  --bhs-ease-construct: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Nocturne Exhibition Slate Surfaces */
+  --bhs-bg: #121210;
+  --bhs-bg-surface: #1b1b18;
+  --bhs-bg-elevated: #242420;
+
+  /* Poster Bone Ink Hierarchy (>= 6.3:1 AA+ on #242420) */
+  --bhs-ink: #f5f1e6;
+  --bhs-ink-secondary: #d6d1c4;
+  --bhs-ink-muted: #a8a293;
+  --bhs-on-ink: #121210;
+
+  /* Crisp Chalk-White Structural Rules on Obsidian */
+  --bhs-rule: #ebe5d5;
+  --bhs-rule-subtle: #3d3c34;
+  --bhs-rule-width: 2.5px;
+
+  /* Canonical Primary Triad — Dark-Mode AA Calibrated */
+  --bhs-red: #e53935;
+  --bhs-red-fill: #c92222;
+  --bhs-red-text: #ff7a76;
+  --bhs-on-red: #ffffff;
+  --bhs-red-soft: rgba(229, 57, 53, 0.2);
+
+  --bhs-yellow: #f2be22;
+  --bhs-yellow-fill: #f2be22;
+  --bhs-yellow-text: #f5cb4c;
+  --bhs-on-yellow: #111111;
+  --bhs-yellow-soft: rgba(242, 190, 34, 0.2);
+
+  --bhs-blue: #3b82f6;
+  --bhs-blue-fill: #1d4ed8;
+  --bhs-blue-text: #85b3ff;
+  --bhs-on-blue: #ffffff;
+  --bhs-blue-soft: rgba(59, 130, 246, 0.22);
+
+  --bhs-shadow-block: 4px 4px 0 #ebe5d5;
+  --bhs-shadow-press: 1px 1px 0 #ebe5d5;
+  --bhs-grid-line: rgba(235, 229, 213, 0.06);
+  --bhs-hatch-line: rgba(235, 229, 213, 0.14);
+}
+
+/* ==========================================================================
+ * 5. Exhibition Canvas, Structural Rules & Pure-CSS Constructivist Textures
+ * ========================================================================== */
+.bhs-root {
+  background-color: var(--bhs-bg);
+  color: var(--bhs-ink);
+  font-family: var(--bhs-font-ui);
+}
+
+.bhs-display {
+  font-family: var(--bhs-font-display);
+  letter-spacing: -0.02em;
+}
+
+.bhs-mono {
+  font-family: var(--bhs-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle 48px Architectural Poster Construction Grid */
+.bhs-rule-grid {
+  background-image:
+    linear-gradient(to right, var(--bhs-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bhs-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Pure-CSS Constructivist 45-Degree Diagonal Exhibition Hatch */
+.bhs-diagonal-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0,
+    transparent 6px,
+    var(--bhs-hatch-line) 6px,
+    var(--bhs-hatch-line) 8.5px
+  );
+}
+
+/* 2.5px Structural Poster Block */
+.bhs-poster-frame {
+  border: var(--bhs-rule-width) solid var(--bhs-rule);
+  border-radius: var(--bhs-radius-zero);
+}
+
+.bhs-block-shadow {
+  box-shadow: var(--bhs-shadow-block);
+}
+
+.bhs-transition {
+  transition:
+    color var(--bhs-dur-snap) var(--bhs-ease-construct),
+    background-color var(--bhs-dur-snap) var(--bhs-ease-construct),
+    border-color var(--bhs-dur-snap) var(--bhs-ease-construct),
+    box-shadow var(--bhs-dur-snap) var(--bhs-ease-construct),
+    transform var(--bhs-dur-shift) var(--bhs-ease-construct);
+}
+
+/* ==========================================================================
+ * 6. Prefixed Constructivist Keyframes
+ * ========================================================================== */
+@keyframes bhs-block-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bhs-block-enter {
+  animation: bhs-block-enter var(--bhs-dur-construct) var(--bhs-ease-construct) both;
+}
+
+@keyframes bhs-triad-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bhs-triad-spin {
+  animation: bhs-triad-spin 1.1s linear infinite;
+}
+
+@keyframes bhs-bar-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.bhs-bar-slide {
+  animation: bhs-bar-slide 1.3s var(--bhs-ease-construct) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bhs-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .bhs-block-enter,
+  .bhs-triad-spin,
+  .bhs-bar-slide {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

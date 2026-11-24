@@ -1,0 +1,232 @@
+{
+  "id": "TN-BRAND-032",
+  "slug": "deutsche-bahn",
+  "kind": "brand",
+  "category": "civic-public",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Deutsche Bahn UX",
+    "en": "Deutsche Bahn UX"
+  },
+  "tagline": {
+    "zh": "德铁官方 DB UX 轨道导视系统：4px 脉搏红顶栏、冷灰车站大厅画布、Wagenreihung A–G 车厢编组图、实时站台大屏与 BahnCard 联程票务。",
+    "en": "Official DB UX railway wayfinding grammar: 4px Pulse Red top beam, cool concourse surfaces, A-G Wagenreihung coach formations, live departure boards, and BahnCard routing."
+  },
+  "shortTag": {
+    "zh": "德铁导视",
+    "en": "DB Wayfinding"
+  },
+  "tags": ["transit", "railway", "wayfinding", "german", "civic", "timetable", "transport"],
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "signatureTraits": {
+    "zh": [
+      "标志性 4px 脉搏红（Pulse Red #ec0016，亮色 AA 文字 #c50014、暗色 #ff4d5a）顶部脉冲横条（.dbx-pulse-bar），一秒确立德系高铁枢纽导视锚点",
+      "官方 @db-ux/core-foundations 冷灰层级：亮色采用车站大厅灰 #f0f3f5、纯白时刻卡 #ffffff、边框 #d7dce1 与深板岩墨色 #282d37；暗色切换夜间站台 #131821 / #1c2330",
+      "完整轨道交通专有视觉语法：ICE / IC / RE / S 车次胶囊、Gl. 站台号（含临时变更删除线）、计划/实际晚点对照、三档客流人形图标与 A–G 站台车厢编组图（Wagenreihung）",
+      "标志性德铁产品工作流：bahn.de 浮层行程检索门户、法兰克福主站实时出发/到达大屏、含 BahnCard 25/50 动态折算与三档票价矩阵的联程规划器，以及电子票夹与无障碍中转设置"
+    ],
+    "en": [
+      "Iconic 4px Pulse Red (#ec0016; AA light ink #c50014; dark accent #ff4d5a) top beam (.dbx-pulse-bar) framing railway headers and departure cards",
+      "Grounded in @db-ux/core-foundations surface hierarchy: #f0f3f5 station concourse canvas, #ffffff timetable cards, #d7dce1 rules, and #282d37 deep slate ink in Light Mode; #131821 / #1c2330 night-station Dark Mode",
+      "Unmistakable rail wayfinding primitives: ICE / IC / RE / S train pills, Gl. platform badges with reassignment strike-throughs, scheduled vs. revised delay clocks, 3-level occupancy icons, and A-G platform Wagenreihung coach formations",
+      "Authentic bahn.de & DB Navigator workflows: split-hero journey finder with Super Sparpreis deals, live station concourse monitor, multi-leg planner with live BahnCard 25/50 fare recalculation, and digital Aztec ticket wallet"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "DB Pulse Red",
+      "hex": "#ec0016"
+    },
+    {
+      "label": "Pulse AA Ink",
+      "hex": "#c50014"
+    },
+    {
+      "label": "Concourse Gray 100",
+      "hex": "#f0f3f5"
+    },
+    {
+      "label": "Timetable White",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Slate Rail 800",
+      "hex": "#282d37"
+    },
+    {
+      "label": "Focus Rail Blue",
+      "hex": "#257fa8"
+    },
+    {
+      "label": "Night Station",
+      "hex": "#131821"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (clean 1.85px civic wayfinding strokes paired with geometric Wagenreihung schematics & typographic platform badges)",
+    "strokeWidth": 1.85,
+    "cornerStyle": "clear public-signage geometry legible at station-concourse viewing distance",
+    "sizeScale": "14px (xs delay & coach amenity · 2px) / 16px (sm route button & input · 1.85px) / 18px (md station header · 1.85px) / 22px (lg transfer hub · 1.75px)",
+    "activeTreatment": "Selected connections and active station tabs anchor to Pulse Red (#ec0016 / #ff4d5a) top or left accent bars with crisp high-contrast platform badges and 2px Focus Rail Blue (#257fa8) focus outlines",
+    "spotIllustration": "Clean-room EuroRail Express twin-track chevron emblem, aerodynamic high-speed train silhouette, A-G Wagenreihung coach sequence SVG, and geometric digital ticket matrix — zero Deutsche Bahn corporate logos",
+    "rationale": "Public transit passengers scanning departure boards in motion need instant hierarchy between scheduled vs. actual departure time, delay delta, platform number (Gl.), coach sector (A-G), and transfer safety margin."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "清晰导视切入 · 时刻表零晃动 · 稳健换乘展开",
+      "en": "Crisp wayfinding reveal, rock-steady timetable digits, and assured transfer expansion"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--dbx-ease-transit)",
+    "springPhysics": "Measured 150ms button/filter snap and 260ms timetable row & connection drawer transitions with zero playful bounce",
+    "durationScale": "150ms station filter & button snap · 220ms focus ring & state shift · 280ms journey connection & Wagenreihung reveal",
+    "restraintRule": "Keep departure times, +min delay deltas, Gl. platform numbers, coach sectors, and Euro fares strictly stationary with tabular-nums; restrict motion to route reveals and origin/destination swap feedback."
+  },
+  "attribution": {
+    "inspiredBy": "Deutsche Bahn UX Design System (open-source db-ux-design-system/core-web, @db-ux/core-foundations & bahn.de)",
+    "referenceUrls": [
+      "https://design-system.deutschebahn.com/core-web/",
+      "https://github.com/db-ux-design-system/core-web",
+      "https://marketingportal.extranet.deutschebahn.com/",
+      "https://www.bahn.de/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by the Deutsche Bahn UX Design System (#ec0016 Pulse Red with #c50014 AA ink and #ff4d5a dark accent, #f0f3f5/#ffffff cool railway concourse canvas, #d7dce1 rules, #282d37 deep slate ink, #257fa8 focus ring, #131821/#1c2330 night-station dark mode, 4px Pulse Red top beam, and Wagenreihung wayfinding). Uses the fictional rail network EuroRail Express and open-source web fonts with zero DB trademark logos.",
+    "fontStrategy": [
+      {
+        "reference": "DB Screen Head (Civic Transit Display)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Captures the crisp geometric-humanist authority of DB Screen Head on station banners, route headlines, and fare totals."
+      },
+      {
+        "reference": "DB Screen Sans (Timetable & Wayfinding UI)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Provides open counters and crisp numeric legibility for dense station departure boards, route maps, and bilingual Chinese passenger notices."
+      },
+      {
+        "reference": "Timetable & Platform Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Aligns 24-hour departure clocks, +min delay indicators, train numbers (ICE 594), platform badges (Gl. 7), and sector labels (A-G) in rigid vertical columns."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/db-ux-design-system/core-web",
+    "docsUrl": "https://design-system.deutschebahn.com/core-web/",
+    "spdx": "Apache-2.0",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "Dual-licensed upstream: source code is Apache-2.0, while all Deutsche Bahn design assets (DB logos, icons, trademarks, and DB Screen Sans/Head fonts) are governed by the proprietary DB Designs License exclusively for authorized DB contractors and are excluded here.",
+    "note": {
+      "zh": "净室研读德国铁路开源系统 db-ux-design-system/core-web（@db-ux/core-foundations，源码 Apache-2.0，DB 品牌资产受专有协议限制）自适应色阶、4px 脉搏红导向条与轨道交通高清晰导视排版。",
+      "en": "Clean-room study of Deutsche Bahn UX Design System (db-ux-design-system/core-web & @db-ux/core-foundations, Apache-2.0 code; DB Designs assets excluded) adaptive surfaces, Pulse Red accent beam, and transit wayfinding grammar."
+    }
+  },
+  "references": [
+    {
+      "label": "db-ux-design-system/core-web",
+      "url": "https://github.com/db-ux-design-system/core-web",
+      "kind": "github-repo",
+      "spdx": "Apache-2.0",
+      "note": "Official DB UX Design System Core Web & @db-ux/core-foundations repository"
+    },
+    {
+      "label": "DB UX Design System Docs",
+      "url": "https://design-system.deutschebahn.com/core-web/",
+      "kind": "official-docs",
+      "note": "Official Core Web components (DBHeader, DBInfotext, DBNotification), themes, and adaptive tokens"
+    },
+    {
+      "label": "Deutsche Bahn Marketing Portal",
+      "url": "https://marketingportal.extranet.deutschebahn.com/",
+      "kind": "official-docs",
+      "note": "Public DB corporate color and transit wayfinding reference"
+    },
+    {
+      "label": "bahn.de Journey Portal Reference",
+      "url": "https://www.bahn.de/",
+      "kind": "official-docs",
+      "note": "Live reference for German railway journey finder, Sparpreis matrix, and Wagenreihung UX"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "station-wayfinding-hub",
+      "title": {
+        "zh": "车站导视",
+        "en": "Station Hub"
+      },
+      "summary": {
+        "zh": "DB UX 顶栏导航、高速铁路走廊视觉首屏、浮层联程检票表单、Super Sparpreis 特惠航线与 A–G 车厢编组预览。",
+        "en": "DB UX navigation header, high-speed rail corridor hero with floating journey finder, Super Sparpreis deals, and A-G Wagenreihung coach preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "live-rail-departure-board",
+      "title": {
+        "zh": "实时大屏",
+        "en": "Departure Board"
+      },
+      "summary": {
+        "zh": "法兰克福主站出发/到达切换大屏、计划与修正时刻对照、Gl. 变更股道删除线、客流人形图标与右侧交互式 Wagenreihung 编组及停站时间轴。",
+        "en": "Live Frankfurt Hbf departure/arrival board with revised delay times, Gl. platform-change strike-throughs, occupancy icons, interactive Wagenreihung, and stop timeline."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "intermodal-journey-planner",
+      "title": {
+        "zh": "联程规划",
+        "en": "Journey Planner"
+      },
+      "summary": {
+        "zh": "交互式线路与 BahnCard 25/50 动态折算、三档 DB 票价矩阵（Super Sparpreis / Sparpreis / Flexpreis）、多程中转步行时间与静音区选座。",
+        "en": "Interactive corridor planner with live BahnCard 25/50 fare calculation, 3-tier DB fare matrix, multi-leg transfer breakdown, and Ruhebereich seat picker."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "railcard-auth-delay-alerts",
+      "title": {
+        "zh": "电子票夹",
+        "en": "Ticket Wallet"
+      },
+      "summary": {
+        "zh": "德铁几何二维码电子车票卡、订单号校验（role=\"alert\" & aria-invalid）、BahnCard 权益切换与 Mobilitätsservice 无障碍中转配置。",
+        "en": "Digital Aztec-style rail ticket card, validated booking import, interactive BahnCard tier manager, and Mobilitätsservice step-free transfer settings."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "脉搏红顶条、DBInfotext / DBNotification、Wagenreihung A–G 编组图、车次与 Gl. 变更徽章、客流图标与 7 态检验。",
+        "en": "Pulse Red bar, DBInfotext & DBNotification, interactive A-G Wagenreihung schematic, train & Gl. badges, occupancy icons, and 7-state lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

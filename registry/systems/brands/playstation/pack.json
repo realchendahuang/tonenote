@@ -1,0 +1,212 @@
+{
+  "id": "TN-BRAND-036",
+  "slug": "playstation",
+  "kind": "brand",
+  "category": "gaming-entertainment",
+  "sourceSurface": "product-app",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "PlayStation",
+    "en": "PlayStation"
+  },
+  "tagline": {
+    "zh": "PS5 电影级曜石蓝光主屏、SST 轻盈几何排版、2px 发光空间焦点环、烟熏玻璃活动卡与控制中心。",
+    "en": "PS5 cinematic obsidian bathed in PlayStation Blue bloom, airy SST-inspired typography, 2px luminous D-pad focus rings, smoked-glass Activity Cards, and Control Center."
+  },
+  "shortTag": {
+    "zh": "主机蓝光",
+    "en": "Console Spatial"
+  },
+  "tags": ["gaming", "console", "spatial", "cobalt", "dark", "entertainment", "playstation"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "电影级深邃曜石底色 (#080b12 / #121722) 浸润标志性 PlayStation Blue (#0070d1) 与皇家深蓝 (#00439c) 径向光晕，辅以 PS Store 交易橙 (#d53b00) 与 Plus 会员金 (#ffce21) 语义点缀",
+      "标志性 Sony SST 节奏排版：大标题采用克制的轻/常规字重 (300–400) 与宽阔留白，搭配清晰中粗 (600) 胶囊按钮与等宽性能遥测标签",
+      "2px 发光空间焦点环 (D-Pad Spatial Focus) 锁定顶部横向方形游戏磁贴与全幅动态背景画布，切换磁贴即刻联动整屏氛围光与活动卡",
+      "核心 PS5 产品架构：Games/Media 顶栏、Welcome Hub 小组件条、可随时唤出的底部 Control Center 控制中心、烟熏玻璃 Activity Cards（含剧透防护 Game Help 画中画）与四阶奖杯殿堂"
+    ],
+    "en": [
+      "Cinematic obsidian backdrop (#080b12 / #121722) illuminated by PlayStation Blue (#0070d1) and deep royal (#00439c) ambient radial bloom, paired with PS Store Commerce Orange (#d53b00) and Plus Gold (#ffce21) semantic accents",
+      "Sony SST-inspired typographic cadence: airy 300–400 light display titles contrasted with crisp 600-weight pill actions and tabular-nums 4K/120Hz telemetry",
+      "Luminous 2px spatial focus rings locking top horizontal square game tiles over full-bleed reactive hero artwork with instant ambient bloom crossfades",
+      "Authentic PS5 UX architecture: Games/Media top bar, Welcome Hub widgets, toggleable Control Center dock, smoked-glass Activity Cards with spoiler-safe Game Help PiP, and 4-tier Trophy Vault"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Console Obsidian",
+      "hex": "#080b12"
+    },
+    {
+      "label": "Control Center Slate",
+      "hex": "#121722"
+    },
+    {
+      "label": "PlayStation Blue",
+      "hex": "#0070d1"
+    },
+    {
+      "label": "Royal Ambient Depth",
+      "hex": "#00439c"
+    },
+    {
+      "label": "Store Commerce Orange",
+      "hex": "#d53b00"
+    },
+    {
+      "label": "Plus Tier Gold",
+      "hex": "#ffce21"
+    },
+    {
+      "label": "Frost Console White",
+      "hex": "#f4f7fc"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.75px spatial utility icons paired with clean-room geometric trophy emblems, SVG cover key art, and controller action glyphs)",
+    "strokeWidth": 1.75,
+    "cornerStyle": "smooth rounded joins harmonized with 16px–24px smoked-glass cards, square game tiles, and full-pill action buttons",
+    "sizeScale": "14px (xs legend & trophy chip · 1.9px) / 16px (sm pill CTA & control dock · 1.75px) / 18px (md console header & activity card · 1.75px) / 22px (lg hero switcher & empty state · 1.6px)",
+    "activeTreatment": "Focused game tiles lift with a crisp 2px luminous white ring and cobalt outer halo while unselected tiles recede slightly to emphasize 10-foot couch legibility",
+    "spotIllustration": "Clean-room AegisPlay Hub shield mark, bespoke atmospheric SVG game cover artwork (tile & full-bleed backdrop variants), and geometric controller glyphs — zero PlayStation trademark logos",
+    "rationale": "Living-room console interfaces are viewed from 10 feet away and navigated directionally; unmistakable focus halos, square tile silhouettes, and airy iconography eliminate couch-distance ambiguity."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "主机空间纵深浮起 · 丝滑磁贴焦点切换 · 电影级全幅背景渐变",
+      "en": "Spatial console lift, fluid tile focus glide, and cinematic full-bleed backdrop crossfade"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Smooth 180ms spatial tile lift (scale 1.04 focus / 0.98 press) with crisp 2px luminous focus ring transition, 280ms smoked-glass activity card reveal, and 420ms ambient cobalt bloom crossfade",
+    "durationScale": "180ms spatial focus & press · 280ms Activity Card & Control Center reveal · 420ms hero backdrop crossfade · 2400ms subtle focus ring breath",
+    "restraintRule": "Keep trophy percentages, download speeds, and 4K/120Hz readouts rock-steady in tabular-nums; reserve spatial scale and luminous cobalt glow strictly for the currently focused tile or active card."
+  },
+  "attribution": {
+    "inspiredBy": "Official PlayStation 5 console UX (Home Screen, Welcome Hub, Control Center, Activity Cards), PlayStation.com web design language, and Sony Design PS5 UI case study",
+    "referenceUrls": [
+      "https://www.playstation.com/",
+      "https://www.playstation.com/en-us/ps5/",
+      "https://www.sony.com/en/SonyInfo/design/stories/ps5/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source study inspired by PlayStation 5 console spatial UI and PlayStation web design conventions (#080b12 / #121722 obsidian bathed in #0070d1 PlayStation Blue and #00439c royal bloom, #d53b00 store commerce orange, #ffce21 tier gold, #f4f7fc frost light mode, SST-inspired light display typography, 2px luminous spatial focus rings, smoked-glass Activity Cards, and Control Center overlays). Uses fictional console hub AegisPlay Hub (神盾主机中心), original vector cover art, clean-room geometric action glyphs, and open-source web fonts with zero PlayStation trademark logos or proprietary Sony assets.",
+    "fontStrategy": [
+      {
+        "reference": "Sony SST (Light 300 Display / Medium 500–600 UI)",
+        "implementation": "\"Plus Jakarta Sans\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Emulates the refined humanist-geometric proportions and light-weight display elegance of Sony SST across 10-foot titles and Simplified Chinese UI."
+      },
+      {
+        "reference": "Console HUD & Activity Card Body Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Ensures crisp readability for Activity Card objectives, Game Help hints, DualSense settings, and PlayStation Store metadata at all dynamic text scales."
+      },
+      {
+        "reference": "Telemetry, FPS & Firmware Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Formats 4K/120Hz/VRR badges, NVMe SSD gigabytes, trophy percentages, and Online IDs in rock-steady tabular alignment."
+      }
+    ]
+  },
+  "references": [
+    {
+      "label": "PlayStation Official Site",
+      "url": "https://www.playstation.com/",
+      "kind": "official-docs",
+      "note": "Primary brand palette (#0070d1 PlayStation Blue, #d53b00 Store CTA orange, #ffce21 Plus gold), light/dark section contrast, and pill button geometry."
+    },
+    {
+      "label": "PlayStation 5 Console Overview & Welcome Hub",
+      "url": "https://www.playstation.com/en-us/ps5/",
+      "kind": "official-docs",
+      "note": "PS5 Home Screen layout, Control Center overlay, Activity Cards, Tempest 3D Audio, and DualSense adaptive trigger specifications."
+    },
+    {
+      "label": "Sony Design: PlayStation 5 UX & Accessibility Story",
+      "url": "https://www.sony.com/en/SonyInfo/design/stories/ps5/",
+      "kind": "official-docs",
+      "note": "Official Sony Design documentation covering 10-foot living-room readability, dynamic text scaling, SST typographic hierarchy, and frictionless zero-wait console UX."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "console-spatial-home",
+      "title": {
+        "zh": "主机首屏",
+        "en": "Console Home"
+      },
+      "summary": {
+        "zh": "Games/Media 顶栏、顶部方形游戏磁贴横轨（定制矢量封面+2px 发光焦点）、全幅动态背景、Welcome Hub 仪表小组件与可唤出控制中心。",
+        "en": "Games/Media top bar, top-left square game tile rail with bespoke key art and 2px focus ring, reactive full-bleed hero, Welcome Hub widgets, and toggleable Control Center."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "game-library-trophy-vault",
+      "title": {
+        "zh": "游戏库与商店",
+        "en": "Library & Store"
+      },
+      "summary": {
+        "zh": "可筛选游戏收藏与 Store 橙色折扣区、NVMe SSD 分段容量条、实时下载进度队列、四阶奖杯进度与零匹配恢复。",
+        "en": "Filterable game library and Store deals shelf, segmented NVMe SSD bar, live download queue simulator, 4-tier trophies, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "spatial-activity-card-hub",
+      "title": {
+        "zh": "活动卡中心",
+        "en": "Activity Hub"
+      },
+      "summary": {
+        "zh": "支持 ←/→ 方向键切换的横向磁贴、烟熏玻璃活动任务卡、防剧透官方攻略画中画 (PiP)、派对语音小队与底部控制中心快捷坞。",
+        "en": "Keyboard-navigable game rail, smoked-glass Activity Cards, spoiler-safe Game Help PiP drawer, Party Voice squad status, and bottom Control Center dock."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "console-profile-display-prefs",
+      "title": {
+        "zh": "主机与手柄设置",
+        "en": "System Settings"
+      },
+      "summary": {
+        "zh": "双栏主机系统设置菜单、在线 ID 与 4 位家长控制 PIN 实时校验、4K/120Hz/VRR 显示校准、自适应扳机阻力与 Tempest 3D 音频。",
+        "en": "Two-pane console settings menu, validated Online ID & 4-digit passcode PIN, 4K/120Hz/VRR output calibration, DualSense trigger intensity, and 3D Audio."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "SST 轻盈排版标尺、2px 发光焦点方形磁贴、PS Store 交易橙与白金奖杯原语、控制中心图标坞与七态表单实验室。",
+        "en": "SST light/medium type scale, 2px luminous square tiles, Store Commerce & Trophy primitives, Control Center dock, and 7-state input lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

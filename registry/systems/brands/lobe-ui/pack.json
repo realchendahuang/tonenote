@@ -1,0 +1,212 @@
+{
+  "id": "TN-BRAND-033",
+  "slug": "lobe-ui",
+  "kind": "brand",
+  "category": "ai-editorial",
+  "sourceSurface": "design-system",
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "LobeUI",
+    "en": "LobeUI"
+  },
+  "tagline": {
+    "zh": "哑光曜石黑、1px 半透明细线边框与柔光银白主按钮的优雅多模型 AI 对话工坊。",
+    "en": "Matte obsidian surfaces, razor-thin 1px translucent hairlines, and soft silver-white controls for multi-model AI studios."
+  },
+  "shortTag": {
+    "zh": "优雅对话",
+    "en": "AI Studio Dark"
+  },
+  "tags": ["ai", "chat", "agent", "llm", "dark", "minimal", "lobe"],
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "三阶哑光曜石暗色画布 (#000000 / #0e0e0e / #161616) 与柔和纯白亮色极性 (#ffffff / #f8f8f8 / #f1f1f1)，以 1px 半透明细线边框 (rgba(255,255,255,0.08)) 精准勾勒面板层级",
+      "克制的单色银白主按钮 (#f5f5f5 填底配 #0a0a0a 深墨，亮色反转为 #111111 配 #ffffff) 与顶部克制柔光径向聚光灯，杜绝刺眼霓虹渐变",
+      "面向多模型智能体场景的对话工作台原语：可折叠模型与温度参数检视器、实时上下文 Token 占用计量条与可展开工具调用折叠气泡",
+      "清晰的功能性等宽数据排版 (JetBrains Mono + tabular-nums) 与现代中文无衬线正文 (Inter + Noto Sans SC)，兼顾长篇 Markdown 推理阅读与高频配置操作"
+    ],
+    "en": [
+      "Three-tier matte obsidian canvas (#000000 / #0e0e0e / #161616) and crisp light polarity (#ffffff / #f8f8f8 / #f1f1f1) structured by razor-thin 1px translucent hairline borders",
+      "Restrained monochrome silver-white primary controls (#f5f5f5 fill with #0a0a0a ink in dark; #111111 with #ffffff in light) paired with subtle ambient hero radial spotlights",
+      "Purpose-built multi-model AI chat workspace primitives: collapsible model and temperature inspector, live context token usage meter, and expandable tool-call accordion bubbles",
+      "Crisp monospace parameter telemetry (JetBrains Mono with tabular-nums) paired with clean bilingual sans-serif prose (Inter + Noto Sans SC) for long-form reasoning"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Obsidian Void",
+      "hex": "#000000"
+    },
+    {
+      "label": "Obsidian Panel",
+      "hex": "#0e0e0e"
+    },
+    {
+      "label": "Obsidian Surface",
+      "hex": "#161616"
+    },
+    {
+      "label": "Silver Primary",
+      "hex": "#f5f5f5"
+    },
+    {
+      "label": "Light Canvas",
+      "hex": "#ffffff"
+    },
+    {
+      "label": "Studio Mist",
+      "hex": "#f1f1f1"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (crisp 1.65px geometric utility strokes with restrained monochrome contrast)",
+    "strokeWidth": 1.65,
+    "cornerStyle": "clean rounded joins and caps matched to 8px–12px subtle card radii",
+    "sizeScale": "13px (xs token badge & tool meta · 1.8px) / 15px (sm button & input · 1.65px) / 17px (md inspector & sidebar · 1.65px) / 20px (lg hero & empty state · 1.55px)",
+    "activeTreatment": "Active navigation and model selector icons shift from muted graphite ink to full primary ink inside a subtle translucent pill with 1px hairline border",
+    "spotIllustration": "Clean-room geometric PrismChat Studio faceted prism mark and subtle monochrome concentric radial rings — zero LobeHub trademark logos",
+    "rationale": "AI agent workspaces carry dense conversation threads, tool payloads, and parameter sliders; thin 1.65px monochrome icons stay calm beside streaming text while preserving instant affordance."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "静谧微光响应 · 丝滑抽屉展开 · 零弹跳克制收束",
+      "en": "Quiet ambient responsiveness, fluid inspector reveals, and zero-bounce precision"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "springPhysics": "Crisp 140ms hairline border highlight and button press scale (0.985), 220ms collapsible inspector and tool-call accordion glide, and 2.4s gentle streaming cursor pulse — zero theatrical bounce",
+    "durationScale": "140ms control hover & press · 220ms inspector & accordion reveal · 320ms streaming message enter · 2400ms ambient spotlight breath",
+    "restraintRule": "Keep token counts, JSON tool arguments, and parameter readouts completely stationary in tabular-nums; restrict animation to streaming cursors, accordion reveals, and subtle focus rings."
+  },
+  "attribution": {
+    "inspiredBy": "LobeUI / LobeHub open-source AI design system (lobehub/lobe-ui & ui.lobehub.com)",
+    "referenceUrls": ["https://github.com/lobehub/lobe-ui", "https://ui.lobehub.com/"],
+    "disclaimer": "Unofficial clean-room open-source study inspired by LobeUI / LobeHub's matte obsidian AI workspace aesthetic (#000000 / #0e0e0e / #161616 dark, #ffffff / #f8f8f8 / #f1f1f1 light, 1px translucent hairline borders, monochrome silver-white primary controls, and multi-model agent inspector ergonomics). Uses fictional studio entity PrismChat Studio (棱镜对话工坊) and open-source web fonts with zero LobeHub trademark logos or proprietary assets.",
+    "fontStrategy": [
+      {
+        "reference": "LobeUI System / Inter UI Sans",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Delivers razor-clean Latin and Simplified Chinese balance for streaming assistant responses, inspector labels, and dense agent catalogs."
+      },
+      {
+        "reference": "Code & Tool Payload Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Ensures unmistakable scannability for model identifiers, API key prefixes, token usage readouts, and expandable JSON tool-call payloads."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/lobehub/lobe-ui",
+    "docsUrl": "https://ui.lobehub.com/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "clean-room-study",
+    "assetRestrictions": "LobeHub trademarks, brand logos, and mascot marks are excluded.",
+    "note": {
+      "zh": "基于开源 AI 界面组件库 lobehub/lobe-ui（MIT）哑光曜石黑画布、半透明细线边框与多模型 Agent 对话工坊视觉语言开展净室研读。",
+      "en": "Clean-room study grounded in open-source lobehub/lobe-ui (MIT) matte obsidian AI workspace surfaces, hairline borders, and monochrome controls."
+    }
+  },
+  "references": [
+    {
+      "label": "lobehub/lobe-ui",
+      "url": "https://github.com/lobehub/lobe-ui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Official LobeUI open-source AIGC React component library"
+    },
+    {
+      "label": "LobeUI Documentation",
+      "url": "https://ui.lobehub.com/",
+      "kind": "official-docs",
+      "note": "Official LobeUI theme tokens and AI workspace component catalog"
+    },
+    {
+      "label": "LobeHub",
+      "url": "https://lobehub.com/",
+      "kind": "official-docs",
+      "note": "Official LobeHub / LobeChat multi-model AI studio built on LobeUI"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "ai-studio-showcase",
+      "title": {
+        "zh": "工坊主页",
+        "en": "Studio Hero"
+      },
+      "summary": {
+        "zh": "微光径向聚光灯首屏、多模型推理路由对比与可交互实时提示词预览窗。",
+        "en": "Ambient radial spotlight hero, multi-model routing benchmarks, and interactive live prompt preview."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "agent-preset-catalog",
+      "title": {
+        "zh": "智能体库",
+        "en": "Agent Library"
+      },
+      "summary": {
+        "zh": "可筛选的多模型智能体预设库、系统提示词检视、固定收藏与空状态恢复交互。",
+        "en": "Filterable agent preset catalog, system prompt inspector, pinning controls, and empty-state recovery."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "multi-model-agent-chat",
+      "title": {
+        "zh": "多模型对话",
+        "en": "Agent Chat"
+      },
+      "summary": {
+        "zh": "标志性多模型对话工作台：可折叠温度/Top-P 检视器、Token 上下文计量条与可展开工具调用气泡。",
+        "en": "Signature multi-model chat workspace with collapsible temperature inspector, token usage meter, and tool-call accordions."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "provider-key-routing-vault",
+      "title": {
+        "zh": "密钥与路由",
+        "en": "Keys & Routing"
+      },
+      "summary": {
+        "zh": "模型供应商 API 密钥托管表单（实时格式校验与无障碍报错）、流式传输开关与默认回退路由。",
+        "en": "Provider API key vault with live format validation, streaming preferences, and fallback model routing."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "原语实验室",
+        "en": "Primitives Lab"
+      },
+      "summary": {
+        "zh": "哑光曜石层级卡、银白主按钮七态边界、工具调用折叠器、Token 计量器与微光动效检视台。",
+        "en": "Obsidian elevation stack, silver-white 7-state button boundaries, tool-call accordions, token meters, and motion lab."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

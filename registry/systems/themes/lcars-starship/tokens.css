@@ -1,0 +1,391 @@
+/* ==========================================================================
+ * LCARS Starship Console (TN-THEME-027) — Design Tokens & Pure-CSS Elbows
+ * Dual-Mode + Tri-Condition Bridge System:
+ *   1) Daylight Bridge Chart (:root — Warm Ivory #f4efe6, AA-calibrated inks)
+ *   2) Pitch Black Bridge Console (.dark — Default Mode #000000)
+ *   3) Bridge Alert Conditions (.lcr-yellow-alert & .lcr-red-alert)
+ * Fonts load dynamically via pack.json fontImportUrls (zero CSS imports).
+ * Strictly prefixed --lcr-* / .lcr-* / lcr-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Daylight Bridge Chart Surface Hierarchy (Light Mode) */
+  --lcr-bg: #f4efe6;
+  --lcr-bg-surface: #e9e2d4;
+  --lcr-bg-elevated: #fbf8f2;
+  --lcr-bg-cutout: #f4efe6;
+
+  /* Darkened Calibrated Bridge Inks (>= 5.8:1 AA+ on #f4efe6 & #e9e2d4) */
+  --lcr-ink: #141218;
+  --lcr-ink-secondary: #35303d;
+  --lcr-ink-muted: #595264;
+
+  /* Structural Dividers & Grid Hairlines */
+  --lcr-rule: #cfc5b4;
+  --lcr-rule-strong: #8f8474;
+  --lcr-rule-faint: #dfd7c8;
+
+  /* Vivid LCARS Palette Structural Bar Fills (solid pill fills use --lcr-on-pill >= 7.7:1) */
+  --lcr-peach: #ff9966;
+  --lcr-amber: #ffaa00;
+  --lcr-lavender: #cc99cc;
+  --lcr-sky: #99ccff;
+  --lcr-crimson: #b82929;
+
+  /* High-Contrast Ink on Vivid LCARS Pill Bars */
+  --lcr-on-pill: #141218;
+  --lcr-on-crimson: #ffffff;
+
+  /* Calibrated AA (>= 5.6:1) Text Variants on Light #f4efe6 / #e9e2d4 Surfaces */
+  --lcr-peach-text: #9e3f0f;
+  --lcr-amber-text: #7d4b00;
+  --lcr-lavender-text: #6f3b78;
+  --lcr-sky-text: #1a558c;
+  --lcr-crimson-text: #a32222;
+
+  /* Translucent Surface Tints */
+  --lcr-peach-soft: rgba(158, 63, 15, 0.11);
+  --lcr-amber-soft: rgba(125, 75, 0, 0.11);
+  --lcr-lavender-soft: rgba(111, 59, 120, 0.11);
+  --lcr-sky-soft: rgba(26, 85, 140, 0.11);
+  --lcr-crimson-soft: rgba(163, 34, 34, 0.12);
+
+  /* Active L-Elbow Frame Structural Channels (Shift under Yellow / Red Alert) */
+  --lcr-elbow-primary: #ff9966;
+  --lcr-elbow-secondary: #cc99cc;
+  --lcr-elbow-accent: #ffaa00;
+  --lcr-elbow-sky: #99ccff;
+  --lcr-elbow-ink: #141218;
+
+  /* Dark Subspace Scope / Optical Viewport Plate (stays legible in both modes) */
+  --lcr-screen-bg: #08080c;
+  --lcr-screen-surface: #12121a;
+  --lcr-screen-cell-off: #1d1b26;
+  --lcr-screen-ink: #f8e9d6;
+  --lcr-screen-muted: #b0a294;
+  --lcr-screen-rule: #2e2b3b;
+  --lcr-screen-peach: #ff9966;
+  --lcr-screen-amber: #ffaa00;
+  --lcr-screen-lavender: #d8a8d8;
+  --lcr-screen-sky: #99ccff;
+  --lcr-screen-crimson: #ff7a70;
+
+  /* 2. Typography Stack: Condensed Bridge Display × Bilingual UI × Tabular Telemetry */
+  --lcr-font-display:
+    "Antonio", "Oswald", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --lcr-font-ui: "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --lcr-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 3. Iconic LCARS Asymmetric Swept Elbow Geometry */
+  --lcr-rail-w: 58px;
+  --lcr-elbow-outer: 26px;
+  --lcr-elbow-inner: 14px;
+  --lcr-bar-h: 22px;
+  --lcr-radius-pill: 9999px;
+  --lcr-radius-block: 2px;
+  --lcr-icon-stroke: 1.75;
+
+  /* 4. Solid-State Optical Motion Tokens */
+  --lcr-dur-snap: 90ms;
+  --lcr-dur-sweep: 220ms;
+  --lcr-dur-alert: 340ms;
+  --lcr-dur-scan: 1800ms;
+  --lcr-ease-lcars: cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --lcr-rail-w: 124px;
+    --lcr-elbow-outer: 36px;
+    --lcr-elbow-inner: 20px;
+    --lcr-bar-h: 26px;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Pitch Black LCARS Bridge Console (Default Mode) */
+  --lcr-bg: #000000;
+  --lcr-bg-surface: #0e0e13;
+  --lcr-bg-elevated: #181822;
+  --lcr-bg-cutout: #000000;
+
+  /* Luminous Warm Ivory Ink Hierarchy (>= 6.4:1 AA+ on #181822) */
+  --lcr-ink: #f8e9d6;
+  --lcr-ink-secondary: #d7c6b3;
+  --lcr-ink-muted: #a8998a;
+
+  /* Console Dividers */
+  --lcr-rule: #322f3e;
+  --lcr-rule-strong: #58526a;
+  --lcr-rule-faint: #201e29;
+
+  /* Vivid LCARS Spectral Palette */
+  --lcr-peach: #ff9966;
+  --lcr-amber: #ffaa00;
+  --lcr-lavender: #cc99cc;
+  --lcr-sky: #99ccff;
+  --lcr-crimson: #cc4444;
+
+  --lcr-on-pill: #000000;
+  --lcr-on-crimson: #ffffff;
+
+  /* AA+ Luminous Text Variants on Pitch Black & Dark Panels */
+  --lcr-peach-text: #ff9966;
+  --lcr-amber-text: #ffaa00;
+  --lcr-lavender-text: #d8a8d8;
+  --lcr-sky-text: #99ccff;
+  --lcr-crimson-text: #ff7a70;
+
+  /* Dark Tints */
+  --lcr-peach-soft: rgba(255, 153, 102, 0.14);
+  --lcr-amber-soft: rgba(255, 170, 0, 0.14);
+  --lcr-lavender-soft: rgba(204, 153, 204, 0.14);
+  --lcr-sky-soft: rgba(153, 204, 255, 0.14);
+  --lcr-crimson-soft: rgba(204, 68, 68, 0.2);
+
+  /* Active L-Elbow Structural Channels */
+  --lcr-elbow-primary: #ff9966;
+  --lcr-elbow-secondary: #cc99cc;
+  --lcr-elbow-accent: #ffaa00;
+  --lcr-elbow-sky: #99ccff;
+  --lcr-elbow-ink: #000000;
+
+  --lcr-screen-bg: #000000;
+  --lcr-screen-surface: #0e0e14;
+  --lcr-screen-cell-off: #1d1b26;
+  --lcr-screen-ink: #f8e9d6;
+  --lcr-screen-muted: #a8998a;
+  --lcr-screen-rule: #2e2b3b;
+  --lcr-screen-peach: #ff9966;
+  --lcr-screen-amber: #ffaa00;
+  --lcr-screen-lavender: #d8a8d8;
+  --lcr-screen-sky: #99ccff;
+  --lcr-screen-crimson: #ff7a70;
+}
+
+/* ==========================================================================
+ * 5. Shipboard Bridge Condition Overrides (Yellow Alert & Red Alert)
+ * ========================================================================== */
+.lcr-yellow-alert,
+.dark .lcr-yellow-alert {
+  --lcr-elbow-primary: #ffaa00;
+  --lcr-elbow-secondary: #e69500;
+  --lcr-elbow-accent: #ff9966;
+  --lcr-elbow-sky: #ffd166;
+  --lcr-elbow-ink: #000000;
+}
+
+.lcr-red-alert {
+  --lcr-elbow-primary: #b82929;
+  --lcr-elbow-secondary: #961e1e;
+  --lcr-elbow-accent: #c42b2b;
+  --lcr-elbow-sky: #b82929;
+  --lcr-elbow-ink: #ffffff;
+}
+
+.dark .lcr-red-alert {
+  --lcr-elbow-primary: #c22e2e;
+  --lcr-elbow-secondary: #a62b2b;
+  --lcr-elbow-accent: #c22e2e;
+  --lcr-elbow-sky: #b82929;
+  --lcr-elbow-ink: #ffffff;
+}
+
+/* ==========================================================================
+ * 6. Root Canvas, Typography & Pure-CSS Asymmetric L-Elbow Geometry
+ * ========================================================================== */
+.lcr-root {
+  background-color: var(--lcr-bg);
+  color: var(--lcr-ink);
+  font-family: var(--lcr-font-ui);
+  transition:
+    background-color var(--lcr-dur-alert) var(--lcr-ease-lcars),
+    color var(--lcr-dur-alert) var(--lcr-ease-lcars);
+}
+
+.lcr-display {
+  font-family: var(--lcr-font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lcr-mono {
+  font-family: var(--lcr-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lcr-transition {
+  transition:
+    color var(--lcr-dur-snap) var(--lcr-ease-lcars),
+    background-color var(--lcr-dur-snap) var(--lcr-ease-lcars),
+    border-color var(--lcr-dur-snap) var(--lcr-ease-lcars),
+    opacity var(--lcr-dur-snap) var(--lcr-ease-lcars),
+    transform var(--lcr-dur-sweep) var(--lcr-ease-lcars);
+}
+
+/* Pure-CSS LCARS Swept Corner Shapes */
+.lcr-elbow-tl {
+  border-radius: var(--lcr-elbow-outer) 0 0 0;
+}
+
+.lcr-elbow-bl {
+  border-radius: 0 0 0 var(--lcr-elbow-outer);
+}
+
+.lcr-elbow-tr {
+  border-radius: 0 var(--lcr-elbow-outer) 0 0;
+}
+
+.lcr-elbow-br {
+  border-radius: 0 0 var(--lcr-elbow-outer) 0;
+}
+
+/* Pure-CSS Inner Inverse Concave Fillet Cutouts */
+.lcr-fillet-tl,
+.lcr-fillet-bl,
+.lcr-fillet-tr,
+.lcr-fillet-br {
+  position: relative;
+  width: var(--lcr-elbow-inner);
+  height: var(--lcr-elbow-inner);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.lcr-fillet-tl::after,
+.lcr-fillet-bl::after,
+.lcr-fillet-tr::after,
+.lcr-fillet-br::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--lcr-bg-cutout);
+}
+
+.lcr-fillet-tl::after {
+  border-radius: var(--lcr-elbow-inner) 0 0 0;
+}
+
+.lcr-fillet-bl::after {
+  border-radius: 0 0 0 var(--lcr-elbow-inner);
+}
+
+.lcr-fillet-tr::after {
+  border-radius: 0 var(--lcr-elbow-inner) 0 0;
+}
+
+.lcr-fillet-br::after {
+  border-radius: 0 0 var(--lcr-elbow-inner) 0;
+}
+
+/* LCARS Capacitive Pill & Cap Shapes */
+.lcr-pill {
+  border-radius: var(--lcr-radius-pill);
+}
+
+.lcr-cap-left {
+  border-radius: var(--lcr-radius-pill) 0 0 var(--lcr-radius-pill);
+}
+
+.lcr-cap-right {
+  border-radius: 0 var(--lcr-radius-pill) var(--lcr-radius-pill) 0;
+}
+
+/* Segmented Telemetry Meter Track Texture */
+.lcr-segment-track {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 10px,
+    var(--lcr-bg-cutout) 10px,
+    var(--lcr-bg-cutout) 13px
+  );
+}
+
+/* Subtle Optical Subspace Starchart Grid */
+.lcr-starchart-grid {
+  background-image:
+    linear-gradient(to right, rgba(153, 204, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(153, 204, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ==========================================================================
+ * 7. Prefixed Starship Telemetry & Alert Keyframes
+ * ========================================================================== */
+@keyframes lcr-panel-boot {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lcr-panel-boot {
+  animation: lcr-panel-boot var(--lcr-dur-sweep) var(--lcr-ease-lcars) both;
+}
+
+@keyframes lcr-alert-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.lcr-alert-pulse {
+  animation: lcr-alert-pulse 1.15s ease-in-out infinite;
+}
+
+@keyframes lcr-bar-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.lcr-bar-scan {
+  animation: lcr-bar-scan var(--lcr-dur-scan) linear infinite;
+}
+
+@keyframes lcr-data-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  55% {
+    opacity: 0.92;
+  }
+}
+
+.lcr-data-flicker {
+  animation: lcr-data-flicker 2.4s steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcr-root,
+  .lcr-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .lcr-panel-boot,
+  .lcr-alert-pulse,
+  .lcr-bar-scan,
+  .lcr-data-flicker {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

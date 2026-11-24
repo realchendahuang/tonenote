@@ -1,0 +1,224 @@
+{
+  "id": "TN-BRAND-066",
+  "slug": "wechat-weui",
+  "kind": "brand",
+  "category": "productivity-workspace",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "WeChat WeUI 移动超级应用",
+    "en": "WeChat WeUI"
+  },
+  "shortTag": {
+    "zh": "国民移动语法",
+    "en": "WeUI Super-App"
+  },
+  "tagline": {
+    "zh": "经 WCAG AA 校准的翠绿 #07C160 交互基因、#EDEDED/#111111 细线分组列表、气泡会话与底部 ActionSheet 移动节奏。",
+    "en": "Iconic APAC mobile super-app grammar with WCAG AA calibrated #07C160 emerald accents, #EDEDED/#111111 hairline grouped cells, chat bubbles, and bottom ActionSheets."
+  },
+  "tags": ["mobile", "weui", "super-app", "messaging", "grouped-list", "actionsheet", "apac"],
+  "signatureTraits": {
+    "zh": [
+      "国民级翠绿交互基因 (#07C160) 经严格 WCAG 2.1 AA 双极校准：标志色 #07C160 配深翠墨 #052614 (6.81:1 AA+)；亮色白字按钮阶梯下探至 #057A3D (5.44:1 AA)，暗色实心按钮直出 #07C160 配 #042111 深墨 (7.15:1 AAA)，彻底杜绝白字落浅绿低对比陷阱",
+      "辨识度拉满的 #EDEDED (亮色) / #111111 (暗色) 细线分组单元格（Grouped Cells）架构：纯白 #FFFFFF / 深炭 #191919 列表块以发丝级分隔线衔接，无重投影、无杂乱色块，单手拇指扫读极度流畅",
+      "经典超级应用会话流与气泡体系：亮色 #95EC69 翠绿己方气泡配 #111111 深墨 (13.02:1 AAA)、暗色 #3EB575 配 #042111 深墨 (6.56:1 AA+)，内嵌微应用卡片消息、快捷回复与顶部提示条",
+      "克制果断的移动原生动效与底部半屏 ActionSheet：圆角 12px 上浮操作菜单、顶部红色校验横幅（TopTips）、精致 8px 满宽主按钮与分组开关设置项"
+    ],
+    "en": [
+      "Signature #07C160 emerald action identity rigorously calibrated to WCAG 2.1 AA: #07C160 pairs with #052614/#042111 deep emerald ink (6.81:1–7.15:1 AAA), while light white-text primary buttons step to #057A3D (5.44:1 AA) — eliminating raw white-on-light-green contrast failures",
+      "Unmistakable #EDEDED Light / #111111 Dark canvas framing crisp #FFFFFF / #191919 grouped hairline cells with quiet dividers, thumb-friendly 48px rows, and zero visual bloat",
+      "Authentic APAC messaging stream with #95EC69 outgoing bubbles inked in #111111 (13.02:1 AAA) in Light and #3EB575 inked in #042111 (6.56:1 AA+) in Dark, plus embedded mini-service cards",
+      "Native mobile sheet choreography featuring 12px top-rounded bottom ActionSheets, TopTips validation banners, 8px full-width buttons, and hairline-grouped preference switches"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "WeUI Emerald",
+      "hex": "#07C160"
+    },
+    {
+      "label": "Emerald Button AA",
+      "hex": "#057A3D"
+    },
+    {
+      "label": "Chat Bubble Green",
+      "hex": "#95EC69"
+    },
+    {
+      "label": "Grouped Canvas",
+      "hex": "#EDEDED"
+    },
+    {
+      "label": "Cell Surface",
+      "hex": "#FFFFFF"
+    },
+    {
+      "label": "Dark Canvas",
+      "hex": "#111111"
+    },
+    {
+      "label": "Dark Cell",
+      "hex": "#191919"
+    },
+    {
+      "label": "WeUI Link Blue",
+      "hex": "#435680"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react calibrated to clean 1.8px mobile-first strokes paired with 4px–8px squircle avatars and hairline grouped list chevrons",
+    "strokeWidth": 1.8,
+    "cornerStyle": "gentle mobile rounded joins matched to 6px chat bubbles, 8px action buttons, and 12px bottom ActionSheet corners",
+    "sizeScale": "14px (xs cell chevron & timestamp · 1.85px) / 16px (sm list leading icon & badge · 1.8px) / 18px (md nav & chat toolbar · 1.8px) / 22px (lg service tile & empty state · 1.7px)",
+    "activeTreatment": "Active bottom-tab items, selected radio checks, and toggled switches lock cleanly to --wui-brand-signature (#07C160) or --wui-brand-ink for small text",
+    "spotIllustration": "Clean-room BambooChatMark twin-leaf speech SVG emblem — zero WeChat or Weixin trademarks",
+    "rationale": "Mobile super-apps combine messaging, mini-services, approvals, and system settings inside a single quiet shell. Clean 1.8px strokes keep 48px grouped cells uncluttered on 390px screens."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "轻盈底部上滑 · 即时点击反馈 · 零多余花哨动画",
+      "en": "Crisp mobile bottom-sheet rise, tactile row tap feedback, zero flashy gimmicks"
+    },
+    "primaryCurve": "cubic-bezier(0.22, 1, 0.36, 1) (--wui-ease-sheet)",
+    "springPhysics": "Native-feeling mobile ease-out curve cubic-bezier(0.22, 1, 0.36, 1) lifts ActionSheets in 220ms and fades TopTips in 160ms with instant 100ms cell press feedback",
+    "durationScale": "100ms cell tap active · 160ms TopTips & bubble entry · 220ms bottom ActionSheet slide-up",
+    "restraintRule": "Keep grouped cell lists, chat message heights, and unread counts strictly stable; reserve motion for ActionSheet slides, TopTips alerts, and switch toggles."
+  },
+  "attribution": {
+    "inspiredBy": "WeUI Official Mobile UI Design System (Tencent/weui & Tencent/weui-wxss)",
+    "referenceUrls": [
+      "https://github.com/Tencent/weui",
+      "https://github.com/Tencent/weui-wxss",
+      "https://weui.io/"
+    ],
+    "disclaimer": "Unofficial clean-room open-source token study normalized from MIT-licensed Tencent/weui and Tencent/weui-wxss (#07C160 emerald accent calibrated to WCAG 2.1 AA, #EDEDED/#111111 grouped hairline cells, #95EC69 outgoing chat bubbles, and mobile bottom ActionSheet rhythms). Uses fictional clean-room workspace app BambooTalk (翠信微联) and open-source web fonts with zero WeChat or Weixin trademarks.",
+    "fontStrategy": [
+      {
+        "reference": "PingFang SC / Noto Sans SC / Inter (Mobile Native Sans)",
+        "implementation": "\"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "rationale": "Matches crisp native mobile Chinese and Latin rendering at 14px–17px cell and chat bubble sizes with zero Songti serif fallback."
+      },
+      {
+        "reference": "Receipt & Session Code Monospace",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "rationale": "Formats verification codes, payment ledger IDs, timestamps, and CSS tokens with clear tabular alignment."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/Tencent/weui",
+    "docsUrl": "https://weui.io/",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "基于 MIT 协议的 Tencent/weui 公开 CSS 变量体系归一化，重点对 #07C160 标志翠绿实施亮暗双极 WCAG 2.1 AA 对比度校准，采用虚构“翠信微联”移动应用演示。",
+      "en": "Normalized from MIT-licensed Tencent/weui CSS variables with explicit WCAG 2.1 AA contrast calibration for the iconic #07C160 emerald tone across Light and Dark modes using fictional app BambooTalk."
+    }
+  },
+  "references": [
+    {
+      "label": "Tencent/weui — Official Mobile UI Library",
+      "url": "https://github.com/Tencent/weui",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Primary MIT open-source CSS variable and mobile component library defining grouped cells, ActionSheets, TopTips, and dark mode surfaces."
+    },
+    {
+      "label": "Tencent/weui-wxss — Mini Program WXSS Stylesheet",
+      "url": "https://github.com/Tencent/weui-wxss",
+      "kind": "css-framework",
+      "spdx": "MIT",
+      "note": "Companion MIT Mini Program stylesheet sharing identical grouped cell hairlines and emerald action patterns."
+    },
+    {
+      "label": "WeUI Official Live Showcase",
+      "url": "https://weui.io/",
+      "kind": "official-docs",
+      "note": "Interactive reference catalog for WeUI lists, forms, dialogs, toasts, and ActionSheets."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "super-app-services-hub",
+      "title": {
+        "zh": "服务与发现页",
+        "en": "Services & Feed"
+      },
+      "summary": {
+        "zh": "收付款与企业钱包翠绿顶栏、八宫格微应用入口、发现与动态圈细线列表、近期小程序与底部四栏 TabBar。",
+        "en": "Emerald Quick Pay & Wallet card, 8-tile mini-service grid, Discover hairline cells, Moments card, and bottom 4-tab bar."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "grouped-cell-approval-inbox",
+      "title": {
+        "zh": "审批收件箱",
+        "en": "Approval Inbox"
+      },
+      "summary": {
+        "zh": "移动优先分组单元格待办列表、顶部检索与分类筛选、单据详情签核面板、退回对话框与底部 ActionSheet。",
+        "en": "Hairline-grouped mobile inbox with live search, category pills, detail sign-off panel, Dialog confirmation, and ActionSheet."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "super-app-chat-and-actionsheet",
+      "title": {
+        "zh": "即时会话流",
+        "en": "Super-App Chat"
+      },
+      "summary": {
+        "zh": "可切换多会话侧栏、经典 #95EC69 己方气泡、内嵌小程序审批卡片、+ 号工具抽屉与底部 ActionSheet。",
+        "en": "Switchable chat threads, iconic #95EC69 outgoing bubbles, embedded mini-app cards, plus-drawer tools, and bottom ActionSheet."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "weui-mobile-form-and-settings",
+      "title": {
+        "zh": "验证与设置",
+        "en": "Auth & Settings"
+      },
+      "summary": {
+        "zh": "手机号验证码登录与 TopTips 顶部校验、桌面扫码登录卡片、细线分组开关与存储清理/退出确认交互。",
+        "en": "Mobile OTP login with TopTips validation, desktop QR sign-in card, grouped preference switches, cache Dialog, and sign-out sheet."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "core",
+      "archetype": "primitives-lab",
+      "title": {
+        "zh": "WeUI 原语库",
+        "en": "WeUI Primitives"
+      },
+      "summary": {
+        "zh": "翠绿按钮家族、细线分组单元格、原生 Dialog/Toast、底部 TabBar、TopTips 提示条与 ActionSheet 弹层动效。",
+        "en": "Emerald button family, hairline grouped cells, native Dialog & Toast, bottom TabBar, TopTips banner, and ActionSheet motion."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
