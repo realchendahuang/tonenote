@@ -122,21 +122,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-6 pb-16 sm:pt-8 sm:pb-20">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-6 pb-20 sm:pt-10 sm:pb-28">
         {children}
       </main>
 
-      <footer className="mt-16 border-t border-[var(--gallery-border)] py-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 text-xs text-[var(--gallery-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-medium text-[var(--gallery-secondary)]">
-              {locale === "zh" ? "ToneNote · 氛围手册" : "ToneNote"}
-            </span>
-            <span aria-hidden="true" className="text-[var(--gallery-faint)]">
-              ·
-            </span>
-            <span>{copy.brand.slogan}</span>
-          </div>
+      <footer className="mt-20 border-t border-[var(--gallery-border)] py-10">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 text-xs text-[var(--gallery-faint)]">
+          <span className="font-medium text-[var(--gallery-secondary)]">ToneNote</span>
           <div className="flex items-center gap-5 font-mono">
             <a href="/llms.txt" className="transition-colors hover:text-[var(--gallery-ink)]">
               /llms.txt
@@ -147,7 +139,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               /api/systems.json
             </a>
-            <span className="text-[var(--gallery-faint)]">MIT</span>
+            <span>MIT</span>
           </div>
         </div>
       </footer>

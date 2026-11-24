@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ColorMode, GallerySystemEntry, SystemCategory, SystemKind } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
-import { Moon, RotateCcw, Search, Sun, X } from "lucide-react";
+import { Moon, Search, SlidersHorizontal, Sun, X } from "lucide-react";
 import * as React from "react";
 import { LazySystemCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
@@ -226,7 +226,6 @@ function SystemAlbumCard({
   const catalogNo = `NO. ${String(galleryIndex).padStart(2, "0")}`;
   const bgHint = system.swatches[0]?.hex ?? "#fafaf9";
   const accentHint = system.swatches[2]?.hex ?? system.swatches[1]?.hex ?? "#111110";
-  const shortTag = system.shortTag?.[locale] ?? "";
 
   const detailRoute = system.kind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
 
@@ -247,12 +246,9 @@ function SystemAlbumCard({
       />
 
       <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
-        <div className="flex min-w-0 items-baseline gap-2.5">
-          <span className="truncate text-[15px] font-medium tracking-tight text-[var(--gallery-ink)] transition-opacity group-hover:opacity-75">
-            {system.name[locale]}
-          </span>
-          <span className="shrink-0 text-xs text-[var(--gallery-muted)]">{shortTag}</span>
-        </div>
+        <span className="truncate text-[14.5px] font-medium tracking-[-0.01em] text-[var(--gallery-ink)] transition-opacity group-hover:opacity-70">
+          {system.name[locale]}
+        </span>
 
         <div className="flex shrink-0 items-center gap-1.5">
           {system.swatches.slice(0, 4).map((sw) => (
@@ -260,7 +256,7 @@ function SystemAlbumCard({
               key={sw.label}
               title={`${sw.label} (${sw.hex})`}
               style={{ backgroundColor: sw.hex }}
-              className="h-2.5 w-2.5 rounded-full border border-black/10"
+              className="h-2 w-2 rounded-full border border-black/10"
             />
           ))}
         </div>
@@ -279,6 +275,8 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
   );
   const { polarity, category, cluster: themeCluster, q: searchQuery } = filters;
 
+  const [filterOpen, setFilterOpen] = React.useState(false);
+  const filterMenuRef = React.useRef<HTMLDivElement | null>(null);
   const searchInputRef = React.useRef<HTMLInputElement | null>(null);
   const lastSyncedSearchRef = React.useRef<string>(
     typeof window === "undefined" ? "" : window.location.search
@@ -289,7 +287,28 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
     const next = readDiscoveryStateFromWindow(galleryKind);
     lastSyncedSearchRef.current = typeof window === "undefined" ? "" : window.location.search;
     setFilters(next);
+    setFilterOpen(false);
   }, [galleryKind]);
+
+  React.useEffect(() => {
+    if (!filterOpen || typeof window === "undefined") return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(event.target as Node)) {
+        setFilterOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setFilterOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [filterOpen]);
 
   React.useEffect(() => {
     document.title = galleryKind === "theme" ? copy.brand.themesDocTitle : copy.brand.docTitle;
@@ -461,18 +480,26 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
       : activeGalleryByPolarity.filter(({ system }) => system.category === activeCategory);
   }, [galleryKind, activeCategory, activeCluster, activeGalleryByPolarity]);
 
-  const totalSearchMatches = globalSearchMatches.brand.length + globalSearchMatches.theme.length;
+  const activeTaxonomyId = galleryKind === "theme" ? activeCluster : activeCategory;
+  const activeTaxonomyLabel = React.useMemo(() => {
+    if (activeTaxonomyId === "all") return null;
+    if (galleryKind === "theme") {
+      return copy.home.themeClusters[activeTaxonomyId] ?? activeTaxonomyId;
+    }
+    return copy.home.categories[activeTaxonomyId] ?? activeTaxonomyId;
+  }, [activeTaxonomyId, copy.home.categories, copy.home.themeClusters, galleryKind]);
 
-  const hasActiveFilters =
-    polarity !== "all" ||
-    activeCategory !== "all" ||
-    activeCluster !== "all" ||
-    trimmedQuery.length > 0;
+  const activeFilterCount = (polarity !== "all" ? 1 : 0) + (activeTaxonomyId !== "all" ? 1 : 0);
 
   const filterKey = `${galleryKind}:${polarity}:${activeCategory}:${activeCluster}:${searchQuery}`;
 
   const resetAllFilters = React.useCallback(() => {
     setFilters(DEFAULT_DISCOVERY_STATE);
+    setFilterOpen(false);
+  }, []);
+
+  const clearFacetFilters = React.useCallback(() => {
+    setFilters((prev) => ({ ...prev, polarity: "all", category: "all", cluster: "all" }));
   }, []);
 
   const setPolarity = React.useCallback((next: PolarityFilter) => {
@@ -512,307 +539,311 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
   const searchSections: Array<{
     kind: SystemKind;
     title: string;
-    description: string;
     items: IndexedSystemItem[];
   }> = React.useMemo(() => {
     const brandSec = {
       kind: "brand" as const,
       title: copy.home.galleries.brand,
-      description: copy.home.galleryDescriptions.brand,
       items: globalSearchMatches.brand,
     };
     const themeSec = {
       kind: "theme" as const,
       title: copy.home.galleries.theme,
-      description: copy.home.galleryDescriptions.theme,
       items: globalSearchMatches.theme,
     };
     const ordered = galleryKind === "theme" ? [themeSec, brandSec] : [brandSec, themeSec];
     return ordered.filter((sec) => sec.items.length > 0);
-  }, [copy.home.galleries, copy.home.galleryDescriptions, galleryKind, globalSearchMatches]);
+  }, [copy.home.galleries, galleryKind, globalSearchMatches]);
 
   return (
     <div>
-      {/* Minimal Editorial Gallery Switcher Header */}
-      <section className="space-y-5 pb-6 sm:pb-8">
-        <div className="flex flex-col gap-4 border-b border-[var(--gallery-border)] pb-5 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0 space-y-2.5">
-            <nav
-              aria-label={copy.home.gallerySwitchLabel}
-              className="flex flex-wrap items-baseline gap-x-5 gap-y-2 sm:gap-x-7"
+      {/* Quiet Single-Row Gallery Header */}
+      <section className="pt-2 pb-10 sm:pt-4 sm:pb-14">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <nav
+            aria-label={copy.home.gallerySwitchLabel}
+            className="flex items-baseline gap-7 sm:gap-8"
+          >
+            <Link
+              to="/$lang"
+              params={{ lang: locale }}
+              aria-current={galleryKind === "brand" ? "page" : undefined}
+              className={[
+                "relative pb-1.5 text-[22px] leading-none tracking-[-0.02em] transition-colors duration-150 focus-visible:outline-none sm:text-[26px]",
+                galleryKind === "brand"
+                  ? "font-medium text-[var(--gallery-ink)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[var(--gallery-ink)]"
+                  : "font-normal text-[var(--gallery-faint)]/65 hover:text-[var(--gallery-ink)]",
+              ].join(" ")}
             >
-              <Link
-                to="/$lang"
-                params={{ lang: locale }}
-                aria-current={galleryKind === "brand" ? "page" : undefined}
-                className={[
-                  "relative pb-1.5 text-[26px] leading-none tracking-[-0.025em] transition-colors duration-150 focus-visible:outline-none sm:text-[32px]",
-                  galleryKind === "brand"
-                    ? "border-b-2 border-[var(--gallery-ink)] font-medium text-[var(--gallery-ink)]"
-                    : "border-b-2 border-transparent font-normal text-[var(--gallery-faint)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-secondary)]",
-                ].join(" ")}
-              >
-                {copy.home.galleries.brand}
-              </Link>
+              {copy.home.galleries.brand}
+            </Link>
 
-              <span
-                aria-hidden="true"
-                className="text-xl font-light text-[var(--gallery-border-strong)] select-none sm:text-2xl"
-              >
-                /
-              </span>
+            <Link
+              to="/$lang/themes"
+              params={{ lang: locale }}
+              aria-current={galleryKind === "theme" ? "page" : undefined}
+              className={[
+                "relative pb-1.5 text-[22px] leading-none tracking-[-0.02em] transition-colors duration-150 focus-visible:outline-none sm:text-[26px]",
+                galleryKind === "theme"
+                  ? "font-medium text-[var(--gallery-ink)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[var(--gallery-ink)]"
+                  : "font-normal text-[var(--gallery-faint)]/65 hover:text-[var(--gallery-ink)]",
+              ].join(" ")}
+            >
+              {copy.home.galleries.theme}
+            </Link>
+          </nav>
 
-              <Link
-                to="/$lang/themes"
-                params={{ lang: locale }}
-                aria-current={galleryKind === "theme" ? "page" : undefined}
-                className={[
-                  "relative pb-1.5 text-[26px] leading-none tracking-[-0.025em] transition-colors duration-150 focus-visible:outline-none sm:text-[32px]",
-                  galleryKind === "theme"
-                    ? "border-b-2 border-[var(--gallery-ink)] font-medium text-[var(--gallery-ink)]"
-                    : "border-b-2 border-transparent font-normal text-[var(--gallery-faint)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-secondary)]",
-                ].join(" ")}
-              >
-                {copy.home.galleries.theme}
-              </Link>
-            </nav>
+          <h1 className="sr-only">
+            {galleryKind === "theme" ? copy.home.galleries.theme : copy.home.galleries.brand} —{" "}
+            {copy.brand.fullName}
+          </h1>
 
-            <h1 className="sr-only">
-              {galleryKind === "theme" ? copy.home.galleries.theme : copy.home.galleries.brand} —{" "}
-              {copy.brand.fullName}
-            </h1>
-
-            <p className="max-w-2xl text-[13px] leading-relaxed text-[var(--gallery-muted)]">
-              {galleryKind === "theme"
-                ? copy.home.galleryDescriptions.theme
-                : copy.home.galleryDescriptions.brand}
-            </p>
-          </div>
-
-          {/* Global Instant Search Input (searches across both galleries) */}
-          <label className="group/search relative flex h-9.5 w-full min-w-0 items-center gap-2 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3.5 transition-all duration-150 focus-within:border-[var(--gallery-border-strong)] focus-within:ring-2 focus-within:ring-[var(--gallery-ink)]/8 md:w-72 lg:w-76 lg:shrink-0">
-            <Search
-              className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-faint)] transition-colors group-focus-within/search:text-[var(--gallery-ink)]"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  if (searchQuery) {
-                    setSearchQuery("");
-                  }
-                  e.currentTarget.blur();
-                }
-              }}
-              placeholder={copy.home.searchPlaceholder}
-              aria-label={copy.home.searchPlaceholder}
-              aria-keyshortcuts="/"
-              className="min-w-0 flex-1 bg-transparent text-xs text-[var(--gallery-ink)] placeholder:text-[var(--gallery-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-            />
-            {searchQuery.length > 0 ? (
+          {/* Quiet Filter Popover + Minimal Search */}
+          <div className="relative flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            {activeTaxonomyLabel && !isSearching ? (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label={copy.home.clearSearch}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--gallery-faint)] transition-colors hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
+                onClick={() =>
+                  galleryKind === "theme" ? setThemeCluster("all") : setCategory("all")
+                }
+                aria-label={`${copy.home.resetShort} ${activeTaxonomyLabel}`}
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-3 text-xs font-medium text-[var(--gallery-bg)] transition-opacity hover:opacity-85"
               >
-                <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+                <span>{activeTaxonomyLabel}</span>
+                <X className="h-3 w-3 opacity-75" strokeWidth={2} aria-hidden="true" />
               </button>
-            ) : (
-              <kbd
-                aria-hidden="true"
-                className="pointer-events-none hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] border border-[var(--gallery-border)] bg-[var(--gallery-subtle)]/80 px-1.5 font-mono text-[10px] font-medium text-[var(--gallery-faint)] transition-opacity duration-150 group-focus-within/search:opacity-0 sm:inline-flex"
-              >
-                /
-              </kbd>
-            )}
-          </label>
-        </div>
+            ) : null}
 
-        {/* Gallery-Scoped Filter Bar */}
-        <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={copy.home.polarityLabel}
-              className="inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-subtle)]/75 p-1"
-            >
-              {polarityOptions.map((opt) => {
-                const active = polarity === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setPolarity(opt.id)}
-                    className={[
-                      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 sm:px-3",
-                      active
-                        ? "bg-[var(--gallery-surface)] text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.06)] ring-1 ring-black/6"
-                        : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]",
-                    ].join(" ")}
-                  >
-                    {opt.icon}
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
+            {polarity !== "all" ? (
+              <button
+                type="button"
+                onClick={() => setPolarity("all")}
+                aria-label={`${copy.home.resetShort} ${copy.home.polarity[polarity]}`}
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-3 text-xs font-medium text-[var(--gallery-bg)] transition-opacity hover:opacity-85"
+              >
+                <span>{copy.home.polarity[polarity]}</span>
+                <X className="h-3 w-3 opacity-75" strokeWidth={2} aria-hidden="true" />
+              </button>
+            ) : null}
+
+            <div ref={filterMenuRef} className="sm:relative">
+              <button
+                type="button"
+                aria-expanded={filterOpen}
+                aria-haspopup="dialog"
+                onClick={() => setFilterOpen((prev) => !prev)}
+                className={[
+                  "inline-flex h-8.5 items-center gap-1.5 rounded-full border px-3.5 text-xs transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none",
+                  filterOpen || activeFilterCount > 0
+                    ? "border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)]"
+                    : "border-[var(--gallery-border)] bg-transparent text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+                ].join(" ")}
+              >
+                <SlidersHorizontal
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span>{copy.home.filterButton}</span>
+              </button>
+
+              {filterOpen ? (
+                <div
+                  role="dialog"
+                  aria-label={copy.home.filterButton}
+                  className="absolute left-0 z-30 mt-2.5 w-[min(320px,calc(100vw-3rem))] rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-4 shadow-[0_20px_48px_-16px_rgba(17,17,16,0.16)] sm:right-0 sm:left-auto sm:w-[328px]"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-medium text-[var(--gallery-faint)]">
+                        {copy.home.filterToneHeading}
+                      </span>
+                      {activeFilterCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={clearFacetFilters}
+                          className="text-[11px] text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+                        >
+                          {copy.home.resetShort}
+                        </button>
+                      ) : null}
+                    </div>
+
+                    <div
+                      role="group"
+                      aria-label={copy.home.polarityLabel}
+                      className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--gallery-subtle)] p-1"
+                    >
+                      {polarityOptions.map((opt) => {
+                        const active = polarity === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setPolarity(opt.id)}
+                            className={[
+                              "inline-flex h-7 items-center justify-center gap-1 rounded-[7px] text-xs transition-all duration-150",
+                              active
+                                ? "bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.06)]"
+                                : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]",
+                            ].join(" ")}
+                          >
+                            {opt.icon}
+                            <span>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {!isSearching && galleryKind === "theme" && availableClusters.length > 1 ? (
+                    <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
+                      <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
+                        {copy.home.filterFamilyHeading}
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={copy.home.themeClusterLabel}
+                        className="grid grid-cols-2 gap-1"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={activeCluster === "all"}
+                          onClick={() => setThemeCluster("all")}
+                          className={[
+                            "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                            activeCluster === "all"
+                              ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                              : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                          ].join(" ")}
+                        >
+                          {copy.home.allOption}
+                        </button>
+                        {availableClusters.map((cluster) => {
+                          const active = activeCluster === cluster.id;
+                          return (
+                            <button
+                              key={cluster.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setThemeCluster(cluster.id)}
+                              className={[
+                                "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                                active
+                                  ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                                  : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                              ].join(" ")}
+                            >
+                              {cluster.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : !isSearching && galleryKind === "brand" && availableCategories.length > 1 ? (
+                    <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
+                      <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
+                        {copy.home.filterSectorHeading}
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={copy.home.categoryLabel}
+                        className="grid grid-cols-2 gap-1"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={activeCategory === "all"}
+                          onClick={() => setCategory("all")}
+                          className={[
+                            "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                            activeCategory === "all"
+                              ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                              : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                          ].join(" ")}
+                        >
+                          {copy.home.allOption}
+                        </button>
+                        {availableCategories.map((cat) => {
+                          const active = activeCategory === cat.id;
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setCategory(cat.id)}
+                              className={[
+                                "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                                active
+                                  ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                                  : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                              ].join(" ")}
+                            >
+                              {cat.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
-            {hasActiveFilters ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] pr-1 pl-2.5 text-xs shadow-[0_1px_2px_rgba(17,17,16,0.04)]"
-              >
-                <span className="font-mono text-[11px] font-medium text-[var(--gallery-secondary)] tabular-nums">
-                  {isSearching
-                    ? copy.home.searchScopeHint(totalSearchMatches)
-                    : locale === "zh"
-                      ? `已筛选 ${visibleBrowseItems.length} 项`
-                      : `${visibleBrowseItems.length} shown`}
-                </span>
-                <span aria-hidden="true" className="h-3 w-px bg-[var(--gallery-border-strong)]" />
+            <label className="group/search relative flex h-8.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--gallery-border)] bg-transparent px-3 transition-all duration-150 focus-within:border-[var(--gallery-border-strong)] focus-within:bg-[var(--gallery-surface)] hover:border-[var(--gallery-border-strong)] sm:w-44 sm:flex-none sm:focus-within:w-56">
+              <Search
+                className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-faint)] transition-colors group-focus-within/search:text-[var(--gallery-ink)]"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (searchQuery) {
+                      setSearchQuery("");
+                    }
+                    e.currentTarget.blur();
+                  }
+                }}
+                placeholder={copy.home.searchPlaceholder}
+                aria-label={copy.home.searchPlaceholder}
+                aria-keyshortcuts="/"
+                className="min-w-0 flex-1 bg-transparent text-xs text-[var(--gallery-ink)] placeholder:text-[var(--gallery-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+              {searchQuery.length > 0 ? (
                 <button
                   type="button"
-                  onClick={resetAllFilters}
-                  aria-label={locale === "zh" ? "重置全部筛选" : "Reset all filters"}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+                  onClick={() => setSearchQuery("")}
+                  aria-label={copy.home.clearSearch}
+                  className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[var(--gallery-faint)] transition-colors hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
                 >
-                  <RotateCcw className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{locale === "zh" ? "重置" : "Reset"}</span>
+                  <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                 </button>
-              </div>
-            ) : null}
+              ) : null}
+            </label>
           </div>
-
-          {/* Dedicated Sub-Taxonomy Strip (only shown in gallery browse mode) */}
-          {!isSearching && galleryKind === "theme" && availableClusters.length > 1 ? (
-            <div
-              role="group"
-              aria-label={copy.home.themeClusterLabel}
-              className="flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto pt-0.5 pb-0.5 [&::-webkit-scrollbar]:hidden"
-            >
-              <button
-                type="button"
-                aria-pressed={activeCluster === "all"}
-                onClick={() => setThemeCluster("all")}
-                className={[
-                  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150",
-                  activeCluster === "all"
-                    ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
-                    : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
-                ].join(" ")}
-              >
-                <span>{copy.home.themeClusters.all}</span>
-              </button>
-              {availableClusters.map((cluster) => {
-                const active = activeCluster === cluster.id;
-                return (
-                  <button
-                    key={cluster.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setThemeCluster(cluster.id)}
-                    className={[
-                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150",
-                      active
-                        ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
-                        : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
-                    ].join(" ")}
-                  >
-                    <span>{cluster.label}</span>
-                    <span
-                      className={[
-                        "font-mono text-[10px] tabular-nums",
-                        active ? "opacity-75" : "text-[var(--gallery-faint)]",
-                      ].join(" ")}
-                    >
-                      {cluster.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : !isSearching && galleryKind === "brand" && availableCategories.length > 1 ? (
-            <div
-              role="group"
-              aria-label={copy.home.categoryLabel}
-              className="flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto pt-0.5 pb-0.5 [&::-webkit-scrollbar]:hidden"
-            >
-              <button
-                type="button"
-                aria-pressed={activeCategory === "all"}
-                onClick={() => setCategory("all")}
-                className={[
-                  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150",
-                  activeCategory === "all"
-                    ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
-                    : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
-                ].join(" ")}
-              >
-                <span>{copy.home.categories.all}</span>
-              </button>
-              {availableCategories.map((cat) => {
-                const active = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCategory(cat.id)}
-                    className={[
-                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150",
-                      active
-                        ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-bg)]"
-                        : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
-                    ].join(" ")}
-                  >
-                    <span>{cat.label}</span>
-                    <span
-                      className={[
-                        "font-mono text-[10px] tabular-nums",
-                        active ? "opacity-75" : "text-[var(--gallery-faint)]",
-                      ].join(" ")}
-                    >
-                      {cat.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
         </div>
       </section>
 
       {/* Gallery Wall: Global Segmented Search Results OR Active Gallery Browse */}
       {isSearching ? (
         searchSections.length > 0 ? (
-          <div className="space-y-12">
+          <div className="space-y-16">
             {searchSections.map((sec, secIdx) => (
               <section
                 key={sec.kind}
-                className={secIdx > 0 ? "border-t border-[var(--gallery-border)] pt-10" : ""}
+                className={secIdx > 0 ? "border-t border-[var(--gallery-border)] pt-12" : ""}
               >
-                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="flex items-baseline gap-2.5">
-                    <h2 className="text-base font-medium tracking-tight text-[var(--gallery-ink)]">
-                      {sec.title}
-                    </h2>
-                    <span className="font-mono text-xs text-[var(--gallery-faint)] tabular-nums">
-                      {sec.items.length}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[var(--gallery-muted)]">{sec.description}</p>
-                </div>
+                <h2 className="mb-7 text-sm font-medium tracking-tight text-[var(--gallery-muted)]">
+                  {sec.title}
+                </h2>
 
-                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
+                <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-12">
                   {sec.items.map((item, visibleIndex) => (
                     <SystemAlbumCard
                       key={item.system.slug}
@@ -827,26 +858,19 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
             ))}
           </div>
         ) : (
-          <section className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)]/70 px-6 py-16 text-center">
-            <Search
-              className="h-5 w-5 text-[var(--gallery-faint)]"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <p className="mt-3 text-sm font-medium text-[var(--gallery-ink)]">
-              {copy.home.emptyTitle}
-            </p>
+          <section className="flex flex-col items-center justify-center py-24 text-center">
+            <p className="text-sm text-[var(--gallery-muted)]">{copy.home.emptyTitle}</p>
             <button
               type="button"
               onClick={resetAllFilters}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-1.5 text-xs font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.05)] transition-colors hover:bg-[var(--gallery-subtle)]"
+              className="mt-4 inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-1.5 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
             >
               {copy.home.resetFilters}
             </button>
           </section>
         )
       ) : visibleBrowseItems.length > 0 ? (
-        <section className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
+        <section className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-12">
           {visibleBrowseItems.map((item, visibleIndex) => (
             <SystemAlbumCard
               key={item.system.slug}
@@ -858,19 +882,12 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
           ))}
         </section>
       ) : (
-        <section className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)]/70 px-6 py-16 text-center">
-          <Search
-            className="h-5 w-5 text-[var(--gallery-faint)]"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-          <p className="mt-3 text-sm font-medium text-[var(--gallery-ink)]">
-            {copy.home.emptyTitle}
-          </p>
+        <section className="flex flex-col items-center justify-center py-24 text-center">
+          <p className="text-sm text-[var(--gallery-muted)]">{copy.home.emptyTitle}</p>
           <button
             type="button"
             onClick={resetAllFilters}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-1.5 text-xs font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.05)] transition-colors hover:bg-[var(--gallery-subtle)]"
+            className="mt-4 inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-1.5 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
           >
             {copy.home.resetFilters}
           </button>

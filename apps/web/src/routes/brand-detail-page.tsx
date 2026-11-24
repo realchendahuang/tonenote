@@ -14,7 +14,6 @@ import {
   type SystemReferenceKind,
   type SystemReferenceLink,
   type SystemSceneId,
-  type SystemSceneMeta,
 } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
@@ -29,7 +28,6 @@ import {
   ExternalLink,
   FileText,
   GitBranch,
-  Globe,
   Landmark,
   Layers,
   LayoutPanelTop,
@@ -586,21 +584,16 @@ function DesignSpecAnatomySection({
   return (
     <section
       aria-labelledby="spec-anatomy-heading"
-      className="space-y-6 border-t border-[var(--gallery-border)] pt-10"
+      className="space-y-6 border-t border-[var(--gallery-border)] pt-12"
     >
       {/* Section Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2
-            id="spec-anatomy-heading"
-            className="text-base font-medium tracking-[-0.015em] text-[var(--gallery-ink)]"
-          >
-            {copy.detail.specSectionTitle}
-          </h2>
-          <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
-            {copy.detail.specSectionSubtitle}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2
+          id="spec-anatomy-heading"
+          className="text-base font-medium tracking-[-0.015em] text-[var(--gallery-ink)]"
+        >
+          {copy.detail.specSectionTitle}
+        </h2>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
@@ -667,14 +660,9 @@ function DesignSpecAnatomySection({
 
       {/* B. Color Palette, Semantic Roles & WCAG Contrast */}
       <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
-            {isTheme ? copy.detail.themePaletteTitle : copy.detail.paletteTitle}
-          </h3>
-          <span className="font-mono text-[10px] tracking-[0.06em] text-[var(--gallery-faint)] uppercase">
-            {copy.detail.curatedSwatchesLabel} · {swatches.length}
-          </span>
-        </div>
+        <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
+          {isTheme ? copy.detail.themePaletteTitle : copy.detail.paletteTitle}
+        </h3>
 
         {/* Curated Signature Swatches */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
@@ -815,23 +803,9 @@ function DesignSpecAnatomySection({
 
       {/* C. Live Typography Specimen + Font Strategy Mapping */}
       <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
-              {copy.detail.typographySpecimenTitle}
-            </h3>
-            <p className="mt-0.5 text-[11px] text-[var(--gallery-muted)]">
-              {copy.detail.typographySpecimenSubtitle}
-            </p>
-          </div>
-          {extractedTokens ? (
-            <span className="font-mono text-[10px] text-[var(--gallery-faint)]">
-              {primaryFontFamily(extractedTokens.typography.display)} ·{" "}
-              {primaryFontFamily(extractedTokens.typography.sans)} ·{" "}
-              {primaryFontFamily(extractedTokens.typography.mono)}
-            </span>
-          ) : null}
-        </div>
+        <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
+          {copy.detail.typographySpecimenTitle}
+        </h3>
 
         {extractedTokens ? (
           <div
@@ -1268,14 +1242,7 @@ function SystemProvenanceCard({
       : copy.detail.themeInspirationTitle
     : copy.detail.provenanceTitle;
 
-  const subtitle = isTheme
-    ? openSource
-      ? (openSource.note?.[locale] ?? copy.detail.themeProvenanceSubtitle)
-      : copy.detail.themeInspirationSubtitle
-    : (openSource?.note?.[locale] ??
-      (openSource
-        ? copy.detail.provenanceSubtitle
-        : copy.detail.provenanceReferenceFallbackSubtitle));
+  const subtitle = openSource?.note?.[locale] ?? null;
 
   const inspiredLabel = isTheme
     ? copy.detail.themeInspiredByLabel
@@ -1284,7 +1251,7 @@ function SystemProvenanceCard({
   return (
     <section
       aria-labelledby="provenance-heading"
-      className="space-y-4 border-t border-[var(--gallery-border)] pt-10"
+      className="space-y-4 border-t border-[var(--gallery-border)] pt-12"
     >
       <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1295,9 +1262,11 @@ function SystemProvenanceCard({
             >
               {heading}
             </h2>
-            <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
-              {subtitle}
-            </p>
+            {subtitle ? (
+              <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
+                {subtitle}
+              </p>
+            ) : null}
           </div>
 
           {openSource ? (
@@ -1709,9 +1678,6 @@ export function BrandDetailPage({
     ? (systemScenes.find((s) => s.id === activeScene) ?? systemScenes[0])
     : undefined;
   const activeSceneFile = activeSceneMeta?.file;
-  const activeFullSceneMeta: SystemSceneMeta | undefined = activeManifest?.scenes.find(
-    (s) => s.id === activeScene
-  );
 
   // Fetch scene source on demand only when "Source" tab is active
   React.useEffect(() => {
@@ -1840,12 +1806,7 @@ export function BrandDetailPage({
       ? (copy.home.themeClusters[themeClusterId] ?? "")
       : ""
     : (copy.home.categories[system.category] ?? system.category);
-  const galleryLabel = isTheme ? copy.home.galleries.theme : copy.home.galleries.brand;
   const activeModeProvenance = activeManifest?.modeProvenance?.[previewMode];
-  const sourceSurfaceLabel =
-    !isTheme && activeManifest?.sourceSurface
-      ? copy.detail.sourceSurfaces[activeManifest.sourceSurface]
-      : null;
 
   const handleCopy = async (key: string, text: string) => {
     try {
@@ -2129,61 +2090,53 @@ export function BrandDetailPage({
    * ========================================================================= */
   return (
     <AppShell>
-      <div className="space-y-10 sm:space-y-12">
-        {/* Quiet Editorial Header & Official Reference Strip */}
+      <div className="space-y-12 sm:space-y-14">
+        {/* Quiet Editorial Header */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex items-center gap-2 text-xs text-[var(--gallery-muted)]">
             <Link
               to={galleryRoute}
               params={{ lang: locale }}
-              className="text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+              className="hover:text-[var(--gallery-ink)]"
             >
               {backLabel}
             </Link>
-            <span aria-hidden="true" className="text-[var(--gallery-border-strong)]">
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--gallery-secondary)]">
-              <span>{galleryLabel}</span>
-              {taxonomyLabel ? (
-                <>
-                  <span aria-hidden="true" className="text-[var(--gallery-faint)]">
-                    /
-                  </span>
-                  <span className="text-[var(--gallery-muted)]">{taxonomyLabel}</span>
-                </>
-              ) : null}
-            </span>
-
-            {sourceSurfaceLabel ? (
-              <span className="inline-flex items-center rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-subtle)] px-2.5 py-0.5 text-[11px] text-[var(--gallery-secondary)]">
-                {sourceSurfaceLabel}
-              </span>
-            ) : null}
-
-            {!isTheme && activeManifest?.openSource?.spdx ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--gallery-muted)]">
-                <Scale className="h-2.5 w-2.5" />
-                <span>{activeManifest.openSource.spdx}</span>
-              </span>
+            {taxonomyLabel ? (
+              <>
+                <span aria-hidden="true" className="text-[var(--gallery-border-strong)]">
+                  ·
+                </span>
+                <span>{taxonomyLabel}</span>
+              </>
             ) : null}
           </div>
 
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl min-w-0 space-y-2">
-              <div className="flex flex-wrap items-baseline gap-3">
-                <h1 className="text-3xl font-medium tracking-[-0.025em] text-[var(--gallery-ink)] sm:text-4xl">
-                  {system.name[locale]}
-                </h1>
-                {system.shortTag?.[locale] ? (
-                  <span className="text-xs font-medium text-[var(--gallery-faint)]">
-                    {system.shortTag[locale]}
-                  </span>
-                ) : null}
-              </div>
+              <h1 className="text-3xl font-medium tracking-[-0.025em] text-[var(--gallery-ink)] sm:text-4xl">
+                {system.name[locale]}
+              </h1>
               <p className="text-sm leading-relaxed text-[var(--gallery-muted)]">
                 {system.tagline[locale]}
               </p>
+
+              {primaryOfficialLinks.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs">
+                  {primaryOfficialLinks.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={link.url}
+                      className="inline-flex max-w-full items-center gap-1 text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+                    >
+                      <span className="truncate">{link.display}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 opacity-65" />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -2232,40 +2185,6 @@ export function BrandDetailPage({
               </button>
             </div>
           </div>
-
-          {/* Prominent Official Reference Bar (Above the Fold) */}
-          {primaryOfficialLinks.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)]/85 px-3.5 py-2.5 text-xs">
-              <span className="mr-1 font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-faint)] uppercase">
-                {isTheme ? copy.detail.themeRefsLabel : copy.detail.officialRefsLabel}
-              </span>
-              {primaryOfficialLinks.map((link) => (
-                <a
-                  key={link.url}
-                  href={link.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={link.url}
-                  className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-2.5 py-1 text-[11px] transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
-                >
-                  {link.kind === "repo" ? (
-                    <GitBranch className="h-3 w-3 shrink-0 text-[var(--gallery-muted)]" />
-                  ) : link.kind === "docs" ? (
-                    <BookOpen className="h-3 w-3 shrink-0 text-[var(--gallery-muted)]" />
-                  ) : (
-                    <Globe className="h-3 w-3 shrink-0 text-[var(--gallery-muted)]" />
-                  )}
-                  <span className="shrink-0 font-medium text-[var(--gallery-ink)]">
-                    {link.badge}
-                  </span>
-                  <span className="truncate font-mono text-[10px] text-[var(--gallery-muted)]">
-                    {link.display}
-                  </span>
-                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
-                </a>
-              ))}
-            </div>
-          ) : null}
         </section>
 
         {/* Single-Row Stage Toolbar + Framed Interactive Stage */}
@@ -2306,7 +2225,7 @@ export function BrandDetailPage({
             </div>
 
             {/* Right Controls */}
-            <div className="flex shrink-0 flex-wrap items-center gap-3 text-xs">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5 text-xs">
               <div className="flex items-center gap-0.5" role="group" aria-label="Color mode">
                 <button
                   type="button"
@@ -2367,6 +2286,38 @@ export function BrandDetailPage({
                       <Icon className="h-3.5 w-3.5" />
                     </button>
                   ))}
+
+                  {viewport === "desktop" ? (
+                    <button
+                      type="button"
+                      onClick={() => setStageExpanded((prev) => !prev)}
+                      aria-label={stageExpanded ? copy.actions.fitStage : copy.actions.expandStage}
+                      aria-pressed={stageExpanded}
+                      title={stageExpanded ? copy.actions.fitStage : copy.actions.expandStage}
+                      className={`rounded-[6px] p-1.5 transition-colors ${
+                        stageExpanded
+                          ? "bg-[var(--gallery-subtle)] text-[var(--gallery-ink)]"
+                          : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                      }`}
+                    >
+                      {stageExpanded ? (
+                        <Minimize2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <Maximize2 className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  ) : null}
+
+                  <a
+                    href={standalonePreviewHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={copy.actions.openStandalonePreview}
+                    title={copy.actions.openStandalonePreview}
+                    className="rounded-[6px] p-1.5 text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               ) : null}
 
@@ -2422,64 +2373,6 @@ export function BrandDetailPage({
           {/* Preview Stage OR Source Code */}
           {stageTab === "preview" ? (
             <div className="overflow-clip rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] shadow-[0_1px_2px_rgba(17,17,16,0.03)]">
-              {/* Quiet Museum Stage Rim: Full Scene Title + Summary + Mode/Viewport Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--gallery-border)] bg-[var(--gallery-bg)]/85 px-4 py-2.5 text-[11px]">
-                <div
-                  className="flex min-w-0 flex-1 items-center gap-2"
-                  title={
-                    activeFullSceneMeta?.summary[locale]
-                      ? `${activeSceneMeta.title[locale]} · ${activeFullSceneMeta.summary[locale]}`
-                      : activeSceneMeta.title[locale]
-                  }
-                >
-                  <span className="shrink-0 font-medium text-[var(--gallery-ink)]">
-                    {activeSceneMeta.title[locale]}
-                  </span>
-                  {activeFullSceneMeta?.summary[locale] ? (
-                    <>
-                      <span aria-hidden="true" className="text-[var(--gallery-border-strong)]">
-                        ·
-                      </span>
-                      <p className="truncate text-[var(--gallery-muted)]">
-                        {activeFullSceneMeta.summary[locale]}
-                      </p>
-                    </>
-                  ) : null}
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  {!isTheme ? (
-                    <ModeProvenanceBadge level={activeModeProvenance} copy={copy} compact={true} />
-                  ) : null}
-
-                  {viewport === "desktop" ? (
-                    <button
-                      type="button"
-                      onClick={() => setStageExpanded((prev) => !prev)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
-                    >
-                      {stageExpanded ? (
-                        <Minimize2 className="h-2.5 w-2.5" />
-                      ) : (
-                        <Maximize2 className="h-2.5 w-2.5" />
-                      )}
-                      <span>
-                        {stageExpanded ? copy.actions.fitStage : copy.actions.expandStage}
-                      </span>
-                    </button>
-                  ) : null}
-
-                  <a
-                    href={standalonePreviewHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--gallery-muted)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
-                  >
-                    {copy.actions.openStandalonePreview}
-                  </a>
-                </div>
-              </div>
-
               {viewport !== "desktop" ? (
                 <div
                   className={[
@@ -2715,84 +2608,39 @@ export function BrandDetailPage({
           if (related.length === 0) return null;
           const relRoute = isTheme ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
           return (
-            <section className="space-y-4 border-t border-[var(--gallery-border)] pt-10">
-              <div className="flex items-baseline justify-between gap-4">
-                <div>
-                  <h2 className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]">
-                    {isTheme ? copy.detail.relatedThemeTitle : copy.detail.relatedBrandTitle}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[var(--gallery-muted)]">
-                    {isTheme ? copy.detail.relatedThemeSubtitle : copy.detail.relatedBrandSubtitle}
-                  </p>
-                </div>
-              </div>
+            <section className="space-y-5 border-t border-[var(--gallery-border)] pt-12">
+              <h2 className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]">
+                {isTheme ? copy.detail.relatedThemeTitle : copy.detail.relatedBrandTitle}
+              </h2>
 
               <div className="grid gap-4 sm:grid-cols-3">
-                {related.map((rel) => {
-                  const relTag = rel.shortTag?.[locale] ?? "";
-                  return (
-                    <div
-                      key={rel.slug}
-                      className="flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-4 transition-colors hover:border-[var(--gallery-border-strong)]"
-                    >
-                      <Link
-                        to={relRoute}
-                        params={{ lang: locale, slug: rel.slug }}
-                        className="group block space-y-2.5 focus-visible:outline-none"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
-                            {rel.swatches.slice(0, 4).map((sw) => (
-                              <span
-                                key={sw.label}
-                                style={{ backgroundColor: sw.hex }}
-                                className="h-3 w-3 rounded-full border border-black/12"
-                              />
-                            ))}
-                          </div>
-                          <span className="font-mono text-[10px] text-[var(--gallery-faint)] uppercase">
-                            {rel.defaultMode}
-                          </span>
-                        </div>
-
-                        <div>
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-sm font-medium text-[var(--gallery-ink)] group-hover:opacity-75">
-                              {rel.name[locale]}
-                            </span>
-                            {relTag ? (
-                              <span className="text-[11px] text-[var(--gallery-muted)]">
-                                {relTag}
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--gallery-muted)]">
-                            {rel.tagline[locale]}
-                          </p>
-                        </div>
-                      </Link>
-
-                      <div className="flex items-center justify-between border-t border-[var(--gallery-border)]/70 pt-2.5 text-[11px]">
-                        <Link
-                          to={relRoute}
-                          params={{ lang: locale, slug: rel.slug }}
-                          className="font-medium text-[var(--gallery-ink)] hover:opacity-75"
-                        >
-                          {copy.actions.explore} →
-                        </Link>
-                        <Link
-                          to="/$lang/compare"
-                          params={{ lang: locale }}
-                          search={{ a: system.slug, b: rel.slug, scene: activeScene }}
-                          className="inline-flex items-center gap-1 text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                        >
-                          <ArrowLeftRight className="h-3 w-3" />
-                          <span>{copy.actions.compare}</span>
-                        </Link>
-                      </div>
+                {related.map((rel) => (
+                  <Link
+                    key={rel.slug}
+                    to={relRoute}
+                    params={{ lang: locale, slug: rel.slug }}
+                    className="group flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)] focus-visible:outline-none"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      {rel.swatches.slice(0, 4).map((sw) => (
+                        <span
+                          key={sw.label}
+                          style={{ backgroundColor: sw.hex }}
+                          className="h-2.5 w-2.5 rounded-full border border-black/12"
+                        />
+                      ))}
                     </div>
-                  );
-                })}
+
+                    <div className="space-y-1">
+                      <span className="block text-sm font-medium text-[var(--gallery-ink)] transition-opacity group-hover:opacity-75">
+                        {rel.name[locale]}
+                      </span>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-[var(--gallery-muted)]">
+                        {rel.tagline[locale]}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </section>
           );
