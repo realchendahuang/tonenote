@@ -501,22 +501,11 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         <div className="mx-auto max-w-6xl space-y-5">
           <ToneRevealItem delay={0} y={16}>
             <h1 className="max-w-3xl text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--tone-ink)] @xl:text-[44px] @3xl:text-[52px]">
-              {isZh ? "Tone UI" : "Tone UI"}
+              Tone UI
             </h1>
           </ToneRevealItem>
 
-          <ToneRevealItem delay={0.06} y={16}>
-            <p
-              style={{ fontSize: "var(--tone-text-lg)" }}
-              className="tone-wrap-phrase max-w-lg leading-[1.6] text-[var(--tone-ink-secondary)]"
-            >
-              {isZh
-                ? "纯白与深黑基底，浮空液态玻璃，全端一致。"
-                : "Pure neutral planes, floating Liquid Glass chrome, consistent across every platform."}
-            </p>
-          </ToneRevealItem>
-
-          <ToneRevealItem delay={0.12} y={14} className="flex flex-wrap items-center gap-2.5 pt-2">
+          <ToneRevealItem delay={0.1} y={14} className="flex flex-wrap items-center gap-2.5 pt-2">
             <ToneButton
               variant="primary"
               size="md"

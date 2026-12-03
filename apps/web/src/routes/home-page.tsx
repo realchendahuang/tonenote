@@ -27,7 +27,7 @@ const DEFAULT_DISCOVERY_STATE: DiscoveryFilterState = {
 };
 
 const MANAGED_FILTER_PARAMS = ["category", "cluster", "polarity", "q"] as const;
-const GALLERY_PATHNAME_RE = /^\/(?:(?:zh|en)\/?)?(?:brands|themes)\/?$/;
+const GALLERY_PATHNAME_RE = /^(?:\/(?:zh|en))?\/?(?:brands|themes)?\/?$/;
 
 const VALID_POLARITIES: ReadonlySet<ColorMode> = new Set(["light", "dark"]);
 const VALID_CLUSTERS: ReadonlySet<ThemeClusterId> = new Set([

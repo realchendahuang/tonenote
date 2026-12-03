@@ -12,15 +12,12 @@ export const GALLERY_COPY = {
     brand: {
       cnName: "氛围手册",
       fullName: "ToneNote · 氛围手册",
-      slogan: "收藏顶级界面美学，写成 AI 读得懂的氛围手册。",
-      docTitle: "ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴",
+      docTitle: "ToneNote · 氛围手册 — 品牌参考与风格主题图鉴",
       themesDocTitle: "风格主题 ｜ ToneNote · 氛围手册",
     },
     nav: {
-      tone: "Tone UI",
-      components: "组件库",
-      references: "参考图鉴",
-      systems: "设计系统",
+      brands: "品牌参考",
+      themes: "风格主题",
       about: "关于",
     },
     actions: {
@@ -288,24 +285,20 @@ export const GALLERY_COPY = {
     notFound: {
       eyebrow: "404 · 页面不存在",
       title: "找不到这条路径",
-      body: "链接可能已迁移，或对应条目尚未收录。你可以返回 Tone UI 首页或逛逛参考图鉴。",
-      cta: "返回首页",
-      ctaThemes: "浏览参考图鉴",
+      cta: "品牌参考",
+      ctaThemes: "风格主题",
     },
   },
   en: {
     brand: {
       cnName: "",
       fullName: "ToneNote",
-      slogan: "Curating iconic UI aesthetics into context packs coding agents actually follow.",
-      docTitle: "ToneNote — Open-Source UI Brand References & Style Themes",
+      docTitle: "ToneNote — Brand References & Style Themes",
       themesDocTitle: "Style Themes — ToneNote",
     },
     nav: {
-      tone: "Tone UI",
-      components: "Components",
-      references: "References",
-      systems: "Systems",
+      brands: "Brands",
+      themes: "Themes",
       about: "About",
     },
     actions: {
@@ -579,9 +572,8 @@ export const GALLERY_COPY = {
     notFound: {
       eyebrow: "404 · NOT FOUND",
       title: "This page could not be found",
-      body: "The link may have moved or the system slug is unavailable. Return to Tone UI or explore the reference galleries.",
-      cta: "Tone UI Home",
-      ctaThemes: "References",
+      cta: "Brand References",
+      ctaThemes: "Style Themes",
     },
   },
 } satisfies Record<Locale, unknown>;

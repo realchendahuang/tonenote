@@ -842,10 +842,8 @@ describe("ToneNote Hono Edge Worker", () => {
     expect(sitemapText).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/components</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/components</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/examples</loc>");
-    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/examples</loc>");
+    expect(sitemapText).not.toContain("/components</loc>");
+    expect(sitemapText).not.toContain("/examples</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/brands</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/brands</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/themes</loc>");
@@ -854,6 +852,7 @@ describe("ToneNote Hono Edge Worker", () => {
     expect(sitemapText).not.toContain("/playground</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/about</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/about</loc>");
+    expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/brands/tone</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/en/brands/notion</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/brands/apple</loc>");
     expect(sitemapText).toContain("<loc>https://tonenote.cherrybook.cc/zh/themes/bauhaus</loc>");
@@ -872,24 +871,22 @@ describe("ToneNote Hono Edge Worker", () => {
     const workersDevText = await workersDevSitemap.text();
     expect(workersDevText).toContain("<loc>https://tonenote.cherrybook.cc/zh</loc>");
 
-    // Edge SEO metadata for Plan A Tone UI home, /components, /examples, /brands & /themes
+    // Edge SEO metadata for Brand References homepage, /brands/tone alias paths & /themes
     const homeZhMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/zh"));
-    expect(homeZhMeta.title).toContain("Tone UI");
+    expect(homeZhMeta.title).toContain("ToneNote · 氛围手册");
     expect(homeZhMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/zh");
 
     const componentsZhMeta = resolvePageMeta(
       new URL("https://tonenote.cherrybook.cc/zh/components")
     );
-    expect(componentsZhMeta.title).toContain("Tone UI 组件库");
-    expect(componentsZhMeta.enAlternateUrl).toBe("https://tonenote.cherrybook.cc/en/components");
+    expect(componentsZhMeta.title).toContain("Tone UI");
+    expect(componentsZhMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/zh/brands/tone");
 
     const examplesEnMeta = resolvePageMeta(
       new URL("https://tonenote.cherrybook.cc/en/examples/workspace")
     );
-    expect(examplesEnMeta.title).toContain("Tone UI Examples");
-    expect(examplesEnMeta.canonicalUrl).toBe(
-      "https://tonenote.cherrybook.cc/en/examples/workspace"
-    );
+    expect(examplesEnMeta.title).toContain("Tone UI");
+    expect(examplesEnMeta.canonicalUrl).toBe("https://tonenote.cherrybook.cc/en/brands/tone");
 
     const brandsZhMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/zh/brands"));
     expect(brandsZhMeta.title).toContain("品牌参考");

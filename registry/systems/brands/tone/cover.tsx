@@ -120,7 +120,7 @@ export default function Cover({
 
       {/* Bottom Hairline Footer */}
       <div className="flex items-center justify-between border-t border-[#e4e4e7] pt-2.5 font-mono text-[8.5px] tracking-[0.09em] text-[#52525b]">
-        <span>PURE NEUTRAL · LIQUID GLASS</span>
+        <span>TONE UI · v10</span>
         <span className="h-2 w-2 shrink-0 rounded-full bg-[#0b7fff]" />
       </div>
     </div>

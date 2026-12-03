@@ -1751,8 +1751,6 @@ app.get("/sitemap.xml", (c) => {
 
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
-    { path: "/components", priority: "0.98" },
-    { path: "/examples", priority: "0.95" },
     { path: "/brands", priority: "0.95" },
     { path: "/themes", priority: "0.95" },
     { path: "/about", priority: "0.85" },
@@ -1853,34 +1851,25 @@ export function resolvePageMeta(url: URL): {
   }
 
   const normalizedSection = strippedPath.replace(/\/+$/, "") || "/";
-  if (normalizedSection === "/components") {
-    const zhAlternateUrl = `${seoOrigin}/zh/components`;
-    const enAlternateUrl = `${seoOrigin}/en/components`;
+  if (
+    normalizedSection === "/components" ||
+    normalizedSection === "/examples" ||
+    normalizedSection.startsWith("/examples/")
+  ) {
+    const toneSystem = findSystem("tone");
+    const zhAlternateUrl = `${seoOrigin}/zh/brands/tone`;
+    const enAlternateUrl = `${seoOrigin}/en/brands/tone`;
     return {
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Tone UI Components — ToneNote" : "Tone UI 组件库 ｜ ToneNote",
+      title:
+        locale === "en"
+          ? `${toneSystem?.name.en ?? "Tone UI"} — ToneNote`
+          : `${toneSystem?.name.zh ?? "Tone UI"} ｜ ToneNote · 氛围手册`,
       description:
         locale === "en"
-          ? "75+ monochrome & Apple Liquid Glass primitives, animated SVG icons, pure-neutral charts, mobile shells, and AI workbench components installable via shadcn Registry."
-          : "75+ 纯白深黑基底与 Apple 液态玻璃组件、24 个动态图标、纯中性图表、移动端壳层与 AI 工作台套件，支持 shadcn v3 CLI 与三端原生直出。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
-      ogImageUrl,
-    };
-  }
-  if (normalizedSection === "/examples" || normalizedSection.startsWith("/examples/")) {
-    const zhAlternateUrl = `${seoOrigin}/zh${normalizedSection}`;
-    const enAlternateUrl = `${seoOrigin}/en${normalizedSection}`;
-    return {
-      htmlLang,
-      ogLocale,
-      title: locale === "en" ? "Tone UI Examples — ToneNote" : "Tone UI 全屏场景 ｜ ToneNote",
-      description:
-        locale === "en"
-          ? "Full-bleed interactive Tone UI reference applications across workspace dashboard, AI chat workbench, auth & settings, and product landing."
-          : "基于 Tone UI 实际构建的 4 套完整交互演示：运营后台、AI 对话工作台、登录与设置、产品官网落地页。",
+          ? (toneSystem?.tagline.en ?? "Tone UI cross-platform Liquid Glass design system.")
+          : (toneSystem?.tagline.zh ?? "Tone UI 单一标准全端液态玻璃设计体系。"),
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -1946,12 +1935,12 @@ export function resolvePageMeta(url: URL): {
     ogLocale,
     title:
       locale === "en"
-        ? "Tone UI & ToneNote — Liquid Glass Design System + 210 References"
-        : "Tone UI ｜ ToneNote 官方标准设计体系与审美图鉴",
+        ? "ToneNote — Brand References & Style Themes"
+        : "ToneNote · 氛围手册 — 品牌参考与风格主题图鉴",
     description:
       locale === "en"
-        ? "Tone UI: opinionated pure #FFFFFF / #09090B design system with zero-config Apple Liquid Glass, 75+ components, shadcn v3 registry, SwiftUI / Compose / WXSS tokens, plus 210+ brand & style references."
-        : "Tone UI（ToneNote 官方标准设计体系）：纯净纯白深黑基底、零配置 Apple 液态玻璃浮空操控层、75+ 组件、shadcn v3 与三端原生直出，同时收录 210+ 品牌参考与风格主题图鉴。",
+        ? "Gallery of 110+ product brand design systems (pinned with Tone UI) and 100+ style themes paired with SKILL.md, DESIGN.md, tokens.css, and live React scenes."
+        : "收录 110+ 真实产品品牌设计系统（置顶官方标准 Tone UI）与 100+ 风格主题图鉴，配套 SKILL.md、DESIGN.md、tokens.css 与同源 React 源码。",
     canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
     zhAlternateUrl,
     enAlternateUrl,

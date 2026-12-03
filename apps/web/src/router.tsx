@@ -12,15 +12,6 @@ import { getGalleryCopy } from "@/lib/i18n";
 import { isSupportedLocale } from "@/lib/locale-url";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
-const ToneHomePage = React.lazy(() =>
-  import("./routes/tone-home-page").then((m) => ({ default: m.ToneHomePage }))
-);
-const ToneComponentsPage = React.lazy(() =>
-  import("./routes/tone-components-page").then((m) => ({ default: m.ToneComponentsPage }))
-);
-const ToneExamplesPage = React.lazy(() =>
-  import("./routes/tone-examples-page").then((m) => ({ default: m.ToneExamplesPage }))
-);
 const HomePage = React.lazy(() =>
   import("./routes/home-page").then((m) => ({ default: m.HomePage }))
 );
@@ -77,9 +68,6 @@ function NotFoundPage() {
         >
           {copy.notFound.title}
         </h1>
-        <p className="mt-3 text-xs leading-relaxed text-[var(--gallery-muted)]">
-          {copy.notFound.body}
-        </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to="/$lang"
@@ -89,7 +77,7 @@ function NotFoundPage() {
             {copy.notFound.cta}
           </Link>
           <Link
-            to="/$lang/brands"
+            to="/$lang/themes"
             params={{ lang: locale }}
             className="inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-2 text-xs font-medium text-[var(--gallery-ink)] hover:bg-[var(--gallery-subtle)]"
           >
@@ -177,6 +165,19 @@ const galleryLayoutRoute = createRoute({
   ),
 });
 
+function resolveToneExampleScene(raw?: string): string {
+  if (
+    raw === "workspace" ||
+    raw === "content-or-chat" ||
+    raw === "auth-and-settings" ||
+    raw === "landing" ||
+    raw === "primitives"
+  ) {
+    return raw;
+  }
+  return "workspace";
+}
+
 const indexRoute = createRoute({
   getParentRoute: () => galleryLayoutRoute,
   path: "/",
@@ -190,7 +191,7 @@ const indexRoute = createRoute({
       });
     }
   },
-  component: ToneHomePage,
+  component: () => <HomePage galleryKind="brand" />,
 });
 
 const componentsRoute = createRoute({
@@ -198,15 +199,14 @@ const componentsRoute = createRoute({
   path: "/components",
   validateSearch: validateHomeSearch,
   beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/components",
-        params: { lang: search.lang },
-        replace: true,
-      });
-    }
+    const targetLang = isSupportedLocale(search.lang) ? search.lang : "zh";
+    throw redirect({
+      to: "/$lang/brands/$slug",
+      params: { lang: targetLang, slug: "tone" },
+      search: { scene: "primitives" },
+      replace: true,
+    });
   },
-  component: ToneComponentsPage,
 });
 
 const brandsIndexRoute = createRoute({
@@ -246,18 +246,13 @@ const examplesIndexRoute = createRoute({
   path: "/examples",
   validateSearch: validatePreviewSearch,
   beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/examples",
-        params: { lang: search.lang },
-        search: { mode: search.mode },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { mode } = examplesIndexRoute.useSearch();
-    return <ToneExamplesPage scene="workspace" initialMode={mode} />;
+    const targetLang = isSupportedLocale(search.lang) ? search.lang : "zh";
+    throw redirect({
+      to: "/$lang/brands/$slug",
+      params: { lang: targetLang, slug: "tone" },
+      search: { scene: "workspace", mode: search.mode },
+      replace: true,
+    });
   },
 });
 
@@ -266,19 +261,13 @@ const examplesSceneRoute = createRoute({
   path: "/examples/$scene",
   validateSearch: validatePreviewSearch,
   beforeLoad: ({ params, search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/examples/$scene",
-        params: { lang: search.lang, scene: params.scene },
-        search: { mode: search.mode },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { scene } = examplesSceneRoute.useParams();
-    const { mode } = examplesSceneRoute.useSearch();
-    return <ToneExamplesPage scene={scene} initialMode={mode} />;
+    const targetLang = isSupportedLocale(search.lang) ? search.lang : "zh";
+    throw redirect({
+      to: "/$lang/brands/$slug",
+      params: { lang: targetLang, slug: "tone" },
+      search: { scene: resolveToneExampleScene(params.scene), mode: search.mode },
+      replace: true,
+    });
   },
 });
 
@@ -485,23 +474,26 @@ const localeIndexRoute = createRoute({
       });
     }
   },
-  component: ToneHomePage,
+  component: () => <HomePage galleryKind="brand" />,
 });
 
 const localeComponentsRoute = createRoute({
   getParentRoute: () => localeGalleryLayoutRoute,
   path: "/components",
   validateSearch: validateHomeSearch,
-  beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/components",
-        params: { lang: search.lang },
-        replace: true,
-      });
-    }
+  beforeLoad: ({ params, search }) => {
+    const targetLang = isSupportedLocale(search.lang)
+      ? search.lang
+      : isSupportedLocale(params.lang)
+        ? params.lang
+        : "zh";
+    throw redirect({
+      to: "/$lang/brands/$slug",
+      params: { lang: targetLang, slug: "tone" },
+      search: { scene: "primitives" },
+      replace: true,
+    });
   },
-  component: ToneComponentsPage,
 });
 
 const localeBrandsIndexRoute = createRoute({
@@ -540,19 +532,18 @@ const localeExamplesIndexRoute = createRoute({
   getParentRoute: () => localeRoute,
   path: "/examples",
   validateSearch: validatePreviewSearch,
-  beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/examples",
-        params: { lang: search.lang },
-        search: { mode: search.mode },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { mode } = localeExamplesIndexRoute.useSearch();
-    return <ToneExamplesPage scene="workspace" initialMode={mode} />;
+  beforeLoad: ({ params, search }) => {
+    const targetLang = isSupportedLocale(search.lang)
+      ? search.lang
+      : isSupportedLocale(params.lang)
+        ? params.lang
+        : "zh";
+    throw redirect({
+      to: "/$lang/brands/$slug",
+      params: { lang: targetLang, slug: "tone" },
+      search: { scene: "workspace", mode: search.mode },
+      replace: true,
+    });
   },
 });
 
@@ -561,19 +552,17 @@ const localeExamplesSceneRoute = createRoute({
   path: "/examples/$scene",
   validateSearch: validatePreviewSearch,
   beforeLoad: ({ params, search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/examples/$scene",
-        params: { lang: search.lang, scene: params.scene },
-        search: { mode: search.mode },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { scene } = localeExamplesSceneRoute.useParams();
-    const { mode } = localeExamplesSceneRoute.useSearch();
-    return <ToneExamplesPage scene={scene} initialMode={mode} />;
+    const targetLang = isSupportedLocale(search.lang)
+      ? search.lang
+      : isSupportedLocale(params.lang)
+        ? params.lang
+        : "zh";
+    throw redirect({
+      to: "/$lang/brands/$slug",
+      params: { lang: targetLang, slug: "tone" },
+      search: { scene: resolveToneExampleScene(params.scene), mode: search.mode },
+      replace: true,
+    });
   },
 });
 

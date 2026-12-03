@@ -17,7 +17,6 @@ import {
 } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
-  AlertTriangle,
   ArrowLeft,
   BookOpen,
   Check,
@@ -403,20 +402,17 @@ function MotionCurveDemo({
   return (
     <div className="space-y-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span className="text-[var(--gallery-muted)]">{copy.detail.motionDemoHint}</span>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px] text-[var(--gallery-faint)]">
-            {durationMs}ms · {bezier.replace("cubic-bezier", "cb")}
-          </span>
-          <button
-            type="button"
-            onClick={() => setShifted((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
-          >
-            <Play className="h-2.5 w-2.5" />
-            <span>{copy.detail.motionReplay}</span>
-          </button>
-        </div>
+        <span className="font-mono text-[10px] text-[var(--gallery-faint)]">
+          {durationMs}ms · {bezier.replace("cubic-bezier", "cb")}
+        </span>
+        <button
+          type="button"
+          onClick={() => setShifted((prev) => !prev)}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+        >
+          <Play className="h-2.5 w-2.5" />
+          <span>{copy.detail.motionReplay}</span>
+        </button>
       </div>
 
       <button
@@ -455,7 +451,6 @@ function DesignSpecAnatomySection({
   tokensLoading,
   previewMode,
   onSelectMode,
-  locale,
   copy,
   copiedKey,
   onCopy,
@@ -467,7 +462,6 @@ function DesignSpecAnatomySection({
   tokensLoading: boolean;
   previewMode: ColorMode;
   onSelectMode: (mode: ColorMode) => void;
-  locale: Locale;
   copy: ReturnType<typeof getGalleryCopy>;
   copiedKey: string | null;
   onCopy: (key: string, text: string) => void;
@@ -475,7 +469,6 @@ function DesignSpecAnatomySection({
   const isTheme = kind === "theme";
   const activePalette = extractedTokens ? extractedTokens[previewMode] : null;
   const activeModeProvenance = manifest?.modeProvenance?.[previewMode];
-  const traits = manifest?.signatureTraits[locale] ?? [];
 
   const semanticItems = React.useMemo(() => {
     if (!activePalette) return [];
@@ -618,29 +611,7 @@ function DesignSpecAnatomySection({
         </div>
       </div>
 
-      {/* A. Signature Design Grammar */}
-      {traits.length > 0 ? (
-        <div className="space-y-3 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-          <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
-            {isTheme ? copy.detail.themeTraitsTitle : copy.detail.brandTraitsTitle}
-          </h3>
-          <ol className="grid gap-3 md:grid-cols-2">
-            {traits.map((trait, index) => (
-              <li
-                key={trait}
-                className="flex items-start gap-3 rounded-[12px] border border-[var(--gallery-border)]/80 bg-[var(--gallery-bg)]/70 px-3.5 py-3 text-xs leading-relaxed text-[var(--gallery-secondary)]"
-              >
-                <span className="mt-0.5 shrink-0 font-mono text-[10px] font-medium text-[var(--gallery-faint)]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{trait}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-
-      {/* B. Color Palette, Semantic Roles & WCAG Contrast */}
+      {/* Color Palette, Semantic Roles & WCAG Contrast */}
       <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
         <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
           {isTheme ? copy.detail.themePaletteTitle : copy.detail.paletteTitle}
@@ -903,8 +874,7 @@ function DesignSpecAnatomySection({
               <thead>
                 <tr className="border-b border-[var(--gallery-border)] text-[var(--gallery-muted)]">
                   <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
-                  <th className="py-2 pr-6 font-medium">{copy.detail.colImplementation}</th>
-                  <th className="py-2 font-medium">{copy.detail.colRationale}</th>
+                  <th className="py-2 font-medium">{copy.detail.colImplementation}</th>
                 </tr>
               </thead>
               <tbody>
@@ -919,12 +889,12 @@ function DesignSpecAnatomySection({
                       <td className="py-2.5 pr-6 font-medium text-[var(--gallery-ink)]">
                         {row.reference}
                       </td>
-                      <td className="py-2.5 pr-6">
+                      <td className="py-2.5">
                         <button
                           type="button"
                           onClick={() => onCopy(copyId, row.implementation)}
                           title={copy.actions.copy}
-                          className="group inline-flex max-w-sm items-center gap-1.5 text-left font-mono text-[11px] text-[var(--gallery-secondary)] transition-colors hover:text-[var(--gallery-ink)]"
+                          className="group inline-flex max-w-full items-center gap-1.5 text-left font-mono text-[11px] text-[var(--gallery-secondary)] transition-colors hover:text-[var(--gallery-ink)]"
                         >
                           <span className="truncate">{row.implementation}</span>
                           {isCopied ? (
@@ -934,7 +904,6 @@ function DesignSpecAnatomySection({
                           )}
                         </button>
                       </td>
-                      <td className="py-2.5 text-[var(--gallery-muted)]">{row.rationale}</td>
                     </tr>
                   );
                 })}
@@ -1105,18 +1074,6 @@ function DesignSpecAnatomySection({
                       {manifest.iconStrategy.library} ({manifest.iconStrategy.sizeScale})
                     </dd>
                   </div>
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.iconActive}</dt>
-                    <dd className="text-[var(--gallery-secondary)]">
-                      {manifest.iconStrategy.activeTreatment}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.iconSpot}</dt>
-                    <dd className="text-[var(--gallery-secondary)]">
-                      {manifest.iconStrategy.spotIllustration}
-                    </dd>
-                  </div>
                 </dl>
               </div>
             ) : null}
@@ -1132,12 +1089,6 @@ function DesignSpecAnatomySection({
 
                 <dl className="space-y-2 text-xs">
                   <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.motionPersonality}</dt>
-                    <dd className="font-medium text-[var(--gallery-ink)]">
-                      {manifest.motionSignature.personality[locale]}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
                     <dt className="text-[var(--gallery-muted)]">{copy.detail.motionCurves}</dt>
                     <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
                       {manifest.motionSignature.primaryCurve}
@@ -1147,12 +1098,6 @@ function DesignSpecAnatomySection({
                     <dt className="text-[var(--gallery-muted)]">{copy.detail.motionDuration}</dt>
                     <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
                       {manifest.motionSignature.durationScale}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.motionRestraint}</dt>
-                    <dd className="text-[var(--gallery-secondary)]">
-                      {manifest.motionSignature.restraintRule}
                     </dd>
                   </div>
                 </dl>
@@ -1170,18 +1115,12 @@ function SystemProvenanceCard({
   openSource,
   references,
   referenceUrls,
-  inspiredBy,
-  disclaimer,
-  locale,
   copy,
 }: {
   kind: SystemKind;
   openSource?: SystemOpenSourceProvenance;
   references?: SystemReferenceLink[];
   referenceUrls?: string[];
-  inspiredBy?: string;
-  disclaimer?: string;
-  locale: Locale;
   copy: ReturnType<typeof getGalleryCopy>;
 }) {
   const hasStructuredRefs = Boolean(references && references.length > 0);
@@ -1205,13 +1144,7 @@ function SystemProvenanceCard({
       .map(inferFallbackReference);
   }, [openSource?.docsUrl, openSource?.repoUrl, referenceUrls, references]);
 
-  if (
-    !openSource &&
-    !hasStructuredRefs &&
-    extraFallbackRefs.length === 0 &&
-    !inspiredBy &&
-    !(kind === "brand" && disclaimer)
-  ) {
+  if (!openSource && !hasStructuredRefs && extraFallbackRefs.length === 0) {
     return null;
   }
 
@@ -1224,32 +1157,19 @@ function SystemProvenanceCard({
       : copy.detail.themeInspirationTitle
     : copy.detail.provenanceTitle;
 
-  const subtitle = openSource?.note?.[locale] ?? null;
-
-  const inspiredLabel = isTheme
-    ? copy.detail.themeInspiredByLabel
-    : copy.detail.provenanceInspiredByLabel;
-
   return (
     <section
       aria-labelledby="provenance-heading"
       className="space-y-4 border-t border-[var(--gallery-border)] pt-12"
     >
       <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h2
-              id="provenance-heading"
-              className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]"
-            >
-              {heading}
-            </h2>
-            {subtitle ? (
-              <p className="max-w-2xl text-xs leading-relaxed text-[var(--gallery-muted)]">
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2
+            id="provenance-heading"
+            className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]"
+          >
+            {heading}
+          </h2>
 
           {openSource ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -1319,105 +1239,54 @@ function SystemProvenanceCard({
           </div>
         ) : null}
 
-        {!isTheme && openSource?.assetRestrictions ? (
-          <div
-            role="note"
-            className="flex items-start gap-2.5 rounded-[10px] border border-amber-900/15 bg-amber-50/75 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950"
-          >
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
-            <p>
-              <span className="font-medium">{copy.detail.provenanceAssetRestrictions}: </span>
-              <span>{openSource.assetRestrictions}</span>
-            </p>
-          </div>
-        ) : null}
-
-        {inspiredBy ? (
-          <p className="text-xs leading-relaxed text-[var(--gallery-secondary)]">
-            <span className="text-[var(--gallery-muted)]">{inspiredLabel}: </span>
-            <span className="font-medium text-[var(--gallery-ink)]">{inspiredBy}</span>
-          </p>
-        ) : null}
-
         {hasStructuredRefs && references ? (
-          <div className="space-y-2.5">
-            <p className="text-[11px] font-medium text-[var(--gallery-muted)]">
-              {copy.detail.provenanceReferencesLabel}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {references.map((ref) => (
-                <a
-                  key={`${ref.kind}:${ref.url}`}
-                  href={ref.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={ref.note ?? ref.url}
-                  className="group inline-flex max-w-full flex-col gap-0.5 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-2 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
-                      <ReferenceKindIcon kind={ref.kind} />
-                      <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
-                    </span>
-                    <span className="truncate font-medium text-[var(--gallery-ink)]">
-                      {ref.label}
-                    </span>
-                    {ref.spdx ? (
-                      <span className="shrink-0 font-mono text-[10px] text-[var(--gallery-faint)]">
-                        {ref.spdx}
-                      </span>
-                    ) : null}
-                    <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+          <div className="flex flex-wrap gap-2">
+            {references.map((ref) => (
+              <a
+                key={`${ref.kind}:${ref.url}`}
+                href={ref.url}
+                target="_blank"
+                rel="noreferrer"
+                title={ref.url}
+                className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+              >
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
+                  <ReferenceKindIcon kind={ref.kind} />
+                  <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
+                </span>
+                <span className="truncate font-medium text-[var(--gallery-ink)]">{ref.label}</span>
+                {ref.spdx ? (
+                  <span className="shrink-0 font-mono text-[10px] text-[var(--gallery-faint)]">
+                    {ref.spdx}
                   </span>
-                  {ref.note ? (
-                    <span className="line-clamp-1 text-[11px] text-[var(--gallery-muted)]">
-                      {ref.note}
-                    </span>
-                  ) : null}
-                </a>
-              ))}
-            </div>
+                ) : null}
+                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+              </a>
+            ))}
           </div>
         ) : null}
 
         {extraFallbackRefs.length > 0 ? (
-          <div className="space-y-2.5">
-            <p className="text-[11px] font-medium text-[var(--gallery-muted)]">
-              {copy.detail.provenanceFallbackReferencesLabel}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {extraFallbackRefs.map((ref) => (
-                <a
-                  key={ref.url}
-                  href={ref.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={ref.url}
-                  className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
-                >
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
-                    <ReferenceKindIcon kind={ref.kind} />
-                    <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
-                  </span>
-                  <span className="truncate font-mono text-[11px] text-[var(--gallery-ink)]">
-                    {ref.label}
-                  </span>
-                  <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
-                </a>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {/* Clean-Room Trademark Disclaimer — strictly for external Brand References */}
-        {!isTheme && disclaimer && !disclaimer.startsWith("Original MIT-licensed") ? (
-          <div className="border-t border-[var(--gallery-border)] pt-4">
-            <p className="mb-1 text-[11px] font-medium text-[var(--gallery-secondary)]">
-              {copy.detail.cleanRoomNoticeLabel}
-            </p>
-            <p className="max-w-3xl text-xs leading-relaxed text-[var(--gallery-muted)]">
-              {disclaimer}
-            </p>
+          <div className="flex flex-wrap gap-2">
+            {extraFallbackRefs.map((ref) => (
+              <a
+                key={ref.url}
+                href={ref.url}
+                target="_blank"
+                rel="noreferrer"
+                title={ref.url}
+                className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+              >
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
+                  <ReferenceKindIcon kind={ref.kind} />
+                  <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
+                </span>
+                <span className="truncate font-mono text-[11px] text-[var(--gallery-ink)]">
+                  {ref.label}
+                </span>
+                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+              </a>
+            ))}
           </div>
         ) : null}
       </div>
@@ -1736,7 +1605,7 @@ export function BrandDetailPage({
     [activeManifest, copy]
   );
 
-  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang/brands";
+  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang";
   const backLabel =
     expectedKind === "theme" ? copy.actions.backToThemes : copy.actions.backToBrands;
 
@@ -1753,12 +1622,9 @@ export function BrandDetailPage({
           >
             {copy.notFound.title}
           </h1>
-          <p className="mt-3 text-xs leading-relaxed text-[var(--gallery-muted)]">
-            {copy.notFound.body}
-          </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
-              to="/$lang/brands"
+              to="/$lang"
               params={{ lang: locale }}
               className="inline-flex items-center rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
             >
@@ -2094,13 +1960,10 @@ export function BrandDetailPage({
           </div>
 
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl min-w-0 space-y-2">
+            <div className="max-w-2xl min-w-0 space-y-2.5">
               <h1 className="text-3xl font-medium tracking-[-0.025em] text-[var(--gallery-ink)] sm:text-4xl">
                 {system.name[locale]}
               </h1>
-              <p className="text-sm leading-relaxed text-[var(--gallery-muted)]">
-                {system.tagline[locale]}
-              </p>
 
               {primaryOfficialLinks.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs">
@@ -2436,21 +2299,17 @@ export function BrandDetailPage({
           tokensLoading={tokensLoading}
           previewMode={previewMode}
           onSelectMode={handleSelectMode}
-          locale={locale}
           copy={copy}
           copiedKey={copiedKey}
           onCopy={handleCopy}
         />
 
-        {/* Provenance (Brand) OR Palette Lineage & References (Theme) */}
+        {/* Provenance & Official References */}
         <SystemProvenanceCard
           kind={system.kind}
           openSource={activeManifest?.openSource}
           references={activeManifest?.references}
           referenceUrls={activeManifest?.attribution.referenceUrls}
-          inspiredBy={activeManifest?.attribution.inspiredBy}
-          disclaimer={activeManifest?.attribution.disclaimer}
-          locale={locale}
           copy={copy}
         />
 
@@ -2588,14 +2447,9 @@ export function BrandDetailPage({
                       ))}
                     </div>
 
-                    <div className="space-y-1">
-                      <span className="block text-sm font-medium text-[var(--gallery-ink)] transition-opacity group-hover:opacity-75">
-                        {rel.name[locale]}
-                      </span>
-                      <p className="line-clamp-2 text-xs leading-relaxed text-[var(--gallery-muted)]">
-                        {rel.tagline[locale]}
-                      </p>
-                    </div>
+                    <span className="block text-sm font-medium text-[var(--gallery-ink)] transition-opacity group-hover:opacity-75">
+                      {rel.name[locale]}
+                    </span>
                   </Link>
                 ))}
               </div>
