@@ -3,6 +3,7 @@ import type { ColorMode, GallerySystemEntry, SystemCategory, SystemKind } from "
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Moon, Search, SlidersHorizontal, Sun, X } from "lucide-react";
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { LazySystemCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
 import { getThemeCluster, type ThemeClusterId } from "@/lib/style-discovery";
@@ -276,10 +277,13 @@ function SystemAlbumCard({
 }
 
 export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }) {
-  const { locale } = useGallery();
+  const { locale, galleryToolbarHost } = useGallery();
   const copy = getGalleryCopy(locale);
   const routerSearchStr = useRouterState({ select: (state) => state.location.searchStr });
 
+  const [isDesktop, setIsDesktop] = React.useState<boolean>(() =>
+    typeof window === "undefined" ? true : window.matchMedia("(min-width: 768px)").matches
+  );
   const [filters, setFilters] = React.useState<DiscoveryFilterState>(() =>
     readDiscoveryStateFromWindow(galleryKind)
   );
@@ -291,6 +295,15 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
   const lastSyncedSearchRef = React.useRef<string>(
     typeof window === "undefined" ? "" : window.location.search
   );
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    setIsDesktop(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   // Reset gallery-specific sub-filter when switching between Brand References and Style Themes
   React.useEffect(() => {
@@ -491,14 +504,6 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
   }, [galleryKind, activeCategory, activeCluster, activeGalleryByPolarity]);
 
   const activeTaxonomyId = galleryKind === "theme" ? activeCluster : activeCategory;
-  const activeTaxonomyLabel = React.useMemo(() => {
-    if (activeTaxonomyId === "all") return null;
-    if (galleryKind === "theme") {
-      return copy.home.themeClusters[activeTaxonomyId] ?? activeTaxonomyId;
-    }
-    return copy.home.categories[activeTaxonomyId] ?? activeTaxonomyId;
-  }, [activeTaxonomyId, copy.home.categories, copy.home.themeClusters, galleryKind]);
-
   const activeFilterCount = (polarity !== "all" ? 1 : 0) + (activeTaxonomyId !== "all" ? 1 : 0);
 
   const filterKey = `${galleryKind}:${polarity}:${activeCategory}:${activeCluster}:${searchQuery}`;
@@ -565,280 +570,239 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
     return ordered.filter((sec) => sec.items.length > 0);
   }, [copy.home.galleries, galleryKind, globalSearchMatches]);
 
-  return (
-    <div>
-      {/* Quiet Single-Row Gallery Header */}
-      <section className="pt-2 pb-10 sm:pt-4 sm:pb-14">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <nav
-            aria-label={copy.home.gallerySwitchLabel}
-            className="flex items-baseline gap-7 sm:gap-8"
+  const filterSearchControls = (
+    <>
+      <div ref={filterMenuRef} className="relative shrink-0">
+        <button
+          type="button"
+          aria-expanded={filterOpen}
+          aria-haspopup="dialog"
+          onClick={() => setFilterOpen((prev) => !prev)}
+          className={[
+            "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none",
+            activeFilterCount > 0
+              ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+              : filterOpen
+                ? "border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)]"
+                : "border-[var(--gallery-border)] bg-[var(--gallery-surface)]/80 text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+          ].join(" ")}
+        >
+          <SlidersHorizontal
+            className="h-3.5 w-3.5 shrink-0"
+            strokeWidth={1.6}
+            aria-hidden="true"
+          />
+          <span>
+            {activeFilterCount > 0
+              ? `${copy.home.filterButton} · ${activeFilterCount}`
+              : copy.home.filterButton}
+          </span>
+        </button>
+
+        {filterOpen ? (
+          <div
+            role="dialog"
+            aria-label={copy.home.filterButton}
+            className={[
+              "absolute z-50 mt-2.5 rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-4 shadow-[0_20px_48px_-16px_rgba(17,17,16,0.16)]",
+              isDesktop ? "right-0 w-[328px]" : "left-0 w-[min(320px,calc(100vw-3rem))]",
+            ].join(" ")}
           >
-            <Link
-              to="/$lang/brands"
-              params={{ lang: locale }}
-              aria-current={galleryKind === "brand" ? "page" : undefined}
-              className={[
-                "relative pb-1.5 text-[22px] leading-none tracking-[-0.02em] transition-colors duration-150 focus-visible:outline-none sm:text-[26px]",
-                galleryKind === "brand"
-                  ? "font-medium text-[var(--gallery-ink)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[var(--gallery-ink)]"
-                  : "font-normal text-[var(--gallery-faint)]/65 hover:text-[var(--gallery-ink)]",
-              ].join(" ")}
-            >
-              {copy.home.galleries.brand}
-            </Link>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium text-[var(--gallery-faint)]">
+                  {copy.home.filterToneHeading}
+                </span>
+                {activeFilterCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={clearFacetFilters}
+                    className="text-[11px] text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+                  >
+                    {copy.home.resetShort}
+                  </button>
+                ) : null}
+              </div>
 
-            <Link
-              to="/$lang/themes"
-              params={{ lang: locale }}
-              aria-current={galleryKind === "theme" ? "page" : undefined}
-              className={[
-                "relative pb-1.5 text-[22px] leading-none tracking-[-0.02em] transition-colors duration-150 focus-visible:outline-none sm:text-[26px]",
-                galleryKind === "theme"
-                  ? "font-medium text-[var(--gallery-ink)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[var(--gallery-ink)]"
-                  : "font-normal text-[var(--gallery-faint)]/65 hover:text-[var(--gallery-ink)]",
-              ].join(" ")}
-            >
-              {copy.home.galleries.theme}
-            </Link>
-          </nav>
-
-          <h1 className="sr-only">
-            {galleryKind === "theme" ? copy.home.galleries.theme : copy.home.galleries.brand} —{" "}
-            {copy.brand.fullName}
-          </h1>
-
-          {/* Quiet Filter Popover + Minimal Search */}
-          <div className="relative flex flex-wrap items-center gap-2 sm:flex-nowrap">
-            {activeTaxonomyLabel && !isSearching ? (
-              <button
-                type="button"
-                onClick={() =>
-                  galleryKind === "theme" ? setThemeCluster("all") : setCategory("all")
-                }
-                aria-label={`${copy.home.resetShort} ${activeTaxonomyLabel}`}
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-3 text-xs font-medium text-[var(--gallery-bg)] transition-opacity hover:opacity-85"
+              <div
+                role="group"
+                aria-label={copy.home.polarityLabel}
+                className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--gallery-subtle)] p-1"
               >
-                <span>{activeTaxonomyLabel}</span>
-                <X className="h-3 w-3 opacity-75" strokeWidth={2} aria-hidden="true" />
-              </button>
-            ) : null}
-
-            {polarity !== "all" ? (
-              <button
-                type="button"
-                onClick={() => setPolarity("all")}
-                aria-label={`${copy.home.resetShort} ${copy.home.polarity[polarity]}`}
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-3 text-xs font-medium text-[var(--gallery-bg)] transition-opacity hover:opacity-85"
-              >
-                <span>{copy.home.polarity[polarity]}</span>
-                <X className="h-3 w-3 opacity-75" strokeWidth={2} aria-hidden="true" />
-              </button>
-            ) : null}
-
-            <div ref={filterMenuRef} className="sm:relative">
-              <button
-                type="button"
-                aria-expanded={filterOpen}
-                aria-haspopup="dialog"
-                onClick={() => setFilterOpen((prev) => !prev)}
-                className={[
-                  "inline-flex h-8.5 items-center gap-1.5 rounded-full border px-3.5 text-xs transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none",
-                  filterOpen || activeFilterCount > 0
-                    ? "border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)]"
-                    : "border-[var(--gallery-border)] bg-transparent text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
-                ].join(" ")}
-              >
-                <SlidersHorizontal
-                  className="h-3.5 w-3.5 shrink-0"
-                  strokeWidth={1.6}
-                  aria-hidden="true"
-                />
-                <span>{copy.home.filterButton}</span>
-              </button>
-
-              {filterOpen ? (
-                <div
-                  role="dialog"
-                  aria-label={copy.home.filterButton}
-                  className="absolute left-0 z-30 mt-2.5 w-[min(320px,calc(100vw-3rem))] rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-4 shadow-[0_20px_48px_-16px_rgba(17,17,16,0.16)] sm:right-0 sm:left-auto sm:w-[328px]"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-[var(--gallery-faint)]">
-                        {copy.home.filterToneHeading}
-                      </span>
-                      {activeFilterCount > 0 ? (
-                        <button
-                          type="button"
-                          onClick={clearFacetFilters}
-                          className="text-[11px] text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
-                        >
-                          {copy.home.resetShort}
-                        </button>
-                      ) : null}
-                    </div>
-
-                    <div
-                      role="group"
-                      aria-label={copy.home.polarityLabel}
-                      className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--gallery-subtle)] p-1"
+                {polarityOptions.map((opt) => {
+                  const active = polarity === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setPolarity(opt.id)}
+                      className={[
+                        "inline-flex h-7 items-center justify-center gap-1 rounded-[7px] text-xs transition-all duration-150",
+                        active
+                          ? "bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.06)]"
+                          : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]",
+                      ].join(" ")}
                     >
-                      {polarityOptions.map((opt) => {
-                        const active = polarity === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setPolarity(opt.id)}
-                            className={[
-                              "inline-flex h-7 items-center justify-center gap-1 rounded-[7px] text-xs transition-all duration-150",
-                              active
-                                ? "bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.06)]"
-                                : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]",
-                            ].join(" ")}
-                          >
-                            {opt.icon}
-                            <span>{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {!isSearching && galleryKind === "theme" && availableClusters.length > 1 ? (
-                    <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
-                      <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
-                        {copy.home.filterFamilyHeading}
-                      </span>
-                      <div
-                        role="group"
-                        aria-label={copy.home.themeClusterLabel}
-                        className="grid grid-cols-2 gap-1"
-                      >
-                        <button
-                          type="button"
-                          aria-pressed={activeCluster === "all"}
-                          onClick={() => setThemeCluster("all")}
-                          className={[
-                            "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                            activeCluster === "all"
-                              ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                              : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                          ].join(" ")}
-                        >
-                          {copy.home.allOption}
-                        </button>
-                        {availableClusters.map((cluster) => {
-                          const active = activeCluster === cluster.id;
-                          return (
-                            <button
-                              key={cluster.id}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => setThemeCluster(cluster.id)}
-                              className={[
-                                "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                                active
-                                  ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                                  : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                              ].join(" ")}
-                            >
-                              {cluster.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : !isSearching && galleryKind === "brand" && availableCategories.length > 1 ? (
-                    <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
-                      <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
-                        {copy.home.filterSectorHeading}
-                      </span>
-                      <div
-                        role="group"
-                        aria-label={copy.home.categoryLabel}
-                        className="grid grid-cols-2 gap-1"
-                      >
-                        <button
-                          type="button"
-                          aria-pressed={activeCategory === "all"}
-                          onClick={() => setCategory("all")}
-                          className={[
-                            "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                            activeCategory === "all"
-                              ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                              : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                          ].join(" ")}
-                        >
-                          {copy.home.allOption}
-                        </button>
-                        {availableCategories.map((cat) => {
-                          const active = activeCategory === cat.id;
-                          return (
-                            <button
-                              key={cat.id}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => setCategory(cat.id)}
-                              className={[
-                                "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                                active
-                                  ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                                  : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                              ].join(" ")}
-                            >
-                              {cat.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+                      {opt.icon}
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <label className="group/search relative flex h-8.5 min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--gallery-border)] bg-transparent px-3 transition-all duration-150 focus-within:border-[var(--gallery-border-strong)] focus-within:bg-[var(--gallery-surface)] hover:border-[var(--gallery-border-strong)] sm:w-44 sm:flex-none sm:focus-within:w-56">
-              <Search
-                className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-faint)] transition-colors group-focus-within/search:text-[var(--gallery-ink)]"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape" && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    if (searchQuery) {
-                      setSearchQuery("");
-                    }
-                    e.currentTarget.blur();
-                  }
-                }}
-                placeholder={copy.home.searchPlaceholder}
-                aria-label={copy.home.searchPlaceholder}
-                aria-keyshortcuts="/"
-                className="min-w-0 flex-1 bg-transparent text-xs text-[var(--gallery-ink)] placeholder:text-[var(--gallery-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-              />
-              {searchQuery.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label={copy.home.clearSearch}
-                  className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[var(--gallery-faint)] transition-colors hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
+            {!isSearching && galleryKind === "theme" && availableClusters.length > 1 ? (
+              <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
+                <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
+                  {copy.home.filterFamilyHeading}
+                </span>
+                <div
+                  role="group"
+                  aria-label={copy.home.themeClusterLabel}
+                  className="grid grid-cols-2 gap-1"
                 >
-                  <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-                </button>
-              ) : null}
-            </label>
+                  <button
+                    type="button"
+                    aria-pressed={activeCluster === "all"}
+                    onClick={() => setThemeCluster("all")}
+                    className={[
+                      "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                      activeCluster === "all"
+                        ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                        : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                    ].join(" ")}
+                  >
+                    {copy.home.allOption}
+                  </button>
+                  {availableClusters.map((cluster) => {
+                    const active = activeCluster === cluster.id;
+                    return (
+                      <button
+                        key={cluster.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setThemeCluster(cluster.id)}
+                        className={[
+                          "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                          active
+                            ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                            : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                        ].join(" ")}
+                      >
+                        {cluster.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : !isSearching && galleryKind === "brand" && availableCategories.length > 1 ? (
+              <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
+                <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
+                  {copy.home.filterSectorHeading}
+                </span>
+                <div
+                  role="group"
+                  aria-label={copy.home.categoryLabel}
+                  className="grid grid-cols-2 gap-1"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={activeCategory === "all"}
+                    onClick={() => setCategory("all")}
+                    className={[
+                      "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                      activeCategory === "all"
+                        ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                        : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                    ].join(" ")}
+                  >
+                    {copy.home.allOption}
+                  </button>
+                  {availableCategories.map((cat) => {
+                    const active = activeCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setCategory(cat.id)}
+                        className={[
+                          "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
+                          active
+                            ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
+                            : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
+                        ].join(" ")}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
           </div>
-        </div>
-      </section>
+        ) : null}
+      </div>
+
+      <label
+        className={[
+          "group/search relative flex h-8 min-w-0 items-center gap-2 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)]/80 px-3 transition-all duration-150 focus-within:border-[var(--gallery-border-strong)] focus-within:bg-[var(--gallery-surface)] hover:border-[var(--gallery-border-strong)]",
+          isDesktop ? "w-32 focus-within:w-44 lg:w-40 lg:focus-within:w-52" : "flex-1",
+        ].join(" ")}
+      >
+        <Search
+          className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-faint)] transition-colors group-focus-within/search:text-[var(--gallery-ink)]"
+          strokeWidth={1.6}
+          aria-hidden="true"
+        />
+        <input
+          ref={searchInputRef}
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (searchQuery) {
+                setSearchQuery("");
+              }
+              e.currentTarget.blur();
+            }
+          }}
+          placeholder={copy.home.searchPlaceholder}
+          aria-label={copy.home.searchPlaceholder}
+          aria-keyshortcuts="/"
+          className="min-w-0 flex-1 bg-transparent text-xs text-[var(--gallery-ink)] placeholder:text-[var(--gallery-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
+        {searchQuery.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            aria-label={copy.home.clearSearch}
+            className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[var(--gallery-faint)] transition-colors hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
+          >
+            <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+          </button>
+        ) : null}
+      </label>
+    </>
+  );
+
+  return (
+    <div>
+      <h1 className="sr-only">
+        {galleryKind === "theme" ? copy.home.galleries.theme : copy.home.galleries.brand} —{" "}
+        {copy.brand.fullName}
+      </h1>
+
+      {isDesktop && galleryToolbarHost
+        ? createPortal(filterSearchControls, galleryToolbarHost)
+        : null}
+
+      {!isDesktop ? (
+        <div className="mb-6 flex items-center gap-2 md:hidden">{filterSearchControls}</div>
+      ) : null}
 
       {/* Gallery Wall: Global Segmented Search Results OR Active Gallery Browse */}
       {isSearching ? (

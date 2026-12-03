@@ -12,6 +12,8 @@ interface GalleryContextValue {
   deliveryInitialScene: SystemSceneId | null;
   openDeliveryFor: (slug: string, sceneId?: SystemSceneId) => void;
   closeDelivery: () => void;
+  galleryToolbarHost: HTMLElement | null;
+  setGalleryToolbarHost: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
 }
 
 const GalleryContext = React.createContext<GalleryContextValue | null>(null);
@@ -35,6 +37,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<SystemSceneId | null>(
     null
   );
+  const [galleryToolbarHost, setGalleryToolbarHost] = React.useState<HTMLElement | null>(null);
 
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
@@ -68,12 +71,15 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       deliveryInitialScene,
       openDeliveryFor,
       closeDelivery,
+      galleryToolbarHost,
+      setGalleryToolbarHost,
     }),
     [
       cjkEnabled,
       closeDelivery,
       deliverySystemSlug,
       deliveryInitialScene,
+      galleryToolbarHost,
       locale,
       openDeliveryFor,
       setLocale,

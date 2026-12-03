@@ -21,7 +21,7 @@ function resolveActiveNav(pathname: string): NavItemId {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { locale, setLocale } = useGallery();
+  const { locale, setLocale, setGalleryToolbarHost } = useGallery();
   const copy = getGalleryCopy(locale);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const activeNav = resolveActiveNav(pathname);
@@ -34,9 +34,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--gallery-bg)] text-[var(--gallery-ink)]">
-      {/* Quiet Museum TopBar — Left Wordmark · Center Navigation · Right Utility */}
+      {/* Quiet Museum TopBar — Left Wordmark · Center Navigation · Right Gallery Controls & Utility */}
       <header className="sticky top-0 z-40 border-b border-[var(--gallery-border)] bg-[var(--gallery-bg)]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 px-6">
           <Link
             to="/$lang"
             params={{ lang: locale }}
@@ -71,8 +71,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Right Utilities */}
-          <div className="flex shrink-0 items-center gap-4 text-xs">
+          {/* Right Gallery Controls Portal + Utilities */}
+          <div className="flex shrink-0 items-center gap-3 text-xs">
+            <div
+              ref={setGalleryToolbarHost}
+              className="hidden items-center gap-2 empty:hidden md:flex"
+            />
+
             <button
               type="button"
               onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
