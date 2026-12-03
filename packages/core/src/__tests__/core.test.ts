@@ -7,6 +7,7 @@ import { tonenoteGalleryIndex } from "../generated/gallery-index.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
   appendCjkRulesToCss,
+  buildToneTailwindBridgeCss,
   buildDtcgTokens,
   buildDualThemeComparisonCss,
   buildFigmaVariables,
@@ -19,6 +20,9 @@ import {
   buildTailwindV4ThemeCss,
   computeWcagContrast,
   createZipArchive,
+  exportCompose,
+  exportMiniProgram,
+  exportSwiftUI,
   extractBrandTokens,
   pickReadableForeground,
   renderDesignMd,
@@ -83,7 +87,7 @@ const tonenoteBundle = { systems: loadAllSystemPacksFromDisk() };
 describe("@tonenote/core system pack engine", () => {
   it("separates brands and themes cleanly across disk, catalog, gallery-index, and manifest-index", () => {
     const diskSlugs = tonenoteBundle.systems.map((s) => s.manifest.slug);
-    expect(diskSlugs.length).toBe(210);
+    expect(diskSlugs.length).toBe(211);
     expect(tonenoteCatalog.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteGalleryIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteManifestIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
@@ -93,7 +97,7 @@ describe("@tonenote/core system pack engine", () => {
 
     const brands = tonenoteCatalog.systems.filter((s) => s.kind === "brand");
     const themes = tonenoteCatalog.systems.filter((s) => s.kind === "theme");
-    expect(brands).toHaveLength(110);
+    expect(brands).toHaveLength(111);
     expect(themes).toHaveLength(100);
 
     // Brands come first (TN-BRAND-001..N), Themes follow (TN-THEME-001..N)
@@ -387,8 +391,9 @@ describe("@tonenote/core system pack engine", () => {
       expect(tw).toBe(buildTailwindV4ThemeCss(pack));
       expect(sh).toBe(buildShadcnCssVariables(pack));
 
+      const twBeforeInline = tw.split("@theme inline")[0];
       expect(tw).not.toContain("undefined");
-      expect(tw).not.toMatch(/var\(--/);
+      expect(twBeforeInline).not.toMatch(/var\(--/);
       expect(tw).not.toMatch(/gradient\(/i);
       expect(tw).toContain("@custom-variant dark");
       expect(tw).toContain("@theme {");
@@ -762,5 +767,187 @@ describe("@tonenote/core system pack engine", () => {
     });
     expect(ossGallery.hasOpenSource).toBe(true);
     expect(ossGallery.openSourceSpdx).toBe("MIT");
+  });
+
+  it("preserves tone semantic mappings, @theme inline bridge, static calc() font sizes, and composite shadows", () => {
+    const tone = tonenoteBundle.systems.find((s) => s.manifest.slug === "tone")!;
+    const tokens = extractBrandTokens(tone);
+
+    // Light & dark secondary / accent / destructive mappings (no bg-subtle or accent-soft mis-mapping)
+    expect(tokens.light.primary).toBe("#09090b");
+    expect(tokens.light.primaryForeground).toBe("#ffffff");
+    expect(tokens.light.secondary).toBe("#f4f4f5");
+    expect(tokens.light.secondaryForeground).toBe("#09090b");
+    expect(tokens.light.accent).toBe("#0b7fff");
+    expect(tokens.light.accentForeground).toBe("#ffffff");
+    expect(tokens.light.destructive).toBe("#dc2626");
+    expect(tokens.light.destructiveForeground).toBe("#ffffff");
+
+    expect(tokens.dark.primary).toBe("#fafafa");
+    expect(tokens.dark.primaryForeground).toBe("#09090b");
+    expect(tokens.dark.secondary).toBe("#27272a");
+    expect(tokens.dark.secondaryForeground).toBe("#fafafa");
+    expect(tokens.dark.accent).toBe("#4099ff");
+    expect(tokens.dark.accentForeground).toBe("#09090b");
+    expect(tokens.dark.destructive).toBe("#dc2626");
+    expect(tokens.dark.destructiveForeground).toBe("#ffffff");
+
+    const toneTw = buildTailwindV4ThemeCss(tone);
+    expect(toneTw).toContain("--color-brand-secondary: #f4f4f5;");
+    expect(toneTw).toContain("--color-brand-accent: #0b7fff;");
+    expect(toneTw).toContain("@theme inline {");
+    expect(toneTw).toContain("--color-tone-bg: var(--tone-bg);");
+    expect(toneTw).toContain("--radius-tone-md: var(--tone-radius-md);");
+    expect(toneTw).toContain("--shadow-tone-focus: var(--tone-shadow-focus);");
+
+    const toneBridge = buildToneTailwindBridgeCss(tone.tokensCss);
+    expect(toneBridge).toContain("--secondary: var(--tone-secondary);");
+    expect(toneBridge).toContain("--destructive: var(--tone-danger-solid);");
+    expect(toneBridge).toContain("--destructive-foreground: var(--tone-ink-on-danger);");
+    expect(toneBridge).toContain("--color-tone-primary: var(--tone-primary);");
+
+    // Non-tone packs stay untouched without extra --tone-* @theme inline block
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
+    expect(buildTailwindV4ThemeCss(claude)).not.toContain("@theme inline {");
+
+    // W3C DTCG 2025.10 static calc() evaluation & compound shadow expansion
+    const dtcg = buildDtcgTokens(tone);
+    const expectedFontScale: Record<string, number> = {
+      "tone-ui-font-size": 14,
+      "tone-text-2xs": 9,
+      "tone-text-xs": 11,
+      "tone-text-sm": 12,
+      "tone-text-caption": 13,
+      "tone-text-base": 14,
+      "tone-text-lg": 16,
+      "tone-text-xl": 18,
+      "tone-text-2xl": 24,
+      "tone-text-3xl": 30,
+    };
+    for (const [key, expectedPx] of Object.entries(expectedFontScale)) {
+      expect(dtcg.dimension[key]).toBeDefined();
+      expect(dtcg.dimension[key].$type).toBe("dimension");
+      expect(dtcg.dimension[key].$value).toEqual({ value: expectedPx, unit: "px" });
+    }
+
+    const focusShadow = dtcg.shadow["tone-shadow-focus"];
+    expect(focusShadow).toBeDefined();
+    expect(focusShadow.$type).toBe("shadow");
+    expect(focusShadow.$value).toMatchObject({
+      spread: { value: 3, unit: "px" },
+      color: { hex: "#0b7fff", alpha: 0.28 },
+    });
+    expect(focusShadow.$extensions?.["com.tonenote.modes"]).toMatchObject({
+      dark: { color: { hex: "#4099ff", alpha: 0.35 } },
+    });
+
+    const specularTop = dtcg.shadow["tone-specular-top"];
+    expect(specularTop).toBeDefined();
+    expect(specularTop.$type).toBe("shadow");
+    expect(specularTop.$value).toMatchObject({
+      inset: true,
+      offsetY: { value: 1, unit: "px" },
+    });
+
+    const figma = buildFigmaVariables(tone);
+    expect(figma.typography["tone-text-2xs"]?.$value).toBe(9);
+    expect(figma.typography["tone-text-3xl"]?.$value).toBe(30);
+  });
+
+  it("exports cross-platform native tokens for SwiftUI, Jetpack Compose, and WeChat MiniProgram", () => {
+    const tone = tonenoteBundle.systems.find((s) => s.manifest.slug === "tone")!;
+    const meta = { name: tone.manifest.name.en };
+
+    const swift = exportSwiftUI(tone.tokensCss, meta);
+    expect(swift.length).toBeGreaterThan(1500);
+    expect(swift).toContain("import SwiftUI");
+    expect(swift).toContain("public enum ToneTokens");
+    expect(swift).toContain("public enum Colors");
+    expect(swift).toContain("public enum Light");
+    expect(swift).toContain("public enum Dark");
+    expect(swift).toContain("public enum Radius");
+    expect(swift).toContain("public enum Spacing");
+    expect(swift).toContain("public enum Typography");
+    expect(swift).toContain("public static let bg: Color = adaptive(");
+    expect(swift).toContain("Light: #ffffff · Dark: #09090b");
+    expect(swift).toContain("Light: #0b7fff · Dark: #4099ff");
+    expect(swift).toContain("Light: #dc2626 · Dark: #dc2626");
+    expect(swift).toContain("public static let md: CGFloat = 8");
+    expect(swift).toContain("public static let sizeBase: CGFloat = 14");
+    expect(swift).toContain("public static let size3xl: CGFloat = 30");
+    expect(swift).toContain("public enum Glass");
+    expect(swift).toContain("func toneGlassSurface");
+    expect(swift).toContain(".glassEffect(");
+
+    const compose = exportCompose(tone.tokensCss, meta);
+    expect(compose.length).toBeGreaterThan(1500);
+    expect(compose).toContain("package com.tone.ui.tokens");
+    expect(compose).toContain("object ToneTokens");
+    expect(compose).toContain("object LightColors");
+    expect(compose).toContain("object DarkColors");
+    expect(compose).toContain("val ToneLightColorScheme = lightColorScheme(");
+    expect(compose).toContain("val ToneDarkColorScheme = darkColorScheme(");
+    expect(compose).toContain("val bg = Color(0xFFFFFFFF)");
+    expect(compose).toContain("val bg = Color(0xFF09090B)");
+    expect(compose).toContain("val accent = Color(0xFF0B7FFF)");
+    expect(compose).toContain("val accent = Color(0xFF4099FF)");
+    expect(compose).toContain("val dangerSolid = Color(0xFFDC2626)");
+    expect(compose).toContain("val md = 8.dp");
+    expect(compose).toContain("val sizeBase = 14.sp");
+    expect(compose).toContain("object Glass");
+    expect(compose).toContain("fun toneGlassBorderBrush(");
+    expect(compose).toContain("fun ToneTheme(");
+
+    const wxss = exportMiniProgram(tone.tokensCss, meta);
+    expect(wxss.length).toBeGreaterThan(1000);
+    expect(wxss).toContain("page {");
+    expect(wxss).toContain("--tone-bg: #ffffff;");
+    expect(wxss).toContain("--tone-primary: #09090b;");
+    expect(wxss).toContain("--tone-accent: #0b7fff;");
+    expect(wxss).toContain("--tone-text-2xs: 9px;");
+    expect(wxss).toContain("--tone-text-3xl: 30px;");
+    expect(wxss).toContain("--tone-glass-bg:");
+    expect(wxss).toContain("@media (prefers-color-scheme: dark)");
+    expect(wxss).toContain("--tone-bg: #09090b;");
+    expect(wxss).toContain("--tone-primary: #fafafa;");
+    expect(wxss).toContain("--tone-danger-solid: #dc2626;");
+    expect(wxss).toContain(".tone-pb-safe");
+    expect(wxss).toContain(".tone-glass");
+    expect(wxss).toContain(".tone-glass-clear");
+  });
+
+  it("generates lightweight modular tone shadcn v3 registry sub-packages alongside all/base/primitives/extensions", () => {
+    const regRoot = resolve(import.meta.dirname, "../../../../apps/web/public/_r/tone");
+    const registry = JSON.parse(readFileSync(join(regRoot, "registry.json"), "utf-8")) as {
+      name: string;
+      items: Array<{ name: string }>;
+    };
+    expect(registry.name).toBe("tone");
+    const itemNames = registry.items.map((i) => i.name);
+
+    const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
+      glass: { exportName: "export function ToneScrollHeader", maxBytes: 12_000 },
+      avatar: { exportName: "export function ToneAvatar", maxBytes: 16_000 },
+      "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 14_000 },
+      icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 40_000 },
+      charts: { exportName: "export function ToneLineAreaChart", maxBytes: 45_000 },
+      mobile: { exportName: "export function ToneFloatingDock", maxBytes: 50_000 },
+      ai: { exportName: "export function ToneReasoningPanel", maxBytes: 75_000 },
+    };
+
+    for (const [mod, spec] of Object.entries(expectedModules)) {
+      expect(itemNames).toContain(mod);
+      const raw = readFileSync(join(regRoot, `${mod}.json`), "utf-8");
+      expect(raw.length).toBeLessThan(spec.maxBytes);
+      const doc = JSON.parse(raw) as {
+        name: string;
+        files: Array<{ content: string; target: string }>;
+        meta: { modular?: boolean };
+      };
+      expect(doc.name).toBe(mod);
+      expect(doc.meta.modular).toBe(true);
+      expect(doc.files).toHaveLength(1);
+      expect(doc.files[0]!.content).toContain(spec.exportName);
+    }
   });
 });

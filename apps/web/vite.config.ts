@@ -42,6 +42,7 @@ export default defineConfig({
       react: resolve(import.meta.dirname, "./node_modules/react"),
       "react-dom": resolve(import.meta.dirname, "./node_modules/react-dom"),
       "lucide-react": resolve(import.meta.dirname, "./node_modules/lucide-react"),
+      motion: resolve(import.meta.dirname, "./node_modules/motion"),
     },
   },
 });

@@ -9,7 +9,9 @@
       "react/*": ["./node_modules/@types/react/*"],
       "react-dom": ["./node_modules/@types/react-dom"],
       "react-dom/*": ["./node_modules/@types/react-dom/*"],
-      "lucide-react": ["./node_modules/lucide-react"]
+      "lucide-react": ["./node_modules/lucide-react"],
+      "motion": ["./node_modules/motion"],
+      "motion/react": ["./node_modules/motion/dist/react.d.ts"]
     }
   },
   "include": ["src", "worker", "../../registry/systems"]

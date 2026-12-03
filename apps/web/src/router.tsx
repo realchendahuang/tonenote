@@ -12,17 +12,20 @@ import { getGalleryCopy } from "@/lib/i18n";
 import { isSupportedLocale } from "@/lib/locale-url";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
+const ToneHomePage = React.lazy(() =>
+  import("./routes/tone-home-page").then((m) => ({ default: m.ToneHomePage }))
+);
+const ToneComponentsPage = React.lazy(() =>
+  import("./routes/tone-components-page").then((m) => ({ default: m.ToneComponentsPage }))
+);
+const ToneExamplesPage = React.lazy(() =>
+  import("./routes/tone-examples-page").then((m) => ({ default: m.ToneExamplesPage }))
+);
 const HomePage = React.lazy(() =>
   import("./routes/home-page").then((m) => ({ default: m.HomePage }))
 );
 const AboutPage = React.lazy(() =>
   import("./routes/about-page").then((m) => ({ default: m.AboutPage }))
-);
-const ComparePage = React.lazy(() =>
-  import("./routes/compare-page").then((m) => ({ default: m.ComparePage }))
-);
-const PlaygroundPage = React.lazy(() =>
-  import("./routes/playground-page").then((m) => ({ default: m.PlaygroundPage }))
 );
 const BrandDetailPage = React.lazy(() =>
   import("./routes/brand-detail-page").then((m) => ({ default: m.BrandDetailPage }))
@@ -86,7 +89,7 @@ function NotFoundPage() {
             {copy.notFound.cta}
           </Link>
           <Link
-            to="/$lang/themes"
+            to="/$lang/brands"
             params={{ lang: locale }}
             className="inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-2 text-xs font-medium text-[var(--gallery-ink)] hover:bg-[var(--gallery-subtle)]"
           >
@@ -122,50 +125,8 @@ export interface PreviewSearch {
   lang?: string;
 }
 
-export interface CompareSearch {
-  a?: string;
-  b?: string;
-  scene?: string;
-  tone?: string;
-  lang?: string;
-}
-
-export interface PlaygroundSearch {
-  base?: string;
-  mode?: string;
-  accent?: string;
-  bg?: string;
-  surface?: string;
-  radius?: string;
-  font?: string;
-  lang?: string;
-}
-
 function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   return {
-    lang: asSearchParam(search.lang),
-  };
-}
-
-function validateCompareSearch(search: Record<string, unknown>): CompareSearch {
-  return {
-    a: asSearchParam(search.a),
-    b: asSearchParam(search.b),
-    scene: asSearchParam(search.scene),
-    tone: asSearchParam(search.tone),
-    lang: asSearchParam(search.lang),
-  };
-}
-
-function validatePlaygroundSearch(search: Record<string, unknown>): PlaygroundSearch {
-  return {
-    base: asSearchParam(search.base),
-    mode: asSearchParam(search.mode),
-    accent: asSearchParam(search.accent),
-    bg: asSearchParam(search.bg),
-    surface: asSearchParam(search.surface),
-    radius: asSearchParam(search.radius),
-    font: asSearchParam(search.font),
     lang: asSearchParam(search.lang),
   };
 }
@@ -229,6 +190,38 @@ const indexRoute = createRoute({
       });
     }
   },
+  component: ToneHomePage,
+});
+
+const componentsRoute = createRoute({
+  getParentRoute: () => galleryLayoutRoute,
+  path: "/components",
+  validateSearch: validateHomeSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/components",
+        params: { lang: search.lang },
+        replace: true,
+      });
+    }
+  },
+  component: ToneComponentsPage,
+});
+
+const brandsIndexRoute = createRoute({
+  getParentRoute: () => galleryLayoutRoute,
+  path: "/brands",
+  validateSearch: validateHomeSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/brands",
+        params: { lang: search.lang },
+        replace: true,
+      });
+    }
+  },
   component: () => <HomePage galleryKind="brand" />,
 });
 
@@ -248,6 +241,47 @@ const themesIndexRoute = createRoute({
   component: () => <HomePage galleryKind="theme" />,
 });
 
+const examplesIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/examples",
+  validateSearch: validatePreviewSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/examples",
+        params: { lang: search.lang },
+        search: { mode: search.mode },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { mode } = examplesIndexRoute.useSearch();
+    return <ToneExamplesPage scene="workspace" initialMode={mode} />;
+  },
+});
+
+const examplesSceneRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/examples/$scene",
+  validateSearch: validatePreviewSearch,
+  beforeLoad: ({ params, search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/examples/$scene",
+        params: { lang: search.lang, scene: params.scene },
+        search: { mode: search.mode },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { scene } = examplesSceneRoute.useParams();
+    const { mode } = examplesSceneRoute.useSearch();
+    return <ToneExamplesPage scene={scene} initialMode={mode} />;
+  },
+});
+
 const aboutRoute = createRoute({
   getParentRoute: () => galleryLayoutRoute,
   path: "/about",
@@ -262,69 +296,6 @@ const aboutRoute = createRoute({
     }
   },
   component: AboutPage,
-});
-
-const compareRoute = createRoute({
-  getParentRoute: () => galleryLayoutRoute,
-  path: "/compare",
-  validateSearch: validateCompareSearch,
-  beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/compare",
-        params: { lang: search.lang },
-        search: {
-          a: search.a,
-          b: search.b,
-          scene: search.scene,
-          tone: search.tone,
-        },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { a, b, scene, tone } = compareRoute.useSearch();
-    return <ComparePage initialA={a} initialB={b} initialScene={scene} initialTone={tone} />;
-  },
-});
-
-const playgroundRoute = createRoute({
-  getParentRoute: () => galleryLayoutRoute,
-  path: "/playground",
-  validateSearch: validatePlaygroundSearch,
-  beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/playground",
-        params: { lang: search.lang },
-        search: {
-          base: search.base,
-          mode: search.mode,
-          accent: search.accent,
-          bg: search.bg,
-          surface: search.surface,
-          radius: search.radius,
-          font: search.font,
-        },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { base, mode, accent, bg, surface, radius, font } = playgroundRoute.useSearch();
-    return (
-      <PlaygroundPage
-        initialBase={base}
-        initialMode={mode}
-        initialAccent={accent}
-        initialBg={bg}
-        initialSurface={surface}
-        initialRadius={radius}
-        initialFont={font}
-      />
-    );
-  },
 });
 
 const brandDetailRoute = createRoute({
@@ -514,6 +485,38 @@ const localeIndexRoute = createRoute({
       });
     }
   },
+  component: ToneHomePage,
+});
+
+const localeComponentsRoute = createRoute({
+  getParentRoute: () => localeGalleryLayoutRoute,
+  path: "/components",
+  validateSearch: validateHomeSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/components",
+        params: { lang: search.lang },
+        replace: true,
+      });
+    }
+  },
+  component: ToneComponentsPage,
+});
+
+const localeBrandsIndexRoute = createRoute({
+  getParentRoute: () => localeGalleryLayoutRoute,
+  path: "/brands",
+  validateSearch: validateHomeSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/brands",
+        params: { lang: search.lang },
+        replace: true,
+      });
+    }
+  },
   component: () => <HomePage galleryKind="brand" />,
 });
 
@@ -533,6 +536,47 @@ const localeThemesIndexRoute = createRoute({
   component: () => <HomePage galleryKind="theme" />,
 });
 
+const localeExamplesIndexRoute = createRoute({
+  getParentRoute: () => localeRoute,
+  path: "/examples",
+  validateSearch: validatePreviewSearch,
+  beforeLoad: ({ search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/examples",
+        params: { lang: search.lang },
+        search: { mode: search.mode },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { mode } = localeExamplesIndexRoute.useSearch();
+    return <ToneExamplesPage scene="workspace" initialMode={mode} />;
+  },
+});
+
+const localeExamplesSceneRoute = createRoute({
+  getParentRoute: () => localeRoute,
+  path: "/examples/$scene",
+  validateSearch: validatePreviewSearch,
+  beforeLoad: ({ params, search }) => {
+    if (isSupportedLocale(search.lang)) {
+      throw redirect({
+        to: "/$lang/examples/$scene",
+        params: { lang: search.lang, scene: params.scene },
+        search: { mode: search.mode },
+        replace: true,
+      });
+    }
+  },
+  component: () => {
+    const { scene } = localeExamplesSceneRoute.useParams();
+    const { mode } = localeExamplesSceneRoute.useSearch();
+    return <ToneExamplesPage scene={scene} initialMode={mode} />;
+  },
+});
+
 const localeAboutRoute = createRoute({
   getParentRoute: () => localeGalleryLayoutRoute,
   path: "/about",
@@ -547,69 +591,6 @@ const localeAboutRoute = createRoute({
     }
   },
   component: AboutPage,
-});
-
-const localeCompareRoute = createRoute({
-  getParentRoute: () => localeGalleryLayoutRoute,
-  path: "/compare",
-  validateSearch: validateCompareSearch,
-  beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/compare",
-        params: { lang: search.lang },
-        search: {
-          a: search.a,
-          b: search.b,
-          scene: search.scene,
-          tone: search.tone,
-        },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { a, b, scene, tone } = localeCompareRoute.useSearch();
-    return <ComparePage initialA={a} initialB={b} initialScene={scene} initialTone={tone} />;
-  },
-});
-
-const localePlaygroundRoute = createRoute({
-  getParentRoute: () => localeGalleryLayoutRoute,
-  path: "/playground",
-  validateSearch: validatePlaygroundSearch,
-  beforeLoad: ({ search }) => {
-    if (isSupportedLocale(search.lang)) {
-      throw redirect({
-        to: "/$lang/playground",
-        params: { lang: search.lang },
-        search: {
-          base: search.base,
-          mode: search.mode,
-          accent: search.accent,
-          bg: search.bg,
-          surface: search.surface,
-          radius: search.radius,
-          font: search.font,
-        },
-        replace: true,
-      });
-    }
-  },
-  component: () => {
-    const { base, mode, accent, bg, surface, radius, font } = localePlaygroundRoute.useSearch();
-    return (
-      <PlaygroundPage
-        initialBase={base}
-        initialMode={mode}
-        initialAccent={accent}
-        initialBg={bg}
-        initialSurface={surface}
-        initialRadius={radius}
-        initialFont={font}
-      />
-    );
-  },
 });
 
 const localeBrandDetailRoute = createRoute({
@@ -761,11 +742,13 @@ const localeThemePreviewRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   galleryLayoutRoute.addChildren([
     indexRoute,
+    componentsRoute,
+    brandsIndexRoute,
     themesIndexRoute,
-    compareRoute,
-    playgroundRoute,
     aboutRoute,
   ]),
+  examplesIndexRoute,
+  examplesSceneRoute,
   brandDetailRoute,
   themeDetailRoute,
   brandPreviewRoute,
@@ -773,11 +756,13 @@ const routeTree = rootRoute.addChildren([
   localeRoute.addChildren([
     localeGalleryLayoutRoute.addChildren([
       localeIndexRoute,
+      localeComponentsRoute,
+      localeBrandsIndexRoute,
       localeThemesIndexRoute,
-      localeCompareRoute,
-      localePlaygroundRoute,
       localeAboutRoute,
     ]),
+    localeExamplesIndexRoute,
+    localeExamplesSceneRoute,
     localeBrandDetailRoute,
     localeThemeDetailRoute,
     localeBrandPreviewRoute,

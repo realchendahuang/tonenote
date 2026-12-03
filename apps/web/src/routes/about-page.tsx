@@ -116,7 +116,7 @@ export function AboutPage() {
       {/* Dual Galleries Overview */}
       <section className="grid gap-4 sm:grid-cols-2">
         <Link
-          to="/$lang"
+          to="/$lang/brands"
           params={{ lang: locale }}
           className="group flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)]"
         >
@@ -196,7 +196,7 @@ export function AboutPage() {
 
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           <Link
-            to="/$lang"
+            to="/$lang/brands"
             params={{ lang: locale }}
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
           >

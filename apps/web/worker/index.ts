@@ -27,6 +27,7 @@ const META_CACHE_CONTROL = "public, max-age=300, s-maxage=3600, stale-while-reva
 const app = new Hono<{ Bindings: Bindings }>();
 
 app.use("/packs/*", cors());
+app.use("/r/*", cors());
 app.use("/api/*", cors());
 app.use("/llms.txt", cors());
 app.use("/llms-full.txt", cors());
@@ -112,6 +113,35 @@ async function readPackAssetText(c: AppContext, relPath: string): Promise<string
   return new TextDecoder().decode(bytes);
 }
 
+async function readRegistryAssetBytes(c: AppContext, relPath: string): Promise<Uint8Array | null> {
+  if (c.env?.ASSETS) {
+    const assetUrl = new URL(`/_r/${relPath}`, c.req.url);
+    const res = await c.env.ASSETS.fetch(new Request(assetUrl.toString()));
+    if (!res.ok) return null;
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  // Test-only Node fs fallback; dead-code eliminated in production Vite/Cloudflare Worker builds.
+  if (import.meta.env?.VITEST) {
+    const [fsMod, pathMod] = await Promise.all([import("node:fs"), import("node:path")]);
+    const registryRoot = pathMod.resolve(process.cwd(), "apps/web/public/_r");
+    const candidate = pathMod.resolve(registryRoot, relPath);
+    if (!candidate.startsWith(`${registryRoot}/`) || !fsMod.existsSync(candidate)) {
+      return null;
+    }
+    const buf = fsMod.readFileSync(candidate);
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+  }
+
+  return null;
+}
+
+async function readRegistryAssetText(c: AppContext, relPath: string): Promise<string | null> {
+  const bytes = await readRegistryAssetBytes(c, relPath);
+  if (!bytes) return null;
+  return new TextDecoder().decode(bytes);
+}
+
 async function renderSystemThemeCss(
   c: AppContext,
   slug: string,
@@ -186,6 +216,12 @@ function filterSystems(params: {
 /* ============================================================================
  * 1. Progressive Context Pack Endpoints (/packs/:slug/*)
  * ============================================================================ */
+
+app.get("/packs/dahuang/*", (c) => {
+  const url = new URL(c.req.url);
+  const rest = url.pathname.slice("/packs/dahuang".length) || "/";
+  return c.redirect(`/packs/tone${rest}${url.search}`, 301);
+});
 
 app.get("/packs/:slug/pack.json", async (c) => {
   const system = findSystem(c.req.param("slug"));
@@ -311,6 +347,30 @@ app.get("/packs/:slug/primitives.tsx", async (c) => {
   return c.text(code, 200, baseHeaders("text/plain; charset=utf-8", etag));
 });
 
+app.get("/packs/:slug/extensions.tsx", async (c) => {
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
+  const etag = buildEtag(`${system.slug}-extensions`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const code = await readPackAssetText(c, `${system.slug}/extensions.tsx`);
+  if (!code) return c.text("Pack file not found", 404);
+  return c.text(code, 200, baseHeaders("text/plain; charset=utf-8", etag));
+});
+
+app.get("/packs/:slug/showcase.tsx", async (c) => {
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404);
+  const etag = buildEtag(`${system.slug}-showcase`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const code = await readPackAssetText(c, `${system.slug}/showcase.tsx`);
+  if (!code) return c.text("Pack file not found", 404);
+  return c.text(code, 200, baseHeaders("text/plain; charset=utf-8", etag));
+});
+
 app.get("/packs/:slug/examples/:scene", async (c) => {
   const system = findSystem(c.req.param("slug"));
   if (!system) return c.text("System pack not found", 404);
@@ -351,16 +411,27 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
 
   if (!zipBytes) {
     // Dynamic DEFLATE ZIP for whitelisted localhost/127.0.0.1 dev origins
-    const [packJson, rawSkill, rawDesign, baseCss, tokensJson, figmaJson, primitives] =
-      await Promise.all([
-        readPackAssetText(c, `${system.slug}/pack.json`),
-        readPackAssetText(c, `${system.slug}/SKILL.md`),
-        readPackAssetText(c, `${system.slug}/DESIGN.md`),
-        readPackAssetText(c, `${system.slug}/tokens.css`),
-        readPackAssetText(c, `${system.slug}/tokens.json`),
-        readPackAssetText(c, `${system.slug}/figma-variables.json`),
-        readPackAssetText(c, `${system.slug}/primitives.tsx`),
-      ]);
+    const [
+      packJson,
+      rawSkill,
+      rawDesign,
+      baseCss,
+      tokensJson,
+      figmaJson,
+      primitives,
+      extensionsCode,
+      showcaseCode,
+    ] = await Promise.all([
+      readPackAssetText(c, `${system.slug}/pack.json`),
+      readPackAssetText(c, `${system.slug}/SKILL.md`),
+      readPackAssetText(c, `${system.slug}/DESIGN.md`),
+      readPackAssetText(c, `${system.slug}/tokens.css`),
+      readPackAssetText(c, `${system.slug}/tokens.json`),
+      readPackAssetText(c, `${system.slug}/figma-variables.json`),
+      readPackAssetText(c, `${system.slug}/primitives.tsx`),
+      readPackAssetText(c, `${system.slug}/extensions.tsx`),
+      readPackAssetText(c, `${system.slug}/showcase.tsx`),
+    ]);
     if (!packJson || !rawSkill || !rawDesign || !baseCss || !primitives) {
       return c.text("Pack archive unavailable", 500);
     }
@@ -388,6 +459,10 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
       ...(tokensJson ? [{ name: `${system.slug}/tokens.json`, content: tokensJson }] : []),
       ...(figmaJson ? [{ name: `${system.slug}/figma-variables.json`, content: figmaJson }] : []),
       { name: `${system.slug}/primitives.tsx`, content: primitives },
+      ...(extensionsCode
+        ? [{ name: `${system.slug}/extensions.tsx`, content: extensionsCode }]
+        : []),
+      ...(showcaseCode ? [{ name: `${system.slug}/showcase.tsx`, content: showcaseCode }] : []),
     ];
 
     for (const scene of system.scenes) {
@@ -415,6 +490,542 @@ app.get("/packs/:slug/bundle.zip", async (c) => {
 // Explicit 404 guard so unknown /packs/* paths never fall through to SPA HTML
 app.all("/packs/*", (c) =>
   c.json({ error: "Pack resource not found", path: new URL(c.req.url).pathname }, 404, {
+    "X-Content-Type-Options": "nosniff",
+  })
+);
+
+/* ============================================================================
+ * 1b. shadcn v3 Custom Registry Endpoints (/r/tone/theme.json & /r/*)
+ * ============================================================================ */
+
+type ToneAccentKnob = "blue" | "emerald" | "violet" | "amber" | "rose" | "mono";
+type ToneRadiusKnob = "sharp" | "balanced" | "soft";
+type ToneDensityKnob = "micro" | "compact" | "comfortable" | "spacious";
+type ToneSurfaceKnob = "crisp" | "soft-canvas" | "hairline-shadow" | "liquid-glass";
+type ToneMotionKnob = "instant" | "crisp" | "fluid";
+
+const TONE_ACCENT_PRESETS: Record<
+  ToneAccentKnob,
+  {
+    light: {
+      accent: string;
+      hover: string;
+      ink: string;
+      soft: string;
+      border: string;
+      ring: string;
+      fg: string;
+    };
+    dark: {
+      accent: string;
+      hover: string;
+      ink: string;
+      soft: string;
+      border: string;
+      ring: string;
+      fg: string;
+    };
+  }
+> = {
+  blue: {
+    light: {
+      accent: "#0b7fff",
+      hover: "#0066dd",
+      ink: "#0066dd",
+      soft: "#eff6ff",
+      border: "#bfdbfe",
+      ring: "rgba(11, 127, 255, 0.28)",
+      fg: "#ffffff",
+    },
+    dark: {
+      accent: "#4099ff",
+      hover: "#60aaff",
+      ink: "#7dc0ff",
+      soft: "rgba(64, 153, 255, 0.14)",
+      border: "rgba(64, 153, 255, 0.3)",
+      ring: "rgba(64, 153, 255, 0.35)",
+      fg: "#09090b",
+    },
+  },
+  emerald: {
+    light: {
+      accent: "#059669",
+      hover: "#047857",
+      ink: "#047857",
+      soft: "#ecfdf5",
+      border: "#a7f3d0",
+      ring: "rgba(5, 150, 105, 0.28)",
+      fg: "#ffffff",
+    },
+    dark: {
+      accent: "#34d399",
+      hover: "#6ee7b7",
+      ink: "#6ee7b7",
+      soft: "rgba(52, 211, 153, 0.14)",
+      border: "rgba(52, 211, 153, 0.3)",
+      ring: "rgba(52, 211, 153, 0.35)",
+      fg: "#09090b",
+    },
+  },
+  violet: {
+    light: {
+      accent: "#7c3aed",
+      hover: "#6d28d9",
+      ink: "#6d28d9",
+      soft: "#f5f3ff",
+      border: "#ddd6fe",
+      ring: "rgba(124, 58, 237, 0.28)",
+      fg: "#ffffff",
+    },
+    dark: {
+      accent: "#a78bfa",
+      hover: "#c4b5fd",
+      ink: "#c4b5fd",
+      soft: "rgba(167, 139, 250, 0.14)",
+      border: "rgba(167, 139, 250, 0.3)",
+      ring: "rgba(167, 139, 250, 0.35)",
+      fg: "#09090b",
+    },
+  },
+  amber: {
+    light: {
+      accent: "#d97706",
+      hover: "#b45309",
+      ink: "#b45309",
+      soft: "#fffbeb",
+      border: "#fde68a",
+      ring: "rgba(217, 119, 6, 0.28)",
+      fg: "#ffffff",
+    },
+    dark: {
+      accent: "#fbbf24",
+      hover: "#fcd34d",
+      ink: "#fcd34d",
+      soft: "rgba(251, 191, 36, 0.14)",
+      border: "rgba(251, 191, 36, 0.3)",
+      ring: "rgba(251, 191, 36, 0.35)",
+      fg: "#09090b",
+    },
+  },
+  rose: {
+    light: {
+      accent: "#e11d48",
+      hover: "#be123c",
+      ink: "#be123c",
+      soft: "#fff1f2",
+      border: "#fecdd3",
+      ring: "rgba(225, 29, 72, 0.28)",
+      fg: "#ffffff",
+    },
+    dark: {
+      accent: "#fb7185",
+      hover: "#fda4af",
+      ink: "#fda4af",
+      soft: "rgba(251, 113, 133, 0.14)",
+      border: "rgba(251, 113, 133, 0.3)",
+      ring: "rgba(251, 113, 133, 0.35)",
+      fg: "#09090b",
+    },
+  },
+  mono: {
+    light: {
+      accent: "#09090b",
+      hover: "#27272a",
+      ink: "#09090b",
+      soft: "#f4f4f5",
+      border: "#d4d4d8",
+      ring: "rgba(9, 9, 11, 0.22)",
+      fg: "#ffffff",
+    },
+    dark: {
+      accent: "#fafafa",
+      hover: "#e4e4e7",
+      ink: "#fafafa",
+      soft: "rgba(255, 255, 255, 0.1)",
+      border: "rgba(255, 255, 255, 0.22)",
+      ring: "rgba(255, 255, 255, 0.28)",
+      fg: "#09090b",
+    },
+  },
+};
+
+const TONE_RADIUS_PRESETS: Record<
+  ToneRadiusKnob,
+  { xs: string; sm: string; md: string; lg: string; xl: string; x2l: string; base: string }
+> = {
+  sharp: { xs: "2px", sm: "4px", md: "4px", lg: "6px", xl: "8px", x2l: "10px", base: "4px" },
+  balanced: { xs: "4px", sm: "6px", md: "8px", lg: "10px", xl: "12px", x2l: "16px", base: "8px" },
+  soft: { xs: "6px", sm: "8px", md: "10px", lg: "14px", xl: "16px", x2l: "20px", base: "10px" },
+};
+
+const TONE_DENSITY_PRESETS: Record<
+  ToneDensityKnob,
+  { rowPy: string; cardP: string; controlH: string; fontSize: string }
+> = {
+  micro: { rowPy: "4px", cardP: "10px", controlH: "26px", fontSize: "13px" },
+  compact: { rowPy: "6px", cardP: "14px", controlH: "30px", fontSize: "13px" },
+  comfortable: { rowPy: "10px", cardP: "20px", controlH: "36px", fontSize: "14px" },
+  spacious: { rowPy: "14px", cardP: "24px", controlH: "40px", fontSize: "15px" },
+};
+
+const TONE_SURFACE_PRESETS: Record<
+  ToneSurfaceKnob,
+  {
+    light: { bg: string; card: string; sidebar: string; shadowXs: string };
+    dark: { bg: string; card: string; sidebar: string; shadowXs: string };
+  }
+> = {
+  crisp: {
+    light: {
+      bg: "#ffffff",
+      card: "#ffffff",
+      sidebar: "#ffffff",
+      shadowXs: "0 1px 2px rgba(0, 0, 0, 0.04)",
+    },
+    dark: {
+      bg: "#09090b",
+      card: "#111113",
+      sidebar: "#09090b",
+      shadowXs: "0 1px 2px rgba(0, 0, 0, 0.36)",
+    },
+  },
+  "soft-canvas": {
+    light: {
+      bg: "#fafafa",
+      card: "#ffffff",
+      sidebar: "#fafafa",
+      shadowXs: "0 1px 2px rgba(0, 0, 0, 0.03)",
+    },
+    dark: {
+      bg: "#09090b",
+      card: "#131316",
+      sidebar: "#0c0c0e",
+      shadowXs: "0 1px 2px rgba(0, 0, 0, 0.4)",
+    },
+  },
+  "hairline-shadow": {
+    light: {
+      bg: "#ffffff",
+      card: "#ffffff",
+      sidebar: "#ffffff",
+      shadowXs: "0 1px 3px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(9, 9, 11, 0.04)",
+    },
+    dark: {
+      bg: "#09090b",
+      card: "#111113",
+      sidebar: "#09090b",
+      shadowXs: "0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+    },
+  },
+  "liquid-glass": {
+    light: {
+      bg: "#ffffff",
+      card: "#ffffff",
+      sidebar: "#ffffff",
+      shadowXs: "0 1px 2px rgba(9, 9, 11, 0.04)",
+    },
+    dark: {
+      bg: "#09090b",
+      card: "#111113",
+      sidebar: "#09090b",
+      shadowXs: "0 1px 2px rgba(0, 0, 0, 0.36)",
+    },
+  },
+};
+
+const TONE_MOTION_PRESETS: Record<
+  ToneMotionKnob,
+  {
+    instant: string;
+    micro: string;
+    control: string;
+    surface: string;
+    sheet: string;
+    spring: string;
+  }
+> = {
+  instant: {
+    instant: "0ms",
+    micro: "40ms",
+    control: "75ms",
+    surface: "100ms",
+    sheet: "140ms",
+    spring: "160ms",
+  },
+  crisp: {
+    instant: "60ms",
+    micro: "90ms",
+    control: "130ms",
+    surface: "180ms",
+    sheet: "240ms",
+    spring: "260ms",
+  },
+  fluid: {
+    instant: "75ms",
+    micro: "110ms",
+    control: "160ms",
+    surface: "220ms",
+    sheet: "300ms",
+    spring: "360ms",
+  },
+};
+
+function resolveKnob<T extends string>(
+  raw: string | undefined,
+  presets: Record<T, unknown>,
+  fallback: T
+): T {
+  const key = raw?.trim().toLowerCase() as T | undefined;
+  return key && Object.prototype.hasOwnProperty.call(presets, key) ? key : fallback;
+}
+
+const LEGACY_NATIVE_REDIRECT_MAP: Record<string, string> = {
+  "DahuangTokens.swift": "ToneTokens.swift",
+  "DahuangTheme.kt": "ToneTheme.kt",
+  "dahuang.wxss": "tone.wxss",
+};
+
+app.get("/r/dahuang/*", (c) => {
+  const url = new URL(c.req.url);
+  let rest = url.pathname.slice("/r/dahuang".length) || "/";
+  for (const [legacyFile, nextFile] of Object.entries(LEGACY_NATIVE_REDIRECT_MAP)) {
+    if (rest.endsWith(`/${legacyFile}`)) {
+      rest = `${rest.slice(0, -legacyFile.length)}${nextFile}`;
+      break;
+    }
+  }
+  return c.redirect(`/r/tone${rest}${url.search}`, 301);
+});
+
+app.get("/r/tone/theme.json", (c) => {
+  const url = new URL(c.req.url);
+  const origin = resolveAllowedOrigin(url);
+  const accent = resolveKnob(c.req.query("accent"), TONE_ACCENT_PRESETS, "blue");
+  const radius = resolveKnob(c.req.query("radius"), TONE_RADIUS_PRESETS, "balanced");
+  const density = resolveKnob(c.req.query("density"), TONE_DENSITY_PRESETS, "comfortable");
+  const surface = resolveKnob(c.req.query("surface"), TONE_SURFACE_PRESETS, "liquid-glass");
+  const motion = resolveKnob(c.req.query("motion"), TONE_MOTION_PRESETS, "fluid");
+
+  const etag = buildEtag(
+    `r-tone-theme-${accent}-${radius}-${density}-${surface}-${motion}-${origin}`
+  );
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const accentSpec = TONE_ACCENT_PRESETS[accent];
+  const radiusSpec = TONE_RADIUS_PRESETS[radius];
+  const densitySpec = TONE_DENSITY_PRESETS[density];
+  const surfaceSpec = TONE_SURFACE_PRESETS[surface];
+  const motionSpec = TONE_MOTION_PRESETS[motion];
+
+  const glassLightLines =
+    surface === "liquid-glass"
+      ? `\n  --tone-glass-bg: rgba(255, 255, 255, 0.72);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.48);\n  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.84);\n  --tone-glass-blur: 18px;\n  --tone-glass-saturate: 185%;\n  --tone-scrim: rgba(9, 9, 11, 0.28);`
+      : "";
+  const glassDarkLines =
+    surface === "liquid-glass"
+      ? `\n  --tone-glass-bg: rgba(22, 22, 26, 0.68);\n  --tone-glass-bg-clear: rgba(22, 22, 26, 0.44);\n  --tone-glass-bg-elevated: rgba(20, 20, 24, 0.82);\n  --tone-glass-blur: 22px;\n  --tone-glass-saturate: 170%;\n  --tone-scrim: rgba(0, 0, 0, 0.58);`
+      : "";
+
+  const overrideCss = `/* ==========================================================================
+ * Tone UI Custom Theme Override (5 Constrained Brand Knobs)
+ * Knobs: accent=${accent} · radius=${radius} · density=${density} · surface=${surface} · motion=${motion}
+ * Usage: Import after "./tone-tokens.css" and set data-tone-surface="${surface}" on <html>.
+ * ========================================================================== */
+
+:root {
+  --tone-bg: ${surfaceSpec.light.bg};
+  --tone-bg-card: ${surfaceSpec.light.card};
+  --tone-bg-sidebar: ${surfaceSpec.light.sidebar};
+  --tone-shadow-xs: ${surfaceSpec.light.shadowXs};${glassLightLines}
+
+  --tone-accent: ${accentSpec.light.accent};
+  --tone-accent-hover: ${accentSpec.light.hover};
+  --tone-accent-ink: ${accentSpec.light.ink};
+  --tone-accent-soft: ${accentSpec.light.soft};
+  --tone-accent-border: ${accentSpec.light.border};
+  --tone-ring: ${accentSpec.light.ring};
+  --tone-chart-4: ${accentSpec.light.accent};
+
+  --tone-radius-xs: ${radiusSpec.xs};
+  --tone-radius-sm: ${radiusSpec.sm};
+  --tone-radius-md: ${radiusSpec.md};
+  --tone-radius-lg: ${radiusSpec.lg};
+  --tone-radius-xl: ${radiusSpec.xl};
+  --tone-radius-2xl: ${radiusSpec.x2l};
+
+  --tone-ui-font-size: ${densitySpec.fontSize};
+  --tone-row-py: ${densitySpec.rowPy};
+  --tone-card-p: ${densitySpec.cardP};
+  --tone-control-h: ${densitySpec.controlH};
+
+  --tone-dur-instant: ${motionSpec.instant};
+  --tone-dur-micro: ${motionSpec.micro};
+  --tone-dur-control: ${motionSpec.control};
+  --tone-dur-surface: ${motionSpec.surface};
+  --tone-dur-sheet: ${motionSpec.sheet};
+  --tone-dur-spring: ${motionSpec.spring};
+}
+
+.dark,
+[data-theme="dark"],
+[data-tn-mode="dark"] {
+  --tone-bg: ${surfaceSpec.dark.bg};
+  --tone-bg-card: ${surfaceSpec.dark.card};
+  --tone-bg-sidebar: ${surfaceSpec.dark.sidebar};
+  --tone-shadow-xs: ${surfaceSpec.dark.shadowXs};${glassDarkLines}
+
+  --tone-accent: ${accentSpec.dark.accent};
+  --tone-accent-hover: ${accentSpec.dark.hover};
+  --tone-accent-ink: ${accentSpec.dark.ink};
+  --tone-accent-soft: ${accentSpec.dark.soft};
+  --tone-accent-border: ${accentSpec.dark.border};
+  --tone-ring: ${accentSpec.dark.ring};
+  --tone-chart-4: ${accentSpec.dark.accent};
+}
+`;
+
+  const payload = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "tone-theme",
+    type: "registry:style",
+    title: `Tone UI Theme (${accent} · ${radius} · ${density})`,
+    description: `Dynamic Tone UI 5-knob theme preset: accent=${accent}, radius=${radius}, density=${density}, surface=${surface}, motion=${motion}. Preserves pure-neutral canvas and inverted monochrome primary CTAs.`,
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: [`${origin}/r/tone/base.json`],
+    cssVars: {
+      light: {
+        background: surfaceSpec.light.bg,
+        foreground: "#09090b",
+        card: surfaceSpec.light.card,
+        "card-foreground": "#09090b",
+        popover: "#ffffff",
+        "popover-foreground": "#09090b",
+        primary: "#09090b",
+        "primary-foreground": "#ffffff",
+        secondary: "#f4f4f5",
+        "secondary-foreground": "#09090b",
+        muted: "#f4f4f5",
+        "muted-foreground": "#52525b",
+        accent: accentSpec.light.accent,
+        "accent-foreground": accentSpec.light.fg,
+        destructive: "#dc2626",
+        "destructive-foreground": "#ffffff",
+        border: "#e4e4e7",
+        input: "#d4d4d8",
+        ring: accentSpec.light.ring,
+        radius: radiusSpec.base,
+      },
+      dark: {
+        background: surfaceSpec.dark.bg,
+        foreground: "#fafafa",
+        card: surfaceSpec.dark.card,
+        "card-foreground": "#fafafa",
+        popover: "#18181b",
+        "popover-foreground": "#fafafa",
+        primary: "#fafafa",
+        "primary-foreground": "#09090b",
+        secondary: "#27272a",
+        "secondary-foreground": "#fafafa",
+        muted: "#27272a",
+        "muted-foreground": "#a1a1aa",
+        accent: accentSpec.dark.accent,
+        "accent-foreground": accentSpec.dark.fg,
+        destructive: "#dc2626",
+        "destructive-foreground": "#ffffff",
+        border: "rgba(255, 255, 255, 0.1)",
+        input: "rgba(255, 255, 255, 0.18)",
+        ring: accentSpec.dark.ring,
+      },
+    },
+    files: [
+      {
+        path: "styles/tone-theme-override.css",
+        type: "registry:file",
+        target: "src/styles/tone-theme-override.css",
+        content: overrideCss,
+      },
+    ],
+    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css", or apply the `data-tone-*` attributes from `meta.dataAttributes` on `<html>`.',
+    meta: {
+      version: "10.0.0",
+      slug: "tone",
+      knobs: { accent, radius, density, surface, motion },
+      dataAttributes: {
+        "data-tone-accent": accent,
+        "data-tone-radius": radius,
+        "data-tone-density": density,
+        "data-tone-surface": surface,
+        "data-tone-motion": motion,
+      },
+    },
+  };
+
+  return c.body(
+    `${JSON.stringify(payload, null, 2)}\n`,
+    200,
+    baseHeaders("application/json; charset=utf-8", etag, PACK_CACHE_CONTROL)
+  );
+});
+
+app.get("/r/:slug/native/:file", async (c) => {
+  const slug = c.req.param("slug");
+  const file = c.req.param("file");
+  if (
+    !/^[a-z0-9-]+$/.test(slug) ||
+    !/^[a-zA-Z0-9_-]+\.(?:swift|kt|wxss|css|json|txt)$/.test(file)
+  ) {
+    return c.json({ error: "Invalid native token resource path" }, 404, {
+      "X-Content-Type-Options": "nosniff",
+    });
+  }
+
+  const etag = buildEtag(`r-${slug}-native-${file}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const text = await readRegistryAssetText(c, `${slug}/native/${file}`);
+  if (!text) {
+    return c.json({ error: "Native token file not found", slug, file }, 404, {
+      "X-Content-Type-Options": "nosniff",
+    });
+  }
+
+  const contentType = file.toLowerCase().endsWith(".json")
+    ? "application/json; charset=utf-8"
+    : "text/plain; charset=utf-8";
+  return c.body(text, 200, baseHeaders(contentType, etag, PACK_CACHE_CONTROL));
+});
+
+app.get("/r/:slug/:file", async (c) => {
+  const slug = c.req.param("slug");
+  const file = c.req.param("file");
+  if (!/^[a-z0-9-]+$/.test(slug) || !/^[a-z0-9_-]+\.(?:json|txt)$/i.test(file)) {
+    return c.json({ error: "Invalid registry resource path" }, 404, {
+      "X-Content-Type-Options": "nosniff",
+    });
+  }
+
+  const etag = buildEtag(`r-${slug}-${file}`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const text = await readRegistryAssetText(c, `${slug}/${file}`);
+  if (!text) {
+    return c.json({ error: "Registry item not found", slug, file }, 404, {
+      "X-Content-Type-Options": "nosniff",
+    });
+  }
+
+  const contentType = file.toLowerCase().endsWith(".json")
+    ? "application/json; charset=utf-8"
+    : "text/plain; charset=utf-8";
+  return c.body(text, 200, baseHeaders(contentType, etag, PACK_CACHE_CONTROL));
+});
+
+// Explicit 404 guard so unknown /r/* paths never fall through to SPA HTML
+app.all("/r/*", (c) =>
+  c.json({ error: "Registry resource not found", path: new URL(c.req.url).pathname }, 404, {
     "X-Content-Type-Options": "nosniff",
   })
 );
@@ -522,6 +1133,7 @@ app.get("/llms.txt", (c) => {
 
 ## Discovery & Machine Endpoints
 - **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)**: ${origin}/mcp
+- **shadcn v3 Custom Registry (Tone UI)**: ${origin}/r/tone/registry.json · Compact AI Guide: ${origin}/r/tone/llms.txt
 - **Filterable Systems Catalog JSON**: ${origin}/api/systems?q=&kind=brand|theme&mode=light|dark&category=
 - **Full Expanded Index (all scene URLs)**: ${origin}/llms-full.txt
 - **Per-System Files**: \`/packs/<slug>/{SKILL.md,DESIGN.md,tokens.css,tailwind-v4.css,shadcn-theme.css,tokens.json,figma-variables.json,pack.json,primitives.tsx,examples/<scene>.tsx,bundle.zip}\`
@@ -665,7 +1277,77 @@ const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: "search_components",
+    description:
+      "Search a design system's compact component manifest (e.g. slug='tone') by keyword or category without loading full 350 KB source files.",
+    inputSchema: {
+      type: "object",
+      required: ["slug"],
+      properties: {
+        slug: {
+          type: "string",
+          description: "System pack slug with a component registry manifest, e.g. tone",
+        },
+        query: {
+          type: "string",
+          description:
+            "Optional keyword matching component name, category, description, or prop name",
+        },
+        category: {
+          type: "string",
+          description:
+            "Optional category filter, e.g. forms, overlays, charts, ai-workbench, motion, icons",
+        },
+      },
+    },
+  },
+  {
+    name: "get_component_spec",
+    description:
+      "Fetch the structured props schema, source module, and shadcn install command for a single component from a system's component manifest (e.g. slug='tone', name='ToneButton').",
+    inputSchema: {
+      type: "object",
+      required: ["slug", "name"],
+      properties: {
+        slug: { type: "string", description: "System pack slug, e.g. tone" },
+        name: {
+          type: "string",
+          description:
+            "Component or exported symbol name, e.g. ToneButton, ToneDataTable, ToneDiffViewer",
+        },
+      },
+    },
+  },
 ] as const;
+
+interface ComponentManifestProp {
+  name: string;
+  type: string;
+  required?: boolean;
+  defaultValue?: string;
+}
+
+interface ComponentManifestEntry {
+  name: string;
+  source: string;
+  kind: string;
+  category: string;
+  registryItem: string;
+  description: string;
+  propsType?: string;
+  props: ComponentManifestProp[];
+  installCommand: string;
+}
+
+interface ComponentManifestDoc {
+  slug: string;
+  version?: string;
+  registryUrl?: string;
+  llmsUrl?: string;
+  themeUrlTemplate?: string;
+  components: ComponentManifestEntry[];
+}
 
 interface JsonRpcRequest {
   jsonrpc?: string;
@@ -783,6 +1465,8 @@ async function executeMcpTool(
       "tokens.json",
       "figma-variables.json",
       "primitives.tsx",
+      "extensions.tsx",
+      "showcase.tsx",
       ...system.scenes.filter((s) => s.id !== "primitives").map((s) => s.file),
     ]);
     if (!allowedStaticFiles.has(file)) {
@@ -846,6 +1530,121 @@ async function executeMcpTool(
     const baseCss = await readPackAssetText(c, `${system.slug}/tokens.css`);
     if (!baseCss) return mcpTextResult(`tokens.css unavailable for "${slug}".`, true);
     return mcpTextResult(appendCjkRulesToCss(baseCss, includeCjk));
+  }
+
+  if (name === "search_components") {
+    const slug = typeof args.slug === "string" ? args.slug : "";
+    const query = typeof args.query === "string" ? args.query.trim() : "";
+    const category = typeof args.category === "string" ? args.category.trim().toLowerCase() : "";
+    const system = findSystem(slug);
+    if (!system) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
+
+    const rawManifest = await readRegistryAssetText(c, `${system.slug}/manifest.json`);
+    if (!rawManifest) {
+      return mcpTextResult(
+        `Component manifest is not published for "${slug}". Use get_system_file("${slug}", "primitives.tsx") instead.`,
+        true
+      );
+    }
+
+    const manifest = JSON.parse(rawManifest) as ComponentManifestDoc;
+    const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = manifest.components.filter((comp) => {
+      if (category && comp.category.toLowerCase() !== category) return false;
+      if (tokens.length > 0) {
+        const hay = [
+          comp.name,
+          comp.kind,
+          comp.category,
+          comp.source,
+          comp.description,
+          comp.propsType ?? "",
+          ...comp.props.map((p) => p.name),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!tokens.every((tok) => hay.includes(tok))) return false;
+      }
+      return true;
+    });
+
+    return mcpTextResult(
+      JSON.stringify(
+        {
+          slug: system.slug,
+          ...(query ? { query } : {}),
+          ...(category ? { category } : {}),
+          total: matched.length,
+          registryUrl: manifest.registryUrl ?? `${origin}/r/${system.slug}/registry.json`,
+          llmsUrl: manifest.llmsUrl ?? `${origin}/r/${system.slug}/llms.txt`,
+          components: matched.map((comp) => ({
+            name: comp.name,
+            kind: comp.kind,
+            category: comp.category,
+            source: comp.source,
+            registryItem: comp.registryItem,
+            description: comp.description,
+            propsCount: comp.props.length,
+            props: comp.props.map((p) => p.name),
+          })),
+        },
+        null,
+        2
+      )
+    );
+  }
+
+  if (name === "get_component_spec") {
+    const slug = typeof args.slug === "string" ? args.slug : "";
+    const compName = typeof args.name === "string" ? args.name.trim() : "";
+    const system = findSystem(slug);
+    if (!system) return mcpTextResult(`Unknown design system slug "${slug}".`, true);
+    if (!compName) return mcpTextResult('Missing required "name" parameter.', true);
+
+    const rawManifest = await readRegistryAssetText(c, `${system.slug}/manifest.json`);
+    if (!rawManifest) {
+      return mcpTextResult(
+        `Component manifest is not published for "${slug}". Use get_system_file("${slug}", "primitives.tsx") instead.`,
+        true
+      );
+    }
+
+    const manifest = JSON.parse(rawManifest) as ComponentManifestDoc;
+    const lowerTarget = compName.toLowerCase();
+    const tonePrefixedTarget = lowerTarget.startsWith("tone")
+      ? lowerTarget
+      : lowerTarget.startsWith("dh")
+        ? `tone${lowerTarget.slice(2)}`
+        : `tone${lowerTarget}`;
+    const exact =
+      manifest.components.find((comp) => comp.name === compName) ??
+      manifest.components.find((comp) => comp.name.toLowerCase() === lowerTarget) ??
+      manifest.components.find((comp) => comp.name.toLowerCase() === tonePrefixedTarget);
+
+    if (!exact) {
+      const suggestions = manifest.components
+        .filter((comp) => comp.name.toLowerCase().includes(lowerTarget))
+        .slice(0, 6)
+        .map((comp) => comp.name);
+      const hint =
+        suggestions.length > 0
+          ? ` Did you mean: ${suggestions.join(", ")}?`
+          : ` Call search_components({ slug: "${slug}" }) to browse available components.`;
+      return mcpTextResult(`Component "${compName}" not found in "${slug}".${hint}`, true);
+    }
+
+    return mcpTextResult(
+      JSON.stringify(
+        {
+          slug: system.slug,
+          ...exact,
+          registryUrl: manifest.registryUrl ?? `${origin}/r/${system.slug}/registry.json`,
+          llmsUrl: manifest.llmsUrl ?? `${origin}/r/${system.slug}/llms.txt`,
+        },
+        null,
+        2
+      )
+    );
   }
 
   return mcpTextResult(`Unknown MCP tool "${name}".`, true);
@@ -952,9 +1751,10 @@ app.get("/sitemap.xml", (c) => {
 
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
+    { path: "/components", priority: "0.98" },
+    { path: "/examples", priority: "0.95" },
+    { path: "/brands", priority: "0.95" },
     { path: "/themes", priority: "0.95" },
-    { path: "/compare", priority: "0.88" },
-    { path: "/playground", priority: "0.88" },
     { path: "/about", priority: "0.85" },
     ...tonenoteManifestIndex.systems.map((s) => ({
       path: s.kind === "theme" ? `/themes/${s.slug}` : `/brands/${s.slug}`,
@@ -1053,6 +1853,57 @@ export function resolvePageMeta(url: URL): {
   }
 
   const normalizedSection = strippedPath.replace(/\/+$/, "") || "/";
+  if (normalizedSection === "/components") {
+    const zhAlternateUrl = `${seoOrigin}/zh/components`;
+    const enAlternateUrl = `${seoOrigin}/en/components`;
+    return {
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "Tone UI Components — ToneNote" : "Tone UI 组件库 ｜ ToneNote",
+      description:
+        locale === "en"
+          ? "75+ monochrome & Apple Liquid Glass primitives, animated SVG icons, pure-neutral charts, mobile shells, and AI workbench components installable via shadcn Registry."
+          : "75+ 纯白深黑基底与 Apple 液态玻璃组件、24 个动态图标、纯中性图表、移动端壳层与 AI 工作台套件，支持 shadcn v3 CLI 与三端原生直出。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl,
+    };
+  }
+  if (normalizedSection === "/examples" || normalizedSection.startsWith("/examples/")) {
+    const zhAlternateUrl = `${seoOrigin}/zh${normalizedSection}`;
+    const enAlternateUrl = `${seoOrigin}/en${normalizedSection}`;
+    return {
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "Tone UI Examples — ToneNote" : "Tone UI 全屏场景 ｜ ToneNote",
+      description:
+        locale === "en"
+          ? "Full-bleed interactive Tone UI reference applications across workspace dashboard, AI chat workbench, auth & settings, and product landing."
+          : "基于 Tone UI 实际构建的 4 套完整交互演示：运营后台、AI 对话工作台、登录与设置、产品官网落地页。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl,
+    };
+  }
+  if (normalizedSection === "/brands") {
+    const zhAlternateUrl = `${seoOrigin}/zh/brands`;
+    const enAlternateUrl = `${seoOrigin}/en/brands`;
+    return {
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "Brand References — ToneNote" : "品牌参考 ｜ ToneNote · 氛围手册",
+      description:
+        locale === "en"
+          ? "Clean-room Open-Source Studies of 110+ real product & OS design systems with SKILL.md, DESIGN.md, tokens.css, and live React source."
+          : "基于净室研读的 110+ 真实科技产品与开源设计系统参考图鉴，配套 AI 可读的 SKILL.md、tokens.css 与同源 React 源码。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl,
+    };
+  }
   if (normalizedSection === "/themes") {
     const zhAlternateUrl = `${seoOrigin}/zh/themes`;
     const enAlternateUrl = `${seoOrigin}/en/themes`;
@@ -1064,46 +1915,6 @@ export function resolvePageMeta(url: URL): {
         locale === "en"
           ? "Curated non-brand UI Style Themes distilled from visual movements, craft materials, print heritage, and retro computing—delivered as context packs for coding agents."
           : "从艺术流派、材质工艺、出版排印与复古计算文化演绎的非品牌 UI 风格主题，附带 AI 可读的 SKILL.md、tokens.css 与同源 React 源码。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
-      ogImageUrl,
-    };
-  }
-  if (normalizedSection === "/compare") {
-    const zhAlternateUrl = `${seoOrigin}/zh/compare`;
-    const enAlternateUrl = `${seoOrigin}/en/compare`;
-    return {
-      htmlLang,
-      ogLocale,
-      title:
-        locale === "en"
-          ? "Side-by-Side Compare — ToneNote"
-          : "双风格同屏对比 ｜ ToneNote · 氛围手册",
-      description:
-        locale === "en"
-          ? "Compare Brand References and Style Themes side by side in live interactive scenes, inspect token diffs, and export dual-theme CSS."
-          : "任选两套品牌参考或风格主题，在相同交互场景下同屏对比布局节奏、排版与材质，并一键导出双主题 CSS。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
-      ogImageUrl,
-    };
-  }
-  if (normalizedSection === "/playground") {
-    const zhAlternateUrl = `${seoOrigin}/zh/playground`;
-    const enAlternateUrl = `${seoOrigin}/en/playground`;
-    return {
-      htmlLang,
-      ogLocale,
-      title:
-        locale === "en"
-          ? "Interactive Token Playground — ToneNote"
-          : "交互式 Token 实验室 ｜ ToneNote · 氛围手册",
-      description:
-        locale === "en"
-          ? "Start from any Brand Reference or Style Theme, tune colors, polarity, radii, and typography live with WCAG 2.1 AA audits, and export production tokens."
-          : "以任意品牌参考或风格主题为基底，实时调优明暗、色板、圆角与字型，在线验算 WCAG 2.1 AA 对比度并导出多格式 Token。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -1135,12 +1946,12 @@ export function resolvePageMeta(url: URL): {
     ogLocale,
     title:
       locale === "en"
-        ? "ToneNote — Open-Source UI Brand References & Style Themes"
-        : "ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴",
+        ? "Tone UI & ToneNote — Liquid Glass Design System + 210 References"
+        : "Tone UI ｜ ToneNote 官方标准设计体系与审美图鉴",
     description:
       locale === "en"
-        ? "Curating iconic UI aesthetics into context packs coding agents actually follow. Explore Brand References and Style Themes with SKILL.md, DESIGN.md, tokens.css, and live React source."
-        : "收藏顶级界面美学，写成 AI 读得懂的氛围手册。分馆收录真实科技产品的品牌参考与自由演绎的风格主题（SKILL.md + DESIGN.md + tokens.css + React 源码）。",
+        ? "Tone UI: opinionated pure #FFFFFF / #09090B design system with zero-config Apple Liquid Glass, 75+ components, shadcn v3 registry, SwiftUI / Compose / WXSS tokens, plus 210+ brand & style references."
+        : "Tone UI（ToneNote 官方标准设计体系）：纯净纯白深黑基底、零配置 Apple 液态玻璃浮空操控层、75+ 组件、shadcn v3 与三端原生直出，同时收录 210+ 品牌参考与风格主题图鉴。",
     canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
     zhAlternateUrl,
     enAlternateUrl,

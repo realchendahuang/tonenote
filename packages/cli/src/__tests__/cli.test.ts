@@ -68,6 +68,34 @@ const MOCK_SYSTEMS = [
     ],
   },
   {
+    id: "TN-BRAND-111",
+    slug: "tone",
+    name: { en: "Tone UI", zh: "Tone UI" },
+    tagline: {
+      en: "Pure-white neutral design system with motion/react physics springs.",
+      zh: "纯白极简中性基底 × motion/react 丝滑物理弹簧内核。",
+    },
+    kind: "brand",
+    category: "productivity-workspace",
+    defaultMode: "light",
+    supportsModes: ["light", "dark"],
+    swatches: [
+      { label: "Pure White Canvas", hex: "#ffffff" },
+      { label: "Obsidian Ink", hex: "#09090b" },
+    ],
+    signatureTraits: {
+      en: ["Pure #FFFFFF light canvas", "Inverted monochrome primary CTAs"],
+      zh: ["纯白 #FFFFFF 画布", "黑白反相主控"],
+    },
+    scenes: [
+      {
+        id: "primitives",
+        file: "primitives.tsx",
+        title: { en: "Components", zh: "组件库" },
+      },
+    ],
+  },
+  {
     id: "TN-THEME-041",
     slug: "synthwave-outrun",
     name: { en: "Synthwave Outrun", zh: "合成波霓虹公路" },
@@ -173,6 +201,18 @@ function createMockFetch() {
           }),
           type: "application/json; charset=utf-8",
         },
+        "primitives.tsx": {
+          body: `export function ${slug.replace(/-/g, "_")}Button() { return null; }\n`,
+          type: "text/plain; charset=utf-8",
+        },
+        ...(slug === "tone"
+          ? {
+              "extensions.tsx": {
+                body: `export function ToneThemeKnobs() { return null; }\n`,
+                type: "text/plain; charset=utf-8",
+              },
+            }
+          : {}),
       };
 
       const file = files[filename];
@@ -354,6 +394,7 @@ describe("@tonenote/cli", () => {
       "SKILL.md",
       "figma-variables.json",
       "pack.json",
+      "primitives.tsx",
       "shadcn-theme.css",
       "tailwind-v4.css",
       "tokens.css",
@@ -361,6 +402,7 @@ describe("@tonenote/cli", () => {
     ]);
 
     expect(calls.every((u) => !u.includes("?cjk=1"))).toBe(true);
+    expect(await readFile(path.join(outDir, "primitives.tsx"), "utf8")).toContain("claudeButton");
     expect(await readFile(path.join(outDir, "tailwind-v4.css"), "utf8")).toContain("@theme {");
     expect(await readFile(path.join(outDir, "shadcn-theme.css"), "utf8")).toContain(
       "--background:"
@@ -368,6 +410,31 @@ describe("@tonenote/cli", () => {
     expect(res.stdout).toContain('Pulled ToneNote pack "claude"');
     expect(res.stdout).toContain("AI Agent Next-Step Prompt:");
     expect(res.stdout).toContain(".tonenote/claude/SKILL.md");
+  });
+
+  it("pulls optional extensions.tsx silently when present alongside primitives.tsx", async () => {
+    const cwd = await makeTempDir();
+    const { mockFetch } = createMockFetch();
+
+    const res = await execCli(["pull", "tone", "--cjk"], { fetch: mockFetch, cwd });
+    expect(res.code).toBe(0);
+    expect(res.stderr).toBe("");
+
+    const outDir = path.join(cwd, ".tonenote", "tone");
+    const writtenFiles = (await readdir(outDir)).sort();
+    expect(writtenFiles).toEqual([
+      "DESIGN.md",
+      "SKILL.md",
+      "extensions.tsx",
+      "figma-variables.json",
+      "pack.json",
+      "primitives.tsx",
+      "shadcn-theme.css",
+      "tailwind-v4.css",
+      "tokens.css",
+      "tokens.json",
+    ]);
+    expect(await readFile(path.join(outDir, "extensions.tsx"), "utf8")).toContain("ToneThemeKnobs");
   });
 
   it("appends ?cjk=1 only to .md and .css files when --cjk is passed", async () => {
@@ -392,8 +459,10 @@ describe("@tonenote/cli", () => {
     expect(sortedCalls).toEqual([
       "http://127.0.0.1:8787/packs/claude/DESIGN.md?cjk=1",
       "http://127.0.0.1:8787/packs/claude/SKILL.md?cjk=1",
+      "http://127.0.0.1:8787/packs/claude/extensions.tsx",
       "http://127.0.0.1:8787/packs/claude/figma-variables.json",
       "http://127.0.0.1:8787/packs/claude/pack.json",
+      "http://127.0.0.1:8787/packs/claude/primitives.tsx",
       "http://127.0.0.1:8787/packs/claude/shadcn-theme.css?cjk=1",
       "http://127.0.0.1:8787/packs/claude/tailwind-v4.css?cjk=1",
       "http://127.0.0.1:8787/packs/claude/tokens.css?cjk=1",

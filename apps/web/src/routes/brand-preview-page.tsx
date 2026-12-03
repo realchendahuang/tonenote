@@ -208,7 +208,7 @@ export function BrandPreviewPage({
   const system = manifest?.slug === slug && manifest.kind === expectedKind ? manifest : null;
   const isEmbedded = embedded || (typeof window !== "undefined" && window.self !== window.top);
   const routeSegment = expectedKind === "theme" ? "themes" : "brands";
-  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang";
+  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang/brands";
   const detailRoute = expectedKind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
   const backLabel =
     expectedKind === "theme" ? copy.actions.backToThemes : copy.actions.backToBrands;
@@ -292,11 +292,11 @@ export function BrandPreviewPage({
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <Link
-            to="/$lang"
+            to="/$lang/brands"
             params={{ lang: activeLocale }}
             className="inline-flex items-center rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
           >
-            {copy.notFound.cta}
+            {copy.notFound.ctaThemes}
           </Link>
           <Link
             to="/$lang/themes"

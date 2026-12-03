@@ -27,7 +27,7 @@ const DEFAULT_DISCOVERY_STATE: DiscoveryFilterState = {
 };
 
 const MANAGED_FILTER_PARAMS = ["category", "cluster", "polarity", "q"] as const;
-const GALLERY_PATHNAME_RE = /^\/(?:(?:zh|en)\/?)?(?:themes\/?)?$/;
+const GALLERY_PATHNAME_RE = /^\/(?:(?:zh|en)\/?)?(?:brands|themes)\/?$/;
 
 const VALID_POLARITIES: ReadonlySet<ColorMode> = new Set(["light", "dark"]);
 const VALID_CLUSTERS: ReadonlySet<ThemeClusterId> = new Set([
@@ -158,11 +158,16 @@ interface IndexedSystemItem {
 }
 
 const INDEXED_SYSTEMS: readonly IndexedSystemItem[] = (() => {
+  const prioritized = [
+    ...tonenoteGalleryIndex.systems.filter((s) => s.slug === "tone"),
+    ...tonenoteGalleryIndex.systems.filter((s) => s.slug !== "tone"),
+  ];
   let brandSeq = 0;
   let themeSeq = 0;
   const items: IndexedSystemItem[] = [];
-  for (const system of tonenoteGalleryIndex.systems) {
-    const galleryIndex = system.kind === "theme" ? ++themeSeq : ++brandSeq;
+  for (const system of prioritized) {
+    const galleryIndex =
+      system.kind === "theme" ? ++themeSeq : system.slug === "tone" ? 0 : ++brandSeq;
     const zhShortTag = system.shortTag?.zh ?? "";
     const enShortTag = system.shortTag?.en ?? "";
     const zhCategory = GALLERY_COPY.zh.home.categories[system.category] ?? "";
@@ -223,7 +228,12 @@ function SystemAlbumCard({
   layoutKey: string;
 }) {
   const { system, galleryIndex } = item;
-  const catalogNo = `NO. ${String(galleryIndex).padStart(2, "0")}`;
+  const catalogNo =
+    system.slug === "tone"
+      ? locale === "zh"
+        ? "官方标准"
+        : "OFFICIAL"
+      : `NO. ${String(galleryIndex).padStart(2, "0")}`;
   const bgHint = system.swatches[0]?.hex ?? "#fafaf9";
   const accentHint = system.swatches[2]?.hex ?? system.swatches[1]?.hex ?? "#111110";
 
@@ -565,7 +575,7 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
             className="flex items-baseline gap-7 sm:gap-8"
           >
             <Link
-              to="/$lang"
+              to="/$lang/brands"
               params={{ lang: locale }}
               aria-current={galleryKind === "brand" ? "page" : undefined}
               className={[

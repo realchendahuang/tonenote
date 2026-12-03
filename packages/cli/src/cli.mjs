@@ -19,6 +19,7 @@ export const FORMAT_FILES = {
     "tokens.json",
     "figma-variables.json",
     "pack.json",
+    "primitives.tsx",
   ],
   core: ["SKILL.md", "DESIGN.md", "tokens.css", "pack.json"],
   tailwind: ["tailwind-v4.css"],
@@ -26,6 +27,8 @@ export const FORMAT_FILES = {
   dtcg: ["tokens.json"],
   figma: ["figma-variables.json"],
 };
+
+export const OPTIONAL_ALL_FILES = ["extensions.tsx"];
 
 const PACKAGE_JSON_PATH = fileURLToPath(new URL("../package.json", import.meta.url));
 let cachedVersion = null;
@@ -521,6 +524,7 @@ async function handleInfo({ args, options, fetchFn, stdout }) {
     `  shadcn-theme.css:     ${base}/shadcn-theme.css`,
     `  tokens.json:          ${base}/tokens.json`,
     `  figma-variables.json: ${base}/figma-variables.json`,
+    `  primitives.tsx:       ${base}/primitives.tsx`,
     `  bundle.zip:           ${base}/bundle.zip`,
     "",
     "Quick Pull:",
@@ -633,7 +637,7 @@ async function handlePull({ args, options, fetchFn, cwd, stdout }) {
   await ensureDirectoryWritable(targetDir, displayDir, options.force);
 
   const fileList = FORMAT_FILES[options.format];
-  const fetchedFiles = await Promise.all(
+  const requiredFetched = await Promise.all(
     fileList.map(async (filename) => {
       const query = options.cjk && isCjkAwarePackFile(filename) ? "?cjk=1" : "";
       const url = `${origin}/packs/${slug}/${filename}${query}`;
@@ -657,6 +661,37 @@ async function handlePull({ args, options, fetchFn, cwd, stdout }) {
       }
     })
   );
+
+  const optionalFetched =
+    options.format === "all"
+      ? (
+          await Promise.all(
+            OPTIONAL_ALL_FILES.map(async (filename) => {
+              const url = `${origin}/packs/${slug}/${filename}`;
+              try {
+                const res = await fetchFn(url, {
+                  headers: {
+                    Accept: "*/*",
+                    "User-Agent": "tonenote-cli",
+                  },
+                });
+                if (!res.ok) return null;
+                const content = await res.text();
+                return {
+                  name: filename,
+                  url,
+                  content,
+                  bytes: new TextEncoder().encode(content).byteLength,
+                };
+              } catch {
+                return null;
+              }
+            })
+          )
+        ).filter((item) => item !== null)
+      : [];
+
+  const fetchedFiles = [...requiredFetched, ...optionalFetched];
 
   await mkdir(targetDir, { recursive: true });
   const written = await Promise.all(

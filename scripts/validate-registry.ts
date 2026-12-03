@@ -1,9 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import {
-  CURATED_COMPARE_PAIRS,
-  THEME_CLUSTER_GROUPS,
-} from "../apps/web/src/lib/style-discovery.ts";
+import { THEME_CLUSTER_GROUPS } from "../apps/web/src/lib/style-discovery.ts";
 import { buildShadcnCssVariables } from "../packages/core/src/exporters.ts";
 import type { SystemKind, SystemManifest } from "../packages/core/src/types.ts";
 
@@ -114,6 +111,60 @@ function isValidHttpsUrl(val: unknown): val is string {
     return parsed.protocol === "https:";
   } catch {
     return false;
+  }
+}
+
+function collectCompanionModuleFiles(
+  baseDir: string,
+  checkedRelFiles: Set<string>,
+  prefix = ""
+): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".") || entry.name.startsWith("_") || entry.name === "node_modules") {
+      continue;
+    }
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = join(baseDir, entry.name);
+    if (entry.isDirectory()) {
+      found.push(...collectCompanionModuleFiles(full, checkedRelFiles, rel));
+    } else if (
+      entry.isFile() &&
+      /\.(?:tsx?|mts|cts)$/.test(entry.name) &&
+      rel !== "cover.tsx" &&
+      !checkedRelFiles.has(rel)
+    ) {
+      found.push(rel);
+    }
+  }
+  return found.sort();
+}
+
+function validateSelfContainedModule(
+  label: string,
+  relFile: string,
+  filePath: string,
+  definedVars: Set<string>
+): void {
+  const src = readFileSync(filePath, "utf-8");
+  if (/@\/|@tonenote\/|@registry\//.test(src)) {
+    fail(
+      `System "${label}/${relFile}": must be self-contained and must not import @/, @tonenote/, or @registry/`
+    );
+  }
+  // Static TSX var(--...) drift gate against tokens.css
+  if (definedVars.size > 0) {
+    const missingTsxVars = new Set<string>();
+    for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
+      if (!definedVars.has(m[1])) {
+        missingTsxVars.add(m[1]);
+      }
+    }
+    if (missingTsxVars.size > 0) {
+      fail(
+        `System "${label}/${relFile}": references undefined CSS variable(s) not declared in tokens.css (${[...missingTsxVars].join(", ")})`
+      );
+    }
   }
 }
 
@@ -773,34 +824,23 @@ function main() {
         }
       }
 
+      const checkedSceneFiles = new Set<string>();
       for (const scene of manifest.scenes ?? []) {
         const filePath = join(base, scene.file);
+        checkedSceneFiles.add(scene.file);
         if (!existsSync(filePath)) {
           fail(
             `System "${label}": declared scene "${scene.id}" file "${scene.file}" does not exist`
           );
           continue;
         }
-        const src = readFileSync(filePath, "utf-8");
-        if (/@\/|@tonenote\/|@registry\//.test(src)) {
-          fail(
-            `System "${label}/${scene.file}": must be self-contained and must not import @/, @tonenote/, or @registry/`
-          );
-        }
-        // Static TSX var(--...) drift gate against tokens.css
-        if (definedVars.size > 0) {
-          const missingTsxVars = new Set<string>();
-          for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
-            if (!definedVars.has(m[1])) {
-              missingTsxVars.add(m[1]);
-            }
-          }
-          if (missingTsxVars.size > 0) {
-            fail(
-              `System "${label}/${scene.file}": references undefined CSS variable(s) not declared in tokens.css (${[...missingTsxVars].join(", ")})`
-            );
-          }
-        }
+        validateSelfContainedModule(label, scene.file, filePath, definedVars);
+      }
+
+      // Auto-discover companion modules in the same system directory (e.g. extensions.tsx, showcase.tsx)
+      const companionFiles = collectCompanionModuleFiles(base, checkedSceneFiles);
+      for (const relFile of companionFiles) {
+        validateSelfContainedModule(label, relFile, join(base, relFile), definedVars);
       }
 
       const coverPath = join(base, "cover.tsx");
@@ -846,18 +886,6 @@ function main() {
       fail(
         `style-discovery.ts: ${orphanThemes.length} theme pack(s) missing from THEME_CLUSTER_GROUPS (${orphanThemes.join(", ")})`
       );
-    }
-
-    for (const pair of CURATED_COMPARE_PAIRS) {
-      if (!allSlugs.has(pair.a)) {
-        fail(`style-discovery.ts: CURATED_COMPARE_PAIRS references unknown slug "${pair.a}"`);
-      }
-      if (!allSlugs.has(pair.b)) {
-        fail(`style-discovery.ts: CURATED_COMPARE_PAIRS references unknown slug "${pair.b}"`);
-      }
-      if (pair.a === pair.b) {
-        fail(`style-discovery.ts: CURATED_COMPARE_PAIRS has self-pair "${pair.a}"`);
-      }
     }
 
     if (warnings.length > 0) {

@@ -814,6 +814,7 @@ function extractModePalette(
     entries,
     [
       /^secondary-container$/,
+      /^secondary$/,
       /^btn-secondary-bg$/,
       /^bg-subtle$/,
       /^bg-recessed$/,
@@ -841,7 +842,15 @@ function extractModePalette(
 
   const secondaryFgEntry = findColorByPatterns(
     entries,
-    [/^on-secondary-container$/, /^btn-secondary-fg$/, /^btn-secondary-ink$/, /^on-secondary$/],
+    [
+      /^on-secondary-container$/,
+      /^ink-on-secondary$/,
+      /^on-secondary$/,
+      /^secondary-fg$/,
+      /^secondary-foreground$/,
+      /^btn-secondary-fg$/,
+      /^btn-secondary-ink$/,
+    ],
     { opaqueOnly: true }
   );
   const secondaryForeground = pickBestForeground(
@@ -904,40 +913,56 @@ function extractModePalette(
     ? normalizeColorOutput(mutedFgEntry.value)
     : mixColors(fgParsed, bgParsed, 0.38);
 
-  // Accent surface (hover / selected highlight in shadcn/ui)
-  const accentEntry = findColorByPatterns(
-    entries,
-    [
-      /^primary-container$/,
-      /^accent-soft$/,
-      /^primary-soft$/,
-      /^bg-hover$/,
-      /^bg-selected$/,
-      /^bg-active$/,
-      /^surface-hover$/,
-      /^layer-hover-01$/,
-      /^fill-2$/,
-    ],
-    { opaqueOnly: false, exclude: /(border|shadow|text|ink|fg)/ }
-  );
+  // Accent surface (prefer explicit distinct --accent when separate from --primary;
+  // otherwise fall back to hover / selected highlight surface for shadcn/ui)
+  const distinctAccentEntry = findColorByPatterns(entries, [/^accent$/], {
+    opaqueOnly: true,
+    exclude: /(border|shadow|text|ink|fg|soft|tint|wash|subtle|hover|active)/,
+    predicate: (entry) =>
+      entry.cssVar !== fallbackPrimary?.cssVar &&
+      normalizeColorOutput(entry.value).toLowerCase() !== primary.toLowerCase(),
+  });
+  const accentEntry =
+    distinctAccentEntry ??
+    findColorByPatterns(
+      entries,
+      [
+        /^primary-container$/,
+        /^accent-soft$/,
+        /^primary-soft$/,
+        /^bg-hover$/,
+        /^bg-selected$/,
+        /^bg-active$/,
+        /^surface-hover$/,
+        /^layer-hover-01$/,
+        /^fill-2$/,
+      ],
+      { opaqueOnly: false, exclude: /(border|shadow|text|ink|fg)/ }
+    );
   const accent = accentEntry ? normalizeColorOutput(accentEntry.value) : secondary;
   const accentFgEntry = findColorByPatterns(
     entries,
-    [/^on-primary-container$/, /^accent-ink$/, /^accent-text$/],
+    distinctAccentEntry
+      ? [/^on-accent$/, /^ink-on-accent$/, /^accent-foreground$/, /^on-primary-container$/]
+      : [/^on-primary-container$/, /^accent-ink$/, /^accent-text$/],
     { opaqueOnly: true }
   );
-  const accentForeground = pickBestForeground(
-    accent,
-    [accentFgEntry?.value, foreground],
-    "#f5f5f5",
-    "#111111",
-    { backdrop: bgParsed }
-  );
+  const accentForeground = distinctAccentEntry
+    ? pickBestForeground(accent, [accentFgEntry?.value], "#ffffff", darkSurfaceInk, {
+        minContrast: 3.0,
+        preferWhiteOnChromatic: true,
+        backdrop: bgParsed,
+      })
+    : pickBestForeground(accent, [accentFgEntry?.value, foreground], "#f5f5f5", "#111111", {
+        backdrop: bgParsed,
+      });
 
   // Destructive / danger
   const destructiveEntry = findColorByPatterns(
     entries,
     [
+      /^danger-solid$/,
+      /^destructive-solid$/,
       /^destructive$/,
       /^danger$/,
       /^error$/,
@@ -962,7 +987,19 @@ function extractModePalette(
       : "#dc2626";
   const destructiveFgEntry = findColorByPatterns(
     entries,
-    [/^on-error$/, /^on-danger$/, /^on-destructive$/, /^on-crimson$/, /^on-red$/],
+    [
+      /^ink-on-danger$/,
+      /^ink-on-destructive$/,
+      /^ink-on-error$/,
+      /^on-error$/,
+      /^on-danger$/,
+      /^on-destructive$/,
+      /^danger-fg$/,
+      /^destructive-fg$/,
+      /^destructive-foreground$/,
+      /^on-crimson$/,
+      /^on-red$/,
+    ],
     { opaqueOnly: true }
   );
   const destructiveForeground = pickBestForeground(
@@ -1607,6 +1644,210 @@ export function formatTailwindV4ThemeCss(
   return lines.join("\n");
 }
 
+const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, toneVar: string]> = [
+  ["--color-tone-bg", "--tone-bg"],
+  ["--color-tone-surface", "--tone-bg-surface"],
+  ["--color-tone-card", "--tone-bg-card"],
+  ["--color-tone-sidebar", "--tone-bg-sidebar"],
+  ["--color-tone-recessed", "--tone-bg-recessed"],
+  ["--color-tone-subtle", "--tone-bg-subtle"],
+  ["--color-tone-muted", "--tone-bg-muted"],
+  ["--color-tone-elevated", "--tone-bg-elevated"],
+  ["--color-tone-popover", "--tone-bg-popover"],
+  ["--color-tone-input", "--tone-bg-input"],
+  ["--color-tone-hover", "--tone-bg-hover"],
+  ["--color-tone-selected", "--tone-bg-selected"],
+  ["--color-tone-ink", "--tone-ink"],
+  ["--color-tone-ink-secondary", "--tone-ink-secondary"],
+  ["--color-tone-ink-muted", "--tone-ink-muted"],
+  ["--color-tone-ink-faint", "--tone-ink-faint"],
+  ["--color-tone-primary", "--tone-primary"],
+  ["--color-tone-primary-hover", "--tone-primary-hover"],
+  ["--color-tone-primary-fg", "--tone-ink-on-primary"],
+  ["--color-tone-secondary", "--tone-secondary"],
+  ["--color-tone-secondary-hover", "--tone-secondary-hover"],
+  ["--color-tone-secondary-fg", "--tone-ink-on-secondary"],
+  ["--color-tone-accent", "--tone-accent"],
+  ["--color-tone-accent-hover", "--tone-accent-hover"],
+  ["--color-tone-accent-ink", "--tone-accent-ink"],
+  ["--color-tone-accent-soft", "--tone-accent-soft"],
+  ["--color-tone-accent-border", "--tone-accent-border"],
+  ["--color-tone-border", "--tone-border"],
+  ["--color-tone-border-subtle", "--tone-border-subtle"],
+  ["--color-tone-border-strong", "--tone-border-strong"],
+  ["--color-tone-border-hover", "--tone-border-hover"],
+  ["--color-tone-ring", "--tone-ring"],
+  ["--color-tone-success", "--tone-success"],
+  ["--color-tone-warning", "--tone-warning"],
+  ["--color-tone-danger", "--tone-danger"],
+  ["--color-tone-danger-solid", "--tone-danger-solid"],
+  ["--color-tone-danger-fg", "--tone-ink-on-danger"],
+  ["--color-tone-info", "--tone-info"],
+  ["--color-tone-ai", "--tone-ai"],
+  ["--color-tone-chart-1", "--tone-chart-1"],
+  ["--color-tone-chart-2", "--tone-chart-2"],
+  ["--color-tone-chart-3", "--tone-chart-3"],
+  ["--color-tone-chart-4", "--tone-chart-4"],
+  ["--color-tone-chart-5", "--tone-chart-5"],
+  ["--font-tone-sans", "--tone-font-sans"],
+  ["--font-tone-mono", "--tone-font-mono"],
+  ["--radius-tone-xs", "--tone-radius-xs"],
+  ["--radius-tone-sm", "--tone-radius-sm"],
+  ["--radius-tone-md", "--tone-radius-md"],
+  ["--radius-tone-lg", "--tone-radius-lg"],
+  ["--radius-tone-xl", "--tone-radius-xl"],
+  ["--radius-tone-2xl", "--tone-radius-2xl"],
+  ["--radius-tone-pill", "--tone-radius-pill"],
+  ["--shadow-tone-xs", "--tone-shadow-xs"],
+  ["--shadow-tone-sm", "--tone-shadow-sm"],
+  ["--shadow-tone-md", "--tone-shadow-md"],
+  ["--shadow-tone-lg", "--tone-shadow-lg"],
+  ["--shadow-tone-focus", "--tone-shadow-focus"],
+];
+
+const TONE_SEMANTIC_SENTINELS = [
+  "--tone-bg",
+  "--tone-ink",
+  "--tone-primary",
+  "--tone-accent",
+  "--tone-border",
+  "--tone-radius-md",
+] as const;
+
+/**
+ * Emits a Tailwind CSS v4 `@theme inline` runtime bridge block for packs exposing the complete
+ * `--tone-*` semantic variable system, preserving runtime `.dark` and ergonomic switching.
+ */
+export function buildToneTailwindInlineBlock(tokensCss: string): string | null {
+  const { light, dark } = extractCssVariablesByMode(tokensCss);
+  const defined = new Set<string>([...light.keys(), ...dark.keys()]);
+  if (!TONE_SEMANTIC_SENTINELS.every((v) => defined.has(v))) {
+    return null;
+  }
+
+  const mappedLines = TONE_TAILWIND_INLINE_MAPPINGS.filter(([, toneVar]) =>
+    defined.has(toneVar)
+  ).map(([twVar, toneVar]) => `  ${twVar}: var(${toneVar});`);
+  if (mappedLines.length === 0) return null;
+
+  return [
+    "/* Runtime --tone-* Semantic Utilities Bridge (requires tokens.css loaded) */",
+    "@theme inline {",
+    ...mappedLines,
+    "}",
+    "",
+  ].join("\n");
+}
+
+/**
+ * Builds the standalone `tone-tailwind.css` bridge file used by the shadcn v3 Custom Registry
+ * (`base.json`), wiring both `--tone-*` Tailwind utilities and shadcn semantic variables to `--tone-*`.
+ */
+export function buildToneTailwindBridgeCss(tokensCss: string): string {
+  const { light, dark } = extractCssVariablesByMode(tokensCss);
+  const defined = new Set<string>([...light.keys(), ...dark.keys()]);
+  const hasDangerSolid = defined.has("--tone-danger-solid");
+  const hasChart1 = defined.has("--tone-chart-1");
+  const inlineBlock = buildToneTailwindInlineBlock(tokensCss);
+
+  const lines: string[] = [
+    "/* ==========================================================================",
+    " * Tone UI — Tailwind CSS v4 `@theme inline` & shadcn/ui Runtime Bridge",
+    ' * Usage: Import after `@import "tailwindcss";` and `@import "./tone-tokens.css";`',
+    " * ========================================================================== */",
+    "",
+    `@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tn-mode="dark"], [data-tn-mode="dark"] *));`,
+    "",
+    ":root,",
+    ".dark,",
+    '[data-theme="dark"],',
+    '[data-tn-mode="dark"] {',
+    "  --background: var(--tone-bg);",
+    "  --foreground: var(--tone-ink);",
+    "  --card: var(--tone-bg-card);",
+    "  --card-foreground: var(--tone-ink);",
+    "  --popover: var(--tone-bg-popover);",
+    "  --popover-foreground: var(--tone-ink);",
+    "  --primary: var(--tone-primary);",
+    "  --primary-foreground: var(--tone-ink-on-primary);",
+    "  --secondary: var(--tone-secondary);",
+    "  --secondary-foreground: var(--tone-ink-on-secondary);",
+    "  --muted: var(--tone-bg-muted);",
+    "  --muted-foreground: var(--tone-ink-muted);",
+    "  --accent: var(--tone-accent);",
+    "  --accent-foreground: var(--tone-ink-on-primary);",
+    `  --destructive: ${hasDangerSolid ? "var(--tone-danger-solid)" : "var(--tone-danger)"};`,
+    "  --destructive-foreground: var(--tone-ink-on-danger);",
+    "  --border: var(--tone-border);",
+    "  --input: var(--tone-border-strong);",
+    "  --ring: var(--tone-ring);",
+    "  --radius: var(--tone-radius-md);",
+    `  --chart-1: ${hasChart1 ? "var(--tone-chart-1)" : "var(--tone-primary)"};`,
+    `  --chart-2: ${hasChart1 ? "var(--tone-chart-2)" : "var(--tone-ink-muted)"};`,
+    `  --chart-3: ${hasChart1 ? "var(--tone-chart-3)" : "var(--tone-border-hover)"};`,
+    `  --chart-4: ${hasChart1 ? "var(--tone-chart-4)" : "var(--tone-accent)"};`,
+    `  --chart-5: ${hasChart1 ? "var(--tone-chart-5)" : "var(--tone-success)"};`,
+    "  --sidebar: var(--tone-bg-sidebar);",
+    "  --sidebar-foreground: var(--tone-ink);",
+    "  --sidebar-primary: var(--tone-primary);",
+    "  --sidebar-primary-foreground: var(--tone-ink-on-primary);",
+    "  --sidebar-accent: var(--tone-bg-hover);",
+    "  --sidebar-accent-foreground: var(--tone-ink);",
+    "  --sidebar-border: var(--tone-border);",
+    "  --sidebar-ring: var(--tone-ring);",
+    "}",
+    "",
+    "@theme inline {",
+    "  --color-background: var(--background);",
+    "  --color-foreground: var(--foreground);",
+    "  --color-card: var(--card);",
+    "  --color-card-foreground: var(--card-foreground);",
+    "  --color-popover: var(--popover);",
+    "  --color-popover-foreground: var(--popover-foreground);",
+    "  --color-primary: var(--primary);",
+    "  --color-primary-foreground: var(--primary-foreground);",
+    "  --color-secondary: var(--secondary);",
+    "  --color-secondary-foreground: var(--secondary-foreground);",
+    "  --color-muted: var(--muted);",
+    "  --color-muted-foreground: var(--muted-foreground);",
+    "  --color-accent: var(--accent);",
+    "  --color-accent-foreground: var(--accent-foreground);",
+    "  --color-destructive: var(--destructive);",
+    "  --color-destructive-foreground: var(--destructive-foreground);",
+    "  --color-border: var(--border);",
+    "  --color-input: var(--input);",
+    "  --color-ring: var(--ring);",
+    "  --color-chart-1: var(--chart-1);",
+    "  --color-chart-2: var(--chart-2);",
+    "  --color-chart-3: var(--chart-3);",
+    "  --color-chart-4: var(--chart-4);",
+    "  --color-chart-5: var(--chart-5);",
+    "  --color-sidebar: var(--sidebar);",
+    "  --color-sidebar-foreground: var(--sidebar-foreground);",
+    "  --color-sidebar-primary: var(--sidebar-primary);",
+    "  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);",
+    "  --color-sidebar-accent: var(--sidebar-accent);",
+    "  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);",
+    "  --color-sidebar-border: var(--sidebar-border);",
+    "  --color-sidebar-ring: var(--sidebar-ring);",
+    "  --font-sans: var(--tone-font-sans);",
+    "  --font-display: var(--tone-font-sans);",
+    "  --font-mono: var(--tone-font-mono);",
+    "  --radius-sm: var(--tone-radius-sm);",
+    "  --radius-md: var(--tone-radius-md);",
+    "  --radius-lg: var(--tone-radius-lg);",
+    "  --radius-xl: var(--tone-radius-xl);",
+    "}",
+    "",
+  ];
+
+  if (inlineBlock) {
+    lines.push(inlineBlock.trimEnd(), "");
+  }
+
+  return lines.join("\n");
+}
+
 /**
  * Generates a deterministic, zero-dependency Tailwind CSS v4 `@theme` stylesheet
  * with `.dark` overrides from any ToneNote `SystemPack`.
@@ -1616,7 +1857,12 @@ export function buildTailwindV4ThemeCss(
   options: CssExportOptions = {}
 ): string {
   const tokens = extractBrandTokens(pack, options);
-  return formatTailwindV4ThemeCss(pack.manifest, tokens, options);
+  const baseCss = formatTailwindV4ThemeCss(pack.manifest, tokens, options);
+  const toneInlineBlock = buildToneTailwindInlineBlock(pack.tokensCss);
+  if (!toneInlineBlock) {
+    return baseCss;
+  }
+  return `${baseCss}\n${toneInlineBlock}`;
 }
 
 /**
@@ -2059,4 +2305,1074 @@ export function buildDualThemeComparisonCss(
   );
 
   return lines.join("\n");
+}
+
+/* ============================================================================
+ * Cross-Platform Native Token Exporters (SwiftUI / Jetpack Compose / WeChat MiniProgram)
+ * ============================================================================ */
+
+export interface NativeTokenExportMeta {
+  name?: string;
+}
+
+interface NativeColorPair {
+  light: RgbaColor;
+  dark: RgbaColor;
+  lightRaw: string;
+  darkRaw: string;
+}
+
+interface NativeTokenModel {
+  displayName: string;
+  colors: Record<string, NativeColorPair>;
+  radii: Record<"xs" | "sm" | "md" | "lg" | "xl" | "xxl" | "pill", number>;
+  spacing: Record<
+    | "rowPy"
+    | "cardPadding"
+    | "controlHeight"
+    | "titlebarHeight"
+    | "mobileHeaderHeight"
+    | "mobileTabbarHeight"
+    | "touchTargetMin",
+    number
+  >;
+  fontSizes: Record<
+    | "size2xs"
+    | "sizeXs"
+    | "sizeSm"
+    | "sizeCaption"
+    | "sizeBase"
+    | "sizeLg"
+    | "sizeXl"
+    | "size2xl"
+    | "size3xl",
+    number
+  >;
+  motionMs: Record<
+    "durInstant" | "durMicro" | "durControl" | "durSurface" | "durSheet" | "durSpring",
+    number
+  >;
+  lightVars: Map<string, string>;
+  darkOnlyVars: Map<string, string>;
+}
+
+const NATIVE_COLOR_SPECS: ReadonlyArray<{
+  key: string;
+  cssVars: readonly string[];
+  fallbackLight: string;
+  fallbackDark: string;
+}> = [
+  {
+    key: "bg",
+    cssVars: ["--tone-bg", "--dh-bg", "--background"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#09090b",
+  },
+  {
+    key: "surface",
+    cssVars: ["--tone-bg-surface", "--tone-bg-card", "--dh-bg-surface", "--card"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#111113",
+  },
+  {
+    key: "card",
+    cssVars: ["--tone-bg-card", "--dh-bg-card", "--card"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#111113",
+  },
+  {
+    key: "sidebar",
+    cssVars: ["--tone-bg-sidebar", "--dh-bg-sidebar", "--sidebar"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#09090b",
+  },
+  {
+    key: "subtle",
+    cssVars: ["--tone-bg-subtle", "--tone-bg-recessed", "--dh-bg-subtle"],
+    fallbackLight: "#fafafa",
+    fallbackDark: "#141416",
+  },
+  {
+    key: "muted",
+    cssVars: ["--tone-bg-muted", "--dh-bg-muted", "--muted"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#27272a",
+  },
+  {
+    key: "elevated",
+    cssVars: ["--tone-bg-elevated", "--tone-bg-popover", "--dh-bg-elevated", "--popover"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#18181b",
+  },
+  {
+    key: "popover",
+    cssVars: ["--tone-bg-popover", "--dh-bg-popover", "--popover"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#18181b",
+  },
+  {
+    key: "ink",
+    cssVars: ["--tone-ink", "--dh-ink", "--foreground"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "inkSecondary",
+    cssVars: ["--tone-ink-secondary", "--dh-ink-secondary"],
+    fallbackLight: "#3f3f46",
+    fallbackDark: "#d4d4d8",
+  },
+  {
+    key: "inkMuted",
+    cssVars: ["--tone-ink-muted", "--dh-ink-muted", "--muted-foreground"],
+    fallbackLight: "#52525b",
+    fallbackDark: "#a1a1aa",
+  },
+  {
+    key: "inkFaint",
+    cssVars: ["--tone-ink-faint", "--dh-ink-faint"],
+    fallbackLight: "#63636b",
+    fallbackDark: "#8e8e96",
+  },
+  {
+    key: "primary",
+    cssVars: ["--tone-primary", "--dh-primary", "--primary"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "onPrimary",
+    cssVars: ["--tone-ink-on-primary", "--dh-ink-on-primary", "--primary-foreground"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#09090b",
+  },
+  {
+    key: "secondary",
+    cssVars: ["--tone-secondary", "--dh-secondary", "--secondary"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#27272a",
+  },
+  {
+    key: "onSecondary",
+    cssVars: ["--tone-ink-on-secondary", "--dh-ink-on-secondary", "--secondary-foreground"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "accent",
+    cssVars: ["--tone-accent", "--dh-accent", "--accent"],
+    fallbackLight: "#0b7fff",
+    fallbackDark: "#4099ff",
+  },
+  {
+    key: "accentHover",
+    cssVars: ["--tone-accent-hover", "--dh-accent-hover"],
+    fallbackLight: "#0066dd",
+    fallbackDark: "#60aaff",
+  },
+  {
+    key: "accentInk",
+    cssVars: ["--tone-accent-ink", "--dh-accent-ink"],
+    fallbackLight: "#0066dd",
+    fallbackDark: "#7dc0ff",
+  },
+  {
+    key: "accentSoft",
+    cssVars: ["--tone-accent-soft", "--dh-accent-soft"],
+    fallbackLight: "#eff6ff",
+    fallbackDark: "rgba(64, 153, 255, 0.14)",
+  },
+  {
+    key: "border",
+    cssVars: ["--tone-border", "--dh-border", "--border"],
+    fallbackLight: "#e4e4e7",
+    fallbackDark: "rgba(255, 255, 255, 0.1)",
+  },
+  {
+    key: "borderSubtle",
+    cssVars: ["--tone-border-subtle", "--dh-border-subtle"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "rgba(255, 255, 255, 0.065)",
+  },
+  {
+    key: "borderStrong",
+    cssVars: ["--tone-border-strong", "--dh-border-strong", "--input"],
+    fallbackLight: "#d4d4d8",
+    fallbackDark: "rgba(255, 255, 255, 0.18)",
+  },
+  {
+    key: "ring",
+    cssVars: ["--tone-ring", "--dh-ring", "--ring"],
+    fallbackLight: "rgba(11, 127, 255, 0.28)",
+    fallbackDark: "rgba(64, 153, 255, 0.35)",
+  },
+  {
+    key: "success",
+    cssVars: ["--tone-success", "--dh-success"],
+    fallbackLight: "#16a34a",
+    fallbackDark: "#34d399",
+  },
+  {
+    key: "warning",
+    cssVars: ["--tone-warning", "--dh-warning"],
+    fallbackLight: "#d97706",
+    fallbackDark: "#fbbf24",
+  },
+  {
+    key: "danger",
+    cssVars: ["--tone-danger", "--dh-danger"],
+    fallbackLight: "#dc2626",
+    fallbackDark: "#f87171",
+  },
+  {
+    key: "dangerSolid",
+    cssVars: ["--tone-danger-solid", "--tone-danger", "--dh-danger-solid", "--destructive"],
+    fallbackLight: "#dc2626",
+    fallbackDark: "#dc2626",
+  },
+  {
+    key: "onDanger",
+    cssVars: ["--tone-ink-on-danger", "--dh-ink-on-danger", "--destructive-foreground"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#ffffff",
+  },
+  {
+    key: "info",
+    cssVars: ["--tone-info", "--dh-info"],
+    fallbackLight: "#2563eb",
+    fallbackDark: "#60a5fa",
+  },
+  {
+    key: "ai",
+    cssVars: ["--tone-ai", "--dh-ai"],
+    fallbackLight: "#7c3aed",
+    fallbackDark: "#a78bfa",
+  },
+  {
+    key: "chart1",
+    cssVars: ["--tone-chart-1", "--dh-chart-1"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "chart2",
+    cssVars: ["--tone-chart-2", "--dh-chart-2"],
+    fallbackLight: "#52525b",
+    fallbackDark: "#a1a1aa",
+  },
+  {
+    key: "chart3",
+    cssVars: ["--tone-chart-3", "--dh-chart-3"],
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "#52525b",
+  },
+  {
+    key: "chart4",
+    cssVars: ["--tone-chart-4", "--tone-accent", "--dh-chart-4"],
+    fallbackLight: "#0b7fff",
+    fallbackDark: "#4099ff",
+  },
+  {
+    key: "chart5",
+    cssVars: ["--tone-chart-5", "--tone-success", "--dh-chart-5"],
+    fallbackLight: "#15803d",
+    fallbackDark: "#4ade80",
+  },
+  {
+    key: "glassBg",
+    cssVars: ["--tone-glass-bg", "--dh-glass-bg"],
+    fallbackLight: "rgba(255, 255, 255, 0.72)",
+    fallbackDark: "rgba(22, 22, 26, 0.68)",
+  },
+  {
+    key: "glassBgClear",
+    cssVars: ["--tone-glass-bg-clear", "--dh-glass-bg-clear"],
+    fallbackLight: "rgba(255, 255, 255, 0.48)",
+    fallbackDark: "rgba(22, 22, 26, 0.44)",
+  },
+  {
+    key: "glassBgElevated",
+    cssVars: ["--tone-glass-bg-elevated", "--dh-glass-bg-elevated"],
+    fallbackLight: "rgba(255, 255, 255, 0.84)",
+    fallbackDark: "rgba(20, 20, 24, 0.82)",
+  },
+  {
+    key: "glassBorder",
+    cssVars: ["--tone-glass-border", "--dh-glass-border"],
+    fallbackLight: "rgba(9, 9, 11, 0.085)",
+    fallbackDark: "rgba(255, 255, 255, 0.14)",
+  },
+  {
+    key: "glassSpecular",
+    cssVars: ["--tone-glass-specular", "--dh-glass-specular"],
+    fallbackLight: "rgba(255, 255, 255, 0.96)",
+    fallbackDark: "rgba(255, 255, 255, 0.3)",
+  },
+];
+
+function parsePxOrCalc(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: number
+): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map)
+    .replace(
+      /var\(\s*(?:--tone-ui-font-size|--dh-ui-font-size)\s*\)/g,
+      map.get("--tone-ui-font-size") ?? map.get("--dh-ui-font-size") ?? "14px"
+    )
+    .trim();
+
+  const calcMatch = resolved.match(/^calc\(\s*(-?[\d.]+)px\s*([+-])\s*(-?[\d.]+)px\s*\)$/i);
+  if (calcMatch) {
+    const a = parseFloat(calcMatch[1]);
+    const b = parseFloat(calcMatch[3]);
+    if (!Number.isNaN(a) && !Number.isNaN(b)) {
+      return Math.round((calcMatch[2] === "+" ? a + b : a - b) * 100) / 100;
+    }
+  }
+  const direct = resolved.match(/^(-?[\d.]+)(px|rem|em)$/i);
+  if (direct) {
+    const n = parseFloat(direct[1]);
+    if (!Number.isNaN(n)) {
+      return direct[2].toLowerCase() === "px" ? n : Math.round(n * 16 * 100) / 100;
+    }
+  }
+  if (resolved === "0") return 0;
+  return fallback;
+}
+
+function parseDurationMs(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: number
+): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  const m = resolved.match(/^([\d.]+)(ms|s)$/i);
+  if (!m) return fallback;
+  const n = parseFloat(m[1]);
+  if (Number.isNaN(n)) return fallback;
+  return m[2].toLowerCase() === "s" ? Math.round(n * 1000) : Math.round(n);
+}
+
+function pickNativeColor(
+  cssVars: readonly string[],
+  map: Map<string, string>,
+  fallback: string
+): { parsed: RgbaColor; raw: string } {
+  for (const varName of cssVars) {
+    const val = map.get(varName);
+    if (!val) continue;
+    const resolved = resolveCssVarValue(val, map);
+    const parsed = parseColor(resolved);
+    if (parsed) {
+      return { parsed, raw: normalizeColorOutput(resolved) };
+    }
+  }
+  const fallbackParsed = parseColor(fallback) ?? { r: 0, g: 0, b: 0, a: 1 };
+  return { parsed: fallbackParsed, raw: normalizeColorOutput(fallback) };
+}
+
+function pickNativeVar(map: Map<string, string>, ...keys: string[]): string | undefined {
+  for (const key of keys) {
+    const val = map.get(key);
+    if (val !== undefined) return val;
+  }
+  return undefined;
+}
+
+function extractNativeTokenModel(css: string, meta?: NativeTokenExportMeta): NativeTokenModel {
+  const { light: lightMap, dark: darkOnlyMap } = extractCssVariablesByMode(css);
+  const darkMap = new Map<string, string>(lightMap);
+  for (const [k, v] of darkOnlyMap.entries()) {
+    darkMap.set(k, v);
+  }
+
+  const colors: Record<string, NativeColorPair> = {};
+  for (const spec of NATIVE_COLOR_SPECS) {
+    const lightHit = pickNativeColor(spec.cssVars, lightMap, spec.fallbackLight);
+    const darkHit = pickNativeColor(spec.cssVars, darkMap, spec.fallbackDark);
+    colors[spec.key] = {
+      light: lightHit.parsed,
+      dark: darkHit.parsed,
+      lightRaw: lightHit.raw,
+      darkRaw: darkHit.raw,
+    };
+  }
+
+  const pickPx = (suffix: string, fallback: number, ...extraKeys: string[]) =>
+    parsePxOrCalc(
+      pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`, ...extraKeys),
+      lightMap,
+      fallback
+    );
+  const pickMs = (suffix: string, fallback: number) =>
+    parseDurationMs(
+      pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`),
+      lightMap,
+      fallback
+    );
+
+  const radii = {
+    xs: pickPx("radius-xs", 4),
+    sm: pickPx("radius-sm", 6),
+    md: pickPx("radius-md", 8),
+    lg: pickPx("radius-lg", 10),
+    xl: pickPx("radius-xl", 12),
+    xxl: pickPx("radius-2xl", 16),
+    pill: pickPx("radius-pill", 9999),
+  };
+
+  const spacing = {
+    rowPy: pickPx("row-py", 10),
+    cardPadding: pickPx("card-p", 20),
+    controlHeight: pickPx("control-h", 36),
+    titlebarHeight: pickPx("titlebar-h", 38),
+    mobileHeaderHeight: pickPx("mobile-header-h", 52),
+    mobileTabbarHeight: pickPx("mobile-tabbar-h", 56),
+    touchTargetMin: 44,
+  };
+
+  const fontSizes = {
+    size2xs: pickPx("text-2xs", 9),
+    sizeXs: pickPx("text-xs", 11),
+    sizeSm: pickPx("text-sm", 12),
+    sizeCaption: pickPx("text-caption", 13),
+    sizeBase: pickPx("text-base", 14, "--tone-ui-font-size", "--dh-ui-font-size"),
+    sizeLg: pickPx("text-lg", 16),
+    sizeXl: pickPx("text-xl", 18),
+    size2xl: pickPx("text-2xl", 24),
+    size3xl: pickPx("text-3xl", 30),
+  };
+
+  const motionMs = {
+    durInstant: pickMs("dur-instant", 75),
+    durMicro: pickMs("dur-micro", 110),
+    durControl: pickMs("dur-control", 160),
+    durSurface: pickMs("dur-surface", 220),
+    durSheet: pickMs("dur-sheet", 300),
+    durSpring: pickMs("dur-spring", 360),
+  };
+
+  return {
+    displayName: meta?.name?.trim() || "Tone UI",
+    colors,
+    radii,
+    spacing,
+    fontSizes,
+    motionMs,
+    lightVars: lightMap,
+    darkOnlyVars: darkOnlyMap,
+  };
+}
+
+function formatSwiftChannel(v: number): string {
+  return (v / 255).toFixed(4);
+}
+
+function formatSwiftAlpha(a: number): string {
+  return Number(Math.max(0, Math.min(1, a)).toFixed(3)).toString();
+}
+
+function formatSwiftColorLiteral(c: RgbaColor): string {
+  return `Color(.sRGB, red: ${formatSwiftChannel(c.r)}, green: ${formatSwiftChannel(c.g)}, blue: ${formatSwiftChannel(c.b)}, opacity: ${formatSwiftAlpha(c.a)})`;
+}
+
+function formatSwiftRgbaTuple(c: RgbaColor): string {
+  return `(${formatSwiftChannel(c.r)}, ${formatSwiftChannel(c.g)}, ${formatSwiftChannel(c.b)}, ${formatSwiftAlpha(c.a)})`;
+}
+
+function formatComposeColorHex(c: RgbaColor): string {
+  const alphaByte = toHexByte(Math.max(0, Math.min(1, c.a)) * 255).toUpperCase();
+  const rByte = toHexByte(c.r).toUpperCase();
+  const gByte = toHexByte(c.g).toUpperCase();
+  const bByte = toHexByte(c.b).toUpperCase();
+  return `0x${alphaByte}${rByte}${gByte}${bByte}`;
+}
+
+/**
+ * Exports a SwiftUI `ToneTokens.swift` file containing Light/Dark adaptive `Color` tokens,
+ * `CGFloat` radii/spacing/typography scales, and motion durations from a system's `tokens.css`.
+ */
+export function exportSwiftUI(css: string, meta?: NativeTokenExportMeta): string {
+  const model = extractNativeTokenModel(css, meta);
+
+  const adaptiveColorLines = NATIVE_COLOR_SPECS.map(({ key }) => {
+    const pair = model.colors[key];
+    return `        /// Light: ${pair.lightRaw} · Dark: ${pair.darkRaw}\n        public static let ${key}: Color = adaptive(light: ${formatSwiftRgbaTuple(pair.light)}, dark: ${formatSwiftRgbaTuple(pair.dark)})`;
+  });
+
+  const lightColorLines = NATIVE_COLOR_SPECS.map(({ key }) => {
+    const pair = model.colors[key];
+    return `        public static let ${key}: Color = ${formatSwiftColorLiteral(pair.light)} // ${pair.lightRaw}`;
+  });
+
+  const darkColorLines = NATIVE_COLOR_SPECS.map(({ key }) => {
+    const pair = model.colors[key];
+    return `        public static let ${key}: Color = ${formatSwiftColorLiteral(pair.dark)} // ${pair.darkRaw}`;
+  });
+
+  return `// ============================================================================
+// ${model.displayName} — SwiftUI Native Design Tokens (ToneTokens.swift)
+// Generated by ToneNote · Light & Dark Adaptive sRGB Colors + CGFloat Scales
+// ============================================================================
+
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+public enum ToneTokens {
+    private typealias RGBA = (r: Double, g: Double, b: Double, a: Double)
+
+    private static func adaptive(light: RGBA, dark: RGBA) -> Color {
+        #if canImport(UIKit)
+        return Color(UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.r, green: c.g, blue: c.b, alpha: c.a)
+        })
+        #elseif canImport(AppKit)
+        return Color(NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            let c = isDark ? dark : light
+            return NSColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: c.a)
+        })
+        #else
+        return Color(.sRGB, red: light.r, green: light.g, blue: light.b, opacity: light.a)
+        #endif
+    }
+
+    public enum Colors {
+${adaptiveColorLines.join("\n")}
+    }
+
+    public enum Light {
+${lightColorLines.join("\n")}
+    }
+
+    public enum Dark {
+${darkColorLines.join("\n")}
+    }
+
+    public enum Radius {
+        public static let xs: CGFloat = ${model.radii.xs}
+        public static let sm: CGFloat = ${model.radii.sm}
+        public static let md: CGFloat = ${model.radii.md}
+        public static let lg: CGFloat = ${model.radii.lg}
+        public static let xl: CGFloat = ${model.radii.xl}
+        public static let xxl: CGFloat = ${model.radii.xxl}
+        public static let pill: CGFloat = ${model.radii.pill}
+    }
+
+    public enum Spacing {
+        public static let rowPy: CGFloat = ${model.spacing.rowPy}
+        public static let cardPadding: CGFloat = ${model.spacing.cardPadding}
+        public static let controlHeight: CGFloat = ${model.spacing.controlHeight}
+        public static let titlebarHeight: CGFloat = ${model.spacing.titlebarHeight}
+        public static let mobileHeaderHeight: CGFloat = ${model.spacing.mobileHeaderHeight}
+        public static let mobileTabbarHeight: CGFloat = ${model.spacing.mobileTabbarHeight}
+        public static let touchTargetMin: CGFloat = ${model.spacing.touchTargetMin}
+    }
+
+    public enum Typography {
+        public static let size2xs: CGFloat = ${model.fontSizes.size2xs}
+        public static let sizeXs: CGFloat = ${model.fontSizes.sizeXs}
+        public static let sizeSm: CGFloat = ${model.fontSizes.sizeSm}
+        public static let sizeCaption: CGFloat = ${model.fontSizes.sizeCaption}
+        public static let sizeBase: CGFloat = ${model.fontSizes.sizeBase}
+        public static let sizeLg: CGFloat = ${model.fontSizes.sizeLg}
+        public static let sizeXl: CGFloat = ${model.fontSizes.sizeXl}
+        public static let size2xl: CGFloat = ${model.fontSizes.size2xl}
+        public static let size3xl: CGFloat = ${model.fontSizes.size3xl}
+
+        public static func sans(_ size: CGFloat = sizeBase, weight: Font.Weight = .regular) -> Font {
+            .system(size: size, weight: weight, design: .default)
+        }
+
+        public static func mono(_ size: CGFloat = sizeSm, weight: Font.Weight = .regular) -> Font {
+            .system(size: size, weight: weight, design: .monospaced)
+        }
+    }
+
+    public enum Motion {
+        public static let durInstant: Double = ${(model.motionMs.durInstant / 1000).toFixed(3)}
+        public static let durMicro: Double = ${(model.motionMs.durMicro / 1000).toFixed(3)}
+        public static let durControl: Double = ${(model.motionMs.durControl / 1000).toFixed(3)}
+        public static let durSurface: Double = ${(model.motionMs.durSurface / 1000).toFixed(3)}
+        public static let durSheet: Double = ${(model.motionMs.durSheet / 1000).toFixed(3)}
+        public static let durSpring: Double = ${(model.motionMs.durSpring / 1000).toFixed(3)}
+
+        public static let springDefault: Animation = .spring(response: 0.34, dampingFraction: 0.88)
+        public static let springSnappy: Animation = .spring(response: 0.26, dampingFraction: 0.78)
+    }
+
+    /// Apple Liquid Glass optical tokens for floating navigation & controls only (never content cards).
+    public enum Glass {
+        public static let blurRegular: CGFloat = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}
+        public static let blurClear: CGFloat = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 14)}
+        public static let regularFill: Color = Colors.glassBg
+        public static let clearFill: Color = Colors.glassBgClear
+        public static let elevatedFill: Color = Colors.glassBgElevated
+        public static let rimBorder: Color = Colors.glassBorder
+        public static let specularHighlight: Color = Colors.glassSpecular
+    }
+}
+
+public enum ToneGlassStyle {
+    case regular
+    case clear
+    case elevated
+}
+
+public extension View {
+    /// Applies Tone UI Liquid Glass on floating chrome.
+    /// Uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with automatic fallback on earlier OS versions.
+    @ViewBuilder
+    func toneGlassSurface<S: InsettableShape>(
+        style: ToneGlassStyle = .regular,
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        interactive: Bool = true
+    ) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            switch style {
+            case .clear:
+                self.glassEffect(interactive ? .clear.interactive() : .clear, in: shape)
+            case .regular, .elevated:
+                self.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+            }
+        } else {
+            self.toneLegacyGlassSurface(style: style, in: shape)
+        }
+        #else
+        self.toneLegacyGlassSurface(style: style, in: shape)
+        #endif
+    }
+
+    private func toneLegacyGlassSurface<S: InsettableShape>(
+        style: ToneGlassStyle,
+        in shape: S
+    ) -> some View {
+        let tint: Color = switch style {
+        case .clear: ToneTokens.Glass.clearFill
+        case .elevated: ToneTokens.Glass.elevatedFill
+        case .regular: ToneTokens.Glass.regularFill
+        }
+        return self
+            .background(.ultraThinMaterial, in: shape)
+            .background(tint, in: shape)
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            ToneTokens.Glass.specularHighlight,
+                            ToneTokens.Glass.rimBorder,
+                            ToneTokens.Glass.specularHighlight.opacity(0.35),
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+            )
+    }
+}
+`;
+}
+
+/**
+ * Exports a Jetpack Compose Material 3 `ToneTheme.kt` file containing `lightColorScheme`,
+ * `darkColorScheme`, `object ToneTokens` (colors, dp radii/spacing, sp typography), and `ToneTheme`.
+ */
+export function exportCompose(css: string, meta?: NativeTokenExportMeta): string {
+  const model = extractNativeTokenModel(css, meta);
+
+  const lightLines = NATIVE_COLOR_SPECS.map(({ key }) => {
+    const pair = model.colors[key];
+    return `        val ${key} = Color(${formatComposeColorHex(pair.light)}) // ${pair.lightRaw}`;
+  });
+
+  const darkLines = NATIVE_COLOR_SPECS.map(({ key }) => {
+    const pair = model.colors[key];
+    return `        val ${key} = Color(${formatComposeColorHex(pair.dark)}) // ${pair.darkRaw}`;
+  });
+
+  return `// ============================================================================
+// ${model.displayName} — Jetpack Compose Native Design Tokens (ToneTheme.kt)
+// Generated by ToneNote · Material 3 Light/Dark ColorSchemes + ToneTokens
+// ============================================================================
+
+package com.tone.ui.tokens
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+object ToneTokens {
+    object LightColors {
+${lightLines.join("\n")}
+    }
+
+    object DarkColors {
+${darkLines.join("\n")}
+    }
+
+    object Radius {
+        val xs = ${model.radii.xs}.dp
+        val sm = ${model.radii.sm}.dp
+        val md = ${model.radii.md}.dp
+        val lg = ${model.radii.lg}.dp
+        val xl = ${model.radii.xl}.dp
+        val xxl = ${model.radii.xxl}.dp
+        val pill = ${model.radii.pill}.dp
+    }
+
+    object Spacing {
+        val rowPy = ${model.spacing.rowPy}.dp
+        val cardPadding = ${model.spacing.cardPadding}.dp
+        val controlHeight = ${model.spacing.controlHeight}.dp
+        val titlebarHeight = ${model.spacing.titlebarHeight}.dp
+        val mobileHeaderHeight = ${model.spacing.mobileHeaderHeight}.dp
+        val mobileTabbarHeight = ${model.spacing.mobileTabbarHeight}.dp
+        val touchTargetMin = ${model.spacing.touchTargetMin}.dp
+    }
+
+    object Typography {
+        val size2xs = ${model.fontSizes.size2xs}.sp
+        val sizeXs = ${model.fontSizes.sizeXs}.sp
+        val sizeSm = ${model.fontSizes.sizeSm}.sp
+        val sizeCaption = ${model.fontSizes.sizeCaption}.sp
+        val sizeBase = ${model.fontSizes.sizeBase}.sp
+        val sizeLg = ${model.fontSizes.sizeLg}.sp
+        val sizeXl = ${model.fontSizes.sizeXl}.sp
+        val size2xl = ${model.fontSizes.size2xl}.sp
+        val size3xl = ${model.fontSizes.size3xl}.sp
+    }
+
+    object Motion {
+        const val durInstantMs = ${model.motionMs.durInstant}
+        const val durMicroMs = ${model.motionMs.durMicro}
+        const val durControlMs = ${model.motionMs.durControl}
+        const val durSurfaceMs = ${model.motionMs.durSurface}
+        const val durSheetMs = ${model.motionMs.durSheet}
+        const val durSpringMs = ${model.motionMs.durSpring}
+    }
+
+    object Glass {
+        val blurRegular = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}.dp
+        val blurClear = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 14)}.dp
+        val lightRegular = LightColors.glassBg
+        val lightClear = LightColors.glassBgClear
+        val lightElevated = LightColors.glassBgElevated
+        val lightBorder = LightColors.glassBorder
+        val lightSpecular = LightColors.glassSpecular
+        val darkRegular = DarkColors.glassBg
+        val darkClear = DarkColors.glassBgClear
+        val darkElevated = DarkColors.glassBgElevated
+        val darkBorder = DarkColors.glassBorder
+        val darkSpecular = DarkColors.glassSpecular
+    }
+}
+
+fun toneGlassBorderBrush(darkTheme: Boolean): Brush {
+    val highlight = if (darkTheme) ToneTokens.Glass.darkSpecular else ToneTokens.Glass.lightSpecular
+    val edge = if (darkTheme) ToneTokens.Glass.darkBorder else ToneTokens.Glass.lightBorder
+    return Brush.linearGradient(
+        colors = listOf(highlight, edge, highlight.copy(alpha = 0.32f)),
+    )
+}
+
+val ToneLightColorScheme = lightColorScheme(
+    primary = ToneTokens.LightColors.primary,
+    onPrimary = ToneTokens.LightColors.onPrimary,
+    secondary = ToneTokens.LightColors.secondary,
+    onSecondary = ToneTokens.LightColors.onSecondary,
+    tertiary = ToneTokens.LightColors.accent,
+    onTertiary = ToneTokens.LightColors.onPrimary,
+    background = ToneTokens.LightColors.bg,
+    onBackground = ToneTokens.LightColors.ink,
+    surface = ToneTokens.LightColors.surface,
+    onSurface = ToneTokens.LightColors.ink,
+    surfaceVariant = ToneTokens.LightColors.muted,
+    onSurfaceVariant = ToneTokens.LightColors.inkMuted,
+    outline = ToneTokens.LightColors.border,
+    outlineVariant = ToneTokens.LightColors.borderSubtle,
+    error = ToneTokens.LightColors.dangerSolid,
+    onError = ToneTokens.LightColors.onDanger,
+)
+
+val ToneDarkColorScheme = darkColorScheme(
+    primary = ToneTokens.DarkColors.primary,
+    onPrimary = ToneTokens.DarkColors.onPrimary,
+    secondary = ToneTokens.DarkColors.secondary,
+    onSecondary = ToneTokens.DarkColors.onSecondary,
+    tertiary = ToneTokens.DarkColors.accent,
+    onTertiary = ToneTokens.DarkColors.onPrimary,
+    background = ToneTokens.DarkColors.bg,
+    onBackground = ToneTokens.DarkColors.ink,
+    surface = ToneTokens.DarkColors.surface,
+    onSurface = ToneTokens.DarkColors.ink,
+    surfaceVariant = ToneTokens.DarkColors.muted,
+    onSurfaceVariant = ToneTokens.DarkColors.inkMuted,
+    outline = ToneTokens.DarkColors.border,
+    outlineVariant = ToneTokens.DarkColors.borderSubtle,
+    error = ToneTokens.DarkColors.dangerSolid,
+    onError = ToneTokens.DarkColors.onDanger,
+)
+
+val ToneShapes = Shapes(
+    extraSmall = RoundedCornerShape(ToneTokens.Radius.xs),
+    small = RoundedCornerShape(ToneTokens.Radius.sm),
+    medium = RoundedCornerShape(ToneTokens.Radius.md),
+    large = RoundedCornerShape(ToneTokens.Radius.lg),
+    extraLarge = RoundedCornerShape(ToneTokens.Radius.xl),
+)
+
+@Composable
+fun ToneTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    MaterialTheme(
+        colorScheme = if (darkTheme) ToneDarkColorScheme else ToneLightColorScheme,
+        shapes = ToneShapes,
+        content = content,
+    )
+}
+`;
+}
+
+/**
+ * Exports a WeChat Mini Program `tone.wxss` stylesheet defining `page` CSS custom properties,
+ * `@media (prefers-color-scheme: dark)` dark-mode overrides, and core Mini Program utility classes.
+ */
+export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): string {
+  const model = extractNativeTokenModel(css, meta);
+
+  const lightVarLines: string[] = [];
+  const emittedLight = new Set<string>();
+
+  for (const [k, raw] of model.lightVars.entries()) {
+    let val = resolveCssVarValue(raw, model.lightVars);
+    // Evaluate simple calc(14px ± Npx) font sizes into static px for broad Mini Program compatibility
+    if (/^calc\(/i.test(val)) {
+      const px = parsePxOrCalc(val, model.lightVars, Number.NaN);
+      if (!Number.isNaN(px)) {
+        val = `${px}px`;
+      }
+    }
+    lightVarLines.push(`  ${k}: ${val};`);
+    emittedLight.add(k);
+  }
+
+  // Ensure canonical core vars & mobile safe-area vars always exist even on minimal CSS inputs
+  const requiredLightFallbacks: ReadonlyArray<readonly [string, string]> = [
+    ["--tone-bg", model.colors.bg.lightRaw],
+    ["--tone-bg-surface", model.colors.surface.lightRaw],
+    ["--tone-bg-card", model.colors.card.lightRaw],
+    ["--tone-bg-muted", model.colors.muted.lightRaw],
+    ["--tone-bg-popover", model.colors.popover.lightRaw],
+    ["--tone-ink", model.colors.ink.lightRaw],
+    ["--tone-ink-muted", model.colors.inkMuted.lightRaw],
+    ["--tone-primary", model.colors.primary.lightRaw],
+    ["--tone-ink-on-primary", model.colors.onPrimary.lightRaw],
+    ["--tone-secondary", model.colors.secondary.lightRaw],
+    ["--tone-ink-on-secondary", model.colors.onSecondary.lightRaw],
+    ["--tone-accent", model.colors.accent.lightRaw],
+    ["--tone-border", model.colors.border.lightRaw],
+    ["--tone-danger-solid", model.colors.dangerSolid.lightRaw],
+    ["--tone-ink-on-danger", model.colors.onDanger.lightRaw],
+    ["--tone-glass-bg", model.colors.glassBg.lightRaw],
+    ["--tone-glass-bg-clear", model.colors.glassBgClear.lightRaw],
+    ["--tone-glass-bg-elevated", model.colors.glassBgElevated.lightRaw],
+    ["--tone-glass-border", model.colors.glassBorder.lightRaw],
+    [
+      "--tone-glass-blur",
+      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}px`,
+    ],
+    [
+      "--tone-glass-blur-clear",
+      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 14)}px`,
+    ],
+    [
+      "--tone-glass-saturate",
+      pickNativeVar(model.lightVars, "--tone-glass-saturate", "--dh-glass-saturate") ?? "1.75",
+    ],
+    [
+      "--tone-glass-shadow",
+      pickNativeVar(model.lightVars, "--tone-glass-shadow", "--dh-glass-shadow") ??
+        "0 8px 28px rgba(0,0,0,0.08)",
+    ],
+    ["--tone-radius-sm", `${model.radii.sm}px`],
+    ["--tone-radius-md", `${model.radii.md}px`],
+    ["--tone-radius-lg", `${model.radii.lg}px`],
+    ["--tone-radius-xl", `${model.radii.xl}px`],
+    ["--tone-text-xs", `${model.fontSizes.sizeXs}px`],
+    ["--tone-text-sm", `${model.fontSizes.sizeSm}px`],
+    ["--tone-text-base", `${model.fontSizes.sizeBase}px`],
+    ["--tone-text-lg", `${model.fontSizes.sizeLg}px`],
+    ["--tone-safe-top", "env(safe-area-inset-top, 0px)"],
+    ["--tone-safe-bottom", "env(safe-area-inset-bottom, 0px)"],
+    ["--tone-mobile-header-h", `${model.spacing.mobileHeaderHeight}px`],
+    ["--tone-mobile-tabbar-h", `${model.spacing.mobileTabbarHeight}px`],
+  ];
+  for (const [k, v] of requiredLightFallbacks) {
+    if (!emittedLight.has(k)) {
+      lightVarLines.push(`  ${k}: ${v};`);
+    }
+  }
+
+  const darkVarLines: string[] = [];
+  const emittedDark = new Set<string>();
+  const darkLookup = new Map<string, string>(model.lightVars);
+  for (const [k, v] of model.darkOnlyVars.entries()) {
+    darkLookup.set(k, v);
+  }
+  for (const [k, raw] of model.darkOnlyVars.entries()) {
+    const val = resolveCssVarValue(raw, darkLookup);
+    darkVarLines.push(`    ${k}: ${val};`);
+    emittedDark.add(k);
+  }
+
+  const requiredDarkFallbacks: ReadonlyArray<readonly [string, string]> = [
+    ["--tone-bg", model.colors.bg.darkRaw],
+    ["--tone-bg-surface", model.colors.surface.darkRaw],
+    ["--tone-bg-card", model.colors.card.darkRaw],
+    ["--tone-bg-muted", model.colors.muted.darkRaw],
+    ["--tone-bg-popover", model.colors.popover.darkRaw],
+    ["--tone-ink", model.colors.ink.darkRaw],
+    ["--tone-ink-muted", model.colors.inkMuted.darkRaw],
+    ["--tone-primary", model.colors.primary.darkRaw],
+    ["--tone-ink-on-primary", model.colors.onPrimary.darkRaw],
+    ["--tone-secondary", model.colors.secondary.darkRaw],
+    ["--tone-ink-on-secondary", model.colors.onSecondary.darkRaw],
+    ["--tone-accent", model.colors.accent.darkRaw],
+    ["--tone-border", model.colors.border.darkRaw],
+    ["--tone-danger-solid", model.colors.dangerSolid.darkRaw],
+    ["--tone-ink-on-danger", model.colors.onDanger.darkRaw],
+    ["--tone-glass-bg", model.colors.glassBg.darkRaw],
+    ["--tone-glass-bg-clear", model.colors.glassBgClear.darkRaw],
+    ["--tone-glass-bg-elevated", model.colors.glassBgElevated.darkRaw],
+    ["--tone-glass-border", model.colors.glassBorder.darkRaw],
+  ];
+  for (const [k, v] of requiredDarkFallbacks) {
+    if (!emittedDark.has(k)) {
+      darkVarLines.push(`    ${k}: ${v};`);
+    }
+  }
+
+  const darkClassLines = darkVarLines.map((line) => line.replace(/^ {4}/, "  "));
+
+  return `/* ==========================================================================
+ * ${model.displayName} — WeChat Mini Program Tokens (tone.wxss)
+ * Generated by ToneNote · Light page variables + Dark prefers-color-scheme
+ * Usage: Import in app.wxss via @import "./styles/tone.wxss";
+ * ========================================================================== */
+
+page {
+${lightVarLines.join("\n")}
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  page {
+${darkVarLines.join("\n")}
+  }
+}
+
+/* Optional manual dark class override for custom theme toggles */
+.tone-dark {
+${darkClassLines.join("\n")}
+}
+
+/* Core Mini Program Surface & Safe-Area Utilities */
+.tone-card {
+  background-color: var(--tone-bg-card);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-xl);
+}
+
+.tone-btn-primary {
+  background-color: var(--tone-primary);
+  color: var(--tone-ink-on-primary);
+  border-radius: var(--tone-radius-md);
+  font-weight: 500;
+}
+
+.tone-btn-secondary {
+  background-color: var(--tone-secondary);
+  color: var(--tone-ink-on-secondary);
+  border-radius: var(--tone-radius-md);
+  font-weight: 500;
+}
+
+.tone-btn-danger {
+  background-color: var(--tone-danger-solid);
+  color: var(--tone-ink-on-danger);
+  border-radius: var(--tone-radius-md);
+  font-weight: 500;
+}
+
+.tone-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.tone-pt-safe {
+  padding-top: var(--tone-safe-top);
+}
+
+.tone-pb-safe {
+  padding-bottom: var(--tone-safe-bottom);
+}
+
+/* Liquid Glass Floating Chrome Utilities (Floating Nav/Modals Only, Graceful Opaque Fallback) */
+.tone-glass,
+.tone-glass-clear,
+.tone-glass-elevated {
+  background-color: var(--tone-bg-popover);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-glass {
+    background-color: var(--tone-glass-bg);
+    border-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
+  }
+
+  .tone-glass-clear {
+    background-color: var(--tone-glass-bg-clear);
+    border-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate));
+    backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate));
+  }
+
+  .tone-glass-elevated {
+    background-color: var(--tone-glass-bg-elevated);
+    border-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
+  }
+}
+`;
 }

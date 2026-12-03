@@ -5,20 +5,20 @@ import { getGalleryCopy } from "@/lib/i18n";
 import { stripLocalePrefix } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-type NavItemId = "systems" | "compare" | "playground" | "about";
+type NavItemId = "tone" | "components" | "references" | "about";
 
 interface NavItem {
   id: NavItemId;
   label: string;
-  to: "/$lang" | "/$lang/compare" | "/$lang/playground" | "/$lang/about";
+  to: "/$lang" | "/$lang/components" | "/$lang/brands" | "/$lang/about";
 }
 
 function resolveActiveNav(pathname: string): NavItemId {
   const stripped = stripLocalePrefix(pathname);
-  if (stripped.startsWith("/compare")) return "compare";
-  if (stripped.startsWith("/playground")) return "playground";
+  if (stripped.startsWith("/components") || stripped.startsWith("/examples")) return "components";
+  if (stripped.startsWith("/brands") || stripped.startsWith("/themes")) return "references";
   if (stripped.startsWith("/about")) return "about";
-  return "systems";
+  return "tone";
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -28,9 +28,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeNav = resolveActiveNav(pathname);
 
   const navItems: NavItem[] = [
-    { id: "systems", label: copy.nav.systems, to: "/$lang" },
-    { id: "compare", label: copy.nav.compare, to: "/$lang/compare" },
-    { id: "playground", label: copy.nav.playground, to: "/$lang/playground" },
+    { id: "tone", label: copy.nav.tone, to: "/$lang" },
+    { id: "components", label: copy.nav.components, to: "/$lang/components" },
+    { id: "references", label: copy.nav.references, to: "/$lang/brands" },
     { id: "about", label: copy.nav.about, to: "/$lang/about" },
   ];
 

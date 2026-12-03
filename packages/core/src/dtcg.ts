@@ -248,9 +248,128 @@ function colorToFigmaHex(color: DtcgColorValue): string {
   return color.hex;
 }
 
+interface CalcUnitValue {
+  value: number;
+  unit: "px" | "rem" | null;
+}
+
+function evaluateStaticCalcDimension(raw: string): DtcgDimensionValue | null {
+  const m = raw.trim().match(/^calc\(([\s\S]+)\)$/i);
+  if (!m) return null;
+  const expr = m[1].trim();
+  if (!expr || /var\(|%|vw|vh|vmin|vmax|ch|ex/i.test(expr)) return null;
+
+  let pos = 0;
+  const len = expr.length;
+
+  function skipWs(): void {
+    while (pos < len && /\s/.test(expr[pos])) pos++;
+  }
+
+  function parseExpr(): CalcUnitValue | null {
+    let left: CalcUnitValue | null = parseTerm();
+    if (!left) return null;
+
+    while (true) {
+      skipWs();
+      if (pos >= len) break;
+      const op = expr[pos];
+      if (op !== "+" && op !== "-") break;
+      pos++;
+      const right: CalcUnitValue | null = parseTerm();
+      if (!right) return null;
+
+      const sign = op === "+" ? 1 : -1;
+      if (left.unit === right.unit) {
+        left = { value: left.value + sign * right.value, unit: left.unit };
+      } else if (left.unit === null && left.value === 0) {
+        left = { value: sign * right.value, unit: right.unit };
+      } else if (right.unit === null && right.value === 0) {
+        left = { value: left.value, unit: left.unit };
+      } else if (
+        (left.unit === "px" && right.unit === "rem") ||
+        (left.unit === "rem" && right.unit === "px")
+      ) {
+        const leftPx: number = left.unit === "rem" ? left.value * 16 : left.value;
+        const rightPx: number = right.unit === "rem" ? right.value * 16 : right.value;
+        left = { value: leftPx + sign * rightPx, unit: "px" };
+      } else {
+        return null;
+      }
+    }
+    return left;
+  }
+
+  function parseTerm(): CalcUnitValue | null {
+    let left: CalcUnitValue | null = parseFactor();
+    if (!left) return null;
+
+    while (true) {
+      skipWs();
+      if (pos >= len) break;
+      const op = expr[pos];
+      if (op !== "*" && op !== "/") break;
+      pos++;
+      const right: CalcUnitValue | null = parseFactor();
+      if (!right) return null;
+
+      if (op === "*") {
+        if (left.unit !== null && right.unit !== null) return null;
+        left = { value: left.value * right.value, unit: left.unit ?? right.unit };
+      } else {
+        if (right.unit !== null || right.value === 0) return null;
+        left = { value: left.value / right.value, unit: left.unit };
+      }
+    }
+    return left;
+  }
+
+  function parseFactor(): CalcUnitValue | null {
+    skipWs();
+    if (pos >= len) return null;
+    const ch = expr[pos];
+    if (ch === "(") {
+      pos++;
+      const inner = parseExpr();
+      skipWs();
+      if (!inner || expr[pos] !== ")") return null;
+      pos++;
+      return inner;
+    }
+    if (ch === "+" || ch === "-") {
+      pos++;
+      const inner = parseFactor();
+      if (!inner) return null;
+      return { value: ch === "-" ? -inner.value : inner.value, unit: inner.unit };
+    }
+
+    const slice = expr.slice(pos);
+    const numMatch = slice.match(/^(\d+(?:\.\d+)?|\.\d+)(px|rem|em)?(?![a-zA-Z_%])/i);
+    if (!numMatch) return null;
+    pos += numMatch[0].length;
+    const value = parseFloat(numMatch[1]);
+    if (Number.isNaN(value)) return null;
+    const rawUnit = numMatch[2]?.toLowerCase();
+    const unit: "px" | "rem" | null =
+      rawUnit === "px" ? "px" : rawUnit === "rem" || rawUnit === "em" ? "rem" : null;
+    return { value, unit };
+  }
+
+  const result = parseExpr();
+  skipWs();
+  if (!result || pos !== len || !Number.isFinite(result.value)) return null;
+  if (result.unit === null) {
+    return result.value === 0 ? { value: 0, unit: "px" } : null;
+  }
+  return { value: round4(result.value), unit: result.unit };
+}
+
 function parseDimensionValue(raw: string): DtcgDimensionValue | null {
   const trimmed = raw.trim();
   if (trimmed === "0") return { value: 0, unit: "px" };
+  if (/^calc\(/i.test(trimmed)) {
+    return evaluateStaticCalcDimension(trimmed);
+  }
   const m = trimmed.match(/^(-?[\d.]+)(px|rem|em)$/i);
   if (!m) return null;
   const value = parseFloat(m[1]);
@@ -512,12 +631,53 @@ function inferColorScopes(cssVar: string): string[] {
 }
 
 function resolveCssVarRef(raw: string, map: Map<string, string>, depth = 0): string {
-  if (depth > 4) return raw;
-  const m = raw.trim().match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,\s*([^)]+))?\)$/);
-  if (!m) return raw;
-  const target = map.get(m[1]);
-  if (target) return resolveCssVarRef(target, map, depth + 1);
-  return m[2]?.trim() ?? raw;
+  if (depth > 6) return raw.trim();
+  const trimmed = raw.trim();
+  if (!trimmed.includes("var(")) return trimmed;
+
+  let out = "";
+  let i = 0;
+  while (i < trimmed.length) {
+    if (trimmed.startsWith("var(", i)) {
+      let depthParen = 1;
+      let j = i + 4;
+      let firstComma = -1;
+      while (j < trimmed.length && depthParen > 0) {
+        const ch = trimmed[j];
+        if (ch === "(") depthParen++;
+        else if (ch === ")") depthParen--;
+        else if (ch === "," && depthParen === 1 && firstComma === -1) {
+          firstComma = j;
+        }
+        if (depthParen > 0) j++;
+      }
+      if (depthParen === 0) {
+        const innerEnd = j;
+        const varName = (
+          firstComma === -1 ? trimmed.slice(i + 4, innerEnd) : trimmed.slice(i + 4, firstComma)
+        ).trim();
+        const fallback =
+          firstComma === -1 ? undefined : trimmed.slice(firstComma + 1, innerEnd).trim();
+        const target =
+          map.get(varName) ??
+          (varName === "--tone-ui-font-size" || varName === "--dh-ui-font-size"
+            ? "14px"
+            : undefined);
+        if (target !== undefined) {
+          out += resolveCssVarRef(target, map, depth + 1);
+        } else if (fallback !== undefined) {
+          out += resolveCssVarRef(fallback, map, depth + 1);
+        } else {
+          out += trimmed.slice(i, innerEnd + 1);
+        }
+        i = innerEnd + 1;
+        continue;
+      }
+    }
+    out += trimmed[i];
+    i++;
+  }
+  return out.trim();
 }
 
 function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | null {
@@ -578,7 +738,7 @@ function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | nul
     };
   }
 
-  if (/shadow|elevation|glow/.test(lower) && val !== "none") {
+  if ((/shadow|elevation|glow|specular/.test(lower) || /\binset\b/i.test(val)) && val !== "none") {
     const layers = parseShadowValue(val);
     if (layers) {
       return {

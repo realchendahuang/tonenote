@@ -18,6 +18,7 @@
     "@tonenote/core": "workspace:*",
     "hono": "^4.13.19",
     "lucide-react": "^1.75.0",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

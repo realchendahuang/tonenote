@@ -41,6 +41,8 @@
     ".wrangler/**",
     "apps/web/.wrangler/**",
     "packages/core/src/generated/**",
+    "apps/web/public/_packs/**",
+    "apps/web/public/_r/**",
     "registry/systems/**"
   ],
   "overrides": [

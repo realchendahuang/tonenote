@@ -19,7 +19,6 @@ import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowLeftRight,
   BookOpen,
   Check,
   ChevronDown,
@@ -39,7 +38,6 @@ import {
   Play,
   Scale,
   ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Sun,
@@ -55,11 +53,7 @@ import {
   getCachedSystemManifest,
   loadSystemManifest,
 } from "@/lib/pack-client";
-import {
-  getDefaultComparePartner,
-  getRelatedSystems,
-  getThemeCluster,
-} from "@/lib/style-discovery";
+import { getRelatedSystems, getThemeCluster } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
 type StageViewport = "desktop" | "tablet" | "mobile";
@@ -454,7 +448,6 @@ function MotionCurveDemo({
 }
 
 function DesignSpecAnatomySection({
-  systemSlug,
   kind,
   swatches,
   manifest,
@@ -467,7 +460,6 @@ function DesignSpecAnatomySection({
   copiedKey,
   onCopy,
 }: {
-  systemSlug: string;
   kind: SystemKind;
   swatches: readonly { label: string; hex: string }[];
   manifest: SystemManifest | null;
@@ -623,16 +615,6 @@ function DesignSpecAnatomySection({
           </div>
 
           {!isTheme ? <ModeProvenanceBadge level={activeModeProvenance} copy={copy} /> : null}
-
-          <Link
-            to="/$lang/playground"
-            params={{ lang: locale }}
-            search={{ base: systemSlug, mode: previewMode }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 text-[11px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
-          >
-            <SlidersHorizontal className="h-3 w-3" />
-            <span>{copy.actions.openPlayground}</span>
-          </Link>
         </div>
       </div>
 
@@ -1427,8 +1409,8 @@ function SystemProvenanceCard({
           </div>
         ) : null}
 
-        {/* Clean-Room Trademark Disclaimer — strictly for Brand References only */}
-        {!isTheme && disclaimer ? (
+        {/* Clean-Room Trademark Disclaimer — strictly for external Brand References */}
+        {!isTheme && disclaimer && !disclaimer.startsWith("Original MIT-licensed") ? (
           <div className="border-t border-[var(--gallery-border)] pt-4">
             <p className="mb-1 text-[11px] font-medium text-[var(--gallery-secondary)]">
               {copy.detail.cleanRoomNoticeLabel}
@@ -1754,7 +1736,7 @@ export function BrandDetailPage({
     [activeManifest, copy]
   );
 
-  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang";
+  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang/brands";
   const backLabel =
     expectedKind === "theme" ? copy.actions.backToThemes : copy.actions.backToBrands;
 
@@ -1776,7 +1758,7 @@ export function BrandDetailPage({
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
-              to="/$lang"
+              to="/$lang/brands"
               params={{ lang: locale }}
               className="inline-flex items-center rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
             >
@@ -2140,30 +2122,6 @@ export function BrandDetailPage({
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Link
-                to="/$lang/playground"
-                params={{ lang: locale }}
-                search={{ base: system.slug, mode: previewMode }}
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3 text-xs text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>{copy.actions.openPlayground}</span>
-              </Link>
-
-              <Link
-                to="/$lang/compare"
-                params={{ lang: locale }}
-                search={{
-                  a: system.slug,
-                  b: getDefaultComparePartner(system.slug, tonenoteGalleryIndex.systems),
-                  scene: activeScene,
-                }}
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3 text-xs text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
-              >
-                <ArrowLeftRight className="h-3.5 w-3.5" />
-                <span>{copy.actions.compare}</span>
-              </Link>
-
               <button
                 type="button"
                 onClick={() => {
@@ -2471,7 +2429,6 @@ export function BrandDetailPage({
 
         {/* Visual Design Spec & Token Anatomy */}
         <DesignSpecAnatomySection
-          systemSlug={system.slug}
           kind={system.kind}
           swatches={activeManifest?.swatches ?? system.swatches}
           manifest={activeManifest}

@@ -1,0 +1,247 @@
+{
+  "id": "TN-BRAND-111",
+  "slug": "tone",
+  "kind": "brand",
+  "category": "productivity-workspace",
+  "sourceSurface": "design-system",
+  "defaultMode": "light",
+  "supportsModes": ["light", "dark"],
+  "modeProvenance": {
+    "light": "official",
+    "dark": "official"
+  },
+  "name": {
+    "zh": "Tone UI",
+    "en": "Tone UI"
+  },
+  "shortTag": {
+    "zh": "官方标准体系",
+    "en": "Official Standard"
+  },
+  "tagline": {
+    "zh": "v10.0 单一标准全端液态玻璃设计体系：纯白与深黑高对比内容基底 + 零配置 Apple 液态玻璃浮空操控层、液态光晕 SVG 头像与极简空状态图形、75+ 全端组件、窄屏自适应降级，并支持按需细粒度 shadcn Registry 与 SwiftUI iOS 26 .glassEffect() / Compose / 小程序原生导出。",
+    "en": "v10.0 unified Liquid Glass cross-platform design system: pure #FFFFFF / #09090B content planes with zero-config optical Liquid Glass floating chrome, Liquid Orb SVG avatars, minimalist SVG empty states, 75+ web & mobile components, mobile fallbacks, modular shadcn Registry packages, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
+  },
+  "tags": [
+    "tone",
+    "liquid-glass",
+    "neutral",
+    "components",
+    "mobile",
+    "responsive",
+    "native-tokens",
+    "motion",
+    "animated-icons",
+    "charts",
+    "shadcn-registry",
+    "ai-workbench",
+    "cjk"
+  ],
+  "signatureTraits": {
+    "zh": [
+      "零配置液态玻璃与高对比内容基底分离：画布、卡片、表格与正文严守纯白 #FFFFFF / 深黑 #09090B（19.90:1 AAA）；顶栏（含 ToneScrollHeader 滚动浮起玻璃）、悬浮胶囊底栏、⌘K、弹窗、抽屉与通知默认启用 45° 菲涅尔液态玻璃",
+      "单一视觉标准与零废话克制：锁定黑白主按钮与 #0B7FFF/#4099FF 功能强调色，拒绝冗余换肤开关与 AI 解释文案，仅保留字号与紧凑密度两项实用调节",
+      "全端响应式与内置视觉资产：内置确定性液态光晕 SVG 头像（ToneAvatar，中文取后两字）、4 款语义空状态矢量图（ToneEmptyIllustration）、ToneFloatingDock、ToneBottomTabBar、ToneActionSheet 与 ToneSwipeRow，窄屏自动降级抽屉与卡片列表",
+      "75+ 生产组件与 24 个动态图标：涵盖 Portal 弹层与焦点闭环（含 focusin 守卫）、筛选条、SVG 图表套件、AI 对话与 Diff 审批组件及 CJK 输入法防误提交",
+      "按需细粒度分发与原生导出：提供 /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json 模块化 shadcn Registry 安装，同步导出含 iOS 26 原生 .glassEffect() 的 ToneTokens.swift、ToneTheme.kt 与 tone.wxss"
+    ],
+    "en": [
+      "Zero-config Liquid Glass chrome vs. opaque content planes: pure #FFFFFF light and #09090B/#111113 dark content surfaces (19.90:1 AAA), paired with out-of-the-box Apple Liquid Glass (ToneScrollHeader, docks, floating tab bars, popovers, dialogs, sheets, and ⌘K)",
+      "One unified opinionated standard: monochrome primary controls and #0B7FFF/#4099FF functional accent with zero skinning-store bloat or redundant UI copy",
+      "Built-in visual assets & cross-platform reach: deterministic Liquid Orb SVG avatars (ToneAvatar with CJK last-2-char initials), 4 minimalist SVG empty illustrations (ToneEmptyIllustration), ToneFloatingDock, ToneBottomTabBar, ToneActionSheet, ToneSwipeRow, and automatic mobile sheet/card fallbacks",
+      "75+ production components and 24 animated icons: Portal overlays with strict Focus Trap + focusin guard, SVG charts, AI agent workflow suite, and CJK IME composition guards",
+      "Modular shadcn Registry & native exports: lightweight /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json packages alongside native iOS 26 .glassEffect() SwiftUI, Jetpack Compose, and WeChat Mini Program exports"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Pure White Canvas",
+      "hex": "#FFFFFF"
+    },
+    {
+      "label": "Obsidian Primary Ink",
+      "hex": "#09090B"
+    },
+    {
+      "label": "Crisp Hairline Border",
+      "hex": "#E4E4E7"
+    },
+    {
+      "label": "Functional Blue Accent",
+      "hex": "#0B7FFF"
+    },
+    {
+      "label": "Dark Surface Card",
+      "hex": "#111113"
+    },
+    {
+      "label": "Dark Popover Elevated",
+      "hex": "#18181B"
+    },
+    {
+      "label": "Light Muted Ink",
+      "hex": "#52525B"
+    },
+    {
+      "label": "Dark Muted Ink",
+      "hex": "#A1A1AA"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react + 24 motion/react animated SVG icons",
+    "strokeWidth": 1.75,
+    "cornerStyle": "rounded geometric joins aligned with 4px to 12px radii",
+    "sizeScale": "14px compact / 16px default / 18px header / 20px empty state",
+    "activeTreatment": "Default resting icons use --tone-ink-muted (#52525B Light / #A1A1AA Dark) and shift to --tone-ink (#09090B Light / #FAFAFA Dark) on hover or selection; animated icons normalize transformBox: view-box across sizes",
+    "spotIllustration": "Geometric obsidian T. monogram mark (#09090B Light / #FAFAFA Dark)",
+    "rationale": "Uniform 1.75px rounded strokes align cleanly with Inter and PingFang SC across all four density registers."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "微阻尼弹簧过渡 · 仅 GPU 属性动画 · 三档节奏可调",
+      "en": "Damped spring transitions, GPU-only compositing, 3-tier speed knob"
+    },
+    "primaryCurve": "cubic-bezier(0.23, 1, 0.32, 1) (--tone-ease-out)",
+    "springPhysics": "motion/react springs paired with CSS linear() fallback curves, tuned via data-tone-motion=instant|crisp|fluid and drag-to-dismiss gestures on mobile sheets",
+    "durationScale": "75ms instant / 110ms micro / 160ms control / 220ms surface / 300ms sheet / 360ms spring / 480ms roll",
+    "restraintRule": "Standard UI transitions stay under 250ms, exits run faster than enters, keyboard Command-K opens at 0ms, no transition:all, and full prefers-reduced-motion fallback."
+  },
+  "attribution": {
+    "inspiredBy": "Tone UI v10.0 — universal Liquid Glass cross-platform design system synthesizing Apple iOS 26 / macOS Tahoe Liquid Glass optics, shadcn-admin, OpenAI monochrome controls, ZCode CJK/AI patterns, and native mobile ergonomics",
+    "referenceUrls": [
+      "https://tonenote.cherrybook.cc",
+      "https://github.com/realchendahuang/tonenote",
+      "https://github.com/satnaing/shadcn-admin",
+      "https://github.com/zai-org/ZCode"
+    ],
+    "disclaimer": "Original MIT-licensed v10.0 Liquid Glass cross-platform design system and 75+ component library created by Alex Chen for ToneNote, built on React 19, Tailwind CSS v4, lucide-react, and motion/react with shadcn v3 Registry delivery and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native exports.",
+    "fontStrategy": [
+      {
+        "reference": "Inter / PingFang SC / HarmonyOS Sans SC / Noto Sans SC / Microsoft YaHei UI",
+        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei UI\", sans-serif",
+        "rationale": "Consistent legibility across dashboards, forms, mobile sheets, charts, and Chinese prose on macOS, Windows, Linux, iOS, and Android."
+      },
+      {
+        "reference": "JetBrains Mono + CJK Sans Fallback",
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
+        "rationale": "Keeps code, CLI commands, and diffs aligned while preventing Windows browsers from falling back to Songti on Chinese text."
+      }
+    ]
+  },
+  "openSource": {
+    "repoUrl": "https://github.com/realchendahuang/tonenote",
+    "docsUrl": "https://tonenote.cherrybook.cc",
+    "spdx": "MIT",
+    "tokenSource": "css-variables",
+    "relationship": "token-normalized",
+    "note": {
+      "zh": "ToneNote 官方开源于 ToneNote 的 v9.0 全端设计体系，基于 --tone-* 命名空间，内置 70+ Web 与移动端组件、24 个动态图标、5 项主题调节、shadcn Registry 安装以及 SwiftUI / Compose / 小程序原生 Token 导出。",
+      "en": "MIT-licensed v9.0 cross-platform design system published in ToneNote under the --tone-* namespace, featuring 70+ web and mobile components, 24 animated icons, 5 theme knobs, shadcn Registry installation, and SwiftUI / Compose / Mini Program token exports."
+    }
+  },
+  "references": [
+    {
+      "label": "ToneNote Design System Gallery — Live Showcase",
+      "url": "https://tonenote.cherrybook.cc",
+      "kind": "official-docs",
+      "note": "Live showcase, shadcn v3 Registry (/r/tone/*.json), and native token exports (/r/tone/native/*) for Tone UI."
+    },
+    {
+      "label": "realchendahuang/tonenote — Source Repository",
+      "url": "https://github.com/realchendahuang/tonenote",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Canonical MIT repository containing CSS tokens, core primitives, cross-platform extensions, and scenes."
+    },
+    {
+      "label": "satnaing/shadcn-admin — Admin Dashboard Reference",
+      "url": "https://github.com/satnaing/shadcn-admin",
+      "kind": "github-repo",
+      "spdx": "MIT",
+      "note": "Open-source dashboard layout reference for sidebars, KPI cards, tables, and settings."
+    },
+    {
+      "label": "zai-org/ZCode — Neutral & AI Workbench Reference",
+      "url": "https://github.com/zai-org/ZCode",
+      "kind": "github-repo",
+      "note": "Open-source workbench reference for neutral scales, relative font sizing, CJK rules, and AI tool traces."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "neutral-system-overview-and-micro-gallery",
+      "title": {
+        "zh": "首页概览",
+        "en": "Overview"
+      },
+      "summary": {
+        "zh": "体系总览页，提供安装命令一键复制、T/D/S 快捷键交互、指标趋势微展台与四类业务场景切片。",
+        "en": "System overview with install command copy, live T/D/S keyboard shortcuts, KPI sparkline demos, and 4 product slices."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "interactive-v9-component-workbench",
+      "title": {
+        "zh": "组件库",
+        "en": "Components"
+      },
+      "summary": {
+        "zh": "70+ 组件与 24 个动态图标双层工作台，涵盖表单、浮层、图表、AI 套件、主题调节以及移动与全端专属演示。",
+        "en": "Dual-tier workbench for 70+ components and 24 animated icons spanning forms, overlays, charts, AI tools, theme knobs, and mobile/desktop shells."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "shadcn-admin-dashboard-and-datatable",
+      "title": {
+        "zh": "后台与表格",
+        "en": "Dashboard"
+      },
+      "summary": {
+        "zh": "全端响应式控制台：桌面端采用左侧栏与数据表格，手机端自动切换为 ToneMobileHeader、ToneBottomTabBar 与卡片列表视图。",
+        "en": "Responsive admin console pairing desktop sidebar and table views with mobile ToneMobileHeader, ToneBottomTabBar, and automatic card lists."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "core",
+      "archetype": "zcode-ai-agent-workbench",
+      "title": {
+        "zh": "AI 工作台",
+        "en": "AI Workbench"
+      },
+      "summary": {
+        "zh": "AI 协作工作台：包含成本计数条、推理折叠面板、来源引用、Diff 逐块审批、子代理执行树，手机端适配安全区留白与底部模型切换抽屉。",
+        "en": "AI workbench with token meter, reasoning panel, citations, hunk diff approval, and agent tree, plus mobile safe-area spacing and bottom-sheet model switching."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "clean-auth-and-settings-playground",
+      "title": {
+        "zh": "登录与设置",
+        "en": "Auth & Settings"
+      },
+      "summary": {
+        "zh": "独立登录与系统设置面板：集成五项主题调节器，手机端采用触控友好操作行并在退出登录或重置时弹出底部 ToneActionSheet。",
+        "en": "Dedicated auth and settings views with live 5-knob theming, touch-friendly mobile rows, and bottom ToneActionSheet confirmations."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}
