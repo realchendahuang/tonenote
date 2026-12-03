@@ -60,11 +60,7 @@ export function TatamiMark({ className = "h-5 w-5" }: { className?: string }) {
 
 /**
  * Calibrated Notion / Tatami functional icon wrapper.
- * Aligns open-source lucide-react icons to Notion's compact 20px-grid utilitarian stroke:
- * - xs (14px): 1.85px stroke (sidebar chevrons, property labels)
- * - sm (16px): 1.75px stroke (toolbar buttons, slash menus, callouts)
- * - md (18px): 1.75px stroke (template cards, section controls)
- * - lg (20px): 1.65px stroke (page headers, empty states)
+ * Aligns open-source lucide-react icons to Notion's compact 20px-grid utilitarian stroke.
  */
 export type NotionIconSize = "xs" | "sm" | "md" | "lg";
 
@@ -97,8 +93,8 @@ export function NotionIcon({
 }
 
 /**
- * Clean-room Tatami Editorial Ink-and-Pastel Spot Stickers (1.9px expressive ink + flat pastel).
- * Inspired by Notion's editorial stationery spot art without using any proprietary characters or Notion Faces.
+ * Clean-room Tatami Editorial Ink-and-Pastel Spot Stickers (1.9px charcoal ink + flat pastel).
+ * Inspired by Notion's hand-inked stationery spot art without proprietary characters or faces.
  */
 export type NotionStickerKind =
   | "page-stack"
@@ -190,7 +186,7 @@ export function NotionEditorialSticker({
             width="10"
             height="10"
             rx="2.5"
-            fill="var(--notion-purple-200)"
+            fill="var(--notion-lavender-200)"
             stroke={ink}
             strokeWidth="1.75"
           />
@@ -321,9 +317,9 @@ export type NotionTagTone =
 
 const TAG_STYLE_MAP: Record<NotionTagTone, { bg: string; color: string; dot: string }> = {
   gray: {
-    bg: "var(--notion-bg-active)",
-    color: "var(--notion-ink)",
-    dot: "var(--notion-ink-muted)",
+    bg: "var(--notion-gray-tag-bg)",
+    color: "var(--notion-gray-tag-ink)",
+    dot: "var(--notion-gray-tag-ink)",
   },
   brown: {
     bg: "var(--notion-brown-bg)",
@@ -343,7 +339,7 @@ const TAG_STYLE_MAP: Record<NotionTagTone, { bg: string; color: string; dot: str
   green: {
     bg: "var(--notion-green-bg)",
     color: "var(--notion-green-ink)",
-    dot: "var(--notion-green-500)",
+    dot: "var(--notion-green-ink)",
   },
   teal: {
     bg: "var(--notion-teal-bg)",
@@ -353,7 +349,7 @@ const TAG_STYLE_MAP: Record<NotionTagTone, { bg: string; color: string; dot: str
   blue: {
     bg: "var(--notion-blue-bg)",
     color: "var(--notion-blue-ink)",
-    dot: "var(--notion-blue-600)",
+    dot: "var(--notion-blue-ink)",
   },
   purple: {
     bg: "var(--notion-purple-bg)",
@@ -372,6 +368,9 @@ const TAG_STYLE_MAP: Record<NotionTagTone, { bg: string; color: string; dot: str
   },
 };
 
+/**
+ * Official Notion App Select (3px rounded chip) & Status (pill with dot) tags.
+ */
 export function NotionTag({
   tone = "gray",
   dot = false,
@@ -389,8 +388,8 @@ export function NotionTag({
         color: palette.color,
         fontFamily: "var(--notion-font-sans)",
       }}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-0.5 text-xs font-medium ${
-        dot ? "rounded-full" : "rounded-[4px]"
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium leading-[1.3] ${
+        dot ? "rounded-full px-2" : "rounded-[3px]"
       }`}
     >
       {dot ? (
@@ -405,21 +404,23 @@ export function NotionTag({
 }
 
 /**
- * 2026 Live notion.com Inline Hero Status Pill (e.g. "• Ship").
+ * Official notion.com Inline Hero Status Pill (e.g. lavender "#EADBFA" or mint "#D0F4D8").
+ * Sized at ~0.78em of the 96px hero display to match the measured 72px/500 inline chip scale.
  */
 export function NotionInlineStatusPill({
   label,
-  tone = "green",
+  tone = "lavender",
   onClick,
 }: {
   label: string;
-  tone?: "green" | "blue" | "orange";
+  tone?: "lavender" | "green" | "blue" | "amber";
   onClick?: () => void;
 }) {
   const map = {
+    lavender: { bg: "var(--notion-lavender-200)", dot: "var(--notion-lavender-500)" },
     green: { bg: "var(--notion-green-200)", dot: "var(--notion-green-500)" },
     blue: { bg: "var(--notion-blue-200)", dot: "var(--notion-blue-600)" },
-    orange: { bg: "var(--notion-orange-200)", dot: "var(--notion-orange-ink)" },
+    amber: { bg: "var(--notion-yellow-200)", dot: "var(--notion-yellow-500)" },
   }[tone];
 
   const Tag = onClick ? "button" : "span";
@@ -431,13 +432,13 @@ export function NotionInlineStatusPill({
         backgroundColor: map.bg,
         color: "var(--notion-ink-strong)",
       }}
-      className={`notion-btn-motion my-[0.06em] inline-flex items-center gap-[0.22em] rounded-full px-[0.34em] py-[0.04em] align-baseline font-medium tracking-[-0.02em] ${
-        onClick ? "cursor-pointer hover:brightness-95" : ""
+      className={`inline-flex items-center gap-[0.2em] rounded-full px-[0.38em] py-[0.06em] align-middle text-[0.78em] leading-[1.15] font-medium tracking-[-0.028em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-blue-600)] ${
+        onClick ? "cursor-pointer" : ""
       }`}
     >
       <span
         style={{ backgroundColor: map.dot }}
-        className="inline-block h-[0.28em] w-[0.28em] shrink-0 rounded-full"
+        className="inline-block h-[0.36em] w-[0.36em] shrink-0 rounded-full"
       />
       <span>{label}</span>
     </Tag>
@@ -446,12 +447,14 @@ export function NotionInlineStatusPill({
 
 export interface NotionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
-   * Dual-register Notion button grammar (measured 2026 notion.com):
-   * - Product CTAs: `blue` (#0075de) / `soft-blue` (#e6f3fe, ink #005bab)
-   * - Marketing pills: `ink-pill` / `stone-pill`
-   * - Workspace controls: `ghost` (75ms whisper hover fill) / `outline`
+   * Official notion.com & Notion App button grammar (zero pill CTAs, semantic hover fills):
+   * - `blue`:      Primary CTA (#0075DE -> hover #005BAB, 8px radius)
+   * - `soft-blue`: Tinted Secondary CTA (#E6F3FE / #005BAB -> hover lightens to #F2F9FF, 8px)
+   * - `surface`:   Card/Band Secondary (#FFFFFF / #097FE8 -> hover #DFDCD9 / #000000, 8px)
+   * - `outline`:   Workspace bordered button (1px hairline, 8px)
+   * - `ghost`:     Header/Toolbar quiet button (transparent -> 5–6% ink wash, 4px radius)
    */
-  variant?: "ink-pill" | "stone-pill" | "blue" | "soft-blue" | "outline" | "ghost";
+  variant?: "blue" | "soft-blue" | "surface" | "outline" | "ghost";
   size?: "sm" | "md";
   loading?: boolean;
 }
@@ -466,41 +469,26 @@ export function NotionButton({
   ...props
 }: NotionButtonProps) {
   const isDisabled = Boolean(disabled || loading);
-  const sizeClass = size === "sm" ? "h-8 px-2.5 text-xs gap-1.5" : "h-9.5 px-4 text-sm gap-2";
 
-  const radiusClass =
-    variant === "ink-pill" || variant === "stone-pill"
-      ? "rounded-full px-5"
-      : variant === "ghost"
-        ? "rounded-[6px]"
-        : "rounded-[8px]";
+  // Matches measured notion.com heights: 36px header primary, 38px content CTA, 30px ghost
+  const sizeClass =
+    variant === "ghost"
+      ? size === "sm"
+        ? "h-[30px] px-2.5 text-[14px] gap-1.5"
+        : "h-9 px-3 text-[14px] gap-2"
+      : size === "sm"
+        ? "min-h-[34px] px-3.5 py-1 text-[14px] gap-1.5"
+        : "min-h-[38px] px-[15px] py-1.5 text-[14px] gap-2";
 
-  const styleMap: Record<NonNullable<NotionButtonProps["variant"]>, React.CSSProperties> = {
-    "ink-pill": {
-      backgroundColor: "var(--notion-ink-strong)",
-      color: "var(--notion-bg)",
-    },
-    "stone-pill": {
-      backgroundColor: "var(--notion-bg-recessed)",
-      color: "var(--notion-ink-strong)",
-    },
-    blue: {
-      backgroundColor: "var(--notion-blue-600)",
-      color: "var(--notion-white)",
-    },
-    "soft-blue": {
-      backgroundColor: "var(--notion-blue-200)",
-      color: "var(--notion-blue-700)",
-    },
-    outline: {
-      backgroundColor: "var(--notion-bg-card)",
-      color: "var(--notion-ink)",
-      border: "1px solid var(--notion-border-strong)",
-    },
-    ghost: {
-      backgroundColor: "transparent",
-      color: "var(--notion-ink-secondary)",
-    },
+  // Official radius discipline: 4px for ghost controls, 8px for all filled/tinted/bordered buttons
+  const radiusClass = variant === "ghost" ? "rounded-[4px]" : "rounded-[8px]";
+
+  const variantClass: Record<NonNullable<NotionButtonProps["variant"]>, string> = {
+    blue: "notion-btn-primary",
+    "soft-blue": "notion-btn-secondary",
+    surface: "notion-btn-surface",
+    outline: "notion-btn-outline",
+    ghost: "notion-btn-ghost",
   };
 
   const hasHiddenClass = /\bhidden\b/.test(className);
@@ -510,18 +498,13 @@ export function NotionButton({
       type="button"
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      style={{
-        fontFamily: "var(--notion-font-sans)",
-        ...styleMap[variant],
-      }}
+      style={{ fontFamily: "var(--notion-font-sans)" }}
       className={[
         hasHiddenClass
           ? "select-none items-center justify-center font-medium whitespace-nowrap"
           : "inline-flex select-none items-center justify-center font-medium whitespace-nowrap",
-        variant === "ghost"
-          ? "notion-whisper hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
-          : "notion-btn-motion hover:brightness-95",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-app-blue)]",
+        variantClass[variant],
+        "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-blue-600)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
         sizeClass,
         radiusClass,
@@ -573,15 +556,15 @@ export function NotionInput({
         aria-describedby={error ? errorId : hint ? hintId : undefined}
         style={{
           backgroundColor: "var(--notion-bg-card)",
-          borderColor: error ? "var(--notion-red-ink)" : "var(--notion-border-strong)",
+          borderColor: error ? "var(--notion-red-ink)" : "var(--notion-border-hairline)",
           color: "var(--notion-ink)",
           fontFamily: "var(--notion-font-sans)",
           ...style,
         }}
         className={[
-          "h-9.5 w-full rounded-[6px] border px-3 text-sm transition-colors",
+          "h-9 w-full rounded-[4px] border px-2.5 text-sm transition-colors",
           "placeholder:text-[var(--notion-ink-faint)]",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-app-blue)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-blue-600)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className,
         ].join(" ")}
@@ -663,8 +646,8 @@ export function NotionSegmentedControl<T extends string>({
   }, [measure, labelsKey]);
 
   const outerRadius = shape === "pill" ? "rounded-full" : "rounded-[8px]";
-  const innerRadius = shape === "pill" ? "rounded-full" : "rounded-[6px]";
-  const padClass = size === "sm" ? "px-3 py-1 text-xs" : "px-3.5 py-1.5 text-[13px]";
+  const innerRadius = shape === "pill" ? "rounded-full" : "rounded-[4px]";
+  const padClass = size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-[13px]";
 
   return (
     <div
@@ -704,7 +687,7 @@ export function NotionSegmentedControl<T extends string>({
             style={{
               color: active ? "var(--notion-ink-strong)" : "var(--notion-ink-muted)",
             }}
-            className={`relative z-10 whitespace-nowrap font-medium transition-colors duration-150 ${padClass} ${innerRadius}`}
+            className={`relative z-10 cursor-pointer whitespace-nowrap font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-blue-600)] ${padClass} ${innerRadius}`}
           >
             {opt.label}
           </button>
@@ -736,7 +719,7 @@ export function NotionSwitch({
       style={{
         backgroundColor: checked ? "var(--notion-app-blue)" : "var(--notion-bg-active)",
       }}
-      className="inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-app-blue)]"
+      className="inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-blue-600)]"
     >
       <span
         style={{ boxShadow: "var(--notion-shadow-100)" }}
@@ -748,27 +731,38 @@ export function NotionSwitch({
   );
 }
 
+/**
+ * Official Notion App Callout Block:
+ * - Tinted tones: borderless flat matte paper fill, 4px radius
+ * - "default" tone: white paper with 1px light hairline outline
+ */
 export function NotionCallout({
-  tone = "blue",
+  tone = "gray",
   icon,
   title,
   children,
 }: {
-  tone?: NotionTagTone;
+  tone?: NotionTagTone | "default";
   icon?: React.ReactNode;
   title?: string;
   children: React.ReactNode;
 }) {
-  const palette = TAG_STYLE_MAP[tone];
+  const isDefault = tone === "default";
+  const palette = isDefault ? null : TAG_STYLE_MAP[tone];
   return (
     <div
       style={{
-        backgroundColor: palette.bg,
-        borderColor: "var(--notion-border)",
+        backgroundColor: isDefault ? "var(--notion-bg-card)" : palette!.bg,
+        borderColor: isDefault ? "var(--notion-border)" : "transparent",
       }}
-      className="flex items-start gap-3 rounded-[8px] border px-4 py-3.5 text-[14.5px] leading-relaxed"
+      className={`flex items-start gap-3 rounded-[4px] px-4 py-3.5 text-[14.5px] leading-relaxed ${
+        isDefault ? "border" : ""
+      }`}
     >
-      <span style={{ color: palette.color }} className="mt-0.5 shrink-0">
+      <span
+        style={{ color: isDefault ? "var(--notion-ink-muted)" : palette!.color }}
+        className="mt-0.5 shrink-0"
+      >
         {icon ?? <NotionIcon icon={Info} size="sm" />}
       </span>
       <div className="min-w-0 space-y-0.5">
@@ -800,7 +794,7 @@ export function NotionToggleBlock({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="notion-whisper flex w-full items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-left text-[15px] font-medium hover:bg-[var(--notion-bg-hover)]"
+        className="notion-whisper flex w-full cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 py-1 text-left text-[15px] font-medium hover:bg-[var(--notion-bg-hover)]"
       >
         <ChevronRight
           size={15}
@@ -835,14 +829,14 @@ export function NotionTodoItem({
     <button
       type="button"
       onClick={onToggle}
-      className="notion-whisper flex w-full items-center gap-2.5 rounded-[6px] px-1.5 py-1 text-left text-[15px] hover:bg-[var(--notion-bg-hover)]"
+      className="notion-whisper flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-1.5 py-1 text-left text-[15px] hover:bg-[var(--notion-bg-hover)]"
     >
       <span
         style={{
           backgroundColor: checked ? "var(--notion-app-blue)" : "transparent",
           borderColor: checked ? "var(--notion-app-blue)" : "var(--notion-ink-faint)",
         }}
-        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors duration-150"
+        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150"
       >
         {checked ? <Check size={11} strokeWidth={2.8} className="text-white" /> : null}
       </span>
@@ -878,7 +872,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
   ]);
 
   // 10-hue interactive callout tone
-  const [calloutTone, setCalloutTone] = React.useState<NotionTagTone>("blue");
+  const [calloutTone, setCalloutTone] = React.useState<NotionTagTone | "default">("yellow");
 
   // Iconography spec state
   const [strokeCompare, setStrokeCompare] = React.useState<"tatami" | "default">("tatami");
@@ -927,16 +921,16 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
         : "var(--notion-font-sans)";
 
   const tones: { id: NotionTagTone; zh: string; en: string }[] = [
-    { id: "gray", zh: "暖灰 Gray", en: "Gray" },
+    { id: "gray", zh: "纸灰 Gray", en: "Gray" },
     { id: "brown", zh: "陶褐 Brown", en: "Brown" },
     { id: "orange", zh: "暖橙 Orange", en: "Orange" },
-    { id: "yellow", zh: "纸黄 Yellow", en: "Yellow" },
-    { id: "green", zh: "薄荷绿 Green", en: "Green" },
+    { id: "yellow", zh: "米黄 Yellow", en: "Yellow" },
+    { id: "green", zh: "苔绿 Green", en: "Green" },
     { id: "teal", zh: "青石 Teal", en: "Teal" },
-    { id: "blue", zh: "工作区蓝 Blue", en: "Blue" },
-    { id: "purple", zh: "靛紫 Purple", en: "Purple" },
+    { id: "blue", zh: "石板蓝 Blue", en: "Blue" },
+    { id: "purple", zh: "淡紫 Purple", en: "Purple" },
     { id: "pink", zh: "浅玫 Pink", en: "Pink" },
-    { id: "red", zh: "朱红 Red", en: "Red" },
+    { id: "red", zh: "砖红 Red", en: "Red" },
   ];
 
   const workspaceIcons = [
@@ -1068,7 +1062,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
       durationMs: 75,
       easing: "cubic-bezier(0, 0, 1, 1)",
       accent: "var(--notion-ink-strong)",
-      note: isZh ? "侧栏页树 / 表格行 5% 墨色填充" : "Sidebar tree & table rows (5% ink)",
+      note: isZh ? "侧栏页树 / 表格行 6% 暖墨填充" : "Sidebar tree & table rows (6% ink)",
     },
     {
       id: "popover",
@@ -1077,18 +1071,18 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
       durationMs: 150,
       easing: "cubic-bezier(0.16, 1, 0.3, 1)",
       accent: "var(--notion-blue-600)",
-      note: isZh ? "Expo Out 零过冲，scale 0.97→1" : "Expo Out zero overshoot, scale 0.97→1",
+      note: isZh ? "Expo Out 零过冲，scale 0.98→1" : "Expo Out zero overshoot, scale 0.98→1",
     },
     {
       id: "cubic",
-      name: isZh ? "Tatami 滑块与边框切换" : "Tatami Cubic Pill & Card",
+      name: isZh ? "滑块与按钮切色" : "Segmented Pill & CTA Fill",
       token: "200ms · cubic-bezier(0.645, 0.045, 0.355, 1)",
       durationMs: 200,
       easing: "cubic-bezier(0.645, 0.045, 0.355, 1)",
       accent: "var(--notion-teal-ink)",
       note: isZh
-        ? "月付/年付滑块、选中边框与导航阴影"
-        : "Billing pill slide, card border & nav shadow",
+        ? "月付/年付滑块、语义按钮切色与导航底线"
+        : "Billing pill slide, semantic CTA hover & nav rule",
     },
     {
       id: "quart",
@@ -1115,20 +1109,17 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
     >
       <div className="mx-auto max-w-4xl space-y-12">
         {/* ====================================================================
-         * 1. Architectural Type Specimen & Authentic 3-Font Document Switcher
+         * 1. Official Type Scale & 3-Font Document Switcher + Lyon Text Voice
          * ==================================================================== */}
         <section
           style={{ borderColor: "var(--notion-border)" }}
           className="space-y-5 border-b pb-9"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span
-              style={{ color: "var(--notion-ink-muted)", fontFamily: "var(--notion-font-mono)" }}
-              className="text-[11px] uppercase tracking-wider"
-            >
+            <span className="text-xs font-medium text-[var(--notion-ink-muted)]">
               {isZh
-                ? "01 · 2026 Tatami 排印与文档三字体寄存器"
-                : "01 · 2026 Tatami Type & 3-Font Document Switcher"}
+                ? "01 · 官网紧致排印与文档三字体切换"
+                : "01 · Official Display Scale & 3-Font Document Switcher"}
             </span>
             <NotionSegmentedControl
               value={fontStyle}
@@ -1142,42 +1133,58 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
             />
           </div>
 
-          <div style={{ fontFamily: activeFontFamily }} className="space-y-3">
-            <h2 className="max-w-[22ch] text-3xl font-semibold leading-[1.18] tracking-[-0.03em] text-[var(--notion-ink-strong)] sm:text-5xl sm:leading-[1.14]">
+          <div style={{ fontFamily: activeFontFamily }} className="space-y-4">
+            <h2 className="max-w-[20ch] text-3xl font-semibold leading-[1.06] tracking-[-0.04em] text-[var(--notion-ink-strong)] sm:text-5xl">
               {isZh ? (
                 <>
-                  团队与智能体一起 <NotionInlineStatusPill label="高效交付" tone="green" />{" "}
+                  团队与智能体一起 <NotionInlineStatusPill label="高效交付" tone="lavender" />{" "}
                   的安静结构。
                 </>
               ) : (
                 <>
-                  Where teams and agents <NotionInlineStatusPill label="Ship" tone="green" /> with
-                  quiet order.
+                  Where teams and agents <NotionInlineStatusPill label="Ship" tone="lavender" />{" "}
+                  together.
                 </>
               )}
             </h2>
-            <p className="max-w-[60ch] text-[15px] leading-relaxed text-[var(--notion-ink-secondary)]">
+            <p className="max-w-[60ch] text-[16px] leading-[1.55] text-[var(--notion-ink-secondary)]">
               {isZh ? (
                 <>
-                  Notion 把营销页的紧致 600 字重标题与工作区{" "}
-                  <code className="notion-inline-code">6px</code> 低语控件清晰隔离；切换至 Serif
-                  文档视图时，拉丁字符呈现书刊衬线（Newsreader），中文仍保持现代无衬线（PingFang SC
-                  / Noto Sans SC）以避免生硬宋体断层。
+                  Notion 官网使用纯黑墨色（<code className="notion-inline-code">#000000</code>）与
+                  1.04–1.05 紧致行高标题；进入文档工作区后，正文回落到温润炭黑（
+                  <code className="notion-inline-code">#37352f</code>）与{" "}
+                  <code className="notion-inline-code">4px</code>{" "}
+                  克制圆角。衬线模式使用接近 Lyon Text 的 Source Serif 4，同时让中文保持现代无衬线。
                 </>
               ) : (
                 <>
-                  Notion separates tight 600-weight marketing headlines from crisp{" "}
-                  <code className="notion-inline-code">6px</code> whisper-hover workspace rows.
-                  Document Serif mode switches Latin prose to optical Newsreader while keeping CJK
-                  crisp on modern sans-serif.
+                  Notion&apos;s marketing site pairs pure{" "}
+                  <code className="notion-inline-code">#000000</code> 1.05-leading display headings
+                  with <code className="notion-inline-code">Lyon Text</code> editorial quotes, while
+                  the workspace settles into warm{" "}
+                  <code className="notion-inline-code">#37352f</code> ink and{" "}
+                  <code className="notion-inline-code">4px</code> quiet controls.
                 </>
               )}
             </p>
+
+            {/* Official Lyon Text / Source Serif 4 editorial quote sample */}
+            <blockquote
+              style={{
+                fontFamily: "var(--notion-font-serif)",
+                borderColor: "var(--notion-border-strong)",
+              }}
+              className="border-l-2 pl-4 text-[18px] leading-[1.55] text-[var(--notion-ink-strong)]"
+            >
+              {isZh
+                ? "「文档、知识库与项目进度共享同一套安静的秩序，团队不再把时间耗在找上下文上。」"
+                : "“Our specs, roadmaps, and meeting notes finally live in one calm system instead of five disconnected tools.”"}
+            </blockquote>
           </div>
         </section>
 
         {/* ====================================================================
-         * 2. Dual-Register Buttons, Sliding Segmented Pill & Workspace Blocks
+         * 2. Official 4-Variant Buttons (Zero Pill CTAs) & Interactive Blocks
          * ==================================================================== */}
         <section className="grid gap-6 md:grid-cols-2">
           <div
@@ -1189,17 +1196,17 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
           >
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-semibold text-[var(--notion-ink-strong)]">
-                {isZh ? "02 · 双轨按钮与滑动胶囊" : "02 · Dual-Register Controls"}
+                {isZh ? "02 · 官方按钮语义切色（非药丸）" : "02 · Official Semantic Buttons"}
               </div>
               <span
                 style={{ fontFamily: "var(--notion-font-mono)" }}
                 className="text-[11px] text-[var(--notion-ink-muted)]"
               >
-                8px / pill / 6px
+                8px CTA · 4px ghost
               </span>
             </div>
 
-            {/* Product CTAs (measured 2026 notion.com) */}
+            {/* Primary & Secondary CTAs (measured notion.com) */}
             <div className="flex flex-wrap items-center gap-2">
               <NotionButton variant="blue">
                 {isZh ? "免费获取 Workspace" : "Get Notion free"}
@@ -1209,10 +1216,10 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
               </NotionButton>
             </div>
 
-            {/* Marketing pills + Workspace ghost/outline */}
+            {/* Surface, Outline & 4px Ghost controls */}
             <div className="flex flex-wrap items-center gap-2">
-              <NotionButton variant="ink-pill" size="sm">
-                {isZh ? "开始使用" : "Get started"}
+              <NotionButton variant="surface" size="sm">
+                {isZh ? "了解更多" : "Learn more"}
               </NotionButton>
               <NotionButton variant="outline" size="sm">
                 <NotionIcon icon={Plus} size="xs" />
@@ -1258,8 +1265,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
           <div
             style={{
               backgroundColor: "var(--notion-bg-card)",
-              borderColor: "var(--notion-border-strong)",
-              boxShadow: "var(--notion-shadow-100)",
+              borderColor: "var(--notion-border-hairline)",
             }}
             className="min-w-0 space-y-3 rounded-[12px] border p-5"
           >
@@ -1279,14 +1285,14 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
               {todos.map((item) => {
                 const labels = isZh
                   ? {
-                      t1: "首页主视觉采用 600 字重 + 行内状态胶囊",
-                      t2: "激活卡片 #ffffff + 1px #dfdcd9，未选卡 #f6f5f4",
-                      t3: "--notion-shadow-popover 仅用于浮层菜单",
+                      t1: "主蓝按钮 #0075DE 悬停切至 #005BAB，零缩放",
+                      t2: "冰蓝次按钮 #E6F3FE 悬停提亮至 #F2F9FF",
+                      t3: "彩色 Callout 无边框、4px 圆角，仅默认白底描细边",
                     }
                   : {
-                      t1: "Tight 600-weight hero paired with inline status pill",
-                      t2: "Active #ffffff 1px #dfdcd9 vs recessed #f6f5f4 cards",
-                      t3: "Reserve --notion-shadow-popover strictly for menus",
+                      t1: "Primary #0075DE shifts to #005BAB on hover (zero scale)",
+                      t2: "Tinted #E6F3FE lightens to #F2F9FF on hover",
+                      t3: "Tinted Callouts are borderless 4px; default white uses 1px hairline",
                     };
                 return (
                   <NotionTodoItem
@@ -1305,20 +1311,20 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
 
             <div style={{ borderColor: "var(--notion-border)" }} className="border-t pt-2">
               <NotionToggleBlock
-                label={isZh ? "为什么悬停态只用 5% 墨色与 75ms？" : "Why hover uses 5% ink at 75ms"}
+                label={isZh ? "为什么 Notion App 的圆角只有 4px？" : "Why Notion App uses 4px radii"}
                 defaultOpen
               >
                 {isZh ? (
                   <>
-                    低语式填充（<code className="notion-inline-code">rgba(55,53,47,0.05)</code>）在{" "}
-                    <code className="notion-inline-code">75ms linear</code>{" "}
-                    内完成响应，让高频侧边栏导航完全不与文档正文抢戏。
+                    工作区高频出现嵌套页树、数据库单元格与行内标签，{" "}
+                    <code className="notion-inline-code">3px–4px</code>{" "}
+                    微圆角让高密度信息保持纸面利落，只在官网 CTA（8px）与卡片（12px）上放宽几何。
                   </>
                 ) : (
                   <>
-                    Whisper washes (<code className="notion-inline-code">rgba(55,53,47,0.05)</code>)
-                    settle in <code className="notion-inline-code">75ms linear</code> so dense
-                    navigation stays effortless and subordinate to prose.
+                    Dense page trees, database cells, and select chips stay crisp at{" "}
+                    <code className="notion-inline-code">3px–4px</code>, reserving 8px for filled
+                    CTAs and 12px for marketing cards.
                   </>
                 )}
               </NotionToggleBlock>
@@ -1327,20 +1333,17 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
         </section>
 
         {/* ====================================================================
-         * 3. Complete 10-Hue Tatami Callout & Status Tag Spectrum (incl. Brown)
+         * 3. Official 10-Hue Paper Callout & Select/Status Tag Spectrum
          * ==================================================================== */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              style={{ color: "var(--notion-ink-muted)", fontFamily: "var(--notion-font-mono)" }}
-              className="text-[11px] uppercase tracking-wider"
-            >
+            <span className="text-xs font-medium text-[var(--notion-ink-muted)]">
               {isZh
-                ? "03 · 完整 10 色 Tatami 语义谱系（点击标签实时切换标注色）"
-                : "03 · Full 10-Hue Tatami Semantic Spectrum (Click Any Tag)"}
+                ? "03 · 官方 10 色低饱和纸感色盘（点击标签实时切换无边框 Callout）"
+                : "03 · Official 10-Hue Low-Saturation Paper Palette (Click Any Chip)"}
             </span>
             <span className="text-xs text-[var(--notion-ink-muted)]">
-              {isZh ? "含 Brown · 粉彩底 + 深墨字" : "Incl. Brown · Pastel Bg + Calibrated Ink"}
+              {isZh ? "浅色纸面实色 · 暗色哑光深底" : "Matte Paper Light · Solid Deep Dark"}
             </span>
           </div>
 
@@ -1348,17 +1351,36 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
             tone={calloutTone}
             icon={<NotionIcon icon={Info} size="sm" />}
             title={
-              isZh
-                ? `Tatami 色板预览 · 当前色板：${tones.find((t) => t.id === calloutTone)?.zh}`
-                : `Tatami Palette Preview · Active: ${tones.find((t) => t.id === calloutTone)?.en}`
+              calloutTone === "default"
+                ? isZh
+                  ? "Default · 白纸 + 1px 细边"
+                  : "Default · White Paper + 1px Hairline"
+                : isZh
+                  ? `官方纸感色板 · 当前：${tones.find((t) => t.id === calloutTone)?.zh}`
+                  : `Official Paper Palette · Active: ${tones.find((t) => t.id === calloutTone)?.en}`
             }
           >
             {isZh
-              ? "全部 10 组颜色均来自 notion.com 实测 100/600 色阶对：浅色模式用极淡着色底配高对比墨色，暗色模式自动切换为 18%–22% 透色底配提亮粉彩字。"
-              : "All 10 hues map directly to measured notion.com 100/600 token pairs: ultra-light tinted surfaces with deep ink in light mode, and calibrated 18–22% translucent washes in dark mode."}
+              ? "Notion App 的 10 色体系刻意压低饱和度（如绿 #EEF3ED/#548164、蓝 #E9F3F7/#487CA5、黄 #FAF3DD/#C29343），暗色模式采用不刺眼的哑光实心深底（如 #242B26、#1F282D），彩色 Callout 自身不加边框。"
+              : "Notion App keeps all 10 semantic hues low-saturation (e.g. Green #EEF3ED/#548164, Blue #E9F3F7/#487CA5, Yellow #FAF3DD/#C29343) and uses matte solid dark fills (#242B26, #1F282D) in dark mode, with borderless tinted callouts."}
           </NotionCallout>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCalloutTone("default")}
+              style={{
+                backgroundColor: "var(--notion-bg-card)",
+                borderColor:
+                  calloutTone === "default"
+                    ? "var(--notion-blue-600)"
+                    : "var(--notion-border-hairline)",
+                color: "var(--notion-ink)",
+              }}
+              className="cursor-pointer rounded-[3px] border px-2 py-0.5 text-xs font-medium"
+            >
+              {isZh ? "默认白底" : "Default"}
+            </button>
             {tones.map((t) => {
               const selected = calloutTone === t.id;
               return (
@@ -1367,10 +1389,10 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                   type="button"
                   onClick={() => setCalloutTone(t.id)}
                   style={{
-                    outline: selected ? "1.5px solid var(--notion-app-blue)" : "none",
+                    outline: selected ? "1.5px solid var(--notion-blue-600)" : "none",
                     outlineOffset: "2px",
                   }}
-                  className="rounded-[5px] transition-transform active:scale-95"
+                  className="cursor-pointer rounded-[3px]"
                 >
                   <NotionTag
                     tone={t.id}
@@ -1393,10 +1415,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <span
-                style={{ color: "var(--notion-ink-muted)", fontFamily: "var(--notion-font-mono)" }}
-                className="text-[11px] uppercase tracking-wider"
-              >
+              <span className="text-xs font-medium text-[var(--notion-ink-muted)]">
                 {isZh
                   ? "04 · 图标体系（1.75px 紧凑网格）与手绘钢笔贴纸"
                   : "04 · Iconography Spec (1.75px Grid) & Workspace Ink Stickers"}
@@ -1413,13 +1432,12 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
               onChange={setStrokeCompare}
               shape="rounded"
               options={[
-                { value: "tatami", label: isZh ? "Tatami 1.75px" : "Tatami 1.75px" },
+                { value: "tatami", label: "Tatami 1.75px" },
                 { value: "default", label: isZh ? "默认 2.0px" : "Default 2.0px" },
               ]}
             />
           </div>
 
-          {/* Optical Size Ruler + Clickable Functional Matrix */}
           <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
             <div
               style={{
@@ -1461,7 +1479,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                       className="flex items-center justify-between rounded-[8px] border px-3 py-2"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-[var(--notion-bg-recessed)] text-[var(--notion-ink-strong)]">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[var(--notion-bg-recessed)] text-[var(--notion-ink-strong)]">
                           <NotionIcon
                             icon={activeIconMeta.icon}
                             size={step.key}
@@ -1492,7 +1510,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
             <div
               style={{
                 backgroundColor: "var(--notion-bg-card)",
-                borderColor: "var(--notion-border-strong)",
+                borderColor: "var(--notion-border-hairline)",
               }}
               className="flex min-w-0 flex-col justify-between gap-4 rounded-[12px] border p-4"
             >
@@ -1512,7 +1530,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                           : "var(--notion-border)",
                         color: active ? "var(--notion-ink-strong)" : "var(--notion-ink-muted)",
                       }}
-                      className="notion-whisper flex flex-col items-center gap-1.5 rounded-[8px] border px-2 py-2.5 text-center hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
+                      className="notion-whisper flex cursor-pointer flex-col items-center gap-1.5 rounded-[4px] border px-2 py-2.5 text-center hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
                     >
                       <NotionIcon icon={item.icon} size="md" strokeWidth={sw} />
                       <span className="truncate text-[11px] font-medium">{item.label}</span>
@@ -1547,14 +1565,11 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
             </div>
           </div>
 
-          {/* 6 Clean-Room Tatami Ink-and-Pastel Spot Stickers */}
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-[var(--notion-ink-strong)]">
-                {isZh
-                  ? "洁净室钢笔贴纸（1.9px 炭黑描边 + 1–2 块扁平粉彩，零 Notion 版权角色）"
-                  : "Clean-Room Ink Stickers (1.9px Charcoal Ink + Flat Tatami Pastel)"}
-              </div>
+            <div className="text-xs font-semibold text-[var(--notion-ink-strong)]">
+              {isZh
+                ? "洁净室钢笔贴纸（1.9px 炭黑描边 + 扁平粉彩，零 Notion 版权角色）"
+                : "Clean-Room Ink Stickers (1.9px Charcoal Ink + Flat Pastel)"}
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -1565,7 +1580,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                     backgroundColor: "var(--notion-bg-recessed)",
                     borderColor: "var(--notion-border)",
                   }}
-                  className="flex flex-col items-center gap-2 rounded-[10px] border p-3.5 text-center"
+                  className="flex flex-col items-center gap-2 rounded-[12px] border p-3.5 text-center"
                 >
                   <NotionEditorialSticker
                     kind={s.kind}
@@ -1586,7 +1601,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
         </section>
 
         {/* ====================================================================
-         * 5. Tatami Zero-Bounce Motion Lab (Live-Measured from notion.com)
+         * 5. Zero-Bounce Motion Lab
          * ==================================================================== */}
         <section
           style={{ borderColor: "var(--notion-border)" }}
@@ -1594,13 +1609,8 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <span
-                style={{ color: "var(--notion-ink-muted)", fontFamily: "var(--notion-font-mono)" }}
-                className="text-[11px] uppercase tracking-wider"
-              >
-                {isZh
-                  ? "05 · Tatami 零回弹动效实验室（实测 --tatami-motion-*）"
-                  : "05 · Tatami Zero-Bounce Motion Lab (Measured Curves)"}
+              <span className="text-xs font-medium text-[var(--notion-ink-muted)]">
+                {isZh ? "05 · 零回弹工具动效实验室" : "05 · Zero-Bounce Utilitarian Motion Lab"}
               </span>
               <h3 className="text-xl font-semibold tracking-tight text-[var(--notion-ink-strong)]">
                 {isZh
@@ -1626,11 +1636,10 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
             </div>
           </div>
 
-          {/* 4-Track Easing & Duration Racetrack */}
           <div
             style={{
               backgroundColor: "var(--notion-bg-card)",
-              borderColor: "var(--notion-border-strong)",
+              borderColor: "var(--notion-border-hairline)",
             }}
             className="space-y-4 rounded-[12px] border p-5"
           >
@@ -1666,7 +1675,6 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                       style={{ containerType: "inline-size" }}
                       className="relative flex h-full w-full items-center"
                     >
-                      {/* Flush 88% Target Finish Line */}
                       <span
                         aria-hidden="true"
                         style={{
@@ -1675,7 +1683,6 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                         }}
                         className="pointer-events-none absolute top-0 bottom-0 w-px -translate-x-px"
                       />
-                      {/* Moving Dot */}
                       <span
                         style={{
                           backgroundColor: track.accent,
@@ -1693,9 +1700,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
             })}
           </div>
 
-          {/* 2 Interactive Micro-Motion Sandboxes */}
           <div className="grid gap-5 md:grid-cols-2">
-            {/* Sandbox A: Slash Popover Expo-Out Pop-In */}
             <div
               style={{
                 backgroundColor: "var(--notion-bg-recessed)",
@@ -1730,11 +1735,11 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                   <div
                     key={popoverKey}
                     style={{
-                      backgroundColor: "var(--notion-bg-card)",
+                      backgroundColor: "var(--notion-bg-popover)",
                       boxShadow: "var(--notion-shadow-popover)",
                       animationDuration: `${150 * speedMultiplier}ms`,
                     }}
-                    className="notion-popover-enter w-full max-w-[270px] rounded-[10px] p-1.5 text-xs"
+                    className="notion-popover-enter w-full max-w-[270px] rounded-[8px] p-1.5 text-xs"
                   >
                     <div className="px-2 py-1 text-[10.5px] font-medium text-[var(--notion-ink-muted)]">
                       {isZh ? "基础区块 · / 命令" : "Basic Blocks · / Menu"}
@@ -1744,7 +1749,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                       { icon: ListChecks, label: isZh ? "待办清单" : "To-do list", hint: "[]" },
                       {
                         icon: MessageSquarePlus,
-                        label: isZh ? "Tatami 标注" : "Callout",
+                        label: isZh ? "标注 Callout" : "Callout",
                         hint: "/ca",
                       },
                     ].map((row) => (
@@ -1752,7 +1757,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                         key={row.hint}
                         type="button"
                         onClick={() => setPopoverKey((k) => k + 1)}
-                        className="notion-whisper flex w-full items-center justify-between rounded-[6px] px-2 py-1.5 hover:bg-[var(--notion-bg-hover)]"
+                        className="notion-whisper flex w-full cursor-pointer items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--notion-bg-hover)]"
                       >
                         <span className="inline-flex items-center gap-2 text-[var(--notion-ink-strong)]">
                           <NotionIcon
@@ -1775,7 +1780,6 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
               </div>
             </div>
 
-            {/* Sandbox B: Notion AI Shimmer Sweep -> Instant Settle */}
             <div
               style={{
                 backgroundColor: "var(--notion-bg-recessed)",
@@ -1789,7 +1793,7 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                     {isZh ? "Notion AI Shimmer 扫光与落位" : "Notion AI Shimmer & Block Settle"}
                   </div>
                   <div className="text-[11px] text-[var(--notion-ink-muted)]">
-                    {isZh ? "实测 _shimmerSweep 1400ms linear" : "Measured _shimmerSweep 1400ms"}
+                    {isZh ? "1400ms linear 轻量骨架扫光" : "1400ms linear subtle skeleton sweep"}
                   </div>
                 </div>
                 <NotionButton variant="soft-blue" size="sm" onClick={triggerShimmer}>
@@ -1801,9 +1805,9 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
               <div
                 style={{
                   backgroundColor: "var(--notion-bg-card)",
-                  borderColor: "var(--notion-border-strong)",
+                  borderColor: "var(--notion-border-hairline)",
                 }}
-                className="min-h-[144px] space-y-2.5 rounded-[10px] border p-3.5"
+                className="min-h-[144px] space-y-2.5 rounded-[8px] border p-3.5"
               >
                 <div className="flex items-center gap-2 text-xs font-medium text-[var(--notion-purple-ink)]">
                   <NotionIcon icon={Wand2} size="xs" />
@@ -1837,53 +1841,17 @@ export function NotionPrimitivesDemo({ locale = "en" }: { locale?: DemoLocale } 
                   <div className="notion-row-enter space-y-1.5 text-xs leading-relaxed text-[var(--notion-ink-secondary)]">
                     <p>
                       {isZh
-                        ? "• 确认营销页主 CTA 采用 #0075de（8px）与 #e6f3fe 冰蓝次按钮。"
-                        : "• Locked #0075de (8px) primary and #e6f3fe secondary CTAs."}
+                        ? "• 官网主 CTA 固定 #0075DE（8px）配 #005BAB 悬停，绝不用药丸按钮。"
+                        : "• Primary CTAs stay #0075DE (8px) -> #005BAB hover; never pill-shaped."}
                     </p>
                     <p>
                       {isZh
-                        ? "• 侧栏树与数据表格统一 75ms linear 5% 墨色低语悬停，禁用弹跳。"
-                        : "• Standardized 75ms linear 5%-ink whisper hover with zero bounce."}
+                        ? "• 工作区统一 4px 微圆角、75ms 线性低语悬停与低饱和 10 色纸感色板。"
+                        : "• Workspace uses 4px quiet radii, 75ms linear hover, and matte 10-hue paper fills."}
                     </p>
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-
-          {/* Motion Do / Don't Guardrail */}
-          <div className="grid gap-3 text-xs sm:grid-cols-2">
-            <div
-              style={{
-                backgroundColor: "var(--notion-green-bg)",
-                borderColor: "var(--notion-border)",
-              }}
-              className="space-y-1 rounded-[10px] border p-3.5"
-            >
-              <div className="font-semibold text-[var(--notion-green-ink)]">
-                {isZh ? "✓ Tatami 动效原则 (Do)" : "✓ Tatami Motion Discipline (Do)"}
-              </div>
-              <p className="leading-relaxed text-[var(--notion-ink)]">
-                {isZh
-                  ? "用 75ms linear 做列表悬停，150ms Expo Out 弹出斜杠菜单与 ⌘K 弹窗，200ms Cubic 滑动分段胶囊，并在 prefers-reduced-motion 下即时落位。"
-                  : "Use 75ms linear row washes, 150ms Expo Out for / menus and ⌘K modals, 200ms Cubic for segmented pills, and instant settle under prefers-reduced-motion."}
-              </p>
-            </div>
-            <div
-              style={{
-                backgroundColor: "var(--notion-red-bg)",
-                borderColor: "var(--notion-border)",
-              }}
-              className="space-y-1 rounded-[10px] border p-3.5"
-            >
-              <div className="font-semibold text-[var(--notion-red-ink)]">
-                {isZh ? "✕ 禁止动效套路 (Don't)" : "✕ Banned Motion Slop (Don't)"}
-              </div>
-              <p className="leading-relaxed text-[var(--notion-ink)]">
-                {isZh
-                  ? "绝不给菜单和切换开关加橡皮筋弹簧回弹（overshoot），绝不给静态卡片加悬停上浮阴影，绝不做长页面滚动淡入瀑布流。"
-                  : "Never add rubber-band spring overshoot to popovers or toggles, never lift static cards with hover drop-shadows, and never apply scroll fade-in-up waterfalls."}
-              </p>
             </div>
           </div>
         </section>

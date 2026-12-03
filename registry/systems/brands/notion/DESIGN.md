@@ -1,119 +1,98 @@
-# DESIGN.md — Notion Tatami Workspace (2026 Full-Spec)
+# DESIGN.md — Notion Paper & Tatami Design System
 
-> Unofficial clean-room study grounded in live inspection of `notion.com`, `notion.com/product`, `notion.com/pricing`, and Notion's `Tatami` CSS token architecture (904 measured custom properties).
-
----
-
-## 1. Visual Philosophy: Paper Precision & Utilitarian Calm
-
-Notion operates across two tightly coupled visual registers under one unmistakable Tatami identity:
-
-1. **Editorial Product Marketing (`notion.com`)**: Pure `#ffffff` paper canvas paired with monumental, ultra-tight **`600`/`500`-weight** display headings (`1.04` line-height, `-0.04em` tracking), signature inline status pills (`• Ship` in `#d0f4d8` + `#1aae39`), crisp `8px` blue product CTAs (`#0075de` + `#e6f3fe`), and **Active (`#ffffff` + `1px #dfdcd9`) vs. Recessed (`#f6f5f4`, borderless)** card contrast.
-2. **Whisper-Quiet Block Workspace**: Zero visual friction while thinking, writing, or querying databases. Navigation chrome sits on `#f9f9f8` (`notion.com` Tatami) or `#f7f6f3` (`--notion-bg-sidebar-app` in Notion App; `#202020` in Dark Mode), interactive controls vanish into `75ms linear` whisper washes (`rgba(55,53,47,0.05)`) until hovered, structure relies on `1px` hairlines (`rgba(55,53,47,0.09)`), and color arrives strictly via the **10-hue Tatami pastel-to-ink spectrum**.
+> Unofficial clean-room study grounded in live inspection of `notion.com` marketing surfaces and Notion Web App workspaces. Strictly separates the pure-black marketing register from the warm-charcoal paper workspace register.
 
 ---
 
-## 2. Exact Tatami Color System (Marketing `notion.com` vs. Workspace App)
+## 1. Visual Philosophy: Two Registers, One Monochrome Discipline
 
-### Neutral Warm Stone Scale & Workspace Surfaces
+Notion never feels like a generic SaaS template because it enforces a strict boundary between two surfaces while sharing one calm monochrome backbone:
 
-| Role                          | Light Token / Hex                                       | Dark Token / Hex                     | Usage                                                                            |
-| :---------------------------- | :------------------------------------------------------ | :----------------------------------- | :------------------------------------------------------------------------------- |
-| **Primary Canvas**            | `#ffffff` (`--notion-bg`)                               | `#191919`                            | Document body & main canvas                                                      |
-| **Marketing Sidebar Surface** | `#f9f9f8` (`--notion-bg-sidebar` / `--notion-gray-100`) | `#202020`                            | `notion.com` Tatami navigation & marketing preview chrome                        |
-| **In-App Sidebar Surface**    | `#f7f6f3` (`--notion-bg-sidebar-app`)                   | `#202020`                            | Classic Notion App warm-cream left page tree (subtle warmer cast than `#f9f9f8`) |
-| **Recessed Stone Card**       | `#f6f5f4` (`--notion-gray-200`)                         | `#222221`                            | Inactive cards, segmented tracks, stone pills                                    |
-| **Elevated Card / Popover**   | `#ffffff` (`--notion-bg-card`)                          | `#262625`                            | Active template cards, slash menu, ⌘K dialog                                     |
-| **Primary Text**              | `#37352f` / `rgba(0,0,0,0.95)`                          | `#e6e6e6` / `#ffffff`                | Warm charcoal ink, never sterile blue-gray                                       |
-| **Secondary / Metadata**      | `#615d59` / `#78736f`                                   | `#adaba7` / `#8a8884`                | Properties labels, timestamps, muted icons                                       |
-| **Hairline Border**           | `rgba(55, 53, 47, 0.09)` / `#dfdcd9`                    | `rgba(255, 255, 255, 0.09)`          | Card edges, table rows, section dividers                                         |
-| **Whisper Hover Fill**        | `rgba(55, 53, 47, 0.05)`                                | `rgba(255, 255, 255, 0.06)`          | Tree rows, table rows, toolbar icon buttons                                      |
-| **Inline Code Badge**         | `rgba(135, 131, 120, 0.14)` / `#c4412c`                 | `rgba(255,255,255,0.08)` / `#ff8b7c` | Document inline `code` spans                                                     |
+1. **Marketing Surface (`notion.com`)**: Pure `#ffffff` canvas with pure black `#000000` (`--notion-ink-strong`) headings and `rgba(0, 0, 0, 0.9)` (`--notion-ink-marketing`) running text, alternating `#f6f5f4` (`--notion-bg-recessed`) bands, a 64px centered 3-column header, oversized tight-tracked display headlines (`1.04–1.05` leading), `Source Serif 4` (`Lyon Text` stand-in) editorial quotes, and one confident interaction blue (`#0075de` -> `#005bab`).
+2. **Product Workspace (Notion App)**: Opens as an unobstructed sheet of paper. Left navigation sits on warm cream `#f7f6f3` (`--notion-bg-sidebar-app`; `#202020` in dark mode) with compact `28px` rows and `4px` radii; body text softens to warm charcoal `#37352f` (`--notion-ink`; `#d4d4d4` in dark mode); page appearance controls (`Default / Serif / Mono`, `Small text`, `Full width`) live quietly inside the top-right `•••` popover rather than a permanent heavy toolbar; and color enters exclusively through the **10-hue low-saturation paper palette**.
 
-### Signature Blues & 10-Hue Tatami Semantic Spectrum
+---
 
-- **Product Action Blue**: `#0075de` (`--notion-blue-600`, hover `#005bab`) paired with ice-blue tint `#e6f3fe` (`--notion-blue-200`, ink `#005bab`) for secondary buttons and `#f2f9ff` (`--notion-blue-100`) for AI / Business pricing group wash.
-- **In-App Accent Blue**: `#2383e2` (`--notion-app-blue`) for checked checkboxes, toggle switches, active focus rings, and links.
-- **Inline Hero Status Mint**: `#d0f4d8` (`--notion-green-200`) pill with `#1aae39` (`--notion-green-500`) status dot.
-- **Complete 10-Hue Pastel-to-Ink Scale**:
-  - **Gray** (`rgba(55,53,47,0.08)` / `#37352f`), **Brown** (`#fcf8f5` / `#885d3d`), **Orange** (`#fff5ed` / `#dd5b00`), **Yellow** (`#fff5e0` / `#c78600`), **Green** (`#f0faf2` / `#14832b`), **Teal** (`#f2fafa` / `#0a7b77`), **Blue** (`#f2f9ff` / `#0075de`), **Purple** (`#f8f5fc` / `#7237ae`), **Pink** (`#fff5fc` / `#c04873`), **Red** (`#fef3f1` / `#e32d14`).
+## 2. Exact Dual-Register Color System & WCAG Contrast
+
+All primary foreground/background pairs exceed **WCAG 2.1 AA (≥ 4.5:1)** in both Light and Dark modes (for example, `#37352f` on `#ffffff` is `12.1:1`, `#73726e` on `#ffffff` is `4.8:1`, `#d4d4d4` on `#191919` is `12.1:1`, `#9b9b9b` on `#191919` is `6.3:1`, and `#ffffff` on `#0075de` is `4.58:1`).
+
+### Core Surfaces & Neutral Inks
+
+| Role                         | Token                     | Light Value              | Dark Value                  | Usage                                                  |
+| :--------------------------- | :------------------------ | :----------------------- | :-------------------------- | :----------------------------------------------------- |
+| **Primary Canvas**           | `--notion-bg`             | `#ffffff`                | `#191919`                   | Main document sheet & marketing canvas                 |
+| **App Sidebar Surface**      | `--notion-bg-sidebar-app` | `#f7f6f3`                | `#202020`                   | Warm-cream Notion App page tree & settings sidebar     |
+| **Marketing Band / Surface** | `--notion-bg-recessed`    | `#f6f5f4`                | `#252525`                   | Alternating `notion.com` sections & inactive tabs      |
+| **Floating Popover Surface** | `--notion-bg-popover`     | `#ffffff`                | `#252525`                   | `/` Slash Menu, `•••` Appearance menu, `⌘K` Quick Find |
+| **Marketing Headline Ink**   | `--notion-ink-strong`     | `#000000`                | `#f0efed`                   | `notion.com` headings & active workspace titles        |
+| **Workspace Body Ink**       | `--notion-ink`            | `#37352f`                | `#d4d4d4`                   | Document prose, table cells & block content            |
+| **Muted Metadata Ink**       | `--notion-ink-muted`      | `#73726e`                | `#9b9b9b`                   | Property labels, timestamps, muted icons (WCAG AA)     |
+| **Hairline Border**          | `--notion-border`         | `rgba(55, 53, 47, 0.09)` | `rgba(255, 255, 255, 0.09)` | Vertical & horizontal database cell rules, dividers    |
+| **Whisper Hover Fill**       | `--notion-bg-hover`       | `rgba(55, 53, 47, 0.06)` | `rgba(255, 255, 255, 0.055)`| Tree rows, table rows, ghost buttons (`75ms linear`)   |
+| **Inline Code Span**         | `--notion-code-ink`       | `#eb5757`                | `#eb5757`                   | Inline `code` over `--notion-code-bg` (`3px` radius)   |
+
+### Official Interaction Blue & Semantic Button States
+
+- **Primary CTA (`.notion-btn-primary`)**: `--notion-blue-600` (`#0075de`) fill with `#ffffff` label, `8px` radius; hover/focus shifts semantically to `--notion-blue-700` (`#005bab`) with **zero scale bounce**.
+- **Tinted Secondary CTA (`.notion-btn-secondary`)**: `--notion-blue-200` (`#e6f3fe`) fill with `--notion-blue-700` (`#005bab`) label, `8px` radius; hover/focus **lightens** to `--notion-blue-100` (`#f2f9ff`).
+- **Surface Button (`.notion-btn-surface`)**: `#ffffff` fill with `--notion-blue-500` (`#097fe8`) label, `8px` radius; hover shifts to `--notion-gray-300` (`#dfdcd9`) with `#000000` text.
+- **Ghost Control (`.notion-btn-ghost`)**: Transparent resting state, `4px` radius; hover fills with `--notion-bg-hover`.
+- **Focus Ring**: Every interactive control uses `2px solid var(--notion-blue-600)` with `2px` offset.
+
+### Official Notion App 10-Hue Low-Saturation Paper Palette
+
+Used for database Select chips (`3px` radius), Status pills (`rounded-full` with dot), and **borderless** tinted Callout blocks (`4px` radius). Dark mode uses matte solid dark surfaces rather than glowing translucent neons:
+
+| Hue        | Light Bg (`--notion-*-bg`) | Light Ink (`--notion-*-ink`) | Dark Bg   | Dark Ink  |
+| :--------- | :------------------------- | :--------------------------- | :-------- | :-------- |
+| **Gray**   | `#f1f1ef`                  | `#787774`                    | `#252525` | `#9b9b9b` |
+| **Brown**  | `#f3eeee`                  | `#976d57`                    | `#2e2724` | `#a27763` |
+| **Orange** | `#f8ecdf`                  | `#cc782f`                    | `#36291f` | `#cb7b37` |
+| **Yellow** | `#faf3dd`                  | `#c29343`                    | `#372e20` | `#c19138` |
+| **Green**  | `#eef3ed`                  | `#548164`                    | `#242b26` | `#4f9768` |
+| **Teal**   | `#edf5f4`                  | `#3c7a77`                    | `#1f2c2b` | `#4e9692` |
+| **Blue**   | `#e9f3f7`                  | `#487ca5`                    | `#1f282d` | `#447acb` |
+| **Purple** | `#f6f3f8`                  | `#8a67ab`                    | `#2a2430` | `#865dbb` |
+| **Pink**   | `#f9f2f5`                  | `#b35488`                    | `#2e2328` | `#ba4a78` |
+| **Red**    | `#faecec`                  | `#c4554d`                    | `#332523` | `#be524b` |
 
 ---
 
 ## 3. Typography & 3-Font Document System
 
-Notion's live Tatami scale uses calibrated variable weights (`420 / 520 / 620 / 680` — never bloated `800`/`900`) and offers an iconic **3-Font Document Switcher** (`Default` / `Serif` / `Mono`) inside every page:
+| Level / Voice            | Size / Line-Height | Weight | Tracking  | Implementation & Usage                                                                      |
+| :----------------------- | :----------------- | :----- | :-------- | :------------------------------------------------------------------------------------------ |
+| **Marketing Hero H1**    | `84px–96px / 1.04` | `600`  | `-0.045em`| Monumental `Inter` (`NotionInter` stand-in) paired with `0.78em` inline status pill         |
+| **Marketing Section H2** | `44px–54px / 1.06` | `700`  | `-0.035em`| Architectural section anchor without monospace eyebrows                                     |
+| **Editorial Quote**      | `18px–24px / 1.55` | `400`  | `0`       | `Source Serif 4` (`Lyon Text` stand-in) for customer quotes & footer editorial lines        |
+| **Document Page Title**  | `36px–40px / 1.18` | `700`  | `-0.025em`| Workspace H1 directly above borderless key-value properties                                 |
+| **Document Body**        | `15px–16px / 1.55` | `400`  | `0`       | Centered `708px` reading column; switches via `•••` menu between Default / Serif / Mono     |
+| **Sidebar / Table Row**  | `13.5px / 1.4`     | `450`  | `0`       | Compact `28px` sidebar rows and vertical-rule database cells                                |
 
-| Level / Voice               | Size / Line-Height  | Weight           | Tracking   | Implementation & Rationale                                                                                                                                 |
-| :-------------------------- | :------------------ | :--------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Marketing Hero H1**       | `48px–80px / 1.04`  | `600` (or `500`) | `-0.04em`  | Compact monumental sans; pairs with inline status pill                                                                                                     |
-| **Marketing H2**            | `36px–54px / 1.05`  | `600`–`700`      | `-0.03em`  | Architectural section anchor; tight 4px-grid line-height                                                                                                   |
-| **Document Page Title**     | `32px–40px / 1.15`  | `700`            | `-0.025em` | Workspace H1 above key-value page properties                                                                                                               |
-| **Document Body (Default)** | `15px–16px / 1.55`  | `400`            | `0`        | Centered `708px` reading column (`Inter` + `PingFang SC` / `Noto Sans SC`)                                                                                 |
-| **Document Body (Serif)**   | `15.5px–16px / 1.6` | `400`            | `0`        | Clean-room `Newsreader` for Latin (`Lyon Text` equivalent); **CJK stays on modern sans (`PingFang SC` / `Noto Sans SC`)** rather than jagged system Songti |
-| **Document Body (Mono)**    | `14px / 1.6`        | `400`            | `0`        | `JetBrains Mono` (`iA Writer Mono` equivalent) for technical specs                                                                                         |
-| **Database / Sidebar Row**  | `13px–14px / 1.4`   | `450`–`500`      | `0`        | Crisp 28–32px row height with tabular numerals                                                                                                             |
-
----
-
-## 4. Signature Layout, Radius & 4-Tier Elevation Grammar
-
-1. **Active vs. Inactive Card Contrast**:
-   - Active/selected card: pure `#ffffff` fill + `1px solid #dfdcd9` border + whisper `--notion-shadow-100` + `#0075de` link.
-   - Inactive sibling cards: recessed `#f6f5f4` fill with **transparent border** and zero shadow.
-2. **2026 Dual-Cluster Pricing Pattern (Measured from `notion.com/pricing`)**:
-   - Billing toggle: `#f6f5f4` rounded-full pill track with sliding `#ffffff` active thumb (`--notion-shadow-100`).
-   - Group 1 (_Essentials_ — Free + Plus): `#ffffff` super-card with `1px solid #dfdcd9` border and `#e6f3fe` buttons.
-   - Group 2 (_AI Workspace_ — Business [Recommended] + Enterprise): soft `#f2f9ff` (`--notion-blue-100`) tinted super-card with `#0075de` primary CTA and `#ffffff` Enterprise CTA.
-3. **4-Tier Official Tatami Shadow Scale** (Static cards stay flat or whisper-light; shadows belong to floating surfaces):
-   - `--notion-shadow-100`: Segmented pill active thumb & selected template card.
-   - `--notion-shadow-200` / `--notion-shadow-popover`: Floating `/` Slash Menu, dropdowns, date pickers (`+ 1px rgba(55,53,47,0.09)` ring).
-   - `--notion-shadow-300`: 6-layer ambient shadow for `⌘K` Quick Find modal, Workspace Settings dialog, and hero app frame.
+CJK prose stays on modern sans-serif (`PingFang SC`, `Noto Sans SC`, `Microsoft YaHei`) even when Serif mode is active so Chinese text never falls back to jagged legacy Songti.
 
 ---
 
-## 5. Motion Choreography & Zero-Bounce Tatami Physics
+## 4. 4-Step Radius Discipline & Multi-Layer Elevation
 
-Unlike spring-heavy OS animations or slow editorial fades, Notion's Tatami motion is engineered for **zero-bounce utilitarian speed**—controls feel instantaneous so power users never wait on animation frames.
-
-### Live-Measured Tatami Timing Tokens
-
-| Token                  | Value             | Official Role                                                                                      |
-| :--------------------- | :---------------- | :------------------------------------------------------------------------------------------------- |
-| `--notion-dur-whisper` | `75ms` (`linear`) | Sidebar tree rows, database table rows, toolbar ghost buttons (`rgba(55,53,47,0.05)` fill)         |
-| `--notion-dur-100`     | `100ms`           | Micro color shifts, button active press settle (`scale(0.988)`)                                    |
-| `--notion-dur-150`     | `150ms`           | Slash menu & popover pop-in, toggle chevron `90deg` rotation, `0fr → 1fr` disclosure, switch thumb |
-| `--notion-dur-200`     | `200ms`           | Button bg/color hover, sliding segmented pill (`Pay monthly / yearly`), scrolled sticky nav shadow |
-| `--notion-dur-250`     | `250ms`           | Mobile sidebar drawer & settings panel transition                                                  |
-| `--notion-dur-shimmer` | `1400ms`          | Notion AI inline shimmer sweep while drafting (`.notion-shimmer`)                                  |
-
-### Easing Curves (Measured from Notion's live Tatami timing system)
-
-- **Primary Utilitarian Curve**: `cubic-bezier(0.645, 0.045, 0.355, 1)` (`--notion-ease-in-out-cubic`) — toggles, switches, sliding segmented thumbs, border/shadow shifts.
-- **Popover Pop-In Curve**: `cubic-bezier(0.16, 1, 0.3, 1)` (`--notion-ease-expo-out`) — floating `/` slash menus and `⌘K` dialogs scale cleanly from `0.97 → 1` (`translateY(-4px → 0)`) with **zero overshoot**.
-- **Drawer & Panel Curve**: `cubic-bezier(0.76, 0, 0.24, 1)` (`--notion-ease-in-out-quart`) — structured panel reveals.
-- **Reduced Motion**: Every `.notion-*` transition and `@keyframes` respects `@media (prefers-reduced-motion: reduce)`.
+- **4 Official Radii**: `--notion-radius-xs` (`4px` — ghost controls, sidebar rows, callouts, inputs, board cards), `--notion-radius-sm` (`8px` — all filled/tinted/bordered buttons, popovers), `--notion-radius-md` (`12px` — marketing cards, `⌘K` dialog, settings modal), `--notion-radius-pill` (`9999px` — hero chips, status pills, billing toggle).
+- **Elevation**: Static document blocks carry zero shadow. Use `--notion-shadow-nav` (`0 1px 0 rgba(0,0,0,0.1)`) on the 64px marketing header, `--notion-shadow-card` on Kanban cards, `--notion-shadow-popover` on `/` menus and `•••` menus, and `--notion-shadow-300` (6-layer ambient stack) on `⌘K` Quick Find, Settings modals, and hero product frames.
 
 ---
 
-## 6. Iconography & Clean-Room Editorial Ink Stickers
+## 5. Zero-Bounce Motion & Compact 1.75px Iconography
 
-Notion pairs two complementary icon languages:
-
-1. **Functional Workspace Icons (`lucide-react`, calibrated to Notion's `20×20` grid)**:
-   - **Optical Stroke**: **`1.75px`** standard (`sm 16px` / `md 18px`), **`1.85px`** at micro sizes (`xs 14px` sidebar chevrons, property labels), and **`1.65px`** at `lg 20px`. Round `strokeLinecap` and `strokeLinejoin`.
-   - **State Semantics**: Default color is muted warm stone (`--notion-ink-muted` / `rgba(0,0,0,0.54)`), snapping to `--notion-ink-strong` or `--notion-blue-600` on `75ms linear` whisper hover. Never wrap functional icons in glowing colored boxes or heavy `2px` pure-black strokes.
-   - **No AI Clichés**: Avoid abusing generic 4-point sparkles everywhere; reserve subtle AI markers strictly for dedicated Notion AI inputs.
-2. **Clean-Room Editorial Ink Stickers (`NotionEditorialSticker`)**:
-   - Inspired by Notion's crisp black-ink editorial spot illustrations (`notion.com/pricing`, docs headers) while remaining **100% clean-room** (zero proprietary Notion Faces or trademarked mascots).
-   - Drawn with **`1.9px` expressive charcoal ink** (`currentColor`) over paper fill (`--notion-bg-card`) accented with **1–2 flat Tatami pastel blocks** (`--notion-blue-200`, `--notion-green-200`, `--notion-yellow-200`, `--notion-orange-200`, `--notion-purple-200`).
+- **Motion**: `75ms linear` (`.notion-whisper`) for tree and table rows; `150ms` `cubic-bezier(0.16, 1, 0.3, 1)` (`--notion-ease-expo-out`) for popover pop-ins; `200ms` `cubic-bezier(0.42, 0, 1, 1)` (`--notion-ease-in`) for button fill transitions. All animations honor `prefers-reduced-motion`.
+- **Icons**: `lucide-react` calibrated via `NotionIcon` to `1.75px` standard stroke (`1.85px` at `14px`, `1.65px` at `20px`) with muted stone default color snapping to strong ink on hover.
 
 ---
 
-## 7. Anti-Slop Redlines
+## 6. Anti-Slop Redlines
 
-- **DO NOT** use cold Tailwind `slate-*` or pure black `#000000` for dark mode canvases (`#191919` canvas and `#202020` sidebar are mandatory).
-- **DO NOT** add spring overshoot, bouncy popovers, scroll fade-in-up waterfalls, or hover `translateY(-4px)` card-lift shadows — Tatami stays planted and zero-bounce.
-- **DO NOT** bloat marketing headings with `font-weight: 800/900` and tall `1.4` line-height, or force CJK Serif mode onto jagged legacy system Songti (`Songti SC` / `STSong`).
-- **DO NOT** use neon gradients, saturated white-text pill badges, or heavy drop shadows on static workspace blocks; keep borders at `rgba(55,53,47,0.09)` and shadows strictly on floating popovers/modals.
-- **DO NOT** copy Notion's proprietary `N` cube logo or Notion Faces characters — always use clean-room geometry (`TatamiMark`) and original workspace stationery stickers (`NotionEditorialSticker`).
+- **DO NOT** make primary or secondary CTAs pill-shaped (`rounded-full`) — official Notion buttons are strictly `8px` (`4px` for ghost).
+- **DO NOT** fake button hovers with `brightness-95` or `active:scale(...)` — use exact semantic fills (`#0075de -> #005bab`, `#e6f3fe -> #f2f9ff`).
+- **DO NOT** use neon or high-saturation Tailwind badges in workspace tables/callouts, and **DO NOT** add borders to tinted Callout blocks (only `default` white Callouts carry a 1px border).
+- **DO NOT** clutter document pages with a permanently mounted font-switcher bar or fixed bottom chat input — keep page appearance inside the top-right `•••` menu and trigger AI on demand.
+- **DO NOT** use uppercase monospace eyebrows on marketing pages or cold `slate-*` / `#000000` backgrounds in dark mode (`#191919` canvas + `#202020` sidebar are mandatory).
+- **DO NOT** copy Notion's trademarked `N` cube logo or Notion Faces characters — use clean-room geometry (`TatamiMark`) and original ink stickers (`NotionEditorialSticker`).

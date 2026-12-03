@@ -12,7 +12,6 @@ import {
 import * as React from "react";
 import {
   NotionButton,
-  NotionEditorialSticker,
   NotionIcon,
   NotionInlineStatusPill,
   NotionSegmentedControl,
@@ -43,38 +42,41 @@ type TemplateTab = {
   bullets: string[];
 };
 
-const HERO_PILLS: Record<LandingLocale, { label: string; tone: "green" | "blue" | "orange" }[]> = {
+const HERO_PILLS: Record<
+  LandingLocale,
+  { label: string; tone: "lavender" | "green" | "amber" }[]
+> = {
   en: [
-    { label: "Ship", tone: "green" },
-    { label: "Plan", tone: "blue" },
-    { label: "Sync", tone: "orange" },
+    { label: "plan", tone: "lavender" },
+    { label: "ship", tone: "green" },
+    { label: "build", tone: "amber" },
   ],
   zh: [
-    { label: "高效交付", tone: "green" },
-    { label: "协同规划", tone: "blue" },
-    { label: "同步知识", tone: "orange" },
+    { label: "规划", tone: "lavender" },
+    { label: "交付", tone: "green" },
+    { label: "协作", tone: "amber" },
   ],
 };
 
 const COPY = {
   en: {
-    nav: ["Product", "Docs", "Enterprise", "Pricing"],
-    productMenuTitle: "Product Suite",
+    nav: ["Product", "Teams", "Individuals", "Pricing"],
+    productMenuTitle: "Workspace Suite",
     productMenuItems: [
-      { title: "Docs & Wikis", desc: "Structured pages with flexible typography" },
+      { title: "Docs & Wikis", desc: "Structured pages with calm typography" },
       { title: "Databases", desc: "Table, Board & List views in one source" },
-      { title: "Workspace Agents", desc: "Structured context humans & AI share" },
+      { title: "Workspace AI", desc: "Shared context for humans and agents" },
     ],
-    requestDemo: "Request a demo",
-    tryFree: "Get Workspace free",
-    heroPrefix: "Where teams and agents",
-    heroSuffix: "together.",
-    heroHint: "Click the status pill to cycle states",
+    login: "Log in",
+    tryFree: "Get Notion free",
+    heroLine1: "The AI workspace",
+    heroLine2Prefix: "where teams",
+    heroLine2Suffix: "together.",
     heroBody:
-      "Capture context, find answers, and organize specs, roadmaps, and meeting docs in one calm workspace built for humans and AI.",
-    heroCtaPrimary: "Get Workspace free",
+      "Write, plan, and organize your company’s docs, projects, and knowledge in one connected workspace.",
+    heroCtaPrimary: "Get Notion free",
     heroCtaSecondary: "Request a demo",
-    trustedBy: "Trusted by product teams at",
+    trustedBy: "Trusted by teams at",
     share: "Share",
     updated: "Updated 2m ago · 4 contributors",
     openInWorkspace: "Open in workspace",
@@ -83,7 +85,7 @@ const COPY = {
         id: "meeting" as TemplateId,
         title: "Meeting Notes",
         desc: "Connect people & projects with structured action items.",
-        cta: "Duplicate Template →",
+        cta: "Duplicate Template",
         docTitle: "Q4 Architecture Review — Sync",
         badge: "In Review",
         bullets: [
@@ -96,7 +98,7 @@ const COPY = {
         id: "design" as TemplateId,
         title: "Team Wiki",
         desc: "Keep handbooks, onboarding guides, and policies in one hub.",
-        cta: "Explore Wiki →",
+        cta: "Explore Wiki",
         docTitle: "Engineering Handbook · v4.2",
         badge: "Shipped",
         bullets: [
@@ -107,9 +109,9 @@ const COPY = {
       },
       {
         id: "prd" as TemplateId,
-        title: "Project requirements",
+        title: "Project Specs",
         desc: "A customizable PRD built for engineering and design clarity.",
-        cta: "Open PRD →",
+        cta: "Open PRD",
         docTitle: "Workspace Search & Indexing v2",
         badge: "Draft",
         bullets: [
@@ -120,9 +122,9 @@ const COPY = {
       },
       {
         id: "deck" as TemplateId,
-        title: "Pitch deck",
+        title: "Launch Brief",
         desc: "Tell your team’s story in a clean, scannable outline.",
-        cta: "Preview Outline →",
+        cta: "Preview Outline",
         docTitle: "Series B Narrative & Metrics",
         badge: "Ready",
         bullets: [
@@ -132,7 +134,10 @@ const COPY = {
         ],
       },
     ] as TemplateTab[],
-    pricingEyebrow: "Plans & Pricing",
+    quoteText:
+      "“We replaced four separate wikis and trackers with a single connected workspace. Onboarding now takes an afternoon instead of two weeks.”",
+    quoteAuthor: "Linnea Lindqvist",
+    quoteRole: "VP of Engineering, Northstar",
     pricingTitle: "One tool to run your company.",
     payMonthly: "Pay monthly",
     payYearly: "Pay yearly",
@@ -183,23 +188,23 @@ const COPY = {
     },
   },
   zh: {
-    nav: ["产品", "文档", "企业版", "定价"],
-    productMenuTitle: "产品套件",
+    nav: ["产品", "团队", "个人", "定价"],
+    productMenuTitle: "工作区套件",
     productMenuItems: [
-      { title: "文档与知识库", desc: "结构化页面与自由切换的阅读排版" },
+      { title: "文档与知识库", desc: "结构化页面与克制耐读的排版" },
       { title: "多视图数据库", desc: "表格、看板与列表共享单一数据源" },
-      { title: "工作区智能体", desc: "人与 AI 共同读取的结构化上下文" },
+      { title: "工作区 AI", desc: "人与智能体共同读取的结构化上下文" },
     ],
-    requestDemo: "预约演示",
-    tryFree: "免费获取 Workspace",
-    heroPrefix: "让团队与智能体一起",
-    heroSuffix: "。",
-    heroHint: "点击状态标签切换工作阶段",
+    login: "登录",
+    tryFree: "免费获取 Notion",
+    heroLine1: "团队与智能体一起",
+    heroLine2Prefix: "高效",
+    heroLine2Suffix: "的工作区。",
     heroBody:
-      "把散落的团队规范、路线图与会议文档沉淀为统一上下文，让人和智能体在安静的结构中顺畅协作。",
-    heroCtaPrimary: "免费获取 Workspace",
+      "把公司的文档、项目进度与团队知识收进同一张安静的纸面，让每个人都能顺畅写作、规划与推进。",
+    heroCtaPrimary: "免费获取 Notion",
     heroCtaSecondary: "预约演示",
-    trustedBy: "受以下产品团队信赖",
+    trustedBy: "受以下团队信赖",
     share: "共享",
     updated: "2 分钟前更新 · 4 位贡献者",
     openInWorkspace: "在工作区打开",
@@ -208,7 +213,7 @@ const COPY = {
         id: "meeting" as TemplateId,
         title: "会议纪要",
         desc: "用结构化的行动项，把人和项目串起来。",
-        cta: "复制模板 →",
+        cta: "复制模板",
         docTitle: "Q4 架构评审 · 同步会",
         badge: "评审中",
         bullets: [
@@ -221,7 +226,7 @@ const COPY = {
         id: "design" as TemplateId,
         title: "团队百科",
         desc: "把入职手册、工程规范与制度收在同一处。",
-        cta: "浏览知识库 →",
+        cta: "浏览知识库",
         docTitle: "工程协作手册 · v4.2",
         badge: "已发布",
         bullets: [
@@ -234,7 +239,7 @@ const COPY = {
         id: "prd" as TemplateId,
         title: "项目需求",
         desc: "为工程与设计清晰度而生的可定制 PRD。",
-        cta: "打开 PRD →",
+        cta: "打开 PRD",
         docTitle: "工作区搜索与索引 v2",
         badge: "草稿",
         bullets: [
@@ -245,9 +250,9 @@ const COPY = {
       },
       {
         id: "deck" as TemplateId,
-        title: "路演材料",
+        title: "发布大纲",
         desc: "用干净、可扫读的大纲讲清团队故事。",
-        cta: "预览大纲 →",
+        cta: "预览大纲",
         docTitle: "B 轮叙事与核心指标",
         badge: "就绪",
         bullets: [
@@ -257,7 +262,10 @@ const COPY = {
         ],
       },
     ] as TemplateTab[],
-    pricingEyebrow: "2026 双簇定价矩阵",
+    quoteText:
+      "「我们用同一个工作区替代了四套分散的知识库和任务工具。新工程师现在一个下午就能摸清全部上下文，而不是花上两周。」",
+    quoteAuthor: "Linnea Lindqvist",
+    quoteRole: "工程副总裁 · Northstar",
     pricingTitle: "一款工具，驱动整家公司运转。",
     payMonthly: "按月付费",
     payYearly: "按年付费",
@@ -320,82 +328,80 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
     <div
       style={{
         backgroundColor: "var(--notion-bg)",
-        color: "var(--notion-ink)",
+        color: "var(--notion-ink-marketing)",
         fontFamily: "var(--notion-font-sans)",
       }}
       className="min-h-full"
     >
-      {/* Sticky Crisp White Nav with subtle 1px bottom shadow */}
+      {/* Official notion.com 64px Sticky Header (3-Column Grid: Logo | Centered Nav | Actions) */}
       <header
         style={{
           backgroundColor: "var(--notion-bg)",
           boxShadow: "var(--notion-shadow-nav)",
         }}
-        className="sticky top-0 z-20 px-4 py-2.5 sm:px-6"
+        className="sticky top-0 z-20 flex min-h-[64px] items-center px-4 sm:px-6"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-6">
-            <div className="flex shrink-0 items-center gap-2 text-[var(--notion-ink-strong)]">
-              <TatamiMark className="h-6 w-6" />
-              <span className="text-[15px] font-semibold tracking-tight">Workspace</span>
-            </div>
-
-            <nav className="relative hidden items-center gap-1 text-[14px] font-medium md:flex">
-              {copy.nav.map((item, idx) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    if (idx === 0) setProductMenuOpen((v) => !v);
-                    else setProductMenuOpen(false);
-                  }}
-                  className="notion-whisper inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-[var(--notion-ink)] hover:bg-[var(--notion-bg-hover)]"
-                >
-                  <span>{item}</span>
-                  {idx === 0 ? (
-                    <ChevronDown
-                      size={14}
-                      strokeWidth={1.85}
-                      className={`opacity-65 transition-transform duration-150 ${
-                        productMenuOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  ) : null}
-                </button>
-              ))}
-
-              {productMenuOpen ? (
-                <div
-                  style={{
-                    backgroundColor: "var(--notion-bg-card)",
-                    boxShadow: "var(--notion-shadow-popover)",
-                  }}
-                  className="notion-popover-enter absolute top-full left-0 z-30 mt-2 w-72 rounded-[10px] p-1.5 text-left"
-                >
-                  <div className="px-2.5 py-1 text-[11px] font-medium text-[var(--notion-ink-muted)]">
-                    {copy.productMenuTitle}
-                  </div>
-                  {copy.productMenuItems.map((m) => (
-                    <button
-                      key={m.title}
-                      type="button"
-                      onClick={() => setProductMenuOpen(false)}
-                      className="notion-whisper flex w-full flex-col rounded-[6px] px-2.5 py-2 text-left hover:bg-[var(--notion-bg-hover)]"
-                    >
-                      <span className="text-[13px] font-medium text-[var(--notion-ink-strong)]">
-                        {m.title}
-                      </span>
-                      <span className="text-[11.5px] text-[var(--notion-ink-muted)]">{m.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </nav>
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
+          <div className="flex items-center gap-2 text-[var(--notion-ink-strong)]">
+            <TatamiMark className="h-6 w-6" />
+            <span className="text-[16px] font-semibold tracking-tight">Workspace</span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <nav className="relative hidden items-center justify-center gap-1 md:flex">
+            {copy.nav.map((item, idx) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  if (idx === 0) setProductMenuOpen((v) => !v);
+                  else setProductMenuOpen(false);
+                }}
+                className="notion-btn-ghost inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-[4px] px-2.5 text-[14px] font-medium"
+              >
+                <span>{item}</span>
+                {idx === 0 ? (
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={1.85}
+                    className={`opacity-65 transition-transform duration-150 ${
+                      productMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                ) : null}
+              </button>
+            ))}
+
+            {productMenuOpen ? (
+              <div
+                style={{
+                  backgroundColor: "var(--notion-bg-popover)",
+                  boxShadow: "var(--notion-shadow-popover)",
+                }}
+                className="notion-popover-enter absolute top-full left-0 z-30 mt-2 w-72 rounded-[12px] p-1.5 text-left"
+              >
+                <div className="px-2.5 py-1 text-[11px] font-medium text-[var(--notion-ink-muted)]">
+                  {copy.productMenuTitle}
+                </div>
+                {copy.productMenuItems.map((m) => (
+                  <button
+                    key={m.title}
+                    type="button"
+                    onClick={() => setProductMenuOpen(false)}
+                    className="notion-whisper flex w-full cursor-pointer flex-col rounded-[6px] px-2.5 py-2 text-left hover:bg-[var(--notion-bg-hover)]"
+                  >
+                    <span className="text-[13.5px] font-medium text-[var(--notion-ink-strong)]">
+                      {m.title}
+                    </span>
+                    <span className="text-[12px] text-[var(--notion-ink-muted)]">{m.desc}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </nav>
+
+          <div className="flex items-center justify-end gap-2">
             <NotionButton variant="ghost" size="sm" className="hidden sm:inline-flex">
-              {copy.requestDemo}
+              {copy.login}
             </NotionButton>
             <NotionButton variant="blue" size="sm">
               {copy.tryFree}
@@ -404,39 +410,40 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto max-w-6xl space-y-24 px-4 py-16 sm:px-6 sm:py-24">
         {/* ====================================================================
-         * 1. Hero: 2026 notion.com Tight 600-Weight Display + Inline Status Pill
+         * 1. Official notion.com Hero: Tight 600-Weight Display + Inline Pill
          * ==================================================================== */}
-        <section className="mx-auto flex max-w-3xl flex-col items-center space-y-5 text-center">
-          <h1 className="text-4xl font-semibold leading-[1.18] tracking-[-0.035em] text-[var(--notion-ink-strong)] sm:text-6xl sm:leading-[1.12] lg:text-[72px]">
-            {copy.heroPrefix}{" "}
-            <NotionInlineStatusPill
-              label={activePill.label}
-              tone={activePill.tone}
-              onClick={() => setPillIdx((i) => i + 1)}
-            />{" "}
-            {copy.heroSuffix}
+        <section className="mx-auto flex max-w-4xl flex-col items-center space-y-5 text-center">
+          <h1 className="text-4xl font-semibold leading-[1.06] tracking-[-0.045em] text-[var(--notion-ink-strong)] sm:text-6xl sm:leading-[1.04] lg:text-[84px]">
+            <span className="block">{copy.heroLine1}</span>
+            <span className="mt-1 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+              <span>{copy.heroLine2Prefix}</span>
+              <NotionInlineStatusPill
+                label={activePill.label}
+                tone={activePill.tone}
+                onClick={() => setPillIdx((i) => i + 1)}
+              />
+              <span>{copy.heroLine2Suffix}</span>
+            </span>
           </h1>
 
-          <p className="max-w-[48ch] text-[16px] leading-[1.5] text-[var(--notion-ink-secondary)] sm:text-[18px]">
+          <p className="max-w-[46ch] text-[18px] leading-[1.4] tracking-[-0.006em] text-[var(--notion-ink-secondary)] sm:text-[20px]">
             {copy.heroBody}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <NotionButton variant="blue">{copy.heroCtaPrimary}</NotionButton>
             <NotionButton variant="soft-blue">{copy.heroCtaSecondary}</NotionButton>
           </div>
 
-          <span className="text-[11.5px] text-[var(--notion-ink-muted)]">{copy.heroHint}</span>
-
           {/* Quiet Monochrome Customer Strip */}
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-xs text-[var(--notion-ink-muted)]">
+          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 pt-5 text-[13px] text-[var(--notion-ink-muted)]">
             <span>{copy.trustedBy}</span>
-            {["Linearity", "Northstar", "Kestrel", "Beacon", "Quarry"].map((co) => (
+            {["OpenAI", "Figma", "Ramp", "Vercel", "Toyota"].map((co) => (
               <span
                 key={co}
-                className="font-semibold tracking-tight text-[var(--notion-ink-secondary)] opacity-80"
+                className="font-semibold tracking-tight text-[var(--notion-ink-strong)] opacity-70"
               >
                 {co}
               </span>
@@ -445,10 +452,10 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
         </section>
 
         {/* ====================================================================
-         * 2. Active (#fff + 1px #dfdcd9) vs Recessed (#f6f5f4) 4-Card Switcher
+         * 2. Tight 8px-Gap Link/Template Cards (12px radius, 1px #0000001A)
          * ==================================================================== */}
-        <section className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="space-y-6">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {copy.tabs.map((tab) => {
               const isActive = tab.id === activeTabId;
               const Icon = TEMPLATE_ICONS[tab.id];
@@ -461,51 +468,52 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                     backgroundColor: isActive
                       ? "var(--notion-bg-card)"
                       : "var(--notion-bg-recessed)",
-                    borderColor: isActive ? "var(--notion-border-strong)" : "transparent",
-                    boxShadow: isActive ? "var(--notion-shadow-100)" : "none",
+                    borderColor: isActive ? "var(--notion-border-hairline)" : "transparent",
+                    boxShadow: isActive ? "var(--notion-shadow-200)" : "none",
                   }}
-                  className="notion-btn-motion flex min-w-0 flex-col justify-between rounded-[12px] border p-4 text-left"
+                  className="flex min-w-0 cursor-pointer flex-col justify-between rounded-[12px] border p-5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--notion-blue-600)]"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[15px] font-semibold text-[var(--notion-ink-strong)]">
+                      <span className="text-[16px] font-bold tracking-[-0.01em] text-[var(--notion-ink-strong)]">
                         {tab.title}
                       </span>
                       <NotionIcon
                         icon={Icon}
-                        size="sm"
+                        size="md"
                         className={
                           isActive
-                            ? "text-[var(--notion-blue-600)]"
+                            ? "text-[var(--notion-blue-500)]"
                             : "text-[var(--notion-ink-faint)]"
                         }
                       />
                     </div>
-                    <p className="text-[13px] leading-snug text-[var(--notion-ink-secondary)]">
+                    <p className="text-[14px] leading-[1.45] text-[var(--notion-ink-secondary)]">
                       {tab.desc}
                     </p>
                   </div>
 
                   <div
                     style={{
-                      color: isActive ? "var(--notion-blue-600)" : "var(--notion-ink-muted)",
+                      color: isActive ? "var(--notion-blue-500)" : "var(--notion-ink-muted)",
                     }}
-                    className="mt-3 text-xs font-medium"
+                    className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-medium"
                   >
-                    {tab.cta}
+                    <span>{tab.cta}</span>
+                    <NotionIcon icon={ArrowRight} size="xs" />
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Token-Calibrated Warm Stone Stage + 6-Layer --notion-shadow-300 App Frame */}
+          {/* Warm Stone Stage (#F6F5F4) + Deep 6-Layer --notion-shadow-300 App Frame */}
           <div
             style={{
               backgroundColor: "var(--notion-bg-stage)",
               borderColor: "var(--notion-border)",
             }}
-            className="overflow-hidden rounded-[16px] border p-4 pb-0 sm:p-8 sm:pb-0"
+            className="overflow-hidden rounded-[12px] border p-4 pb-0 sm:p-8 sm:pb-0"
           >
             <div
               key={activeTab.id}
@@ -540,7 +548,7 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
               {/* Document Preview Body */}
               <div className="space-y-5 p-5 sm:p-9">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xl font-semibold tracking-tight text-[var(--notion-ink-strong)] sm:text-3xl">
+                  <h3 className="text-xl font-bold tracking-[-0.02em] text-[var(--notion-ink-strong)] sm:text-3xl">
                     {activeTab.docTitle}
                   </h3>
                   <NotionTag tone={activeTabId === "design" ? "green" : "blue"} dot>
@@ -548,18 +556,18 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                   </NotionTag>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {activeTab.bullets.map((line) => (
                     <div
                       key={line}
-                      className="notion-whisper flex items-start gap-2.5 rounded-[6px] px-2 py-1.5 text-[14.5px] hover:bg-[var(--notion-bg-hover)]"
+                      className="notion-whisper flex items-start gap-2.5 rounded-[4px] px-2 py-1.5 text-[15px] hover:bg-[var(--notion-bg-hover)]"
                     >
                       <NotionIcon
                         icon={CheckCircle2}
                         size="sm"
                         className="mt-0.5 text-[var(--notion-app-blue)]"
                       />
-                      <span>{line}</span>
+                      <span className="text-[var(--notion-ink)]">{line}</span>
                     </div>
                   ))}
                 </div>
@@ -569,7 +577,7 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                   className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-[var(--notion-ink-muted)]"
                 >
                   <span>{copy.updated}</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-[var(--notion-blue-600)]">
+                  <span className="inline-flex items-center gap-1 font-medium text-[var(--notion-blue-500)]">
                     {copy.openInWorkspace} <NotionIcon icon={ArrowRight} size="xs" />
                   </span>
                 </div>
@@ -579,23 +587,38 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
         </section>
 
         {/* ====================================================================
-         * 3. 2026 Dual-Cluster Pricing Section (Measured from notion.com/pricing)
+         * 3. Official Lyon Text (Source Serif 4) Editorial Testimonial Band
          * ==================================================================== */}
         <section
-          style={{ borderColor: "var(--notion-border)" }}
-          className="space-y-6 border-t pt-12"
+          style={{
+            backgroundColor: "var(--notion-bg-recessed)",
+          }}
+          className="rounded-[12px] px-6 py-10 text-center sm:px-14 sm:py-14"
         >
-          <div className="space-y-2">
-            <span
-              style={{ color: "var(--notion-ink-muted)", fontFamily: "var(--notion-font-mono)" }}
-              className="text-[11px] uppercase tracking-wider"
+          <figure className="mx-auto max-w-2xl space-y-5">
+            <blockquote
+              style={{ fontFamily: "var(--notion-font-serif)" }}
+              className="text-[20px] leading-[1.55] font-normal text-[var(--notion-ink-strong)] sm:text-[24px]"
             >
-              {copy.pricingEyebrow}
-            </span>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--notion-ink-strong)] sm:text-4xl">
-              {copy.pricingTitle}
-            </h2>
-          </div>
+              {copy.quoteText}
+            </blockquote>
+            <figcaption className="text-[14px] text-[var(--notion-ink-secondary)]">
+              <span className="font-semibold text-[var(--notion-ink-strong)]">
+                {copy.quoteAuthor}
+              </span>
+              <span className="mx-2 opacity-40">·</span>
+              <span>{copy.quoteRole}</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* ====================================================================
+         * 4. Dual-Cluster Pricing Section (Measured from notion.com/pricing)
+         * ==================================================================== */}
+        <section className="space-y-8">
+          <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-[var(--notion-ink-strong)] sm:text-[48px]">
+            {copy.pricingTitle}
+          </h2>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
@@ -609,11 +632,11 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                   { value: "yearly", label: copy.payYearly },
                 ]}
               />
-              <span className="text-xs font-medium text-[var(--notion-blue-600)]">
+              <span className="text-[13px] font-medium text-[var(--notion-blue-500)]">
                 {copy.saveYearly}
               </span>
             </div>
-            <span className="text-xs text-[var(--notion-ink-muted)]">{copy.priceCurrency}</span>
+            <span className="text-[13px] text-[var(--notion-ink-muted)]">{copy.priceCurrency}</span>
           </div>
 
           {/* Two Grouped Super-Cards: White Bordered (Essentials) vs Blue-100 Wash (AI Workspace) */}
@@ -622,11 +645,11 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
             <div
               style={{
                 backgroundColor: "var(--notion-bg-card)",
-                borderColor: "var(--notion-border-strong)",
+                borderColor: "var(--notion-border-hairline)",
               }}
-              className="min-w-0 space-y-6 rounded-[16px] border p-5 sm:p-7"
+              className="min-w-0 space-y-6 rounded-[12px] border p-6 sm:p-7"
             >
-              <h3 className="max-w-[18ch] text-2xl font-semibold leading-tight tracking-[-0.025em] text-[var(--notion-ink-strong)]">
+              <h3 className="max-w-[18ch] text-[22px] font-bold leading-[1.25] tracking-[-0.015em] text-[var(--notion-ink-strong)]">
                 {copy.cluster1Title}
               </h3>
 
@@ -635,20 +658,20 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                   const plan = copy.plans[key];
                   const price = billing === "yearly" ? plan.priceYearly : plan.priceMonthly;
                   return (
-                    <div key={key} className="flex min-w-0 flex-col justify-between gap-4">
+                    <div key={key} className="flex min-w-0 flex-col justify-between gap-5">
                       <div className="space-y-3">
-                        <div className="text-base font-semibold text-[var(--notion-ink-strong)]">
+                        <div className="text-[16px] font-bold text-[var(--notion-ink-strong)]">
                           {plan.name}
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-2xl font-semibold tabular-nums text-[var(--notion-ink-strong)]">
+                          <span className="text-2xl font-bold tabular-nums text-[var(--notion-ink-strong)]">
                             {price}
                           </span>
                           <span className="text-xs text-[var(--notion-ink-muted)]">
                             {copy.perMember}
                           </span>
                         </div>
-                        <p className="text-xs leading-relaxed text-[var(--notion-ink-secondary)]">
+                        <p className="text-[13.5px] leading-[1.45] text-[var(--notion-ink-secondary)]">
                           {plan.desc}
                         </p>
                         <NotionButton variant="soft-blue" size="sm" className="w-full">
@@ -656,7 +679,7 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                         </NotionButton>
                       </div>
 
-                      <ul className="space-y-2 text-xs text-[var(--notion-ink-secondary)]">
+                      <ul className="space-y-2 text-[13px] text-[var(--notion-ink-secondary)]">
                         {plan.items.map((feat) => (
                           <li key={feat} className="flex items-start gap-2">
                             <NotionIcon
@@ -674,24 +697,17 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
               </div>
             </div>
 
-            {/* Cluster 2: AI Workspace (Business + Enterprise) with Clean-Room Sticker Trio */}
+            {/* Cluster 2: AI Workspace (Business + Enterprise) */}
             <div
               style={{
                 backgroundColor: "var(--notion-blue-100)",
                 borderColor: "var(--notion-border)",
               }}
-              className="relative min-w-0 space-y-6 rounded-[16px] border p-5 sm:p-7"
+              className="min-w-0 space-y-6 rounded-[12px] border p-6 sm:p-7"
             >
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="max-w-[22ch] text-2xl font-semibold leading-tight tracking-[-0.025em] text-[var(--notion-ink-strong)]">
-                  {copy.cluster2Title}
-                </h3>
-                <div className="hidden shrink-0 items-center -space-x-2 text-[var(--notion-ink-strong)] sm:flex">
-                  <NotionEditorialSticker kind="page-stack" className="h-11 w-11 -rotate-6" />
-                  <NotionEditorialSticker kind="database-grid" className="h-11 w-11 rotate-3" />
-                  <NotionEditorialSticker kind="slash-command" className="h-11 w-11 -rotate-3" />
-                </div>
-              </div>
+              <h3 className="max-w-[22ch] text-[22px] font-bold leading-[1.25] tracking-[-0.015em] text-[var(--notion-ink-strong)]">
+                {copy.cluster2Title}
+              </h3>
 
               <div className="grid gap-6 sm:grid-cols-2">
                 {(["business", "enterprise"] as const).map((key) => {
@@ -699,10 +715,10 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                   const isBusiness = key === "business";
                   const price = billing === "yearly" ? plan.priceYearly : plan.priceMonthly;
                   return (
-                    <div key={key} className="flex min-w-0 flex-col justify-between gap-4">
+                    <div key={key} className="flex min-w-0 flex-col justify-between gap-5">
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-base font-semibold text-[var(--notion-ink-strong)]">
+                          <span className="text-[16px] font-bold text-[var(--notion-ink-strong)]">
                             {plan.name}
                           </span>
                           {isBusiness ? (
@@ -710,7 +726,7 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                           ) : null}
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-2xl font-semibold tabular-nums text-[var(--notion-ink-strong)]">
+                          <span className="text-2xl font-bold tabular-nums text-[var(--notion-ink-strong)]">
                             {isBusiness ? price : copy.customPricing}
                           </span>
                           {isBusiness ? (
@@ -719,11 +735,11 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                             </span>
                           ) : null}
                         </div>
-                        <p className="text-xs leading-relaxed text-[var(--notion-ink-secondary)]">
+                        <p className="text-[13.5px] leading-[1.45] text-[var(--notion-ink-secondary)]">
                           {plan.desc}
                         </p>
                         <NotionButton
-                          variant={isBusiness ? "blue" : "outline"}
+                          variant={isBusiness ? "blue" : "surface"}
                           size="sm"
                           className="w-full"
                         >
@@ -731,7 +747,7 @@ export function NotionLandingExample({ locale = "en" }: { locale?: LandingLocale
                         </NotionButton>
                       </div>
 
-                      <ul className="space-y-2 text-xs text-[var(--notion-ink-secondary)]">
+                      <ul className="space-y-2 text-[13px] text-[var(--notion-ink-secondary)]">
                         {plan.items.map((feat) => (
                           <li key={feat} className="flex items-start gap-2">
                             <NotionIcon

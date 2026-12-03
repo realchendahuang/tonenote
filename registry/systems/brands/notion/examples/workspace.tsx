@@ -2,15 +2,21 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  CircleDot,
   Columns3,
   FileText,
   Filter,
+  Flag,
   List,
+  MoreHorizontal,
   PanelLeft,
   Plus,
   Search,
   Star,
   Table2,
+  Tag,
+  Type,
+  User,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -81,7 +87,8 @@ const COPY = {
       devon: "Devon",
       you: "You",
     } as Record<PersonKey, string>,
-    newRow: "New row",
+    newRow: "New",
+    open: "OPEN",
   },
   zh: {
     brand: "Acme Docs",
@@ -140,7 +147,8 @@ const COPY = {
       devon: "Devon",
       you: "你",
     } as Record<PersonKey, string>,
-    newRow: "新建一行",
+    newRow: "新建",
+    open: "打开",
   },
 } as const;
 
@@ -208,7 +216,6 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
   });
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
 
-  // Interactive ⌘K Quick Find Modal
   const [quickFindOpen, setQuickFindOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
 
@@ -232,11 +239,11 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
   const matchedRows = rows.filter((r) => copy.tasks[r.titleKey].toLowerCase().includes(trimmedQ));
 
   const sidebarContent = (
-    <div className="space-y-4">
-      <div className="notion-whisper flex items-center justify-between rounded-[6px] px-2 py-1.5 hover:bg-[var(--notion-bg-hover)]">
+    <div className="space-y-3">
+      <div className="notion-whisper flex cursor-pointer items-center justify-between rounded-[4px] px-2 py-1 hover:bg-[var(--notion-bg-hover)]">
         <div className="flex items-center gap-2">
           <TatamiMark className="h-4.5 w-4.5 text-[var(--notion-ink-strong)]" />
-          <span className="text-[13.5px] font-semibold text-[var(--notion-ink-strong)]">
+          <span className="text-[13.5px] font-medium text-[var(--notion-ink-strong)]">
             {copy.brand}
           </span>
         </div>
@@ -249,7 +256,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
           setQuickFindOpen(true);
           setMobileNavOpen(false);
         }}
-        className="notion-whisper flex w-full items-center justify-between rounded-[6px] px-2 py-1.5 text-[13px] text-[var(--notion-ink-secondary)] hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
+        className="notion-whisper flex w-full cursor-pointer items-center justify-between rounded-[4px] px-2 py-1 text-[13.5px] text-[var(--notion-ink-secondary)] hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
       >
         <span className="inline-flex items-center gap-2">
           <NotionIcon icon={Search} size="xs" />
@@ -257,15 +264,15 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
         </span>
         <kbd
           style={{ fontFamily: "var(--notion-font-mono)" }}
-          className="text-[10px] text-[var(--notion-ink-faint)]"
+          className="text-[10.5px] text-[var(--notion-ink-faint)]"
         >
           ⌘K
         </kbd>
       </button>
 
-      <div className="space-y-4 text-[13px]">
+      <div className="space-y-3.5 text-[13.5px]">
         <div className="space-y-0.5">
-          <div className="px-2 pb-1 text-[11px] font-medium text-[var(--notion-ink-muted)]">
+          <div className="px-2 pb-0.5 text-[11.5px] font-medium text-[var(--notion-ink-muted)]">
             {copy.favorites}
           </div>
           {FAVORITE_PAGES.map((page) => {
@@ -282,9 +289,9 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                   backgroundColor: active ? "var(--notion-bg-active)" : "transparent",
                   color: active ? "var(--notion-ink-strong)" : "var(--notion-ink-secondary)",
                 }}
-                className="notion-whisper flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left font-medium hover:bg-[var(--notion-bg-hover)]"
+                className="notion-whisper flex h-[28px] w-full cursor-pointer items-center gap-2 rounded-[4px] px-2 text-left font-medium hover:bg-[var(--notion-bg-hover)]"
               >
-                <NotionIcon icon={FileText} size="xs" className="opacity-75" />
+                <NotionIcon icon={FileText} size="xs" className="opacity-70" />
                 <span className="truncate">{copy.pages[page]}</span>
               </button>
             );
@@ -292,7 +299,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
         </div>
 
         <div className="space-y-0.5">
-          <div className="px-2 pb-1 text-[11px] font-medium text-[var(--notion-ink-muted)]">
+          <div className="px-2 pb-0.5 text-[11.5px] font-medium text-[var(--notion-ink-muted)]">
             {copy.teamspaces}
           </div>
           {TEAMSPACE_TREE.map((node) => {
@@ -306,13 +313,13 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                     backgroundColor: active ? "var(--notion-bg-active)" : "transparent",
                     color: active ? "var(--notion-ink-strong)" : "var(--notion-ink-secondary)",
                   }}
-                  className="notion-whisper flex items-center rounded-[6px] hover:bg-[var(--notion-bg-hover)]"
+                  className="notion-whisper flex h-[28px] items-center rounded-[4px] hover:bg-[var(--notion-bg-hover)]"
                 >
                   <button
                     type="button"
                     aria-label={hasChildren ? "Toggle nested pages" : undefined}
                     onClick={() => (hasChildren ? toggleNode(node.id) : setActivePage(node.id))}
-                    className="flex h-7 w-6 shrink-0 items-center justify-center rounded-[4px] hover:bg-[var(--notion-bg-hover)]"
+                    className="flex h-6 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[3px] hover:bg-[var(--notion-bg-hover)]"
                   >
                     <ChevronRight
                       size={13}
@@ -328,9 +335,9 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                       setActivePage(node.id);
                       setMobileNavOpen(false);
                     }}
-                    className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-2 text-left"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 pr-2 text-left"
                   >
-                    <NotionIcon icon={FileText} size="xs" className="opacity-75" />
+                    <NotionIcon icon={FileText} size="xs" className="opacity-70" />
                     <span className="truncate">{copy.pages[node.id]}</span>
                   </button>
                 </div>
@@ -338,7 +345,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                 {hasChildren ? (
                   <div className="notion-toggle-panel" data-open={isExpanded}>
                     <div className="overflow-hidden">
-                      <div className="mt-0.5 space-y-0.5 pl-6">
+                      <div className="mt-0.5 space-y-0.5 pl-5">
                         {node.children!.map((childId) => {
                           const childActive = activePage === childId;
                           return (
@@ -357,7 +364,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                                   ? "var(--notion-ink-strong)"
                                   : "var(--notion-ink-secondary)",
                               }}
-                              className="notion-whisper flex w-full items-center gap-1.5 rounded-[6px] px-2 py-1 text-left text-[12.5px] hover:bg-[var(--notion-bg-hover)]"
+                              className="notion-whisper flex h-[27px] w-full cursor-pointer items-center gap-1.5 rounded-[4px] px-2 text-left text-[13px] hover:bg-[var(--notion-bg-hover)]"
                             >
                               <NotionIcon icon={FileText} size="xs" className="opacity-65" />
                               <span className="truncate">{copy.pages[childId]}</span>
@@ -385,48 +392,45 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
       }}
       className="relative flex min-h-full flex-col md:flex-row"
     >
-      {/* Desktop Persistent Sidebar (Notion App warm cream #f7f6f3 light / #202020 dark) */}
+      {/* Desktop Persistent Sidebar (Official Notion App warm cream #f7f6f3 / dark #202020) */}
       <aside
         style={{
           backgroundColor: "var(--notion-bg-sidebar-app)",
           borderColor: "var(--notion-border)",
         }}
-        className="hidden w-60 shrink-0 border-r p-3 md:block"
+        className="hidden w-60 shrink-0 border-r p-2.5 md:block"
       >
         {sidebarContent}
       </aside>
 
-      {/* Main Document + Database Canvas */}
+      {/* Main Document + Inline Database Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Breadcrumb Bar */}
-        <header
-          style={{ borderColor: "var(--notion-border)" }}
-          className="flex items-center justify-between gap-2 border-b px-4 py-2.5 text-[13px] sm:px-5"
-        >
+        {/* Quiet Borderless Notion Top Breadcrumb Bar */}
+        <header className="flex h-[45px] items-center justify-between gap-2 px-3 text-[13.5px] sm:px-4">
           <div className="flex min-w-0 items-center gap-1 text-[var(--notion-ink-secondary)]">
             <button
               type="button"
               onClick={() => setMobileNavOpen((v) => !v)}
               aria-label={copy.toggleSidebar}
-              className="notion-whisper mr-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] hover:bg-[var(--notion-bg-hover)] md:hidden"
+              className="notion-whisper mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[4px] hover:bg-[var(--notion-bg-hover)] md:hidden"
             >
               <NotionIcon icon={PanelLeft} size="sm" />
             </button>
-            <span className="notion-whisper hidden rounded-[5px] px-1.5 py-0.5 hover:bg-[var(--notion-bg-hover)] sm:inline">
+            <span className="notion-whisper hidden cursor-pointer rounded-[4px] px-1.5 py-0.5 hover:bg-[var(--notion-bg-hover)] sm:inline">
               {copy.teamspace}
             </span>
-            <span className="hidden opacity-45 sm:inline">/</span>
-            <span className="truncate rounded-[5px] px-1.5 py-0.5 font-medium text-[var(--notion-ink-strong)]">
+            <span className="hidden opacity-40 sm:inline">/</span>
+            <span className="truncate rounded-[4px] px-1.5 py-0.5 text-[var(--notion-ink-strong)]">
               {copy.pages[activePage]}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
               onClick={() => setQuickFindOpen(true)}
               aria-label={copy.search}
-              className="notion-whisper inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)] md:hidden"
+              className="notion-whisper inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[4px] text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)] md:hidden"
             >
               <NotionIcon icon={Search} size="xs" />
             </button>
@@ -437,7 +441,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
               type="button"
               onClick={() => setStarred((s) => !s)}
               aria-label={copy.favoritePageAria}
-              className="notion-whisper rounded-[6px] p-1.5 hover:bg-[var(--notion-bg-hover)]"
+              className="notion-whisper inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[4px] hover:bg-[var(--notion-bg-hover)]"
             >
               <Star
                 size={16}
@@ -448,15 +452,22 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                 }}
               />
             </button>
+            <button
+              type="button"
+              aria-label="Page actions"
+              className="notion-whisper inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[4px] text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)]"
+            >
+              <NotionIcon icon={MoreHorizontal} size="sm" />
+            </button>
           </div>
         </header>
 
-        {/* Collapsible Mobile Page Tree Drawer (0fr -> 1fr) */}
+        {/* Collapsible Mobile Page Tree Drawer */}
         <div className="notion-toggle-panel md:hidden" data-open={mobileNavOpen}>
           <div className="overflow-hidden">
             <div
               style={{
-                backgroundColor: "var(--notion-bg-sidebar)",
+                backgroundColor: "var(--notion-bg-sidebar-app)",
                 borderColor: "var(--notion-border)",
               }}
               className="border-b p-3"
@@ -467,23 +478,23 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
         </div>
 
         {/* Page Body */}
-        <div className="min-w-0 flex-1 p-5 sm:p-10">
+        <div className="min-w-0 flex-1 px-5 py-6 sm:px-12 sm:py-10">
           <div className="mx-auto max-w-4xl space-y-6">
             <div className="space-y-1.5">
-              <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--notion-ink-strong)] sm:text-4xl">
+              <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--notion-ink-strong)] sm:text-[38px] sm:leading-[1.2]">
                 {copy.pages[activePage]}
               </h1>
-              <p className="text-[14px] text-[var(--notion-ink-secondary)] sm:text-[14.5px]">
+              <p className="text-[14.5px] text-[var(--notion-ink-secondary)]">
                 {copy.pageSubtitle}
               </p>
             </div>
 
-            {/* Database View Controls */}
+            {/* Official Notion Database View Tabs + Filter Bar */}
             <div
               style={{ borderColor: "var(--notion-border)" }}
-              className="flex flex-wrap items-center justify-between gap-3 border-b pb-2.5"
+              className="flex flex-wrap items-center justify-between gap-3 border-b pb-2"
             >
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-wrap items-center gap-0.5">
                 {[
                   { id: "table", label: copy.views.table, icon: Table2 },
                   { id: "board", label: copy.views.board, icon: Columns3 },
@@ -499,7 +510,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                         backgroundColor: active ? "var(--notion-bg-hover)" : "transparent",
                         color: active ? "var(--notion-ink-strong)" : "var(--notion-ink-muted)",
                       }}
-                      className="notion-whisper inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-medium hover:bg-[var(--notion-bg-hover)]"
+                      className="notion-whisper inline-flex h-[28px] cursor-pointer items-center gap-1.5 rounded-[4px] px-2.5 text-[13px] font-medium hover:bg-[var(--notion-bg-hover)]"
                     >
                       <NotionIcon icon={v.icon} size="xs" />
                       <span>{v.label}</span>
@@ -525,7 +536,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                       color:
                         statusFilter === st ? "var(--notion-blue-ink)" : "var(--notion-ink-muted)",
                     }}
-                    className="notion-whisper rounded-[5px] px-2 py-0.5 text-xs font-medium hover:bg-[var(--notion-bg-hover)]"
+                    className="notion-whisper cursor-pointer rounded-[4px] px-2 py-0.5 text-xs font-medium hover:bg-[var(--notion-bg-hover)]"
                   >
                     {st === "All" ? copy.filterAll : copy.statusLabels[st]}
                   </button>
@@ -533,20 +544,57 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
               </div>
             </div>
 
-            {/* Table / Board / List Render */}
+            {/* Table (with authentic Notion vertical cell rules & property icons) / Board / List */}
             {viewMode === "table" ? (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[540px] border-collapse text-left text-[13.5px]">
+                <table className="w-full min-w-[580px] border-collapse text-left text-[13.5px]">
                   <thead>
                     <tr
                       style={{ borderColor: "var(--notion-border)" }}
-                      className="border-b text-xs text-[var(--notion-ink-muted)]"
+                      className="border-b text-[12.5px] text-[var(--notion-ink-muted)]"
                     >
-                      <th className="py-2 pr-4 font-medium">{copy.tableHead.deliverable}</th>
-                      <th className="py-2 pr-4 font-medium">{copy.tableHead.status}</th>
-                      <th className="py-2 pr-4 font-medium">{copy.tableHead.area}</th>
-                      <th className="py-2 pr-4 font-medium">{copy.tableHead.owner}</th>
-                      <th className="py-2 font-medium">{copy.tableHead.priority}</th>
+                      <th
+                        style={{ borderColor: "var(--notion-border)" }}
+                        className="border-r py-1.5 pr-3 font-normal"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <NotionIcon icon={Type} size="xs" />
+                          {copy.tableHead.deliverable}
+                        </span>
+                      </th>
+                      <th
+                        style={{ borderColor: "var(--notion-border)" }}
+                        className="border-r px-3 py-1.5 font-normal"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <NotionIcon icon={CircleDot} size="xs" />
+                          {copy.tableHead.status}
+                        </span>
+                      </th>
+                      <th
+                        style={{ borderColor: "var(--notion-border)" }}
+                        className="border-r px-3 py-1.5 font-normal"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <NotionIcon icon={Tag} size="xs" />
+                          {copy.tableHead.area}
+                        </span>
+                      </th>
+                      <th
+                        style={{ borderColor: "var(--notion-border)" }}
+                        className="border-r px-3 py-1.5 font-normal"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <NotionIcon icon={User} size="xs" />
+                          {copy.tableHead.owner}
+                        </span>
+                      </th>
+                      <th className="py-1.5 pl-3 font-normal">
+                        <span className="inline-flex items-center gap-1.5">
+                          <NotionIcon icon={Flag} size="xs" />
+                          {copy.tableHead.priority}
+                        </span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -554,37 +602,58 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                       <tr
                         key={row.id}
                         style={{ borderColor: "var(--notion-border)" }}
-                        className="notion-whisper notion-row-enter border-b hover:bg-[var(--notion-bg-hover)]"
+                        className="notion-whisper notion-row-enter group border-b hover:bg-[var(--notion-bg-hover)]"
                       >
-                        <td className="py-2.5 pr-4">
-                          <button
-                            type="button"
-                            onClick={() => toggleDone(row.id)}
-                            className="flex items-center gap-2.5 text-left font-medium text-[var(--notion-ink-strong)]"
-                          >
+                        <td
+                          style={{ borderColor: "var(--notion-border)" }}
+                          className="border-r py-2 pr-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleDone(row.id)}
+                              className="flex min-w-0 cursor-pointer items-center gap-2 text-left font-medium text-[var(--notion-ink-strong)]"
+                            >
+                              <span
+                                style={{
+                                  backgroundColor:
+                                    row.status === "Done"
+                                      ? "var(--notion-app-blue)"
+                                      : "transparent",
+                                  borderColor:
+                                    row.status === "Done"
+                                      ? "var(--notion-app-blue)"
+                                      : "var(--notion-ink-faint)",
+                                }}
+                                className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150"
+                              >
+                                {row.status === "Done" ? (
+                                  <Check size={10} strokeWidth={2.8} className="text-white" />
+                                ) : null}
+                              </span>
+                              <span
+                                className={`truncate ${
+                                  row.status === "Done" ? "opacity-55 line-through" : ""
+                                }`}
+                              >
+                                {copy.tasks[row.titleKey]}
+                              </span>
+                            </button>
                             <span
                               style={{
-                                backgroundColor:
-                                  row.status === "Done" ? "var(--notion-app-blue)" : "transparent",
-                                borderColor:
-                                  row.status === "Done"
-                                    ? "var(--notion-app-blue)"
-                                    : "var(--notion-ink-faint)",
+                                backgroundColor: "var(--notion-bg-card)",
+                                borderColor: "var(--notion-border-hairline)",
                               }}
-                              className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150"
+                              className="hidden shrink-0 rounded-[3px] border px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-[var(--notion-ink-muted)] opacity-0 transition-opacity duration-75 group-hover:opacity-100 sm:inline"
                             >
-                              {row.status === "Done" ? (
-                                <Check size={10} strokeWidth={2.8} className="text-white" />
-                              ) : null}
+                              {copy.open}
                             </span>
-                            <span
-                              className={row.status === "Done" ? "opacity-60 line-through" : ""}
-                            >
-                              {copy.tasks[row.titleKey]}
-                            </span>
-                          </button>
+                          </div>
                         </td>
-                        <td className="py-2.5 pr-4">
+                        <td
+                          style={{ borderColor: "var(--notion-border)" }}
+                          className="border-r px-3 py-2"
+                        >
                           <NotionTag
                             dot
                             tone={
@@ -598,13 +667,19 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                             {copy.statusLabels[row.status]}
                           </NotionTag>
                         </td>
-                        <td className="py-2.5 pr-4">
+                        <td
+                          style={{ borderColor: "var(--notion-border)" }}
+                          className="border-r px-3 py-2"
+                        >
                           <NotionTag tone={row.tag.tone}>{copy.tags[row.tag.labelKey]}</NotionTag>
                         </td>
-                        <td className="py-2.5 pr-4 text-[var(--notion-ink-secondary)]">
+                        <td
+                          style={{ borderColor: "var(--notion-border)" }}
+                          className="border-r px-3 py-2 text-[var(--notion-ink-secondary)]"
+                        >
                           {copy.people[row.ownerKey]}
                         </td>
-                        <td className="py-2.5">
+                        <td className="py-2 pl-3">
                           <NotionTag tone={row.priority === "P0" ? "red" : "yellow"}>
                             {row.priority}
                           </NotionTag>
@@ -617,12 +692,8 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
             ) : viewMode === "board" ? (
               <div className="grid gap-4 lg:grid-cols-3">
                 {(["Backlog", "In Progress", "Done"] as const).map((col) => (
-                  <div
-                    key={col}
-                    style={{ backgroundColor: "var(--notion-bg-recessed)" }}
-                    className="min-w-0 space-y-2.5 rounded-[10px] p-3"
-                  >
-                    <div className="flex items-center justify-between px-1">
+                  <div key={col} className="min-w-0 space-y-2">
+                    <div className="flex items-center gap-2 px-0.5 pb-1">
                       <NotionTag
                         dot
                         tone={col === "Done" ? "green" : col === "In Progress" ? "blue" : "gray"}
@@ -642,17 +713,16 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                           onClick={() => toggleDone(row.id)}
                           style={{
                             backgroundColor: "var(--notion-bg-card)",
-                            borderColor: "var(--notion-border-strong)",
-                            boxShadow: "var(--notion-shadow-100)",
+                            boxShadow: "var(--notion-shadow-card)",
                           }}
-                          className="notion-whisper block w-full cursor-pointer space-y-2 rounded-[8px] border p-3 text-left text-xs hover:bg-[var(--notion-bg-hover)]"
+                          className="notion-whisper block w-full cursor-pointer space-y-2 rounded-[4px] p-3 text-left text-[13px] hover:bg-[var(--notion-bg-hover)]"
                         >
-                          <div className="font-medium text-[var(--notion-ink-strong)]">
+                          <div className="font-medium leading-snug text-[var(--notion-ink-strong)]">
                             {copy.tasks[row.titleKey]}
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <NotionTag tone={row.tag.tone}>{copy.tags[row.tag.labelKey]}</NotionTag>
-                            <span className="text-[var(--notion-ink-muted)]">
+                            <span className="text-xs text-[var(--notion-ink-muted)]">
                               {copy.people[row.ownerKey]}
                             </span>
                           </div>
@@ -662,13 +732,20 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                 ))}
               </div>
             ) : (
-              <div className="divide-y divide-[var(--notion-border)]">
+              <div className="space-y-0.5">
                 {visibleRows.map((row) => (
                   <div
                     key={row.id}
-                    className="notion-whisper flex flex-wrap items-center justify-between gap-2 px-2 py-2.5 hover:bg-[var(--notion-bg-hover)]"
+                    className="notion-whisper flex flex-wrap items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 hover:bg-[var(--notion-bg-hover)]"
                   >
-                    <span className="min-w-0 text-sm font-medium">{copy.tasks[row.titleKey]}</span>
+                    <span className="inline-flex min-w-0 items-center gap-2 text-[14px] font-medium">
+                      <NotionIcon
+                        icon={FileText}
+                        size="xs"
+                        className="text-[var(--notion-ink-muted)]"
+                      />
+                      <span className="truncate">{copy.tasks[row.titleKey]}</span>
+                    </span>
                     <div className="flex shrink-0 items-center gap-2">
                       <NotionTag tone={row.tag.tone}>{copy.tags[row.tag.labelKey]}</NotionTag>
                       <NotionTag
@@ -704,7 +781,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                   },
                 ])
               }
-              className="notion-whisper inline-flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs font-medium text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
+              className="notion-whisper inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] px-2 py-1 text-[13px] text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)] hover:text-[var(--notion-ink-strong)]"
             >
               <NotionIcon icon={Plus} size="xs" />
               <span>{copy.newRow}</span>
@@ -713,9 +790,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
         </div>
       </div>
 
-      {/* ====================================================================
-       * Interactive ⌘K Quick Find Modal (150ms Expo Out + --notion-shadow-300)
-       * ==================================================================== */}
+      {/* Interactive ⌘K Quick Find Modal */}
       {quickFindOpen ? (
         <div
           onClick={() => setQuickFindOpen(false)}
@@ -724,7 +799,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: "var(--notion-bg-card)",
+              backgroundColor: "var(--notion-bg-popover)",
               boxShadow: "var(--notion-shadow-300)",
             }}
             className="notion-popover-enter w-full max-w-lg overflow-hidden rounded-[12px]"
@@ -746,7 +821,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                 type="button"
                 onClick={() => setQuickFindOpen(false)}
                 aria-label="Close quick find"
-                className="notion-whisper rounded-[5px] p-1 text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)]"
+                className="notion-whisper cursor-pointer rounded-[4px] p-1 text-[var(--notion-ink-muted)] hover:bg-[var(--notion-bg-hover)]"
               >
                 <NotionIcon icon={X} size="xs" />
               </button>
@@ -773,7 +848,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                         setQuickFindOpen(false);
                         setQuery("");
                       }}
-                      className="notion-whisper flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left hover:bg-[var(--notion-bg-hover)]"
+                      className="notion-whisper flex w-full cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-left hover:bg-[var(--notion-bg-hover)]"
                     >
                       <NotionIcon
                         icon={FileText}
@@ -801,7 +876,7 @@ export function NotionWorkspaceExample({ locale = "en" }: { locale?: WorkspaceLo
                         setQuickFindOpen(false);
                         setQuery("");
                       }}
-                      className="notion-whisper flex w-full items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left hover:bg-[var(--notion-bg-hover)]"
+                      className="notion-whisper flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 py-1.5 text-left hover:bg-[var(--notion-bg-hover)]"
                     >
                       <span className="truncate text-[var(--notion-ink)]">
                         {copy.tasks[row.titleKey]}

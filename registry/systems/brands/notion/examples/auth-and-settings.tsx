@@ -140,15 +140,12 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
   const [settingsTab, setSettingsTab] = React.useState<"account" | "workspace" | "security">(
     "workspace"
   );
-  // Account tab state
   const [displayName, setDisplayName] = React.useState<string>(copy.account.displayNameDefault);
   const [defaultFont, setDefaultFont] = React.useState<"sans" | "serif" | "mono">("sans");
   const [quietDigest, setQuietDigest] = React.useState(true);
-  // Workspace tab state
   const [publicLink, setPublicLink] = React.useState(true);
   const [strictCjk, setStrictCjk] = React.useState(true);
   const [defaultView, setDefaultView] = React.useState<"table" | "board" | "list">("table");
-  // Security tab state
   const [requireSso, setRequireSso] = React.useState(true);
   const [approveGuests, setApproveGuests] = React.useState(false);
 
@@ -190,9 +187,9 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
 
       {tab === "auth" ? (
         /* Ultra-quiet centered Notion sign-in */
-        <div className="mx-auto flex max-w-sm flex-col items-center px-5 py-14 text-center sm:px-6 sm:py-16">
+        <div className="mx-auto flex max-w-[340px] flex-col items-center px-5 py-14 text-center sm:px-6 sm:py-16">
           <TatamiMark className="mb-5 h-9 w-9 text-[var(--notion-ink-strong)]" />
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--notion-ink-strong)]">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--notion-ink-strong)]">
             {copy.tagline}
           </h1>
           <p className="mt-1 text-sm text-[var(--notion-ink-muted)]">{copy.signInSubtitle}</p>
@@ -247,7 +244,7 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
                   backgroundColor: "var(--notion-green-bg)",
                   color: "var(--notion-green-ink)",
                 }}
-                className="notion-popover-enter flex items-center gap-2 rounded-[6px] px-3 py-2 text-xs font-medium"
+                className="notion-popover-enter flex items-center gap-2 rounded-[4px] px-3 py-2 text-xs font-medium"
               >
                 <NotionIcon icon={Check} size="xs" />
                 <span>{copy.codeSent(email)}</span>
@@ -261,17 +258,16 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
           <div
             style={{
               backgroundColor: "var(--notion-bg-card)",
-              borderColor: "var(--notion-border-strong)",
               boxShadow: "var(--notion-shadow-300)",
             }}
-            className="notion-popover-enter grid min-h-[460px] overflow-hidden rounded-[12px] border md:grid-cols-[200px_1fr]"
+            className="notion-popover-enter grid min-h-[460px] overflow-hidden rounded-[12px] md:grid-cols-[200px_1fr]"
           >
             <aside
               style={{
-                backgroundColor: "var(--notion-bg-sidebar)",
+                backgroundColor: "var(--notion-bg-sidebar-app)",
                 borderColor: "var(--notion-border)",
               }}
-              className="space-y-1 border-b p-3 text-[13px] md:border-r md:border-b-0"
+              className="space-y-0.5 border-b p-2.5 text-[13px] md:border-r md:border-b-0"
             >
               <div className="px-2 py-1 text-[11px] font-medium text-[var(--notion-ink-muted)]">
                 {copy.settingsHeading}
@@ -291,7 +287,7 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
                       backgroundColor: active ? "var(--notion-bg-active)" : "transparent",
                       color: active ? "var(--notion-ink-strong)" : "var(--notion-ink-secondary)",
                     }}
-                    className="notion-whisper flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left font-medium hover:bg-[var(--notion-bg-hover)]"
+                    className="notion-whisper flex h-[28px] w-full cursor-pointer items-center gap-2 rounded-[4px] px-2 text-left font-medium hover:bg-[var(--notion-bg-hover)]"
                   >
                     <NotionIcon icon={item.icon} size="xs" className="opacity-75" />
                     <span className="truncate">{item.label}</span>
@@ -305,7 +301,7 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
                 style={{ borderColor: "var(--notion-border)" }}
                 className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"
               >
-                <h2 className="text-base font-semibold text-[var(--notion-ink-strong)]">
+                <h2 className="text-[15.5px] font-semibold text-[var(--notion-ink-strong)]">
                   {settingsTab === "account"
                     ? copy.headings.account
                     : settingsTab === "security"
@@ -327,9 +323,9 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
                       onChange={(e) => setDisplayName(e.target.value)}
                       style={{
                         backgroundColor: "var(--notion-bg-recessed)",
-                        borderColor: "var(--notion-border-strong)",
+                        borderColor: "var(--notion-border-hairline)",
                       }}
-                      className="h-9 w-full max-w-xs rounded-[6px] border px-3 text-sm focus:border-[var(--notion-app-blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--notion-app-blue)]/30"
+                      className="h-8.5 w-full max-w-xs rounded-[4px] border px-2.5 text-sm focus:border-[var(--notion-blue-600)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--notion-blue-600)]/25"
                     />
                   </div>
 
@@ -352,7 +348,7 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
                       onChange={setDefaultFont}
                       shape="rounded"
                       options={[
-                        { value: "sans", label: "Sans" },
+                        { value: "sans", label: "Default" },
                         { value: "serif", label: "Serif" },
                         { value: "mono", label: "Mono" },
                       ]}
@@ -427,9 +423,8 @@ export function NotionAuthAndSettingsExample({ locale = "en" }: { locale?: AuthL
                   <div
                     style={{
                       backgroundColor: "var(--notion-bg-recessed)",
-                      borderColor: "var(--notion-border)",
                     }}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border px-3.5 py-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] px-3.5 py-2.5 text-xs"
                   >
                     <span className="font-medium text-[var(--notion-ink-secondary)]">
                       {copy.security.complianceLabel}
