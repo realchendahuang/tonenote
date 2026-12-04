@@ -2711,15 +2711,15 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     if (frostOptics) {
       const baseColor =
         tone === "dark" ? "#18181b" : tone === "light" ? "#ffffff" : "var(--tone-bg-popover)";
-      const specColor =
+      const sheenColor =
         tone === "dark"
-          ? "rgba(255, 255, 255, 0.56)"
+          ? "rgba(255, 255, 255, 0.16)"
           : tone === "light"
-            ? "rgba(255, 255, 255, 0.96)"
-            : "var(--tone-glass-specular)";
+            ? "rgba(255, 255, 255, 0.92)"
+            : "var(--tone-glass-sheen, rgba(255, 255, 255, 0.18))";
       const tint = `color-mix(in srgb, ${baseColor} ${frostOptics.tintPercent}%, transparent)`;
-      const sheenTop = `color-mix(in srgb, ${specColor} ${frostOptics.sheenPercent}%, transparent)`;
-      const sheenMid = `color-mix(in srgb, ${specColor} ${Math.round(frostOptics.sheenPercent * 0.24)}%, transparent)`;
+      const sheenTop = `color-mix(in srgb, ${sheenColor} ${frostOptics.sheenPercent}%, transparent)`;
+      const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.24)}%, transparent)`;
       vars["--tone-glass-bg"] = tint;
       vars["--tone-glass-bg-clear"] = tint;
       vars["--tone-glass-bg-elevated"] = tint;

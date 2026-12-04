@@ -486,7 +486,33 @@ function LiquidGlassClarityStudio({
   const [previewQuery, setPreviewQuery] = React.useState("");
   const [previewScrollTop, setPreviewScrollTop] = React.useState(0);
   const [sliderDragging, setSliderDragging] = React.useState(false);
+  const [isHostDark, setIsHostDark] = React.useState(false);
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof document === "undefined") return;
+    const sync = () => {
+      setIsHostDark(Boolean(el.closest('.dark, [data-theme="dark"], [data-tn-mode="dark"]')));
+    };
+    sync();
+    if (typeof MutationObserver === "undefined") return;
+    const observed: HTMLElement[] = [];
+    let node: HTMLElement | null = el;
+    while (node) {
+      observed.push(node);
+      if (node === document.documentElement) break;
+      node = node.parentElement;
+    }
+    const observer = new MutationObserver(sync);
+    for (const target of observed) {
+      observer.observe(target, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-tn-mode"],
+      });
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
   const clarityLabels: Record<ToneGlassClarity, { zh: string; en: string }> = {
@@ -496,13 +522,35 @@ function LiquidGlassClarityStudio({
     tinted: { zh: "柔雾", en: "Tinted" },
   };
 
-  // Apple-style adaptive foreground legibility: flip floating chrome to dark-glass white ink
-  // whenever low/medium frost glides over dark photography, foliage canopy, or night scenes.
+  // Apple-style bidirectional adaptive foreground legibility:
+  // - Light theme over dark scene / dark courtyard -> flip to dark glass + white ink
+  // - Dark theme over bright daytime sky at low frost -> flip to light glass + dark ink
   const adaptiveDark =
     !reduceTransparency &&
     ((backdrop === "prism" && previewScrollTop < 148 && frost < 72) ||
       (backdrop === "park" && previewScrollTop >= 68 && previewScrollTop < 156 && frost < 46));
-  const toolbarTone: "auto" | "dark" = adaptiveDark ? "dark" : "auto";
+  const adaptiveLight =
+    !reduceTransparency &&
+    !adaptiveDark &&
+    isHostDark &&
+    (backdrop === "park" || backdrop === "horizon") &&
+    previewScrollTop < 68 &&
+    frost < 44;
+  const toolbarTone: "auto" | "dark" | "light" = adaptiveDark
+    ? "dark"
+    : adaptiveLight
+      ? "light"
+      : "auto";
+  const adaptiveBadge =
+    !isHostDark && adaptiveDark
+      ? isZh
+        ? "亮字自适应"
+        : "Adaptive Light"
+      : adaptiveLight
+        ? isZh
+          ? "深字自适应"
+          : "Adaptive Dark"
+        : null;
 
   const activeLabel = reduceTransparency
     ? isZh
@@ -514,7 +562,7 @@ function LiquidGlassClarityStudio({
 
   const snippet = reduceTransparency
     ? `<html data-tone-surface="solid">\n/* Reduced Transparency — Opaque Chrome */`
-    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Continuous: <ToneGlass frost={${optics.frost}}${adaptiveDark ? ' tone="dark"' : ""} /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · Snell ${optics.refractionScale}px · RGB ±${optics.dispersionPx}px */`;
+    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Continuous: <ToneGlass frost={${optics.frost}}${toolbarTone !== "auto" ? ` tone="${toolbarTone}"` : ""} /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · Snell ${optics.refractionScale}px · RGB ±${optics.dispersionPx}px */`;
 
   const scrollPreview = () => {
     const el = viewportRef.current;
@@ -546,12 +594,12 @@ function LiquidGlassClarityStudio({
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              {adaptiveDark && (
+              {adaptiveBadge && (
                 <span
                   style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
                   className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-2 py-1 font-medium text-[var(--tone-accent-ink)]"
                 >
-                  {isZh ? "亮字自适应" : "Adaptive Ink"}
+                  {adaptiveBadge}
                 </span>
               )}
               <span
@@ -2716,8 +2764,8 @@ export default function ToneShowcase({
     const clearTint = `color-mix(in srgb, var(--tone-bg-popover) ${Math.max(14, Math.round(rootOptics.tintPercent * 0.62))}%, transparent)`;
     const elevatedTint = `color-mix(in srgb, var(--tone-bg-popover) ${Math.min(95, rootOptics.tintPercent + 16)}%, transparent)`;
     const barTint = `color-mix(in srgb, var(--tone-bg-surface) ${rootOptics.barTintPercent}%, transparent)`;
-    const sheenTop = `color-mix(in srgb, var(--tone-glass-specular) ${rootOptics.sheenPercent}%, transparent)`;
-    const sheenMid = `color-mix(in srgb, var(--tone-glass-specular) ${Math.round(rootOptics.sheenPercent * 0.24)}%, transparent)`;
+    const sheenTop = `color-mix(in srgb, var(--tone-glass-sheen, rgba(255, 255, 255, 0.18)) ${rootOptics.sheenPercent}%, transparent)`;
+    const sheenMid = `color-mix(in srgb, var(--tone-glass-sheen, rgba(255, 255, 255, 0.18)) ${Math.round(rootOptics.sheenPercent * 0.24)}%, transparent)`;
     const sheenGrad = `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 44%, transparent 100%)`;
     return {
       "--tone-glass-bg": regularTint,

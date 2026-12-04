@@ -849,6 +849,7 @@ describe("@tonenote/core system pack engine", () => {
     // Crystal-clear Liquid Glass calibration: dedicated sticky bar tokens & zero muddy cool-grey tint
     expect(tone.tokensCss).toContain("--tone-glass-bar-bg:");
     expect(tone.tokensCss).toContain("--tone-glass-bar-blur:");
+    expect(tone.tokensCss).toContain("--tone-glass-sheen:");
     expect(tone.tokensCss).toContain(".tone-slider-thumb");
     expect(insideAndAfterSupports).toContain("background-color: var(--tone-glass-bar-bg);");
     expect(tone.tokensCss).toContain('[data-tone-glass-clarity="clear"]');

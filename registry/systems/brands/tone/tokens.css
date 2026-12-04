@@ -227,6 +227,7 @@
   --tone-glass-specular: rgba(255, 255, 255, 0.96);
   --tone-glass-specular-mid: rgba(255, 255, 255, 0.24);
   --tone-glass-specular-bottom: rgba(255, 255, 255, 0.72);
+  --tone-glass-sheen: rgba(255, 255, 255, 0.92);
   --tone-glass-glint: rgba(255, 255, 255, 0.72);
   --tone-glass-pill-bg: linear-gradient(
     180deg,
@@ -469,6 +470,7 @@
   --tone-glass-specular: rgba(255, 255, 255, 0.52);
   --tone-glass-specular-mid: rgba(255, 255, 255, 0.12);
   --tone-glass-specular-bottom: rgba(255, 255, 255, 0.24);
+  --tone-glass-sheen: rgba(255, 255, 255, 0.16);
   --tone-glass-glint: rgba(255, 255, 255, 0.22);
   --tone-glass-pill-bg: linear-gradient(
     180deg,
