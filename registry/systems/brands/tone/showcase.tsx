@@ -670,7 +670,7 @@ function LiquidGlassClarityStudio({
           className="relative h-[268px] overflow-hidden rounded-[22px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-sm)]"
         >
           {/* Floating Liquid Glass Toolbar Cluster — Exact Apple Park Preview Layout */}
-          <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center gap-2">
+          <div className="pointer-events-none absolute top-3.5 right-6 left-3.5 z-20 flex items-center gap-2">
             <ToneGlass
               frost={frost}
               rounded="pill"
@@ -824,7 +824,7 @@ function LiquidGlassClarityStudio({
             <GlassClarityIcon filled={false} />
           </button>
 
-          <div className="relative flex-1 pt-2 pb-4">
+          <div className="relative flex-1 pt-2.5 pb-5">
             {/* Track + Apple-blue fill */}
             <div className="relative h-[6px] w-full rounded-full bg-[var(--tone-bg-muted)]">
               <div
@@ -850,7 +850,7 @@ function LiquidGlassClarityStudio({
               onChange={(e) => onFrostChange(Number(e.target.value))}
               aria-label={isZh ? "液态玻璃模糊与通透度调节" : "Liquid Glass frost and opacity"}
               aria-valuetext={`${activeLabel} ${frost}%`}
-              className="absolute inset-x-0 top-0 h-7 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+              className="absolute inset-x-0 top-0 h-8 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
 
             {/* 4 Apple Tick Marks under the track (0%, 33%, 67%, 100%) */}
