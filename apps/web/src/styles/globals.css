@@ -370,7 +370,7 @@ body {
     background-color: var(--tone-bg-card);
     color: var(--tone-ink);
     border: 1px solid var(--tone-border);
-    border-radius: var(--tone-radius-2xl);
+    border-radius: var(--tone-radius-xl);
     box-shadow: var(--tone-shadow-xs);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -520,6 +520,7 @@ body {
     .tone-chrome-glass,
     .tone-chrome-glass-clear,
     .tone-chrome-glass-elevated,
+    .tone-chrome-glass-bar,
     .tone-floating-bar
   ) {
     position: relative;
@@ -541,6 +542,14 @@ body {
     box-shadow: var(--tone-shadow-popover);
   }
 
+  .tone-chrome-glass-bar {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    color: var(--tone-ink);
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-sm);
+  }
+
   .tone-glass-btn {
     background-color: var(--tone-bg-popover);
     background-image: none;
@@ -557,7 +566,7 @@ body {
   }
 
   .tone-scroll-header {
-    background-color: var(--tone-bg);
+    background-color: transparent;
     background-image: none;
     border-bottom: 1px solid transparent;
     box-shadow: none;
@@ -611,6 +620,17 @@ body {
         brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
       backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
         brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    }
+
+    .tone-chrome-glass-bar {
+      background-color: var(--tone-glass-bar-bg);
+      background-image: none;
+      border-color: var(--tone-glass-bar-border);
+      box-shadow: var(--tone-glass-bar-shadow);
+      -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 20px))
+        saturate(var(--tone-glass-saturate, 180%));
+      backdrop-filter: blur(var(--tone-glass-bar-blur, 20px))
+        saturate(var(--tone-glass-saturate, 180%));
     }
 
     .tone-scroll-header[data-scrolled="true"] {
@@ -695,7 +715,7 @@ body {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .tone-glass-interactive::after {
+    .tone-glass-interactive:not(.tone-touch-target)::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -740,6 +760,7 @@ body {
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
+      .tone-chrome-glass-bar,
       .tone-floating-bar,
       .tone-scroll-header[data-scrolled="true"]
     )
@@ -751,6 +772,7 @@ body {
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
+      .tone-chrome-glass-bar,
       .tone-floating-bar
     ) {
     background-color: var(--tone-bg-popover);
@@ -769,6 +791,7 @@ body {
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
+      .tone-chrome-glass-bar,
       .tone-floating-bar,
       .tone-scroll-header[data-scrolled="true"]
     )
@@ -787,6 +810,7 @@ body {
         .tone-chrome-glass,
         .tone-chrome-glass-clear,
         .tone-chrome-glass-elevated,
+        .tone-chrome-glass-bar,
         .tone-floating-bar,
         .tone-scroll-header[data-scrolled="true"]
       )
@@ -805,6 +829,7 @@ body {
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
+      .tone-chrome-glass-bar,
       .tone-floating-bar,
       .tone-scroll-header[data-scrolled="true"]
     )
@@ -816,6 +841,7 @@ body {
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
+      .tone-chrome-glass-bar,
       .tone-floating-bar
     )::before {
     display: none;
@@ -831,6 +857,7 @@ body {
   .tone-chrome-glass,
   .tone-chrome-glass-clear,
   .tone-chrome-glass-elevated,
+  .tone-chrome-glass-bar,
   .tone-scroll-header[data-scrolled="true"],
   .tone-floating-bar
 ),
@@ -843,6 +870,7 @@ body {
     .tone-chrome-glass,
     .tone-chrome-glass-clear,
     .tone-chrome-glass-elevated,
+    .tone-chrome-glass-bar,
     .tone-scroll-header[data-scrolled="true"],
     .tone-floating-bar
   ) {
@@ -856,10 +884,11 @@ body {
 
 :is([data-tone-surface="solid"], [data-tone-surface="crisp"]):is(
   .tone-glass-btn,
+  .tone-chrome-glass-bar,
   .tone-scroll-header[data-scrolled="true"]
 ),
 :is([data-tone-surface="solid"], [data-tone-surface="crisp"])
-  :is(.tone-glass-btn, .tone-scroll-header[data-scrolled="true"]) {
+  :is(.tone-glass-btn, .tone-chrome-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
   box-shadow: var(--tone-shadow-sm) !important;
 }
 
@@ -871,6 +900,7 @@ body {
     .tone-chrome-glass,
     .tone-chrome-glass-clear,
     .tone-chrome-glass-elevated,
+    .tone-chrome-glass-bar,
     .tone-floating-bar
   )::before,
 :is([data-tone-surface="solid"], [data-tone-surface="crisp"])
@@ -882,6 +912,7 @@ body {
     .tone-chrome-glass,
     .tone-chrome-glass-clear,
     .tone-chrome-glass-elevated,
+    .tone-chrome-glass-bar,
     .tone-floating-bar
   )::before {
   display: none !important;
@@ -894,7 +925,7 @@ body {
     transform: none !important;
   }
 
-  .tone-glass-interactive::after {
+  .tone-glass-interactive:not(.tone-touch-target)::after {
     display: none !important;
   }
 }
@@ -907,6 +938,7 @@ body {
   .tone-chrome-glass,
   .tone-chrome-glass-clear,
   .tone-chrome-glass-elevated,
+  .tone-chrome-glass-bar,
   .tone-scroll-header[data-scrolled="true"],
   .tone-floating-bar {
     background-color: var(--tone-bg-popover) !important;
@@ -918,6 +950,7 @@ body {
   }
 
   .tone-glass-btn,
+  .tone-chrome-glass-bar,
   .tone-scroll-header[data-scrolled="true"] {
     box-shadow: var(--tone-shadow-sm) !important;
   }

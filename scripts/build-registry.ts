@@ -892,7 +892,7 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
 
   return `# Tone UI (TN-BRAND-111 v10.0)
 
-> One unified, opinionated cross-platform design standard: opaque pure \`#FFFFFF\` / \`#09090B\` content planes paired with zero-config Apple Liquid Glass floating chrome, \`motion/react\` springs, Liquid Orb SVG avatars, minimalist SVG empty states, responsive mobile/desktop shells, native iOS 26 \`.glassEffect()\` / Android / MiniProgram tokens, and ${components.length} reusable exports.
+> One unified, opinionated cross-platform design standard: opaque pure \`#FFFFFF\` / \`#09090B\` content planes paired with zero-config Apple Liquid Glass floating chrome, \`motion/react\` springs, soft-tint architectural SVG avatars, minimalist SVG empty states, responsive mobile/desktop shells, native iOS 26 \`.glassEffect()\` / Android / MiniProgram tokens, and ${components.length} reusable exports.
 
 ## 5 Aesthetic & Liquid Glass Redlines (Non-Negotiable)
 1. **Zero-Config Liquid Glass Chrome vs. Opaque Content**: Content canvas, cards, tables, inputs, and prose remain 100% opaque pure \`#FFFFFF\` (light) / \`#09090B\` & \`#111113\` (dark). Floating chrome (\`ToneScrollHeader\`, \`ToneGlass\`, \`ToneFloatingDock\`, \`ToneBottomTabBar\`, popovers, \`⌘K\`, dialogs, sheets, toasts) renders Apple Liquid Glass out of the box with zero extra attributes (opt out via \`data-tone-surface="solid"\`). Never stack glass on glass.
@@ -906,7 +906,7 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
 - **Base Tokens + Tailwind v4 Bridge**: \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json\`
 - **Modular On-Demand Packages (Lightweight)**:
   - Liquid Glass + Scroll Header (\`glass.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/glass.json\`
-  - Liquid Orb SVG Avatars (\`avatar.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/avatar.json\`
+  - Soft-Tint Architectural SVG Avatars (\`avatar.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/avatar.json\`
   - Minimal Empty Illustrations (\`empty-state.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/empty-state.json\`
   - 24 Animated SVG Icons (\`icons.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/icons.json\`
   - Pure-Neutral SVG Charts (\`charts.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/charts.json\`
@@ -1121,9 +1121,9 @@ function buildToneModularSlices(
       ),
     },
     avatar: {
-      title: "Tone UI Liquid Orb SVG Avatar",
+      title: "Tone UI Architectural SVG Avatar",
       description:
-        "Zero-dependency deterministic Apple/Vercel-style Liquid Orb SVG avatars (ToneAvatar, ToneAvatarGroup) with CJK last-2-char initials.",
+        "Zero-dependency deterministic soft-tint architectural SVG avatars and ambient discs (ToneAvatar, ToneAvatarGroup) with CJK last-2-char initials.",
       type: "registry:ui",
       path: "components/tone/avatar.tsx",
       target: "src/components/tone/avatar.tsx",
@@ -1169,7 +1169,7 @@ function buildToneModularSlices(
       dependencies: ["motion"],
       registryDependencies: [`${baseUrl}/base.json`],
       content: ensureUseClientDirective(
-        `import { AnimatePresence, motion, type Transition, useReducedMotion as useMotionReducedMotion } from "motion/react";\nimport * as React from "react";\n\n${standaloneMotionConstants}\n\nfunction useReducedMotion(): boolean {\n  return Boolean(useMotionReducedMotion());\n}\n\n${chartsBody}\n`
+        `import { AnimatePresence, motion, type Transition, useReducedMotion as useMotionReducedMotion } from "motion/react";\nimport * as React from "react";\n\n${standaloneMotionConstants}\n\nfunction useReducedMotion(): boolean {\n  return Boolean(useMotionReducedMotion());\n}\n\nfunction useToneLocale(locale?: "zh" | "en"): "zh" | "en" {\n  return locale ?? "zh";\n}\n\n${chartsBody}\n`
       ),
     },
     mobile: {
@@ -1182,7 +1182,7 @@ function buildToneModularSlices(
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
       content: ensureUseClientDirective(
-        `import {\n  ChevronLeft,\n  Loader2,\n  Minus,\n  RefreshCw,\n  Search,\n  Square,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneButton,\n  ToneGlass,\n  ToneKbd,\n  ToneSheet,\n  useReducedMotion,\n  useToneLocale,\n} from "./primitives";\n\n${mobileBody}\n`
+        `import {\n  ChevronLeft,\n  Loader2,\n  Minus,\n  RefreshCw,\n  Search,\n  Square,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneButton,\n  ToneGlass,\n  ToneGlassSurfaceContext,\n  ToneKbd,\n  ToneSheet,\n  useReducedMotion,\n  useToneLocale,\n} from "./primitives";\n\n${mobileBody}\n`
       ),
     },
     ai: {
@@ -1195,7 +1195,7 @@ function buildToneModularSlices(
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
       content: ensureUseClientDirective(
-        `import {\n  ArrowUpRight,\n  BookOpen,\n  Check,\n  ChevronDown,\n  ChevronRight,\n  FileCode2,\n  Layers,\n  Loader2,\n  Plus,\n  RotateCcw,\n  Sparkles,\n  Trash2,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, motion } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_EASE_OUT,\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneBadge,\n  ToneButton,\n  ToneCopyButton,\n  ToneHoverCard,\n  ToneInput,\n  TonePopover,\n  ToneSegmentedControl,\n  useReducedMotion,\n} from "./primitives";\n\n${aiBody}\n`
+        `import {\n  ArrowUpRight,\n  BookOpen,\n  Check,\n  ChevronDown,\n  ChevronRight,\n  FileCode2,\n  Layers,\n  Loader2,\n  Plus,\n  RotateCcw,\n  Sparkles,\n  Trash2,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, motion } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_EASE_OUT,\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneBadge,\n  ToneButton,\n  ToneCopyButton,\n  ToneHoverCard,\n  ToneInput,\n  TonePopover,\n  ToneSegmentedControl,\n  useReducedMotion,\n  useToneLocale,\n} from "./primitives";\n\n${aiBody}\n`
       ),
     },
   };

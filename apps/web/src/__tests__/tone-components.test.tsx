@@ -2,16 +2,26 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  ToneAgentPlanCard,
+  ToneBottomTabBar,
   ToneDesktopTitlebar,
   ToneField,
   ToneFloatingDock,
   ToneLineAreaChart,
+  ToneMobileHeader,
   TonePullRefresh,
+  ToneReasoningPanel,
+  ToneSourcesBar,
+  ToneStatusView,
   ToneSwipeRow,
 } from "../../../../registry/systems/brands/tone/extensions.tsx";
 import {
   resolveToneGlassOptics,
+  ToneAvatar,
+  ToneAvatarGroup,
+  ToneButton,
   toneCn,
+  ToneCombobox,
   ToneConfirmDialog,
   ToneDataTable,
   type ToneDataTableColumn,
@@ -20,10 +30,12 @@ import {
   ToneInput,
   ToneLocaleProvider,
   TonePortal,
+  TonePromptComposer,
   ToneSelect,
   ToneSheet,
   ToneSlider,
   ToneStatefulButton,
+  ToneTagInput,
   ToneTextarea,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
 
@@ -519,5 +531,114 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     );
     expect(sliderHtml).toContain("tone-slider-input");
     expect(sliderHtml).toContain("tone-slider-thumb");
+  });
+
+  it("renders flat soft-tint architectural ToneAvatar, ambient discs, and compact ToneAvatarGroup", () => {
+    const cjkHtml = renderToStaticMarkup(<ToneAvatar name="沈清音" size="xl" status="online" />);
+    expect(cjkHtml).toContain("清音");
+    expect(cjkHtml).not.toContain("radialGradient");
+    expect(cjkHtml).not.toContain("rgba(9,9,11,0.10)");
+
+    const enCompactHtml = renderToStaticMarkup(<ToneAvatar name="Alex Chen" size="xs" />);
+    expect(enCompactHtml).toContain(">A<");
+
+    const enDefaultHtml = renderToStaticMarkup(<ToneAvatar name="Alex Chen" size="md" />);
+    expect(enDefaultHtml).toContain(">AC<");
+
+    const ambientHtml = renderToStaticMarkup(
+      <ToneAvatar name="沈清音" size="md" showInitials={false} />
+    );
+    expect(ambientHtml).toContain("<svg");
+    expect(ambientHtml).toContain('aria-label="沈清音"');
+    expect(ambientHtml).not.toContain(">清音<");
+
+    const groupHtml = renderToStaticMarkup(
+      <ToneAvatarGroup
+        max={3}
+        items={[{ name: "沈清音" }, { name: "林知夏" }, { name: "Alex Chen" }, { name: "陆沉" }]}
+      />
+    );
+    expect(groupHtml).toContain("+1");
+    expect(groupHtml).toContain("-space-x-1.5");
+  });
+
+  it("propagates ToneLocaleProvider context across extension components", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneStatusView status="offline" />
+        <ToneReasoningPanel status="done" durationSec={2} steps={["Check tokens"]} />
+        <ToneSourcesBar
+          sources={[
+            {
+              id: "src1",
+              index: 1,
+              title: "Spec",
+              domain: "tone.dev",
+              excerpt: "Tone tokens spec",
+            },
+          ]}
+        />
+        <ToneAgentPlanCard
+          title="Execution"
+          editable
+          steps={[{ id: "p1", title: "Build", status: "done" }]}
+        />
+      </ToneLocaleProvider>
+    );
+    expect(html).toContain("You are offline");
+    expect(html).toContain("Thought for 2.0s");
+    expect(html).toContain("Sources (1)");
+    expect(html).toContain("Execution");
+    expect(html).not.toContain("网络连接已断开");
+    expect(html).not.toContain("已思考");
+    expect(html).not.toContain("来源 (1)");
+  });
+
+  it("enforces 16px mobile input font floor, glass-on-glass guard, and readable mobile shell chrome", () => {
+    const composerHtml = renderToStaticMarkup(
+      <TonePromptComposer
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        mentions={[{ id: "m1", label: "tokens.css", kind: "file" }]}
+        onRemoveMention={() => {}}
+      />
+    );
+    expect(composerHtml).toContain('data-tone-glass-surface="true"');
+    expect(composerHtml).toContain("text-[16px]");
+
+    const tagHtml = renderToStaticMarkup(<ToneTagInput value={["design"]} onChange={() => {}} />);
+    expect(tagHtml).toContain("text-[16px]");
+    expect(tagHtml).toContain("移除 design");
+
+    const standaloneGlassBtnHtml = renderToStaticMarkup(
+      <ToneButton variant="glass">Outer</ToneButton>
+    );
+    expect(standaloneGlassBtnHtml).toContain("tone-glass-interactive");
+
+    const nestedGlassBtnHtml = renderToStaticMarkup(
+      <ToneGlass>
+        <ToneButton variant="glass">Inner</ToneButton>
+      </ToneGlass>
+    );
+    expect(nestedGlassBtnHtml).not.toContain("tone-glass-interactive");
+
+    const mobileShellHtml = renderToStaticMarkup(
+      <div>
+        <ToneMobileHeader title="概览" subtitle="实时节点" />
+        <ToneBottomTabBar
+          activeId="home"
+          onChange={() => {}}
+          items={[{ id: "home", label: "概览", icon: <span /> }]}
+        />
+      </div>
+    );
+    expect(mobileShellHtml).toContain('data-tone-glass-surface="true"');
+    expect(mobileShellHtml).not.toContain("var(--tone-text-2xs)");
+
+    const comboboxHtml = renderToStaticMarkup(
+      <ToneCombobox options={[{ value: "a", label: "Alpha" }]} value="a" onChange={() => {}} />
+    );
+    expect(comboboxHtml).toContain('role="combobox"');
   });
 });

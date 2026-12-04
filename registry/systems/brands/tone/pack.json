@@ -20,7 +20,7 @@
   },
   "tagline": {
     "zh": "v10.0 单一标准全端液态玻璃设计体系：纯白与深黑高对比内容基底 + 零配置 Apple 液态玻璃浮空操控层、液态光晕 SVG 头像与极简空状态图形、75+ 全端组件、窄屏自适应降级，并支持按需细粒度 shadcn Registry 与 SwiftUI iOS 26 .glassEffect() / Compose / 小程序原生导出。",
-    "en": "v10.0 unified Liquid Glass cross-platform design system: pure #FFFFFF / #09090B content planes with zero-config optical Liquid Glass floating chrome, Liquid Orb SVG avatars, minimalist SVG empty states, 75+ web & mobile components, mobile fallbacks, modular shadcn Registry packages, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
+    "en": "v10.0 unified Liquid Glass cross-platform design system: pure #FFFFFF / #09090B content planes with zero-config optical Liquid Glass floating chrome, architectural soft-tint SVG avatars, minimalist SVG empty states, 75+ web & mobile components, mobile fallbacks, modular shadcn Registry packages, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
   },
   "tags": [
     "tone",
@@ -41,14 +41,14 @@
     "zh": [
       "零配置液态玻璃与高对比内容基底分离：画布、卡片、表格与正文严守纯白 #FFFFFF / 深黑 #09090B（19.90:1 AAA）；顶栏（含 ToneScrollHeader 滚动浮起玻璃）、悬浮胶囊底栏、⌘K、弹窗、抽屉与通知默认启用 45° 菲涅尔液态玻璃",
       "单一视觉标准与零废话克制：锁定黑白主按钮与 #0B7FFF/#4099FF 功能强调色，拒绝冗余换肤开关与 AI 解释文案，仅保留字号与紧凑密度两项实用调节",
-      "全端响应式与内置视觉资产：内置确定性液态光晕 SVG 头像（ToneAvatar，中文取后两字）、4 款语义空状态矢量图（ToneEmptyIllustration）、ToneFloatingDock、ToneBottomTabBar、ToneActionSheet 与 ToneSwipeRow，窄屏自动降级抽屉与卡片列表",
+      "全端响应式与内置视觉资产：内置确定性低对比架构感 SVG 头像与微光色盘（ToneAvatar，中文取后两字）、4 款语义空状态矢量图（ToneEmptyIllustration）、ToneFloatingDock、ToneBottomTabBar、ToneActionSheet 与 ToneSwipeRow，窄屏自动降级抽屉与卡片列表",
       "75+ 生产组件与 24 个动态图标：涵盖 Portal 弹层与焦点闭环（含 focusin 守卫）、筛选条、SVG 图表套件、AI 对话与 Diff 审批组件及 CJK 输入法防误提交",
       "按需细粒度分发与原生导出：提供 /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json 模块化 shadcn Registry 安装，同步导出含 iOS 26 原生 .glassEffect() 的 ToneTokens.swift、ToneTheme.kt 与 tone.wxss"
     ],
     "en": [
       "Zero-config Liquid Glass chrome vs. opaque content planes: pure #FFFFFF light and #09090B/#111113 dark content surfaces (19.90:1 AAA), paired with out-of-the-box Apple Liquid Glass (ToneScrollHeader, docks, floating tab bars, popovers, dialogs, sheets, and ⌘K)",
       "One unified opinionated standard: monochrome primary controls and #0B7FFF/#4099FF functional accent with zero skinning-store bloat or redundant UI copy",
-      "Built-in visual assets & cross-platform reach: deterministic Liquid Orb SVG avatars (ToneAvatar with CJK last-2-char initials), 4 minimalist SVG empty illustrations (ToneEmptyIllustration), ToneFloatingDock, ToneBottomTabBar, ToneActionSheet, ToneSwipeRow, and automatic mobile sheet/card fallbacks",
+      "Built-in visual assets & cross-platform reach: deterministic soft-tint architectural SVG avatars & ambient discs (ToneAvatar with CJK last-2-char initials), 4 minimalist SVG empty illustrations (ToneEmptyIllustration), ToneFloatingDock, ToneBottomTabBar, ToneActionSheet, ToneSwipeRow, and automatic mobile sheet/card fallbacks",
       "75+ production components and 24 animated icons: Portal overlays with strict Focus Trap + focusin guard, SVG charts, AI agent workflow suite, and CJK IME composition guards",
       "Modular shadcn Registry & native exports: lightweight /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json packages alongside native iOS 26 .glassEffect() SwiftUI, Jetpack Compose, and WeChat Mini Program exports"
     ]

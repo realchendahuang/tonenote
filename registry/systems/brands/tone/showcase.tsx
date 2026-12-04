@@ -317,29 +317,40 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
       >
         <defs>
           <linearGradient id="tg-hz-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e6ee8" />
-            <stop offset="52%" stopColor="#65b7ff" />
-            <stop offset="100%" stopColor="#e8f3ff" />
+            <stop offset="0%" stopColor="#1d4ed8" />
+            <stop offset="56%" stopColor="#7dd3fc" />
+            <stop offset="100%" stopColor="#f0f9ff" />
           </linearGradient>
-          <radialGradient id="tg-hz-sun" cx="72%" cy="32%" r="36%">
-            <stop offset="0%" stopColor="#fff7d6" />
-            <stop offset="48%" stopColor="#ffd384" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#ff9f5a" stopOpacity="0" />
+          <radialGradient id="tg-hz-sun" cx="72%" cy="32%" r="34%">
+            <stop offset="0%" stopColor="#fffbeb" stopOpacity="0.95" />
+            <stop offset="45%" stopColor="#fde68a" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="tg-hz-terrace" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#e3dfd5" />
+          <linearGradient id="tg-hz-sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e3a5f" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </linearGradient>
+          <linearGradient id="tg-hz-deck" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fafafa" />
+            <stop offset="100%" stopColor="#d4d4d8" />
           </linearGradient>
         </defs>
         <rect width="640" height="240" fill="url(#tg-hz-sky)" />
         <rect width="640" height="240" fill="url(#tg-hz-sun)" />
-        <circle cx="465" cy="76" r="34" fill="#fff8e0" opacity="0.92" />
-        <path d="M0 154 C140 126, 260 144, 410 120 C515 104, 585 112, 640 100 L640 240 L0 240 Z" fill="#1b4d89" opacity="0.28" />
-        <path d="M0 176 L345 118 L640 148 L640 240 L0 240 Z" fill="url(#tg-hz-terrace)" />
-        <path d="M40 240 L215 138 L372 138 L372 240 Z" fill="#d65d38" opacity="0.92" />
-        <path d="M180 240 C192 178, 250 156, 304 156 C356 156, 396 184, 410 240 Z" fill="#0d356b" opacity="0.78" />
-        <rect x="430" y="138" width="180" height="10" rx="5" fill="#ffffff" opacity="0.9" />
-        <rect x="456" y="160" width="140" height="6" rx="3" fill="#b7c6d8" opacity="0.8" />
+        <circle cx="462" cy="76" r="24" fill="#fffef7" opacity="0.95" />
+        <path
+          d="M0 132 L195 112 L380 124 L525 106 L640 116 L640 162 L0 162 Z"
+          fill="#334155"
+          opacity="0.34"
+        />
+        <rect x="0" y="150" width="640" height="90" fill="url(#tg-hz-sea)" />
+        <line x1="0" y1="150" x2="640" y2="150" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1" />
+        <polygon points="0,182 360,150 640,172 640,240 0,240" fill="url(#tg-hz-deck)" />
+        <line x1="0" y1="182" x2="360" y2="150" stroke="#ffffff" strokeWidth="1.2" />
+        <line x1="120" y1="240" x2="360" y2="150" stroke="#94a3b8" strokeOpacity="0.35" strokeWidth="1" />
+        <line x1="340" y1="240" x2="435" y2="156" stroke="#94a3b8" strokeOpacity="0.28" strokeWidth="1" />
+        <rect x="448" y="164" width="144" height="6" rx="3" fill="#0f172a" opacity="0.16" />
+        <rect x="476" y="178" width="96" height="4" rx="2" fill="#0f172a" opacity="0.1" />
       </svg>
     );
   }
@@ -354,54 +365,42 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
       >
         <defs>
           <linearGradient id="tg-pr-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#070a14" />
-            <stop offset="50%" stopColor="#101830" />
-            <stop offset="100%" stopColor="#160f24" />
+            <stop offset="0%" stopColor="#09090b" />
+            <stop offset="55%" stopColor="#0f172a" />
+            <stop offset="100%" stopColor="#18181b" />
           </linearGradient>
-          <radialGradient id="tg-pr-b1" cx="24%" cy="34%" r="42%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.92" />
-            <stop offset="55%" stopColor="#059669" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#059669" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="tg-pr-b2" cx="68%" cy="32%" r="44%">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.95" />
-            <stop offset="58%" stopColor="#6366f1" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="tg-pr-b3" cx="50%" cy="84%" r="42%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.88" />
-            <stop offset="55%" stopColor="#ec4899" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#ec4899" stopOpacity="0" />
-          </radialGradient>
+          <linearGradient id="tg-pr-beam" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.55" />
+            <stop offset="52%" stopColor="#6366f1" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.35" />
+          </linearGradient>
+          <linearGradient id="tg-pr-facet-a" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
+          </linearGradient>
+          <linearGradient id="tg-pr-facet-b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+          </linearGradient>
         </defs>
         <rect width="640" height="240" fill="url(#tg-pr-bg)" />
-        <rect width="640" height="240" fill="url(#tg-pr-b1)" />
-        <rect width="640" height="240" fill="url(#tg-pr-b2)" />
-        <rect width="640" height="240" fill="url(#tg-pr-b3)" />
+        <polygon points="-20,168 325,74 660,118 660,152 325,116 -20,188" fill="url(#tg-pr-beam)" />
+        <polygon points="150,240 288,34 456,240" fill="url(#tg-pr-facet-a)" />
+        <polygon points="288,34 432,78 456,240" fill="url(#tg-pr-facet-b)" />
         <path
-          d="M-20 156 C95 72, 210 202, 340 104 C448 22, 545 148, 660 66"
+          d="M150 240 L288 34 L456 240 M288 34 L432 78 L456 240"
           fill="none"
           stroke="#ffffff"
-          strokeOpacity="0.34"
-          strokeWidth="18"
-          strokeLinecap="round"
+          strokeOpacity="0.22"
+          strokeWidth="1"
         />
-        <path
-          d="M-20 184 C120 104, 240 218, 385 130 C490 66, 570 156, 660 104"
-          fill="none"
-          stroke="#93c5fd"
-          strokeOpacity="0.48"
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-        <circle cx="152" cy="72" r="22" fill="#34d399" opacity="0.72" />
-        <circle cx="468" cy="64" r="28" fill="#60a5fa" opacity="0.65" />
-        <circle cx="322" cy="146" r="18" fill="#fbbf24" opacity="0.82" />
+        <line x1="-20" y1="168" x2="660" y2="118" stroke="#e0f2fe" strokeOpacity="0.38" strokeWidth="1.2" />
+        <line x1="20" y1="196" x2="640" y2="150" stroke="#93c5fd" strokeOpacity="0.2" strokeWidth="1" />
       </svg>
     );
   }
 
-  // Default: "park" — Cupertino sunlit botanical canopy + curved glass architectural ring (Apple Park homage)
+  // Default: "park" — Minimalist architectural glass pavilion & reflecting courtyard
   return (
     <svg
       viewBox="0 0 640 240"
@@ -411,66 +410,56 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
     >
       <defs>
         <linearGradient id="tg-pk-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#65b4f6" />
-          <stop offset="56%" stopColor="#b8dfff" />
-          <stop offset="100%" stopColor="#e7f3fe" />
+          <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.32" />
+          <stop offset="48%" stopColor="#bae6fd" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#f8fafc" />
         </linearGradient>
         <linearGradient id="tg-pk-ring" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#d8e0e8" />
-          <stop offset="42%" stopColor="#f8fafc" />
-          <stop offset="100%" stopColor="#cfd8e3" />
+          <stop offset="0%" stopColor="#e2e8f0" />
+          <stop offset="48%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#cbd5e1" />
         </linearGradient>
         <linearGradient id="tg-pk-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1e3c5c" />
-          <stop offset="48%" stopColor="#4f8cc9" />
-          <stop offset="100%" stopColor="#1b2d42" />
+          <stop offset="0%" stopColor="#0f172a" />
+          <stop offset="52%" stopColor="#1d4ed8" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#1e293b" />
         </linearGradient>
-        <linearGradient id="tg-pk-path" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#26292d" />
-          <stop offset="100%" stopColor="#17191c" />
+        <linearGradient id="tg-pk-lawn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0f766e" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#064e3b" />
+        </linearGradient>
+        <linearGradient id="tg-pk-pool" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#18181b" />
+          <stop offset="100%" stopColor="#09090b" />
         </linearGradient>
       </defs>
-      {/* California sky + soft clouds */}
+      <rect width="640" height="240" fill="#e2e8f0" />
       <rect width="640" height="240" fill="url(#tg-pk-sky)" />
-      <ellipse cx="185" cy="36" rx="92" ry="18" fill="#ffffff" opacity="0.52" />
-      <ellipse cx="305" cy="24" rx="110" ry="20" fill="#ffffff" opacity="0.46" />
-      {/* Curved modern glass ring pavilion on right */}
-      <path d="M356 26 C445 58, 545 72, 640 74 L640 166 C535 164, 438 148, 356 122 Z" fill="url(#tg-pk-glass)" />
-      <path d="M342 12 C438 48, 542 64, 640 66 L640 82 C542 80, 436 64, 342 28 Z" fill="url(#tg-pk-ring)" />
-      <path d="M352 68 C444 96, 544 108, 640 110 L640 124 C544 122, 444 110, 352 82 Z" fill="url(#tg-pk-ring)" />
-      <path d="M362 118 C452 138, 548 148, 640 150 L640 162 C548 160, 452 150, 362 130 Z" fill="#e6ecf2" />
-      {/* Sunlit window reflection mullions */}
-      <g stroke="#d4ecff" strokeOpacity="0.45" strokeWidth="2">
-        <line x1="418" y1="44" x2="418" y2="136" />
-        <line x1="468" y1="56" x2="468" y2="146" />
-        <line x1="522" y1="64" x2="522" y2="154" />
-        <line x1="578" y1="68" x2="578" y2="158" />
+      {/* Distant layered ridge */}
+      <path
+        d="M0 144 C115 118, 245 128, 365 110 C475 94, 560 108, 640 96 L640 180 L0 180 Z"
+        fill="#64748b"
+        opacity="0.22"
+      />
+      {/* Curved modern glass ring pavilion */}
+      <path d="M312 36 C420 62, 535 76, 640 78 L640 160 C532 158, 420 144, 312 118 Z" fill="url(#tg-pk-glass)" />
+      <path d="M296 24 C412 52, 530 68, 640 70 L640 84 C530 82, 412 66, 296 38 Z" fill="url(#tg-pk-ring)" />
+      <path d="M308 72 C416 96, 532 108, 640 110 L640 120 C532 118, 416 106, 308 82 Z" fill="url(#tg-pk-ring)" />
+      <path d="M316 116 C422 136, 536 146, 640 148 L640 158 C536 156, 422 146, 316 126 Z" fill="#f1f5f9" />
+      <g stroke="#e0f2fe" strokeOpacity="0.35" strokeWidth="1.2">
+        <line x1="368" y1="50" x2="368" y2="128" />
+        <line x1="426" y1="62" x2="426" y2="138" />
+        <line x1="488" y1="70" x2="488" y2="146" />
+        <line x1="554" y1="75" x2="554" y2="152" />
       </g>
-      {/* Distant meadow hills & winding path */}
-      <path d="M0 166 C160 154, 340 144, 640 162 L640 240 L0 240 Z" fill="#2e4f1e" />
-      <path d="M298 162 C368 170, 412 198, 466 240 L184 240 C228 200, 260 174, 298 162 Z" fill="url(#tg-pk-path)" />
-      {/* Layered lush botanical trees & foliage on left and right margins */}
-      <g>
-        <circle cx="48" cy="112" r="78" fill="#14360f" />
-        <circle cx="132" cy="126" r="74" fill="#1b4614" />
-        <circle cx="218" cy="144" r="66" fill="#225518" />
-        <circle cx="76" cy="76" r="56" fill="#2b6b1e" />
-        <circle cx="164" cy="94" r="50" fill="#3a7e24" />
-        <circle cx="30" cy="158" r="58" fill="#112c0c" />
-        <circle cx="106" cy="176" r="56" fill="#183e12" />
-        <circle cx="192" cy="184" r="52" fill="#245a19" />
-        {/* Sunlit canopy highlights */}
-        <circle cx="94" cy="64" r="28" fill="#5da62e" opacity="0.88" />
-        <circle cx="176" cy="82" r="24" fill="#78bc3b" opacity="0.82" />
-        <circle cx="134" cy="118" r="26" fill="#589f2c" opacity="0.76" />
-        <circle cx="52" cy="96" r="22" fill="#6ab034" opacity="0.75" />
-        <circle cx="236" cy="136" r="22" fill="#68af33" opacity="0.78" />
-        {/* Right-side foreground meadow bushes */}
-        <circle cx="536" cy="184" r="46" fill="#2d5b1d" />
-        <circle cx="602" cy="178" r="52" fill="#1f4915" />
-        <circle cx="484" cy="196" r="38" fill="#3e7226" />
-        <circle cx="566" cy="166" r="22" fill="#77b43b" opacity="0.72" />
-      </g>
+      {/* Sunlit courtyard ground & architectural reflecting pool */}
+      <path d="M0 162 C180 146, 400 142, 640 162 L640 240 L0 240 Z" fill="url(#tg-pk-lawn)" />
+      <polygon points="210,240 296,154 374,154 446,240" fill="url(#tg-pk-pool)" />
+      <line x1="210" y1="240" x2="296" y2="154" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1" />
+      <line x1="446" y1="240" x2="374" y2="154" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="1" />
+      {/* Sculptural dark botanical dunes on left edge */}
+      <path d="M0 126 C58 122, 118 142, 182 178 C132 198, 62 212, 0 218 Z" fill="#065f46" opacity="0.78" />
+      <path d="M0 156 C46 154, 92 170, 138 198 C90 218, 40 228, 0 232 Z" fill="#022c22" opacity="0.82" />
     </svg>
   );
 }
@@ -552,8 +541,8 @@ function LiquidGlassClarityStudio({
                 className="mt-0.5 text-[var(--tone-ink-muted)]"
               >
                 {isZh
-                  ? "全局生效：拖动即实时联动全站顶栏、浮层、弹窗与悬浮栏的通透度与折射"
-                  : "System-wide: dragging updates this page's sticky header, overlays, dialogs & dock live"}
+                  ? "实时调节全站导航、浮层与控件的光学通透度"
+                  : "Live opacity and refraction control across navigation, overlays & docks"}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -808,8 +797,8 @@ function LiquidGlassClarityStudio({
                 className="leading-relaxed text-[var(--tone-ink-secondary)]"
               >
                 {isZh
-                  ? "向上滚动此预览卡片，直接观察绿荫、天空曲线与正文文字穿过上方悬浮玻璃工具条时的实时折射与磨砂变化。拖动下方滑块可在清透、标准、磨砂与柔雾之间平滑切换。"
-                  : "Scroll this preview to watch foliage, sky curves, and editorial text pass directly beneath the floating glass toolbar. Drag the slider below to glide between Clear, Regular, Frosted, and Tinted optics."}
+                  ? "向上滚动卡片，观察背景色块、文字与结构线穿过上方悬浮玻璃栏时的模糊与对比度变化。"
+                  : "Scroll up to inspect how graphics, type, and hairlines refract beneath the floating glass bar."}
               </p>
 
               {/* High-contrast strips further down to reward scrolling */}
@@ -1350,21 +1339,44 @@ function ToneShowcaseInner({
           </Exhibit>
 
           <Exhibit title={isZh ? "头像" : "Avatars"}>
-            <div className="flex flex-wrap items-center justify-between gap-6">
-              <div className="flex flex-wrap items-center gap-3.5">
-                <ToneAvatar name="沈清音" size="xl" status="online" />
-                <ToneAvatar name="林知夏" size="lg" status="away" />
-                <ToneAvatar name="陆沉" size="md" status="busy" />
-                <ToneAvatar name="周明远" size="sm" />
-                <ToneAvatar name="Alex Chen" size="xs" />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">
+              <div className="space-y-2 md:col-span-5">
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-medium text-[var(--tone-ink-muted)]"
+                >
+                  {isZh ? "尺寸与在线状态" : "Sizes & Presence"}
+                </div>
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <ToneAvatar name="沈清音" size="xl" status="online" />
+                  <ToneAvatar name="林知夏" size="lg" status="away" />
+                  <ToneAvatar name="陆沉" size="md" status="busy" />
+                  <ToneAvatar name="周明远" size="sm" />
+                  <ToneAvatar name="Alex Chen" size="xs" />
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-5">
-                <div className="flex items-center gap-2">
+              <div className="space-y-2 md:col-span-4">
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-medium text-[var(--tone-ink-muted)]"
+                >
+                  {isZh ? "微光色盘" : "Ambient Discs"}
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
                   <ToneAvatar name="沈清音" size="md" showInitials={false} />
                   <ToneAvatar name="陆沉" size="md" showInitials={false} />
                   <ToneAvatar name="许清" size="md" showInitials={false} />
                   <ToneAvatar name="Tone UI" size="md" showInitials={false} />
+                </div>
+              </div>
+
+              <div className="space-y-2 md:col-span-3">
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-medium text-[var(--tone-ink-muted)]"
+                >
+                  {isZh ? "成员叠放" : "Group"}
                 </div>
                 <ToneAvatarGroup
                   size="md"
@@ -2175,7 +2187,7 @@ function ToneShowcaseInner({
                     </div>
                     <div className="tone-tabular mt-2 text-2xl font-semibold">34 ms</div>
                   </div>
-                  <div className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] p-4 text-[var(--tone-ink-on-danger)]">
+                  <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] p-4 text-[var(--tone-accent-ink)]">
                     <div className="text-xs opacity-85">NRT-04</div>
                     <div className="tone-tabular mt-2 text-2xl font-semibold">99.98%</div>
                   </div>
@@ -2269,7 +2281,7 @@ function ToneShowcaseInner({
                   }
                   align="left"
                   right={
-                    <ToneButton variant="glass" size="icon" aria-label="Alerts" onClick={() => fireToast("info")}>
+                    <ToneButton variant="outline" size="icon" aria-label={isZh ? "通知" : "Alerts"} onClick={() => fireToast("info")}>
                       <Bell size={14} />
                     </ToneButton>
                   }

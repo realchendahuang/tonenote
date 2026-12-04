@@ -2998,7 +2998,7 @@ ${darkColorLines.join("\n")}
     /// Apple Liquid Glass optical tokens for floating navigation & controls only (never content cards).
     public enum Glass {
         public static let blurRegular: CGFloat = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}
-        public static let blurClear: CGFloat = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 14)}
+        public static let blurClear: CGFloat = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 10)}
         public static let regularFill: Color = Colors.glassBg
         public static let clearFill: Color = Colors.glassBgClear
         public static let elevatedFill: Color = Colors.glassBgElevated
@@ -3213,7 +3213,7 @@ ${darkLines.join("\n")}
 
     object Glass {
         val blurRegular = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}.dp
-        val blurClear = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 14)}.dp
+        val blurClear = ${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 10)}.dp
         val lightRegular = LightColors.glassBg
         val lightClear = LightColors.glassBgClear
         val lightElevated = LightColors.glassBgElevated

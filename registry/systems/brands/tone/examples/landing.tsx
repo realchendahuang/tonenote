@@ -635,7 +635,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                         }}
                         label={isZh ? "自动部署" : "Auto deploy"}
                       />
-                      <ToneBadge tone={autoMerge ? "success" : "secondary"} dot={autoMerge}>
+                      <ToneBadge variant="plain" tone={autoMerge ? "success" : "neutral"} dot>
                         {autoMerge ? "ON" : "OFF"}
                       </ToneBadge>
                     </div>

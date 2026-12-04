@@ -48,6 +48,7 @@ import {
   ToneCopyButton,
   ToneDialog,
   ToneGlass,
+  ToneGlassSurfaceContext,
   ToneHoverCard,
   ToneInput,
   ToneKbd,
@@ -627,9 +628,10 @@ export function ToneStatusView({
   primaryAction,
   secondaryAction,
   compact = false,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneStatusViewProps) {
+  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const [copiedTrace, setCopiedTrace] = React.useState(false);
   const meta = STATUS_META[status];
@@ -779,13 +781,14 @@ export function ToneDateRangePicker({
   value,
   defaultValue,
   onChange,
-  locale = "zh",
+  locale: localeProp,
   align = "start",
   placeholder,
   mobileSheet = true,
   forceMobile = false,
   className = "",
 }: ToneDateRangePickerProps) {
+  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const isMobileViewport = useToneIsMobile();
   const useBottomSheet = (forceMobile || isMobileViewport) && mobileSheet;
@@ -1201,9 +1204,10 @@ export function ToneFilterBar({
   savedViews,
   activeViewId: controlledViewId,
   onSelectView,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneFilterBarProps) {
+  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const [internalRules, setInternalRules] = React.useState<ToneFilterRule[]>([...defaultRules]);
   const [internalViewId, setInternalViewId] = React.useState<string | null>(null);
@@ -1784,8 +1788,9 @@ export function ToneShortcutSheet({
   open: controlledOpen,
   onClose,
   extraShortcuts = [],
-  locale = "zh",
+  locale: localeProp,
 }: ToneShortcutSheetProps) {
+  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const { shortcuts, sheetOpen, setSheetOpen, isMac } = useToneShortcutRegistry();
   const [query, setQuery] = React.useState("");
@@ -2727,10 +2732,10 @@ const HEATMAP_OPACITIES = [0, 0.16, 0.36, 0.64, 0.94] as const;
 export function ToneHeatmapGrid({
   data,
   unitLabel,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneHeatmapGridProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
 
   const maxCount = React.useMemo(
@@ -2886,10 +2891,10 @@ export function ToneReasoningPanel({
   defaultOpen,
   open: controlledOpen,
   onOpenChange,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneReasoningPanelProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const [internalOpen, setInternalOpen] = React.useState<boolean>(
     defaultOpen ?? status === "thinking"
   );
@@ -3120,10 +3125,10 @@ export function ToneSourcesBar({
   sources,
   defaultExpanded = false,
   onSelectSource,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneSourcesBarProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const [expanded, setExpanded] = React.useState(defaultExpanded);
 
   if (sources.length === 0) return null;
@@ -3281,10 +3286,10 @@ export function ToneDiffViewer({
   onViewModeChange,
   onDecision,
   onApplyAll,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneDiffViewerProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const [internalMode, setInternalMode] = React.useState<"unified" | "split">(defaultViewMode);
   const [internalDecisions, setInternalDecisions] = React.useState<
     Record<string, "pending" | "accepted" | "rejected">
@@ -3614,10 +3619,10 @@ export function ToneAgentTree({
   defaultExpandedIds,
   selectedNodeId: controlledSelected,
   onSelectNode,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneAgentTreeProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const reduced = useReducedMotion();
   const [expanded, setExpanded] = React.useState<Set<string>>(
     () => new Set(defaultExpandedIds ?? collectDefaultExpanded(nodes))
@@ -3913,10 +3918,10 @@ export function ToneTokenMeter({
   tokensPerSec,
   model,
   align = "end",
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneTokenMeterProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const pct = Math.max(0, Math.min(100, Math.round((usedTokens / Math.max(1, maxTokens)) * 100)));
   const ringR = 6.5;
   const ringC = 2 * Math.PI * ringR;
@@ -4094,10 +4099,10 @@ export function ToneAgentPlanCard({
   onAddStep,
   onRemoveStep,
   editable = false,
-  locale = "zh",
+  locale: localeProp,
   className = "",
 }: ToneAgentPlanCardProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(localeProp) === "zh";
   const reduced = useReducedMotion();
   const [newStepTitle, setNewStepTitle] = React.useState("");
 
@@ -4323,6 +4328,7 @@ export function ToneMobileHeader({
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
   const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const leftNode =
     left ??
     (onBack ? (
@@ -4340,6 +4346,8 @@ export function ToneMobileHeader({
 
   return (
     <header
+      data-tone-surface={insideGlass ? "solid" : undefined}
+      data-tone-glass-surface={!insideGlass ? "true" : undefined}
       style={{
         minHeight: "var(--tone-mobile-header-h)",
         color: "var(--tone-ink)",
@@ -4353,6 +4361,7 @@ export function ToneMobileHeader({
         className,
       ].join(" ")}
     >
+      <ToneGlassSurfaceContext.Provider value={true}>
       {effectiveAlign === "center" ? (
         <>
           <div className="flex min-w-[44px] shrink-0 items-center justify-start">{leftNode}</div>
@@ -4365,7 +4374,7 @@ export function ToneMobileHeader({
             </div>
             {subtitle && (
               <div
-                style={{ fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontSize: "var(--tone-text-xs)" }}
                 className="truncate text-[var(--tone-ink-muted)]"
               >
                 {subtitle}
@@ -4386,7 +4395,7 @@ export function ToneMobileHeader({
             </div>
             {subtitle && (
               <div
-                style={{ fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontSize: "var(--tone-text-xs)" }}
                 className="truncate text-[var(--tone-ink-muted)]"
               >
                 {subtitle}
@@ -4396,6 +4405,7 @@ export function ToneMobileHeader({
           {right && <div className="flex shrink-0 items-center justify-end gap-1">{right}</div>}
         </>
       )}
+      </ToneGlassSurfaceContext.Provider>
     </header>
   );
 }
@@ -4436,6 +4446,7 @@ export function ToneBottomTabBar({
   const isZh = (locale ?? contextLocale) === "zh";
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "主导航" : "Main navigation");
   const reduced = useReducedMotion();
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const isFloating = variant === "floating";
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -4554,7 +4565,7 @@ export function ToneBottomTabBar({
                       )}
                     </span>
                     <span
-                      style={{ fontSize: "var(--tone-text-2xs)" }}
+                      style={{ fontSize: "var(--tone-text-xs)" }}
                       className={`relative z-10 max-w-full truncate leading-tight ${
                         active ? "font-semibold" : "font-medium"
                       }`}
@@ -4575,6 +4586,8 @@ export function ToneBottomTabBar({
     <LayoutGroup id={barId}>
       <nav
         aria-label={resolvedAriaLabel}
+        data-tone-surface={insideGlass ? "solid" : undefined}
+        data-tone-glass-surface={!insideGlass ? "true" : undefined}
         style={{
           minHeight: "var(--tone-mobile-tabbar-h)",
           color: "var(--tone-ink)",
@@ -4585,6 +4598,7 @@ export function ToneBottomTabBar({
           className,
         ].join(" ")}
       >
+        <ToneGlassSurfaceContext.Provider value={true}>
         <div
           role="tablist"
           onKeyDown={handleTabListKeyDown}
@@ -4641,7 +4655,7 @@ export function ToneBottomTabBar({
                   )}
                 </span>
                 <span
-                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  style={{ fontSize: "var(--tone-text-xs)" }}
                   className={`relative z-10 max-w-full truncate leading-tight ${
                     active ? "font-semibold" : "font-medium"
                   }`}
@@ -4652,6 +4666,7 @@ export function ToneBottomTabBar({
             );
           })}
         </div>
+        </ToneGlassSurfaceContext.Provider>
       </nav>
     </LayoutGroup>
   );
@@ -5197,11 +5212,14 @@ export function ToneDesktopTitlebar({
 }: ToneDesktopTitlebarProps) {
   const contextLocale = useToneLocale();
   const isZh = (locale ?? contextLocale) === "zh";
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
 
   return (
     <div
       data-window-focused={focused ? "true" : "false"}
       data-tauri-drag-region=""
+      data-tone-surface={insideGlass ? "solid" : undefined}
+      data-tone-glass-surface={!insideGlass ? "true" : undefined}
       style={{
         height: "var(--tone-titlebar-h)",
         color: "var(--tone-ink)",
@@ -5213,6 +5231,7 @@ export function ToneDesktopTitlebar({
         className,
       ].join(" ")}
     >
+      <ToneGlassSurfaceContext.Provider value={true}>
       {/* Left: Traffic Lights Spacer (or Simulated Dots) + Optional Nav + Title */}
       <div className="flex min-w-0 items-center gap-2">
         {platform === "macos" &&
@@ -5259,7 +5278,7 @@ export function ToneDesktopTitlebar({
             </span>
             {subtitle && (
               <span
-                style={{ fontSize: "var(--tone-text-2xs)" }}
+                style={{ fontSize: "var(--tone-text-xs)" }}
                 className="hidden truncate text-[var(--tone-ink-faint)] sm:inline"
               >
                 {subtitle}
@@ -5317,6 +5336,7 @@ export function ToneDesktopTitlebar({
           </div>
         )}
       </div>
+      </ToneGlassSurfaceContext.Provider>
     </div>
   );
 }
@@ -5527,8 +5547,7 @@ export function ToneFloatingDock({
                         }
                       }}
                       placeholder={resolvedSearchPlaceholder}
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="w-full min-w-0 bg-transparent text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
+                      className="w-full min-w-0 bg-transparent text-[16px] sm:text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
                     />
                     <button
                       type="button"
