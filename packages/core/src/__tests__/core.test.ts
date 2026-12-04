@@ -13,7 +13,6 @@ import {
   buildGalleryEntry,
   buildShadcnCssVariables,
   buildSingleFilePrompt,
-  buildSystemSummary,
   buildSystemZipBytes,
   buildSystemZipBytesCompressed,
   buildTailwindV4ThemeCss,
@@ -630,17 +629,15 @@ describe("@tonenote/core system pack engine", () => {
     ];
 
     const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
-    const liveClaudeSummary = buildSystemSummary(claude.manifest);
     expect(claude.manifest.references?.length).toBeGreaterThan(0);
-    expect(liveClaudeSummary.references).toEqual(claude.manifest.references);
 
     const strippedManifest: SystemManifest = { ...claude.manifest };
     delete strippedManifest.openSource;
     delete strippedManifest.references;
     const strippedPack: SystemPack = { ...claude, manifest: strippedManifest };
-    const baseSummary = buildSystemSummary(strippedManifest);
-    expect(baseSummary.openSource).toBeUndefined();
-    expect(baseSummary.references).toBeUndefined();
+    const baseGalleryEntry = buildGalleryEntry(strippedManifest);
+    expect(baseGalleryEntry.hasOpenSource).toBe(false);
+    expect(baseGalleryEntry.openSourceSpdx).toBeUndefined();
     expect(renderSkillMd(strippedPack)).not.toContain("## Open-Source Provenance");
 
     const enrichedManifest: SystemManifest = {
@@ -648,9 +645,9 @@ describe("@tonenote/core system pack engine", () => {
       openSource,
       references,
     };
-    const enrichedSummary = buildSystemSummary(enrichedManifest);
-    expect(enrichedSummary.openSource).toEqual(openSource);
-    expect(enrichedSummary.references).toEqual(references);
+    const enrichedGalleryEntry = buildGalleryEntry(enrichedManifest);
+    expect(enrichedGalleryEntry.hasOpenSource).toBe(true);
+    expect(enrichedGalleryEntry.openSourceSpdx).toBe("Apache-2.0");
 
     const enrichedPack: SystemPack = {
       ...claude,

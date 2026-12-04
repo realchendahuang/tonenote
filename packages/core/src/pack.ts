@@ -2,37 +2,12 @@ import { getThemeCluster } from "./clusters.ts";
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
 import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
 import type {
-  CatalogSystemEntry,
   GallerySystemEntry,
   SystemManifest,
   SystemManifestIndexEntry,
   SystemPack,
 } from "./types.ts";
 import { createCompressedZipArchive, createZipArchive, type ZipArchiveOptions } from "./zip.ts";
-
-export function buildSystemSummary(manifest: SystemManifest): CatalogSystemEntry {
-  return {
-    id: manifest.id,
-    slug: manifest.slug,
-    name: manifest.name,
-    tagline: manifest.tagline,
-    ...(manifest.shortTag ? { shortTag: manifest.shortTag } : {}),
-    ...(manifest.tags && manifest.tags.length > 0 ? { tags: manifest.tags } : {}),
-    kind: manifest.kind,
-    category: manifest.category,
-    defaultMode: manifest.defaultMode,
-    supportsModes: manifest.supportsModes,
-    ...(manifest.modeProvenance ? { modeProvenance: manifest.modeProvenance } : {}),
-    ...(manifest.sourceSurface ? { sourceSurface: manifest.sourceSurface } : {}),
-    ...(manifest.openSource ? { openSource: manifest.openSource } : {}),
-    ...(manifest.references && manifest.references.length > 0
-      ? { references: manifest.references }
-      : {}),
-    swatches: manifest.swatches,
-    signatureTraits: manifest.signatureTraits,
-    sceneCount: manifest.scenes.length,
-  };
-}
 
 export function buildGalleryEntry(manifest: SystemManifest): GallerySystemEntry {
   const cluster =

@@ -1,7 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-// TODO(post-merge): swap to "../packages/core/src/clusters.ts" after core-architect merges.
-import { THEME_CLUSTER_GROUPS } from "../apps/web/src/lib/style-discovery.ts";
+import { THEME_CLUSTER_GROUPS } from "../packages/core/src/clusters.ts";
 import {
   buildShadcnCssVariables,
   computeWcagContrast,
@@ -928,24 +927,24 @@ function main() {
       }
     }
 
-    // Cross-check THEME_CLUSTER_GROUPS & CURATED_COMPARE_PAIRS against registry
+    // Cross-check THEME_CLUSTER_GROUPS against registry
     const clusteredThemes = new Map<string, string>();
     for (const [clusterId, slugs] of Object.entries(THEME_CLUSTER_GROUPS)) {
       for (const slug of slugs) {
         if (clusteredThemes.has(slug)) {
           fail(
-            `style-discovery.ts: theme "${slug}" is duplicated across clusters "${clusteredThemes.get(slug)}" and "${clusterId}"`
+            `packages/core/src/clusters.ts: theme "${slug}" is duplicated across clusters "${clusteredThemes.get(slug)}" and "${clusterId}"`
           );
         } else {
           clusteredThemes.set(slug, clusterId);
         }
         if (!allSlugs.has(slug)) {
           fail(
-            `style-discovery.ts: THEME_CLUSTER_GROUPS["${clusterId}"] references unknown slug "${slug}"`
+            `packages/core/src/clusters.ts: THEME_CLUSTER_GROUPS["${clusterId}"] references unknown slug "${slug}"`
           );
         } else if (!themeSlugs.has(slug)) {
           fail(
-            `style-discovery.ts: THEME_CLUSTER_GROUPS["${clusterId}"] lists "${slug}" which is not kind="theme"`
+            `packages/core/src/clusters.ts: THEME_CLUSTER_GROUPS["${clusterId}"] lists "${slug}" which is not kind="theme"`
           );
         }
       }
@@ -953,7 +952,7 @@ function main() {
     const orphanThemes = [...themeSlugs].filter((slug) => !clusteredThemes.has(slug));
     if (orphanThemes.length > 0) {
       fail(
-        `style-discovery.ts: ${orphanThemes.length} theme pack(s) missing from THEME_CLUSTER_GROUPS (${orphanThemes.join(", ")})`
+        `packages/core/src/clusters.ts: ${orphanThemes.length} theme pack(s) missing from THEME_CLUSTER_GROUPS (${orphanThemes.join(", ")})`
       );
     }
     for (const [slug, declaredCluster] of declaredThemeClusters) {

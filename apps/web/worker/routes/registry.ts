@@ -2,6 +2,7 @@ import {
   appendCjkRulesToCss,
   buildShadcnCssVariables,
   extractBrandTokens,
+  TONE_UI_VERSION,
   type ModePalette,
   type SystemManifest,
 } from "@tonenote/core";
@@ -22,9 +23,6 @@ import {
   securityHeaders,
   type Bindings,
 } from "../lib/shared.ts";
-
-// NOTE(integrator): swap to TONE_UI_VERSION from "@tonenote/core" after core-architect merges.
-const TONE_UI_REGISTRY_VERSION = "11.0.0" as const;
 
 type ToneAccentKnob = "blue" | "emerald" | "violet" | "amber" | "rose" | "mono";
 type ToneRadiusKnob = "sharp" | "balanced" | "soft";
@@ -511,7 +509,7 @@ registryRouter.get("/tone/theme.json", (c) => {
     ],
     docs: 'Tone UI v11.0 ships a single zero-config standard via base.json (with ergonomic data-tone-font-size, data-tone-density="compact", and data-tone-surface="solid"). Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css" to apply preset overrides.',
     meta: {
-      version: TONE_UI_REGISTRY_VERSION,
+      version: TONE_UI_VERSION,
       slug: "tone",
       knobs: { accent, radius, density, surface, motion },
       dataAttributes: {

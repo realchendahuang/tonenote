@@ -166,35 +166,6 @@ export interface SystemManifest {
   status: "published" | "draft";
 }
 
-export interface CatalogSystemEntry {
-  id: string;
-  slug: string;
-  name: LocalizedText;
-  tagline: LocalizedText;
-  shortTag?: LocalizedText;
-  tags?: string[];
-  kind: SystemKind;
-  category: SystemCategory;
-  defaultMode: ColorMode;
-  supportsModes: ColorMode[];
-  modeProvenance?: ModeProvenance;
-  sourceSurface?: SourceSurface;
-  openSource?: SystemOpenSourceProvenance;
-  references?: SystemReferenceLink[];
-  swatches: SystemSwatch[];
-  signatureTraits?: {
-    zh: string[];
-    en: string[];
-  };
-  sceneCount: number;
-}
-
-export interface ToneNoteCatalog {
-  generatedAt: string;
-  contentHash: string;
-  systems: CatalogSystemEntry[];
-}
-
 export interface GallerySystemEntry {
   id: string;
   slug: string;

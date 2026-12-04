@@ -2,8 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
-// TODO(post-merge): swap to "../packages/core/src/clusters.ts" after core-architect merges.
-import { getThemeCluster, type ThemeClusterId } from "../apps/web/src/lib/style-discovery.ts";
+import { getThemeCluster, type ThemeClusterId } from "../packages/core/src/clusters.ts";
 import {
   buildDtcgTokens,
   buildFigmaVariables,
@@ -102,8 +101,7 @@ interface ParsedComponentSpec {
 
 function resolveThemeCluster(manifest: SystemManifest): ThemeClusterId | undefined {
   if (manifest.kind !== "theme") return undefined;
-  const explicit = (manifest as SystemManifest & { cluster?: ThemeClusterId }).cluster;
-  return explicit ?? getThemeCluster(manifest.slug);
+  return manifest.cluster ?? getThemeCluster(manifest.slug);
 }
 
 function writeTextIfChanged(filePath: string, content: string): void {
@@ -215,7 +213,6 @@ function computeGeneratorHash(): string {
   const sourcePaths: string[] = [
     join(ROOT, "scripts/build-registry.ts"),
     join(ROOT, "scripts/tone-bundler.ts"),
-    join(ROOT, "apps/web/src/lib/style-discovery.ts"),
     ...collectSourceFilesRecursive(
       join(ROOT, "packages/core/src"),
       new Set(["generated", "__tests__"])
@@ -1340,60 +1337,57 @@ function main() {
   const prevSlugHashes = forceRebuild ? {} : readPreviousSlugHashes();
 
   // 1. Slim manifest index for Worker routes, SEO, /llms.txt, /api/systems, /mcp
-  const manifestEntries: Array<SystemManifestIndexEntry & { cluster?: ThemeClusterId }> =
-    systems.map(({ manifest: m }) => {
-      const cluster = resolveThemeCluster(m);
-      return {
-        id: m.id,
-        slug: m.slug,
-        name: m.name,
-        tagline: m.tagline,
-        ...(m.shortTag ? { shortTag: m.shortTag } : {}),
-        ...(m.tags && m.tags.length > 0 ? { tags: m.tags } : {}),
-        kind: m.kind,
-        category: m.category,
-        ...(cluster ? { cluster } : {}),
-        defaultMode: m.defaultMode,
-        supportsModes: m.supportsModes,
-        ...(m.modeProvenance ? { modeProvenance: m.modeProvenance } : {}),
-        ...(m.sourceSurface ? { sourceSurface: m.sourceSurface } : {}),
-        ...(m.openSource ? { openSource: m.openSource } : {}),
-        ...(m.references && m.references.length > 0 ? { references: m.references } : {}),
-        swatches: m.swatches,
-        signatureTraits: m.signatureTraits,
-        fontImportUrls: m.fontImportUrls,
-        scenes: m.scenes.map((s) => ({
-          id: s.id,
-          file: s.file,
-          title: s.title,
-          ...(s.role ? { role: s.role } : {}),
-          ...(s.archetype ? { archetype: s.archetype } : {}),
-        })),
-      };
-    });
+  const manifestEntries: SystemManifestIndexEntry[] = systems.map(({ manifest: m }) => {
+    const cluster = resolveThemeCluster(m);
+    return {
+      id: m.id,
+      slug: m.slug,
+      name: m.name,
+      tagline: m.tagline,
+      ...(m.shortTag ? { shortTag: m.shortTag } : {}),
+      ...(m.tags && m.tags.length > 0 ? { tags: m.tags } : {}),
+      kind: m.kind,
+      category: m.category,
+      ...(cluster ? { cluster } : {}),
+      defaultMode: m.defaultMode,
+      supportsModes: m.supportsModes,
+      ...(m.modeProvenance ? { modeProvenance: m.modeProvenance } : {}),
+      ...(m.sourceSurface ? { sourceSurface: m.sourceSurface } : {}),
+      ...(m.openSource ? { openSource: m.openSource } : {}),
+      ...(m.references && m.references.length > 0 ? { references: m.references } : {}),
+      swatches: m.swatches,
+      signatureTraits: m.signatureTraits,
+      fontImportUrls: m.fontImportUrls,
+      scenes: m.scenes.map((s) => ({
+        id: s.id,
+        file: s.file,
+        title: s.title,
+        ...(s.role ? { role: s.role } : {}),
+        ...(s.archetype ? { archetype: s.archetype } : {}),
+      })),
+    };
+  });
 
-  const manifestIndex = {
+  const manifestIndex: ToneNoteManifestIndex = {
     generatedAt,
     contentHash,
     systems: manifestEntries,
-  } as ToneNoteManifestIndex;
+  };
 
   // 2. Ultra-slim gallery index for browser SPA cards, search, filters, Quick Compare pickers
-  const galleryEntries: Array<GallerySystemEntry & { cluster?: ThemeClusterId }> = systems.map(
-    ({ manifest: m }) => {
-      const cluster = resolveThemeCluster(m);
-      return {
-        ...buildGalleryEntry(m),
-        ...(cluster ? { cluster } : {}),
-      };
-    }
-  );
+  const galleryEntries: GallerySystemEntry[] = systems.map(({ manifest: m }) => {
+    const cluster = resolveThemeCluster(m);
+    return {
+      ...buildGalleryEntry(m),
+      ...(cluster ? { cluster } : {}),
+    };
+  });
 
-  const galleryIndex = {
+  const galleryIndex: ToneNoteGalleryIndex = {
     generatedAt,
     contentHash,
     systems: galleryEntries,
-  } as ToneNoteGalleryIndex;
+  };
 
   mkdirSync(OUT_DIR, { recursive: true });
   writeTextIfChanged(
