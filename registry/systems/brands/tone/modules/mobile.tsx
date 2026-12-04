@@ -1,0 +1,1416 @@
+"use client";
+
+import {
+  ChevronLeft,
+  Loader2,
+  Minus,
+  RefreshCw,
+  Search,
+  Square,
+  X,
+} from "lucide-react";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useTransform,
+} from "motion/react";
+import * as React from "react";
+import {
+  TONE_ICON_STROKE,
+  TONE_SPRING_GENTLE,
+  TONE_SPRING_SNAPPY,
+  TONE_SPRING_TACTILE,
+  ToneButton,
+  ToneGlass,
+  ToneGlassSurfaceContext,
+  ToneKbd,
+  ToneSheet,
+  triggerToneHaptic,
+  useReducedMotion,
+  useToneLocale,
+} from "../primitives";
+
+/* ==========================================================================
+ * 5. Mobile, Desktop & Liquid Glass Shell Suite (v10.0)
+ *    ToneMobileHeader, ToneBottomTabBar, ToneActionSheet,
+ *    ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar, ToneFloatingDock
+ * ========================================================================== */
+
+/* --- 5.1 ToneMobileHeader --- */
+
+export interface ToneMobileHeaderProps {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  left?: React.ReactNode;
+  right?: React.ReactNode;
+  /** Renders a touch-friendly back button when `left` is omitted */
+  onBack?: () => void;
+  backLabel?: string;
+  align?: "center" | "left";
+  sticky?: boolean;
+  bordered?: boolean;
+  safeTop?: boolean;
+  glass?: boolean;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneMobileHeader({
+  title,
+  subtitle,
+  left,
+  right,
+  onBack,
+  backLabel,
+  align,
+  sticky = true,
+  bordered = true,
+  safeTop = false,
+  glass = false,
+  locale,
+  className = "",
+}: ToneMobileHeaderProps) {
+  const contextLocale = useToneLocale();
+  const isZh = (locale ?? contextLocale) === "zh";
+  const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const leftNode =
+    left ??
+    (onBack ? (
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label={resolvedBackLabel}
+        className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-start gap-0.5 rounded-[var(--tone-radius-md)] px-1 text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      >
+        <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      </button>
+    ) : null);
+
+  const effectiveAlign = align ?? (leftNode ? "center" : "left");
+
+  return (
+    <header
+      data-tone-surface={insideGlass ? "solid" : undefined}
+      data-tone-glass-surface={!insideGlass ? "true" : undefined}
+      style={{
+        minHeight: "var(--tone-mobile-header-h)",
+        color: "var(--tone-ink)",
+      }}
+      className={[
+        "z-[var(--tone-z-header)] flex w-full items-center gap-2 px-3",
+        glass ? "tone-glass" : "tone-chrome-glass-bar",
+        sticky ? "sticky top-0" : "relative",
+        bordered ? "border-b" : "",
+        safeTop ? "tone-pt-safe" : "",
+        className,
+      ].join(" ")}
+    >
+      <ToneGlassSurfaceContext.Provider value={true}>
+        {effectiveAlign === "center" ? (
+          <>
+            <div className="flex min-w-[44px] shrink-0 items-center justify-start">{leftNode}</div>
+            <div className="min-w-0 flex-1 text-center">
+              <div
+                style={{ fontSize: "var(--tone-text-base)" }}
+                className="truncate font-semibold tracking-[-0.01em] text-[var(--tone-ink)]"
+              >
+                {title}
+              </div>
+              {subtitle && (
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="truncate text-[var(--tone-ink-muted)]"
+                >
+                  {subtitle}
+                </div>
+              )}
+            </div>
+            <div className="flex min-w-[44px] shrink-0 items-center justify-end gap-1">{right}</div>
+          </>
+        ) : (
+          <>
+            {leftNode && <div className="flex shrink-0 items-center">{leftNode}</div>}
+            <div className="min-w-0 flex-1">
+              <div
+                style={{ fontSize: "var(--tone-text-base)" }}
+                className="truncate font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+              >
+                {title}
+              </div>
+              {subtitle && (
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="truncate text-[var(--tone-ink-muted)]"
+                >
+                  {subtitle}
+                </div>
+              )}
+            </div>
+            {right && <div className="flex shrink-0 items-center justify-end gap-1">{right}</div>}
+          </>
+        )}
+      </ToneGlassSurfaceContext.Provider>
+    </header>
+  );
+}
+
+/* --- 5.2 ToneBottomTabBar --- */
+
+export interface ToneBottomTabItem {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  badge?: number | boolean;
+  disabled?: boolean;
+}
+
+export interface ToneBottomTabBarProps {
+  items: ReadonlyArray<ToneBottomTabItem>;
+  activeId: string;
+  onChange: (id: string) => void;
+  position?: "fixed" | "sticky" | "static";
+  variant?: "bar" | "floating";
+  ariaLabel?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneBottomTabBar({
+  items,
+  activeId,
+  onChange,
+  position = "sticky",
+  variant = "bar",
+  ariaLabel,
+  locale,
+  className = "",
+}: ToneBottomTabBarProps) {
+  const barId = React.useId();
+  const contextLocale = useToneLocale();
+  const isZh = (locale ?? contextLocale) === "zh";
+  const resolvedAriaLabel = ariaLabel ?? (isZh ? "主导航" : "Main navigation");
+  const reduced = useReducedMotion();
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const isFloating = variant === "floating";
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+  const selectTab = React.useCallback(
+    (id: string) => {
+      if (id !== activeId) triggerToneHaptic("selection");
+      onChange(id);
+    },
+    [activeId, onChange]
+  );
+
+  const handleTabListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const enabledIndices = items
+      .map((item, idx) => (item.disabled ? -1 : idx))
+      .filter((idx) => idx >= 0);
+    if (enabledIndices.length === 0) return;
+
+    const currentIdx = items.findIndex((item) => item.id === activeId);
+    const currentPos = Math.max(0, enabledIndices.indexOf(currentIdx));
+    let targetIdx: number | null = null;
+
+    if (e.key === "ArrowRight") {
+      targetIdx = enabledIndices[(currentPos + 1) % enabledIndices.length];
+    } else if (e.key === "ArrowLeft") {
+      targetIdx = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
+    } else if (e.key === "Home") {
+      targetIdx = enabledIndices[0];
+    } else if (e.key === "End") {
+      targetIdx = enabledIndices[enabledIndices.length - 1];
+    }
+
+    if (targetIdx !== null) {
+      e.preventDefault();
+      selectTab(items[targetIdx].id);
+      tabRefs.current[targetIdx]?.focus();
+    }
+  };
+
+  const firstEnabledIdx = items.findIndex((item) => !item.disabled);
+  const hasActiveTab = items.some((item) => item.id === activeId && !item.disabled);
+
+  const positionClass =
+    position === "fixed"
+      ? "fixed inset-x-0 bottom-0 z-[var(--tone-z-dock)]"
+      : position === "sticky"
+        ? "sticky bottom-0 z-[var(--tone-z-dock)]"
+        : "relative";
+
+  if (isFloating) {
+    return (
+      <LayoutGroup id={barId}>
+        <div
+          className={[
+            positionClass,
+            "pointer-events-none flex w-full justify-center px-3 pt-1.5 pb-[max(10px,var(--tone-safe-bottom))]",
+            className,
+          ].join(" ")}
+        >
+          <ToneGlass
+            as="nav"
+            variant="regular"
+            rounded="pill"
+            interactive={!reduced}
+            aria-label={resolvedAriaLabel}
+            style={{
+              minHeight: "var(--tone-mobile-tabbar-h)",
+              color: "var(--tone-ink)",
+            }}
+            className="pointer-events-auto w-full max-w-[380px] p-1.5"
+          >
+            <div
+              role="tablist"
+              onKeyDown={handleTabListKeyDown}
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))`,
+              }}
+              className="grid items-stretch gap-1"
+            >
+              {items.map((item, idx) => {
+                const active = item.id === activeId;
+                const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
+                    disabled={item.disabled}
+                    onClick={() => selectTab(item.id)}
+                    className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    style={{
+                      color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId={`${barId}-pill`}
+                        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                      />
+                    )}
+                    <span className="relative z-10 flex h-5 w-5 items-center justify-center">
+                      {item.icon}
+                      {item.badge === true && (
+                        <span
+                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: "var(--tone-accent)" }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {typeof item.badge === "number" && item.badge > 0 && (
+                        <span
+                          style={{
+                            backgroundColor: "var(--tone-primary)",
+                            color: "var(--tone-ink-on-primary)",
+                            fontSize: "9px",
+                          }}
+                          className="tone-tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                        >
+                          {item.badge > 99 ? "99+" : item.badge}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className={`relative z-10 max-w-full truncate leading-tight ${
+                        active ? "font-semibold" : "font-medium"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </ToneGlass>
+        </div>
+      </LayoutGroup>
+    );
+  }
+
+  return (
+    <LayoutGroup id={barId}>
+      <nav
+        aria-label={resolvedAriaLabel}
+        data-tone-surface={insideGlass ? "solid" : undefined}
+        data-tone-glass-surface={!insideGlass ? "true" : undefined}
+        style={{
+          minHeight: "var(--tone-mobile-tabbar-h)",
+          color: "var(--tone-ink)",
+        }}
+        className={[
+          positionClass,
+          "tone-chrome-glass-bar w-full border-t px-1.5 pt-1.5 pb-[max(6px,var(--tone-safe-bottom))]",
+          className,
+        ].join(" ")}
+      >
+        <ToneGlassSurfaceContext.Provider value={true}>
+          <div
+            role="tablist"
+            onKeyDown={handleTabListKeyDown}
+            style={{ gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))` }}
+            className="grid items-stretch gap-1"
+          >
+            {items.map((item, idx) => {
+              const active = item.id === activeId;
+              const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
+              return (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
+                  disabled={item.disabled}
+                  onClick={() => selectTab(item.id)}
+                  className="tone-focus tone-tap-highlight-none relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-lg)] px-1 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{
+                    color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
+                  }}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={`${barId}-pill`}
+                      transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-selected)]"
+                    />
+                  )}
+                  <span className="relative z-10 flex h-5 w-5 items-center justify-center">
+                    {item.icon}
+                    {item.badge === true && (
+                      <span
+                        className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: "var(--tone-accent)" }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span
+                        style={{
+                          backgroundColor: "var(--tone-primary)",
+                          color: "var(--tone-ink-on-primary)",
+                          fontSize: "9px",
+                        }}
+                        className="tone-tabular absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                      >
+                        {item.badge > 99 ? "99+" : item.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className={`relative z-10 max-w-full truncate leading-tight ${
+                      active ? "font-semibold" : "font-medium"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </ToneGlassSurfaceContext.Provider>
+      </nav>
+    </LayoutGroup>
+  );
+}
+
+/* --- 5.3 ToneActionSheet --- */
+
+export interface ToneActionSheetItem {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  destructive?: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+}
+
+export interface ToneActionSheetProps {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  description?: string;
+  actions: ReadonlyArray<ToneActionSheetItem>;
+  cancelLabel?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneActionSheet({
+  open,
+  onClose,
+  title,
+  description,
+  actions,
+  cancelLabel,
+  locale,
+  className = "",
+}: ToneActionSheetProps) {
+  const contextLocale = useToneLocale();
+  const isZh = (locale ?? contextLocale) === "zh";
+  const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
+
+  return (
+    <ToneSheet
+      side="bottom"
+      open={open}
+      onClose={onClose}
+      title={title}
+      subtitle={description}
+      className={className}
+    >
+      <div className="space-y-2.5">
+        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+          {actions.map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              disabled={action.disabled}
+              onClick={() => {
+                if (action.disabled) return;
+                if (action.destructive) triggerToneHaptic("warning");
+                onClose();
+                action.onSelect();
+              }}
+              style={{
+                fontSize: "var(--tone-text-base)",
+                color: action.destructive ? "var(--tone-danger-ink)" : "var(--tone-ink)",
+              }}
+              className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2.5 px-4 py-3 font-medium transition-colors hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {action.icon && <span className="shrink-0">{action.icon}</span>}
+              <span className="truncate">{action.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <ToneButton
+          variant="outline"
+          size="lg"
+          onClick={onClose}
+          className="tone-tap-highlight-none min-h-[46px] w-full justify-center font-semibold"
+        >
+          {resolvedCancel}
+        </ToneButton>
+      </div>
+    </ToneSheet>
+  );
+}
+
+/* --- 5.4 ToneSwipeRow --- */
+
+type ToneSwipeRowListener = (openedRowId: string) => void;
+const toneSwipeRowBus = new Set<ToneSwipeRowListener>();
+
+function notifyToneSwipeRowOpen(openedRowId: string) {
+  for (const listener of toneSwipeRowBus) {
+    listener(openedRowId);
+  }
+}
+
+export interface ToneSwipeAction {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  tone?: "neutral" | "accent" | "destructive";
+  onClick: () => void;
+}
+
+export interface ToneSwipeRowProps {
+  children: React.ReactNode;
+  actions: ReadonlyArray<ToneSwipeAction>;
+  actionWidth?: number;
+  disabled?: boolean;
+  className?: string;
+}
+
+export function ToneSwipeRow({
+  children,
+  actions,
+  actionWidth = 72,
+  disabled = false,
+  className = "",
+}: ToneSwipeRowProps) {
+  const rowId = React.useId();
+  const reduced = useReducedMotion();
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const rowRef = React.useRef<HTMLDivElement | null>(null);
+  const thresholdHapticRef = React.useRef(false);
+  const [opened, setOpened] = React.useState(false);
+  const [isDragging, setIsDragging] = React.useState(false);
+  const x = useMotionValue(0);
+  const actionsOpacity = useTransform(x, [-12, -1], [1, 0]);
+  const totalWidth = Math.max(0, actions.length * actionWidth);
+
+  const setRowOpened = React.useCallback(
+    (next: boolean) => {
+      if (next && (disabled || totalWidth === 0)) return;
+      setOpened(next);
+      if (next) notifyToneSwipeRowOpen(rowId);
+    },
+    [disabled, totalWidth, rowId]
+  );
+
+  React.useEffect(() => {
+    const onSiblingOpen: ToneSwipeRowListener = (openedRowId) => {
+      if (openedRowId !== rowId) setOpened(false);
+    };
+    toneSwipeRowBus.add(onSiblingOpen);
+    return () => {
+      toneSwipeRowBus.delete(onSiblingOpen);
+    };
+  }, [rowId]);
+
+  React.useEffect(() => {
+    if (!opened) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpened(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpened(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [opened]);
+
+  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || totalWidth === 0) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    if (e.key === "ArrowLeft" && !opened) {
+      e.preventDefault();
+      setRowOpened(true);
+    } else if ((e.key === "ArrowRight" || e.key === "Escape") && opened) {
+      e.preventDefault();
+      setRowOpened(false);
+      rowRef.current?.focus();
+    }
+  };
+
+  const actionColors: Record<NonNullable<ToneSwipeAction["tone"]>, { bg: string; fg: string }> = {
+    neutral: { bg: "var(--tone-bg-muted)", fg: "var(--tone-ink)" },
+    accent: { bg: "var(--tone-primary)", fg: "var(--tone-ink-on-primary)" },
+    destructive: { bg: "var(--tone-danger-solid)", fg: "var(--tone-ink-on-danger)" },
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onKeyDown={handleRowKeyDown}
+      className={`relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] ${className}`}
+    >
+      {/* Draggable Foreground Row (First in DOM so keyboard Tab flows cleanly into revealed actions) */}
+      <motion.div
+        ref={rowRef}
+        tabIndex={disabled || totalWidth === 0 ? undefined : 0}
+        aria-expanded={totalWidth > 0 ? opened : undefined}
+        drag={disabled || totalWidth === 0 ? false : "x"}
+        dragDirectionLock
+        dragConstraints={{ left: -totalWidth, right: 0 }}
+        dragElastic={0.1}
+        style={{ x, backgroundColor: "var(--tone-bg-surface)" }}
+        animate={{ x: opened ? -totalWidth : 0 }}
+        transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+        onDragStart={() => {
+          thresholdHapticRef.current = false;
+          setIsDragging(true);
+        }}
+        onDrag={(_, info) => {
+          if (totalWidth <= 0) return;
+          const crossed = !opened
+            ? info.offset.x <= -totalWidth * 0.42
+            : info.offset.x >= totalWidth * 0.25;
+          if (crossed && !thresholdHapticRef.current) {
+            thresholdHapticRef.current = true;
+            triggerToneHaptic("impact-medium");
+          } else if (!crossed && thresholdHapticRef.current) {
+            thresholdHapticRef.current = false;
+          }
+        }}
+        onDragEnd={(_, info) => {
+          setIsDragging(false);
+          const projected = info.offset.x + info.velocity.x * 0.12;
+          if (!opened && (projected < -totalWidth * 0.42 || info.velocity.x < -280)) {
+            if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
+            setRowOpened(true);
+          } else if (opened && (projected > totalWidth * 0.25 || info.velocity.x > 240)) {
+            if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
+            setRowOpened(false);
+          } else if (opened) {
+            setRowOpened(true);
+          } else {
+            setRowOpened(false);
+          }
+          thresholdHapticRef.current = false;
+        }}
+        onClick={() => {
+          if (opened) setRowOpened(false);
+        }}
+        className={`tone-focus tone-tap-highlight-none relative z-10 w-full touch-pan-y ${
+          isDragging ? "select-none" : ""
+        }`}
+      >
+        {children}
+      </motion.div>
+
+      {/* Revealed Right Actions */}
+      {totalWidth > 0 && (
+        <motion.div
+          aria-hidden={!opened}
+          style={{ width: totalWidth, opacity: opened ? 1 : actionsOpacity }}
+          className={`absolute inset-y-px right-px z-0 flex items-stretch overflow-hidden rounded-r-[calc(var(--tone-radius-xl)-1px)] ${
+            opened ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
+          {actions.map((action) => {
+            const tone = actionColors[action.tone ?? "neutral"];
+            return (
+              <button
+                key={action.id}
+                type="button"
+                tabIndex={opened ? 0 : -1}
+                onClick={() => {
+                  setRowOpened(false);
+                  action.onClick();
+                }}
+                style={{
+                  width: actionWidth,
+                  backgroundColor: tone.bg,
+                  color: tone.fg,
+                  fontSize: "var(--tone-text-xs)",
+                }}
+                className="tone-focus tone-tap-highlight-none flex min-h-[44px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 px-2 font-medium transition-opacity hover:opacity-90"
+              >
+                {action.icon && <span className="shrink-0">{action.icon}</span>}
+                <span className="truncate">{action.label}</span>
+              </button>
+            );
+          })}
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+/* --- 5.5 TonePullRefresh --- */
+
+const PULL_REFRESH_DEADZONE = 6;
+
+export interface TonePullRefreshProps {
+  onRefresh: () => Promise<void> | void;
+  threshold?: number;
+  maxPull?: number;
+  disabled?: boolean;
+  pullingLabel?: string;
+  releaseLabel?: string;
+  refreshingLabel?: string;
+  locale?: "zh" | "en";
+  className?: string;
+  children: React.ReactNode;
+}
+
+export function TonePullRefresh({
+  onRefresh,
+  threshold = 64,
+  maxPull = 104,
+  disabled = false,
+  pullingLabel,
+  releaseLabel,
+  refreshingLabel,
+  locale,
+  className = "",
+  children,
+}: TonePullRefreshProps) {
+  const contextLocale = useToneLocale();
+  const isZh = (locale ?? contextLocale) === "zh";
+  const reduced = useReducedMotion();
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
+  const startYRef = React.useRef<number | null>(null);
+  const activePointerRef = React.useRef<number | null>(null);
+  const capturedRef = React.useRef(false);
+  const draggingRef = React.useRef(false);
+  const thresholdHapticRef = React.useRef(false);
+  const pullYRef = React.useRef(0);
+  const onRefreshRef = React.useRef(onRefresh);
+  onRefreshRef.current = onRefresh;
+
+  const [pullY, setPullY] = React.useState(0);
+  const [dragging, setDragging] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const labelPull = pullingLabel ?? (isZh ? "下拉刷新" : "Pull to refresh");
+  const labelRelease = releaseLabel ?? (isZh ? "松手刷新" : "Release to refresh");
+  const labelLoading = refreshingLabel ?? (isZh ? "刷新中" : "Refreshing");
+
+  const releaseCapture = React.useCallback((pointerId: number | null) => {
+    if (!capturedRef.current || pointerId === null) return;
+    capturedRef.current = false;
+    try {
+      const el = scrollRef.current;
+      if (el && el.hasPointerCapture?.(pointerId)) {
+        el.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // Ignore synthetic or detached pointer capture errors
+    }
+  }, []);
+
+  const resetTracking = React.useCallback(() => {
+    releaseCapture(activePointerRef.current);
+    startYRef.current = null;
+    activePointerRef.current = null;
+    draggingRef.current = false;
+    thresholdHapticRef.current = false;
+    setDragging(false);
+  }, [releaseCapture]);
+
+  const finishPull = React.useCallback(
+    async (pointerId: number) => {
+      if (activePointerRef.current !== pointerId) return;
+      const wasDragging = draggingRef.current;
+      const reached = wasDragging && pullYRef.current >= threshold;
+      const alreadyHapticed = thresholdHapticRef.current;
+      resetTracking();
+
+      if (!reached) {
+        pullYRef.current = 0;
+        setPullY(0);
+        return;
+      }
+
+      if (!alreadyHapticed) triggerToneHaptic("impact-light");
+      setRefreshing(true);
+      pullYRef.current = 48;
+      setPullY(48);
+      try {
+        await onRefreshRef.current();
+      } finally {
+        setRefreshing(false);
+        pullYRef.current = 0;
+        setPullY(0);
+      }
+    },
+    [resetTracking, threshold]
+  );
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleWindowEnd = (e: PointerEvent) => {
+      if (activePointerRef.current === e.pointerId) {
+        void finishPull(e.pointerId);
+      }
+    };
+    const handleWindowBlur = () => {
+      if (activePointerRef.current !== null) {
+        void finishPull(activePointerRef.current);
+      }
+    };
+    window.addEventListener("pointerup", handleWindowEnd);
+    window.addEventListener("pointercancel", handleWindowEnd);
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      window.removeEventListener("pointerup", handleWindowEnd);
+      window.removeEventListener("pointercancel", handleWindowEnd);
+      window.removeEventListener("blur", handleWindowBlur);
+    };
+  }, [finishPull]);
+
+  const startPull = (clientY: number, pointerId: number) => {
+    if (disabled || refreshing) return;
+    const scroller = scrollRef.current;
+    if (scroller && scroller.scrollTop > 0) return;
+    startYRef.current = clientY;
+    activePointerRef.current = pointerId;
+    capturedRef.current = false;
+  };
+
+  const movePull = (clientY: number, pointerId: number) => {
+    if (activePointerRef.current !== pointerId || startYRef.current === null) return;
+    const scroller = scrollRef.current;
+    if (scroller && scroller.scrollTop > 0 && !draggingRef.current) {
+      resetTracking();
+      return;
+    }
+
+    const rawDelta = clientY - startYRef.current;
+    if (rawDelta <= PULL_REFRESH_DEADZONE) {
+      if (draggingRef.current) {
+        pullYRef.current = 0;
+        setPullY(0);
+      }
+      return;
+    }
+
+    if (!draggingRef.current) {
+      draggingRef.current = true;
+      setDragging(true);
+      try {
+        scroller?.setPointerCapture(pointerId);
+        capturedRef.current = true;
+      } catch {
+        // Fallback to window pointerup/pointercancel listeners
+      }
+    }
+
+    const effectiveDelta = rawDelta - PULL_REFRESH_DEADZONE;
+    const damped = maxPull * (1 - Math.exp(-effectiveDelta / (maxPull * 1.35)));
+    if (damped >= threshold && !thresholdHapticRef.current) {
+      thresholdHapticRef.current = true;
+      triggerToneHaptic("impact-light");
+    } else if (damped < threshold && thresholdHapticRef.current) {
+      thresholdHapticRef.current = false;
+    }
+    pullYRef.current = damped;
+    setPullY(damped);
+  };
+
+  const progress = Math.min(1, pullY / threshold);
+  const statusText = refreshing ? labelLoading : pullY >= threshold ? labelRelease : labelPull;
+  const preventSelection = dragging && pullY > PULL_REFRESH_DEADZONE;
+
+  return (
+    <div
+      ref={scrollRef}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        startPull(e.clientY, e.pointerId);
+      }}
+      onPointerMove={(e) => movePull(e.clientY, e.pointerId)}
+      onPointerUp={(e) => {
+        void finishPull(e.pointerId);
+      }}
+      onPointerCancel={(e) => {
+        void finishPull(e.pointerId);
+      }}
+      className={`tone-overscroll-contain tone-scrollbar relative overflow-y-auto ${
+        preventSelection ? "select-none" : ""
+      } ${className}`}
+    >
+      {/* Pull Indicator */}
+      <motion.div
+        animate={{ height: pullY }}
+        transition={dragging || reduced ? { duration: 0 } : TONE_SPRING_GENTLE}
+        className="flex w-full items-center justify-center overflow-hidden"
+      >
+        <div
+          style={{
+            opacity: refreshing ? 1 : Math.min(1, progress * 1.25),
+            fontSize: "var(--tone-text-xs)",
+          }}
+          className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]"
+        >
+          {refreshing ? (
+            <Loader2
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              className="tone-spinner text-[var(--tone-ink)]"
+            />
+          ) : (
+            <RefreshCw
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              style={{
+                transform: `rotate(${Math.round(progress * 180)}deg)`,
+                transition: dragging ? "none" : "transform 160ms ease",
+              }}
+              className="text-[var(--tone-ink-secondary)]"
+            />
+          )}
+          <span className="font-medium">{statusText}</span>
+        </div>
+      </motion.div>
+
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/* --- 5.6 ToneDesktopTitlebar --- */
+
+const DESKTOP_DRAG_REGION_STYLE = {
+  WebkitAppRegion: "drag",
+} as React.CSSProperties;
+
+const DESKTOP_NO_DRAG_STYLE = {
+  WebkitAppRegion: "no-drag",
+} as React.CSSProperties;
+
+export interface ToneDesktopTitlebarProps {
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  left?: React.ReactNode;
+  searchPlaceholder?: string;
+  searchShortcut?: string;
+  onSearchClick?: () => void;
+  right?: React.ReactNode;
+  platform?: "macos" | "windows" | "none";
+  /** On macOS, reserve a clean native spacer (true, default) for Electron/Tauri traffic lights instead of painting simulated dots (false). */
+  nativeTrafficLights?: boolean;
+  onMinimize?: () => void;
+  onMaximize?: () => void;
+  onClose?: () => void;
+  focused?: boolean;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneDesktopTitlebar({
+  title,
+  subtitle,
+  left,
+  searchPlaceholder,
+  searchShortcut = "⌘K",
+  onSearchClick,
+  right,
+  platform = "macos",
+  nativeTrafficLights = true,
+  onMinimize,
+  onMaximize,
+  onClose,
+  focused = true,
+  locale,
+  className = "",
+}: ToneDesktopTitlebarProps) {
+  const contextLocale = useToneLocale();
+  const isZh = (locale ?? contextLocale) === "zh";
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+
+  return (
+    <div
+      data-window-focused={focused ? "true" : "false"}
+      data-tauri-drag-region=""
+      data-tone-surface={insideGlass ? "solid" : undefined}
+      data-tone-glass-surface={!insideGlass ? "true" : undefined}
+      style={{
+        height: "var(--tone-titlebar-h)",
+        color: "var(--tone-ink)",
+        ...DESKTOP_DRAG_REGION_STYLE,
+      }}
+      className={[
+        "tone-chrome-glass-bar flex w-full select-none items-center justify-between gap-3 border-b px-3",
+        focused ? "opacity-100" : "opacity-75",
+        className,
+      ].join(" ")}
+    >
+      <ToneGlassSurfaceContext.Provider value={true}>
+        {/* Left: Traffic Lights Spacer (or Simulated Dots) + Optional Nav + Title */}
+        <div className="flex min-w-0 items-center gap-2">
+          {platform === "macos" &&
+            (nativeTrafficLights ? (
+              <div
+                style={{ width: "var(--tone-traffic-lights-w)", ...DESKTOP_NO_DRAG_STYLE }}
+                className="h-full shrink-0"
+                data-native-traffic-lights="true"
+                aria-hidden="true"
+              />
+            ) : (
+              <div
+                style={{ width: "var(--tone-traffic-lights-w)", ...DESKTOP_NO_DRAG_STYLE }}
+                className="flex shrink-0 items-center gap-2 pl-1"
+                data-simulated-traffic-lights="true"
+                aria-hidden="true"
+              >
+                <span
+                  className="h-3 w-3 rounded-full border border-[var(--tone-border)]"
+                  style={{
+                    backgroundColor: focused ? "var(--tone-danger)" : "var(--tone-bg-muted)",
+                  }}
+                />
+                <span
+                  className="h-3 w-3 rounded-full border border-[var(--tone-border)]"
+                  style={{
+                    backgroundColor: focused ? "var(--tone-warning)" : "var(--tone-bg-muted)",
+                  }}
+                />
+                <span
+                  className="h-3 w-3 rounded-full border border-[var(--tone-border)]"
+                  style={{
+                    backgroundColor: focused ? "var(--tone-success)" : "var(--tone-bg-muted)",
+                  }}
+                />
+              </div>
+            ))}
+          {left && (
+            <div style={DESKTOP_NO_DRAG_STYLE} className="flex shrink-0 items-center gap-1">
+              {left}
+            </div>
+          )}
+          {title && (
+            <div className="flex min-w-0 items-baseline gap-2">
+              <span
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="truncate font-semibold text-[var(--tone-ink)]"
+              >
+                {title}
+              </span>
+              {subtitle && (
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="hidden truncate text-[var(--tone-ink-faint)] sm:inline"
+                >
+                  {subtitle}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Center: Command Search Trigger */}
+        {searchPlaceholder && (
+          <button
+            type="button"
+            onClick={onSearchClick}
+            style={{ fontSize: "var(--tone-text-xs)", ...DESKTOP_NO_DRAG_STYLE }}
+            className="tone-focus tone-pressable flex h-[26px] w-full max-w-[300px] min-w-[120px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+          >
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <Search
+                size={12}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="shrink-0 text-[var(--tone-ink-faint)]"
+              />
+              <span className="truncate">{searchPlaceholder}</span>
+            </span>
+            {searchShortcut && (
+              <ToneKbd className="hidden sm:inline-flex">{searchShortcut}</ToneKbd>
+            )}
+          </button>
+        )}
+
+        {/* Right: Tools + Optional Windows Controls */}
+        <div style={DESKTOP_NO_DRAG_STYLE} className="flex shrink-0 items-center gap-1.5">
+          {right}
+          {platform === "windows" && (
+            <div className="ml-1 flex items-center border-l border-[var(--tone-border-subtle)] pl-1.5 text-[var(--tone-ink-muted)]">
+              <button
+                type="button"
+                onClick={onMinimize}
+                aria-label={isZh ? "最小化" : "Minimize"}
+                className="tone-focus flex h-6 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <Minus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+              <button
+                type="button"
+                onClick={onMaximize}
+                aria-label={isZh ? "最大化" : "Maximize"}
+                className="tone-focus flex h-6 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <Square size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isZh ? "关闭" : "Close"}
+                className="tone-focus flex h-6 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors hover:bg-[var(--tone-danger-solid)] hover:text-[var(--tone-ink-on-danger)]"
+              >
+                <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+            </div>
+          )}
+        </div>
+      </ToneGlassSurfaceContext.Provider>
+    </div>
+  );
+}
+
+/* --- 5.7 ToneFloatingDock (iOS 26 / macOS Tahoe Liquid Glass Capsule Dock) --- */
+
+export interface ToneFloatingDockItem {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  badge?: number | boolean;
+  disabled?: boolean;
+}
+
+export interface ToneFloatingDockProps {
+  items: ReadonlyArray<ToneFloatingDockItem>;
+  activeId: string;
+  onChange: (id: string) => void;
+  searchable?: boolean;
+  searchValue?: string;
+  onSearchChange?: (val: string) => void;
+  searchPlaceholder?: string;
+  variant?: "regular" | "clear";
+  showLabels?: boolean;
+  trailingAction?: React.ReactNode;
+  ariaLabel?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneFloatingDock({
+  items,
+  activeId,
+  onChange,
+  searchable = false,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
+  variant = "regular",
+  showLabels = true,
+  trailingAction,
+  ariaLabel,
+  locale,
+  className = "",
+}: ToneFloatingDockProps) {
+  const dockId = React.useId();
+  const contextLocale = useToneLocale();
+  const isZh = (locale ?? contextLocale) === "zh";
+  const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索..." : "Search...");
+  const resolvedAriaLabel = ariaLabel ?? (isZh ? "悬浮导航栏" : "Floating navigation dock");
+  const resolvedCloseSearchLabel = isZh ? "关闭搜索" : "Close search";
+  const reduced = useReducedMotion();
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [internalQuery, setInternalQuery] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+  const query = searchValue ?? internalQuery;
+  const setQuery = (next: string) => {
+    if (searchValue === undefined) setInternalQuery(next);
+    onSearchChange?.(next);
+  };
+
+  React.useEffect(() => {
+    if (searchOpen) {
+      const id = window.requestAnimationFrame(() => inputRef.current?.focus());
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, [searchOpen]);
+
+  const selectItem = React.useCallback(
+    (id: string) => {
+      if (id !== activeId) triggerToneHaptic("selection");
+      onChange(id);
+    },
+    [activeId, onChange]
+  );
+
+  const handleTabListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const enabledIndices = items
+      .map((item, idx) => (item.disabled ? -1 : idx))
+      .filter((idx) => idx >= 0);
+    if (enabledIndices.length === 0) return;
+
+    const currentIdx = items.findIndex((item) => item.id === activeId);
+    const currentPos = Math.max(0, enabledIndices.indexOf(currentIdx));
+    let targetIdx: number | null = null;
+
+    if (e.key === "ArrowRight") {
+      targetIdx = enabledIndices[(currentPos + 1) % enabledIndices.length];
+    } else if (e.key === "ArrowLeft") {
+      targetIdx = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
+    } else if (e.key === "Home") {
+      targetIdx = enabledIndices[0];
+    } else if (e.key === "End") {
+      targetIdx = enabledIndices[enabledIndices.length - 1];
+    }
+
+    if (targetIdx !== null) {
+      e.preventDefault();
+      selectItem(items[targetIdx].id);
+      tabRefs.current[targetIdx]?.focus();
+    }
+  };
+
+  const firstEnabledIdx = items.findIndex((item) => !item.disabled);
+  const hasActiveTab = items.some((item) => item.id === activeId && !item.disabled);
+
+  return (
+    <LayoutGroup id={dockId}>
+      <div
+        className={`relative z-[var(--tone-z-dock)] inline-flex max-w-full flex-wrap items-center gap-2 ${className}`}
+      >
+        <ToneGlass
+          as="nav"
+          variant={variant}
+          rounded="pill"
+          interactive
+          aria-label={resolvedAriaLabel}
+          className="inline-flex max-w-full items-center gap-1 p-1.5"
+        >
+          <div
+            role="tablist"
+            onKeyDown={handleTabListKeyDown}
+            className="flex items-center gap-0.5"
+          >
+            {items.map((item, idx) => {
+              const active = item.id === activeId;
+              const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
+              return (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
+                  disabled={item.disabled}
+                  onClick={() => selectItem(item.id)}
+                  className="tone-focus tone-tap-highlight-none relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{
+                    color: active ? "var(--tone-ink)" : "var(--tone-ink-muted)",
+                    fontSize: "var(--tone-text-sm)",
+                  }}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={`${dockId}-lens`}
+                      transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                      className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                    />
+                  )}
+                  <span className="relative z-10 flex shrink-0 items-center justify-center">
+                    {item.icon}
+                    {item.badge === true && (
+                      <span
+                        className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: "var(--tone-accent)" }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span
+                        style={{
+                          backgroundColor: "var(--tone-primary)",
+                          color: "var(--tone-ink-on-primary)",
+                          fontSize: "9px",
+                        }}
+                        className="tone-tabular absolute -top-1.5 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                      >
+                        {item.badge > 99 ? "99+" : item.badge}
+                      </span>
+                    )}
+                  </span>
+                  {showLabels && (
+                    <span
+                      className={`relative z-10 whitespace-nowrap ${active ? "font-semibold" : "font-medium"}`}
+                    >
+                      {item.label}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </ToneGlass>
+
+        {/* Separate Morphing Search Capsule (iOS 26 Detached Liquid Pill Pattern) */}
+        {searchable && (
+          <motion.div
+            layout={!reduced}
+            transition={reduced ? { duration: 0.1 } : TONE_SPRING_TACTILE}
+            className="inline-flex"
+          >
+            <ToneGlass
+              variant={variant}
+              rounded="pill"
+              interactive
+              className="inline-flex h-[50px] items-center p-1.5"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {searchOpen ? (
+                  <motion.div
+                    key="dock-search-open"
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
+                    animate={reduced ? { opacity: 1 } : { opacity: 1, width: 196 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, width: 38 }}
+                    transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
+                    className="flex items-center gap-1.5 overflow-hidden px-2"
+                  >
+                    <Search
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      className="shrink-0 text-[var(--tone-ink-muted)]"
+                    />
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                        if (e.key === "Escape") {
+                          setQuery("");
+                          setSearchOpen(false);
+                        }
+                      }}
+                      placeholder={resolvedSearchPlaceholder}
+                      className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
+                    />
+                    <button
+                      type="button"
+                      aria-label={resolvedCloseSearchLabel}
+                      onClick={() => {
+                        setQuery("");
+                        setSearchOpen(false);
+                      }}
+                      className="tone-focus tone-pressable inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    >
+                      <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.button
+                    key="dock-search-btn"
+                    type="button"
+                    aria-label={resolvedSearchPlaceholder}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    onClick={() => setSearchOpen(true)}
+                    className="tone-focus tone-pressable inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                  >
+                    <Search size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </ToneGlass>
+          </motion.div>
+        )}
+
+        {trailingAction}
+      </div>
+    </LayoutGroup>
+  );
+}

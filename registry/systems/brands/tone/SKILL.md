@@ -18,7 +18,7 @@ npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/mobile.json
 npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/ai.json
 
 # Full pack download
-npx tonenote pull tone --cjk
+npx @tonenote/cli pull tone --cjk
 ```
 
 **Cross-Platform Native Token Exports** (also available via Remote MCP `get_design_tokens({ slug: "tone", format: "swiftui" | "compose" | "miniprogram" })`):

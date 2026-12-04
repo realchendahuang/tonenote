@@ -1,0 +1,448 @@
+#!/usr/bin/env node
+/**
+ * Incremental visual smoke test runner for ToneNote system packs.
+ *
+ * Zero hard build dependency: loads `playwright` dynamically only when invoked.
+ * Visits each target system's preview scenes at desktop (1440x900) and mobile (390x844),
+ * asserting zero console errors, zero uncaught pageerror exceptions, non-empty #root,
+ * and zero horizontal overflow (`scrollWidth > innerWidth`).
+ */
+
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const SYSTEMS_ROOT = join(ROOT, "registry/systems");
+const WEB_DIST_DIR = join(ROOT, "apps/web/dist");
+
+const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "mobile", width: 390, height: 844 },
+];
+
+const DEFAULT_SCENES = [
+  "primitives",
+  "landing",
+  "workspace",
+  "content-or-chat",
+  "auth-and-settings",
+];
+
+function printHelp() {
+  console.log(`Usage: node scripts/smoke-preview.mjs [options]
+
+Options:
+  --slug <slug>     Target system slug (repeatable or comma-separated, e.g. --slug tone,linear)
+  --changed         Auto-detect changed system packs via git diff (staged, unstaged, untracked)
+  --base <ref>      Git ref to diff against when using --changed (e.g. origin/main)
+  --scene <id>      Filter to specific scene(s) (repeatable or comma-separated)
+  --mode <mode>     Color mode: default | light | dark (default: default)
+  --url <origin>    Use an already-running preview/dev server URL (skips spawning vite preview)
+  --port <port>     Port for spawned vite preview server (default: 4173)
+  --timeout <ms>    Per-page navigation/render timeout in ms (default: 15000)
+  --list            Print resolved targets and exit without launching a browser
+  -h, --help        Show this help message
+`);
+}
+
+function parseArgs(argv) {
+  const opts = {
+    slugs: [],
+    changed: false,
+    baseRef: "",
+    scenes: [],
+    mode: "default",
+    url: "",
+    port: 4173,
+    timeoutMs: 15_000,
+    listOnly: false,
+    help: false,
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "-h" || arg === "--help") {
+      opts.help = true;
+    } else if (arg === "--changed") {
+      opts.changed = true;
+    } else if (arg === "--list") {
+      opts.listOnly = true;
+    } else if (arg === "--slug") {
+      const next = argv[++i];
+      if (!next) throw new Error("--slug requires a value");
+      opts.slugs.push(
+        ...next
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
+    } else if (arg === "--base") {
+      const next = argv[++i];
+      if (!next) throw new Error("--base requires a git ref");
+      opts.baseRef = next.trim();
+    } else if (arg === "--scene") {
+      const next = argv[++i];
+      if (!next) throw new Error("--scene requires a scene id");
+      opts.scenes.push(
+        ...next
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
+    } else if (arg === "--mode") {
+      const next = argv[++i];
+      if (next !== "default" && next !== "light" && next !== "dark") {
+        throw new Error(`Invalid --mode "${String(next)}" (expected default | light | dark)`);
+      }
+      opts.mode = next;
+    } else if (arg === "--url") {
+      const next = argv[++i];
+      if (!next) throw new Error("--url requires a URL");
+      opts.url = next.replace(/\/+$/, "");
+    } else if (arg === "--port") {
+      const parsed = Number.parseInt(argv[++i] ?? "", 10);
+      if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 65535) {
+        throw new Error("--port must be a valid TCP port number");
+      }
+      opts.port = parsed;
+    } else if (arg === "--timeout") {
+      const parsed = Number.parseInt(argv[++i] ?? "", 10);
+      if (!Number.isFinite(parsed) || parsed < 1000) {
+        throw new Error("--timeout must be an integer >= 1000 (ms)");
+      }
+      opts.timeoutMs = parsed;
+    } else {
+      throw new Error(`Unknown option: ${arg}`);
+    }
+  }
+
+  return opts;
+}
+
+function detectChangedSlugs(baseRef) {
+  const files = new Set();
+  const gitCommands = baseRef
+    ? [
+        ["diff", "--name-only", `${baseRef}...HEAD`],
+        ["diff", "--name-only"],
+        ["ls-files", "--others", "--exclude-standard"],
+      ]
+    : [
+        ["diff", "--name-only", "HEAD"],
+        ["diff", "--name-only", "--cached"],
+        ["ls-files", "--others", "--exclude-standard"],
+      ];
+
+  for (const args of gitCommands) {
+    try {
+      const out = execFileSync("git", args, { cwd: ROOT, encoding: "utf-8" });
+      for (const line of out.split("\n")) {
+        const trimmed = line.trim();
+        if (trimmed) files.add(trimmed);
+      }
+    } catch {
+      // Fallback when HEAD or baseRef is unavailable
+    }
+  }
+
+  const slugs = new Set();
+  for (const file of files) {
+    const match = file.match(/^registry\/systems\/(?:brands|themes)\/([a-z0-9-]+)\//);
+    if (match) {
+      slugs.add(match[1]);
+    }
+  }
+  return [...slugs].sort((a, b) => a.localeCompare(b));
+}
+
+function resolvePackTarget(slug, requestedScenes) {
+  for (const kindDir of ["brands", "themes"]) {
+    const manifestPath = join(SYSTEMS_ROOT, kindDir, slug, "pack.json");
+    if (!existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
+    const availableScenes = Array.isArray(manifest.scenes)
+      ? manifest.scenes.map((s) => s.id).filter(Boolean)
+      : DEFAULT_SCENES;
+    const scenes =
+      requestedScenes.length > 0
+        ? requestedScenes.filter((s) => availableScenes.includes(s))
+        : availableScenes;
+    return {
+      slug,
+      kindDir,
+      defaultMode: manifest.defaultMode === "dark" ? "dark" : "light",
+      scenes,
+    };
+  }
+  throw new Error(`System pack "${slug}" not found under registry/systems/{brands,themes}/`);
+}
+
+async function waitForServer(origin, timeoutMs, proc) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (proc.exitCode !== null) {
+      throw new Error(`Vite preview exited prematurely with code ${proc.exitCode}`);
+    }
+    try {
+      const res = await fetch(origin, { redirect: "manual" });
+      if (res.status >= 200 && res.status < 500) return;
+    } catch {
+      // Server not ready yet
+    }
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 250));
+  }
+  throw new Error(`Timed out after ${timeoutMs}ms waiting for preview server at ${origin}`);
+}
+
+async function startVitePreview(port, timeoutMs) {
+  if (!existsSync(WEB_DIST_DIR)) {
+    throw new Error(
+      "Missing apps/web/dist. Run `pnpm run build` first or pass `--url http://127.0.0.1:5173` for a running dev server."
+    );
+  }
+
+  const origin = `http://127.0.0.1:${port}`;
+  const stderrChunks = [];
+  const proc = spawn(
+    "pnpm",
+    [
+      "--filter",
+      "@tonenote/web",
+      "preview",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--strictPort",
+    ],
+    {
+      cwd: ROOT,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: process.env,
+    }
+  );
+  proc.stderr.on("data", (chunk) => {
+    stderrChunks.push(String(chunk));
+  });
+
+  const cleanup = () => {
+    if (!proc.killed && proc.exitCode === null) {
+      proc.kill("SIGTERM");
+    }
+  };
+  process.once("SIGINT", cleanup);
+  process.once("SIGTERM", cleanup);
+
+  try {
+    await waitForServer(origin, Math.max(timeoutMs, 20_000), proc);
+  } catch (err) {
+    cleanup();
+    const stderrText = stderrChunks.join("").trim();
+    throw new Error(
+      stderrText
+        ? `${err instanceof Error ? err.message : String(err)}\n${stderrText}`
+        : String(err),
+      { cause: err }
+    );
+  }
+
+  return { origin, stop: cleanup };
+}
+
+async function loadPlaywright() {
+  for (const pkgName of ["playwright", "playwright-core"]) {
+    try {
+      return await import(pkgName);
+    } catch {
+      // Try next candidate
+    }
+  }
+  console.error(
+    "[smoke-preview] Playwright is not installed.\n" +
+      "Install it on demand before running visual smoke checks:\n" +
+      "  pnpm add -D playwright && pnpm exec playwright install chromium"
+  );
+  process.exit(1);
+}
+
+async function runSceneCheck(browser, origin, target, scene, mode, viewport, timeoutMs) {
+  const url = `${origin}/zh/${target.kindDir}/${target.slug}/preview/${scene}?embed=1&mode=${mode}`;
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+  });
+  const page = await context.newPage();
+
+  const consoleErrors = [];
+  const pageErrors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      consoleErrors.push(msg.text());
+    }
+  });
+  page.on("pageerror", (err) => {
+    pageErrors.push(err instanceof Error ? err.message : String(err));
+  });
+
+  const failures = [];
+  try {
+    const response = await page.goto(url, { waitUntil: "networkidle", timeout: timeoutMs });
+    if (response && response.status() >= 400) {
+      failures.push(`HTTP ${response.status()}`);
+    }
+
+    await page
+      .waitForFunction(
+        () => {
+          const root = document.getElementById("root");
+          if (!root || root.childElementCount === 0) return false;
+          const text = root.innerText.trim();
+          if (text === "ToneNote" || text.startsWith("加载 Tone UI")) return false;
+          return text.length > 0 || Boolean(root.querySelector("svg, canvas, img"));
+        },
+        { timeout: timeoutMs }
+      )
+      .catch(() => {
+        failures.push("Empty or stuck #root after timeout");
+      });
+
+    // Allow initial entrance animations / layout effects to settle briefly
+    await page.waitForTimeout(250);
+
+    const metrics = await page.evaluate(() => {
+      const root = document.getElementById("root");
+      const rootTextLen = root ? root.innerText.trim().length : 0;
+      const rootChildren = root ? root.childElementCount : 0;
+      const hasVisual = Boolean(root && root.querySelector("svg, canvas, img"));
+      return {
+        rootTextLen,
+        rootChildren,
+        hasVisual,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+
+    if (metrics.rootChildren === 0 || (metrics.rootTextLen === 0 && !metrics.hasVisual)) {
+      failures.push("Empty #root rendered");
+    }
+    if (metrics.scrollWidth > metrics.innerWidth) {
+      failures.push(
+        `Horizontal overflow: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+      );
+    }
+    for (const msg of consoleErrors) {
+      failures.push(`console.error: ${msg}`);
+    }
+    for (const msg of pageErrors) {
+      failures.push(`pageerror: ${msg}`);
+    }
+  } catch (err) {
+    failures.push(`Navigation error: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return {
+    slug: target.slug,
+    scene,
+    viewport: viewport.name,
+    url,
+    failures,
+  };
+}
+
+async function main() {
+  let opts;
+  try {
+    opts = parseArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`[smoke-preview] ${err instanceof Error ? err.message : String(err)}`);
+    printHelp();
+    process.exit(1);
+  }
+
+  if (opts.help) {
+    printHelp();
+    return;
+  }
+
+  const targetSlugs = new Set(opts.slugs);
+  if (opts.changed) {
+    for (const slug of detectChangedSlugs(opts.baseRef)) {
+      targetSlugs.add(slug);
+    }
+  }
+
+  if (targetSlugs.size === 0) {
+    if (opts.changed) {
+      console.log(
+        "[smoke-preview] No changed system packs detected under registry/systems/; nothing to check."
+      );
+      return;
+    }
+    console.error("[smoke-preview] Specify at least one --slug <slug> or pass --changed.");
+    printHelp();
+    process.exit(1);
+  }
+
+  const targets = [...targetSlugs]
+    .sort((a, b) => a.localeCompare(b))
+    .map((slug) => resolvePackTarget(slug, opts.scenes));
+
+  if (opts.listOnly) {
+    for (const t of targets) {
+      console.log(`${t.kindDir}/${t.slug} (${t.defaultMode}): ${t.scenes.join(", ")}`);
+    }
+    return;
+  }
+
+  const playwright = await loadPlaywright();
+  const server = opts.url
+    ? { origin: opts.url, stop: () => {} }
+    : await startVitePreview(opts.port, opts.timeoutMs);
+
+  let browser;
+  try {
+    browser = await playwright.chromium.launch({ headless: true });
+    const results = [];
+
+    for (const target of targets) {
+      const mode = opts.mode === "default" ? target.defaultMode : opts.mode;
+      for (const scene of target.scenes) {
+        for (const viewport of VIEWPORTS) {
+          const res = await runSceneCheck(
+            browser,
+            server.origin,
+            target,
+            scene,
+            mode,
+            viewport,
+            opts.timeoutMs
+          );
+          results.push(res);
+          const tag = res.failures.length === 0 ? "PASS" : "FAIL";
+          console.log(`[smoke-preview] [${tag}] ${res.slug}/${res.scene} @ ${res.viewport}`);
+          for (const failMsg of res.failures) {
+            console.error(`  -> ${failMsg}`);
+          }
+        }
+      }
+    }
+
+    const failed = results.filter((r) => r.failures.length > 0);
+    console.log(
+      `[smoke-preview] Completed ${results.length} check(s): ${results.length - failed.length} passed, ${failed.length} failed.`
+    );
+    if (failed.length > 0) {
+      process.exitCode = 1;
+    }
+  } finally {
+    if (browser) {
+      await browser.close();
+    }
+    server.stop();
+  }
+}
+
+await main();
