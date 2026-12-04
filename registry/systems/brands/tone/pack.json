@@ -97,15 +97,15 @@
     "sizeScale": "14px compact / 16px default / 18px header / 20px empty state",
     "activeTreatment": "Default resting icons use --tone-ink-muted (#52525B Light / #A1A1AA Dark) and shift to --tone-ink (#09090B Light / #FAFAFA Dark) on hover or selection; animated icons normalize transformBox: view-box across sizes",
     "spotIllustration": "Geometric obsidian T. monogram mark (#09090B Light / #FAFAFA Dark)",
-    "rationale": "Uniform 1.75px rounded strokes align cleanly with Inter and PingFang SC across all four density registers."
+    "rationale": "Uniform 1.75px rounded strokes align cleanly with Inter and PingFang SC across comfortable and compact density registers."
   },
   "motionSignature": {
     "personality": {
-      "zh": "微阻尼弹簧过渡 · 仅 GPU 属性动画 · 三档节奏可调",
-      "en": "Damped spring transitions, GPU-only compositing, 3-tier speed knob"
+      "zh": "微阻尼弹簧过渡 · 仅 GPU 属性动画 · 遵循系统减弱动态偏好",
+      "en": "Damped spring transitions, GPU-only compositing, reduced-motion compliant"
     },
     "primaryCurve": "cubic-bezier(0.23, 1, 0.32, 1) (--tone-ease-out)",
-    "springPhysics": "motion/react springs paired with CSS linear() fallback curves, tuned via data-tone-motion=instant|crisp|fluid and drag-to-dismiss gestures on mobile sheets",
+    "springPhysics": "motion/react springs paired with CSS linear() fallback curves, drag-to-dismiss gestures on mobile sheets, and automatic prefers-reduced-motion collapse",
     "durationScale": "75ms instant / 110ms micro / 160ms control / 220ms surface / 300ms sheet / 360ms spring / 480ms roll",
     "restraintRule": "Standard UI transitions stay under 250ms, exits run faster than enters, keyboard Command-K opens at 0ms, no transition:all, and full prefers-reduced-motion fallback."
   },
@@ -138,8 +138,8 @@
     "tokenSource": "css-variables",
     "relationship": "token-normalized",
     "note": {
-      "zh": "ToneNote 官方开源于 ToneNote 的 v9.0 全端设计体系，基于 --tone-* 命名空间，内置 70+ Web 与移动端组件、24 个动态图标、5 项主题调节、shadcn Registry 安装以及 SwiftUI / Compose / 小程序原生 Token 导出。",
-      "en": "MIT-licensed v9.0 cross-platform design system published in ToneNote under the --tone-* namespace, featuring 70+ web and mobile components, 24 animated icons, 5 theme knobs, shadcn Registry installation, and SwiftUI / Compose / Mini Program token exports."
+      "zh": "MIT 开源的 v10.0 单一标准全端液态玻璃设计体系，基于 --tone-* 命名空间，内置纯白/深黑高对比基底与零配置 Apple 液态玻璃浮空操控层、75+ Web 与移动端组件、24 个动态图标、按需模块化 shadcn Registry 安装以及 SwiftUI iOS 26 .glassEffect() / Compose / 小程序原生 Token 导出。",
+      "en": "MIT-licensed v10.0 unified Liquid Glass cross-platform design system published in ToneNote under the --tone-* namespace, pairing opaque #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass floating chrome, 75+ web and mobile components, 24 animated icons, modular shadcn Registry installation, and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native token exports."
     }
   },
   "references": [
@@ -189,14 +189,14 @@
       "id": "primitives",
       "file": "primitives.tsx",
       "role": "signature",
-      "archetype": "interactive-v9-component-workbench",
+      "archetype": "unified-v10-component-workbench",
       "title": {
         "zh": "组件库",
         "en": "Components"
       },
       "summary": {
-        "zh": "70+ 组件与 24 个动态图标双层工作台，涵盖表单、浮层、图表、AI 套件、主题调节以及移动与全端专属演示。",
-        "en": "Dual-tier workbench for 70+ components and 24 animated icons spanning forms, overlays, charts, AI tools, theme knobs, and mobile/desktop shells."
+        "zh": "75+ 组件与 24 个动态图标单一标准工作台，涵盖表单、液态玻璃浮层、内置 SVG 头像与空状态、图表、AI 套件以及移动端与桌面端壳层。",
+        "en": "Single-standard workbench for 75+ components and 24 animated icons spanning forms, Liquid Glass overlays, built-in SVG avatars & empty states, charts, AI tools, and mobile/desktop shells."
       }
     },
     {
@@ -237,8 +237,8 @@
         "en": "Auth & Settings"
       },
       "summary": {
-        "zh": "独立登录与系统设置面板：集成五项主题调节器，手机端采用触控友好操作行并在退出登录或重置时弹出底部 ToneActionSheet。",
-        "en": "Dedicated auth and settings views with live 5-knob theming, touch-friendly mobile rows, and bottom ToneActionSheet confirmations."
+        "zh": "独立登录与系统设置面板：集成字号与紧凑密度实用调节，手机端采用触控友好操作行并在退出登录或重置时弹出底部 ToneActionSheet。",
+        "en": "Dedicated auth and settings views with ergonomic font-size and compact-density controls, touch-friendly mobile rows, and bottom ToneActionSheet confirmations."
       }
     }
   ],

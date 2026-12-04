@@ -107,14 +107,26 @@ export default function Cover({
           </div>
         </div>
 
-        {/* Single Restrained Floating Capsule Strip */}
-        <div className="mx-auto flex w-4/5 items-center justify-between rounded-full border border-[#e4e4e7] bg-[#ffffff]/80 px-2.5 py-1 shadow-[0_4px_12px_-3px_rgba(9,9,11,0.08)]">
+        {/* Floating Crystal Liquid Glass Capsule overlapping the data plane */}
+        <div
+          style={{
+            background:
+              "linear-gradient(166deg, rgba(255,255,255,0.78) 0%, rgba(246,248,252,0.42) 48%, rgba(222,228,238,0.52) 100%)",
+            boxShadow:
+              "0 8px 20px -6px rgba(9,9,11,0.2), 0 2px 6px -1px rgba(9,9,11,0.08), inset 0 1.5px 1.5px rgba(255,255,255,0.96), inset 0 -1.5px 3px rgba(9,9,11,0.1)",
+            backdropFilter: "blur(6px) saturate(190%)",
+            WebkitBackdropFilter: "blur(6px) saturate(190%)",
+          }}
+          className="relative z-10 mx-auto -mt-3 flex w-[84%] items-center justify-between rounded-full border border-[#09090b]/15 px-2.5 py-1"
+        >
           <div className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#09090b]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#d4d4d8]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#d4d4d8]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0b7fff]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#a1a1aa]" />
           </div>
-          <span className="font-mono text-[6.5px] tracking-[0.08em] text-[#52525b]">⌘K</span>
+          <span className="font-mono text-[6.5px] font-medium tracking-[0.08em] text-[#09090b]">
+            ⌘K
+          </span>
         </div>
       </div>
 

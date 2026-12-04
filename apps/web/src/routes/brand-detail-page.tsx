@@ -17,18 +17,14 @@ import {
 } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
-  ArrowLeft,
   BookOpen,
   Check,
-  ChevronDown,
-  ChevronUp,
   Copy,
   ExternalLink,
   FileText,
   GitBranch,
   Landmark,
   Layers,
-  LayoutPanelTop,
   Maximize2,
   Minimize2,
   Monitor,
@@ -41,10 +37,18 @@ import {
   Sparkles,
   Sun,
   Tablet,
+  Terminal,
 } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { BrandPreviewFrame, injectBrandFonts } from "@/components/brand-preview-frame";
+import {
+  PreviewFloatingHud,
+  type PreviewViewportMode,
+  ViewportDeviceFrame,
+} from "@/components/preview-hud";
+import { TONE_SPRING_SNAPPY, ToneStatusPill } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
   DEFAULT_SYSTEM_SCENES,
@@ -55,9 +59,15 @@ import {
 import { getRelatedSystems, getThemeCluster } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
-type StageViewport = "desktop" | "tablet" | "mobile";
+type StageViewport = PreviewViewportMode;
 
 const EMPTY_FONT_IMPORT_URLS: readonly string[] = [];
+
+const TONE_DETAIL_NATIVE_LINKS = [
+  { label: "SwiftUI", file: "ToneTokens.swift" },
+  { label: "Compose", file: "ToneTheme.kt" },
+  { label: "WXSS", file: "tone.wxss" },
+] as const;
 
 const COMPACT_SCENE_FALLBACKS: Record<SystemSceneId, { zh: string; en: string }> = {
   landing: { zh: "主页", en: "Landing" },
@@ -357,31 +367,15 @@ function ReferenceKindIcon({ kind }: { kind: SystemReferenceKind }) {
 function ModeProvenanceBadge({
   level,
   copy,
-  compact = false,
 }: {
   level?: ModeProvenanceLevel;
   copy: ReturnType<typeof getGalleryCopy>;
-  compact?: boolean;
 }) {
   if (!level) return null;
-  const toneClass =
-    level === "official"
-      ? "border-emerald-900/12 bg-emerald-50/80 text-emerald-900"
-      : level === "extrapolated"
-        ? "border-amber-900/15 bg-amber-50/80 text-amber-900"
-        : "border-[var(--gallery-border)] bg-[var(--gallery-subtle)] text-[var(--gallery-muted)]";
+  const dotTone =
+    level === "official" ? "success" : level === "extrapolated" ? "warning" : "neutral";
 
-  return (
-    <span
-      className={[
-        "inline-flex items-center rounded-full border font-medium whitespace-nowrap",
-        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[10px]",
-        toneClass,
-      ].join(" ")}
-    >
-      {copy.detail.modeProvenance[level]}
-    </span>
-  );
+  return <ToneStatusPill tone={dotTone}>{copy.detail.modeProvenance[level]}</ToneStatusPill>;
 }
 
 function MotionCurveDemo({
@@ -400,15 +394,18 @@ function MotionCurveDemo({
   const durationMs = React.useMemo(() => extractCssDurationMs(durationScale), [durationScale]);
 
   return (
-    <div className="space-y-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-3">
+    <div className="space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span className="font-mono text-[10px] text-[var(--gallery-faint)]">
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="tone-tabular text-[10px] text-[var(--tone-ink-faint)]"
+        >
           {durationMs}ms · {bezier.replace("cubic-bezier", "cb")}
         </span>
         <button
           type="button"
           onClick={() => setShifted((prev) => !prev)}
-          className="inline-flex items-center gap-1 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+          className="tone-surface tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[10px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
         >
           <Play className="h-2.5 w-2.5" />
           <span>{copy.detail.motionReplay}</span>
@@ -421,11 +418,11 @@ function MotionCurveDemo({
         onMouseEnter={() => setShifted(true)}
         onMouseLeave={() => setShifted(false)}
         aria-label={copy.detail.motionReplay}
-        className="relative flex h-9 w-full items-center overflow-hidden rounded-[9px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2 focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none"
+        className="tone-focus relative flex h-9 w-full cursor-pointer items-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2"
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-3 h-px bg-[var(--gallery-border-strong)]"
+          className="pointer-events-none absolute inset-x-3 h-px bg-[var(--tone-border-strong)]"
         />
         <span
           aria-hidden="true"
@@ -436,7 +433,7 @@ function MotionCurveDemo({
             transitionDuration: `${Math.max(durationMs, 180)}ms`,
             transitionTimingFunction: bezier,
           }}
-          className="absolute z-10 h-4 w-8 rounded-full shadow-sm ring-1 ring-black/10"
+          className="absolute z-10 h-4 w-8 rounded-full shadow-[var(--tone-shadow-xs)] ring-1 ring-black/10"
         />
       </button>
     </div>
@@ -554,28 +551,27 @@ function DesignSpecAnatomySection({
     ];
   }, [copy.detail.radiiRoles, extractedTokens]);
 
-  const specimenBg = activePalette?.background ?? (previewMode === "dark" ? "#111112" : "#ffffff");
-  const specimenSurface = activePalette?.card ?? (previewMode === "dark" ? "#19191b" : "#f7f7f5");
-  const specimenFg = activePalette?.foreground ?? (previewMode === "dark" ? "#f5f5f4" : "#111110");
+  const specimenBg = activePalette?.background ?? (previewMode === "dark" ? "#09090b" : "#ffffff");
+  const specimenSurface = activePalette?.card ?? (previewMode === "dark" ? "#111113" : "#fafafa");
+  const specimenFg = activePalette?.foreground ?? (previewMode === "dark" ? "#fafafa" : "#09090b");
   const specimenMuted =
-    activePalette?.mutedForeground ?? (previewMode === "dark" ? "#a1a1aa" : "#686660");
+    activePalette?.mutedForeground ?? (previewMode === "dark" ? "#a1a1aa" : "#52525b");
   const specimenBorder =
-    activePalette?.border ??
-    (previewMode === "dark" ? "rgba(255,255,255,0.12)" : "rgba(17,17,16,0.1)");
-  const specimenPrimary = activePalette?.primary ?? swatches[0]?.hex ?? "#111110";
+    activePalette?.border ?? (previewMode === "dark" ? "rgba(255,255,255,0.1)" : "#e4e4e7");
+  const specimenPrimary = activePalette?.primary ?? swatches[0]?.hex ?? "#09090b";
   const specimenPrimaryFg =
     activePalette?.primaryForeground ?? pickReadableForeground(specimenPrimary);
 
   return (
     <section
       aria-labelledby="spec-anatomy-heading"
-      className="space-y-6 border-t border-[var(--gallery-border)] pt-12"
+      className="space-y-6 border-t border-[var(--tone-border)] pt-12"
     >
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2
           id="spec-anatomy-heading"
-          className="text-base font-medium tracking-[-0.015em] text-[var(--gallery-ink)]"
+          className="tone-display-heading text-[length:var(--tone-text-lg)] text-[var(--tone-ink)]"
         >
           {copy.detail.specSectionTitle}
         </h2>
@@ -584,7 +580,7 @@ function DesignSpecAnatomySection({
           <div
             role="group"
             aria-label="Inspect color mode"
-            className="inline-flex items-center rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-0.5 text-[11px]"
+            className="inline-flex items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px] text-[11px]"
           >
             {(["light", "dark"] as const).map((m) => {
               const active = previewMode === m;
@@ -594,11 +590,12 @@ function DesignSpecAnatomySection({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onSelectMode(m)}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium transition-colors ${
+                  className={[
+                    "tone-focus tone-pressable inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 py-1 font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     active
-                      ? "bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
-                      : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                  }`}
+                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
                 >
                   {m === "light" ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
                   <span>{copy.detail.modeShort[m]}</span>
@@ -612,8 +609,8 @@ function DesignSpecAnatomySection({
       </div>
 
       {/* Color Palette, Semantic Roles & WCAG Contrast */}
-      <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-        <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
+      <div className="tone-card space-y-5 p-5">
+        <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
           {isTheme ? copy.detail.themePaletteTitle : copy.detail.paletteTitle}
         </h3>
 
@@ -628,22 +625,30 @@ function DesignSpecAnatomySection({
                 key={`${sw.label}-${sw.hex}`}
                 type="button"
                 onClick={() => onCopy(copyId, sw.hex.toUpperCase())}
-                className="group flex flex-col overflow-hidden rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-left transition-colors hover:border-[var(--gallery-border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none"
+                className="tone-hover-card tone-pressable tone-focus group flex cursor-pointer flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-left"
               >
                 <div
                   style={{ backgroundColor: sw.hex, color: inkOnSwatch }}
                   className="relative flex h-14 w-full items-end justify-between p-2 ring-1 ring-black/8 ring-inset"
                 >
-                  <span className="font-mono text-[10px] font-medium opacity-75">Aa</span>
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/10 opacity-75 transition-opacity group-hover:opacity-100">
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="text-[10px] font-medium opacity-75"
+                  >
+                    Aa
+                  </span>
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/10 opacity-75 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100">
                     {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-2.5 w-2.5" />}
                   </span>
                 </div>
                 <div className="space-y-0.5 px-2.5 py-2">
-                  <p className="truncate text-[11px] font-medium text-[var(--gallery-ink)]">
+                  <p className="truncate text-[11px] font-medium text-[var(--tone-ink)]">
                     {sw.label}
                   </p>
-                  <p className="font-mono text-[10px] text-[var(--gallery-muted)]">
+                  <p
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
+                  >
                     {isCopied ? copy.actions.copied : sw.hex.toUpperCase()}
                   </p>
                 </div>
@@ -654,15 +659,21 @@ function DesignSpecAnatomySection({
 
         {/* Semantic Mode Roles + WCAG 2.1 Audit */}
         {tokensLoading && !activePalette ? (
-          <p className="border-t border-[var(--gallery-border)] pt-4 font-mono text-[11px] text-[var(--gallery-muted)]">
+          <p
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="border-t border-[var(--tone-border)] pt-4 text-[11px] text-[var(--tone-ink-muted)]"
+          >
             {copy.detail.loadingTokens}
           </p>
         ) : activePalette ? (
-          <div className="grid gap-4 border-t border-[var(--gallery-border)] pt-5 lg:grid-cols-[1.25fr_1fr]">
+          <div className="grid gap-4 border-t border-[var(--tone-border)] pt-5 lg:grid-cols-[1.25fr_1fr]">
             {/* Semantic Roles */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-muted)] uppercase">
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
+                >
                   {copy.detail.semanticRolesLabel} ({previewMode})
                 </span>
               </div>
@@ -677,18 +688,21 @@ function DesignSpecAnatomySection({
                       type="button"
                       onClick={() => onCopy(copyId, readout)}
                       title={`${item.label}: ${item.value}`}
-                      className="group flex min-w-0 items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+                      className="tone-hover-card tone-pressable tone-focus group flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-left hover:bg-[var(--tone-bg-hover)]"
                     >
                       <span
                         aria-hidden="true"
                         style={{ backgroundColor: item.value }}
-                        className="h-5 w-5 shrink-0 rounded-[5px] border border-black/15"
+                        className="h-5 w-5 shrink-0 rounded-[5px] border border-[var(--tone-border-strong)]"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[10px] text-[var(--gallery-muted)]">
+                        <p className="truncate text-[10px] text-[var(--tone-ink-muted)]">
                           {item.label}
                         </p>
-                        <p className="truncate font-mono text-[10px] font-medium text-[var(--gallery-ink)]">
+                        <p
+                          style={{ fontFamily: "var(--tone-font-mono)" }}
+                          className="tone-tabular truncate text-[10px] font-medium text-[var(--tone-ink)]"
+                        >
                           {isCopied ? copy.actions.copied : readout}
                         </p>
                       </div>
@@ -701,7 +715,10 @@ function DesignSpecAnatomySection({
             {/* WCAG Contrast Audit */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-muted)] uppercase">
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
+                >
                   {copy.detail.wcagAuditLabel}
                 </span>
               </div>
@@ -714,36 +731,35 @@ function DesignSpecAnatomySection({
                       : row.audit.passesAALarge
                         ? "AA Large"
                         : "Check";
-                  const badgeTone = row.audit.passesAA
-                    ? "border-emerald-900/15 bg-emerald-50/85 text-emerald-900"
+                  const dotTone = row.audit.passesAA
+                    ? "success"
                     : row.audit.passesAALarge
-                      ? "border-amber-900/15 bg-amber-50/85 text-amber-900"
-                      : "border-rose-900/15 bg-rose-50/80 text-rose-900";
+                      ? "warning"
+                      : "danger";
                   return (
                     <div
                       key={row.key}
-                      className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-xs"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
                           style={{ backgroundColor: row.bg, color: row.fg }}
-                          className="inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-[6px] border border-black/15 font-sans text-[11px] font-semibold"
+                          className="inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] font-sans text-[11px] font-semibold"
                         >
                           Aa
                         </span>
-                        <span className="truncate text-[11px] text-[var(--gallery-secondary)]">
+                        <span className="truncate text-[11px] text-[var(--tone-ink-secondary)]">
                           {row.label}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="font-mono text-[11px] text-[var(--gallery-ink)] tabular-nums">
+                        <span
+                          style={{ fontFamily: "var(--tone-font-mono)" }}
+                          className="tone-tabular text-[11px] text-[var(--tone-ink)]"
+                        >
                           {row.audit.formatted}
                         </span>
-                        <span
-                          className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${badgeTone}`}
-                        >
-                          {badgeLabel}
-                        </span>
+                        <ToneStatusPill tone={dotTone}>{badgeLabel}</ToneStatusPill>
                       </div>
                     </div>
                   );
@@ -755,8 +771,8 @@ function DesignSpecAnatomySection({
       </div>
 
       {/* C. Live Typography Specimen + Font Strategy Mapping */}
-      <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-        <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
+      <div className="tone-card space-y-5 p-5">
+        <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
           {copy.detail.typographySpecimenTitle}
         </h3>
 
@@ -767,14 +783,14 @@ function DesignSpecAnatomySection({
               color: specimenFg,
               borderColor: specimenBorder,
             }}
-            className="divide-y overflow-hidden rounded-[14px] border"
+            className="divide-y overflow-hidden rounded-[var(--tone-radius-xl)] border"
           >
             {/* Display Specimen */}
             <div style={{ borderColor: specimenBorder }} className="space-y-2 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  style={{ color: specimenMuted }}
-                  className="font-mono text-[10px] tracking-[0.08em] uppercase"
+                  style={{ color: specimenMuted, fontFamily: "var(--tone-font-mono)" }}
+                  className="text-[10px] tracking-[0.08em] uppercase"
                 >
                   {copy.detail.typeDisplayLabel} ·{" "}
                   {primaryFontFamily(extractedTokens.typography.display)}
@@ -782,8 +798,12 @@ function DesignSpecAnatomySection({
                 <button
                   type="button"
                   onClick={() => onCopy("font-display", extractedTokens.typography.display)}
-                  style={{ borderColor: specimenBorder, color: specimenMuted }}
-                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] transition-opacity hover:opacity-80"
+                  style={{
+                    borderColor: specimenBorder,
+                    color: specimenMuted,
+                    fontFamily: "var(--tone-font-mono)",
+                  }}
+                  className="tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
                 >
                   {copiedKey === "font-display" ? (
                     <Check className="h-2.5 w-2.5" />
@@ -807,16 +827,20 @@ function DesignSpecAnatomySection({
             <div style={{ borderColor: specimenBorder }} className="space-y-2 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  style={{ color: specimenMuted }}
-                  className="font-mono text-[10px] tracking-[0.08em] uppercase"
+                  style={{ color: specimenMuted, fontFamily: "var(--tone-font-mono)" }}
+                  className="text-[10px] tracking-[0.08em] uppercase"
                 >
                   {copy.detail.typeBodyLabel} · {primaryFontFamily(extractedTokens.typography.sans)}
                 </span>
                 <button
                   type="button"
                   onClick={() => onCopy("font-sans", extractedTokens.typography.sans)}
-                  style={{ borderColor: specimenBorder, color: specimenMuted }}
-                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] transition-opacity hover:opacity-80"
+                  style={{
+                    borderColor: specimenBorder,
+                    color: specimenMuted,
+                    fontFamily: "var(--tone-font-mono)",
+                  }}
+                  className="tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
                 >
                   {copiedKey === "font-sans" ? (
                     <Check className="h-2.5 w-2.5" />
@@ -828,7 +852,7 @@ function DesignSpecAnatomySection({
               </div>
               <p
                 style={{ fontFamily: extractedTokens.typography.sans }}
-                className="max-w-3xl text-sm leading-relaxed"
+                className="tone-wrap-phrase max-w-3xl text-sm leading-relaxed"
               >
                 {copy.detail.typeSampleBody}
               </p>
@@ -838,16 +862,20 @@ function DesignSpecAnatomySection({
             <div style={{ borderColor: specimenBorder }} className="space-y-2 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  style={{ color: specimenMuted }}
-                  className="font-mono text-[10px] tracking-[0.08em] uppercase"
+                  style={{ color: specimenMuted, fontFamily: "var(--tone-font-mono)" }}
+                  className="text-[10px] tracking-[0.08em] uppercase"
                 >
                   {copy.detail.typeMonoLabel} · {primaryFontFamily(extractedTokens.typography.mono)}
                 </span>
                 <button
                   type="button"
                   onClick={() => onCopy("font-mono", extractedTokens.typography.mono)}
-                  style={{ borderColor: specimenBorder, color: specimenMuted }}
-                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] transition-opacity hover:opacity-80"
+                  style={{
+                    borderColor: specimenBorder,
+                    color: specimenMuted,
+                    fontFamily: "var(--tone-font-mono)",
+                  }}
+                  className="tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
                 >
                   {copiedKey === "font-mono" ? (
                     <Check className="h-2.5 w-2.5" />
@@ -859,7 +887,7 @@ function DesignSpecAnatomySection({
               </div>
               <p
                 style={{ fontFamily: extractedTokens.typography.mono, color: specimenMuted }}
-                className="overflow-x-auto text-xs whitespace-nowrap tabular-nums"
+                className="tone-no-scrollbar tone-tabular overflow-x-auto text-xs whitespace-nowrap"
               >
                 {copy.detail.typeSampleMono}
               </p>
@@ -872,7 +900,7 @@ function DesignSpecAnatomySection({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--gallery-border)] text-[var(--gallery-muted)]">
+                <tr className="border-b border-[var(--tone-border)] text-[var(--tone-ink-muted)]">
                   <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
                   <th className="py-2 font-medium">{copy.detail.colImplementation}</th>
                 </tr>
@@ -884,9 +912,9 @@ function DesignSpecAnatomySection({
                   return (
                     <tr
                       key={row.reference}
-                      className="border-b border-[var(--gallery-border)]/70 last:border-b-0"
+                      className="border-b border-[var(--tone-border-subtle)] last:border-b-0"
                     >
-                      <td className="py-2.5 pr-6 font-medium text-[var(--gallery-ink)]">
+                      <td className="py-2.5 pr-6 font-medium text-[var(--tone-ink)]">
                         {row.reference}
                       </td>
                       <td className="py-2.5">
@@ -894,13 +922,14 @@ function DesignSpecAnatomySection({
                           type="button"
                           onClick={() => onCopy(copyId, row.implementation)}
                           title={copy.actions.copy}
-                          className="group inline-flex max-w-full items-center gap-1.5 text-left font-mono text-[11px] text-[var(--gallery-secondary)] transition-colors hover:text-[var(--gallery-ink)]"
+                          style={{ fontFamily: "var(--tone-font-mono)" }}
+                          className="tone-focus group inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-xs)] text-left text-[11px] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                         >
                           <span className="truncate">{row.implementation}</span>
                           {isCopied ? (
-                            <Check className="h-3 w-3 shrink-0 text-emerald-700" />
+                            <Check className="h-3 w-3 shrink-0 text-[var(--tone-success-ink)]" />
                           ) : (
-                            <Copy className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-65" />
+                            <Copy className="h-3 w-3 shrink-0 opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-65" />
                           )}
                         </button>
                       </td>
@@ -917,14 +946,17 @@ function DesignSpecAnatomySection({
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Radii & Surface Ladder */}
         {extractedTokens && activePalette ? (
-          <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-            <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
+          <div className="tone-card space-y-5 p-5">
+            <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
               {copy.detail.geometrySurfaceTitle}
             </h3>
 
             {/* Radius Scale Visual Tiles */}
             <div className="space-y-2.5">
-              <span className="block font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-muted)] uppercase">
+              <span
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className="block text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
+              >
                 {copy.detail.radiiScaleLabel}
               </span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -936,7 +968,7 @@ function DesignSpecAnatomySection({
                       key={item.key}
                       type="button"
                       onClick={() => onCopy(copyId, item.value)}
-                      className="flex flex-col items-center gap-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-2 py-3 text-center transition-colors hover:border-[var(--gallery-border-strong)]"
+                      className="tone-hover-card tone-pressable tone-focus flex cursor-pointer flex-col items-center gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-3 text-center"
                     >
                       <span
                         aria-hidden="true"
@@ -945,7 +977,7 @@ function DesignSpecAnatomySection({
                           backgroundColor: specimenSurface,
                           borderColor: specimenBorder,
                         }}
-                        className="flex h-10 w-10 items-center justify-center border shadow-xs"
+                        className="flex h-10 w-10 items-center justify-center border shadow-[var(--tone-shadow-xs)]"
                       >
                         <span
                           style={{ backgroundColor: specimenPrimary }}
@@ -953,8 +985,11 @@ function DesignSpecAnatomySection({
                         />
                       </span>
                       <div className="space-y-0.5">
-                        <p className="text-[10px] text-[var(--gallery-muted)]">{item.label}</p>
-                        <p className="font-mono text-[10px] font-medium text-[var(--gallery-ink)]">
+                        <p className="text-[10px] text-[var(--tone-ink-muted)]">{item.label}</p>
+                        <p
+                          style={{ fontFamily: "var(--tone-font-mono)" }}
+                          className="tone-tabular text-[10px] font-medium text-[var(--tone-ink)]"
+                        >
                           {isCopied ? copy.actions.copied : item.value}
                         </p>
                       </div>
@@ -965,8 +1000,11 @@ function DesignSpecAnatomySection({
             </div>
 
             {/* Live Surface & Shadow Ladder */}
-            <div className="space-y-2.5 border-t border-[var(--gallery-border)] pt-4">
-              <span className="block font-mono text-[10px] tracking-[0.08em] text-[var(--gallery-muted)] uppercase">
+            <div className="space-y-2.5 border-t border-[var(--tone-border)] pt-4">
+              <span
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className="block text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
+              >
                 {copy.detail.surfaceLadderLabel} ({previewMode})
               </span>
               <div
@@ -975,9 +1013,12 @@ function DesignSpecAnatomySection({
                   borderColor: activePalette.border,
                   color: activePalette.foreground,
                 }}
-                className="rounded-[14px] border p-4"
+                className="rounded-[var(--tone-radius-xl)] border p-4"
               >
-                <div className="mb-2.5 flex items-center justify-between font-mono text-[10px]">
+                <div
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="mb-2.5 flex items-center justify-between text-[10px]"
+                >
                   <span style={{ color: activePalette.mutedForeground }}>
                     {copy.detail.surfaceCanvasLabel}
                   </span>
@@ -996,7 +1037,10 @@ function DesignSpecAnatomySection({
                   }}
                   className="border p-3.5"
                 >
-                  <div className="mb-3 flex items-center justify-between font-mono text-[10px]">
+                  <div
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="mb-3 flex items-center justify-between text-[10px]"
+                  >
                     <span>{copy.detail.surfaceCardLabel}</span>
                     <span style={{ color: activePalette.mutedForeground }}>
                       {formatCssColorReadout(activePalette.card)}
@@ -1016,8 +1060,11 @@ function DesignSpecAnatomySection({
                     <div className="min-w-0">
                       <p className="text-[11px] font-medium">{copy.detail.surfaceElevatedLabel}</p>
                       <p
-                        style={{ color: activePalette.mutedForeground }}
-                        className="truncate font-mono text-[10px]"
+                        style={{
+                          color: activePalette.mutedForeground,
+                          fontFamily: "var(--tone-font-mono)",
+                        }}
+                        className="truncate text-[10px]"
                       >
                         {formatCssColorReadout(activePalette.popover)} · r{" "}
                         {extractedTokens.radii.control}
@@ -1042,35 +1089,41 @@ function DesignSpecAnatomySection({
 
         {/* Iconography & Motion Craft */}
         {manifest?.iconStrategy || manifest?.motionSignature ? (
-          <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5">
-            <h3 className="text-xs font-medium tracking-tight text-[var(--gallery-ink)]">
+          <div className="tone-card space-y-5 p-5">
+            <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
               {copy.detail.iconMotionTitle}
             </h3>
 
             {manifest.iconStrategy ? (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3.5 py-2.5">
-                  <div className="flex items-center gap-3 text-[var(--gallery-ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+                  <div className="flex items-center gap-3 text-[var(--tone-ink)]">
                     <Sparkles className="h-4 w-4" strokeWidth={manifest.iconStrategy.strokeWidth} />
                     <Layers className="h-4 w-4" strokeWidth={manifest.iconStrategy.strokeWidth} />
                     <ShieldCheck
                       className="h-4 w-4"
                       strokeWidth={manifest.iconStrategy.strokeWidth}
                     />
-                    <span className="h-3.5 w-px bg-[var(--gallery-border-strong)]" />
-                    <span className="font-mono text-[11px] font-medium">
+                    <span className="h-3.5 w-px bg-[var(--tone-border-strong)]" />
+                    <span
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="tone-tabular text-[11px] font-medium"
+                    >
                       {manifest.iconStrategy.strokeWidth}px
                     </span>
                   </div>
-                  <span className="text-[10px] text-[var(--gallery-muted)]">
+                  <span className="text-[10px] text-[var(--tone-ink-muted)]">
                     {copy.detail.strokePreviewLabel}
                   </span>
                 </div>
 
                 <dl className="space-y-2 text-xs">
                   <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.iconLibrary}</dt>
-                    <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                    <dt className="text-[var(--tone-ink-muted)]">{copy.detail.iconLibrary}</dt>
+                    <dd
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="text-[11px] text-[var(--tone-ink-secondary)]"
+                    >
                       {manifest.iconStrategy.library} ({manifest.iconStrategy.sizeScale})
                     </dd>
                   </div>
@@ -1079,7 +1132,7 @@ function DesignSpecAnatomySection({
             ) : null}
 
             {manifest.motionSignature ? (
-              <div className="space-y-3 border-t border-[var(--gallery-border)] pt-4">
+              <div className="space-y-3 border-t border-[var(--tone-border)] pt-4">
                 <MotionCurveDemo
                   primaryCurve={manifest.motionSignature.primaryCurve}
                   durationScale={manifest.motionSignature.durationScale}
@@ -1089,14 +1142,20 @@ function DesignSpecAnatomySection({
 
                 <dl className="space-y-2 text-xs">
                   <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.motionCurves}</dt>
-                    <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                    <dt className="text-[var(--tone-ink-muted)]">{copy.detail.motionCurves}</dt>
+                    <dd
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="text-[11px] text-[var(--tone-ink-secondary)]"
+                    >
                       {manifest.motionSignature.primaryCurve}
                     </dd>
                   </div>
                   <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--gallery-muted)]">{copy.detail.motionDuration}</dt>
-                    <dd className="font-mono text-[11px] text-[var(--gallery-secondary)]">
+                    <dt className="text-[var(--tone-ink-muted)]">{copy.detail.motionDuration}</dt>
+                    <dd
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="text-[11px] text-[var(--tone-ink-secondary)]"
+                    >
                       {manifest.motionSignature.durationScale}
                     </dd>
                   </div>
@@ -1160,13 +1219,13 @@ function SystemProvenanceCard({
   return (
     <section
       aria-labelledby="provenance-heading"
-      className="space-y-4 border-t border-[var(--gallery-border)] pt-12"
+      className="space-y-4 border-t border-[var(--tone-border)] pt-12"
     >
-      <div className="space-y-5 rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 sm:p-6">
+      <div className="tone-card space-y-5 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2
             id="provenance-heading"
-            className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]"
+            className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
           >
             {heading}
           </h2>
@@ -1175,21 +1234,23 @@ function SystemProvenanceCard({
             <div className="flex flex-wrap items-center gap-2">
               <span
                 title={copy.detail.provenanceSpdxLabel}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-bg)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--gallery-ink)]"
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink)]"
               >
-                <Scale className="h-3 w-3 text-[var(--gallery-muted)]" />
+                <Scale className="h-3 w-3 text-[var(--tone-ink-muted)]" />
                 <span>{openSource.spdx}</span>
               </span>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--gallery-secondary)]">
-                <ShieldCheck className="h-3 w-3 text-[var(--gallery-muted)]" />
+              <span className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink-secondary)]">
+                <ShieldCheck className="h-3 w-3 text-[var(--tone-ink-muted)]" />
                 <span>{copy.detail.provenanceRelationships[openSource.relationship]}</span>
               </span>
 
               {openSource.tokenSource ? (
                 <span
                   title={copy.detail.provenanceTokenSourceLabel}
-                  className="inline-flex items-center rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--gallery-muted)]"
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-muted)]"
                 >
                   {copy.detail.provenanceTokenSources[openSource.tokenSource]}
                 </span>
@@ -1199,28 +1260,31 @@ function SystemProvenanceCard({
         </div>
 
         {openSource && repoInfo ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <span className="text-[11px] font-medium text-[var(--gallery-muted)]">
+              <span className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
                 {copy.detail.provenanceUpstreamRepo}
               </span>
               <a
                 href={openSource.repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex max-w-full items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-2.5 py-1 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:border-[var(--gallery-ink)]/30"
+                className="tone-surface tone-hover-card tone-focus group inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 py-1 text-xs font-medium"
               >
-                <GitBranch className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-muted)]" />
+                <GitBranch className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
                 {repoInfo.host ? (
-                  <span className="shrink-0 text-[11px] text-[var(--gallery-muted)]">
+                  <span className="shrink-0 text-[11px] text-[var(--tone-ink-muted)]">
                     {repoInfo.host}
                   </span>
                 ) : null}
-                {repoInfo.host ? (
-                  <span className="text-[var(--gallery-border-strong)]">/</span>
-                ) : null}
-                <span className="truncate font-mono text-[11px]">{repoInfo.label}</span>
-                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+                {repoInfo.host ? <span className="text-[var(--tone-border-strong)]">/</span> : null}
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="truncate text-[11px]"
+                >
+                  {repoInfo.label}
+                </span>
+                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
               </a>
             </div>
 
@@ -1229,11 +1293,11 @@ function SystemProvenanceCard({
                 href={openSource.docsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-3 py-1 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+                className="tone-surface tone-pressable tone-focus inline-flex items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1 text-xs font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
               >
                 <BookOpen className="h-3 w-3" />
                 <span>{copy.detail.provenanceOfficialDocs}</span>
-                <ExternalLink className="h-3 w-3 text-[var(--gallery-faint)]" />
+                <ExternalLink className="h-3 w-3 text-[var(--tone-ink-faint)]" />
               </a>
             ) : null}
           </div>
@@ -1248,19 +1312,22 @@ function SystemProvenanceCard({
                 target="_blank"
                 rel="noreferrer"
                 title={ref.url}
-                className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+                className="tone-hover-card tone-focus group inline-flex max-w-full items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-xs hover:bg-[var(--tone-bg-hover)]"
               >
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink-muted)]">
                   <ReferenceKindIcon kind={ref.kind} />
                   <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
                 </span>
-                <span className="truncate font-medium text-[var(--gallery-ink)]">{ref.label}</span>
+                <span className="truncate font-medium text-[var(--tone-ink)]">{ref.label}</span>
                 {ref.spdx ? (
-                  <span className="shrink-0 font-mono text-[10px] text-[var(--gallery-faint)]">
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="shrink-0 text-[10px] text-[var(--tone-ink-faint)]"
+                  >
                     {ref.spdx}
                   </span>
                 ) : null}
-                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
               </a>
             ))}
           </div>
@@ -1275,16 +1342,19 @@ function SystemProvenanceCard({
                 target="_blank"
                 rel="noreferrer"
                 title={ref.url}
-                className="group inline-flex max-w-full items-center gap-2 rounded-[10px] border border-[var(--gallery-border)] bg-[var(--gallery-bg)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--gallery-border-strong)] hover:bg-[var(--gallery-subtle)]"
+                className="tone-hover-card tone-focus group inline-flex max-w-full items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-xs hover:bg-[var(--tone-bg-hover)]"
               >
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-[var(--gallery-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--gallery-muted)] ring-1 ring-[var(--gallery-border)]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink-muted)]">
                   <ReferenceKindIcon kind={ref.kind} />
                   <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
                 </span>
-                <span className="truncate font-mono text-[11px] text-[var(--gallery-ink)]">
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="truncate text-[11px] text-[var(--tone-ink)]"
+                >
                   {ref.label}
                 </span>
-                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
               </a>
             ))}
           </div>
@@ -1613,27 +1683,27 @@ export function BrandDetailPage({
     return (
       <AppShell>
         <div className="mx-auto flex max-w-lg flex-col items-center justify-center py-20 text-center">
-          <p className="font-mono text-[11px] tracking-[0.12em] text-[var(--gallery-faint)]">
+          <p
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="text-[11px] tracking-[0.12em] text-[var(--tone-ink-faint)]"
+          >
             {copy.notFound.eyebrow}
           </p>
-          <h1
-            style={{ fontFamily: "var(--gallery-font-serif)" }}
-            className="mt-3 text-2xl font-normal tracking-tight text-[var(--gallery-ink)] sm:text-3xl"
-          >
+          <h1 className="tone-display-heading mt-3 text-[length:var(--tone-text-2xl)] text-[var(--tone-ink)] sm:text-[length:var(--tone-text-3xl)]">
             {copy.notFound.title}
           </h1>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
               to="/$lang"
               params={{ lang: locale }}
-              className="inline-flex items-center rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+              className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
             >
               {copy.notFound.cta}
             </Link>
             <Link
               to="/$lang/themes"
               params={{ lang: locale }}
-              className="inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-2 text-xs font-medium text-[var(--gallery-ink)] hover:bg-[var(--gallery-subtle)]"
+              className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
             >
               {copy.notFound.ctaThemes}
             </Link>
@@ -1644,6 +1714,10 @@ export function BrandDetailPage({
   }
 
   const isTheme = system.kind === "theme";
+  const isTone = system.slug === "tone";
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "https://tonenote.cherrybook.cc";
+  const toneShadcnCmd = `npx shadcn@latest add ${origin}/r/tone/all.json`;
   const routeSegment = isTheme ? "themes" : "brands";
   const iframeSrc = `/${locale}/${routeSegment}/${system.slug}/preview/${activeScene}?mode=${previewMode}&embed=1&cjk=${cjkEnabled ? "1" : "0"}`;
   const standalonePreviewHref = `/${locale}/${routeSegment}/${system.slug}/preview/${activeScene}?mode=${previewMode}`;
@@ -1668,48 +1742,25 @@ export function BrandDetailPage({
 
   const isDarkHud = previewMode === "dark";
   const primaryBrandOfficial = !isTheme ? primaryOfficialLinks[0] : undefined;
+  const modeToggleHint = activeModeProvenance
+    ? `${copy.detail.modeShort[previewMode]} · ${copy.detail.modeProvenance[activeModeProvenance]}`
+    : copy.detail.modeShort[previewMode];
 
   /* =========================================================================
    * Default Immersive Fullscreen Stage
    * ========================================================================= */
   if (isFullscreen) {
     return (
-      <div className="relative min-h-screen w-full">
+      <div className="relative min-h-dvh w-full">
         {viewport !== "desktop" ? (
-          <div
-            className={[
-              "flex min-h-screen w-full flex-col items-center justify-center px-4 pt-8 pb-24 transition-colors",
-              isDarkHud ? "bg-[#0d0d0e]" : "bg-[var(--gallery-bg)]",
-            ].join(" ")}
-          >
-            <div
-              className={[
-                "max-w-full overflow-hidden border transition-all",
-                viewport === "mobile" ? "w-[390px] rounded-[30px]" : "w-[768px] rounded-[22px]",
-                isDarkHud
-                  ? "border-white/14 bg-[#161618] shadow-[0_28px_72px_-24px_rgba(0,0,0,0.65)]"
-                  : "border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] shadow-[0_24px_60px_-22px_rgba(0,0,0,0.24)]",
-              ].join(" ")}
-            >
-              <div
-                className={[
-                  "flex items-center justify-between border-b px-4 py-2 font-mono text-[10px]",
-                  isDarkHud
-                    ? "border-white/10 bg-[#121214] text-white/45"
-                    : "border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-[var(--gallery-faint)]",
-                ].join(" ")}
-              >
-                <span>{system.name[locale]}</span>
-                <span>{viewport === "mobile" ? "390px" : "768px"}</span>
-              </div>
-              <iframe
-                key={`fs-${viewport}-${iframeSrc}`}
-                src={iframeSrc}
-                title={`${system.name[locale]} ${activeSceneMeta.title[locale]} (${viewport === "mobile" ? "390px" : "768px"} preview)`}
-                className="block h-[760px] max-h-[calc(100vh-140px)] w-full border-0"
-              />
-            </div>
-          </div>
+          <ViewportDeviceFrame
+            viewport={viewport}
+            mode={previewMode}
+            title={system.name[locale]}
+            iframeKey={`fs-${viewport}-${iframeSrc}`}
+            iframeSrc={iframeSrc}
+            iframeTitle={`${system.name[locale]} ${activeSceneMeta.title[locale]} (${viewport === "mobile" ? "390px" : "768px"} preview)`}
+          />
         ) : (
           <BrandPreviewFrame
             slug={system.slug}
@@ -1719,239 +1770,62 @@ export function BrandDetailPage({
             locale={locale}
             cjkEnabled={cjkEnabled}
             contained={false}
-            className="min-h-screen"
+            className="min-h-dvh"
           />
         )}
 
-        {/* Adaptive Centered Frosted Floating Control Pill (z-[999] above z-50 overlays) */}
-        {hudCollapsed ? (
-          <button
-            type="button"
-            onClick={() => setHudCollapsed(false)}
-            aria-label={copy.actions.showHud}
-            title={copy.actions.showHud}
-            className={[
-              "fixed right-4 bottom-4 z-[999] inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-lg backdrop-blur-md transition-colors",
-              isDarkHud
-                ? "border-white/15 bg-[#161616]/88 text-white hover:bg-[#1f1f21]"
-                : "border-black/15 bg-white/92 text-[#121211] hover:bg-white",
-            ].join(" ")}
-          >
-            <span>{system.name[locale]}</span>
-            <ChevronUp className="h-3.5 w-3.5 opacity-70" />
-          </button>
-        ) : (
-          <div
-            className={[
-              "no-scrollbar fixed inset-x-3 bottom-3 z-[999] mx-auto flex max-w-fit flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border px-2.5 py-1.5 text-xs shadow-xl backdrop-blur-md transition-colors sm:bottom-4",
-              isDarkHud
-                ? "border-white/15 bg-[#161616]/90 text-white shadow-[0_14px_38px_-10px_rgba(0,0,0,0.6)]"
-                : "border-black/12 bg-white/94 text-[#121211] shadow-[0_14px_36px_-12px_rgba(17,17,16,0.2)]",
-            ].join(" ")}
-          >
-            <Link
-              to={galleryRoute}
-              params={{ lang: locale }}
-              aria-label={backLabel}
-              title={backLabel}
-              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 font-medium transition-colors ${
-                isDarkHud
-                  ? "text-white/85 hover:bg-white/10 hover:text-white"
-                  : "text-black/80 hover:bg-black/5 hover:text-black"
-              }`}
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden max-w-[120px] truncate md:inline">{system.name[locale]}</span>
-            </Link>
-
-            <span className={`h-3.5 w-px shrink-0 ${isDarkHud ? "bg-white/15" : "bg-black/12"}`} />
-
-            <div
-              role="tablist"
-              aria-label={locale === "zh" ? "场景切换" : "Scene switcher"}
-              className="flex shrink-0 items-center gap-0.5"
-            >
-              {systemScenes.map((s) => {
-                const active = s.id === activeScene;
-                const fullScene = activeManifest?.scenes.find((item) => item.id === s.id);
-                const fullTitle = s.title[locale];
-                const compactLabel = getCompactSceneLabel(s.id, fullTitle, locale, 14);
-                const tooltip = fullScene?.summary[locale]
-                  ? `${fullTitle} — ${fullScene.summary[locale]}`
-                  : fullTitle;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    title={tooltip}
-                    onClick={() => handleSelectScene(s.id)}
-                    className={`max-w-[116px] shrink-0 truncate rounded-full px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors sm:px-2.5 ${
-                      active
-                        ? isDarkHud
-                          ? "bg-white text-[#121211]"
-                          : "bg-[#121211] text-white"
-                        : isDarkHud
-                          ? "text-white/70 hover:bg-white/10 hover:text-white"
-                          : "text-black/65 hover:bg-black/5 hover:text-black"
-                    }`}
-                  >
-                    {compactLabel}
-                  </button>
-                );
-              })}
-            </div>
-
-            <span className={`h-3.5 w-px shrink-0 ${isDarkHud ? "bg-white/15" : "bg-black/12"}`} />
-
-            <button
-              type="button"
-              onClick={() => handleSelectMode(previewMode === "dark" ? "light" : "dark")}
-              aria-label={previewMode === "dark" ? "Light preview mode" : "Dark preview mode"}
-              title={
-                activeModeProvenance
-                  ? `${copy.detail.modeShort[previewMode]} · ${copy.detail.modeProvenance[activeModeProvenance]}`
-                  : copy.detail.modeShort[previewMode]
-              }
-              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-                isDarkHud ? "hover:bg-white/10" : "hover:bg-black/5"
-              }`}
-            >
-              {previewMode === "dark" ? (
-                <Sun className="h-3.5 w-3.5" />
-              ) : (
-                <Moon className="h-3.5 w-3.5" />
-              )}
-            </button>
-
-            <div
-              className="hidden shrink-0 items-center gap-0.5 sm:flex"
-              role="group"
-              aria-label="Viewport"
-            >
-              {(
-                [
-                  { id: "desktop", icon: Monitor, label: copy.detail.viewportDesktop },
-                  { id: "tablet", icon: Tablet, label: copy.detail.viewportTablet },
-                  { id: "mobile", icon: Smartphone, label: copy.detail.viewportMobile },
-                ] as const
-              ).map(({ id, icon: Icon, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setViewport(id)}
-                  aria-label={label}
-                  aria-pressed={viewport === id}
-                  title={label}
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                    viewport === id
-                      ? isDarkHud
-                        ? "bg-white/15 text-white"
-                        : "bg-black/10 text-black"
-                      : isDarkHud
-                        ? "text-white/60 hover:bg-white/10 hover:text-white"
-                        : "text-black/55 hover:bg-black/5 hover:text-black"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              ))}
-            </div>
-
-            {primaryBrandOfficial ? (
-              <a
-                href={primaryBrandOfficial.url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${primaryBrandOfficial.badge}: ${primaryBrandOfficial.display}`}
-                title={`${primaryBrandOfficial.badge} · ${primaryBrandOfficial.display}`}
-                className={`hidden h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors lg:inline-flex ${
-                  isDarkHud
-                    ? "text-white/75 hover:bg-white/10 hover:text-white"
-                    : "text-black/70 hover:bg-black/5 hover:text-black"
-                }`}
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
-              aria-label="Toggle language"
-              className={`inline-flex h-7 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-medium transition-colors ${
-                isDarkHud
-                  ? "text-white/80 hover:bg-white/10 hover:text-white"
-                  : "text-black/75 hover:bg-black/5 hover:text-black"
-              }`}
-            >
-              {locale === "zh" ? "EN" : "中"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSetFullscreen(false)}
-              aria-label={copy.actions.inspectSpec}
-              title={copy.actions.inspectSpec}
-              className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
-                isDarkHud
-                  ? "text-white/85 hover:bg-white/10 hover:text-white"
-                  : "text-black/80 hover:bg-black/5 hover:text-black"
-              }`}
-            >
-              <LayoutPanelTop className="h-3.5 w-3.5" />
-              <span>{copy.actions.inspectSpec}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openDeliveryFor(system.slug, activeScene)}
-              className={`inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap transition-opacity hover:opacity-90 sm:px-3 ${
-                isDarkHud ? "bg-white text-[#121211]" : "bg-[#121211] text-white"
-              }`}
-            >
-              <span>{copy.actions.useWithAi}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setHudCollapsed(true)}
-              aria-label={copy.actions.hideHud}
-              title={copy.actions.hideHud}
-              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-                isDarkHud
-                  ? "text-white/55 hover:bg-white/10 hover:text-white"
-                  : "text-black/45 hover:bg-black/5 hover:text-black"
-              }`}
-            >
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
+        <PreviewFloatingHud
+          systemName={system.name[locale]}
+          locale={locale}
+          mode={previewMode}
+          viewport={viewport}
+          scenes={activeManifest?.scenes ?? systemScenes}
+          activeScene={activeScene}
+          getSceneLabel={(id, title) => getCompactSceneLabel(id, title, locale, 14)}
+          galleryRoute={galleryRoute}
+          backLabel={backLabel}
+          modeHint={modeToggleHint}
+          primaryOfficial={
+            primaryBrandOfficial
+              ? {
+                  url: primaryBrandOfficial.url,
+                  ariaLabel: `${primaryBrandOfficial.badge}: ${primaryBrandOfficial.display}`,
+                  title: `${primaryBrandOfficial.badge} · ${primaryBrandOfficial.display}`,
+                }
+              : null
+          }
+          collapsed={hudCollapsed}
+          onSetCollapsed={setHudCollapsed}
+          onSelectScene={handleSelectScene}
+          onToggleMode={() => handleSelectMode(previewMode === "dark" ? "light" : "dark")}
+          onSelectViewport={setViewport}
+          onToggleLocale={() => setLocale(locale === "zh" ? "en" : "zh")}
+          onOpenDelivery={() => openDeliveryFor(system.slug, activeScene)}
+          onInspectSpec={() => handleSetFullscreen(false)}
+        />
       </div>
     );
   }
 
   /* =========================================================================
-   * Minimized Museum Detail, Design Spec & Source Explorer View
+   * Minimized Detail, Design Spec & Source Explorer View
    * ========================================================================= */
   return (
     <AppShell>
       <div className="space-y-12 sm:space-y-14">
         {/* Quiet Editorial Header */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--gallery-muted)]">
+          <div className="flex items-center gap-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             <Link
               to={galleryRoute}
               params={{ lang: locale }}
-              className="hover:text-[var(--gallery-ink)]"
+              className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               {backLabel}
             </Link>
             {taxonomyLabel ? (
               <>
-                <span aria-hidden="true" className="text-[var(--gallery-border-strong)]">
+                <span aria-hidden="true" className="text-[var(--tone-border-strong)]">
                   ·
                 </span>
                 <span>{taxonomyLabel}</span>
@@ -1961,12 +1835,12 @@ export function BrandDetailPage({
 
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl min-w-0 space-y-2.5">
-              <h1 className="text-3xl font-medium tracking-[-0.025em] text-[var(--gallery-ink)] sm:text-4xl">
+              <h1 className="tone-display-heading text-3xl text-[var(--tone-ink)] sm:text-4xl">
                 {system.name[locale]}
               </h1>
 
               {primaryOfficialLinks.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[length:var(--tone-text-sm)]">
                   {primaryOfficialLinks.map((link) => (
                     <a
                       key={link.url}
@@ -1974,7 +1848,7 @@ export function BrandDetailPage({
                       target="_blank"
                       rel="noreferrer"
                       title={link.url}
-                      className="inline-flex max-w-full items-center gap-1 text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+                      className="tone-focus inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                     >
                       <span className="truncate">{link.display}</span>
                       <ExternalLink className="h-3 w-3 shrink-0 opacity-65" />
@@ -1991,7 +1865,7 @@ export function BrandDetailPage({
                   setStageTab("preview");
                   handleSetFullscreen(true);
                 }}
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-[8px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-3 text-xs text-[var(--gallery-secondary)] transition-colors hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]"
+                className="tone-surface tone-pressable tone-focus inline-flex h-[var(--tone-control-h)] cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
                 <span>{copy.actions.fullscreen}</span>
@@ -2000,53 +1874,129 @@ export function BrandDetailPage({
               <button
                 type="button"
                 onClick={() => openDeliveryFor(system.slug, activeScene)}
-                className="inline-flex h-8.5 items-center rounded-[8px] bg-[var(--gallery-ink)] px-4 text-xs font-medium text-[var(--gallery-surface)] transition-opacity hover:opacity-85"
+                className="tone-pressable tone-focus inline-flex h-[var(--tone-control-h)] cursor-pointer items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-primary-hover)]"
               >
                 {copy.actions.useWithAi}
               </button>
             </div>
           </div>
+
+          {isTone ? (
+            <div
+              role="region"
+              aria-label={copy.detail.toneQuickInstallLabel}
+              className="tone-card flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between"
+            >
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
+                  <code
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="truncate text-xs text-[var(--tone-ink)]"
+                  >
+                    {toneShadcnCmd}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("tone-shadcn-all", toneShadcnCmd)}
+                  className="tone-surface tone-pressable tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+                >
+                  {copiedKey === "tone-shadcn-all" ? (
+                    <Check className="h-3 w-3 text-[var(--tone-success-ink)]" />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
+                  <span>
+                    {copiedKey === "tone-shadcn-all" ? copy.actions.copied : copy.actions.copy}
+                  </span>
+                </button>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                <a
+                  href="/r/tone/llms.txt"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+                >
+                  <span>llms.txt</span>
+                  <ExternalLink className="h-3 w-3 text-[var(--tone-ink-faint)]" />
+                </a>
+
+                <span
+                  aria-hidden="true"
+                  className="mx-0.5 hidden h-4 w-px bg-[var(--tone-border-strong)] sm:block"
+                />
+
+                {TONE_DETAIL_NATIVE_LINKS.map((item) => (
+                  <a
+                    key={item.file}
+                    href={`/r/tone/native/${item.file}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={item.file}
+                    className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+                  >
+                    <span>{item.label}</span>
+                    <ExternalLink className="h-3 w-3 text-[var(--tone-ink-faint)]" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </section>
 
         {/* Single-Row Stage Toolbar + Framed Interactive Stage */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--gallery-border)] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-3">
             {/* Compact Non-Wrapping Scene Tabs */}
-            <div
-              role="tablist"
-              aria-label={locale === "zh" ? "示例场景" : "Example scenes"}
-              className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto"
-            >
-              {systemScenes.map((scene) => {
-                const active = scene.id === activeScene;
-                const fullScene = activeManifest?.scenes.find((item) => item.id === scene.id);
-                const fullTitle = scene.title[locale];
-                const compactLabel = getCompactSceneLabel(scene.id, fullTitle, locale, 16);
-                const tooltip = fullScene?.summary[locale]
-                  ? `${fullTitle} — ${fullScene.summary[locale]}`
-                  : fullTitle;
-                return (
-                  <button
-                    key={scene.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    title={tooltip}
-                    onClick={() => handleSelectScene(scene.id)}
-                    className={`max-w-[144px] shrink-0 truncate rounded-full px-3 py-1.5 text-xs whitespace-nowrap transition-all ${
-                      active
-                        ? "bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.06)] ring-1 ring-black/8"
-                        : "text-[var(--gallery-muted)] hover:bg-[var(--gallery-subtle)]/75 hover:text-[var(--gallery-ink)]"
-                    }`}
-                  >
-                    {compactLabel}
-                  </button>
-                );
-              })}
-            </div>
+            <LayoutGroup id={`detail-scenes-${system.slug}`}>
+              <div
+                role="tablist"
+                aria-label={locale === "zh" ? "示例场景" : "Example scenes"}
+                className="tone-no-scrollbar tone-scroll-fade-r relative flex min-w-0 items-center gap-1 overflow-x-auto"
+              >
+                {systemScenes.map((scene) => {
+                  const active = scene.id === activeScene;
+                  const fullScene = activeManifest?.scenes.find((item) => item.id === scene.id);
+                  const fullTitle = scene.title[locale];
+                  const compactLabel = getCompactSceneLabel(scene.id, fullTitle, locale, 16);
+                  const tooltip = fullScene?.summary[locale]
+                    ? `${fullTitle} — ${fullScene.summary[locale]}`
+                    : fullTitle;
+                  return (
+                    <button
+                      key={scene.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      title={tooltip}
+                      onClick={() => handleSelectScene(scene.id)}
+                      className={[
+                        "tone-focus relative max-w-[144px] shrink-0 cursor-pointer truncate rounded-[var(--tone-radius-pill)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                        active
+                          ? "text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId={`detail-scene-pill-${system.slug}`}
+                          transition={TONE_SPRING_SNAPPY}
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
+                        />
+                      ) : null}
+                      <span className="relative z-10">{compactLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
 
             {/* Right Controls */}
-            <div className="flex shrink-0 flex-wrap items-center gap-2.5 text-xs">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 text-[length:var(--tone-text-sm)]">
               <div className="flex items-center gap-0.5" role="group" aria-label="Color mode">
                 <button
                   type="button"
@@ -2054,11 +2004,12 @@ export function BrandDetailPage({
                   aria-label="Light preview mode"
                   aria-pressed={previewMode === "light"}
                   title={copy.detail.modeShort.light}
-                  className={`rounded-[6px] p-1.5 transition-colors ${
+                  className={[
+                    "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] p-1.5 transition-colors duration-[var(--tone-dur-micro)]",
                     previewMode === "light"
-                      ? "bg-[var(--gallery-subtle)] text-[var(--gallery-ink)]"
-                      : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                  }`}
+                      ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
                 >
                   <Sun className="h-3.5 w-3.5" />
                 </button>
@@ -2068,11 +2019,12 @@ export function BrandDetailPage({
                   aria-label="Dark preview mode"
                   aria-pressed={previewMode === "dark"}
                   title={copy.detail.modeShort.dark}
-                  className={`rounded-[6px] p-1.5 transition-colors ${
+                  className={[
+                    "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] p-1.5 transition-colors duration-[var(--tone-dur-micro)]",
                     previewMode === "dark"
-                      ? "bg-[var(--gallery-subtle)] text-[var(--gallery-ink)]"
-                      : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                  }`}
+                      ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
                 >
                   <Moon className="h-3.5 w-3.5" />
                 </button>
@@ -2098,11 +2050,12 @@ export function BrandDetailPage({
                       aria-label={label}
                       aria-pressed={viewport === id}
                       title={label}
-                      className={`rounded-[6px] p-1.5 transition-colors ${
+                      className={[
+                        "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] p-1.5 transition-colors duration-[var(--tone-dur-micro)]",
                         viewport === id
-                          ? "bg-[var(--gallery-subtle)] text-[var(--gallery-ink)]"
-                          : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                      }`}
+                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
                     >
                       <Icon className="h-3.5 w-3.5" />
                     </button>
@@ -2115,11 +2068,12 @@ export function BrandDetailPage({
                       aria-label={stageExpanded ? copy.actions.fitStage : copy.actions.expandStage}
                       aria-pressed={stageExpanded}
                       title={stageExpanded ? copy.actions.fitStage : copy.actions.expandStage}
-                      className={`rounded-[6px] p-1.5 transition-colors ${
+                      className={[
+                        "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] p-1.5 transition-colors duration-[var(--tone-dur-micro)]",
                         stageExpanded
-                          ? "bg-[var(--gallery-subtle)] text-[var(--gallery-ink)]"
-                          : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                      }`}
+                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
                     >
                       {stageExpanded ? (
                         <Minimize2 className="h-3.5 w-3.5" />
@@ -2135,7 +2089,7 @@ export function BrandDetailPage({
                     rel="noreferrer"
                     aria-label={copy.actions.openStandalonePreview}
                     title={copy.actions.openStandalonePreview}
-                    className="rounded-[6px] p-1.5 text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
+                    className="tone-focus rounded-[var(--tone-radius-sm)] p-1.5 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -2147,11 +2101,13 @@ export function BrandDetailPage({
                 onClick={() => setCjkEnabled(!cjkEnabled)}
                 aria-pressed={cjkEnabled}
                 title={copy.detail.cjkLabel}
-                className={`rounded-[6px] border px-2 py-1 font-mono text-[10px] font-medium transition-colors ${
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className={[
+                  "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-1 text-[10px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   cjkEnabled
-                    ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
-                    : "border-[var(--gallery-border)] bg-[var(--gallery-surface)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                }`}
+                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
               >
                 {copy.detail.cjkShort}
               </button>
@@ -2159,18 +2115,19 @@ export function BrandDetailPage({
               <div
                 role="tablist"
                 aria-label={locale === "zh" ? "视图切换" : "Stage mode"}
-                className="flex items-center gap-3 sm:border-l sm:border-[var(--gallery-border)] sm:pl-3"
+                className="flex items-center gap-3 sm:border-l sm:border-[var(--tone-border)] sm:pl-3"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={stageTab === "preview"}
                   onClick={() => setStageTab("preview")}
-                  className={`transition-colors ${
+                  className={[
+                    "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     stageTab === "preview"
-                      ? "font-medium text-[var(--gallery-ink)]"
-                      : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                  }`}
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
                 >
                   {copy.detail.preview}
                 </button>
@@ -2179,11 +2136,12 @@ export function BrandDetailPage({
                   role="tab"
                   aria-selected={stageTab === "source"}
                   onClick={() => setStageTab("source")}
-                  className={`transition-colors ${
+                  className={[
+                    "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     stageTab === "source"
-                      ? "font-medium text-[var(--gallery-ink)]"
-                      : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                  }`}
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
                 >
                   {copy.detail.source}
                 </button>
@@ -2193,32 +2151,24 @@ export function BrandDetailPage({
 
           {/* Preview Stage OR Source Code */}
           {stageTab === "preview" ? (
-            <div className="overflow-clip rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] shadow-[0_1px_2px_rgba(17,17,16,0.03)]">
+            <div className="tone-card overflow-clip">
               {viewport !== "desktop" ? (
                 <div
-                  className={[
-                    "flex justify-center px-4 py-7 transition-colors",
-                    isDarkHud ? "bg-[#0d0d0e]" : "bg-[var(--gallery-subtle)]/55",
-                  ].join(" ")}
+                  data-tone-mode={isDarkHud ? "dark" : "light"}
+                  style={{ backgroundColor: "var(--tone-bg-recessed)" }}
+                  className="flex justify-center px-4 py-7 transition-colors duration-[var(--tone-dur-control)]"
                 >
                   <div
                     className={[
-                      "max-w-full overflow-hidden border transition-all",
+                      "max-w-full overflow-hidden border border-[var(--tone-border-strong)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-lg)]",
                       viewport === "mobile"
                         ? "w-[390px] rounded-[28px]"
                         : "w-[768px] rounded-[20px]",
-                      isDarkHud
-                        ? "border-white/14 bg-[#161618] shadow-[0_24px_60px_-22px_rgba(0,0,0,0.65)]"
-                        : "border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] shadow-[0_18px_48px_-20px_rgba(0,0,0,0.22)]",
                     ].join(" ")}
                   >
                     <div
-                      className={[
-                        "flex items-center justify-between border-b px-4 py-2 font-mono text-[10px]",
-                        isDarkHud
-                          ? "border-white/10 bg-[#121214] text-white/45"
-                          : "border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-[var(--gallery-faint)]",
-                      ].join(" ")}
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="tone-tabular flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2 text-[10px] text-[var(--tone-ink-faint)]"
                     >
                       <span>{activeSceneMeta.title[locale]}</span>
                       <span>{viewport === "mobile" ? "390px" : "768px"}</span>
@@ -2252,9 +2202,12 @@ export function BrandDetailPage({
               )}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)]">
-              <div className="flex items-center justify-between border-b border-[var(--gallery-border)] px-5 py-3 text-xs">
-                <span className="font-mono text-[var(--gallery-muted)]">
+            <div className="tone-card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-5 py-3 text-xs">
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="text-[var(--tone-ink-muted)]"
+                >
                   {activeSceneMeta.file}
                 </span>
                 <div className="flex items-center gap-4">
@@ -2262,7 +2215,7 @@ export function BrandDetailPage({
                     href={`/packs/${system.slug}/${activeSceneMeta.file}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                    className="tone-focus rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     {copy.actions.openRaw}
                   </a>
@@ -2270,10 +2223,10 @@ export function BrandDetailPage({
                     type="button"
                     disabled={sceneSourceLoading || !sceneSourceText}
                     onClick={() => handleCopy("scene-source", sceneSourceText)}
-                    className="inline-flex items-center gap-1 text-[var(--gallery-ink)] disabled:opacity-50"
+                    className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] font-medium text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {copiedKey === "scene-source" ? (
-                      <Check className="h-3 w-3" />
+                      <Check className="h-3 w-3 text-[var(--tone-success-ink)]" />
                     ) : (
                       <Copy className="h-3 w-3" />
                     )}
@@ -2283,7 +2236,10 @@ export function BrandDetailPage({
                   </button>
                 </div>
               </div>
-              <pre className="max-h-[620px] overflow-auto p-6 font-mono text-xs leading-relaxed text-[var(--gallery-secondary)]">
+              <pre
+                style={{ fontFamily: "var(--tone-font-mono)" }}
+                className="max-h-[620px] overflow-auto bg-[var(--tone-bg-subtle)] p-6 text-xs leading-relaxed text-[var(--tone-ink-secondary)]"
+              >
                 {sceneSourceLoading ? copy.detail.loadingSource : sceneSourceText}
               </pre>
             </div>
@@ -2315,25 +2271,25 @@ export function BrandDetailPage({
 
         {/* Context Pack Explorer */}
         {activePackEntry ? (
-          <section className="space-y-4 border-t border-[var(--gallery-border)] pt-10">
+          <section className="space-y-4 border-t border-[var(--tone-border)] pt-10">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]">
+              <h2 className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                 {copy.detail.contextTitle}
               </h2>
 
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]">
+              <label className="flex cursor-pointer items-center gap-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]">
                 <input
                   type="checkbox"
                   checked={cjkEnabled}
                   onChange={(e) => setCjkEnabled(e.target.checked)}
-                  className="accent-[var(--gallery-ink)]"
+                  className="accent-[var(--tone-accent)]"
                 />
                 <span>{copy.detail.cjkLabel}</span>
               </label>
             </div>
 
-            <div className="grid overflow-hidden rounded-[16px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] lg:grid-cols-[220px_1fr]">
-              <aside className="space-y-1 border-b border-[var(--gallery-border)] bg-[var(--gallery-bg)] p-3 lg:border-r lg:border-b-0">
+            <div className="tone-card grid overflow-hidden lg:grid-cols-[220px_1fr]">
+              <aside className="space-y-1 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3 lg:border-r lg:border-b-0">
                 {packFileEntries.map((file) => {
                   const active = file.path === activePackEntry.path;
                   return (
@@ -2342,11 +2298,13 @@ export function BrandDetailPage({
                       type="button"
                       aria-current={active ? "true" : undefined}
                       onClick={() => setSelectedPackFile(file.path)}
-                      className={`flex w-full items-center rounded-[8px] px-3 py-2 text-left font-mono text-xs transition-colors ${
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className={[
+                        "tone-focus tone-pressable flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-xs transition-colors duration-[var(--tone-dur-micro)]",
                         active
-                          ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-surface)]"
-                          : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)]"
-                      }`}
+                          ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
                     >
                       <span className="truncate">{file.path}</span>
                     </button>
@@ -2355,13 +2313,19 @@ export function BrandDetailPage({
               </aside>
 
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--gallery-border)] px-5 py-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] px-5 py-3 text-xs">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="truncate font-mono text-[var(--gallery-muted)]">
+                    <span
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="truncate text-[var(--tone-ink-muted)]"
+                    >
                       {system.slug}/{activePackEntry.path}
                     </span>
                     {!packFileLoading && packFileText ? (
-                      <span className="hidden shrink-0 font-mono text-[10px] text-[var(--gallery-faint)] sm:inline">
+                      <span
+                        style={{ fontFamily: "var(--tone-font-mono)" }}
+                        className="tone-tabular hidden shrink-0 text-[10px] text-[var(--tone-ink-faint)] sm:inline"
+                      >
                         {packFileText.split("\n").length} lines ·{" "}
                         {(packFileText.length / 1024).toFixed(1)} KB
                       </span>
@@ -2372,11 +2336,13 @@ export function BrandDetailPage({
                       type="button"
                       onClick={() => setPackWrapLines((prev) => !prev)}
                       aria-pressed={packWrapLines}
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className={[
+                        "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-colors duration-[var(--tone-dur-micro)]",
                         packWrapLines
-                          ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] text-[var(--gallery-surface)]"
-                          : "border-[var(--gallery-border)] bg-[var(--gallery-bg)] text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
-                      }`}
+                          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
                     >
                       {packWrapLines ? copy.actions.wrapLines : copy.actions.nowrapLines}
                     </button>
@@ -2384,7 +2350,7 @@ export function BrandDetailPage({
                       href={activePackEntry.rawUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]"
+                      className="tone-focus rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                     >
                       {copy.actions.openRaw}
                     </a>
@@ -2392,10 +2358,10 @@ export function BrandDetailPage({
                       type="button"
                       disabled={packFileLoading || !packFileText}
                       onClick={() => handleCopy("pack-file", packFileText)}
-                      className="inline-flex items-center gap-1 text-[var(--gallery-ink)] disabled:opacity-50"
+                      className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] font-medium text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {copiedKey === "pack-file" ? (
-                        <Check className="h-3 w-3" />
+                        <Check className="h-3 w-3 text-[var(--tone-success-ink)]" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -2406,8 +2372,9 @@ export function BrandDetailPage({
                   </div>
                 </div>
                 <pre
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
                   className={[
-                    "max-h-[460px] overflow-auto bg-[var(--gallery-bg)]/35 p-5 font-mono text-[11.5px] leading-[1.65] text-[var(--gallery-secondary)]",
+                    "max-h-[460px] overflow-auto bg-[var(--tone-bg-subtle)] p-5 text-[11.5px] leading-[1.65] text-[var(--tone-ink-secondary)]",
                     packWrapLines ? "break-words whitespace-pre-wrap" : "whitespace-pre",
                   ].join(" ")}
                 >
@@ -2424,8 +2391,8 @@ export function BrandDetailPage({
           if (related.length === 0) return null;
           const relRoute = isTheme ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
           return (
-            <section className="space-y-5 border-t border-[var(--gallery-border)] pt-12">
-              <h2 className="text-sm font-medium tracking-tight text-[var(--gallery-ink)]">
+            <section className="space-y-5 border-t border-[var(--tone-border)] pt-12">
+              <h2 className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                 {isTheme ? copy.detail.relatedThemeTitle : copy.detail.relatedBrandTitle}
               </h2>
 
@@ -2435,19 +2402,19 @@ export function BrandDetailPage({
                     key={rel.slug}
                     to={relRoute}
                     params={{ lang: locale, slug: rel.slug }}
-                    className="group flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)] focus-visible:outline-none"
+                    className="tone-card tone-hover-card tone-focus group flex flex-col justify-between gap-4 p-5"
                   >
                     <div className="flex items-center gap-1.5">
                       {rel.swatches.slice(0, 4).map((sw) => (
                         <span
                           key={sw.label}
                           style={{ backgroundColor: sw.hex }}
-                          className="h-2.5 w-2.5 rounded-full border border-black/12"
+                          className="h-2.5 w-2.5 rounded-full border border-[var(--tone-border-strong)]"
                         />
                       ))}
                     </div>
 
-                    <span className="block text-sm font-medium text-[var(--gallery-ink)] transition-opacity group-hover:opacity-75">
+                    <span className="block text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-75">
                       {rel.name[locale]}
                     </span>
                   </Link>

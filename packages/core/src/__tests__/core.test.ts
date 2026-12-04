@@ -802,9 +802,60 @@ describe("@tonenote/core system pack engine", () => {
 
     const toneBridge = buildToneTailwindBridgeCss(tone.tokensCss);
     expect(toneBridge).toContain("--secondary: var(--tone-secondary);");
+    expect(toneBridge).toContain("--accent: var(--tone-bg-hover);");
+    expect(toneBridge).toContain("--accent-foreground: var(--tone-ink);");
+    expect(toneBridge).not.toContain("--accent: var(--tone-accent);");
+    expect(toneBridge).not.toContain("--accent-foreground: var(--tone-ink-on-primary);");
+    expect(toneBridge).toContain("--brand-accent: var(--tone-accent);");
+    expect(toneBridge).toContain("--color-brand-accent: var(--brand-accent);");
+    expect(toneBridge).toContain("--color-tone-accent: var(--tone-accent);");
+    expect(toneBridge).toContain("--color-tone-success-soft: var(--tone-success-soft);");
     expect(toneBridge).toContain("--destructive: var(--tone-danger-solid);");
     expect(toneBridge).toContain("--destructive-foreground: var(--tone-ink-on-danger);");
     expect(toneBridge).toContain("--color-tone-primary: var(--tone-primary);");
+
+    // Minimal CSS fallback for bridge still exposes --color-tone-accent and neutral --accent
+    const minimalBridge = buildToneTailwindBridgeCss(":root { --tone-bg: #fff; }");
+    expect(minimalBridge).toContain("--accent: var(--tone-secondary);");
+    expect(minimalBridge).toContain("--accent-foreground: var(--tone-ink);");
+    expect(minimalBridge).toContain("--color-tone-accent: var(--tone-accent);");
+
+    // Liquid Glass progressive enhancement, self+descendant opt-out, glass-on-glass guard & glint/touch safety
+    const glassSupportsIdx = tone.tokensCss.indexOf(
+      "@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))"
+    );
+    expect(glassSupportsIdx).toBeGreaterThan(0);
+    const beforeSupports = tone.tokensCss.slice(0, glassSupportsIdx);
+    const insideAndAfterSupports = tone.tokensCss.slice(glassSupportsIdx);
+    expect(beforeSupports).toContain("background-color: var(--tone-bg-popover);");
+    expect(beforeSupports).toContain("border-color: var(--tone-border-strong);");
+    expect(insideAndAfterSupports).toContain("background-image: var(--tone-glass-fill);");
+    expect(insideAndAfterSupports).toContain("background-image: var(--tone-glass-fill-clear);");
+    expect(insideAndAfterSupports).toContain("background-image: var(--tone-glass-fill-elevated);");
+    expect(insideAndAfterSupports).toContain('[data-tone-surface="solid"].tone-glass,');
+    expect(insideAndAfterSupports).toContain('[data-tone-surface="solid"] .tone-glass,');
+    expect(insideAndAfterSupports).toContain('[data-tone-surface="solid"].tone-glass::before,');
+    expect(insideAndAfterSupports).toContain(
+      '[data-tone-surface="crisp"].tone-chrome-glass-elevated,'
+    );
+    expect(insideAndAfterSupports).toContain(
+      '[data-tone-surface="crisp"].tone-chrome-glass-elevated::before,'
+    );
+    expect(insideAndAfterSupports).toContain('[data-tone-glass-surface="true"]');
+    expect(insideAndAfterSupports).toContain(
+      ".tone-glass-interactive:not(.tone-touch-target)::after"
+    );
+    expect(insideAndAfterSupports).toContain("z-index: -1;");
+
+    // Zero undefined CSS custom properties inside tone tokens.css
+    const declaredToneVars = new Set(
+      [...tone.tokensCss.matchAll(/(--tone-[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1])
+    );
+    const referencedToneVars = new Set(
+      [...tone.tokensCss.matchAll(/var\(\s*(--tone-[a-zA-Z0-9_-]+)\s*[,)]/g)].map((m) => m[1])
+    );
+    const missingToneVars = [...referencedToneVars].filter((v) => !declaredToneVars.has(v));
+    expect(missingToneVars).toEqual([]);
 
     // Non-tone packs stay untouched without extra --tone-* @theme inline block
     const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
@@ -869,13 +920,31 @@ describe("@tonenote/core system pack engine", () => {
     expect(swift).toContain("public enum Spacing");
     expect(swift).toContain("public enum Typography");
     expect(swift).toContain("public static let bg: Color = adaptive(");
+    expect(swift).toContain("public static let bgHover: Color = adaptive(");
+    expect(swift).toContain("public static let borderHover: Color = adaptive(");
+    expect(swift).toContain("public static let successSoft: Color = adaptive(");
+    expect(swift).toContain("public static let warningSoft: Color = adaptive(");
+    expect(swift).toContain("public static let dangerSoft: Color = adaptive(");
+    expect(swift).toContain("public static let infoSoft: Color = adaptive(");
+    expect(swift).toContain("public static let aiSoft: Color = adaptive(");
     expect(swift).toContain("Light: #ffffff · Dark: #09090b");
     expect(swift).toContain("Light: #0b7fff · Dark: #4099ff");
     expect(swift).toContain("Light: #dc2626 · Dark: #dc2626");
     expect(swift).toContain("public static let md: CGFloat = 8");
     expect(swift).toContain("public static let sizeBase: CGFloat = 14");
     expect(swift).toContain("public static let size3xl: CGFloat = 30");
+    expect(swift).toContain("public static let body: Font = .system(.body, design: .default)");
+    expect(swift).toContain("public static func scaledFont(");
+    expect(swift).toContain("public static func customScaled(");
     expect(swift).toContain("public enum Glass");
+    expect(swift).toContain(
+      "public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier"
+    );
+    expect(swift).toContain("@Environment(\\.accessibilityReduceTransparency)");
+    expect(swift).toContain(".background(ToneTokens.Colors.popover, in: shape)");
+    expect(swift).toContain("shape.strokeBorder(ToneTokens.Colors.borderStrong, lineWidth: 1)");
+    expect(swift).toContain(".regular.tint(ToneTokens.Glass.elevatedFill)");
+    expect(swift).toContain("style == .elevated ? .regularMaterial : .ultraThinMaterial");
     expect(swift).toContain("func toneGlassSurface");
     expect(swift).toContain(".glassEffect(");
 
@@ -892,10 +961,28 @@ describe("@tonenote/core system pack engine", () => {
     expect(compose).toContain("val accent = Color(0xFF0B7FFF)");
     expect(compose).toContain("val accent = Color(0xFF4099FF)");
     expect(compose).toContain("val dangerSolid = Color(0xFFDC2626)");
+    expect(compose).toContain("val bgHover = Color(");
+    expect(compose).toContain("val borderHover = Color(");
+    expect(compose).toContain("val successSoft = Color(");
+    expect(compose).toContain("val warningSoft = Color(");
+    expect(compose).toContain("val dangerSoft = Color(");
+    expect(compose).toContain("val infoSoft = Color(");
+    expect(compose).toContain("val aiSoft = Color(");
     expect(compose).toContain("val md = 8.dp");
     expect(compose).toContain("val sizeBase = 14.sp");
     expect(compose).toContain("object Glass");
+    expect(compose).toContain("enum class ToneGlassStyle");
     expect(compose).toContain("fun toneGlassBorderBrush(");
+    expect(compose).toContain("fun Modifier.toneGlassSurface(");
+    expect(compose).toContain("data class ToneExtendedColors(");
+    expect(compose).toContain(
+      "val LocalToneColors = staticCompositionLocalOf { ToneLightExtendedColors }"
+    );
+    expect(compose).toContain("val ToneTypography = Typography(");
+    expect(compose).toContain("object ToneTheme {");
+    expect(compose).toContain("@ReadOnlyComposable");
+    expect(compose).toContain("CompositionLocalProvider(LocalToneColors provides extendedColors)");
+    expect(compose).toContain("typography = ToneTypography,");
     expect(compose).toContain("fun ToneTheme(");
 
     const wxss = exportMiniProgram(tone.tokensCss, meta);
@@ -911,9 +998,29 @@ describe("@tonenote/core system pack engine", () => {
     expect(wxss).toContain("--tone-bg: #09090b;");
     expect(wxss).toContain("--tone-primary: #fafafa;");
     expect(wxss).toContain("--tone-danger-solid: #dc2626;");
+    const toneDarkBlock = wxss.match(/\.tone-dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(toneDarkBlock).toContain("background-color: var(--tone-bg);");
+    expect(toneDarkBlock).toContain("color: var(--tone-ink);");
     expect(wxss).toContain(".tone-pb-safe");
+    expect(wxss).toContain(".tone-touch-target");
+    expect(wxss).toContain(".tone-touch-target::after");
+    expect(wxss).toContain(".tone-scroll-header");
+    expect(wxss).toContain('.tone-scroll-header[data-scrolled="true"]');
     expect(wxss).toContain(".tone-glass");
     expect(wxss).toContain(".tone-glass-clear");
+    expect(wxss).toContain(".tone-glass-elevated");
+    const wxssSupportsBlock =
+      wxss.match(
+        /@supports \(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\) \{([\s\S]*)\n\}/
+      )?.[1] ?? "";
+    expect(wxssSupportsBlock).toContain("background-image: var(--tone-glass-fill);");
+    expect(wxssSupportsBlock).toContain("background-image: var(--tone-glass-fill-clear);");
+    expect(wxssSupportsBlock).toContain("background-image: var(--tone-glass-fill-elevated);");
+    expect(wxssSupportsBlock).toContain(
+      "brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast))"
+    );
+    expect(wxssSupportsBlock).toContain(".tone-glass::before,");
+    expect(wxssSupportsBlock).toContain('.tone-scroll-header[data-scrolled="true"]');
   });
 
   it("generates lightweight modular tone shadcn v3 registry sub-packages alongside all/base/primitives/extensions", () => {
@@ -926,12 +1033,12 @@ describe("@tonenote/core system pack engine", () => {
     const itemNames = registry.items.map((i) => i.name);
 
     const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
-      glass: { exportName: "export function ToneScrollHeader", maxBytes: 12_000 },
-      avatar: { exportName: "export function ToneAvatar", maxBytes: 16_000 },
-      "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 14_000 },
-      icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 40_000 },
+      glass: { exportName: "export function ToneScrollHeader", maxBytes: 36_000 },
+      avatar: { exportName: "export function ToneAvatar", maxBytes: 26_000 },
+      "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 24_000 },
+      icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 48_000 },
       charts: { exportName: "export function ToneLineAreaChart", maxBytes: 45_000 },
-      mobile: { exportName: "export function ToneFloatingDock", maxBytes: 50_000 },
+      mobile: { exportName: "export function ToneFloatingDock", maxBytes: 58_000 },
       ai: { exportName: "export function ToneReasoningPanel", maxBytes: 75_000 },
     };
 

@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
+import { ToneMotionRoot } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import { isSupportedLocale } from "@/lib/locale-url";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
@@ -33,10 +34,11 @@ function RouteLoadingFallback() {
     <div
       role="status"
       aria-label="Loading"
-      className="flex min-h-[45vh] w-full items-center justify-center font-mono text-xs text-[var(--gallery-muted)]"
+      style={{ fontFamily: "var(--tone-font-mono)" }}
+      className="flex min-h-[45vh] w-full items-center justify-center text-xs text-[var(--tone-ink-muted)]"
     >
       <span className="inline-flex items-center gap-2">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--tone-accent)]" />
         <span>ToneNote</span>
       </span>
     </div>
@@ -59,27 +61,27 @@ function NotFoundPage() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-lg flex-col items-center justify-center py-20 text-center">
-        <p className="font-mono text-[11px] tracking-[0.12em] text-[var(--gallery-faint)]">
+        <p
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="text-[11px] tracking-[0.12em] text-[var(--tone-ink-faint)]"
+        >
           {copy.notFound.eyebrow}
         </p>
-        <h1
-          style={{ fontFamily: "var(--gallery-font-serif)" }}
-          className="mt-3 text-2xl font-normal tracking-tight text-[var(--gallery-ink)] sm:text-3xl"
-        >
+        <h1 className="tone-display-heading mt-3 text-[length:var(--tone-text-2xl)] text-[var(--tone-ink)] sm:text-[length:var(--tone-text-3xl)]">
           {copy.notFound.title}
         </h1>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to="/$lang"
             params={{ lang: locale }}
-            className="inline-flex items-center rounded-full bg-[var(--gallery-ink)] px-4 py-2 text-xs font-medium text-[var(--gallery-surface)] hover:opacity-85"
+            className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
           >
             {copy.notFound.cta}
           </Link>
           <Link
             to="/$lang/themes"
             params={{ lang: locale }}
-            className="inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-2 text-xs font-medium text-[var(--gallery-ink)] hover:bg-[var(--gallery-subtle)]"
+            className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.notFound.ctaThemes}
           </Link>
@@ -139,12 +141,14 @@ function validatePreviewSearch(search: Record<string, unknown>): PreviewSearch {
 
 const rootRoute = createRootRoute({
   component: () => (
-    <GalleryProvider>
-      <React.Suspense fallback={<RouteLoadingFallback />}>
-        <Outlet />
-      </React.Suspense>
-      <LazyDeliveryModal />
-    </GalleryProvider>
+    <ToneMotionRoot>
+      <GalleryProvider>
+        <React.Suspense fallback={<RouteLoadingFallback />}>
+          <Outlet />
+        </React.Suspense>
+        <LazyDeliveryModal />
+      </GalleryProvider>
+    </ToneMotionRoot>
   ),
   notFoundComponent: NotFoundPage,
 });

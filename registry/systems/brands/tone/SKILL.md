@@ -21,12 +21,12 @@ npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/ai.json
 npx tonenote pull tone --cjk
 ```
 
-**Cross-Platform Native Token Exports**:
-- **iOS / macOS SwiftUI (native iOS 26 `.glassEffect()` + `.toneGlassSurface()`)**: `https://tonenote.cherrybook.cc/r/tone/native/ToneTokens.swift`
-- **Android Jetpack Compose (`ToneTokens.Glass` + Material 3)**: `https://tonenote.cherrybook.cc/r/tone/native/ToneTheme.kt`
-- **WeChat Mini Program (`page` vars + `.tone-glass` utilities)**: `https://tonenote.cherrybook.cc/r/tone/native/tone.wxss`
+**Cross-Platform Native Token Exports** (also available via Remote MCP `get_design_tokens({ slug: "tone", format: "swiftui" | "compose" | "miniprogram" })`):
+- **iOS / macOS SwiftUI (iOS 26 `.glassEffect()` + `ToneGlassSurfaceModifier` reduce-transparency fallback + Dynamic Type)**: `https://tonenote.cherrybook.cc/r/tone/native/ToneTokens.swift`
+- **Android Jetpack Compose (`LocalToneColors` + `ToneTypography` + `Modifier.toneGlassSurface`)**: `https://tonenote.cherrybook.cc/r/tone/native/ToneTheme.kt`
+- **WeChat Mini Program (`@supports` glass fill + Fresnel `::before` + `.tone-scroll-header` + `.tone-touch-target`)**: `https://tonenote.cherrybook.cc/r/tone/native/tone.wxss`
 
-> **Context Discipline**: Start from `/r/tone/llms.txt` and `/r/tone/manifest.json`, or call Remote MCP tools `search_components` and `get_component_spec`, instead of loading whole source files.
+> **Context Discipline**: Start from `/r/tone/llms.txt` and `/r/tone/manifest.json`, or call Remote MCP tools `search_components`, `get_component_spec` (which returns modular install commands), and `get_design_tokens`, instead of loading whole source files.
 
 ---
 
@@ -46,10 +46,10 @@ Read `DESIGN.md` and `tokens.css` before writing UI. Consume `--tone-*` custom p
 | Status & Solid Danger CTA | `--tone-danger` / `--tone-danger-solid` / `--tone-ink-on-danger` / `--tone-success-ink` | `#dc2626` / `#dc2626` / `#ffffff` / `#15803d` | `#f87171` / `#dc2626` / `#ffffff` / `#6ee7b7` |
 | Chart Scale | `--tone-chart-1` / `--tone-chart-2` / `--tone-chart-3` / `--tone-chart-4` / `--tone-chart-5` | `#09090b` / `#52525b` / `#a1a1aa` / `#0b7fff` / `#15803d` | `#fafafa` / `#a1a1aa` / `#52525b` / `#4099ff` / `#4ade80` |
 | Relative Font Scale | `--tone-ui-font-size` / `--tone-text-xs`..`--tone-text-3xl` | `14px` default via `[data-tone-font-size="13\|14\|15\|16"]` | Bind root `fontSize: "var(--tone-text-base)"` |
-| Density Scale | `--tone-row-py` / `--tone-card-p` / `--tone-control-h` | `10/20/36px` comfortable | `micro` `5/12/28`, `compact` `6/14/30`, `spacious` `14/26/40` |
+| Density Scale | `--tone-row-py` / `--tone-card-p` / `--tone-control-h` | `10/20/36px` comfortable | `6/14/30px` via `[data-tone-density="compact"]` |
 | Mobile Safe Area | `--tone-safe-top` / `--tone-safe-bottom` / `--tone-safe-left` / `--tone-safe-right` | `env(safe-area-inset-*, 0px)` | Shared across light and dark |
 | Desktop & Mobile Shells | `--tone-titlebar-h` / `--tone-traffic-lights-w` / `--tone-mobile-header-h` / `--tone-mobile-tabbar-h` / `--tone-sheet-handle-w` / `--tone-sheet-handle-h` | `38px` / `78px` / `52px` / `56px` / `36px` / `4px` | Shared across light and dark |
-| Liquid Glass Optical | `--tone-glass-bg` / `--tone-glass-bg-clear` / `--tone-glass-bg-elevated` / `--tone-glass-border` / `--tone-glass-specular` | `rgba(255,255,255,.72/.48/.84)` / `rgba(9,9,11,.085)` / `rgba(255,255,255,.96)` | `rgba(22,22,26,.68/.44)` · `rgba(20,20,24,.82)` / `rgba(255,255,255,.14/.30)` |
+| Liquid Glass Optical | `--tone-glass-bg` / `--tone-glass-bg-clear` / `--tone-glass-bg-elevated` / `--tone-glass-fill` / `--tone-glass-border` / `--tone-glass-specular` | `rgba(255,255,255,.34/.12/.56)` / `rgba(9,9,11,.15)` / `rgba(255,255,255,.98)` | `rgba(26,28,34,.40)` · `rgba(255,255,255,.08)` · `rgba(22,23,28,.60)` / `rgba(255,255,255,.24/.84)` |
 
 ---
 
@@ -61,7 +61,7 @@ Tone UI renders its canonical **pure `#FFFFFF` / `#09090B` + monochrome primary 
 | :--- | :--- | :--- |
 | `data-tone-font-size` | `13` · `14` (default) · `15` · `16` | Scales `--tone-text-2xs` through `--tone-text-3xl` locally without changing root `rem` |
 | `data-tone-density` | `compact` (also `[data-density="compact"]`) | Tightens `--tone-row-py`, `--tone-card-p`, `--tone-control-h` for dense data tables |
-| `data-tone-surface` | `solid` (opt-out) | Switches floating chrome from default Liquid Glass back to solid opaque surfaces |
+| `data-tone-surface` | `solid` (opt-out) | Switches floating chrome to opaque surfaces on both self (`[data-tone-surface="solid"].tone-glass`) and descendants; nested glass inside glass overlays degrades automatically via CSS + `ToneGlassSurfaceContext` |
 
 ---
 
@@ -72,14 +72,14 @@ Tone UI renders its canonical **pure `#FFFFFF` / `#09090B` + monochrome primary 
 1. **`useToneMediaQuery(query)` & `useToneIsMobile(breakpointPx = 768)`**: SSR-safe viewport hooks exported from `./primitives`.
 2. **`ToneSheet side="bottom"`**: Renders top drag handle (`--tone-sheet-handle-w` / `--tone-sheet-handle-h`), supports drag-to-dismiss via `motion/react` `drag="y"`, and includes `--tone-safe-bottom` clearance.
 3. **`ToneSelect` & `ToneDateRangePicker`**: On mobile viewports, `ToneSelect` with `mobileSheet !== false` and `ToneDateRangePicker` automatically switch from floating Popovers to bottom `ToneSheet` pickers with `>= 44px` option rows.
-4. **`ToneDataTable`**: Defaults to `mobileView="cards"`. Below `768px`, each row renders as a stacked bordered card showing the primary column as header and remaining fields in key/value rows instead of forcing horizontal scroll. Pass `mobileView="scroll"` to keep horizontal table scroll.
-5. **Mobile Navigation & Confirmation**: Below `md`, swap desktop sidebars for `ToneMobileHeader` + `ToneBottomTabBar`, apply `.tone-pb-safe` on sticky footers, and trigger `ToneActionSheet` for destructive confirmations.
+4. **`ToneDataTable`**: Defaults to `mobileView="cards"`. Below `768px`, each row renders as a stacked bordered card showing the primary column as header and remaining fields in key/value rows instead of forcing horizontal scroll. Pass `mobileView="scroll"` to keep horizontal table scroll. Supports optional controlled/server-side `manual`, `totalCount`, `page`/`onPageChange`, `sort`/`onSortChange`, `searchValue`/`onSearchChange`, `selectedIds`/`onSelectionChange`, `loading` skeletons, and `enableColumnVisibility`.
+5. **Mobile Navigation, Localization & Forms**: Below `md`, swap desktop sidebars for `ToneMobileHeader` + `ToneBottomTabBar`, apply `.tone-pb-safe` on sticky footers, and trigger `ToneActionSheet` for destructive confirmations. Wrap apps in `<ToneLocaleProvider locale="zh" | "en">` for unified default localization; `ToneInput` / `ToneTextarea` enforce a `16px` mobile font-size floor (no iOS Safari auto-zoom) and sync `ToneField` `aria-invalid` borders, while `ToneSelect` supports `forwardRef` and hidden `<input name>` form submission.
 
 ### Reusable Exports
 
-Wrap apps in `<ToneMotionRoot>`, `<TonePortalProvider>`, `<ToneTooltipProvider>`, and `<ToneToaster>`:
+Wrap apps in `<ToneMotionRoot>`, `<ToneLocaleProvider>`, `<TonePortalProvider>`, `<ToneTooltipProvider>`, and `<ToneToaster>`:
 
-- **Infrastructure, Glass & Motion (`./primitives`)**: `toneCn`, `useIsomorphicLayoutEffect`, `useToneMediaQuery`, `useToneIsMobile`, `useToneGlassGlint`, `ToneGlass`, `ToneGlassPill`, `ToneScrollHeader`, `TonePortalProvider`, `TonePortal`, `useModalStack`, `useDialogA11y`, `useFloatingPosition`, `ToneMark`, `ToneSealDot`, `ToneMotionRoot`, `TonePresence`, `ToneSceneReveal`, `ToneRevealItem`, `ToneTransitionPanel`, `ToneAnimatedBar`, `ToneAnimatedList`, `ToneAnimatedItem`, `ToneHoverHighlight`, `ToneTextMorph`, `ToneStatefulButton`, `ToneMorphCard`, `ToneFloatingBar`, `useReducedMotion`, `usePresence`, `useSlidingIndicator`
+- **Infrastructure, Glass & Motion (`./primitives`)**: `toneCn`, `ToneLocaleProvider`, `useToneLocale`, `ToneGlassSurfaceContext`, `useIsomorphicLayoutEffect`, `useToneMediaQuery`, `useToneIsMobile`, `useToneGlassGlint`, `useToneLiquidRefraction`, `ToneGlass`, `ToneGlassPill`, `ToneScrollHeader`, `TonePortalProvider`, `TonePortal`, `useModalStack`, `useDialogA11y`, `useFloatingPosition`, `ToneMark`, `ToneSealDot`, `ToneMotionRoot`, `TonePresence`, `ToneSceneReveal`, `ToneRevealItem`, `ToneTransitionPanel`, `ToneAnimatedBar`, `ToneAnimatedList`, `ToneAnimatedItem`, `ToneHoverHighlight`, `ToneTextMorph`, `ToneStatefulButton`, `ToneMorphCard`, `ToneFloatingBar`, `useReducedMotion`, `usePresence`, `useSlidingIndicator`
 - **24 Animated SVG Icons (`./primitives`)**: `ToneAnimatedIcon`, `TONE_ANIMATED_ICONS`, `ToneIconBell`, `ToneIconTrash`, `ToneIconSend`, `ToneIconSearch`, `ToneIconSettings`, `ToneIconRefresh`, `ToneIconCopy`, `ToneIconCheck`, `ToneIconSparkles`, `ToneIconSunMoon`, `ToneIconLock`, `ToneIconMenu`, `ToneIconHeart`, `ToneIconBookmark`, `ToneIconFolder`, `ToneIconTerminal`, `ToneIconDownload`, `ToneIconUpload`, `ToneIconEye`, `ToneIconZap`, `ToneIconShield`, `ToneIconPlus`, `ToneIconArrowRight`, `ToneIconLayers`
 - **Core UI & Visual Assets (`./primitives`)**: `ToneButton` (`variant="glass"`), `ToneCopyButton`, `ToneSegmentedControl` (`surface="glass"`), `ToneInput`, `ToneTextarea`, `ToneSelect`, `ToneCombobox`, `ToneCheckbox`, `ToneRadioGroup`, `ToneSwitch`, `ToneSlider`, `ToneOtpInput`, `ToneTagInput`, `ToneDatePicker`, `ToneTabs`, `ToneBreadcrumb`, `TonePagination`, `ToneCollapsible`, `ToneAccordion`, `ToneSidebarNav`, `ToneDensityToggle`, `ToneFontSizeControl`, `ToneStepper`, `ToneDialog`, `ToneConfirmDialog`, `ToneSheet`, `ToneDrawer`, `ToneCommandDialog`, `ToneDropdownMenu`, `TonePopover`, `ToneHoverCard`, `ToneContextMenu`, `ToneTooltipProvider`, `ToneTooltip`, `ToneAlert`, `ToneToaster`, `useToneToast`, `toneToast`, `ToneCard`, `ToneCardHeader`, `ToneCardTitle`, `ToneCardContent`, `ToneCardFooter`, `ToneKpiCard`, `ToneBadge`, `ToneAvatar` (Liquid Orb SVG), `ToneAvatarGroup`, `ToneProgress`, `ToneSkeleton`, `ToneRollingNumber`, `ToneDataTable`, `ToneTimeline`, `ToneFileDropzone`, `ToneTreeView`, `ToneCodeBlock`, `ToneEmptyIllustration`, `ToneEmptyState`, `ToneKbd`, `ToneSeparator`, `ToneThinkingShimmer`, `TonePromptComposer`, `ToneChatMessage`, `ToneToolTrace`, `ToneApprovalCard`
 - **Mobile, Desktop & Glass Shells (`./extensions`)**: `ToneMobileHeader`, `ToneBottomTabBar` (`bar` & `floating`), `ToneFloatingDock`, `ToneActionSheet`, `ToneSwipeRow`, `TonePullRefresh`, `ToneDesktopTitlebar`
@@ -102,5 +102,5 @@ Wrap apps in `<ToneMotionRoot>`, `<TonePortalProvider>`, `<ToneTooltipProvider>`
 
 - Zero hardcoded `#hex`, `rgb()`, or Tailwind gray/blue color classes; every color comes from `--tone-*` tokens.
 - Both Light (`#ffffff` canvas) and Dark (`#09090b` canvas, `#111113` cards with `--tone-specular-top`, `#dc2626` solid danger button) render with zero bottom white band.
-- Verify `data-tone-font-size="13|14|15|16"`, all 5 `data-tone-*` theme attributes, and `prefers-reduced-motion: reduce`.
+- Verify `data-tone-font-size="13|14|15|16"`, `data-tone-density="compact"`, `data-tone-surface="solid"` (self & ancestor + nested glass-on-glass guard), `prefers-reduced-transparency: reduce`, and `prefers-reduced-motion: reduce`.
 - Verify `1440px` desktop and `390px` mobile: zero horizontal overflow, bottom-sheet fallbacks on `ToneSelect`/`ToneDateRangePicker`, card fallback on `ToneDataTable`, `>= 44px` touch targets, and safe-area padding.

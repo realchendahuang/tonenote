@@ -1,7 +1,7 @@
 import * as React from "react";
 
 export const SLEEVE_SHELL_CLASS =
-  "relative aspect-square w-full overflow-hidden rounded-[14px] p-6 flex flex-col justify-between transition-all duration-300 ease-out shadow-[0_10px_28px_-14px_rgba(17,17,16,0.14),0_2px_6px_-1px_rgba(17,17,16,0.05)] group-hover:-translate-y-1 group-hover:shadow-[0_22px_44px_-16px_rgba(17,17,16,0.22)]";
+  "tone-sleeve-card relative aspect-square w-full overflow-hidden rounded-[var(--tone-radius-2xl)] p-6 flex flex-col justify-between shadow-[var(--tone-shadow-card)]";
 
 export interface SystemCoverProps {
   catalogNo: string;
@@ -88,10 +88,13 @@ export function LazySystemCoverSlot({
   const placeholder = (
     <div
       style={{ backgroundColor: bgHint }}
-      className={`${shellClass} ring-1 ring-black/8 ring-inset`}
+      className={`${shellClass} ring-1 ring-[var(--tone-border)] ring-inset`}
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] tracking-[0.14em] opacity-55 mix-blend-difference">
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="tone-tabular text-[10px] tracking-[0.14em] opacity-55 mix-blend-difference"
+        >
           {catalogNo}
         </span>
         <span
@@ -99,8 +102,8 @@ export function LazySystemCoverSlot({
           className="h-2 w-2 rounded-full ring-1 ring-black/15"
         />
       </div>
-      <div className="my-auto h-6 w-2/3 animate-pulse rounded bg-black/10" />
-      <div className="h-3 w-1/2 rounded bg-black/8" />
+      <div className="my-auto h-6 w-2/3 animate-pulse rounded-[var(--tone-radius-sm)] bg-black/8" />
+      <div className="h-3 w-1/2 rounded-[var(--tone-radius-xs)] bg-black/6" />
     </div>
   );
 

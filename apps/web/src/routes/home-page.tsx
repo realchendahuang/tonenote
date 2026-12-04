@@ -2,8 +2,15 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import type { ColorMode, GallerySystemEntry, SystemCategory, SystemKind } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Moon, Search, SlidersHorizontal, Sun, X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
+import {
+  TONE_EASE_OUT,
+  TONE_SPRING_SNAPPY,
+  ToneEmptySearchIllustration,
+  useToneGlassGlint,
+} from "@/components/tone-chrome";
 import { LazySystemCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
 import { getThemeCluster, type ThemeClusterId } from "@/lib/style-discovery";
@@ -235,8 +242,8 @@ function SystemAlbumCard({
         ? "官方标准"
         : "OFFICIAL"
       : `NO. ${String(galleryIndex).padStart(2, "0")}`;
-  const bgHint = system.swatches[0]?.hex ?? "#fafaf9";
-  const accentHint = system.swatches[2]?.hex ?? system.swatches[1]?.hex ?? "#111110";
+  const bgHint = system.swatches[0]?.hex ?? "#ffffff";
+  const accentHint = system.swatches[2]?.hex ?? system.swatches[1]?.hex ?? "#09090b";
 
   const detailRoute = system.kind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
 
@@ -244,7 +251,7 @@ function SystemAlbumCard({
     <Link
       to={detailRoute}
       params={{ lang: locale, slug: system.slug }}
-      className="group block min-w-0 rounded-[14px] focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--gallery-bg)] focus-visible:outline-none"
+      className="group tone-focus block min-w-0 rounded-[var(--tone-radius-2xl)] focus-visible:outline-none"
     >
       <LazySystemCoverSlot
         slug={system.slug}
@@ -256,8 +263,8 @@ function SystemAlbumCard({
         layoutKey={layoutKey}
       />
 
-      <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
-        <span className="truncate text-[14.5px] font-medium tracking-[-0.01em] text-[var(--gallery-ink)] transition-opacity group-hover:opacity-70">
+      <div className="mt-3 flex items-center justify-between gap-3 px-0.5">
+        <span className="truncate text-[length:var(--tone-text-base)] font-medium tracking-[-0.01em] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-70">
           {system.name[locale]}
         </span>
 
@@ -267,7 +274,7 @@ function SystemAlbumCard({
               key={sw.label}
               title={`${sw.label} (${sw.hex})`}
               style={{ backgroundColor: sw.hex }}
-              className="h-2 w-2 rounded-full border border-black/10"
+              className="h-2 w-2 rounded-full border border-[var(--tone-border-strong)]"
             />
           ))}
         </div>
@@ -290,7 +297,13 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
   const { polarity, category, cluster: themeCluster, q: searchQuery } = filters;
 
   const [filterOpen, setFilterOpen] = React.useState(false);
-  const filterMenuRef = React.useRef<HTMLDivElement | null>(null);
+  const filterTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const filterPanelRef = React.useRef<HTMLDivElement | null>(null);
+  const [popoverCoords, setPopoverCoords] = React.useState<{
+    top: number;
+    left?: number;
+    right?: number;
+  } | null>(null);
   const searchInputRef = React.useRef<HTMLInputElement | null>(null);
   const lastSyncedSearchRef = React.useRef<string>(
     typeof window === "undefined" ? "" : window.location.search
@@ -313,12 +326,45 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
     setFilterOpen(false);
   }, [galleryKind]);
 
+  React.useLayoutEffect(() => {
+    if (!filterOpen || typeof window === "undefined") {
+      setPopoverCoords(null);
+      return;
+    }
+    const syncPosition = () => {
+      const trigger = filterTriggerRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const top = Math.round(rect.bottom + 10);
+      if (isDesktop) {
+        setPopoverCoords({
+          top,
+          right: Math.max(16, Math.round(window.innerWidth - rect.right)),
+        });
+      } else {
+        setPopoverCoords({
+          top,
+          left: Math.max(16, Math.round(rect.left)),
+        });
+      }
+    };
+    syncPosition();
+    window.addEventListener("resize", syncPosition);
+    window.addEventListener("scroll", syncPosition, { passive: true });
+    return () => {
+      window.removeEventListener("resize", syncPosition);
+      window.removeEventListener("scroll", syncPosition);
+    };
+  }, [filterOpen, isDesktop]);
+
   React.useEffect(() => {
     if (!filterOpen || typeof window === "undefined") return;
     const handlePointerDown = (event: MouseEvent) => {
-      if (filterMenuRef.current && !filterMenuRef.current.contains(event.target as Node)) {
-        setFilterOpen(false);
+      const target = event.target as Node;
+      if (filterTriggerRef.current?.contains(target) || filterPanelRef.current?.contains(target)) {
+        return;
       }
+      setFilterOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -570,64 +616,56 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
     return ordered.filter((sec) => sec.items.length > 0);
   }, [copy.home.galleries, galleryKind, globalSearchMatches]);
 
-  const filterSearchControls = (
-    <>
-      <div ref={filterMenuRef} className="relative shrink-0">
-        <button
-          type="button"
-          aria-expanded={filterOpen}
-          aria-haspopup="dialog"
-          onClick={() => setFilterOpen((prev) => !prev)}
+  const filterGlint = useToneGlassGlint(activeFilterCount === 0);
+
+  const filterPopoverNode = (
+    <AnimatePresence>
+      {filterOpen && popoverCoords ? (
+        <motion.div
+          ref={filterPanelRef}
+          role="dialog"
+          aria-label={copy.home.filterButton}
+          initial={{ opacity: 0, scale: 0.96, y: -4 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{
+            opacity: 0,
+            scale: 0.96,
+            y: -4,
+            transition: { duration: 0.12, ease: TONE_EASE_OUT },
+          }}
+          transition={TONE_SPRING_SNAPPY}
+          style={{
+            top: popoverCoords.top,
+            left: popoverCoords.left,
+            right: popoverCoords.right,
+            fontFamily: "var(--tone-font-sans)",
+          }}
           className={[
-            "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--gallery-ink)] focus-visible:outline-none",
-            activeFilterCount > 0
-              ? "border-[var(--gallery-ink)] bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-              : filterOpen
-                ? "border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)]"
-                : "border-[var(--gallery-border)] bg-[var(--gallery-surface)]/80 text-[var(--gallery-muted)] hover:border-[var(--gallery-border-strong)] hover:text-[var(--gallery-ink)]",
+            "tone-chrome-glass-elevated fixed z-50 origin-top rounded-[var(--tone-radius-2xl)] border border-[var(--tone-glass-border)] p-4 text-[var(--tone-ink)]",
+            isDesktop ? "w-[328px]" : "w-[min(320px,calc(100vw-2rem))]",
           ].join(" ")}
         >
-          <SlidersHorizontal
-            className="h-3.5 w-3.5 shrink-0"
-            strokeWidth={1.6}
-            aria-hidden="true"
-          />
-          <span>
-            {activeFilterCount > 0
-              ? `${copy.home.filterButton} · ${activeFilterCount}`
-              : copy.home.filterButton}
-          </span>
-        </button>
+          <div className="relative z-10 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[var(--tone-ink-faint)]">
+                {copy.home.filterToneHeading}
+              </span>
+              {activeFilterCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={clearFacetFilters}
+                  className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] text-[11px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                >
+                  {copy.home.resetShort}
+                </button>
+              ) : null}
+            </div>
 
-        {filterOpen ? (
-          <div
-            role="dialog"
-            aria-label={copy.home.filterButton}
-            className={[
-              "absolute z-50 mt-2.5 rounded-[16px] border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] p-4 shadow-[0_20px_48px_-16px_rgba(17,17,16,0.16)]",
-              isDesktop ? "right-0 w-[328px]" : "left-0 w-[min(320px,calc(100vw-3rem))]",
-            ].join(" ")}
-          >
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-[var(--gallery-faint)]">
-                  {copy.home.filterToneHeading}
-                </span>
-                {activeFilterCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={clearFacetFilters}
-                    className="text-[11px] text-[var(--gallery-muted)] transition-colors hover:text-[var(--gallery-ink)]"
-                  >
-                    {copy.home.resetShort}
-                  </button>
-                ) : null}
-              </div>
-
+            <LayoutGroup id="gallery-filter-polarity">
               <div
                 role="group"
                 aria-label={copy.home.polarityLabel}
-                className="grid grid-cols-3 gap-1 rounded-[10px] bg-[var(--gallery-subtle)] p-1"
+                className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-[3px]"
               >
                 {polarityOptions.map((opt) => {
                   const active = polarity === opt.id;
@@ -638,121 +676,165 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
                       aria-pressed={active}
                       onClick={() => setPolarity(opt.id)}
                       className={[
-                        "inline-flex h-7 items-center justify-center gap-1 rounded-[7px] text-xs transition-all duration-150",
+                        "tone-focus relative inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                         active
-                          ? "bg-[var(--gallery-surface)] font-medium text-[var(--gallery-ink)] shadow-[0_1px_2px_rgba(17,17,16,0.06)]"
-                          : "text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]",
+                          ? "text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                       ].join(" ")}
                     >
-                      {opt.icon}
-                      <span>{opt.label}</span>
+                      {active ? (
+                        <motion.span
+                          layoutId="gallery-polarity-pill"
+                          transition={TONE_SPRING_SNAPPY}
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+                        />
+                      ) : null}
+                      <span className="relative z-10 inline-flex items-center gap-1">
+                        {opt.icon}
+                        <span>{opt.label}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
+          </div>
+
+          {!isSearching && galleryKind === "theme" && availableClusters.length > 1 ? (
+            <div className="relative z-10 mt-4 space-y-2 border-t border-[var(--tone-glass-border)] pt-4">
+              <span className="block text-[11px] font-medium text-[var(--tone-ink-faint)]">
+                {copy.home.filterFamilyHeading}
+              </span>
+              <div
+                role="group"
+                aria-label={copy.home.themeClusterLabel}
+                className="grid grid-cols-2 gap-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={activeCluster === "all"}
+                  onClick={() => setThemeCluster("all")}
+                  className={[
+                    "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                    activeCluster === "all"
+                      ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {copy.home.allOption}
+                </button>
+                {availableClusters.map((cluster) => {
+                  const active = activeCluster === cluster.id;
+                  return (
+                    <button
+                      key={cluster.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setThemeCluster(cluster.id)}
+                      className={[
+                        "tone-focus tone-pressable cursor-pointer truncate rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                        active
+                          ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      {cluster.label}
                     </button>
                   );
                 })}
               </div>
             </div>
+          ) : !isSearching && galleryKind === "brand" && availableCategories.length > 1 ? (
+            <div className="relative z-10 mt-4 space-y-2 border-t border-[var(--tone-glass-border)] pt-4">
+              <span className="block text-[11px] font-medium text-[var(--tone-ink-faint)]">
+                {copy.home.filterSectorHeading}
+              </span>
+              <div
+                role="group"
+                aria-label={copy.home.categoryLabel}
+                className="grid grid-cols-2 gap-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={activeCategory === "all"}
+                  onClick={() => setCategory("all")}
+                  className={[
+                    "tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                    activeCategory === "all"
+                      ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
+                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {copy.home.allOption}
+                </button>
+                {availableCategories.map((cat) => {
+                  const active = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setCategory(cat.id)}
+                      className={[
+                        "tone-focus tone-pressable cursor-pointer truncate rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                        active
+                          ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
+                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
 
-            {!isSearching && galleryKind === "theme" && availableClusters.length > 1 ? (
-              <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
-                <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
-                  {copy.home.filterFamilyHeading}
-                </span>
-                <div
-                  role="group"
-                  aria-label={copy.home.themeClusterLabel}
-                  className="grid grid-cols-2 gap-1"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={activeCluster === "all"}
-                    onClick={() => setThemeCluster("all")}
-                    className={[
-                      "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                      activeCluster === "all"
-                        ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                        : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                    ].join(" ")}
-                  >
-                    {copy.home.allOption}
-                  </button>
-                  {availableClusters.map((cluster) => {
-                    const active = activeCluster === cluster.id;
-                    return (
-                      <button
-                        key={cluster.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setThemeCluster(cluster.id)}
-                        className={[
-                          "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                          active
-                            ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                            : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                        ].join(" ")}
-                      >
-                        {cluster.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : !isSearching && galleryKind === "brand" && availableCategories.length > 1 ? (
-              <div className="mt-4 space-y-2 border-t border-[var(--gallery-border)] pt-4">
-                <span className="block text-[11px] font-medium text-[var(--gallery-faint)]">
-                  {copy.home.filterSectorHeading}
-                </span>
-                <div
-                  role="group"
-                  aria-label={copy.home.categoryLabel}
-                  className="grid grid-cols-2 gap-1"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={activeCategory === "all"}
-                    onClick={() => setCategory("all")}
-                    className={[
-                      "rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                      activeCategory === "all"
-                        ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                        : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                    ].join(" ")}
-                  >
-                    {copy.home.allOption}
-                  </button>
-                  {availableCategories.map((cat) => {
-                    const active = activeCategory === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setCategory(cat.id)}
-                        className={[
-                          "truncate rounded-[8px] px-2.5 py-1.5 text-left text-xs transition-colors",
-                          active
-                            ? "bg-[var(--gallery-ink)] font-medium text-[var(--gallery-bg)]"
-                            : "text-[var(--gallery-secondary)] hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]",
-                        ].join(" ")}
-                      >
-                        {cat.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+  const filterSearchControls = (
+    <>
+      <div className="relative shrink-0">
+        <button
+          ref={filterTriggerRef}
+          type="button"
+          aria-expanded={filterOpen}
+          aria-haspopup="dialog"
+          onClick={() => setFilterOpen((prev) => !prev)}
+          onPointerMove={filterGlint.onPointerMove}
+          onPointerLeave={filterGlint.onPointerLeave}
+          className={[
+            "tone-pressable tone-focus tone-touch-target inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-3 text-[length:var(--tone-text-sm)] font-medium",
+            activeFilterCount > 0
+              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-primary-hover)]"
+              : filterOpen
+                ? "tone-glass-btn tone-glass-interactive border-[var(--tone-border-hover)] text-[var(--tone-ink)]"
+                : "tone-glass-btn tone-glass-interactive text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+          ].join(" ")}
+        >
+          <SlidersHorizontal
+            className="relative z-10 h-3.5 w-3.5 shrink-0"
+            strokeWidth={1.6}
+            aria-hidden="true"
+          />
+          <span className="tone-tabular relative z-10">
+            {activeFilterCount > 0
+              ? `${copy.home.filterButton} · ${activeFilterCount}`
+              : copy.home.filterButton}
+          </span>
+        </button>
       </div>
 
       <label
         className={[
-          "group/search relative flex h-8 min-w-0 items-center gap-2 rounded-full border border-[var(--gallery-border)] bg-[var(--gallery-surface)]/80 px-3 transition-all duration-150 focus-within:border-[var(--gallery-border-strong)] focus-within:bg-[var(--gallery-surface)] hover:border-[var(--gallery-border-strong)]",
+          "group/search relative flex h-8 min-w-0 items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-3 shadow-[var(--tone-shadow-xs)] transition-[width,border-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:border-[var(--tone-border-hover)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
           isDesktop ? "w-32 focus-within:w-44 lg:w-40 lg:focus-within:w-52" : "flex-1",
         ].join(" ")}
       >
         <Search
-          className="h-3.5 w-3.5 shrink-0 text-[var(--gallery-faint)] transition-colors group-focus-within/search:text-[var(--gallery-ink)]"
+          className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-focus-within/search:text-[var(--tone-ink)]"
           strokeWidth={1.6}
           aria-hidden="true"
         />
@@ -762,7 +844,8 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.key === "Escape") {
               e.preventDefault();
               if (searchQuery) {
                 setSearchQuery("");
@@ -773,17 +856,25 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
           placeholder={copy.home.searchPlaceholder}
           aria-label={copy.home.searchPlaceholder}
           aria-keyshortcuts="/"
-          className="min-w-0 flex-1 bg-transparent text-xs text-[var(--gallery-ink)] placeholder:text-[var(--gallery-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 bg-transparent text-[length:var(--tone-text-sm)] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {searchQuery.length > 0 ? (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
             aria-label={copy.home.clearSearch}
-            className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[var(--gallery-faint)] transition-colors hover:bg-[var(--gallery-subtle)] hover:text-[var(--gallery-ink)]"
+            className="tone-focus tone-touch-target flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
           </button>
+        ) : isDesktop ? (
+          <kbd
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            aria-hidden="true"
+            className="tone-tabular hidden h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 text-[10px] leading-none font-medium text-[var(--tone-ink-faint)] group-focus-within/search:hidden sm:inline-flex"
+          >
+            /
+          </kbd>
         ) : null}
       </label>
     </>
@@ -800,6 +891,8 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
         ? createPortal(filterSearchControls, galleryToolbarHost)
         : null}
 
+      {typeof document !== "undefined" ? createPortal(filterPopoverNode, document.body) : null}
+
       {!isDesktop ? (
         <div className="mb-6 flex items-center gap-2 md:hidden">{filterSearchControls}</div>
       ) : null}
@@ -811,9 +904,9 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
             {searchSections.map((sec, secIdx) => (
               <section
                 key={sec.kind}
-                className={secIdx > 0 ? "border-t border-[var(--gallery-border)] pt-12" : ""}
+                className={secIdx > 0 ? "border-t border-[var(--tone-border)] pt-12" : ""}
               >
-                <h2 className="mb-7 text-sm font-medium tracking-tight text-[var(--gallery-muted)]">
+                <h2 className="mb-7 text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink-muted)]">
                   {sec.title}
                 </h2>
 
@@ -832,12 +925,15 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
             ))}
           </div>
         ) : (
-          <section className="flex flex-col items-center justify-center py-24 text-center">
-            <p className="text-sm text-[var(--gallery-muted)]">{copy.home.emptyTitle}</p>
+          <section className="flex flex-col items-center justify-center rounded-[var(--tone-radius-2xl)] bg-[var(--tone-bg-subtle)] py-20 text-center">
+            <ToneEmptySearchIllustration />
+            <p className="mt-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+              {copy.home.emptyTitle}
+            </p>
             <button
               type="button"
               onClick={resetAllFilters}
-              className="mt-4 inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-1.5 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+              className="tone-pressable tone-focus mt-4 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
             >
               {copy.home.resetFilters}
             </button>
@@ -856,12 +952,15 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
           ))}
         </section>
       ) : (
-        <section className="flex flex-col items-center justify-center py-24 text-center">
-          <p className="text-sm text-[var(--gallery-muted)]">{copy.home.emptyTitle}</p>
+        <section className="flex flex-col items-center justify-center rounded-[var(--tone-radius-2xl)] bg-[var(--tone-bg-subtle)] py-20 text-center">
+          <ToneEmptySearchIllustration />
+          <p className="mt-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+            {copy.home.emptyTitle}
+          </p>
           <button
             type="button"
             onClick={resetAllFilters}
-            className="mt-4 inline-flex items-center rounded-full border border-[var(--gallery-border-strong)] bg-[var(--gallery-surface)] px-4 py-1.5 text-xs font-medium text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-subtle)]"
+            className="tone-pressable tone-focus mt-4 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.home.resetFilters}
           </button>

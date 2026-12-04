@@ -426,7 +426,15 @@ describe("ToneNote Hono Edge Worker", () => {
     expect(listToolsRes.status).toBe(200);
     const listToolsJson = (await listToolsRes.json()) as {
       result: {
-        tools: Array<{ name: string; inputSchema: { properties?: { kind?: { enum: string[] } } } }>;
+        tools: Array<{
+          name: string;
+          inputSchema: {
+            properties?: {
+              kind?: { enum: string[] };
+              format?: { enum: string[] };
+            };
+          };
+        }>;
       };
     };
     expect(listToolsJson.result.tools).toHaveLength(7);
@@ -434,6 +442,17 @@ describe("ToneNote Hono Edge Worker", () => {
       "all",
       "brand",
       "theme",
+    ]);
+    const tokensTool = listToolsJson.result.tools.find((t) => t.name === "get_design_tokens");
+    expect(tokensTool?.inputSchema.properties?.format?.enum).toEqual([
+      "css",
+      "tailwind-v4",
+      "shadcn",
+      "dtcg",
+      "figma",
+      "swiftui",
+      "compose",
+      "miniprogram",
     ]);
 
     const listThemesRes = await rpcPost({
@@ -541,7 +560,7 @@ describe("ToneNote Hono Edge Worker", () => {
     expect(legacySwiftRedirRes.status).toBe(301);
     expect(legacySwiftRedirRes.headers.get("location")).toBe("/r/tone/native/ToneTokens.swift");
 
-    // 1. Dynamic /r/tone/theme.json with 5 knobs
+    // 1. Legacy dynamic /r/tone/theme.json override route (kept backwards compatible)
     const themeRes = await app.request(
       "https://tonenote.cherrybook.cc/r/tone/theme.json?accent=emerald&radius=sharp&density=compact&surface=soft-canvas&motion=crisp"
     );
@@ -825,6 +844,71 @@ describe("ToneNote Hono Edge Worker", () => {
     };
     expect(unknownSpecJson.result.isError).toBe(true);
     expect(unknownSpecJson.result.content[0].text).toContain("ToneDiffViewer");
+
+    // 4. Remote MCP get_design_tokens for native cross-platform formats (swiftui, compose, miniprogram)
+    const mcpSwiftRes = await rpcWithAssets({
+      jsonrpc: "2.0",
+      id: 73,
+      method: "tools/call",
+      params: {
+        name: "get_design_tokens",
+        arguments: { slug: "tone", format: "swiftui" },
+      },
+    });
+    expect(mcpSwiftRes.status).toBe(200);
+    const mcpSwiftJson = (await mcpSwiftRes.json()) as {
+      result: { isError?: boolean; content: Array<{ text: string }> };
+    };
+    expect(mcpSwiftJson.result.isError).toBeUndefined();
+    expect(mcpSwiftJson.result.content[0].text).toContain("public enum ToneTokens");
+
+    const mcpComposeRes = await rpcWithAssets({
+      jsonrpc: "2.0",
+      id: 74,
+      method: "tools/call",
+      params: {
+        name: "get_design_tokens",
+        arguments: { slug: "tone", format: "compose" },
+      },
+    });
+    expect(mcpComposeRes.status).toBe(200);
+    const mcpComposeJson = (await mcpComposeRes.json()) as {
+      result: { isError?: boolean; content: Array<{ text: string }> };
+    };
+    expect(mcpComposeJson.result.isError).toBeUndefined();
+    expect(mcpComposeJson.result.content[0].text).toContain("object ToneTokens");
+
+    const mcpWxssRes = await rpcWithAssets({
+      jsonrpc: "2.0",
+      id: 75,
+      method: "tools/call",
+      params: {
+        name: "get_design_tokens",
+        arguments: { slug: "tone", format: "miniprogram" },
+      },
+    });
+    expect(mcpWxssRes.status).toBe(200);
+    const mcpWxssJson = (await mcpWxssRes.json()) as {
+      result: { isError?: boolean; content: Array<{ text: string }> };
+    };
+    expect(mcpWxssJson.result.isError).toBeUndefined();
+    expect(mcpWxssJson.result.content[0].text).toContain("@media (prefers-color-scheme: dark)");
+
+    const mcpMissingNativeRes = await rpcWithAssets({
+      jsonrpc: "2.0",
+      id: 76,
+      method: "tools/call",
+      params: {
+        name: "get_design_tokens",
+        arguments: { slug: "claude", format: "swiftui" },
+      },
+    });
+    expect(mcpMissingNativeRes.status).toBe(200);
+    const mcpMissingNativeJson = (await mcpMissingNativeRes.json()) as {
+      result: { isError?: boolean; content: Array<{ text: string }> };
+    };
+    expect(mcpMissingNativeJson.result.isError).toBe(true);
+    expect(mcpMissingNativeJson.result.content[0].text).toContain("not published");
   });
 
   it("serves canonical SEO /robots.txt, split brand/theme /sitemap.xml, and accurate resolvePageMeta", async () => {

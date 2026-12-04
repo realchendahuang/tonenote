@@ -1678,12 +1678,17 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--color-tone-border-hover", "--tone-border-hover"],
   ["--color-tone-ring", "--tone-ring"],
   ["--color-tone-success", "--tone-success"],
+  ["--color-tone-success-soft", "--tone-success-soft"],
   ["--color-tone-warning", "--tone-warning"],
+  ["--color-tone-warning-soft", "--tone-warning-soft"],
   ["--color-tone-danger", "--tone-danger"],
   ["--color-tone-danger-solid", "--tone-danger-solid"],
+  ["--color-tone-danger-soft", "--tone-danger-soft"],
   ["--color-tone-danger-fg", "--tone-ink-on-danger"],
   ["--color-tone-info", "--tone-info"],
+  ["--color-tone-info-soft", "--tone-info-soft"],
   ["--color-tone-ai", "--tone-ai"],
+  ["--color-tone-ai-soft", "--tone-ai-soft"],
   ["--color-tone-chart-1", "--tone-chart-1"],
   ["--color-tone-chart-2", "--tone-chart-2"],
   ["--color-tone-chart-3", "--tone-chart-3"],
@@ -1746,6 +1751,7 @@ export function buildToneTailwindInlineBlock(tokensCss: string): string | null {
 export function buildToneTailwindBridgeCss(tokensCss: string): string {
   const { light, dark } = extractCssVariablesByMode(tokensCss);
   const defined = new Set<string>([...light.keys(), ...dark.keys()]);
+  const hasBgHover = defined.has("--tone-bg-hover");
   const hasDangerSolid = defined.has("--tone-danger-solid");
   const hasChart1 = defined.has("--tone-chart-1");
   const inlineBlock = buildToneTailwindInlineBlock(tokensCss);
@@ -1774,8 +1780,10 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --secondary-foreground: var(--tone-ink-on-secondary);",
     "  --muted: var(--tone-bg-muted);",
     "  --muted-foreground: var(--tone-ink-muted);",
-    "  --accent: var(--tone-accent);",
-    "  --accent-foreground: var(--tone-ink-on-primary);",
+    `  --accent: ${hasBgHover ? "var(--tone-bg-hover)" : "var(--tone-secondary)"};`,
+    "  --accent-foreground: var(--tone-ink);",
+    "  --brand-accent: var(--tone-accent);",
+    "  --brand-accent-foreground: var(--tone-ink-on-primary);",
     `  --destructive: ${hasDangerSolid ? "var(--tone-danger-solid)" : "var(--tone-danger)"};`,
     "  --destructive-foreground: var(--tone-ink-on-danger);",
     "  --border: var(--tone-border);",
@@ -1791,7 +1799,7 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --sidebar-foreground: var(--tone-ink);",
     "  --sidebar-primary: var(--tone-primary);",
     "  --sidebar-primary-foreground: var(--tone-ink-on-primary);",
-    "  --sidebar-accent: var(--tone-bg-hover);",
+    `  --sidebar-accent: ${hasBgHover ? "var(--tone-bg-hover)" : "var(--tone-secondary)"};`,
     "  --sidebar-accent-foreground: var(--tone-ink);",
     "  --sidebar-border: var(--tone-border);",
     "  --sidebar-ring: var(--tone-ring);",
@@ -1812,6 +1820,9 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --color-muted-foreground: var(--muted-foreground);",
     "  --color-accent: var(--accent);",
     "  --color-accent-foreground: var(--accent-foreground);",
+    "  --color-brand-accent: var(--brand-accent);",
+    "  --color-brand-accent-foreground: var(--brand-accent-foreground);",
+    ...(!inlineBlock ? ["  --color-tone-accent: var(--tone-accent);"] : []),
     "  --color-destructive: var(--destructive);",
     "  --color-destructive-foreground: var(--destructive-foreground);",
     "  --color-border: var(--border);",
@@ -2411,6 +2422,12 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: "#18181b",
   },
   {
+    key: "bgHover",
+    cssVars: ["--tone-bg-hover", "--dh-bg-hover"],
+    fallbackLight: "rgba(9, 9, 11, 0.04)",
+    fallbackDark: "rgba(255, 255, 255, 0.055)",
+  },
+  {
     key: "ink",
     cssVars: ["--tone-ink", "--dh-ink", "--foreground"],
     fallbackLight: "#09090b",
@@ -2501,6 +2518,12 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: "rgba(255, 255, 255, 0.18)",
   },
   {
+    key: "borderHover",
+    cssVars: ["--tone-border-hover", "--dh-border-hover"],
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "rgba(255, 255, 255, 0.24)",
+  },
+  {
     key: "ring",
     cssVars: ["--tone-ring", "--dh-ring", "--ring"],
     fallbackLight: "rgba(11, 127, 255, 0.28)",
@@ -2513,10 +2536,22 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: "#34d399",
   },
   {
+    key: "successSoft",
+    cssVars: ["--tone-success-soft", "--dh-success-soft"],
+    fallbackLight: "#f2fbf5",
+    fallbackDark: "rgba(52, 211, 153, 0.12)",
+  },
+  {
     key: "warning",
     cssVars: ["--tone-warning", "--dh-warning"],
     fallbackLight: "#d97706",
     fallbackDark: "#fbbf24",
+  },
+  {
+    key: "warningSoft",
+    cssVars: ["--tone-warning-soft", "--dh-warning-soft"],
+    fallbackLight: "#fefaf0",
+    fallbackDark: "rgba(251, 191, 36, 0.12)",
   },
   {
     key: "danger",
@@ -2531,6 +2566,12 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: "#dc2626",
   },
   {
+    key: "dangerSoft",
+    cssVars: ["--tone-danger-soft", "--dh-danger-soft"],
+    fallbackLight: "#fef5f5",
+    fallbackDark: "rgba(248, 113, 113, 0.12)",
+  },
+  {
     key: "onDanger",
     cssVars: ["--tone-ink-on-danger", "--dh-ink-on-danger", "--destructive-foreground"],
     fallbackLight: "#ffffff",
@@ -2543,10 +2584,22 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: "#60a5fa",
   },
   {
+    key: "infoSoft",
+    cssVars: ["--tone-info-soft", "--dh-info-soft"],
+    fallbackLight: "#f0f6ff",
+    fallbackDark: "rgba(96, 165, 250, 0.12)",
+  },
+  {
     key: "ai",
     cssVars: ["--tone-ai", "--dh-ai"],
     fallbackLight: "#7c3aed",
     fallbackDark: "#a78bfa",
+  },
+  {
+    key: "aiSoft",
+    cssVars: ["--tone-ai-soft", "--dh-ai-soft"],
+    fallbackLight: "#f7f4ff",
+    fallbackDark: "rgba(167, 139, 250, 0.12)",
   },
   {
     key: "chart1",
@@ -2791,6 +2844,10 @@ function formatComposeColorHex(c: RgbaColor): string {
   return `0x${alphaByte}${rByte}${gByte}${bByte}`;
 }
 
+function formatComposeSp(n: number): string {
+  return `${Number(n.toFixed(1))}.sp`;
+}
+
 /**
  * Exports a SwiftUI `ToneTokens.swift` file containing Light/Dark adaptive `Color` tokens,
  * `CGFloat` radii/spacing/typography scales, and motion durations from a system's `tokens.css`.
@@ -2895,6 +2952,35 @@ ${darkColorLines.join("\n")}
         public static func mono(_ size: CGFloat = sizeSm, weight: Font.Weight = .regular) -> Font {
             .system(size: size, weight: weight, design: .monospaced)
         }
+
+        /// Dynamic Type semantic text styles (automatically scale with Accessibility text sizes).
+        public static let caption2: Font = .system(.caption2, design: .default)
+        public static let caption: Font = .system(.caption, design: .default)
+        public static let footnote: Font = .system(.footnote, design: .default)
+        public static let subheadline: Font = .system(.subheadline, design: .default)
+        public static let body: Font = .system(.body, design: .default)
+        public static let headline: Font = .system(.headline, design: .default)
+        public static let title3: Font = .system(.title3, design: .default)
+        public static let title2: Font = .system(.title2, design: .default)
+        public static let title: Font = .system(.title, design: .default)
+
+        /// Dynamic Type scaled system font helper.
+        public static func scaledFont(
+            _ textStyle: Font.TextStyle = .body,
+            weight: Font.Weight = .regular,
+            design: Font.Design = .default
+        ) -> Font {
+            .system(textStyle, design: design).weight(weight)
+        }
+
+        /// Dynamic Type custom font helper scaled relative to a SwiftUI \`Font.TextStyle\`.
+        public static func customScaled(
+            _ name: String,
+            size: CGFloat = sizeBase,
+            relativeTo textStyle: Font.TextStyle = .body
+        ) -> Font {
+            .custom(name, size: size, relativeTo: textStyle)
+        }
     }
 
     public enum Motion {
@@ -2927,42 +3013,62 @@ public enum ToneGlassStyle {
     case elevated
 }
 
-public extension View {
-    /// Applies Tone UI Liquid Glass on floating chrome.
-    /// Uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with automatic fallback on earlier OS versions.
-    @ViewBuilder
-    func toneGlassSurface<S: InsettableShape>(
-        style: ToneGlassStyle = .regular,
-        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
-        interactive: Bool = true
-    ) -> some View {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, macOS 26.0, *) {
-            switch style {
-            case .clear:
-                self.glassEffect(interactive ? .clear.interactive() : .clear, in: shape)
-            case .regular, .elevated:
-                self.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
-            }
-        } else {
-            self.toneLegacyGlassSurface(style: style, in: shape)
-        }
-        #else
-        self.toneLegacyGlassSurface(style: style, in: shape)
-        #endif
+public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
+    @Environment(\\.accessibilityReduceTransparency) private var reduceTransparency
+
+    public let style: ToneGlassStyle
+    public let shape: S
+    public let interactive: Bool
+
+    public init(style: ToneGlassStyle = .regular, shape: S, interactive: Bool = true) {
+        self.style = style
+        self.shape = shape
+        self.interactive = interactive
     }
 
-    private func toneLegacyGlassSurface<S: InsettableShape>(
-        style: ToneGlassStyle,
-        in shape: S
-    ) -> some View {
+    @ViewBuilder
+    public func body(content: Content) -> some View {
+        if reduceTransparency {
+            content
+                .background(ToneTokens.Colors.popover, in: shape)
+                .overlay(
+                    shape.strokeBorder(ToneTokens.Colors.borderStrong, lineWidth: 1)
+                )
+        } else {
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, macOS 26.0, *) {
+                switch style {
+                case .clear:
+                    content.glassEffect(interactive ? .clear.interactive() : .clear, in: shape)
+                case .elevated:
+                    content.glassEffect(
+                        interactive
+                            ? .regular.tint(ToneTokens.Glass.elevatedFill).interactive()
+                            : .regular.tint(ToneTokens.Glass.elevatedFill),
+                        in: shape
+                    )
+                case .regular:
+                    content.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+                }
+            } else {
+                legacyGlass(content)
+            }
+            #else
+            legacyGlass(content)
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private func legacyGlass(_ content: Content) -> some View {
         let tint: Color = switch style {
         case .clear: ToneTokens.Glass.clearFill
         case .elevated: ToneTokens.Glass.elevatedFill
         case .regular: ToneTokens.Glass.regularFill
         }
-        return self
-            .background(.ultraThinMaterial, in: shape)
+        let material: Material = style == .elevated ? .regularMaterial : .ultraThinMaterial
+        content
+            .background(material, in: shape)
             .background(tint, in: shape)
             .overlay(
                 shape.strokeBorder(
@@ -2978,6 +3084,21 @@ public extension View {
                     lineWidth: 1
                 )
             )
+    }
+}
+
+public extension View {
+    /// Applies Tone UI Liquid Glass on floating chrome.
+    /// Respects \`accessibilityReduceTransparency\` (falling back to opaque popover + strong border)
+    /// and uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with automatic fallback on earlier OS versions.
+    func toneGlassSurface<S: InsettableShape>(
+        style: ToneGlassStyle = .regular,
+        in shape: S = RoundedRectangle(cornerRadius: ToneTokens.Radius.xxl, style: .continuous),
+        interactive: Bool = true
+    ) -> some View {
+        self.modifier(
+            ToneGlassSurfaceModifier(style: style, shape: shape, interactive: interactive)
+        )
     }
 }
 `;
@@ -3000,6 +3121,14 @@ export function exportCompose(css: string, meta?: NativeTokenExportMeta): string
     return `        val ${key} = Color(${formatComposeColorHex(pair.dark)}) // ${pair.darkRaw}`;
   });
 
+  const extendedColorFields = NATIVE_COLOR_SPECS.map(({ key }) => `    val ${key}: Color,`);
+  const lightExtendedArgs = NATIVE_COLOR_SPECS.map(
+    ({ key }) => `    ${key} = ToneTokens.LightColors.${key},`
+  );
+  const darkExtendedArgs = NATIVE_COLOR_SPECS.map(
+    ({ key }) => `    ${key} = ToneTokens.DarkColors.${key},`
+  );
+
   return `// ============================================================================
 // ${model.displayName} — Jetpack Compose Native Design Tokens (ToneTheme.kt)
 // Generated by ToneNote · Material 3 Light/Dark ColorSchemes + ToneTokens
@@ -3007,15 +3136,28 @@ export function exportCompose(css: string, meta?: NativeTokenExportMeta): string
 
 package com.tone.ui.tokens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -3085,6 +3227,12 @@ ${darkLines.join("\n")}
     }
 }
 
+enum class ToneGlassStyle {
+    Regular,
+    Clear,
+    Elevated,
+}
+
 fun toneGlassBorderBrush(darkTheme: Boolean): Brush {
     val highlight = if (darkTheme) ToneTokens.Glass.darkSpecular else ToneTokens.Glass.lightSpecular
     val edge = if (darkTheme) ToneTokens.Glass.darkBorder else ToneTokens.Glass.lightBorder
@@ -3092,6 +3240,40 @@ fun toneGlassBorderBrush(darkTheme: Boolean): Brush {
         colors = listOf(highlight, edge, highlight.copy(alpha = 0.32f)),
     )
 }
+
+fun Modifier.toneGlassSurface(
+    style: ToneGlassStyle = ToneGlassStyle.Regular,
+    shape: Shape = RoundedCornerShape(ToneTokens.Radius.xxl),
+    darkTheme: Boolean = false,
+): Modifier {
+    val fill = when (style) {
+        ToneGlassStyle.Clear ->
+            if (darkTheme) ToneTokens.Glass.darkClear else ToneTokens.Glass.lightClear
+        ToneGlassStyle.Elevated ->
+            if (darkTheme) ToneTokens.Glass.darkElevated else ToneTokens.Glass.lightElevated
+        ToneGlassStyle.Regular ->
+            if (darkTheme) ToneTokens.Glass.darkRegular else ToneTokens.Glass.lightRegular
+    }
+    return this
+        .clip(shape)
+        .background(color = fill, shape = shape)
+        .border(width = 1.dp, brush = toneGlassBorderBrush(darkTheme), shape = shape)
+}
+
+@Immutable
+data class ToneExtendedColors(
+${extendedColorFields.join("\n")}
+)
+
+val ToneLightExtendedColors = ToneExtendedColors(
+${lightExtendedArgs.join("\n")}
+)
+
+val ToneDarkExtendedColors = ToneExtendedColors(
+${darkExtendedArgs.join("\n")}
+)
+
+val LocalToneColors = staticCompositionLocalOf { ToneLightExtendedColors }
 
 val ToneLightColorScheme = lightColorScheme(
     primary = ToneTokens.LightColors.primary,
@@ -3131,6 +3313,77 @@ val ToneDarkColorScheme = darkColorScheme(
     onError = ToneTokens.DarkColors.onDanger,
 )
 
+val ToneTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = ToneTokens.Typography.size3xl,
+        lineHeight = ${formatComposeSp(model.fontSizes.size3xl * 1.15)},
+        letterSpacing = (-0.5).sp,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = ToneTokens.Typography.size2xl,
+        lineHeight = ${formatComposeSp(model.fontSizes.size2xl * 1.2)},
+        letterSpacing = (-0.3).sp,
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = ToneTokens.Typography.sizeXl,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeXl * 1.3)},
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = ToneTokens.Typography.sizeLg,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeLg * 1.35)},
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = ToneTokens.Typography.sizeBase,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeBase * 1.4)},
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = ToneTokens.Typography.sizeLg,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeLg * 1.5)},
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = ToneTokens.Typography.sizeBase,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeBase * 1.5)},
+    ),
+    bodySmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = ToneTokens.Typography.sizeCaption,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeCaption * 1.45)},
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = ToneTokens.Typography.sizeBase,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeBase * 1.3)},
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = ToneTokens.Typography.sizeSm,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeSm * 1.3)},
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = ToneTokens.Typography.sizeXs,
+        lineHeight = ${formatComposeSp(model.fontSizes.sizeXs * 1.3)},
+    ),
+)
+
 val ToneShapes = Shapes(
     extraSmall = RoundedCornerShape(ToneTokens.Radius.xs),
     small = RoundedCornerShape(ToneTokens.Radius.sm),
@@ -3139,16 +3392,27 @@ val ToneShapes = Shapes(
     extraLarge = RoundedCornerShape(ToneTokens.Radius.xl),
 )
 
+object ToneTheme {
+    val colors: ToneExtendedColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalToneColors.current
+}
+
 @Composable
 fun ToneTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) ToneDarkColorScheme else ToneLightColorScheme,
-        shapes = ToneShapes,
-        content = content,
-    )
+    val extendedColors = if (darkTheme) ToneDarkExtendedColors else ToneLightExtendedColors
+    CompositionLocalProvider(LocalToneColors provides extendedColors) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) ToneDarkColorScheme else ToneLightColorScheme,
+            typography = ToneTypography,
+            shapes = ToneShapes,
+            content = content,
+        )
+    }
 }
 `;
 }
@@ -3191,12 +3455,30 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-ink-on-secondary", model.colors.onSecondary.lightRaw],
     ["--tone-accent", model.colors.accent.lightRaw],
     ["--tone-border", model.colors.border.lightRaw],
+    ["--tone-border-strong", model.colors.borderStrong.lightRaw],
     ["--tone-danger-solid", model.colors.dangerSolid.lightRaw],
     ["--tone-ink-on-danger", model.colors.onDanger.lightRaw],
+    ["--tone-shadow-sm", "0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)"],
+    ["--tone-ease-out", "cubic-bezier(0.23, 1, 0.32, 1)"],
     ["--tone-glass-bg", model.colors.glassBg.lightRaw],
     ["--tone-glass-bg-clear", model.colors.glassBgClear.lightRaw],
     ["--tone-glass-bg-elevated", model.colors.glassBgElevated.lightRaw],
+    [
+      "--tone-glass-fill",
+      "linear-gradient(174deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.22) 26%, rgba(244, 247, 252, 0.18) 62%, rgba(210, 218, 232, 0.44) 100%)",
+    ],
+    [
+      "--tone-glass-fill-clear",
+      "linear-gradient(174deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.08) 28%, rgba(255, 255, 255, 0.05) 66%, rgba(206, 215, 230, 0.24) 100%)",
+    ],
+    [
+      "--tone-glass-fill-elevated",
+      "linear-gradient(174deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 251, 254, 0.52) 32%, rgba(244, 247, 252, 0.48) 68%, rgba(222, 228, 239, 0.66) 100%)",
+    ],
     ["--tone-glass-border", model.colors.glassBorder.lightRaw],
+    ["--tone-glass-specular", model.colors.glassSpecular.lightRaw],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.28)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.86)"],
     [
       "--tone-glass-blur",
       `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}px`,
@@ -3210,9 +3492,22 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
       pickNativeVar(model.lightVars, "--tone-glass-saturate", "--dh-glass-saturate") ?? "1.75",
     ],
     [
+      "--tone-glass-brightness",
+      pickNativeVar(model.lightVars, "--tone-glass-brightness", "--dh-glass-brightness") ?? "1.06",
+    ],
+    [
+      "--tone-glass-contrast",
+      pickNativeVar(model.lightVars, "--tone-glass-contrast", "--dh-glass-contrast") ?? "1.05",
+    ],
+    [
       "--tone-glass-shadow",
       pickNativeVar(model.lightVars, "--tone-glass-shadow", "--dh-glass-shadow") ??
         "0 8px 28px rgba(0,0,0,0.08)",
+    ],
+    [
+      "--tone-glass-shadow-sm",
+      pickNativeVar(model.lightVars, "--tone-glass-shadow-sm", "--dh-glass-shadow-sm") ??
+        "0 6px 20px -6px rgba(9, 9, 11, 0.16)",
     ],
     ["--tone-radius-sm", `${model.radii.sm}px`],
     ["--tone-radius-md", `${model.radii.md}px`],
@@ -3259,12 +3554,30 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-ink-on-secondary", model.colors.onSecondary.darkRaw],
     ["--tone-accent", model.colors.accent.darkRaw],
     ["--tone-border", model.colors.border.darkRaw],
+    ["--tone-border-strong", model.colors.borderStrong.darkRaw],
     ["--tone-danger-solid", model.colors.dangerSolid.darkRaw],
     ["--tone-ink-on-danger", model.colors.onDanger.darkRaw],
     ["--tone-glass-bg", model.colors.glassBg.darkRaw],
     ["--tone-glass-bg-clear", model.colors.glassBgClear.darkRaw],
     ["--tone-glass-bg-elevated", model.colors.glassBgElevated.darkRaw],
+    [
+      "--tone-glass-fill",
+      "linear-gradient(174deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 24%, rgba(24, 26, 32, 0.34) 64%, rgba(12, 13, 18, 0.58) 100%)",
+    ],
+    [
+      "--tone-glass-fill-clear",
+      "linear-gradient(174deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 28%, rgba(255, 255, 255, 0.03) 68%, rgba(255, 255, 255, 0.14) 100%)",
+    ],
+    [
+      "--tone-glass-fill-elevated",
+      "linear-gradient(174deg, rgba(255, 255, 255, 0.18) 0%, rgba(24, 25, 30, 0.5) 32%, rgba(20, 21, 26, 0.58) 68%, rgba(12, 13, 17, 0.74) 100%)",
+    ],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
+    ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.16)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.48)"],
+    ["--tone-glass-brightness", "1.16"],
+    ["--tone-glass-contrast", "1.07"],
   ];
   for (const [k, v] of requiredDarkFallbacks) {
     if (!emittedDark.has(k)) {
@@ -3297,6 +3610,8 @@ ${darkVarLines.join("\n")}
 /* Optional manual dark class override for custom theme toggles */
 .tone-dark {
 ${darkClassLines.join("\n")}
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
 }
 
 /* Core Mini Program Surface & Safe-Area Utilities */
@@ -3340,38 +3655,124 @@ ${darkClassLines.join("\n")}
   padding-bottom: var(--tone-safe-bottom);
 }
 
+/* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target) */
+.tone-touch-target {
+  position: relative;
+}
+
+.tone-touch-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Scroll-Aware Header: Flush at Rest, Floats into Liquid Glass on Scroll */
+.tone-scroll-header {
+  background-color: transparent;
+  background-image: none;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  transition:
+    background-color 220ms var(--tone-ease-out),
+    border-color 220ms var(--tone-ease-out),
+    box-shadow 240ms var(--tone-ease-out);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tone-scroll-header[data-scrolled="true"] {
+  background-color: var(--tone-bg-popover);
+  background-image: none;
+  border-bottom-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-sm);
+}
+
 /* Liquid Glass Floating Chrome Utilities (Floating Nav/Modals Only, Graceful Opaque Fallback) */
 .tone-glass,
 .tone-glass-clear,
 .tone-glass-elevated {
+  position: relative;
+  isolation: isolate;
   background-color: var(--tone-bg-popover);
+  background-image: none;
   color: var(--tone-ink);
-  border: 1px solid var(--tone-border);
+  border: 1px solid var(--tone-border-strong);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .tone-glass {
     background-color: var(--tone-glass-bg);
+    background-image: var(--tone-glass-fill);
     border-color: var(--tone-glass-border);
     box-shadow: var(--tone-glass-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
-    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
   }
 
   .tone-glass-clear {
     background-color: var(--tone-glass-bg-clear);
+    background-image: var(--tone-glass-fill-clear);
     border-color: var(--tone-glass-border);
     box-shadow: var(--tone-glass-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate));
-    backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate));
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
   }
 
   .tone-glass-elevated {
     background-color: var(--tone-glass-bg-elevated);
+    background-image: var(--tone-glass-fill-elevated);
     border-color: var(--tone-glass-border);
     box-shadow: var(--tone-glass-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
-    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate));
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-glass-bg);
+    background-image: var(--tone-glass-fill);
+    border-bottom-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow-sm);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+      135deg,
+      var(--tone-glass-specular) 0%,
+      var(--tone-glass-specular-mid) 28%,
+      transparent 56%,
+      var(--tone-glass-specular-mid) 80%,
+      var(--tone-glass-specular-bottom) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
   }
 }
 `;

@@ -778,6 +778,26 @@ function main() {
             }
           }
         }
+
+        // Tone UI hard quality gates on tokens.css
+        if (manifest.slug === "tone") {
+          if (!/@supports\s*\([^)]*backdrop-filter\s*:/i.test(css)) {
+            fail(
+              `System "${label}/tokens.css": must include @supports backdrop-filter fallback for Liquid Glass utilities`
+            );
+          }
+          const missingSelfVars = new Set<string>();
+          for (const m of css.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
+            if (!definedVars.has(m[1])) {
+              missingSelfVars.add(m[1]);
+            }
+          }
+          if (missingSelfVars.size > 0) {
+            fail(
+              `System "${label}/tokens.css": references undefined CSS variable(s) (${[...missingSelfVars].join(", ")})`
+            );
+          }
+        }
       }
 
       // Cross-pack Anthropic hardcoding leak gate
@@ -843,6 +863,23 @@ function main() {
         validateSelfContainedModule(label, relFile, join(base, relFile), definedVars);
       }
 
+      // Tone UI hard quality gates on primitives.tsx & extensions.tsx
+      if (manifest.slug === "tone") {
+        for (const toneModule of ["primitives.tsx", "extensions.tsx"] as const) {
+          const modPath = join(base, toneModule);
+          if (!existsSync(modPath)) continue;
+          const modSrc = readFileSync(modPath, "utf-8");
+          if (!/^["']use client["'];/.test(modSrc.trimStart())) {
+            fail(`System "${label}/${toneModule}": must start with "use client"; directive`);
+          }
+          if (/\btransition-all\b/.test(modSrc)) {
+            fail(
+              `System "${label}/${toneModule}": prohibited "transition-all" utility violates Tone UI motion iron law`
+            );
+          }
+        }
+      }
+
       const coverPath = join(base, "cover.tsx");
       if (existsSync(coverPath)) {
         const coverSrc = readFileSync(coverPath, "utf-8");
@@ -886,6 +923,46 @@ function main() {
       fail(
         `style-discovery.ts: ${orphanThemes.length} theme pack(s) missing from THEME_CLUSTER_GROUPS (${orphanThemes.join(", ")})`
       );
+    }
+
+    // Tone UI generated shadcn Registry hard quality gates (when _r/tone exists)
+    const toneRegDir = join(ROOT, "apps/web/public/_r/tone");
+    if (existsSync(toneRegDir)) {
+      const toneTsxItems = [
+        "primitives.json",
+        "extensions.json",
+        "glass.json",
+        "avatar.json",
+        "empty-state.json",
+        "icons.json",
+        "charts.json",
+        "mobile.json",
+        "ai.json",
+      ];
+      for (const itemFile of toneTsxItems) {
+        const itemPath = join(toneRegDir, itemFile);
+        if (!existsSync(itemPath)) continue;
+        try {
+          const parsed = JSON.parse(readFileSync(itemPath, "utf-8")) as {
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          for (const file of parsed.files ?? []) {
+            if (!file.path?.endsWith(".tsx") || typeof file.content !== "string") continue;
+            if (!/^["']use client["'];/.test(file.content.trimStart())) {
+              fail(
+                `Registry "_r/tone/${itemFile}" (${file.path}): must start with "use client"; directive`
+              );
+            }
+            if (/\btransition-all\b/.test(file.content)) {
+              fail(
+                `Registry "_r/tone/${itemFile}" (${file.path}): prohibited "transition-all" utility`
+              );
+            }
+          }
+        } catch (err) {
+          fail(`Registry "_r/tone/${itemFile}": invalid JSON (${String(err)})`);
+        }
+      }
     }
 
     if (warnings.length > 0) {

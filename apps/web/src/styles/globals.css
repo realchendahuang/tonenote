@@ -4,40 +4,917 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
- * ToneNote Neutral Museum Gallery Chrome (Restrained, Airy & WCAG AA)
+ * ToneNote Storefront — Tone UI v10.0 Unified Visual Grammar
+ * - Pure #FFFFFF Light & #09090B Dark Obsidian content planes
+ * - Zero-config Apple Liquid Glass floating chrome (--tone-glass-*)
+ * - High-contrast monochrome primary CTAs, #0B7FFF/#4099FF functional accent
+ * - Zero serif typography, GPU springs, CJK + safe-area mobile ergonomics
  * ========================================================================== */
+
 :root {
-  --gallery-bg: #fafaf9;
-  --gallery-surface: #ffffff;
-  --gallery-subtle: #f3f2ee;
-  --gallery-ink: #111110;
-  --gallery-secondary: #4a4945;
-  --gallery-muted: #686660;
-  --gallery-faint: #73706a;
-  --gallery-border: rgba(17, 17, 16, 0.08);
-  --gallery-border-strong: rgba(17, 17, 16, 0.14);
-  --gallery-font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei",
-    sans-serif;
-  --gallery-font-serif:
-    "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", serif;
-  --gallery-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* 1. Pure Neutral Content Surfaces (Opaque #FFFFFF Canvas & Cards) */
+  --tone-bg: #ffffff;
+  --tone-bg-surface: #ffffff;
+  --tone-bg-card: #ffffff;
+  --tone-bg-sidebar: #ffffff;
+  --tone-bg-recessed: #fafafa;
+  --tone-bg-subtle: #fafafa;
+  --tone-bg-muted: #f4f4f5;
+  --tone-bg-elevated: #ffffff;
+  --tone-bg-popover: #ffffff;
+  --tone-bg-input: #ffffff;
+  --tone-bg-hover: rgba(9, 9, 11, 0.04);
+  --tone-bg-selected: #f4f4f5;
+  --tone-bg-active: rgba(9, 9, 11, 0.07);
+  --tone-scrim: rgba(9, 9, 11, 0.28);
+
+  /* 2. Light Content Inks (Full WCAG 2.1 AA/AAA) */
+  --tone-ink: #09090b;
+  --tone-ink-secondary: #3f3f46;
+  --tone-ink-muted: #52525b;
+  --tone-ink-faint: #63636b;
+
+  /* 3. Pure Monochrome Primary & Secondary Actions (19.90:1 AAA) */
+  --tone-primary: #09090b;
+  --tone-primary-hover: #27272a;
+  --tone-primary-active: #000000;
+  --tone-ink-on-primary: #ffffff;
+
+  --tone-secondary: #f4f4f5;
+  --tone-secondary-hover: #e4e4e7;
+  --tone-ink-on-secondary: #09090b;
+
+  /* 4. Independent Functional Accent (Links, Focus Halos, Unread Dots) */
+  --tone-accent: #0b7fff;
+  --tone-accent-hover: #0066dd;
+  --tone-accent-ink: #0066dd;
+  --tone-accent-soft: #eff6ff;
+  --tone-accent-border: #bfdbfe;
+
+  /* 5. Neutral Hairlines, Focus Rings & Top Specular Catchlight */
+  --tone-border: #e4e4e7;
+  --tone-border-subtle: #f4f4f5;
+  --tone-border-strong: #d4d4d8;
+  --tone-border-hover: #a1a1aa;
+  --tone-ring: rgba(11, 127, 255, 0.28);
+  --tone-ring-neutral: rgba(9, 9, 11, 0.14);
+  --tone-specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+
+  /* 6. Semantic Status Dots & Safe Destructive Fill */
+  --tone-success: #16a34a;
+  --tone-success-ink: #15803d;
+  --tone-warning: #d97706;
+  --tone-warning-ink: #a16207;
+  --tone-danger: #dc2626;
+  --tone-danger-solid: #dc2626;
+  --tone-danger-ink: #b91c1c;
+  --tone-ink-on-danger: #ffffff;
+  --tone-info: #2563eb;
+  --tone-info-ink: #1d4ed8;
+  --tone-ai: #7c3aed;
+  --tone-ai-ink: #6d28d9;
+
+  /* 7. Typography Stacks (Zero-Serif Sans + CJK-Protected Monospace) */
+  --tone-font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  --tone-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC",
+    "Microsoft YaHei UI", "Noto Sans SC", monospace;
+
+  /* Relative UI Font-Size Ladder */
+  --tone-ui-font-size: 14px;
+  --tone-text-2xs: calc(var(--tone-ui-font-size) - 5px);
+  --tone-text-xs: calc(var(--tone-ui-font-size) - 3px);
+  --tone-text-sm: calc(var(--tone-ui-font-size) - 2px);
+  --tone-text-caption: calc(var(--tone-ui-font-size) - 1px);
+  --tone-text-base: var(--tone-ui-font-size);
+  --tone-text-lg: calc(var(--tone-ui-font-size) + 2px);
+  --tone-text-xl: calc(var(--tone-ui-font-size) + 4px);
+  --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
+  --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
+
+  /* 8. Concentric Radius Ladder */
+  --tone-radius-xs: 4px;
+  --tone-radius-sm: 6px;
+  --tone-radius-md: 8px;
+  --tone-radius-lg: 10px;
+  --tone-radius-xl: 12px;
+  --tone-radius-2xl: 16px;
+  --tone-radius-pill: 9999px;
+
+  /* 9. Whisper-Light Neutral Shadows & Focus Halo */
+  --tone-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --tone-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --tone-shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
+  --tone-shadow-lg: 0 12px 32px -6px rgba(0, 0, 0, 0.14), 0 4px 10px -4px rgba(0, 0, 0, 0.06);
+  --tone-shadow-focus: 0 0 0 3px var(--tone-ring);
+  --tone-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(9, 9, 11, 0.08);
+  --tone-shadow-popover:
+    0 8px 24px -4px rgba(0, 0, 0, 0.1), 0 2px 6px -1px rgba(0, 0, 0, 0.04),
+    0 0 0 1px rgba(9, 9, 11, 0.08);
+
+  /* 10. Motion Duration & Curve Ladder (Crisp Default; Never ease-in) */
+  --tone-dur-instant: 75ms;
+  --tone-dur-micro: 110ms;
+  --tone-dur-control: 160ms;
+  --tone-dur-surface: 220ms;
+  --tone-dur-sheet: 300ms;
+  --tone-dur-spring: 360ms;
+  --tone-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tone-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --tone-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --tone-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --tone-ease-spring-snappy: cubic-bezier(0.22, 1.06, 0.36, 1);
+
+  /* 11. Control Rhythm & Safe-Area Insets */
+  --tone-row-py: 10px;
+  --tone-card-p: 20px;
+  --tone-control-h: 36px;
+  --tone-safe-top: env(safe-area-inset-top, 0px);
+  --tone-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tone-safe-left: env(safe-area-inset-left, 0px);
+  --tone-safe-right: env(safe-area-inset-right, 0px);
+
+  /* 12. Apple Liquid Glass Optical Tokens (Floating Chrome Only) */
+  --tone-glass-bg: rgba(255, 255, 255, 0.34);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.12);
+  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.56);
+  --tone-glass-fill: linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.22) 26%,
+    rgba(244, 247, 252, 0.18) 62%,
+    rgba(210, 218, 232, 0.44) 100%
+  );
+  --tone-glass-fill-clear: linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0.05) 66%,
+    rgba(206, 215, 230, 0.24) 100%
+  );
+  --tone-glass-fill-elevated: linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(250, 251, 254, 0.52) 32%,
+    rgba(244, 247, 252, 0.48) 68%,
+    rgba(222, 228, 239, 0.66) 100%
+  );
+  --tone-glass-blur: 10px;
+  --tone-glass-blur-clear: 4px;
+  --tone-glass-saturate: 215%;
+  --tone-glass-brightness: 1.06;
+  --tone-glass-contrast: 1.05;
+  --tone-glass-border: rgba(9, 9, 11, 0.15);
+  --tone-glass-specular: rgba(255, 255, 255, 0.98);
+  --tone-glass-specular-mid: rgba(255, 255, 255, 0.28);
+  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.86);
+  --tone-glass-glint: rgba(255, 255, 255, 0.88);
+  --tone-glass-pill-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(228, 234, 244, 0.68) 100%
+  );
+  --tone-glass-pill-border: rgba(9, 9, 11, 0.12);
+  --tone-glass-shadow:
+    0 14px 36px -10px rgba(9, 9, 11, 0.2), 0 4px 12px -2px rgba(9, 9, 11, 0.09),
+    0 0 0 0.5px rgba(9, 9, 11, 0.09), inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 5px rgba(9, 9, 11, 0.11), inset 1.5px 0 2px rgba(255, 255, 255, 0.78),
+    inset -1.5px 0 3px rgba(9, 9, 11, 0.06);
+  --tone-glass-shadow-sm:
+    0 6px 20px -6px rgba(9, 9, 11, 0.16), 0 2px 6px -1px rgba(9, 9, 11, 0.08),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96), inset 0 -1.5px 3px rgba(9, 9, 11, 0.09);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --tone-ease-spring: linear(
+      0,
+      0.0644,
+      0.1988,
+      0.3487,
+      0.4885,
+      0.608,
+      0.705,
+      0.7812,
+      0.8395,
+      0.8833,
+      0.9159,
+      0.9397,
+      0.957,
+      0.9695,
+      0.9785,
+      0.9849,
+      0.9894,
+      0.9926,
+      0.9948,
+      0.9964,
+      1
+    );
+    --tone-ease-spring-snappy: linear(
+      0,
+      0.0537,
+      0.1773,
+      0.3286,
+      0.481,
+      0.6189,
+      0.735,
+      0.8274,
+      0.897,
+      0.9469,
+      0.9806,
+      1.0017,
+      1.0136,
+      1.019,
+      1.0203,
+      1.019,
+      1.0164,
+      1.0133,
+      1.0102,
+      1.0075,
+      1.0052,
+      1.0033,
+      1
+    );
+  }
+}
+
+/* Dark Polarity (Scoped cleanly to storefront shell HUD/device chrome to stay isolated from packs) */
+[data-tone-mode="dark"] {
+  color-scheme: dark;
+  --tone-bg: #09090b;
+  --tone-bg-surface: #111113;
+  --tone-bg-card: #111113;
+  --tone-bg-sidebar: #09090b;
+  --tone-bg-recessed: #0c0c0e;
+  --tone-bg-subtle: #141416;
+  --tone-bg-muted: #27272a;
+  --tone-bg-elevated: #18181b;
+  --tone-bg-popover: #18181b;
+  --tone-bg-input: #09090b;
+  --tone-bg-hover: rgba(255, 255, 255, 0.06);
+  --tone-bg-selected: rgba(255, 255, 255, 0.09);
+  --tone-bg-active: rgba(255, 255, 255, 0.12);
+  --tone-scrim: rgba(0, 0, 0, 0.58);
+
+  --tone-ink: #fafafa;
+  --tone-ink-secondary: #d4d4d8;
+  --tone-ink-muted: #a1a1aa;
+  --tone-ink-faint: #8e8e96;
+
+  --tone-primary: #fafafa;
+  --tone-primary-hover: #e4e4e7;
+  --tone-primary-active: #ffffff;
+  --tone-ink-on-primary: #09090b;
+
+  --tone-secondary: #27272a;
+  --tone-secondary-hover: #3f3f46;
+  --tone-ink-on-secondary: #fafafa;
+
+  --tone-accent: #4099ff;
+  --tone-accent-hover: #60aaff;
+  --tone-accent-ink: #7dc0ff;
+  --tone-accent-soft: rgba(64, 153, 255, 0.14);
+  --tone-accent-border: rgba(64, 153, 255, 0.3);
+
+  --tone-border: rgba(255, 255, 255, 0.1);
+  --tone-border-subtle: rgba(255, 255, 255, 0.065);
+  --tone-border-strong: rgba(255, 255, 255, 0.18);
+  --tone-border-hover: rgba(255, 255, 255, 0.24);
+  --tone-ring: rgba(64, 153, 255, 0.35);
+  --tone-ring-neutral: rgba(255, 255, 255, 0.16);
+  --tone-specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+
+  --tone-shadow-card:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.36),
+    0 0 0 1px rgba(255, 255, 255, 0.09);
+
+  --tone-glass-bg: rgba(26, 28, 34, 0.4);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.08);
+  --tone-glass-bg-elevated: rgba(22, 23, 28, 0.6);
+  --tone-glass-fill: linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 24%,
+    rgba(24, 26, 32, 0.34) 64%,
+    rgba(12, 13, 18, 0.58) 100%
+  );
+  --tone-glass-fill-clear: linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.05) 28%,
+    rgba(255, 255, 255, 0.03) 68%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  --tone-glass-fill-elevated: linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(24, 25, 30, 0.5) 32%,
+    rgba(20, 21, 26, 0.58) 68%,
+    rgba(12, 13, 17, 0.74) 100%
+  );
+  --tone-glass-blur: 11px;
+  --tone-glass-blur-clear: 4px;
+  --tone-glass-saturate: 200%;
+  --tone-glass-brightness: 1.16;
+  --tone-glass-contrast: 1.07;
+  --tone-glass-border: rgba(255, 255, 255, 0.24);
+  --tone-glass-specular: rgba(255, 255, 255, 0.84);
+  --tone-glass-specular-mid: rgba(255, 255, 255, 0.16);
+  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.48);
+  --tone-glass-glint: rgba(255, 255, 255, 0.36);
+  --tone-glass-pill-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.11) 100%
+  );
+  --tone-glass-pill-border: rgba(255, 255, 255, 0.26);
+  --tone-glass-shadow:
+    0 18px 44px -10px rgba(0, 0, 0, 0.76), 0 4px 14px -2px rgba(0, 0, 0, 0.52),
+    0 0 0 0.5px rgba(255, 255, 255, 0.18), inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.55), inset 1px 0 2px rgba(255, 255, 255, 0.22);
+  --tone-glass-shadow-sm:
+    0 10px 26px -6px rgba(0, 0, 0, 0.64), 0 2px 6px rgba(0, 0, 0, 0.44),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42), inset 0 -1px 3px rgba(0, 0, 0, 0.48);
 }
 
 html,
 body {
   margin: 0;
-  background-color: var(--gallery-bg);
-  color: var(--gallery-ink);
-  font-family: var(--gallery-font-sans);
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
+  font-family: var(--tone-font-sans);
+  font-size: var(--tone-text-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* ==========================================================================
+ * Core Tone UI Utilities (Inside @layer components so Tailwind utilities like
+ * fixed / absolute / sticky always take precedence cleanly)
+ * ========================================================================== */
+
+@layer components {
+  .tone-surface {
+    background-color: var(--tone-bg-surface);
+    color: var(--tone-ink);
+    border: 1px solid var(--tone-border);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tone-card {
+    background-color: var(--tone-bg-card);
+    color: var(--tone-ink);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--tone-radius-2xl);
+    box-shadow: var(--tone-shadow-xs);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-tone-mode="dark"] .tone-card {
+    box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
+  }
+
+  .tone-code-surface {
+    background-color: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--tone-radius-xl);
+    font-family: var(--tone-font-mono);
+  }
+
+  .tone-display-heading {
+    font-family: var(--tone-font-sans);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .tone-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tone-wrap-phrase {
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-break: strict;
+    text-wrap: pretty;
+  }
+
+  @supports (word-break: auto-phrase) {
+    .tone-wrap-phrase {
+      word-break: auto-phrase;
+    }
+  }
+
+  .tone-focus:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  .no-scrollbar,
+  .tone-no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar,
+  .tone-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tone-scroll-fade-r {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000000 0%,
+      #000000 calc(100% - 24px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, #000000 0%, #000000 calc(100% - 24px), transparent 100%);
+  }
+
+  .tone-touch-target {
+    position: relative;
+  }
+
+  .tone-touch-target::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  .tone-pt-safe {
+    padding-top: var(--tone-safe-top);
+  }
+
+  .tone-pb-safe {
+    padding-bottom: var(--tone-safe-bottom);
+  }
+
+  .tone-overscroll-contain {
+    overscroll-behavior: contain;
+  }
+
+  .tone-tap-highlight-none {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Tactile Press & Border-Only Card Hover */
+  .tone-pressable {
+    transition:
+      transform var(--tone-dur-micro) var(--tone-ease-out),
+      background-color var(--tone-dur-micro) ease,
+      border-color var(--tone-dur-micro) ease,
+      color var(--tone-dur-micro) ease,
+      box-shadow var(--tone-dur-micro) ease,
+      opacity var(--tone-dur-micro) ease;
+  }
+
+  .tone-pressable:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  .tone-hover-card {
+    transition:
+      border-color var(--tone-dur-micro) var(--tone-ease-out),
+      background-color var(--tone-dur-micro) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tone-hover-card:hover {
+      border-color: var(--tone-border-hover);
+    }
+  }
+
+  /* Gallery Cover Card Border Highlight (No Vertical Lift) */
+  .tone-sleeve-card {
+    transition:
+      box-shadow var(--tone-dur-control) var(--tone-ease-out),
+      opacity var(--tone-dur-micro) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .tone-sleeve-card {
+      box-shadow:
+        0 4px 14px -4px rgba(9, 9, 11, 0.1),
+        0 0 0 1px var(--tone-border-hover);
+    }
+  }
+
+  /* Zero-Config Apple Liquid Glass Optical Chrome (Floating Bars, Header, Popovers, Dialogs) */
+  :where(
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-glass-interactive,
+    .tone-chrome-glass,
+    .tone-chrome-glass-clear,
+    .tone-chrome-glass-elevated,
+    .tone-floating-bar
+  ) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Opaque Popover Base Fallback (When backdrop-filter Is Unsupported) */
+  .tone-glass,
+  .tone-chrome-glass,
+  .tone-floating-bar,
+  .tone-glass-clear,
+  .tone-chrome-glass-clear,
+  .tone-glass-elevated,
+  .tone-chrome-glass-elevated {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    color: var(--tone-ink);
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-popover);
+  }
+
+  .tone-glass-btn {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    color: var(--tone-ink);
+    border: 1px solid var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-sm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tone-glass-btn:hover:not(:disabled) {
+      background-color: var(--tone-bg-subtle);
+      border-color: var(--tone-border-hover);
+    }
+  }
+
+  .tone-scroll-header {
+    background-color: var(--tone-bg);
+    background-image: none;
+    border-bottom: 1px solid transparent;
+    box-shadow: none;
+    transition:
+      background-color var(--tone-dur-surface) var(--tone-ease-out),
+      border-color var(--tone-dur-surface) var(--tone-ease-out),
+      box-shadow var(--tone-dur-surface) var(--tone-ease-out);
+  }
+
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    border-bottom-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-sm);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .tone-glass,
+    .tone-chrome-glass,
+    .tone-floating-bar {
+      background-color: var(--tone-glass-bg);
+      background-image: var(--tone-glass-fill);
+      border-color: var(--tone-glass-border);
+      box-shadow: var(--tone-glass-shadow);
+      -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+      backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    }
+
+    .tone-glass-clear,
+    .tone-chrome-glass-clear {
+      background-color: var(--tone-glass-bg-clear);
+      background-image: var(--tone-glass-fill-clear);
+      border-color: var(--tone-glass-border);
+      box-shadow: var(--tone-glass-shadow);
+      -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear))
+        saturate(var(--tone-glass-saturate)) brightness(var(--tone-glass-brightness))
+        contrast(var(--tone-glass-contrast));
+      backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    }
+
+    .tone-glass-elevated,
+    .tone-chrome-glass-elevated {
+      background-color: var(--tone-glass-bg-elevated);
+      background-image: var(--tone-glass-fill-elevated);
+      border-color: var(--tone-glass-border);
+      box-shadow: var(--tone-glass-shadow);
+      -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+      backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    }
+
+    .tone-scroll-header[data-scrolled="true"] {
+      background-color: var(--tone-glass-bg);
+      background-image: var(--tone-glass-fill);
+      border-bottom-color: var(--tone-glass-border);
+      box-shadow: var(--tone-glass-shadow-sm);
+      -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+      backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    }
+
+    /* 45-Degree Dual-Arc Neutral Fresnel Specular Rim */
+    .tone-glass::before,
+    .tone-glass-clear::before,
+    .tone-glass-elevated::before,
+    .tone-glass-btn::before,
+    .tone-chrome-glass::before,
+    .tone-chrome-glass-clear::before,
+    .tone-chrome-glass-elevated::before,
+    .tone-floating-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(
+        135deg,
+        var(--tone-glass-specular) 0%,
+        var(--tone-glass-specular-mid) 28%,
+        transparent 56%,
+        var(--tone-glass-specular-mid) 80%,
+        var(--tone-glass-specular-bottom) 100%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
+
+    .tone-glass-btn {
+      background-color: var(--tone-glass-bg);
+      background-image: var(--tone-glass-fill);
+      border-color: var(--tone-glass-border);
+      box-shadow: var(--tone-glass-shadow-sm);
+      -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear))
+        saturate(var(--tone-glass-saturate)) brightness(var(--tone-glass-brightness))
+        contrast(var(--tone-glass-contrast));
+      backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
+        brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tone-glass-btn:hover:not(:disabled) {
+        background-color: var(--tone-glass-bg-elevated);
+        background-image: var(--tone-glass-fill-elevated);
+        border-color: var(--tone-border-hover);
+      }
+    }
+  }
+
+  .tone-glass-interactive {
+    --tone-glint-x: 50%;
+    --tone-glint-y: 0%;
+    --tone-glint-o: 0;
+    transition:
+      transform var(--tone-dur-micro) var(--tone-ease-spring-snappy),
+      background-color var(--tone-dur-micro) ease,
+      border-color var(--tone-dur-micro) ease,
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+  }
+
+  .tone-glass-interactive:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tone-glass-interactive::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      transform: none;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: -1;
+      opacity: var(--tone-glint-o, 0);
+      transition: opacity var(--tone-dur-surface) var(--tone-ease-out);
+      background: radial-gradient(
+        170px circle at var(--tone-glint-x, 50%) var(--tone-glint-y, 0%),
+        var(--tone-glass-glint) 0%,
+        transparent 68%
+      );
+    }
+  }
+
+  .tone-floating-bar {
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--tone-radius-pill);
+  }
+
+  .tone-modal-scrim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tone-chrome-glass-footer {
+    background-color: var(--tone-bg-hover);
+    border-color: var(--tone-glass-border);
+  }
+
+  /* Glass-on-Glass Guard: Prevent Double-Blur Inside Glass Modals & Floating Surfaces */
+  :is(
+      [data-tone-glass-surface="true"],
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar,
+      .tone-scroll-header[data-scrolled="true"]
+    )
+    :is(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    ) {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-sm);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(
+        [data-tone-glass-surface="true"],
+        .tone-glass,
+        .tone-glass-clear,
+        .tone-glass-elevated,
+        .tone-chrome-glass,
+        .tone-chrome-glass-clear,
+        .tone-chrome-glass-elevated,
+        .tone-floating-bar,
+        .tone-scroll-header[data-scrolled="true"]
+      )
+      .tone-glass-btn:hover:not(:disabled) {
+      background-color: var(--tone-bg-subtle);
+      background-image: none;
+      border-color: var(--tone-border-hover);
+    }
+  }
+
+  :is(
+      [data-tone-glass-surface="true"],
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar,
+      .tone-scroll-header[data-scrolled="true"]
+    )
+    :is(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    )::before {
+    display: none;
+  }
 }
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+
+/* Explicit Opaque Opt-Out ([data-tone-surface="solid"] or legacy [data-tone-surface="crisp"]) */
+:is([data-tone-surface="solid"], [data-tone-surface="crisp"]):is(
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-btn,
+  .tone-chrome-glass,
+  .tone-chrome-glass-clear,
+  .tone-chrome-glass-elevated,
+  .tone-scroll-header[data-scrolled="true"],
+  .tone-floating-bar
+),
+:is([data-tone-surface="solid"], [data-tone-surface="crisp"])
+  :is(
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-chrome-glass-clear,
+    .tone-chrome-glass-elevated,
+    .tone-scroll-header[data-scrolled="true"],
+    .tone-floating-bar
+  ) {
+  background-color: var(--tone-bg-popover) !important;
+  background-image: none !important;
+  border-color: var(--tone-border-strong) !important;
+  box-shadow: var(--tone-shadow-popover) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:is([data-tone-surface="solid"], [data-tone-surface="crisp"]):is(
+  .tone-glass-btn,
+  .tone-scroll-header[data-scrolled="true"]
+),
+:is([data-tone-surface="solid"], [data-tone-surface="crisp"])
+  :is(.tone-glass-btn, .tone-scroll-header[data-scrolled="true"]) {
+  box-shadow: var(--tone-shadow-sm) !important;
+}
+
+:is([data-tone-surface="solid"], [data-tone-surface="crisp"]):is(
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-chrome-glass-clear,
+    .tone-chrome-glass-elevated,
+    .tone-floating-bar
+  )::before,
+:is([data-tone-surface="solid"], [data-tone-surface="crisp"])
+  :is(
+    .tone-glass,
+    .tone-glass-clear,
+    .tone-glass-elevated,
+    .tone-glass-btn,
+    .tone-chrome-glass,
+    .tone-chrome-glass-clear,
+    .tone-chrome-glass-elevated,
+    .tone-floating-bar
+  )::before {
+  display: none !important;
+}
+
+/* Accessibility Degradation */
+@media (prefers-reduced-motion: reduce) {
+  .tone-pressable:active:not(:disabled),
+  .tone-glass-interactive:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .tone-glass-interactive::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-glass-btn,
+  .tone-chrome-glass,
+  .tone-chrome-glass-clear,
+  .tone-chrome-glass-elevated,
+  .tone-scroll-header[data-scrolled="true"],
+  .tone-floating-bar {
+    background-color: var(--tone-bg-popover) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: var(--tone-shadow-popover) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-glass-btn,
+  .tone-scroll-header[data-scrolled="true"] {
+    box-shadow: var(--tone-shadow-sm) !important;
+  }
+
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-glass-btn::before,
+  .tone-chrome-glass::before,
+  .tone-chrome-glass-clear::before,
+  .tone-chrome-glass-elevated::before,
+  .tone-floating-bar::before {
+    display: none !important;
+  }
 }

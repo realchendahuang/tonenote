@@ -79,12 +79,24 @@ interface ParsedPropSpec {
   defaultValue?: string;
 }
 
+type ToneModularSliceName =
+  | "glass"
+  | "avatar"
+  | "empty-state"
+  | "icons"
+  | "charts"
+  | "mobile"
+  | "ai";
+type ToneRegistryItemName = "primitives" | "extensions" | ToneModularSliceName;
+
+const MAX_PROPS_PER_COMPONENT = 32;
+
 interface ParsedComponentSpec {
   name: string;
   source: "primitives.tsx" | "extensions.tsx";
   kind: "component" | "icon" | "hook" | "provider" | "motion" | "constant" | "utility";
   category: string;
-  registryItem: "primitives" | "extensions";
+  registryItem: ToneRegistryItemName;
   description: string;
   propsType?: string;
   props: ParsedPropSpec[];
@@ -370,9 +382,80 @@ function extractPropsFromTypeMembers(
       type: member.type ? compactTypeText(member.type.getText(sf)) : "unknown",
       ...(member.questionToken ? {} : { required: true }),
     });
-    if (props.length >= 16) break;
+    if (props.length >= MAX_PROPS_PER_COMPONENT) break;
   }
   return props;
+}
+
+interface ParentTypeRef {
+  name: string;
+  omitKeys?: Set<string>;
+}
+
+function extractStringLiteralKeys(typeNode: ts.TypeNode | undefined): Set<string> {
+  const keys = new Set<string>();
+  if (!typeNode) return keys;
+  if (ts.isLiteralTypeNode(typeNode) && ts.isStringLiteral(typeNode.literal)) {
+    keys.add(typeNode.literal.text);
+  } else if (ts.isUnionTypeNode(typeNode)) {
+    for (const item of typeNode.types) {
+      if (ts.isLiteralTypeNode(item) && ts.isStringLiteral(item.literal)) {
+        keys.add(item.literal.text);
+      }
+    }
+  }
+  return keys;
+}
+
+function extractParentRefFromTypeNode(
+  typeNode: ts.TypeNode,
+  sf: ts.SourceFile
+): ParentTypeRef | null {
+  if (!ts.isTypeReferenceNode(typeNode)) return null;
+  const name = typeNode.typeName.getText(sf);
+  if (name === "Omit" && typeNode.typeArguments && typeNode.typeArguments.length >= 2) {
+    const baseArg = typeNode.typeArguments[0];
+    if (ts.isTypeReferenceNode(baseArg)) {
+      return {
+        name: baseArg.typeName.getText(sf),
+        omitKeys: extractStringLiteralKeys(typeNode.typeArguments[1]),
+      };
+    }
+    return null;
+  }
+  return { name };
+}
+
+function extractParentRefFromExpr(
+  expr: ts.ExpressionWithTypeArguments,
+  sf: ts.SourceFile
+): ParentTypeRef | null {
+  const name = expr.expression.getText(sf);
+  if (name === "Omit" && expr.typeArguments && expr.typeArguments.length >= 2) {
+    const baseArg = expr.typeArguments[0];
+    if (ts.isTypeReferenceNode(baseArg)) {
+      return {
+        name: baseArg.typeName.getText(sf),
+        omitKeys: extractStringLiteralKeys(expr.typeArguments[1]),
+      };
+    }
+    return null;
+  }
+  return { name };
+}
+
+function mergePropsUnique(lists: ReadonlyArray<ReadonlyArray<ParsedPropSpec>>): ParsedPropSpec[] {
+  const merged: ParsedPropSpec[] = [];
+  const seen = new Set<string>();
+  for (const list of lists) {
+    for (const prop of list) {
+      if (seen.has(prop.name)) continue;
+      seen.add(prop.name);
+      merged.push(prop);
+      if (merged.length >= MAX_PROPS_PER_COMPONENT) return merged;
+    }
+  }
+  return merged;
 }
 
 function extractDefaultPropsFromParam(
@@ -424,13 +507,16 @@ function classifyExportedSymbol(
     if (/Theme|Registry/.test(name)) return { kind: "utility", category: "theming" };
     return { kind: "utility", category: "utilities" };
   }
+  if (name.endsWith("Context")) {
+    return { kind: "constant", category: name.includes("Glass") ? "glass" : "utilities" };
+  }
   if (/Provider$|MotionRoot$|Toaster$/.test(name)) {
     if (/Motion/.test(name)) return { kind: "provider", category: "motion" };
     if (/Portal|Tooltip/.test(name)) return { kind: "provider", category: "overlays" };
     if (/Toaster/.test(name)) return { kind: "provider", category: "feedback" };
     return { kind: "provider", category: "utilities" };
   }
-  if (/(Glass|FloatingDock)/.test(name)) {
+  if (/(Glass|FloatingDock|ScrollHeader)/.test(name)) {
     return { kind: "component", category: "glass" };
   }
   if (/(MobileHeader|BottomTabBar|ActionSheet|SwipeRow|PullRefresh|DesktopTitlebar)/.test(name)) {
@@ -477,7 +563,7 @@ function classifyExportedSymbol(
   ) {
     return { kind: "component", category: "navigation" };
   }
-  if (/(Alert|Badge|Progress|Skeleton|EmptyState|StatusView)/.test(name)) {
+  if (/(Alert|Badge|Progress|Skeleton|EmptyState|EmptyIllustration|StatusView)/.test(name)) {
     return { kind: "component", category: "feedback" };
   }
   if (/(Card|Kpi|DataTable|Avatar|Timeline|CodeBlock|Kbd|Separator|Mark|SealDot)/.test(name)) {
@@ -489,74 +575,181 @@ function classifyExportedSymbol(
   };
 }
 
+function extractExportedSymbolNames(code: string, filename: string): Set<string> {
+  const sf = ts.createSourceFile(filename, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const names = new Set<string>();
+  for (const stmt of sf.statements) {
+    if (!hasExportModifier(stmt) || hasDefaultModifier(stmt)) continue;
+    if (ts.isFunctionDeclaration(stmt) && stmt.name) {
+      names.add(stmt.name.text);
+    } else if (ts.isVariableStatement(stmt)) {
+      for (const decl of stmt.declarationList.declarations) {
+        if (ts.isIdentifier(decl.name)) names.add(decl.name.text);
+      }
+    }
+  }
+  return names;
+}
+
 function extractComponentsFromSource(
   code: string,
   source: "primitives.tsx" | "extensions.tsx",
-  registryItem: "primitives" | "extensions"
+  defaultRegistryItem: "primitives" | "extensions",
+  modularExportMap?: ReadonlyMap<string, ToneModularSliceName>
 ): ParsedComponentSpec[] {
   const sf = ts.createSourceFile(source, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const propsTypes = new Map<string, ParsedPropSpec[]>();
+  const ownPropsMap = new Map<string, ParsedPropSpec[]>();
+  const parentRefsMap = new Map<string, ParentTypeRef[]>();
 
-  // Pass 1: collect interface and type alias prop definitions
+  // Pass 1a: collect interface and type alias own prop definitions & named parent references
   for (const stmt of sf.statements) {
     if (ts.isInterfaceDeclaration(stmt)) {
-      propsTypes.set(stmt.name.text, extractPropsFromTypeMembers(stmt.members, sf));
+      const name = stmt.name.text;
+      ownPropsMap.set(name, extractPropsFromTypeMembers(stmt.members, sf));
+      const parents: ParentTypeRef[] = [];
+      for (const clause of stmt.heritageClauses ?? []) {
+        if (clause.token !== ts.SyntaxKind.ExtendsKeyword) continue;
+        for (const expr of clause.types) {
+          const ref = extractParentRefFromExpr(expr, sf);
+          if (ref) parents.push(ref);
+        }
+      }
+      if (parents.length > 0) {
+        parentRefsMap.set(name, parents);
+      }
     } else if (ts.isTypeAliasDeclaration(stmt)) {
+      const name = stmt.name.text;
       if (ts.isTypeLiteralNode(stmt.type)) {
-        propsTypes.set(stmt.name.text, extractPropsFromTypeMembers(stmt.type.members, sf));
+        ownPropsMap.set(name, extractPropsFromTypeMembers(stmt.type.members, sf));
+      } else if (ts.isTypeReferenceNode(stmt.type)) {
+        const ref = extractParentRefFromTypeNode(stmt.type, sf);
+        if (ref) {
+          ownPropsMap.set(name, []);
+          parentRefsMap.set(name, [ref]);
+        }
       } else if (ts.isIntersectionTypeNode(stmt.type)) {
-        const merged: ParsedPropSpec[] = [];
+        const own: ParsedPropSpec[] = [];
+        const parents: ParentTypeRef[] = [];
         for (const t of stmt.type.types) {
           if (ts.isTypeLiteralNode(t)) {
-            merged.push(...extractPropsFromTypeMembers(t.members, sf));
+            own.push(...extractPropsFromTypeMembers(t.members, sf));
+          } else if (ts.isTypeReferenceNode(t)) {
+            const ref = extractParentRefFromTypeNode(t, sf);
+            if (ref) parents.push(ref);
           }
         }
-        if (merged.length > 0) {
-          propsTypes.set(stmt.name.text, merged.slice(0, 16));
+        if (own.length > 0 || parents.length > 0) {
+          ownPropsMap.set(name, own.slice(0, MAX_PROPS_PER_COMPONENT));
+          if (parents.length > 0) parentRefsMap.set(name, parents);
         }
       }
     }
   }
+
+  // Pass 1b: recursively resolve named extends / intersection parent interfaces
+  const resolvedPropsCache = new Map<string, ParsedPropSpec[]>();
+  const resolveNamedTypeProps = (
+    typeName: string,
+    visiting = new Set<string>()
+  ): ParsedPropSpec[] => {
+    const cached = resolvedPropsCache.get(typeName);
+    if (cached) return cached;
+    if (visiting.has(typeName)) return [];
+    if (!ownPropsMap.has(typeName) && !parentRefsMap.has(typeName)) return [];
+
+    const nextVisiting = new Set(visiting);
+    nextVisiting.add(typeName);
+
+    const own = ownPropsMap.get(typeName) ?? [];
+    const inheritedLists: ParsedPropSpec[][] = [];
+    for (const parent of parentRefsMap.get(typeName) ?? []) {
+      const parentProps = resolveNamedTypeProps(parent.name, nextVisiting);
+      if (parentProps.length > 0) {
+        inheritedLists.push(
+          parent.omitKeys && parent.omitKeys.size > 0
+            ? parentProps.filter((p) => !parent.omitKeys!.has(p.name))
+            : parentProps
+        );
+      }
+    }
+
+    const resolved = mergePropsUnique([own, ...inheritedLists]);
+    resolvedPropsCache.set(typeName, resolved);
+    return resolved;
+  };
+
+  const resolveTypeNodeProps = (
+    typeNode: ts.TypeNode
+  ): { propsType?: string; props: ParsedPropSpec[] } => {
+    if (ts.isTypeReferenceNode(typeNode)) {
+      const ref = extractParentRefFromTypeNode(typeNode, sf);
+      if (!ref) return { props: [] };
+      const baseProps = resolveNamedTypeProps(ref.name);
+      const filtered =
+        ref.omitKeys && ref.omitKeys.size > 0
+          ? baseProps.filter((p) => !ref.omitKeys!.has(p.name))
+          : baseProps;
+      return { propsType: ref.name, props: filtered };
+    }
+    if (ts.isTypeLiteralNode(typeNode)) {
+      return { props: extractPropsFromTypeMembers(typeNode.members, sf) };
+    }
+    if (ts.isIntersectionTypeNode(typeNode)) {
+      let propsType: string | undefined;
+      const lists: ParsedPropSpec[][] = [];
+      for (const t of typeNode.types) {
+        if (ts.isTypeLiteralNode(t)) {
+          lists.push(extractPropsFromTypeMembers(t.members, sf));
+        } else if (ts.isTypeReferenceNode(t)) {
+          const resolved = resolveTypeNodeProps(t);
+          if (resolved.propsType) propsType ??= resolved.propsType;
+          if (resolved.props.length > 0) lists.push(resolved.props);
+        }
+      }
+      return { propsType, props: mergePropsUnique(lists) };
+    }
+    return { props: [] };
+  };
+
+  const enrichPropsWithDefaults = (
+    rawProps: ReadonlyArray<ParsedPropSpec>,
+    defaults: ReadonlyMap<string, string>
+  ): ParsedPropSpec[] =>
+    rawProps.slice(0, MAX_PROPS_PER_COMPONENT).map((p) => {
+      const defVal = defaults.get(p.name);
+      return defVal !== undefined ? { ...p, defaultValue: defVal } : p;
+    });
 
   const resolveParamProps = (
     param: ts.ParameterDeclaration | undefined
   ): { propsType?: string; props: ParsedPropSpec[] } => {
     if (!param) return { props: [] };
     const defaults = extractDefaultPropsFromParam(param, sf);
-    let propsType: string | undefined;
-    let rawProps: ParsedPropSpec[] = [];
-
-    if (param.type) {
-      if (ts.isTypeReferenceNode(param.type)) {
-        const typeName = param.type.typeName.getText(sf);
-        propsType = typeName;
-        rawProps = propsTypes.get(typeName) ?? [];
-      } else if (ts.isTypeLiteralNode(param.type)) {
-        rawProps = extractPropsFromTypeMembers(param.type.members, sf);
-      } else if (ts.isIntersectionTypeNode(param.type)) {
-        for (const t of param.type.types) {
-          if (ts.isTypeReferenceNode(t)) {
-            const typeName = t.typeName.getText(sf);
-            propsType ??= typeName;
-            rawProps.push(...(propsTypes.get(typeName) ?? []));
-          } else if (ts.isTypeLiteralNode(t)) {
-            rawProps.push(...extractPropsFromTypeMembers(t.members, sf));
-          }
-        }
-      }
-    }
-
-    const enriched = rawProps.slice(0, 16).map((p) => {
-      const defVal = defaults.get(p.name);
-      return defVal !== undefined ? { ...p, defaultValue: defVal } : p;
-    });
-    return { propsType, props: enriched };
+    const resolved = param.type ? resolveTypeNodeProps(param.type) : { props: [] };
+    return {
+      propsType: resolved.propsType,
+      props: enrichPropsWithDefaults(resolved.props, defaults),
+    };
   };
 
-  const installCommand =
-    registryItem === "primitives"
-      ? `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json ${CANONICAL_ORIGIN}/r/tone/primitives.json`
-      : `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json ${CANONICAL_ORIGIN}/r/tone/primitives.json ${CANONICAL_ORIGIN}/r/tone/extensions.json`;
+  const resolveItemAndInstall = (
+    symbolName: string
+  ): { registryItem: ToneRegistryItemName; installCommand: string } => {
+    const modularItem = modularExportMap?.get(symbolName);
+    if (modularItem) {
+      return {
+        registryItem: modularItem,
+        installCommand: `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/${modularItem}.json`,
+      };
+    }
+    return {
+      registryItem: defaultRegistryItem,
+      installCommand:
+        defaultRegistryItem === "primitives"
+          ? `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json ${CANONICAL_ORIGIN}/r/tone/primitives.json`
+          : `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json ${CANONICAL_ORIGIN}/r/tone/primitives.json ${CANONICAL_ORIGIN}/r/tone/extensions.json`,
+    };
+  };
 
   const specs: ParsedComponentSpec[] = [];
   const seen = new Set<string>();
@@ -570,6 +763,7 @@ function extractComponentsFromSource(
       seen.add(name);
       const { kind, category } = classifyExportedSymbol(name, source);
       const { propsType, props } = resolveParamProps(stmt.parameters[0]);
+      const { registryItem, installCommand } = resolveItemAndInstall(name);
       const doc = extractLeadingJsDoc(stmt, sf);
       specs.push({
         name,
@@ -591,28 +785,35 @@ function extractComponentsFromSource(
         seen.add(name);
 
         const { kind, category } = classifyExportedSymbol(name, source);
+        const { registryItem, installCommand } = resolveItemAndInstall(name);
         let propsType: string | undefined;
         let props: ParsedPropSpec[] = [];
 
-        if (decl.initializer) {
-          if (ts.isArrowFunction(decl.initializer) || ts.isFunctionExpression(decl.initializer)) {
-            const resolved = resolveParamProps(decl.initializer.parameters[0]);
+        let init: ts.Expression | undefined = decl.initializer;
+        while (init && (ts.isAsExpression(init) || ts.isParenthesizedExpression(init))) {
+          init = init.expression;
+        }
+
+        if (init) {
+          if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) {
+            const resolved = resolveParamProps(init.parameters[0]);
             propsType = resolved.propsType;
             props = resolved.props;
-          } else if (ts.isCallExpression(decl.initializer)) {
+          } else if (ts.isCallExpression(init)) {
             // e.g. React.forwardRef<HTMLButtonElement, ToneButtonProps>((props, ref) => ...)
-            const typeArgs = decl.initializer.typeArguments;
-            if (typeArgs && typeArgs.length >= 2 && ts.isTypeReferenceNode(typeArgs[1])) {
-              const typeName = typeArgs[1].typeName.getText(sf);
-              propsType = typeName;
-              props = propsTypes.get(typeName) ?? [];
-            } else if (
-              decl.initializer.arguments.length > 0 &&
-              (ts.isArrowFunction(decl.initializer.arguments[0]) ||
-                ts.isFunctionExpression(decl.initializer.arguments[0]))
-            ) {
-              const fn = decl.initializer.arguments[0];
-              const resolved = resolveParamProps(fn.parameters[0]);
+            const renderArg =
+              init.arguments.length > 0 &&
+              (ts.isArrowFunction(init.arguments[0]) || ts.isFunctionExpression(init.arguments[0]))
+                ? init.arguments[0]
+                : undefined;
+            const defaults = extractDefaultPropsFromParam(renderArg?.parameters[0], sf);
+            const typeArgs = init.typeArguments;
+            if (typeArgs && typeArgs.length >= 2) {
+              const resolved = resolveTypeNodeProps(typeArgs[1]);
+              propsType = resolved.propsType;
+              props = enrichPropsWithDefaults(resolved.props, defaults);
+            } else if (renderArg) {
+              const resolved = resolveParamProps(renderArg.parameters[0]);
               propsType = resolved.propsType;
               props = resolved.props;
             }
@@ -657,6 +858,7 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
   }
 
   const categoryOrder = [
+    "glass",
     "forms",
     "navigation",
     "overlays",
@@ -729,10 +931,88 @@ ${categoryLines.join("\n")}
 ## AI Coding & Remote MCP Tools (Do NOT Load Full 350 KB Source Files)
 - **Remote MCP Endpoint**: \`${CANONICAL_ORIGIN}/mcp\` (Streamable HTTP JSON-RPC 2.0)
 - \`search_components({ slug: "tone", query })\`: Search compact component specs before writing custom UI.
-- \`get_component_spec({ slug: "tone", name })\`: Fetch exact props schema & install command for one component.
+- \`get_component_spec({ slug: "tone", name })\`: Fetch exact props schema & modular install command for one component.
+- \`get_design_tokens({ slug: "tone", format: "css" | "tailwind-v4" | "shadcn" | "dtcg" | "figma" | "swiftui" | "compose" | "miniprogram" })\`: Fetch web or native design tokens directly over MCP.
 - **Machine Manifest**: \`${CANONICAL_ORIGIN}/r/tone/manifest.json\`
 - **shadcn Registry Index**: \`${CANONICAL_ORIGIN}/r/tone/registry.json\`
 `;
+}
+
+function ensureUseClientDirective(code: string): string {
+  const trimmed = code.trimStart();
+  if (/^["']use client["'];?/.test(trimmed)) {
+    return code;
+  }
+  return `"use client";\n\n${code}`;
+}
+
+function extractToneCnHelper(primitivesCode: string): string {
+  const sf = ts.createSourceFile(
+    "primitives.tsx",
+    primitivesCode,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  );
+  const chunks: string[] = [];
+  let foundToneCn = false;
+
+  for (const stmt of sf.statements) {
+    if (ts.isImportDeclaration(stmt) || ts.isExpressionStatement(stmt)) {
+      continue;
+    }
+    if (ts.isFunctionDeclaration(stmt) && stmt.name?.text === "toneCn") {
+      chunks.push(stmt.getText(sf).replace(/^export\s+/, ""));
+      foundToneCn = true;
+      break;
+    }
+    if (!hasExportModifier(stmt)) {
+      chunks.push(stmt.getText(sf));
+    }
+  }
+
+  if (!foundToneCn) {
+    throw new Error('[build-registry] Could not locate "export function toneCn" in primitives.tsx');
+  }
+  return chunks.join("\n\n");
+}
+
+const STANDALONE_MOTION_NAMES = new Set([
+  "TONE_EASE_OUT",
+  "TONE_SPRING_SNAPPY",
+  "TONE_SPRING_GENTLE",
+  "TONE_SPRING_TACTILE",
+]);
+
+function extractStandaloneMotionConstants(primitivesCode: string): string {
+  const sf = ts.createSourceFile(
+    "primitives.tsx",
+    primitivesCode,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  );
+  const extracted = new Map<string, string>();
+  for (const stmt of sf.statements) {
+    if (!ts.isVariableStatement(stmt)) continue;
+    for (const decl of stmt.declarationList.declarations) {
+      if (ts.isIdentifier(decl.name) && STANDALONE_MOTION_NAMES.has(decl.name.text)) {
+        extracted.set(decl.name.text, stmt.getText(sf).replace(/^export\s+/, ""));
+      }
+    }
+  }
+  const ordered = [
+    "TONE_EASE_OUT",
+    "TONE_SPRING_SNAPPY",
+    "TONE_SPRING_GENTLE",
+    "TONE_SPRING_TACTILE",
+  ] as const;
+  for (const name of ordered) {
+    if (!extracted.has(name)) {
+      throw new Error(`[build-registry] Missing motion constant "${name}" in primitives.tsx`);
+    }
+  }
+  return ordered.map((name) => extracted.get(name)!).join("\n\n");
 }
 
 function sliceSourceBetween(
@@ -754,20 +1034,11 @@ function sliceSourceBetween(
   return source.slice(start, end).trim();
 }
 
-const STANDALONE_CN_HELPER = `function toneCn(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(" ");
-}`;
-
-const STANDALONE_MOTION_CONSTANTS = `const TONE_EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const TONE_SPRING_TACTILE = { type: "spring" as const, stiffness: 520, damping: 32, mass: 0.72 };
-const TONE_SPRING_SNAPPY = { type: "spring" as const, stiffness: 460, damping: 34, mass: 0.78 };
-const TONE_SPRING_GENTLE = { type: "spring" as const, stiffness: 360, damping: 34, mass: 0.88 };`;
-
 function buildToneModularSlices(
   primitivesCode: string,
   extensionsCode: string | undefined
 ): Record<
-  "glass" | "avatar" | "empty-state" | "icons" | "charts" | "mobile" | "ai",
+  ToneModularSliceName,
   {
     title: string;
     description: string;
@@ -780,6 +1051,8 @@ function buildToneModularSlices(
   }
 > {
   const baseUrl = `${CANONICAL_ORIGIN}/r/tone`;
+  const standaloneCnHelper = extractToneCnHelper(primitivesCode);
+  const standaloneMotionConstants = extractStandaloneMotionConstants(primitivesCode);
 
   const glassBody = sliceSourceBetween(
     primitivesCode,
@@ -837,13 +1110,15 @@ function buildToneModularSlices(
     glass: {
       title: "Tone UI Liquid Glass & Scroll Header",
       description:
-        "Lightweight standalone Apple Liquid Glass surface primitives (ToneGlass, ToneGlassPill, ToneScrollHeader, useToneGlassGlint).",
+        "Lightweight standalone Apple Liquid Glass surface primitives (ToneGlass, ToneGlassPill, ToneScrollHeader, useToneGlassGlint, useToneLiquidRefraction).",
       type: "registry:ui",
       path: "components/tone/glass.tsx",
       target: "src/components/tone/glass.tsx",
       dependencies: [],
       registryDependencies: [`${baseUrl}/base.json`],
-      content: `import * as React from "react";\n\n${STANDALONE_CN_HELPER}\n\n${glassBody}\n`,
+      content: ensureUseClientDirective(
+        `import * as React from "react";\n\n${standaloneCnHelper}\n\n${glassBody}\n`
+      ),
     },
     avatar: {
       title: "Tone UI Liquid Orb SVG Avatar",
@@ -854,7 +1129,9 @@ function buildToneModularSlices(
       target: "src/components/tone/avatar.tsx",
       dependencies: [],
       registryDependencies: [`${baseUrl}/base.json`],
-      content: `import * as React from "react";\n\n${STANDALONE_CN_HELPER}\n\n${avatarBody}\n`,
+      content: ensureUseClientDirective(
+        `import * as React from "react";\n\n${standaloneCnHelper}\n\n${avatarBody}\n`
+      ),
     },
     "empty-state": {
       title: "Tone UI Empty State Illustrations",
@@ -865,7 +1142,9 @@ function buildToneModularSlices(
       target: "src/components/tone/empty-state.tsx",
       dependencies: [],
       registryDependencies: [`${baseUrl}/base.json`],
-      content: `import * as React from "react";\n\n${STANDALONE_CN_HELPER}\n\n${emptyBody}\n`,
+      content: ensureUseClientDirective(
+        `import * as React from "react";\n\n${standaloneCnHelper}\n\n${emptyBody}\n`
+      ),
     },
     icons: {
       title: "Tone UI 24 Animated SVG Icons",
@@ -876,7 +1155,9 @@ function buildToneModularSlices(
       target: "src/components/tone/icons.tsx",
       dependencies: ["motion"],
       registryDependencies: [`${baseUrl}/base.json`],
-      content: `import { AnimatePresence, motion } from "motion/react";\nimport * as React from "react";\n\n${STANDALONE_CN_HELPER}\n${STANDALONE_MOTION_CONSTANTS}\n\n${iconsBody}\n`,
+      content: ensureUseClientDirective(
+        `import { AnimatePresence, motion, type Transition } from "motion/react";\nimport * as React from "react";\n\n${standaloneCnHelper}\n\n${standaloneMotionConstants}\n\n${iconsBody}\n`
+      ),
     },
     charts: {
       title: "Tone UI Pure-Neutral SVG Charts",
@@ -887,7 +1168,9 @@ function buildToneModularSlices(
       target: "src/components/tone/charts.tsx",
       dependencies: ["motion"],
       registryDependencies: [`${baseUrl}/base.json`],
-      content: `import { AnimatePresence, motion, useReducedMotion as useMotionReducedMotion } from "motion/react";\nimport * as React from "react";\n\n${STANDALONE_MOTION_CONSTANTS}\n\nfunction useReducedMotion(): boolean {\n  return Boolean(useMotionReducedMotion());\n}\n\n${chartsBody}\n`,
+      content: ensureUseClientDirective(
+        `import { AnimatePresence, motion, type Transition, useReducedMotion as useMotionReducedMotion } from "motion/react";\nimport * as React from "react";\n\n${standaloneMotionConstants}\n\nfunction useReducedMotion(): boolean {\n  return Boolean(useMotionReducedMotion());\n}\n\n${chartsBody}\n`
+      ),
     },
     mobile: {
       title: "Tone UI Mobile & Desktop Glass Shells",
@@ -898,7 +1181,9 @@ function buildToneModularSlices(
       target: "src/components/tone/mobile.tsx",
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
-      content: `import {\n  ChevronLeft,\n  Loader2,\n  Minus,\n  RefreshCw,\n  Search,\n  Square,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneButton,\n  ToneGlass,\n  ToneKbd,\n  ToneSheet,\n  useToneGlassGlint,\n  useReducedMotion,\n} from "./primitives";\n\n${mobileBody}\n`,
+      content: ensureUseClientDirective(
+        `import {\n  ChevronLeft,\n  Loader2,\n  Minus,\n  RefreshCw,\n  Search,\n  Square,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneButton,\n  ToneGlass,\n  ToneKbd,\n  ToneSheet,\n  useReducedMotion,\n  useToneLocale,\n} from "./primitives";\n\n${mobileBody}\n`
+      ),
     },
     ai: {
       title: "Tone UI AI Agent Workbench Suite",
@@ -909,7 +1194,9 @@ function buildToneModularSlices(
       target: "src/components/tone/ai.tsx",
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
-      content: `import {\n  ArrowUpRight,\n  BookOpen,\n  Check,\n  ChevronDown,\n  ChevronRight,\n  FileCode2,\n  Layers,\n  Loader2,\n  Plus,\n  RotateCcw,\n  Sparkles,\n  Trash2,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, motion } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_EASE_OUT,\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneBadge,\n  ToneButton,\n  ToneCopyButton,\n  ToneHoverCard,\n  ToneInput,\n  TonePopover,\n  ToneSegmentedControl,\n  useReducedMotion,\n} from "./primitives";\n\n${aiBody}\n`,
+      content: ensureUseClientDirective(
+        `import {\n  ArrowUpRight,\n  BookOpen,\n  Check,\n  ChevronDown,\n  ChevronRight,\n  FileCode2,\n  Layers,\n  Loader2,\n  Plus,\n  RotateCcw,\n  Sparkles,\n  Trash2,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, motion } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_EASE_OUT,\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneBadge,\n  ToneButton,\n  ToneCopyButton,\n  ToneHoverCard,\n  ToneInput,\n  TonePopover,\n  ToneSegmentedControl,\n  useReducedMotion,\n} from "./primitives";\n\n${aiBody}\n`
+      ),
     },
   };
 }
@@ -927,9 +1214,13 @@ function buildToneShadcnRegistry(
   const tokensCss = renderTokensCss(pack, { includeCjk: false });
   const tailwindBridgeCss = buildToneTailwindBridgeCss(pack.tokensCss);
   const extracted = extractBrandTokens(pack, { includeCjk: false });
-  const extensionsCode = companions["extensions.tsx"];
+  const extensionsCode = companions["extensions.tsx"]
+    ? ensureUseClientDirective(companions["extensions.tsx"])
+    : undefined;
   const hasExtensions = Boolean(extensionsCode);
-  const standalonePrimitivesCode = stripShowcaseDefaultExport(pack.primitivesCode);
+  const standalonePrimitivesCode = ensureUseClientDirective(
+    stripShowcaseDefaultExport(pack.primitivesCode)
+  );
 
   const baseItem = {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
@@ -937,8 +1228,8 @@ function buildToneShadcnRegistry(
     type: "registry:style",
     title: "Tone UI Base Tokens & Tailwind v4 Bridge",
     description:
-      "Pure-white / deep-obsidian monochrome CSS tokens (--tone-*), 5 brand theme knobs, dual density, relative font-size scale, and Tailwind CSS v4 @theme inline bridge.",
-    dependencies: ["lucide-react", "motion"],
+      "Pure-white / deep-obsidian monochrome CSS tokens (--tone-*), zero-config Apple Liquid Glass chrome, ergonomic font-size/density/surface attributes, and Tailwind CSS v4 @theme inline bridge.",
+    dependencies: [],
     cssVars: {
       light: {
         background: extracted.light.background,
@@ -953,8 +1244,9 @@ function buildToneShadcnRegistry(
         "secondary-foreground": extracted.light.secondaryForeground,
         muted: extracted.light.muted,
         "muted-foreground": extracted.light.mutedForeground,
-        accent: extracted.light.accent,
-        "accent-foreground": extracted.light.accentForeground,
+        accent: extracted.light.secondary,
+        "accent-foreground": extracted.light.foreground,
+        "brand-accent": extracted.light.accent,
         destructive: extracted.light.destructive,
         "destructive-foreground": extracted.light.destructiveForeground,
         border: extracted.light.border,
@@ -975,8 +1267,9 @@ function buildToneShadcnRegistry(
         "secondary-foreground": extracted.dark.secondaryForeground,
         muted: extracted.dark.muted,
         "muted-foreground": extracted.dark.mutedForeground,
-        accent: extracted.dark.accent,
-        "accent-foreground": extracted.dark.accentForeground,
+        accent: extracted.dark.secondary,
+        "accent-foreground": extracted.dark.foreground,
+        "brand-accent": extracted.dark.accent,
         destructive: extracted.dark.destructive,
         "destructive-foreground": extracted.dark.destructiveForeground,
         border: extracted.dark.border,
@@ -1035,9 +1328,9 @@ function buildToneShadcnRegistry(
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "extensions",
     type: "registry:block",
-    title: "Tone UI Extensions (Mobile/Desktop, Charts, AI Agent Suite & 5 Brand Knobs)",
+    title: "Tone UI Extensions (Mobile/Desktop Shells, Charts, AI Agent Suite & Patterns)",
     description:
-      "Mobile & desktop shell primitives, pure-neutral SVG charts, AI Agent workbench components, SplitPane, FilterBar, StatusView, and ToneThemeKnobs.",
+      "Mobile & desktop glass shells, pure-neutral SVG charts, AI Agent workbench components, ToneField, ToneSplitPane, ToneFilterBar, ToneDateRangePicker, ToneShortcutSheet, and ToneStatusView.",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
     files: hasExtensions
@@ -1046,7 +1339,7 @@ function buildToneShadcnRegistry(
             path: "components/tone/extensions.tsx",
             type: "registry:component",
             target: "src/components/tone/extensions.tsx",
-            content: extensionsCode,
+            content: extensionsCode!,
           },
         ]
       : [],
@@ -1107,7 +1400,7 @@ function buildToneShadcnRegistry(
   const registryIndex = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "tone",
-    homepage: `${CANONICAL_ORIGIN}/zh/components`,
+    homepage: `${CANONICAL_ORIGIN}/zh/brands/tone?scene=primitives`,
     items: [baseItem, primitivesItem, extensionsItem, allItem, ...modularItems].map((item) => ({
       name: item.name,
       type: item.type,
@@ -1125,13 +1418,23 @@ function buildToneShadcnRegistry(
     })),
   };
 
+  const modularExportMap = new Map<string, ToneModularSliceName>();
+  for (const [sliceName, sliceSpec] of Object.entries(modularSlices) as Array<
+    [ToneModularSliceName, (typeof modularSlices)[ToneModularSliceName]]
+  >) {
+    for (const sym of extractExportedSymbolNames(sliceSpec.content, sliceSpec.path)) {
+      modularExportMap.set(sym, sliceName);
+    }
+  }
+
   const primitiveSpecs = extractComponentsFromSource(
     pack.primitivesCode,
     "primitives.tsx",
-    "primitives"
+    "primitives",
+    modularExportMap
   );
   const extensionSpecs = hasExtensions
-    ? extractComponentsFromSource(extensionsCode, "extensions.tsx", "extensions")
+    ? extractComponentsFromSource(extensionsCode!, "extensions.tsx", "extensions", modularExportMap)
     : [];
   const allComponents = [...primitiveSpecs, ...extensionSpecs];
 
@@ -1156,14 +1459,11 @@ function buildToneShadcnRegistry(
     contentHash,
     registryUrl: `${baseUrl}/registry.json`,
     llmsUrl: `${baseUrl}/llms.txt`,
-    themeUrlTemplate: `${baseUrl}/theme.json?accent={accent}&radius={radius}&density={density}&surface={surface}&motion={motion}`,
     native: nativeUrls,
-    knobs: {
-      accent: ["blue", "emerald", "violet", "amber", "rose", "mono"],
-      radius: ["sharp", "balanced", "soft"],
-      density: ["micro", "compact", "comfortable", "spacious"],
-      surface: ["liquid-glass", "crisp", "soft-canvas", "hairline-shadow"],
-      motion: ["instant", "crisp", "fluid"],
+    ergonomicAttributes: {
+      fontSize: ["13", "14", "15", "16"],
+      density: ["comfortable", "compact"],
+      surface: ["liquid-glass", "solid"],
     },
     summary: {
       totalExports: allComponents.length,

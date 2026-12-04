@@ -350,6 +350,7 @@ function ToneShowcaseInner({
   ]);
 
   // Omni / Cross-Platform state
+  const glassStageRef = React.useRef<HTMLDivElement | null>(null);
   const [dockTab, setDockTab] = React.useState("home");
   const [dockSearch, setDockSearch] = React.useState("");
   const [phoneTab, setPhoneTab] = React.useState("home");
@@ -491,7 +492,7 @@ function ToneShowcaseInner({
         id: "c2",
         index: 2,
         title: "bench/coldstart.md",
-        domain: "telemetry",
+        domain: "metrics",
         excerpt: isZh
           ? "12 区域冷启动 P99 由 218ms 降至 34ms。"
           : "12-region cold-start P99 reduced from 218ms to 34ms.",
@@ -1304,95 +1305,213 @@ function ToneShowcaseInner({
     }
 
     // omni: Cross-Platform & Liquid Glass
-    const bars = [38, 62, 50, 86, 68, 96, 74, 88, 56, 92, 64, 80];
+    const bars = [44, 72, 58, 92, 68, 100, 82, 94, 62, 96, 76, 88, 64, 90];
     return (
       <div className="space-y-10">
         <Exhibit title={isZh ? "液态玻璃" : "Liquid Glass"}>
-          <div className="space-y-5">
-            <div className="relative h-[300px] overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
-              <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <ToneGlass variant="regular" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
-                  <div style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+          <div
+            ref={glassStageRef}
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, var(--tone-border) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+            className="relative h-[400px] overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]"
+          >
+            {/* Top floating 3-tier Liquid Glass comparison directly over live optical geometry */}
+            <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <ToneGlass variant="regular" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
                     Regular
-                  </div>
-                </ToneGlass>
-                <ToneGlass variant="clear" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
-                  <div style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                  </span>
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
+                  >
+                    1.52 nD
+                  </span>
+                </div>
+              </ToneGlass>
+              <ToneGlass variant="clear" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
                     Clear
-                  </div>
-                </ToneGlass>
-                <ToneGlass variant="elevated" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
-                  <div style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                  </span>
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
+                  >
+                    1.52 nD
+                  </span>
+                </div>
+              </ToneGlass>
+              <ToneGlass variant="elevated" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
                     Elevated
-                  </div>
-                </ToneGlass>
-              </div>
+                  </span>
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
+                  >
+                    1.52 nD
+                  </span>
+                </div>
+              </ToneGlass>
+            </div>
 
-              <div className="tone-overscroll-contain h-full overflow-y-auto px-5 pt-24 pb-6">
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--tone-border)] pb-4">
-                    <div className="tone-tabular text-[30px] leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
-                      148,920 req/s
+            {/* Draggable optical lens pill straddling dark + accent boundary */}
+            <motion.div
+              drag
+              dragConstraints={glassStageRef}
+              dragElastic={0.08}
+              dragMomentum={false}
+              className="absolute top-[154px] left-[38%] z-30 -translate-x-1/2 cursor-grab active:cursor-grabbing"
+            >
+              <ToneGlass
+                variant="clear"
+                rounded="pill"
+                interactive
+                refractionStrength={32}
+                bezelWidth={26}
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 select-none"
+              >
+                <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
+                <span
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className="font-semibold tracking-[-0.01em] text-[var(--tone-ink)]"
+                >
+                  {isZh ? "拖动透镜" : "Drag Lens"}
+                </span>
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  className="tone-tabular text-[10px] font-medium text-[var(--tone-ink)] opacity-75"
+                >
+                  1.52 nD
+                </span>
+              </ToneGlass>
+            </motion.div>
+
+            {/* Scrollable high-contrast content passing directly behind top panels, draggable lens & bottom dock */}
+            <div className="tone-overscroll-contain h-full overflow-y-auto px-5 pt-4 pb-24">
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 items-end gap-4 border-b border-[var(--tone-border)] pb-4 sm:grid-cols-3">
+                  <div className="space-y-1">
+                    <div
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="text-[11px] font-medium tracking-[0.06em] text-[var(--tone-ink-muted)]"
+                    >
+                      EDGE CLUSTER · LIVE
                     </div>
-                    <div className="flex items-end gap-1.5">
-                      {bars.map((pct, i) => (
-                        <span
-                          key={i}
-                          style={{
-                            height: `${Math.round(pct * 0.5)}px`,
-                            backgroundColor:
-                              i === 5
-                                ? "var(--tone-accent)"
-                                : i % 3 === 0
-                                  ? "var(--tone-primary)"
-                                  : "var(--tone-border-strong)",
-                          }}
-                          className="w-2.5 rounded-t-[3px]"
-                        />
-                      ))}
+                    <div className="tone-tabular text-[34px] leading-none font-semibold tracking-[-0.035em] text-[var(--tone-ink)]">
+                      148,920
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] p-4 text-[var(--tone-ink-on-primary)]">
-                      <div className="text-xs opacity-75">HKG-01</div>
-                      <div className="tone-tabular mt-1 text-xl font-semibold">34 ms</div>
-                    </div>
-                    <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
-                      <div className="text-xs text-[var(--tone-ink-muted)]">SIN-02</div>
-                      <div className="tone-tabular mt-1 text-xl font-semibold text-[var(--tone-ink)]">39 ms</div>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    {TABLE_ROWS.slice(0, 3).map((r) => (
-                      <div
-                        key={r.id}
-                        className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] px-3.5 py-2.5 text-sm"
-                      >
-                        <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>
-                        <span className="tone-tabular font-mono text-xs text-[var(--tone-ink-muted)]">{r.p95Ms} ms</span>
-                      </div>
+                  <div className="flex items-end justify-center gap-1.5">
+                    {bars.slice(0, 10).map((pct, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          height: `${Math.round(pct * 0.62)}px`,
+                          backgroundColor:
+                            i === 3 || i === 7
+                              ? "var(--tone-accent)"
+                              : i % 2 === 0
+                                ? "var(--tone-primary)"
+                                : "var(--tone-border-strong)",
+                        }}
+                        className="w-3 rounded-t-[4px]"
+                      />
                     ))}
                   </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] px-3.5 py-2.5 text-[var(--tone-ink-on-primary)]">
+                      <div className="flex items-center justify-between text-[10px] opacity-75">
+                        <span>GLOBAL SLA</span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
+                      </div>
+                      <div className="tone-tabular mt-0.5 text-lg font-semibold">99.99%</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] p-4 text-[var(--tone-ink-on-primary)]">
+                    <div className="flex items-center justify-between text-xs opacity-75">
+                      <span>HKG-01</span>
+                      <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
+                    </div>
+                    <div className="tone-tabular mt-2 text-2xl font-semibold">34 ms</div>
+                  </div>
+                  <div className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] p-4 text-[var(--tone-ink-on-danger)]">
+                    <div className="text-xs opacity-85">NRT-04</div>
+                    <div className="tone-tabular mt-2 text-2xl font-semibold">99.98%</div>
+                  </div>
+                  <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-card)] p-4">
+                    <div className="text-xs text-[var(--tone-ink-muted)]">SIN-02</div>
+                    <div className="tone-tabular mt-2 text-2xl font-semibold text-[var(--tone-ink)]">39 ms</div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {TABLE_ROWS.map((r, idx) => (
+                    <div
+                      key={r.id}
+                      className="flex items-center justify-between gap-4 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] px-3.5 py-3 text-sm"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          style={{
+                            backgroundColor:
+                              idx % 2 === 0 ? "var(--tone-primary)" : "var(--tone-accent)",
+                          }}
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        />
+                        <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-[var(--tone-bg-muted)] sm:block">
+                          <div
+                            style={{
+                              width: `${Math.min(96, 48 + idx * 12)}%`,
+                              backgroundColor:
+                                idx === 1 ? "var(--tone-accent)" : "var(--tone-primary)",
+                            }}
+                            className="h-full rounded-full"
+                          />
+                        </div>
+                        <span className="tone-tabular font-mono text-xs text-[var(--tone-ink-muted)]">
+                          {r.p95Ms} ms
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-              <ToneFloatingDock
-                activeId={dockTab}
-                onChange={setDockTab}
-                searchable
-                searchValue={dockSearch}
-                onSearchChange={setDockSearch}
-                searchPlaceholder={isZh ? "搜索..." : "Search..."}
-                items={[
-                  { id: "home", label: isZh ? "概览" : "Home", icon: <Home size={15} /> },
-                  { id: "explore", label: isZh ? "发现" : "Explore", icon: <Compass size={15} /> },
-                  { id: "inbox", label: isZh ? "消息" : "Inbox", icon: <MessageSquare size={15} />, badge: 4 },
-                  { id: "me", label: isZh ? "我的" : "Me", icon: <User size={15} /> },
-                ]}
-              />
+            {/* Bottom floating Liquid Glass dock & status pill hovering directly over scrolling content */}
+            <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-wrap items-center justify-between gap-3">
+              <div className="pointer-events-auto">
+                <ToneFloatingDock
+                  activeId={dockTab}
+                  onChange={setDockTab}
+                  locale={locale}
+                  searchable
+                  searchValue={dockSearch}
+                  onSearchChange={setDockSearch}
+                  searchPlaceholder={isZh ? "搜索..." : "Search..."}
+                  items={[
+                    { id: "home", label: isZh ? "概览" : "Home", icon: <Home size={15} /> },
+                    { id: "explore", label: isZh ? "发现" : "Explore", icon: <Compass size={15} /> },
+                    { id: "inbox", label: isZh ? "消息" : "Inbox", icon: <MessageSquare size={15} />, badge: 4 },
+                    { id: "me", label: isZh ? "我的" : "Me", icon: <User size={15} /> },
+                  ]}
+                />
+              </div>
               <ToneGlassPill
+                className="pointer-events-auto"
                 icon={<span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />}
                 badge={<ToneKbd>⌘K</ToneKbd>}
               >
@@ -1407,6 +1526,7 @@ function ToneShowcaseInner({
             <div className="lg:col-span-6">
               <div className="mx-auto flex h-[410px] w-full max-w-[356px] flex-col overflow-hidden rounded-[26px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-md)]">
                 <ToneMobileHeader
+                  locale={locale}
                   title={
                     phoneTab === "home"
                       ? isZh ? "概览" : "Home"
@@ -1454,6 +1574,7 @@ function ToneShowcaseInner({
                 <ToneBottomTabBar
                   variant="floating"
                   position="sticky"
+                  locale={locale}
                   activeId={phoneTab}
                   onChange={setPhoneTab}
                   items={[
@@ -1547,6 +1668,8 @@ function ToneShowcaseInner({
           <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]">
             <ToneDesktopTitlebar
               platform="macos"
+              nativeTrafficLights={false}
+              locale={locale}
               title="ToneNote Studio"
               subtitle="main"
               searchPlaceholder={isZh ? "搜索..." : "Search..."}
@@ -1592,7 +1715,7 @@ function ToneShowcaseInner({
                       {
                         id: "tokens",
                         label: "tokens.css",
-                        code: `--tone-bg: #ffffff;\n--tone-primary: #09090b;\n--tone-accent: #0b7fff;\n--tone-glass-blur: 18px;`,
+                        code: `--tone-bg: #ffffff;\n--tone-primary: #09090b;\n--tone-accent: #0b7fff;\n--tone-glass-blur: 10px;`,
                       },
                     ]}
                     locale={locale}

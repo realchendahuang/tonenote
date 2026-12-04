@@ -33,56 +33,74 @@ export function AboutPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-10 py-4 sm:py-8">
-      <section className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--gallery-border)] pb-6">
-        <h1 className="text-2xl font-medium tracking-[-0.02em] text-[var(--gallery-ink)] sm:text-3xl">
+      <section className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--tone-border)] pb-6">
+        <h1 className="tone-display-heading text-[length:var(--tone-text-2xl)] text-[var(--tone-ink)] sm:text-[length:var(--tone-text-3xl)]">
           {copy.brand.fullName}
         </h1>
-        <span className="font-mono text-xs text-[var(--gallery-faint)]">MIT</span>
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="text-xs text-[var(--tone-ink-faint)]"
+        >
+          MIT
+        </span>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
         <Link
           to="/$lang"
           params={{ lang: locale }}
-          className="group flex items-center justify-between rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)]"
+          className="tone-card tone-hover-card tone-focus group flex items-center justify-between p-5"
         >
-          <div className="space-y-1">
-            <span className="block text-sm font-medium text-[var(--gallery-ink)]">
+          <div className="space-y-1.5">
+            <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {copy.home.galleries.brand}
             </span>
-            <span className="block font-mono text-xs text-[var(--gallery-muted)]">
+            <span
+              style={{ fontFamily: "var(--tone-font-sans)" }}
+              className="tone-tabular block text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
+            >
               {brandCount}
             </span>
           </div>
-          <ArrowRight className="h-4 w-4 text-[var(--gallery-faint)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--gallery-ink)]" />
+          <ArrowRight className="h-4 w-4 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]" />
         </Link>
 
         <Link
           to="/$lang/themes"
           params={{ lang: locale }}
-          className="group flex items-center justify-between rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)]"
+          className="tone-card tone-hover-card tone-focus group flex items-center justify-between p-5"
         >
-          <div className="space-y-1">
-            <span className="block text-sm font-medium text-[var(--gallery-ink)]">
+          <div className="space-y-1.5">
+            <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {copy.home.galleries.theme}
             </span>
-            <span className="block font-mono text-xs text-[var(--gallery-muted)]">
+            <span
+              style={{ fontFamily: "var(--tone-font-sans)" }}
+              className="tone-tabular block text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
+            >
               {themeCount}
             </span>
           </div>
-          <ArrowRight className="h-4 w-4 text-[var(--gallery-faint)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--gallery-ink)]" />
+          <ArrowRight className="h-4 w-4 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]" />
         </Link>
 
         <Link
           to="/$lang/brands/$slug"
           params={{ lang: locale, slug: "tone" }}
-          className="group flex items-center justify-between rounded-[14px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] p-5 transition-colors hover:border-[var(--gallery-border-strong)]"
+          className="tone-card tone-hover-card tone-focus group flex items-center justify-between p-5"
         >
-          <div className="space-y-1">
-            <span className="block text-sm font-medium text-[var(--gallery-ink)]">Tone UI</span>
-            <span className="block font-mono text-xs text-[var(--gallery-muted)]">v10.0</span>
+          <div className="space-y-1.5">
+            <span className="block text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+              Tone UI
+            </span>
+            <span
+              style={{ fontFamily: "var(--tone-font-sans)" }}
+              className="tone-tabular block text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
+            >
+              v10.0
+            </span>
           </div>
-          <ArrowRight className="h-4 w-4 text-[var(--gallery-faint)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--gallery-ink)]" />
+          <ArrowRight className="h-4 w-4 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]" />
         </Link>
       </section>
 
@@ -93,10 +111,11 @@ export function AboutPage() {
             href={ep.href}
             target={ep.external ? "_blank" : undefined}
             rel={ep.external ? "noreferrer" : undefined}
-            className="group flex items-center justify-between rounded-[12px] border border-[var(--gallery-border)] bg-[var(--gallery-surface)] px-4 py-3 font-mono text-xs text-[var(--gallery-ink)] transition-colors hover:border-[var(--gallery-border-strong)]"
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="tone-card tone-hover-card tone-focus group flex items-center justify-between rounded-[var(--tone-radius-xl)] px-4 py-3 text-xs text-[var(--tone-ink)]"
           >
             <span>{ep.label}</span>
-            <ExternalLink className="h-3.5 w-3.5 text-[var(--gallery-faint)] transition-colors group-hover:text-[var(--gallery-ink)]" />
+            <ExternalLink className="h-3.5 w-3.5 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
           </a>
         ))}
       </section>

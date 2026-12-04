@@ -266,7 +266,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
       className="@container min-h-dvh w-full overflow-x-clip antialiased"
     >
       {/* Clean Sticky Liquid Glass Top Bar with Dedicated View Switcher */}
-      <header className="tone-chrome-glass-bar sticky top-0 z-20 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 @[720px]:px-6">
+      <header className="tone-chrome-glass-bar sticky top-0 z-20 border-b px-4 py-3 @[720px]:px-6">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <ToneMark className="h-6 w-6 shrink-0" />

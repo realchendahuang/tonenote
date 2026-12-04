@@ -1,0 +1,390 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
+const TONE_REGISTRY_DIR = join(REPO_ROOT, "apps/web/public/_r/tone");
+const WEB_NODE_MODULES = join(REPO_ROOT, "apps/web/node_modules");
+
+const EXPECTED_JSON_FILES = [
+  "registry.json",
+  "base.json",
+  "primitives.json",
+  "extensions.json",
+  "all.json",
+  "glass.json",
+  "avatar.json",
+  "empty-state.json",
+  "icons.json",
+  "charts.json",
+  "mobile.json",
+  "ai.json",
+  "manifest.json",
+] as const;
+
+const TSX_REGISTRY_ITEMS = [
+  "primitives",
+  "extensions",
+  "glass",
+  "avatar",
+  "empty-state",
+  "icons",
+  "charts",
+  "mobile",
+  "ai",
+] as const;
+
+const NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
+
+interface RegistryItemFile {
+  path: string;
+  type: string;
+  target?: string;
+  content?: string;
+}
+
+interface RegistryItemDoc {
+  $schema: string;
+  name: string;
+  type: string;
+  title: string;
+  description: string;
+  dependencies?: string[];
+  registryDependencies?: string[];
+  files: RegistryItemFile[];
+}
+
+interface RegistryIndexDoc {
+  $schema: string;
+  name: string;
+  homepage: string;
+  items: Array<{
+    name: string;
+    type: string;
+    dependencies?: string[];
+    registryDependencies?: string[];
+    files: Array<{ path: string; type: string; target?: string }>;
+  }>;
+}
+
+interface ManifestComponentEntry {
+  name: string;
+  source: string;
+  kind: string;
+  category: string;
+  registryItem: string;
+  description: string;
+  propsType?: string;
+  props: Array<{ name: string; type: string; required?: boolean; defaultValue?: string }>;
+  installCommand: string;
+}
+
+interface ManifestDoc {
+  schemaVersion: string;
+  slug: string;
+  id: string;
+  version: string;
+  registryUrl: string;
+  llmsUrl: string;
+  native: {
+    swiftui: string;
+    compose: string;
+    miniprogram: string;
+  };
+  components: ManifestComponentEntry[];
+}
+
+function readRegistryText(relPath: string): string {
+  const fullPath = join(TONE_REGISTRY_DIR, relPath);
+  expect(existsSync(fullPath), `Missing generated registry file: ${relPath}`).toBe(true);
+  return readFileSync(fullPath, "utf-8");
+}
+
+function readRegistryJson<T>(fileName: string): T {
+  return JSON.parse(readRegistryText(fileName)) as T;
+}
+
+function getTsxContent(itemName: (typeof TSX_REGISTRY_ITEMS)[number]): string {
+  const doc = readRegistryJson<RegistryItemDoc>(`${itemName}.json`);
+  const tsxFile = doc.files.find((f) => f.path.endsWith(".tsx"));
+  expect(tsxFile, `${itemName}.json must contain a .tsx file`).toBeDefined();
+  expect(typeof tsxFile?.content).toBe("string");
+  return tsxFile?.content ?? "";
+}
+
+describe("Tone UI v10 shadcn registry artifacts", () => {
+  it("emits all expected JSON, llms.txt, and native export files under apps/web/public/_r/tone/", () => {
+    for (const fileName of EXPECTED_JSON_FILES) {
+      const raw = readRegistryText(fileName);
+      expect(raw.trim().length, `${fileName} must not be empty`).toBeGreaterThan(0);
+      expect(() => JSON.parse(raw) as unknown, `${fileName} must be valid JSON`).not.toThrow();
+    }
+
+    const llmsTxt = readRegistryText("llms.txt");
+    expect(llmsTxt).toContain("Tone UI");
+    expect(llmsTxt.length).toBeGreaterThan(200);
+
+    for (const nativeFile of NATIVE_FILES) {
+      const content = readRegistryText(join("native", nativeFile));
+      expect(content.trim().length, `native/${nativeFile} must not be empty`).toBeGreaterThan(0);
+    }
+
+    const allItem = readRegistryJson<RegistryItemDoc>("all.json");
+    expect(allItem.registryDependencies).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("/r/tone/base.json"),
+        expect.stringContaining("/r/tone/primitives.json"),
+        expect.stringContaining("/r/tone/extensions.json"),
+      ])
+    );
+  });
+
+  it('starts every TSX registry item with `"use client";` and declares accurate dependencies', () => {
+    const expectedDeps: Record<(typeof TSX_REGISTRY_ITEMS)[number], string[]> = {
+      primitives: ["lucide-react", "motion"],
+      extensions: ["lucide-react", "motion"],
+      glass: [],
+      avatar: [],
+      "empty-state": [],
+      icons: ["motion"],
+      charts: ["motion"],
+      mobile: ["lucide-react", "motion"],
+      ai: ["lucide-react", "motion"],
+    };
+
+    for (const itemName of TSX_REGISTRY_ITEMS) {
+      const doc = readRegistryJson<RegistryItemDoc>(`${itemName}.json`);
+      const content = getTsxContent(itemName);
+      expect(
+        content.startsWith('"use client";'),
+        `${itemName}.json TSX file must start with "use client";`
+      ).toBe(true);
+      expect(doc.dependencies ?? [], `${itemName}.json dependencies mismatch`).toEqual(
+        expectedDeps[itemName]
+      );
+    }
+  });
+
+  it("keeps base.json zero-dependency and maps shadcn --accent to a neutral hover/surface token", () => {
+    const baseItem = readRegistryJson<RegistryItemDoc>("base.json");
+    expect(baseItem.dependencies).toEqual([]);
+
+    const tailwindFile = baseItem.files.find((f) => f.path.endsWith("tone-tailwind.css"));
+    expect(tailwindFile?.content, "base.json must include tone-tailwind.css").toBeTruthy();
+    const tailwindCss = tailwindFile?.content ?? "";
+
+    // shadcn --accent must map to a neutral hover/surface variable, NOT functional blue --tone-accent
+    expect(tailwindCss).not.toMatch(/--accent:\s*var\(--tone-accent\)/);
+    expect(tailwindCss).toMatch(
+      /--accent:\s*var\(--tone-(?:bg-hover|secondary|bg-selected|bg-muted)\)/
+    );
+    expect(tailwindCss).toMatch(/--accent-foreground:\s*var\(--tone-ink\)/);
+    // Functional Tone accent must still be exposed for Tailwind consumers
+    expect(tailwindCss).toMatch(/--color-tone-accent:\s*var\(--tone-accent\)/);
+
+    const tokensFile = baseItem.files.find((f) => f.path.endsWith("tone-tokens.css"));
+    expect(tokensFile?.content, "base.json must include tone-tokens.css").toBeTruthy();
+    const tokensCss = tokensFile?.content ?? "";
+    expect(tokensCss).toMatch(/@supports\s*\([^)]*backdrop-filter:/);
+    expect(tokensCss).toContain('[data-tone-surface="solid"].tone-glass');
+  });
+
+  it("enforces v10 quality gates: zero transition-all, safe SVG backdrop UA check, zero v9 ToneThemeKnobs, and /brands/tone homepage", () => {
+    for (const itemName of TSX_REGISTRY_ITEMS) {
+      const content = getTsxContent(itemName);
+      expect(content, `${itemName}.json must not contain transition-all`).not.toMatch(
+        /\btransition-all\b/
+      );
+    }
+
+    const primitivesCode = getTsxContent("primitives");
+    const glassCode = getTsxContent("glass");
+    const extensionsCode = getTsxContent("extensions");
+
+    // Zero CriOS in SVG backdrop UA detection (iOS Chrome is WebKit, never Chromium)
+    for (const [label, code] of [
+      ["primitives.json", primitivesCode],
+      ["glass.json", glassCode],
+    ] as const) {
+      expect(code, `${label} must not contain CriOS in SVG backdrop UA detection`).not.toContain(
+        "CriOS"
+      );
+      const helperMatch = code.match(
+        /function isChromiumSvgBackdropSupported\(\): boolean \{[\s\S]*?\n\}/
+      );
+      const fnMatch = code.match(/function canUseToneSvgBackdrop\(\): boolean \{[\s\S]*?\n\}/);
+      expect(fnMatch, `${label} must define canUseToneSvgBackdrop()`).not.toBeNull();
+      const combinedTs = [helperMatch?.[0] ?? "", fnMatch?.[0] ?? ""].filter(Boolean).join("\n");
+
+      // Behaviorally evaluate the extracted UA detector against iOS Chrome vs Desktop Chrome
+      const jsFnSource = ts.transpileModule(combinedTs, {
+        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
+      }).outputText;
+      const runWithUa = (
+        userAgent: string,
+        opts: { reducedTransparency?: boolean; platform?: string; maxTouchPoints?: number } = {}
+      ): boolean =>
+        Boolean(
+          runInNewContext(`${jsFnSource}\ncanUseToneSvgBackdrop();`, {
+            window: {
+              matchMedia: () => ({ matches: Boolean(opts.reducedTransparency) }),
+            },
+            navigator: {
+              userAgent,
+              platform: opts.platform ?? "MacIntel",
+              maxTouchPoints: opts.maxTouchPoints ?? 0,
+            },
+          })
+        );
+
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1",
+          { platform: "iPhone", maxTouchPoints: 5 }
+        ),
+        `${label} must disable SVG backdrop on iOS Chrome (CriOS)`
+      ).toBe(false);
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1",
+          { platform: "iPad", maxTouchPoints: 5 }
+        ),
+        `${label} must disable SVG backdrop on iPadOS CriOS`
+      ).toBe(false);
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          { platform: "MacIntel", maxTouchPoints: 5 }
+        ),
+        `${label} must disable SVG backdrop on iPadOS desktop-mode WebKit`
+      ).toBe(false);
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        `${label} must allow SVG backdrop on desktop Chromium`
+      ).toBe(true);
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          { reducedTransparency: true }
+        ),
+        `${label} must respect prefers-reduced-transparency`
+      ).toBe(false);
+    }
+
+    // Zero v9 ToneThemeKnobs leftovers in extensions.json and manifest.json
+    expect(extensionsCode).not.toContain("ToneThemeKnobs");
+    expect(extensionsCode).not.toContain("TONE_ACCENT_PRESETS");
+
+    const manifestRaw = readRegistryText("manifest.json");
+    expect(manifestRaw).not.toContain("ToneThemeKnobs");
+
+    const registryIndex = readRegistryJson<RegistryIndexDoc>("registry.json");
+    expect(registryIndex.homepage).toContain("/brands/tone");
+  });
+
+  it("assigns modular installCommands in manifest.json for lightweight sub-packages", () => {
+    const manifest = readRegistryJson<ManifestDoc>("manifest.json");
+    const byName = new Map(manifest.components.map((entry) => [entry.name, entry]));
+
+    const expectedModularMap: ReadonlyArray<[string, string]> = [
+      ["ToneGlass", "glass.json"],
+      ["ToneAvatar", "avatar.json"],
+      ["ToneEmptyState", "empty-state.json"],
+      ["ToneAnimatedIcon", "icons.json"],
+      ["ToneLineAreaChart", "charts.json"],
+      ["ToneDesktopTitlebar", "mobile.json"],
+      ["ToneDiffViewer", "ai.json"],
+    ];
+
+    for (const [componentName, expectedPkgFile] of expectedModularMap) {
+      const entry = byName.get(componentName);
+      expect(entry, `manifest.json missing component ${componentName}`).toBeDefined();
+      expect(
+        entry?.installCommand,
+        `${componentName} installCommand should reference ${expectedPkgFile}`
+      ).toContain(`/r/tone/${expectedPkgFile}`);
+    }
+  });
+
+  it("exports upgraded SwiftUI, Jetpack Compose, and WeChat Mini Program native tokens", () => {
+    const swift = readRegistryText("native/ToneTokens.swift");
+    expect(swift).toContain("accessibilityReduceTransparency");
+    expect(swift).toContain(".glassEffect");
+
+    const compose = readRegistryText("native/ToneTheme.kt");
+    expect(compose).toContain("LocalToneColors");
+    expect(compose).toContain("ToneTypography");
+    expect(compose).toContain("toneGlassSurface");
+
+    const wxss = readRegistryText("native/tone.wxss");
+    expect(wxss).toContain("@supports");
+    expect(wxss).toContain("--tone-glass-fill");
+    expect(wxss).toContain("::before");
+  });
+
+  it("strictly compiles all 9 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
+    const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-registry-tsc-")));
+    try {
+      symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
+
+      const entryFiles: string[] = [];
+      for (const itemName of TSX_REGISTRY_ITEMS) {
+        const doc = readRegistryJson<RegistryItemDoc>(`${itemName}.json`);
+        for (const file of doc.files) {
+          if (!file.path.endsWith(".tsx") || typeof file.content !== "string") continue;
+          const outPath = join(tmpDir, file.path);
+          mkdirSync(dirname(outPath), { recursive: true });
+          writeFileSync(outPath, file.content, "utf-8");
+          entryFiles.push(outPath);
+        }
+      }
+
+      expect(entryFiles).toHaveLength(TSX_REGISTRY_ITEMS.length);
+
+      const compilerOptions: ts.CompilerOptions = {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        jsx: ts.JsxEmit.ReactJSX,
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+        esModuleInterop: true,
+        isolatedModules: true,
+        lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
+        typeRoots: [join(tmpDir, "node_modules/@types")],
+      };
+
+      const program = ts.createProgram(entryFiles, compilerOptions);
+      const diagnostics = ts.getPreEmitDiagnostics(program);
+
+      const formatted = diagnostics.map((diag) => {
+        const message = ts.flattenDiagnosticMessageText(diag.messageText, "\n");
+        if (diag.file && diag.start !== undefined) {
+          const { line, character } = diag.file.getLineAndCharacterOfPosition(diag.start);
+          const relFile = diag.file.fileName.replace(`${tmpDir}/`, "");
+          return `${relFile}:${line + 1}:${character + 1} TS${diag.code}: ${message}`;
+        }
+        return `TS${diag.code}: ${message}`;
+      });
+
+      expect(formatted, `TypeScript diagnostics:\n${formatted.join("\n")}`).toEqual([]);
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }, 30_000);
+});

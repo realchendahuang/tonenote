@@ -129,7 +129,7 @@ function buildInitialSteps(locale: Locale, simulating: boolean): ToneToolTraceSt
       id: "st-3",
       tool: "run_tests",
       label: isZh
-        ? "回归门禁 26/26 通过 · P99 218ms -> 41ms · RSS -38%"
+        ? "回归测试 26/26 通过 · P99 218ms -> 41ms · RSS -38%"
         : "26/26 regression checks passed · P99 218ms -> 41ms · RSS -38%",
       status: "done",
       durationMs: 132,
@@ -155,7 +155,7 @@ function buildCitationSources(locale: Locale): ReadonlyArray<ToneCitationSource>
       id: "src-bench",
       index: 2,
       title: isZh ? "bench/12-region-coldstart.md · 12 区域冷启动采样" : "bench/12-region-coldstart.md · 12-Region Soak",
-      domain: "telemetry.edge",
+      domain: "metrics.edge",
       excerpt: isZh
         ? "按路由惰性编译启用后，12 个边缘区域冷启动 P99 由 218ms 收敛至 41ms，常驻峰值内存从 142MB 降至 88MB（-38%）。"
         : "Lazy per-route compilation cuts 12-region cold-start P99 from 218ms to 41ms and reduces peak RSS from 142MB to 88MB (-38%).",
@@ -211,7 +211,7 @@ function buildAgentTreeNodes(locale: Locale): ReadonlyArray<ToneAgentTreeNode> {
         {
           id: "ag-trace",
           name: isZh ? "trace-profiler · 冷启动采样" : "trace-profiler · Cold-Start Trace",
-          role: "telemetry",
+          role: "profiler",
           status: "done",
           startMs: 12,
           durationMs: 148,
@@ -232,7 +232,7 @@ function buildAgentTreeNodes(locale: Locale): ReadonlyArray<ToneAgentTreeNode> {
         },
         {
           id: "ag-verify",
-          name: isZh ? "gate-verifier · 回归测试" : "gate-verifier · Soak Gate",
+          name: isZh ? "test-runner · 回归测试" : "test-runner · Regression Suite",
           role: "qa",
           status: "done",
           startMs: 264,
@@ -283,7 +283,7 @@ function buildFollowUp(
   }
 
   return {
-    traceTitle: isZh ? "边缘压测采样 · 2 步完成" : "Edge soak telemetry · 2 steps",
+    traceTitle: isZh ? "边缘压测采样 · 2 步完成" : "Edge soak metrics · 2 steps",
     steps: [
       {
         id: `f-${Date.now()}-1`,
@@ -498,7 +498,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
     () => [
       {
         id: "wal-pragma",
-        title: isZh ? "WAL PRAGMA 参数矩阵" : "WAL PRAGMA Matrix",
+        title: isZh ? "WAL PRAGMA 参数配置" : "WAL PRAGMA Settings",
         meta: "4 params",
         content: (
           <div style={{ fontFamily: "var(--tone-font-mono)" }} className="space-y-1 text-xs">
@@ -567,7 +567,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
       />
 
       {/* Mobile Compact View Bar (< 640px) */}
-      <div className="tone-chrome-glass-bar flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 @[640px]:hidden">
+      <div className="tone-chrome-glass-bar flex items-center justify-between gap-2 border-b px-3.5 py-2 @[640px]:hidden">
         <ToneTabs<SceneTab>
           variant="segmented"
           size="sm"
@@ -704,8 +704,8 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                         role="user"
                         content={
                           isZh
-                            ? "v2.4.0 发布前，边缘节点出现冷启动 P99 抖动和 SQLite WAL 写锁超时。帮我排查连接池路径、给出最小补丁，并准备回归门禁确认。"
-                            : "Before shipping v2.4.0, edge workers saw cold-start P99 spikes and SQLite WAL write lock timeouts. Trace the pool path, prepare a minimal patch, and verify regression gates."
+                            ? "v2.4.0 发布前，边缘节点出现冷启动 P99 抖动和 SQLite WAL 写锁超时。帮我排查连接池路径、给出最小补丁，并准备回归测试与发布检查。"
+                            : "Before shipping v2.4.0, edge workers saw cold-start P99 spikes and SQLite WAL write lock timeouts. Trace the pool path, prepare a minimal patch, and run regression checks."
                         }
                       />
                     </ToneRevealItem>

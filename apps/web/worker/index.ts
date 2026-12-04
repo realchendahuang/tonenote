@@ -820,17 +820,17 @@ app.get("/r/tone/theme.json", (c) => {
 
   const glassLightLines =
     surface === "liquid-glass"
-      ? `\n  --tone-glass-bg: rgba(255, 255, 255, 0.72);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.48);\n  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.84);\n  --tone-glass-blur: 18px;\n  --tone-glass-saturate: 185%;\n  --tone-scrim: rgba(9, 9, 11, 0.28);`
+      ? `\n  --tone-glass-bg: rgba(255, 255, 255, 0.34);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.12);\n  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.56);\n  --tone-glass-blur: 10px;\n  --tone-glass-blur-clear: 4px;\n  --tone-glass-saturate: 215%;\n  --tone-scrim: rgba(9, 9, 11, 0.28);`
       : "";
   const glassDarkLines =
     surface === "liquid-glass"
-      ? `\n  --tone-glass-bg: rgba(22, 22, 26, 0.68);\n  --tone-glass-bg-clear: rgba(22, 22, 26, 0.44);\n  --tone-glass-bg-elevated: rgba(20, 20, 24, 0.82);\n  --tone-glass-blur: 22px;\n  --tone-glass-saturate: 170%;\n  --tone-scrim: rgba(0, 0, 0, 0.58);`
+      ? `\n  --tone-glass-bg: rgba(26, 28, 34, 0.4);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.08);\n  --tone-glass-bg-elevated: rgba(22, 23, 28, 0.6);\n  --tone-glass-blur: 11px;\n  --tone-glass-blur-clear: 4px;\n  --tone-glass-saturate: 200%;\n  --tone-scrim: rgba(0, 0, 0, 0.58);`
       : "";
 
   const overrideCss = `/* ==========================================================================
- * Tone UI Custom Theme Override (5 Constrained Brand Knobs)
- * Knobs: accent=${accent} · radius=${radius} · density=${density} · surface=${surface} · motion=${motion}
- * Usage: Import after "./tone-tokens.css" and set data-tone-surface="${surface}" on <html>.
+ * Tone UI Legacy Theme Override (v10 Single Standard defaults; optional overrides)
+ * Params: accent=${accent} · radius=${radius} · density=${density} · surface=${surface} · motion=${motion}
+ * Usage: Import after "./tone-tokens.css" (v10 defaults to zero-config Liquid Glass; use data-tone-surface="solid" to opt out, or set data-tone-surface="${surface}" on <html>).
  * ========================================================================== */
 
 :root {
@@ -889,9 +889,9 @@ app.get("/r/tone/theme.json", (c) => {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "tone-theme",
     type: "registry:style",
-    title: `Tone UI Theme (${accent} · ${radius} · ${density})`,
-    description: `Dynamic Tone UI 5-knob theme preset: accent=${accent}, radius=${radius}, density=${density}, surface=${surface}, motion=${motion}. Preserves pure-neutral canvas and inverted monochrome primary CTAs.`,
-    dependencies: ["lucide-react", "motion"],
+    title: `Tone UI Theme Override (${accent} · ${radius} · ${density})`,
+    description: `Legacy dynamic Tone UI theme override preset (v10 single standard ships zero-config Liquid Glass chrome, monochrome primary CTAs, and ergonomic font-size/density/surface attributes via base.json): accent=${accent}, radius=${radius}, density=${density}, surface=${surface}, motion=${motion}.`,
+    dependencies: [],
     registryDependencies: [`${origin}/r/tone/base.json`],
     cssVars: {
       light: {
@@ -946,7 +946,7 @@ app.get("/r/tone/theme.json", (c) => {
         content: overrideCss,
       },
     ],
-    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css", or apply the `data-tone-*` attributes from `meta.dataAttributes` on `<html>`.',
+    docs: 'Tone UI v10 ships a single zero-config standard via base.json (with ergonomic data-tone-font-size, data-tone-density="compact", and data-tone-surface="solid"). For legacy overrides, import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css".',
     meta: {
       version: "10.0.0",
       slug: "tone",
@@ -1262,7 +1262,7 @@ const MCP_TOOLS = [
   {
     name: "get_design_tokens",
     description:
-      "Fetch design tokens for a system pack in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), or Figma Variables native JSON ('figma').",
+      "Fetch design tokens for a system pack in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), Figma Variables native JSON ('figma'), or cross-platform native exports when published ('swiftui', 'compose', 'miniprogram').",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -1270,7 +1270,16 @@ const MCP_TOOLS = [
         slug: { type: "string" },
         format: {
           type: "string",
-          enum: ["css", "tailwind-v4", "shadcn", "dtcg", "figma"],
+          enum: [
+            "css",
+            "tailwind-v4",
+            "shadcn",
+            "dtcg",
+            "figma",
+            "swiftui",
+            "compose",
+            "miniprogram",
+          ],
           default: "css",
         },
         cjk: { type: "boolean" },
@@ -1345,9 +1354,14 @@ interface ComponentManifestDoc {
   version?: string;
   registryUrl?: string;
   llmsUrl?: string;
-  themeUrlTemplate?: string;
   components: ComponentManifestEntry[];
 }
+
+const MCP_NATIVE_TOKEN_FILES: Record<"swiftui" | "compose" | "miniprogram", string> = {
+  swiftui: "ToneTokens.swift",
+  compose: "ToneTheme.kt",
+  miniprogram: "tone.wxss",
+};
 
 interface JsonRpcRequest {
   jsonrpc?: string;
@@ -1526,6 +1540,16 @@ async function executeMcpTool(
       return text
         ? mcpTextResult(text)
         : mcpTextResult(`Figma variables unavailable for "${slug}".`, true);
+    }
+    if (format === "swiftui" || format === "compose" || format === "miniprogram") {
+      const nativeFile = MCP_NATIVE_TOKEN_FILES[format];
+      const text = await readRegistryAssetText(c, `${system.slug}/native/${nativeFile}`);
+      return text
+        ? mcpTextResult(text)
+        : mcpTextResult(
+            `Native ${format} tokens (${nativeFile}) are not published for "${slug}".`,
+            true
+          );
     }
     const baseCss = await readPackAssetText(c, `${system.slug}/tokens.css`);
     if (!baseCss) return mcpTextResult(`tokens.css unavailable for "${slug}".`, true);

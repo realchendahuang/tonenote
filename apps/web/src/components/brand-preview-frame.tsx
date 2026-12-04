@@ -123,21 +123,17 @@ class PreviewErrorBoundary extends React.Component<
       return (
         <div
           role="alert"
-          className={[
-            "flex min-h-[420px] w-full flex-col items-center justify-center gap-3 p-8 text-center text-xs",
-            this.props.mode === "dark"
-              ? "bg-[#111110] text-white/75"
-              : "bg-[var(--gallery-subtle)] text-[var(--gallery-secondary)]",
-          ].join(" ")}
+          data-tone-mode={this.props.mode === "dark" ? "dark" : "light"}
+          className="flex min-h-[420px] w-full flex-col items-center justify-center gap-3 bg-[var(--tone-bg-subtle)] p-8 text-center text-xs text-[var(--tone-ink-secondary)]"
         >
-          <p className="font-mono">
+          <p style={{ fontFamily: "var(--tone-font-mono)" }}>
             {this.props.slug}/{this.props.sceneId}
           </p>
           <p className="max-w-md opacity-80">{this.state.error.message}</p>
           <button
             type="button"
             onClick={this.handleRetry}
-            className="rounded-full border border-current/25 px-3.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
+            className="tone-surface tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-md)] px-3.5 py-1.5 text-xs font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.actions.retry}
           </button>
@@ -195,11 +191,9 @@ export function BrandPreviewFrame({
   if (!SceneComponent) {
     return (
       <div
+        data-tone-mode={mode === "dark" ? "dark" : "light"}
         className={[
-          "flex min-h-[420px] items-center justify-center p-8 text-sm",
-          mode === "dark"
-            ? "bg-[#111110] text-white/60"
-            : "bg-[var(--gallery-subtle)] text-[var(--gallery-muted)]",
+          "flex min-h-[420px] items-center justify-center bg-[var(--tone-bg-subtle)] p-8 text-sm text-[var(--tone-ink-muted)]",
           className,
         ]
           .filter(Boolean)
@@ -213,19 +207,18 @@ export function BrandPreviewFrame({
   const loadingFallback = (
     <div
       role="status"
+      data-tone-mode={mode === "dark" ? "dark" : "light"}
       aria-label={locale === "zh" ? "正在加载场景" : "Loading scene"}
+      style={{ fontFamily: "var(--tone-font-mono)" }}
       className={[
-        "flex min-h-[420px] w-full grow items-center justify-center p-8 font-mono text-xs tracking-wider",
-        mode === "dark"
-          ? "bg-[#0d0d0d] text-white/45"
-          : "bg-[var(--gallery-subtle)] text-[var(--gallery-muted)]",
+        "flex min-h-[420px] w-full grow items-center justify-center bg-[var(--tone-bg-subtle)] p-8 text-xs tracking-wider text-[var(--tone-ink-muted)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
       <span className="inline-flex items-center gap-2">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--tone-accent)]" />
         <span>
           {slug}/{sceneId}
         </span>
@@ -238,22 +231,20 @@ export function BrandPreviewFrame({
     return (
       <div
         role="alert"
+        data-tone-mode={mode === "dark" ? "dark" : "light"}
         className={[
-          "flex min-h-[420px] w-full flex-col items-center justify-center gap-3 p-8 text-center text-xs",
-          mode === "dark"
-            ? "bg-[#111110] text-white/75"
-            : "bg-[var(--gallery-subtle)] text-[var(--gallery-secondary)]",
+          "flex min-h-[420px] w-full flex-col items-center justify-center gap-3 bg-[var(--tone-bg-subtle)] p-8 text-center text-xs text-[var(--tone-ink-secondary)]",
           className,
         ]
           .filter(Boolean)
           .join(" ")}
       >
-        <p className="font-mono">{slug}/tokens.css</p>
+        <p style={{ fontFamily: "var(--tone-font-mono)" }}>{slug}/tokens.css</p>
         <p className="max-w-md opacity-80">{cssError}</p>
         <button
           type="button"
           onClick={() => setRetryCount((c) => c + 1)}
-          className="rounded-full border border-current/25 px-3.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
+          className="tone-surface tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-md)] px-3.5 py-1.5 text-xs font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
         >
           {copy.actions.retry}
         </button>
