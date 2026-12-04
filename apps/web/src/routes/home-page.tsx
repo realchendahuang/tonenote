@@ -14,7 +14,7 @@ import {
 import { LazySystemCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
 import { getLocalizedDetailRoute } from "@/lib/locale-url";
-import { getThemeCluster, type ThemeClusterId } from "@/lib/style-discovery";
+import { getThemeCluster, THEME_CLUSTER_IDS, type ThemeClusterId } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
 type PolarityFilter = "all" | ColorMode;
@@ -39,14 +39,7 @@ const MANAGED_FILTER_PARAMS = ["category", "cluster", "polarity", "q"] as const;
 const GALLERY_PATHNAME_RE = /^(?:\/(?:zh|en))?\/?(?:brands|themes)?\/?$/;
 
 const VALID_POLARITIES: ReadonlySet<ColorMode> = new Set(["light", "dark"]);
-const VALID_CLUSTERS: ReadonlySet<ThemeClusterId> = new Set([
-  "retro-computing",
-  "gaming-scifi",
-  "print-editorial",
-  "tactile-optical",
-  "art-pop",
-  "calm-organic",
-]);
+const VALID_CLUSTERS: ReadonlySet<ThemeClusterId> = new Set(THEME_CLUSTER_IDS);
 const VALID_CATEGORIES: ReadonlySet<string> = new Set<SystemCategory>([
   "ai-editorial",
   "productivity-workspace",

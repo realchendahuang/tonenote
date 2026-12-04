@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { TONE_UI_VERSION } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import * as React from "react";
@@ -9,6 +10,8 @@ import {
   getLocalizedThemesRoute,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
+
+const TONE_UI_DISPLAY_VERSION = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
 
 export function AboutPage() {
   const { locale } = useGallery();
@@ -100,7 +103,7 @@ export function AboutPage() {
               style={{ fontFamily: "var(--tone-font-sans)" }}
               className="tone-tabular block text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
             >
-              v11.0
+              {TONE_UI_DISPLAY_VERSION}
             </span>
           </div>
           <ArrowRight className="h-4 w-4 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]" />
