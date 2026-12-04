@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { describe, expect, it } from "vitest";
 import {
@@ -406,6 +408,8 @@ describe("ToneNote Hono Edge Worker", () => {
       "get_design_tokens",
       "search_components",
       "get_component_spec",
+      "recommend_design_system",
+      "audit_ui_compliance",
     ]);
 
     const rpcPost = (body: unknown) =>
@@ -437,7 +441,7 @@ describe("ToneNote Hono Edge Worker", () => {
         }>;
       };
     };
-    expect(listToolsJson.result.tools).toHaveLength(7);
+    expect(listToolsJson.result.tools).toHaveLength(9);
     expect(listToolsJson.result.tools[0].inputSchema.properties?.kind?.enum).toEqual([
       "all",
       "brand",
@@ -610,7 +614,7 @@ describe("ToneNote Hono Edge Worker", () => {
     );
     expect(theme304.status).toBe(304);
 
-    // Unknown knob values safely fall back to canonical v10 Liquid Glass defaults
+    // Unknown knob values safely fall back to canonical v11 Liquid Glass defaults
     const fallbackThemeRes = await app.request(
       "https://tonenote.cherrybook.cc/r/tone/theme.json?accent=neon-pink&radius=giant"
     );
@@ -619,7 +623,7 @@ describe("ToneNote Hono Edge Worker", () => {
       files: Array<{ content: string }>;
       meta: { version: string; knobs: Record<string, string> };
     };
-    expect(fallbackTheme.meta.version).toBe("10.0.0");
+    expect(fallbackTheme.meta.version).toBe("11.0.0");
     expect(fallbackTheme.meta.knobs).toEqual({
       accent: "blue",
       radius: "balanced",
@@ -908,7 +912,7 @@ describe("ToneNote Hono Edge Worker", () => {
       result: { isError?: boolean; content: Array<{ text: string }> };
     };
     expect(mcpMissingNativeJson.result.isError).toBe(true);
-    expect(mcpMissingNativeJson.result.content[0].text).toContain("not published");
+    expect(mcpMissingNativeJson.result.content[0].text).toContain("unavailable");
   });
 
   it("serves canonical SEO /robots.txt, split brand/theme /sitemap.xml, and accurate resolvePageMeta", async () => {
@@ -1024,5 +1028,624 @@ describe("ToneNote Hono Edge Worker", () => {
     expect(buildLocalizedHref("/themes/bauhaus", "zh", "?mode=dark")).toBe(
       "/zh/themes/bauhaus?mode=dark"
     );
+  });
+
+  it("builds dynamic DEFLATE ZIP bundles when prebuilt ZIPs are absent and integrates with Cloudflare caches.default", async () => {
+    const packsRoot = path.resolve(process.cwd(), "apps/web/public/_packs");
+    let assetFetchCount = 0;
+    const noZipAssets = {
+      fetch: async (input: RequestInfo | URL) => {
+        assetFetchCount++;
+        const rawUrl =
+          typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const pathname = new URL(rawUrl).pathname;
+        // Explicitly simulate prebuilt bundle.zip / bundle-cjk.zip being absent in _packs
+        if (pathname.endsWith(".zip")) {
+          return new Response("Not found", { status: 404 });
+        }
+        if (!pathname.startsWith("/_packs/")) {
+          return new Response("Not found", { status: 404 });
+        }
+        const relPath = pathname.slice("/_packs/".length);
+        const fullPath = path.resolve(packsRoot, relPath);
+        if (!fullPath.startsWith(`${packsRoot}/`) || !fs.existsSync(fullPath)) {
+          return new Response("Not found", { status: 404 });
+        }
+        return new Response(fs.readFileSync(fullPath), { status: 200 });
+      },
+    } as unknown as Fetcher;
+
+    const edgeStore = new Map<string, Response>();
+    let cacheMatchCalls = 0;
+    let cachePutCalls = 0;
+    const prevCaches = (globalThis as { caches?: unknown }).caches;
+    (globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: async (req: Request) => {
+          cacheMatchCalls++;
+          const hit = edgeStore.get(req.url);
+          return hit ? hit.clone() : undefined;
+        },
+        put: async (req: Request, res: Response) => {
+          cachePutCalls++;
+          edgeStore.set(req.url, res.clone());
+        },
+      },
+    };
+
+    try {
+      const firstZipRes = await app.request(
+        "https://tonenote.cherrybook.cc/packs/claude/bundle.zip",
+        undefined,
+        { ASSETS: noZipAssets }
+      );
+      expect(firstZipRes.status).toBe(200);
+      expect(firstZipRes.headers.get("content-type")).toBe("application/zip");
+      expect(firstZipRes.headers.get("content-disposition")).toContain("tonenote-claude.zip");
+      expect(firstZipRes.headers.get("etag")).toMatch(/^"tn-.*-claude-zip-base-/);
+      expect(firstZipRes.headers.get("cache-control")).toContain("s-maxage=");
+      const firstBuf = new Uint8Array(await firstZipRes.arrayBuffer());
+      expect(firstBuf[0]).toBe(0x50);
+      expect(firstBuf[1]).toBe(0x4b);
+      expect(firstBuf[2]).toBe(0x03);
+      expect(firstBuf[3]).toBe(0x04);
+      expect(firstBuf[8]).toBe(8);
+      expect(cacheMatchCalls).toBe(1);
+      expect(cachePutCalls).toBe(1);
+
+      // Second request should be served straight from caches.default without hitting ASSETS
+      const fetchesBeforeHit = assetFetchCount;
+      const secondZipRes = await app.request(
+        "https://tonenote.cherrybook.cc/packs/claude/bundle.zip",
+        undefined,
+        { ASSETS: noZipAssets }
+      );
+      expect(secondZipRes.status).toBe(200);
+      expect(assetFetchCount).toBe(fetchesBeforeHit);
+      expect(cacheMatchCalls).toBe(2);
+      const secondBuf = new Uint8Array(await secondZipRes.arrayBuffer());
+      expect(secondBuf.byteLength).toBe(firstBuf.byteLength);
+
+      // CJK dynamic bundle also builds cleanly without prebuilt bundle-cjk.zip
+      const cjkZipRes = await app.request(
+        "https://tonenote.cherrybook.cc/packs/claude/bundle.zip?cjk=1",
+        undefined,
+        { ASSETS: noZipAssets }
+      );
+      expect(cjkZipRes.status).toBe(200);
+      expect(cjkZipRes.headers.get("etag")).toMatch(/^"tn-.*-claude-zip-cjk-/);
+      const cjkEtag = cjkZipRes.headers.get("etag")!;
+      const cjk304 = await app.request(
+        "https://tonenote.cherrybook.cc/packs/claude/bundle.zip?cjk=1",
+        { headers: { "If-None-Match": cjkEtag } },
+        { ASSETS: noZipAssets }
+      );
+      expect(cjk304.status).toBe(304);
+    } finally {
+      if (prevCaches === undefined) {
+        delete (globalThis as { caches?: unknown }).caches;
+      } else {
+        (globalThis as { caches?: unknown }).caches = prevCaches;
+      }
+    }
+  });
+
+  it("serves universal /r/:slug/theme.json shadcn v3 registry for all 211 systems (default & ?cjk=1)", async () => {
+    const claudeRes = await app.request("https://tonenote.cherrybook.cc/r/claude/theme.json");
+    expect(claudeRes.status).toBe(200);
+    expect(claudeRes.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(claudeRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(claudeRes.headers.get("etag")).toMatch(/^"tn-.*-r-claude-theme-base-/);
+    const claudeEtag = claudeRes.headers.get("etag")!;
+
+    const claudeJson = (await claudeRes.json()) as {
+      $schema: string;
+      name: string;
+      type: string;
+      cssVars: { light: Record<string, string>; dark: Record<string, string> };
+      files: Array<{ path: string; target: string; content: string }>;
+      meta: { slug: string; cjk: boolean };
+    };
+    expect(claudeJson.$schema).toBe("https://ui.shadcn.com/schema/registry-item.json");
+    expect(claudeJson.name).toBe("claude-theme");
+    expect(claudeJson.type).toBe("registry:style");
+    expect(claudeJson.cssVars.light.background).toBe("#faf9f5");
+    expect(claudeJson.cssVars.light.primary).toBe("#d97757");
+    expect(claudeJson.cssVars.light.radius).toBeTruthy();
+    expect(claudeJson.cssVars.dark.background).toBeTruthy();
+    expect(claudeJson.files.map((f) => f.path)).toEqual([
+      "styles/claude-tokens.css",
+      "styles/claude-shadcn.css",
+    ]);
+    expect(claudeJson.files[1].content).toContain("@theme inline {");
+    expect(claudeJson.meta.cjk).toBe(false);
+
+    // 304 Not Modified
+    const claude304 = await app.request("https://tonenote.cherrybook.cc/r/claude/theme.json", {
+      headers: { "If-None-Match": claudeEtag },
+    });
+    expect(claude304.status).toBe(304);
+
+    // Theme system with ?cjk=1 includes cluster metadata and CJK font rules
+    const bauhausCjkRes = await app.request(
+      "https://tonenote.cherrybook.cc/r/bauhaus/theme.json?cjk=1"
+    );
+    expect(bauhausCjkRes.status).toBe(200);
+    const bauhausJson = (await bauhausCjkRes.json()) as {
+      name: string;
+      files: Array<{ path: string; content: string }>;
+      meta: { slug: string; cluster?: string; cjk: boolean };
+    };
+    expect(bauhausJson.name).toBe("bauhaus-theme");
+    expect(bauhausJson.meta.cluster).toBe("art-pop");
+    expect(bauhausJson.meta.cjk).toBe(true);
+    expect(bauhausJson.files[0].content).toContain(".tn-prose-cjk");
+    expect(bauhausJson.files[1].content).toContain("PingFang SC");
+
+    // Unknown slug returns 404 JSON
+    const missingThemeRes = await app.request(
+      "https://tonenote.cherrybook.cc/r/nonexistent-slug/theme.json"
+    );
+    expect(missingThemeRes.status).toBe(404);
+    expect(missingThemeRes.headers.get("content-type")).toContain("application/json");
+  });
+
+  it("serves universal cross-platform native exports (/packs/:slug/native/*) and ?cluster= catalog API", async () => {
+    // Linear SwiftUI, Jetpack Compose, WeChat Mini Program
+    const linearSwiftRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/linear/native/Tokens.swift"
+    );
+    expect(linearSwiftRes.status).toBe(200);
+    expect(linearSwiftRes.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(linearSwiftRes.headers.get("access-control-allow-origin")).toBe("*");
+    const linearSwiftEtag = linearSwiftRes.headers.get("etag")!;
+    const linearSwiftText = await linearSwiftRes.text();
+    expect(linearSwiftText).toContain("Linear");
+    expect(linearSwiftText).toContain("import SwiftUI");
+    expect(linearSwiftText).toContain("public enum ToneTokens");
+
+    const linearSwift304 = await app.request(
+      "https://tonenote.cherrybook.cc/packs/linear/native/Tokens.swift",
+      { headers: { "If-None-Match": linearSwiftEtag } }
+    );
+    expect(linearSwift304.status).toBe(304);
+
+    const appleComposeRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/apple/native/Theme.kt"
+    );
+    expect(appleComposeRes.status).toBe(200);
+    const appleComposeText = await appleComposeRes.text();
+    expect(appleComposeText).toContain("Apple");
+    expect(appleComposeText).toContain("object ToneTokens");
+
+    const claudeWxssRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/claude/native/tokens.wxss"
+    );
+    expect(claudeWxssRes.status).toBe(200);
+    const claudeWxssText = await claudeWxssRes.text();
+    expect(claudeWxssText).toContain("Claude");
+    expect(claudeWxssText).toContain("#faf9f5");
+    expect(claudeWxssText).toContain("@media (prefers-color-scheme: dark)");
+
+    // Tone UI supports both universal names and Tone* aliases
+    const toneUniversalSwift = await app.request(
+      "https://tonenote.cherrybook.cc/packs/tone/native/Tokens.swift"
+    );
+    const toneAliasSwift = await app.request(
+      "https://tonenote.cherrybook.cc/packs/tone/native/ToneTokens.swift"
+    );
+    expect(toneUniversalSwift.status).toBe(200);
+    expect(toneAliasSwift.status).toBe(200);
+    expect(await toneUniversalSwift.text()).toContain("Tone UI");
+
+    // Invalid native file returns 404
+    const badNativeRes = await app.request(
+      "https://tonenote.cherrybook.cc/packs/linear/native/invalid.txt"
+    );
+    expect(badNativeRes.status).toBe(404);
+
+    // /api/systems supports ?cluster= and exposes cluster, shadcnThemeRegistry, and native endpoints
+    const clusterRes = await app.request(
+      "https://tonenote.cherrybook.cc/api/systems?cluster=retro-computing"
+    );
+    expect(clusterRes.status).toBe(200);
+    const clusterJson = (await clusterRes.json()) as {
+      total: number;
+      systems: Array<{
+        slug: string;
+        kind: string;
+        cluster?: string;
+        endpoints: {
+          shadcnThemeRegistry: string;
+          ogImage: string;
+          native: { swiftui: string; compose: string; miniprogram: string };
+        };
+      }>;
+    };
+    expect(clusterJson.total).toBe(THEME_CLUSTER_GROUPS["retro-computing"].length);
+    expect(clusterJson.systems.every((s) => s.kind === "theme")).toBe(true);
+    expect(clusterJson.systems.every((s) => s.cluster === "retro-computing")).toBe(true);
+    const first = clusterJson.systems[0];
+    expect(first.endpoints.shadcnThemeRegistry).toBe(
+      `https://tonenote.cherrybook.cc/r/${first.slug}/theme.json`
+    );
+    expect(first.endpoints.native).toEqual({
+      swiftui: `https://tonenote.cherrybook.cc/packs/${first.slug}/native/Tokens.swift`,
+      compose: `https://tonenote.cherrybook.cc/packs/${first.slug}/native/Theme.kt`,
+      miniprogram: `https://tonenote.cherrybook.cc/packs/${first.slug}/native/tokens.wxss`,
+    });
+  });
+
+  it("supports Remote MCP v3.1 recommend_design_system, audit_ui_compliance, universal native tokens, resources, prompts, and JSON-RPC batch", async () => {
+    const rpcPost = (body: unknown) =>
+      app.request("https://tonenote.cherrybook.cc/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    // 1. initialize declares tools, resources, and prompts capabilities on v3.1.0
+    const initRes = await rpcPost({ jsonrpc: "2.0", id: 100, method: "initialize", params: {} });
+    expect(initRes.status).toBe(200);
+    const initJson = (await initRes.json()) as {
+      result: {
+        capabilities: { tools?: object; resources?: object; prompts?: object };
+        serverInfo: { name: string; version: string };
+      };
+    };
+    expect(initJson.result.serverInfo.version).toBe("3.1.0");
+    expect(initJson.result.capabilities).toEqual({ tools: {}, resources: {}, prompts: {} });
+
+    // 2. cluster filter on list_design_systems and search_design_systems
+    const clusterListRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 101,
+      method: "tools/call",
+      params: { name: "list_design_systems", arguments: { cluster: "calm-organic" } },
+    });
+    const clusterListParsed = JSON.parse(
+      (
+        (await clusterListRes.json()) as {
+          result: { content: Array<{ text: string }> };
+        }
+      ).result.content[0].text
+    ) as { total: number; systems: Array<{ slug: string; cluster?: string }> };
+    expect(clusterListParsed.total).toBe(THEME_CLUSTER_GROUPS["calm-organic"].length);
+    expect(clusterListParsed.systems.some((s) => s.slug === "kyoto-matcha-tea")).toBe(true);
+    expect(clusterListParsed.systems.every((s) => s.cluster === "calm-organic")).toBe(true);
+
+    // 3. Universal native exports via MCP get_design_tokens for non-tone systems (linear & apple)
+    const linearMcpSwiftRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 102,
+      method: "tools/call",
+      params: { name: "get_design_tokens", arguments: { slug: "linear", format: "swiftui" } },
+    });
+    const linearMcpSwift = (await linearMcpSwiftRes.json()) as {
+      result: { isError?: boolean; content: Array<{ text: string }> };
+    };
+    expect(linearMcpSwift.result.isError).toBeUndefined();
+    expect(linearMcpSwift.result.content[0].text).toContain("Linear");
+    expect(linearMcpSwift.result.content[0].text).toContain("import SwiftUI");
+
+    const appleMcpComposeRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 103,
+      method: "tools/call",
+      params: { name: "get_design_tokens", arguments: { slug: "apple", format: "compose" } },
+    });
+    const appleMcpCompose = (await appleMcpComposeRes.json()) as {
+      result: { isError?: boolean; content: Array<{ text: string }> };
+    };
+    expect(appleMcpCompose.result.isError).toBeUndefined();
+    expect(appleMcpCompose.result.content[0].text).toContain("Apple");
+
+    // 4. recommend_design_system tool
+    const recRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 104,
+      method: "tools/call",
+      params: {
+        name: "recommend_design_system",
+        arguments: {
+          brief: "dark keyboard-first developer tool and issue tracker",
+          kind: "brand",
+          mode: "dark",
+          limit: 3,
+        },
+      },
+    });
+    expect(recRes.status).toBe(200);
+    const recParsed = JSON.parse(
+      (
+        (await recRes.json()) as {
+          result: { content: Array<{ text: string }> };
+        }
+      ).result.content[0].text
+    ) as {
+      recommendations: Array<{
+        rank: number;
+        slug: string;
+        score: number;
+        rationale: string[];
+        swatches: Array<{ hex: string }>;
+        shadcnInstallCmd: string;
+        skillUrl: string;
+      }>;
+    };
+    expect(recParsed.recommendations).toHaveLength(3);
+    expect(recParsed.recommendations[0].rank).toBe(1);
+    expect(recParsed.recommendations[0].rationale.length).toBeGreaterThan(0);
+    expect(recParsed.recommendations[0].shadcnInstallCmd).toContain("npx shadcn@latest add");
+    expect(recParsed.recommendations[0].skillUrl).toContain("/SKILL.md");
+    expect(recParsed.recommendations.some((r) => r.slug === "linear")).toBe(true);
+
+    // 5. audit_ui_compliance tool (failing case + passing case + default palette)
+    const auditFailRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 105,
+      method: "tools/call",
+      params: {
+        name: "audit_ui_compliance",
+        arguments: {
+          slug: "tone",
+          css: ".btn { color: var(--tone-nonexistent-token); background: #ff00aa; }",
+          code: '<button className="transition-all bg-[#123456]">Click</button>',
+          colorPairs: [
+            { name: "Low Contrast Badge", foreground: "#aaaaaa", background: "#ffffff" },
+          ],
+        },
+      },
+    });
+    const auditFail = JSON.parse(
+      (
+        (await auditFailRes.json()) as {
+          result: { content: Array<{ text: string }> };
+        }
+      ).result.content[0].text
+    ) as {
+      passed: boolean;
+      summary: {
+        undefinedVarCount: number;
+        hardcodedColorCount: number;
+        bannedUtilityCount: number;
+        contrastFailures: number;
+      };
+      checks: {
+        undefinedVars: { passed: boolean; items: Array<{ variable: string }> };
+        hardcodedColors: { passed: boolean; items: string[] };
+        bannedUtilities: { passed: boolean; items: Array<{ pattern: string }> };
+        wcagContrast: {
+          passed: boolean;
+          pairs: Array<{ passesAA: boolean; suggestedForeground?: string }>;
+        };
+      };
+      fixes: string[];
+    };
+    expect(auditFail.passed).toBe(false);
+    expect(auditFail.summary.undefinedVarCount).toBe(1);
+    expect(auditFail.checks.undefinedVars.items[0].variable).toBe("--tone-nonexistent-token");
+    expect(auditFail.summary.hardcodedColorCount).toBe(2);
+    expect(auditFail.summary.bannedUtilityCount).toBe(1);
+    expect(auditFail.checks.bannedUtilities.items[0].pattern).toBe("transition-all");
+    expect(auditFail.summary.contrastFailures).toBe(1);
+    expect(auditFail.checks.wcagContrast.pairs[0].passesAA).toBe(false);
+    expect(auditFail.checks.wcagContrast.pairs[0].suggestedForeground).toBeTruthy();
+    expect(auditFail.fixes.length).toBeGreaterThanOrEqual(4);
+
+    const auditPassRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 106,
+      method: "tools/call",
+      params: {
+        name: "audit_ui_compliance",
+        arguments: {
+          slug: "tone",
+          css: ".card { background: var(--tone-bg-card); color: var(--tone-ink); }",
+          code: '<button className="transition-colors bg-[var(--tone-primary)]">Save</button>',
+          colorPairs: [
+            { name: "Primary Ink", foreground: "var(--tone-ink)", background: "var(--tone-bg)" },
+          ],
+        },
+      },
+    });
+    const auditPass = JSON.parse(
+      (
+        (await auditPassRes.json()) as {
+          result: { content: Array<{ text: string }> };
+        }
+      ).result.content[0].text
+    ) as { passed: boolean; fixes: string[] };
+    expect(auditPass.passed).toBe(true);
+    expect(auditPass.fixes).toHaveLength(0);
+
+    // 6. resources/list, resources/templates/list, resources/read
+    const resListRes = await rpcPost({ jsonrpc: "2.0", id: 107, method: "resources/list" });
+    const resListJson = (await resListRes.json()) as {
+      result: { resources: Array<{ uri: string }> };
+    };
+    expect(resListJson.result.resources.some((r) => r.uri === "tonenote://systems")).toBe(true);
+
+    const resTemplatesRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 108,
+      method: "resources/templates/list",
+    });
+    const resTemplatesJson = (await resTemplatesRes.json()) as {
+      result: { resourceTemplates: Array<{ uriTemplate: string }> };
+    };
+    expect(resTemplatesJson.result.resourceTemplates[0].uriTemplate).toBe(
+      "tonenote://packs/{slug}/{file}"
+    );
+
+    const readCatalogRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 109,
+      method: "resources/read",
+      params: { uri: "tonenote://systems" },
+    });
+    const readCatalogJson = (await readCatalogRes.json()) as {
+      result: { contents: Array<{ uri: string; mimeType: string; text: string }> };
+    };
+    expect(readCatalogJson.result.contents[0].mimeType).toBe("application/json");
+    expect(JSON.parse(readCatalogJson.result.contents[0].text).total).toBe(211);
+
+    const readPackRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 110,
+      method: "resources/read",
+      params: { uri: "tonenote://packs/claude/SKILL.md" },
+    });
+    const readPackJson = (await readPackRes.json()) as {
+      result: { contents: Array<{ mimeType: string; text: string }> };
+    };
+    expect(readPackJson.result.contents[0].mimeType).toBe("text/markdown");
+    expect(readPackJson.result.contents[0].text).toContain(
+      "https://tonenote.cherrybook.cc/packs/claude/DESIGN.md"
+    );
+
+    // 7. prompts/list & prompts/get
+    const promptsListRes = await rpcPost({ jsonrpc: "2.0", id: 111, method: "prompts/list" });
+    const promptsListJson = (await promptsListRes.json()) as {
+      result: { prompts: Array<{ name: string }> };
+    };
+    expect(promptsListJson.result.prompts.map((p) => p.name)).toEqual([
+      "apply-design-system",
+      "migrate-to-tone-ui",
+      "audit-ui-compliance",
+    ]);
+
+    const promptGetRes = await rpcPost({
+      jsonrpc: "2.0",
+      id: 112,
+      method: "prompts/get",
+      params: {
+        name: "apply-design-system",
+        arguments: { slug: "linear", target: "issue list", platform: "ios" },
+      },
+    });
+    expect(promptGetRes.status).toBe(200);
+    const promptGetJson = (await promptGetRes.json()) as {
+      result: { description: string; messages: Array<{ role: string; content: { text: string } }> };
+    };
+    expect(promptGetJson.result.description).toContain("Linear");
+    expect(promptGetJson.result.messages[0].content.text).toContain("Tokens.swift");
+
+    // 8. JSON-RPC 2.0 batch array requests (notifications omitted from batch output)
+    const batchRes = await rpcPost([
+      { jsonrpc: "2.0", id: "b1", method: "ping" },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      { jsonrpc: "2.0", id: "b2", method: "prompts/list" },
+      { jsonrpc: "2.0", id: "b3", method: "resources/list" },
+    ]);
+    expect(batchRes.status).toBe(200);
+    const batchJson = (await batchRes.json()) as Array<{ id: string; result?: unknown }>;
+    expect(batchJson).toHaveLength(3);
+    expect(batchJson.map((r) => r.id)).toEqual(["b1", "b2", "b3"]);
+
+    const emptyBatchRes = await rpcPost([]);
+    expect(emptyBatchRes.status).toBe(400);
+  });
+
+  it("renders per-system dynamic SVG OG cards, returns real HTTP 404 on invalid routes, and sets strict security headers", async () => {
+    // 1. Dynamic SVG OG Card (/og/:slug.svg)
+    const ogRes = await app.request("https://tonenote.cherrybook.cc/og/claude.svg");
+    expect(ogRes.status).toBe(200);
+    expect(ogRes.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
+    expect(ogRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(ogRes.headers.get("cache-control")).toContain("s-maxage=");
+    expect(ogRes.headers.get("x-content-type-options")).toBe("nosniff");
+    const ogEtag = ogRes.headers.get("etag")!;
+    expect(ogEtag).toMatch(/^"tn-.*-og-svg-claude"$/);
+    const ogSvg = await ogRes.text();
+    expect(ogSvg).toContain('width="1200" height="630"');
+    expect(ogSvg).toContain("Claude");
+    expect(ogSvg).toContain("TN-BRAND-");
+    expect(ogSvg).toContain("ToneNote · 氛围手册");
+    expect(ogSvg).toContain("#D97757");
+
+    const og304 = await app.request("https://tonenote.cherrybook.cc/og/claude.svg", {
+      headers: { "If-None-Match": ogEtag },
+    });
+    expect(og304.status).toBe(304);
+
+    const missingOgRes = await app.request("https://tonenote.cherrybook.cc/og/nonexistent.svg");
+    expect(missingOgRes.status).toBe(404);
+
+    // resolvePageMeta sets per-system ogImageUrl for valid systems and status 404 for invalid routes
+    const claudeMeta = resolvePageMeta(new URL("https://tonenote.cherrybook.cc/zh/brands/claude"));
+    expect(claudeMeta.status).toBe(200);
+    expect(claudeMeta.robots).toBe("index,follow");
+    expect(claudeMeta.ogImageUrl).toBe("https://tonenote.cherrybook.cc/og/claude.svg");
+
+    const invalidSlugMeta = resolvePageMeta(
+      new URL("https://tonenote.cherrybook.cc/zh/brands/nonexistent")
+    );
+    expect(invalidSlugMeta.status).toBe(404);
+    expect(invalidSlugMeta.robots).toBe("noindex,nofollow");
+
+    // 2. SPA catch-all: real HTTP 200 vs HTTP 404 (no Soft 404) + security headers
+    const shellHtml = `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <title>ToneNote</title>
+    <meta name="description" content="desc" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://tonenote.cherrybook.cc/" />
+    <meta property="og:image" content="https://tonenote.cherrybook.cc/og-image.png" />
+    <meta name="twitter:image" content="https://tonenote.cherrybook.cc/og-image.png" />
+  </head>
+  <body><div id="root"></div></body>
+</html>`;
+
+    const spaAssets = {
+      fetch: async () =>
+        new Response(shellHtml, {
+          status: 200,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+    } as unknown as Fetcher;
+
+    const validPageRes = await app.request(
+      "https://tonenote.cherrybook.cc/zh/brands/claude",
+      undefined,
+      { ASSETS: spaAssets }
+    );
+    expect(validPageRes.status).toBe(200);
+    expect(validPageRes.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(validPageRes.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+    expect(validPageRes.headers.get("permissions-policy")).toBe(
+      "camera=(), microphone=(), geolocation=()"
+    );
+    const csp = validPageRes.headers.get("content-security-policy") ?? "";
+    expect(csp).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
+    expect(csp).toContain("font-src 'self' https://fonts.gstatic.com data:");
+    expect(csp).toContain("img-src 'self' data: blob: https:");
+    expect(csp).toContain("frame-ancestors 'self'");
+    const validHtml = await validPageRes.text();
+    expect(validHtml).toContain('<meta name="robots" content="index,follow" />');
+    expect(validHtml).toContain("https://tonenote.cherrybook.cc/og/claude.svg");
+
+    const invalidPaths = [
+      "/zh/brands/nonexistent",
+      "/zh/themes/nonexistent",
+      "/themes/tone",
+      "/en/brands/bauhaus",
+      "/brands/claude/preview/nonexistent-scene",
+      "/foobar",
+      "/zh/foobar",
+    ];
+    for (const invalidPath of invalidPaths) {
+      const res = await app.request(`https://tonenote.cherrybook.cc${invalidPath}`, undefined, {
+        ASSETS: spaAssets,
+      });
+      expect(res.status, `Expected HTTP 404 for ${invalidPath}`).toBe(404);
+      expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'self'");
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      const html = await res.text();
+      expect(html).toContain('<meta name="robots" content="noindex,nofollow" />');
+      expect(html).toContain('<div id="root"></div>');
+    }
   });
 });
