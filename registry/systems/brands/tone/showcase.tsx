@@ -493,6 +493,7 @@ function LiquidGlassClarityStudio({
   const isZh = locale === "zh";
   const [backdrop, setBackdrop] = React.useState<GlassBackdropId>("park");
   const [previewQuery, setPreviewQuery] = React.useState("");
+  const [previewScrollTop, setPreviewScrollTop] = React.useState(0);
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
@@ -502,6 +503,14 @@ function LiquidGlassClarityStudio({
     frosted: { zh: "磨砂", en: "Frosted" },
     tinted: { zh: "柔雾", en: "Tinted" },
   };
+
+  // Apple-style adaptive foreground legibility: flip floating chrome to dark-glass white ink
+  // whenever low/medium frost glides over dark photography, foliage canopy, or night scenes.
+  const adaptiveDark =
+    !reduceTransparency &&
+    ((backdrop === "prism" && previewScrollTop < 148 && frost < 72) ||
+      (backdrop === "park" && previewScrollTop >= 68 && previewScrollTop < 156 && frost < 46));
+  const toolbarTone: "auto" | "dark" = adaptiveDark ? "dark" : "auto";
 
   const activeLabel = reduceTransparency
     ? isZh
@@ -513,7 +522,7 @@ function LiquidGlassClarityStudio({
 
   const snippet = reduceTransparency
     ? `<html data-tone-surface="solid">\n/* Reduced Transparency — Opaque Chrome */`
-    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Or continuous: <ToneGlass frost={${optics.frost}} /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · Snell ${optics.refractionScale}px */`;
+    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Continuous: <ToneGlass frost={${optics.frost}}${adaptiveDark ? ' tone="dark"' : ""} /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · Snell ${optics.refractionScale}px · RGB ±${optics.dispersionPx}px */`;
 
   const scrollPreview = () => {
     const el = viewportRef.current;
@@ -544,12 +553,22 @@ function LiquidGlassClarityStudio({
                   : "Mirrors macOS / iOS Appearance: tune blur, tint opacity, and edge refraction live"}
               </p>
             </div>
-            <span
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-              className="tone-tabular shrink-0 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-medium text-[var(--tone-ink-secondary)]"
-            >
-              {activeLabel}
-            </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {adaptiveDark && (
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                  className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-2 py-1 font-medium text-[var(--tone-accent-ink)]"
+                >
+                  {isZh ? "亮字自适应" : "Adaptive Ink"}
+                </span>
+              )}
+              <span
+                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                className="tone-tabular rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-medium text-[var(--tone-ink-secondary)]"
+              >
+                {activeLabel}
+              </span>
+            </div>
           </div>
 
           {/* 4 Apple Clarity Presets */}
@@ -595,7 +614,13 @@ function LiquidGlassClarityStudio({
               { k: isZh ? "模糊 Blur" : "Blur", v: reduceTransparency ? "0px" : `${optics.blurPx}px` },
               { k: isZh ? "白雾 Tint" : "Tint", v: reduceTransparency ? "100%" : `${optics.tintPercent}%` },
               { k: isZh ? "折射 Snell" : "Snell", v: reduceTransparency ? "OFF" : `${optics.refractionScale}px` },
-              { k: isZh ? "饱和 Sat" : "Saturate", v: reduceTransparency ? "100%" : `${Math.round(optics.saturate * 100)}%` },
+              {
+                k: isZh ? "色散 RGB" : "RGB Split",
+                v:
+                  reduceTransparency || optics.dispersionPx < 0.4
+                    ? "OFF"
+                    : `±${optics.dispersionPx}px`,
+              },
             ].map((item) => (
               <div
                 key={item.k}
@@ -673,10 +698,11 @@ function LiquidGlassClarityStudio({
           <div className="pointer-events-none absolute top-3.5 right-6 left-3.5 z-20 flex items-center gap-2">
             <ToneGlass
               frost={frost}
+              tone={toolbarTone}
               rounded="pill"
               interactive
               bezelWidth={18}
-              className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)]"
+              className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)] transition-colors duration-200"
             >
               <button
                 type="button"
@@ -699,18 +725,19 @@ function LiquidGlassClarityStudio({
 
             <ToneGlass
               frost={frost}
+              tone={toolbarTone}
               rounded="pill"
               interactive
               bezelWidth={16}
-              className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)]"
+              className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)] transition-colors duration-200"
             >
               <button
                 type="button"
                 onClick={() =>
                   onAction(
                     isZh
-                      ? `当前档位：${activeLabel}（blur ${optics.blurPx}px · tint ${optics.tintPercent}%）`
-                      : `Active: ${activeLabel} (blur ${optics.blurPx}px · tint ${optics.tintPercent}%)`
+                      ? `当前档位：${activeLabel}（blur ${optics.blurPx}px · tint ${optics.tintPercent}% · RGB ±${optics.dispersionPx}px）`
+                      : `Active: ${activeLabel} (blur ${optics.blurPx}px · tint ${optics.tintPercent}% · RGB ±${optics.dispersionPx}px)`
                   )
                 }
                 aria-label={isZh ? "查看当前光学参数" : "Inspect optics"}
@@ -722,12 +749,13 @@ function LiquidGlassClarityStudio({
 
             <ToneGlass
               frost={frost}
+              tone={toolbarTone}
               rounded="pill"
               interactive
               bezelWidth={20}
-              className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)]"
+              className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-200"
             >
-              <Search size={15} className="shrink-0 opacity-70" />
+              <Search size={15} className="shrink-0 opacity-75" />
               <input
                 type="text"
                 value={previewQuery}
@@ -743,6 +771,7 @@ function LiquidGlassClarityStudio({
           {/* Real Scrollable Content Passing Directly Beneath the Floating Glass Toolbar */}
           <div
             ref={viewportRef}
+            onScroll={(e) => setPreviewScrollTop(e.currentTarget.scrollTop)}
             className="tone-overscroll-contain h-full overflow-y-auto scroll-smooth"
           >
             <GlassBackdropArtwork scene={backdrop} />

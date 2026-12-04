@@ -480,6 +480,9 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(regular.blurPx).toBeLessThan(frosted.blurPx);
     expect(frosted.blurPx).toBeLessThan(tinted.blurPx);
     expect(clear.refractionScale).toBeGreaterThan(tinted.refractionScale);
+    expect(clear.dispersionPx).toBeGreaterThan(regular.dispersionPx);
+    expect(regular.dispersionPx).toBeGreaterThan(frosted.dispersionPx);
+    expect(tinted.dispersionPx).toBe(0);
     expect(resolveToneGlassOptics(-20).frost).toBe(0);
     expect(resolveToneGlassOptics(140).frost).toBe(100);
 
@@ -490,6 +493,15 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     );
     expect(glassHtml).toContain("--tone-glass-blur:24px");
     expect(glassHtml).toContain("color-mix(in srgb, var(--tone-bg-popover) 74%, transparent)");
+
+    const adaptiveDarkHtml = renderToStaticMarkup(
+      <ToneGlass frost={0} tone="dark" rounded="pill">
+        <span>Adaptive Dark Glass</span>
+      </ToneGlass>
+    );
+    expect(adaptiveDarkHtml).toContain('data-tone-glass-tone="dark"');
+    expect(adaptiveDarkHtml).toContain("--tone-ink:#fafafa");
+    expect(adaptiveDarkHtml).toContain("color-mix(in srgb, #18181b 24%, transparent)");
 
     const solidHtml = renderToStaticMarkup(
       <ToneGlass frost={67} data-tone-surface="solid">

@@ -1042,7 +1042,7 @@ describe("@tonenote/core system pack engine", () => {
     const itemNames = registry.items.map((i) => i.name);
 
     const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
-      glass: { exportName: "export function ToneScrollHeader", maxBytes: 36_000 },
+      glass: { exportName: "export function ToneScrollHeader", maxBytes: 42_000 },
       avatar: { exportName: "export function ToneAvatar", maxBytes: 26_000 },
       "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 24_000 },
       icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 48_000 },

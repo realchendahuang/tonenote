@@ -208,10 +208,12 @@ export function useToneLiquidRefraction(
   const active = Boolean(enabled && supported && dispUrl && box.w > 0);
   const spec =
     variant === "clear"
-      ? { scale: 26, blur: 1.2, sat: "1.85" }
+      ? { scale: 26, blur: 1.2, dispersion: 3.0, sat: "1.85" }
       : variant === "elevated"
-        ? { scale: 14, blur: 5.5, sat: "1.65" }
-        : { scale: 20, blur: 3.5, sat: "1.8" };
+        ? { scale: 14, blur: 5.5, dispersion: 0.6, sat: "1.65" }
+        : { scale: 20, blur: 3.5, dispersion: 1.8, sat: "1.8" };
+  const rScale = Math.max(0, Number((spec.scale - spec.dispersion).toFixed(2)));
+  const bScale = Number((spec.scale + spec.dispersion).toFixed(2));
 
   const backdropStyle: React.CSSProperties | undefined = active
     ? { backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})` }
@@ -246,13 +248,49 @@ export function useToneLiquidRefraction(
             <feDisplacementMap
               in="SourceGraphic"
               in2="map"
+              scale={rScale}
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="dR"
+            />
+            <feColorMatrix
+              in="dR"
+              type="matrix"
+              values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"
+              result="cR"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="map"
               scale={spec.scale}
               xChannelSelector="R"
               yChannelSelector="G"
-              result="disp"
+              result="dG"
             />
+            <feColorMatrix
+              in="dG"
+              type="matrix"
+              values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0"
+              result="cG"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="map"
+              scale={bScale}
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="dB"
+            />
+            <feColorMatrix
+              in="dB"
+              type="matrix"
+              values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"
+              result="cB"
+            />
+            <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
+            <feBlend in="cRG" in2="cB" mode="screen" result="disp" />
             <feColorMatrix in="disp" type="saturate" values={spec.sat} result="sat" />
-            <feGaussianBlur in="sat" stdDeviation={spec.blur} />
+            <feGaussianBlur in="sat" stdDeviation={spec.blur} edgeMode="duplicate" />
           </filter>
         </defs>
       </svg>

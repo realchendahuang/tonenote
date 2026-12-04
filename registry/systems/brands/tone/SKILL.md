@@ -62,7 +62,7 @@ Tone UI renders its canonical **pure `#FFFFFF` / `#09090B` + monochrome primary 
 | `data-tone-font-size` | `13` · `14` (default) · `15` · `16` | Scales `--tone-text-2xs` through `--tone-text-3xl` locally without changing root `rem` |
 | `data-tone-density` | `compact` (also `[data-density="compact"]`) | Tightens `--tone-row-py`, `--tone-card-p`, `--tone-control-h` for dense data tables |
 | `data-tone-surface` | `solid` (opt-out) | Switches floating chrome to opaque surfaces on both self (`[data-tone-surface="solid"].tone-glass`) and descendants; nested glass inside glass overlays degrades automatically via CSS + `ToneGlassSurfaceContext` |
-| `data-tone-glass-clarity` | `clear` · `regular` (default) · `frosted` · `tinted` | Apple macOS/iOS-style optical clarity presets for floating Liquid Glass (`6px/24%` Clear -> `36px/88%` Tinted); or pass continuous `frost={0..100}` to `<ToneGlass>` |
+| `data-tone-glass-clarity` | `clear` · `regular` (default) · `frosted` · `tinted` | Apple macOS/iOS-style optical clarity presets (`6px/24%` Clear -> `36px/88%` Tinted); or pass continuous `frost={0..100}`, `dispersion`, and adaptive `tone="auto\|light\|dark"` to `<ToneGlass>` |
 
 ---
 
