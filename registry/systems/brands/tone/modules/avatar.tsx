@@ -1,0 +1,282 @@
+"use client";
+
+import * as React from "react";
+import { toneCn } from "./cn";
+
+interface ToneAvatarOrbPalette {
+  hue: string;
+  accent: string;
+}
+
+const TONE_AVATAR_ORBS: readonly ToneAvatarOrbPalette[] = [
+  // 0 · Graphite Stone (中性石墨)
+  { hue: "#52525B", accent: "#A1A1AA" },
+  // 1 · Cobalt Studio (功能钴蓝)
+  { hue: "#0B7FFF", accent: "#60AAFF" },
+  // 2 · Glacier Pine (青松石)
+  { hue: "#0D9488", accent: "#2DD4BF" },
+  // 3 · Indigo Ink (暮靛蓝)
+  { hue: "#4F46E5", accent: "#818CF8" },
+  // 4 · Nordic Moss (冷杉绿)
+  { hue: "#16A34A", accent: "#4ADE80" },
+  // 5 · Warm Ochre (暖砂珀)
+  { hue: "#D97706", accent: "#FBBF24" },
+  // 6 · Claret Dust (绛灰粉)
+  { hue: "#E11D48", accent: "#FB7185" },
+  // 7 · Slate Mist (岩灰蓝)
+  { hue: "#475569", accent: "#94A3B8" },
+] as const;
+
+function hashToneAvatarSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function resolveToneAvatarPalette(seed: string): {
+  palette: ToneAvatarOrbPalette;
+  angle: number;
+  cx1: number;
+  cy1: number;
+  cx2: number;
+  cy2: number;
+} {
+  const h = hashToneAvatarSeed(seed || "tone");
+  const mix = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
+  return {
+    palette: TONE_AVATAR_ORBS[h % TONE_AVATAR_ORBS.length]!,
+    angle: 135 + (h % 45),
+    cx1: 22 + (mix % 18),
+    cy1: 20 + ((mix >>> 5) % 18),
+    cx2: 68 + ((mix >>> 10) % 16),
+    cy2: 66 + ((mix >>> 15) % 18),
+  };
+}
+
+function extractToneAvatarInitials(name: string, compact: boolean): string {
+  const trimmed = name.trim();
+  if (!trimmed) return "";
+
+  if (/[\u4e00-\u9fff]/.test(trimmed)) {
+    const clean = trimmed.replace(/\s+/g, "");
+    if (compact) return clean.slice(-1);
+    return clean.length >= 3 ? clean.slice(-2) : clean;
+  }
+
+  const parts = trimmed.split(/[\s._-]+/).filter(Boolean);
+  if (compact) {
+    return (parts[0]?.[0] ?? trimmed[0] ?? "").toUpperCase();
+  }
+  if (parts.length >= 2) {
+    return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
+  }
+
+  const single = parts[0] ?? trimmed;
+  const camelCaps = single.match(/[A-Z]/g);
+  if (camelCaps && camelCaps.length >= 2) {
+    return `${camelCaps[0]}${camelCaps[1]}`;
+  }
+  return single.slice(0, 2).toUpperCase();
+}
+
+function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
+  const rawId = React.useId();
+  const uid = React.useMemo(() => `tone-orb-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
+  const { palette, cx1, cy1, cx2, cy2 } = React.useMemo(() => resolveToneAvatarPalette(seed), [seed]);
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className="pointer-events-none block h-full w-full"
+    >
+      <defs>
+        <radialGradient id={`${uid}-a`} cx={`${cx1}%`} cy={`${cy1}%`} r="72%">
+          <stop offset="0%" stopColor={palette.accent} stopOpacity="0.42" />
+          <stop offset="62%" stopColor={palette.hue} stopOpacity="0.14" />
+          <stop offset="100%" stopColor={palette.hue} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${uid}-b`} cx={`${cx2}%`} cy={`${cy2}%`} r="68%">
+          <stop offset="0%" stopColor={palette.hue} stopOpacity="0.34" />
+          <stop offset="100%" stopColor={palette.hue} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="32" fill={`url(#${uid}-a)`} />
+      <circle cx="32" cy="32" r="32" fill={`url(#${uid}-b)`} />
+      <circle
+        cx="32"
+        cy="32"
+        r="19"
+        fill="none"
+        stroke={palette.hue}
+        strokeOpacity="0.22"
+        strokeWidth="1"
+      />
+      <circle
+        cx={Math.round(cx1 * 0.64)}
+        cy={Math.round(cy1 * 0.64)}
+        r="2.2"
+        fill={palette.hue}
+        fillOpacity="0.55"
+      />
+    </svg>
+  );
+}
+
+export function ToneAvatar({
+  name,
+  src,
+  seed,
+  size = "md",
+  status,
+  showInitials = true,
+  compactInitials,
+  className = "",
+}: {
+  name: string;
+  src?: string;
+  seed?: string;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  status?: "online" | "busy" | "away" | "offline";
+  showInitials?: boolean;
+  compactInitials?: boolean;
+  className?: string;
+}) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
+  const sizeConfig = {
+    xs: { box: "h-6 w-6", text: "text-[10.5px]", dot: "h-1.5 w-1.5 bottom-0 right-0" },
+    sm: { box: "h-7 w-7", text: "text-[11px]", dot: "h-2 w-2 bottom-0 right-0" },
+    md: { box: "h-8 w-8", text: "text-[11px] tracking-[-0.02em]", dot: "h-2 w-2 bottom-0 right-0" },
+    lg: {
+      box: "h-10 w-10",
+      text: "text-[13px] tracking-[-0.02em]",
+      dot: "h-2.5 w-2.5 bottom-[1px] right-[1px]",
+    },
+    xl: {
+      box: "h-12 w-12",
+      text: "text-[15px] tracking-[-0.02em]",
+      dot: "h-3 w-3 bottom-0.5 right-0.5",
+    },
+  }[size];
+
+  const isCompact = compactInitials ?? (size === "xs" || size === "sm");
+  const initials = React.useMemo(
+    () => (showInitials ? extractToneAvatarInitials(name, isCompact) : ""),
+    [name, showInitials, isCompact]
+  );
+
+  const resolvedSeed = (seed ?? name).trim().toLowerCase();
+  const { palette, angle } = React.useMemo(
+    () => resolveToneAvatarPalette(resolvedSeed),
+    [resolvedSeed]
+  );
+
+  const statusColor = status
+    ? {
+        online: "var(--tone-success)",
+        busy: "var(--tone-danger)",
+        away: "var(--tone-warning)",
+        offline: "var(--tone-ink-faint)",
+      }[status]
+    : null;
+
+  return (
+    <span className={toneCn("relative inline-flex shrink-0", className)}>
+      {src && !imgFailed ? (
+        <img
+          src={src}
+          alt={name}
+          onError={() => setImgFailed(true)}
+          className={`rounded-full border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
+        />
+      ) : (
+        <span
+          role="img"
+          aria-label={name}
+          style={{
+            background: initials
+              ? `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 9%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 16%, var(--tone-bg-subtle)) 100%)`
+              : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
+            borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
+          }}
+          className={`relative inline-flex items-center justify-center overflow-hidden rounded-full border select-none ${sizeConfig.box}`}
+        >
+          {!initials && <ToneAvatarAmbientDisc seed={resolvedSeed} />}
+          {initials && (
+            <span
+              style={{
+                fontFamily: "var(--tone-font-sans)",
+                color: `color-mix(in srgb, ${palette.hue} 52%, var(--tone-ink))`,
+              }}
+              className={`pointer-events-none relative flex items-center justify-center leading-none font-medium ${sizeConfig.text}`}
+            >
+              {initials}
+            </span>
+          )}
+        </span>
+      )}
+      {statusColor && (
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: statusColor }}
+          className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-card)] ${sizeConfig.dot}`}
+        />
+      )}
+    </span>
+  );
+}
+
+export function ToneAvatarGroup({
+  items,
+  max = 4,
+  size = "sm",
+  showInitials = true,
+  className = "",
+}: {
+  items: ReadonlyArray<{ name: string; src?: string; seed?: string; showInitials?: boolean }>;
+  max?: number;
+  size?: "xs" | "sm" | "md" | "lg";
+  showInitials?: boolean;
+  className?: string;
+}) {
+  const shown = items.slice(0, max);
+  const extra = items.length - shown.length;
+  const sizeClass = {
+    xs: "h-6 w-6 text-[10px]",
+    sm: "h-7 w-7 text-[10.5px]",
+    md: "h-8 w-8 text-[11px]",
+    lg: "h-10 w-10 text-xs",
+  }[size];
+
+  return (
+    <div className={toneCn("inline-flex items-center -space-x-1.5", className)}>
+      {shown.map((item, idx) => (
+        <ToneAvatar
+          key={`${item.name}-${idx}`}
+          name={item.name}
+          src={item.src}
+          seed={item.seed}
+          size={size}
+          compactInitials
+          showInitials={item.showInitials ?? showInitials}
+          className="rounded-full ring-2 ring-[var(--tone-bg-surface)]"
+        />
+      ))}
+      {extra > 0 && (
+        <span
+          className={`tone-tabular inline-flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-muted)] font-medium text-[var(--tone-ink-secondary)] ring-2 ring-[var(--tone-bg-surface)] ${sizeClass}`}
+        >
+          +{extra}
+        </span>
+      )}
+    </div>
+  );
+}

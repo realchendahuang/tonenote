@@ -1,5 +1,8 @@
 "use client";
 
+// Assembled deterministically from ./modules/* by scripts/build-registry.ts.
+// Edit source files under registry/systems/brands/tone/modules/ and run `pnpm run build:registry`.
+
 import {
   AlertCircle,
   AlertTriangle,
@@ -32,10 +35,10 @@ import {
 import {
   AnimatePresence,
   LayoutGroup,
-  MotionConfig,
   motion,
-  useDragControls,
+  MotionConfig,
   type Transition,
+  useDragControls,
 } from "motion/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -322,67 +325,6 @@ export function toneCn(...inputs: ReadonlyArray<string | false | null | undefine
 
 export type ToneLocale = "zh" | "en";
 
-const ToneLocaleContext = React.createContext<ToneLocale>("zh");
-
-/**
- * Provides default UI locale (`"zh"` or `"en"`) to all Tone UI primitives.
- * Explicit component `locale` props always take precedence over this provider.
- */
-export function ToneLocaleProvider({
-  locale = "zh",
-  children,
-}: {
-  locale?: ToneLocale;
-  children: React.ReactNode;
-}) {
-  return <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>;
-}
-
-/**
- * Reads the active Tone UI locale from `ToneLocaleProvider` (defaults to `"zh"`),
- * with optional explicit prop override.
- */
-export function useToneLocale(override?: ToneLocale): ToneLocale {
-  const ctx = React.useContext(ToneLocaleContext);
-  return override ?? ctx;
-}
-
-/**
- * SSR-safe isomorphic layout effect (eliminates Next.js useLayoutEffect warnings).
- */
-export const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
-
-/**
- * SSR-safe CSS media query observer. Returns `false` on the server and syncs on mount.
- */
-export function useToneMediaQuery(query: string): boolean {
-  const [matches, setMatches] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
-    }
-    mq.addListener(update);
-    return () => mq.removeListener(update);
-  }, [query]);
-
-  return matches;
-}
-
-/**
- * Viewport mobile breakpoint hook. Defaults to `< 768px` (`(max-width: 767px)`).
- */
-export function useToneIsMobile(breakpointPx = 768): boolean {
-  const maxWidth = Math.max(0, Math.floor(breakpointPx) - 1);
-  return useToneMediaQuery(`(max-width: ${maxWidth}px)`);
-}
-
 export interface ToneNumberFormatOptions {
   locale?: ToneLocale;
   compact?: boolean;
@@ -497,6 +439,1849 @@ export function formatToneNumber(
   }
 
   return isNegative && /[1-9]/.test(formatted) ? `${minus}${formatted}` : formatted;
+}
+
+export const TONE_EASE_OUT = [0.23, 1, 0.32, 1] as const;
+export const TONE_EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
+
+export const TONE_SPRING_SNAPPY: Transition = {
+  type: "spring",
+  stiffness: 520,
+  damping: 38,
+  mass: 0.9,
+};
+
+export const TONE_SPRING_GENTLE: Transition = {
+  type: "spring",
+  stiffness: 360,
+  damping: 32,
+  mass: 1,
+};
+
+export const TONE_SPRING_TACTILE: Transition = {
+  type: "spring",
+  stiffness: 460,
+  damping: 24,
+  mass: 0.75,
+};
+
+export const TONE_ENTER_TRANSITION: Transition = {
+  duration: 0.2,
+  ease: TONE_EASE_OUT,
+};
+
+export const TONE_EXIT_TRANSITION: Transition = {
+  duration: 0.13,
+  ease: TONE_EASE_OUT,
+};
+
+/**
+ * Zero-rerender pointer specular glint handler for Liquid Glass controls.
+ * Writes `--tone-glint-x`, `--tone-glint-y`, `--tone-glint-o` directly to element style on fine pointers.
+ */
+export function useToneGlassGlint(enabled = true) {
+  const onPointerMove = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (!enabled || e.pointerType !== "mouse") return;
+      const el = e.currentTarget;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+      const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+      el.style.setProperty("--tone-glint-x", `${x}%`);
+      el.style.setProperty("--tone-glint-y", `${y}%`);
+      el.style.setProperty("--tone-glint-o", "1");
+    },
+    [enabled]
+  );
+
+  const onPointerLeave = React.useCallback((e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty("--tone-glint-o", "0");
+  }, []);
+
+  return { onPointerMove, onPointerLeave };
+}
+
+/* Zero-dependency Snell's Law convex bezel displacement map (Chromium native backdrop refraction) */
+const TONE_SNELL_CACHE = new Map<string, string>();
+let TONE_SNELL_LUT: Float32Array | null = null;
+
+function getToneSnellLut(): Float32Array {
+  if (TONE_SNELL_LUT) return TONE_SNELL_LUT;
+  const n = 64;
+  const lut = new Float32Array(n);
+  let maxM = 1e-4;
+  for (let i = 0; i < n; i++) {
+    const inv = 1 - (i + 0.5) / n;
+    const base = Math.max(1e-4, 1 - inv ** 4);
+    const t1 = Math.atan(Math.min(12, inv ** 3 / base ** 0.75));
+    const t2 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(t1) / 1.52)));
+    lut[i] = Math.tan(t1 - t2);
+    if (Math.abs(lut[i]) > maxM) maxM = Math.abs(lut[i]);
+  }
+  for (let i = 0; i < n; i++) lut[i] /= maxM;
+  TONE_SNELL_LUT = lut;
+  return lut;
+}
+
+/**
+ * Tracks whether the current subtree is already mounted inside a Liquid Glass surface
+ * (`ToneGlass`, `ToneDialog`, `ToneSheet`, `ToneDrawer`, `ToneCommandDialog`, `ToneMorphCard`).
+ * Nested glass surfaces automatically degrade to `data-tone-surface="solid"` to prevent glass-on-glass stacking.
+ */
+export const ToneGlassSurfaceContext = React.createContext<boolean>(false);
+
+function isChromiumSvgBackdropSupported(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  const isAppleMobileWebKit =
+    /iPhone|iPad|iPod|FxiOS|EdgiOS/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isAppleMobileWebKit) return false;
+  return /(?:Chrome|Chromium|Edg)\//.test(ua) && !/Firefox/i.test(ua);
+}
+
+function canUseToneSvgBackdrop(): boolean {
+  if (!isChromiumSvgBackdropSupported()) return false;
+  if (window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches) return false;
+  return true;
+}
+
+function buildToneSnellMap(w: number, h: number, r: number, bezel: number): string | null {
+  if (typeof document === "undefined" || w < 18 || h < 18) return null;
+  const s = Math.min(1, 160 / Math.max(w, h));
+  const cw = Math.max(20, Math.round(w * s));
+  const ch = Math.max(20, Math.round(h * s));
+  const cr = Math.min(cw / 2, ch / 2, Math.max(2, r * s));
+  const cb = Math.max(3, Math.min(cw / 2, ch / 2, bezel * s));
+  const key = `${cw}x${ch}:${Math.round(cr)}:${Math.round(cb)}`;
+  const hit = TONE_SNELL_CACHE.get(key);
+  if (hit) return hit;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const lut = getToneSnellLut();
+  const img = ctx.createImageData(cw, ch);
+  const d = img.data;
+  const hx = cw / 2;
+  const hy = ch / 2;
+  const ix = hx - cr;
+  const iy = hy - cr;
+
+  for (let y = 0; y < ch; y++) {
+    const py = y + 0.5 - hy;
+    const qy = Math.abs(py) - iy;
+    for (let x = 0; x < cw; x++) {
+      const px = x + 0.5 - hx;
+      const qx = Math.abs(px) - ix;
+      let sdf: number;
+      let nx = 0;
+      let ny = 0;
+      if (qx > 0 && qy > 0) {
+        const len = Math.hypot(qx, qy);
+        sdf = len - cr;
+        if (len > 1e-5) {
+          nx = (px < 0 ? -1 : 1) * (qx / len);
+          ny = (py < 0 ? -1 : 1) * (qy / len);
+        }
+      } else if (qx > qy) {
+        sdf = qx - cr;
+        nx = px < 0 ? -1 : 1;
+      } else {
+        sdf = qy - cr;
+        ny = py < 0 ? -1 : 1;
+      }
+      const distIn = -sdf;
+      let rv = 128;
+      let gv = 128;
+      if (distIn > 0 && distIn < cb) {
+        const mag = lut[Math.min(lut.length - 1, Math.floor((distIn / cb) * lut.length))];
+        rv = Math.max(0, Math.min(255, Math.round(128 - nx * mag * 127)));
+        gv = Math.max(0, Math.min(255, Math.round(128 - ny * mag * 127)));
+      }
+      const o = (y * cw + x) * 4;
+      d[o] = rv;
+      d[o + 1] = gv;
+      d[o + 2] = 128;
+      d[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const url = canvas.toDataURL("image/png");
+  if (TONE_SNELL_CACHE.size > 40) {
+    const first = TONE_SNELL_CACHE.keys().next().value;
+    if (first) TONE_SNELL_CACHE.delete(first);
+  }
+  TONE_SNELL_CACHE.set(key, url);
+  return url;
+}
+
+export type ToneGlassVariant = "regular" | "clear" | "elevated";
+export type ToneGlassRadius = "md" | "lg" | "xl" | "2xl" | "pill";
+export type ToneGlassClarity = "clear" | "regular" | "frosted" | "tinted";
+
+export interface ToneGlassOptics {
+  /** Normalized frost intensity from 0 (Clear) to 100 (Tinted). */
+  frost: number;
+  /** Closest semantic Apple Liquid Glass preset. */
+  clarity: ToneGlassClarity;
+  /** CSS backdrop-filter blur radius in px. */
+  blurPx: number;
+  /** Sticky bar & scroll header blur radius in px. */
+  barBlurPx: number;
+  /** Chromium SVG feGaussianBlur stdDeviation. */
+  svgBlur: number;
+  /** Chromium SVG Snell bezel displacement scale in px. */
+  refractionScale: number;
+  /** Chromium SVG RGB chromatic aberration split delta in px (3.2px Clear -> 0px Tinted). */
+  dispersionPx: number;
+  /** Backdrop color saturation multiplier (e.g. 1.85 -> 185%). */
+  saturate: number;
+  /** Adaptive glass tint mix percentage (24% Clear -> 88% Tinted). */
+  tintPercent: number;
+  /** Sticky header & chrome bar tint mix percentage (38% Clear -> 92% Tinted). */
+  barTintPercent: number;
+  /** Top specular sheen strength percentage. */
+  sheenPercent: number;
+}
+
+export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
+  id: ToneGlassClarity;
+  frost: number;
+  blurPx: number;
+  barBlurPx: number;
+  svgBlur: number;
+  refractionScale: number;
+  dispersionPx: number;
+  saturate: number;
+  tintPercent: number;
+  barTintPercent: number;
+  sheenPercent: number;
+}> = [
+  { id: "clear", frost: 0, blurPx: 6, barBlurPx: 10, svgBlur: 0.7, refractionScale: 28, dispersionPx: 3.2, saturate: 2.05, tintPercent: 24, barTintPercent: 38, sheenPercent: 40 },
+  { id: "regular", frost: 33, blurPx: 16, barBlurPx: 20, svgBlur: 2.8, refractionScale: 20, dispersionPx: 2.0, saturate: 1.85, tintPercent: 58, barTintPercent: 72, sheenPercent: 56 },
+  { id: "frosted", frost: 67, blurPx: 26, barBlurPx: 30, svgBlur: 6.0, refractionScale: 11, dispersionPx: 0.8, saturate: 1.6, tintPercent: 76, barTintPercent: 84, sheenPercent: 68 },
+  { id: "tinted", frost: 100, blurPx: 36, barBlurPx: 40, svgBlur: 10, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 88, barTintPercent: 92, sheenPercent: 78 },
+];
+
+/**
+ * Interpolates continuous optical blur, tint opacity, saturation, RGB dispersion, and Snell bezel
+ * refraction across Apple's 4 Liquid Glass clarity stops (Clear -> Regular -> Frosted -> Tinted).
+ */
+export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
+  const frost = Math.max(0, Math.min(100, Number.isFinite(frostInput) ? frostInput : 33));
+  let lo = TONE_GLASS_CLARITY_STOPS[0];
+  let hi = TONE_GLASS_CLARITY_STOPS[TONE_GLASS_CLARITY_STOPS.length - 1];
+  for (let i = 0; i < TONE_GLASS_CLARITY_STOPS.length - 1; i++) {
+    const a = TONE_GLASS_CLARITY_STOPS[i];
+    const b = TONE_GLASS_CLARITY_STOPS[i + 1];
+    if (frost >= a.frost && frost <= b.frost) {
+      lo = a;
+      hi = b;
+      break;
+    }
+  }
+  const span = Math.max(1, hi.frost - lo.frost);
+  const t = (frost - lo.frost) / span;
+  const lerp = (a: number, b: number) => a + (b - a) * t;
+  const clarity: ToneGlassClarity =
+    frost < 17 ? "clear" : frost < 50 ? "regular" : frost < 84 ? "frosted" : "tinted";
+
+  return {
+    frost: Math.round(frost),
+    clarity,
+    blurPx: Math.round(lerp(lo.blurPx, hi.blurPx)),
+    barBlurPx: Math.round(lerp(lo.barBlurPx, hi.barBlurPx)),
+    svgBlur: Number(lerp(lo.svgBlur, hi.svgBlur).toFixed(2)),
+    refractionScale: Math.round(lerp(lo.refractionScale, hi.refractionScale)),
+    dispersionPx: Number(lerp(lo.dispersionPx, hi.dispersionPx).toFixed(1)),
+    saturate: Number(lerp(lo.saturate, hi.saturate).toFixed(2)),
+    tintPercent: Math.round(lerp(lo.tintPercent, hi.tintPercent)),
+    barTintPercent: Math.round(lerp(lo.barTintPercent, hi.barTintPercent)),
+    sheenPercent: Math.round(lerp(lo.sheenPercent, hi.sheenPercent)),
+  };
+}
+
+const TONE_REFRACTION_SPEC: Record<
+  ToneGlassVariant,
+  { scale: number; blur: number; dispersion: number; sat: string }
+> = {
+  clear: { scale: 24, blur: 1.2, dispersion: 1.0, sat: "1.85" },
+  regular: { scale: 18, blur: 3.5, dispersion: 0, sat: "1.8" },
+  elevated: { scale: 12, blur: 5.5, dispersion: 0, sat: "1.65" },
+};
+
+export function useToneLiquidRefraction(
+  ref: React.RefObject<HTMLElement | null>,
+  options: {
+    enabled?: boolean;
+    variant?: ToneGlassVariant;
+    bezelWidth?: number;
+    strength?: number;
+    dispersion?: number;
+    blur?: number;
+    saturate?: number;
+  } = {}
+) {
+  const {
+    enabled = true,
+    variant = "regular",
+    bezelWidth = 26,
+    strength,
+    dispersion,
+    blur,
+    saturate,
+  } = options;
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const filterId = `tn-lg-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [box, setBox] = React.useState({ w: 0, h: 0, r: 16 });
+  const [dispUrl, setDispUrl] = React.useState<string | null>(null);
+  const [browserSupported] = React.useState(isChromiumSvgBackdropSupported);
+  const [reducedTransparency, setReducedTransparency] = React.useState(() =>
+    typeof window !== "undefined"
+      ? Boolean(window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches)
+      : false
+  );
+  const [surfaceDisabled, setSurfaceDisabled] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-transparency: reduce)");
+    const sync = () => setReducedTransparency(mq.matches);
+    sync();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", sync);
+      return () => mq.removeEventListener("change", sync);
+    }
+    mq.addListener(sync);
+    return () => mq.removeListener(sync);
+  }, []);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof document === "undefined") {
+      setSurfaceDisabled(false);
+      return;
+    }
+
+    const checkSurface = () => {
+      const hasSolidOptOut = Boolean(
+        el.closest('[data-tone-surface="solid"], [data-tone-surface="crisp"]')
+      );
+      const hasGlassAncestor = Boolean(
+        el.parentElement?.closest('[data-tone-glass-surface="true"]')
+      );
+      setSurfaceDisabled(hasSolidOptOut || hasGlassAncestor);
+    };
+
+    checkSurface();
+    if (typeof MutationObserver === "undefined") return;
+
+    const observed: HTMLElement[] = [];
+    let node: HTMLElement | null = el;
+    while (node) {
+      observed.push(node);
+      if (node === document.documentElement) break;
+      node = node.parentElement;
+    }
+
+    const observer = new MutationObserver(checkSurface);
+    for (const target of observed) {
+      observer.observe(target, {
+        attributes: true,
+        attributeFilter: ["data-tone-surface", "data-tone-glass-surface"],
+      });
+    }
+    return () => observer.disconnect();
+  }, [ref, enabled, insideGlass]);
+
+  const effectiveEnabled = Boolean(
+    enabled &&
+      browserSupported &&
+      !reducedTransparency &&
+      !insideGlass &&
+      !surfaceDisabled &&
+      canUseToneSvgBackdrop()
+  );
+
+  React.useEffect(() => {
+    if (!effectiveEnabled) {
+      setDispUrl(null);
+      return;
+    }
+    const el = ref.current;
+    if (!el) {
+      setDispUrl(null);
+      return;
+    }
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      const pr = parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 16;
+      const r = Math.min(w / 2, h / 2, Math.round(pr));
+      setBox((p) => (p.w === w && p.h === h && p.r === r ? p : { w, h, r }));
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [effectiveEnabled, ref]);
+
+  React.useEffect(() => {
+    if (!effectiveEnabled || box.w < 18 || box.h < 18) {
+      setDispUrl(null);
+      return;
+    }
+    setDispUrl(buildToneSnellMap(box.w, box.h, box.r, bezelWidth));
+  }, [effectiveEnabled, box.w, box.h, box.r, bezelWidth]);
+
+  const active = Boolean(effectiveEnabled && dispUrl && box.w > 0);
+  const spec = TONE_REFRACTION_SPEC[variant];
+  const scale = strength ?? spec.scale;
+  const resolvedDispersion = Math.max(0, dispersion ?? spec.dispersion);
+  const resolvedBlur = blur ?? spec.blur;
+  const resolvedSat = saturate !== undefined ? String(saturate) : spec.sat;
+  const useRgbDispersion = resolvedDispersion >= 0.4 && scale > 0;
+  const rScale = Math.max(0, Number((scale - resolvedDispersion).toFixed(2)));
+  const bScale = Number((scale + resolvedDispersion).toFixed(2));
+
+  const backdropStyle: React.CSSProperties | undefined = active
+    ? { backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})` }
+    : undefined;
+
+  const filterNode =
+    active && dispUrl ? (
+      <svg
+        data-tone-glass-layer="true"
+        width="0"
+        height="0"
+        className="pointer-events-none fixed h-0 w-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <defs>
+          <filter id={filterId} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feImage
+              href={dispUrl}
+              x="0"
+              y="0"
+              width={box.w}
+              height={box.h}
+              preserveAspectRatio="none"
+              result="map"
+            />
+            {useRgbDispersion ? (
+              <>
+                <feDisplacementMap in="SourceGraphic" in2="map" scale={rScale} xChannelSelector="R" yChannelSelector="G" result="dR" />
+                <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cR" />
+                <feDisplacementMap in="SourceGraphic" in2="map" scale={scale} xChannelSelector="R" yChannelSelector="G" result="dG" />
+                <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cG" />
+                <feDisplacementMap in="SourceGraphic" in2="map" scale={bScale} xChannelSelector="R" yChannelSelector="G" result="dB" />
+                <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cB" />
+                <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
+                <feBlend in="cRG" in2="cB" mode="screen" result="disp" />
+              </>
+            ) : (
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="map"
+                scale={scale}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="disp"
+              />
+            )}
+            <feColorMatrix in="disp" type="saturate" values={resolvedSat} result="sat" />
+            <feGaussianBlur in="sat" stdDeviation={resolvedBlur} edgeMode="duplicate" />
+          </filter>
+        </defs>
+      </svg>
+    ) : null;
+
+  return { backdropStyle, filterNode, active };
+}
+
+export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
+  variant?: ToneGlassVariant;
+  rounded?: ToneGlassRadius;
+  interactive?: boolean;
+  specularGlint?: boolean;
+  /** Enables real Snell's Law convex bezel optical refraction in Chromium (default true). */
+  refraction?: boolean;
+  /** Bezel thickness in px for convex edge refraction (default 22). */
+  bezelWidth?: number;
+  /** Displacement strength in px (defaults by variant: clear 26, regular 20, elevated 14). */
+  refractionStrength?: number;
+  /** Subtle RGB chromatic dispersion delta in px at curved bevel edges (0 disables split). */
+  dispersion?: number;
+  /** Continuous frost/opacity calibration from 0 (Clear) to 100 (Tinted), mirroring Apple Liquid Glass settings. */
+  frost?: number;
+  /** Adaptive contrast surface override over dark media/foliage ("dark") or bright light media ("light"). */
+  tone?: "auto" | "light" | "dark";
+  as?: "div" | "nav" | "header" | "section" | "aside";
+}
+
+/**
+ * Optical Liquid Glass surface for floating navigation, controls, and overlays.
+ * Pairs Snell's Law convex edge refraction & RGB dispersion (Chromium) with dual-arc Fresnel CSS optics.
+ * Never apply to primary content cards, tables, or prose blocks.
+ */
+export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function ToneGlass(
+  {
+    variant = "regular",
+    rounded = "2xl",
+    interactive = false,
+    specularGlint = true,
+    refraction = true,
+    bezelWidth = 22,
+    refractionStrength,
+    dispersion,
+    frost,
+    tone = "auto",
+    as = "div",
+    className = "",
+    style,
+    onPointerMove,
+    onPointerLeave,
+    children,
+    ...rest
+  },
+  forwardedRef
+) {
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const explicitSurface = (rest as Record<string, unknown>)["data-tone-surface"];
+  const isExplicitSolid = explicitSurface === "solid" || explicitSurface === "crisp";
+  const hostRef = React.useRef<HTMLElement | null>(null);
+  const setRefs = React.useCallback(
+    (node: HTMLElement | null) => {
+      hostRef.current = node;
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef]
+  );
+
+  const frostOptics = React.useMemo(
+    () => (frost !== undefined ? resolveToneGlassOptics(frost) : null),
+    [frost]
+  );
+
+  const glint = useToneGlassGlint(interactive && specularGlint && !insideGlass && !isExplicitSolid);
+  const optics = useToneLiquidRefraction(hostRef, {
+    enabled: refraction && !insideGlass && !isExplicitSolid,
+    variant,
+    bezelWidth,
+    strength: refractionStrength ?? frostOptics?.refractionScale,
+    dispersion: dispersion ?? frostOptics?.dispersionPx,
+    blur: frostOptics?.svgBlur,
+    saturate: frostOptics?.saturate,
+  });
+
+  const variantClass: Record<ToneGlassVariant, string> = {
+    regular: "tone-glass",
+    clear: "tone-glass-clear",
+    elevated: "tone-glass-elevated",
+  };
+
+  const radiusClass: Record<ToneGlassRadius, string> = {
+    md: "rounded-[var(--tone-radius-md)]",
+    lg: "rounded-[var(--tone-radius-lg)]",
+    xl: "rounded-[var(--tone-radius-xl)]",
+    "2xl": "rounded-[var(--tone-radius-2xl)]",
+    pill: "rounded-[var(--tone-radius-pill)]",
+  };
+
+  const Comp = as as React.ElementType;
+  const resolvedSurfaceAttr = insideGlass ? "solid" : (explicitSurface as string | undefined);
+  const isActiveGlassSurface = !insideGlass && !isExplicitSolid;
+
+  const opticalVars = React.useMemo<React.CSSProperties | undefined>(() => {
+    if (!isActiveGlassSurface) return undefined;
+    const vars: Record<string, string> = {};
+    if (tone === "dark") {
+      vars["--tone-ink"] = "#fafafa";
+      vars["--tone-ink-secondary"] = "#e4e4e7";
+      vars["--tone-ink-muted"] = "rgba(250, 250, 250, 0.78)";
+      vars["--tone-bg-hover"] = "rgba(255, 255, 255, 0.14)";
+      vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.22)";
+      vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.56)";
+      vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.26)";
+      vars["--tone-bg-popover"] = "#18181b";
+    } else if (tone === "light") {
+      vars["--tone-ink"] = "#09090b";
+      vars["--tone-ink-secondary"] = "#3f3f46";
+      vars["--tone-ink-muted"] = "#52525b";
+      vars["--tone-bg-hover"] = "rgba(9, 9, 11, 0.06)";
+      vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.09)";
+      vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.96)";
+      vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.72)";
+      vars["--tone-bg-popover"] = "#ffffff";
+    }
+    if (frostOptics) {
+      const baseColor =
+        tone === "dark" ? "#18181b" : tone === "light" ? "#ffffff" : "var(--tone-bg-popover)";
+      const sheenColor =
+        tone === "dark"
+          ? "rgba(255, 255, 255, 0.16)"
+          : tone === "light"
+            ? "rgba(255, 255, 255, 0.92)"
+            : "var(--tone-glass-sheen, rgba(255, 255, 255, 0.18))";
+      const tint = `color-mix(in srgb, ${baseColor} ${frostOptics.tintPercent}%, transparent)`;
+      const sheenTop = `color-mix(in srgb, ${sheenColor} ${frostOptics.sheenPercent}%, transparent)`;
+      const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.24)}%, transparent)`;
+      vars["--tone-glass-bg"] = tint;
+      vars["--tone-glass-bg-clear"] = tint;
+      vars["--tone-glass-bg-elevated"] = tint;
+      vars["--tone-glass-fill"] = `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 44%, transparent 100%)`;
+      vars["--tone-glass-fill-clear"] = vars["--tone-glass-fill"];
+      vars["--tone-glass-fill-elevated"] = vars["--tone-glass-fill"];
+      vars["--tone-glass-blur"] = `${frostOptics.blurPx}px`;
+      vars["--tone-glass-blur-clear"] = `${frostOptics.blurPx}px`;
+      vars["--tone-glass-saturate"] = `${Math.round(frostOptics.saturate * 100)}%`;
+    }
+    return Object.keys(vars).length > 0 ? (vars as React.CSSProperties) : undefined;
+  }, [frostOptics, tone, isActiveGlassSurface]);
+
+  const mergedStyle: React.CSSProperties | undefined =
+    opticalVars || optics.backdropStyle || style
+      ? { ...opticalVars, ...optics.backdropStyle, ...style }
+      : undefined;
+
+  return (
+    <Comp
+      ref={setRefs}
+      style={mergedStyle}
+      data-tone-glass-tone={tone !== "auto" ? tone : undefined}
+      onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
+        glint.onPointerMove(e);
+        onPointerMove?.(e);
+      }}
+      onPointerLeave={(e: React.PointerEvent<HTMLElement>) => {
+        glint.onPointerLeave(e);
+        onPointerLeave?.(e);
+      }}
+      className={toneCn(
+        "border",
+        variantClass[variant],
+        radiusClass[rounded],
+        interactive && !insideGlass && !isExplicitSolid && "tone-glass-interactive",
+        className
+      )}
+      {...rest}
+      data-tone-surface={resolvedSurfaceAttr}
+      data-tone-glass-surface={isActiveGlassSurface ? "true" : undefined}
+    >
+      {optics.filterNode}
+      <ToneGlassSurfaceContext.Provider value={insideGlass || isActiveGlassSurface}>
+        {children}
+      </ToneGlassSurfaceContext.Provider>
+    </Comp>
+  );
+});
+
+export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: "regular" | "clear";
+  interactive?: boolean;
+  icon?: React.ReactNode;
+  badge?: React.ReactNode;
+}
+
+/**
+ * Floating Liquid Glass capsule pill for status strips, media controls, and compact chrome.
+ */
+export function ToneGlassPill({
+  variant = "regular",
+  interactive = true,
+  icon,
+  badge,
+  className = "",
+  children,
+  ...rest
+}: ToneGlassPillProps) {
+  return (
+    <ToneGlass
+      variant={variant}
+      rounded="pill"
+      interactive={interactive}
+      className={toneCn(
+        "inline-flex items-center gap-2 px-3.5 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]",
+        className
+      )}
+      {...rest}
+    >
+      {icon && <span className="shrink-0 text-[var(--tone-ink-secondary)]">{icon}</span>}
+      <span className="inline-flex min-w-0 items-center gap-1.5">{children}</span>
+      {badge && <span className="shrink-0">{badge}</span>}
+    </ToneGlass>
+  );
+}
+
+export interface ToneScrollHeaderProps extends React.HTMLAttributes<HTMLElement> {
+  threshold?: number;
+  scrollTargetRef?: React.RefObject<HTMLElement | null>;
+  sticky?: boolean;
+  children: React.ReactNode;
+}
+
+/**
+ * Scroll-aware header: flush and borderless against the canvas at rest,
+ * smoothly floating into Apple Liquid Glass once scrolled past `threshold`.
+ */
+export function ToneScrollHeader({
+  threshold = 8,
+  scrollTargetRef,
+  sticky = true,
+  className = "",
+  children,
+  ...rest
+}: ToneScrollHeaderProps) {
+  const headerRef = React.useRef<HTMLElement | null>(null);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const computeScrolled = (): boolean => {
+      const explicit = scrollTargetRef?.current;
+      if (explicit) return explicit.scrollTop > threshold;
+      if (typeof window !== "undefined" && window.scrollY > threshold) return true;
+      let el = headerRef.current?.parentElement ?? null;
+      while (el && el !== document.documentElement) {
+        if (el.scrollTop > threshold) return true;
+        el = el.parentElement;
+      }
+      return false;
+    };
+
+    const sync = () => {
+      const next = computeScrolled();
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+
+    sync();
+    const explicit = scrollTargetRef?.current;
+    if (explicit) {
+      explicit.addEventListener("scroll", sync, { passive: true });
+      return () => explicit.removeEventListener("scroll", sync);
+    }
+
+    const onCaptureScroll = (e: Event) => {
+      const target = e.target;
+      if (
+        target === document ||
+        target === document.documentElement ||
+        target === document.body ||
+        target === window ||
+        (target instanceof HTMLElement &&
+          headerRef.current !== null &&
+          target.contains(headerRef.current))
+      ) {
+        sync();
+      }
+    };
+
+    window.addEventListener("scroll", sync, { passive: true });
+    document.addEventListener("scroll", onCaptureScroll, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", sync);
+      document.removeEventListener("scroll", onCaptureScroll, { capture: true });
+    };
+  }, [threshold, scrollTargetRef]);
+
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+
+  return (
+    <header
+      ref={headerRef}
+      data-scrolled={scrolled ? "true" : "false"}
+      data-tone-surface={insideGlass ? "solid" : undefined}
+      data-tone-glass-surface={scrolled && !insideGlass ? "true" : undefined}
+      className={toneCn("tone-scroll-header z-[var(--tone-z-header)] w-full", sticky && "sticky top-0", className)}
+      {...rest}
+    >
+      <ToneGlassSurfaceContext.Provider value={scrolled || insideGlass}>
+        {children}
+      </ToneGlassSurfaceContext.Provider>
+    </header>
+  );
+}
+
+/* ==========================================================================
+ * 0.2 Animated SVG Icon Suite (24 lucide-animated-grade Micro-Interaction Icons)
+ * ========================================================================== */
+
+export interface ToneAnimatedIconProps {
+  size?: number;
+  strokeWidth?: number;
+  absoluteStrokeWidth?: boolean;
+  active?: boolean;
+  hovered?: boolean;
+  className?: string;
+}
+
+export const TONE_ICON_STROKE = 1.5;
+
+export const TONE_ICON_SIZES = {
+  xs: 12,
+  sm: 14,
+  md: 16,
+  lg: 20,
+  xl: 24,
+} as const;
+
+export type ToneIconSize = keyof typeof TONE_ICON_SIZES;
+export type ToneIconWeight = "outline" | "duotone" | "filled";
+
+export interface ToneNativeIconEntry {
+  web: string;
+  sfSymbol: string;
+  materialSymbol: string;
+}
+
+export const TONE_NATIVE_ICON_MAP = {
+  search: { web: "Search", sfSymbol: "magnifyingglass", materialSymbol: "search" },
+  bell: { web: "Bell", sfSymbol: "bell", materialSymbol: "notifications" },
+  trash: { web: "Trash2", sfSymbol: "trash", materialSymbol: "delete" },
+  send: { web: "Send", sfSymbol: "paperplane", materialSymbol: "send" },
+  settings: { web: "Settings", sfSymbol: "gearshape", materialSymbol: "settings" },
+  refresh: { web: "RefreshCw", sfSymbol: "arrow.clockwise", materialSymbol: "refresh" },
+  check: { web: "Check", sfSymbol: "checkmark", materialSymbol: "check" },
+  copy: { web: "Copy", sfSymbol: "doc.on.doc", materialSymbol: "content_copy" },
+  sparkles: { web: "Sparkles", sfSymbol: "sparkles", materialSymbol: "auto_awesome" },
+  "sun-moon": { web: "SunMoon", sfSymbol: "circle.lefthalf.filled", materialSymbol: "contrast" },
+  lock: { web: "Lock", sfSymbol: "lock", materialSymbol: "lock" },
+  menu: { web: "Menu", sfSymbol: "line.3.horizontal", materialSymbol: "menu" },
+  heart: { web: "Heart", sfSymbol: "heart", materialSymbol: "favorite" },
+  bookmark: { web: "Bookmark", sfSymbol: "bookmark", materialSymbol: "bookmark" },
+  folder: { web: "Folder", sfSymbol: "folder", materialSymbol: "folder" },
+  terminal: { web: "Terminal", sfSymbol: "terminal", materialSymbol: "terminal" },
+  download: { web: "Download", sfSymbol: "arrow.down.to.line", materialSymbol: "download" },
+  upload: { web: "Upload", sfSymbol: "arrow.up.to.line", materialSymbol: "upload" },
+  eye: { web: "Eye", sfSymbol: "eye", materialSymbol: "visibility" },
+  zap: { web: "Zap", sfSymbol: "bolt", materialSymbol: "bolt" },
+  shield: { web: "ShieldCheck", sfSymbol: "checkmark.shield", materialSymbol: "verified_user" },
+  plus: { web: "Plus", sfSymbol: "plus", materialSymbol: "add" },
+  "arrow-right": { web: "ArrowRight", sfSymbol: "arrow.right", materialSymbol: "arrow_forward" },
+  layers: { web: "Layers", sfSymbol: "square.3.layers.3d", materialSymbol: "layers" },
+  close: { web: "X", sfSymbol: "xmark", materialSymbol: "close" },
+  "chevron-down": { web: "ChevronDown", sfSymbol: "chevron.down", materialSymbol: "expand_more" },
+  "chevron-right": { web: "ChevronRight", sfSymbol: "chevron.right", materialSymbol: "chevron_right" },
+  info: { web: "Info", sfSymbol: "info.circle", materialSymbol: "info" },
+  warning: { web: "AlertTriangle", sfSymbol: "exclamationmark.triangle", materialSymbol: "warning" },
+  error: { web: "AlertCircle", sfSymbol: "xmark.circle", materialSymbol: "error" },
+  success: { web: "CheckCircle2", sfSymbol: "checkmark.circle", materialSymbol: "check_circle" },
+  calendar: { web: "Calendar", sfSymbol: "calendar", materialSymbol: "calendar_today" },
+} as const satisfies Record<string, ToneNativeIconEntry>;
+
+export type ToneNativeIconKey = keyof typeof TONE_NATIVE_ICON_MAP;
+
+export interface ToneIconProps {
+  icon: React.ComponentType<any>;
+  size?: ToneIconSize | number;
+  strokeWidth?: number;
+  weight?: ToneIconWeight;
+  absoluteStrokeWidth?: boolean;
+  className?: string;
+  "aria-hidden"?: boolean;
+  label?: string;
+}
+
+/**
+ * Unified precision icon wrapper: normalizes optical 1.5px strokes (`absoluteStrokeWidth`),
+ * standardized size tokens (`xs`..`xl`), and subtle monochrome `duotone`/`filled` active states.
+ */
+export function ToneIcon({
+  icon: Icon,
+  size = "md",
+  strokeWidth = TONE_ICON_STROKE,
+  weight = "outline",
+  absoluteStrokeWidth = true,
+  className = "",
+  "aria-hidden": ariaHidden,
+  label,
+}: ToneIconProps) {
+  const px = typeof size === "number" ? size : TONE_ICON_SIZES[size];
+  const fillProps =
+    weight === "filled"
+      ? { fill: "currentColor" }
+      : weight === "duotone"
+        ? { fill: "currentColor", fillOpacity: 0.14 }
+        : { fill: "none" };
+  return (
+    <Icon
+      size={px}
+      strokeWidth={strokeWidth}
+      absoluteStrokeWidth={absoluteStrokeWidth}
+      {...fillProps}
+      aria-label={label}
+      role={label ? "img" : undefined}
+      aria-hidden={label ? ariaHidden : (ariaHidden ?? true)}
+      data-tone-icon-weight={weight !== "outline" ? weight : undefined}
+      className={toneCn("shrink-0", className)}
+    />
+  );
+}
+
+function iconSw(size: number, sw: number, abs?: boolean): number {
+  return abs && size > 0 ? Number(((sw * 24) / size).toFixed(2)) : sw;
+}
+
+function useIconActive(hovered?: boolean, active?: boolean) {
+  const [selfHover, setSelfHover] = React.useState(false);
+  return {
+    isOn: Boolean(active || hovered || selfHover),
+    handlers: {
+      onMouseEnter: () => setSelfHover(true),
+      onMouseLeave: () => setSelfHover(false),
+    },
+  };
+}
+
+export function ToneIconBell({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { rotate: [0, -14, 12, -8, 4, 0] } : { rotate: 0 }} transition={{ duration: 0.55, ease: TONE_EASE_OUT }} style={{ originX: "50%", originY: "15%" }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="currentColor" fillOpacity={active ? 0.18 : isOn ? 0.08 : 0} />
+      <motion.path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" animate={isOn ? { x: [0, 1.4, -1.2, 0.8, 0] } : { x: 0 }} transition={{ duration: 0.55, ease: TONE_EASE_OUT }} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconTrash({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.g animate={isOn ? { y: -1.6, rotate: -10 } : { y: 0, rotate: 0 }} transition={TONE_SPRING_TACTILE} style={{ originX: "12px", originY: "6px", transformBox: "view-box" }}>
+        <path d="M3 6h18" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      </motion.g>
+      <motion.g animate={isOn ? { y: 0.6 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+        <line x1="10" x2="10" y1="11" y2="17" />
+        <line x1="14" x2="14" y1="11" y2="17" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+export function ToneIconSend({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 overflow-visible ${className}`} aria-hidden="true">
+      <motion.g animate={isOn ? { x: [0, 2.5, 1.2], y: [0, -2.5, -1.2], scale: [1, 1.04, 1] } : { x: 0, y: 0, scale: 1 }} transition={TONE_SPRING_TACTILE}>
+        <path d="m22 2-7 20-4-9-9-4Z" />
+        <path d="M22 2 11 13" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+export function ToneIconSearch({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { x: [0, -1, 1.5, 0], y: [0, -1.2, 0.5, 0], scale: 1.06 } : { x: 0, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </motion.svg>
+  );
+}
+
+export function ToneIconSettings({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 90 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </motion.svg>
+  );
+}
+
+export function ToneIconRefresh({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 180 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </motion.svg>
+  );
+}
+
+export function ToneIconCheck({ size = 16, strokeWidth = 1.85, absoluteStrokeWidth: abs, active = true, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M4 12.5 9.5 18 20 6.5" initial={{ pathLength: active ? 0 : 1, opacity: active ? 0 : 1 }} animate={{ pathLength: isOn ? 1 : 0.85, opacity: 1 }} transition={{ duration: 0.28, ease: TONE_EASE_OUT }} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconCopy({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, false);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, active ? 2 : strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={toneCn("shrink-0", active && "text-[var(--tone-success)]", className)} aria-hidden="true">
+      <AnimatePresence mode="wait" initial={false}>
+        {active ? (
+          <motion.g key="checked" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.16, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
+            <motion.path d="M4 12.5 9.5 18 20 6.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.24, ease: TONE_EASE_OUT }} />
+          </motion.g>
+        ) : (
+          <motion.g key="copy" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.14, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
+            <motion.rect width="14" height="14" x="8" y="8" rx="2" ry="2" animate={isOn ? { x: -1.5, y: -1.5 } : { x: 0, y: 0 }} transition={TONE_SPRING_TACTILE} />
+            <motion.path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" animate={isOn ? { x: 1.2, y: 1.2 } : { x: 0, y: 0 }} transition={TONE_SPRING_TACTILE} />
+          </motion.g>
+        )}
+      </AnimatePresence>
+    </motion.svg>
+  );
+}
+
+export function ToneIconSparkles({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" fill="currentColor" fillOpacity={active ? 0.2 : isOn ? 0.1 : 0} animate={isOn ? { scale: [1, 1.1, 1], rotate: [0, 12, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.45, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
+      <motion.path d="M20 3v4M22 5h-4" animate={isOn ? { scale: [1, 1.35, 1], opacity: [1, 0.5, 1] } : { scale: 1, opacity: 1 }} transition={{ duration: 0.45, delay: 0.06 }} style={{ originX: "20px", originY: "5px", transformBox: "view-box" }} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconSunMoon({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 45 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <motion.g animate={{ opacity: isOn ? 0.55 : 1, scale: isOn ? 0.88 : 1 }} transition={TONE_SPRING_SNAPPY} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
+        <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+export function ToneIconLock({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <motion.path d="M7 11V7a5 5 0 0 1 10 0v4" animate={isOn ? { y: -2.2 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconMenu({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M4 6 L20 6" animate={{ d: isOn ? "M6 6 L18 18" : "M4 6 L20 6" }} transition={TONE_SPRING_SNAPPY} />
+      <motion.path d="M4 12 L20 12" animate={isOn ? { opacity: 0, scaleX: 0.2 } : { opacity: 1, scaleX: 1 }} transition={{ duration: 0.14 }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
+      <motion.path d="M4 18 L20 18" animate={{ d: isOn ? "M6 18 L18 6" : "M4 18 L20 18" }} transition={TONE_SPRING_SNAPPY} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconHeart({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scale: [1, 1.2, 0.94, 1.06, 1] } : { scale: 1 }} transition={{ duration: 0.42, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconBookmark({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scaleY: [1, 1.16, 0.95, 1], y: [0, -1, 0] } : { scaleY: 1, y: 0 }} transition={{ duration: 0.36, ease: TONE_EASE_OUT }} style={{ originY: "0%" }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconFolder({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" fill="currentColor" fillOpacity={active ? 0.14 : isOn ? 0.07 : 0} />
+      <motion.path d="M2 10h20" animate={isOn ? { y: 1.5, opacity: 0.85 } : { y: 0, opacity: 0.35 }} transition={TONE_SPRING_TACTILE} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconTerminal({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.polyline points="4 17 10 11 4 5" animate={isOn ? { x: [0, 2, 0] } : { x: 0 }} transition={{ duration: 0.35, ease: TONE_EASE_OUT }} />
+      <motion.line x1="12" x2="20" y1="19" y2="19" animate={isOn ? { opacity: [1, 0.2, 1] } : { opacity: 1 }} transition={{ duration: 0.5 }} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconDownload({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <motion.g animate={isOn ? { y: 2.2 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" x2="12" y1="15" y2="3" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+export function ToneIconUpload({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <motion.g animate={isOn ? { y: -2.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" x2="12" y1="3" y2="15" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+export function ToneIconEye({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" animate={isOn ? { scaleY: [1, 0.25, 1] } : { scaleY: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
+      <motion.circle cx="12" cy="12" r="3" animate={isOn ? { scale: [1, 0.5, 1] } : { scale: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconZap({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scale: [1, 1.15, 0.96, 1], rotate: [0, -6, 3, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.38, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconShield({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fillOpacity={active ? 0.16 : isOn ? 0.08 : 0} />
+      <motion.path d="m9 12 2 2 4-4" animate={isOn ? { pathLength: [0, 1], opacity: [0.3, 1] } : { pathLength: 1, opacity: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} />
+    </motion.svg>
+  );
+}
+
+export function ToneIconPlus({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: active ? 45 : isOn ? 90 : 0 }} transition={TONE_SPRING_SNAPPY} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </motion.svg>
+  );
+}
+
+export function ToneIconArrowRight({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.g animate={isOn ? { x: 2.5 } : { x: 0 }} transition={TONE_SPRING_TACTILE}>
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+export function ToneIconLayers({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
+  const { isOn, handlers } = useIconActive(hovered, active);
+  return (
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.polygon points="12 2 2 7 12 12 22 7 12 2" fill="currentColor" fillOpacity={active ? 0.18 : isOn ? 0.09 : 0} animate={isOn ? { y: -1.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
+      <polyline points="2 12 12 17 22 12" />
+      <motion.polyline points="2 17 12 22 22 17" animate={isOn ? { y: 1.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
+    </motion.svg>
+  );
+}
+
+export type ToneAnimatedIconName =
+  | "bell"
+  | "trash"
+  | "send"
+  | "search"
+  | "settings"
+  | "refresh"
+  | "copy"
+  | "check"
+  | "sparkles"
+  | "sun-moon"
+  | "lock"
+  | "menu"
+  | "heart"
+  | "bookmark"
+  | "folder"
+  | "terminal"
+  | "download"
+  | "upload"
+  | "eye"
+  | "zap"
+  | "shield"
+  | "plus"
+  | "arrow-right"
+  | "layers";
+
+export const TONE_ANIMATED_ICONS: ReadonlyArray<{
+  name: ToneAnimatedIconName;
+  labelZh: string;
+  labelEn: string;
+  component: React.ComponentType<ToneAnimatedIconProps>;
+}> = [
+  { name: "bell", labelZh: "通知摇铃", labelEn: "Bell", component: ToneIconBell },
+  { name: "send", labelZh: "纸飞机发送", labelEn: "Send", component: ToneIconSend },
+  { name: "search", labelZh: "放大镜探索", labelEn: "Search", component: ToneIconSearch },
+  { name: "settings", labelZh: "阻尼齿轮", labelEn: "Settings", component: ToneIconSettings },
+  { name: "refresh", labelZh: "弹簧刷新", labelEn: "Refresh", component: ToneIconRefresh },
+  { name: "copy", labelZh: "复制画勾", labelEn: "Copy", component: ToneIconCopy },
+  { name: "check", labelZh: "路径画勾", labelEn: "Check", component: ToneIconCheck },
+  { name: "trash", labelZh: "掀盖删除", labelEn: "Trash", component: ToneIconTrash },
+  { name: "sparkles", labelZh: "AI 星光", labelEn: "Sparkles", component: ToneIconSparkles },
+  { name: "sun-moon", labelZh: "明暗切换", labelEn: "SunMoon", component: ToneIconSunMoon },
+  { name: "lock", labelZh: "弹开锁扣", labelEn: "Lock", component: ToneIconLock },
+  { name: "menu", labelZh: "菜单变形", labelEn: "Menu", component: ToneIconMenu },
+  { name: "heart", labelZh: "心动收藏", labelEn: "Heart", component: ToneIconHeart },
+  { name: "bookmark", labelZh: "书签弹落", labelEn: "Bookmark", component: ToneIconBookmark },
+  { name: "folder", labelZh: "目录翻页", labelEn: "Folder", component: ToneIconFolder },
+  { name: "terminal", labelZh: "终端命令", labelEn: "Terminal", component: ToneIconTerminal },
+  { name: "download", labelZh: "落盘下载", labelEn: "Download", component: ToneIconDownload },
+  { name: "upload", labelZh: "轻升上传", labelEn: "Upload", component: ToneIconUpload },
+  { name: "eye", labelZh: "轻眨可见", labelEn: "Eye", component: ToneIconEye },
+  { name: "zap", labelZh: "疾速闪电", labelEn: "Zap", component: ToneIconZap },
+  { name: "shield", labelZh: "安全护盾", labelEn: "Shield", component: ToneIconShield },
+  { name: "plus", labelZh: "旋转加号", labelEn: "Plus", component: ToneIconPlus },
+  { name: "arrow-right", labelZh: "轻推前行", labelEn: "ArrowRight", component: ToneIconArrowRight },
+  { name: "layers", labelZh: "图层呼吸", labelEn: "Layers", component: ToneIconLayers },
+];
+
+export function ToneAnimatedIcon({
+  name,
+  ...props
+}: ToneAnimatedIconProps & { name: ToneAnimatedIconName }) {
+  const found = TONE_ANIMATED_ICONS.find((i) => i.name === name);
+  const Comp = found?.component ?? ToneIconSparkles;
+  return <Comp {...props} />;
+}
+
+interface ToneAvatarOrbPalette {
+  hue: string;
+  accent: string;
+}
+
+const TONE_AVATAR_ORBS: readonly ToneAvatarOrbPalette[] = [
+  // 0 · Graphite Stone (中性石墨)
+  { hue: "#52525B", accent: "#A1A1AA" },
+  // 1 · Cobalt Studio (功能钴蓝)
+  { hue: "#0B7FFF", accent: "#60AAFF" },
+  // 2 · Glacier Pine (青松石)
+  { hue: "#0D9488", accent: "#2DD4BF" },
+  // 3 · Indigo Ink (暮靛蓝)
+  { hue: "#4F46E5", accent: "#818CF8" },
+  // 4 · Nordic Moss (冷杉绿)
+  { hue: "#16A34A", accent: "#4ADE80" },
+  // 5 · Warm Ochre (暖砂珀)
+  { hue: "#D97706", accent: "#FBBF24" },
+  // 6 · Claret Dust (绛灰粉)
+  { hue: "#E11D48", accent: "#FB7185" },
+  // 7 · Slate Mist (岩灰蓝)
+  { hue: "#475569", accent: "#94A3B8" },
+] as const;
+
+function hashToneAvatarSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function resolveToneAvatarPalette(seed: string): {
+  palette: ToneAvatarOrbPalette;
+  angle: number;
+  cx1: number;
+  cy1: number;
+  cx2: number;
+  cy2: number;
+} {
+  const h = hashToneAvatarSeed(seed || "tone");
+  const mix = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
+  return {
+    palette: TONE_AVATAR_ORBS[h % TONE_AVATAR_ORBS.length]!,
+    angle: 135 + (h % 45),
+    cx1: 22 + (mix % 18),
+    cy1: 20 + ((mix >>> 5) % 18),
+    cx2: 68 + ((mix >>> 10) % 16),
+    cy2: 66 + ((mix >>> 15) % 18),
+  };
+}
+
+function extractToneAvatarInitials(name: string, compact: boolean): string {
+  const trimmed = name.trim();
+  if (!trimmed) return "";
+
+  if (/[\u4e00-\u9fff]/.test(trimmed)) {
+    const clean = trimmed.replace(/\s+/g, "");
+    if (compact) return clean.slice(-1);
+    return clean.length >= 3 ? clean.slice(-2) : clean;
+  }
+
+  const parts = trimmed.split(/[\s._-]+/).filter(Boolean);
+  if (compact) {
+    return (parts[0]?.[0] ?? trimmed[0] ?? "").toUpperCase();
+  }
+  if (parts.length >= 2) {
+    return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
+  }
+
+  const single = parts[0] ?? trimmed;
+  const camelCaps = single.match(/[A-Z]/g);
+  if (camelCaps && camelCaps.length >= 2) {
+    return `${camelCaps[0]}${camelCaps[1]}`;
+  }
+  return single.slice(0, 2).toUpperCase();
+}
+
+function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
+  const rawId = React.useId();
+  const uid = React.useMemo(() => `tone-orb-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
+  const { palette, cx1, cy1, cx2, cy2 } = React.useMemo(() => resolveToneAvatarPalette(seed), [seed]);
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className="pointer-events-none block h-full w-full"
+    >
+      <defs>
+        <radialGradient id={`${uid}-a`} cx={`${cx1}%`} cy={`${cy1}%`} r="72%">
+          <stop offset="0%" stopColor={palette.accent} stopOpacity="0.42" />
+          <stop offset="62%" stopColor={palette.hue} stopOpacity="0.14" />
+          <stop offset="100%" stopColor={palette.hue} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${uid}-b`} cx={`${cx2}%`} cy={`${cy2}%`} r="68%">
+          <stop offset="0%" stopColor={palette.hue} stopOpacity="0.34" />
+          <stop offset="100%" stopColor={palette.hue} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="32" fill={`url(#${uid}-a)`} />
+      <circle cx="32" cy="32" r="32" fill={`url(#${uid}-b)`} />
+      <circle
+        cx="32"
+        cy="32"
+        r="19"
+        fill="none"
+        stroke={palette.hue}
+        strokeOpacity="0.22"
+        strokeWidth="1"
+      />
+      <circle
+        cx={Math.round(cx1 * 0.64)}
+        cy={Math.round(cy1 * 0.64)}
+        r="2.2"
+        fill={palette.hue}
+        fillOpacity="0.55"
+      />
+    </svg>
+  );
+}
+
+export function ToneAvatar({
+  name,
+  src,
+  seed,
+  size = "md",
+  status,
+  showInitials = true,
+  compactInitials,
+  className = "",
+}: {
+  name: string;
+  src?: string;
+  seed?: string;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  status?: "online" | "busy" | "away" | "offline";
+  showInitials?: boolean;
+  compactInitials?: boolean;
+  className?: string;
+}) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
+  const sizeConfig = {
+    xs: { box: "h-6 w-6", text: "text-[10.5px]", dot: "h-1.5 w-1.5 bottom-0 right-0" },
+    sm: { box: "h-7 w-7", text: "text-[11px]", dot: "h-2 w-2 bottom-0 right-0" },
+    md: { box: "h-8 w-8", text: "text-[11px] tracking-[-0.02em]", dot: "h-2 w-2 bottom-0 right-0" },
+    lg: {
+      box: "h-10 w-10",
+      text: "text-[13px] tracking-[-0.02em]",
+      dot: "h-2.5 w-2.5 bottom-[1px] right-[1px]",
+    },
+    xl: {
+      box: "h-12 w-12",
+      text: "text-[15px] tracking-[-0.02em]",
+      dot: "h-3 w-3 bottom-0.5 right-0.5",
+    },
+  }[size];
+
+  const isCompact = compactInitials ?? (size === "xs" || size === "sm");
+  const initials = React.useMemo(
+    () => (showInitials ? extractToneAvatarInitials(name, isCompact) : ""),
+    [name, showInitials, isCompact]
+  );
+
+  const resolvedSeed = (seed ?? name).trim().toLowerCase();
+  const { palette, angle } = React.useMemo(
+    () => resolveToneAvatarPalette(resolvedSeed),
+    [resolvedSeed]
+  );
+
+  const statusColor = status
+    ? {
+        online: "var(--tone-success)",
+        busy: "var(--tone-danger)",
+        away: "var(--tone-warning)",
+        offline: "var(--tone-ink-faint)",
+      }[status]
+    : null;
+
+  return (
+    <span className={toneCn("relative inline-flex shrink-0", className)}>
+      {src && !imgFailed ? (
+        <img
+          src={src}
+          alt={name}
+          onError={() => setImgFailed(true)}
+          className={`rounded-full border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
+        />
+      ) : (
+        <span
+          role="img"
+          aria-label={name}
+          style={{
+            background: initials
+              ? `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 9%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 16%, var(--tone-bg-subtle)) 100%)`
+              : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
+            borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
+          }}
+          className={`relative inline-flex items-center justify-center overflow-hidden rounded-full border select-none ${sizeConfig.box}`}
+        >
+          {!initials && <ToneAvatarAmbientDisc seed={resolvedSeed} />}
+          {initials && (
+            <span
+              style={{
+                fontFamily: "var(--tone-font-sans)",
+                color: `color-mix(in srgb, ${palette.hue} 52%, var(--tone-ink))`,
+              }}
+              className={`pointer-events-none relative flex items-center justify-center leading-none font-medium ${sizeConfig.text}`}
+            >
+              {initials}
+            </span>
+          )}
+        </span>
+      )}
+      {statusColor && (
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: statusColor }}
+          className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-card)] ${sizeConfig.dot}`}
+        />
+      )}
+    </span>
+  );
+}
+
+export function ToneAvatarGroup({
+  items,
+  max = 4,
+  size = "sm",
+  showInitials = true,
+  className = "",
+}: {
+  items: ReadonlyArray<{ name: string; src?: string; seed?: string; showInitials?: boolean }>;
+  max?: number;
+  size?: "xs" | "sm" | "md" | "lg";
+  showInitials?: boolean;
+  className?: string;
+}) {
+  const shown = items.slice(0, max);
+  const extra = items.length - shown.length;
+  const sizeClass = {
+    xs: "h-6 w-6 text-[10px]",
+    sm: "h-7 w-7 text-[10.5px]",
+    md: "h-8 w-8 text-[11px]",
+    lg: "h-10 w-10 text-xs",
+  }[size];
+
+  return (
+    <div className={toneCn("inline-flex items-center -space-x-1.5", className)}>
+      {shown.map((item, idx) => (
+        <ToneAvatar
+          key={`${item.name}-${idx}`}
+          name={item.name}
+          src={item.src}
+          seed={item.seed}
+          size={size}
+          compactInitials
+          showInitials={item.showInitials ?? showInitials}
+          className="rounded-full ring-2 ring-[var(--tone-bg-surface)]"
+        />
+      ))}
+      {extra > 0 && (
+        <span
+          className={`tone-tabular inline-flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-muted)] font-medium text-[var(--tone-ink-secondary)] ring-2 ring-[var(--tone-bg-surface)] ${sizeClass}`}
+        >
+          +{extra}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export type ToneEmptyIllustrationVariant = "empty" | "search" | "error" | "inbox" | "offline" | "forbidden" | "not-found";
+
+/**
+ * Minimalist architectural SVG illustrations for empty, search, error, inbox, offline, forbidden, and not-found states.
+ * Uses pure --tone-* semantic tokens for automatic Light/Dark parity and zero external assets.
+ */
+export function ToneEmptyIllustration({
+  variant = "empty",
+  className = "",
+}: {
+  variant?: ToneEmptyIllustrationVariant;
+  className?: string;
+}) {
+  const rawId = React.useId();
+  const uid = React.useMemo(() => `tone-empty-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
+
+  if (variant === "offline") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="18" y="10" width="60" height="44" rx="10" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
+        <path d="M32 30.5a22 22 0 0 1 32 0" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M37.5 36.2a14.5 14.5 0 0 1 21 0" stroke="var(--tone-ink-muted)" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M43 41.5a7.5 7.5 0 0 1 10 0" stroke="var(--tone-ink)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="48" cy="46" r="2" fill="var(--tone-ink)" />
+        <line x1="33" y1="47" x2="63" y2="17" stroke="var(--tone-bg-muted)" strokeWidth="4.2" strokeLinecap="round" />
+        <line x1="33" y1="47" x2="63" y2="17" stroke="var(--tone-warning)" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="67" cy="20" r="3.5" fill="var(--tone-warning-soft)" stroke="var(--tone-warning)" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+
+  if (variant === "forbidden") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="16" y="11" width="64" height="42" rx="9" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" />
+        <line x1="24" y1="20" x2="40" y2="20" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="24" y1="26" x2="34" y2="26" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="69" cy="20" r="4.5" fill="var(--tone-danger-soft)" stroke="var(--tone-danger)" strokeWidth="1.2" />
+        <line x1="66.8" y1="20" x2="71.2" y2="20" stroke="var(--tone-danger)" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M43 32v-3.5a5 5 0 0 1 10 0V32" stroke="var(--tone-ink)" strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="38.5" y="32" width="19" height="14" rx="4" fill="var(--tone-bg-muted)" stroke="var(--tone-ink)" strokeWidth="1.5" />
+        <circle cx="48" cy="38.5" r="1.6" fill="var(--tone-ink)" />
+        <line x1="48" y1="40.1" x2="48" y2="42.2" stroke="var(--tone-ink)" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (variant === "not-found") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="16" y="15" width="38" height="36" rx="7" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
+        <rect x="34" y="10" width="44" height="44" rx="8" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" />
+        <line x1="42" y1="19" x2="58" y2="19" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="42" y1="24.5" x2="52" y2="24.5" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="70" cy="19" r="2" fill="var(--tone-border-strong)" />
+        <circle cx="56" cy="38" r="9.5" fill="var(--tone-accent-soft)" stroke="var(--tone-ink)" strokeWidth="1.4" />
+        <path d="M53.6 35.6a2.5 2.5 0 0 1 4.7 1.1c0 1.5-2.3 1.8-2.3 3.2" stroke="var(--tone-accent)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="56" cy="42.4" r="1" fill="var(--tone-accent)" />
+      </svg>
+    );
+  }
+
+  if (variant === "search") {
+    return (
+      <svg
+        viewBox="0 0 96 64"
+        fill="none"
+        aria-hidden="true"
+        className={toneCn("h-16 w-24 shrink-0", className)}
+      >
+        <defs>
+          <pattern id={`${uid}-grid`} width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.7" fill="var(--tone-border-strong)" fillOpacity="0.6" />
+          </pattern>
+        </defs>
+        <rect x="8" y="6" width="80" height="52" rx="10" fill={`url(#${uid}-grid)`} opacity="0.45" />
+        <rect
+          x="14"
+          y="12"
+          width="48"
+          height="34"
+          rx="8"
+          fill="var(--tone-bg-surface)"
+          stroke="var(--tone-border-strong)"
+        />
+        <line x1="22" y1="22" x2="40" y2="22" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="22" y1="29" x2="34" y2="29" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="22" y1="36" x2="30" y2="36" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle
+          cx="58"
+          cy="34"
+          r="12"
+          fill="var(--tone-bg-surface)"
+          stroke="var(--tone-ink)"
+          strokeWidth="1.5"
+        />
+        <circle cx="58" cy="34" r="7" fill="var(--tone-accent-soft)" />
+        <circle cx="58" cy="34" r="2.2" fill="var(--tone-accent)" />
+        <line
+          x1="67"
+          y1="43"
+          x2="76"
+          y2="52"
+          stroke="var(--tone-ink)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  if (variant === "error") {
+    return (
+      <svg
+        viewBox="0 0 96 64"
+        fill="none"
+        aria-hidden="true"
+        className={toneCn("h-16 w-24 shrink-0", className)}
+      >
+        <line x1="12" y1="32" x2="84" y2="32" stroke="var(--tone-border)" strokeDasharray="3 3" />
+        <rect
+          x="14"
+          y="21"
+          width="26"
+          height="22"
+          rx="6"
+          fill="var(--tone-bg-surface)"
+          stroke="var(--tone-border-strong)"
+        />
+        <rect
+          x="56"
+          y="21"
+          width="26"
+          height="22"
+          rx="6"
+          fill="var(--tone-bg-surface)"
+          stroke="var(--tone-border-strong)"
+        />
+        <line x1="21" y1="29" x2="33" y2="29" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="21" y1="35" x2="29" y2="35" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="63" y1="29" x2="75" y2="29" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="72" cy="36" r="2.2" fill="var(--tone-danger)" />
+        <circle cx="48" cy="32" r="7.5" fill="var(--tone-bg-surface)" stroke="var(--tone-danger)" strokeWidth="1.4" />
+        <line x1="50.5" y1="29.5" x2="45.5" y2="34.5" stroke="var(--tone-danger)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="45.5" y1="29.5" x2="50.5" y2="34.5" stroke="var(--tone-danger)" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (variant === "inbox") {
+    return (
+      <svg
+        viewBox="0 0 96 64"
+        fill="none"
+        aria-hidden="true"
+        className={toneCn("h-16 w-24 shrink-0", className)}
+      >
+        <rect
+          x="22"
+          y="10"
+          width="52"
+          height="16"
+          rx="6"
+          fill="var(--tone-bg-muted)"
+          stroke="var(--tone-border)"
+        />
+        <path
+          d="M18 33L25 18H71L78 33V46C78 48.7614 75.7614 51 73 51H23C20.2386 51 18 48.7614 18 46V33Z"
+          fill="var(--tone-bg-surface)"
+          stroke="var(--tone-border-strong)"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18 33H35C36.6 36.8 40.5 39 48 39C55.5 39 59.4 36.8 61 33H78"
+          stroke="var(--tone-ink-muted)"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="48" cy="25" r="7" fill="var(--tone-success-soft)" stroke="var(--tone-success)" strokeWidth="1.2" />
+        <path
+          d="M45 25.2L47.1 27.3L51.2 23"
+          stroke="var(--tone-success-ink)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 96 64"
+      fill="none"
+      aria-hidden="true"
+      className={toneCn("h-16 w-24 shrink-0", className)}
+    >
+      <rect
+        x="22"
+        y="9"
+        width="52"
+        height="34"
+        rx="8"
+        fill="var(--tone-bg-muted)"
+        stroke="var(--tone-border)"
+        strokeDasharray="3 3"
+      />
+      <rect
+        x="15"
+        y="18"
+        width="66"
+        height="36"
+        rx="9"
+        fill="var(--tone-bg-surface)"
+        stroke="var(--tone-border-strong)"
+      />
+      <rect x="24" y="28" width="22" height="4" rx="2" fill="var(--tone-border-strong)" />
+      <rect x="24" y="37" width="38" height="3.5" rx="1.75" fill="var(--tone-border)" />
+      <rect x="24" y="44" width="24" height="3" rx="1.5" fill="var(--tone-border-subtle)" />
+      <circle cx="69" cy="30" r="3.5" fill="var(--tone-accent-soft)" stroke="var(--tone-accent)" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+export function ToneEmptyState({
+  icon,
+  illustration = "empty",
+  title,
+  description,
+  action,
+  className = "",
+}: {
+  icon?: React.ReactNode;
+  illustration?: ToneEmptyIllustrationVariant;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={toneCn(
+        "flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-5 py-8 text-center",
+        className
+      )}
+    >
+      {icon ? (
+        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
+          {icon}
+        </div>
+      ) : (
+        <div className="mb-3">
+          <ToneEmptyIllustration variant={illustration} />
+        </div>
+      )}
+      <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+        {title}
+      </div>
+      {description && (
+        <div className="mt-1 max-w-xs text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+          {description}
+        </div>
+      )}
+      {action && <div className="mt-3.5">{action}</div>}
+    </div>
+  );
+}
+
+const ToneLocaleContext = React.createContext<ToneLocale>("zh");
+
+/**
+ * Provides default UI locale (`"zh"` or `"en"`) to all Tone UI primitives.
+ * Explicit component `locale` props always take precedence over this provider.
+ */
+export function ToneLocaleProvider({
+  locale = "zh",
+  children,
+}: {
+  locale?: ToneLocale;
+  children: React.ReactNode;
+}) {
+  return <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>;
+}
+
+/**
+ * Reads the active Tone UI locale from `ToneLocaleProvider` (defaults to `"zh"`),
+ * with optional explicit prop override.
+ */
+export function useToneLocale(override?: ToneLocale): ToneLocale {
+  const ctx = React.useContext(ToneLocaleContext);
+  return override ?? ctx;
+}
+
+/**
+ * SSR-safe isomorphic layout effect (eliminates Next.js useLayoutEffect warnings).
+ */
+export const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+/**
+ * SSR-safe CSS media query observer. Returns `false` on the server and syncs on mount.
+ */
+export function useToneMediaQuery(query: string): boolean {
+  const [matches, setMatches] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, [query]);
+
+  return matches;
+}
+
+/**
+ * Viewport mobile breakpoint hook. Defaults to `< 768px` (`(max-width: 767px)`).
+ */
+export function useToneIsMobile(breakpointPx = 768): boolean {
+  const maxWidth = Math.max(0, Math.floor(breakpointPx) - 1);
+  return useToneMediaQuery(`(max-width: ${maxWidth}px)`);
 }
 
 export type ToneHapticKind =
@@ -1261,40 +3046,6 @@ function renderAnchoredTrigger({
 /* ==========================================================================
  * 0.1 Brand Marks, Motion Physics Engine & Silky Presence Primitives
  * ========================================================================== */
-
-export const TONE_EASE_OUT = [0.23, 1, 0.32, 1] as const;
-export const TONE_EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
-
-export const TONE_SPRING_SNAPPY: Transition = {
-  type: "spring",
-  stiffness: 520,
-  damping: 38,
-  mass: 0.9,
-};
-
-export const TONE_SPRING_GENTLE: Transition = {
-  type: "spring",
-  stiffness: 360,
-  damping: 32,
-  mass: 1,
-};
-
-export const TONE_SPRING_TACTILE: Transition = {
-  type: "spring",
-  stiffness: 460,
-  damping: 24,
-  mass: 0.75,
-};
-
-export const TONE_ENTER_TRANSITION: Transition = {
-  duration: 0.2,
-  ease: TONE_EASE_OUT,
-};
-
-export const TONE_EXIT_TRANSITION: Transition = {
-  duration: 0.13,
-  ease: TONE_EASE_OUT,
-};
 
 export function ToneMotionRoot({ children }: { children: React.ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
@@ -2331,739 +4082,6 @@ export function ToneMorphCard({
 }
 
 /**
- * Zero-rerender pointer specular glint handler for Liquid Glass controls.
- * Writes `--tone-glint-x`, `--tone-glint-y`, `--tone-glint-o` directly to element style on fine pointers.
- */
-export function useToneGlassGlint(enabled = true) {
-  const onPointerMove = React.useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      if (!enabled || e.pointerType !== "mouse") return;
-      const el = e.currentTarget;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
-      const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
-      el.style.setProperty("--tone-glint-x", `${x}%`);
-      el.style.setProperty("--tone-glint-y", `${y}%`);
-      el.style.setProperty("--tone-glint-o", "1");
-    },
-    [enabled]
-  );
-
-  const onPointerLeave = React.useCallback((e: React.PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.setProperty("--tone-glint-o", "0");
-  }, []);
-
-  return { onPointerMove, onPointerLeave };
-}
-
-/* Zero-dependency Snell's Law convex bezel displacement map (Chromium native backdrop refraction) */
-const TONE_SNELL_CACHE = new Map<string, string>();
-let TONE_SNELL_LUT: Float32Array | null = null;
-
-function getToneSnellLut(): Float32Array {
-  if (TONE_SNELL_LUT) return TONE_SNELL_LUT;
-  const n = 64;
-  const lut = new Float32Array(n);
-  let maxM = 1e-4;
-  for (let i = 0; i < n; i++) {
-    const inv = 1 - (i + 0.5) / n;
-    const base = Math.max(1e-4, 1 - inv ** 4);
-    const t1 = Math.atan(Math.min(12, inv ** 3 / base ** 0.75));
-    const t2 = Math.asin(Math.max(-0.999, Math.min(0.999, Math.sin(t1) / 1.52)));
-    lut[i] = Math.tan(t1 - t2);
-    if (Math.abs(lut[i]) > maxM) maxM = Math.abs(lut[i]);
-  }
-  for (let i = 0; i < n; i++) lut[i] /= maxM;
-  TONE_SNELL_LUT = lut;
-  return lut;
-}
-
-/**
- * Tracks whether the current subtree is already mounted inside a Liquid Glass surface
- * (`ToneGlass`, `ToneDialog`, `ToneSheet`, `ToneDrawer`, `ToneCommandDialog`, `ToneMorphCard`).
- * Nested glass surfaces automatically degrade to `data-tone-surface="solid"` to prevent glass-on-glass stacking.
- */
-export const ToneGlassSurfaceContext = React.createContext<boolean>(false);
-
-function isChromiumSvgBackdropSupported(): boolean {
-  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  const isAppleMobileWebKit =
-    /iPhone|iPad|iPod|FxiOS|EdgiOS/i.test(ua) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (isAppleMobileWebKit) return false;
-  return /(?:Chrome|Chromium|Edg)\//.test(ua) && !/Firefox/i.test(ua);
-}
-
-function canUseToneSvgBackdrop(): boolean {
-  if (!isChromiumSvgBackdropSupported()) return false;
-  if (window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches) return false;
-  return true;
-}
-
-function buildToneSnellMap(w: number, h: number, r: number, bezel: number): string | null {
-  if (typeof document === "undefined" || w < 18 || h < 18) return null;
-  const s = Math.min(1, 160 / Math.max(w, h));
-  const cw = Math.max(20, Math.round(w * s));
-  const ch = Math.max(20, Math.round(h * s));
-  const cr = Math.min(cw / 2, ch / 2, Math.max(2, r * s));
-  const cb = Math.max(3, Math.min(cw / 2, ch / 2, bezel * s));
-  const key = `${cw}x${ch}:${Math.round(cr)}:${Math.round(cb)}`;
-  const hit = TONE_SNELL_CACHE.get(key);
-  if (hit) return hit;
-
-  const canvas = document.createElement("canvas");
-  canvas.width = cw;
-  canvas.height = ch;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  const lut = getToneSnellLut();
-  const img = ctx.createImageData(cw, ch);
-  const d = img.data;
-  const hx = cw / 2;
-  const hy = ch / 2;
-  const ix = hx - cr;
-  const iy = hy - cr;
-
-  for (let y = 0; y < ch; y++) {
-    const py = y + 0.5 - hy;
-    const qy = Math.abs(py) - iy;
-    for (let x = 0; x < cw; x++) {
-      const px = x + 0.5 - hx;
-      const qx = Math.abs(px) - ix;
-      let sdf: number;
-      let nx = 0;
-      let ny = 0;
-      if (qx > 0 && qy > 0) {
-        const len = Math.hypot(qx, qy);
-        sdf = len - cr;
-        if (len > 1e-5) {
-          nx = (px < 0 ? -1 : 1) * (qx / len);
-          ny = (py < 0 ? -1 : 1) * (qy / len);
-        }
-      } else if (qx > qy) {
-        sdf = qx - cr;
-        nx = px < 0 ? -1 : 1;
-      } else {
-        sdf = qy - cr;
-        ny = py < 0 ? -1 : 1;
-      }
-      const distIn = -sdf;
-      let rv = 128;
-      let gv = 128;
-      if (distIn > 0 && distIn < cb) {
-        const mag = lut[Math.min(lut.length - 1, Math.floor((distIn / cb) * lut.length))];
-        rv = Math.max(0, Math.min(255, Math.round(128 - nx * mag * 127)));
-        gv = Math.max(0, Math.min(255, Math.round(128 - ny * mag * 127)));
-      }
-      const o = (y * cw + x) * 4;
-      d[o] = rv;
-      d[o + 1] = gv;
-      d[o + 2] = 128;
-      d[o + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  const url = canvas.toDataURL("image/png");
-  if (TONE_SNELL_CACHE.size > 40) {
-    const first = TONE_SNELL_CACHE.keys().next().value;
-    if (first) TONE_SNELL_CACHE.delete(first);
-  }
-  TONE_SNELL_CACHE.set(key, url);
-  return url;
-}
-
-export type ToneGlassVariant = "regular" | "clear" | "elevated";
-export type ToneGlassRadius = "md" | "lg" | "xl" | "2xl" | "pill";
-export type ToneGlassClarity = "clear" | "regular" | "frosted" | "tinted";
-
-export interface ToneGlassOptics {
-  /** Normalized frost intensity from 0 (Clear) to 100 (Tinted). */
-  frost: number;
-  /** Closest semantic Apple Liquid Glass preset. */
-  clarity: ToneGlassClarity;
-  /** CSS backdrop-filter blur radius in px. */
-  blurPx: number;
-  /** Sticky bar & scroll header blur radius in px. */
-  barBlurPx: number;
-  /** Chromium SVG feGaussianBlur stdDeviation. */
-  svgBlur: number;
-  /** Chromium SVG Snell bezel displacement scale in px. */
-  refractionScale: number;
-  /** Chromium SVG RGB chromatic aberration split delta in px (3.2px Clear -> 0px Tinted). */
-  dispersionPx: number;
-  /** Backdrop color saturation multiplier (e.g. 1.85 -> 185%). */
-  saturate: number;
-  /** Adaptive glass tint mix percentage (24% Clear -> 88% Tinted). */
-  tintPercent: number;
-  /** Sticky header & chrome bar tint mix percentage (38% Clear -> 92% Tinted). */
-  barTintPercent: number;
-  /** Top specular sheen strength percentage. */
-  sheenPercent: number;
-}
-
-export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
-  id: ToneGlassClarity;
-  frost: number;
-  blurPx: number;
-  barBlurPx: number;
-  svgBlur: number;
-  refractionScale: number;
-  dispersionPx: number;
-  saturate: number;
-  tintPercent: number;
-  barTintPercent: number;
-  sheenPercent: number;
-}> = [
-  { id: "clear", frost: 0, blurPx: 6, barBlurPx: 10, svgBlur: 0.7, refractionScale: 28, dispersionPx: 3.2, saturate: 2.05, tintPercent: 24, barTintPercent: 38, sheenPercent: 40 },
-  { id: "regular", frost: 33, blurPx: 16, barBlurPx: 20, svgBlur: 2.8, refractionScale: 20, dispersionPx: 2.0, saturate: 1.85, tintPercent: 58, barTintPercent: 72, sheenPercent: 56 },
-  { id: "frosted", frost: 67, blurPx: 26, barBlurPx: 30, svgBlur: 6.0, refractionScale: 11, dispersionPx: 0.8, saturate: 1.6, tintPercent: 76, barTintPercent: 84, sheenPercent: 68 },
-  { id: "tinted", frost: 100, blurPx: 36, barBlurPx: 40, svgBlur: 10, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 88, barTintPercent: 92, sheenPercent: 78 },
-];
-
-/**
- * Interpolates continuous optical blur, tint opacity, saturation, RGB dispersion, and Snell bezel
- * refraction across Apple's 4 Liquid Glass clarity stops (Clear -> Regular -> Frosted -> Tinted).
- */
-export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
-  const frost = Math.max(0, Math.min(100, Number.isFinite(frostInput) ? frostInput : 33));
-  let lo = TONE_GLASS_CLARITY_STOPS[0];
-  let hi = TONE_GLASS_CLARITY_STOPS[TONE_GLASS_CLARITY_STOPS.length - 1];
-  for (let i = 0; i < TONE_GLASS_CLARITY_STOPS.length - 1; i++) {
-    const a = TONE_GLASS_CLARITY_STOPS[i];
-    const b = TONE_GLASS_CLARITY_STOPS[i + 1];
-    if (frost >= a.frost && frost <= b.frost) {
-      lo = a;
-      hi = b;
-      break;
-    }
-  }
-  const span = Math.max(1, hi.frost - lo.frost);
-  const t = (frost - lo.frost) / span;
-  const lerp = (a: number, b: number) => a + (b - a) * t;
-  const clarity: ToneGlassClarity =
-    frost < 17 ? "clear" : frost < 50 ? "regular" : frost < 84 ? "frosted" : "tinted";
-
-  return {
-    frost: Math.round(frost),
-    clarity,
-    blurPx: Math.round(lerp(lo.blurPx, hi.blurPx)),
-    barBlurPx: Math.round(lerp(lo.barBlurPx, hi.barBlurPx)),
-    svgBlur: Number(lerp(lo.svgBlur, hi.svgBlur).toFixed(2)),
-    refractionScale: Math.round(lerp(lo.refractionScale, hi.refractionScale)),
-    dispersionPx: Number(lerp(lo.dispersionPx, hi.dispersionPx).toFixed(1)),
-    saturate: Number(lerp(lo.saturate, hi.saturate).toFixed(2)),
-    tintPercent: Math.round(lerp(lo.tintPercent, hi.tintPercent)),
-    barTintPercent: Math.round(lerp(lo.barTintPercent, hi.barTintPercent)),
-    sheenPercent: Math.round(lerp(lo.sheenPercent, hi.sheenPercent)),
-  };
-}
-
-const TONE_REFRACTION_SPEC: Record<
-  ToneGlassVariant,
-  { scale: number; blur: number; dispersion: number; sat: string }
-> = {
-  clear: { scale: 24, blur: 1.2, dispersion: 1.0, sat: "1.85" },
-  regular: { scale: 18, blur: 3.5, dispersion: 0, sat: "1.8" },
-  elevated: { scale: 12, blur: 5.5, dispersion: 0, sat: "1.65" },
-};
-
-export function useToneLiquidRefraction(
-  ref: React.RefObject<HTMLElement | null>,
-  options: {
-    enabled?: boolean;
-    variant?: ToneGlassVariant;
-    bezelWidth?: number;
-    strength?: number;
-    dispersion?: number;
-    blur?: number;
-    saturate?: number;
-  } = {}
-) {
-  const {
-    enabled = true,
-    variant = "regular",
-    bezelWidth = 26,
-    strength,
-    dispersion,
-    blur,
-    saturate,
-  } = options;
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-  const filterId = `tn-lg-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [box, setBox] = React.useState({ w: 0, h: 0, r: 16 });
-  const [dispUrl, setDispUrl] = React.useState<string | null>(null);
-  const [browserSupported] = React.useState(isChromiumSvgBackdropSupported);
-  const [reducedTransparency, setReducedTransparency] = React.useState(() =>
-    typeof window !== "undefined"
-      ? Boolean(window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches)
-      : false
-  );
-  const [surfaceDisabled, setSurfaceDisabled] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-reduced-transparency: reduce)");
-    const sync = () => setReducedTransparency(mq.matches);
-    sync();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", sync);
-      return () => mq.removeEventListener("change", sync);
-    }
-    mq.addListener(sync);
-    return () => mq.removeListener(sync);
-  }, []);
-
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof document === "undefined") {
-      setSurfaceDisabled(false);
-      return;
-    }
-
-    const checkSurface = () => {
-      const hasSolidOptOut = Boolean(
-        el.closest('[data-tone-surface="solid"], [data-tone-surface="crisp"]')
-      );
-      const hasGlassAncestor = Boolean(
-        el.parentElement?.closest('[data-tone-glass-surface="true"]')
-      );
-      setSurfaceDisabled(hasSolidOptOut || hasGlassAncestor);
-    };
-
-    checkSurface();
-    if (typeof MutationObserver === "undefined") return;
-
-    const observed: HTMLElement[] = [];
-    let node: HTMLElement | null = el;
-    while (node) {
-      observed.push(node);
-      if (node === document.documentElement) break;
-      node = node.parentElement;
-    }
-
-    const observer = new MutationObserver(checkSurface);
-    for (const target of observed) {
-      observer.observe(target, {
-        attributes: true,
-        attributeFilter: ["data-tone-surface", "data-tone-glass-surface"],
-      });
-    }
-    return () => observer.disconnect();
-  }, [ref, enabled, insideGlass]);
-
-  const effectiveEnabled = Boolean(
-    enabled &&
-      browserSupported &&
-      !reducedTransparency &&
-      !insideGlass &&
-      !surfaceDisabled &&
-      canUseToneSvgBackdrop()
-  );
-
-  React.useEffect(() => {
-    if (!effectiveEnabled) {
-      setDispUrl(null);
-      return;
-    }
-    const el = ref.current;
-    if (!el) {
-      setDispUrl(null);
-      return;
-    }
-    const measure = () => {
-      const rect = el.getBoundingClientRect();
-      const w = Math.round(rect.width);
-      const h = Math.round(rect.height);
-      const pr = parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 16;
-      const r = Math.min(w / 2, h / 2, Math.round(pr));
-      setBox((p) => (p.w === w && p.h === h && p.r === r ? p : { w, h, r }));
-    };
-    measure();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, [effectiveEnabled, ref]);
-
-  React.useEffect(() => {
-    if (!effectiveEnabled || box.w < 18 || box.h < 18) {
-      setDispUrl(null);
-      return;
-    }
-    setDispUrl(buildToneSnellMap(box.w, box.h, box.r, bezelWidth));
-  }, [effectiveEnabled, box.w, box.h, box.r, bezelWidth]);
-
-  const active = Boolean(effectiveEnabled && dispUrl && box.w > 0);
-  const spec = TONE_REFRACTION_SPEC[variant];
-  const scale = strength ?? spec.scale;
-  const resolvedDispersion = Math.max(0, dispersion ?? spec.dispersion);
-  const resolvedBlur = blur ?? spec.blur;
-  const resolvedSat = saturate !== undefined ? String(saturate) : spec.sat;
-  const useRgbDispersion = resolvedDispersion >= 0.4 && scale > 0;
-  const rScale = Math.max(0, Number((scale - resolvedDispersion).toFixed(2)));
-  const bScale = Number((scale + resolvedDispersion).toFixed(2));
-
-  const backdropStyle: React.CSSProperties | undefined = active
-    ? { backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})` }
-    : undefined;
-
-  const filterNode =
-    active && dispUrl ? (
-      <svg
-        data-tone-glass-layer="true"
-        width="0"
-        height="0"
-        className="pointer-events-none fixed h-0 w-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <defs>
-          <filter id={filterId} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feImage
-              href={dispUrl}
-              x="0"
-              y="0"
-              width={box.w}
-              height={box.h}
-              preserveAspectRatio="none"
-              result="map"
-            />
-            {useRgbDispersion ? (
-              <>
-                <feDisplacementMap in="SourceGraphic" in2="map" scale={rScale} xChannelSelector="R" yChannelSelector="G" result="dR" />
-                <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cR" />
-                <feDisplacementMap in="SourceGraphic" in2="map" scale={scale} xChannelSelector="R" yChannelSelector="G" result="dG" />
-                <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cG" />
-                <feDisplacementMap in="SourceGraphic" in2="map" scale={bScale} xChannelSelector="R" yChannelSelector="G" result="dB" />
-                <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cB" />
-                <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
-                <feBlend in="cRG" in2="cB" mode="screen" result="disp" />
-              </>
-            ) : (
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="map"
-                scale={scale}
-                xChannelSelector="R"
-                yChannelSelector="G"
-                result="disp"
-              />
-            )}
-            <feColorMatrix in="disp" type="saturate" values={resolvedSat} result="sat" />
-            <feGaussianBlur in="sat" stdDeviation={resolvedBlur} edgeMode="duplicate" />
-          </filter>
-        </defs>
-      </svg>
-    ) : null;
-
-  return { backdropStyle, filterNode, active };
-}
-
-export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
-  variant?: ToneGlassVariant;
-  rounded?: ToneGlassRadius;
-  interactive?: boolean;
-  specularGlint?: boolean;
-  /** Enables real Snell's Law convex bezel optical refraction in Chromium (default true). */
-  refraction?: boolean;
-  /** Bezel thickness in px for convex edge refraction (default 22). */
-  bezelWidth?: number;
-  /** Displacement strength in px (defaults by variant: clear 26, regular 20, elevated 14). */
-  refractionStrength?: number;
-  /** Subtle RGB chromatic dispersion delta in px at curved bevel edges (0 disables split). */
-  dispersion?: number;
-  /** Continuous frost/opacity calibration from 0 (Clear) to 100 (Tinted), mirroring Apple Liquid Glass settings. */
-  frost?: number;
-  /** Adaptive contrast surface override over dark media/foliage ("dark") or bright light media ("light"). */
-  tone?: "auto" | "light" | "dark";
-  as?: "div" | "nav" | "header" | "section" | "aside";
-}
-
-/**
- * Optical Liquid Glass surface for floating navigation, controls, and overlays.
- * Pairs Snell's Law convex edge refraction & RGB dispersion (Chromium) with dual-arc Fresnel CSS optics.
- * Never apply to primary content cards, tables, or prose blocks.
- */
-export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function ToneGlass(
-  {
-    variant = "regular",
-    rounded = "2xl",
-    interactive = false,
-    specularGlint = true,
-    refraction = true,
-    bezelWidth = 22,
-    refractionStrength,
-    dispersion,
-    frost,
-    tone = "auto",
-    as = "div",
-    className = "",
-    style,
-    onPointerMove,
-    onPointerLeave,
-    children,
-    ...rest
-  },
-  forwardedRef
-) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-  const explicitSurface = (rest as Record<string, unknown>)["data-tone-surface"];
-  const isExplicitSolid = explicitSurface === "solid" || explicitSurface === "crisp";
-  const hostRef = React.useRef<HTMLElement | null>(null);
-  const setRefs = React.useCallback(
-    (node: HTMLElement | null) => {
-      hostRef.current = node;
-      if (typeof forwardedRef === "function") forwardedRef(node);
-      else if (forwardedRef) forwardedRef.current = node;
-    },
-    [forwardedRef]
-  );
-
-  const frostOptics = React.useMemo(
-    () => (frost !== undefined ? resolveToneGlassOptics(frost) : null),
-    [frost]
-  );
-
-  const glint = useToneGlassGlint(interactive && specularGlint && !insideGlass && !isExplicitSolid);
-  const optics = useToneLiquidRefraction(hostRef, {
-    enabled: refraction && !insideGlass && !isExplicitSolid,
-    variant,
-    bezelWidth,
-    strength: refractionStrength ?? frostOptics?.refractionScale,
-    dispersion: dispersion ?? frostOptics?.dispersionPx,
-    blur: frostOptics?.svgBlur,
-    saturate: frostOptics?.saturate,
-  });
-
-  const variantClass: Record<ToneGlassVariant, string> = {
-    regular: "tone-glass",
-    clear: "tone-glass-clear",
-    elevated: "tone-glass-elevated",
-  };
-
-  const radiusClass: Record<ToneGlassRadius, string> = {
-    md: "rounded-[var(--tone-radius-md)]",
-    lg: "rounded-[var(--tone-radius-lg)]",
-    xl: "rounded-[var(--tone-radius-xl)]",
-    "2xl": "rounded-[var(--tone-radius-2xl)]",
-    pill: "rounded-[var(--tone-radius-pill)]",
-  };
-
-  const Comp = as as React.ElementType;
-  const resolvedSurfaceAttr = insideGlass ? "solid" : (explicitSurface as string | undefined);
-  const isActiveGlassSurface = !insideGlass && !isExplicitSolid;
-
-  const opticalVars = React.useMemo<React.CSSProperties | undefined>(() => {
-    if (!isActiveGlassSurface) return undefined;
-    const vars: Record<string, string> = {};
-    if (tone === "dark") {
-      vars["--tone-ink"] = "#fafafa";
-      vars["--tone-ink-secondary"] = "#e4e4e7";
-      vars["--tone-ink-muted"] = "rgba(250, 250, 250, 0.78)";
-      vars["--tone-bg-hover"] = "rgba(255, 255, 255, 0.14)";
-      vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.22)";
-      vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.56)";
-      vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.26)";
-      vars["--tone-bg-popover"] = "#18181b";
-    } else if (tone === "light") {
-      vars["--tone-ink"] = "#09090b";
-      vars["--tone-ink-secondary"] = "#3f3f46";
-      vars["--tone-ink-muted"] = "#52525b";
-      vars["--tone-bg-hover"] = "rgba(9, 9, 11, 0.06)";
-      vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.09)";
-      vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.96)";
-      vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.72)";
-      vars["--tone-bg-popover"] = "#ffffff";
-    }
-    if (frostOptics) {
-      const baseColor =
-        tone === "dark" ? "#18181b" : tone === "light" ? "#ffffff" : "var(--tone-bg-popover)";
-      const sheenColor =
-        tone === "dark"
-          ? "rgba(255, 255, 255, 0.16)"
-          : tone === "light"
-            ? "rgba(255, 255, 255, 0.92)"
-            : "var(--tone-glass-sheen, rgba(255, 255, 255, 0.18))";
-      const tint = `color-mix(in srgb, ${baseColor} ${frostOptics.tintPercent}%, transparent)`;
-      const sheenTop = `color-mix(in srgb, ${sheenColor} ${frostOptics.sheenPercent}%, transparent)`;
-      const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.24)}%, transparent)`;
-      vars["--tone-glass-bg"] = tint;
-      vars["--tone-glass-bg-clear"] = tint;
-      vars["--tone-glass-bg-elevated"] = tint;
-      vars["--tone-glass-fill"] = `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 44%, transparent 100%)`;
-      vars["--tone-glass-fill-clear"] = vars["--tone-glass-fill"];
-      vars["--tone-glass-fill-elevated"] = vars["--tone-glass-fill"];
-      vars["--tone-glass-blur"] = `${frostOptics.blurPx}px`;
-      vars["--tone-glass-blur-clear"] = `${frostOptics.blurPx}px`;
-      vars["--tone-glass-saturate"] = `${Math.round(frostOptics.saturate * 100)}%`;
-    }
-    return Object.keys(vars).length > 0 ? (vars as React.CSSProperties) : undefined;
-  }, [frostOptics, tone, isActiveGlassSurface]);
-
-  const mergedStyle: React.CSSProperties | undefined =
-    opticalVars || optics.backdropStyle || style
-      ? { ...opticalVars, ...optics.backdropStyle, ...style }
-      : undefined;
-
-  return (
-    <Comp
-      ref={setRefs}
-      style={mergedStyle}
-      data-tone-glass-tone={tone !== "auto" ? tone : undefined}
-      onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
-        glint.onPointerMove(e);
-        onPointerMove?.(e);
-      }}
-      onPointerLeave={(e: React.PointerEvent<HTMLElement>) => {
-        glint.onPointerLeave(e);
-        onPointerLeave?.(e);
-      }}
-      className={toneCn(
-        "border",
-        variantClass[variant],
-        radiusClass[rounded],
-        interactive && !insideGlass && !isExplicitSolid && "tone-glass-interactive",
-        className
-      )}
-      {...rest}
-      data-tone-surface={resolvedSurfaceAttr}
-      data-tone-glass-surface={isActiveGlassSurface ? "true" : undefined}
-    >
-      {optics.filterNode}
-      <ToneGlassSurfaceContext.Provider value={insideGlass || isActiveGlassSurface}>
-        {children}
-      </ToneGlassSurfaceContext.Provider>
-    </Comp>
-  );
-});
-
-export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "regular" | "clear";
-  interactive?: boolean;
-  icon?: React.ReactNode;
-  badge?: React.ReactNode;
-}
-
-/**
- * Floating Liquid Glass capsule pill for status strips, media controls, and compact chrome.
- */
-export function ToneGlassPill({
-  variant = "regular",
-  interactive = true,
-  icon,
-  badge,
-  className = "",
-  children,
-  ...rest
-}: ToneGlassPillProps) {
-  return (
-    <ToneGlass
-      variant={variant}
-      rounded="pill"
-      interactive={interactive}
-      className={toneCn(
-        "inline-flex items-center gap-2 px-3.5 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]",
-        className
-      )}
-      {...rest}
-    >
-      {icon && <span className="shrink-0 text-[var(--tone-ink-secondary)]">{icon}</span>}
-      <span className="inline-flex min-w-0 items-center gap-1.5">{children}</span>
-      {badge && <span className="shrink-0">{badge}</span>}
-    </ToneGlass>
-  );
-}
-
-export interface ToneScrollHeaderProps extends React.HTMLAttributes<HTMLElement> {
-  threshold?: number;
-  scrollTargetRef?: React.RefObject<HTMLElement | null>;
-  sticky?: boolean;
-  children: React.ReactNode;
-}
-
-/**
- * Scroll-aware header: flush and borderless against the canvas at rest,
- * smoothly floating into Apple Liquid Glass once scrolled past `threshold`.
- */
-export function ToneScrollHeader({
-  threshold = 8,
-  scrollTargetRef,
-  sticky = true,
-  className = "",
-  children,
-  ...rest
-}: ToneScrollHeaderProps) {
-  const headerRef = React.useRef<HTMLElement | null>(null);
-  const [scrolled, setScrolled] = React.useState(false);
-
-  React.useEffect(() => {
-    const computeScrolled = (): boolean => {
-      const explicit = scrollTargetRef?.current;
-      if (explicit) return explicit.scrollTop > threshold;
-      if (typeof window !== "undefined" && window.scrollY > threshold) return true;
-      let el = headerRef.current?.parentElement ?? null;
-      while (el && el !== document.documentElement) {
-        if (el.scrollTop > threshold) return true;
-        el = el.parentElement;
-      }
-      return false;
-    };
-
-    const sync = () => {
-      const next = computeScrolled();
-      setScrolled((prev) => (prev === next ? prev : next));
-    };
-
-    sync();
-    const explicit = scrollTargetRef?.current;
-    if (explicit) {
-      explicit.addEventListener("scroll", sync, { passive: true });
-      return () => explicit.removeEventListener("scroll", sync);
-    }
-
-    const onCaptureScroll = (e: Event) => {
-      const target = e.target;
-      if (
-        target === document ||
-        target === document.documentElement ||
-        target === document.body ||
-        target === window ||
-        (target instanceof HTMLElement &&
-          headerRef.current !== null &&
-          target.contains(headerRef.current))
-      ) {
-        sync();
-      }
-    };
-
-    window.addEventListener("scroll", sync, { passive: true });
-    document.addEventListener("scroll", onCaptureScroll, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener("scroll", sync);
-      document.removeEventListener("scroll", onCaptureScroll, { capture: true });
-    };
-  }, [threshold, scrollTargetRef]);
-
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-
-  return (
-    <header
-      ref={headerRef}
-      data-scrolled={scrolled ? "true" : "false"}
-      data-tone-surface={insideGlass ? "solid" : undefined}
-      data-tone-glass-surface={scrolled && !insideGlass ? "true" : undefined}
-      className={toneCn("tone-scroll-header z-[var(--tone-z-header)] w-full", sticky && "sticky top-0", className)}
-      {...rest}
-    >
-      <ToneGlassSurfaceContext.Provider value={scrolled || insideGlass}>
-        {children}
-      </ToneGlassSurfaceContext.Provider>
-    </header>
-  );
-}
-
-/**
  * Floating bottom selection/action dock (Raycast / Linear / Apple Liquid Glass style).
  */
 export function ToneFloatingBar({
@@ -3159,474 +4177,6 @@ export function ToneFloatingBar({
     return <TonePortal>{barNode}</TonePortal>;
   }
   return barNode;
-}
-
-/* ==========================================================================
- * 0.2 Animated SVG Icon Suite (24 lucide-animated-grade Micro-Interaction Icons)
- * ========================================================================== */
-
-export interface ToneAnimatedIconProps {
-  size?: number;
-  strokeWidth?: number;
-  absoluteStrokeWidth?: boolean;
-  active?: boolean;
-  hovered?: boolean;
-  className?: string;
-}
-
-export const TONE_ICON_STROKE = 1.5;
-
-export const TONE_ICON_SIZES = {
-  xs: 12,
-  sm: 14,
-  md: 16,
-  lg: 20,
-  xl: 24,
-} as const;
-
-export type ToneIconSize = keyof typeof TONE_ICON_SIZES;
-export type ToneIconWeight = "outline" | "duotone" | "filled";
-
-export interface ToneNativeIconEntry {
-  web: string;
-  sfSymbol: string;
-  materialSymbol: string;
-}
-
-export const TONE_NATIVE_ICON_MAP = {
-  search: { web: "Search", sfSymbol: "magnifyingglass", materialSymbol: "search" },
-  bell: { web: "Bell", sfSymbol: "bell", materialSymbol: "notifications" },
-  trash: { web: "Trash2", sfSymbol: "trash", materialSymbol: "delete" },
-  send: { web: "Send", sfSymbol: "paperplane", materialSymbol: "send" },
-  settings: { web: "Settings", sfSymbol: "gearshape", materialSymbol: "settings" },
-  refresh: { web: "RefreshCw", sfSymbol: "arrow.clockwise", materialSymbol: "refresh" },
-  check: { web: "Check", sfSymbol: "checkmark", materialSymbol: "check" },
-  copy: { web: "Copy", sfSymbol: "doc.on.doc", materialSymbol: "content_copy" },
-  sparkles: { web: "Sparkles", sfSymbol: "sparkles", materialSymbol: "auto_awesome" },
-  "sun-moon": { web: "SunMoon", sfSymbol: "circle.lefthalf.filled", materialSymbol: "contrast" },
-  lock: { web: "Lock", sfSymbol: "lock", materialSymbol: "lock" },
-  menu: { web: "Menu", sfSymbol: "line.3.horizontal", materialSymbol: "menu" },
-  heart: { web: "Heart", sfSymbol: "heart", materialSymbol: "favorite" },
-  bookmark: { web: "Bookmark", sfSymbol: "bookmark", materialSymbol: "bookmark" },
-  folder: { web: "Folder", sfSymbol: "folder", materialSymbol: "folder" },
-  terminal: { web: "Terminal", sfSymbol: "terminal", materialSymbol: "terminal" },
-  download: { web: "Download", sfSymbol: "arrow.down.to.line", materialSymbol: "download" },
-  upload: { web: "Upload", sfSymbol: "arrow.up.to.line", materialSymbol: "upload" },
-  eye: { web: "Eye", sfSymbol: "eye", materialSymbol: "visibility" },
-  zap: { web: "Zap", sfSymbol: "bolt", materialSymbol: "bolt" },
-  shield: { web: "ShieldCheck", sfSymbol: "checkmark.shield", materialSymbol: "verified_user" },
-  plus: { web: "Plus", sfSymbol: "plus", materialSymbol: "add" },
-  "arrow-right": { web: "ArrowRight", sfSymbol: "arrow.right", materialSymbol: "arrow_forward" },
-  layers: { web: "Layers", sfSymbol: "square.3.layers.3d", materialSymbol: "layers" },
-  close: { web: "X", sfSymbol: "xmark", materialSymbol: "close" },
-  "chevron-down": { web: "ChevronDown", sfSymbol: "chevron.down", materialSymbol: "expand_more" },
-  "chevron-right": { web: "ChevronRight", sfSymbol: "chevron.right", materialSymbol: "chevron_right" },
-  info: { web: "Info", sfSymbol: "info.circle", materialSymbol: "info" },
-  warning: { web: "AlertTriangle", sfSymbol: "exclamationmark.triangle", materialSymbol: "warning" },
-  error: { web: "AlertCircle", sfSymbol: "xmark.circle", materialSymbol: "error" },
-  success: { web: "CheckCircle2", sfSymbol: "checkmark.circle", materialSymbol: "check_circle" },
-  calendar: { web: "Calendar", sfSymbol: "calendar", materialSymbol: "calendar_today" },
-} as const satisfies Record<string, ToneNativeIconEntry>;
-
-export type ToneNativeIconKey = keyof typeof TONE_NATIVE_ICON_MAP;
-
-export interface ToneIconProps {
-  icon: React.ComponentType<any>;
-  size?: ToneIconSize | number;
-  strokeWidth?: number;
-  weight?: ToneIconWeight;
-  absoluteStrokeWidth?: boolean;
-  className?: string;
-  "aria-hidden"?: boolean;
-  label?: string;
-}
-
-/**
- * Unified precision icon wrapper: normalizes optical 1.5px strokes (`absoluteStrokeWidth`),
- * standardized size tokens (`xs`..`xl`), and subtle monochrome `duotone`/`filled` active states.
- */
-export function ToneIcon({
-  icon: Icon,
-  size = "md",
-  strokeWidth = TONE_ICON_STROKE,
-  weight = "outline",
-  absoluteStrokeWidth = true,
-  className = "",
-  "aria-hidden": ariaHidden,
-  label,
-}: ToneIconProps) {
-  const px = typeof size === "number" ? size : TONE_ICON_SIZES[size];
-  const fillProps =
-    weight === "filled"
-      ? { fill: "currentColor" }
-      : weight === "duotone"
-        ? { fill: "currentColor", fillOpacity: 0.14 }
-        : { fill: "none" };
-  return (
-    <Icon
-      size={px}
-      strokeWidth={strokeWidth}
-      absoluteStrokeWidth={absoluteStrokeWidth}
-      {...fillProps}
-      aria-label={label}
-      role={label ? "img" : undefined}
-      aria-hidden={label ? ariaHidden : (ariaHidden ?? true)}
-      data-tone-icon-weight={weight !== "outline" ? weight : undefined}
-      className={toneCn("shrink-0", className)}
-    />
-  );
-}
-
-function iconSw(size: number, sw: number, abs?: boolean): number {
-  return abs && size > 0 ? Number(((sw * 24) / size).toFixed(2)) : sw;
-}
-
-function useIconActive(hovered?: boolean, active?: boolean) {
-  const [selfHover, setSelfHover] = React.useState(false);
-  return {
-    isOn: Boolean(active || hovered || selfHover),
-    handlers: {
-      onMouseEnter: () => setSelfHover(true),
-      onMouseLeave: () => setSelfHover(false),
-    },
-  };
-}
-
-export function ToneIconBell({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { rotate: [0, -14, 12, -8, 4, 0] } : { rotate: 0 }} transition={{ duration: 0.55, ease: TONE_EASE_OUT }} style={{ originX: "50%", originY: "15%" }} className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="currentColor" fillOpacity={active ? 0.18 : isOn ? 0.08 : 0} />
-      <motion.path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" animate={isOn ? { x: [0, 1.4, -1.2, 0.8, 0] } : { x: 0 }} transition={{ duration: 0.55, ease: TONE_EASE_OUT }} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconTrash({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.g animate={isOn ? { y: -1.6, rotate: -10 } : { y: 0, rotate: 0 }} transition={TONE_SPRING_TACTILE} style={{ originX: "12px", originY: "6px", transformBox: "view-box" }}>
-        <path d="M3 6h18" />
-        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-      </motion.g>
-      <motion.g animate={isOn ? { y: 0.6 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
-        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-        <line x1="10" x2="10" y1="11" y2="17" />
-        <line x1="14" x2="14" y1="11" y2="17" />
-      </motion.g>
-    </motion.svg>
-  );
-}
-
-export function ToneIconSend({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 overflow-visible ${className}`} aria-hidden="true">
-      <motion.g animate={isOn ? { x: [0, 2.5, 1.2], y: [0, -2.5, -1.2], scale: [1, 1.04, 1] } : { x: 0, y: 0, scale: 1 }} transition={TONE_SPRING_TACTILE}>
-        <path d="m22 2-7 20-4-9-9-4Z" />
-        <path d="M22 2 11 13" />
-      </motion.g>
-    </motion.svg>
-  );
-}
-
-export function ToneIconSearch({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { x: [0, -1, 1.5, 0], y: [0, -1.2, 0.5, 0], scale: 1.06 } : { x: 0, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </motion.svg>
-  );
-}
-
-export function ToneIconSettings({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 90 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-      <circle cx="12" cy="12" r="3" />
-    </motion.svg>
-  );
-}
-
-export function ToneIconRefresh({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 180 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-      <path d="M21 3v5h-5" />
-      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-      <path d="M8 16H3v5" />
-    </motion.svg>
-  );
-}
-
-export function ToneIconCheck({ size = 16, strokeWidth = 1.85, absoluteStrokeWidth: abs, active = true, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.path d="M4 12.5 9.5 18 20 6.5" initial={{ pathLength: active ? 0 : 1, opacity: active ? 0 : 1 }} animate={{ pathLength: isOn ? 1 : 0.85, opacity: 1 }} transition={{ duration: 0.28, ease: TONE_EASE_OUT }} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconCopy({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, false);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, active ? 2 : strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={toneCn("shrink-0", active && "text-[var(--tone-success)]", className)} aria-hidden="true">
-      <AnimatePresence mode="wait" initial={false}>
-        {active ? (
-          <motion.g key="checked" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.16, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
-            <motion.path d="M4 12.5 9.5 18 20 6.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.24, ease: TONE_EASE_OUT }} />
-          </motion.g>
-        ) : (
-          <motion.g key="copy" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.14, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
-            <motion.rect width="14" height="14" x="8" y="8" rx="2" ry="2" animate={isOn ? { x: -1.5, y: -1.5 } : { x: 0, y: 0 }} transition={TONE_SPRING_TACTILE} />
-            <motion.path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" animate={isOn ? { x: 1.2, y: 1.2 } : { x: 0, y: 0 }} transition={TONE_SPRING_TACTILE} />
-          </motion.g>
-        )}
-      </AnimatePresence>
-    </motion.svg>
-  );
-}
-
-export function ToneIconSparkles({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" fill="currentColor" fillOpacity={active ? 0.2 : isOn ? 0.1 : 0} animate={isOn ? { scale: [1, 1.1, 1], rotate: [0, 12, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.45, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
-      <motion.path d="M20 3v4M22 5h-4" animate={isOn ? { scale: [1, 1.35, 1], opacity: [1, 0.5, 1] } : { scale: 1, opacity: 1 }} transition={{ duration: 0.45, delay: 0.06 }} style={{ originX: "20px", originY: "5px", transformBox: "view-box" }} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconSunMoon({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 45 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <motion.g animate={{ opacity: isOn ? 0.55 : 1, scale: isOn ? 0.88 : 1 }} transition={TONE_SPRING_SNAPPY} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
-        <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-        <path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-      </motion.g>
-    </motion.svg>
-  );
-}
-
-export function ToneIconLock({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-      <motion.path d="M7 11V7a5 5 0 0 1 10 0v4" animate={isOn ? { y: -2.2 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconMenu({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.path d="M4 6 L20 6" animate={{ d: isOn ? "M6 6 L18 18" : "M4 6 L20 6" }} transition={TONE_SPRING_SNAPPY} />
-      <motion.path d="M4 12 L20 12" animate={isOn ? { opacity: 0, scaleX: 0.2 } : { opacity: 1, scaleX: 1 }} transition={{ duration: 0.14 }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
-      <motion.path d="M4 18 L20 18" animate={{ d: isOn ? "M6 18 L18 6" : "M4 18 L20 18" }} transition={TONE_SPRING_SNAPPY} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconHeart({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scale: [1, 1.2, 0.94, 1.06, 1] } : { scale: 1 }} transition={{ duration: 0.42, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconBookmark({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scaleY: [1, 1.16, 0.95, 1], y: [0, -1, 0] } : { scaleY: 1, y: 0 }} transition={{ duration: 0.36, ease: TONE_EASE_OUT }} style={{ originY: "0%" }} className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconFolder({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" fill="currentColor" fillOpacity={active ? 0.14 : isOn ? 0.07 : 0} />
-      <motion.path d="M2 10h20" animate={isOn ? { y: 1.5, opacity: 0.85 } : { y: 0, opacity: 0.35 }} transition={TONE_SPRING_TACTILE} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconTerminal({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.polyline points="4 17 10 11 4 5" animate={isOn ? { x: [0, 2, 0] } : { x: 0 }} transition={{ duration: 0.35, ease: TONE_EASE_OUT }} />
-      <motion.line x1="12" x2="20" y1="19" y2="19" animate={isOn ? { opacity: [1, 0.2, 1] } : { opacity: 1 }} transition={{ duration: 0.5 }} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconDownload({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <motion.g animate={isOn ? { y: 2.2 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" x2="12" y1="15" y2="3" />
-      </motion.g>
-    </motion.svg>
-  );
-}
-
-export function ToneIconUpload({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <motion.g animate={isOn ? { y: -2.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" x2="12" y1="3" y2="15" />
-      </motion.g>
-    </motion.svg>
-  );
-}
-
-export function ToneIconEye({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" animate={isOn ? { scaleY: [1, 0.25, 1] } : { scaleY: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
-      <motion.circle cx="12" cy="12" r="3" animate={isOn ? { scale: [1, 0.5, 1] } : { scale: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconZap({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scale: [1, 1.15, 0.96, 1], rotate: [0, -6, 3, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.38, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconShield({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fillOpacity={active ? 0.16 : isOn ? 0.08 : 0} />
-      <motion.path d="m9 12 2 2 4-4" animate={isOn ? { pathLength: [0, 1], opacity: [0.3, 1] } : { pathLength: 1, opacity: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} />
-    </motion.svg>
-  );
-}
-
-export function ToneIconPlus({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: active ? 45 : isOn ? 90 : 0 }} transition={TONE_SPRING_SNAPPY} className={`shrink-0 ${className}`} aria-hidden="true">
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
-    </motion.svg>
-  );
-}
-
-export function ToneIconArrowRight({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.g animate={isOn ? { x: 2.5 } : { x: 0 }} transition={TONE_SPRING_TACTILE}>
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
-      </motion.g>
-    </motion.svg>
-  );
-}
-
-export function ToneIconLayers({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
-  const { isOn, handlers } = useIconActive(hovered, active);
-  return (
-    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
-      <motion.polygon points="12 2 2 7 12 12 22 7 12 2" fill="currentColor" fillOpacity={active ? 0.18 : isOn ? 0.09 : 0} animate={isOn ? { y: -1.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
-      <polyline points="2 12 12 17 22 12" />
-      <motion.polyline points="2 17 12 22 22 17" animate={isOn ? { y: 1.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
-    </motion.svg>
-  );
-}
-
-export type ToneAnimatedIconName =
-  | "bell"
-  | "trash"
-  | "send"
-  | "search"
-  | "settings"
-  | "refresh"
-  | "copy"
-  | "check"
-  | "sparkles"
-  | "sun-moon"
-  | "lock"
-  | "menu"
-  | "heart"
-  | "bookmark"
-  | "folder"
-  | "terminal"
-  | "download"
-  | "upload"
-  | "eye"
-  | "zap"
-  | "shield"
-  | "plus"
-  | "arrow-right"
-  | "layers";
-
-export const TONE_ANIMATED_ICONS: ReadonlyArray<{
-  name: ToneAnimatedIconName;
-  labelZh: string;
-  labelEn: string;
-  component: React.ComponentType<ToneAnimatedIconProps>;
-}> = [
-  { name: "bell", labelZh: "通知摇铃", labelEn: "Bell", component: ToneIconBell },
-  { name: "send", labelZh: "纸飞机发送", labelEn: "Send", component: ToneIconSend },
-  { name: "search", labelZh: "放大镜探索", labelEn: "Search", component: ToneIconSearch },
-  { name: "settings", labelZh: "阻尼齿轮", labelEn: "Settings", component: ToneIconSettings },
-  { name: "refresh", labelZh: "弹簧刷新", labelEn: "Refresh", component: ToneIconRefresh },
-  { name: "copy", labelZh: "复制画勾", labelEn: "Copy", component: ToneIconCopy },
-  { name: "check", labelZh: "路径画勾", labelEn: "Check", component: ToneIconCheck },
-  { name: "trash", labelZh: "掀盖删除", labelEn: "Trash", component: ToneIconTrash },
-  { name: "sparkles", labelZh: "AI 星光", labelEn: "Sparkles", component: ToneIconSparkles },
-  { name: "sun-moon", labelZh: "明暗切换", labelEn: "SunMoon", component: ToneIconSunMoon },
-  { name: "lock", labelZh: "弹开锁扣", labelEn: "Lock", component: ToneIconLock },
-  { name: "menu", labelZh: "菜单变形", labelEn: "Menu", component: ToneIconMenu },
-  { name: "heart", labelZh: "心动收藏", labelEn: "Heart", component: ToneIconHeart },
-  { name: "bookmark", labelZh: "书签弹落", labelEn: "Bookmark", component: ToneIconBookmark },
-  { name: "folder", labelZh: "目录翻页", labelEn: "Folder", component: ToneIconFolder },
-  { name: "terminal", labelZh: "终端命令", labelEn: "Terminal", component: ToneIconTerminal },
-  { name: "download", labelZh: "落盘下载", labelEn: "Download", component: ToneIconDownload },
-  { name: "upload", labelZh: "轻升上传", labelEn: "Upload", component: ToneIconUpload },
-  { name: "eye", labelZh: "轻眨可见", labelEn: "Eye", component: ToneIconEye },
-  { name: "zap", labelZh: "疾速闪电", labelEn: "Zap", component: ToneIconZap },
-  { name: "shield", labelZh: "安全护盾", labelEn: "Shield", component: ToneIconShield },
-  { name: "plus", labelZh: "旋转加号", labelEn: "Plus", component: ToneIconPlus },
-  { name: "arrow-right", labelZh: "轻推前行", labelEn: "ArrowRight", component: ToneIconArrowRight },
-  { name: "layers", labelZh: "图层呼吸", labelEn: "Layers", component: ToneIconLayers },
-];
-
-export function ToneAnimatedIcon({
-  name,
-  ...props
-}: ToneAnimatedIconProps & { name: ToneAnimatedIconName }) {
-  const found = TONE_ANIMATED_ICONS.find((i) => i.name === name);
-  const Comp = found?.component ?? ToneIconSparkles;
-  return <Comp {...props} />;
 }
 
 /* ==========================================================================
@@ -8724,284 +9274,6 @@ export function ToneBadge({
   );
 }
 
-interface ToneAvatarOrbPalette {
-  hue: string;
-  accent: string;
-}
-
-const TONE_AVATAR_ORBS: readonly ToneAvatarOrbPalette[] = [
-  // 0 · Graphite Stone (中性石墨)
-  { hue: "#52525B", accent: "#A1A1AA" },
-  // 1 · Cobalt Studio (功能钴蓝)
-  { hue: "#0B7FFF", accent: "#60AAFF" },
-  // 2 · Glacier Pine (青松石)
-  { hue: "#0D9488", accent: "#2DD4BF" },
-  // 3 · Indigo Ink (暮靛蓝)
-  { hue: "#4F46E5", accent: "#818CF8" },
-  // 4 · Nordic Moss (冷杉绿)
-  { hue: "#16A34A", accent: "#4ADE80" },
-  // 5 · Warm Ochre (暖砂珀)
-  { hue: "#D97706", accent: "#FBBF24" },
-  // 6 · Claret Dust (绛灰粉)
-  { hue: "#E11D48", accent: "#FB7185" },
-  // 7 · Slate Mist (岩灰蓝)
-  { hue: "#475569", accent: "#94A3B8" },
-] as const;
-
-function hashToneAvatarSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function resolveToneAvatarPalette(seed: string): {
-  palette: ToneAvatarOrbPalette;
-  angle: number;
-  cx1: number;
-  cy1: number;
-  cx2: number;
-  cy2: number;
-} {
-  const h = hashToneAvatarSeed(seed || "tone");
-  const mix = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
-  return {
-    palette: TONE_AVATAR_ORBS[h % TONE_AVATAR_ORBS.length]!,
-    angle: 135 + (h % 45),
-    cx1: 22 + (mix % 18),
-    cy1: 20 + ((mix >>> 5) % 18),
-    cx2: 68 + ((mix >>> 10) % 16),
-    cy2: 66 + ((mix >>> 15) % 18),
-  };
-}
-
-function extractToneAvatarInitials(name: string, compact: boolean): string {
-  const trimmed = name.trim();
-  if (!trimmed) return "";
-
-  if (/[\u4e00-\u9fff]/.test(trimmed)) {
-    const clean = trimmed.replace(/\s+/g, "");
-    if (compact) return clean.slice(-1);
-    return clean.length >= 3 ? clean.slice(-2) : clean;
-  }
-
-  const parts = trimmed.split(/[\s._-]+/).filter(Boolean);
-  if (compact) {
-    return (parts[0]?.[0] ?? trimmed[0] ?? "").toUpperCase();
-  }
-  if (parts.length >= 2) {
-    return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
-  }
-
-  const single = parts[0] ?? trimmed;
-  const camelCaps = single.match(/[A-Z]/g);
-  if (camelCaps && camelCaps.length >= 2) {
-    return `${camelCaps[0]}${camelCaps[1]}`;
-  }
-  return single.slice(0, 2).toUpperCase();
-}
-
-function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
-  const rawId = React.useId();
-  const uid = React.useMemo(() => `tone-orb-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
-  const { palette, cx1, cy1, cx2, cy2 } = React.useMemo(() => resolveToneAvatarPalette(seed), [seed]);
-
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className="pointer-events-none block h-full w-full"
-    >
-      <defs>
-        <radialGradient id={`${uid}-a`} cx={`${cx1}%`} cy={`${cy1}%`} r="72%">
-          <stop offset="0%" stopColor={palette.accent} stopOpacity="0.42" />
-          <stop offset="62%" stopColor={palette.hue} stopOpacity="0.14" />
-          <stop offset="100%" stopColor={palette.hue} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${uid}-b`} cx={`${cx2}%`} cy={`${cy2}%`} r="68%">
-          <stop offset="0%" stopColor={palette.hue} stopOpacity="0.34" />
-          <stop offset="100%" stopColor={palette.hue} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="32" fill={`url(#${uid}-a)`} />
-      <circle cx="32" cy="32" r="32" fill={`url(#${uid}-b)`} />
-      <circle
-        cx="32"
-        cy="32"
-        r="19"
-        fill="none"
-        stroke={palette.hue}
-        strokeOpacity="0.22"
-        strokeWidth="1"
-      />
-      <circle
-        cx={Math.round(cx1 * 0.64)}
-        cy={Math.round(cy1 * 0.64)}
-        r="2.2"
-        fill={palette.hue}
-        fillOpacity="0.55"
-      />
-    </svg>
-  );
-}
-
-export function ToneAvatar({
-  name,
-  src,
-  seed,
-  size = "md",
-  status,
-  showInitials = true,
-  compactInitials,
-  className = "",
-}: {
-  name: string;
-  src?: string;
-  seed?: string;
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
-  status?: "online" | "busy" | "away" | "offline";
-  showInitials?: boolean;
-  compactInitials?: boolean;
-  className?: string;
-}) {
-  const [imgFailed, setImgFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    setImgFailed(false);
-  }, [src]);
-
-  const sizeConfig = {
-    xs: { box: "h-6 w-6", text: "text-[10.5px]", dot: "h-1.5 w-1.5 bottom-0 right-0" },
-    sm: { box: "h-7 w-7", text: "text-[11px]", dot: "h-2 w-2 bottom-0 right-0" },
-    md: { box: "h-8 w-8", text: "text-[11px] tracking-[-0.02em]", dot: "h-2 w-2 bottom-0 right-0" },
-    lg: {
-      box: "h-10 w-10",
-      text: "text-[13px] tracking-[-0.02em]",
-      dot: "h-2.5 w-2.5 bottom-[1px] right-[1px]",
-    },
-    xl: {
-      box: "h-12 w-12",
-      text: "text-[15px] tracking-[-0.02em]",
-      dot: "h-3 w-3 bottom-0.5 right-0.5",
-    },
-  }[size];
-
-  const isCompact = compactInitials ?? (size === "xs" || size === "sm");
-  const initials = React.useMemo(
-    () => (showInitials ? extractToneAvatarInitials(name, isCompact) : ""),
-    [name, showInitials, isCompact]
-  );
-
-  const resolvedSeed = (seed ?? name).trim().toLowerCase();
-  const { palette, angle } = React.useMemo(
-    () => resolveToneAvatarPalette(resolvedSeed),
-    [resolvedSeed]
-  );
-
-  const statusColor = status
-    ? {
-        online: "var(--tone-success)",
-        busy: "var(--tone-danger)",
-        away: "var(--tone-warning)",
-        offline: "var(--tone-ink-faint)",
-      }[status]
-    : null;
-
-  return (
-    <span className={toneCn("relative inline-flex shrink-0", className)}>
-      {src && !imgFailed ? (
-        <img
-          src={src}
-          alt={name}
-          onError={() => setImgFailed(true)}
-          className={`rounded-full border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
-        />
-      ) : (
-        <span
-          role="img"
-          aria-label={name}
-          style={{
-            background: initials
-              ? `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 9%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 16%, var(--tone-bg-subtle)) 100%)`
-              : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
-            borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
-          }}
-          className={`relative inline-flex items-center justify-center overflow-hidden rounded-full border select-none ${sizeConfig.box}`}
-        >
-          {!initials && <ToneAvatarAmbientDisc seed={resolvedSeed} />}
-          {initials && (
-            <span
-              style={{
-                fontFamily: "var(--tone-font-sans)",
-                color: `color-mix(in srgb, ${palette.hue} 52%, var(--tone-ink))`,
-              }}
-              className={`pointer-events-none relative flex items-center justify-center leading-none font-medium ${sizeConfig.text}`}
-            >
-              {initials}
-            </span>
-          )}
-        </span>
-      )}
-      {statusColor && (
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: statusColor }}
-          className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-card)] ${sizeConfig.dot}`}
-        />
-      )}
-    </span>
-  );
-}
-
-export function ToneAvatarGroup({
-  items,
-  max = 4,
-  size = "sm",
-  showInitials = true,
-  className = "",
-}: {
-  items: ReadonlyArray<{ name: string; src?: string; seed?: string; showInitials?: boolean }>;
-  max?: number;
-  size?: "xs" | "sm" | "md" | "lg";
-  showInitials?: boolean;
-  className?: string;
-}) {
-  const shown = items.slice(0, max);
-  const extra = items.length - shown.length;
-  const sizeClass = {
-    xs: "h-6 w-6 text-[10px]",
-    sm: "h-7 w-7 text-[10.5px]",
-    md: "h-8 w-8 text-[11px]",
-    lg: "h-10 w-10 text-xs",
-  }[size];
-
-  return (
-    <div className={toneCn("inline-flex items-center -space-x-1.5", className)}>
-      {shown.map((item, idx) => (
-        <ToneAvatar
-          key={`${item.name}-${idx}`}
-          name={item.name}
-          src={item.src}
-          seed={item.seed}
-          size={size}
-          compactInitials
-          showInitials={item.showInitials ?? showInitials}
-          className="rounded-full ring-2 ring-[var(--tone-bg-surface)]"
-        />
-      ))}
-      {extra > 0 && (
-        <span
-          className={`tone-tabular inline-flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-muted)] font-medium text-[var(--tone-ink-secondary)] ring-2 ring-[var(--tone-bg-surface)] ${sizeClass}`}
-        >
-          +{extra}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export function ToneProgress({
   value,
   max = 100,
@@ -9917,275 +10189,6 @@ export function ToneDataTable<T>({
           locale={locale}
         />
       )}
-    </div>
-  );
-}
-
-export type ToneEmptyIllustrationVariant = "empty" | "search" | "error" | "inbox" | "offline" | "forbidden" | "not-found";
-
-/**
- * Minimalist architectural SVG illustrations for empty, search, error, inbox, offline, forbidden, and not-found states.
- * Uses pure --tone-* semantic tokens for automatic Light/Dark parity and zero external assets.
- */
-export function ToneEmptyIllustration({
-  variant = "empty",
-  className = "",
-}: {
-  variant?: ToneEmptyIllustrationVariant;
-  className?: string;
-}) {
-  const rawId = React.useId();
-  const uid = React.useMemo(() => `tone-empty-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
-
-  if (variant === "offline") {
-    return (
-      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
-        <rect x="18" y="10" width="60" height="44" rx="10" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
-        <path d="M32 30.5a22 22 0 0 1 32 0" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M37.5 36.2a14.5 14.5 0 0 1 21 0" stroke="var(--tone-ink-muted)" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M43 41.5a7.5 7.5 0 0 1 10 0" stroke="var(--tone-ink)" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="48" cy="46" r="2" fill="var(--tone-ink)" />
-        <line x1="33" y1="47" x2="63" y2="17" stroke="var(--tone-bg-muted)" strokeWidth="4.2" strokeLinecap="round" />
-        <line x1="33" y1="47" x2="63" y2="17" stroke="var(--tone-warning)" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="67" cy="20" r="3.5" fill="var(--tone-warning-soft)" stroke="var(--tone-warning)" strokeWidth="1.2" />
-      </svg>
-    );
-  }
-
-  if (variant === "forbidden") {
-    return (
-      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
-        <rect x="16" y="11" width="64" height="42" rx="9" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" />
-        <line x1="24" y1="20" x2="40" y2="20" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="24" y1="26" x2="34" y2="26" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="69" cy="20" r="4.5" fill="var(--tone-danger-soft)" stroke="var(--tone-danger)" strokeWidth="1.2" />
-        <line x1="66.8" y1="20" x2="71.2" y2="20" stroke="var(--tone-danger)" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M43 32v-3.5a5 5 0 0 1 10 0V32" stroke="var(--tone-ink)" strokeWidth="1.5" strokeLinecap="round" />
-        <rect x="38.5" y="32" width="19" height="14" rx="4" fill="var(--tone-bg-muted)" stroke="var(--tone-ink)" strokeWidth="1.5" />
-        <circle cx="48" cy="38.5" r="1.6" fill="var(--tone-ink)" />
-        <line x1="48" y1="40.1" x2="48" y2="42.2" stroke="var(--tone-ink)" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  if (variant === "not-found") {
-    return (
-      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
-        <rect x="16" y="15" width="38" height="36" rx="7" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
-        <rect x="34" y="10" width="44" height="44" rx="8" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" />
-        <line x1="42" y1="19" x2="58" y2="19" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="42" y1="24.5" x2="52" y2="24.5" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="70" cy="19" r="2" fill="var(--tone-border-strong)" />
-        <circle cx="56" cy="38" r="9.5" fill="var(--tone-accent-soft)" stroke="var(--tone-ink)" strokeWidth="1.4" />
-        <path d="M53.6 35.6a2.5 2.5 0 0 1 4.7 1.1c0 1.5-2.3 1.8-2.3 3.2" stroke="var(--tone-accent)" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="56" cy="42.4" r="1" fill="var(--tone-accent)" />
-      </svg>
-    );
-  }
-
-  if (variant === "search") {
-    return (
-      <svg
-        viewBox="0 0 96 64"
-        fill="none"
-        aria-hidden="true"
-        className={toneCn("h-16 w-24 shrink-0", className)}
-      >
-        <defs>
-          <pattern id={`${uid}-grid`} width="8" height="8" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="0.7" fill="var(--tone-border-strong)" fillOpacity="0.6" />
-          </pattern>
-        </defs>
-        <rect x="8" y="6" width="80" height="52" rx="10" fill={`url(#${uid}-grid)`} opacity="0.45" />
-        <rect
-          x="14"
-          y="12"
-          width="48"
-          height="34"
-          rx="8"
-          fill="var(--tone-bg-surface)"
-          stroke="var(--tone-border-strong)"
-        />
-        <line x1="22" y1="22" x2="40" y2="22" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="22" y1="29" x2="34" y2="29" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="22" y1="36" x2="30" y2="36" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
-        <circle
-          cx="58"
-          cy="34"
-          r="12"
-          fill="var(--tone-bg-surface)"
-          stroke="var(--tone-ink)"
-          strokeWidth="1.5"
-        />
-        <circle cx="58" cy="34" r="7" fill="var(--tone-accent-soft)" />
-        <circle cx="58" cy="34" r="2.2" fill="var(--tone-accent)" />
-        <line
-          x1="67"
-          y1="43"
-          x2="76"
-          y2="52"
-          stroke="var(--tone-ink)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  if (variant === "error") {
-    return (
-      <svg
-        viewBox="0 0 96 64"
-        fill="none"
-        aria-hidden="true"
-        className={toneCn("h-16 w-24 shrink-0", className)}
-      >
-        <line x1="12" y1="32" x2="84" y2="32" stroke="var(--tone-border)" strokeDasharray="3 3" />
-        <rect
-          x="14"
-          y="21"
-          width="26"
-          height="22"
-          rx="6"
-          fill="var(--tone-bg-surface)"
-          stroke="var(--tone-border-strong)"
-        />
-        <rect
-          x="56"
-          y="21"
-          width="26"
-          height="22"
-          rx="6"
-          fill="var(--tone-bg-surface)"
-          stroke="var(--tone-border-strong)"
-        />
-        <line x1="21" y1="29" x2="33" y2="29" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="21" y1="35" x2="29" y2="35" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="63" y1="29" x2="75" y2="29" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="72" cy="36" r="2.2" fill="var(--tone-danger)" />
-        <circle cx="48" cy="32" r="7.5" fill="var(--tone-bg-surface)" stroke="var(--tone-danger)" strokeWidth="1.4" />
-        <line x1="50.5" y1="29.5" x2="45.5" y2="34.5" stroke="var(--tone-danger)" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="45.5" y1="29.5" x2="50.5" y2="34.5" stroke="var(--tone-danger)" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  if (variant === "inbox") {
-    return (
-      <svg
-        viewBox="0 0 96 64"
-        fill="none"
-        aria-hidden="true"
-        className={toneCn("h-16 w-24 shrink-0", className)}
-      >
-        <rect
-          x="22"
-          y="10"
-          width="52"
-          height="16"
-          rx="6"
-          fill="var(--tone-bg-muted)"
-          stroke="var(--tone-border)"
-        />
-        <path
-          d="M18 33L25 18H71L78 33V46C78 48.7614 75.7614 51 73 51H23C20.2386 51 18 48.7614 18 46V33Z"
-          fill="var(--tone-bg-surface)"
-          stroke="var(--tone-border-strong)"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M18 33H35C36.6 36.8 40.5 39 48 39C55.5 39 59.4 36.8 61 33H78"
-          stroke="var(--tone-ink-muted)"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="48" cy="25" r="7" fill="var(--tone-success-soft)" stroke="var(--tone-success)" strokeWidth="1.2" />
-        <path
-          d="M45 25.2L47.1 27.3L51.2 23"
-          stroke="var(--tone-success-ink)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      viewBox="0 0 96 64"
-      fill="none"
-      aria-hidden="true"
-      className={toneCn("h-16 w-24 shrink-0", className)}
-    >
-      <rect
-        x="22"
-        y="9"
-        width="52"
-        height="34"
-        rx="8"
-        fill="var(--tone-bg-muted)"
-        stroke="var(--tone-border)"
-        strokeDasharray="3 3"
-      />
-      <rect
-        x="15"
-        y="18"
-        width="66"
-        height="36"
-        rx="9"
-        fill="var(--tone-bg-surface)"
-        stroke="var(--tone-border-strong)"
-      />
-      <rect x="24" y="28" width="22" height="4" rx="2" fill="var(--tone-border-strong)" />
-      <rect x="24" y="37" width="38" height="3.5" rx="1.75" fill="var(--tone-border)" />
-      <rect x="24" y="44" width="24" height="3" rx="1.5" fill="var(--tone-border-subtle)" />
-      <circle cx="69" cy="30" r="3.5" fill="var(--tone-accent-soft)" stroke="var(--tone-accent)" strokeWidth="1.2" />
-    </svg>
-  );
-}
-
-export function ToneEmptyState({
-  icon,
-  illustration = "empty",
-  title,
-  description,
-  action,
-  className = "",
-}: {
-  icon?: React.ReactNode;
-  illustration?: ToneEmptyIllustrationVariant;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={toneCn(
-        "flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-5 py-8 text-center",
-        className
-      )}
-    >
-      {icon ? (
-        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
-          {icon}
-        </div>
-      ) : (
-        <div className="mb-3">
-          <ToneEmptyIllustration variant={illustration} />
-        </div>
-      )}
-      <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-        {title}
-      </div>
-      {description && (
-        <div className="mt-1 max-w-xs text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          {description}
-        </div>
-      )}
-      {action && <div className="mt-3.5">{action}</div>}
     </div>
   );
 }

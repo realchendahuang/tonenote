@@ -1,5 +1,8 @@
 "use client";
 
+// Assembled deterministically from ./modules/* by scripts/build-registry.ts.
+// Edit source files under registry/systems/brands/tone/modules/ and run `pnpm run build:registry`.
+
 import {
   AlertCircle,
   AlertTriangle,
@@ -36,7 +39,13 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useTransform,
+} from "motion/react";
 import * as React from "react";
 import {
   formatToneNumber,
@@ -63,15 +72,6 @@ import {
   useToneIsMobile,
   useToneLocale,
 } from "./primitives";
-
-/* ==========================================================================
- * Tone UI v11.0 Extensions Suite (extensions.tsx)
- * - Section 2: 6 High-Frequency Production Primitives
- * - Section 3: 5 Pure-Neutral Data Visualization Components
- * - Section 4: 6 AI-Native / Agent Components
- * - Section 5: 7 Mobile, Desktop & Liquid Glass Shell Components
- * - Section 6: 3 Standard Page Layout Shells (AppShell, PageHeader, SettingsSection)
- * ========================================================================== */
 
 /* ==========================================================================
  * 2. 6 High-Frequency Production Primitives

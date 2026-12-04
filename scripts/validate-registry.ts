@@ -1,8 +1,18 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+// TODO(post-merge): swap to "../packages/core/src/clusters.ts" after core-architect merges.
 import { THEME_CLUSTER_GROUPS } from "../apps/web/src/lib/style-discovery.ts";
-import { buildShadcnCssVariables } from "../packages/core/src/exporters.ts";
+import {
+  buildShadcnCssVariables,
+  computeWcagContrast,
+  normalizeHexOrNull,
+} from "../packages/core/src/exporters.ts";
 import type { SystemKind, SystemManifest } from "../packages/core/src/types.ts";
+import {
+  assembleToneExtensions,
+  assembleTonePrimitives,
+  listToneModuleFiles,
+} from "./tone-bundler.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SYSTEMS_ROOT = join(ROOT, "registry/systems");
@@ -27,6 +37,7 @@ const VALID_CATEGORIES = new Set([
 ]);
 
 const VALID_KINDS = new Set(["brand", "theme"]);
+const VALID_CLUSTERS = new Set(Object.keys(THEME_CLUSTER_GROUPS));
 const VALID_MODES = new Set(["light", "dark"]);
 const VALID_PROVENANCE = new Set(["official", "experimental", "extrapolated", "unsupported"]);
 const VALID_SURFACES = new Set(["design-system", "product-app", "marketing", "editorial", "theme"]);
@@ -185,39 +196,15 @@ function formatVal(val: unknown): string {
   return typeof val === "string" ? val : JSON.stringify(val);
 }
 
-function parseHexRgb(hex: string): [number, number, number] | null {
-  const match = hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (!match) return null;
-  let digits = match[1];
-  if (digits.length === 3) {
-    digits = digits
-      .split("")
-      .map((ch) => ch + ch)
-      .join("");
-  }
-  return [
-    Number.parseInt(digits.slice(0, 2), 16),
-    Number.parseInt(digits.slice(2, 4), 16),
-    Number.parseInt(digits.slice(4, 6), 16),
-  ];
+function measureContrast(fg: string, bg: string): number | null {
+  if (!normalizeHexOrNull(fg) || !normalizeHexOrNull(bg)) return null;
+  return computeWcagContrast(fg, bg).ratio;
 }
 
-function linearizeChannel(channel: number): number {
-  const s = channel / 255;
-  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-}
-
-function relativeLuminance([r, g, b]: [number, number, number]): number {
-  return 0.2126 * linearizeChannel(r) + 0.7152 * linearizeChannel(g) + 0.0722 * linearizeChannel(b);
-}
-
-function contrastRatio(hexA: string, hexB: string): number | null {
-  const rgbA = parseHexRgb(hexA);
-  const rgbB = parseHexRgb(hexB);
-  if (!rgbA || !rgbB) return null;
-  const lumA = relativeLuminance(rgbA);
-  const lumB = relativeLuminance(rgbB);
-  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+function measureRelativeLuminance(color: string): number | null {
+  const hex = normalizeHexOrNull(color);
+  if (!hex) return null;
+  return computeWcagContrast(hex, "#000000").ratio * 0.05 - 0.05;
 }
 
 function extractThemeVar(block: string, varName: string): string {
@@ -284,6 +271,14 @@ function validateManifestSchema(
     fail(`System "${label}": theme packs must use category="style-theme" (got "${m.category}")`);
   } else if (expectedKind === "brand" && m.category === "style-theme") {
     fail(`System "${label}": brand packs must use an industry sector category, not "style-theme"`);
+  }
+
+  if (m.cluster !== undefined) {
+    if (expectedKind !== "theme") {
+      fail(`System "${label}": "cluster" is only valid on theme packs`);
+    } else if (typeof m.cluster !== "string" || !VALID_CLUSTERS.has(m.cluster)) {
+      fail(`System "${label}": invalid cluster "${formatVal(m.cluster)}"`);
+    }
   }
 
   if (typeof m.defaultMode !== "string" || !VALID_MODES.has(m.defaultMode)) {
@@ -586,6 +581,7 @@ function main() {
     const seenKeyframes = new Map<string, string>();
     const allSlugs = new Set<string>();
     const themeSlugs = new Set<string>();
+    const declaredThemeClusters = new Map<string, string>();
     let totalVarDrifts = 0;
     let packsWithVarDrift = 0;
     let ciLeakCount = 0;
@@ -622,6 +618,10 @@ function main() {
       allSlugs.add(manifest.slug);
       if (manifest.kind === "theme") {
         themeSlugs.add(manifest.slug);
+        const declaredCluster = (manifest as SystemManifest & { cluster?: string }).cluster;
+        if (typeof declaredCluster === "string") {
+          declaredThemeClusters.set(manifest.slug, declaredCluster);
+        }
       }
 
       if (seenIds.has(manifest.id)) {
@@ -737,25 +737,25 @@ function main() {
           const primary = extractThemeVar(block, "primary");
           const primaryFg = extractThemeVar(block, "primary-foreground");
 
-          const bgFgRatio = contrastRatio(bg, fg);
+          const bgFgRatio = measureContrast(fg, bg);
           if (bgFgRatio !== null && bgFgRatio < 4.5) {
             fail(
               `System "${label}" (${modeLabel}): background/foreground contrast ${bgFgRatio.toFixed(2)}:1 < 4.5:1 (${fg} on ${bg})`
             );
           }
-          const cardFgRatio = contrastRatio(card, cardFg);
+          const cardFgRatio = measureContrast(cardFg, card);
           if (cardFgRatio !== null && cardFgRatio < 4.5) {
             fail(
               `System "${label}" (${modeLabel}): surface/foreground contrast ${cardFgRatio.toFixed(2)}:1 < 4.5:1 (${cardFg} on ${card})`
             );
           }
-          const mutedRatio = contrastRatio(bg, mutedFg);
+          const mutedRatio = measureContrast(mutedFg, bg);
           if (mutedRatio !== null && mutedRatio < 4.5) {
             fail(
               `System "${label}" (${modeLabel}): muted-foreground/background contrast ${mutedRatio.toFixed(2)}:1 < 4.5:1 (${mutedFg} on ${bg})`
             );
           }
-          const primaryRatio = contrastRatio(primary, primaryFg);
+          const primaryRatio = measureContrast(primaryFg, primary);
           if (primaryRatio !== null && primaryRatio < 3.0) {
             fail(
               `System "${label}" (${modeLabel}): primary/primary-foreground contrast ${primaryRatio.toFixed(2)}:1 < 3.0:1 (${primaryFg} on ${primary})`
@@ -766,11 +766,9 @@ function main() {
         if (requiresDark) {
           const lightBg = extractThemeVar(rootBlock, "background");
           const darkBg = extractThemeVar(darkBlock, "background");
-          const lightRgb = parseHexRgb(lightBg);
-          const darkRgb = parseHexRgb(darkBg);
-          if (lightRgb && darkRgb) {
-            const lightLum = relativeLuminance(lightRgb);
-            const darkLum = relativeLuminance(darkRgb);
+          const lightLum = measureRelativeLuminance(lightBg);
+          const darkLum = measureRelativeLuminance(darkBg);
+          if (lightLum !== null && darkLum !== null) {
             if (lightLum <= darkLum || lightLum - darkLum < 0.2) {
               fail(
                 `System "${label}": light/dark background luminance separation too small or inverted (light=${lightBg} L=${lightLum.toFixed(3)}, dark=${darkBg} L=${darkLum.toFixed(3)})`
@@ -812,7 +810,7 @@ function main() {
 
       // Internal CI/repository phrasing leak check (non-blocking WARN, or FAIL with --strict)
       const ciLeakPattern =
-        /validate-registry|build-registry|pnpm run validate|core\.test\.ts|locale\s*===\s*["']en["']|@tonenote\/|@registry\//i;
+        /validate-registry|build-registry|pnpm run validate|core\.test\.ts|locale\s*===\s*["']en["']|@tonenote\/(?!cli\b)|@registry\//i;
       for (const [fileName, docText] of [
         ["SKILL.md", skill],
         ["DESIGN.md", design],
@@ -863,7 +861,7 @@ function main() {
         validateSelfContainedModule(label, relFile, join(base, relFile), definedVars);
       }
 
-      // Tone UI hard quality gates on primitives.tsx & extensions.tsx
+      // Tone UI hard quality gates on primitives.tsx, extensions.tsx & modules/*.{ts,tsx}
       if (manifest.slug === "tone") {
         for (const toneModule of ["primitives.tsx", "extensions.tsx"] as const) {
           const modPath = join(base, toneModule);
@@ -875,6 +873,40 @@ function main() {
           if (/\btransition-all\b/.test(modSrc)) {
             fail(
               `System "${label}/${toneModule}": prohibited "transition-all" utility violates Tone UI motion iron law`
+            );
+          }
+        }
+
+        const modulesDir = join(base, "modules");
+        if (existsSync(modulesDir)) {
+          for (const modFile of listToneModuleFiles(modulesDir)) {
+            const modPath = join(modulesDir, modFile);
+            const modSrc = readFileSync(modPath, "utf-8");
+            if (modFile.endsWith(".tsx") && !/^["']use client["'];/.test(modSrc.trimStart())) {
+              fail(`System "${label}/modules/${modFile}": must start with "use client"; directive`);
+            }
+            if (/\btransition-all\b/.test(modSrc)) {
+              fail(
+                `System "${label}/modules/${modFile}": prohibited "transition-all" utility violates Tone UI motion iron law`
+              );
+            }
+          }
+
+          const expectedPrimitives = assembleTonePrimitives(modulesDir, {
+            includeShowcaseDefault: true,
+          });
+          const actualPrimitives = readFileSync(join(base, "primitives.tsx"), "utf-8");
+          if (actualPrimitives !== expectedPrimitives) {
+            fail(
+              `System "${label}/primitives.tsx": out of sync with modules/* (run "pnpm run build:registry" to resync)`
+            );
+          }
+
+          const expectedExtensions = assembleToneExtensions(modulesDir, { includeBanner: true });
+          const actualExtensions = readFileSync(join(base, "extensions.tsx"), "utf-8");
+          if (actualExtensions !== expectedExtensions) {
+            fail(
+              `System "${label}/extensions.tsx": out of sync with modules/* (run "pnpm run build:registry" to resync)`
             );
           }
         }
@@ -923,6 +955,14 @@ function main() {
       fail(
         `style-discovery.ts: ${orphanThemes.length} theme pack(s) missing from THEME_CLUSTER_GROUPS (${orphanThemes.join(", ")})`
       );
+    }
+    for (const [slug, declaredCluster] of declaredThemeClusters) {
+      const expectedCluster = clusteredThemes.get(slug);
+      if (expectedCluster && expectedCluster !== declaredCluster) {
+        fail(
+          `System "theme/${slug}": pack.json cluster "${declaredCluster}" does not match THEME_CLUSTER_GROUPS "${expectedCluster}"`
+        );
+      }
     }
 
     // Tone UI generated shadcn Registry hard quality gates (when _r/tone exists)
