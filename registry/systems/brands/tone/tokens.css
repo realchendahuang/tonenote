@@ -1698,7 +1698,40 @@ textarea,
   }
 
   /* Dark Glass Outer Separation Hairline: prevents double bright-track edge beside ::before specular rim */
-  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .dark
+    :where(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    ):not([data-tone-glass-tone="light"]),
+  [data-theme="dark"]
+    :where(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    ):not([data-tone-glass-tone="light"]),
+  [data-tn-mode="dark"]
+    :where(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    ):not([data-tone-glass-tone="light"]),
+  [data-tone-mode="dark"]
     :where(
       .tone-glass,
       .tone-glass-clear,

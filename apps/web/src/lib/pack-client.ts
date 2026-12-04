@@ -4,6 +4,7 @@ import type {
   SystemSceneId,
   SystemSceneIndexEntry,
 } from "@tonenote/core";
+import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 
 export const DEFAULT_SYSTEM_SCENES: readonly SystemSceneIndexEntry[] = [
   { id: "landing", file: "examples/landing.tsx", title: { zh: "落地页", en: "Landing" } },
@@ -30,11 +31,19 @@ const textCache = new Map<string, Promise<string>>();
 const manifestCache = new Map<string, Promise<SystemManifest>>();
 const manifestValueCache = new Map<string, SystemManifest>();
 
+function withPackVersion(url: string): string {
+  const hash = tonenoteGalleryIndex.contentHash;
+  if (!hash || !(url.startsWith("/packs/") || url.startsWith("/r/"))) return url;
+  if (/[?&]v=/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(hash)}`;
+}
+
 export function fetchPackText(url: string): Promise<string> {
-  const existing = textCache.get(url);
+  const versionedUrl = withPackVersion(url);
+  const existing = textCache.get(versionedUrl);
   if (existing) return existing;
 
-  const req = fetch(url)
+  const req = fetch(versionedUrl)
     .then(async (res) => {
       if (!res.ok) {
         throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`);
@@ -42,11 +51,11 @@ export function fetchPackText(url: string): Promise<string> {
       return res.text();
     })
     .catch((err) => {
-      textCache.delete(url);
+      textCache.delete(versionedUrl);
       throw err;
     });
 
-  textCache.set(url, req);
+  textCache.set(versionedUrl, req);
   return req;
 }
 
@@ -58,7 +67,7 @@ export function loadSystemManifest(slug: string): Promise<SystemManifest> {
   const existing = manifestCache.get(slug);
   if (existing) return existing;
 
-  const url = `/packs/${slug}/pack.json`;
+  const url = withPackVersion(`/packs/${slug}/pack.json`);
   const req = fetch(url)
     .then(async (res) => {
       if (!res.ok) {
