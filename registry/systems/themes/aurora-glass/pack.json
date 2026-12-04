@@ -25,6 +25,7 @@
   "kind": "theme",
   "sourceSurface": "theme",
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "dark",
   "supportsModes": [
     "dark",

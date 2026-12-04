@@ -21,6 +21,7 @@
     "en": "1982 cathode pitch-black (#05080C / #0A1118), luminous phosphor cyan (#3BF4FB) and vector emerald (#47F58B) 1px pure-outline polygons, perspective 3D horizon wire mesh, and zero-fill line-art discipline."
   },
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

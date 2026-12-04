@@ -29,6 +29,7 @@
     "art"
   ],
   "category": "style-theme",
+  "cluster": "art-pop",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {

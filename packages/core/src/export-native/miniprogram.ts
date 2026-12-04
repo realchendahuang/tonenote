@@ -1,0 +1,559 @@
+import { resolveCssVarValue } from "../token-extractor.ts";
+import {
+  extractNativeTokenModel,
+  parsePxOrCalc,
+  pickNativeVar,
+  type NativeTokenExportMeta,
+} from "./shared.ts";
+
+/**
+ * Exports a WeChat Mini Program `tone.wxss` stylesheet defining `page` CSS custom properties,
+ * `@media (prefers-color-scheme: dark)` dark-mode overrides, and core Mini Program utility classes.
+ */
+export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): string {
+  const model = extractNativeTokenModel(css, meta);
+
+  const lightVarLines: string[] = [];
+  const emittedLight = new Set<string>();
+
+  for (const [k, raw] of model.lightVars.entries()) {
+    let val = resolveCssVarValue(raw, model.lightVars);
+    // Evaluate simple calc(14px ± Npx) font sizes into static px for broad Mini Program compatibility
+    if (/^calc\(/i.test(val)) {
+      const px = parsePxOrCalc(val, model.lightVars, Number.NaN);
+      if (!Number.isNaN(px)) {
+        val = `${px}px`;
+      }
+    }
+    lightVarLines.push(`  ${k}: ${val};`);
+    emittedLight.add(k);
+  }
+
+  // Ensure canonical core vars & mobile safe-area vars always exist even on minimal CSS inputs
+  const requiredLightFallbacks: ReadonlyArray<readonly [string, string]> = [
+    ["--tone-bg", model.colors.bg.lightRaw],
+    ["--tone-bg-surface", model.colors.surface.lightRaw],
+    ["--tone-bg-card", model.colors.card.lightRaw],
+    ["--tone-bg-muted", model.colors.muted.lightRaw],
+    ["--tone-bg-popover", model.colors.popover.lightRaw],
+    ["--tone-ink", model.colors.ink.lightRaw],
+    ["--tone-ink-muted", model.colors.inkMuted.lightRaw],
+    ["--tone-primary", model.colors.primary.lightRaw],
+    ["--tone-ink-on-primary", model.colors.onPrimary.lightRaw],
+    ["--tone-secondary", model.colors.secondary.lightRaw],
+    ["--tone-ink-on-secondary", model.colors.onSecondary.lightRaw],
+    ["--tone-accent", model.colors.accent.lightRaw],
+    ["--tone-border", model.colors.border.lightRaw],
+    ["--tone-border-strong", model.colors.borderStrong.lightRaw],
+    ["--tone-danger-solid", model.colors.dangerSolid.lightRaw],
+    ["--tone-ink-on-danger", model.colors.onDanger.lightRaw],
+    ["--tone-shadow-sm", "0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)"],
+    ["--tone-ease-out", "cubic-bezier(0.23, 1, 0.32, 1)"],
+    ["--tone-glass-bg", model.colors.glassBg.lightRaw],
+    ["--tone-glass-bg-clear", model.colors.glassBgClear.lightRaw],
+    ["--tone-glass-bg-elevated", model.colors.glassBgElevated.lightRaw],
+    ["--tone-glass-bar-bg", "rgba(255, 255, 255, 0.72)"],
+    ["--tone-glass-bar-border", "rgba(9, 9, 11, 0.07)"],
+    ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.75)"],
+    [
+      "--tone-glass-fill",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.18) 42%, rgba(255, 255, 255, 0) 100%)",
+    ],
+    [
+      "--tone-glass-fill-clear",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 100%)",
+    ],
+    [
+      "--tone-glass-fill-elevated",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(255, 255, 255, 0.28) 100%)",
+    ],
+    ["--tone-glass-border", model.colors.glassBorder.lightRaw],
+    ["--tone-glass-specular", model.colors.glassSpecular.lightRaw],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.24)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.72)"],
+    [
+      "--tone-glass-blur",
+      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}px`,
+    ],
+    [
+      "--tone-glass-blur-clear",
+      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 10)}px`,
+    ],
+    [
+      "--tone-glass-saturate",
+      pickNativeVar(model.lightVars, "--tone-glass-saturate", "--dh-glass-saturate") ?? "185%",
+    ],
+    [
+      "--tone-glass-brightness",
+      pickNativeVar(model.lightVars, "--tone-glass-brightness", "--dh-glass-brightness") ?? "1.02",
+    ],
+    [
+      "--tone-glass-contrast",
+      pickNativeVar(model.lightVars, "--tone-glass-contrast", "--dh-glass-contrast") ?? "1",
+    ],
+    [
+      "--tone-glass-shadow",
+      pickNativeVar(model.lightVars, "--tone-glass-shadow", "--dh-glass-shadow") ??
+        "0 10px 30px -10px rgba(9, 9, 11, 0.09), 0 2px 8px -2px rgba(9, 9, 11, 0.04), inset 0 1px 0.5px rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(255, 255, 255, 0.6)",
+    ],
+    [
+      "--tone-glass-shadow-sm",
+      pickNativeVar(model.lightVars, "--tone-glass-shadow-sm", "--dh-glass-shadow-sm") ??
+        "0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(255, 255, 255, 0.5)",
+    ],
+    ["--tone-radius-sm", `${model.radii.sm}px`],
+    ["--tone-radius-md", `${model.radii.md}px`],
+    ["--tone-radius-lg", `${model.radii.lg}px`],
+    ["--tone-radius-xl", `${model.radii.xl}px`],
+    ["--tone-text-xs", `${model.fontSizes.sizeXs}px`],
+    ["--tone-text-sm", `${model.fontSizes.sizeSm}px`],
+    ["--tone-text-base", `${model.fontSizes.sizeBase}px`],
+    ["--tone-text-lg", `${model.fontSizes.sizeLg}px`],
+    ["--tone-safe-top", "env(safe-area-inset-top, 0px)"],
+    ["--tone-safe-bottom", "env(safe-area-inset-bottom, 0px)"],
+    ["--tone-mobile-header-h", `${model.spacing.mobileHeaderHeight}px`],
+    ["--tone-mobile-tabbar-h", `${model.spacing.mobileTabbarHeight}px`],
+    ["--tone-opacity-disabled", `${model.opacityDisabled}`],
+    ["--tone-ink-disabled", model.colors.inkDisabled.lightRaw],
+    ["--tone-bg-disabled", model.colors.bgDisabled.lightRaw],
+    ["--tone-chart-1", model.colors.chart1.lightRaw],
+    ["--tone-chart-2", model.colors.chart2.lightRaw],
+    ["--tone-chart-3", model.colors.chart3.lightRaw],
+    ["--tone-chart-4", model.colors.chart4.lightRaw],
+    ["--tone-chart-5", model.colors.chart5.lightRaw],
+    ["--tone-chart-6", model.colors.chart6.lightRaw],
+    ["--tone-chart-7", model.colors.chart7.lightRaw],
+    ["--tone-chart-8", model.colors.chart8.lightRaw],
+    ["--tone-space-0-5", `${model.spacing.space0_5}px`],
+    ["--tone-space-1", `${model.spacing.space1}px`],
+    ["--tone-space-1-5", `${model.spacing.space1_5}px`],
+    ["--tone-space-2", `${model.spacing.space2}px`],
+    ["--tone-space-3", `${model.spacing.space3}px`],
+    ["--tone-space-4", `${model.spacing.space4}px`],
+    ["--tone-space-5", `${model.spacing.space5}px`],
+    ["--tone-space-6", `${model.spacing.space6}px`],
+    ["--tone-space-8", `${model.spacing.space8}px`],
+    ["--tone-space-10", `${model.spacing.space10}px`],
+    ["--tone-space-12", `${model.spacing.space12}px`],
+    ["--tone-space-16", `${model.spacing.space16}px`],
+    ["--tone-gap-inline", `${model.spacing.gapInline}px`],
+    ["--tone-gap-field", `${model.spacing.gapField}px`],
+    ["--tone-gap-section", `${model.spacing.gapSection}px`],
+    ["--tone-page-px", `${model.spacing.pagePx}px`],
+    ["--tone-z-base", `${model.zIndex.base}`],
+    ["--tone-z-sticky", `${model.zIndex.sticky}`],
+    ["--tone-z-header", `${model.zIndex.header}`],
+    ["--tone-z-dock", `${model.zIndex.dock}`],
+    ["--tone-z-modal", `${model.zIndex.modal}`],
+    ["--tone-z-popover", `${model.zIndex.popover}`],
+    ["--tone-z-toast", `${model.zIndex.toast}`],
+    ["--tone-z-tooltip", `${model.zIndex.tooltip}`],
+    ["--tone-icon-xs", `${model.icons.xs}px`],
+    ["--tone-icon-sm", `${model.icons.sm}px`],
+    ["--tone-icon-md", `${model.icons.md}px`],
+    ["--tone-icon-lg", `${model.icons.lg}px`],
+    ["--tone-icon-xl", `${model.icons.xl}px`],
+    ["--tone-icon-stroke", `${model.icons.stroke}`],
+    ["--tone-measure-prose", "65ch"],
+  ];
+  for (const [k, v] of requiredLightFallbacks) {
+    if (!emittedLight.has(k)) {
+      lightVarLines.push(`  ${k}: ${v};`);
+    }
+  }
+
+  const darkVarLines: string[] = [];
+  const emittedDark = new Set<string>();
+  const darkLookup = new Map<string, string>(model.lightVars);
+  for (const [k, v] of model.darkOnlyVars.entries()) {
+    darkLookup.set(k, v);
+  }
+  for (const [k, raw] of model.darkOnlyVars.entries()) {
+    const val = resolveCssVarValue(raw, darkLookup);
+    darkVarLines.push(`    ${k}: ${val};`);
+    emittedDark.add(k);
+  }
+
+  const requiredDarkFallbacks: ReadonlyArray<readonly [string, string]> = [
+    ["--tone-bg", model.colors.bg.darkRaw],
+    ["--tone-bg-surface", model.colors.surface.darkRaw],
+    ["--tone-bg-card", model.colors.card.darkRaw],
+    ["--tone-bg-muted", model.colors.muted.darkRaw],
+    ["--tone-bg-popover", model.colors.popover.darkRaw],
+    ["--tone-ink", model.colors.ink.darkRaw],
+    ["--tone-ink-muted", model.colors.inkMuted.darkRaw],
+    ["--tone-primary", model.colors.primary.darkRaw],
+    ["--tone-ink-on-primary", model.colors.onPrimary.darkRaw],
+    ["--tone-secondary", model.colors.secondary.darkRaw],
+    ["--tone-ink-on-secondary", model.colors.onSecondary.darkRaw],
+    ["--tone-accent", model.colors.accent.darkRaw],
+    ["--tone-border", model.colors.border.darkRaw],
+    ["--tone-border-strong", model.colors.borderStrong.darkRaw],
+    ["--tone-danger-solid", model.colors.dangerSolid.darkRaw],
+    ["--tone-ink-on-danger", model.colors.onDanger.darkRaw],
+    ["--tone-glass-bg", model.colors.glassBg.darkRaw],
+    ["--tone-glass-bg-clear", model.colors.glassBgClear.darkRaw],
+    ["--tone-glass-bg-elevated", model.colors.glassBgElevated.darkRaw],
+    ["--tone-glass-bar-bg", "rgba(17, 17, 19, 0.72)"],
+    ["--tone-glass-bar-border", "rgba(255, 255, 255, 0.09)"],
+    ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)"],
+    [
+      "--tone-glass-fill",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 100%)",
+    ],
+    [
+      "--tone-glass-fill-clear",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0) 100%)",
+    ],
+    [
+      "--tone-glass-fill-elevated",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 100%)",
+    ],
+    ["--tone-glass-border", model.colors.glassBorder.darkRaw],
+    ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.12)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.24)"],
+    ["--tone-glass-brightness", "1.08"],
+    ["--tone-glass-contrast", "1.02"],
+    ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],
+    ["--tone-bg-disabled", model.colors.bgDisabled.darkRaw],
+    ["--tone-chart-1", model.colors.chart1.darkRaw],
+    ["--tone-chart-2", model.colors.chart2.darkRaw],
+    ["--tone-chart-3", model.colors.chart3.darkRaw],
+    ["--tone-chart-4", model.colors.chart4.darkRaw],
+    ["--tone-chart-5", model.colors.chart5.darkRaw],
+    ["--tone-chart-6", model.colors.chart6.darkRaw],
+    ["--tone-chart-7", model.colors.chart7.darkRaw],
+    ["--tone-chart-8", model.colors.chart8.darkRaw],
+  ];
+  for (const [k, v] of requiredDarkFallbacks) {
+    if (!emittedDark.has(k)) {
+      darkVarLines.push(`    ${k}: ${v};`);
+    }
+  }
+
+  const darkClassLines = darkVarLines.map((line) => line.replace(/^ {4}/, "  "));
+
+  return `/* ==========================================================================
+ * ${model.displayName} — WeChat Mini Program Tokens (tone.wxss)
+ * Generated by ToneNote · Light page variables + Dark prefers-color-scheme
+ * Usage: Import in app.wxss via @import "./styles/tone.wxss";
+ * ========================================================================== */
+
+page {
+${lightVarLines.join("\n")}
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  page {
+${darkVarLines.join("\n")}
+  }
+}
+
+/* Optional manual dark class override for custom theme toggles */
+.tone-dark {
+${darkClassLines.join("\n")}
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+/* Core Mini Program Surface & Safe-Area Utilities */
+.tone-card {
+  background-color: var(--tone-bg-card);
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-xl);
+}
+
+.tone-btn-primary {
+  background-color: var(--tone-primary);
+  color: var(--tone-ink-on-primary);
+  border-radius: var(--tone-radius-md);
+  font-weight: 500;
+}
+
+.tone-btn-secondary {
+  background-color: var(--tone-secondary);
+  color: var(--tone-ink-on-secondary);
+  border-radius: var(--tone-radius-md);
+  font-weight: 500;
+}
+
+.tone-btn-danger {
+  background-color: var(--tone-danger-solid);
+  color: var(--tone-ink-on-danger);
+  border-radius: var(--tone-radius-md);
+  font-weight: 500;
+}
+
+.tone-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.tone-pt-safe {
+  padding-top: var(--tone-safe-top);
+}
+
+.tone-pb-safe {
+  padding-bottom: var(--tone-safe-bottom);
+}
+
+/* Thin Neutral Scrollbar */
+.tone-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tone-border-strong) transparent;
+}
+
+.tone-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tone-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tone-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--tone-border-strong);
+  border-radius: 9999px;
+}
+
+.tone-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--tone-border-hover);
+}
+
+/* Long-Form Markdown / AI Response Prose */
+.tone-prose {
+  color: var(--tone-ink);
+  font-size: var(--tone-text-base);
+  line-height: 1.65;
+  max-width: var(--tone-measure-prose, 65ch);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.tone-prose h1,
+.tone-prose h2,
+.tone-prose h3,
+.tone-prose h4 {
+  color: var(--tone-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.4em;
+  margin-bottom: 0.55em;
+}
+
+.tone-prose p {
+  margin-top: 0;
+  margin-bottom: 0.85em;
+}
+
+.tone-prose ul,
+.tone-prose ol {
+  margin: 0.6em 0 0.9em;
+  padding-left: 1.35em;
+}
+
+.tone-prose blockquote {
+  margin: 0.9em 0;
+  padding: 0.15em 0 0.15em 0.9em;
+  border-left: 2px solid var(--tone-border-strong);
+  color: var(--tone-ink-muted);
+}
+
+.tone-prose code {
+  padding: 0.12em 0.35em;
+  border-radius: var(--tone-radius-sm);
+  background-color: var(--tone-bg-muted);
+  font-size: 0.9em;
+}
+
+.tone-prose pre {
+  padding: 12px 14px;
+  border-radius: var(--tone-radius-md);
+  border: 1px solid var(--tone-border);
+  background-color: var(--tone-bg-muted);
+  overflow-x: auto;
+}
+
+.tone-prose hr {
+  border: 0;
+  border-top: 1px solid var(--tone-border);
+  margin: 1.25em 0;
+}
+
+.tone-prose a {
+  color: var(--tone-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target) */
+.tone-touch-target {
+  position: relative;
+}
+
+.tone-touch-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Scroll-Aware Header: Flush at Rest, Floats into Liquid Glass on Scroll */
+.tone-scroll-header {
+  background-color: transparent;
+  background-image: none;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  transition:
+    background-color 220ms var(--tone-ease-out),
+    border-color 220ms var(--tone-ease-out),
+    box-shadow 240ms var(--tone-ease-out);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tone-scroll-header[data-scrolled="true"] {
+  background-color: var(--tone-bg-popover);
+  background-image: none;
+  border-bottom-color: var(--tone-border);
+  box-shadow: none;
+}
+
+/* Liquid Glass Floating Chrome Utilities (Floating Nav/Modals Only, Graceful Opaque Fallback) */
+.tone-glass,
+.tone-glass-clear,
+.tone-glass-elevated {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--tone-bg-popover);
+  background-image: none;
+  color: var(--tone-ink);
+  border: 1px solid var(--tone-border-strong);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-glass {
+    background-color: var(--tone-glass-bg);
+    background-image: var(--tone-glass-fill);
+    border-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-glass-clear {
+    background-color: var(--tone-glass-bg-clear);
+    background-image: var(--tone-glass-fill-clear);
+    border-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-glass-elevated {
+    background-color: var(--tone-glass-bg-elevated);
+    background-image: var(--tone-glass-fill-elevated);
+    border-color: var(--tone-glass-border);
+    box-shadow: var(--tone-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
+      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+  }
+
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-glass-bar-bg);
+    background-image: none;
+    border-bottom-color: var(--tone-glass-bar-border);
+    box-shadow: var(--tone-glass-bar-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+      135deg,
+      var(--tone-glass-specular) 0%,
+      var(--tone-glass-specular-mid) 28%,
+      transparent 56%,
+      var(--tone-glass-specular-mid) 80%,
+      var(--tone-glass-specular-bottom) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+/* High-Contrast Accessibility Mode */
+@media (prefers-contrast: more) {
+  .tone-card,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    border-color: var(--tone-ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before {
+    display: none;
+  }
+}
+
+/* Clean White-Paper Print Styling */
+@media print {
+  page {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-card {
+    background-color: #ffffff;
+    background-image: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tone-scroll-header,
+  .tone-no-print {
+    display: none;
+  }
+}
+`;
+}

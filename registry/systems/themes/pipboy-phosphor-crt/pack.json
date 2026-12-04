@@ -29,6 +29,7 @@
     "en": "Retro-futuristic wrist-mounted survival terminal — monochrome P31 green-phosphor CRT Dark (#071409 + #42FF75) paired with daylight olive field-manual paper Light (#EFF4E7 + #174D24), chunky segmented radiation & vitality bar gauges, rotary tab headers, and bio-diagnostic readouts."
   },
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": [
     "dark",

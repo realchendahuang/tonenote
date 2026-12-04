@@ -21,6 +21,7 @@
   },
   "tags": ["monospace", "grid", "plaintext", "ascii", "minimal", "editorial", "unicode"],
   "category": "style-theme",
+  "cluster": "print-editorial",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {

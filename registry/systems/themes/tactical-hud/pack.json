@@ -4,6 +4,7 @@
   "kind": "theme",
   "sourceSurface": "theme",
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "name": {
     "zh": "赛博战术 HUD",
     "en": "Sci-Fi Tactical HUD"

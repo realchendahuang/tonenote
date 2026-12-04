@@ -2,12 +2,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { tonenoteCatalog } from "../generated/catalog.ts";
 import { tonenoteGalleryIndex } from "../generated/gallery-index.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
   appendCjkRulesToCss,
-  buildToneTailwindBridgeCss,
+  blendHexColors,
   buildDtcgTokens,
   buildDualThemeComparisonCss,
   buildFigmaVariables,
@@ -18,17 +17,34 @@ import {
   buildSystemZipBytes,
   buildSystemZipBytesCompressed,
   buildTailwindV4ThemeCss,
+  buildToneTailwindBridgeCss,
+  compositeOver,
   computeWcagContrast,
+  contrastRatio,
   createZipArchive,
   exportCompose,
   exportMiniProgram,
   exportSwiftUI,
   extractBrandTokens,
+  getThemeCluster,
+  isCssColorValue,
+  isOpaqueColorValue,
+  normalizeColorOutput,
+  normalizeHexOrNull,
+  parseColor,
+  parseColorSrgb,
+  parseHexColor,
+  parseHslColor,
+  parseRgbColor,
   pickReadableForeground,
+  relativeLuminance,
   renderDesignMd,
   renderSkillMd,
   renderTokensCss,
   scopeSystemCss,
+  THEME_CLUSTER_GROUPS,
+  THEME_CLUSTER_IDS,
+  TONE_UI_VERSION,
   type SystemKind,
   type SystemManifest,
   type SystemOpenSourceProvenance,
@@ -85,18 +101,16 @@ function loadAllSystemPacksFromDisk(): SystemPack[] {
 const tonenoteBundle = { systems: loadAllSystemPacksFromDisk() };
 
 describe("@tonenote/core system pack engine", () => {
-  it("separates brands and themes cleanly across disk, catalog, gallery-index, and manifest-index", () => {
+  it("separates brands and themes cleanly across disk, gallery-index, and manifest-index", () => {
     const diskSlugs = tonenoteBundle.systems.map((s) => s.manifest.slug);
     expect(diskSlugs.length).toBe(211);
-    expect(tonenoteCatalog.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteGalleryIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteManifestIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
-    expect(tonenoteCatalog.contentHash).toMatch(/^[a-f0-9]{16}$/);
-    expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteCatalog.contentHash);
-    expect(tonenoteManifestIndex.contentHash).toBe(tonenoteCatalog.contentHash);
+    expect(tonenoteManifestIndex.contentHash).toMatch(/^[a-f0-9]{16}$/);
+    expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteManifestIndex.contentHash);
 
-    const brands = tonenoteCatalog.systems.filter((s) => s.kind === "brand");
-    const themes = tonenoteCatalog.systems.filter((s) => s.kind === "theme");
+    const brands = tonenoteManifestIndex.systems.filter((s) => s.kind === "brand");
+    const themes = tonenoteManifestIndex.systems.filter((s) => s.kind === "theme");
     expect(brands).toHaveLength(111);
     expect(themes).toHaveLength(100);
 
@@ -110,9 +124,11 @@ describe("@tonenote/core system pack engine", () => {
       expect(t.category).toBe("style-theme");
     });
 
-    expect(tonenoteCatalog.systems.filter((s) => s.openSource).length).toBeGreaterThanOrEqual(94);
+    expect(tonenoteManifestIndex.systems.filter((s) => s.openSource).length).toBeGreaterThanOrEqual(
+      94
+    );
     expect(
-      tonenoteCatalog.systems.filter((s) => s.references && s.references.length > 0).length
+      tonenoteManifestIndex.systems.filter((s) => s.references && s.references.length > 0).length
     ).toBeGreaterThanOrEqual(146);
 
     for (const pack of tonenoteBundle.systems) {
@@ -719,31 +735,33 @@ describe("@tonenote/core system pack engine", () => {
     expect(pickReadableForeground("#fcee0a")).toBe("#0a0a0a");
   });
 
-  it("generates slim gallery-index (< 260 kB) with zero drift against catalog", () => {
-    expect(tonenoteGalleryIndex.systems.length).toBe(tonenoteCatalog.systems.length);
-    expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteCatalog.contentHash);
+  it("generates slim gallery-index (< 260 kB) with zero drift against manifest-index", () => {
+    expect(tonenoteGalleryIndex.systems.length).toBe(tonenoteManifestIndex.systems.length);
+    expect(tonenoteGalleryIndex.contentHash).toBe(tonenoteManifestIndex.contentHash);
 
     const serializedBytes = Buffer.byteLength(JSON.stringify(tonenoteGalleryIndex), "utf-8");
     expect(serializedBytes).toBeLessThan(260 * 1024);
 
-    for (let i = 0; i < tonenoteCatalog.systems.length; i += 1) {
+    for (let i = 0; i < tonenoteManifestIndex.systems.length; i += 1) {
       const gallery = tonenoteGalleryIndex.systems[i];
-      const catalog = tonenoteCatalog.systems[i];
+      const manifest = tonenoteManifestIndex.systems[i];
+      const diskManifest = tonenoteBundle.systems[i].manifest;
 
-      expect(gallery.id).toBe(catalog.id);
-      expect(gallery.slug).toBe(catalog.slug);
-      expect(gallery.name).toEqual(catalog.name);
-      expect(gallery.shortTag).toEqual(catalog.shortTag);
-      expect(gallery.tagline).toEqual(catalog.tagline);
-      expect(gallery.kind).toBe(catalog.kind);
-      expect(gallery.category).toBe(catalog.category);
-      expect(gallery.defaultMode).toBe(catalog.defaultMode);
-      expect(gallery.supportsModes).toEqual(catalog.supportsModes);
-      expect(gallery.tags).toEqual(catalog.tags);
-      expect(gallery.swatches).toEqual(catalog.swatches);
-      expect(gallery.sceneCount).toBe(catalog.sceneCount);
-      expect(gallery.hasOpenSource).toBe(Boolean(catalog.openSource));
-      expect(gallery.openSourceSpdx).toBe(catalog.openSource?.spdx);
+      expect(gallery.id).toBe(manifest.id);
+      expect(gallery.slug).toBe(manifest.slug);
+      expect(gallery.name).toEqual(manifest.name);
+      expect(gallery.shortTag).toEqual(manifest.shortTag);
+      expect(gallery.tagline).toEqual(manifest.tagline);
+      expect(gallery.kind).toBe(manifest.kind);
+      expect(gallery.category).toBe(manifest.category);
+      expect(gallery.cluster).toBe(diskManifest.cluster);
+      expect(gallery.defaultMode).toBe(manifest.defaultMode);
+      expect(gallery.supportsModes).toEqual(manifest.supportsModes);
+      expect(gallery.tags).toEqual(manifest.tags);
+      expect(gallery.swatches).toEqual(manifest.swatches);
+      expect(gallery.sceneCount).toBe(manifest.scenes.length);
+      expect(gallery.hasOpenSource).toBe(Boolean(manifest.openSource));
+      expect(gallery.openSourceSpdx).toBe(manifest.openSource?.spdx);
 
       expect("signatureTraits" in gallery).toBe(false);
       expect("references" in gallery).toBe(false);
@@ -1068,5 +1086,141 @@ describe("@tonenote/core system pack engine", () => {
       expect(doc.files).toHaveLength(1);
       expect(doc.files[0]!.content).toContain(spec.exportName);
     }
+  });
+
+  it("promotes theme clusters, TONE_UI_VERSION, and schema cluster enum across all 100 themes", () => {
+    expect(TONE_UI_VERSION).toBe("11.0.0");
+    expect(THEME_CLUSTER_IDS).toEqual([
+      "retro-computing",
+      "gaming-scifi",
+      "print-editorial",
+      "tactile-optical",
+      "art-pop",
+      "calm-organic",
+    ]);
+
+    const schemaPath = resolve(import.meta.dirname, "../../../../specs/system-pack.schema.json");
+    const schema = JSON.parse(readFileSync(schemaPath, "utf-8")) as {
+      required: string[];
+      properties: { cluster: { type: string; enum: string[] } };
+    };
+    expect(schema.required).not.toContain("cluster");
+    expect(schema.properties.cluster.type).toBe("string");
+    expect(schema.properties.cluster.enum).toEqual([...THEME_CLUSTER_IDS]);
+
+    // Every cluster group slug is unique and maps cleanly back via getThemeCluster
+    const allGroupedSlugs = new Set<string>();
+    for (const clusterId of THEME_CLUSTER_IDS) {
+      const slugs = THEME_CLUSTER_GROUPS[clusterId];
+      expect(slugs.length).toBeGreaterThan(0);
+      for (const slug of slugs) {
+        expect(allGroupedSlugs.has(slug)).toBe(false);
+        allGroupedSlugs.add(slug);
+        expect(getThemeCluster(slug)).toBe(clusterId);
+      }
+    }
+    expect(allGroupedSlugs.size).toBe(100);
+    expect(getThemeCluster("claude")).toBeUndefined();
+    expect(getThemeCluster("nonexistent-theme")).toBeUndefined();
+
+    // All 100 theme manifests on disk carry matching cluster; brands omit cluster
+    for (const pack of tonenoteBundle.systems) {
+      if (pack.manifest.kind === "theme") {
+        const expectedCluster = getThemeCluster(pack.manifest.slug);
+        expect(expectedCluster).toBeDefined();
+        expect(pack.manifest.cluster).toBe(expectedCluster);
+      } else {
+        expect(pack.manifest.cluster).toBeUndefined();
+      }
+    }
+
+    // buildGalleryEntry preserves explicit cluster and falls back to getThemeCluster for themes
+    const retroOs = tonenoteBundle.systems.find((s) => s.manifest.slug === "retro-os")!;
+    expect(buildGalleryEntry(retroOs.manifest).cluster).toBe("retro-computing");
+
+    const withoutCluster: SystemManifest = { ...retroOs.manifest };
+    delete withoutCluster.cluster;
+    expect(buildGalleryEntry(withoutCluster).cluster).toBe("retro-computing");
+
+    const claude = tonenoteBundle.systems.find((s) => s.manifest.slug === "claude")!;
+    expect(buildGalleryEntry(claude.manifest).cluster).toBeUndefined();
+  });
+
+  it("provides unified hex/rgb/hsl color parsing, alpha compositing, and WCAG utilities", () => {
+    expect(parseHexColor("#abc")).toEqual({ r: 170, g: 187, b: 204, a: 1 });
+    expect(parseHexColor("#abcd")).toEqual({ r: 170, g: 187, b: 204, a: 221 / 255 });
+    expect(parseHexColor("#0B7FFF")).toEqual({ r: 11, g: 127, b: 255, a: 1 });
+    expect(parseHexColor("#0b7fff80")).toEqual({ r: 11, g: 127, b: 255, a: 128 / 255 });
+    expect(parseHexColor("#12345z")).toBeNull();
+    expect(parseHexColor("#12")).toBeNull();
+
+    expect(parseRgbColor("rgb(11, 127, 255)")).toEqual({ r: 11, g: 127, b: 255, a: 1 });
+    expect(parseRgbColor("rgba(11, 127, 255, 0.5)")).toEqual({ r: 11, g: 127, b: 255, a: 0.5 });
+    expect(parseRgbColor("rgb(100% 0% 50% / 50%)")).toEqual({ r: 255, g: 0, b: 128, a: 0.5 });
+    expect(parseRgbColor("not-rgb")).toBeNull();
+
+    expect(parseHslColor("hsl(0, 100%, 50%)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseHslColor("hsla(210deg 50% 50% / 0.25)")).toEqual({
+      r: 64,
+      g: 127,
+      b: 191,
+      a: 0.25,
+    });
+    expect(parseHslColor("hsl(0, 0%, 50%)")).toEqual({ r: 128, g: 128, b: 128, a: 1 });
+
+    expect(parseColor("#0b7fff")).toEqual(parseColor("rgb(11, 127, 255)"));
+    const hslSrgb = parseColorSrgb("hsl(210, 50%, 50%)");
+    expect(hslSrgb).not.toBeNull();
+    expect(hslSrgb!.r).toBeCloseTo(0.25, 6);
+    expect(hslSrgb!.g).toBeCloseTo(0.5, 6);
+    expect(hslSrgb!.b).toBeCloseTo(0.75, 6);
+    expect(hslSrgb!.a).toBe(1);
+
+    expect(compositeOver({ r: 0, g: 0, b: 0, a: 0.5 }, { r: 255, g: 255, b: 255, a: 1 })).toEqual({
+      r: 127.5,
+      g: 127.5,
+      b: 127.5,
+      a: 1,
+    });
+
+    expect(relativeLuminance({ r: 0, g: 0, b: 0, a: 1 })).toBe(0);
+    expect(relativeLuminance({ r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(1, 6);
+    expect(contrastRatio({ r: 0, g: 0, b: 0, a: 1 }, { r: 255, g: 255, b: 255, a: 1 })).toBeCloseTo(
+      21,
+      5
+    );
+
+    expect(normalizeHexOrNull("rgb(11, 127, 255)")).toBe("#0b7fff");
+    expect(normalizeHexOrNull("hsl(0, 100%, 50%)")).toBe("#ff0000");
+    expect(normalizeHexOrNull("linear-gradient(red, blue)")).toBeNull();
+
+    expect(blendHexColors("#000000", "#ffffff", 0.5)).toBe("#808080");
+    expect(blendHexColors("#000000", "#ffffff", 0)).toBe("#000000");
+    expect(blendHexColors("#000000", "#ffffff", 1)).toBe("#ffffff");
+    expect(blendHexColors("invalid", "#ffffff", 0.5)).toBe("invalid");
+
+    expect(isCssColorValue("#fff")).toBe(true);
+    expect(isCssColorValue("oklch(0.65 0.18 250)")).toBe(true);
+    expect(isCssColorValue("linear-gradient(90deg, #000, #fff)")).toBe(false);
+    expect(isOpaqueColorValue("rgba(0, 0, 0, 0.95)")).toBe(true);
+    expect(isOpaqueColorValue("rgba(0, 0, 0, 0.5)")).toBe(false);
+    expect(normalizeColorOutput("#abc")).toBe("#aabbcc");
+    expect(normalizeColorOutput("#00000080")).toBe("rgba(0, 0, 0, 0.502)");
+    expect(normalizeColorOutput("oklch(0.7 0.1 200)")).toBe("oklch(0.7 0.1 200)");
+
+    const semiContrast = computeWcagContrast("rgba(0, 0, 0, 0.5)", "#ffffff");
+    expect(semiContrast.ratio).toBeGreaterThan(3.9);
+    expect(semiContrast.passesAALarge).toBe(true);
+    const badContrast = computeWcagContrast("not-a-color", "#ffffff");
+    expect(badContrast).toEqual({
+      ratio: 1,
+      formatted: "1.00:1",
+      grade: "FAIL",
+      passesAA: false,
+      passesAAA: false,
+      passesAALarge: false,
+    });
+    expect(pickReadableForeground("rgb(15, 98, 254)")).toBe("#ffffff");
+    expect(pickReadableForeground("rgb(11, 127, 255)")).toBe("#0a0a0a");
   });
 });

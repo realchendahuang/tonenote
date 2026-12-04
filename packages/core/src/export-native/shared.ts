@@ -1,0 +1,891 @@
+import { normalizeColorOutput, parseColor, type RgbaColor } from "../color.ts";
+import { extractCssVariablesByMode } from "../dtcg.ts";
+import { resolveCssVarValue } from "../token-extractor.ts";
+
+export interface NativeTokenExportMeta {
+  name?: string;
+}
+
+export interface NativeColorPair {
+  light: RgbaColor;
+  dark: RgbaColor;
+  lightRaw: string;
+  darkRaw: string;
+}
+
+export interface NativeTokenModel {
+  displayName: string;
+  colors: Record<string, NativeColorPair>;
+  radii: Record<"xs" | "sm" | "md" | "lg" | "xl" | "xxl" | "pill", number>;
+  spacing: Record<
+    | "space0_5"
+    | "space1"
+    | "space1_5"
+    | "space2"
+    | "space3"
+    | "space4"
+    | "space5"
+    | "space6"
+    | "space8"
+    | "space10"
+    | "space12"
+    | "space16"
+    | "gapInline"
+    | "gapField"
+    | "gapSection"
+    | "pagePx"
+    | "rowPy"
+    | "cardPadding"
+    | "controlHeight"
+    | "titlebarHeight"
+    | "mobileHeaderHeight"
+    | "mobileTabbarHeight"
+    | "touchTargetMin",
+    number
+  >;
+  zIndex: Record<
+    "base" | "sticky" | "header" | "dock" | "modal" | "popover" | "toast" | "tooltip",
+    number
+  >;
+  fontSizes: Record<
+    | "size2xs"
+    | "sizeXs"
+    | "sizeSm"
+    | "sizeCaption"
+    | "sizeBase"
+    | "sizeLg"
+    | "sizeXl"
+    | "size2xl"
+    | "size3xl",
+    number
+  >;
+  leading: Record<"none" | "tight" | "snug" | "normal" | "relaxed", number>;
+  tracking: Record<"tighter" | "tight" | "normal" | "wide", number>;
+  weight: Record<"regular" | "medium" | "semibold" | "bold", number>;
+  icons: Record<"xs" | "sm" | "md" | "lg" | "xl" | "stroke", number>;
+  opacityDisabled: number;
+  motionMs: Record<
+    "durInstant" | "durMicro" | "durControl" | "durSurface" | "durSheet" | "durSpring",
+    number
+  >;
+  lightVars: Map<string, string>;
+  darkOnlyVars: Map<string, string>;
+}
+
+export interface NativeIconSpec {
+  key: string;
+  swiftCase: string;
+  kotlinConst: string;
+  sfSymbol: string;
+  materialSymbol: string;
+}
+
+export const TONE_NATIVE_ICON_SPECS: ReadonlyArray<NativeIconSpec> = [
+  {
+    key: "search",
+    swiftCase: "search",
+    kotlinConst: "Search",
+    sfSymbol: "magnifyingglass",
+    materialSymbol: "search",
+  },
+  {
+    key: "bell",
+    swiftCase: "bell",
+    kotlinConst: "Bell",
+    sfSymbol: "bell",
+    materialSymbol: "notifications",
+  },
+  {
+    key: "trash",
+    swiftCase: "trash",
+    kotlinConst: "Trash",
+    sfSymbol: "trash",
+    materialSymbol: "delete",
+  },
+  {
+    key: "send",
+    swiftCase: "send",
+    kotlinConst: "Send",
+    sfSymbol: "paperplane",
+    materialSymbol: "send",
+  },
+  {
+    key: "settings",
+    swiftCase: "settings",
+    kotlinConst: "Settings",
+    sfSymbol: "gearshape",
+    materialSymbol: "settings",
+  },
+  {
+    key: "refresh",
+    swiftCase: "refresh",
+    kotlinConst: "Refresh",
+    sfSymbol: "arrow.clockwise",
+    materialSymbol: "refresh",
+  },
+  {
+    key: "check",
+    swiftCase: "check",
+    kotlinConst: "Check",
+    sfSymbol: "checkmark",
+    materialSymbol: "check",
+  },
+  {
+    key: "copy",
+    swiftCase: "copy",
+    kotlinConst: "Copy",
+    sfSymbol: "doc.on.doc",
+    materialSymbol: "content_copy",
+  },
+  {
+    key: "sparkles",
+    swiftCase: "sparkles",
+    kotlinConst: "Sparkles",
+    sfSymbol: "sparkles",
+    materialSymbol: "auto_awesome",
+  },
+  {
+    key: "sun-moon",
+    swiftCase: "sunMoon",
+    kotlinConst: "SunMoon",
+    sfSymbol: "circle.lefthalf.filled",
+    materialSymbol: "contrast",
+  },
+  {
+    key: "lock",
+    swiftCase: "lock",
+    kotlinConst: "Lock",
+    sfSymbol: "lock",
+    materialSymbol: "lock",
+  },
+  {
+    key: "menu",
+    swiftCase: "menu",
+    kotlinConst: "Menu",
+    sfSymbol: "line.3.horizontal",
+    materialSymbol: "menu",
+  },
+  {
+    key: "heart",
+    swiftCase: "heart",
+    kotlinConst: "Heart",
+    sfSymbol: "heart",
+    materialSymbol: "favorite",
+  },
+  {
+    key: "bookmark",
+    swiftCase: "bookmark",
+    kotlinConst: "Bookmark",
+    sfSymbol: "bookmark",
+    materialSymbol: "bookmark",
+  },
+  {
+    key: "folder",
+    swiftCase: "folder",
+    kotlinConst: "Folder",
+    sfSymbol: "folder",
+    materialSymbol: "folder",
+  },
+  {
+    key: "terminal",
+    swiftCase: "terminal",
+    kotlinConst: "Terminal",
+    sfSymbol: "terminal",
+    materialSymbol: "terminal",
+  },
+  {
+    key: "download",
+    swiftCase: "download",
+    kotlinConst: "Download",
+    sfSymbol: "arrow.down.to.line",
+    materialSymbol: "download",
+  },
+  {
+    key: "upload",
+    swiftCase: "upload",
+    kotlinConst: "Upload",
+    sfSymbol: "arrow.up.to.line",
+    materialSymbol: "upload",
+  },
+  {
+    key: "eye",
+    swiftCase: "eye",
+    kotlinConst: "Eye",
+    sfSymbol: "eye",
+    materialSymbol: "visibility",
+  },
+  {
+    key: "zap",
+    swiftCase: "zap",
+    kotlinConst: "Zap",
+    sfSymbol: "bolt",
+    materialSymbol: "bolt",
+  },
+  {
+    key: "shield",
+    swiftCase: "shield",
+    kotlinConst: "Shield",
+    sfSymbol: "checkmark.shield",
+    materialSymbol: "verified_user",
+  },
+  {
+    key: "plus",
+    swiftCase: "plus",
+    kotlinConst: "Plus",
+    sfSymbol: "plus",
+    materialSymbol: "add",
+  },
+  {
+    key: "arrow-right",
+    swiftCase: "arrowRight",
+    kotlinConst: "ArrowRight",
+    sfSymbol: "arrow.right",
+    materialSymbol: "arrow_forward",
+  },
+  {
+    key: "layers",
+    swiftCase: "layers",
+    kotlinConst: "Layers",
+    sfSymbol: "square.3.layers.3d",
+    materialSymbol: "layers",
+  },
+  {
+    key: "close",
+    swiftCase: "close",
+    kotlinConst: "Close",
+    sfSymbol: "xmark",
+    materialSymbol: "close",
+  },
+  {
+    key: "chevron-down",
+    swiftCase: "chevronDown",
+    kotlinConst: "ChevronDown",
+    sfSymbol: "chevron.down",
+    materialSymbol: "expand_more",
+  },
+  {
+    key: "chevron-right",
+    swiftCase: "chevronRight",
+    kotlinConst: "ChevronRight",
+    sfSymbol: "chevron.right",
+    materialSymbol: "chevron_right",
+  },
+  {
+    key: "info",
+    swiftCase: "info",
+    kotlinConst: "Info",
+    sfSymbol: "info.circle",
+    materialSymbol: "info",
+  },
+  {
+    key: "warning",
+    swiftCase: "warning",
+    kotlinConst: "Warning",
+    sfSymbol: "exclamationmark.triangle",
+    materialSymbol: "warning",
+  },
+  {
+    key: "error",
+    swiftCase: "error",
+    kotlinConst: "Error",
+    sfSymbol: "xmark.circle",
+    materialSymbol: "error",
+  },
+  {
+    key: "success",
+    swiftCase: "success",
+    kotlinConst: "Success",
+    sfSymbol: "checkmark.circle",
+    materialSymbol: "check_circle",
+  },
+  {
+    key: "calendar",
+    swiftCase: "calendar",
+    kotlinConst: "Calendar",
+    sfSymbol: "calendar",
+    materialSymbol: "calendar_today",
+  },
+];
+
+export const NATIVE_COLOR_SPECS: ReadonlyArray<{
+  key: string;
+  cssVars: readonly string[];
+  fallbackLight: string;
+  fallbackDark: string;
+}> = [
+  {
+    key: "bg",
+    cssVars: ["--tone-bg", "--dh-bg", "--background"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#09090b",
+  },
+  {
+    key: "surface",
+    cssVars: ["--tone-bg-surface", "--tone-bg-card", "--dh-bg-surface", "--card"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#111113",
+  },
+  {
+    key: "card",
+    cssVars: ["--tone-bg-card", "--dh-bg-card", "--card"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#111113",
+  },
+  {
+    key: "sidebar",
+    cssVars: ["--tone-bg-sidebar", "--dh-bg-sidebar", "--sidebar"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#09090b",
+  },
+  {
+    key: "subtle",
+    cssVars: ["--tone-bg-subtle", "--tone-bg-recessed", "--dh-bg-subtle"],
+    fallbackLight: "#fafafa",
+    fallbackDark: "#141416",
+  },
+  {
+    key: "muted",
+    cssVars: ["--tone-bg-muted", "--dh-bg-muted", "--muted"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#27272a",
+  },
+  {
+    key: "elevated",
+    cssVars: ["--tone-bg-elevated", "--tone-bg-popover", "--dh-bg-elevated", "--popover"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#18181b",
+  },
+  {
+    key: "popover",
+    cssVars: ["--tone-bg-popover", "--dh-bg-popover", "--popover"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#18181b",
+  },
+  {
+    key: "bgHover",
+    cssVars: ["--tone-bg-hover", "--dh-bg-hover"],
+    fallbackLight: "rgba(9, 9, 11, 0.04)",
+    fallbackDark: "rgba(255, 255, 255, 0.055)",
+  },
+  {
+    key: "ink",
+    cssVars: ["--tone-ink", "--dh-ink", "--foreground"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "inkSecondary",
+    cssVars: ["--tone-ink-secondary", "--dh-ink-secondary"],
+    fallbackLight: "#3f3f46",
+    fallbackDark: "#d4d4d8",
+  },
+  {
+    key: "inkMuted",
+    cssVars: ["--tone-ink-muted", "--dh-ink-muted", "--muted-foreground"],
+    fallbackLight: "#52525b",
+    fallbackDark: "#a1a1aa",
+  },
+  {
+    key: "inkFaint",
+    cssVars: ["--tone-ink-faint", "--dh-ink-faint"],
+    fallbackLight: "#63636b",
+    fallbackDark: "#8e8e96",
+  },
+  {
+    key: "inkDisabled",
+    cssVars: ["--tone-ink-disabled", "--dh-ink-disabled"],
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "#52525b",
+  },
+  {
+    key: "bgDisabled",
+    cssVars: ["--tone-bg-disabled", "--dh-bg-disabled"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#18181b",
+  },
+  {
+    key: "primary",
+    cssVars: ["--tone-primary", "--dh-primary", "--primary"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "onPrimary",
+    cssVars: ["--tone-ink-on-primary", "--dh-ink-on-primary", "--primary-foreground"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#09090b",
+  },
+  {
+    key: "secondary",
+    cssVars: ["--tone-secondary", "--dh-secondary", "--secondary"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#27272a",
+  },
+  {
+    key: "onSecondary",
+    cssVars: ["--tone-ink-on-secondary", "--dh-ink-on-secondary", "--secondary-foreground"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "accent",
+    cssVars: ["--tone-accent", "--dh-accent", "--accent"],
+    fallbackLight: "#0b7fff",
+    fallbackDark: "#4099ff",
+  },
+  {
+    key: "accentHover",
+    cssVars: ["--tone-accent-hover", "--dh-accent-hover"],
+    fallbackLight: "#0066dd",
+    fallbackDark: "#60aaff",
+  },
+  {
+    key: "accentInk",
+    cssVars: ["--tone-accent-ink", "--dh-accent-ink"],
+    fallbackLight: "#0066dd",
+    fallbackDark: "#7dc0ff",
+  },
+  {
+    key: "accentSoft",
+    cssVars: ["--tone-accent-soft", "--dh-accent-soft"],
+    fallbackLight: "#eff6ff",
+    fallbackDark: "rgba(64, 153, 255, 0.14)",
+  },
+  {
+    key: "border",
+    cssVars: ["--tone-border", "--dh-border", "--border"],
+    fallbackLight: "#e4e4e7",
+    fallbackDark: "rgba(255, 255, 255, 0.1)",
+  },
+  {
+    key: "borderSubtle",
+    cssVars: ["--tone-border-subtle", "--dh-border-subtle"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "rgba(255, 255, 255, 0.065)",
+  },
+  {
+    key: "borderStrong",
+    cssVars: ["--tone-border-strong", "--dh-border-strong", "--input"],
+    fallbackLight: "#d4d4d8",
+    fallbackDark: "rgba(255, 255, 255, 0.18)",
+  },
+  {
+    key: "borderHover",
+    cssVars: ["--tone-border-hover", "--dh-border-hover"],
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "rgba(255, 255, 255, 0.24)",
+  },
+  {
+    key: "ring",
+    cssVars: ["--tone-ring", "--dh-ring", "--ring"],
+    fallbackLight: "rgba(11, 127, 255, 0.28)",
+    fallbackDark: "rgba(64, 153, 255, 0.35)",
+  },
+  {
+    key: "success",
+    cssVars: ["--tone-success", "--dh-success"],
+    fallbackLight: "#16a34a",
+    fallbackDark: "#34d399",
+  },
+  {
+    key: "successSoft",
+    cssVars: ["--tone-success-soft", "--dh-success-soft"],
+    fallbackLight: "#f2fbf5",
+    fallbackDark: "rgba(52, 211, 153, 0.12)",
+  },
+  {
+    key: "warning",
+    cssVars: ["--tone-warning", "--dh-warning"],
+    fallbackLight: "#d97706",
+    fallbackDark: "#fbbf24",
+  },
+  {
+    key: "warningSoft",
+    cssVars: ["--tone-warning-soft", "--dh-warning-soft"],
+    fallbackLight: "#fefaf0",
+    fallbackDark: "rgba(251, 191, 36, 0.12)",
+  },
+  {
+    key: "danger",
+    cssVars: ["--tone-danger", "--dh-danger"],
+    fallbackLight: "#dc2626",
+    fallbackDark: "#f87171",
+  },
+  {
+    key: "dangerSolid",
+    cssVars: ["--tone-danger-solid", "--tone-danger", "--dh-danger-solid", "--destructive"],
+    fallbackLight: "#dc2626",
+    fallbackDark: "#dc2626",
+  },
+  {
+    key: "dangerSoft",
+    cssVars: ["--tone-danger-soft", "--dh-danger-soft"],
+    fallbackLight: "#fef5f5",
+    fallbackDark: "rgba(248, 113, 113, 0.12)",
+  },
+  {
+    key: "onDanger",
+    cssVars: ["--tone-ink-on-danger", "--dh-ink-on-danger", "--destructive-foreground"],
+    fallbackLight: "#ffffff",
+    fallbackDark: "#ffffff",
+  },
+  {
+    key: "info",
+    cssVars: ["--tone-info", "--dh-info"],
+    fallbackLight: "#2563eb",
+    fallbackDark: "#60a5fa",
+  },
+  {
+    key: "infoSoft",
+    cssVars: ["--tone-info-soft", "--dh-info-soft"],
+    fallbackLight: "#f0f6ff",
+    fallbackDark: "rgba(96, 165, 250, 0.12)",
+  },
+  {
+    key: "ai",
+    cssVars: ["--tone-ai", "--dh-ai"],
+    fallbackLight: "#7c3aed",
+    fallbackDark: "#a78bfa",
+  },
+  {
+    key: "aiSoft",
+    cssVars: ["--tone-ai-soft", "--dh-ai-soft"],
+    fallbackLight: "#f7f4ff",
+    fallbackDark: "rgba(167, 139, 250, 0.12)",
+  },
+  {
+    key: "chart1",
+    cssVars: ["--tone-chart-1", "--dh-chart-1"],
+    fallbackLight: "#09090b",
+    fallbackDark: "#fafafa",
+  },
+  {
+    key: "chart2",
+    cssVars: ["--tone-chart-2", "--dh-chart-2"],
+    fallbackLight: "#52525b",
+    fallbackDark: "#a1a1aa",
+  },
+  {
+    key: "chart3",
+    cssVars: ["--tone-chart-3", "--dh-chart-3"],
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "#52525b",
+  },
+  {
+    key: "chart4",
+    cssVars: ["--tone-chart-4", "--tone-accent", "--dh-chart-4"],
+    fallbackLight: "#0b7fff",
+    fallbackDark: "#4099ff",
+  },
+  {
+    key: "chart5",
+    cssVars: ["--tone-chart-5", "--tone-success", "--dh-chart-5"],
+    fallbackLight: "#15803d",
+    fallbackDark: "#4ade80",
+  },
+  {
+    key: "chart6",
+    cssVars: ["--tone-chart-6", "--tone-warning", "--dh-chart-6"],
+    fallbackLight: "#d97706",
+    fallbackDark: "#fbbf24",
+  },
+  {
+    key: "chart7",
+    cssVars: ["--tone-chart-7", "--tone-ai", "--dh-chart-7"],
+    fallbackLight: "#7c3aed",
+    fallbackDark: "#a78bfa",
+  },
+  {
+    key: "chart8",
+    cssVars: ["--tone-chart-8", "--dh-chart-8"],
+    fallbackLight: "#0e7490",
+    fallbackDark: "#22d3ee",
+  },
+  {
+    key: "glassBg",
+    cssVars: ["--tone-glass-bg", "--dh-glass-bg"],
+    fallbackLight: "rgba(255, 255, 255, 0.66)",
+    fallbackDark: "rgba(24, 24, 27, 0.56)",
+  },
+  {
+    key: "glassBgClear",
+    cssVars: ["--tone-glass-bg-clear", "--dh-glass-bg-clear"],
+    fallbackLight: "rgba(255, 255, 255, 0.34)",
+    fallbackDark: "rgba(255, 255, 255, 0.07)",
+  },
+  {
+    key: "glassBgElevated",
+    cssVars: ["--tone-glass-bg-elevated", "--dh-glass-bg-elevated"],
+    fallbackLight: "rgba(255, 255, 255, 0.84)",
+    fallbackDark: "rgba(24, 24, 27, 0.76)",
+  },
+  {
+    key: "glassBorder",
+    cssVars: ["--tone-glass-border", "--dh-glass-border"],
+    fallbackLight: "rgba(9, 9, 11, 0.08)",
+    fallbackDark: "rgba(255, 255, 255, 0.14)",
+  },
+  {
+    key: "glassSpecular",
+    cssVars: ["--tone-glass-specular", "--dh-glass-specular"],
+    fallbackLight: "rgba(255, 255, 255, 0.96)",
+    fallbackDark: "rgba(255, 255, 255, 0.52)",
+  },
+];
+
+export function parsePxOrCalc(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: number
+): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map)
+    .replace(
+      /var\(\s*(?:--tone-ui-font-size|--dh-ui-font-size)\s*\)/g,
+      map.get("--tone-ui-font-size") ?? map.get("--dh-ui-font-size") ?? "14px"
+    )
+    .trim();
+
+  const calcMatch = resolved.match(/^calc\(\s*(-?[\d.]+)px\s*([+-])\s*(-?[\d.]+)px\s*\)$/i);
+  if (calcMatch) {
+    const a = parseFloat(calcMatch[1]);
+    const b = parseFloat(calcMatch[3]);
+    if (!Number.isNaN(a) && !Number.isNaN(b)) {
+      return Math.round((calcMatch[2] === "+" ? a + b : a - b) * 100) / 100;
+    }
+  }
+  const direct = resolved.match(/^(-?[\d.]+)(px|rem|em)$/i);
+  if (direct) {
+    const n = parseFloat(direct[1]);
+    if (!Number.isNaN(n)) {
+      return direct[2].toLowerCase() === "px" ? n : Math.round(n * 16 * 100) / 100;
+    }
+  }
+  if (resolved === "0") return 0;
+  return fallback;
+}
+
+function parseDurationMs(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: number
+): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  const m = resolved.match(/^([\d.]+)(ms|s)$/i);
+  if (!m) return fallback;
+  const n = parseFloat(m[1]);
+  if (Number.isNaN(n)) return fallback;
+  return m[2].toLowerCase() === "s" ? Math.round(n * 1000) : Math.round(n);
+}
+
+function parseNumericVar(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: number
+): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  const m = resolved.match(/^(-?[\d.]+)$/);
+  if (!m) return fallback;
+  const n = parseFloat(m[1]);
+  return Number.isNaN(n) ? fallback : n;
+}
+
+function parseEmVar(raw: string | undefined, map: Map<string, string>, fallback: number): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  if (resolved === "0") return 0;
+  const m = resolved.match(/^(-?[\d.]+)(?:em|rem)?$/i);
+  if (!m) return fallback;
+  const n = parseFloat(m[1]);
+  return Number.isNaN(n) ? fallback : n;
+}
+
+function pickNativeColor(
+  cssVars: readonly string[],
+  map: Map<string, string>,
+  fallback: string
+): { parsed: RgbaColor; raw: string } {
+  for (const varName of cssVars) {
+    const val = map.get(varName);
+    if (!val) continue;
+    const resolved = resolveCssVarValue(val, map);
+    const parsed = parseColor(resolved);
+    if (parsed) {
+      return { parsed, raw: normalizeColorOutput(resolved) };
+    }
+  }
+  const fallbackParsed = parseColor(fallback) ?? { r: 0, g: 0, b: 0, a: 1 };
+  return { parsed: fallbackParsed, raw: normalizeColorOutput(fallback) };
+}
+
+export function pickNativeVar(map: Map<string, string>, ...keys: string[]): string | undefined {
+  for (const key of keys) {
+    const val = map.get(key);
+    if (val !== undefined) return val;
+  }
+  return undefined;
+}
+
+export function extractNativeTokenModel(
+  css: string,
+  meta?: NativeTokenExportMeta
+): NativeTokenModel {
+  const { light: lightMap, dark: darkOnlyMap } = extractCssVariablesByMode(css);
+  const darkMap = new Map<string, string>(lightMap);
+  for (const [k, v] of darkOnlyMap.entries()) {
+    darkMap.set(k, v);
+  }
+
+  const colors: Record<string, NativeColorPair> = {};
+  for (const spec of NATIVE_COLOR_SPECS) {
+    const lightHit = pickNativeColor(spec.cssVars, lightMap, spec.fallbackLight);
+    const darkHit = pickNativeColor(spec.cssVars, darkMap, spec.fallbackDark);
+    colors[spec.key] = {
+      light: lightHit.parsed,
+      dark: darkHit.parsed,
+      lightRaw: lightHit.raw,
+      darkRaw: darkHit.raw,
+    };
+  }
+
+  const pickPx = (suffix: string, fallback: number, ...extraKeys: string[]) =>
+    parsePxOrCalc(
+      pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`, ...extraKeys),
+      lightMap,
+      fallback
+    );
+  const pickMs = (suffix: string, fallback: number) =>
+    parseDurationMs(
+      pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`),
+      lightMap,
+      fallback
+    );
+  const pickNum = (suffix: string, fallback: number) =>
+    parseNumericVar(
+      pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`),
+      lightMap,
+      fallback
+    );
+  const pickEm = (suffix: string, fallback: number) =>
+    parseEmVar(pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`), lightMap, fallback);
+
+  const radii = {
+    xs: pickPx("radius-xs", 4),
+    sm: pickPx("radius-sm", 6),
+    md: pickPx("radius-md", 8),
+    lg: pickPx("radius-lg", 10),
+    xl: pickPx("radius-xl", 12),
+    xxl: pickPx("radius-2xl", 16),
+    pill: pickPx("radius-pill", 9999),
+  };
+
+  const spacing = {
+    space0_5: pickPx("space-0-5", 2, "--tone-space-0_5"),
+    space1: pickPx("space-1", 4),
+    space1_5: pickPx("space-1-5", 6, "--tone-space-1_5"),
+    space2: pickPx("space-2", 8),
+    space3: pickPx("space-3", 12),
+    space4: pickPx("space-4", 16),
+    space5: pickPx("space-5", 20),
+    space6: pickPx("space-6", 24),
+    space8: pickPx("space-8", 32),
+    space10: pickPx("space-10", 40),
+    space12: pickPx("space-12", 48),
+    space16: pickPx("space-16", 64),
+    gapInline: pickPx("gap-inline", 6),
+    gapField: pickPx("gap-field", 12),
+    gapSection: pickPx("gap-section", 24),
+    pagePx: pickPx("page-px", 20),
+    rowPy: pickPx("row-py", 10),
+    cardPadding: pickPx("card-p", 20),
+    controlHeight: pickPx("control-h", 36),
+    titlebarHeight: pickPx("titlebar-h", 38),
+    mobileHeaderHeight: pickPx("mobile-header-h", 52),
+    mobileTabbarHeight: pickPx("mobile-tabbar-h", 56),
+    touchTargetMin: 44,
+  };
+
+  const zIndex = {
+    base: pickNum("z-base", 0),
+    sticky: pickNum("z-sticky", 20),
+    header: pickNum("z-header", 30),
+    dock: pickNum("z-dock", 40),
+    modal: pickNum("z-modal", 50),
+    popover: pickNum("z-popover", 60),
+    toast: pickNum("z-toast", 70),
+    tooltip: pickNum("z-tooltip", 80),
+  };
+
+  const fontSizes = {
+    size2xs: pickPx("text-2xs", 9),
+    sizeXs: pickPx("text-xs", 11),
+    sizeSm: pickPx("text-sm", 12),
+    sizeCaption: pickPx("text-caption", 13),
+    sizeBase: pickPx("text-base", 14, "--tone-ui-font-size", "--dh-ui-font-size"),
+    sizeLg: pickPx("text-lg", 16),
+    sizeXl: pickPx("text-xl", 18),
+    size2xl: pickPx("text-2xl", 24),
+    size3xl: pickPx("text-3xl", 30),
+  };
+
+  const leading = {
+    none: pickNum("leading-none", 1),
+    tight: pickNum("leading-tight", 1.2),
+    snug: pickNum("leading-snug", 1.35),
+    normal: pickNum("leading-normal", 1.5),
+    relaxed: pickNum("leading-relaxed", 1.65),
+  };
+
+  const tracking = {
+    tighter: pickEm("tracking-tighter", -0.03),
+    tight: pickEm("tracking-tight", -0.02),
+    normal: pickEm("tracking-normal", 0),
+    wide: pickEm("tracking-wide", 0.02),
+  };
+
+  const weight = {
+    regular: pickNum("weight-regular", 400),
+    medium: pickNum("weight-medium", 500),
+    semibold: pickNum("weight-semibold", 600),
+    bold: pickNum("weight-bold", 700),
+  };
+
+  const icons = {
+    xs: pickPx("icon-xs", 12),
+    sm: pickPx("icon-sm", 14),
+    md: pickPx("icon-md", 16),
+    lg: pickPx("icon-lg", 20),
+    xl: pickPx("icon-xl", 24),
+    stroke: pickNum("icon-stroke", 1.5),
+  };
+
+  const opacityDisabled = pickNum("opacity-disabled", 0.45);
+
+  const motionMs = {
+    durInstant: pickMs("dur-instant", 75),
+    durMicro: pickMs("dur-micro", 110),
+    durControl: pickMs("dur-control", 160),
+    durSurface: pickMs("dur-surface", 220),
+    durSheet: pickMs("dur-sheet", 300),
+    durSpring: pickMs("dur-spring", 360),
+  };
+
+  return {
+    displayName: meta?.name?.trim() || "Tone UI",
+    colors,
+    radii,
+    spacing,
+    zIndex,
+    fontSizes,
+    leading,
+    tracking,
+    weight,
+    icons,
+    opacityDisabled,
+    motionMs,
+    lightVars: lightMap,
+    darkOnlyVars: darkOnlyMap,
+  };
+}

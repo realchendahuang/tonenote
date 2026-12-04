@@ -21,6 +21,7 @@
     "en": "CIELAB-symmetric dark teal-slate and warm solar parchment dual-polarity surfaces with AA-calibrated scientific accents for computation and long-form reading."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {

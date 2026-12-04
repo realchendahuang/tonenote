@@ -68,6 +68,17 @@
         "style-theme"
       ]
     },
+    "cluster": {
+      "type": "string",
+      "enum": [
+        "retro-computing",
+        "gaming-scifi",
+        "print-editorial",
+        "tactile-optical",
+        "art-pop",
+        "calm-organic"
+      ]
+    },
     "defaultMode": {
       "type": "string",
       "enum": ["light", "dark"]

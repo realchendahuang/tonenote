@@ -29,6 +29,7 @@
     "en": "Iconic 1989 NeXTSTEP workstation design language: 4-shade architectural gray (#FFFFFF / #D6D6D6 / #8A8A8A / #000000 Light + obsidian Display PostScript Dark), chiseled 3D bevel buttons, docked 64×64 square app tiles, and stacked floating vertical titlebar menus."
   },
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "light",
   "supportsModes": [
     "light",

@@ -21,6 +21,7 @@
   },
   "tags": ["windows7", "aero", "glass", "desktop", "chrome", "glossy", "retro"],
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {

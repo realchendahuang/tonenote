@@ -29,6 +29,7 @@
     "dark"
   ],
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "dark",
   "supportsModes": [
     "dark",

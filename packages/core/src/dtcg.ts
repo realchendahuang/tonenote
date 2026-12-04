@@ -1,3 +1,4 @@
+import { parseColorSrgb, parseHexColor, toHexByte, type SrgbColor } from "./color.ts";
 import type { ColorMode, SystemManifest, SystemPack } from "./types.ts";
 
 export interface DtcgColorValue {
@@ -113,132 +114,28 @@ function round4(n: number): number {
   return Math.round(n * 10000) / 10000;
 }
 
-function toHexByte(n: number): string {
-  return Math.max(0, Math.min(255, Math.round(n)))
-    .toString(16)
-    .padStart(2, "0");
+function srgbToDtcgColor(c: SrgbColor): DtcgColorValue {
+  const normalizedHex = `#${toHexByte(c.r * 255)}${toHexByte(c.g * 255)}${toHexByte(c.b * 255)}`;
+  const out: DtcgColorValue = {
+    colorSpace: "srgb",
+    components: [round4(c.r), round4(c.g), round4(c.b)],
+    hex: normalizedHex,
+  };
+  if (c.a < 0.9999) {
+    out.alpha = round4(c.a);
+  }
+  return out;
 }
 
 function parseHexToSrgb(raw: string): DtcgColorValue | null {
-  const clean = raw.trim().toLowerCase();
-  if (!clean.startsWith("#")) return null;
-  const hex = clean.slice(1);
-  let r = 0;
-  let g = 0;
-  let b = 0;
-  let a = 1;
-
-  if (hex.length === 3 || hex.length === 4) {
-    r = parseInt(hex[0] + hex[0], 16);
-    g = parseInt(hex[1] + hex[1], 16);
-    b = parseInt(hex[2] + hex[2], 16);
-    if (hex.length === 4) {
-      a = parseInt(hex[3] + hex[3], 16) / 255;
-    }
-  } else if (hex.length === 6 || hex.length === 8) {
-    r = parseInt(hex.slice(0, 2), 16);
-    g = parseInt(hex.slice(2, 4), 16);
-    b = parseInt(hex.slice(4, 6), 16);
-    if (hex.length === 8) {
-      a = parseInt(hex.slice(6, 8), 16) / 255;
-    }
-  } else {
-    return null;
-  }
-
-  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) || Number.isNaN(a)) {
-    return null;
-  }
-
-  const normalizedHex = `#${toHexByte(r)}${toHexByte(g)}${toHexByte(b)}`;
-  const out: DtcgColorValue = {
-    colorSpace: "srgb",
-    components: [round4(r / 255), round4(g / 255), round4(b / 255)],
-    hex: normalizedHex,
-  };
-  if (a < 0.9999) {
-    out.alpha = round4(a);
-  }
-  return out;
-}
-
-function parseRgbToSrgb(raw: string): DtcgColorValue | null {
-  const m = raw
-    .trim()
-    .match(
-      /^rgba?\(\s*([\d.]+)%?\s*[,\s]\s*([\d.]+)%?\s*[,\s]\s*([\d.]+)%?(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/i
-    );
-  if (!m) return null;
-
-  const isPct = raw.includes("%") && !m[5];
-  const r = isPct ? (parseFloat(m[1]) / 100) * 255 : parseFloat(m[1]);
-  const g = isPct ? (parseFloat(m[2]) / 100) * 255 : parseFloat(m[2]);
-  const b = isPct ? (parseFloat(m[3]) / 100) * 255 : parseFloat(m[3]);
-  let a = 1;
-  if (m[4] !== undefined) {
-    a = m[5] === "%" ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
-  }
-  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) || Number.isNaN(a)) return null;
-
-  const normalizedHex = `#${toHexByte(r)}${toHexByte(g)}${toHexByte(b)}`;
-  const out: DtcgColorValue = {
-    colorSpace: "srgb",
-    components: [round4(r / 255), round4(g / 255), round4(b / 255)],
-    hex: normalizedHex,
-  };
-  if (a < 0.9999) {
-    out.alpha = round4(a);
-  }
-  return out;
-}
-
-function hue2rgb(p: number, q: number, tInput: number): number {
-  let t = tInput;
-  if (t < 0) t += 1;
-  if (t > 1) t -= 1;
-  if (t < 1 / 6) return p + (q - p) * 6 * t;
-  if (t < 1 / 2) return q;
-  if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-  return p;
-}
-
-function parseHslToSrgb(raw: string): DtcgColorValue | null {
-  const m = raw
-    .trim()
-    .match(
-      /^hsla?\(\s*([\d.]+)(?:deg)?\s*[,\s]\s*([\d.]+)%\s*[,\s]\s*([\d.]+)%(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/i
-    );
-  if (!m) return null;
-  const h = (((parseFloat(m[1]) % 360) + 360) % 360) / 360;
-  const s = parseFloat(m[2]) / 100;
-  const l = parseFloat(m[3]) / 100;
-  const a = m[4] !== undefined ? (m[5] === "%" ? parseFloat(m[4]) / 100 : parseFloat(m[4])) : 1;
-
-  let r = l;
-  let g = l;
-  let b = l;
-  if (s !== 0) {
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-    const p = 2 * l - q;
-    r = hue2rgb(p, q, h + 1 / 3);
-    g = hue2rgb(p, q, h);
-    b = hue2rgb(p, q, h - 1 / 3);
-  }
-
-  const normalizedHex = `#${toHexByte(r * 255)}${toHexByte(g * 255)}${toHexByte(b * 255)}`;
-  const out: DtcgColorValue = {
-    colorSpace: "srgb",
-    components: [round4(r), round4(g), round4(b)],
-    hex: normalizedHex,
-  };
-  if (a < 0.9999) {
-    out.alpha = round4(a);
-  }
-  return out;
+  const hex = parseHexColor(raw);
+  if (!hex) return null;
+  return srgbToDtcgColor({ r: hex.r / 255, g: hex.g / 255, b: hex.b / 255, a: hex.a });
 }
 
 function parseColorValue(raw: string): DtcgColorValue | null {
-  return parseHexToSrgb(raw) ?? parseRgbToSrgb(raw) ?? parseHslToSrgb(raw);
+  const parsed = parseColorSrgb(raw);
+  return parsed ? srgbToDtcgColor(parsed) : null;
 }
 
 function colorToFigmaHex(color: DtcgColorValue): string {

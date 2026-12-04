@@ -21,6 +21,7 @@
     "en": "Layered neutral 24px frosted glass panels, crisp 1px top-left specular light rims, detached floating bottom pill ornament bars, and serene gaze-focus specular glow."
   },
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

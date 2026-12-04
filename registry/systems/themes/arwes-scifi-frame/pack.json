@@ -21,6 +21,7 @@
   },
   "tags": ["scifi", "arwes", "wireframe", "chamfer", "cyber", "hud", "futuristic"],
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

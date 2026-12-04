@@ -24,6 +24,7 @@
     "minimal"
   ],
   "category": "style-theme",
+  "cluster": "print-editorial",
   "sourceSurface": "theme",
   "modeProvenance": {
     "light": "official",

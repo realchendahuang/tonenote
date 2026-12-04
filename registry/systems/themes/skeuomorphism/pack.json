@@ -16,6 +16,7 @@
   },
   "tags": ["skeuomorphism", "tactile", "leather", "hardware", "craft", "glossy", "retro"],
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "sourceSurface": "theme",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],

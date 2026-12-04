@@ -4,6 +4,7 @@
   "kind": "theme",
   "sourceSurface": "theme",
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "name": {
     "zh": "黏土拟态 / 软拟物",
     "en": "Claymorphism"

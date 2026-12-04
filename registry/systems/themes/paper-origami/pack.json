@@ -29,6 +29,7 @@
     "stationery"
   ],
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "light",
   "supportsModes": [
     "light",

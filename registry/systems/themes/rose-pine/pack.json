@@ -21,6 +21,7 @@
     "en": "All natural pine, faux fur, and Soho literary calm: faithful Rosé Pine Main (#191724), Moon (#232136), and Dawn (#faf4ed) palettes paired with low-saturation Love, Pine, Foam, Gold, Iris, and Rose pigments."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

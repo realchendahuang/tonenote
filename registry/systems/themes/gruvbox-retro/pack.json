@@ -21,6 +21,7 @@
     "en": "1970s analog groove warmth: charcoal earth dark canvases paired with warm newsprint cream light mode, burnt orange, mustard, and olive syntax accents."
   },
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

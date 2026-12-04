@@ -29,6 +29,7 @@
     "en": "Showa-era Tokyo Jazz Kissa listening-bar and Japanese vinyl Obi-strip aesthetic: warm roasted-walnut dark (#1C1511 / #261D17 / #33271F), cream liner-note rag paper light (#F6EFE2 / #ECE1CE), vacuum-tube amber glow (#F59E42 / #B34F0B), deep aizome indigo vertical obi bands, rotary 33⅓ RPM turntable, and analog VU-meter warmth."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "dark",
   "supportsModes": [
     "dark",

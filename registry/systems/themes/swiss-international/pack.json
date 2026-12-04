@@ -17,6 +17,7 @@
   },
   "tags": ["swiss", "grid", "modernist", "typography", "poster", "editorial", "minimal"],
   "category": "style-theme",
+  "cluster": "print-editorial",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {

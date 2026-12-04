@@ -29,6 +29,7 @@
     "calm-organic"
   ],
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "light",
   "supportsModes": [
     "light",

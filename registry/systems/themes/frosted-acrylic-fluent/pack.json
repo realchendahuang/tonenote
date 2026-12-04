@@ -21,6 +21,7 @@
     "en": "Fluent desktop shell uniting calm Mica window bases, frosted Acrylic flyouts, crisp 1px reveal-highlight rims, and 3px vertical cobalt navigation pills."
   },
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "signatureTraits": {

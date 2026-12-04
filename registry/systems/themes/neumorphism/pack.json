@@ -17,6 +17,7 @@
   },
   "tags": ["neumorphism", "soft-ui", "tactile", "extruded", "minimal", "3d", "hardware"],
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {
