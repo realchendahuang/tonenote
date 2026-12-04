@@ -1,10 +1,44 @@
-import type { Locale } from "@tonenote/core";
+import type { Locale, SystemKind } from "@tonenote/core";
 
 export const SUPPORTED_LOCALES: readonly Locale[] = ["zh", "en"] as const;
 export const DEFAULT_LOCALE: Locale = "zh";
 
+export type LocalizedHomeRoute = "/zh" | "/en";
+export type LocalizedThemesRoute = "/zh/themes" | "/en/themes";
+export type LocalizedAboutRoute = "/zh/about" | "/en/about";
+export type LocalizedGalleryRoute = LocalizedHomeRoute | LocalizedThemesRoute;
+export type LocalizedNavRoute = LocalizedHomeRoute | LocalizedThemesRoute | LocalizedAboutRoute;
+export type LocalizedDetailRoute =
+  | "/zh/brands/$slug"
+  | "/en/brands/$slug"
+  | "/zh/themes/$slug"
+  | "/en/themes/$slug";
+
 export function isSupportedLocale(value: unknown): value is Locale {
   return value === "zh" || value === "en";
+}
+
+export function getLocalizedHomeRoute(locale: Locale): LocalizedHomeRoute {
+  return locale === "en" ? "/en" : "/zh";
+}
+
+export function getLocalizedThemesRoute(locale: Locale): LocalizedThemesRoute {
+  return locale === "en" ? "/en/themes" : "/zh/themes";
+}
+
+export function getLocalizedAboutRoute(locale: Locale): LocalizedAboutRoute {
+  return locale === "en" ? "/en/about" : "/zh/about";
+}
+
+export function getLocalizedGalleryRoute(locale: Locale, kind: SystemKind): LocalizedGalleryRoute {
+  return kind === "theme" ? getLocalizedThemesRoute(locale) : getLocalizedHomeRoute(locale);
+}
+
+export function getLocalizedDetailRoute(locale: Locale, kind: SystemKind): LocalizedDetailRoute {
+  if (kind === "theme") {
+    return locale === "en" ? "/en/themes/$slug" : "/zh/themes/$slug";
+  }
+  return locale === "en" ? "/en/brands/$slug" : "/zh/brands/$slug";
 }
 
 /**

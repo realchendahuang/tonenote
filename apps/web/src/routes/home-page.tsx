@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ColorMode, GallerySystemEntry, SystemCategory, SystemKind } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
-import { Moon, Search, SlidersHorizontal, Sun, X } from "lucide-react";
+import { Check, Columns2, Moon, Search, SlidersHorizontal, Sun, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -13,6 +13,7 @@ import {
 } from "@/components/tone-chrome";
 import { LazySystemCoverSlot, SLEEVE_SHELL_CLASS } from "@/lib/brand-covers";
 import { GALLERY_COPY, getGalleryCopy } from "@/lib/i18n";
+import { getLocalizedDetailRoute } from "@/lib/locale-url";
 import { getThemeCluster, type ThemeClusterId } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
@@ -229,11 +230,19 @@ function SystemAlbumCard({
   locale,
   eager,
   layoutKey,
+  pinnedIndex,
+  onTogglePin,
+  pinLabel,
+  unpinLabel,
 }: {
   item: IndexedSystemItem;
   locale: "zh" | "en";
   eager: boolean;
   layoutKey: string;
+  pinnedIndex: number;
+  onTogglePin: (slug: string) => void;
+  pinLabel: string;
+  unpinLabel: string;
 }) {
   const { system, galleryIndex } = item;
   const catalogNo =
@@ -245,46 +254,73 @@ function SystemAlbumCard({
   const bgHint = system.swatches[0]?.hex ?? "#ffffff";
   const accentHint = system.swatches[2]?.hex ?? system.swatches[1]?.hex ?? "#09090b";
 
-  const detailRoute = system.kind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
+  const detailRoute = getLocalizedDetailRoute(locale, system.kind);
+  const isPinned = pinnedIndex >= 0;
 
   return (
-    <Link
-      to={detailRoute}
-      params={{ lang: locale, slug: system.slug }}
-      className="group tone-focus block min-w-0 rounded-[var(--tone-radius-2xl)] focus-visible:outline-none"
-    >
-      <LazySystemCoverSlot
-        slug={system.slug}
-        catalogNo={catalogNo}
-        shellClass={SLEEVE_SHELL_CLASS}
-        bgHint={bgHint}
-        accentHint={accentHint}
-        eager={eager}
-        layoutKey={layoutKey}
-      />
+    <div className="group relative min-w-0">
+      <Link
+        to={detailRoute}
+        params={{ slug: system.slug }}
+        className="tone-focus block min-w-0 rounded-[var(--tone-radius-2xl)] focus-visible:outline-none"
+      >
+        <LazySystemCoverSlot
+          slug={system.slug}
+          catalogNo={catalogNo}
+          shellClass={SLEEVE_SHELL_CLASS}
+          bgHint={bgHint}
+          accentHint={accentHint}
+          eager={eager}
+          layoutKey={layoutKey}
+        />
 
-      <div className="mt-3 flex items-center justify-between gap-3 px-0.5">
-        <span className="truncate text-[length:var(--tone-text-base)] font-medium tracking-[-0.01em] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-70">
-          {system.name[locale]}
-        </span>
+        <div className="mt-3 flex items-center justify-between gap-3 px-0.5">
+          <span className="truncate text-[length:var(--tone-text-base)] font-medium tracking-[-0.01em] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-70">
+            {system.name[locale]}
+          </span>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          {system.swatches.slice(0, 4).map((sw) => (
-            <span
-              key={sw.label}
-              title={`${sw.label} (${sw.hex})`}
-              style={{ backgroundColor: sw.hex }}
-              className="h-2 w-2 rounded-full border border-[var(--tone-border-strong)]"
-            />
-          ))}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {system.swatches.slice(0, 4).map((sw) => (
+              <span
+                key={sw.label}
+                title={`${sw.label} (${sw.hex})`}
+                style={{ backgroundColor: sw.hex }}
+                className="h-2 w-2 rounded-full border border-[var(--tone-border-strong)]"
+              />
+            ))}
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+
+      {/* Subtle Hover / Selected Pin-to-Compare Action */}
+      <button
+        type="button"
+        aria-pressed={isPinned}
+        aria-label={`${isPinned ? unpinLabel : pinLabel}: ${system.name[locale]}`}
+        title={isPinned ? unpinLabel : pinLabel}
+        onClick={() => onTogglePin(system.slug)}
+        className={[
+          "tone-pressable tone-focus tone-tabular absolute top-2.5 right-2.5 z-20 inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 text-[10.5px] font-medium transition-opacity duration-[var(--tone-dur-micro)]",
+          isPinned
+            ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] opacity-100 shadow-[var(--tone-shadow-sm)]"
+            : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)]/92 text-[var(--tone-ink)] opacity-0 shadow-[var(--tone-shadow-sm)] backdrop-blur-md group-focus-within:opacity-100 group-hover:opacity-100 hover:border-[var(--tone-border-hover)] focus-visible:opacity-100 [@media(hover:none)]:opacity-90",
+        ].join(" ")}
+      >
+        {isPinned ? (
+          <>
+            <Check className="h-3 w-3" strokeWidth={2.2} />
+            <span>{pinnedIndex + 1}</span>
+          </>
+        ) : (
+          <Columns2 className="h-3.5 w-3.5" strokeWidth={1.7} />
+        )}
+      </button>
+    </div>
   );
 }
 
 export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }) {
-  const { locale, galleryToolbarHost } = useGallery();
+  const { locale, galleryToolbarHost, pinnedCompareSlugs, togglePinCompare } = useGallery();
   const copy = getGalleryCopy(locale);
   const routerSearchStr = useRouterState({ select: (state) => state.location.searchStr });
 
@@ -918,6 +954,10 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
                       locale={locale}
                       eager={secIdx === 0 && visibleIndex < 6}
                       layoutKey={filterKey}
+                      pinnedIndex={pinnedCompareSlugs.indexOf(item.system.slug)}
+                      onTogglePin={togglePinCompare}
+                      pinLabel={copy.compare.pinAction}
+                      unpinLabel={copy.compare.unpinAction}
                     />
                   ))}
                 </div>
@@ -948,6 +988,10 @@ export function HomePage({ galleryKind = "brand" }: { galleryKind?: SystemKind }
               locale={locale}
               eager={visibleIndex < 8}
               layoutKey={filterKey}
+              pinnedIndex={pinnedCompareSlugs.indexOf(item.system.slug)}
+              onTogglePin={togglePinCompare}
+              pinLabel={copy.compare.pinAction}
+              unpinLabel={copy.compare.unpinAction}
             />
           ))}
         </section>

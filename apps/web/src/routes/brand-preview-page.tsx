@@ -8,99 +8,21 @@ import {
   ViewportDeviceFrame,
 } from "@/components/preview-hud";
 import { getGalleryCopy } from "@/lib/i18n";
+import {
+  getLocalizedDetailRoute,
+  getLocalizedGalleryRoute,
+  getLocalizedHomeRoute,
+  getLocalizedThemesRoute,
+} from "@/lib/locale-url";
 import { getCachedSystemManifest, loadSystemManifest } from "@/lib/pack-client";
+import {
+  getCompactSceneLabel,
+  isBrandOverlayOrInputFocused,
+  resolvePrimaryOfficialUrl,
+} from "@/lib/preview-utils";
 import { useGallery } from "@/state/gallery-store";
 
 type PreviewViewport = PreviewViewportMode;
-
-const COMPACT_SCENE_FALLBACKS: Record<SystemSceneId, { zh: string; en: string }> = {
-  landing: { zh: "主页", en: "Landing" },
-  workspace: { zh: "工作台", en: "Workspace" },
-  "content-or-chat": { zh: "核心交互", en: "Core Scene" },
-  "auth-and-settings": { zh: "认证与设置", en: "Auth & Settings" },
-  primitives: { zh: "原语", en: "Primitives" },
-};
-
-function measureVisualWidth(text: string): number {
-  let width = 0;
-  for (const ch of text) {
-    width += ch.codePointAt(0)! > 0x2e7f ? 2 : 1;
-  }
-  return width;
-}
-
-function getCompactSceneLabel(sceneId: SystemSceneId, rawTitle: string, locale: Locale): string {
-  const trimmed = rawTitle.trim();
-  if (trimmed && measureVisualWidth(trimmed) <= 14) {
-    return trimmed;
-  }
-  return COMPACT_SCENE_FALLBACKS[sceneId]?.[locale] ?? trimmed;
-}
-
-const GENERIC_REF_HOSTS = new Set([
-  "fonts.google.com",
-  "en.wikipedia.org",
-  "zh.wikipedia.org",
-  "wikipedia.org",
-]);
-
-function isGenericAggregatorUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
-    if (GENERIC_REF_HOSTS.has(host)) return true;
-    if (host === "github.com" && parsed.pathname.toLowerCase().includes("awesome-design-md")) {
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-function resolvePrimaryOfficialUrl(manifest: SystemManifest): { url: string; host: string } | null {
-  const candidates: string[] = [];
-  if (manifest.openSource?.docsUrl) candidates.push(manifest.openSource.docsUrl);
-  if (manifest.references) {
-    for (const ref of manifest.references) {
-      if (ref.kind === "official-docs") candidates.push(ref.url);
-    }
-  }
-  for (const url of manifest.attribution.referenceUrls) {
-    if (!isGenericAggregatorUrl(url)) candidates.push(url);
-  }
-  if (manifest.openSource?.repoUrl) candidates.push(manifest.openSource.repoUrl);
-
-  for (const url of candidates) {
-    try {
-      const parsed = new URL(url);
-      return { url, host: parsed.hostname.replace(/^www\./, "") };
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-
-function isBrandOverlayOrInputFocused(): boolean {
-  if (typeof document === "undefined") return false;
-  const active = document.activeElement;
-  if (active && active.closest("[data-tn-brand]")) {
-    const tag = active.tagName;
-    if (
-      tag === "INPUT" ||
-      tag === "TEXTAREA" ||
-      tag === "SELECT" ||
-      active.getAttribute("contenteditable") === "true" ||
-      active.closest('[role="dialog"], [aria-modal="true"], [role="menu"], [role="listbox"]')
-    ) {
-      return true;
-    }
-  }
-  return Boolean(
-    document.querySelector('[data-tn-brand] [role="dialog"], [data-tn-brand] [aria-modal="true"]')
-  );
-}
 
 export function BrandPreviewPage({
   slug,
@@ -201,8 +123,8 @@ export function BrandPreviewPage({
   const system = manifest?.slug === slug && manifest.kind === expectedKind ? manifest : null;
   const isEmbedded = embedded || (typeof window !== "undefined" && window.self !== window.top);
   const routeSegment = expectedKind === "theme" ? "themes" : "brands";
-  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang";
-  const detailRoute = expectedKind === "theme" ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
+  const galleryRoute = getLocalizedGalleryRoute(activeLocale, expectedKind);
+  const detailRoute = getLocalizedDetailRoute(activeLocale, expectedKind);
   const backLabel =
     expectedKind === "theme" ? copy.actions.backToThemes : copy.actions.backToBrands;
 
@@ -251,7 +173,7 @@ export function BrandPreviewPage({
       if (isBrandOverlayOrInputFocused()) return;
       void router.navigate({
         to: detailRoute,
-        params: { lang: activeLocale, slug: system.slug },
+        params: { slug: system.slug },
         search: { view: "detail", scene: activeScene, mode },
       });
     };
@@ -282,15 +204,13 @@ export function BrandPreviewPage({
         </h1>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <Link
-            to="/$lang"
-            params={{ lang: activeLocale }}
+            to={getLocalizedHomeRoute(activeLocale)}
             className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
           >
             {copy.notFound.cta}
           </Link>
           <Link
-            to="/$lang/themes"
-            params={{ lang: activeLocale }}
+            to={getLocalizedThemesRoute(activeLocale)}
             className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.notFound.ctaThemes}
@@ -382,7 +302,7 @@ export function BrandPreviewPage({
           onOpenDelivery={() => openDeliveryFor(system.slug, activeScene)}
           inspectLink={{
             to: detailRoute,
-            params: { lang: activeLocale, slug: system.slug },
+            params: { slug: system.slug },
             search: { view: "detail", scene: activeScene, mode },
           }}
         />

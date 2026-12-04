@@ -14,6 +14,14 @@ interface GalleryContextValue {
   closeDelivery: () => void;
   galleryToolbarHost: HTMLElement | null;
   setGalleryToolbarHost: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
+  pinnedCompareSlugs: readonly string[];
+  togglePinCompare: (slug: string) => void;
+  unpinCompare: (slug: string) => void;
+  swapPinnedCompare: () => void;
+  clearPinnedCompare: () => void;
+  compareDrawerOpen: boolean;
+  openCompareDrawer: () => void;
+  closeCompareDrawer: () => void;
 }
 
 const GalleryContext = React.createContext<GalleryContextValue | null>(null);
@@ -38,6 +46,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     null
   );
   const [galleryToolbarHost, setGalleryToolbarHost] = React.useState<HTMLElement | null>(null);
+  const [pinnedCompareSlugs, setPinnedCompareSlugs] = React.useState<string[]>([]);
+  const [compareDrawerOpen, setCompareDrawerOpen] = React.useState<boolean>(false);
 
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
@@ -61,6 +71,45 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     setDeliveryInitialScene(null);
   }, []);
 
+  const togglePinCompare = React.useCallback((slug: string) => {
+    setPinnedCompareSlugs((prev) => {
+      if (prev.includes(slug)) {
+        const next = prev.filter((item) => item !== slug);
+        if (next.length < 2) setCompareDrawerOpen(false);
+        return next;
+      }
+      if (prev.length >= 2) {
+        return [prev[1], slug];
+      }
+      return [...prev, slug];
+    });
+  }, []);
+
+  const unpinCompare = React.useCallback((slug: string) => {
+    setPinnedCompareSlugs((prev) => {
+      const next = prev.filter((item) => item !== slug);
+      if (next.length < 2) setCompareDrawerOpen(false);
+      return next;
+    });
+  }, []);
+
+  const swapPinnedCompare = React.useCallback(() => {
+    setPinnedCompareSlugs((prev) => (prev.length === 2 ? [prev[1], prev[0]] : prev));
+  }, []);
+
+  const clearPinnedCompare = React.useCallback(() => {
+    setPinnedCompareSlugs([]);
+    setCompareDrawerOpen(false);
+  }, []);
+
+  const openCompareDrawer = React.useCallback(() => {
+    setCompareDrawerOpen(true);
+  }, []);
+
+  const closeCompareDrawer = React.useCallback(() => {
+    setCompareDrawerOpen(false);
+  }, []);
+
   const value = React.useMemo<GalleryContextValue>(
     () => ({
       locale,
@@ -73,16 +122,32 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       closeDelivery,
       galleryToolbarHost,
       setGalleryToolbarHost,
+      pinnedCompareSlugs,
+      togglePinCompare,
+      unpinCompare,
+      swapPinnedCompare,
+      clearPinnedCompare,
+      compareDrawerOpen,
+      openCompareDrawer,
+      closeCompareDrawer,
     }),
     [
       cjkEnabled,
+      clearPinnedCompare,
+      closeCompareDrawer,
       closeDelivery,
-      deliverySystemSlug,
+      compareDrawerOpen,
       deliveryInitialScene,
+      deliverySystemSlug,
       galleryToolbarHost,
       locale,
+      openCompareDrawer,
       openDeliveryFor,
+      pinnedCompareSlugs,
       setLocale,
+      swapPinnedCompare,
+      togglePinCompare,
+      unpinCompare,
     ]
   );
 

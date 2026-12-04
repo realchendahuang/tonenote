@@ -15,6 +15,7 @@ import {
 import * as React from "react";
 import { useToneGlassGlint, useToneLiquidRefraction } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
+import type { LocalizedDetailRoute, LocalizedGalleryRoute } from "@/lib/locale-url";
 
 export type PreviewViewportMode = "desktop" | "tablet" | "mobile";
 
@@ -25,8 +26,8 @@ export interface HudSceneItem {
 }
 
 export interface HudInspectLink {
-  to: "/$lang/brands/$slug" | "/$lang/themes/$slug";
-  params: { lang: Locale; slug: string };
+  to: LocalizedDetailRoute;
+  params: { slug: string };
   search: { view: "detail"; scene: SystemSceneId; mode: ColorMode };
 }
 
@@ -108,7 +109,7 @@ export function PreviewFloatingHud({
   scenes: ReadonlyArray<HudSceneItem>;
   activeScene: SystemSceneId;
   getSceneLabel: (sceneId: SystemSceneId, fullTitle: string) => string;
-  galleryRoute: "/$lang" | "/$lang/themes";
+  galleryRoute: LocalizedGalleryRoute;
   backLabel: string;
   modeHint: string;
   primaryOfficial?: { url: string; ariaLabel: string; title: string } | null;
@@ -127,8 +128,16 @@ export function PreviewFloatingHud({
   const barGlint = useToneGlassGlint(true);
   const pillRef = React.useRef<HTMLButtonElement | null>(null);
   const barRef = React.useRef<HTMLDivElement | null>(null);
-  const pillOptics = useToneLiquidRefraction(pillRef, { enabled: collapsed, variant: "regular" });
-  const barOptics = useToneLiquidRefraction(barRef, { enabled: !collapsed, variant: "regular" });
+  const pillOptics = useToneLiquidRefraction(pillRef, {
+    enabled: collapsed,
+    variant: "regular",
+    dispersion: 1.6,
+  });
+  const barOptics = useToneLiquidRefraction(barRef, {
+    enabled: !collapsed,
+    variant: "regular",
+    dispersion: 1.6,
+  });
   const toneMode = mode === "dark" ? "dark" : "light";
 
   if (collapsed) {
@@ -137,6 +146,7 @@ export function PreviewFloatingHud({
         <button
           ref={pillRef}
           type="button"
+          data-tone-glass-surface="true"
           onClick={() => onSetCollapsed(false)}
           onPointerMove={pillGlint.onPointerMove}
           onPointerLeave={pillGlint.onPointerLeave}
@@ -157,6 +167,7 @@ export function PreviewFloatingHud({
     <div data-tone-mode={toneMode}>
       <div
         ref={barRef}
+        data-tone-glass-surface="true"
         onPointerMove={barGlint.onPointerMove}
         onPointerLeave={barGlint.onPointerLeave}
         style={{ fontFamily: "var(--tone-font-sans)", ...barOptics.backdropStyle }}
@@ -166,7 +177,6 @@ export function PreviewFloatingHud({
         <div className="tone-no-scrollbar relative z-10 flex flex-nowrap items-center gap-1.5 overflow-x-auto">
           <Link
             to={galleryRoute}
-            params={{ lang: locale }}
             aria-label={backLabel}
             title={backLabel}
             className="tone-focus tone-pressable relative z-10 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"

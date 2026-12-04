@@ -1,0 +1,14 @@
+/* ==========================================================================
+ * Lazy Registry Preview Utilities
+ * - Loaded on demand only by BrandPreviewFrame (Detail, Preview & Quick Compare).
+ * - Uses tailwindcss/theme + tailwindcss/utilities with source(none) so Tailwind
+ *   preflight/reset is never duplicated while all 211 preview systems stay 100% styled.
+ * ========================================================================== */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../../../registry/systems/**/*.tsx";
+@source not "../../../../registry/systems/*/*/cover.tsx";
+
+@custom-variant dark (&:where(.dark, .dark *));

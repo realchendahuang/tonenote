@@ -1,40 +1,22 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import {
-  computeWcagContrast,
   extractBrandTokens,
-  normalizeHexOrNull,
-  pickReadableForeground,
   type ColorMode,
   type ExtractedBrandTokens,
-  type Locale,
-  type ModeProvenanceLevel,
   type SystemKind,
   type SystemManifest,
-  type SystemOpenSourceProvenance,
-  type SystemReferenceKind,
-  type SystemReferenceLink,
   type SystemSceneId,
 } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import {
-  BookOpen,
   Check,
   Copy,
   ExternalLink,
-  FileText,
-  GitBranch,
-  Landmark,
-  Layers,
   Maximize2,
   Minimize2,
   Monitor,
   Moon,
-  Package,
-  Play,
-  Scale,
-  ShieldCheck,
   Smartphone,
-  Sparkles,
   Sun,
   Tablet,
   Terminal,
@@ -44,18 +26,37 @@ import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { BrandPreviewFrame, injectBrandFonts } from "@/components/brand-preview-frame";
 import {
+  applyTokenTuner,
+  buildLiveTunerScopedCss,
+  DesignSpecAnatomySection,
+  INITIAL_TOKEN_TUNER_STATE,
+  type TokenTunerState,
+} from "@/components/detail/design-spec-anatomy";
+import { PackFileExplorer } from "@/components/detail/pack-file-explorer";
+import {
+  extractPrimaryOfficialLinks,
+  SystemProvenanceCard,
+} from "@/components/detail/provenance-card";
+import {
   PreviewFloatingHud,
   type PreviewViewportMode,
   ViewportDeviceFrame,
 } from "@/components/preview-hud";
-import { TONE_SPRING_SNAPPY, ToneStatusPill } from "@/components/tone-chrome";
+import { TONE_SPRING_SNAPPY } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
+import {
+  getLocalizedDetailRoute,
+  getLocalizedGalleryRoute,
+  getLocalizedHomeRoute,
+  getLocalizedThemesRoute,
+} from "@/lib/locale-url";
 import {
   DEFAULT_SYSTEM_SCENES,
   fetchPackText,
   getCachedSystemManifest,
   loadSystemManifest,
 } from "@/lib/pack-client";
+import { getCompactSceneLabel, isBrandOverlayOrInputFocused } from "@/lib/preview-utils";
 import { getRelatedSystems, getThemeCluster } from "@/lib/style-discovery";
 import { useGallery } from "@/state/gallery-store";
 
@@ -69,35 +70,6 @@ const TONE_DETAIL_NATIVE_LINKS = [
   { label: "WXSS", file: "tone.wxss" },
 ] as const;
 
-const COMPACT_SCENE_FALLBACKS: Record<SystemSceneId, { zh: string; en: string }> = {
-  landing: { zh: "主页", en: "Landing" },
-  workspace: { zh: "工作台", en: "Workspace" },
-  "content-or-chat": { zh: "核心交互", en: "Core Scene" },
-  "auth-and-settings": { zh: "认证与设置", en: "Auth & Settings" },
-  primitives: { zh: "原语", en: "Primitives" },
-};
-
-function measureVisualWidth(text: string): number {
-  let width = 0;
-  for (const ch of text) {
-    width += ch.codePointAt(0)! > 0x2e7f ? 2 : 1;
-  }
-  return width;
-}
-
-function getCompactSceneLabel(
-  sceneId: SystemSceneId,
-  rawTitle: string,
-  locale: Locale,
-  maxWidth = 14
-): string {
-  const trimmed = rawTitle.trim();
-  if (trimmed && measureVisualWidth(trimmed) <= maxWidth) {
-    return trimmed;
-  }
-  return COMPACT_SCENE_FALLBACKS[sceneId]?.[locale] ?? trimmed;
-}
-
 const VALID_SCENES: SystemSceneId[] = [
   "landing",
   "workspace",
@@ -106,1282 +78,11 @@ const VALID_SCENES: SystemSceneId[] = [
   "primitives",
 ];
 
-const GENERIC_REF_HOSTS = new Set([
-  "fonts.google.com",
-  "en.wikipedia.org",
-  "zh.wikipedia.org",
-  "wikipedia.org",
-]);
-
-const DESIGN_DOC_PATH_RE =
-  /design|hig|guidelines|primer|polaris|carbon|fluent|material|spectrum|orbit|skapa|dsfr|codex|gel|brand|tokens|docs|style/i;
-
 function resolveSceneId(input?: string): SystemSceneId {
   if (input && VALID_SCENES.includes(input as SystemSceneId)) {
     return input as SystemSceneId;
   }
   return "landing";
-}
-
-function normalizeUrlKey(url: string): string {
-  return url.trim().replace(/\/+$/, "").toLowerCase();
-}
-
-function isGenericReferenceUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
-    if (GENERIC_REF_HOSTS.has(host)) return true;
-    if (host === "github.com" && parsed.pathname.toLowerCase().includes("awesome-design-md")) {
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-function formatCompactUrlLabel(hostname: string, cleanPath: string, maxPathLen = 32): string {
-  if (!cleanPath) return hostname;
-  if (cleanPath.length <= maxPathLen) return `${hostname}/${cleanPath}`;
-  const segments = cleanPath.split("/").filter(Boolean);
-  if (segments.length >= 2) {
-    const lastTwo = `${segments[segments.length - 2]}/${segments[segments.length - 1]}`;
-    if (lastTwo.length <= 24) {
-      return `${hostname}/…/${lastTwo}`;
-    }
-  }
-  const last = segments[segments.length - 1] ?? cleanPath;
-  const compactLast = last.length > 24 ? `${last.slice(0, 23)}…` : last;
-  return `${hostname}/…/${compactLast}`;
-}
-
-function parseRepoDisplay(url: string): {
-  host: "GitHub" | "GitLab" | "Bitbucket" | null;
-  label: string;
-} {
-  try {
-    const parsed = new URL(url);
-    const hostname = parsed.hostname.replace(/^www\./, "").toLowerCase();
-    const path = parsed.pathname.replace(/^\/+|\/+$/g, "");
-    if (hostname === "github.com") {
-      return { host: "GitHub", label: path || hostname };
-    }
-    if (hostname === "gitlab.com") {
-      return { host: "GitLab", label: path || hostname };
-    }
-    if (hostname === "bitbucket.org") {
-      return { host: "Bitbucket", label: path || hostname };
-    }
-    return { host: null, label: formatCompactUrlLabel(hostname, path, 36) };
-  } catch {
-    return { host: null, label: url };
-  }
-}
-
-function inferFallbackReference(url: string): {
-  url: string;
-  label: string;
-  kind: SystemReferenceKind;
-} {
-  try {
-    const parsed = new URL(url);
-    const hostname = parsed.hostname.replace(/^www\./, "").toLowerCase();
-    const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, "");
-
-    if (hostname === "github.com" || hostname === "gitlab.com" || hostname === "bitbucket.org") {
-      return {
-        url,
-        label: cleanPath || hostname,
-        kind: "github-repo",
-      };
-    }
-    if (
-      hostname === "npmjs.com" ||
-      hostname === "unpkg.com" ||
-      hostname.includes("designtokens.org")
-    ) {
-      return {
-        url,
-        label: formatCompactUrlLabel(hostname, cleanPath, 36),
-        kind: "token-package",
-      };
-    }
-    if (
-      hostname.endsWith("wikipedia.org") ||
-      hostname === "archive.org" ||
-      hostname.includes("moma.org") ||
-      hostname.includes("tate.org.uk") ||
-      hostname.includes("si.edu")
-    ) {
-      return {
-        url,
-        label: formatCompactUrlLabel(hostname, cleanPath, 36),
-        kind: "historical-archive",
-      };
-    }
-    return {
-      url,
-      label: formatCompactUrlLabel(hostname, cleanPath, 32),
-      kind: "official-docs",
-    };
-  } catch {
-    return { url, label: url, kind: "official-docs" };
-  }
-}
-
-interface PrimaryOfficialLink {
-  url: string;
-  badge: string;
-  display: string;
-  kind: "docs" | "site" | "repo";
-}
-
-function extractPrimaryOfficialLinks(
-  manifest: SystemManifest,
-  copy: ReturnType<typeof getGalleryCopy>
-): PrimaryOfficialLink[] {
-  const isTheme = manifest.kind === "theme";
-  const seen = new Set<string>();
-  const links: PrimaryOfficialLink[] = [];
-
-  const pushLink = (
-    url: string | undefined,
-    kind: PrimaryOfficialLink["kind"],
-    badge: string,
-    customDisplay?: string
-  ) => {
-    if (!url) return;
-    const key = normalizeUrlKey(url);
-    if (!key || seen.has(key)) return;
-    try {
-      const parsed = new URL(url);
-      const host = parsed.hostname.replace(/^www\./, "");
-      const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, "");
-      seen.add(key);
-      links.push({
-        url,
-        kind,
-        badge,
-        display: customDisplay ?? formatCompactUrlLabel(host, cleanPath, 24),
-      });
-    } catch {
-      // ignore invalid URL
-    }
-  };
-
-  if (manifest.openSource?.docsUrl) {
-    pushLink(
-      manifest.openSource.docsUrl,
-      "docs",
-      isTheme ? copy.detail.provenanceOfficialDocs : copy.actions.officialDesignSystem
-    );
-  }
-
-  if (manifest.references) {
-    for (const ref of manifest.references) {
-      if (ref.kind === "official-docs") {
-        pushLink(
-          ref.url,
-          "docs",
-          isTheme ? copy.detail.provenanceOfficialDocs : copy.actions.officialDesignSystem,
-          ref.label.length <= 30 ? ref.label : undefined
-        );
-      }
-    }
-  }
-
-  if (!isTheme) {
-    for (const url of manifest.attribution.referenceUrls) {
-      if (links.length >= 3) break;
-      if (isGenericReferenceUrl(url)) continue;
-      const inferred = inferFallbackReference(url);
-      if (inferred.kind === "github-repo") {
-        pushLink(url, "repo", "GitHub", inferred.label);
-      } else {
-        const isDesignDoc = DESIGN_DOC_PATH_RE.test(url);
-        pushLink(
-          url,
-          isDesignDoc ? "docs" : "site",
-          isDesignDoc ? copy.actions.officialDesignSystem : copy.actions.officialSite
-        );
-      }
-    }
-  }
-
-  if (manifest.openSource?.repoUrl && links.length < 3) {
-    const repoInfo = parseRepoDisplay(manifest.openSource.repoUrl);
-    pushLink(
-      manifest.openSource.repoUrl,
-      "repo",
-      repoInfo.host ?? copy.detail.provenanceUpstreamRepo,
-      repoInfo.label
-    );
-  }
-
-  return links.slice(0, isTheme ? 2 : 3);
-}
-
-function primaryFontFamily(stack: string): string {
-  const first = stack.split(",")[0]?.trim() ?? stack;
-  return first.replace(/^["']|["']$/g, "");
-}
-
-function formatCssColorReadout(raw: string): string {
-  const hex = normalizeHexOrNull(raw);
-  return hex ? hex.toUpperCase() : raw;
-}
-
-function extractCssBezier(raw?: string): string {
-  if (!raw) return "cubic-bezier(0.22, 1, 0.36, 1)";
-  const match = raw.match(/cubic-bezier\([^)]+\)/i);
-  return match ? match[0] : "cubic-bezier(0.22, 1, 0.36, 1)";
-}
-
-function extractCssDurationMs(raw?: string): number {
-  if (!raw) return 260;
-  const matches = [...raw.matchAll(/(\d{2,4})\s*ms/gi)]
-    .map((m) => Number.parseInt(m[1], 10))
-    .filter((n) => Number.isFinite(n) && n >= 80 && n <= 700);
-  if (matches.length === 0) return 260;
-  return matches[Math.min(1, matches.length - 1)] ?? matches[0];
-}
-
-function ReferenceKindIcon({ kind }: { kind: SystemReferenceKind }) {
-  switch (kind) {
-    case "github-repo":
-      return <GitBranch className="h-3 w-3 shrink-0" />;
-    case "token-package":
-      return <Package className="h-3 w-3 shrink-0" />;
-    case "design-md":
-      return <FileText className="h-3 w-3 shrink-0" />;
-    case "css-framework":
-      return <Layers className="h-3 w-3 shrink-0" />;
-    case "historical-archive":
-      return <Landmark className="h-3 w-3 shrink-0" />;
-    default:
-      return <BookOpen className="h-3 w-3 shrink-0" />;
-  }
-}
-
-function ModeProvenanceBadge({
-  level,
-  copy,
-}: {
-  level?: ModeProvenanceLevel;
-  copy: ReturnType<typeof getGalleryCopy>;
-}) {
-  if (!level) return null;
-  const dotTone =
-    level === "official" ? "success" : level === "extrapolated" ? "warning" : "neutral";
-
-  return <ToneStatusPill tone={dotTone}>{copy.detail.modeProvenance[level]}</ToneStatusPill>;
-}
-
-function MotionCurveDemo({
-  primaryCurve,
-  durationScale,
-  accentColor,
-  copy,
-}: {
-  primaryCurve: string;
-  durationScale: string;
-  accentColor: string;
-  copy: ReturnType<typeof getGalleryCopy>;
-}) {
-  const [shifted, setShifted] = React.useState(false);
-  const bezier = React.useMemo(() => extractCssBezier(primaryCurve), [primaryCurve]);
-  const durationMs = React.useMemo(() => extractCssDurationMs(durationScale), [durationScale]);
-
-  return (
-    <div className="space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-[10px] text-[var(--tone-ink-faint)]"
-        >
-          {durationMs}ms · {bezier.replace("cubic-bezier", "cb")}
-        </span>
-        <button
-          type="button"
-          onClick={() => setShifted((prev) => !prev)}
-          className="tone-surface tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[10px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          <Play className="h-2.5 w-2.5" />
-          <span>{copy.detail.motionReplay}</span>
-        </button>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setShifted((prev) => !prev)}
-        onMouseEnter={() => setShifted(true)}
-        onMouseLeave={() => setShifted(false)}
-        aria-label={copy.detail.motionReplay}
-        className="tone-focus relative flex h-9 w-full cursor-pointer items-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-3 h-px bg-[var(--tone-border-strong)]"
-        />
-        <span
-          aria-hidden="true"
-          style={{
-            backgroundColor: accentColor,
-            left: shifted ? "calc(100% - 2.5rem)" : "0.5rem",
-            transitionProperty: "left",
-            transitionDuration: `${Math.max(durationMs, 180)}ms`,
-            transitionTimingFunction: bezier,
-          }}
-          className="absolute z-10 h-4 w-8 rounded-full shadow-[var(--tone-shadow-xs)] ring-1 ring-black/10"
-        />
-      </button>
-    </div>
-  );
-}
-
-function DesignSpecAnatomySection({
-  kind,
-  swatches,
-  manifest,
-  extractedTokens,
-  tokensLoading,
-  previewMode,
-  onSelectMode,
-  copy,
-  copiedKey,
-  onCopy,
-}: {
-  kind: SystemKind;
-  swatches: readonly { label: string; hex: string }[];
-  manifest: SystemManifest | null;
-  extractedTokens: ExtractedBrandTokens | null;
-  tokensLoading: boolean;
-  previewMode: ColorMode;
-  onSelectMode: (mode: ColorMode) => void;
-  copy: ReturnType<typeof getGalleryCopy>;
-  copiedKey: string | null;
-  onCopy: (key: string, text: string) => void;
-}) {
-  const isTheme = kind === "theme";
-  const activePalette = extractedTokens ? extractedTokens[previewMode] : null;
-  const activeModeProvenance = manifest?.modeProvenance?.[previewMode];
-
-  const semanticItems = React.useMemo(() => {
-    if (!activePalette) return [];
-    return [
-      {
-        key: "background",
-        label: copy.detail.semanticRoleNames.background,
-        value: activePalette.background,
-      },
-      { key: "card", label: copy.detail.semanticRoleNames.card, value: activePalette.card },
-      {
-        key: "foreground",
-        label: copy.detail.semanticRoleNames.foreground,
-        value: activePalette.foreground,
-      },
-      {
-        key: "mutedForeground",
-        label: copy.detail.semanticRoleNames.mutedForeground,
-        value: activePalette.mutedForeground,
-      },
-      {
-        key: "primary",
-        label: copy.detail.semanticRoleNames.primary,
-        value: activePalette.primary,
-      },
-      {
-        key: "primaryForeground",
-        label: copy.detail.semanticRoleNames.primaryForeground,
-        value: activePalette.primaryForeground,
-      },
-      { key: "accent", label: copy.detail.semanticRoleNames.accent, value: activePalette.accent },
-      { key: "border", label: copy.detail.semanticRoleNames.border, value: activePalette.border },
-    ];
-  }, [activePalette, copy.detail.semanticRoleNames]);
-
-  const contrastRows = React.useMemo(() => {
-    if (!activePalette) return [];
-    const bg = activePalette.background;
-    return [
-      {
-        key: "canvas-ink",
-        label: copy.detail.contrastPairs.canvasInk,
-        fg: activePalette.foreground,
-        bg: activePalette.background,
-        audit: computeWcagContrast(activePalette.foreground, activePalette.background, bg),
-      },
-      {
-        key: "surface-ink",
-        label: copy.detail.contrastPairs.surfaceInk,
-        fg: activePalette.cardForeground,
-        bg: activePalette.card,
-        audit: computeWcagContrast(activePalette.cardForeground, activePalette.card, bg),
-      },
-      {
-        key: "primary-ink",
-        label: copy.detail.contrastPairs.primaryInk,
-        fg: activePalette.primaryForeground,
-        bg: activePalette.primary,
-        audit: computeWcagContrast(activePalette.primaryForeground, activePalette.primary, bg),
-      },
-      {
-        key: "muted-canvas",
-        label: copy.detail.contrastPairs.mutedCanvas,
-        fg: activePalette.mutedForeground,
-        bg: activePalette.background,
-        audit: computeWcagContrast(activePalette.mutedForeground, activePalette.background, bg),
-      },
-    ];
-  }, [activePalette, copy.detail.contrastPairs]);
-
-  const radiusScaleItems = React.useMemo(() => {
-    if (!extractedTokens) return [];
-    return [
-      { key: "sm", label: copy.detail.radiiRoles.sm, value: extractedTokens.radii.sm },
-      {
-        key: "control",
-        label: copy.detail.radiiRoles.control,
-        value: extractedTokens.radii.control,
-      },
-      { key: "card", label: copy.detail.radiiRoles.card, value: extractedTokens.radii.card },
-      { key: "lg", label: copy.detail.radiiRoles.lg, value: extractedTokens.radii.lg },
-      { key: "pill", label: copy.detail.radiiRoles.pill, value: extractedTokens.radii.pill },
-    ];
-  }, [copy.detail.radiiRoles, extractedTokens]);
-
-  const specimenBg = activePalette?.background ?? (previewMode === "dark" ? "#09090b" : "#ffffff");
-  const specimenSurface = activePalette?.card ?? (previewMode === "dark" ? "#111113" : "#fafafa");
-  const specimenFg = activePalette?.foreground ?? (previewMode === "dark" ? "#fafafa" : "#09090b");
-  const specimenMuted =
-    activePalette?.mutedForeground ?? (previewMode === "dark" ? "#a1a1aa" : "#52525b");
-  const specimenBorder =
-    activePalette?.border ?? (previewMode === "dark" ? "rgba(255,255,255,0.1)" : "#e4e4e7");
-  const specimenPrimary = activePalette?.primary ?? swatches[0]?.hex ?? "#09090b";
-  const specimenPrimaryFg =
-    activePalette?.primaryForeground ?? pickReadableForeground(specimenPrimary);
-
-  return (
-    <section
-      aria-labelledby="spec-anatomy-heading"
-      className="space-y-6 border-t border-[var(--tone-border)] pt-12"
-    >
-      {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2
-          id="spec-anatomy-heading"
-          className="tone-display-heading text-[length:var(--tone-text-lg)] text-[var(--tone-ink)]"
-        >
-          {copy.detail.specSectionTitle}
-        </h2>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Inspect color mode"
-            className="inline-flex items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px] text-[11px]"
-          >
-            {(["light", "dark"] as const).map((m) => {
-              const active = previewMode === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onSelectMode(m)}
-                  className={[
-                    "tone-focus tone-pressable inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 py-1 font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    active
-                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {m === "light" ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-                  <span>{copy.detail.modeShort[m]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {!isTheme ? <ModeProvenanceBadge level={activeModeProvenance} copy={copy} /> : null}
-        </div>
-      </div>
-
-      {/* Color Palette, Semantic Roles & WCAG Contrast */}
-      <div className="tone-card space-y-5 p-5">
-        <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
-          {isTheme ? copy.detail.themePaletteTitle : copy.detail.paletteTitle}
-        </h3>
-
-        {/* Curated Signature Swatches */}
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          {swatches.map((sw) => {
-            const copyId = `swatch-${sw.label}-${sw.hex}`;
-            const isCopied = copiedKey === copyId;
-            const inkOnSwatch = pickReadableForeground(sw.hex);
-            return (
-              <button
-                key={`${sw.label}-${sw.hex}`}
-                type="button"
-                onClick={() => onCopy(copyId, sw.hex.toUpperCase())}
-                className="tone-hover-card tone-pressable tone-focus group flex cursor-pointer flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-left"
-              >
-                <div
-                  style={{ backgroundColor: sw.hex, color: inkOnSwatch }}
-                  className="relative flex h-14 w-full items-end justify-between p-2 ring-1 ring-black/8 ring-inset"
-                >
-                  <span
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="text-[10px] font-medium opacity-75"
-                  >
-                    Aa
-                  </span>
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/10 opacity-75 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100">
-                    {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-2.5 w-2.5" />}
-                  </span>
-                </div>
-                <div className="space-y-0.5 px-2.5 py-2">
-                  <p className="truncate text-[11px] font-medium text-[var(--tone-ink)]">
-                    {sw.label}
-                  </p>
-                  <p
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
-                  >
-                    {isCopied ? copy.actions.copied : sw.hex.toUpperCase()}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Semantic Mode Roles + WCAG 2.1 Audit */}
-        {tokensLoading && !activePalette ? (
-          <p
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="border-t border-[var(--tone-border)] pt-4 text-[11px] text-[var(--tone-ink-muted)]"
-          >
-            {copy.detail.loadingTokens}
-          </p>
-        ) : activePalette ? (
-          <div className="grid gap-4 border-t border-[var(--tone-border)] pt-5 lg:grid-cols-[1.25fr_1fr]">
-            {/* Semantic Roles */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
-                >
-                  {copy.detail.semanticRolesLabel} ({previewMode})
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {semanticItems.map((item) => {
-                  const copyId = `semantic-${previewMode}-${item.key}`;
-                  const isCopied = copiedKey === copyId;
-                  const readout = formatCssColorReadout(item.value);
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => onCopy(copyId, readout)}
-                      title={`${item.label}: ${item.value}`}
-                      className="tone-hover-card tone-pressable tone-focus group flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-left hover:bg-[var(--tone-bg-hover)]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{ backgroundColor: item.value }}
-                        className="h-5 w-5 shrink-0 rounded-[5px] border border-[var(--tone-border-strong)]"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[10px] text-[var(--tone-ink-muted)]">
-                          {item.label}
-                        </p>
-                        <p
-                          style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className="tone-tabular truncate text-[10px] font-medium text-[var(--tone-ink)]"
-                        >
-                          {isCopied ? copy.actions.copied : readout}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* WCAG Contrast Audit */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
-                >
-                  {copy.detail.wcagAuditLabel}
-                </span>
-              </div>
-              <div className="space-y-1.5">
-                {contrastRows.map((row) => {
-                  const badgeLabel = row.audit.passesAAA
-                    ? "AAA"
-                    : row.audit.passesAA
-                      ? "AA"
-                      : row.audit.passesAALarge
-                        ? "AA Large"
-                        : "Check";
-                  const dotTone = row.audit.passesAA
-                    ? "success"
-                    : row.audit.passesAALarge
-                      ? "warning"
-                      : "danger";
-                  return (
-                    <div
-                      key={row.key}
-                      className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-xs"
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          style={{ backgroundColor: row.bg, color: row.fg }}
-                          className="inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] font-sans text-[11px] font-semibold"
-                        >
-                          Aa
-                        </span>
-                        <span className="truncate text-[11px] text-[var(--tone-ink-secondary)]">
-                          {row.label}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span
-                          style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className="tone-tabular text-[11px] text-[var(--tone-ink)]"
-                        >
-                          {row.audit.formatted}
-                        </span>
-                        <ToneStatusPill tone={dotTone}>{badgeLabel}</ToneStatusPill>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </div>
-
-      {/* C. Live Typography Specimen + Font Strategy Mapping */}
-      <div className="tone-card space-y-5 p-5">
-        <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
-          {copy.detail.typographySpecimenTitle}
-        </h3>
-
-        {extractedTokens ? (
-          <div
-            style={{
-              backgroundColor: specimenBg,
-              color: specimenFg,
-              borderColor: specimenBorder,
-            }}
-            className="divide-y overflow-hidden rounded-[var(--tone-radius-xl)] border"
-          >
-            {/* Display Specimen */}
-            <div style={{ borderColor: specimenBorder }} className="space-y-2 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  style={{ color: specimenMuted, fontFamily: "var(--tone-font-mono)" }}
-                  className="text-[10px] tracking-[0.08em] uppercase"
-                >
-                  {copy.detail.typeDisplayLabel} ·{" "}
-                  {primaryFontFamily(extractedTokens.typography.display)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onCopy("font-display", extractedTokens.typography.display)}
-                  style={{
-                    borderColor: specimenBorder,
-                    color: specimenMuted,
-                    fontFamily: "var(--tone-font-mono)",
-                  }}
-                  className="tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
-                >
-                  {copiedKey === "font-display" ? (
-                    <Check className="h-2.5 w-2.5" />
-                  ) : (
-                    <Copy className="h-2.5 w-2.5" />
-                  )}
-                  <span>
-                    {copiedKey === "font-display" ? copy.actions.copied : copy.actions.copy}
-                  </span>
-                </button>
-              </div>
-              <p
-                style={{ fontFamily: extractedTokens.typography.display }}
-                className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-[28px]"
-              >
-                Aa Bb — {copy.detail.typeSampleHeadline}
-              </p>
-            </div>
-
-            {/* Body Specimen */}
-            <div style={{ borderColor: specimenBorder }} className="space-y-2 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  style={{ color: specimenMuted, fontFamily: "var(--tone-font-mono)" }}
-                  className="text-[10px] tracking-[0.08em] uppercase"
-                >
-                  {copy.detail.typeBodyLabel} · {primaryFontFamily(extractedTokens.typography.sans)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onCopy("font-sans", extractedTokens.typography.sans)}
-                  style={{
-                    borderColor: specimenBorder,
-                    color: specimenMuted,
-                    fontFamily: "var(--tone-font-mono)",
-                  }}
-                  className="tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
-                >
-                  {copiedKey === "font-sans" ? (
-                    <Check className="h-2.5 w-2.5" />
-                  ) : (
-                    <Copy className="h-2.5 w-2.5" />
-                  )}
-                  <span>{copiedKey === "font-sans" ? copy.actions.copied : copy.actions.copy}</span>
-                </button>
-              </div>
-              <p
-                style={{ fontFamily: extractedTokens.typography.sans }}
-                className="tone-wrap-phrase max-w-3xl text-sm leading-relaxed"
-              >
-                {copy.detail.typeSampleBody}
-              </p>
-            </div>
-
-            {/* Monospace Specimen */}
-            <div style={{ borderColor: specimenBorder }} className="space-y-2 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  style={{ color: specimenMuted, fontFamily: "var(--tone-font-mono)" }}
-                  className="text-[10px] tracking-[0.08em] uppercase"
-                >
-                  {copy.detail.typeMonoLabel} · {primaryFontFamily(extractedTokens.typography.mono)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onCopy("font-mono", extractedTokens.typography.mono)}
-                  style={{
-                    borderColor: specimenBorder,
-                    color: specimenMuted,
-                    fontFamily: "var(--tone-font-mono)",
-                  }}
-                  className="tone-pressable tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
-                >
-                  {copiedKey === "font-mono" ? (
-                    <Check className="h-2.5 w-2.5" />
-                  ) : (
-                    <Copy className="h-2.5 w-2.5" />
-                  )}
-                  <span>{copiedKey === "font-mono" ? copy.actions.copied : copy.actions.copy}</span>
-                </button>
-              </div>
-              <p
-                style={{ fontFamily: extractedTokens.typography.mono, color: specimenMuted }}
-                className="tone-no-scrollbar tone-tabular overflow-x-auto text-xs whitespace-nowrap"
-              >
-                {copy.detail.typeSampleMono}
-              </p>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Reference-to-Open Font Mapping Table */}
-        {manifest ? (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-[var(--tone-border)] text-[var(--tone-ink-muted)]">
-                  <th className="py-2 pr-6 font-medium">{copy.detail.colReference}</th>
-                  <th className="py-2 font-medium">{copy.detail.colImplementation}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {manifest.attribution.fontStrategy.map((row) => {
-                  const copyId = `font-row-${row.reference}`;
-                  const isCopied = copiedKey === copyId;
-                  return (
-                    <tr
-                      key={row.reference}
-                      className="border-b border-[var(--tone-border-subtle)] last:border-b-0"
-                    >
-                      <td className="py-2.5 pr-6 font-medium text-[var(--tone-ink)]">
-                        {row.reference}
-                      </td>
-                      <td className="py-2.5">
-                        <button
-                          type="button"
-                          onClick={() => onCopy(copyId, row.implementation)}
-                          title={copy.actions.copy}
-                          style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className="tone-focus group inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-xs)] text-left text-[11px] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-                        >
-                          <span className="truncate">{row.implementation}</span>
-                          {isCopied ? (
-                            <Check className="h-3 w-3 shrink-0 text-[var(--tone-success-ink)]" />
-                          ) : (
-                            <Copy className="h-3 w-3 shrink-0 opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-65" />
-                          )}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-      </div>
-
-      {/* D. Geometry, Surface Elevation, Iconography & Motion Craft */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Radii & Surface Ladder */}
-        {extractedTokens && activePalette ? (
-          <div className="tone-card space-y-5 p-5">
-            <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
-              {copy.detail.geometrySurfaceTitle}
-            </h3>
-
-            {/* Radius Scale Visual Tiles */}
-            <div className="space-y-2.5">
-              <span
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="block text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
-              >
-                {copy.detail.radiiScaleLabel}
-              </span>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                {radiusScaleItems.map((item) => {
-                  const copyId = `radius-${item.key}`;
-                  const isCopied = copiedKey === copyId;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => onCopy(copyId, item.value)}
-                      className="tone-hover-card tone-pressable tone-focus flex cursor-pointer flex-col items-center gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-3 text-center"
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          borderRadius: item.value,
-                          backgroundColor: specimenSurface,
-                          borderColor: specimenBorder,
-                        }}
-                        className="flex h-10 w-10 items-center justify-center border shadow-[var(--tone-shadow-xs)]"
-                      >
-                        <span
-                          style={{ backgroundColor: specimenPrimary }}
-                          className="h-2 w-2 rounded-full"
-                        />
-                      </span>
-                      <div className="space-y-0.5">
-                        <p className="text-[10px] text-[var(--tone-ink-muted)]">{item.label}</p>
-                        <p
-                          style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className="tone-tabular text-[10px] font-medium text-[var(--tone-ink)]"
-                        >
-                          {isCopied ? copy.actions.copied : item.value}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Live Surface & Shadow Ladder */}
-            <div className="space-y-2.5 border-t border-[var(--tone-border)] pt-4">
-              <span
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="block text-[10px] tracking-[0.08em] text-[var(--tone-ink-muted)] uppercase"
-              >
-                {copy.detail.surfaceLadderLabel} ({previewMode})
-              </span>
-              <div
-                style={{
-                  backgroundColor: activePalette.background,
-                  borderColor: activePalette.border,
-                  color: activePalette.foreground,
-                }}
-                className="rounded-[var(--tone-radius-xl)] border p-4"
-              >
-                <div
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="mb-2.5 flex items-center justify-between text-[10px]"
-                >
-                  <span style={{ color: activePalette.mutedForeground }}>
-                    {copy.detail.surfaceCanvasLabel}
-                  </span>
-                  <span style={{ color: activePalette.mutedForeground }}>
-                    {formatCssColorReadout(activePalette.background)}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    backgroundColor: activePalette.card,
-                    borderColor: activePalette.border,
-                    borderRadius: extractedTokens.radii.card,
-                    boxShadow: activePalette.shadowCard ?? "none",
-                    color: activePalette.cardForeground,
-                  }}
-                  className="border p-3.5"
-                >
-                  <div
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="mb-3 flex items-center justify-between text-[10px]"
-                  >
-                    <span>{copy.detail.surfaceCardLabel}</span>
-                    <span style={{ color: activePalette.mutedForeground }}>
-                      {formatCssColorReadout(activePalette.card)}
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      backgroundColor: activePalette.popover,
-                      borderColor: activePalette.borderStrong,
-                      borderRadius: extractedTokens.radii.control,
-                      boxShadow: activePalette.shadowElevated ?? activePalette.shadowCard ?? "none",
-                      color: activePalette.popoverForeground,
-                    }}
-                    className="flex items-center justify-between gap-3 border px-3 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium">{copy.detail.surfaceElevatedLabel}</p>
-                      <p
-                        style={{
-                          color: activePalette.mutedForeground,
-                          fontFamily: "var(--tone-font-mono)",
-                        }}
-                        className="truncate text-[10px]"
-                      >
-                        {formatCssColorReadout(activePalette.popover)} · r{" "}
-                        {extractedTokens.radii.control}
-                      </p>
-                    </div>
-                    <span
-                      style={{
-                        backgroundColor: specimenPrimary,
-                        color: specimenPrimaryFg,
-                        borderRadius: extractedTokens.radii.control,
-                      }}
-                      className="shrink-0 px-2.5 py-1 text-[10px] font-medium"
-                    >
-                      CTA
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Iconography & Motion Craft */}
-        {manifest?.iconStrategy || manifest?.motionSignature ? (
-          <div className="tone-card space-y-5 p-5">
-            <h3 className="text-[length:var(--tone-text-sm)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
-              {copy.detail.iconMotionTitle}
-            </h3>
-
-            {manifest.iconStrategy ? (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
-                  <div className="flex items-center gap-3 text-[var(--tone-ink)]">
-                    <Sparkles className="h-4 w-4" strokeWidth={manifest.iconStrategy.strokeWidth} />
-                    <Layers className="h-4 w-4" strokeWidth={manifest.iconStrategy.strokeWidth} />
-                    <ShieldCheck
-                      className="h-4 w-4"
-                      strokeWidth={manifest.iconStrategy.strokeWidth}
-                    />
-                    <span className="h-3.5 w-px bg-[var(--tone-border-strong)]" />
-                    <span
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="tone-tabular text-[11px] font-medium"
-                    >
-                      {manifest.iconStrategy.strokeWidth}px
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-[var(--tone-ink-muted)]">
-                    {copy.detail.strokePreviewLabel}
-                  </span>
-                </div>
-
-                <dl className="space-y-2 text-xs">
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--tone-ink-muted)]">{copy.detail.iconLibrary}</dt>
-                    <dd
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="text-[11px] text-[var(--tone-ink-secondary)]"
-                    >
-                      {manifest.iconStrategy.library} ({manifest.iconStrategy.sizeScale})
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            ) : null}
-
-            {manifest.motionSignature ? (
-              <div className="space-y-3 border-t border-[var(--tone-border)] pt-4">
-                <MotionCurveDemo
-                  primaryCurve={manifest.motionSignature.primaryCurve}
-                  durationScale={manifest.motionSignature.durationScale}
-                  accentColor={specimenPrimary}
-                  copy={copy}
-                />
-
-                <dl className="space-y-2 text-xs">
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--tone-ink-muted)]">{copy.detail.motionCurves}</dt>
-                    <dd
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="text-[11px] text-[var(--tone-ink-secondary)]"
-                    >
-                      {manifest.motionSignature.primaryCurve}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-[100px_1fr] gap-3">
-                    <dt className="text-[var(--tone-ink-muted)]">{copy.detail.motionDuration}</dt>
-                    <dd
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="text-[11px] text-[var(--tone-ink-secondary)]"
-                    >
-                      {manifest.motionSignature.durationScale}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-function SystemProvenanceCard({
-  kind,
-  openSource,
-  references,
-  referenceUrls,
-  copy,
-}: {
-  kind: SystemKind;
-  openSource?: SystemOpenSourceProvenance;
-  references?: SystemReferenceLink[];
-  referenceUrls?: string[];
-  copy: ReturnType<typeof getGalleryCopy>;
-}) {
-  const hasStructuredRefs = Boolean(references && references.length > 0);
-  const extraFallbackRefs = React.useMemo(() => {
-    if (!referenceUrls || referenceUrls.length === 0) return [];
-    const seen = new Set<string>();
-    if (openSource?.repoUrl) seen.add(normalizeUrlKey(openSource.repoUrl));
-    if (openSource?.docsUrl) seen.add(normalizeUrlKey(openSource.docsUrl));
-    if (references) {
-      for (const ref of references) {
-        seen.add(normalizeUrlKey(ref.url));
-      }
-    }
-    return referenceUrls
-      .filter((u) => {
-        const normalized = normalizeUrlKey(u);
-        if (!normalized || seen.has(normalized)) return false;
-        seen.add(normalized);
-        return true;
-      })
-      .map(inferFallbackReference);
-  }, [openSource?.docsUrl, openSource?.repoUrl, referenceUrls, references]);
-
-  if (!openSource && !hasStructuredRefs && extraFallbackRefs.length === 0) {
-    return null;
-  }
-
-  const isTheme = kind === "theme";
-  const repoInfo = openSource ? parseRepoDisplay(openSource.repoUrl) : null;
-
-  const heading = isTheme
-    ? openSource
-      ? copy.detail.themeProvenanceTitle
-      : copy.detail.themeInspirationTitle
-    : copy.detail.provenanceTitle;
-
-  return (
-    <section
-      aria-labelledby="provenance-heading"
-      className="space-y-4 border-t border-[var(--tone-border)] pt-12"
-    >
-      <div className="tone-card space-y-5 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2
-            id="provenance-heading"
-            className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
-          >
-            {heading}
-          </h2>
-
-          {openSource ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                title={copy.detail.provenanceSpdxLabel}
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink)]"
-              >
-                <Scale className="h-3 w-3 text-[var(--tone-ink-muted)]" />
-                <span>{openSource.spdx}</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink-secondary)]">
-                <ShieldCheck className="h-3 w-3 text-[var(--tone-ink-muted)]" />
-                <span>{copy.detail.provenanceRelationships[openSource.relationship]}</span>
-              </span>
-
-              {openSource.tokenSource ? (
-                <span
-                  title={copy.detail.provenanceTokenSourceLabel}
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-muted)]"
-                >
-                  {copy.detail.provenanceTokenSources[openSource.tokenSource]}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-
-        {openSource && repoInfo ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <span className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
-                {copy.detail.provenanceUpstreamRepo}
-              </span>
-              <a
-                href={openSource.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-surface tone-hover-card tone-focus group inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 py-1 text-xs font-medium"
-              >
-                <GitBranch className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
-                {repoInfo.host ? (
-                  <span className="shrink-0 text-[11px] text-[var(--tone-ink-muted)]">
-                    {repoInfo.host}
-                  </span>
-                ) : null}
-                {repoInfo.host ? <span className="text-[var(--tone-border-strong)]">/</span> : null}
-                <span
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="truncate text-[11px]"
-                >
-                  {repoInfo.label}
-                </span>
-                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
-              </a>
-            </div>
-
-            {openSource.docsUrl ? (
-              <a
-                href={openSource.docsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-surface tone-pressable tone-focus inline-flex items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1 text-xs font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-              >
-                <BookOpen className="h-3 w-3" />
-                <span>{copy.detail.provenanceOfficialDocs}</span>
-                <ExternalLink className="h-3 w-3 text-[var(--tone-ink-faint)]" />
-              </a>
-            ) : null}
-          </div>
-        ) : null}
-
-        {hasStructuredRefs && references ? (
-          <div className="flex flex-wrap gap-2">
-            {references.map((ref) => (
-              <a
-                key={`${ref.kind}:${ref.url}`}
-                href={ref.url}
-                target="_blank"
-                rel="noreferrer"
-                title={ref.url}
-                className="tone-hover-card tone-focus group inline-flex max-w-full items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-xs hover:bg-[var(--tone-bg-hover)]"
-              >
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink-muted)]">
-                  <ReferenceKindIcon kind={ref.kind} />
-                  <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
-                </span>
-                <span className="truncate font-medium text-[var(--tone-ink)]">{ref.label}</span>
-                {ref.spdx ? (
-                  <span
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="shrink-0 text-[10px] text-[var(--tone-ink-faint)]"
-                  >
-                    {ref.spdx}
-                  </span>
-                ) : null}
-                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
-              </a>
-            ))}
-          </div>
-        ) : null}
-
-        {extraFallbackRefs.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {extraFallbackRefs.map((ref) => (
-              <a
-                key={ref.url}
-                href={ref.url}
-                target="_blank"
-                rel="noreferrer"
-                title={ref.url}
-                className="tone-hover-card tone-focus group inline-flex max-w-full items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-xs hover:bg-[var(--tone-bg-hover)]"
-              >
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink-muted)]">
-                  <ReferenceKindIcon kind={ref.kind} />
-                  <span>{copy.detail.provenanceReferenceKinds[ref.kind]}</span>
-                </span>
-                <span
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="truncate text-[11px] text-[var(--tone-ink)]"
-                >
-                  {ref.label}
-                </span>
-                <ExternalLink className="h-3 w-3 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]" />
-              </a>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-function isBrandOverlayOrInputFocused(): boolean {
-  if (typeof document === "undefined") return false;
-  const active = document.activeElement;
-  if (active && active.closest("[data-tn-brand]")) {
-    const tag = active.tagName;
-    if (
-      tag === "INPUT" ||
-      tag === "TEXTAREA" ||
-      tag === "SELECT" ||
-      active.getAttribute("contenteditable") === "true" ||
-      active.closest('[role="dialog"], [aria-modal="true"], [role="menu"], [role="listbox"]')
-    ) {
-      return true;
-    }
-  }
-  return Boolean(
-    document.querySelector('[data-tn-brand] [role="dialog"], [data-tn-brand] [aria-modal="true"]')
-  );
 }
 
 export function BrandDetailPage({
@@ -1432,6 +133,7 @@ export function BrandDetailPage({
   const [packWrapLines, setPackWrapLines] = React.useState<boolean>(false);
   const [selectedPackFile, setSelectedPackFile] = React.useState<string>("SKILL.md");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+  const [tuner, setTuner] = React.useState<TokenTunerState>(INITIAL_TOKEN_TUNER_STATE);
 
   const [sceneSourceText, setSceneSourceText] = React.useState<string>("");
   const [sceneSourceLoading, setSceneSourceLoading] = React.useState<boolean>(false);
@@ -1490,6 +192,7 @@ export function BrandDetailPage({
       setStageExpanded(false);
       setHudCollapsed(false);
       setSelectedPackFile("SKILL.md");
+      setTuner(INITIAL_TOKEN_TUNER_STATE);
     }
   }, [system?.slug]);
 
@@ -1502,7 +205,7 @@ export function BrandDetailPage({
     );
   }, [system, initialView, initialScene, initialMode]);
 
-  // Lazily hydrate full SystemManifest (scenes, fontImportUrls, openSource, references, attribution)
+  // Lazily hydrate full SystemManifest
   React.useEffect(() => {
     if (!system) {
       setFullManifest(null);
@@ -1553,26 +256,47 @@ export function BrandDetailPage({
   const systemScenes = activeManifest?.scenes ?? DEFAULT_SYSTEM_SCENES;
   const fontImportUrls = activeManifest?.fontImportUrls ?? EMPTY_FONT_IMPORT_URLS;
 
-  // Ensure pack fonts are loaded even when viewing Mobile/Tablet iframe or Source tab in Detail View
   React.useEffect(() => {
     if (!isFullscreen && fontImportUrls.length > 0) {
       injectBrandFonts(fontImportUrls);
     }
   }, [fontImportUrls, isFullscreen]);
 
-  const extractedTokens = React.useMemo<ExtractedBrandTokens | null>(() => {
-    if (!activeManifest || !rawTokensCss || rawTokensCss.slug !== activeManifest.slug) {
+  const activeRawTokensCss = system && rawTokensCss?.slug === system.slug ? rawTokensCss.css : null;
+
+  const baseExtractedTokens = React.useMemo<ExtractedBrandTokens | null>(() => {
+    if (!activeManifest || !activeRawTokensCss) {
       return null;
     }
     try {
       return extractBrandTokens(
-        { manifest: activeManifest, tokensCss: rawTokensCss.css },
+        { manifest: activeManifest, tokensCss: activeRawTokensCss },
         { includeCjk: cjkEnabled }
       );
     } catch {
       return null;
     }
-  }, [activeManifest, cjkEnabled, rawTokensCss]);
+  }, [activeManifest, activeRawTokensCss, cjkEnabled]);
+
+  const tunedTokens = React.useMemo(
+    () => applyTokenTuner(baseExtractedTokens, tuner),
+    [baseExtractedTokens, tuner]
+  );
+
+  const liveTunerCss = React.useMemo(
+    () =>
+      system
+        ? buildLiveTunerScopedCss(
+            system.slug,
+            previewMode,
+            activeRawTokensCss,
+            baseExtractedTokens,
+            tunedTokens,
+            tuner
+          )
+        : "",
+    [activeRawTokensCss, baseExtractedTokens, previewMode, system, tunedTokens, tuner]
+  );
 
   React.useEffect(() => {
     if (system) {
@@ -1583,7 +307,6 @@ export function BrandDetailPage({
     }
   }, [system, locale]);
 
-  // Press Escape in fullscreen to enter Detail & Spec view, unless a dialog or brand-internal overlay/input is active
   React.useEffect(() => {
     if (!isFullscreen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1600,7 +323,6 @@ export function BrandDetailPage({
     : undefined;
   const activeSceneFile = activeSceneMeta?.file;
 
-  // Fetch scene source on demand only when "Source" tab is active
   React.useEffect(() => {
     if (!system || isFullscreen || stageTab !== "source" || !activeSceneFile) return;
     let active = true;
@@ -1647,7 +369,6 @@ export function BrandDetailPage({
     packFileEntries.find((f) => f.path === selectedPackFile) ?? packFileEntries[0];
   const activePackRawUrl = activePackEntry?.rawUrl;
 
-  // Fetch selected context pack file on demand in Detail view
   React.useEffect(() => {
     if (!system || isFullscreen || !activePackRawUrl) return;
     let active = true;
@@ -1675,7 +396,7 @@ export function BrandDetailPage({
     [activeManifest, copy]
   );
 
-  const galleryRoute = expectedKind === "theme" ? "/$lang/themes" : "/$lang";
+  const galleryRoute = getLocalizedGalleryRoute(locale, expectedKind);
   const backLabel =
     expectedKind === "theme" ? copy.actions.backToThemes : copy.actions.backToBrands;
 
@@ -1694,15 +415,13 @@ export function BrandDetailPage({
           </h1>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
-              to="/$lang"
-              params={{ lang: locale }}
+              to={getLocalizedHomeRoute(locale)}
               className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
             >
               {copy.notFound.cta}
             </Link>
             <Link
-              to="/$lang/themes"
-              params={{ lang: locale }}
+              to={getLocalizedThemesRoute(locale)}
               className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
             >
               {copy.notFound.ctaThemes}
@@ -1746,9 +465,6 @@ export function BrandDetailPage({
     ? `${copy.detail.modeShort[previewMode]} · ${copy.detail.modeProvenance[activeModeProvenance]}`
     : copy.detail.modeShort[previewMode];
 
-  /* =========================================================================
-   * Default Immersive Fullscreen Stage
-   * ========================================================================= */
   if (isFullscreen) {
     return (
       <div className="relative min-h-dvh w-full">
@@ -1770,6 +486,7 @@ export function BrandDetailPage({
             locale={locale}
             cjkEnabled={cjkEnabled}
             contained={false}
+            extraScopedCss={liveTunerCss}
             className="min-h-dvh"
           />
         )}
@@ -1807,9 +524,6 @@ export function BrandDetailPage({
     );
   }
 
-  /* =========================================================================
-   * Minimized Detail, Design Spec & Source Explorer View
-   * ========================================================================= */
   return (
     <AppShell>
       <div className="space-y-12 sm:space-y-14">
@@ -1818,7 +532,6 @@ export function BrandDetailPage({
           <div className="flex items-center gap-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             <Link
               to={galleryRoute}
-              params={{ lang: locale }}
               className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               {backLabel}
@@ -1951,7 +664,6 @@ export function BrandDetailPage({
         {/* Single-Row Stage Toolbar + Framed Interactive Stage */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-3">
-            {/* Compact Non-Wrapping Scene Tabs */}
             <LayoutGroup id={`detail-scenes-${system.slug}`}>
               <div
                 role="tablist"
@@ -1995,7 +707,6 @@ export function BrandDetailPage({
               </div>
             </LayoutGroup>
 
-            {/* Right Controls */}
             <div className="flex shrink-0 flex-wrap items-center gap-2 text-[length:var(--tone-text-sm)]">
               <div className="flex items-center gap-0.5" role="group" aria-label="Color mode">
                 <button
@@ -2149,7 +860,6 @@ export function BrandDetailPage({
             </div>
           </div>
 
-          {/* Preview Stage OR Source Code */}
           {stageTab === "preview" ? (
             <div className="tone-card overflow-clip">
               {viewport !== "desktop" ? (
@@ -2197,6 +907,7 @@ export function BrandDetailPage({
                     locale={locale}
                     cjkEnabled={cjkEnabled}
                     contained={true}
+                    extraScopedCss={liveTunerCss}
                   />
                 </div>
               )}
@@ -2246,14 +957,20 @@ export function BrandDetailPage({
           )}
         </section>
 
-        {/* Visual Design Spec & Token Anatomy */}
+        {/* Visual Design Spec, Token Anatomy & Live Token Tuner */}
         <DesignSpecAnatomySection
+          slug={system.slug}
           kind={system.kind}
           swatches={activeManifest?.swatches ?? system.swatches}
           manifest={activeManifest}
-          extractedTokens={extractedTokens}
+          rawTokensCss={activeRawTokensCss}
+          baseTokens={baseExtractedTokens}
+          extractedTokens={tunedTokens}
           tokensLoading={tokensLoading}
           previewMode={previewMode}
+          cjkEnabled={cjkEnabled}
+          tuner={tuner}
+          onChangeTuner={setTuner}
           onSelectMode={handleSelectMode}
           copy={copy}
           copiedKey={copiedKey}
@@ -2271,125 +988,28 @@ export function BrandDetailPage({
 
         {/* Context Pack Explorer */}
         {activePackEntry ? (
-          <section className="space-y-4 border-t border-[var(--tone-border)] pt-10">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
-                {copy.detail.contextTitle}
-              </h2>
-
-              <label className="flex cursor-pointer items-center gap-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]">
-                <input
-                  type="checkbox"
-                  checked={cjkEnabled}
-                  onChange={(e) => setCjkEnabled(e.target.checked)}
-                  className="accent-[var(--tone-accent)]"
-                />
-                <span>{copy.detail.cjkLabel}</span>
-              </label>
-            </div>
-
-            <div className="tone-card grid overflow-hidden lg:grid-cols-[220px_1fr]">
-              <aside className="space-y-1 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3 lg:border-r lg:border-b-0">
-                {packFileEntries.map((file) => {
-                  const active = file.path === activePackEntry.path;
-                  return (
-                    <button
-                      key={file.path}
-                      type="button"
-                      aria-current={active ? "true" : undefined}
-                      onClick={() => setSelectedPackFile(file.path)}
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className={[
-                        "tone-focus tone-pressable flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-xs transition-colors duration-[var(--tone-dur-micro)]",
-                        active
-                          ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
-                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
-                    >
-                      <span className="truncate">{file.path}</span>
-                    </button>
-                  );
-                })}
-              </aside>
-
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] px-5 py-3 text-xs">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="truncate text-[var(--tone-ink-muted)]"
-                    >
-                      {system.slug}/{activePackEntry.path}
-                    </span>
-                    {!packFileLoading && packFileText ? (
-                      <span
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="tone-tabular hidden shrink-0 text-[10px] text-[var(--tone-ink-faint)] sm:inline"
-                      >
-                        {packFileText.split("\n").length} lines ·{" "}
-                        {(packFileText.length / 1024).toFixed(1)} KB
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3.5">
-                    <button
-                      type="button"
-                      onClick={() => setPackWrapLines((prev) => !prev)}
-                      aria-pressed={packWrapLines}
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className={[
-                        "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[10px] transition-colors duration-[var(--tone-dur-micro)]",
-                        packWrapLines
-                          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
-                    >
-                      {packWrapLines ? copy.actions.wrapLines : copy.actions.nowrapLines}
-                    </button>
-                    <a
-                      href={activePackEntry.rawUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="tone-focus rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                    >
-                      {copy.actions.openRaw}
-                    </a>
-                    <button
-                      type="button"
-                      disabled={packFileLoading || !packFileText}
-                      onClick={() => handleCopy("pack-file", packFileText)}
-                      className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] font-medium text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copiedKey === "pack-file" ? (
-                        <Check className="h-3 w-3 text-[var(--tone-success-ink)]" />
-                      ) : (
-                        <Copy className="h-3 w-3" />
-                      )}
-                      <span>
-                        {copiedKey === "pack-file" ? copy.actions.copied : copy.actions.copy}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-                <pre
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className={[
-                    "max-h-[460px] overflow-auto bg-[var(--tone-bg-subtle)] p-5 text-[11.5px] leading-[1.65] text-[var(--tone-ink-secondary)]",
-                    packWrapLines ? "break-words whitespace-pre-wrap" : "whitespace-pre",
-                  ].join(" ")}
-                >
-                  {packFileLoading ? copy.detail.loadingSource : packFileText}
-                </pre>
-              </div>
-            </div>
-          </section>
+          <PackFileExplorer
+            slug={system.slug}
+            entries={packFileEntries}
+            activeEntry={activePackEntry}
+            packFileText={packFileText}
+            packFileLoading={packFileLoading}
+            packWrapLines={packWrapLines}
+            cjkEnabled={cjkEnabled}
+            copiedKey={copiedKey}
+            onSelectFile={setSelectedPackFile}
+            onToggleWrapLines={() => setPackWrapLines((prev) => !prev)}
+            onToggleCjk={setCjkEnabled}
+            onCopy={handleCopy}
+            copy={copy}
+          />
         ) : null}
 
         {/* Same-Gallery Related Recommendations */}
         {(() => {
           const related = getRelatedSystems(system.slug, tonenoteGalleryIndex.systems, 3);
           if (related.length === 0) return null;
-          const relRoute = isTheme ? "/$lang/themes/$slug" : "/$lang/brands/$slug";
+          const relRoute = getLocalizedDetailRoute(locale, system.kind);
           return (
             <section className="space-y-5 border-t border-[var(--tone-border)] pt-12">
               <h2 className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
@@ -2401,7 +1021,7 @@ export function BrandDetailPage({
                   <Link
                     key={rel.slug}
                     to={relRoute}
-                    params={{ lang: locale, slug: rel.slug }}
+                    params={{ slug: rel.slug }}
                     className="tone-card tone-hover-card tone-focus group flex flex-col justify-between gap-4 p-5"
                   >
                     <div className="flex items-center gap-1.5">
