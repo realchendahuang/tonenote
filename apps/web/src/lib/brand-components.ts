@@ -18,28 +18,25 @@ const PRIMITIVES_MODULES = import.meta.glob<SceneModule>([
   "../../../../registry/systems/themes/*/primitives.tsx",
 ]);
 
-const LAZY_COMPONENT_CACHE = new Map<string, SystemSceneComponent>();
+const SCENE_LOADER_BY_KEY = new Map<string, () => Promise<SceneModule>>();
 
-function resolveSceneLoader(
-  slug: string,
-  sceneId: SystemSceneId
-): (() => Promise<SceneModule>) | undefined {
-  if (sceneId === "primitives") {
-    const brandSuffix = `/registry/systems/brands/${slug}/primitives.tsx`;
-    const themeSuffix = `/registry/systems/themes/${slug}/primitives.tsx`;
-    for (const [key, loader] of Object.entries(PRIMITIVES_MODULES)) {
-      if (key.endsWith(brandSuffix) || key.endsWith(themeSuffix)) return loader;
-    }
-    return undefined;
+for (const [key, loader] of Object.entries(PRIMITIVES_MODULES)) {
+  const match = key.match(/\/registry\/systems\/(?:brands|themes)\/([^/]+)\/primitives\.tsx$/);
+  if (match) {
+    SCENE_LOADER_BY_KEY.set(`${match[1]}/primitives`, loader);
   }
-
-  const brandSuffix = `/registry/systems/brands/${slug}/examples/${sceneId}.tsx`;
-  const themeSuffix = `/registry/systems/themes/${slug}/examples/${sceneId}.tsx`;
-  for (const [key, loader] of Object.entries(EXAMPLE_MODULES)) {
-    if (key.endsWith(brandSuffix) || key.endsWith(themeSuffix)) return loader;
-  }
-  return undefined;
 }
+
+for (const [key, loader] of Object.entries(EXAMPLE_MODULES)) {
+  const match = key.match(
+    /\/registry\/systems\/(?:brands|themes)\/([^/]+)\/examples\/([^/]+)\.tsx$/
+  );
+  if (match) {
+    SCENE_LOADER_BY_KEY.set(`${match[1]}/${match[2]}`, loader);
+  }
+}
+
+const LAZY_COMPONENT_CACHE = new Map<string, SystemSceneComponent>();
 
 export function getSystemSceneComponent(
   slug: string,
@@ -49,7 +46,7 @@ export function getSystemSceneComponent(
   const cached = LAZY_COMPONENT_CACHE.get(cacheKey);
   if (cached) return cached;
 
-  const loader = resolveSceneLoader(slug, sceneId);
+  const loader = SCENE_LOADER_BY_KEY.get(cacheKey);
   if (!loader) return undefined;
 
   const lazyComponent = React.lazy(loader);

@@ -9,6 +9,7 @@ import * as React from "react";
 import { getSystemSceneComponent } from "@/lib/brand-components";
 import { getGalleryCopy } from "@/lib/i18n";
 import { fetchPackText } from "@/lib/pack-client";
+import "@/styles/registry-preview.css";
 
 interface BrandPreviewFrameProps {
   slug: string;
@@ -22,6 +23,10 @@ interface BrandPreviewFrameProps {
    * overlays inside the preview box. Fullscreen keeps `overflow-x-clip` so `position: sticky` works.
    */
   contained?: boolean;
+  /**
+   * Optional additional scoped CSS rules (e.g. from Live Token Tuner) injected after pack tokens.
+   */
+  extraScopedCss?: string;
   className?: string;
 }
 
@@ -152,6 +157,7 @@ export function BrandPreviewFrame({
   locale = "zh",
   cjkEnabled = false,
   contained = false,
+  extraScopedCss,
   className = "",
 }: BrandPreviewFrameProps) {
   const SceneComponent = getSystemSceneComponent(slug, sceneId);
@@ -271,6 +277,7 @@ export function BrandPreviewFrame({
         .join(" ")}
     >
       <style dangerouslySetInnerHTML={{ __html: scopedCss }} />
+      {extraScopedCss ? <style dangerouslySetInnerHTML={{ __html: extraScopedCss }} /> : null}
       <PreviewErrorBoundary
         key={`${slug}:${sceneId}`}
         slug={slug}

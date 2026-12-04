@@ -1,17 +1,23 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  buildShadcnCssVariables,
-  buildSingleFilePrompt,
-  buildTailwindV4ThemeCss,
-  renderDesignMd,
-  renderTokensCss,
-  type SystemManifest,
-  type SystemSceneId,
-} from "@tonenote/core";
+import { buildSingleFilePrompt, type SystemManifest, type SystemSceneId } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
-import { Check, Copy, Download, ExternalLink, Terminal, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
+import { DeliveryAgentTab } from "@/components/delivery/agent-tab";
+import { DeliveryCssTab } from "@/components/delivery/css-tab";
+import { DeliveryFigmaTab } from "@/components/delivery/figma-tab";
+import { DeliveryLocalTab } from "@/components/delivery/local-tab";
+import { DeliveryPromptTab } from "@/components/delivery/prompt-tab";
+import { DeliveryRegistryNativeTab } from "@/components/delivery/registry-native-tab";
+import {
+  getNativeExportTargets,
+  type CssPresetFormat,
+  type DeliveryTab,
+  type ShellPlatform,
+  type TokenJsonFormat,
+  type ToneRegistryPackage,
+} from "@/components/delivery/types";
 import { TONE_SPRING_SNAPPY } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
@@ -20,63 +26,8 @@ import {
   fetchSystemPackForPrompt,
   getCachedSystemManifest,
   loadSystemManifest,
-  loadSystemPack,
 } from "@/lib/pack-client";
 import { useGallery } from "@/state/gallery-store";
-
-type DeliveryTab = "agent" | "registry" | "local" | "prompt" | "css" | "figma";
-type ShellPlatform = "unix" | "powershell";
-type CssPresetFormat = "tailwind-v4" | "shadcn" | "tokens-css" | "design-md";
-type TokenJsonFormat = "dtcg" | "figma";
-type ToneRegistryPackage =
-  | "all"
-  | "base"
-  | "glass"
-  | "avatar"
-  | "empty-state"
-  | "icons"
-  | "charts"
-  | "mobile"
-  | "ai";
-
-const TONE_REGISTRY_PACKAGES: readonly ToneRegistryPackage[] = [
-  "all",
-  "base",
-  "glass",
-  "avatar",
-  "empty-state",
-  "icons",
-  "charts",
-  "mobile",
-  "ai",
-];
-
-const TONE_NATIVE_EXPORTS = [
-  { id: "swiftui", label: "SwiftUI", file: "ToneTokens.swift" },
-  { id: "compose", label: "Compose", file: "ToneTheme.kt" },
-  { id: "wxss", label: "WXSS", file: "tone.wxss" },
-] as const;
-
-function formatTokenCount(charCount: number): string {
-  const estTokens = Math.max(1, Math.round(charCount / 4));
-  if (estTokens >= 1000) {
-    return `~${(estTokens / 1000).toFixed(1)}k tokens`;
-  }
-  return `~${estTokens} tokens`;
-}
-
-function downloadTextFile(filename: string, content: string, mimeType: string) {
-  if (typeof window === "undefined" || !content) return;
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
 
 export function AiDeliveryDialog() {
   const {
@@ -181,32 +132,20 @@ export function AiDeliveryDialog() {
     };
   }, [system, tab, selectedScenes, cjkEnabled]);
 
+  // Fetch compiled Tailwind v4, shadcn, tokens.css, and DESIGN.md directly from Worker endpoints
   React.useEffect(() => {
     if (!system || tab !== "css") return;
     let active = true;
     setCssExportLoading(true);
-    const load = async () => {
-      if (cssFormat === "design-md") {
-        const designMd = await fetchPackText(`/packs/${system.slug}/DESIGN.md`);
-        return renderDesignMd({ designMd }, { includeCjk: cjkEnabled });
-      }
-      const { manifest: loadedManifest, tokensCss } = await loadSystemPack(system.slug);
-      if (cssFormat === "tailwind-v4") {
-        return buildTailwindV4ThemeCss(
-          { manifest: loadedManifest, tokensCss },
-          { includeCjk: cjkEnabled }
-        );
-      }
-      if (cssFormat === "shadcn") {
-        return buildShadcnCssVariables(
-          { manifest: loadedManifest, tokensCss },
-          { includeCjk: cjkEnabled }
-        );
-      }
-      return renderTokensCss({ manifest: loadedManifest, tokensCss }, { includeCjk: cjkEnabled });
+    const cjkParam = cjkEnabled ? "?cjk=1" : "";
+    const endpointMap: Record<CssPresetFormat, string> = {
+      "tailwind-v4": `/packs/${system.slug}/tailwind-v4.css${cjkParam}`,
+      shadcn: `/packs/${system.slug}/shadcn-theme.css${cjkParam}`,
+      "tokens-css": `/packs/${system.slug}/tokens.css${cjkParam}`,
+      "design-md": `/packs/${system.slug}/DESIGN.md${cjkParam}`,
     };
 
-    load()
+    fetchPackText(endpointMap[cssFormat])
       .then((text) => {
         if (active) {
           setCssExportText(text);
@@ -262,17 +201,11 @@ export function AiDeliveryDialog() {
   const zipUrl = `${origin}/packs/${slug}/bundle.zip${cjkQuery}`;
   const mcpUrl = `${origin}/mcp`;
   const toneLlmsUrl = `${origin}/r/tone/llms.txt`;
-  const toneRegistryIndexUrl = `${origin}/r/tone/registry.json`;
-  const toneRegistryCmd = `npx shadcn@latest add ${origin}/r/tone/${selectedRegistryPkg}.json`;
-  const toneComponentsJson = JSON.stringify(
-    {
-      registries: {
-        "@tone": `${origin}/r/tone/{name}.json`,
-      },
-    },
-    null,
-    2
-  );
+  const shadcnThemeCmd = isTone
+    ? `npx shadcn@latest add ${origin}/r/tone/all.json`
+    : `npx shadcn@latest add ${origin}/r/${slug}/theme.json${cjkQuery}`;
+  const nativeTargets = getNativeExportTargets(origin, slug);
+
   const mcpConfigJson = JSON.stringify(
     {
       mcpServers: {
@@ -331,57 +264,14 @@ export function AiDeliveryDialog() {
     }
   };
 
-  const tabItems: Array<{ id: DeliveryTab; label: string }> = isTone
-    ? [
-        { id: "agent", label: copy.delivery.tabAgent },
-        { id: "registry", label: copy.delivery.tabRegistry },
-        { id: "local", label: copy.delivery.tabLocal },
-        { id: "prompt", label: copy.delivery.tabPrompt },
-        { id: "css", label: copy.delivery.tabCss },
-        { id: "figma", label: copy.delivery.tabFigma },
-      ]
-    : [
-        { id: "agent", label: copy.delivery.tabAgent },
-        { id: "local", label: copy.delivery.tabLocal },
-        { id: "prompt", label: copy.delivery.tabPrompt },
-        { id: "css", label: copy.delivery.tabCss },
-        { id: "figma", label: copy.delivery.tabFigma },
-      ];
-
-  const cssFormatMeta: Record<
-    CssPresetFormat,
-    { label: string; hint: string; filename: string; mime: string; downloadLabel: string }
-  > = {
-    "tailwind-v4": {
-      label: copy.delivery.formatTailwindV4,
-      hint: copy.delivery.cssHintTailwind,
-      filename: `${slug}.tailwind-v4.css`,
-      mime: "text/css;charset=utf-8",
-      downloadLabel: copy.actions.downloadCss,
-    },
-    shadcn: {
-      label: copy.delivery.formatShadcn,
-      hint: copy.delivery.cssHintShadcn,
-      filename: `${slug}.shadcn-theme.css`,
-      mime: "text/css;charset=utf-8",
-      downloadLabel: copy.actions.downloadCss,
-    },
-    "tokens-css": {
-      label: copy.delivery.formatTokensCss,
-      hint: copy.delivery.cssHintTokens,
-      filename: `${slug}.tokens.css`,
-      mime: "text/css;charset=utf-8",
-      downloadLabel: copy.actions.downloadCss,
-    },
-    "design-md": {
-      label: copy.delivery.formatDesignMd,
-      hint: copy.delivery.cssHintDesign,
-      filename: `${slug}.DESIGN.md`,
-      mime: "text/markdown;charset=utf-8",
-      downloadLabel: copy.actions.downloadMd,
-    },
-  };
-  const activeCssMeta = cssFormatMeta[cssFormat];
+  const tabItems: Array<{ id: DeliveryTab; label: string }> = [
+    { id: "agent", label: copy.delivery.tabAgent },
+    { id: "registry", label: copy.delivery.tabRegistry },
+    { id: "local", label: copy.delivery.tabLocal },
+    { id: "prompt", label: copy.delivery.tabPrompt },
+    { id: "css", label: copy.delivery.tabCss },
+    { id: "figma", label: copy.delivery.tabFigma },
+  ];
 
   return (
     <Dialog.Root open={Boolean(system)} onOpenChange={(open) => !open && closeDelivery()}>
@@ -459,7 +349,7 @@ export function AiDeliveryDialog() {
             </div>
           </LayoutGroup>
 
-          {/* Body (Opaque Content Cards Inside Floating Glass Dialog) */}
+          {/* Body */}
           <div
             id={`tn-delivery-panel-${tab}`}
             role="tabpanel"
@@ -467,635 +357,84 @@ export function AiDeliveryDialog() {
             className="tone-overscroll-contain relative z-10 mt-5 flex-1 space-y-4 overflow-y-auto pr-0.5"
           >
             {tab === "agent" ? (
-              <div className="space-y-3">
-                <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-4 shadow-[var(--tone-shadow-xs)]">
-                  <pre
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 text-xs leading-relaxed whitespace-pre-wrap text-[var(--tone-ink-secondary)]"
-                  >
-                    {agentPrompt}
-                  </pre>
-                  <div className="mt-3.5 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("agent", agentPrompt)}
-                      className="tone-pressable tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-primary-hover)]"
-                    >
-                      {copiedKey === "agent" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>{copiedKey === "agent" ? copy.actions.copied : copy.actions.copy}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-4 text-[length:var(--tone-text-sm)] shadow-[var(--tone-shadow-xs)]">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-[var(--tone-ink-muted)]">
-                        {copy.delivery.mcpHint}
-                      </div>
-                      <code
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="block truncate text-xs text-[var(--tone-ink)]"
-                      >
-                        {mcpUrl}
-                      </code>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("mcp", mcpUrl)}
-                      className="tone-surface tone-pressable tone-focus inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                    >
-                      {copiedKey === "mcp" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>{copiedKey === "mcp" ? copy.actions.copied : copy.actions.copy}</span>
-                    </button>
-                  </div>
-
-                  <div className="border-t border-[var(--tone-border)] pt-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-[var(--tone-ink-muted)]">
-                        {copy.delivery.mcpConfigTitle}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy("mcp-json", mcpConfigJson)}
-                        className="tone-focus inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-1 py-0.5 text-[11px] font-medium text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-75"
-                      >
-                        {copiedKey === "mcp-json" ? (
-                          <Check className="h-3 w-3" />
-                        ) : (
-                          <Copy className="h-3 w-3" />
-                        )}
-                        <span>
-                          {copiedKey === "mcp-json"
-                            ? copy.actions.copied
-                            : copy.delivery.copyMcpConfig}
-                        </span>
-                      </button>
-                    </div>
-                    <pre
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="tone-code-surface overflow-x-auto p-3 text-[11px] leading-relaxed text-[var(--tone-ink-secondary)]"
-                    >
-                      {mcpConfigJson}
-                    </pre>
-                  </div>
-                </div>
-              </div>
-            ) : tab === "registry" && isTone ? (
-              <div className="space-y-3">
-                <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-4 shadow-[var(--tone-shadow-xs)]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
-                      {copy.delivery.registryTitle}
-                    </span>
-                    <div
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="flex items-center gap-3 text-[11px]"
-                    >
-                      <a
-                        href={toneRegistryIndexUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-                      >
-                        <span>registry.json</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                      <a
-                        href={toneLlmsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-                      >
-                        <span>llms.txt</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </div>
-
-                  <div
-                    role="group"
-                    aria-label={copy.delivery.registryPackagesLabel}
-                    className="flex flex-wrap items-center gap-1.5"
-                  >
-                    {TONE_REGISTRY_PACKAGES.map((pkg) => {
-                      const active = selectedRegistryPkg === pkg;
-                      return (
-                        <button
-                          key={pkg}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            setSelectedRegistryPkg(pkg);
-                            setCopiedKey(null);
-                          }}
-                          style={{ fontFamily: "var(--tone-font-mono)" }}
-                          className={[
-                            "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                            active
-                              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                          ].join(" ")}
-                        >
-                          {pkg}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Terminal className="h-4 w-4 shrink-0 text-[var(--tone-ink)]" />
-                      <code
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="truncate text-xs text-[var(--tone-ink)]"
-                      >
-                        {toneRegistryCmd}
-                      </code>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(`registry-${selectedRegistryPkg}`, toneRegistryCmd)}
-                      className="tone-pressable tone-focus inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
-                    >
-                      {copiedKey === `registry-${selectedRegistryPkg}` ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {copiedKey === `registry-${selectedRegistryPkg}`
-                          ? copy.actions.copied
-                          : copy.actions.copy}
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="border-t border-[var(--tone-border)] pt-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="text-[11px] text-[var(--tone-ink-muted)]"
-                      >
-                        {copy.delivery.registryComponentsJsonTitle}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy("tone-components-json", toneComponentsJson)}
-                        className="tone-focus inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] px-1 py-0.5 text-[11px] font-medium text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-75"
-                      >
-                        {copiedKey === "tone-components-json" ? (
-                          <Check className="h-3 w-3" />
-                        ) : (
-                          <Copy className="h-3 w-3" />
-                        )}
-                        <span>
-                          {copiedKey === "tone-components-json"
-                            ? copy.actions.copied
-                            : copy.delivery.copyComponentsJson}
-                        </span>
-                      </button>
-                    </div>
-                    <pre
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="tone-code-surface overflow-x-auto p-3 text-[11px] leading-relaxed text-[var(--tone-ink-secondary)]"
-                    >
-                      {toneComponentsJson}
-                    </pre>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-4 shadow-[var(--tone-shadow-xs)]">
-                  <div className="text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
-                    {copy.delivery.nativeExportsTitle}
-                  </div>
-                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-                    {TONE_NATIVE_EXPORTS.map((target) => {
-                      const targetUrl = `${origin}/r/tone/native/${target.file}`;
-                      const curlCmd = `curl -fsSL "${targetUrl}" -o ${target.file}`;
-                      const curlCopyId = `native-curl-${target.id}`;
-                      const isCurlCopied = copiedKey === curlCopyId;
-                      return (
-                        <div
-                          key={target.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-                        >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink-secondary)]">
-                              {target.label}
-                            </span>
-                            <code
-                              style={{ fontFamily: "var(--tone-font-mono)" }}
-                              className="truncate text-xs text-[var(--tone-ink)]"
-                            >
-                              {target.file}
-                            </code>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(curlCopyId, curlCmd)}
-                              title={curlCmd}
-                              className="tone-surface tone-pressable tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                            >
-                              {isCurlCopied ? (
-                                <Check className="h-3 w-3" />
-                              ) : (
-                                <Copy className="h-3 w-3" />
-                              )}
-                              <span style={{ fontFamily: "var(--tone-font-mono)" }}>
-                                {isCurlCopied ? copy.actions.copied : copy.delivery.copyCurl}
-                              </span>
-                            </button>
-                            <a
-                              href={targetUrl}
-                              download={target.file}
-                              aria-label={target.file}
-                              title={target.file}
-                              className="tone-surface tone-pressable tone-focus inline-flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-md)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                            >
-                              <Download className="h-3.5 w-3.5" />
-                            </a>
-                            <a
-                              href={targetUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${copy.delivery.openFile} ${target.file}`}
-                              title={targetUrl}
-                              className="tone-surface tone-pressable tone-focus inline-flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-md)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+              <DeliveryAgentTab
+                agentPrompt={agentPrompt}
+                shadcnThemeCmd={shadcnThemeCmd}
+                mcpUrl={mcpUrl}
+                mcpConfigJson={mcpConfigJson}
+                copiedKey={copiedKey}
+                onCopy={handleCopy}
+                copy={copy}
+              />
+            ) : tab === "registry" ? (
+              <DeliveryRegistryNativeTab
+                isTone={isTone}
+                slug={slug}
+                origin={origin}
+                cjkQuery={cjkQuery}
+                selectedRegistryPkg={selectedRegistryPkg}
+                onSelectRegistryPkg={(pkg) => {
+                  setSelectedRegistryPkg(pkg);
+                  setCopiedKey(null);
+                }}
+                nativeTargets={nativeTargets}
+                copiedKey={copiedKey}
+                onCopy={handleCopy}
+                copy={copy}
+              />
             ) : tab === "local" ? (
-              <div className="space-y-4">
-                <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-4 shadow-[var(--tone-shadow-xs)]">
-                  <div className="space-y-0.5">
-                    <div className="text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
-                      {copy.delivery.cliTitle}
-                    </div>
-                    <div className="text-[11px] text-[var(--tone-ink-muted)]">
-                      {copy.delivery.cliHint}
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Terminal className="h-4 w-4 shrink-0 text-[var(--tone-ink)]" />
-                      <code
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="truncate text-xs text-[var(--tone-ink)]"
-                      >
-                        {cliCommand}
-                      </code>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("cli", cliCommand)}
-                      className="tone-pressable tone-focus inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
-                    >
-                      {copiedKey === "cli" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>{copiedKey === "cli" ? copy.actions.copied : copy.actions.copy}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[var(--tone-ink-muted)]">
-                      {copy.delivery.shellFallbackTitle}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {(
-                        [
-                          { id: "unix", label: copy.delivery.shellUnix },
-                          { id: "powershell", label: copy.delivery.shellPs },
-                        ] as const
-                      ).map((plat) => (
-                        <button
-                          key={plat.id}
-                          type="button"
-                          aria-pressed={shellPlatform === plat.id}
-                          onClick={() => setShellPlatform(plat.id)}
-                          className={[
-                            "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                            shellPlatform === plat.id
-                              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                          ].join(" ")}
-                        >
-                          {plat.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] px-4 py-3 shadow-[var(--tone-shadow-xs)]">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Terminal className="h-4 w-4 shrink-0 text-[var(--tone-ink-muted)]" />
-                      <code
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="truncate text-xs text-[var(--tone-ink-secondary)]"
-                      >
-                        {activeLocalCommand}
-                      </code>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("local", activeLocalCommand)}
-                      className="tone-surface tone-pressable tone-focus inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                    >
-                      {copiedKey === "local" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>{copiedKey === "local" ? copy.actions.copied : copy.actions.copy}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] px-4 py-3 text-[length:var(--tone-text-sm)] shadow-[var(--tone-shadow-xs)]">
-                  <div className="min-w-0 space-y-0.5">
-                    <div
-                      style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="font-medium text-[var(--tone-ink)]"
-                    >
-                      tonenote-{slug}.zip
-                    </div>
-                    <div className="truncate text-[11px] text-[var(--tone-ink-muted)]">
-                      {copy.delivery.zipContentsHint}
-                    </div>
-                  </div>
-                  <a
-                    href={zipUrl}
-                    download={`tonenote-${slug}.zip`}
-                    className="tone-surface tone-pressable tone-focus inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{copy.actions.downloadZip}</span>
-                  </a>
-                </div>
-              </div>
+              <DeliveryLocalTab
+                slug={slug}
+                cliCommand={cliCommand}
+                shellPlatform={shellPlatform}
+                onSelectPlatform={setShellPlatform}
+                activeLocalCommand={activeLocalCommand}
+                zipUrl={zipUrl}
+                copiedKey={copiedKey}
+                onCopy={handleCopy}
+                copy={copy}
+              />
             ) : tab === "prompt" ? (
-              <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => applyPreset("slim")}
-                    className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {copy.delivery.presetSlim}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyPreset("current")}
-                    className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {copy.delivery.presetCurrent}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyPreset("core")}
-                    className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {copy.delivery.presetCore}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyPreset("full")}
-                    className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {copy.delivery.presetFull}
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap gap-1.5">
-                    {systemScenes.map((scene) => {
-                      const checked = selectedScenes.includes(scene.id);
-                      return (
-                        <button
-                          key={scene.id}
-                          type="button"
-                          aria-pressed={checked}
-                          onClick={() => toggleScene(scene.id)}
-                          className={[
-                            "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                            checked
-                              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                          ].join(" ")}
-                        >
-                          {scene.title[locale]}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    {!promptLoading && promptText ? (
-                      <span
-                        style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]"
-                      >
-                        {promptText.length.toLocaleString()} chars ·{" "}
-                        {formatTokenCount(promptText.length)}
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      disabled={promptLoading || !promptText}
-                      onClick={() => handleCopy("prompt", promptText)}
-                      className="tone-pressable tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copiedKey === "prompt" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {copiedKey === "prompt" ? copy.actions.copied : copy.actions.copy}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                <pre
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-code-surface max-h-[32vh] overflow-auto p-4 text-[11px] leading-relaxed text-[var(--tone-ink-secondary)]"
-                >
-                  {promptLoading ? copy.delivery.loadingPayload : promptText}
-                </pre>
-              </div>
+              <DeliveryPromptTab
+                locale={locale}
+                systemScenes={systemScenes}
+                selectedScenes={selectedScenes}
+                promptText={promptText}
+                promptLoading={promptLoading}
+                copiedKey={copiedKey}
+                onApplyPreset={applyPreset}
+                onToggleScene={toggleScene}
+                onCopy={handleCopy}
+                copy={copy}
+              />
             ) : tab === "css" ? (
-              <div className="space-y-3.5">
-                <p className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
-                  {activeCssMeta.hint}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {(["tailwind-v4", "shadcn", "tokens-css", "design-md"] as const).map(
-                      (formatId) => {
-                        const active = cssFormat === formatId;
-                        return (
-                          <button
-                            key={formatId}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => {
-                              setCssFormat(formatId);
-                              setCopiedKey(null);
-                            }}
-                            className={[
-                              "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-3 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                              active
-                                ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                            ].join(" ")}
-                          >
-                            {cssFormatMeta[formatId].label}
-                          </button>
-                        );
-                      }
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={cssExportLoading || !cssExportText}
-                      onClick={() => handleCopy(`css-${cssFormat}`, cssExportText)}
-                      className="tone-surface tone-pressable tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copiedKey === `css-${cssFormat}` ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {copiedKey === `css-${cssFormat}` ? copy.actions.copied : copy.actions.copy}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={cssExportLoading || !cssExportText}
-                      onClick={() =>
-                        downloadTextFile(activeCssMeta.filename, cssExportText, activeCssMeta.mime)
-                      }
-                      className="tone-pressable tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>{activeCssMeta.downloadLabel}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <pre
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-code-surface max-h-[32vh] overflow-auto p-4 text-[11px] leading-relaxed text-[var(--tone-ink-secondary)]"
-                >
-                  {cssExportLoading
-                    ? copy.delivery.loadingPayload
-                    : cssExportText.slice(0, 16000) +
-                      (cssExportText.length > 16000
-                        ? `\n… (copy or download ${activeCssMeta.filename} for complete file)`
-                        : "")}
-                </pre>
-              </div>
+              <DeliveryCssTab
+                slug={slug}
+                cssFormat={cssFormat}
+                onSelectCssFormat={(format) => {
+                  setCssFormat(format);
+                  setCopiedKey(null);
+                }}
+                cssExportText={cssExportText}
+                cssExportLoading={cssExportLoading}
+                shadcnThemeCmd={shadcnThemeCmd}
+                copiedKey={copiedKey}
+                onCopy={handleCopy}
+                copy={copy}
+              />
             ) : (
-              <div className="space-y-3.5">
-                <p className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
-                  {copy.delivery.figmaHint}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      aria-pressed={tokenFormat === "figma"}
-                      onClick={() => setTokenFormat("figma")}
-                      className={[
-                        "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-3 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                        tokenFormat === "figma"
-                          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
-                    >
-                      {copy.delivery.formatFigma}
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={tokenFormat === "dtcg"}
-                      onClick={() => setTokenFormat("dtcg")}
-                      className={[
-                        "tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-3 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                        tokenFormat === "dtcg"
-                          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
-                    >
-                      {copy.delivery.formatDtcg}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={tokenJsonLoading || !tokenJsonText}
-                      onClick={() => handleCopy("figma-json", tokenJsonText)}
-                      className="tone-surface tone-pressable tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copiedKey === "figma-json" ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {copiedKey === "figma-json" ? copy.actions.copied : copy.actions.copy}
-                      </span>
-                    </button>
-                    <a
-                      href={activeTokenUrl}
-                      download={activeTokenFilename}
-                      className="tone-pressable tone-focus inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>{copy.actions.downloadJson}</span>
-                    </a>
-                  </div>
-                </div>
-
-                <pre
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-code-surface max-h-[32vh] overflow-auto p-4 text-[11px] leading-relaxed text-[var(--tone-ink-secondary)]"
-                >
-                  {tokenJsonLoading
-                    ? copy.delivery.loadingPayload
-                    : tokenJsonText.slice(0, 14000) +
-                      (tokenJsonText.length > 14000
-                        ? "\n… (download full JSON for all tokens)"
-                        : "")}
-                </pre>
-              </div>
+              <DeliveryFigmaTab
+                tokenFormat={tokenFormat}
+                onSelectTokenFormat={setTokenFormat}
+                tokenJsonText={tokenJsonText}
+                tokenJsonLoading={tokenJsonLoading}
+                activeTokenUrl={activeTokenUrl}
+                activeTokenFilename={activeTokenFilename}
+                nativeTargets={nativeTargets}
+                copiedKey={copiedKey}
+                onCopy={handleCopy}
+                copy={copy}
+              />
             )}
           </div>
 

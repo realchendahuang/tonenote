@@ -3,6 +3,11 @@ import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
+import {
+  getLocalizedDetailRoute,
+  getLocalizedHomeRoute,
+  getLocalizedThemesRoute,
+} from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 export function AboutPage() {
@@ -47,8 +52,7 @@ export function AboutPage() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         <Link
-          to="/$lang"
-          params={{ lang: locale }}
+          to={getLocalizedHomeRoute(locale)}
           className="tone-card tone-hover-card tone-focus group flex items-center justify-between p-5"
         >
           <div className="space-y-1.5">
@@ -66,8 +70,7 @@ export function AboutPage() {
         </Link>
 
         <Link
-          to="/$lang/themes"
-          params={{ lang: locale }}
+          to={getLocalizedThemesRoute(locale)}
           className="tone-card tone-hover-card tone-focus group flex items-center justify-between p-5"
         >
           <div className="space-y-1.5">
@@ -85,8 +88,8 @@ export function AboutPage() {
         </Link>
 
         <Link
-          to="/$lang/brands/$slug"
-          params={{ lang: locale, slug: "tone" }}
+          to={getLocalizedDetailRoute(locale, "brand")}
+          params={{ slug: "tone" }}
           className="tone-card tone-hover-card tone-focus group flex items-center justify-between p-5"
         >
           <div className="space-y-1.5">
@@ -97,7 +100,7 @@ export function AboutPage() {
               style={{ fontFamily: "var(--tone-font-sans)" }}
               className="tone-tabular block text-[length:var(--tone-text-2xl)] font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
             >
-              v10.0
+              v11.0
             </span>
           </div>
           <ArrowRight className="h-4 w-4 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]" />
