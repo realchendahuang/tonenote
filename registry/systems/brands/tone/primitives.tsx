@@ -2318,6 +2318,8 @@ export interface ToneGlassOptics {
   clarity: ToneGlassClarity;
   /** CSS backdrop-filter blur radius in px. */
   blurPx: number;
+  /** Sticky bar & scroll header blur radius in px. */
+  barBlurPx: number;
   /** Chromium SVG feGaussianBlur stdDeviation. */
   svgBlur: number;
   /** Chromium SVG Snell bezel displacement scale in px. */
@@ -2328,6 +2330,8 @@ export interface ToneGlassOptics {
   saturate: number;
   /** Adaptive glass tint mix percentage (24% Clear -> 88% Tinted). */
   tintPercent: number;
+  /** Sticky header & chrome bar tint mix percentage (38% Clear -> 92% Tinted). */
+  barTintPercent: number;
   /** Top specular sheen strength percentage. */
   sheenPercent: number;
 }
@@ -2336,17 +2340,19 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
   id: ToneGlassClarity;
   frost: number;
   blurPx: number;
+  barBlurPx: number;
   svgBlur: number;
   refractionScale: number;
   dispersionPx: number;
   saturate: number;
   tintPercent: number;
+  barTintPercent: number;
   sheenPercent: number;
 }> = [
-  { id: "clear", frost: 0, blurPx: 6, svgBlur: 0.7, refractionScale: 28, dispersionPx: 3.2, saturate: 2.05, tintPercent: 24, sheenPercent: 40 },
-  { id: "regular", frost: 33, blurPx: 14, svgBlur: 2.6, refractionScale: 20, dispersionPx: 2.0, saturate: 1.85, tintPercent: 52, sheenPercent: 56 },
-  { id: "frosted", frost: 67, blurPx: 24, svgBlur: 5.8, refractionScale: 11, dispersionPx: 0.8, saturate: 1.6, tintPercent: 74, sheenPercent: 68 },
-  { id: "tinted", frost: 100, blurPx: 36, svgBlur: 10, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 88, sheenPercent: 78 },
+  { id: "clear", frost: 0, blurPx: 6, barBlurPx: 10, svgBlur: 0.7, refractionScale: 28, dispersionPx: 3.2, saturate: 2.05, tintPercent: 24, barTintPercent: 38, sheenPercent: 40 },
+  { id: "regular", frost: 33, blurPx: 16, barBlurPx: 20, svgBlur: 2.8, refractionScale: 20, dispersionPx: 2.0, saturate: 1.85, tintPercent: 58, barTintPercent: 72, sheenPercent: 56 },
+  { id: "frosted", frost: 67, blurPx: 26, barBlurPx: 30, svgBlur: 6.0, refractionScale: 11, dispersionPx: 0.8, saturate: 1.6, tintPercent: 76, barTintPercent: 84, sheenPercent: 68 },
+  { id: "tinted", frost: 100, blurPx: 36, barBlurPx: 40, svgBlur: 10, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 88, barTintPercent: 92, sheenPercent: 78 },
 ];
 
 /**
@@ -2376,11 +2382,13 @@ export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
     frost: Math.round(frost),
     clarity,
     blurPx: Math.round(lerp(lo.blurPx, hi.blurPx)),
+    barBlurPx: Math.round(lerp(lo.barBlurPx, hi.barBlurPx)),
     svgBlur: Number(lerp(lo.svgBlur, hi.svgBlur).toFixed(2)),
     refractionScale: Math.round(lerp(lo.refractionScale, hi.refractionScale)),
     dispersionPx: Number(lerp(lo.dispersionPx, hi.dispersionPx).toFixed(1)),
     saturate: Number(lerp(lo.saturate, hi.saturate).toFixed(2)),
     tintPercent: Math.round(lerp(lo.tintPercent, hi.tintPercent)),
+    barTintPercent: Math.round(lerp(lo.barTintPercent, hi.barTintPercent)),
     sheenPercent: Math.round(lerp(lo.sheenPercent, hi.sheenPercent)),
   };
 }
@@ -5597,6 +5605,7 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
 ) {
   const autoId = React.useId();
   const id = idProp ?? autoId;
+  const [dragging, setDragging] = React.useState(false);
   const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
 
   return (
@@ -5631,8 +5640,14 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
           aria-label={ariaLabelProp}
           aria-describedby={ariaDescribedbyProp}
           aria-labelledby={ariaLabelledbyProp}
+          onPointerDown={() => {
+            if (!disabled) setDragging(true);
+          }}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          onBlur={() => setDragging(false)}
           onChange={(e) => onValueChange(Number(e.target.value))}
-          className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          className="tone-slider-input peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         />
         <div className="h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
           <div
@@ -5642,8 +5657,9 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
         </div>
         <div
           aria-hidden="true"
+          data-dragging={dragging ? "true" : undefined}
           style={{ left: `calc(${pct}% - 8px)` }}
-          className="pointer-events-none absolute h-4 w-4 rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] transition-[box-shadow,transform] duration-[var(--tone-dur-micro)] peer-focus-visible:scale-110 peer-focus-visible:border-[var(--tone-accent)] peer-focus-visible:shadow-[var(--tone-shadow-focus)]"
+          className="tone-slider-thumb pointer-events-none absolute h-4 w-4 rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] peer-focus-visible:scale-110 peer-focus-visible:border-[var(--tone-accent)] peer-focus-visible:shadow-[var(--tone-shadow-focus)]"
         />
       </div>
     </div>

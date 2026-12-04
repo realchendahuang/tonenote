@@ -197,6 +197,7 @@
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.34);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.84);
   --tone-glass-bar-bg: rgba(255, 255, 255, 0.72);
+  --tone-glass-bar-blur: 20px;
   --tone-glass-bar-border: rgba(9, 9, 11, 0.07);
   --tone-glass-bar-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.75);
   --tone-glass-fill: linear-gradient(
@@ -732,7 +733,10 @@
   border-radius: var(--tone-radius-pill);
   transform-origin: left center;
   transform: translate3d(0, 0, 0);
-  transition: transform var(--tone-dur-spring) var(--tone-ease-spring-snappy);
+  transition:
+    transform var(--tone-dur-spring) var(--tone-ease-spring-snappy),
+    background-color 140ms var(--tone-ease-out),
+    box-shadow 140ms var(--tone-ease-out);
 }
 
 .tone-switch[data-checked="true"] .tone-switch-thumb,
@@ -742,12 +746,27 @@
 }
 
 .tone-switch:active:not(:disabled) .tone-switch-thumb {
-  transform: translate3d(0, 0, 0) scaleX(1.22);
+  transform: translate3d(0, 0, 0) scale(1.26, 1.18);
 }
 
 .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-  transform: translate3d(16px, 0, 0) scaleX(1.22);
+  transform: translate3d(16px, 0, 0) scale(1.26, 1.18);
+}
+
+/* 3b. Slider Liquid-Glass Magnifying Capsule Thumb on Press/Drag (Apple 26 Micro-Optics) */
+.tone-slider-thumb {
+  transform-origin: center;
+  transition:
+    transform var(--tone-dur-spring) var(--tone-ease-spring-snappy),
+    background-color 140ms var(--tone-ease-out),
+    border-color 140ms var(--tone-ease-out),
+    box-shadow 140ms var(--tone-ease-out);
+}
+
+.tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+.tone-slider-thumb[data-dragging="true"] {
+  transform: scale(1.5, 1.24);
 }
 
 /* 4. Checkbox SVG Stroke-Dashoffset Draw (pathLength="1") */
@@ -1123,8 +1142,8 @@
     background-image: none;
     border-color: var(--tone-glass-bar-border);
     box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
+    backdrop-filter: blur(var(--tone-glass-bar-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
   }
 
   .tone-scroll-header[data-scrolled="true"] {
@@ -1132,8 +1151,40 @@
     background-image: none;
     border-bottom-color: var(--tone-glass-bar-border);
     box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
+    backdrop-filter: blur(var(--tone-glass-bar-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
+  }
+
+  /* Apple 26 Liquid Glass Droplet Lens on Switch & Slider Active Press */
+  .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+  .tone-slider-thumb[data-dragging="true"] {
+    background-color: rgba(255, 255, 255, 0.34);
+    border-color: rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 3px 10px -2px rgba(9, 9, 11, 0.2),
+      0 0 0 0.75px rgba(9, 9, 11, 0.1),
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+      inset 0 -0.5px 0 rgba(255, 255, 255, 0.65);
+    -webkit-backdrop-filter: blur(3px) saturate(210%) brightness(1.06);
+    backdrop-filter: blur(3px) saturate(210%) brightness(1.06);
+  }
+
+  .dark .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  [data-theme="dark"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  [data-tn-mode="dark"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  .dark .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+  [data-theme="dark"] .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+  [data-tn-mode="dark"] .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+  .dark .tone-slider-thumb[data-dragging="true"],
+  [data-theme="dark"] .tone-slider-thumb[data-dragging="true"],
+  [data-tn-mode="dark"] .tone-slider-thumb[data-dragging="true"] {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow:
+      0 4px 12px -2px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.65),
+      inset 0 -0.5px 0 rgba(255, 255, 255, 0.25);
   }
 
   .tone-glass-btn {
@@ -1474,7 +1525,8 @@
   --tone-glass-bg: rgba(255, 255, 255, 0.24);
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.16);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.42);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.34);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.38);
+  --tone-glass-bar-blur: 10px;
   --tone-glass-blur: 6px;
   --tone-glass-blur-clear: 4px;
   --tone-glass-saturate: 205%;
@@ -1484,8 +1536,9 @@
   --tone-glass-bg: rgba(255, 255, 255, 0.76);
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.56);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.88);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.82);
-  --tone-glass-blur: 24px;
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.84);
+  --tone-glass-bar-blur: 30px;
+  --tone-glass-blur: 26px;
   --tone-glass-blur-clear: 16px;
   --tone-glass-saturate: 160%;
 }
@@ -1494,10 +1547,24 @@
   --tone-glass-bg: rgba(255, 255, 255, 0.88);
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.78);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.94);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.9);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.92);
+  --tone-glass-bar-blur: 40px;
   --tone-glass-blur: 36px;
   --tone-glass-blur-clear: 24px;
   --tone-glass-saturate: 135%;
+}
+
+/* Disable droplet glass translucency under explicit opaque opt-out */
+[data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="solid"] .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+[data-tone-surface="crisp"] .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+[data-tone-surface="solid"] .tone-slider-thumb[data-dragging="true"],
+[data-tone-surface="crisp"] .tone-slider-thumb[data-dragging="true"] {
+  background-color: var(--tone-bg-surface);
+  border-color: var(--tone-primary);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 .dark [data-tone-glass-clarity="clear"],
@@ -1588,8 +1655,18 @@
 
   .tone-press:active:not(:disabled),
   .tone-pressable:active:not(:disabled),
-  .tone-switch:active:not(:disabled) .tone-switch-thumb {
+  .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+  .tone-slider-thumb[data-dragging="true"] {
     transform: none !important;
+  }
+
+  .tone-switch:active:not(:disabled) .tone-switch-thumb {
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+  .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
+    transform: translate3d(16px, 0, 0) !important;
   }
 
   .tone-popover-panel,
@@ -1634,6 +1711,14 @@
     background-color: var(--tone-bg-popover) !important;
     background-image: none !important;
     border-color: var(--tone-border-strong) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-switch:active:not(:disabled) .tone-switch-thumb,
+  .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
+  .tone-slider-thumb[data-dragging="true"] {
+    background-color: var(--tone-bg-surface) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

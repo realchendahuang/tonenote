@@ -22,6 +22,7 @@ import {
   TonePortal,
   ToneSelect,
   ToneSheet,
+  ToneSlider,
   ToneStatefulButton,
   ToneTextarea,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
@@ -483,6 +484,8 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(clear.dispersionPx).toBeGreaterThan(regular.dispersionPx);
     expect(regular.dispersionPx).toBeGreaterThan(frosted.dispersionPx);
     expect(tinted.dispersionPx).toBe(0);
+    expect(regular.barBlurPx).toBe(20);
+    expect(regular.barTintPercent).toBe(72);
     expect(resolveToneGlassOptics(-20).frost).toBe(0);
     expect(resolveToneGlassOptics(140).frost).toBe(100);
 
@@ -491,8 +494,8 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
         <span>Frosted Pill</span>
       </ToneGlass>
     );
-    expect(glassHtml).toContain("--tone-glass-blur:24px");
-    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-bg-popover) 74%, transparent)");
+    expect(glassHtml).toContain("--tone-glass-blur:26px");
+    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-bg-popover) 76%, transparent)");
 
     const adaptiveDarkHtml = renderToStaticMarkup(
       <ToneGlass frost={0} tone="dark" rounded="pill">
@@ -509,6 +512,12 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </ToneGlass>
     );
     expect(solidHtml).toContain('data-tone-surface="solid"');
-    expect(solidHtml).not.toContain("--tone-glass-blur:24px");
+    expect(solidHtml).not.toContain("--tone-glass-blur:26px");
+
+    const sliderHtml = renderToStaticMarkup(
+      <ToneSlider value={40} onValueChange={() => {}} label="Clarity" />
+    );
+    expect(sliderHtml).toContain("tone-slider-input");
+    expect(sliderHtml).toContain("tone-slider-thumb");
   });
 });

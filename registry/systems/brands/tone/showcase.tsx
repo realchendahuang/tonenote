@@ -481,6 +481,7 @@ function LiquidGlassClarityStudio({
   onFrostChange,
   reduceTransparency,
   onReduceTransparencyChange,
+  onOpenOverlay,
   onAction,
 }: {
   locale: "zh" | "en";
@@ -488,12 +489,14 @@ function LiquidGlassClarityStudio({
   onFrostChange: (next: number) => void;
   reduceTransparency: boolean;
   onReduceTransparencyChange: (next: boolean) => void;
+  onOpenOverlay: () => void;
   onAction: (msg: string) => void;
 }) {
   const isZh = locale === "zh";
   const [backdrop, setBackdrop] = React.useState<GlassBackdropId>("park");
   const [previewQuery, setPreviewQuery] = React.useState("");
   const [previewScrollTop, setPreviewScrollTop] = React.useState(0);
+  const [sliderDragging, setSliderDragging] = React.useState(false);
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
@@ -549,8 +552,8 @@ function LiquidGlassClarityStudio({
                 className="mt-0.5 text-[var(--tone-ink-muted)]"
               >
                 {isZh
-                  ? "对齐 macOS / iOS 外观设置，实时调节模糊半径、通透度与边缘折射"
-                  : "Mirrors macOS / iOS Appearance: tune blur, tint opacity, and edge refraction live"}
+                  ? "全局生效：拖动即实时联动全站顶栏、浮层、弹窗与悬浮栏的通透度与折射"
+                  : "System-wide: dragging updates this page's sticky header, overlays, dialogs & dock live"}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -671,19 +674,25 @@ function LiquidGlassClarityStudio({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <ToneSwitch
               checked={reduceTransparency}
               onCheckedChange={onReduceTransparencyChange}
-              label={isZh ? "降低透明度（无障碍）" : "Reduce Transparency"}
+              label={isZh ? "降低透明度（全局）" : "Reduce Transparency"}
             />
-            <ToneCopyButton
-              value={snippet}
-              label={isZh ? "复制配置" : "Copy config"}
-              copiedLabel={isZh ? "已复制" : "Copied"}
-              variant="outline"
-              size="sm"
-            />
+            <div className="flex items-center gap-1.5">
+              <ToneButton variant="outline" size="sm" onClick={onOpenOverlay}>
+                <span>{isZh ? "看浮层联动" : "Test overlay"}</span>
+                <ToneKbd>⌘K</ToneKbd>
+              </ToneButton>
+              <ToneCopyButton
+                value={snippet}
+                label={isZh ? "复制" : "Copy"}
+                copiedLabel={isZh ? "已复制" : "Copied"}
+                variant="outline"
+                size="sm"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -860,11 +869,17 @@ function LiquidGlassClarityStudio({
                 style={{ width: `${frost}%` }}
                 className="h-full rounded-full bg-[var(--tone-accent)]"
               />
-              {/* Apple elongated white capsule thumb */}
+              {/* Apple elongated capsule thumb — morphs into clear magnifying droplet lens on drag */}
               <div
                 style={{ left: `calc(${frost}% - ${(frost / 100) * 30}px)` }}
+                data-dragging={sliderDragging && !reduceTransparency ? "true" : undefined}
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 h-[20px] w-[30px] -translate-y-1/2 rounded-full border border-[rgba(9,9,11,0.12)] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_0.5px_1px_rgba(0,0,0,0.08)]"
+                className={[
+                  "tone-slider-thumb pointer-events-none absolute top-1/2 h-[20px] w-[30px] -translate-y-1/2 rounded-full border",
+                  sliderDragging && !reduceTransparency
+                    ? "scale-[1.16] border-white/80 bg-white/35 shadow-[0_4px_14px_-2px_rgba(9,9,11,0.22),inset_0_1px_0.5px_rgba(255,255,255,0.96),inset_0_-0.5px_0_rgba(255,255,255,0.65)] backdrop-blur-[3px] backdrop-saturate-[210%]"
+                    : "border-[rgba(9,9,11,0.12)] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_0.5px_1px_rgba(0,0,0,0.08)]",
+                ].join(" ")}
               />
             </div>
 
@@ -876,6 +891,12 @@ function LiquidGlassClarityStudio({
               step={1}
               value={frost}
               disabled={reduceTransparency}
+              onPointerDown={() => {
+                if (!reduceTransparency) setSliderDragging(true);
+              }}
+              onPointerUp={() => setSliderDragging(false)}
+              onPointerCancel={() => setSliderDragging(false)}
+              onBlur={() => setSliderDragging(false)}
               onChange={(e) => onFrostChange(Number(e.target.value))}
               aria-label={isZh ? "液态玻璃模糊与通透度调节" : "Liquid Glass frost and opacity"}
               aria-valuetext={`${activeLabel} ${frost}%`}
@@ -928,9 +949,17 @@ function LiquidGlassClarityStudio({
 function ToneShowcaseInner({
   locale = "zh",
   showHeader = true,
+  glassFrost,
+  setGlassFrost,
+  glassReduceTransparency,
+  setGlassReduceTransparency,
 }: {
   locale?: "zh" | "en";
   showHeader?: boolean;
+  glassFrost: number;
+  setGlassFrost: React.Dispatch<React.SetStateAction<number>>;
+  glassReduceTransparency: boolean;
+  setGlassReduceTransparency: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const isZh = locale === "zh";
   const reduced = useReducedMotion();
@@ -941,8 +970,6 @@ function ToneShowcaseInner({
 
   // Foundations state
   const [btnStatus, setBtnStatus] = React.useState<ToneStatefulButtonStatus>("idle");
-  const [glassFrost, setGlassFrost] = React.useState(33);
-  const [glassReduceTransparency, setGlassReduceTransparency] = React.useState(false);
   const [segVal, setSegVal] = React.useState("overview");
   const [glassSegVal, setGlassSegVal] = React.useState("all");
   const [sw1, setSw1] = React.useState(true);
@@ -1258,6 +1285,10 @@ function ToneShowcaseInner({
               onFrostChange={setGlassFrost}
               reduceTransparency={glassReduceTransparency}
               onReduceTransparencyChange={setGlassReduceTransparency}
+              onOpenOverlay={() => {
+                setCmdSource("pointer");
+                setCmdOpen(true);
+              }}
               onAction={(msg) => toast({ title: msg, tone: "info" })}
             />
           </Exhibit>
@@ -2042,7 +2073,7 @@ function ToneShowcaseInner({
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
                   >
-                    14px · 52%
+                    16px · 58%
                   </span>
                 </div>
               </ToneGlass>
@@ -2663,13 +2694,53 @@ export default function ToneShowcase({
   locale?: "zh" | "en";
   showHeader?: boolean;
 }) {
+  const [glassFrost, setGlassFrost] = React.useState(33);
+  const [glassReduceTransparency, setGlassReduceTransparency] = React.useState(false);
+  const rootOptics = React.useMemo(() => resolveToneGlassOptics(glassFrost), [glassFrost]);
+
+  const systemGlassVars = React.useMemo<React.CSSProperties | undefined>(() => {
+    if (glassReduceTransparency) return undefined;
+    const regularTint = `color-mix(in srgb, var(--tone-bg-popover) ${rootOptics.tintPercent}%, transparent)`;
+    const clearTint = `color-mix(in srgb, var(--tone-bg-popover) ${Math.max(14, Math.round(rootOptics.tintPercent * 0.62))}%, transparent)`;
+    const elevatedTint = `color-mix(in srgb, var(--tone-bg-popover) ${Math.min(95, rootOptics.tintPercent + 16)}%, transparent)`;
+    const barTint = `color-mix(in srgb, var(--tone-bg-surface) ${rootOptics.barTintPercent}%, transparent)`;
+    const sheenTop = `color-mix(in srgb, var(--tone-glass-specular) ${rootOptics.sheenPercent}%, transparent)`;
+    const sheenMid = `color-mix(in srgb, var(--tone-glass-specular) ${Math.round(rootOptics.sheenPercent * 0.24)}%, transparent)`;
+    const sheenGrad = `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 44%, transparent 100%)`;
+    return {
+      "--tone-glass-bg": regularTint,
+      "--tone-glass-bg-clear": clearTint,
+      "--tone-glass-bg-elevated": elevatedTint,
+      "--tone-glass-bar-bg": barTint,
+      "--tone-glass-bar-blur": `${rootOptics.barBlurPx}px`,
+      "--tone-glass-blur": `${rootOptics.blurPx}px`,
+      "--tone-glass-blur-clear": `${Math.max(4, Math.round(rootOptics.blurPx * 0.65))}px`,
+      "--tone-glass-saturate": `${Math.round(rootOptics.saturate * 100)}%`,
+      "--tone-glass-fill": sheenGrad,
+      "--tone-glass-fill-clear": sheenGrad,
+      "--tone-glass-fill-elevated": sheenGrad,
+    } as React.CSSProperties;
+  }, [glassReduceTransparency, rootOptics]);
+
   return (
-    <div className="min-h-dvh w-full">
+    <div
+      data-tone-glass-clarity={glassReduceTransparency ? undefined : rootOptics.clarity}
+      data-tone-surface={glassReduceTransparency ? "solid" : undefined}
+      style={systemGlassVars}
+      className="min-h-dvh w-full"
+    >
       <TonePortalProvider>
         <ToneMotionRoot>
           <ToneTooltipProvider>
             <ToneToaster>
-              <ToneShowcaseInner locale={locale} showHeader={showHeader} />
+              <ToneShowcaseInner
+                locale={locale}
+                showHeader={showHeader}
+                glassFrost={glassFrost}
+                setGlassFrost={setGlassFrost}
+                glassReduceTransparency={glassReduceTransparency}
+                setGlassReduceTransparency={setGlassReduceTransparency}
+              />
             </ToneToaster>
           </ToneTooltipProvider>
         </ToneMotionRoot>
