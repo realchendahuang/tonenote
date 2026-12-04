@@ -1,4 +1,4 @@
-import * as Dialog from "@radix-ui/react-dialog";
+import { Dialog } from "@base-ui/react/dialog";
 import { buildSingleFilePrompt, type SystemManifest, type SystemSceneId } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { ExternalLink, X } from "lucide-react";
@@ -274,13 +274,18 @@ export function AiDeliveryDialog() {
   ];
 
   return (
-    <Dialog.Root open={Boolean(system)} onOpenChange={(open) => !open && closeDelivery()}>
+    <Dialog.Root
+      open={Boolean(system)}
+      onOpenChange={(open) => {
+        if (!open) closeDelivery();
+      }}
+    >
       <Dialog.Portal>
-        <Dialog.Overlay
+        <Dialog.Backdrop
           style={{ backgroundColor: "var(--tone-scrim)" }}
           className="tone-modal-scrim fixed inset-0 z-[1000]"
         />
-        <Dialog.Content
+        <Dialog.Popup
           data-tone-glass-surface="true"
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className="tone-chrome-glass-elevated fixed top-1/2 left-1/2 z-[1001] flex max-h-[86vh] w-[min(92vw,680px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--tone-radius-2xl)] border p-6 text-[var(--tone-ink)] focus-visible:outline-none sm:p-7"
@@ -296,14 +301,11 @@ export function AiDeliveryDialog() {
               </span>
             </div>
             <Dialog.Description className="sr-only">{copy.delivery.description}</Dialog.Description>
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                aria-label="Close"
-                className="tone-pressable tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
+            <Dialog.Close
+              aria-label="Close"
+              className="tone-pressable tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X className="h-4 w-4" />
             </Dialog.Close>
           </div>
 
@@ -475,7 +477,7 @@ export function AiDeliveryDialog() {
               </a>
             </div>
           </div>
-        </Dialog.Content>
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );

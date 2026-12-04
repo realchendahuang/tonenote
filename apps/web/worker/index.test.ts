@@ -623,7 +623,7 @@ describe("ToneNote Hono Edge Worker", () => {
       files: Array<{ content: string }>;
       meta: { version: string; knobs: Record<string, string> };
     };
-    expect(fallbackTheme.meta.version).toBe("11.0.0");
+    expect(fallbackTheme.meta.version).toBe("12.0.0");
     expect(fallbackTheme.meta.knobs).toEqual({
       accent: "blue",
       radius: "balanced",

@@ -1,4 +1,4 @@
-import * as Dialog from "@radix-ui/react-dialog";
+import { Dialog } from "@base-ui/react/dialog";
 import { Link } from "@tanstack/react-router";
 import {
   buildDualThemeComparisonCss,
@@ -231,13 +231,18 @@ export function QuickCompareDrawer() {
       : [];
 
   return (
-    <Dialog.Root open={compareDrawerOpen} onOpenChange={(open) => !open && closeCompareDrawer()}>
+    <Dialog.Root
+      open={compareDrawerOpen}
+      onOpenChange={(open) => {
+        if (!open) closeCompareDrawer();
+      }}
+    >
       <Dialog.Portal>
-        <Dialog.Overlay
+        <Dialog.Backdrop
           style={{ backgroundColor: "var(--tone-scrim)" }}
           className="tone-modal-scrim fixed inset-0 z-[1000]"
         />
-        <Dialog.Content
+        <Dialog.Popup
           data-tone-mode={mode === "dark" ? "dark" : "light"}
           style={{
             backgroundColor: "var(--tone-bg)",
@@ -432,14 +437,11 @@ export function QuickCompareDrawer() {
                 <span className="hidden md:inline">{copy.compare.dualCssDownload}</span>
               </button>
 
-              <Dialog.Close asChild>
-                <button
-                  type="button"
-                  aria-label="Close"
-                  className="tone-surface tone-pressable tone-focus inline-flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+              <Dialog.Close
+                aria-label="Close"
+                className="tone-surface tone-pressable tone-focus inline-flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <X className="h-4 w-4" />
               </Dialog.Close>
             </div>
           </header>
@@ -732,7 +734,7 @@ export function QuickCompareDrawer() {
               </div>
             </div>
           )}
-        </Dialog.Content>
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );

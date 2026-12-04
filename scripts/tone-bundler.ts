@@ -9,12 +9,17 @@ export type ToneModularSliceName =
   | "icons"
   | "charts"
   | "mobile"
-  | "ai";
+  | "ai"
+  | "fluid"
+  | "ai-stream"
+  | "data-grid"
+  | "blocks";
 
 export interface ToneModularSliceArtifact {
   title: string;
   description: string;
-  type: "registry:ui" | "registry:component";
+  type: "registry:ui" | "registry:component" | "registry:block";
+  fileType?: "registry:ui" | "registry:component";
   target: string;
   path: string;
   dependencies: string[];
@@ -37,6 +42,8 @@ interface ModuleImportBucket {
 interface BundleModuleEntry {
   file: string;
   stripExports?: boolean;
+  /** Optional allowlist of top-level symbol declarations to keep from this module */
+  onlySymbols?: ReadonlySet<string>;
 }
 
 interface BundleOptions {
@@ -71,6 +78,7 @@ const EXTENSIONS_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "ai.tsx" },
   { file: "mobile.tsx" },
   { file: "shells.tsx" },
+  { file: "fluid.tsx" },
 ];
 
 const SHOWCASE_DEFAULT_EXPORT_TRAILER = `/* ==========================================================================
@@ -219,6 +227,49 @@ function stripExportKeywords(
   return out;
 }
 
+function getStatementDeclaredNames(stmt: ts.Statement): string[] {
+  if (
+    (ts.isFunctionDeclaration(stmt) ||
+      ts.isInterfaceDeclaration(stmt) ||
+      ts.isTypeAliasDeclaration(stmt) ||
+      ts.isEnumDeclaration(stmt) ||
+      ts.isClassDeclaration(stmt)) &&
+    stmt.name
+  ) {
+    return [stmt.name.text];
+  }
+  if (ts.isVariableStatement(stmt)) {
+    const names: string[] = [];
+    for (const decl of stmt.declarationList.declarations) {
+      if (ts.isIdentifier(decl.name)) names.push(decl.name.text);
+    }
+    return names;
+  }
+  return [];
+}
+
+function renderFilteredStatements(
+  source: string,
+  statements: ReadonlyArray<ts.Statement>,
+  onlySymbols: ReadonlySet<string>,
+  stripExports: boolean,
+  sf: ts.SourceFile
+): string {
+  const chunks: string[] = [];
+  for (const stmt of statements) {
+    const names = getStatementDeclaredNames(stmt);
+    if (!names.some((name) => onlySymbols.has(name))) continue;
+    const rawStart = stmt.getFullStart();
+    let snippet = source.slice(rawStart, stmt.getEnd());
+    if (stripExports) {
+      snippet = stripExportKeywords(snippet, rawStart, [stmt], sf);
+    }
+    const trimmed = snippet.trim();
+    if (trimmed) chunks.push(trimmed);
+  }
+  return chunks.join("\n\n");
+}
+
 function resolveLocalModuleStem(specifier: string): string | null {
   if (!specifier.startsWith("./")) return null;
   return specifier.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
@@ -298,9 +349,20 @@ function bundleToneModules(options: BundleOptions): string {
       bodyStatements.push(stmt);
     }
 
-    let body = source.slice(lastHeaderEnd);
-    if (entry.stripExports) {
-      body = stripExportKeywords(body, lastHeaderEnd, bodyStatements, sf);
+    let body: string;
+    if (entry.onlySymbols) {
+      body = renderFilteredStatements(
+        source,
+        bodyStatements,
+        entry.onlySymbols,
+        Boolean(entry.stripExports),
+        sf
+      );
+    } else {
+      body = source.slice(lastHeaderEnd);
+      if (entry.stripExports) {
+        body = stripExportKeywords(body, lastHeaderEnd, bodyStatements, sf);
+      }
     }
     const trimmed = body.trim();
     if (!trimmed) continue;
@@ -400,7 +462,16 @@ export function buildToneModularSlicesFromModules(
     modulesDir,
     entries: [
       { file: "motion-tokens.ts", stripExports: true },
-      { file: "format.ts", stripExports: true },
+      {
+        file: "format.ts",
+        stripExports: true,
+        onlySymbols: new Set([
+          "ToneLocale",
+          "ToneNumberFormatOptions",
+          "resolveCurrencySymbol",
+          "formatToneNumber",
+        ]),
+      },
       { file: "charts.tsx" },
     ],
     rewriteImport(specifier) {
@@ -440,11 +511,57 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
     },
   });
 
+  const fluidContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "fluid.tsx" }],
+    rewriteImport(specifier) {
+      if (specifier === "../primitives") return "./primitives";
+      return undefined;
+    },
+  });
+
+  const aiStreamContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "ai-stream.tsx" }],
+    rewriteImport(specifier) {
+      if (specifier === "../primitives") return "./primitives";
+      return undefined;
+    },
+  });
+
+  const dataGridContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "data-grid.tsx" }],
+    rewriteImport(specifier) {
+      if (specifier === "../primitives") return "./primitives";
+      return undefined;
+    },
+  });
+
+  const blocksContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "blocks.tsx" }],
+    rewriteImport(specifier) {
+      if (specifier === "../primitives") return "./primitives";
+      if (
+        specifier === "./ai" ||
+        specifier === "./charts" ||
+        specifier === "./fluid" ||
+        specifier === "./mobile" ||
+        specifier === "./patterns" ||
+        specifier === "./shells"
+      ) {
+        return "./extensions";
+      }
+      return undefined;
+    },
+  });
+
   return {
     glass: {
-      title: "Tone UI Liquid Glass & Scroll Header",
+      title: "Tone UI Liquid Glass, Progressive Blur & Scroll Header",
       description:
-        "Lightweight standalone Apple Liquid Glass surface primitives (ToneGlass, ToneGlassPill, ToneScrollHeader, useToneGlassGlint, useToneLiquidRefraction).",
+        "Lightweight standalone Apple Liquid Glass & progressive edge blur primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, useToneGlassGlint, useToneLiquidRefraction).",
       type: "registry:ui",
       path: "components/tone/glass.tsx",
       target: "src/components/tone/glass.tsx",
@@ -517,6 +634,57 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
       content: aiContent,
+    },
+    fluid: {
+      title: "Tone UI Fluid Single-Surface Interactions",
+      description:
+        "Family-style single-surface height-morphing tray, Dynamic Island state pill, and floating text selection toolbar (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar).",
+      type: "registry:component",
+      path: "components/tone/fluid.tsx",
+      target: "src/components/tone/fluid.tsx",
+      dependencies: ["lucide-react", "motion"],
+      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      content: fluidContent,
+    },
+    "ai-stream": {
+      title: "Tone UI AI Streaming Markdown & Inline Review",
+      description:
+        "Zero-flicker streaming Markdown renderer powered by Streamdown plus inline AI diff review banner (ToneStreamMarkdown, ToneInlineReview).",
+      type: "registry:component",
+      path: "components/tone/ai-stream.tsx",
+      target: "src/components/tone/ai-stream.tsx",
+      dependencies: ["lucide-react", "motion", "streamdown"],
+      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      content: aiStreamContent,
+    },
+    "data-grid": {
+      title: "Tone UI Virtualized Data Grid",
+      description:
+        "2,000+ row virtualized data grid powered by @tanstack/react-table v9 and @tanstack/react-virtual with sorting, global filter, column resizing, sticky pinning, and mobile cards (ToneVirtualDataGrid).",
+      type: "registry:component",
+      path: "components/tone/data-grid.tsx",
+      target: "src/components/tone/data-grid.tsx",
+      dependencies: ["@tanstack/react-table", "@tanstack/react-virtual", "lucide-react"],
+      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      content: dataGridContent,
+    },
+    blocks: {
+      title: "Tone UI Production Business Blocks",
+      description:
+        "Four end-to-end production business templates: Liquid Glass auth flow, ergonomic settings workspace, AI streaming workspace, and virtualized analytics dashboard (ToneAuthGlassBlock, ToneSettingsWorkspaceBlock, ToneAiWorkspaceBlock, ToneAnalyticsDashboardBlock).",
+      type: "registry:block",
+      fileType: "registry:component",
+      path: "components/tone/blocks.tsx",
+      target: "src/components/tone/blocks.tsx",
+      dependencies: ["lucide-react"],
+      registryDependencies: [
+        `${baseUrl}/base.json`,
+        `${baseUrl}/primitives.json`,
+        `${baseUrl}/extensions.json`,
+        `${baseUrl}/ai-stream.json`,
+        `${baseUrl}/data-grid.json`,
+      ],
+      content: blocksContent,
     },
   };
 }

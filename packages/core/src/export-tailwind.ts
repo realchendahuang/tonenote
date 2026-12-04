@@ -198,6 +198,7 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--color-tone-border-subtle", "--tone-border-subtle"],
   ["--color-tone-border-strong", "--tone-border-strong"],
   ["--color-tone-border-hover", "--tone-border-hover"],
+  ["--color-tone-grid-line", "--tone-grid-line"],
   ["--color-tone-ring", "--tone-ring"],
   ["--color-tone-success", "--tone-success"],
   ["--color-tone-success-soft", "--tone-success-soft"],
@@ -253,11 +254,14 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--radius-tone-xl", "--tone-radius-xl"],
   ["--radius-tone-2xl", "--tone-radius-2xl"],
   ["--radius-tone-pill", "--tone-radius-pill"],
+  ["--radius-tone-concentric", "--tone-radius-concentric"],
   ["--shadow-tone-xs", "--tone-shadow-xs"],
   ["--shadow-tone-sm", "--tone-shadow-sm"],
   ["--shadow-tone-md", "--tone-shadow-md"],
   ["--shadow-tone-lg", "--tone-shadow-lg"],
   ["--shadow-tone-focus", "--tone-shadow-focus"],
+  ["--shadow-tone-bevel-primary", "--tone-bevel-primary"],
+  ["--shadow-tone-bevel-pressed", "--tone-bevel-pressed"],
 ];
 
 const TONE_SEMANTIC_SENTINELS = [

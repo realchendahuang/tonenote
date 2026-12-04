@@ -18,7 +18,7 @@ export default function Cover({
         <span className="font-medium tracking-[0.14em] text-[#52525b]">{catalogNo}</span>
         <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#e4e4e7] bg-[#ffffff] px-2 py-0.5 text-[8px] font-medium tracking-[0.06em] text-[#3f3f46]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#0b7fff]" />
-          <span>v11.0</span>
+          <span>v12.0</span>
         </span>
       </div>
 
@@ -27,12 +27,7 @@ export default function Cover({
         {/* Clean Geometric Obsidian T. Mark & Liquid Glass Tag */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <svg
-              viewBox="0 0 32 32"
-              fill="none"
-              className="h-5 w-5 shrink-0"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 32 32" fill="none" className="h-5 w-5 shrink-0" aria-hidden="true">
               <rect width="32" height="32" rx="7.5" fill="#09090b" />
               <rect x="7.5" y="8.5" width="17" height="2.7" rx="0.5" fill="#ffffff" />
               <rect x="14.65" y="8.5" width="2.7" height="15" rx="0.5" fill="#ffffff" />
@@ -51,9 +46,7 @@ export default function Cover({
         <div className="space-y-1.5 rounded-[10px] border border-[#e4e4e7] bg-[#ffffff] p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           {/* Inverted Monochrome Segmented Pill */}
           <div className="grid grid-cols-3 gap-0.5 rounded-[6px] border border-[#e4e4e7] bg-[#ffffff] p-0.5 text-center text-[7.5px] font-medium">
-            <span className="rounded-[4px] bg-[#09090b] py-0.5 text-[#ffffff]">
-              Overview
-            </span>
+            <span className="rounded-[4px] bg-[#09090b] py-0.5 text-[#ffffff]">Overview</span>
             <span className="py-0.5 text-[#52525b]">Data</span>
             <span className="py-0.5 text-[#52525b]">AI</span>
           </div>
@@ -132,7 +125,7 @@ export default function Cover({
 
       {/* Bottom Hairline Footer */}
       <div className="flex items-center justify-between border-t border-[#e4e4e7] pt-2.5 font-mono text-[8.5px] tracking-[0.09em] text-[#52525b]">
-        <span>TONE UI · v11</span>
+        <span>TONE UI · v12</span>
         <span className="h-2 w-2 shrink-0 rounded-full bg-[#0b7fff]" />
       </div>
     </div>

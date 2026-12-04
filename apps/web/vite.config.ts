@@ -36,13 +36,60 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
-      "@": resolve(import.meta.dirname, "./src"),
-      "@registry": resolve(import.meta.dirname, "../../registry"),
-      react: resolve(import.meta.dirname, "./node_modules/react"),
-      "react-dom": resolve(import.meta.dirname, "./node_modules/react-dom"),
-      "lucide-react": resolve(import.meta.dirname, "./node_modules/lucide-react"),
-      motion: resolve(import.meta.dirname, "./node_modules/motion"),
-    },
+    alias: [
+      { find: "@", replacement: resolve(import.meta.dirname, "./src") },
+      { find: "@registry", replacement: resolve(import.meta.dirname, "../../registry") },
+      { find: "react-dom", replacement: resolve(import.meta.dirname, "./node_modules/react-dom") },
+      { find: "react", replacement: resolve(import.meta.dirname, "./node_modules/react") },
+      {
+        find: "lucide-react",
+        replacement: resolve(import.meta.dirname, "./node_modules/lucide-react"),
+      },
+      { find: "motion", replacement: resolve(import.meta.dirname, "./node_modules/motion") },
+      {
+        find: /^@base-ui\/react\/(.+)$/,
+        replacement: `${resolve(import.meta.dirname, "./node_modules/@base-ui/react")}/$1/index.mjs`,
+      },
+      {
+        find: "@base-ui/react",
+        replacement: resolve(import.meta.dirname, "./node_modules/@base-ui/react/index.mjs"),
+      },
+      {
+        find: "@tanstack/react-table/legacy",
+        replacement: resolve(
+          import.meta.dirname,
+          "./node_modules/@tanstack/react-table/dist/legacy.js"
+        ),
+      },
+      {
+        find: "@tanstack/react-table/flex-render",
+        replacement: resolve(
+          import.meta.dirname,
+          "./node_modules/@tanstack/react-table/dist/flex-render.js"
+        ),
+      },
+      {
+        find: "@tanstack/react-table",
+        replacement: resolve(
+          import.meta.dirname,
+          "./node_modules/@tanstack/react-table/dist/index.js"
+        ),
+      },
+      {
+        find: "@tanstack/react-virtual",
+        replacement: resolve(
+          import.meta.dirname,
+          "./node_modules/@tanstack/react-virtual/dist/esm/index.js"
+        ),
+      },
+      {
+        find: "streamdown/styles.css",
+        replacement: resolve(import.meta.dirname, "./node_modules/streamdown/styles.css"),
+      },
+      {
+        find: "streamdown",
+        replacement: resolve(import.meta.dirname, "./node_modules/streamdown/dist/index.js"),
+      },
+    ],
   },
 });

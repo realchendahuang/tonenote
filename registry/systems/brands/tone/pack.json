@@ -19,38 +19,42 @@
     "en": "Official Standard"
   },
   "tagline": {
-    "zh": "v11.0 精密工艺全端液态玻璃设计体系：Zinc 对齐纯白/深黑高对比内容基底 + 零配置 Apple 液态玻璃浮空操控层、Inter Variable 光学字阶与 CJK 微排版、1.5px 光学双态图标与原生符号映射、8 阶图表与柱状图、7 款极简空状态、标准页面布局壳层、按需模块化 shadcn Registry 与 SwiftUI/Compose/小程序原生导出。",
-    "en": "v11.0 precision-craft Liquid Glass cross-platform design system: Zinc-aligned pure #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass floating chrome, Inter Variable + CJK micro-typography, unified 1.5px optical dual-state icons with SF/Material mapping, 8-step neutral-harmonious charts & ToneBarChart, 7 SVG empty states, page layout shells, modular shadcn Registry packages, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
+    "zh": "v12.0 空间工艺与液态玻璃全端设计体系：@base-ui/react 无障碍底座 + Zinc 纯白/深黑高对比基底 + 零配置 Apple 液态玻璃与渐进边缘模糊、同心圆角与精密微斜角、可选 Web Audio 声音反馈、Fluid 单表面交互、Streamdown 流式 Markdown、TanStack 虚拟数据网格、4 套生产级业务 Blocks 与全端原生导出。",
+    "en": "v12.0 Spatial Craft & Liquid Glass cross-platform design system: @base-ui/react accessible foundation paired with Zinc-aligned #FFFFFF / #09090B content planes, zero-config Apple Liquid Glass & progressive edge blur, concentric radii & tactile bevels, opt-in Web Audio micro-acoustics, Fluid single-surface interactions, Streamdown streaming Markdown, TanStack virtualized data grids, 4 production Blocks, 11 modular shadcn Registry slices, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
   },
   "tags": [
     "tone",
     "liquid-glass",
+    "base-ui",
     "neutral",
     "components",
+    "fluid",
+    "blocks",
     "mobile",
     "responsive",
     "native-tokens",
     "motion",
     "animated-icons",
     "charts",
+    "data-grid",
     "shadcn-registry",
     "ai-workbench",
     "cjk"
   ],
   "signatureTraits": {
     "zh": [
-      "Zinc 对齐纯白/深黑基底与零配置液态玻璃分离：画布、卡片、表格与正文严守纯白 #FFFFFF / 深黑 #09090B（19.90:1 AAA）并渐进增强 OKLCH 广色域与高对比/强色/打印模式；顶栏（含 ToneScrollHeader）、悬浮胶囊底栏、⌘K、弹窗、抽屉与通知默认启用 45° 菲涅尔液态玻璃",
-      "Inter Variable 微排版与统一 1.5px 光学图标体系：启用字形光学尺寸与 cv02/cv03/cv04/cv11 OpenType 特性、完整行高/字距/字重与 4px 间距/Z-Index 令牌，配备 ToneIcon（1.5px 绝对描边 + outline/duotone/filled 双态）与 32 组跨端 SF/Material 语义符号映射、ToneProse 与排版减号 formatToneNumber",
-      "全端页面壳层、触感反馈与内置视觉资产：新增 ToneAppShell、TonePageHeader、ToneSettingsSection 与 triggerToneHaptic，内置确定性建筑感 SVG 头像（ToneAvatar，中文取后两字）、7 款语义空状态矢量图（ToneEmptyIllustration）、ToneFloatingDock、ToneBottomTabBar、ToneActionSheet 与 ToneSwipeRow，窄屏自动降级抽屉与卡片列表",
-      "80+ 生产组件、8 阶中性图表与 24 个动态图标：涵盖新增 ToneBarChart 与 8 阶色盲友好图表色阶（--tone-chart-1..8）、Portal 弹层焦点闭环、AI 对话与 Diff 审批套件及 CJK 输入法防误提交",
-      "按需细粒度分发与全量原生导出：提供 /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json 模块化 shadcn Registry 安装，同步导出含 iOS 26 .glassEffect()、ToneSFSymbol/ToneMaterialIcon、ToneHaptics、间距与层级常量的 ToneTokens.swift、ToneTheme.kt 与 tone.wxss"
+      "@base-ui/react 无障碍底座与零 Radix 架构：全量浮层、菜单、选择器、滑块刻度与表单原语基于 @base-ui/react 构建，彻底移除 Radix UI 依赖，补全多停靠点 ToneSheet（snapPoints + scaleBackground）、ToneRollingNumber 数字滚轮与 ToneOtpInput",
+      "空间工艺令牌与渐进边缘模糊：在纯白 #FFFFFF / 深黑 #09090B 基底与零配置 Apple 液态玻璃之外，引入同心嵌套圆角（--tone-radius-concentric）、精密网格（--tone-grid-line）、1px 触感微斜角（--tone-bevel-primary）、键盘视口追踪（useToneVisualViewport）与 ToneProgressiveBlur 四向边缘渐变模糊",
+      "可选 Web Audio 微声学与 Fluid 单表面交互：内置零音频资源、默认关闭且遵循减弱动态偏好的 Web Audio 合成声学（ToneSoundProvider / triggerToneSound），以及 Family 风格 ToneFluidTray、灵动岛 ToneDynamicPill 与文本选区浮条 ToneSelectionToolbar",
+      "可按需接入的生态切片与 4 套生产 Blocks：独立分发 ai-stream.json（Streamdown 流式 Markdown + ToneInlineReview）、data-grid.json（TanStack Table v9 + Virtual 2,000+ 行虚拟网格）与 blocks.json（玻璃认证、设置工作台、AI 流式工作台、分析看板）",
+      "11 个轻量化模块切片与 v12.0 全端原生导出：通过 /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,fluid,ai-stream,data-grid,blocks,all}.json 按需安装，并同步导出含同心圆角、渐进模糊、Craft 令牌与 ToneSound 的 SwiftUI、Compose 与小程序原生文件"
     ],
     "en": [
-      "Zinc-aligned opaque content planes vs. zero-config Liquid Glass chrome: pure #FFFFFF light and #09090B/#111113 dark surfaces (19.90:1 AAA) with progressive OKLCH wide-gamut, high-contrast, forced-colors, and print modes, paired with out-of-the-box Apple Liquid Glass on floating navigation, dialogs, sheets, and ⌘K",
-      "Inter Variable micro-typography & unified 1.5px optical icon system: optical sizing + OpenType cv02/cv03/cv04/cv11 features, full leading/tracking/weight, 4px spacing & z-index tokens, ToneIcon (1.5px absoluteStrokeWidth + outline/duotone/filled states), 32-key TONE_NATIVE_ICON_MAP, ToneProse, and typographic-minus formatToneNumber",
-      "Page layout shells, haptics & built-in visual assets: ToneAppShell, TonePageHeader, ToneSettingsSection, and triggerToneHaptic alongside deterministic architectural SVG avatars (ToneAvatar with CJK last-2-char initials), 7 semantic SVG empty illustrations (ToneEmptyIllustration), mobile/desktop shells, and automatic mobile sheet/card fallbacks",
-      "80+ production components, 8-step charts & 24 animated icons: ToneBarChart and colorblind-aware 8-step chart palette (--tone-chart-1..8), Portal overlays with Focus Trap + focusin guard, AI agent workflow suite, and CJK IME composition guards",
-      "Modular shadcn Registry & upgraded native exports: lightweight /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json packages alongside SwiftUI (iOS 26 .glassEffect(), ToneSFSymbol, ToneHaptics), Jetpack Compose (ToneMaterialIcon, ToneHaptics), and WeChat Mini Program (.tone-prose, .tone-scrollbar, print/contrast) exports"
+      "@base-ui/react accessible foundation with zero Radix UI: overlays, submenus, selects, marked sliders, tabs, accordions, and form controls run on @base-ui/react, complemented by multi-snap ToneSheet (snapPoints + scaleBackground), ToneRollingNumber, and ToneOtpInput",
+      "Spatial Craft tokens & progressive edge blur: Zinc-aligned #FFFFFF / #09090B content planes and zero-config Liquid Glass upgraded with concentric nested radii (--tone-radius-concentric), Swiss precision grid (--tone-grid-line), 1px tactile bevels (--tone-bevel-primary), useToneVisualViewport, and ToneProgressiveBlur",
+      "Opt-in Web Audio micro-acoustics & Fluid single-surface interactions: zero-asset, default-off reduced-motion-aware audio cues (ToneSoundProvider / triggerToneSound) alongside Family-style ToneFluidTray, ToneDynamicPill, and ToneSelectionToolbar",
+      "On-demand ecosystem slices & 4 production business Blocks: standalone ai-stream.json (Streamdown ToneStreamMarkdown + ToneInlineReview), data-grid.json (TanStack Table v9 + Virtual 2,000+ row ToneVirtualDataGrid), and blocks.json (Auth, Settings, AI Workspace, Analytics Dashboard)",
+      "11 modular shadcn v3 Registry slices & v12.0 native exports: install lightweight /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,fluid,ai-stream,data-grid,blocks,all}.json slices alongside upgraded SwiftUI iOS 26 .glassEffect(), Compose, and WeChat Mini Program exports with Craft, concentric radius, progressive blur, and ToneSound"
     ]
   },
   "swatches": [
@@ -101,23 +105,23 @@
   },
   "motionSignature": {
     "personality": {
-      "zh": "微阻尼弹簧过渡 · 仅 GPU 属性动画 · 触感反馈与减弱动态偏好适配",
-      "en": "Damped spring transitions, GPU-only compositing, tactile haptics & reduced-motion compliant"
+      "zh": "微阻尼弹簧与单表面流体过渡 · 仅 GPU 属性动画 · 触感/可选声学反馈与减弱动态适配",
+      "en": "Damped spring & fluid single-surface transitions, GPU-only compositing, tactile/opt-in acoustic feedback & reduced-motion compliant"
     },
     "primaryCurve": "cubic-bezier(0.23, 1, 0.32, 1) (--tone-ease-out)",
-    "springPhysics": "motion/react springs paired with CSS linear() fallback curves, drag-to-dismiss gestures on mobile sheets, subtle reduced-motion-aware haptics, and automatic prefers-reduced-motion collapse",
+    "springPhysics": "motion/react springs (incl. TONE_SPRING_FLUID for height-morphing trays & pills) paired with CSS linear() fallback curves, multi-snap drag-to-dismiss sheets, reduced-motion-aware haptics & opt-in Web Audio synthesis, and automatic prefers-reduced-motion collapse",
     "durationScale": "75ms instant / 110ms micro / 160ms control / 220ms surface / 300ms sheet / 360ms spring / 480ms roll",
     "restraintRule": "Standard UI transitions stay under 250ms, exits run faster than enters, keyboard Command-K opens at 0ms, no transition:all, and full prefers-reduced-motion fallback."
   },
   "attribution": {
-    "inspiredBy": "Tone UI v11.0 — precision-craft Liquid Glass cross-platform design system synthesizing Apple iOS 26 / macOS Tahoe Liquid Glass optics, Inter Variable micro-typography, shadcn-admin, OpenAI monochrome controls, ZCode CJK/AI patterns, and native mobile ergonomics",
+    "inspiredBy": "Tone UI v12.0 — Spatial Craft & Liquid Glass cross-platform design system synthesizing Apple iOS 26 / macOS Tahoe Liquid Glass optics, Base UI accessible primitives, Family fluid single-surface trays, Inter Variable micro-typography, shadcn-admin, OpenAI monochrome controls, ZCode CJK/AI patterns, and native mobile ergonomics",
     "referenceUrls": [
       "https://tonenote.cherrybook.cc",
       "https://github.com/realchendahuang/tonenote",
       "https://github.com/satnaing/shadcn-admin",
       "https://github.com/zai-org/ZCode"
     ],
-    "disclaimer": "Original MIT-licensed v11.0 Liquid Glass cross-platform design system and 80+ component library created by Alex Chen for ToneNote, built on React 19, Tailwind CSS v4, lucide-react, and motion/react with shadcn v3 Registry delivery and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native exports.",
+    "disclaimer": "Original MIT-licensed v12.0 Spatial Craft & Liquid Glass cross-platform design system created by Alex Chen for ToneNote, built on React 19, Tailwind CSS v4, @base-ui/react, lucide-react, and motion/react with 11 modular shadcn v3 Registry slices, optional Streamdown/TanStack ecosystem slices, 4 business Blocks, and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native exports.",
     "fontStrategy": [
       {
         "reference": "Inter Variable / PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI",
@@ -138,8 +142,8 @@
     "tokenSource": "css-variables",
     "relationship": "token-normalized",
     "note": {
-      "zh": "MIT 开源的 v11.0 精密工艺全端液态玻璃设计体系，基于 --tone-* 命名空间，内置 Zinc 对齐纯白/深黑高对比基底与零配置 Apple 液态玻璃浮空操控层、Inter Variable 微排版、1.5px 双态光学图标、80+ Web 与移动端组件、8 阶图表与柱状图、按需模块化 shadcn Registry 安装以及 SwiftUI/Compose/小程序原生导出。",
-      "en": "MIT-licensed v11.0 precision-craft Liquid Glass cross-platform design system published in ToneNote under the --tone-* namespace, pairing Zinc-aligned #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass floating chrome, Inter Variable micro-typography, unified 1.5px optical icons, 80+ web and mobile components, 8-step charts, modular shadcn Registry installation, and SwiftUI / Compose / Mini Program native exports."
+      "zh": "MIT 开源的 v12.0 空间工艺与液态玻璃全端设计体系，基于 --tone-* 命名空间与 @base-ui/react 无障碍底座，内置 Zinc 纯白/深黑高对比基底、零配置 Apple 液态玻璃与渐进边缘模糊、同心圆角、可选 Web Audio 声音反馈、Fluid 单表面交互、Streamdown 流式 Markdown、TanStack 虚拟数据网格、4 套业务 Blocks、11 个模块化 shadcn Registry 切片与 SwiftUI/Compose/小程序原生导出。",
+      "en": "MIT-licensed v12.0 Spatial Craft & Liquid Glass cross-platform design system published in ToneNote under the --tone-* namespace on @base-ui/react, pairing Zinc-aligned #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass & progressive edge blur, concentric radii, opt-in Web Audio micro-acoustics, Fluid single-surface interactions, Streamdown streaming Markdown, TanStack virtualized data grids, 4 production Blocks, 11 modular shadcn Registry slices, and SwiftUI / Compose / Mini Program native exports."
     }
   },
   "references": [
@@ -189,14 +193,14 @@
       "id": "primitives",
       "file": "primitives.tsx",
       "role": "signature",
-      "archetype": "unified-v11-component-workbench",
+      "archetype": "unified-v12-spatial-craft-workbench",
       "title": {
         "zh": "组件库",
         "en": "Components"
       },
       "summary": {
-        "zh": "80+ 组件、1.5px 光学双态图标与 24 个动态图标单一标准工作台，涵盖表单、液态玻璃浮层、长文排版、内置 SVG 头像与 7 款空状态、8 阶折线/柱状图表、AI 套件及页面/移动/桌面壳层。",
-        "en": "Single-standard workbench for 80+ components, 1.5px dual-state optical icons, and 24 animated icons spanning forms, Liquid Glass overlays, ToneProse, SVG avatars & 7 empty states, 8-step line/bar charts, AI tools, and page/mobile/desktop shells."
+        "zh": "v12.0 空间工艺单一标准工作台（190+ 导出）：涵盖 @base-ui/react 无障碍原语、渐进边缘模糊、同心圆角与可选声学反馈、Fluid 托盘与灵动胶囊、Streamdown 流式 Markdown、TanStack 虚拟网格、4 套生产级 Blocks、1.5px 光学双态与 24 个动态图标、8 阶图表及全端壳层。",
+        "en": "v12.0 Spatial Craft single-standard workbench (190+ exports) spanning @base-ui/react primitives, progressive edge blur, concentric radii & opt-in micro-acoustics, Fluid Tray & Dynamic Pill, Streamdown streaming Markdown, TanStack virtualized data grid, 4 production Blocks, 1.5px optical & 24 animated icons, 8-step charts, and cross-platform shells."
       }
     },
     {

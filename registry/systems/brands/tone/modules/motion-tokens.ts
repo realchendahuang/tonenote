@@ -24,6 +24,14 @@ export const TONE_SPRING_TACTILE: Transition = {
   mass: 0.75,
 };
 
+/** Damped fluid spring calibrated for ToneFluidTray height morphs and ToneDynamicPill capsules. */
+export const TONE_SPRING_FLUID: Transition = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.85,
+};
+
 export const TONE_ENTER_TRANSITION: Transition = {
   duration: 0.2,
   ease: TONE_EASE_OUT,

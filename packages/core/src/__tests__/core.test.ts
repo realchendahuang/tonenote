@@ -930,6 +930,31 @@ describe("@tonenote/core system pack engine", () => {
     const figma = buildFigmaVariables(tone);
     expect(figma.typography["tone-text-2xs"]?.$value).toBe(9);
     expect(figma.typography["tone-text-3xl"]?.$value).toBe(30);
+
+    // Tone UI v12.0 spatial craft tokens (concentric radius, progressive edge blur, bevels, grid line)
+    expect(dtcg.dimension["tone-radius-concentric"]?.$value).toEqual({ value: 6, unit: "px" });
+    expect(dtcg.dimension["tone-blur-edge-sm"]?.$value).toEqual({ value: 8, unit: "px" });
+    expect(dtcg.dimension["tone-blur-edge-md"]?.$value).toEqual({ value: 16, unit: "px" });
+    expect(dtcg.dimension["tone-blur-edge-lg"]?.$value).toEqual({ value: 28, unit: "px" });
+    expect(dtcg.shadow["tone-bevel-primary"]?.$type).toBe("shadow");
+    expect(dtcg.shadow["tone-bevel-pressed"]?.$type).toBe("shadow");
+    expect(dtcg.color["tone-grid-line"]?.$type).toBe("color");
+
+    expect(figma.dimension["tone-blur-edge-md"]?.$extensions?.["com.figma"]?.scopes).toEqual([
+      "EFFECT_FLOAT",
+    ]);
+    expect(figma.dimension["tone-keyboard-inset"]?.$extensions?.["com.figma"]?.scopes).toEqual([
+      "GAP",
+    ]);
+    expect(figma.color["tone-grid-line"]?.$extensions?.["com.figma"]?.scopes).toEqual([
+      "STROKE_COLOR",
+    ]);
+
+    const twBridge = buildToneTailwindBridgeCss(tone.tokensCss);
+    expect(twBridge).toContain("--color-tone-grid-line: var(--tone-grid-line);");
+    expect(twBridge).toContain("--radius-tone-concentric: var(--tone-radius-concentric);");
+    expect(twBridge).toContain("--shadow-tone-bevel-primary: var(--tone-bevel-primary);");
+    expect(twBridge).toContain("--shadow-tone-bevel-pressed: var(--tone-bevel-pressed);");
   });
 
   it("exports cross-platform native tokens for SwiftUI, Jetpack Compose, and WeChat MiniProgram", () => {
@@ -974,6 +999,12 @@ describe("@tonenote/core system pack engine", () => {
     expect(swift).toContain("style == .elevated ? .regularMaterial : .ultraThinMaterial");
     expect(swift).toContain("func toneGlassSurface");
     expect(swift).toContain(".glassEffect(");
+    expect(swift).toContain("public static let concentricDefault: CGFloat = 6");
+    expect(swift).toContain("public static func concentricRadius(");
+    expect(swift).toContain("public static let blurEdgeSm: CGFloat = 8");
+    expect(swift).toContain("public static let blurEdgeLg: CGFloat = 28");
+    expect(swift).toContain("public enum Craft");
+    expect(swift).toContain("public enum ToneSound");
 
     const compose = exportCompose(tone.tokensCss, meta);
     expect(compose.length).toBeGreaterThan(1500);
@@ -1011,6 +1042,11 @@ describe("@tonenote/core system pack engine", () => {
     expect(compose).toContain("CompositionLocalProvider(LocalToneColors provides extendedColors)");
     expect(compose).toContain("typography = ToneTypography,");
     expect(compose).toContain("fun ToneTheme(");
+    expect(compose).toContain("val concentricDefault = 6.dp");
+    expect(compose).toContain("fun concentricRadius(");
+    expect(compose).toContain("val blurEdgeLg = 28.dp");
+    expect(compose).toContain("object Craft");
+    expect(compose).toContain("enum class ToneSoundKind");
 
     const wxss = exportMiniProgram(tone.tokensCss, meta);
     expect(wxss.length).toBeGreaterThan(1000);
@@ -1048,6 +1084,11 @@ describe("@tonenote/core system pack engine", () => {
     );
     expect(wxssSupportsBlock).toContain(".tone-glass::before,");
     expect(wxssSupportsBlock).toContain('.tone-scroll-header[data-scrolled="true"]');
+    expect(wxss).toContain(".tone-concentric-host");
+    expect(wxss).toContain(".tone-radius-concentric");
+    expect(wxss).toContain(".tone-precision-grid");
+    expect(wxss).toContain(".tone-progressive-blur-top");
+    expect(wxss).toContain(".tone-progressive-blur-bottom");
   });
 
   it("generates lightweight modular tone shadcn v3 registry sub-packages alongside all/base/primitives/extensions", () => {
@@ -1060,13 +1101,17 @@ describe("@tonenote/core system pack engine", () => {
     const itemNames = registry.items.map((i) => i.name);
 
     const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
-      glass: { exportName: "export function ToneScrollHeader", maxBytes: 42_000 },
+      glass: { exportName: "export function ToneProgressiveBlur", maxBytes: 42_000 },
       avatar: { exportName: "export function ToneAvatar", maxBytes: 26_000 },
       "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 24_000 },
       icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 48_000 },
       charts: { exportName: "export function ToneLineAreaChart", maxBytes: 45_000 },
       mobile: { exportName: "export function ToneFloatingDock", maxBytes: 58_000 },
       ai: { exportName: "export function ToneReasoningPanel", maxBytes: 75_000 },
+      fluid: { exportName: "export function ToneFluidTray", maxBytes: 42_000 },
+      "ai-stream": { exportName: "export function ToneStreamMarkdown", maxBytes: 28_000 },
+      "data-grid": { exportName: "export function ToneVirtualDataGrid", maxBytes: 42_000 },
+      blocks: { exportName: "export function ToneAuthGlassBlock", maxBytes: 58_000 },
     };
 
     for (const [mod, spec] of Object.entries(expectedModules)) {
@@ -1086,7 +1131,7 @@ describe("@tonenote/core system pack engine", () => {
   });
 
   it("promotes theme clusters, TONE_UI_VERSION, and schema cluster enum across all 100 themes", () => {
-    expect(TONE_UI_VERSION).toBe("11.0.0");
+    expect(TONE_UI_VERSION).toBe("12.0.0");
     expect(THEME_CLUSTER_IDS).toEqual([
       "retro-computing",
       "gaming-scifi",

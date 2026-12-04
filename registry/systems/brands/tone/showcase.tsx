@@ -4,6 +4,7 @@ import {
   Bookmark,
   Compass,
   Copy,
+  Download,
   Heart,
   Home,
   Layers,
@@ -11,14 +12,19 @@ import {
   MessageSquare,
   MoreHorizontal,
   Pin,
+  Quote,
+  RotateCcw,
   Search,
   Server,
   Settings,
   Share,
   Share2,
   Shield,
+  Sparkles,
   Trash2,
   User,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -43,15 +49,19 @@ import {
   ToneDesktopTitlebar,
   ToneDiffViewer,
   ToneDonutChart,
+  ToneDynamicPill,
+  type ToneDynamicPillStatus,
   ToneField,
   ToneFilterBar,
   ToneFloatingDock,
+  ToneFluidTray,
   ToneHeatmapGrid,
   ToneLineAreaChart,
   ToneMobileHeader,
   TonePageHeader,
   TonePullRefresh,
   ToneReasoningPanel,
+  ToneSelectionToolbar,
   ToneSettingsSection,
   ToneSourcesBar,
   ToneSparkline,
@@ -60,6 +70,14 @@ import {
   ToneSwipeRow,
   ToneTokenMeter,
 } from "./extensions";
+import { ToneInlineReview, ToneStreamMarkdown } from "./modules/ai-stream";
+import {
+  ToneAiWorkspaceBlock,
+  ToneAnalyticsDashboardBlock,
+  ToneAuthGlassBlock,
+  ToneSettingsWorkspaceBlock,
+} from "./modules/blocks";
+import { ToneVirtualDataGrid, type ToneVirtualGridColumn } from "./modules/data-grid";
 import {
   TONE_ANIMATED_ICONS,
   TONE_EASE_OUT,
@@ -74,6 +92,7 @@ import {
   type ToneIconSize,
   type ToneIconWeight,
   type ToneMentionChip,
+  type ToneSoundKind,
   type ToneStatefulButtonStatus,
   type ToneToastItem,
   type ToneUploadFile,
@@ -119,6 +138,7 @@ import {
   TonePopover,
   TonePortalProvider,
   ToneProgress,
+  ToneProgressiveBlur,
   TonePromptComposer,
   ToneProse,
   ToneRadioGroup,
@@ -130,6 +150,7 @@ import {
   ToneSidebarNav,
   ToneSkeleton,
   ToneSlider,
+  ToneSoundProvider,
   ToneStatefulButton,
   ToneStepper,
   ToneSwitch,
@@ -143,6 +164,7 @@ import {
   ToneTooltipProvider,
   ToneTreeView,
   toneToast,
+  useToneSound,
   useToneToast,
   useReducedMotion,
 } from "./primitives";
@@ -152,7 +174,7 @@ import {
  * 6 Minimal Sections · Pure Neutral Content Plane + Floating Liquid Glass
  * ========================================================================== */
 
-type SectionId = "foundations" | "forms" | "overlays" | "data" | "ai" | "omni";
+type SectionId = "foundations" | "forms" | "overlays" | "data" | "ai" | "omni" | "v12";
 
 interface SectionDef {
   id: SectionId;
@@ -167,6 +189,7 @@ const SECTIONS: ReadonlyArray<SectionDef> = [
   { id: "data", labelZh: "数据", labelEn: "Data" },
   { id: "ai", labelZh: "AI", labelEn: "AI" },
   { id: "omni", labelZh: "全端", labelEn: "Cross-Platform" },
+  { id: "v12", labelZh: "v12 精修", labelEn: "v12 Craft" },
 ];
 
 interface DeployRow {
@@ -285,7 +308,7 @@ function Exhibit({
 }) {
   return (
     <section className={`space-y-3 ${className}`}>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2
           style={{ fontSize: "var(--tone-text-sm)" }}
           className="font-medium tracking-[-0.01em] text-[var(--tone-ink-muted)]"
@@ -1109,6 +1132,1030 @@ function LiquidGlassClarityStudio({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+interface V12GridRow extends Record<string, unknown> {
+  id: string;
+  node: string;
+  region: string;
+  status: "healthy" | "degraded";
+  p95Ms: number;
+  rps: number;
+  version: string;
+}
+
+const V12_STREAM_ZH = `### Base UI + 流体交互管线
+
+Tone UI v12.0 将交互原语迁移至 \`@base-ui/react\`，同时以独立生态切片提供按需能力：
+
+- **零闪烁流式渲染**：未闭合的 \`**粗体**\`、行内 \`code\` 与围栏代码块均可容错输出。
+- **确定性令牌**：所有间距、层级与圆角均由 \`tokens.css\` 驱动。
+
+\`\`\`ts
+export const traySpring = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.85,
+} as const;
+\`\`\``;
+
+const V12_STREAM_EN = `### Base UI + Fluid Surface Pipeline
+
+Tone UI v12.0 adopts \`@base-ui/react\` headless primitives while keeping ecosystem slices strictly opt-in:
+
+- **Zero-flicker streaming**: gracefully heals unfinished \`**bold**\`, inline \`code\`, and fenced code blocks.
+- **Deterministic tokens**: spacing, z-index, and concentric radii stay CSS-variable driven.
+
+\`\`\`ts
+export const traySpring = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.85,
+} as const;
+\`\`\``;
+
+const V12_SOUND_KINDS: ReadonlyArray<ToneSoundKind> = [
+  "tick",
+  "toggle-on",
+  "toggle-off",
+  "confirm",
+  "error",
+  "pop",
+];
+
+function buildV12VirtualRows(count: number): V12GridRow[] {
+  const regions = ["HKG", "SIN", "NRT", "SJC", "FRA", "LHR"] as const;
+  const nodes = ["edge-router", "auth-gw", "media-proxy", "sync-wal", "billing-api"] as const;
+  const rows: V12GridRow[] = new Array(count);
+  for (let i = 0; i < count; i++) {
+    const region = regions[(i * 5 + 1) % regions.length];
+    const degraded = i % 23 === 0;
+    rows[i] = {
+      id: `${region}-${String(i + 1).padStart(4, "0")}`,
+      node: nodes[i % nodes.length],
+      region,
+      status: degraded ? "degraded" : "healthy",
+      p95Ms: degraded ? 76 + (i % 38) : 22 + (i % 28),
+      rps: 380 + ((i * 113) % 2400),
+      version: `v12.0.${i % 4}`,
+    };
+  }
+  return rows;
+}
+
+function V12CraftSection({
+  locale,
+  onToast,
+}: {
+  locale: "zh" | "en";
+  onToast: (kind: "success" | "info" | "destructive", customTitle?: string) => void;
+}) {
+  const isZh = locale === "zh";
+  const sound = useToneSound();
+
+  // 1. Base UI & Precision Controls
+  const [v12Select, setV12Select] = React.useState("hkg");
+  const [v12Slider, setV12Slider] = React.useState(50);
+
+  // 2. Optics, Concentric Radius & Sound
+  const [blurIntensity, setBlurIntensity] = React.useState<"subtle" | "regular" | "strong">(
+    "regular"
+  );
+  const [outerRadius, setOuterRadius] = React.useState(20);
+  const [outerPad, setOuterPad] = React.useState(8);
+
+  // 3. Fluid Single-Surface
+  const [trayStep, setTrayStep] = React.useState<"overview" | "policy" | "confirm">("overview");
+  const [floatingTrayOpen, setFloatingTrayOpen] = React.useState(false);
+  const [pillStatus, setPillStatus] = React.useState<ToneDynamicPillStatus>("idle");
+  const [pillExpanded, setPillExpanded] = React.useState(false);
+  const [lastSelectionNote, setLastSelectionNote] = React.useState("");
+
+  // 4. Upgraded Micro-Interactions
+  const [snapSheetOpen, setSnapSheetOpen] = React.useState(false);
+  const [v12Roll, setV12Roll] = React.useState(12840);
+  const [v12RollDecimals, setV12RollDecimals] = React.useState(0);
+  const [v12Otp, setV12Otp] = React.useState("529");
+
+  // 5. Ecosystem Slices: Streamdown, InlineReview, 2,000-row VirtualDataGrid
+  const fullStreamText = isZh ? V12_STREAM_ZH : V12_STREAM_EN;
+  const [streamLen, setStreamLen] = React.useState(fullStreamText.length);
+  const [isStreamingDemo, setIsStreamingDemo] = React.useState(false);
+  const [reviewState, setReviewState] = React.useState<"pending" | "accepted" | "reverted">(
+    "pending"
+  );
+
+  React.useEffect(() => {
+    setStreamLen(fullStreamText.length);
+  }, [fullStreamText]);
+
+  React.useEffect(() => {
+    if (!isStreamingDemo) return;
+    const id = window.setInterval(() => {
+      setStreamLen((prev) => {
+        if (prev >= fullStreamText.length) {
+          window.clearInterval(id);
+          setIsStreamingDemo(false);
+          return fullStreamText.length;
+        }
+        return Math.min(fullStreamText.length, prev + 16);
+      });
+    }, 32);
+    return () => window.clearInterval(id);
+  }, [isStreamingDemo, fullStreamText.length]);
+
+  const virtualRows = React.useMemo(() => buildV12VirtualRows(2000), []);
+  const virtualColumns = React.useMemo<ToneVirtualGridColumn<V12GridRow>[]>(
+    () => [
+      {
+        id: "id",
+        accessorKey: "id",
+        header: isZh ? "节点 ID" : "Node ID",
+        size: 118,
+        numeric: true,
+      },
+      { id: "node", accessorKey: "node", header: isZh ? "服务" : "Service", size: 144 },
+      { id: "region", accessorKey: "region", header: isZh ? "区域" : "Region", size: 92 },
+      {
+        id: "status",
+        accessorKey: "status",
+        header: isZh ? "状态" : "Status",
+        size: 112,
+        cell: (row) => (
+          <ToneBadge variant="plain" tone={row.status === "healthy" ? "success" : "warning"} dot>
+            {row.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "降级" : "Degraded"}
+          </ToneBadge>
+        ),
+      },
+      {
+        id: "p95Ms",
+        accessorKey: "p95Ms",
+        header: "P95 (ms)",
+        size: 110,
+        align: "right",
+        numeric: true,
+        cell: (row) => `${formatToneNumber(row.p95Ms, { locale })} ms`,
+      },
+      {
+        id: "rps",
+        accessorKey: "rps",
+        header: "RPS",
+        size: 108,
+        align: "right",
+        numeric: true,
+        cell: (row) => formatToneNumber(row.rps, { locale }),
+      },
+      {
+        id: "version",
+        accessorKey: "version",
+        header: isZh ? "版本" : "Build",
+        size: 104,
+        numeric: true,
+      },
+    ],
+    [isZh, locale]
+  );
+
+  // 6. 4 Business Blocks Tab Previewer
+  const [blockTab, setBlockTab] = React.useState<"auth" | "settings" | "ai" | "analytics">("auth");
+
+  return (
+    <div className="space-y-10">
+      {/* 1. Base UI Headless Primitives & Precision Slider */}
+      <Exhibit title={isZh ? "Base UI 底座与精密刻度" : "Base UI Primitives & Marks"}>
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ToneDropdownMenu
+              trigger={
+                <ToneButton variant="outline">
+                  {isZh ? "级联下拉菜单" : "Submenu Dropdown"}
+                </ToneButton>
+              }
+              items={[
+                {
+                  id: "v12-copy",
+                  label: isZh ? "复制节点地址" : "Copy endpoint",
+                  shortcut: "⌘C",
+                  onSelect: () => onToast("info"),
+                },
+                {
+                  id: "v12-export",
+                  label: isZh ? "导出产物" : "Export bundle",
+                  children: [
+                    {
+                      id: "v12-exp-swift",
+                      label: "SwiftUI · ToneTokens.swift",
+                      onSelect: () => onToast("success"),
+                    },
+                    {
+                      id: "v12-exp-kt",
+                      label: "Compose · ToneTheme.kt",
+                      onSelect: () => onToast("success"),
+                    },
+                    {
+                      id: "v12-exp-wxss",
+                      label: "WeChat · tone.wxss",
+                      onSelect: () => onToast("success"),
+                    },
+                  ],
+                },
+                { type: "separator" },
+                {
+                  id: "v12-rm",
+                  label: isZh ? "重置缓存" : "Purge cache",
+                  destructive: true,
+                  onSelect: () => onToast("destructive"),
+                },
+              ]}
+            />
+
+            <TonePopover
+              trigger={<ToneButton variant="outline">{isZh ? "防碰撞浮窗" : "Popover"}</ToneButton>}
+            >
+              <div className="space-y-1.5">
+                <div
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className="font-semibold text-[var(--tone-ink)]"
+                >
+                  Floating UI · Base UI
+                </div>
+                <p
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="text-[var(--tone-ink-muted)]"
+                >
+                  {isZh
+                    ? "自动翻转与视口边界夹紧，支持 @starting-style 离散动画。"
+                    : "Collision-aware positioning with @starting-style transitions."}
+                </p>
+              </div>
+            </TonePopover>
+
+            <div className="w-[176px]">
+              <ToneSelect
+                name="v12-region"
+                value={v12Select}
+                onValueChange={setV12Select}
+                options={[
+                  { value: "hkg", label: isZh ? "香港 · HKG" : "Hong Kong · HKG" },
+                  { value: "sin", label: isZh ? "新加坡 · SIN" : "Singapore · SIN" },
+                  { value: "nrt", label: isZh ? "东京 · NRT" : "Tokyo · NRT" },
+                ]}
+              />
+            </div>
+
+            <ToneContextMenu
+              items={[
+                {
+                  id: "ctx-1",
+                  label: isZh ? "检查节点" : "Inspect node",
+                  onSelect: () => onToast("info"),
+                },
+                {
+                  id: "ctx-2",
+                  label: isZh ? "同步令牌" : "Sync tokens",
+                  onSelect: () => onToast("success"),
+                },
+                { type: "separator" },
+                {
+                  id: "ctx-3",
+                  label: isZh ? "下线实例" : "Drain instance",
+                  destructive: true,
+                  onSelect: () => onToast("destructive"),
+                },
+              ]}
+            >
+              <div className="rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] px-3 py-1.5 text-xs text-[var(--tone-ink-muted)]">
+                {isZh ? "右键呼出菜单" : "Right-click area"}
+              </div>
+            </ToneContextMenu>
+
+            {/* Instant-follow Tooltip group sharing ToneTooltipProvider */}
+            <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1">
+              <ToneTooltip content={isZh ? "复制令牌" : "Copy token"} shortcut="⌘C">
+                <ToneButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label={isZh ? "复制令牌" : "Copy token"}
+                >
+                  <Copy size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </ToneButton>
+              </ToneTooltip>
+              <ToneTooltip content={isZh ? "导出配置" : "Export config"} shortcut="⌘E">
+                <ToneButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label={isZh ? "导出配置" : "Export config"}
+                >
+                  <Download size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </ToneButton>
+              </ToneTooltip>
+              <ToneTooltip content={isZh ? "分享预览" : "Share preview"} shortcut="⌘S">
+                <ToneButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label={isZh ? "分享预览" : "Share preview"}
+                >
+                  <Share size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </ToneButton>
+              </ToneTooltip>
+            </div>
+          </div>
+
+          <div className="tone-card rounded-[var(--tone-radius-xl)] p-4">
+            <ToneSlider
+              value={v12Slider}
+              onValueChange={setV12Slider}
+              min={0}
+              max={100}
+              step={5}
+              marks={[0, 25, 50, 75, 100]}
+              label={isZh ? "瑞士精密刻度滑块" : "Swiss Precision Marks Slider"}
+              formatValue={(v) => `${v}%`}
+              showValue
+            />
+          </div>
+        </div>
+      </Exhibit>
+
+      {/* 2. Progressive Blur, Concentric Radius, Swiss Precision Grid & Micro-Acoustics */}
+      <Exhibit
+        title={
+          isZh
+            ? "渐进式模糊、同心圆角、瑞士网格与微声学"
+            : "Progressive Blur, Concentric Radius, Swiss Grid & Sound"
+        }
+      >
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Progressive Blur Scroll Viewport */}
+          <div className="tone-card flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
+              <span
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="font-semibold text-[var(--tone-ink)]"
+              >
+                ToneProgressiveBlur
+              </span>
+              <ToneSegmentedControl
+                value={blurIntensity}
+                onChange={(v) => setBlurIntensity(v as "subtle" | "regular" | "strong")}
+                options={[
+                  { value: "subtle", label: isZh ? "轻" : "Subtle" },
+                  { value: "regular", label: isZh ? "标准" : "Regular" },
+                  { value: "strong", label: isZh ? "强" : "Strong" },
+                ]}
+              />
+            </div>
+            <div className="relative h-[200px] overflow-hidden bg-[var(--tone-bg)]">
+              <ToneProgressiveBlur
+                edge="top"
+                height={42}
+                intensity={blurIntensity}
+                className="absolute inset-x-0 top-0 z-10"
+              />
+              <div className="tone-scrollbar h-full space-y-2 overflow-y-auto px-3.5 py-8">
+                {Array.from({ length: 8 }, (_, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-xs"
+                  >
+                    <span className="font-medium text-[var(--tone-ink)]">edge-layer-{idx + 1}</span>
+                    <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
+                      {24 + idx * 4} ms
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <ToneProgressiveBlur
+                edge="bottom"
+                height={42}
+                intensity={blurIntensity}
+                className="absolute inset-x-0 bottom-0 z-10"
+              />
+            </div>
+          </div>
+
+          {/* Concentric Radius + Swiss Grid + Micro-Acoustics */}
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            <div className="tone-precision-grid tone-crosshair-corners rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4">
+              <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
+                <div
+                  style={
+                    {
+                      "--tone-parent-radius": `${outerRadius}px`,
+                      "--tone-parent-pad": `${outerPad}px`,
+                    } as React.CSSProperties
+                  }
+                  className="tone-concentric-host border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)]"
+                >
+                  <div className="tone-radius-concentric border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-3">
+                    <div
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className="font-semibold text-[var(--tone-ink)]"
+                    >
+                      {isZh ? "同心嵌套圆角" : "Concentric Radius"}
+                    </div>
+                    <div
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className="tone-tabular mt-1 text-[11px] text-[var(--tone-ink-muted)]"
+                    >
+                      R_in = max({outerRadius} − {outerPad}, 2) ={" "}
+                      {Math.max(outerRadius - outerPad, 2)}px
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <ToneSlider
+                    value={outerRadius}
+                    onValueChange={setOuterRadius}
+                    min={10}
+                    max={28}
+                    step={2}
+                    label={isZh ? "外圆角" : "Outer R"}
+                    formatValue={(v) => `${v}px`}
+                    showValue
+                  />
+                  <ToneSlider
+                    value={outerPad}
+                    onValueChange={setOuterPad}
+                    min={4}
+                    max={14}
+                    step={2}
+                    label={isZh ? "内边距" : "Pad"}
+                    formatValue={(v) => `${v}px`}
+                    showValue
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="tone-card flex flex-col gap-3 rounded-[var(--tone-radius-xl)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {sound.enabled ? (
+                    <Volume2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  ) : (
+                    <VolumeX size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  )}
+                  <ToneSwitch
+                    checked={sound.enabled}
+                    onCheckedChange={(next) => {
+                      sound.setEnabled(next);
+                      if (next) sound.play("toggle-on", { force: true });
+                    }}
+                    label={isZh ? "零素材 Web Audio 微声学" : "Web Audio Micro-Acoustics"}
+                  />
+                </div>
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="text-[var(--tone-ink-faint)]"
+                >
+                  {isZh ? "默认静音 · 显式开启" : "Silent by default"}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {V12_SOUND_KINDS.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => sound.play(kind, { force: true })}
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="tone-focus tone-tactile-bevel cursor-pointer rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink)]"
+                  >
+                    {kind}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Exhibit>
+
+      {/* 3. Fluid Single-Surface: ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar */}
+      <Exhibit title={isZh ? "流体单表面交互" : "Fluid Single-Surface"}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* ToneFluidTray inline + floating launcher */}
+          <div className="space-y-3 lg:col-span-6">
+            <ToneFluidTray
+              open
+              placement="inline"
+              surface="solid"
+              viewKey={trayStep}
+              title={
+                trayStep === "overview"
+                  ? isZh
+                    ? "部署检查清单"
+                    : "Deployment Checklist"
+                  : trayStep === "policy"
+                    ? isZh
+                      ? "灰度回滚策略"
+                      : "Canary Rollback Policy"
+                    : isZh
+                      ? "确认发布"
+                      : "Confirm Release"
+              }
+              subtitle={
+                trayStep === "overview"
+                  ? "v12.0.0 · 3 steps"
+                  : trayStep === "policy"
+                    ? isZh
+                      ? "错误率 > 0.5% 自动回滚"
+                      : "Auto-rollback above 0.5% error rate"
+                    : "HKG · SIN · NRT"
+              }
+              onBack={
+                trayStep === "policy"
+                  ? () => setTrayStep("overview")
+                  : trayStep === "confirm"
+                    ? () => setTrayStep("policy")
+                    : undefined
+              }
+              locale={locale}
+            >
+              {trayStep === "overview" && (
+                <div className="space-y-3">
+                  <p
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="text-[var(--tone-ink-muted)]"
+                  >
+                    {isZh
+                      ? "切换步骤时通过 ResizeObserver 与 TONE_SPRING_FLUID 连续平滑插值托盘高度。"
+                      : "Height morphs continuously across steps via ResizeObserver + TONE_SPRING_FLUID."}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ToneButton variant="primary" size="sm" onClick={() => setTrayStep("policy")}>
+                      {isZh ? "配置回滚策略" : "Configure Policy"}
+                    </ToneButton>
+                    <ToneButton
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setFloatingTrayOpen(true)}
+                    >
+                      {isZh ? "打开底部浮空托盘" : "Open Floating Tray"}
+                    </ToneButton>
+                  </div>
+                </div>
+              )}
+
+              {trayStep === "policy" && (
+                <div className="space-y-3">
+                  <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">
+                        {isZh ? "初始灰度流量" : "Initial canary traffic"}
+                      </span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">10%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">
+                        {isZh ? "观察窗口" : "Observation window"}
+                      </span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">15 min</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">
+                        {isZh ? "熔断阈值" : "Abort threshold"}
+                      </span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">0.5%</span>
+                    </div>
+                  </div>
+                  <ToneButton
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => setTrayStep("confirm")}
+                  >
+                    {isZh ? "下一步：最终确认" : "Next: Confirm"}
+                  </ToneButton>
+                </div>
+              )}
+
+              {trayStep === "confirm" && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[var(--tone-ink-muted)]">
+                      {isZh ? "目标集群" : "Target cluster"}
+                    </span>
+                    <ToneBadge variant="plain" tone="success" dot>
+                      6 regions ready
+                    </ToneBadge>
+                  </div>
+                  <ToneButton
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      setTrayStep("overview");
+                      onToast("success");
+                    }}
+                  >
+                    {isZh ? "立即执行发布" : "Ship Release"}
+                  </ToneButton>
+                </div>
+              )}
+            </ToneFluidTray>
+          </div>
+
+          {/* ToneDynamicPill + ToneSelectionToolbar */}
+          <div className="flex flex-col justify-between gap-4 lg:col-span-6">
+            <div className="tone-card space-y-3 rounded-[var(--tone-radius-xl)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-semibold text-[var(--tone-ink)]"
+                >
+                  ToneDynamicPill
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {(["idle", "loading", "success", "error"] as const).map((st) => (
+                    <ToneButton
+                      key={st}
+                      variant={pillStatus === st ? "primary" : "outline"}
+                      size="sm"
+                      onClick={() => setPillStatus(st)}
+                    >
+                      {st}
+                    </ToneButton>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex min-h-[64px] items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3">
+                <ToneDynamicPill
+                  status={pillStatus}
+                  label={
+                    pillStatus === "loading"
+                      ? isZh
+                        ? "正在同步 211 套设计令牌"
+                        : "Syncing 211 design packs"
+                      : pillStatus === "success"
+                        ? isZh
+                          ? "构建产物已上线"
+                          : "Build deployed live"
+                        : pillStatus === "error"
+                          ? isZh
+                            ? "边缘节点健康检查超时"
+                            : "Edge health probe timed out"
+                          : isZh
+                            ? "系统就绪 · 点击展开详情"
+                            : "System idle · click to expand"
+                  }
+                  detail="HKG-01 · 34 ms"
+                  expanded={pillExpanded}
+                  onExpandedChange={setPillExpanded}
+                  expandedContent={
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[var(--tone-ink-muted)]">
+                        {isZh ? "当前快照哈希" : "Snapshot hash"}
+                      </span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">
+                        v12.0 · d4ced36f
+                      </span>
+                    </div>
+                  }
+                  locale={locale}
+                />
+              </div>
+            </div>
+
+            <div className="tone-card rounded-[var(--tone-radius-xl)] p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-semibold text-[var(--tone-ink)]"
+                >
+                  ToneSelectionToolbar
+                </span>
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="truncate text-[var(--tone-ink-faint)]"
+                >
+                  {lastSelectionNote ||
+                    (isZh ? "用鼠标划选下方文字体验浮出工具条" : "Highlight any text below")}
+                </span>
+              </div>
+              <ToneSelectionToolbar
+                locale={locale}
+                actions={[
+                  {
+                    id: "copy",
+                    label: isZh ? "复制" : "Copy",
+                    icon: <Copy size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                  },
+                  {
+                    id: "quote",
+                    label: isZh ? "引用" : "Quote",
+                    icon: <Quote size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                  },
+                  {
+                    id: "ask-ai",
+                    label: isZh ? "问 AI" : "Ask AI",
+                    dividerBefore: true,
+                    icon: <Sparkles size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                  },
+                ]}
+                onAction={(actionId: string, text: string) => {
+                  const snippet = text.length > 22 ? `${text.slice(0, 22)}…` : text;
+                  setLastSelectionNote(`${actionId}: “${snippet}”`);
+                  onToast("info");
+                }}
+              >
+                <p
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 leading-[1.7] text-[var(--tone-ink-secondary)]"
+                >
+                  {isZh
+                    ? "内容基底保持纯白或深黑高对比，仅将 Apple 液态玻璃留给浮空操控层与选区工具条。选中这段话中的任意词组即可触发防溢出夹紧的悬浮操作栏。"
+                    : "Keep content surfaces crisp pure white or deep obsidian, reserving Apple Liquid Glass strictly for floating controls. Select any phrase here to trigger the viewport-clamped toolbar."}
+                </p>
+              </ToneSelectionToolbar>
+            </div>
+          </div>
+        </div>
+      </Exhibit>
+
+      {/* 4. Upgraded Micro-Interactions: Snap Sheet, Rolling Digit Columns, Single-Input OTP */}
+      <Exhibit
+        title={isZh ? "微交互精修：停靠抽屉、滚筒数字与验证码" : "Snap Sheet, Rolling Digits & OTP"}
+      >
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {/* Snap Sheet with scaleBackground */}
+          <div className="tone-card flex flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] p-4">
+            <div className="space-y-1">
+              <div
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="font-semibold text-[var(--tone-ink)]"
+              >
+                {isZh ? "多停靠点抽屉" : "Multi-Snap Sheet"}
+              </div>
+              <p
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="text-[var(--tone-ink-muted)]"
+              >
+                snapPoints=[0.42, 0.74, 0.92] · scaleBackground
+              </p>
+            </div>
+            <ToneButton variant="primary" size="sm" onClick={() => setSnapSheetOpen(true)}>
+              {isZh ? "打开停靠抽屉" : "Open Snap Sheet"}
+            </ToneButton>
+          </div>
+
+          {/* Upgraded Per-Digit Rolling Number */}
+          <div className="tone-card flex flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <span
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="font-medium text-[var(--tone-ink-muted)]"
+              >
+                ToneRollingNumber
+              </span>
+              <span
+                style={{ fontSize: "var(--tone-text-2xl)" }}
+                className="tone-tabular font-semibold tracking-[-0.03em] text-[var(--tone-ink)]"
+              >
+                <ToneRollingNumber value={v12Roll} decimals={v12RollDecimals} />
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <ToneButton
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const samples = [942, 12840, -3420, 148920, -68, 4096];
+                  const next = samples[Math.floor(Math.random() * samples.length)];
+                  setV12Roll(next === v12Roll ? next + 137 : next);
+                }}
+              >
+                {isZh ? "随机位数" : "Randomize"}
+              </ToneButton>
+              <ToneButton variant="outline" size="sm" onClick={() => setV12Roll((v) => v + 1250)}>
+                +1,250
+              </ToneButton>
+              <ToneButton variant="outline" size="sm" onClick={() => setV12Roll((v) => v - 840)}>
+                −840
+              </ToneButton>
+              <ToneButton
+                variant="outline"
+                size="sm"
+                onClick={() => setV12RollDecimals((d) => (d === 0 ? 2 : 0))}
+              >
+                {v12RollDecimals === 0 ? ".00" : "int"}
+              </ToneButton>
+            </div>
+          </div>
+
+          {/* Upgraded Single-Input OTP */}
+          <div className="tone-card flex flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="font-medium text-[var(--tone-ink-muted)]"
+              >
+                ToneOtpInput · one-time-code
+              </span>
+              <button
+                type="button"
+                onClick={() => setV12Otp(v12Otp === "842916" ? "" : "842916")}
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="tone-focus cursor-pointer font-medium text-[var(--tone-accent)] hover:underline"
+              >
+                {v12Otp === "842916" ? (isZh ? "清空" : "Clear") : isZh ? "模拟填充" : "Auto-fill"}
+              </button>
+            </div>
+            <ToneOtpInput
+              length={6}
+              value={v12Otp}
+              onChange={setV12Otp}
+              onComplete={() => onToast("success")}
+            />
+          </div>
+        </div>
+      </Exhibit>
+
+      {/* 5. Ecosystem Independent Slices: Streamdown, Inline Review & 2,000-Row Virtual Data Grid */}
+      <Exhibit
+        title={
+          isZh
+            ? "生态独立切片：流式 Markdown、内联审阅与 2,000 行虚拟表格"
+            : "Ecosystem Slices: Streamdown, Inline Review & 2,000-Row Virtual Grid"
+        }
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="tone-card flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] lg:col-span-7">
+              <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-semibold text-[var(--tone-ink)]"
+                >
+                  ToneStreamMarkdown · streamdown
+                </span>
+                <ToneButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setStreamLen(12);
+                    setIsStreamingDemo(true);
+                  }}
+                >
+                  <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{isZh ? "模拟流式吐字" : "Simulate Stream"}</span>
+                </ToneButton>
+              </div>
+              <div className="p-4">
+                <ToneStreamMarkdown
+                  mode="streaming"
+                  isAnimating={isStreamingDemo}
+                  caret={isStreamingDemo ? "block" : undefined}
+                >
+                  {fullStreamText.slice(0, streamLen)}
+                </ToneStreamMarkdown>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 lg:col-span-5">
+              <ToneInlineReview
+                original="maxRetries: 1, timeoutMs: 2000, keepAlive: false"
+                proposed="maxRetries: 3, timeoutMs: 5000, keepAlive: true"
+                confidence={0.96}
+                source={{ label: "client-pool.ts:42" }}
+                status={reviewState}
+                onStatusChange={setReviewState}
+                rationale={
+                  isZh
+                    ? "开启长连接并配置指数退避可消除 92% 瞬时建连抖动。"
+                    : "Enabling keep-alive with bounded retries removes 92% of transient spikes."
+                }
+                locale={locale}
+              />
+            </div>
+          </div>
+
+          <ToneVirtualDataGrid
+            data={virtualRows}
+            columns={virtualColumns}
+            getRowId={(r) => r.id}
+            height={360}
+            initialPinning={{ left: ["id"] }}
+            onRowClick={() => onToast("info")}
+            locale={locale}
+          />
+        </div>
+      </Exhibit>
+
+      {/* 6. 4 Production Business Blocks Previewer */}
+      <Exhibit
+        title={isZh ? "业务场景模板 Blocks" : "Production Business Blocks"}
+        action={
+          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+            <ToneSegmentedControl
+              value={blockTab}
+              onChange={(v) => setBlockTab(v as "auth" | "settings" | "ai" | "analytics")}
+              options={[
+                { value: "auth", label: isZh ? "登录" : "Auth" },
+                { value: "settings", label: isZh ? "设置" : "Settings" },
+                { value: "ai", label: isZh ? "AI 工作台" : "AI Workspace" },
+                { value: "analytics", label: isZh ? "数据看板" : "Analytics" },
+              ]}
+            />
+          </div>
+        }
+      >
+        {blockTab === "auth" && (
+          <ToneAuthGlassBlock locale={locale} onComplete={() => onToast("success")} />
+        )}
+        {blockTab === "settings" && <ToneSettingsWorkspaceBlock locale={locale} />}
+        {blockTab === "ai" && <ToneAiWorkspaceBlock locale={locale} />}
+        {blockTab === "analytics" && <ToneAnalyticsDashboardBlock locale={locale} />}
+      </Exhibit>
+
+      {/* Floating Family Tray Modal + Multi-Snap Bottom Sheet */}
+      <ToneFluidTray
+        open={floatingTrayOpen}
+        onOpenChange={setFloatingTrayOpen}
+        placement="bottom"
+        surface="glass"
+        viewKey={trayStep}
+        title={isZh ? "液态玻璃浮空托盘" : "Floating Liquid Glass Tray"}
+        subtitle="ToneFluidTray · placement='bottom'"
+        onBack={trayStep !== "overview" ? () => setTrayStep("overview") : undefined}
+        locale={locale}
+      >
+        <div className="space-y-3">
+          <p
+            style={{ fontSize: "var(--tone-text-sm)" }}
+            className="text-[var(--tone-ink-secondary)]"
+          >
+            {isZh
+              ? "按 ESC 或点击蒙层关闭；切换下方步骤体验真实高度弹性变形。"
+              : "Press Escape or tap backdrop to close; switch step to test fluid height morphing."}
+          </p>
+          <div className="flex gap-2">
+            <ToneButton
+              variant="outline"
+              size="sm"
+              onClick={() => setTrayStep((s) => (s === "overview" ? "policy" : "overview"))}
+            >
+              {isZh ? "切换高度视图" : "Morph Height"}
+            </ToneButton>
+            <ToneButton
+              variant="primary"
+              size="sm"
+              className="flex-1"
+              onClick={() => setFloatingTrayOpen(false)}
+            >
+              {isZh ? "完成" : "Done"}
+            </ToneButton>
+          </div>
+        </div>
+      </ToneFluidTray>
+
+      <ToneSheet
+        open={snapSheetOpen}
+        onClose={() => setSnapSheetOpen(false)}
+        side="bottom"
+        snapPoints={[0.42, 0.74, 0.92]}
+        defaultSnapPoint={0.42}
+        scaleBackground
+        title={isZh ? "多停靠点底部抽屉" : "Multi-Snap Sheet"}
+        subtitle={
+          isZh ? "拖动顶部手柄吸附至 42% / 74% / 92%" : "Drag handle to snap at 42% / 74% / 92%"
+        }
+        footer={
+          <ToneButton variant="primary" size="sm" onClick={() => setSnapSheetOpen(false)}>
+            {isZh ? "收起抽屉" : "Close"}
+          </ToneButton>
+        }
+        locale={locale}
+      >
+        <div className="space-y-3">
+          <p
+            style={{ fontSize: "var(--tone-text-sm)" }}
+            className="text-[var(--tone-ink-secondary)]"
+          >
+            {isZh
+              ? "支持速度感知弹簧吸附、内容滚到顶后再交接给拖拽手势，以及背景柔和微缩。"
+              : "Velocity-aware spring detents with scroll-to-top drag handoff and subtle background scaling."}
+          </p>
+          <div className="space-y-2">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-xs"
+              >
+                <span className="font-medium text-[var(--tone-ink)]">detent-slot-0{i + 1}</span>
+                <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
+                  {30 + i * 6} ms
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </ToneSheet>
     </div>
   );
 }
@@ -1997,7 +3044,18 @@ function ToneShowcaseInner({
                     id: "d2",
                     label: isZh ? "导出配置" : "Export",
                     shortcut: "⌘E",
-                    onSelect: () => fireToast("success"),
+                    children: [
+                      {
+                        id: "d2-json",
+                        label: "JSON · DTCG",
+                        onSelect: () => fireToast("success"),
+                      },
+                      {
+                        id: "d2-swift",
+                        label: "SwiftUI · ToneTokens.swift",
+                        onSelect: () => fireToast("success"),
+                      },
+                    ],
                   },
                   { type: "separator" },
                   {
@@ -2180,7 +3238,7 @@ function ToneShowcaseInner({
               />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                 <ToneBreadcrumb
-                  items={[{ label: "ToneNote" }, { label: "tone" }, { label: "v11" }]}
+                  items={[{ label: "ToneNote" }, { label: "tone" }, { label: "v12" }]}
                 />
                 <TonePagination page={pageIdx} pageCount={6} onPageChange={setPageIdx} />
               </div>
@@ -2564,6 +3622,10 @@ function ToneShowcaseInner({
           </Exhibit>
         </div>
       );
+    }
+
+    if (section === "v12") {
+      return <V12CraftSection locale={locale} onToast={fireToast} />;
     }
 
     // omni: Cross-Platform & Liquid Glass
@@ -3671,18 +4733,20 @@ export default function ToneShowcase({
     >
       <TonePortalProvider>
         <ToneMotionRoot>
-          <ToneTooltipProvider>
-            <ToneToaster>
-              <ToneShowcaseInner
-                locale={locale}
-                showHeader={showHeader}
-                glassFrost={glassFrost}
-                setGlassFrost={setGlassFrost}
-                glassReduceTransparency={glassReduceTransparency}
-                setGlassReduceTransparency={setGlassReduceTransparency}
-              />
-            </ToneToaster>
-          </ToneTooltipProvider>
+          <ToneSoundProvider>
+            <ToneTooltipProvider>
+              <ToneToaster>
+                <ToneShowcaseInner
+                  locale={locale}
+                  showHeader={showHeader}
+                  glassFrost={glassFrost}
+                  setGlassFrost={setGlassFrost}
+                  glassReduceTransparency={glassReduceTransparency}
+                  setGlassReduceTransparency={setGlassReduceTransparency}
+                />
+              </ToneToaster>
+            </ToneTooltipProvider>
+          </ToneSoundProvider>
         </ToneMotionRoot>
       </TonePortalProvider>
     </div>

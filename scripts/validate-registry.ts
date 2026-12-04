@@ -88,6 +88,21 @@ const VALID_REFERENCE_KINDS = new Set([
 ]);
 const VALID_REFERENCE_KEYS = new Set(["label", "url", "kind", "spdx", "note"]);
 const OPEN_SOURCE_REPO_URL_RE = /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org)\/.+/;
+/**
+ * Standard runtime CSS custom properties dynamically injected on DOM nodes by
+ * `@base-ui/react` positioner, collapsible, and accordion primitives (not design tokens).
+ */
+const BASE_UI_RUNTIME_CSS_VARS = new Set([
+  "--anchor-width",
+  "--anchor-height",
+  "--available-width",
+  "--available-height",
+  "--transform-origin",
+  "--collapsible-panel-height",
+  "--collapsible-panel-width",
+  "--accordion-panel-height",
+  "--accordion-panel-width",
+]);
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -166,7 +181,7 @@ function validateSelfContainedModule(
   if (definedVars.size > 0) {
     const missingTsxVars = new Set<string>();
     for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
-      if (!definedVars.has(m[1])) {
+      if (!definedVars.has(m[1]) && !BASE_UI_RUNTIME_CSS_VARS.has(m[1])) {
         missingTsxVars.add(m[1]);
       }
     }
@@ -977,6 +992,10 @@ function main() {
         "charts.json",
         "mobile.json",
         "ai.json",
+        "fluid.json",
+        "ai-stream.json",
+        "data-grid.json",
+        "blocks.json",
       ];
       for (const itemFile of toneTsxItems) {
         const itemPath = join(toneRegDir, itemFile);

@@ -261,11 +261,40 @@ function evaluateStaticCalcDimension(raw: string): DtcgDimensionValue | null {
   return { value: round4(result.value), unit: result.unit };
 }
 
+function evaluateStaticMinMaxDimension(raw: string): DtcgDimensionValue | null {
+  const m = raw.trim().match(/^(min|max)\(([\s\S]+)\)$/i);
+  if (!m) return null;
+  const fn = m[1].toLowerCase();
+  const args = splitTopLevelCommas(m[2]);
+  if (args.length < 2) return null;
+
+  const parsed: DtcgDimensionValue[] = [];
+  for (const arg of args) {
+    const dim = parseDimensionValue(arg);
+    if (!dim) return null;
+    parsed.push(dim);
+  }
+
+  const allSameUnit = parsed.every((d) => d.unit === parsed[0].unit);
+  if (allSameUnit) {
+    const values = parsed.map((d) => d.value);
+    const selected = fn === "max" ? Math.max(...values) : Math.min(...values);
+    return { value: round4(selected), unit: parsed[0].unit };
+  }
+
+  const pxValues = parsed.map((d) => (d.unit === "rem" ? d.value * 16 : d.value));
+  const selected = fn === "max" ? Math.max(...pxValues) : Math.min(...pxValues);
+  return { value: round4(selected), unit: "px" };
+}
+
 function parseDimensionValue(raw: string): DtcgDimensionValue | null {
   const trimmed = raw.trim();
   if (trimmed === "0") return { value: 0, unit: "px" };
   if (/^calc\(/i.test(trimmed)) {
     return evaluateStaticCalcDimension(trimmed);
+  }
+  if (/^(?:min|max)\(/i.test(trimmed)) {
+    return evaluateStaticMinMaxDimension(trimmed);
   }
   const m = trimmed.match(/^(-?[\d.]+)(px|rem|em)$/i);
   if (!m) return null;
@@ -513,7 +542,8 @@ interface ClassifiedToken {
 function inferDimensionScopes(cssVar: string): string[] {
   const lower = cssVar.toLowerCase();
   if (/radius|round|pill/.test(lower)) return ["CORNER_RADIUS"];
-  if (/space|gap|pad|margin|gutter|-px$|-py$/.test(lower)) return ["GAP"];
+  if (/blur/.test(lower)) return ["EFFECT_FLOAT"];
+  if (/space|gap|pad|margin|gutter|inset|-px$|-py$/.test(lower)) return ["GAP"];
   if (/tracking|letter-spacing/.test(lower)) return ["LETTER_SPACING"];
   if (/font-size|text-|fs-|display|heading|title(?!bar)/.test(lower)) return ["FONT_SIZE"];
   if (/border-w|stroke|ring/.test(lower)) return ["STROKE_FLOAT"];
@@ -524,7 +554,7 @@ function inferDimensionScopes(cssVar: string): string[] {
 function inferColorScopes(cssVar: string): string[] {
   const lower = cssVar.toLowerCase();
   if (/text|ink|fg|foreground|muted|label|heading/.test(lower)) return ["TEXT_FILL"];
-  if (/border|stroke|divider|hairline|ring|outline/.test(lower)) return ["STROKE_COLOR"];
+  if (/border|stroke|divider|hairline|ring|outline|grid-line/.test(lower)) return ["STROKE_COLOR"];
   if (/bg|surface|canvas|panel|card|fill|overlay|scrim/.test(lower)) return ["FRAME_FILL"];
   return ["ALL_FILLS"];
 }
@@ -639,7 +669,10 @@ function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | nul
     };
   }
 
-  if ((/shadow|elevation|glow|specular/.test(lower) || /\binset\b/i.test(val)) && val !== "none") {
+  if (
+    (/shadow|elevation|glow|specular|bevel/.test(lower) || /\binset\b/i.test(val)) &&
+    val !== "none"
+  ) {
     const layers = parseShadowValue(val);
     if (layers) {
       return {

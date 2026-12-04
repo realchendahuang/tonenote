@@ -357,7 +357,7 @@ registryRouter.get("/dahuang/*", (c) => {
   return c.redirect(`/r/tone${rest}${url.search}`, 301);
 });
 
-// Dedicated Tone UI v11.0 dynamic theme preset route (takes priority over /:slug/theme.json)
+// Dedicated Tone UI v12.0 dynamic theme preset route (takes priority over /:slug/theme.json)
 registryRouter.get("/tone/theme.json", (c) => {
   const url = new URL(c.req.url);
   const origin = resolveAllowedOrigin(url);
@@ -389,9 +389,9 @@ registryRouter.get("/tone/theme.json", (c) => {
       : "";
 
   const overrideCss = `/* ==========================================================================
- * Tone UI v11.0 Theme Override (v11 Single Standard defaults; optional overrides)
+ * Tone UI v12.0 Theme Override (v12 Single Standard defaults; optional overrides)
  * Params: accent=${accent} · radius=${radius} · density=${density} · surface=${surface} · motion=${motion}
- * Usage: Import after "./tone-tokens.css" (v11.0 defaults to zero-config Liquid Glass with 3-channel optical dispersion; use data-tone-surface="solid" to opt out, or set data-tone-surface="${surface}" on <html>).
+ * Usage: Import after "./tone-tokens.css" (v12.0 defaults to zero-config Liquid Glass with 3-channel optical dispersion; use data-tone-surface="solid" to opt out, or set data-tone-surface="${surface}" on <html>).
  * ========================================================================== */
 
 :root {
@@ -450,8 +450,8 @@ registryRouter.get("/tone/theme.json", (c) => {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "tone-theme",
     type: "registry:style",
-    title: `Tone UI v11.0 Theme Override (${accent} · ${radius} · ${density})`,
-    description: `Dynamic Tone UI v11.0 theme override preset (v11 single standard ships zero-config Liquid Glass chrome with 3-channel RGB dispersion, monochrome primary CTAs, and ergonomic font-size/density/surface attributes via base.json): accent=${accent}, radius=${radius}, density=${density}, surface=${surface}, motion=${motion}.`,
+    title: `Tone UI v12.0 Theme Override (${accent} · ${radius} · ${density})`,
+    description: `Dynamic Tone UI v12.0 theme override preset (v12 single standard ships zero-config Liquid Glass chrome with 3-channel RGB dispersion, monochrome primary CTAs, and ergonomic font-size/density/surface attributes via base.json): accent=${accent}, radius=${radius}, density=${density}, surface=${surface}, motion=${motion}.`,
     dependencies: [],
     registryDependencies: [`${origin}/r/tone/base.json`],
     cssVars: {
@@ -507,7 +507,7 @@ registryRouter.get("/tone/theme.json", (c) => {
         content: overrideCss,
       },
     ],
-    docs: 'Tone UI v11.0 ships a single zero-config standard via base.json (with ergonomic data-tone-font-size, data-tone-density="compact", and data-tone-surface="solid"). Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css" to apply preset overrides.',
+    docs: 'Tone UI v12.0 ships a single zero-config standard via base.json (with ergonomic data-tone-font-size, data-tone-density="compact", and data-tone-surface="solid"). Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css" to apply preset overrides.',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",

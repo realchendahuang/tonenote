@@ -31,6 +31,10 @@ const EXPECTED_JSON_FILES = [
   "charts.json",
   "mobile.json",
   "ai.json",
+  "fluid.json",
+  "ai-stream.json",
+  "data-grid.json",
+  "blocks.json",
   "manifest.json",
 ] as const;
 
@@ -44,6 +48,10 @@ const TSX_REGISTRY_ITEMS = [
   "charts",
   "mobile",
   "ai",
+  "fluid",
+  "ai-stream",
+  "data-grid",
+  "blocks",
 ] as const;
 
 const NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
@@ -124,7 +132,7 @@ function getTsxContent(itemName: (typeof TSX_REGISTRY_ITEMS)[number]): string {
   return tsxFile?.content ?? "";
 }
 
-describe("Tone UI v10 shadcn registry artifacts", () => {
+describe("Tone UI v12 shadcn registry artifacts", () => {
   it("emits all expected JSON, llms.txt, and native export files under apps/web/public/_r/tone/", () => {
     for (const fileName of EXPECTED_JSON_FILES) {
       const raw = readRegistryText(fileName);
@@ -142,6 +150,7 @@ describe("Tone UI v10 shadcn registry artifacts", () => {
     }
 
     const allItem = readRegistryJson<RegistryItemDoc>("all.json");
+    expect(allItem.dependencies).toEqual(["@base-ui/react", "lucide-react", "motion"]);
     expect(allItem.registryDependencies).toEqual(
       expect.arrayContaining([
         expect.stringContaining("/r/tone/base.json"),
@@ -153,7 +162,7 @@ describe("Tone UI v10 shadcn registry artifacts", () => {
 
   it('starts every TSX registry item with `"use client";` and declares accurate dependencies', () => {
     const expectedDeps: Record<(typeof TSX_REGISTRY_ITEMS)[number], string[]> = {
-      primitives: ["lucide-react", "motion"],
+      primitives: ["@base-ui/react", "lucide-react", "motion"],
       extensions: ["lucide-react", "motion"],
       glass: [],
       avatar: [],
@@ -162,6 +171,10 @@ describe("Tone UI v10 shadcn registry artifacts", () => {
       charts: ["motion"],
       mobile: ["lucide-react", "motion"],
       ai: ["lucide-react", "motion"],
+      fluid: ["lucide-react", "motion"],
+      "ai-stream": ["lucide-react", "motion", "streamdown"],
+      "data-grid": ["@tanstack/react-table", "@tanstack/react-virtual", "lucide-react"],
+      blocks: ["lucide-react"],
     };
 
     for (const itemName of TSX_REGISTRY_ITEMS) {
@@ -171,10 +184,25 @@ describe("Tone UI v10 shadcn registry artifacts", () => {
         content.startsWith('"use client";'),
         `${itemName}.json TSX file must start with "use client";`
       ).toBe(true);
+      expect(content, `${itemName}.json must have zero @radix-ui references`).not.toContain(
+        "@radix-ui"
+      );
       expect(doc.dependencies ?? [], `${itemName}.json dependencies mismatch`).toEqual(
         expectedDeps[itemName]
       );
     }
+
+    // Blocks slice must wire registryDependencies across base, primitives, extensions, ai-stream, data-grid
+    const blocksDoc = readRegistryJson<RegistryItemDoc>("blocks.json");
+    expect(blocksDoc.registryDependencies).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("/r/tone/base.json"),
+        expect.stringContaining("/r/tone/primitives.json"),
+        expect.stringContaining("/r/tone/extensions.json"),
+        expect.stringContaining("/r/tone/ai-stream.json"),
+        expect.stringContaining("/r/tone/data-grid.json"),
+      ])
+    );
   });
 
   it("keeps base.json zero-dependency and maps shadcn --accent to a neutral hover/surface token", () => {
@@ -302,13 +330,26 @@ describe("Tone UI v10 shadcn registry artifacts", () => {
 
     const expectedModularMap: ReadonlyArray<[string, string]> = [
       ["ToneGlass", "glass.json"],
+      ["ToneProgressiveBlur", "glass.json"],
       ["ToneAvatar", "avatar.json"],
       ["ToneEmptyState", "empty-state.json"],
       ["ToneAnimatedIcon", "icons.json"],
       ["ToneLineAreaChart", "charts.json"],
       ["ToneDesktopTitlebar", "mobile.json"],
       ["ToneDiffViewer", "ai.json"],
+      ["ToneFluidTray", "fluid.json"],
+      ["ToneDynamicPill", "fluid.json"],
+      ["ToneSelectionToolbar", "fluid.json"],
+      ["ToneStreamMarkdown", "ai-stream.json"],
+      ["ToneInlineReview", "ai-stream.json"],
+      ["ToneVirtualDataGrid", "data-grid.json"],
+      ["ToneAuthGlassBlock", "blocks.json"],
+      ["ToneSettingsWorkspaceBlock", "blocks.json"],
+      ["ToneAiWorkspaceBlock", "blocks.json"],
+      ["ToneAnalyticsDashboardBlock", "blocks.json"],
     ];
+
+    expect(manifest.version).toBe("12.0.0");
 
     for (const [componentName, expectedPkgFile] of expectedModularMap) {
       const entry = byName.get(componentName);
@@ -320,23 +361,38 @@ describe("Tone UI v10 shadcn registry artifacts", () => {
     }
   });
 
-  it("exports upgraded SwiftUI, Jetpack Compose, and WeChat Mini Program native tokens", () => {
+  it("exports upgraded v12.0 SwiftUI, Jetpack Compose, and WeChat Mini Program native tokens", () => {
     const swift = readRegistryText("native/ToneTokens.swift");
     expect(swift).toContain("accessibilityReduceTransparency");
     expect(swift).toContain(".glassEffect");
+    expect(swift).toContain("public static let concentricDefault");
+    expect(swift).toContain("public static func concentricRadius");
+    expect(swift).toContain("public static let blurEdgeLg");
+    expect(swift).toContain("public enum Craft");
+    expect(swift).toContain("public enum ToneSound");
 
     const compose = readRegistryText("native/ToneTheme.kt");
     expect(compose).toContain("LocalToneColors");
     expect(compose).toContain("ToneTypography");
     expect(compose).toContain("toneGlassSurface");
+    expect(compose).toContain("val concentricDefault");
+    expect(compose).toContain("fun concentricRadius");
+    expect(compose).toContain("val blurEdgeLg");
+    expect(compose).toContain("object Craft");
+    expect(compose).toContain("enum class ToneSoundKind");
 
     const wxss = readRegistryText("native/tone.wxss");
     expect(wxss).toContain("@supports");
     expect(wxss).toContain("--tone-glass-fill");
     expect(wxss).toContain("::before");
+    expect(wxss).toContain(".tone-concentric-host");
+    expect(wxss).toContain(".tone-radius-concentric");
+    expect(wxss).toContain(".tone-precision-grid");
+    expect(wxss).toContain(".tone-progressive-blur-top");
+    expect(wxss).toContain(".tone-progressive-blur-bottom");
   });
 
-  it("strictly compiles all 9 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
+  it("strictly compiles all 13 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
     const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-registry-tsc-")));
     try {
       symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");

@@ -140,21 +140,47 @@ function isFontStackEntry(entry: ResolvedTokenEntry): boolean {
 export function resolveCssVarValue(raw: string, map: Map<string, string>, depth = 0): string {
   if (depth > 6) return raw.trim();
   const trimmed = raw.trim();
-  const direct = trimmed.match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,\s*([^)]+))?\)$/);
-  if (direct) {
-    const target = map.get(direct[1]);
-    if (target) return resolveCssVarValue(target, map, depth + 1);
-    return direct[2] ? resolveCssVarValue(direct[2], map, depth + 1) : trimmed;
-  }
   if (!trimmed.includes("var(")) return trimmed;
-  return trimmed.replace(
-    /var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,\s*([^)]+))?\)/g,
-    (full, name: string, fallback?: string) => {
-      const target = map.get(name);
-      if (target) return resolveCssVarValue(target, map, depth + 1);
-      return fallback ? resolveCssVarValue(fallback, map, depth + 1) : full;
+
+  let out = "";
+  let i = 0;
+  while (i < trimmed.length) {
+    if (trimmed.startsWith("var(", i)) {
+      let depthParen = 1;
+      let j = i + 4;
+      let firstComma = -1;
+      while (j < trimmed.length && depthParen > 0) {
+        const ch = trimmed[j];
+        if (ch === "(") depthParen++;
+        else if (ch === ")") depthParen--;
+        else if (ch === "," && depthParen === 1 && firstComma === -1) {
+          firstComma = j;
+        }
+        if (depthParen > 0) j++;
+      }
+      if (depthParen === 0) {
+        const innerEnd = j;
+        const varName = (
+          firstComma === -1 ? trimmed.slice(i + 4, innerEnd) : trimmed.slice(i + 4, firstComma)
+        ).trim();
+        const fallback =
+          firstComma === -1 ? undefined : trimmed.slice(firstComma + 1, innerEnd).trim();
+        const target = map.get(varName);
+        if (target !== undefined) {
+          out += resolveCssVarValue(target, map, depth + 1);
+        } else if (fallback !== undefined) {
+          out += resolveCssVarValue(fallback, map, depth + 1);
+        } else {
+          out += trimmed.slice(i, innerEnd + 1);
+        }
+        i = innerEnd + 1;
+        continue;
+      }
     }
-  );
+    out += trimmed[i];
+    i++;
+  }
+  return out.trim();
 }
 
 export function appendCjkFallback(stack: string, isSerif: boolean): string {

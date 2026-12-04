@@ -16,7 +16,21 @@ export interface NativeColorPair {
 export interface NativeTokenModel {
   displayName: string;
   colors: Record<string, NativeColorPair>;
-  radii: Record<"xs" | "sm" | "md" | "lg" | "xl" | "xxl" | "pill", number>;
+  radii: Record<
+    | "xs"
+    | "sm"
+    | "md"
+    | "lg"
+    | "xl"
+    | "xxl"
+    | "pill"
+    | "parentDefault"
+    | "parentPad"
+    | "concentric",
+    number
+  >;
+  blurEdge: Record<"sm" | "md" | "lg", number>;
+  keyboardInset: number;
   spacing: Record<
     | "space0_5"
     | "space1"
@@ -631,7 +645,44 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackLight: "rgba(255, 255, 255, 0.96)",
     fallbackDark: "rgba(255, 255, 255, 0.52)",
   },
+  {
+    key: "gridLine",
+    cssVars: ["--tone-grid-line", "--dh-grid-line"],
+    fallbackLight: "rgba(9, 9, 11, 0.045)",
+    fallbackDark: "rgba(255, 255, 255, 0.055)",
+  },
+  {
+    key: "bevelHighlight",
+    cssVars: ["--tone-bevel-highlight"],
+    fallbackLight: "rgba(255, 255, 255, 0.22)",
+    fallbackDark: "rgba(255, 255, 255, 0.9)",
+  },
+  {
+    key: "bevelShadow",
+    cssVars: ["--tone-bevel-shadow"],
+    fallbackLight: "rgba(0, 0, 0, 0.24)",
+    fallbackDark: "rgba(9, 9, 11, 0.18)",
+  },
 ];
+
+function splitTopLevelCommasSimple(input: string): string[] {
+  const parts: string[] = [];
+  let cur = "";
+  let depth = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      if (cur.trim()) parts.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
 
 export function parsePxOrCalc(
   raw: string | undefined,
@@ -645,6 +696,17 @@ export function parsePxOrCalc(
       map.get("--tone-ui-font-size") ?? map.get("--dh-ui-font-size") ?? "14px"
     )
     .trim();
+
+  const minMaxMatch = resolved.match(/^(min|max)\(([\s\S]+)\)$/i);
+  if (minMaxMatch) {
+    const args = splitTopLevelCommasSimple(minMaxMatch[2]);
+    if (args.length >= 2) {
+      const nums = args.map((arg) => parsePxOrCalc(arg, map, Number.NaN));
+      if (nums.every((n) => !Number.isNaN(n))) {
+        return minMaxMatch[1].toLowerCase() === "max" ? Math.max(...nums) : Math.min(...nums);
+      }
+    }
+  }
 
   const calcMatch = resolved.match(/^calc\(\s*(-?[\d.]+)px\s*([+-])\s*(-?[\d.]+)px\s*\)$/i);
   if (calcMatch) {
@@ -771,6 +833,8 @@ export function extractNativeTokenModel(
   const pickEm = (suffix: string, fallback: number) =>
     parseEmVar(pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`), lightMap, fallback);
 
+  const parentDefault = pickPx("parent-radius", 12);
+  const parentPad = pickPx("parent-pad", 6);
   const radii = {
     xs: pickPx("radius-xs", 4),
     sm: pickPx("radius-sm", 6),
@@ -779,7 +843,18 @@ export function extractNativeTokenModel(
     xl: pickPx("radius-xl", 12),
     xxl: pickPx("radius-2xl", 16),
     pill: pickPx("radius-pill", 9999),
+    parentDefault,
+    parentPad,
+    concentric: pickPx("radius-concentric", Math.max(parentDefault - parentPad, 2)),
   };
+
+  const blurEdge = {
+    sm: pickPx("blur-edge-sm", 8),
+    md: pickPx("blur-edge-md", 16),
+    lg: pickPx("blur-edge-lg", 28),
+  };
+
+  const keyboardInset = pickPx("keyboard-inset", 0);
 
   const spacing = {
     space0_5: pickPx("space-0-5", 2, "--tone-space-0_5"),
@@ -876,6 +951,8 @@ export function extractNativeTokenModel(
     displayName: meta?.name?.trim() || "Tone UI",
     colors,
     radii,
+    blurEdge,
+    keyboardInset,
     spacing,
     zIndex,
     fontSizes,

@@ -296,7 +296,7 @@ const MCP_STATIC_RESOURCES = [
   ...RESOURCE_PACK_FILES.map((entry) => ({
     uri: `tonenote://packs/tone/${entry.file}`,
     name: `Tone UI · ${entry.file}`,
-    description: `Official Tone UI v11.0 flagship ${entry.description.toLowerCase()}.`,
+    description: `Official Tone UI v12.0 flagship ${entry.description.toLowerCase()}.`,
     mimeType: entry.mimeType,
   })),
 ] as const;
@@ -342,7 +342,7 @@ const MCP_PROMPTS = [
   {
     name: "migrate-to-tone-ui",
     description:
-      "Step-by-step migration workflow to adopt Tone UI v11.0 (zero-config Apple Liquid Glass chrome, monochrome primary CTAs, and 80+ shadcn v3 registry components).",
+      "Step-by-step migration workflow to adopt Tone UI v12.0 (zero-config Apple Liquid Glass chrome, @base-ui/react primitives, monochrome primary CTAs, and 140+ shadcn v3 registry exports).",
     arguments: [
       {
         name: "stack",
@@ -1624,21 +1624,21 @@ Follow this progressive context workflow:
     const stack = getArg("stack") || "React + Tailwind CSS v4 + shadcn/ui";
     const scope = getArg("scope") || "the application";
     return {
-      description: `Migrate ${scope} (${stack}) to Tone UI v11.0`,
+      description: `Migrate ${scope} (${stack}) to Tone UI v12.0`,
       messages: [
         {
           role: "user",
           content: {
             type: "text",
-            text: `Migrate ${scope} (current stack: ${stack}) to **Tone UI v11.0** (\`slug="tone"\`), ToneNote's official single-standard Liquid Glass design system.
+            text: `Migrate ${scope} (current stack: ${stack}) to **Tone UI v12.0** (\`slug="tone"\`), ToneNote's official single-standard Liquid Glass design system.
 
 Execution steps:
 1. Fetch Tone UI's entry skill via \`get_system_skill({ slug: "tone", cjk: true })\` and review \`${origin}/r/tone/llms.txt\`.
 2. Install the Tone UI base tokens and modular slices from the shadcn v3 custom registry:
    \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/primitives.json\`
-   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`; native exports: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
+   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native exports: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
-4. Enforce Tone UI v11.0 invariants: pure-white / deep-obsidian canvas, monochrome inverted primary CTAs, zero-config Liquid Glass floating controls, Inter Variable + 1.5px optical icons, and zero \`transition-all\`.
+4. Enforce Tone UI v12.0 invariants: pure-white / deep-obsidian canvas, monochrome inverted primary CTAs, zero-config Liquid Glass floating controls, \`@base-ui/react\` primitives, Inter Variable + 1.5px optical icons, and zero \`transition-all\`.
 5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
           },
         },

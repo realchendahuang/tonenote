@@ -5,38 +5,70 @@ import {
   ToneAgentPlanCard,
   ToneBottomTabBar,
   ToneDesktopTitlebar,
+  ToneDynamicPill,
   ToneField,
   ToneFloatingDock,
+  ToneFluidTray,
   ToneLineAreaChart,
   ToneMobileHeader,
   TonePullRefresh,
   ToneReasoningPanel,
+  ToneSelectionToolbar,
   ToneSourcesBar,
   ToneStatusView,
   ToneSwipeRow,
 } from "../../../../registry/systems/brands/tone/extensions.tsx";
 import {
+  ToneInlineReview,
+  ToneStreamMarkdown,
+} from "../../../../registry/systems/brands/tone/modules/ai-stream.tsx";
+import {
+  ToneAiWorkspaceBlock,
+  ToneAnalyticsDashboardBlock,
+  ToneAuthGlassBlock,
+  ToneSettingsWorkspaceBlock,
+} from "../../../../registry/systems/brands/tone/modules/blocks.tsx";
+import {
+  ToneVirtualDataGrid,
+  type ToneVirtualGridColumn,
+} from "../../../../registry/systems/brands/tone/modules/data-grid.tsx";
+import {
+  isToneSoundEnabled,
   resolveToneGlassOptics,
+  setToneSoundEnabled,
+  ToneAccordion,
   ToneAvatar,
   ToneAvatarGroup,
   ToneButton,
+  ToneCheckbox,
   toneCn,
+  ToneCollapsible,
   ToneCombobox,
   ToneConfirmDialog,
   ToneDataTable,
   type ToneDataTableColumn,
   ToneDialog,
+  ToneDropdownMenu,
   ToneGlass,
   ToneInput,
   ToneLocaleProvider,
+  ToneOtpInput,
   TonePortal,
+  ToneProgressiveBlur,
   TonePromptComposer,
+  ToneRadioGroup,
+  ToneRollingNumber,
+  ToneScrollHeader,
   ToneSelect,
   ToneSheet,
   ToneSlider,
+  ToneSoundProvider,
   ToneStatefulButton,
+  ToneSwitch,
+  ToneTabs,
   ToneTagInput,
   ToneTextarea,
+  triggerToneSound,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
 
 const PORTAL_HOST_COMPONENTS = new Set<unknown>([
@@ -640,5 +672,304 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       <ToneCombobox options={[{ value: "a", label: "Alpha" }]} value="a" onChange={() => {}} />
     );
     expect(comboboxHtml).toContain('role="combobox"');
+  });
+});
+
+describe("Tone UI v12.0 Base UI primitives, progressive blur, micro-acoustics, and upgraded controls", () => {
+  it("renders Base UI form & navigation primitives (ToneDropdownMenu, ToneSlider marks, ToneTabs, ToneSwitch, ToneCheckbox, ToneRadioGroup, ToneAccordion, ToneCollapsible)", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneDropdownMenu
+          trigger={<ToneButton variant="secondary">更多操作</ToneButton>}
+          items={[
+            { id: "copy", label: "复制链接", shortcut: "⌘C", onSelect: () => {} },
+            {
+              type: "submenu",
+              id: "export",
+              label: "导出格式",
+              children: [
+                { id: "dtcg", label: "W3C DTCG", onSelect: () => {} },
+                { id: "swift", label: "SwiftUI", onSelect: () => {} },
+              ],
+            },
+          ]}
+        />
+        <ToneSlider
+          value={50}
+          onValueChange={() => {}}
+          min={0}
+          max={100}
+          marks={[0, { value: 50, label: "均衡" }, 100]}
+          label="模糊强度"
+        />
+        <ToneTabs
+          value="tokens"
+          onChange={() => {}}
+          items={[
+            { value: "tokens", label: "令牌" },
+            { value: "blocks", label: "模板" },
+          ]}
+        />
+        <ToneSwitch checked onCheckedChange={() => {}} label="微声学反馈" />
+        <ToneCheckbox checked="indeterminate" onCheckedChange={() => {}} label="全选" />
+        <ToneRadioGroup
+          value="glass"
+          onValueChange={() => {}}
+          options={[
+            { value: "glass", label: "液态玻璃" },
+            { value: "solid", label: "实色表面" },
+          ]}
+        />
+        <ToneCollapsible defaultOpen trigger={<span>展开细节</span>}>
+          <div>折叠详情内容</div>
+        </ToneCollapsible>
+        <ToneAccordion
+          defaultValue={["a1"]}
+          items={[
+            { id: "a1", title: "基础规范", content: <div>纯白与深黑</div> },
+            { id: "a2", title: "无障碍", content: <div>Base UI 底座</div> },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(html).toContain("更多操作");
+    expect(html).toContain("模糊强度");
+    expect(html).toContain("均衡");
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain("令牌");
+    expect(html).toContain("模板");
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('role="checkbox"');
+    expect(html).toContain('role="radiogroup"');
+    expect(html).toContain("折叠详情内容");
+    expect(html).toContain("纯白与深黑");
+  });
+
+  it("renders ToneProgressiveBlur and ToneScrollHeader progressiveBlur without crashing", () => {
+    const blurHtml = renderToStaticMarkup(
+      <ToneProgressiveBlur edge="top" intensity="strong" height={56} />
+    );
+    expect(blurHtml).toContain('data-tone-progressive-blur="top"');
+    expect(blurHtml).toContain('aria-hidden="true"');
+
+    const headerHtml = renderToStaticMarkup(
+      <ToneScrollHeader sticky={false} progressiveBlur>
+        <span>Tone UI v12</span>
+      </ToneScrollHeader>
+    );
+    expect(headerHtml).toContain("tone-scroll-header");
+    expect(headerHtml).toContain("Tone UI v12");
+    expect(headerHtml).toContain('data-scrolled="false"');
+    // At scroll top (scrolled=false), header stays flush without progressive blur until scrolled
+    expect(headerHtml).toContain("relative");
+    expect(headerHtml).not.toContain('data-tone-progressive-blur="top"');
+  });
+
+  it("keeps Web Audio micro-acoustics strictly opt-in (default off) and SSR-safe", () => {
+    setToneSoundEnabled(false);
+    expect(isToneSoundEnabled()).toBe(false);
+    expect(triggerToneSound("tick")).toBe(false);
+    expect(triggerToneSound("confirm", { force: true })).toBe(false); // Node SSR has no window
+
+    setToneSoundEnabled(true);
+    expect(isToneSoundEnabled()).toBe(true);
+    expect(triggerToneSound("toggle-on")).toBe(false); // Still SSR-safe without window
+    setToneSoundEnabled(false);
+
+    const providerHtml = renderToStaticMarkup(
+      <ToneSoundProvider>
+        <span>Silent by default</span>
+      </ToneSoundProvider>
+    );
+    expect(providerHtml).toContain("Silent by default");
+  });
+
+  it("renders multi-snap ToneSheet, ToneRollingNumber with typographic minus, and ToneOtpInput", () => {
+    const sheetHtml = renderWithInlinePortals(
+      <ToneSheet
+        open
+        onClose={() => {}}
+        side="bottom"
+        title="快捷操作"
+        snapPoints={[0.4, 0.85]}
+        defaultSnapPoint={0.4}
+        scaleBackground
+      >
+        <div>多停靠点内容</div>
+      </ToneSheet>
+    );
+    expect(sheetHtml).toContain('role="dialog"');
+    expect(sheetHtml).toContain("快捷操作");
+    expect(sheetHtml).toContain("多停靠点内容");
+
+    const rollHtml = renderToStaticMarkup(
+      <ToneRollingNumber value={-1248.5} decimals={1} prefix="$" />
+    );
+    expect(rollHtml).toContain("tone-tabular");
+    expect(rollHtml).toContain("\u2212");
+
+    const otpHtml = renderToStaticMarkup(
+      <ToneOtpInput length={6} value="428" onChange={() => {}} ariaLabel="验证码" />
+    );
+    // Single hidden/accessible OTP input paired with 6 visual digit cells (input-otp pattern)
+    const otpInputs = otpHtml.match(/<input\b/g) ?? [];
+    expect(otpInputs.length).toBe(1);
+    expect(otpHtml).toMatch(/inputmode="numeric"/i);
+    expect(otpHtml).toMatch(/autocomplete="one-time-code"/i);
+    expect(otpHtml).toMatch(/maxlength="6"/i);
+    expect(otpHtml).toContain(">4<");
+    expect(otpHtml).toContain(">2<");
+    expect(otpHtml).toContain(">8<");
+  });
+});
+
+describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4 Business Blocks", () => {
+  it("renders ToneFluidTray, ToneDynamicPill, and ToneSelectionToolbar cleanly in SSR", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneFluidTray
+          open
+          viewKey="step-verify"
+          placement="inline"
+          title="二次验证"
+          subtitle="输入 6 位安全码"
+          onBack={() => {}}
+        >
+          <div>验证码步骤主体</div>
+        </ToneFluidTray>
+        <ToneDynamicPill
+          status="loading"
+          label="正在同步索引"
+          detail="42 / 100"
+          position="inline"
+          defaultExpanded
+          expandedContent={<div>增量构建日志</div>}
+        />
+        <ToneSelectionToolbar
+          actions={[
+            { id: "explain", label: "解释" },
+            { id: "rewrite", label: "改写" },
+          ]}
+        >
+          <p>可选中的示例段落文本</p>
+        </ToneSelectionToolbar>
+      </ToneLocaleProvider>
+    );
+
+    expect(html).toContain("二次验证");
+    expect(html).toContain("验证码步骤主体");
+    expect(html).toContain("正在同步索引");
+    expect(html).toContain("增量构建日志");
+    expect(html).toContain("可选中的示例段落文本");
+  });
+
+  it("renders ToneStreamMarkdown (Streamdown) and ToneInlineReview cleanly in SSR", () => {
+    const mdHtml = renderToStaticMarkup(
+      <ToneStreamMarkdown isAnimating={false}>
+        {
+          "## 部署检查\n\n使用 `pnpm run build` 验证产物，详见 [ToneNote](https://tonenote.cherrybook.cc)。"
+        }
+      </ToneStreamMarkdown>
+    );
+    expect(mdHtml).toContain("部署检查");
+    expect(mdHtml).toContain("pnpm run build");
+    expect(mdHtml).toContain("ToneNote");
+
+    const reviewHtml = renderToStaticMarkup(
+      <ToneInlineReview
+        original="timeout: 3000"
+        proposed="timeout: 1500"
+        confidence={0.94}
+        source={{ label: "SLA Policy", href: "https://tonenote.cherrybook.cc" }}
+        rationale="收紧超时阈值以降低尾延迟"
+      />
+    );
+    expect(reviewHtml).toContain("timeout:");
+    expect(reviewHtml).toMatch(/<del[^>]*>3000<\/del>/);
+    expect(reviewHtml).toMatch(/<ins[^>]*>1500<\/ins>/);
+    expect(reviewHtml).toContain("94%");
+    expect(reviewHtml).toContain("SLA Policy");
+
+    const boolDiffHtml = renderToStaticMarkup(
+      <ToneInlineReview original="enabled: false" proposed="enabled: true" />
+    );
+    expect(boolDiffHtml).toMatch(/<del[^>]*>false<\/del>/);
+    expect(boolDiffHtml).toMatch(/<ins[^>]*>true<\/ins>/);
+  });
+
+  it("renders ToneVirtualDataGrid with 2,000+ rows in desktop table mode and forceMobile card mode", () => {
+    interface NodeMetricRow extends Record<string, unknown> {
+      id: string;
+      region: string;
+      latencyMs: number;
+    }
+
+    const rows: NodeMetricRow[] = Array.from({ length: 2048 }, (_, i) => ({
+      id: `node-${i + 1}`,
+      region: i % 2 === 0 ? "hkg-edge" : "sin-edge",
+      latencyMs: 12 + (i % 45),
+    }));
+
+    const cols: ReadonlyArray<ToneVirtualGridColumn<NodeMetricRow>> = [
+      { id: "id", header: "节点", accessorKey: "id", size: 140 },
+      { id: "region", header: "区域", accessorKey: "region", size: 140 },
+      {
+        id: "latencyMs",
+        header: "延迟",
+        accessorKey: "latencyMs",
+        align: "right",
+        cell: (row) => `${row.latencyMs}ms`,
+      },
+    ];
+
+    const desktopHtml = renderToStaticMarkup(
+      <ToneVirtualDataGrid
+        data={rows}
+        columns={cols}
+        getRowId={(r) => r.id}
+        height={360}
+        initialPinning={{ left: ["id"] }}
+      />
+    );
+    expect(desktopHtml).toContain("2,048");
+    expect(desktopHtml).toContain("节点");
+    expect(desktopHtml).toContain("区域");
+
+    const mobileHtml = renderToStaticMarkup(
+      <ToneVirtualDataGrid
+        data={rows.slice(0, 40)}
+        columns={cols}
+        getRowId={(r) => r.id}
+        height={360}
+        forceMobile
+      />
+    );
+    expect(mobileHtml).toContain("40");
+  });
+
+  it("renders all 4 production Business Blocks in both zh and en without errors", () => {
+    const zhHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneAuthGlassBlock defaultEmail="alex@tonenote.dev" />
+        <ToneSettingsWorkspaceBlock contained />
+        <ToneAiWorkspaceBlock />
+        <ToneAnalyticsDashboardBlock rowCount={200} />
+      </ToneLocaleProvider>
+    );
+    expect(zhHtml).toContain("alex@tonenote.dev");
+    expect(zhHtml).toContain("tone-glass");
+    expect(zhHtml.length).toBeGreaterThan(2000);
+
+    const enHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneAuthGlassBlock defaultEmail="alex@tonenote.dev" />
+        <ToneSettingsWorkspaceBlock contained />
+        <ToneAiWorkspaceBlock />
+        <ToneAnalyticsDashboardBlock rowCount={200} />
+      </ToneLocaleProvider>
+    );
+    expect(enHtml).toContain("alex@tonenote.dev");
+    expect(enHtml.length).toBeGreaterThan(2000);
   });
 });
