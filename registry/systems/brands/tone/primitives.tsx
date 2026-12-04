@@ -19,7 +19,6 @@ import {
   EyeOff,
   FileCode2,
   FileText,
-  Inbox,
   Info,
   Loader2,
   Plus,
@@ -384,6 +383,159 @@ export function useToneIsMobile(breakpointPx = 768): boolean {
   return useToneMediaQuery(`(max-width: ${maxWidth}px)`);
 }
 
+export interface ToneNumberFormatOptions {
+  locale?: ToneLocale;
+  compact?: boolean;
+  decimals?: number;
+  currency?: string;
+  percent?: boolean;
+  fallback?: string;
+  asciiMinus?: boolean;
+}
+
+function resolveCurrencySymbol(intlLocale: string, currency: string): string {
+  try {
+    const part = new Intl.NumberFormat(intlLocale, {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+    })
+      .formatToParts(0)
+      .find((p) => p.type === "currency");
+    return part?.value ?? currency;
+  } catch {
+    return `${currency} `;
+  }
+}
+
+/**
+ * Precision tabular number formatter:
+ * - Emits true typographic minus `−` (`\u2212`) by default (opt into ASCII `-` via `asciiMinus: true`)
+ * - Deterministic localized compact notation (`万`/`亿` in zh, `K`/`M`/`B` in en)
+ * - Safe em-dash `—` fallback for `null`, `undefined`, `NaN`, or `±Infinity`
+ */
+export function formatToneNumber(
+  value: number | null | undefined,
+  options?: ToneNumberFormatOptions
+): string {
+  const fallback = options?.fallback ?? "—";
+  if (value === null || value === undefined || typeof value !== "number" || !Number.isFinite(value)) {
+    return fallback;
+  }
+
+  const locale = options?.locale ?? "zh";
+  const intlLocale = locale === "zh" ? "zh-CN" : "en-US";
+  const isNegative = value < 0;
+  const abs = Math.abs(value);
+  const minus = options?.asciiMinus ? "-" : "\u2212";
+  const decimals = options?.decimals;
+
+  let formatted: string;
+
+  if (options?.percent) {
+    const pctOpts: Intl.NumberFormatOptions =
+      decimals !== undefined
+        ? { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+        : { style: "percent", maximumFractionDigits: 2 };
+    formatted = new Intl.NumberFormat(intlLocale, pctOpts).format(abs);
+  } else if (options?.compact) {
+    let scaled = abs;
+    let suffix = "";
+    if (locale === "zh") {
+      if (abs >= 1e8) {
+        scaled = abs / 1e8;
+        suffix = "亿";
+      } else if (abs >= 1e4) {
+        scaled = abs / 1e4;
+        suffix = "万";
+      }
+    } else {
+      if (abs >= 1e9) {
+        scaled = abs / 1e9;
+        suffix = "B";
+      } else if (abs >= 1e6) {
+        scaled = abs / 1e6;
+        suffix = "M";
+      } else if (abs >= 1e3) {
+        scaled = abs / 1e3;
+        suffix = "K";
+      }
+    }
+
+    const numOpts: Intl.NumberFormatOptions =
+      decimals !== undefined
+        ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+        : suffix
+          ? { maximumFractionDigits: scaled >= 100 ? 0 : 1 }
+          : { maximumFractionDigits: 2 };
+    const body = `${new Intl.NumberFormat(intlLocale, numOpts).format(scaled)}${suffix}`;
+    formatted = options.currency ? `${resolveCurrencySymbol(intlLocale, options.currency)}${body}` : body;
+  } else if (options?.currency) {
+    try {
+      const curOpts: Intl.NumberFormatOptions = {
+        style: "currency",
+        currency: options.currency,
+        currencyDisplay: "narrowSymbol",
+        ...(decimals !== undefined
+          ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+          : {}),
+      };
+      formatted = new Intl.NumberFormat(intlLocale, curOpts).format(abs);
+    } catch {
+      const numOpts: Intl.NumberFormatOptions =
+        decimals !== undefined
+          ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+          : { maximumFractionDigits: 2 };
+      formatted = `${options.currency} ${new Intl.NumberFormat(intlLocale, numOpts).format(abs)}`;
+    }
+  } else {
+    const numOpts: Intl.NumberFormatOptions =
+      decimals !== undefined
+        ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+        : { maximumFractionDigits: 3 };
+    formatted = new Intl.NumberFormat(intlLocale, numOpts).format(abs);
+  }
+
+  return isNegative && /[1-9]/.test(formatted) ? `${minus}${formatted}` : formatted;
+}
+
+export type ToneHapticKind =
+  | "selection"
+  | "impact-light"
+  | "impact-medium"
+  | "success"
+  | "warning"
+  | "error";
+
+const TONE_HAPTIC_PATTERNS: Record<ToneHapticKind, number | number[]> = {
+  selection: 6,
+  "impact-light": 10,
+  "impact-medium": 18,
+  success: [10, 40, 14],
+  warning: [16, 45, 16],
+  error: [22, 40, 22, 40, 28],
+};
+
+/**
+ * Tactile haptic feedback helper for touch devices.
+ * SSR-safe, respects `prefers-reduced-motion: reduce`, and silently no-ops when unsupported.
+ */
+export function triggerToneHaptic(kind: ToneHapticKind = "selection"): void {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return;
+  if (typeof navigator.vibrate !== "function") return;
+  try {
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    navigator.vibrate(TONE_HAPTIC_PATTERNS[kind] ?? TONE_HAPTIC_PATTERNS.selection);
+  } catch {
+    // Ignore browser autoplay/permission restrictions on vibration API
+  }
+}
+
 /**
  * CJK IME composition guard: prevents committing forms/commands while confirming IME candidates.
  */
@@ -647,6 +799,19 @@ function releaseBodyScrollLock() {
   }
 }
 
+/** Base z-indices aligned with `--tone-z-modal` (50) and `--tone-z-popover` (60). */
+const TONE_Z_MODAL_BASE = 50;
+const TONE_Z_POPOVER_BASE = 60;
+
+function resolveToneStackBaseZ(kind: "modal" | "floating"): number {
+  const fallback = kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE;
+  if (typeof window === "undefined" || typeof document === "undefined") return fallback;
+  const token = kind === "floating" ? "--tone-z-popover" : "--tone-z-modal";
+  const raw = window.getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 /**
  * Top-of-stack Escape arbitration & deterministic z-index layering across nested modals & popovers.
  * Prevents cascading closes and prevents Escape from bleeding through to host preview shells.
@@ -689,7 +854,10 @@ export function useModalStack(
   }, [open, id]);
 
   const pos = getStackPosition(id);
-  const baseZ = kind === "floating" ? 60 : 50;
+  const baseZ = React.useMemo(
+    () => (open ? resolveToneStackBaseZ(kind) : kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE),
+    [open, kind]
+  );
   const zIndex = pos.index >= 0 ? baseZ + pos.index * 2 : baseZ;
 
   return { id, isTop: pos.isTop, zIndex };
@@ -1924,7 +2092,7 @@ export function ToneStatefulButton({
             transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
             className="inline-flex shrink-0 items-center justify-center"
           >
-            <Loader2 size={14} className="tone-spinner" />
+            <Loader2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="tone-spinner" />
           </motion.span>
         )}
         {status === "success" && (
@@ -1948,7 +2116,7 @@ export function ToneStatefulButton({
             transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
             className="inline-flex shrink-0 items-center justify-center"
           >
-            <X size={14} />
+            <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </motion.span>
         )}
       </AnimatePresence>
@@ -2128,7 +2296,7 @@ export function ToneMorphCard({
                         onClick={handleClose}
                         className="tone-pressable tone-focus tone-touch-target inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
-                        <X size={14} />
+                        <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </button>
                     </div>
                   </div>
@@ -2885,7 +3053,7 @@ export function ToneScrollHeader({
       data-scrolled={scrolled ? "true" : "false"}
       data-tone-surface={insideGlass ? "solid" : undefined}
       data-tone-glass-surface={scrolled && !insideGlass ? "true" : undefined}
-      className={toneCn("tone-scroll-header z-30 w-full", sticky && "sticky top-0", className)}
+      className={toneCn("tone-scroll-header z-[var(--tone-z-header)] w-full", sticky && "sticky top-0", className)}
       {...rest}
     >
       <ToneGlassSurfaceContext.Provider value={scrolled || insideGlass}>
@@ -2951,7 +3119,7 @@ export function ToneFloatingBar({
           transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
           className={toneCn(
             position === "fixed"
-              ? "fixed bottom-[calc(5rem+var(--tone-safe-bottom))] left-1/2 z-40 -translate-x-1/2"
+              ? "fixed bottom-[calc(5rem+var(--tone-safe-bottom))] left-1/2 z-[var(--tone-z-dock)] -translate-x-1/2"
               : "inline-flex",
             className
           )}
@@ -2978,7 +3146,7 @@ export function ToneFloatingBar({
                 onClick={onClear}
                 className="tone-pressable tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                <X size={13} />
+                <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             )}
           </ToneGlass>
@@ -3000,9 +3168,117 @@ export function ToneFloatingBar({
 export interface ToneAnimatedIconProps {
   size?: number;
   strokeWidth?: number;
+  absoluteStrokeWidth?: boolean;
   active?: boolean;
   hovered?: boolean;
   className?: string;
+}
+
+export const TONE_ICON_STROKE = 1.5;
+
+export const TONE_ICON_SIZES = {
+  xs: 12,
+  sm: 14,
+  md: 16,
+  lg: 20,
+  xl: 24,
+} as const;
+
+export type ToneIconSize = keyof typeof TONE_ICON_SIZES;
+export type ToneIconWeight = "outline" | "duotone" | "filled";
+
+export interface ToneNativeIconEntry {
+  web: string;
+  sfSymbol: string;
+  materialSymbol: string;
+}
+
+export const TONE_NATIVE_ICON_MAP = {
+  search: { web: "Search", sfSymbol: "magnifyingglass", materialSymbol: "search" },
+  bell: { web: "Bell", sfSymbol: "bell", materialSymbol: "notifications" },
+  trash: { web: "Trash2", sfSymbol: "trash", materialSymbol: "delete" },
+  send: { web: "Send", sfSymbol: "paperplane", materialSymbol: "send" },
+  settings: { web: "Settings", sfSymbol: "gearshape", materialSymbol: "settings" },
+  refresh: { web: "RefreshCw", sfSymbol: "arrow.clockwise", materialSymbol: "refresh" },
+  check: { web: "Check", sfSymbol: "checkmark", materialSymbol: "check" },
+  copy: { web: "Copy", sfSymbol: "doc.on.doc", materialSymbol: "content_copy" },
+  sparkles: { web: "Sparkles", sfSymbol: "sparkles", materialSymbol: "auto_awesome" },
+  "sun-moon": { web: "SunMoon", sfSymbol: "circle.lefthalf.filled", materialSymbol: "contrast" },
+  lock: { web: "Lock", sfSymbol: "lock", materialSymbol: "lock" },
+  menu: { web: "Menu", sfSymbol: "line.3.horizontal", materialSymbol: "menu" },
+  heart: { web: "Heart", sfSymbol: "heart", materialSymbol: "favorite" },
+  bookmark: { web: "Bookmark", sfSymbol: "bookmark", materialSymbol: "bookmark" },
+  folder: { web: "Folder", sfSymbol: "folder", materialSymbol: "folder" },
+  terminal: { web: "Terminal", sfSymbol: "terminal", materialSymbol: "terminal" },
+  download: { web: "Download", sfSymbol: "arrow.down.to.line", materialSymbol: "download" },
+  upload: { web: "Upload", sfSymbol: "arrow.up.to.line", materialSymbol: "upload" },
+  eye: { web: "Eye", sfSymbol: "eye", materialSymbol: "visibility" },
+  zap: { web: "Zap", sfSymbol: "bolt", materialSymbol: "bolt" },
+  shield: { web: "ShieldCheck", sfSymbol: "checkmark.shield", materialSymbol: "verified_user" },
+  plus: { web: "Plus", sfSymbol: "plus", materialSymbol: "add" },
+  "arrow-right": { web: "ArrowRight", sfSymbol: "arrow.right", materialSymbol: "arrow_forward" },
+  layers: { web: "Layers", sfSymbol: "square.3.layers.3d", materialSymbol: "layers" },
+  close: { web: "X", sfSymbol: "xmark", materialSymbol: "close" },
+  "chevron-down": { web: "ChevronDown", sfSymbol: "chevron.down", materialSymbol: "expand_more" },
+  "chevron-right": { web: "ChevronRight", sfSymbol: "chevron.right", materialSymbol: "chevron_right" },
+  info: { web: "Info", sfSymbol: "info.circle", materialSymbol: "info" },
+  warning: { web: "AlertTriangle", sfSymbol: "exclamationmark.triangle", materialSymbol: "warning" },
+  error: { web: "AlertCircle", sfSymbol: "xmark.circle", materialSymbol: "error" },
+  success: { web: "CheckCircle2", sfSymbol: "checkmark.circle", materialSymbol: "check_circle" },
+  calendar: { web: "Calendar", sfSymbol: "calendar", materialSymbol: "calendar_today" },
+} as const satisfies Record<string, ToneNativeIconEntry>;
+
+export type ToneNativeIconKey = keyof typeof TONE_NATIVE_ICON_MAP;
+
+export interface ToneIconProps {
+  icon: React.ComponentType<any>;
+  size?: ToneIconSize | number;
+  strokeWidth?: number;
+  weight?: ToneIconWeight;
+  absoluteStrokeWidth?: boolean;
+  className?: string;
+  "aria-hidden"?: boolean;
+  label?: string;
+}
+
+/**
+ * Unified precision icon wrapper: normalizes optical 1.5px strokes (`absoluteStrokeWidth`),
+ * standardized size tokens (`xs`..`xl`), and subtle monochrome `duotone`/`filled` active states.
+ */
+export function ToneIcon({
+  icon: Icon,
+  size = "md",
+  strokeWidth = TONE_ICON_STROKE,
+  weight = "outline",
+  absoluteStrokeWidth = true,
+  className = "",
+  "aria-hidden": ariaHidden,
+  label,
+}: ToneIconProps) {
+  const px = typeof size === "number" ? size : TONE_ICON_SIZES[size];
+  const fillProps =
+    weight === "filled"
+      ? { fill: "currentColor" }
+      : weight === "duotone"
+        ? { fill: "currentColor", fillOpacity: 0.14 }
+        : { fill: "none" };
+  return (
+    <Icon
+      size={px}
+      strokeWidth={strokeWidth}
+      absoluteStrokeWidth={absoluteStrokeWidth}
+      {...fillProps}
+      aria-label={label}
+      role={label ? "img" : undefined}
+      aria-hidden={label ? ariaHidden : (ariaHidden ?? true)}
+      data-tone-icon-weight={weight !== "outline" ? weight : undefined}
+      className={toneCn("shrink-0", className)}
+    />
+  );
+}
+
+function iconSw(size: number, sw: number, abs?: boolean): number {
+  return abs && size > 0 ? Number(((sw * 24) / size).toFixed(2)) : sw;
 }
 
 function useIconActive(hovered?: boolean, active?: boolean) {
@@ -3016,56 +3292,21 @@ function useIconActive(hovered?: boolean, active?: boolean) {
   };
 }
 
-export function ToneIconBell({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconBell({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={isOn ? { rotate: [0, -14, 12, -8, 4, 0] } : { rotate: 0 }}
-      transition={{ duration: 0.55, ease: TONE_EASE_OUT }}
-      style={{ originX: "50%", originY: "15%" }}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <motion.path
-        d="M10.3 21a1.94 1.94 0 0 0 3.4 0"
-        animate={isOn ? { x: [0, 1.4, -1.2, 0.8, 0] } : { x: 0 }}
-        transition={{ duration: 0.55, ease: TONE_EASE_OUT }}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { rotate: [0, -14, 12, -8, 4, 0] } : { rotate: 0 }} transition={{ duration: 0.55, ease: TONE_EASE_OUT }} style={{ originX: "50%", originY: "15%" }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="currentColor" fillOpacity={active ? 0.18 : isOn ? 0.08 : 0} />
+      <motion.path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" animate={isOn ? { x: [0, 1.4, -1.2, 0.8, 0] } : { x: 0 }} transition={{ duration: 0.55, ease: TONE_EASE_OUT }} />
     </motion.svg>
   );
 }
 
-export function ToneIconTrash({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconTrash({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.g
-        animate={isOn ? { y: -1.6, rotate: -10 } : { y: 0, rotate: 0 }}
-        transition={TONE_SPRING_TACTILE}
-        style={{ originX: "12px", originY: "6px", transformBox: "view-box" }}
-      >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.g animate={isOn ? { y: -1.6, rotate: -10 } : { y: 0, rotate: 0 }} transition={TONE_SPRING_TACTILE} style={{ originX: "12px", originY: "6px", transformBox: "view-box" }}>
         <path d="M3 6h18" />
         <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
       </motion.g>
@@ -3078,26 +3319,11 @@ export function ToneIconTrash({ size = 16, strokeWidth = 1.75, active, hovered, 
   );
 }
 
-export function ToneIconSend({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconSend({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 overflow-visible ${className}`}
-      aria-hidden="true"
-    >
-      <motion.g
-        animate={isOn ? { x: [0, 2.5, 1.2], y: [0, -2.5, -1.2], scale: [1, 1.04, 1] } : { x: 0, y: 0, scale: 1 }}
-        transition={TONE_SPRING_TACTILE}
-      >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 overflow-visible ${className}`} aria-hidden="true">
+      <motion.g animate={isOn ? { x: [0, 2.5, 1.2], y: [0, -2.5, -1.2], scale: [1, 1.04, 1] } : { x: 0, y: 0, scale: 1 }} transition={TONE_SPRING_TACTILE}>
         <path d="m22 2-7 20-4-9-9-4Z" />
         <path d="M22 2 11 13" />
       </motion.g>
@@ -3105,72 +3331,30 @@ export function ToneIconSend({ size = 16, strokeWidth = 1.75, active, hovered, c
   );
 }
 
-export function ToneIconSearch({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconSearch({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={isOn ? { x: [0, -1, 1.5, 0], y: [0, -1.2, 0.5, 0], scale: 1.06 } : { x: 0, y: 0, scale: 1 }}
-      transition={{ duration: 0.45, ease: TONE_EASE_OUT }}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { x: [0, -1, 1.5, 0], y: [0, -1.2, 0.5, 0], scale: 1.06 } : { x: 0, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
       <circle cx="11" cy="11" r="8" />
       <path d="m21 21-4.3-4.3" />
     </motion.svg>
   );
 }
 
-export function ToneIconSettings({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconSettings({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={{ rotate: isOn ? 90 : 0 }}
-      transition={TONE_SPRING_GENTLE}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 90 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
       <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
       <circle cx="12" cy="12" r="3" />
     </motion.svg>
   );
 }
 
-export function ToneIconRefresh({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconRefresh({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={{ rotate: isOn ? 180 : 0 }}
-      transition={TONE_SPRING_GENTLE}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 180 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
       <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
       <path d="M21 3v5h-5" />
       <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
@@ -3179,89 +3363,28 @@ export function ToneIconRefresh({ size = 16, strokeWidth = 1.75, active, hovered
   );
 }
 
-export function ToneIconCheck({ size = 16, strokeWidth = 2, active = true, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconCheck({ size = 16, strokeWidth = 1.85, absoluteStrokeWidth: abs, active = true, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.path
-        d="M4 12.5 9.5 18 20 6.5"
-        initial={{ pathLength: active ? 0 : 1, opacity: active ? 0 : 1 }}
-        animate={{ pathLength: isOn ? 1 : 0.85, opacity: 1 }}
-        transition={{ duration: 0.28, ease: TONE_EASE_OUT }}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M4 12.5 9.5 18 20 6.5" initial={{ pathLength: active ? 0 : 1, opacity: active ? 0 : 1 }} animate={{ pathLength: isOn ? 1 : 0.85, opacity: 1 }} transition={{ duration: 0.28, ease: TONE_EASE_OUT }} />
     </motion.svg>
   );
 }
 
-export function ToneIconCopy({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconCopy({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, false);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={active ? 2.2 : strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={toneCn("shrink-0", active && "text-[var(--tone-success)]", className)}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, active ? 2 : strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={toneCn("shrink-0", active && "text-[var(--tone-success)]", className)} aria-hidden="true">
       <AnimatePresence mode="wait" initial={false}>
         {active ? (
-          <motion.g
-            key="checked"
-            initial={{ opacity: 0, scale: 0.7 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.7 }}
-            transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
-            style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}
-          >
-            <motion.path
-              d="M4 12.5 9.5 18 20 6.5"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.24, ease: TONE_EASE_OUT }}
-            />
+          <motion.g key="checked" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.16, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
+            <motion.path d="M4 12.5 9.5 18 20 6.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.24, ease: TONE_EASE_OUT }} />
           </motion.g>
         ) : (
-          <motion.g
-            key="copy"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.14, ease: TONE_EASE_OUT }}
-            style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}
-          >
-            <motion.rect
-              width="14"
-              height="14"
-              x="8"
-              y="8"
-              rx="2"
-              ry="2"
-              animate={isOn ? { x: -1.5, y: -1.5 } : { x: 0, y: 0 }}
-              transition={TONE_SPRING_TACTILE}
-            />
-            <motion.path
-              d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
-              animate={isOn ? { x: 1.2, y: 1.2 } : { x: 0, y: 0 }}
-              transition={TONE_SPRING_TACTILE}
-            />
+          <motion.g key="copy" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.14, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
+            <motion.rect width="14" height="14" x="8" y="8" rx="2" ry="2" animate={isOn ? { x: -1.5, y: -1.5 } : { x: 0, y: 0 }} transition={TONE_SPRING_TACTILE} />
+            <motion.path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" animate={isOn ? { x: 1.2, y: 1.2 } : { x: 0, y: 0 }} transition={TONE_SPRING_TACTILE} />
           </motion.g>
         )}
       </AnimatePresence>
@@ -3269,259 +3392,92 @@ export function ToneIconCopy({ size = 16, strokeWidth = 1.75, active, hovered, c
   );
 }
 
-export function ToneIconSparkles({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconSparkles({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.path
-        d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
-        animate={isOn ? { scale: [1, 1.1, 1], rotate: [0, 12, 0] } : { scale: 1, rotate: 0 }}
-        transition={{ duration: 0.45, ease: TONE_EASE_OUT }}
-        style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}
-      />
-      <motion.path
-        d="M20 3v4M22 5h-4"
-        animate={isOn ? { scale: [1, 1.35, 1], opacity: [1, 0.5, 1] } : { scale: 1, opacity: 1 }}
-        transition={{ duration: 0.45, delay: 0.06 }}
-        style={{ originX: "20px", originY: "5px", transformBox: "view-box" }}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" fill="currentColor" fillOpacity={active ? 0.2 : isOn ? 0.1 : 0} animate={isOn ? { scale: [1, 1.1, 1], rotate: [0, 12, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.45, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
+      <motion.path d="M20 3v4M22 5h-4" animate={isOn ? { scale: [1, 1.35, 1], opacity: [1, 0.5, 1] } : { scale: 1, opacity: 1 }} transition={{ duration: 0.45, delay: 0.06 }} style={{ originX: "20px", originY: "5px", transformBox: "view-box" }} />
     </motion.svg>
   );
 }
 
-export function ToneIconSunMoon({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconSunMoon({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={{ rotate: isOn ? 45 : 0 }}
-      transition={TONE_SPRING_GENTLE}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: isOn ? 45 : 0 }} transition={TONE_SPRING_GENTLE} className={`shrink-0 ${className}`} aria-hidden="true">
       <circle cx="12" cy="12" r="4" />
-      <motion.g
-        animate={{ opacity: isOn ? 0.55 : 1, scale: isOn ? 0.88 : 1 }}
-        transition={TONE_SPRING_SNAPPY}
-        style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}
-      >
-        <path d="M12 2v2" />
-        <path d="M12 20v2" />
-        <path d="m4.93 4.93 1.41 1.41" />
-        <path d="m17.66 17.66 1.41 1.41" />
-        <path d="M2 12h2" />
-        <path d="M20 12h2" />
-        <path d="m6.34 17.66-1.41 1.41" />
-        <path d="m19.07 4.93-1.41 1.41" />
+      <motion.g animate={{ opacity: isOn ? 0.55 : 1, scale: isOn ? 0.88 : 1 }} transition={TONE_SPRING_SNAPPY} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}>
+        <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
       </motion.g>
     </motion.svg>
   );
 }
 
-export function ToneIconLock({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconLock({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-      <motion.path
-        d="M7 11V7a5 5 0 0 1 10 0v4"
-        animate={isOn ? { y: -2.2 } : { y: 0 }}
-        transition={TONE_SPRING_TACTILE}
-      />
+      <motion.path d="M7 11V7a5 5 0 0 1 10 0v4" animate={isOn ? { y: -2.2 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
     </motion.svg>
   );
 }
 
-export function ToneIconMenu({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconMenu({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.path
-        d="M4 6 L20 6"
-        animate={{ d: isOn ? "M6 6 L18 18" : "M4 6 L20 6" }}
-        transition={TONE_SPRING_SNAPPY}
-      />
-      <motion.path
-        d="M4 12 L20 12"
-        animate={isOn ? { opacity: 0, scaleX: 0.2 } : { opacity: 1, scaleX: 1 }}
-        transition={{ duration: 0.14 }}
-        style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}
-      />
-      <motion.path
-        d="M4 18 L20 18"
-        animate={{ d: isOn ? "M6 18 L18 6" : "M4 18 L20 18" }}
-        transition={TONE_SPRING_SNAPPY}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M4 6 L20 6" animate={{ d: isOn ? "M6 6 L18 18" : "M4 6 L20 6" }} transition={TONE_SPRING_SNAPPY} />
+      <motion.path d="M4 12 L20 12" animate={isOn ? { opacity: 0, scaleX: 0.2 } : { opacity: 1, scaleX: 1 }} transition={{ duration: 0.14 }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
+      <motion.path d="M4 18 L20 18" animate={{ d: isOn ? "M6 18 L18 6" : "M4 18 L20 18" }} transition={TONE_SPRING_SNAPPY} />
     </motion.svg>
   );
 }
 
-export function ToneIconHeart({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconHeart({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={active ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={isOn ? { scale: [1, 1.2, 0.94, 1.06, 1] } : { scale: 1 }}
-      transition={{ duration: 0.42, ease: TONE_EASE_OUT }}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scale: [1, 1.2, 0.94, 1.06, 1] } : { scale: 1 }} transition={{ duration: 0.42, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
     </motion.svg>
   );
 }
 
-export function ToneIconBookmark({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconBookmark({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={active ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={isOn ? { scaleY: [1, 1.16, 0.95, 1], y: [0, -1, 0] } : { scaleY: 1, y: 0 }}
-      transition={{ duration: 0.36, ease: TONE_EASE_OUT }}
-      style={{ originY: "0%" }}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scaleY: [1, 1.16, 0.95, 1], y: [0, -1, 0] } : { scaleY: 1, y: 0 }} transition={{ duration: 0.36, ease: TONE_EASE_OUT }} style={{ originY: "0%" }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
     </motion.svg>
   );
 }
 
-export function ToneIconFolder({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconFolder({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-      <motion.path
-        d="M2 10h20"
-        animate={isOn ? { y: 1.5, opacity: 0.85 } : { y: 0, opacity: 0.35 }}
-        transition={TONE_SPRING_TACTILE}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" fill="currentColor" fillOpacity={active ? 0.14 : isOn ? 0.07 : 0} />
+      <motion.path d="M2 10h20" animate={isOn ? { y: 1.5, opacity: 0.85 } : { y: 0, opacity: 0.35 }} transition={TONE_SPRING_TACTILE} />
     </motion.svg>
   );
 }
 
-export function ToneIconTerminal({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconTerminal({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.polyline
-        points="4 17 10 11 4 5"
-        animate={isOn ? { x: [0, 2, 0] } : { x: 0 }}
-        transition={{ duration: 0.35, ease: TONE_EASE_OUT }}
-      />
-      <motion.line
-        x1="12"
-        x2="20"
-        y1="19"
-        y2="19"
-        animate={isOn ? { opacity: [1, 0.2, 1] } : { opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.polyline points="4 17 10 11 4 5" animate={isOn ? { x: [0, 2, 0] } : { x: 0 }} transition={{ duration: 0.35, ease: TONE_EASE_OUT }} />
+      <motion.line x1="12" x2="20" y1="19" y2="19" animate={isOn ? { opacity: [1, 0.2, 1] } : { opacity: 1 }} transition={{ duration: 0.5 }} />
     </motion.svg>
   );
 }
 
-export function ToneIconDownload({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconDownload({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <motion.g animate={isOn ? { y: 2.2 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
         <polyline points="7 10 12 15 17 10" />
@@ -3531,22 +3487,10 @@ export function ToneIconDownload({ size = 16, strokeWidth = 1.75, active, hovere
   );
 }
 
-export function ToneIconUpload({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconUpload({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <motion.g animate={isOn ? { y: -2.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE}>
         <polyline points="17 8 12 3 7 8" />
@@ -3556,128 +3500,49 @@ export function ToneIconUpload({ size = 16, strokeWidth = 1.75, active, hovered,
   );
 }
 
-export function ToneIconEye({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconEye({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.path
-        d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
-        animate={isOn ? { scaleY: [1, 0.25, 1] } : { scaleY: 1 }}
-        transition={{ duration: 0.34, ease: TONE_EASE_OUT }}
-        style={{ originX: "12px", originY: "12px", transformBox: "view-box" }}
-      />
-      <motion.circle
-        cx="12"
-        cy="12"
-        r="3"
-        animate={isOn ? { scale: [1, 0.5, 1] } : { scale: 1 }}
-        transition={{ duration: 0.34, ease: TONE_EASE_OUT }}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" animate={isOn ? { scaleY: [1, 0.25, 1] } : { scaleY: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} style={{ originX: "12px", originY: "12px", transformBox: "view-box" }} />
+      <motion.circle cx="12" cy="12" r="3" animate={isOn ? { scale: [1, 0.5, 1] } : { scale: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} />
     </motion.svg>
   );
 }
 
-export function ToneIconZap({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconZap({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={isOn ? { scale: [1, 1.15, 0.96, 1], rotate: [0, -6, 3, 0] } : { scale: 1, rotate: 0 }}
-      transition={{ duration: 0.38, ease: TONE_EASE_OUT }}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={isOn ? { scale: [1, 1.15, 0.96, 1], rotate: [0, -6, 3, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.38, ease: TONE_EASE_OUT }} className={`shrink-0 ${className}`} aria-hidden="true">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fillOpacity={active ? 1 : isOn ? 0.14 : 0} />
     </motion.svg>
   );
 }
 
-export function ToneIconShield({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconShield({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      <motion.path
-        d="m9 12 2 2 4-4"
-        animate={isOn ? { pathLength: [0, 1], opacity: [0.3, 1] } : { pathLength: 1, opacity: 1 }}
-        transition={{ duration: 0.34, ease: TONE_EASE_OUT }}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fillOpacity={active ? 0.16 : isOn ? 0.08 : 0} />
+      <motion.path d="m9 12 2 2 4-4" animate={isOn ? { pathLength: [0, 1], opacity: [0.3, 1] } : { pathLength: 1, opacity: 1 }} transition={{ duration: 0.34, ease: TONE_EASE_OUT }} />
     </motion.svg>
   );
 }
 
-export function ToneIconPlus({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconPlus({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      animate={{ rotate: active ? 45 : isOn ? 90 : 0 }}
-      transition={TONE_SPRING_SNAPPY}
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: active ? 45 : isOn ? 90 : 0 }} transition={TONE_SPRING_SNAPPY} className={`shrink-0 ${className}`} aria-hidden="true">
       <path d="M5 12h14" />
       <path d="M12 5v14" />
     </motion.svg>
   );
 }
 
-export function ToneIconArrowRight({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconArrowRight({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
       <motion.g animate={isOn ? { x: 2.5 } : { x: 0 }} transition={TONE_SPRING_TACTILE}>
         <path d="M5 12h14" />
         <path d="m12 5 7 7-7 7" />
@@ -3686,33 +3551,13 @@ export function ToneIconArrowRight({ size = 16, strokeWidth = 1.75, active, hove
   );
 }
 
-export function ToneIconLayers({ size = 16, strokeWidth = 1.75, active, hovered, className = "" }: ToneAnimatedIconProps) {
+export function ToneIconLayers({ size = 16, strokeWidth = TONE_ICON_STROKE, absoluteStrokeWidth: abs, active, hovered, className = "" }: ToneAnimatedIconProps) {
   const { isOn, handlers } = useIconActive(hovered, active);
   return (
-    <motion.svg
-      {...handlers}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <motion.polygon
-        points="12 2 2 7 12 12 22 7 12 2"
-        animate={isOn ? { y: -1.4 } : { y: 0 }}
-        transition={TONE_SPRING_TACTILE}
-      />
+    <motion.svg {...handlers} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={iconSw(size, strokeWidth, abs)} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true">
+      <motion.polygon points="12 2 2 7 12 12 22 7 12 2" fill="currentColor" fillOpacity={active ? 0.18 : isOn ? 0.09 : 0} animate={isOn ? { y: -1.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
       <polyline points="2 12 12 17 22 12" />
-      <motion.polyline
-        points="2 17 12 22 22 17"
-        animate={isOn ? { y: 1.4 } : { y: 0 }}
-        transition={TONE_SPRING_TACTILE}
-      />
+      <motion.polyline points="2 17 12 22 22 17" animate={isOn ? { y: 1.4 } : { y: 0 }} transition={TONE_SPRING_TACTILE} />
     </motion.svg>
   );
 }
@@ -3881,7 +3726,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       )}
       {...rest}
     >
-      {loading && <Loader2 size={14} className="tone-spinner shrink-0" aria-hidden="true" />}
+      {loading && <Loader2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="tone-spinner shrink-0" aria-hidden="true" />}
       {children}
     </button>
   );
@@ -3962,6 +3807,7 @@ export function ToneSegmentedControl<T extends string>({
   onChange,
   size = "sm",
   surface = "default",
+  haptic = true,
   ariaLabel = "Segmented control",
   className = "",
 }: {
@@ -3970,6 +3816,7 @@ export function ToneSegmentedControl<T extends string>({
   onChange: (value: T) => void;
   size?: "sm" | "md";
   surface?: "default" | "glass";
+  haptic?: boolean;
   ariaLabel?: string;
   className?: string;
 }) {
@@ -3977,6 +3824,12 @@ export function ToneSegmentedControl<T extends string>({
   const isGlass = surface === "glass";
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const selectValue = (nextVal: T) => {
+    if (nextVal !== value && haptic) {
+      triggerToneHaptic("selection");
+    }
+    onChange(nextVal);
+  };
   const padClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
@@ -4004,7 +3857,7 @@ export function ToneSegmentedControl<T extends string>({
       e.preventDefault();
       const target = options[nextIdx];
       if (target && !target.disabled) {
-        onChange(target.value);
+        selectValue(target.value);
         tabRefs.current[nextIdx]?.focus();
       }
     }
@@ -4048,7 +3901,7 @@ export function ToneSegmentedControl<T extends string>({
               }}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               onClick={() => {
-                if (!opt.disabled) onChange(opt.value);
+                if (!opt.disabled) selectValue(opt.value);
               }}
               className={toneCn(
                 "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
@@ -4211,7 +4064,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 aria-label={isZh ? "清除" : "Clear"}
                 className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                <X size={13} />
+                <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             )}
             {togglePassword && (
@@ -4229,7 +4082,11 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 }
                 className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                {showPwd ? <EyeOff size={13} /> : <Eye size={13} />}
+                {showPwd ? (
+                  <EyeOff size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                ) : (
+                  <Eye size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
               </button>
             )}
             {trailing}
@@ -4242,7 +4099,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           role="alert"
           className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
-          <AlertCircle size={12} className="shrink-0" />
+          <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
           <span>{errorMessage}</span>
         </p>
       )}
@@ -4568,6 +4425,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
         </span>
         <ChevronDown
           size={14}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
           className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
             open ? "rotate-180" : ""
           }`}
@@ -4580,7 +4439,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
           role="alert"
           className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
-          <AlertCircle size={12} className="shrink-0" />
+          <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
           <span>{errorMessage}</span>
         </p>
       )}
@@ -4622,7 +4481,8 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                         <Check
                           size={16}
                           className="shrink-0 text-[var(--tone-ink)]"
-                          strokeWidth={2.2}
+                          strokeWidth={2}
+                          absoluteStrokeWidth
                         />
                       )}
                     </button>
@@ -4683,7 +4543,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                     fontFamily: "var(--tone-font-sans)",
                     transformOrigin: actualPlacement === "top" ? "bottom center" : "top center",
                   }}
-                  className="tone-chrome-glass max-h-60 min-w-[160px] overflow-y-auto rounded-[var(--tone-radius-lg)] border p-1"
+                  className="tone-chrome-glass tone-scrollbar max-h-60 min-w-[160px] overflow-y-auto rounded-[var(--tone-radius-lg)] border p-1"
                 >
                   <ToneGlassSurfaceContext.Provider value={true}>
                   {groups.map(([groupName, groupOpts]) => (
@@ -4929,7 +4789,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
         >
-          <Plus size={13} className="text-[var(--tone-ink-muted)]" />
+          <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-ink-muted)]" />
           <span>{label ?? resolvedPlaceholder}</span>
           {selectedOptions.length > 0 && (
             <>
@@ -4974,7 +4834,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                     onClick={() => toggleVal(opt.value)}
                     className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
-                    <X size={11} />
+                    <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
                 </span>
               ))}
@@ -5013,6 +4873,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               )}
               <ChevronDown
                 size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
                 className={`ml-auto shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
                   open ? "rotate-180" : ""
                 }`}
@@ -5026,7 +4888,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
           <div className="space-y-2">
             <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-3 py-2">
-              <Search size={14} className="shrink-0 text-[var(--tone-ink-faint)]" />
+              <Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
               <input
                 type="text"
                 value={query}
@@ -5058,7 +4920,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               id={listboxId}
               role="listbox"
               aria-multiselectable={multiple || undefined}
-              className="max-h-[45vh] overflow-y-auto space-y-0.5 py-0.5"
+              className="tone-scrollbar max-h-[45vh] overflow-y-auto space-y-0.5 py-0.5"
             >
               {filtered.length === 0 ? (
                 <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
@@ -5089,7 +4951,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                               : "border-[var(--tone-border-strong)] bg-transparent",
                           ].join(" ")}
                         >
-                          {active && <Check size={11} strokeWidth={2.5} />}
+                          {active && <Check size={11} strokeWidth={2.2} />}
                         </span>
                         {opt.icon}
                         <span className="truncate">{opt.label}</span>
@@ -5167,7 +5029,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                 >
                   <ToneGlassSurfaceContext.Provider value={true}>
                     <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">
-                      <Search size={13} className="shrink-0 text-[var(--tone-ink-faint)]" />
+                      <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
                       <input
                         type="text"
                         value={query}
@@ -5206,7 +5068,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       id={listboxId}
                       role="listbox"
                       aria-multiselectable={multiple || undefined}
-                      className="max-h-52 overflow-y-auto p-1"
+                      className="tone-scrollbar max-h-52 overflow-y-auto p-1"
                     >
                       {filtered.length === 0 ? (
                         <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
@@ -5239,7 +5101,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       : "border-[var(--tone-border-strong)] bg-transparent",
                                   ].join(" ")}
                                 >
-                                  {active && <Check size={10} strokeWidth={2.5} />}
+                                  {active && <Check size={10} strokeWidth={2.2} />}
                                 </span>
                                 {opt.icon}
                                 <span className="truncate">{opt.label}</span>
@@ -5578,6 +5440,7 @@ export interface ToneSwitchProps {
   onCheckedChange: (checked: boolean) => void;
   label?: string;
   disabled?: boolean;
+  haptic?: boolean;
   ariaLabel?: string;
   id?: string;
   name?: string;
@@ -5595,6 +5458,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     onCheckedChange,
     label,
     disabled = false,
+    haptic = true,
     ariaLabel,
     id: idProp,
     name,
@@ -5625,7 +5489,9 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       aria-required={required || undefined}
       disabled={disabled}
       onClick={() => {
-        if (!disabled) onCheckedChange(!checked);
+        if (disabled) return;
+        if (haptic) triggerToneHaptic("selection");
+        onCheckedChange(!checked);
       }}
       className={toneCn(
         "tone-switch tone-focus tone-touch-target shrink-0 border",
@@ -6076,7 +5942,14 @@ export function ToneBreadcrumb({
         const isLast = idx === items.length - 1;
         return (
           <React.Fragment key={`${item.label}-${idx}`}>
-            {idx > 0 && <ChevronRight size={13} className="shrink-0 text-[var(--tone-ink-faint)]" />}
+            {idx > 0 && (
+              <ChevronRight
+                size={13}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="shrink-0 text-[var(--tone-ink-faint)]"
+              />
+            )}
             {isLast ? (
               <span aria-current="page" className="font-medium text-[var(--tone-ink)]">
                 {item.label}
@@ -6168,7 +6041,7 @@ export function TonePagination({
           aria-label={isZh ? "首页" : "First page"}
           onClick={() => onPageChange(1)}
         >
-          <ChevronsLeft size={14} />
+          <ChevronsLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </ToneButton>
         <ToneButton
           variant="outline"
@@ -6177,7 +6050,7 @@ export function TonePagination({
           aria-label={isZh ? "上一页" : "Previous page"}
           onClick={() => onPageChange(safePage - 1)}
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </ToneButton>
         <ToneButton
           variant="outline"
@@ -6186,7 +6059,7 @@ export function TonePagination({
           aria-label={isZh ? "下一页" : "Next page"}
           onClick={() => onPageChange(safePage + 1)}
         >
-          <ChevronRight size={14} />
+          <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </ToneButton>
         <ToneButton
           variant="outline"
@@ -6195,7 +6068,7 @@ export function TonePagination({
           aria-label={isZh ? "末页" : "Last page"}
           onClick={() => onPageChange(safeCount)}
         >
-          <ChevronsRight size={14} />
+          <ChevronsRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </ToneButton>
       </div>
     </div>
@@ -6241,7 +6114,7 @@ export function ToneCollapsible({
           transition={TONE_SPRING_SNAPPY}
           className="inline-flex shrink-0 text-[var(--tone-ink-muted)]"
         >
-          <ChevronDown size={14} />
+          <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </motion.span>
       </button>
       <AnimatePresence initial={false}>
@@ -6328,7 +6201,7 @@ export function ToneAccordion({
                   transition={TONE_SPRING_SNAPPY}
                   className="inline-flex text-[var(--tone-ink-muted)]"
                 >
-                  <ChevronDown size={14} />
+                  <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </motion.span>
               </span>
             </button>
@@ -6486,7 +6359,7 @@ export function ToneSidebarNav({
                               transition={TONE_SPRING_SNAPPY}
                               className="inline-flex text-[var(--tone-ink-faint)]"
                             >
-                              <ChevronRight size={13} />
+                              <ChevronRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                             </motion.span>
                           )}
                         </span>
@@ -6803,10 +6676,10 @@ export function ToneDialog({
                     onClick={onClose}
                     aria-label={isZh ? "关闭对话框" : "Close dialog"}
                   >
-                    <X size={15} />
+                    <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </ToneButton>
                 </div>
-                <div className="px-5 py-4">{children}</div>
+                <div className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4">{children}</div>
                 {footer && (
                   <div className="tone-chrome-glass-footer flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
                     {footer}
@@ -7078,13 +6951,13 @@ export function ToneSheet({
                       onClick={onClose}
                       aria-label={isZh ? "关闭抽屉" : "Close drawer"}
                     >
-                      <X size={15} strokeWidth={1.75} />
+                      <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </ToneButton>
                   </div>
                 )}
                 <div
                   className={toneCn(
-                    "min-h-0 flex-1 overflow-y-auto px-5 py-4",
+                    "tone-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4",
                     isBottom && !footer && "pb-[max(16px,var(--tone-safe-bottom))]"
                   )}
                 >
@@ -7290,7 +7163,7 @@ export function ToneCommandDialog({
                 </div>
 
                 <LayoutGroup id={cmdId}>
-                  <div className="max-h-72 overflow-y-auto p-1.5">
+                  <div className="tone-scrollbar max-h-72 overflow-y-auto p-1.5">
                     {grouped.entries.length === 0 ? (
                       <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                         {isZh ? "未找到匹配的指令" : "No matching commands"}
@@ -7356,7 +7229,7 @@ export function ToneCommandDialog({
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <ToneKbd>
-                        <CornerDownLeft size={10} />
+                        <CornerDownLeft size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </ToneKbd>
                       <span>{isZh ? "执行" : "Run"}</span>
                     </span>
@@ -7956,23 +7829,23 @@ export function ToneAlert({
   const toneMap = {
     neutral: {
       titleInk: "var(--tone-ink)",
-      icon: <Info size={15} className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]" />,
+      icon: <Info size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]" />,
     },
     info: {
       titleInk: "var(--tone-ink)",
-      icon: <Info size={15} className="mt-0.5 shrink-0 text-[var(--tone-info)]" />,
+      icon: <Info size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-info)]" />,
     },
     success: {
       titleInk: "var(--tone-ink)",
-      icon: <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--tone-success)]" />,
+      icon: <CheckCircle2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-success)]" />,
     },
     warning: {
       titleInk: "var(--tone-ink)",
-      icon: <AlertTriangle size={15} className="mt-0.5 shrink-0 text-[var(--tone-warning)]" />,
+      icon: <AlertTriangle size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-warning)]" />,
     },
     destructive: {
       titleInk: "var(--tone-danger-ink)",
-      icon: <AlertCircle size={15} className="mt-0.5 shrink-0 text-[var(--tone-danger)]" />,
+      icon: <AlertCircle size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-danger)]" />,
     },
   }[tone];
 
@@ -8004,7 +7877,7 @@ export function ToneAlert({
             aria-label={isZh ? "关闭提示" : "Dismiss"}
             className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
           >
-            <X size={14} />
+            <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
         )}
       </div>
@@ -8383,6 +8256,8 @@ function ToneToastRow({
           {item.loading ? (
             <Loader2
               size={13}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
               aria-hidden="true"
               className="tone-spinner shrink-0 text-[var(--tone-ink-muted)]"
             />
@@ -8416,7 +8291,7 @@ function ToneToastRow({
             onClick={() => onDismiss(item.id)}
             className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
-            <X size={13} />
+            <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
         </div>
       </div>
@@ -8524,7 +8399,7 @@ export function ToneToaster({
           stackEl
         ) : (
           <TonePortal>
-            <div className="fixed right-4 bottom-[calc(5rem+var(--tone-safe-bottom))] z-[70] w-[min(340px,calc(100vw-2rem))]">
+            <div className="fixed right-4 bottom-[calc(5rem+var(--tone-safe-bottom))] z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))]">
               {stackEl}
             </div>
           </TonePortal>
@@ -9557,7 +9432,7 @@ export function ToneDataTable<T>({
               clearable
               onClear={() => handleQueryChange("")}
               locale={locale}
-              leadingIcon={<Search size={13} />}
+              leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
               placeholder={searchPlaceholder ?? (isZh ? "筛选..." : "Filter...")}
               className="h-[calc(var(--tone-control-h)-4px)]"
               wrapperClassName={renderCards ? "w-full sm:w-56" : "w-44 sm:w-56"}
@@ -9596,7 +9471,7 @@ export function ToneDataTable<T>({
               }}
             >
               <span>{isZh ? "重置" : "Reset"}</span>
-              <X size={12} />
+              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </ToneButton>
           )}
         </div>
@@ -9613,7 +9488,7 @@ export function ToneDataTable<T>({
                   size="sm"
                   aria-label={isZh ? "列显示设置" : "Toggle columns"}
                 >
-                  <SlidersHorizontal size={13} />
+                  <SlidersHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "列" : "Columns"}</span>
                   {hiddenCount > 0 && (
                     <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
@@ -9833,7 +9708,7 @@ export function ToneDataTable<T>({
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
           <table className="w-full border-collapse text-left text-[length:var(--tone-text-caption)]">
             <thead>
               <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
@@ -9887,12 +9762,12 @@ export function ToneDataTable<T>({
                           <span>{col.header}</span>
                           {sort?.id === col.id ? (
                             sort.dir === "asc" ? (
-                              <ArrowUp size={12} />
+                              <ArrowUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                             ) : (
-                              <ArrowDown size={12} />
+                              <ArrowDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                             )
                           ) : (
-                            <ArrowUpDown size={12} className="opacity-45" />
+                            <ArrowUpDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="opacity-45" />
                           )}
                         </button>
                       ) : (
@@ -10046,10 +9921,10 @@ export function ToneDataTable<T>({
   );
 }
 
-export type ToneEmptyIllustrationVariant = "empty" | "search" | "error" | "inbox";
+export type ToneEmptyIllustrationVariant = "empty" | "search" | "error" | "inbox" | "offline" | "forbidden" | "not-found";
 
 /**
- * Minimalist architectural SVG illustrations for empty, search, error, and cleared states.
+ * Minimalist architectural SVG illustrations for empty, search, error, inbox, offline, forbidden, and not-found states.
  * Uses pure --tone-* semantic tokens for automatic Light/Dark parity and zero external assets.
  */
 export function ToneEmptyIllustration({
@@ -10061,6 +9936,52 @@ export function ToneEmptyIllustration({
 }) {
   const rawId = React.useId();
   const uid = React.useMemo(() => `tone-empty-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
+
+  if (variant === "offline") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="18" y="10" width="60" height="44" rx="10" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
+        <path d="M32 30.5a22 22 0 0 1 32 0" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M37.5 36.2a14.5 14.5 0 0 1 21 0" stroke="var(--tone-ink-muted)" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M43 41.5a7.5 7.5 0 0 1 10 0" stroke="var(--tone-ink)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="48" cy="46" r="2" fill="var(--tone-ink)" />
+        <line x1="33" y1="47" x2="63" y2="17" stroke="var(--tone-bg-muted)" strokeWidth="4.2" strokeLinecap="round" />
+        <line x1="33" y1="47" x2="63" y2="17" stroke="var(--tone-warning)" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="67" cy="20" r="3.5" fill="var(--tone-warning-soft)" stroke="var(--tone-warning)" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+
+  if (variant === "forbidden") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="16" y="11" width="64" height="42" rx="9" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" />
+        <line x1="24" y1="20" x2="40" y2="20" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="24" y1="26" x2="34" y2="26" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="69" cy="20" r="4.5" fill="var(--tone-danger-soft)" stroke="var(--tone-danger)" strokeWidth="1.2" />
+        <line x1="66.8" y1="20" x2="71.2" y2="20" stroke="var(--tone-danger)" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M43 32v-3.5a5 5 0 0 1 10 0V32" stroke="var(--tone-ink)" strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="38.5" y="32" width="19" height="14" rx="4" fill="var(--tone-bg-muted)" stroke="var(--tone-ink)" strokeWidth="1.5" />
+        <circle cx="48" cy="38.5" r="1.6" fill="var(--tone-ink)" />
+        <line x1="48" y1="40.1" x2="48" y2="42.2" stroke="var(--tone-ink)" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (variant === "not-found") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="16" y="15" width="38" height="36" rx="7" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
+        <rect x="34" y="10" width="44" height="44" rx="8" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" />
+        <line x1="42" y1="19" x2="58" y2="19" stroke="var(--tone-border-strong)" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="42" y1="24.5" x2="52" y2="24.5" stroke="var(--tone-border)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="70" cy="19" r="2" fill="var(--tone-border-strong)" />
+        <circle cx="56" cy="38" r="9.5" fill="var(--tone-accent-soft)" stroke="var(--tone-ink)" strokeWidth="1.4" />
+        <path d="M53.6 35.6a2.5 2.5 0 0 1 4.7 1.1c0 1.5-2.3 1.8-2.3 3.2" stroke="var(--tone-accent)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="56" cy="42.4" r="1" fill="var(--tone-accent)" />
+      </svg>
+    );
+  }
 
   if (variant === "search") {
     return (
@@ -10314,6 +10235,49 @@ export function ToneSeparator({
   );
 }
 
+export interface ToneProseProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+  size?: "sm" | "base" | "lg";
+  measure?: boolean;
+  className?: string;
+}
+
+/**
+ * Long-form Markdown & AI response typography container.
+ * Applies `.tone-prose` rhythm, CJK phrase wrapping (`.tone-wrap-phrase`),
+ * and optional `var(--tone-measure-prose)` measure constraint.
+ */
+export function ToneProse({
+  children,
+  size = "base",
+  measure = true,
+  className = "",
+  style,
+  ...rest
+}: ToneProseProps) {
+  const sizeClass =
+    size === "sm"
+      ? "text-[length:var(--tone-text-caption)] leading-[1.65]"
+      : size === "lg"
+        ? "text-[length:var(--tone-text-lg)] leading-[1.72]"
+        : "text-[length:var(--tone-text-base)] leading-[1.7]";
+
+  return (
+    <div
+      data-tone-prose-size={size}
+      style={{
+        fontFamily: "var(--tone-font-sans)",
+        maxWidth: measure ? "var(--tone-measure-prose)" : "none",
+        ...style,
+      }}
+      className={toneCn("tone-prose tone-wrap-phrase text-[var(--tone-ink)]", sizeClass, className)}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}
+
 /* ==========================================================================
  * 5. AI Workbench Components (5 Exports — ZCode-Inspired)
  * ========================================================================== */
@@ -10448,7 +10412,7 @@ export function TonePromptComposer({
                       onClick={() => onRemoveMention(m.id)}
                       className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100"
                     >
-                      <X size={11} />
+                      <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
                   )}
                 </motion.span>
@@ -10474,7 +10438,7 @@ export function TonePromptComposer({
           placeholder ?? (isZh ? "输入任务或 @ 引用文件..." : "Ask or @mention a file...")
         }
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className="max-h-[200px] min-h-[44px] w-full resize-none overflow-y-auto bg-transparent text-[16px] sm:text-[length:var(--tone-text-base)] leading-relaxed text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
+        className="tone-scrollbar max-h-[200px] min-h-[44px] w-full resize-none overflow-y-auto bg-transparent text-[16px] sm:text-[length:var(--tone-text-base)] leading-relaxed text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
       />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -10531,7 +10495,7 @@ export function TonePromptComposer({
               : "cursor-pointer hover:bg-[var(--tone-primary-hover)]",
           ].join(" ")}
         >
-          {streaming ? <Square size={12} fill="currentColor" /> : <ToneIconSend size={14} />}
+          {streaming ? <Square size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth fill="currentColor" /> : <ToneIconSend size={14} />}
         </button>
       </div>
       </ToneGlassSurfaceContext.Provider>
@@ -10647,7 +10611,7 @@ export function ToneToolTrace({
         className="group tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <Terminal size={13} className="shrink-0 text-[var(--tone-ink-muted)]" />
+          <Terminal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-muted)]" />
           {runningStep ? (
             <ToneThinkingShimmer text={runningStep.label} />
           ) : (
@@ -10661,7 +10625,7 @@ export function ToneToolTrace({
           transition={TONE_SPRING_SNAPPY}
           className="inline-flex shrink-0 text-[var(--tone-ink-faint)] opacity-70 group-hover:opacity-100"
         >
-          <ChevronRight size={14} />
+          <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </motion.span>
       </button>
 
@@ -10699,9 +10663,9 @@ export function ToneToolTrace({
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center">
                         {step.status === "running" ? (
-                          <FileCode2 size={13} className="text-[var(--tone-ink-muted)]" />
+                          <FileCode2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-ink-muted)]" />
                         ) : step.status === "error" ? (
-                          <AlertCircle size={13} className="text-[var(--tone-danger-ink)]" />
+                          <AlertCircle size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-danger-ink)]" />
                         ) : (
                           <ToneIconCheck
                             size={13}
@@ -10735,7 +10699,7 @@ export function ToneToolTrace({
                   {step.diff && step.diff.length > 0 && (
                     <pre
                       style={{ fontFamily: "var(--tone-font-mono)" }}
-                      className="overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2 text-[11.5px] leading-5"
+                      className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2 text-[11.5px] leading-5"
                     >
                       {step.diff.map((d, idx) => (
                         <div
@@ -10797,6 +10761,8 @@ export function ToneApprovalCard({
         <div className="flex min-w-0 items-center gap-2">
           <ShieldCheck
             size={16}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
             className={
               status === "rejected"
                 ? "shrink-0 text-[var(--tone-ink-muted)]"
@@ -10828,7 +10794,7 @@ export function ToneApprovalCard({
       {status === "pending" && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           <ToneButton variant="primary" size="sm" onClick={onApprove}>
-            <Check size={13} />
+            <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             <span>{approveLabel ?? (isZh ? "允许执行" : "Approve")}</span>
           </ToneButton>
           <ToneButton variant="outline" size="sm" onClick={onReject}>
@@ -10930,7 +10896,7 @@ export function ToneTagInput({
                 onClick={() => onChange(value.filter((t) => t !== tag))}
                 className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-xs opacity-60 transition-opacity hover:opacity-100"
               >
-                <X size={11} />
+                <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             </motion.span>
           );
@@ -11117,7 +11083,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         )}
       >
         <span className="inline-flex items-center gap-2">
-          <Calendar size={14} className="text-[var(--tone-ink-muted)]" />
+          <Calendar size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-ink-muted)]" />
           <span
             className={toneCn(
               "tone-tabular text-[length:var(--tone-text-caption)]",
@@ -11129,6 +11095,8 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         </span>
         <ChevronDown
           size={13}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
           className={`text-[var(--tone-ink-muted)] transition-transform ${open ? "rotate-180" : ""}`}
         />
       </ToneButton>
@@ -11146,7 +11114,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               useSheet ? "h-9 w-9" : "h-7 w-7"
             )}
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
           <span className="tone-tabular text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
             {monthLabel}
@@ -11160,7 +11128,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               useSheet ? "h-9 w-9" : "h-7 w-7"
             )}
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
         </div>
 
@@ -11582,7 +11550,7 @@ export function ToneFileDropzone({
             key={file.id}
             className="flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2"
           >
-            <FileText size={14} className="shrink-0 text-[var(--tone-ink-muted)]" />
+            <FileText size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-muted)]" />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
                 <span className="truncate font-medium text-[var(--tone-ink)]">{file.name}</span>
@@ -11761,14 +11729,14 @@ export function ToneTreeView({
                     transition={TONE_SPRING_SNAPPY}
                     className="inline-flex text-[var(--tone-ink-faint)]"
                   >
-                    <ChevronRight size={12} />
+                    <ChevronRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </motion.span>
                   <ToneIconFolder size={14} active={isOpen} className="text-[var(--tone-ink-muted)]" />
                 </>
               ) : (
                 <>
                   <span className="inline-block w-3" />
-                  <FileCode2 size={13} className="shrink-0 text-[var(--tone-ink-faint)]" />
+                  <FileCode2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
                 </>
               )}
               <span
@@ -11895,7 +11863,7 @@ export function ToneCodeBlock({
       </div>
 
       <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={1}>
-        <pre className="overflow-x-auto px-3.5 py-3 text-[12px] leading-[1.65] text-[var(--tone-ink)]">
+        <pre className="tone-scrollbar overflow-x-auto px-3.5 py-3 text-[12px] leading-[1.65] text-[var(--tone-ink)]">
           <code>
             {lines.map((line, i) => (
               <div key={i} className="flex">
@@ -12034,10 +12002,10 @@ export function ToneDrawer({
                     onClick={onClose}
                     aria-label={isZh ? "关闭抽屉" : "Close drawer"}
                   >
-                    <X size={15} />
+                    <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </ToneButton>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+                <div className="tone-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
                 {footer && (
                   <div className="tone-chrome-glass-footer flex shrink-0 items-center justify-end gap-2 border-t px-5 py-3 pb-[calc(0.75rem+var(--tone-safe-bottom))]">
                     {footer}

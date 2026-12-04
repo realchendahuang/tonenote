@@ -19,8 +19,8 @@
     "en": "Official Standard"
   },
   "tagline": {
-    "zh": "v10.0 单一标准全端液态玻璃设计体系：纯白与深黑高对比内容基底 + 零配置 Apple 液态玻璃浮空操控层、液态光晕 SVG 头像与极简空状态图形、75+ 全端组件、窄屏自适应降级，并支持按需细粒度 shadcn Registry 与 SwiftUI iOS 26 .glassEffect() / Compose / 小程序原生导出。",
-    "en": "v10.0 unified Liquid Glass cross-platform design system: pure #FFFFFF / #09090B content planes with zero-config optical Liquid Glass floating chrome, architectural soft-tint SVG avatars, minimalist SVG empty states, 75+ web & mobile components, mobile fallbacks, modular shadcn Registry packages, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
+    "zh": "v11.0 精密工艺全端液态玻璃设计体系：Zinc 对齐纯白/深黑高对比内容基底 + 零配置 Apple 液态玻璃浮空操控层、Inter Variable 光学字阶与 CJK 微排版、1.5px 光学双态图标与原生符号映射、8 阶图表与柱状图、7 款极简空状态、标准页面布局壳层、按需模块化 shadcn Registry 与 SwiftUI/Compose/小程序原生导出。",
+    "en": "v11.0 precision-craft Liquid Glass cross-platform design system: Zinc-aligned pure #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass floating chrome, Inter Variable + CJK micro-typography, unified 1.5px optical dual-state icons with SF/Material mapping, 8-step neutral-harmonious charts & ToneBarChart, 7 SVG empty states, page layout shells, modular shadcn Registry packages, and native SwiftUI iOS 26 .glassEffect() / Compose / Mini Program exports."
   },
   "tags": [
     "tone",
@@ -39,18 +39,18 @@
   ],
   "signatureTraits": {
     "zh": [
-      "零配置液态玻璃与高对比内容基底分离：画布、卡片、表格与正文严守纯白 #FFFFFF / 深黑 #09090B（19.90:1 AAA）；顶栏（含 ToneScrollHeader 滚动浮起玻璃）、悬浮胶囊底栏、⌘K、弹窗、抽屉与通知默认启用 45° 菲涅尔液态玻璃",
-      "单一视觉标准与零废话克制：锁定黑白主按钮与 #0B7FFF/#4099FF 功能强调色，拒绝冗余换肤开关与 AI 解释文案，仅保留字号与紧凑密度两项实用调节",
-      "全端响应式与内置视觉资产：内置确定性低对比架构感 SVG 头像与微光色盘（ToneAvatar，中文取后两字）、4 款语义空状态矢量图（ToneEmptyIllustration）、ToneFloatingDock、ToneBottomTabBar、ToneActionSheet 与 ToneSwipeRow，窄屏自动降级抽屉与卡片列表",
-      "75+ 生产组件与 24 个动态图标：涵盖 Portal 弹层与焦点闭环（含 focusin 守卫）、筛选条、SVG 图表套件、AI 对话与 Diff 审批组件及 CJK 输入法防误提交",
-      "按需细粒度分发与原生导出：提供 /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json 模块化 shadcn Registry 安装，同步导出含 iOS 26 原生 .glassEffect() 的 ToneTokens.swift、ToneTheme.kt 与 tone.wxss"
+      "Zinc 对齐纯白/深黑基底与零配置液态玻璃分离：画布、卡片、表格与正文严守纯白 #FFFFFF / 深黑 #09090B（19.90:1 AAA）并渐进增强 OKLCH 广色域与高对比/强色/打印模式；顶栏（含 ToneScrollHeader）、悬浮胶囊底栏、⌘K、弹窗、抽屉与通知默认启用 45° 菲涅尔液态玻璃",
+      "Inter Variable 微排版与统一 1.5px 光学图标体系：启用字形光学尺寸与 cv02/cv03/cv04/cv11 OpenType 特性、完整行高/字距/字重与 4px 间距/Z-Index 令牌，配备 ToneIcon（1.5px 绝对描边 + outline/duotone/filled 双态）与 32 组跨端 SF/Material 语义符号映射、ToneProse 与排版减号 formatToneNumber",
+      "全端页面壳层、触感反馈与内置视觉资产：新增 ToneAppShell、TonePageHeader、ToneSettingsSection 与 triggerToneHaptic，内置确定性建筑感 SVG 头像（ToneAvatar，中文取后两字）、7 款语义空状态矢量图（ToneEmptyIllustration）、ToneFloatingDock、ToneBottomTabBar、ToneActionSheet 与 ToneSwipeRow，窄屏自动降级抽屉与卡片列表",
+      "80+ 生产组件、8 阶中性图表与 24 个动态图标：涵盖新增 ToneBarChart 与 8 阶色盲友好图表色阶（--tone-chart-1..8）、Portal 弹层焦点闭环、AI 对话与 Diff 审批套件及 CJK 输入法防误提交",
+      "按需细粒度分发与全量原生导出：提供 /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json 模块化 shadcn Registry 安装，同步导出含 iOS 26 .glassEffect()、ToneSFSymbol/ToneMaterialIcon、ToneHaptics、间距与层级常量的 ToneTokens.swift、ToneTheme.kt 与 tone.wxss"
     ],
     "en": [
-      "Zero-config Liquid Glass chrome vs. opaque content planes: pure #FFFFFF light and #09090B/#111113 dark content surfaces (19.90:1 AAA), paired with out-of-the-box Apple Liquid Glass (ToneScrollHeader, docks, floating tab bars, popovers, dialogs, sheets, and ⌘K)",
-      "One unified opinionated standard: monochrome primary controls and #0B7FFF/#4099FF functional accent with zero skinning-store bloat or redundant UI copy",
-      "Built-in visual assets & cross-platform reach: deterministic soft-tint architectural SVG avatars & ambient discs (ToneAvatar with CJK last-2-char initials), 4 minimalist SVG empty illustrations (ToneEmptyIllustration), ToneFloatingDock, ToneBottomTabBar, ToneActionSheet, ToneSwipeRow, and automatic mobile sheet/card fallbacks",
-      "75+ production components and 24 animated icons: Portal overlays with strict Focus Trap + focusin guard, SVG charts, AI agent workflow suite, and CJK IME composition guards",
-      "Modular shadcn Registry & native exports: lightweight /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json packages alongside native iOS 26 .glassEffect() SwiftUI, Jetpack Compose, and WeChat Mini Program exports"
+      "Zinc-aligned opaque content planes vs. zero-config Liquid Glass chrome: pure #FFFFFF light and #09090B/#111113 dark surfaces (19.90:1 AAA) with progressive OKLCH wide-gamut, high-contrast, forced-colors, and print modes, paired with out-of-the-box Apple Liquid Glass on floating navigation, dialogs, sheets, and ⌘K",
+      "Inter Variable micro-typography & unified 1.5px optical icon system: optical sizing + OpenType cv02/cv03/cv04/cv11 features, full leading/tracking/weight, 4px spacing & z-index tokens, ToneIcon (1.5px absoluteStrokeWidth + outline/duotone/filled states), 32-key TONE_NATIVE_ICON_MAP, ToneProse, and typographic-minus formatToneNumber",
+      "Page layout shells, haptics & built-in visual assets: ToneAppShell, TonePageHeader, ToneSettingsSection, and triggerToneHaptic alongside deterministic architectural SVG avatars (ToneAvatar with CJK last-2-char initials), 7 semantic SVG empty illustrations (ToneEmptyIllustration), mobile/desktop shells, and automatic mobile sheet/card fallbacks",
+      "80+ production components, 8-step charts & 24 animated icons: ToneBarChart and colorblind-aware 8-step chart palette (--tone-chart-1..8), Portal overlays with Focus Trap + focusin guard, AI agent workflow suite, and CJK IME composition guards",
+      "Modular shadcn Registry & upgraded native exports: lightweight /r/tone/{glass,avatar,empty-state,icons,charts,mobile,ai,all}.json packages alongside SwiftUI (iOS 26 .glassEffect(), ToneSFSymbol, ToneHaptics), Jetpack Compose (ToneMaterialIcon, ToneHaptics), and WeChat Mini Program (.tone-prose, .tone-scrollbar, print/contrast) exports"
     ]
   },
   "swatches": [
@@ -88,46 +88,46 @@
     }
   ],
   "fontImportUrls": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
   ],
   "iconStrategy": {
-    "library": "lucide-react + 24 motion/react animated SVG icons",
-    "strokeWidth": 1.75,
-    "cornerStyle": "rounded geometric joins aligned with 4px to 12px radii",
-    "sizeScale": "14px compact / 16px default / 18px header / 20px empty state",
-    "activeTreatment": "Default resting icons use --tone-ink-muted (#52525B Light / #A1A1AA Dark) and shift to --tone-ink (#09090B Light / #FAFAFA Dark) on hover or selection; animated icons normalize transformBox: view-box across sizes",
+    "library": "lucide-react + ToneIcon (1.5px optical) + 24 motion/react animated SVG icons + TONE_NATIVE_ICON_MAP (SF Symbols & Material Symbols)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "rounded geometric joins with absoluteStrokeWidth across 12px–24px optical sizes",
+    "sizeScale": "12px xs / 14px sm / 16px md default / 20px lg / 24px xl",
+    "activeTreatment": "Resting icons use --tone-ink-muted (#52525B Light / #A1A1AA Dark) with 1.5px absoluteStrokeWidth outline strokes; active/selected states shift to --tone-ink (#09090B Light / #FAFAFA Dark) with optional monochrome duotone (14% fillOpacity) or filled treatment via ToneIcon weight and dual-state ToneIcon* animations; 32 semantic keys map 1:1 to SF Symbols and Material Symbols via TONE_NATIVE_ICON_MAP",
     "spotIllustration": "Geometric obsidian T. monogram mark (#09090B Light / #FAFAFA Dark)",
-    "rationale": "Uniform 1.75px rounded strokes align cleanly with Inter and PingFang SC across comfortable and compact density registers."
+    "rationale": "Optical 1.5px rounded strokes with absoluteStrokeWidth stay crisp across 12px–24px registers, harmonize with Inter Variable and PingFang SC hairline stems, and bridge Web Lucide icons directly to native SF Symbols and Material Symbols."
   },
   "motionSignature": {
     "personality": {
-      "zh": "微阻尼弹簧过渡 · 仅 GPU 属性动画 · 遵循系统减弱动态偏好",
-      "en": "Damped spring transitions, GPU-only compositing, reduced-motion compliant"
+      "zh": "微阻尼弹簧过渡 · 仅 GPU 属性动画 · 触感反馈与减弱动态偏好适配",
+      "en": "Damped spring transitions, GPU-only compositing, tactile haptics & reduced-motion compliant"
     },
     "primaryCurve": "cubic-bezier(0.23, 1, 0.32, 1) (--tone-ease-out)",
-    "springPhysics": "motion/react springs paired with CSS linear() fallback curves, drag-to-dismiss gestures on mobile sheets, and automatic prefers-reduced-motion collapse",
+    "springPhysics": "motion/react springs paired with CSS linear() fallback curves, drag-to-dismiss gestures on mobile sheets, subtle reduced-motion-aware haptics, and automatic prefers-reduced-motion collapse",
     "durationScale": "75ms instant / 110ms micro / 160ms control / 220ms surface / 300ms sheet / 360ms spring / 480ms roll",
     "restraintRule": "Standard UI transitions stay under 250ms, exits run faster than enters, keyboard Command-K opens at 0ms, no transition:all, and full prefers-reduced-motion fallback."
   },
   "attribution": {
-    "inspiredBy": "Tone UI v10.0 — universal Liquid Glass cross-platform design system synthesizing Apple iOS 26 / macOS Tahoe Liquid Glass optics, shadcn-admin, OpenAI monochrome controls, ZCode CJK/AI patterns, and native mobile ergonomics",
+    "inspiredBy": "Tone UI v11.0 — precision-craft Liquid Glass cross-platform design system synthesizing Apple iOS 26 / macOS Tahoe Liquid Glass optics, Inter Variable micro-typography, shadcn-admin, OpenAI monochrome controls, ZCode CJK/AI patterns, and native mobile ergonomics",
     "referenceUrls": [
       "https://tonenote.cherrybook.cc",
       "https://github.com/realchendahuang/tonenote",
       "https://github.com/satnaing/shadcn-admin",
       "https://github.com/zai-org/ZCode"
     ],
-    "disclaimer": "Original MIT-licensed v10.0 Liquid Glass cross-platform design system and 75+ component library created by Alex Chen for ToneNote, built on React 19, Tailwind CSS v4, lucide-react, and motion/react with shadcn v3 Registry delivery and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native exports.",
+    "disclaimer": "Original MIT-licensed v11.0 Liquid Glass cross-platform design system and 80+ component library created by Alex Chen for ToneNote, built on React 19, Tailwind CSS v4, lucide-react, and motion/react with shadcn v3 Registry delivery and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native exports.",
     "fontStrategy": [
       {
-        "reference": "Inter / PingFang SC / HarmonyOS Sans SC / Noto Sans SC / Microsoft YaHei UI",
-        "implementation": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei UI\", sans-serif",
-        "rationale": "Consistent legibility across dashboards, forms, mobile sheets, charts, and Chinese prose on macOS, Windows, Linux, iOS, and Android."
+        "reference": "Inter Variable / PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI",
+        "implementation": "\"Inter Variable\", \"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"HarmonyOS Sans SC\", \"MiSans\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Microsoft YaHei UI\", sans-serif",
+        "rationale": "Combines Inter Variable optical sizing and tabular/disambiguated OpenType features (cv02/cv03/cv04/cv11) with zero-blocking local CJK sans stacks across macOS, Windows, Linux, iOS, and Android."
       },
       {
         "reference": "JetBrains Mono + CJK Sans Fallback",
-        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
-        "rationale": "Keeps code, CLI commands, and diffs aligned while preventing Windows browsers from falling back to Songti on Chinese text."
+        "implementation": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
+        "rationale": "Keeps code, CLI commands, and diffs crisp with slashed-zero literals while preventing Windows browsers from falling back to Songti on Chinese text."
       }
     ]
   },
@@ -138,8 +138,8 @@
     "tokenSource": "css-variables",
     "relationship": "token-normalized",
     "note": {
-      "zh": "MIT 开源的 v10.0 单一标准全端液态玻璃设计体系，基于 --tone-* 命名空间，内置纯白/深黑高对比基底与零配置 Apple 液态玻璃浮空操控层、75+ Web 与移动端组件、24 个动态图标、按需模块化 shadcn Registry 安装以及 SwiftUI iOS 26 .glassEffect() / Compose / 小程序原生 Token 导出。",
-      "en": "MIT-licensed v10.0 unified Liquid Glass cross-platform design system published in ToneNote under the --tone-* namespace, pairing opaque #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass floating chrome, 75+ web and mobile components, 24 animated icons, modular shadcn Registry installation, and SwiftUI iOS 26 .glassEffect() / Compose / Mini Program native token exports."
+      "zh": "MIT 开源的 v11.0 精密工艺全端液态玻璃设计体系，基于 --tone-* 命名空间，内置 Zinc 对齐纯白/深黑高对比基底与零配置 Apple 液态玻璃浮空操控层、Inter Variable 微排版、1.5px 双态光学图标、80+ Web 与移动端组件、8 阶图表与柱状图、按需模块化 shadcn Registry 安装以及 SwiftUI/Compose/小程序原生导出。",
+      "en": "MIT-licensed v11.0 precision-craft Liquid Glass cross-platform design system published in ToneNote under the --tone-* namespace, pairing Zinc-aligned #FFFFFF / #09090B content planes with zero-config Apple Liquid Glass floating chrome, Inter Variable micro-typography, unified 1.5px optical icons, 80+ web and mobile components, 8-step charts, modular shadcn Registry installation, and SwiftUI / Compose / Mini Program native exports."
     }
   },
   "references": [
@@ -189,14 +189,14 @@
       "id": "primitives",
       "file": "primitives.tsx",
       "role": "signature",
-      "archetype": "unified-v10-component-workbench",
+      "archetype": "unified-v11-component-workbench",
       "title": {
         "zh": "组件库",
         "en": "Components"
       },
       "summary": {
-        "zh": "75+ 组件与 24 个动态图标单一标准工作台，涵盖表单、液态玻璃浮层、内置 SVG 头像与空状态、图表、AI 套件以及移动端与桌面端壳层。",
-        "en": "Single-standard workbench for 75+ components and 24 animated icons spanning forms, Liquid Glass overlays, built-in SVG avatars & empty states, charts, AI tools, and mobile/desktop shells."
+        "zh": "80+ 组件、1.5px 光学双态图标与 24 个动态图标单一标准工作台，涵盖表单、液态玻璃浮层、长文排版、内置 SVG 头像与 7 款空状态、8 阶折线/柱状图表、AI 套件及页面/移动/桌面壳层。",
+        "en": "Single-standard workbench for 80+ components, 1.5px dual-state optical icons, and 24 animated icons spanning forms, Liquid Glass overlays, ToneProse, SVG avatars & 7 empty states, 8-step line/bar charts, AI tools, and page/mobile/desktop shells."
       }
     },
     {

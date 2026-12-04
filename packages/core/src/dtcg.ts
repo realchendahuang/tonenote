@@ -616,9 +616,11 @@ interface ClassifiedToken {
 function inferDimensionScopes(cssVar: string): string[] {
   const lower = cssVar.toLowerCase();
   if (/radius|round|pill/.test(lower)) return ["CORNER_RADIUS"];
-  if (/space|gap|pad|margin|gutter/.test(lower)) return ["GAP"];
-  if (/font-size|text-|fs-|display|heading|title/.test(lower)) return ["FONT_SIZE"];
+  if (/space|gap|pad|margin|gutter|-px$|-py$/.test(lower)) return ["GAP"];
+  if (/tracking|letter-spacing/.test(lower)) return ["LETTER_SPACING"];
+  if (/font-size|text-|fs-|display|heading|title(?!bar)/.test(lower)) return ["FONT_SIZE"];
   if (/border-w|stroke|ring/.test(lower)) return ["STROKE_FLOAT"];
+  if (/icon-|container-/.test(lower)) return ["WIDTH_HEIGHT"];
   return ["WIDTH_HEIGHT", "GAP"];
 }
 
@@ -725,7 +727,7 @@ function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | nul
   }
 
   const dim = parseDimensionValue(val);
-  if (dim && !/weight|opacity|z-index|line-height|leading/.test(lower)) {
+  if (dim && !/weight|opacity|(?:^|-)z(?:-|$)|z-index|line-height|leading/.test(lower)) {
     const pxVal = dim.unit === "rem" ? round4(dim.value * 16) : dim.value;
     return {
       group: "dimension",
@@ -733,7 +735,9 @@ function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | nul
       dtcgValue: dim,
       figmaType: "number",
       figmaValue: pxVal,
-      figmaGroup: /font-size|text-|fs-/.test(lower) ? "typography" : "dimension",
+      figmaGroup: /font-size|text-|fs-|tracking|letter-spacing/.test(lower)
+        ? "typography"
+        : "dimension",
       figmaScopes: inferDimensionScopes(cssVar),
     };
   }
@@ -785,6 +789,13 @@ function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | nul
           figmaScopes: ["FONT_WEIGHT"],
         };
       }
+      const figmaScopes = /opacity/.test(lower)
+        ? ["OPACITY"]
+        : /stroke/.test(lower)
+          ? ["STROKE_FLOAT"]
+          : /leading|line-height/.test(lower)
+            ? ["LINE_HEIGHT"]
+            : ["ALL_SCOPES"];
       return {
         group: "number",
         dtcgType: "number",
@@ -792,7 +803,7 @@ function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | nul
         figmaType: "number",
         figmaValue: num,
         figmaGroup: /leading|line-height/.test(lower) ? "typography" : "dimension",
-        figmaScopes: /opacity/.test(lower) ? ["OPACITY"] : ["ALL_SCOPES"],
+        figmaScopes,
       };
     }
   }

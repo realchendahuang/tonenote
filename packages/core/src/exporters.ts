@@ -1661,6 +1661,8 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--color-tone-ink-secondary", "--tone-ink-secondary"],
   ["--color-tone-ink-muted", "--tone-ink-muted"],
   ["--color-tone-ink-faint", "--tone-ink-faint"],
+  ["--color-tone-ink-disabled", "--tone-ink-disabled"],
+  ["--color-tone-bg-disabled", "--tone-bg-disabled"],
   ["--color-tone-primary", "--tone-primary"],
   ["--color-tone-primary-hover", "--tone-primary-hover"],
   ["--color-tone-primary-fg", "--tone-ink-on-primary"],
@@ -1694,8 +1696,36 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--color-tone-chart-3", "--tone-chart-3"],
   ["--color-tone-chart-4", "--tone-chart-4"],
   ["--color-tone-chart-5", "--tone-chart-5"],
+  ["--color-tone-chart-6", "--tone-chart-6"],
+  ["--color-tone-chart-7", "--tone-chart-7"],
+  ["--color-tone-chart-8", "--tone-chart-8"],
   ["--font-tone-sans", "--tone-font-sans"],
+  ["--font-tone-display", "--tone-font-display"],
   ["--font-tone-mono", "--tone-font-mono"],
+  ["--spacing-tone-0-5", "--tone-space-0-5"],
+  ["--spacing-tone-1", "--tone-space-1"],
+  ["--spacing-tone-1-5", "--tone-space-1-5"],
+  ["--spacing-tone-2", "--tone-space-2"],
+  ["--spacing-tone-3", "--tone-space-3"],
+  ["--spacing-tone-4", "--tone-space-4"],
+  ["--spacing-tone-5", "--tone-space-5"],
+  ["--spacing-tone-6", "--tone-space-6"],
+  ["--spacing-tone-8", "--tone-space-8"],
+  ["--spacing-tone-10", "--tone-space-10"],
+  ["--spacing-tone-12", "--tone-space-12"],
+  ["--spacing-tone-16", "--tone-space-16"],
+  ["--spacing-tone-gap-inline", "--tone-gap-inline"],
+  ["--spacing-tone-gap-field", "--tone-gap-field"],
+  ["--spacing-tone-gap-section", "--tone-gap-section"],
+  ["--spacing-tone-page-px", "--tone-page-px"],
+  ["--z-tone-base", "--tone-z-base"],
+  ["--z-tone-sticky", "--tone-z-sticky"],
+  ["--z-tone-header", "--tone-z-header"],
+  ["--z-tone-dock", "--tone-z-dock"],
+  ["--z-tone-modal", "--tone-z-modal"],
+  ["--z-tone-popover", "--tone-z-popover"],
+  ["--z-tone-toast", "--tone-z-toast"],
+  ["--z-tone-tooltip", "--tone-z-tooltip"],
   ["--radius-tone-xs", "--tone-radius-xs"],
   ["--radius-tone-sm", "--tone-radius-sm"],
   ["--radius-tone-md", "--tone-radius-md"],
@@ -1754,6 +1784,10 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
   const hasBgHover = defined.has("--tone-bg-hover");
   const hasDangerSolid = defined.has("--tone-danger-solid");
   const hasChart1 = defined.has("--tone-chart-1");
+  const hasChart6 = defined.has("--tone-chart-6");
+  const hasChart7 = defined.has("--tone-chart-7");
+  const hasChart8 = defined.has("--tone-chart-8");
+  const hasFontDisplay = defined.has("--tone-font-display");
   const inlineBlock = buildToneTailwindInlineBlock(tokensCss);
 
   const lines: string[] = [
@@ -1795,6 +1829,9 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     `  --chart-3: ${hasChart1 ? "var(--tone-chart-3)" : "var(--tone-border-hover)"};`,
     `  --chart-4: ${hasChart1 ? "var(--tone-chart-4)" : "var(--tone-accent)"};`,
     `  --chart-5: ${hasChart1 ? "var(--tone-chart-5)" : "var(--tone-success)"};`,
+    ...(hasChart6 ? ["  --chart-6: var(--tone-chart-6);"] : []),
+    ...(hasChart7 ? ["  --chart-7: var(--tone-chart-7);"] : []),
+    ...(hasChart8 ? ["  --chart-8: var(--tone-chart-8);"] : []),
     "  --sidebar: var(--tone-bg-sidebar);",
     "  --sidebar-foreground: var(--tone-ink);",
     "  --sidebar-primary: var(--tone-primary);",
@@ -1833,6 +1870,9 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --color-chart-3: var(--chart-3);",
     "  --color-chart-4: var(--chart-4);",
     "  --color-chart-5: var(--chart-5);",
+    ...(hasChart6 ? ["  --color-chart-6: var(--chart-6);"] : []),
+    ...(hasChart7 ? ["  --color-chart-7: var(--chart-7);"] : []),
+    ...(hasChart8 ? ["  --color-chart-8: var(--chart-8);"] : []),
     "  --color-sidebar: var(--sidebar);",
     "  --color-sidebar-foreground: var(--sidebar-foreground);",
     "  --color-sidebar-primary: var(--sidebar-primary);",
@@ -1842,7 +1882,7 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --color-sidebar-border: var(--sidebar-border);",
     "  --color-sidebar-ring: var(--sidebar-ring);",
     "  --font-sans: var(--tone-font-sans);",
-    "  --font-display: var(--tone-font-sans);",
+    `  --font-display: ${hasFontDisplay ? "var(--tone-font-display)" : "var(--tone-font-sans)"};`,
     "  --font-mono: var(--tone-font-mono);",
     "  --radius-sm: var(--tone-radius-sm);",
     "  --radius-md: var(--tone-radius-md);",
@@ -2338,6 +2378,22 @@ interface NativeTokenModel {
   colors: Record<string, NativeColorPair>;
   radii: Record<"xs" | "sm" | "md" | "lg" | "xl" | "xxl" | "pill", number>;
   spacing: Record<
+    | "space0_5"
+    | "space1"
+    | "space1_5"
+    | "space2"
+    | "space3"
+    | "space4"
+    | "space5"
+    | "space6"
+    | "space8"
+    | "space10"
+    | "space12"
+    | "space16"
+    | "gapInline"
+    | "gapField"
+    | "gapSection"
+    | "pagePx"
     | "rowPy"
     | "cardPadding"
     | "controlHeight"
@@ -2345,6 +2401,10 @@ interface NativeTokenModel {
     | "mobileHeaderHeight"
     | "mobileTabbarHeight"
     | "touchTargetMin",
+    number
+  >;
+  zIndex: Record<
+    "base" | "sticky" | "header" | "dock" | "modal" | "popover" | "toast" | "tooltip",
     number
   >;
   fontSizes: Record<
@@ -2359,6 +2419,11 @@ interface NativeTokenModel {
     | "size3xl",
     number
   >;
+  leading: Record<"none" | "tight" | "snug" | "normal" | "relaxed", number>;
+  tracking: Record<"tighter" | "tight" | "normal" | "wide", number>;
+  weight: Record<"regular" | "medium" | "semibold" | "bold", number>;
+  icons: Record<"xs" | "sm" | "md" | "lg" | "xl" | "stroke", number>;
+  opacityDisabled: number;
   motionMs: Record<
     "durInstant" | "durMicro" | "durControl" | "durSurface" | "durSheet" | "durSpring",
     number
@@ -2366,6 +2431,241 @@ interface NativeTokenModel {
   lightVars: Map<string, string>;
   darkOnlyVars: Map<string, string>;
 }
+
+interface NativeIconSpec {
+  key: string;
+  swiftCase: string;
+  kotlinConst: string;
+  sfSymbol: string;
+  materialSymbol: string;
+}
+
+const TONE_NATIVE_ICON_SPECS: ReadonlyArray<NativeIconSpec> = [
+  {
+    key: "search",
+    swiftCase: "search",
+    kotlinConst: "Search",
+    sfSymbol: "magnifyingglass",
+    materialSymbol: "search",
+  },
+  {
+    key: "bell",
+    swiftCase: "bell",
+    kotlinConst: "Bell",
+    sfSymbol: "bell",
+    materialSymbol: "notifications",
+  },
+  {
+    key: "trash",
+    swiftCase: "trash",
+    kotlinConst: "Trash",
+    sfSymbol: "trash",
+    materialSymbol: "delete",
+  },
+  {
+    key: "send",
+    swiftCase: "send",
+    kotlinConst: "Send",
+    sfSymbol: "paperplane",
+    materialSymbol: "send",
+  },
+  {
+    key: "settings",
+    swiftCase: "settings",
+    kotlinConst: "Settings",
+    sfSymbol: "gearshape",
+    materialSymbol: "settings",
+  },
+  {
+    key: "refresh",
+    swiftCase: "refresh",
+    kotlinConst: "Refresh",
+    sfSymbol: "arrow.clockwise",
+    materialSymbol: "refresh",
+  },
+  {
+    key: "check",
+    swiftCase: "check",
+    kotlinConst: "Check",
+    sfSymbol: "checkmark",
+    materialSymbol: "check",
+  },
+  {
+    key: "copy",
+    swiftCase: "copy",
+    kotlinConst: "Copy",
+    sfSymbol: "doc.on.doc",
+    materialSymbol: "content_copy",
+  },
+  {
+    key: "sparkles",
+    swiftCase: "sparkles",
+    kotlinConst: "Sparkles",
+    sfSymbol: "sparkles",
+    materialSymbol: "auto_awesome",
+  },
+  {
+    key: "sun-moon",
+    swiftCase: "sunMoon",
+    kotlinConst: "SunMoon",
+    sfSymbol: "circle.lefthalf.filled",
+    materialSymbol: "contrast",
+  },
+  {
+    key: "lock",
+    swiftCase: "lock",
+    kotlinConst: "Lock",
+    sfSymbol: "lock",
+    materialSymbol: "lock",
+  },
+  {
+    key: "menu",
+    swiftCase: "menu",
+    kotlinConst: "Menu",
+    sfSymbol: "line.3.horizontal",
+    materialSymbol: "menu",
+  },
+  {
+    key: "heart",
+    swiftCase: "heart",
+    kotlinConst: "Heart",
+    sfSymbol: "heart",
+    materialSymbol: "favorite",
+  },
+  {
+    key: "bookmark",
+    swiftCase: "bookmark",
+    kotlinConst: "Bookmark",
+    sfSymbol: "bookmark",
+    materialSymbol: "bookmark",
+  },
+  {
+    key: "folder",
+    swiftCase: "folder",
+    kotlinConst: "Folder",
+    sfSymbol: "folder",
+    materialSymbol: "folder",
+  },
+  {
+    key: "terminal",
+    swiftCase: "terminal",
+    kotlinConst: "Terminal",
+    sfSymbol: "terminal",
+    materialSymbol: "terminal",
+  },
+  {
+    key: "download",
+    swiftCase: "download",
+    kotlinConst: "Download",
+    sfSymbol: "arrow.down.to.line",
+    materialSymbol: "download",
+  },
+  {
+    key: "upload",
+    swiftCase: "upload",
+    kotlinConst: "Upload",
+    sfSymbol: "arrow.up.to.line",
+    materialSymbol: "upload",
+  },
+  {
+    key: "eye",
+    swiftCase: "eye",
+    kotlinConst: "Eye",
+    sfSymbol: "eye",
+    materialSymbol: "visibility",
+  },
+  {
+    key: "zap",
+    swiftCase: "zap",
+    kotlinConst: "Zap",
+    sfSymbol: "bolt",
+    materialSymbol: "bolt",
+  },
+  {
+    key: "shield",
+    swiftCase: "shield",
+    kotlinConst: "Shield",
+    sfSymbol: "checkmark.shield",
+    materialSymbol: "verified_user",
+  },
+  {
+    key: "plus",
+    swiftCase: "plus",
+    kotlinConst: "Plus",
+    sfSymbol: "plus",
+    materialSymbol: "add",
+  },
+  {
+    key: "arrow-right",
+    swiftCase: "arrowRight",
+    kotlinConst: "ArrowRight",
+    sfSymbol: "arrow.right",
+    materialSymbol: "arrow_forward",
+  },
+  {
+    key: "layers",
+    swiftCase: "layers",
+    kotlinConst: "Layers",
+    sfSymbol: "square.3.layers.3d",
+    materialSymbol: "layers",
+  },
+  {
+    key: "close",
+    swiftCase: "close",
+    kotlinConst: "Close",
+    sfSymbol: "xmark",
+    materialSymbol: "close",
+  },
+  {
+    key: "chevron-down",
+    swiftCase: "chevronDown",
+    kotlinConst: "ChevronDown",
+    sfSymbol: "chevron.down",
+    materialSymbol: "expand_more",
+  },
+  {
+    key: "chevron-right",
+    swiftCase: "chevronRight",
+    kotlinConst: "ChevronRight",
+    sfSymbol: "chevron.right",
+    materialSymbol: "chevron_right",
+  },
+  {
+    key: "info",
+    swiftCase: "info",
+    kotlinConst: "Info",
+    sfSymbol: "info.circle",
+    materialSymbol: "info",
+  },
+  {
+    key: "warning",
+    swiftCase: "warning",
+    kotlinConst: "Warning",
+    sfSymbol: "exclamationmark.triangle",
+    materialSymbol: "warning",
+  },
+  {
+    key: "error",
+    swiftCase: "error",
+    kotlinConst: "Error",
+    sfSymbol: "xmark.circle",
+    materialSymbol: "error",
+  },
+  {
+    key: "success",
+    swiftCase: "success",
+    kotlinConst: "Success",
+    sfSymbol: "checkmark.circle",
+    materialSymbol: "check_circle",
+  },
+  {
+    key: "calendar",
+    swiftCase: "calendar",
+    kotlinConst: "Calendar",
+    sfSymbol: "calendar",
+    materialSymbol: "calendar_today",
+  },
+];
 
 const NATIVE_COLOR_SPECS: ReadonlyArray<{
   key: string;
@@ -2450,6 +2750,18 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     cssVars: ["--tone-ink-faint", "--dh-ink-faint"],
     fallbackLight: "#63636b",
     fallbackDark: "#8e8e96",
+  },
+  {
+    key: "inkDisabled",
+    cssVars: ["--tone-ink-disabled", "--dh-ink-disabled"],
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "#52525b",
+  },
+  {
+    key: "bgDisabled",
+    cssVars: ["--tone-bg-disabled", "--dh-bg-disabled"],
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#18181b",
   },
   {
     key: "primary",
@@ -2632,6 +2944,24 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: "#4ade80",
   },
   {
+    key: "chart6",
+    cssVars: ["--tone-chart-6", "--tone-warning", "--dh-chart-6"],
+    fallbackLight: "#d97706",
+    fallbackDark: "#fbbf24",
+  },
+  {
+    key: "chart7",
+    cssVars: ["--tone-chart-7", "--tone-ai", "--dh-chart-7"],
+    fallbackLight: "#7c3aed",
+    fallbackDark: "#a78bfa",
+  },
+  {
+    key: "chart8",
+    cssVars: ["--tone-chart-8", "--dh-chart-8"],
+    fallbackLight: "#0e7490",
+    fallbackDark: "#22d3ee",
+  },
+  {
     key: "glassBg",
     cssVars: ["--tone-glass-bg", "--dh-glass-bg"],
     fallbackLight: "rgba(255, 255, 255, 0.66)",
@@ -2709,6 +3039,29 @@ function parseDurationMs(
   return m[2].toLowerCase() === "s" ? Math.round(n * 1000) : Math.round(n);
 }
 
+function parseNumericVar(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: number
+): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  const m = resolved.match(/^(-?[\d.]+)$/);
+  if (!m) return fallback;
+  const n = parseFloat(m[1]);
+  return Number.isNaN(n) ? fallback : n;
+}
+
+function parseEmVar(raw: string | undefined, map: Map<string, string>, fallback: number): number {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  if (resolved === "0") return 0;
+  const m = resolved.match(/^(-?[\d.]+)(?:em|rem)?$/i);
+  if (!m) return fallback;
+  const n = parseFloat(m[1]);
+  return Number.isNaN(n) ? fallback : n;
+}
+
 function pickNativeColor(
   cssVars: readonly string[],
   map: Map<string, string>,
@@ -2766,6 +3119,14 @@ function extractNativeTokenModel(css: string, meta?: NativeTokenExportMeta): Nat
       lightMap,
       fallback
     );
+  const pickNum = (suffix: string, fallback: number) =>
+    parseNumericVar(
+      pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`),
+      lightMap,
+      fallback
+    );
+  const pickEm = (suffix: string, fallback: number) =>
+    parseEmVar(pickNativeVar(lightMap, `--tone-${suffix}`, `--dh-${suffix}`), lightMap, fallback);
 
   const radii = {
     xs: pickPx("radius-xs", 4),
@@ -2778,6 +3139,22 @@ function extractNativeTokenModel(css: string, meta?: NativeTokenExportMeta): Nat
   };
 
   const spacing = {
+    space0_5: pickPx("space-0-5", 2, "--tone-space-0_5"),
+    space1: pickPx("space-1", 4),
+    space1_5: pickPx("space-1-5", 6, "--tone-space-1_5"),
+    space2: pickPx("space-2", 8),
+    space3: pickPx("space-3", 12),
+    space4: pickPx("space-4", 16),
+    space5: pickPx("space-5", 20),
+    space6: pickPx("space-6", 24),
+    space8: pickPx("space-8", 32),
+    space10: pickPx("space-10", 40),
+    space12: pickPx("space-12", 48),
+    space16: pickPx("space-16", 64),
+    gapInline: pickPx("gap-inline", 6),
+    gapField: pickPx("gap-field", 12),
+    gapSection: pickPx("gap-section", 24),
+    pagePx: pickPx("page-px", 20),
     rowPy: pickPx("row-py", 10),
     cardPadding: pickPx("card-p", 20),
     controlHeight: pickPx("control-h", 36),
@@ -2785,6 +3162,17 @@ function extractNativeTokenModel(css: string, meta?: NativeTokenExportMeta): Nat
     mobileHeaderHeight: pickPx("mobile-header-h", 52),
     mobileTabbarHeight: pickPx("mobile-tabbar-h", 56),
     touchTargetMin: 44,
+  };
+
+  const zIndex = {
+    base: pickNum("z-base", 0),
+    sticky: pickNum("z-sticky", 20),
+    header: pickNum("z-header", 30),
+    dock: pickNum("z-dock", 40),
+    modal: pickNum("z-modal", 50),
+    popover: pickNum("z-popover", 60),
+    toast: pickNum("z-toast", 70),
+    tooltip: pickNum("z-tooltip", 80),
   };
 
   const fontSizes = {
@@ -2798,6 +3186,39 @@ function extractNativeTokenModel(css: string, meta?: NativeTokenExportMeta): Nat
     size2xl: pickPx("text-2xl", 24),
     size3xl: pickPx("text-3xl", 30),
   };
+
+  const leading = {
+    none: pickNum("leading-none", 1),
+    tight: pickNum("leading-tight", 1.2),
+    snug: pickNum("leading-snug", 1.35),
+    normal: pickNum("leading-normal", 1.5),
+    relaxed: pickNum("leading-relaxed", 1.65),
+  };
+
+  const tracking = {
+    tighter: pickEm("tracking-tighter", -0.03),
+    tight: pickEm("tracking-tight", -0.02),
+    normal: pickEm("tracking-normal", 0),
+    wide: pickEm("tracking-wide", 0.02),
+  };
+
+  const weight = {
+    regular: pickNum("weight-regular", 400),
+    medium: pickNum("weight-medium", 500),
+    semibold: pickNum("weight-semibold", 600),
+    bold: pickNum("weight-bold", 700),
+  };
+
+  const icons = {
+    xs: pickPx("icon-xs", 12),
+    sm: pickPx("icon-sm", 14),
+    md: pickPx("icon-md", 16),
+    lg: pickPx("icon-lg", 20),
+    xl: pickPx("icon-xl", 24),
+    stroke: pickNum("icon-stroke", 1.5),
+  };
+
+  const opacityDisabled = pickNum("opacity-disabled", 0.45);
 
   const motionMs = {
     durInstant: pickMs("dur-instant", 75),
@@ -2813,7 +3234,13 @@ function extractNativeTokenModel(css: string, meta?: NativeTokenExportMeta): Nat
     colors,
     radii,
     spacing,
+    zIndex,
     fontSizes,
+    leading,
+    tracking,
+    weight,
+    icons,
+    opacityDisabled,
     motionMs,
     lightVars: lightMap,
     darkOnlyVars: darkOnlyMap,
@@ -2870,6 +3297,10 @@ export function exportSwiftUI(css: string, meta?: NativeTokenExportMeta): string
     return `        public static let ${key}: Color = ${formatSwiftColorLiteral(pair.dark)} // ${pair.darkRaw}`;
   });
 
+  const sfSymbolLines = TONE_NATIVE_ICON_SPECS.map(
+    ({ swiftCase, sfSymbol }) => `    case ${swiftCase} = "${sfSymbol}"`
+  );
+
   return `// ============================================================================
 // ${model.displayName} — SwiftUI Native Design Tokens (ToneTokens.swift)
 // Generated by ToneNote · Light & Dark Adaptive sRGB Colors + CGFloat Scales
@@ -2914,6 +3345,10 @@ ${lightColorLines.join("\n")}
 ${darkColorLines.join("\n")}
     }
 
+    public enum Opacity {
+        public static let disabled: Double = ${model.opacityDisabled}
+    }
+
     public enum Radius {
         public static let xs: CGFloat = ${model.radii.xs}
         public static let sm: CGFloat = ${model.radii.sm}
@@ -2925,6 +3360,22 @@ ${darkColorLines.join("\n")}
     }
 
     public enum Spacing {
+        public static let space0_5: CGFloat = ${model.spacing.space0_5}
+        public static let space1: CGFloat = ${model.spacing.space1}
+        public static let space1_5: CGFloat = ${model.spacing.space1_5}
+        public static let space2: CGFloat = ${model.spacing.space2}
+        public static let space3: CGFloat = ${model.spacing.space3}
+        public static let space4: CGFloat = ${model.spacing.space4}
+        public static let space5: CGFloat = ${model.spacing.space5}
+        public static let space6: CGFloat = ${model.spacing.space6}
+        public static let space8: CGFloat = ${model.spacing.space8}
+        public static let space10: CGFloat = ${model.spacing.space10}
+        public static let space12: CGFloat = ${model.spacing.space12}
+        public static let space16: CGFloat = ${model.spacing.space16}
+        public static let gapInline: CGFloat = ${model.spacing.gapInline}
+        public static let gapField: CGFloat = ${model.spacing.gapField}
+        public static let gapSection: CGFloat = ${model.spacing.gapSection}
+        public static let pagePx: CGFloat = ${model.spacing.pagePx}
         public static let rowPy: CGFloat = ${model.spacing.rowPy}
         public static let cardPadding: CGFloat = ${model.spacing.cardPadding}
         public static let controlHeight: CGFloat = ${model.spacing.controlHeight}
@@ -2932,6 +3383,27 @@ ${darkColorLines.join("\n")}
         public static let mobileHeaderHeight: CGFloat = ${model.spacing.mobileHeaderHeight}
         public static let mobileTabbarHeight: CGFloat = ${model.spacing.mobileTabbarHeight}
         public static let touchTargetMin: CGFloat = ${model.spacing.touchTargetMin}
+    }
+
+    public enum ZIndex {
+        public static let base: Double = ${model.zIndex.base}
+        public static let sticky: Double = ${model.zIndex.sticky}
+        public static let header: Double = ${model.zIndex.header}
+        public static let dock: Double = ${model.zIndex.dock}
+        public static let modal: Double = ${model.zIndex.modal}
+        public static let popover: Double = ${model.zIndex.popover}
+        public static let toast: Double = ${model.zIndex.toast}
+        public static let tooltip: Double = ${model.zIndex.tooltip}
+    }
+
+    public enum Icon {
+        public static let xs: CGFloat = ${model.icons.xs}
+        public static let sm: CGFloat = ${model.icons.sm}
+        public static let md: CGFloat = ${model.icons.md}
+        public static let lg: CGFloat = ${model.icons.lg}
+        public static let xl: CGFloat = ${model.icons.xl}
+        public static let strokeWidth: CGFloat = ${model.icons.stroke}
+        public static let symbolWeight: Font.Weight = .regular
     }
 
     public enum Typography {
@@ -2944,6 +3416,27 @@ ${darkColorLines.join("\n")}
         public static let sizeXl: CGFloat = ${model.fontSizes.sizeXl}
         public static let size2xl: CGFloat = ${model.fontSizes.size2xl}
         public static let size3xl: CGFloat = ${model.fontSizes.size3xl}
+
+        public static let leadingNone: CGFloat = ${model.leading.none}
+        public static let leadingTight: CGFloat = ${model.leading.tight}
+        public static let leadingSnug: CGFloat = ${model.leading.snug}
+        public static let leadingNormal: CGFloat = ${model.leading.normal}
+        public static let leadingRelaxed: CGFloat = ${model.leading.relaxed}
+
+        /// Relative tracking (em multipliers); multiply by font size via \`tracking(_:fontSize:)\`.
+        public static let trackingTighter: CGFloat = ${model.tracking.tighter}
+        public static let trackingTight: CGFloat = ${model.tracking.tight}
+        public static let trackingNormal: CGFloat = ${model.tracking.normal}
+        public static let trackingWide: CGFloat = ${model.tracking.wide}
+
+        public static let weightRegular: Font.Weight = .regular
+        public static let weightMedium: Font.Weight = .medium
+        public static let weightSemibold: Font.Weight = .semibold
+        public static let weightBold: Font.Weight = .bold
+
+        public static func tracking(_ em: CGFloat, fontSize: CGFloat = sizeBase) -> CGFloat {
+            em * fontSize
+        }
 
         public static func sans(_ size: CGFloat = sizeBase, weight: Font.Weight = .regular) -> Font {
             .system(size: size, weight: weight, design: .default)
@@ -3004,6 +3497,58 @@ ${darkColorLines.join("\n")}
         public static let elevatedFill: Color = Colors.glassBgElevated
         public static let rimBorder: Color = Colors.glassBorder
         public static let specularHighlight: Color = Colors.glassSpecular
+    }
+}
+
+/// Semantic SF Symbols mapping aligned with Tone UI \`TONE_NATIVE_ICON_MAP\`.
+public enum ToneSFSymbol: String, CaseIterable, Sendable {
+${sfSymbolLines.join("\n")}
+
+    public var systemName: String { rawValue }
+    public var image: Image { Image(systemName: rawValue) }
+}
+
+/// Tactile haptic feedback helper aligned with Tone UI \`triggerToneHaptic\`.
+public enum ToneHaptics {
+    public enum Kind: Sendable {
+        case selection
+        case impactLight
+        case impactMedium
+        case success
+        case warning
+        case error
+    }
+
+    @MainActor
+    public static func trigger(_ kind: Kind = .selection) {
+        #if canImport(UIKit) && !os(watchOS) && !os(tvOS)
+        switch kind {
+        case .selection:
+            let generator = UISelectionFeedbackGenerator()
+            generator.prepare()
+            generator.selectionChanged()
+        case .impactLight:
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.prepare()
+            generator.impactOccurred()
+        case .impactMedium:
+            let generator = UIImpactFeedbackGenerator(style: .medium)
+            generator.prepare()
+            generator.impactOccurred()
+        case .success:
+            let generator = UINotificationFeedbackGenerator()
+            generator.prepare()
+            generator.notificationOccurred(.success)
+        case .warning:
+            let generator = UINotificationFeedbackGenerator()
+            generator.prepare()
+            generator.notificationOccurred(.warning)
+        case .error:
+            let generator = UINotificationFeedbackGenerator()
+            generator.prepare()
+            generator.notificationOccurred(.error)
+        }
+        #endif
     }
 }
 
@@ -3129,6 +3674,13 @@ export function exportCompose(css: string, meta?: NativeTokenExportMeta): string
     ({ key }) => `    ${key} = ToneTokens.DarkColors.${key},`
   );
 
+  const materialIconConsts = TONE_NATIVE_ICON_SPECS.map(
+    ({ kotlinConst, materialSymbol }) => `    const val ${kotlinConst} = "${materialSymbol}"`
+  );
+  const materialIconMapEntries = TONE_NATIVE_ICON_SPECS.map(
+    ({ key, kotlinConst }) => `        "${key}" to ${kotlinConst},`
+  );
+
   return `// ============================================================================
 // ${model.displayName} — Jetpack Compose Native Design Tokens (ToneTheme.kt)
 // Generated by ToneNote · Material 3 Light/Dark ColorSchemes + ToneTokens
@@ -3155,10 +3707,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 object ToneTokens {
@@ -3168,6 +3723,10 @@ ${lightLines.join("\n")}
 
     object DarkColors {
 ${darkLines.join("\n")}
+    }
+
+    object Opacity {
+        const val disabled = ${model.opacityDisabled}f
     }
 
     object Radius {
@@ -3181,6 +3740,22 @@ ${darkLines.join("\n")}
     }
 
     object Spacing {
+        val space0_5 = ${model.spacing.space0_5}.dp
+        val space1 = ${model.spacing.space1}.dp
+        val space1_5 = ${model.spacing.space1_5}.dp
+        val space2 = ${model.spacing.space2}.dp
+        val space3 = ${model.spacing.space3}.dp
+        val space4 = ${model.spacing.space4}.dp
+        val space5 = ${model.spacing.space5}.dp
+        val space6 = ${model.spacing.space6}.dp
+        val space8 = ${model.spacing.space8}.dp
+        val space10 = ${model.spacing.space10}.dp
+        val space12 = ${model.spacing.space12}.dp
+        val space16 = ${model.spacing.space16}.dp
+        val gapInline = ${model.spacing.gapInline}.dp
+        val gapField = ${model.spacing.gapField}.dp
+        val gapSection = ${model.spacing.gapSection}.dp
+        val pagePx = ${model.spacing.pagePx}.dp
         val rowPy = ${model.spacing.rowPy}.dp
         val cardPadding = ${model.spacing.cardPadding}.dp
         val controlHeight = ${model.spacing.controlHeight}.dp
@@ -3188,6 +3763,26 @@ ${darkLines.join("\n")}
         val mobileHeaderHeight = ${model.spacing.mobileHeaderHeight}.dp
         val mobileTabbarHeight = ${model.spacing.mobileTabbarHeight}.dp
         val touchTargetMin = ${model.spacing.touchTargetMin}.dp
+    }
+
+    object ZIndex {
+        const val base = ${model.zIndex.base}f
+        const val sticky = ${model.zIndex.sticky}f
+        const val header = ${model.zIndex.header}f
+        const val dock = ${model.zIndex.dock}f
+        const val modal = ${model.zIndex.modal}f
+        const val popover = ${model.zIndex.popover}f
+        const val toast = ${model.zIndex.toast}f
+        const val tooltip = ${model.zIndex.tooltip}f
+    }
+
+    object Icon {
+        val xs = ${model.icons.xs}.dp
+        val sm = ${model.icons.sm}.dp
+        val md = ${model.icons.md}.dp
+        val lg = ${model.icons.lg}.dp
+        val xl = ${model.icons.xl}.dp
+        val strokeWidth = ${model.icons.stroke}.dp
     }
 
     object Typography {
@@ -3200,6 +3795,19 @@ ${darkLines.join("\n")}
         val sizeXl = ${model.fontSizes.sizeXl}.sp
         val size2xl = ${model.fontSizes.size2xl}.sp
         val size3xl = ${model.fontSizes.size3xl}.sp
+        const val leadingNone = ${model.leading.none}f
+        const val leadingTight = ${model.leading.tight}f
+        const val leadingSnug = ${model.leading.snug}f
+        const val leadingNormal = ${model.leading.normal}f
+        const val leadingRelaxed = ${model.leading.relaxed}f
+        val trackingTighter = (${model.tracking.tighter}).em
+        val trackingTight = (${model.tracking.tight}).em
+        val trackingNormal = (${model.tracking.normal}).em
+        val trackingWide = (${model.tracking.wide}).em
+        val weightRegular = FontWeight.Normal
+        val weightMedium = FontWeight.Medium
+        val weightSemiBold = FontWeight.SemiBold
+        val weightBold = FontWeight.Bold
     }
 
     object Motion {
@@ -3224,6 +3832,39 @@ ${darkLines.join("\n")}
         val darkElevated = DarkColors.glassBgElevated
         val darkBorder = DarkColors.glassBorder
         val darkSpecular = DarkColors.glassSpecular
+    }
+}
+
+/** Semantic Material Symbols names aligned with Tone UI \`TONE_NATIVE_ICON_MAP\`. */
+object ToneMaterialIcon {
+${materialIconConsts.join("\n")}
+
+    val all: Map<String, String> = mapOf(
+${materialIconMapEntries.join("\n")}
+    )
+}
+
+enum class ToneHapticKind {
+    Selection,
+    ImpactLight,
+    ImpactMedium,
+    Success,
+    Warning,
+    Error,
+}
+
+/** Tactile haptic feedback helper aligned with Tone UI \`triggerToneHaptic\`. */
+object ToneHaptics {
+    fun trigger(haptic: HapticFeedback, kind: ToneHapticKind = ToneHapticKind.Selection) {
+        val type = when (kind) {
+            ToneHapticKind.Selection,
+            ToneHapticKind.ImpactLight,
+            ToneHapticKind.Success -> HapticFeedbackType.TextHandleMove
+            ToneHapticKind.ImpactMedium,
+            ToneHapticKind.Warning,
+            ToneHapticKind.Error -> HapticFeedbackType.LongPress
+        }
+        haptic.performHapticFeedback(type)
     }
 }
 
@@ -3524,6 +4165,48 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-safe-bottom", "env(safe-area-inset-bottom, 0px)"],
     ["--tone-mobile-header-h", `${model.spacing.mobileHeaderHeight}px`],
     ["--tone-mobile-tabbar-h", `${model.spacing.mobileTabbarHeight}px`],
+    ["--tone-opacity-disabled", `${model.opacityDisabled}`],
+    ["--tone-ink-disabled", model.colors.inkDisabled.lightRaw],
+    ["--tone-bg-disabled", model.colors.bgDisabled.lightRaw],
+    ["--tone-chart-1", model.colors.chart1.lightRaw],
+    ["--tone-chart-2", model.colors.chart2.lightRaw],
+    ["--tone-chart-3", model.colors.chart3.lightRaw],
+    ["--tone-chart-4", model.colors.chart4.lightRaw],
+    ["--tone-chart-5", model.colors.chart5.lightRaw],
+    ["--tone-chart-6", model.colors.chart6.lightRaw],
+    ["--tone-chart-7", model.colors.chart7.lightRaw],
+    ["--tone-chart-8", model.colors.chart8.lightRaw],
+    ["--tone-space-0-5", `${model.spacing.space0_5}px`],
+    ["--tone-space-1", `${model.spacing.space1}px`],
+    ["--tone-space-1-5", `${model.spacing.space1_5}px`],
+    ["--tone-space-2", `${model.spacing.space2}px`],
+    ["--tone-space-3", `${model.spacing.space3}px`],
+    ["--tone-space-4", `${model.spacing.space4}px`],
+    ["--tone-space-5", `${model.spacing.space5}px`],
+    ["--tone-space-6", `${model.spacing.space6}px`],
+    ["--tone-space-8", `${model.spacing.space8}px`],
+    ["--tone-space-10", `${model.spacing.space10}px`],
+    ["--tone-space-12", `${model.spacing.space12}px`],
+    ["--tone-space-16", `${model.spacing.space16}px`],
+    ["--tone-gap-inline", `${model.spacing.gapInline}px`],
+    ["--tone-gap-field", `${model.spacing.gapField}px`],
+    ["--tone-gap-section", `${model.spacing.gapSection}px`],
+    ["--tone-page-px", `${model.spacing.pagePx}px`],
+    ["--tone-z-base", `${model.zIndex.base}`],
+    ["--tone-z-sticky", `${model.zIndex.sticky}`],
+    ["--tone-z-header", `${model.zIndex.header}`],
+    ["--tone-z-dock", `${model.zIndex.dock}`],
+    ["--tone-z-modal", `${model.zIndex.modal}`],
+    ["--tone-z-popover", `${model.zIndex.popover}`],
+    ["--tone-z-toast", `${model.zIndex.toast}`],
+    ["--tone-z-tooltip", `${model.zIndex.tooltip}`],
+    ["--tone-icon-xs", `${model.icons.xs}px`],
+    ["--tone-icon-sm", `${model.icons.sm}px`],
+    ["--tone-icon-md", `${model.icons.md}px`],
+    ["--tone-icon-lg", `${model.icons.lg}px`],
+    ["--tone-icon-xl", `${model.icons.xl}px`],
+    ["--tone-icon-stroke", `${model.icons.stroke}`],
+    ["--tone-measure-prose", "65ch"],
   ];
   for (const [k, v] of requiredLightFallbacks) {
     if (!emittedLight.has(k)) {
@@ -3584,6 +4267,16 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.24)"],
     ["--tone-glass-brightness", "1.08"],
     ["--tone-glass-contrast", "1.02"],
+    ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],
+    ["--tone-bg-disabled", model.colors.bgDisabled.darkRaw],
+    ["--tone-chart-1", model.colors.chart1.darkRaw],
+    ["--tone-chart-2", model.colors.chart2.darkRaw],
+    ["--tone-chart-3", model.colors.chart3.darkRaw],
+    ["--tone-chart-4", model.colors.chart4.darkRaw],
+    ["--tone-chart-5", model.colors.chart5.darkRaw],
+    ["--tone-chart-6", model.colors.chart6.darkRaw],
+    ["--tone-chart-7", model.colors.chart7.darkRaw],
+    ["--tone-chart-8", model.colors.chart8.darkRaw],
   ];
   for (const [k, v] of requiredDarkFallbacks) {
     if (!emittedDark.has(k)) {
@@ -3659,6 +4352,96 @@ ${darkClassLines.join("\n")}
 
 .tone-pb-safe {
   padding-bottom: var(--tone-safe-bottom);
+}
+
+/* Thin Neutral Scrollbar */
+.tone-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tone-border-strong) transparent;
+}
+
+.tone-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tone-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tone-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--tone-border-strong);
+  border-radius: 9999px;
+}
+
+.tone-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--tone-border-hover);
+}
+
+/* Long-Form Markdown / AI Response Prose */
+.tone-prose {
+  color: var(--tone-ink);
+  font-size: var(--tone-text-base);
+  line-height: 1.65;
+  max-width: var(--tone-measure-prose, 65ch);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.tone-prose h1,
+.tone-prose h2,
+.tone-prose h3,
+.tone-prose h4 {
+  color: var(--tone-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.4em;
+  margin-bottom: 0.55em;
+}
+
+.tone-prose p {
+  margin-top: 0;
+  margin-bottom: 0.85em;
+}
+
+.tone-prose ul,
+.tone-prose ol {
+  margin: 0.6em 0 0.9em;
+  padding-left: 1.35em;
+}
+
+.tone-prose blockquote {
+  margin: 0.9em 0;
+  padding: 0.15em 0 0.15em 0.9em;
+  border-left: 2px solid var(--tone-border-strong);
+  color: var(--tone-ink-muted);
+}
+
+.tone-prose code {
+  padding: 0.12em 0.35em;
+  border-radius: var(--tone-radius-sm);
+  background-color: var(--tone-bg-muted);
+  font-size: 0.9em;
+}
+
+.tone-prose pre {
+  padding: 12px 14px;
+  border-radius: var(--tone-radius-md);
+  border: 1px solid var(--tone-border);
+  background-color: var(--tone-bg-muted);
+  overflow-x: auto;
+}
+
+.tone-prose hr {
+  border: 0;
+  border-top: 1px solid var(--tone-border);
+  margin: 1.25em 0;
+}
+
+.tone-prose a {
+  color: var(--tone-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target) */
@@ -3777,6 +4560,51 @@ ${darkClassLines.join("\n")}
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
+  }
+}
+
+/* High-Contrast Accessibility Mode */
+@media (prefers-contrast: more) {
+  .tone-card,
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-bg-popover);
+    background-image: none;
+    border-color: var(--tone-ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before {
+    display: none;
+  }
+}
+
+/* Clean White-Paper Print Styling */
+@media print {
+  page {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .tone-glass,
+  .tone-glass-clear,
+  .tone-glass-elevated,
+  .tone-card {
+    background-color: #ffffff;
+    background-image: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tone-scroll-header,
+  .tone-no-print {
+    display: none;
   }
 }
 `;

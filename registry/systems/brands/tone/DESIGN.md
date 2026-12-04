@@ -1,56 +1,61 @@
-# DESIGN.md — Tone UI v10.0 Unified Liquid Glass & Cross-Platform Specification
+# DESIGN.md — Tone UI v11.0 Precision Liquid Glass & Cross-Platform Specification
 
-> **Tone UI (`TN-BRAND-111`, v10.0)** is an MIT-licensed, opinionated single-standard cross-platform design system built on `React 19 + Tailwind CSS v4 + lucide-react + motion/react`. It pairs opaque pure `#FFFFFF` / `#09090B` content planes with a **zero-config Apple Liquid Glass optical layer** strictly on floating chrome, shipping **75+ web and mobile components**, **24 animated SVG icons**, **architectural soft-tint & ambient SVG avatars**, **minimalist SVG empty-state illustrations**, **scroll-aware glass headers**, **automatic mobile adaptive fallbacks**, **modular shadcn v3 Custom Registry packages**, and **native token exports** (including SwiftUI iOS 26 `.glassEffect()`).
+> **Tone UI (`TN-BRAND-111`, v11.0)** is an MIT-licensed, opinionated single-standard cross-platform design system built on `React 19 + Tailwind CSS v4 + lucide-react + motion/react`. It pairs Zinc-aligned opaque pure `#FFFFFF` / `#09090B` content planes with a **zero-config Apple Liquid Glass optical layer** strictly on floating chrome, shipping **80+ web and mobile components**, **unified 1.5px optical dual-state icons** (`ToneIcon` + 32-key native SF/Material symbol map + 24 animated SVG icons), **Inter Variable + CJK micro-typography** (`ToneProse`, `formatToneNumber`), **4px spacing & z-index token scales**, **architectural soft-tint SVG avatars**, **7 minimalist SVG empty-state illustrations**, **8-step colorblind-aware charts** (including `ToneBarChart`), **page layout shells** (`ToneAppShell`, `TonePageHeader`, `ToneSettingsSection`), **tactile haptics**, **modular shadcn v3 Custom Registry packages**, and **native token exports** (SwiftUI iOS 26 `.glassEffect()`, Jetpack Compose, and WeChat Mini Program).
 
 ---
 
 ## 1. Visual System Architecture
 
 1. **One Unified Standard (Zero-Config Liquid Glass Chrome vs. Opaque Content Planes)**:
-   - **Content Plane (`#FFFFFF` Light / `#09090B` & `#111113` Dark)**: Page canvases, cards, tables, forms, code blocks, and prose stay 100% opaque with `#e4e4e7` 1px borders (`--tone-border`) in Light and translucent borders + `--tone-specular-top` in Dark.
-   - **Zero-Config Liquid Glass Chrome**: Floating navigation, `ToneScrollHeader` (flush & borderless at top, floating into glass on scroll), `ToneFloatingDock`, `ToneBottomTabBar(variant="floating")`, `ToneFloatingBar`, `ToneCommandDialog`, `TonePopover`, `ToneDropdownMenu`, `ToneContextMenu`, `ToneDialog`, `ToneSheet`, `ToneDrawer`, `ToneToaster`, and `TonePromptComposer` render Apple Liquid Glass out of the box (`--tone-glass-*`, 45° neutral Fresnel rim, neutral desktop cursor glint, `@supports` opaque backdrop-filter fallback, reactive `prefers-reduced-transparency` fallback, automatic CSS + `ToneGlassSurfaceContext` nested glass-on-glass guard, and explicit `data-tone-surface="solid"` opt-out on self or ancestor).
+   - **Content Plane (`#FFFFFF` Light / `#09090B` & `#111113` Dark)**: Page canvases, cards, tables, forms, code blocks, and prose stay 100% opaque on a single Zinc-aligned 14-step neutral ladder (`--tone-neutral-0` through `--tone-neutral-950`, eliminating accidental warm/cool mismatch), with `#e4e4e7` 1px borders (`--tone-border`) in Light and translucent borders + `--tone-specular-top` in Dark.
+   - **Zero-Config Liquid Glass Chrome**: Floating navigation, `ToneScrollHeader` (flush & borderless at top, floating into glass on scroll), `ToneFloatingDock`, `ToneBottomTabBar(variant="floating")`, `ToneFloatingBar`, `ToneCommandDialog`, `TonePopover`, `ToneDropdownMenu`, `ToneContextMenu`, `ToneDialog`, `ToneSheet`, `ToneDrawer`, `ToneToaster`, and `TonePromptComposer` render Apple Liquid Glass out of the box (`--tone-glass-*`, 45° neutral Fresnel rim, neutral desktop cursor glint, `@supports` opaque backdrop-filter fallback, reactive `prefers-reduced-transparency` fallback, progressive `@supports (corner-shape: squircle)` continuous corners, automatic CSS + `ToneGlassSurfaceContext` nested glass-on-glass guard, and explicit `data-tone-surface="solid"` opt-out on self or ancestor).
+   - **Progressive Wide-Gamut P3 / OKLCH Layer**: `:root` and `.dark` preserve exact sRGB hex/rgba values for deterministic contrast and tool export, while `@supports (color: oklch(0 0 0))` progressively upgrades `--tone-accent`, `--tone-accent-hover`, `--tone-ring`, `--tone-selection-bg`, semantic soft washes, and glass tints via `oklch()` and `color-mix(in oklch, ...)`.
 2. **Monochrome Primary Controls & Independent Functional Accent**:
    - Primary buttons and active segmented pills stay solid monochrome (`--tone-primary` `#09090b` / `#ffffff` in Light; `#fafafa` / `#09090b` in Dark, **`19.90:1` / `19.06:1` AAA**).
    - Destructive buttons use `--tone-danger-solid` (`#dc2626`) with `--tone-ink-on-danger` (`#ffffff`, **`4.83:1` AA** in both modes), while `--tone-danger` (`#dc2626` Light / `#f87171` Dark) serves dots and icons.
-   - `--tone-accent` (`#0b7fff` Light / `#4099ff` Dark) is reserved for links, focus halos (`--tone-ring`), unread dots, and chart highlights (`--tone-chart-4`).
-3. **Built-In Visual Assets & Cross-Platform Reach**:
-   - `ToneAvatar` renders zero-dependency deterministic soft-tint architectural SVG avatars and ambient discs (`showInitials={false}`) with adaptive Light/Dark surface palettes and CJK last-2-char initials.
-   - `ToneEmptyState` ships 4 built-in semantic-token SVG illustrations (`empty`, `search`, `inbox`, `error`).
-   - Mobile viewports (`< 768px`) automatically downgrade floating selectors to drag-to-dismiss bottom sheets and data tables to bordered card lists, paired with floating capsule mobile tab bars and native token exports.
+   - `--tone-accent` (`#0b7fff` Light / `#4099ff` Dark) is reserved for links, carets (`caret-color`), text selection (`::selection`), focus halos (`--tone-ring`), unread dots, and chart highlights (`--tone-chart-4`).
+3. **Unified 1.5px Optical Icons, Visual Assets & Layout Shells**:
+   - `ToneIcon` enforces `TONE_ICON_STROKE = 1.5`, `absoluteStrokeWidth = true`, standardized optical sizes (`TONE_ICON_SIZES`: `xs: 12`, `sm: 14`, `md: 16`, `lg: 20`, `xl: 24`), and dual-state monochrome `outline` / `duotone` (14% `fillOpacity`) / `filled` treatments, backed by `TONE_NATIVE_ICON_MAP` mapping 32 semantic keys 1:1 to Apple SF Symbols and Google Material Symbols.
+   - `ToneAvatar` renders zero-dependency deterministic soft-tint architectural SVG avatars and ambient discs (`showInitials={false}`) with adaptive Light/Dark palettes and CJK last-2-char initials.
+   - `ToneEmptyIllustration` & `ToneEmptyState` ship 7 built-in semantic-token SVG illustrations (`empty`, `search`, `inbox`, `error`, `offline`, `forbidden`, `not-found`).
+   - `ToneAppShell`, `TonePageHeader`, and `ToneSettingsSection` standardize full-page desktop/mobile layouts, while mobile viewports (`< 768px`) automatically downgrade floating selectors to drag-to-dismiss bottom sheets and data tables to bordered card lists.
 
 ---
 
-## 2. Color, Surface, Chart & Multi-Platform Token Architecture (`tokens.css`)
+## 2. Color, Spacing, Z-Index, Icon & Chart Token Architecture (`tokens.css`)
 
-All CSS custom properties in `tokens.css` pass strict WCAG 2.1 AA/AAA verification across Light (`:root`, canvas luminance `1.000`) and Dark (`.dark, [data-theme="dark"], [data-tn-mode="dark"]`, canvas luminance `0.003`, separation **`0.997`**). In the Tailwind CSS v4 bridge (`tone-tailwind.css`), standard shadcn hover-wash tokens map to neutral `--tone-bg-hover` / `--tone-ink` while functional blue stays explicitly available via `--tone-accent`.
+All CSS custom properties in `tokens.css` pass strict WCAG 2.1 AA/AAA verification across Light (`:root`, canvas luminance `1.000`) and Dark (`.dark, [data-theme="dark"], [data-tn-mode="dark"]`, canvas luminance `0.003`, separation **`0.997`**). In the Tailwind CSS v4 bridge (`tone-tailwind.css`), standard shadcn hover-wash tokens map to neutral `--tone-bg-hover` / `--tone-ink` while functional blue stays explicitly available via `--tone-accent`, alongside runtime mappings for `--tone-space-*`, `--tone-z-*`, `--tone-chart-1`–`--tone-chart-8`, and `--tone-font-display`.
 
 ### 2.1 Light / Dark Semantic Token Table
 
 | Role | CSS Token (`tokens.css`) | Light (`:root`) | Dark (`.dark`, `[data-theme="dark"]`, `[data-tn-mode="dark"]`) | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Neutral Ladder 0–150** | `--tone-neutral-0` / `--tone-neutral-50` / `--tone-neutral-100` / `--tone-neutral-150` | `#ffffff` / `#f8f8f8` / `#f2f2f2` / `#ececec` | `#ffffff` / `#f8f8f8` / `#f2f2f2` / `#ececec` | Neutral reference scale |
-| **Neutral Ladder 200–400** | `--tone-neutral-200` / `--tone-neutral-300` / `--tone-neutral-400` | `#e5e5e5` / `#d4d4d4` / `#a3a3a3` | `#e5e5e5` / `#d4d4d4` / `#a3a3a3` | Border and mid-gray rungs |
-| **Neutral Ladder 500–700** | `--tone-neutral-500` / `--tone-neutral-600` / `--tone-neutral-700` | `#737373` / `#595959` / `#3f3f3f` | `#737373` / `#595959` / `#3f3f3f` | Ink reference rungs |
-| **Neutral Ladder 800–950** | `--tone-neutral-800` / `--tone-neutral-850` / `--tone-neutral-900` / `--tone-neutral-950` | `#262626` / `#1e1e1e` / `#161616` / `#0a0a0a` | `#262626` / `#1e1e1e` / `#161616` / `#0a0a0a` | Dark reference rungs |
+| **Zinc Neutral Ladder 0–150** | `--tone-neutral-0` / `--tone-neutral-50` / `--tone-neutral-100` / `--tone-neutral-150` | `#ffffff` / `#fafafa` / `#f4f4f5` / `#ececef` | Same | Unified Zinc-aligned reference ladder |
+| **Zinc Neutral Ladder 200–400** | `--tone-neutral-200` / `--tone-neutral-300` / `--tone-neutral-400` | `#e4e4e7` / `#d4d4d8` / `#a1a1aa` | Same | Hairline border and mid-gray rungs |
+| **Zinc Neutral Ladder 500–700** | `--tone-neutral-500` / `--tone-neutral-600` / `--tone-neutral-700` | `#71717a` / `#52525b` / `#3f3f46` | Same | Muted and secondary ink rungs |
+| **Zinc Neutral Ladder 800–950** | `--tone-neutral-800` / `--tone-neutral-850` / `--tone-neutral-900` / `--tone-neutral-950` | `#27272a` / `#18181b` / `#111113` / `#09090b` | Same | Dark surface and obsidian rungs |
 | **Canvas, Surface & Card** | `--tone-bg` / `--tone-bg-surface` / `--tone-bg-card` | `#ffffff` / `#ffffff` / `#ffffff` | `#09090b` / `#111113` / `#111113` | Base page and card planes |
 | **Sidebar, Recessed & Subtle** | `--tone-bg-sidebar` / `--tone-bg-recessed` / `--tone-bg-subtle` | `#ffffff` / `#fafafa` / `#fafafa` | `#09090b` / `#0c0c0e` / `#141416` | Sidebars, headers, code wells |
 | **Muted, Elevated, Popover & Input** | `--tone-bg-muted` / `--tone-bg-elevated` / `--tone-bg-popover` / `--tone-bg-input` | `#f4f4f5` / `#ffffff` / `#ffffff` / `#ffffff` | `#27272a` / `#18181b` / `#18181b` / `#09090b` | Skeletons, popovers, inputs |
-| **Interactive Washes & Bubble** | `--tone-bg-hover` / `--tone-bg-selected` / `--tone-bg-active` / `--tone-bg-bubble` | `rgba(9,9,11,.04)` / `#f4f4f5` / `rgba(9,9,11,.07)` / `#f4f4f5` | `rgba(255,255,255,.055/.09/.12)` / `#18181b` | Row hover, selection, chat bubbles |
+| **Interactive Washes & Disabled** | `--tone-bg-hover` / `--tone-bg-selected` / `--tone-bg-active` / `--tone-bg-bubble` / `--tone-bg-disabled` | `rgba(9,9,11,.04)` / `#f4f4f5` / `rgba(9,9,11,.07)` / `#f4f4f5` / `#f4f4f5` | `rgba(255,255,255,.055/.09/.12)` / `#18181b` / `#18181b` | Row hover, selection, disabled fills |
 | **Scrim** | `--tone-scrim` | `rgba(9, 9, 11, 0.28)` | `rgba(0, 0, 0, 0.58)` | Modal and sheet backdrop (opaque scrim, zero backdrop blur) |
-| **Content Inks** | `--tone-ink` / `--tone-ink-secondary` / `--tone-ink-muted` / `--tone-ink-faint` | `#09090b` / `#3f3f46` / `#52525b` / `#63636b` | `#fafafa` / `#d4d4d8` / `#a1a1aa` / `#8e8e96` | Full WCAG AA/AAA across every surface |
+| **Content Inks & Disabled** | `--tone-ink` / `--tone-ink-secondary` / `--tone-ink-muted` / `--tone-ink-faint` / `--tone-ink-disabled` / `--tone-opacity-disabled` | `#09090b` / `#3f3f46` / `#52525b` / `#63636b` / `#a1a1aa` / `0.45` | `#fafafa` / `#d4d4d8` / `#a1a1aa` / `#8e8e96` / `#52525b` / `0.45` | Full WCAG AA/AAA across every surface + dedicated disabled states |
 | **Monochrome Primary CTA** | `--tone-primary` / `--tone-primary-hover` / `--tone-primary-active` / `--tone-ink-on-primary` | `#09090b` / `#27272a` / `#000000` / `#ffffff` | `#fafafa` / `#e4e4e7` / `#ffffff` / `#09090b` | `19.90:1` Light / `19.06:1` Dark AAA |
 | **Secondary Action** | `--tone-secondary` / `--tone-secondary-hover` / `--tone-ink-on-secondary` | `#f4f4f5` / `#e4e4e7` / `#09090b` | `#27272a` / `#3f3f46` / `#fafafa` | `>= 13.5:1` AAA |
-| **Functional Accent** | `--tone-accent` / `--tone-accent-hover` / `--tone-accent-ink` / `--tone-accent-soft` / `--tone-accent-border` | `#0b7fff` / `#0066dd` / `#0066dd` / `#eff6ff` / `#bfdbfe` | `#4099ff` / `#60aaff` / `#7dc0ff` / `rgba(64,153,255,.14)` / `rgba(64,153,255,.3)` | Links, focus halos, unread dots, chart highlight (`--tone-chart-4`) |
-| **Borders & Focus** | `--tone-border` / `--tone-border-subtle` / `--tone-border-strong` / `--tone-border-hover` / `--tone-ring` / `--tone-ring-neutral` / `--tone-specular-top` | `#e4e4e7` / `#f4f4f5` / `#d4d4d8` / `#a1a1aa` / `rgba(11,127,255,.28)` / `rgba(9,9,11,.14)` / `inset 0 1px 0 0 rgba(255,255,255,.85)` | `rgba(255,255,255,.10/.065/.18/.24)` / `rgba(64,153,255,.35)` / `rgba(255,255,255,.16)` / `inset 0 1px 0 0 rgba(255,255,255,.06)` | 1px borders, focus ring, dark top highlight |
+| **Functional Accent & Selection** | `--tone-accent` / `--tone-accent-hover` / `--tone-accent-ink` / `--tone-accent-soft` / `--tone-accent-border` / `--tone-selection-bg` / `--tone-selection-ink` | `#0b7fff` / `#0066dd` / `#0066dd` / `#eff6ff` / `#bfdbfe` / `rgba(11,127,255,.18)` / `#09090b` | `#4099ff` / `#60aaff` / `#7dc0ff` / `rgba(64,153,255,.14)` / `rgba(64,153,255,.3)` / `rgba(64,153,255,.28)` / `#fafafa` | Links, focus halos, selection, caret, chart highlight (`--tone-chart-4`), OKLCH progressive upgrade |
+| **Borders & Focus** | `--tone-border` / `--tone-border-subtle` / `--tone-border-strong` / `--tone-border-hover` / `--tone-ring` / `--tone-ring-neutral` / `--tone-specular-top` | `#e4e4e7` / `#f4f4f5` / `#d4d4d8` / `#a1a1aa` / `rgba(11,127,255,.28)` / `rgba(9,9,11,.14)` / `inset 0 1px 0 0 rgba(255,255,255,.85)` | `rgba(255,255,255,.10/.065/.18/.24)` / `rgba(64,153,255,.35)` / `rgba(255,255,255,.16)` / `inset 0 1px 0 0 rgba(255,255,255,.06)` | 1px borders (`.tone-hairline-retina` 0.5px on 2x/3x), focus ring, dark top highlight |
 | **Success Status** | `--tone-success` / `--tone-success-ink` / `--tone-success-soft` / `--tone-success-border` | `#16a34a` / `#15803d` / `#f2fbf5` / `#dcfce7` | `#34d399` / `#6ee7b7` / `rgba(52,211,153,.12)` / `rgba(52,211,153,.22)` | Status dots, positive deltas, diff additions |
 | **Warning Status** | `--tone-warning` / `--tone-warning-ink` / `--tone-warning-soft` / `--tone-warning-border` | `#d97706` / `#a16207` / `#fefaf0` / `#fef3c7` | `#fbbf24` / `#fcd34d` / `rgba(251,191,36,.12)` / `rgba(251,191,36,.22)` | Pending states and notices |
 | **Danger & Solid Destructive** | `--tone-danger` / `--tone-danger-solid` / `--tone-danger-ink` / `--tone-danger-soft` / `--tone-danger-border` / `--tone-ink-on-danger` | `#dc2626` / `#dc2626` / `#b91c1c` / `#fef5f5` / `#fee2e2` / `#ffffff` | `#f87171` / `#dc2626` / `#fca5a5` / `rgba(248,113,113,.12)` / `rgba(248,113,113,.22)` / `#ffffff` | Solid CTA uses `--tone-danger-solid` + `#ffffff` (`4.83:1` AA) |
-| **Info Status** | `--tone-info` / `--tone-info-ink` / `--tone-info-soft` / `--tone-info-border` | `#2563eb` / `#1d4ed8` / `#f0f6ff` / `#dbeafe` | `#60a5fa` / `#93c5fd` / `rgba(96,165,250,.12)` / `rgba(96,165,250,.22)` | Info cues and metadata |
-| **AI Status** | `--tone-ai` / `--tone-ai-ink` / `--tone-ai-soft` / `--tone-ai-border` | `#7c3aed` / `#6d28d9` / `#f7f4ff` / `#ede9fe` | `#a78bfa` / `#c4b5fd` / `rgba(167,139,250,.12)` / `rgba(196,181,253,.22)` | Agent reasoning and skill dots |
-| **Chart Scale** | `--tone-chart-1` / `--tone-chart-2` / `--tone-chart-3` / `--tone-chart-4` / `--tone-chart-5` | `#09090b` / `#52525b` / `#a1a1aa` / `#0b7fff` / `#15803d` | `#fafafa` / `#a1a1aa` / `#52525b` / `#4099ff` / `#4ade80` | Neutral series plus accent `--tone-chart-4` and goal green |
+| **Info & AI Status** | `--tone-info` / `--tone-info-ink` / `--tone-ai` / `--tone-ai-ink` | `#2563eb` / `#1d4ed8` / `#7c3aed` / `#6d28d9` | `#60a5fa` / `#93c5fd` / `#a78bfa` / `#c4b5fd` | Info metadata, agent reasoning, skill dots |
+| **8-Step Chart Scale** | `--tone-chart-1` / `--tone-chart-2` / `--tone-chart-3` / `--tone-chart-4` / `--tone-chart-5` / `--tone-chart-6` / `--tone-chart-7` / `--tone-chart-8` | `#09090b` / `#52525b` / `#a1a1aa` / `#0b7fff` / `#15803d` / `#d97706` / `#7c3aed` / `#0e7490` | `#fafafa` / `#a1a1aa` / `#52525b` / `#4099ff` / `#4ade80` / `#fbbf24` / `#a78bfa` / `#22d3ee` | 3 monochrome steps + 5 colorblind-aware accent steps |
+| **4px Spacing Scale** | `--tone-space-0-5` / `--tone-space-1` / `--tone-space-1-5` / `--tone-space-2` / `--tone-space-3` / `--tone-space-4` / `--tone-space-5` / `--tone-space-6` / `--tone-space-8` / `--tone-space-10` / `--tone-space-12` / `--tone-space-16` | `2px` / `4px` / `6px` / `8px` / `12px` / `16px` / `20px` / `24px` / `32px` / `40px` / `48px` / `64px` | Same | Hyphenated 4px geometric spacing scale |
+| **Layout & Containers** | `--tone-gap-inline` / `--tone-gap-field` / `--tone-gap-section` / `--tone-page-px` / `--tone-container-sm` / `--tone-container-md` / `--tone-container-lg` / `--tone-container-xl` / `--tone-measure-prose` | `6px` / `12px` / `24px` / `20px` / `640px` / `768px` / `1024px` / `1280px` / `65ch` | Same | Semantic gaps, container max-widths, prose reading measure |
+| **Z-Index Ladder** | `--tone-z-base` / `--tone-z-sticky` / `--tone-z-header` / `--tone-z-dock` / `--tone-z-modal` / `--tone-z-popover` / `--tone-z-toast` / `--tone-z-tooltip` | `0` / `20` / `30` / `40` / `50` / `60` / `70` / `80` | Same | Deterministic stacking layers aligned with `useModalStack` |
+| **Icon Optical Scale** | `--tone-icon-xs` / `--tone-icon-sm` / `--tone-icon-md` / `--tone-icon-lg` / `--tone-icon-xl` / `--tone-icon-stroke` | `12px` / `14px` / `16px` / `20px` / `24px` / `1.5` | Same | Unified 1.5px optical icon sizes & stroke weight |
 | **Desktop & Mobile Shells** | `--tone-titlebar-h` / `--tone-traffic-lights-w` / `--tone-mobile-header-h` / `--tone-mobile-tabbar-h` / `--tone-sheet-handle-w` / `--tone-sheet-handle-h` | `38px` / `78px` / `52px` / `56px` / `36px` / `4px` | Same | Desktop titlebar, mobile bars, bottom sheet handle |
 | **Safe-Area Insets** | `--tone-safe-top` / `--tone-safe-bottom` / `--tone-safe-left` / `--tone-safe-right` | `env(safe-area-inset-*, 0px)` | Same | iOS / Android notch and home indicator clearance |
-| **Liquid Glass Optical** | `--tone-glass-bg` / `--tone-glass-bg-clear` / `--tone-glass-bg-elevated` / `--tone-glass-bar-bg` / `--tone-glass-fill` / `--tone-glass-border` / `--tone-glass-specular` | `rgba(255,255,255,.66/.34/.84/.72)` / `rgba(9,9,11,.08)` / `rgba(255,255,255,.96)` | `rgba(24,24,27,.56)` · `rgba(255,255,255,.07)` · `rgba(24,24,27,.76)` · `rgba(17,17,19,.72)` / `rgba(255,255,255,.14/.52)` | Floating chrome only (crystal glass + Snell bezel refraction + restrained RGB dispersion `±0–3.2px`, `blur 18/10px`, `saturate 185%`, `data-tone-glass-clarity`, adaptive `tone`) |
+| **Liquid Glass Optical** | `--tone-glass-bg` / `--tone-glass-bg-clear` / `--tone-glass-bg-elevated` / `--tone-glass-bar-bg` / `--tone-glass-fill` / `--tone-glass-border` / `--tone-glass-specular` | `rgba(255,255,255,.66/.34/.84/.72)` / `rgba(9,9,11,.08)` / `rgba(255,255,255,.96)` | `rgba(24,24,27,.56)` · `rgba(255,255,255,.07)` · `rgba(24,24,27,.76)` · `rgba(17,17,19,.72)` / `rgba(255,255,255,.14/.52)` | Floating chrome only (`blur 18/10px`, `saturate 185%`, `data-tone-glass-clarity`, adaptive `tone`, squircle corners) |
 
 ### 2.2 WCAG 2.1 AA/AAA Contrast Matrix
 
@@ -70,7 +75,7 @@ All CSS custom properties in `tokens.css` pass strict WCAG 2.1 AA/AAA verificati
   - `--tone-ink-on-primary` `#09090b` on `--tone-primary` `#fafafa` = **`19.06:1` (AAA)**
   - `--tone-ink-on-danger` `#ffffff` on `--tone-danger-solid` `#dc2626` = **`4.83:1` (AA)**; `--tone-danger` `#f87171` on `#111113` = **`6.82:1` (AA+)**; `--tone-danger-ink` `#fca5a5` on `#111113` = **`9.94:1` (AAA)**
 
-### 2.3 Ergonomic Scoped Attributes
+### 2.3 Ergonomic Scoped Attributes & Accessibility Modes
 
 Tone UI ships **one unified visual standard** out of the box—do not build multi-skin option cockpits. Only three restrained ergonomic attributes are provided when a workspace genuinely needs them:
 
@@ -80,13 +85,25 @@ Tone UI ships **one unified visual standard** out of the box—do not build mult
 | `data-tone-density` | `compact` (also `[data-density="compact"]`) | Tightens `--tone-row-py`, `--tone-card-p`, `--tone-control-h` for dense tables |
 | `data-tone-surface` | `solid` (opt-out) | Switches floating chrome to opaque `--tone-bg-popover` on both self (`[data-tone-surface="solid"].tone-glass`) and descendants; nested glass inside `[data-tone-glass-surface="true"]` or `ToneGlassSurfaceContext` degrades automatically |
 
+Built-in CSS media adaptations:
+- `@media (prefers-reduced-motion: reduce)`: Collapses transforms, blur, and sweeps to calm `120ms` opacity transitions and disables haptic vibration.
+- `@media (prefers-reduced-transparency: reduce)`: Replaces glass surfaces with opaque `--tone-bg-popover` and solid `--tone-border-strong`.
+- `@media (prefers-contrast: more)`: Boosts secondary/muted ink contrast, sharpens borders, forces solid focus outlines, and removes glass translucency.
+- `@media (forced-colors: active)`: Maps surfaces, switches, links, and focus outlines to system `Canvas` / `CanvasText` / `Highlight` / `LinkText`.
+- `@media print`: Enforces crisp `#ffffff` paper / `#000000` ink, removes shadows and glass blur, and hides floating chrome (`.tone-scroll-header`, `.tone-floating-bar`, `.tone-no-print`).
+
 ---
 
-## 3. Typography, Relative Font Scale & CJK Rules
+## 3. Typography, Micro-Typography & CJK Rules
 
-- **UI Sans (`--tone-font-sans`)**: `"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", sans-serif`. Used for all headings, KPI figures, tables, forms, and prose.
-- **Monospace (`--tone-font-mono`)**: `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", monospace`. Includes CJK sans fallbacks so Chinese strings in code never fall back to Songti.
-- **Sans-Serif Tabular KPIs**: Always render KPI numbers in `--tone-font-sans` + `.tone-tabular`, never `font-mono`.
+- **UI Sans (`--tone-font-sans`) & Display (`--tone-font-display`)**: `"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", sans-serif`. Enables `font-optical-sizing: auto` and OpenType features `"cv02", "cv03", "cv04", "cv11", "calt"` on `:root` and Tone surfaces for disambiguated glyphs (`1`, `l`, `I`, `4`, `6`, `9`). Avoids blocking webfont downloads on heavy full CJK fonts by preferring local OS CJK sans stacks.
+- **Monospace (`--tone-font-mono`)**: `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC", monospace`. `.tone-code-surface` applies `font-variant-numeric: slashed-zero`, and `.tone-code-literal` disables ligatures (`font-variant-ligatures: none`) for unambiguous IDs, keys, and CLI tokens.
+- **Leading, Tracking & Weight Tokens**:
+  - Leading: `--tone-leading-none` (`1`), `--tone-leading-tight` (`1.2`), `--tone-leading-snug` (`1.35`), `--tone-leading-normal` (`1.5`), `--tone-leading-relaxed` (`1.65`).
+  - Tracking: `--tone-tracking-tighter` (`-0.03em`), `--tone-tracking-tight` (`-0.02em`), `--tone-tracking-normal` (`0em`), `--tone-tracking-wide` (`0.02em`).
+  - Weight: `--tone-weight-regular` (`400`), `--tone-weight-medium` (`500`), `--tone-weight-semibold` (`600`), `--tone-weight-bold` (`700`).
+- **Sans-Serif Tabular KPIs & Typographic Minus**: Always render KPI numbers in `--tone-font-sans` + `.tone-tabular`, never `font-mono`. Format numbers with `formatToneNumber(value, { locale, compact, decimals, currency, percent, fallback, asciiMinus })` to emit true typographic minus `−` (`\u2212`), localized compact notation (`万`/`亿` or `K`/`M`/`B`), and `—` for null/NaN.
+- **Long-Form Prose (`ToneProse` / `.tone-prose`)**: Refined Markdown and AI response typography covering `h1`–`h4`, `p`, `ul`/`ol`, `blockquote`, `table`, inline `code`, `pre`, `hr`, and `a`, constrained to `--tone-measure-prose` (`65ch`) with CJK-friendly line-height and phrase wrapping.
 - **Relative Font Ladder**: Switch `[data-tone-font-size="13|14|15|16"]` to re-evaluate all 9 `--tone-text-*` tokens locally without altering root `rem` spacing:
 
 | Token (`tokens.css`) | Formula | Default (`14px`) | Role |
@@ -101,30 +118,33 @@ Tone UI ships **one unified visual standard** out of the box—do not build mult
 | `--tone-text-2xl` | `calc(var(--tone-ui-font-size) + 10px)` | `24px` | Page titles, KPI figures |
 | `--tone-text-3xl` | `calc(var(--tone-ui-font-size) + 16px)` | `30px` | Display headlines |
 
-- **CJK Engineering**: Apply `.tone-wrap-phrase` on multi-line Chinese prose, avoid italics on Chinese glyphs, and guard every Enter-to-submit handler with `if (e.nativeEvent.isComposing || e.keyCode === 229) return;`.
+- **CJK Engineering**: `.tone-display-heading` uses `text-wrap: balance` and eases `:lang(zh)` tracking to `-0.005em` so Chinese headings never crowd. Apply `.tone-wrap-phrase` on multi-line Chinese prose, avoid italics on Chinese glyphs, and guard every Enter-to-submit handler with `if (e.nativeEvent.isComposing || e.keyCode === 229) return;`.
 
 ---
 
-## 4. Cross-Platform Responsive Fallbacks & Touch Utilities
+## 4. Cross-Platform Responsive Fallbacks, Haptics & Craft Utilities
 
 ### 4.1 Mobile Adaptive Fallback Matrix (`< 768px`)
 
 | Component | Desktop (`>= 768px`) | Mobile (`< 768px`) | Control Prop |
 | :--- | :--- | :--- | :--- |
+| **`ToneAppShell`** | Collapsible `ToneSidebarNav` + `ToneScrollHeader` + scrollable content well | `ToneMobileHeader` (`52px`) + scrollable content + optional `ToneBottomTabBar` (`bar` / `floating`) | `sidebar`, `bottomTabs`, `container` |
 | **`ToneSheet`** | Side slide-over (`right` / `left`) | Bottom sheet (`side="bottom"`) with drag handle (`--tone-sheet-handle-w` × `--tone-sheet-handle-h`), `drag="y"` dismiss (`> 90px` or `> 400px/s`), and `--tone-safe-bottom` padding | `side="bottom"` |
 | **`ToneSelect`** | Portal floating popover | Bottom `ToneSheet` picker with `>= 44px` touch rows | `mobileSheet` (default `true`) |
 | **`ToneDateRangePicker`** | Portal dual-calendar popover | Bottom `ToneSheet` date range selector | Automatic via `useToneIsMobile()` |
 | **`ToneDataTable`** | Tabular grid with sortable headers, optional server-side `manual` pagination/sorting/search/selection, `loading` skeletons, and `enableColumnVisibility` | Stacked bordered cards (first column as card title, remaining fields as label/value rows) | `mobileView="cards" \| "scroll"` (default `"cards"`) |
-| **App Navigation** | Collapsible `ToneSidebarNav` | Sticky `ToneMobileHeader` (`52px`) + bottom `ToneBottomTabBar` (`56px` + `--tone-safe-bottom`) | Breakpoint switch |
-| **Destructive Confirm** | Centered `ToneConfirmDialog` | Bottom `ToneActionSheet` | Breakpoint switch |
+| **Destructive Confirm** | Centered `ToneConfirmDialog` | Bottom `ToneActionSheet` (with `"warning"` haptic cue) | Breakpoint switch |
 
-### 4.2 Touch & Safe-Area Utilities (`tokens.css`)
+### 4.2 Touch, Scrollbar, Retina & Safe-Area Utilities (`tokens.css`)
 
 - `.tone-touch-target`: Expands small icon hit areas to `max(100%, 44px)` via a centered `::after` pseudo-element without changing visual layout.
+- `.tone-scrollbar`: 6px thin neutral scrollbar with transparent track and subtle hover thumb across Light & Dark.
+- `.tone-hairline-retina`: Crisp `0.5px` Retina border optimization on 2x/3x displays.
 - `.tone-pt-safe` / `.tone-pb-safe`: Applies `var(--tone-safe-top)` / `var(--tone-safe-bottom)` padding for notched devices.
 - `.tone-overscroll-contain`: Prevents scroll chaining inside drawers, sheets, and mobile containers.
 - `.tone-tap-highlight-none`: Removes grey mobile tap flashes (`-webkit-tap-highlight-color: transparent`).
 - `.tone-no-scrollbar` + `.tone-scroll-fade-r`: Hides native scrollbars and feathers clipped horizontal tab rails.
+- `triggerToneHaptic(kind?)`: SSR-safe browser haptic helper (`selection | impact-light | impact-medium | success | warning | error`) honoring `prefers-reduced-motion`, wired subtly into `ToneSwitch`, `ToneSegmentedControl`, `ToneBottomTabBar`, `ToneFloatingDock`, `ToneSwipeRow`, `TonePullRefresh`, and destructive `ToneActionSheet` actions.
 
 ---
 
@@ -143,27 +163,27 @@ All transitions target GPU-composited properties (`transform`, `opacity`, `clip-
 | `--tone-dur-roll` | `480ms` | `ToneRollingNumber` & `ToneToaster` stack |
 
 - `:root` defines cubic-bezier fallbacks (`--tone-ease-out`, `--tone-ease-in-out`, `--tone-ease-drawer`, `--tone-ease-spring`, `--tone-ease-spring-snappy`, `--tone-ease-spring-soft`); `@supports (animation-timing-function: linear(0, 1))` upgrades springs to analytical harmonic curves.
-- `TonePortalProvider` + `TonePortal` isolates overlays from ancestor `overflow-hidden` and `transform` layers; `useModalStack` + `useDialogA11y` handles Focus Trap, focus restore, scroll lock, and top-of-stack `Escape` arbitration; `ToneDialog` / `ToneSheet` wire `aria-labelledby`, `aria-describedby`, `role="dialog" | "alertdialog"`, and `ToneConfirmDialog` locks dismissal while `loading`; `useFloatingPosition` handles viewport flip/shift.
-- `ToneLocaleProvider` + `useToneLocale()` (default `"zh"`, supports `"zh" | "en"`) provides default bilingual localization across dialogs, sheets, inputs, selects, stateful buttons, and docks (still overridable per component via `locale`).
-- Form inputs (`ToneInput`, `ToneTextarea`, `ToneTagInput`, `TonePromptComposer`, `ToneCommandDialog`, `ToneFloatingDock`) enforce a `16px` mobile font-size floor (preventing iOS Safari focus auto-zoom) and sync error borders via `ToneField` `aria-invalid`; `ToneSelect`, `ToneCombobox`, `ToneDatePicker`, and `ToneDateRangePicker` downgrade to bottom `ToneSheet` pickers below `768px`, while `ToneSelect`, `ToneCheckbox`, `ToneSwitch`, `ToneCombobox`, `ToneSlider`, and `ToneDatePicker` support `React.forwardRef` and native HTML `<form>` submission via `name`.
-- Hover-only visual rules stay inside `@media (hover: hover) and (pointer: fine)`. `prefers-reduced-motion: reduce` disables transforms, blur, and sweeps while keeping `120ms` opacity feedback; `prefers-reduced-transparency: reduce` and `@supports` fallbacks guarantee solid readable chrome on every browser.
+- `TonePortalProvider` + `TonePortal` isolates overlays from ancestor `overflow-hidden` and `transform` layers; `useModalStack` dynamically aligns modal/popover layers with `--tone-z-modal` (`50`) and `--tone-z-popover` (`60`), while `ToneScrollHeader` / `ToneMobileHeader` use `--tone-z-header` (`30`), `ToneFloatingBar` / `ToneBottomTabBar` / `ToneFloatingDock` use `--tone-z-dock` (`40`), and `ToneToaster` uses `--tone-z-toast` (`70`).
+- `useDialogA11y` handles Focus Trap, focus restore, scroll lock, and top-of-stack `Escape` arbitration; `ToneDialog` / `ToneSheet` wire `aria-labelledby`, `aria-describedby`, `role="dialog" | "alertdialog"`, and `ToneConfirmDialog` locks dismissal while `loading`.
+- `ToneLocaleProvider` + `useToneLocale()` (default `"zh"`, supports `"zh" | "en"`) provides default bilingual localization across dialogs, sheets, inputs, selects, stateful buttons, charts, and docks (still overridable per component via `locale`).
+- Form inputs (`ToneInput`, `ToneTextarea`, `ToneTagInput`, `TonePromptComposer`, `ToneCommandDialog`, `ToneFloatingDock`) enforce a `16px` mobile font-size floor (preventing iOS Safari focus auto-zoom) and sync error borders via `ToneField` `aria-invalid`; `ToneSelect`, `ToneCombobox`, `ToneDatePicker`, and `ToneDateRangePicker` downgrade to bottom `ToneSheet` pickers below `768px`.
 
 ---
 
-## 6. Component & Icon Inventory (75+ UI · 24 Icons)
+## 6. Component & Icon Inventory (80+ UI · Unified 1.5px Icons · 24 Animated Icons)
 
 Runtime primitives (`primitives.tsx`), cross-platform extensions (`extensions.tsx`), and the single-standard minimalist gallery (`showcase.tsx`) stay cleanly separated:
 
 | Module & Group | Exports |
 | :--- | :--- |
-| **Infrastructure, Glass & Motion (`primitives.tsx`)** | `toneCn`, `ToneLocaleProvider`, `useToneLocale`, `ToneGlassSurfaceContext`, `useIsomorphicLayoutEffect`, `useToneMediaQuery`, `useToneIsMobile`, `useToneGlassGlint`, `useToneLiquidRefraction`, `ToneGlass`, `ToneGlassPill`, `ToneScrollHeader`, `TonePortalProvider`, `TonePortal`, `useModalStack`, `useDialogA11y`, `useFloatingPosition`, `ToneMark`, `ToneSealDot`, `ToneMotionRoot`, `TonePresence`, `ToneSceneReveal`, `ToneRevealItem`, `ToneTransitionPanel`, `ToneAnimatedBar`, `ToneAnimatedList`, `ToneAnimatedItem`, `ToneHoverHighlight`, `ToneTextMorph`, `ToneStatefulButton`, `ToneMorphCard`, `ToneFloatingBar`, `useReducedMotion`, `usePresence`, `useSlidingIndicator` |
-| **24 Animated SVG Icons (`primitives.tsx`)** | `ToneAnimatedIcon`, `TONE_ANIMATED_ICONS`, `ToneIconBell`, `ToneIconTrash`, `ToneIconSend`, `ToneIconSearch`, `ToneIconSettings`, `ToneIconRefresh`, `ToneIconCopy`, `ToneIconCheck`, `ToneIconSparkles`, `ToneIconSunMoon`, `ToneIconLock`, `ToneIconMenu`, `ToneIconHeart`, `ToneIconBookmark`, `ToneIconFolder`, `ToneIconTerminal`, `ToneIconDownload`, `ToneIconUpload`, `ToneIconEye`, `ToneIconZap`, `ToneIconShield`, `ToneIconPlus`, `ToneIconArrowRight`, `ToneIconLayers` |
+| **Infrastructure, Glass, Formatting & Motion (`primitives.tsx`)** | `toneCn`, `formatToneNumber`, `triggerToneHaptic`, `ToneLocaleProvider`, `useToneLocale`, `ToneGlassSurfaceContext`, `useIsomorphicLayoutEffect`, `useToneMediaQuery`, `useToneIsMobile`, `useToneGlassGlint`, `useToneLiquidRefraction`, `ToneGlass`, `ToneGlassPill`, `ToneScrollHeader`, `TonePortalProvider`, `TonePortal`, `useModalStack`, `useDialogA11y`, `useFloatingPosition`, `ToneMark`, `ToneSealDot`, `ToneMotionRoot`, `TonePresence`, `ToneSceneReveal`, `ToneRevealItem`, `ToneTransitionPanel`, `ToneAnimatedBar`, `ToneAnimatedList`, `ToneAnimatedItem`, `ToneHoverHighlight`, `ToneTextMorph`, `ToneStatefulButton`, `ToneMorphCard`, `ToneFloatingBar`, `useReducedMotion`, `usePresence`, `useSlidingIndicator` |
+| **Unified 1.5px Icons & 24 Animated SVG Icons (`primitives.tsx`)** | `ToneIcon`, `TONE_ICON_STROKE`, `TONE_ICON_SIZES`, `TONE_NATIVE_ICON_MAP`, `ToneAnimatedIcon`, `TONE_ANIMATED_ICONS`, `ToneIconBell`, `ToneIconTrash`, `ToneIconSend`, `ToneIconSearch`, `ToneIconSettings`, `ToneIconRefresh`, `ToneIconCopy`, `ToneIconCheck`, `ToneIconSparkles`, `ToneIconSunMoon`, `ToneIconLock`, `ToneIconMenu`, `ToneIconHeart`, `ToneIconBookmark`, `ToneIconFolder`, `ToneIconTerminal`, `ToneIconDownload`, `ToneIconUpload`, `ToneIconEye`, `ToneIconZap`, `ToneIconShield`, `ToneIconPlus`, `ToneIconArrowRight`, `ToneIconLayers` |
 | **Forms & Inputs (`primitives.tsx`)** | `ToneButton` (`variant="glass"` included), `ToneCopyButton`, `ToneSegmentedControl` (`surface="glass"` included), `ToneInput`, `ToneTextarea`, `ToneSelect`, `ToneCombobox`, `ToneCheckbox`, `ToneRadioGroup`, `ToneSwitch`, `ToneSlider`, `ToneOtpInput`, `ToneTagInput`, `ToneDatePicker` |
 | **Navigation & Overlays (`primitives.tsx`)** | `ToneTabs`, `ToneBreadcrumb`, `TonePagination`, `ToneCollapsible`, `ToneAccordion`, `ToneSidebarNav`, `ToneDensityToggle`, `ToneFontSizeControl`, `ToneStepper`, `ToneDialog`, `ToneConfirmDialog`, `ToneSheet`, `ToneDrawer`, `ToneCommandDialog`, `ToneDropdownMenu`, `TonePopover`, `ToneHoverCard`, `ToneContextMenu`, `ToneTooltipProvider`, `ToneTooltip`, `ToneAlert`, `ToneToaster`, `useToneToast`, `toneToast` |
-| **Data, Assets & Core AI (`primitives.tsx`)** | `ToneCard`, `ToneCardHeader`, `ToneCardTitle`, `ToneCardContent`, `ToneCardFooter`, `ToneKpiCard`, `ToneBadge`, `ToneAvatar` (Architectural SVG), `ToneAvatarGroup`, `ToneProgress`, `ToneSkeleton`, `ToneRollingNumber`, `ToneDataTable`, `ToneTimeline`, `ToneFileDropzone`, `ToneTreeView`, `ToneCodeBlock`, `ToneEmptyIllustration`, `ToneEmptyState`, `ToneKbd`, `ToneSeparator`, `ToneThinkingShimmer`, `TonePromptComposer`, `ToneChatMessage`, `ToneToolTrace`, `ToneApprovalCard` |
+| **Data, Prose, Assets & Core AI (`primitives.tsx`)** | `ToneCard`, `ToneCardHeader`, `ToneCardTitle`, `ToneCardContent`, `ToneCardFooter`, `ToneKpiCard`, `ToneProse`, `ToneBadge`, `ToneAvatar` (Architectural SVG), `ToneAvatarGroup`, `ToneProgress`, `ToneSkeleton`, `ToneRollingNumber`, `ToneDataTable`, `ToneTimeline`, `ToneFileDropzone`, `ToneTreeView`, `ToneCodeBlock`, `ToneEmptyIllustration` (7 variants), `ToneEmptyState`, `ToneKbd`, `ToneSeparator`, `ToneThinkingShimmer`, `TonePromptComposer`, `ToneChatMessage`, `ToneToolTrace`, `ToneApprovalCard` |
+| **Page Layout Shells & Patterns (`extensions.tsx`)** | `ToneAppShell`, `TonePageHeader`, `ToneSettingsSection`, `ToneField`, `ToneFieldGroup`, `ToneSplitPane`, `ToneStatusView`, `ToneDateRangePicker`, `ToneFilterBar`, `ToneShortcutProvider`, `useToneShortcut`, `ToneShortcutSheet` |
 | **Mobile, Desktop & Glass Shells (`extensions.tsx`)** | `ToneMobileHeader`, `ToneBottomTabBar` (`bar` & `floating` capsule), `ToneFloatingDock` (keyboard arrow nav + `locale`), `ToneActionSheet`, `ToneSwipeRow` (sibling auto-close + keyboard nav), `TonePullRefresh` (pointer capture + selectable resting text), `ToneDesktopTitlebar` (Electron/Tauri drag regions, `nativeTrafficLights`, Windows action buttons) |
-| **Patterns (`extensions.tsx`)** | `ToneField`, `ToneFieldGroup`, `ToneSplitPane`, `ToneStatusView`, `ToneDateRangePicker`, `ToneFilterBar`, `ToneShortcutProvider`, `useToneShortcut`, `ToneShortcutSheet` |
-| **SVG Charts (`extensions.tsx`)** | `ToneLineAreaChart` (smart decimal/negative Y-ticks, clamped tooltips, keyboard nav + `aria-live`), `ToneSparkline`, `ToneDonutChart`, `ToneHeatmapGrid` |
+| **8-Step SVG Charts (`extensions.tsx`)** | `ToneLineAreaChart` (8-step palette, smart decimal/negative Y-ticks, clamped tooltips, keyboard nav + `aria-live`), `ToneBarChart` (vertical/horizontal single & grouped up to 8 series, negative baseline + typographic `−`, keyboard nav), `ToneSparkline`, `ToneDonutChart` (8-step palette), `ToneHeatmapGrid` |
 | **AI Agent Suite (`extensions.tsx`)** | `ToneReasoningPanel`, `ToneCitationChip`, `ToneSourcesBar`, `ToneDiffViewer`, `ToneAgentTree`, `ToneTokenMeter`, `ToneAgentPlanCard` |
 
 ---
@@ -173,31 +193,32 @@ Runtime primitives (`primitives.tsx`), cross-platform extensions (`extensions.ts
 1. **Web — shadcn v3 Custom Registry (Complete or Lightweight On-Demand)**:
    - Complete suite: `npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/all.json`
    - Base tokens + Tailwind v4 bridge: `npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/base.json`
-   - Lightweight modular packages (standalone, 5–52 KiB):
+   - Lightweight modular packages (standalone, 20–62 KiB):
      - `glass.json` (`ToneGlass`, `ToneGlassPill`, `ToneScrollHeader`, `useToneGlassGlint`)
      - `avatar.json` (`ToneAvatar` Architectural SVG, `ToneAvatarGroup`)
-     - `empty-state.json` (`ToneEmptyIllustration`, `ToneEmptyState`)
-     - `icons.json` (24 animated SVG icons)
-     - `charts.json` (`ToneLineAreaChart`, `ToneSparkline`, `ToneDonutChart`, `ToneHeatmapGrid`)
+     - `empty-state.json` (`ToneEmptyIllustration` 7 variants, `ToneEmptyState`)
+     - `icons.json` (`ToneIcon`, `TONE_ICON_STROKE`, `TONE_ICON_SIZES`, `TONE_NATIVE_ICON_MAP`, 24 animated SVG icons)
+     - `charts.json` (`ToneLineAreaChart`, `ToneBarChart`, `ToneSparkline`, `ToneDonutChart`, `ToneHeatmapGrid`)
      - `mobile.json` (`ToneMobileHeader`, `ToneBottomTabBar`, `ToneFloatingDock`, `ToneActionSheet`, `ToneSwipeRow`, `TonePullRefresh`, `ToneDesktopTitlebar`)
      - `ai.json` (`ToneReasoningPanel`, `ToneCitationChip`, `ToneSourcesBar`, `ToneDiffViewer`, `ToneAgentTree`, `ToneTokenMeter`, `ToneAgentPlanCard`)
 2. **Native Platforms (Generated Directly from `tokens.css`)**:
-   - **iOS / macOS SwiftUI**: `/r/tone/native/ToneTokens.swift` — dynamic Light/Dark `Color` palette (including `bgHover`, `borderHover`, `*Soft` semantic tints), Dynamic Type font helpers, `ToneTokens.Glass`, and `ToneGlassSurfaceModifier` / `View.toneGlassSurface()` (differentiated `.regular` / `.clear` / `.elevated` iOS 26 `.glassEffect()` + legacy material fallback + `@Environment(\.accessibilityReduceTransparency)` opaque fallback).
-   - **Android Jetpack Compose**: `/r/tone/native/ToneTheme.kt` — `lightColorScheme`, `darkColorScheme`, `ToneExtendedColors` + `LocalToneColors` (`CompositionLocalProvider`) + `ToneTheme.colors` accessor, `ToneTypography`, `ToneTokens.Glass`, `toneGlassBorderBrush()`, and `Modifier.toneGlassSurface()`.
-   - **WeChat Mini Program**: `/r/tone/native/tone.wxss` — `page` custom properties, `@media (prefers-color-scheme: dark)` & `.tone-dark` base polarity, `@supports (backdrop-filter: blur(1px))` glass fills with brightness/contrast filters, `.tone-glass::before` Fresnel bevel rim, `.tone-scroll-header`, and `.tone-touch-target`.
+   - **iOS / macOS SwiftUI**: `/r/tone/native/ToneTokens.swift` — Light/Dark `Color` palette (including `inkDisabled`, `bgDisabled`, 8-step `chart1`–`chart8`), `ToneTokens.Spacing` (4px scale + layout gaps), `ToneTokens.ZIndex`, `ToneTokens.Icon` (`xs`–`xl` + `strokeWidth = 1.5`), `ToneTokens.Typography` (sizes + leading/tracking/weight + Dynamic Type), `ToneSFSymbol` (32 semantic SF Symbols), `ToneHaptics` (`#if canImport(UIKit)` feedback generators), `ToneTokens.Glass`, and `ToneGlassSurfaceModifier` / `View.toneGlassSurface()` (iOS 26 `.glassEffect()` + legacy material + `accessibilityReduceTransparency` fallback).
+   - **Android Jetpack Compose**: `/r/tone/native/ToneTheme.kt` — `lightColorScheme`, `darkColorScheme`, `ToneExtendedColors` + `LocalToneColors` + `ToneTheme.colors` (including disabled & 8-step charts), `ToneTokens.Spacing`, `ToneTokens.ZIndex`, `ToneTokens.Icon`, `ToneTokens.Typography`, `ToneMaterialIcon` (32 semantic Material Symbols), `ToneHaptics` (`HapticFeedbackType`), `ToneTokens.Glass`, `toneGlassBorderBrush()`, and `Modifier.toneGlassSurface()`.
+   - **WeChat Mini Program**: `/r/tone/native/tone.wxss` — `page` custom properties (including Spacing, Z-Index, Icon, Disabled, and 8-step Charts), `@media (prefers-color-scheme: dark)` & `.tone-dark`, `@supports (backdrop-filter: blur(1px))` glass fills & `.tone-glass::before` Fresnel rim, `.tone-prose`, `.tone-scrollbar`, `.tone-scroll-header`, `.tone-touch-target`, `@media (prefers-contrast: more)`, and `@media print`.
 3. **AI Discovery & Remote MCP**: Query `/r/tone/llms.txt`, `/r/tone/manifest.json` (with per-component modular `installCommand` mapping), or Remote MCP tools `search_components`, `get_component_spec`, and `get_design_tokens({ slug: "tone", format: "css" | "tailwind-v4" | "shadcn" | "dtcg" | "figma" | "swiftui" | "compose" | "miniprogram" })`.
 
 ---
 
 ## 8. Anti-Slop & Liquid Glass Redlines
 
-### A. Visual, Copy, Liquid Glass & Mobile Redlines
+### A. Visual, Copy, Icon, Liquid Glass & Mobile Redlines
 
 1. **NEVER** write design jargon, parenthetical explanations, instructional filler, or redundant micro-subtitles beneath titles, KPIs, or switches. Micro-text is permitted only for live data, counts, statuses, timestamps, or validation errors.
-2. **NEVER** paint `--tone-primary` with brand colors or gradients; keep primary controls solid monochrome (`#09090b` Light / `#fafafa` Dark) and confine `--tone-accent` to links, focus halos, unread dots, and `--tone-chart-4`.
-3. **NEVER** apply Liquid Glass (`ToneGlass`, `.tone-glass*`, `backdrop-filter`) to content cards (`ToneCard`), data tables, inputs, or code blocks; confine it strictly to floating chrome, never stack glass on glass, never add neon/rainbow glass glow, keep text-bearing glass on `regular`/`elevated`, and always honor `prefers-reduced-transparency: reduce`.
-4. **NEVER** use dark `--tone-danger` (`#f87171`) as a white-text button background; solid destructive actions must use `--tone-danger-solid` (`#dc2626`) + `--tone-ink-on-danger` (`#ffffff`, `4.83:1` AA).
-5. **NEVER** render KPI figures in `--tone-font-mono`, introduce serif or Songti fonts, omit `isComposing` checks on Enter-to-submit inputs, stack candy badges, leave bottom white bands in Dark mode, or force horizontal table scrolling on 390px screens when `ToneDataTable` card fallback applies.
+2. **NEVER** paint `--tone-primary` with brand colors or gradients; keep primary controls solid monochrome (`#09090b` Light / `#fafafa` Dark) and confine `--tone-accent` to links, carets, selection, focus halos, unread dots, and `--tone-chart-4`.
+3. **NEVER** apply Liquid Glass (`ToneGlass`, `.tone-glass*`, `backdrop-filter`) to content cards (`ToneCard`), data tables, inputs, prose, or code blocks; confine it strictly to floating chrome, never stack glass on glass, never add neon/rainbow glass glow, keep text-bearing glass on `regular`/`elevated`, and always honor `prefers-reduced-transparency: reduce`.
+4. **NEVER** mix arbitrary icon stroke weights (`2px` vs `1.5px`) or omit `absoluteStrokeWidth`; standardize all UI icons on `ToneIcon` / `TONE_ICON_STROKE = 1.5` and align overlay stacking strictly to `--tone-z-*` tokens.
+5. **NEVER** use dark `--tone-danger` (`#f87171`) as a white-text button background; solid destructive actions must use `--tone-danger-solid` (`#dc2626`) + `--tone-ink-on-danger` (`#ffffff`, `4.83:1` AA).
+6. **NEVER** render KPI figures in `--tone-font-mono`, introduce serif or Songti fonts, omit `isComposing` checks on Enter-to-submit inputs, stack candy badges, leave bottom white bands in Dark mode, or force horizontal table scrolling on 390px screens when `ToneDataTable` card fallback applies.
 
 ### B. The 10 Motion Anti-Slop Iron Laws
 
@@ -212,4 +233,4 @@ Runtime primitives (`primitives.tsx`), cross-platform extensions (`extensions.ts
 | **7. Gimmicks** | Neon glow rings, rainbow borders, 3D tilt cards | Zero decorative gimmicks |
 | **8. Card Hover** | Lifting cards upward or enlarging on hover | `.tone-hover-card` brightens border only |
 | **9. Touch** | Sticky mobile `:hover` or sub-44px hit targets | Scope hover to `@media (hover: hover) and (pointer: fine)` and apply `.tone-touch-target` |
-| **10. Accessibility** | Missing `prefers-reduced-motion` or modal focus escape | Collapse transforms/blur to `120ms` opacity and enforce `useDialogA11y` Focus Trap |
+| **10. Accessibility** | Missing `prefers-reduced-motion` or modal focus escape | Collapse transforms/blur to `120ms` opacity, mute haptics, and enforce `useDialogA11y` Focus Trap |

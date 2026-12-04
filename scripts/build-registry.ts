@@ -477,10 +477,15 @@ function classifyExportedSymbol(
   name: string,
   source: "primitives.tsx" | "extensions.tsx"
 ): { kind: ParsedComponentSpec["kind"]; category: string } {
-  if (/^ToneIcon[A-Z]/.test(name) || name === "ToneAnimatedIcon") {
+  if (name === "ToneIcon" || /^ToneIcon[A-Z]/.test(name) || name === "ToneAnimatedIcon") {
     return { kind: "icon", category: "icons" };
   }
-  if (name === "TONE_ANIMATED_ICONS") {
+  if (
+    name === "TONE_ANIMATED_ICONS" ||
+    name === "TONE_ICON_STROKE" ||
+    name === "TONE_ICON_SIZES" ||
+    name === "TONE_NATIVE_ICON_MAP"
+  ) {
     return { kind: "constant", category: "icons" };
   }
   if (/^use[A-Z]/.test(name)) {
@@ -502,7 +507,11 @@ function classifyExportedSymbol(
     }
     return { kind: "constant", category: "utilities" };
   }
-  if (/^(toneCn|toneToast|getToneTheme|buildToneTheme|buildToneRegistry|formatTone)/.test(name)) {
+  if (
+    /^(toneCn|toneToast|getToneTheme|buildToneTheme|buildToneRegistry|formatTone|triggerTone)/.test(
+      name
+    )
+  ) {
     if (name === "toneToast") return { kind: "utility", category: "feedback" };
     if (/Theme|Registry/.test(name)) return { kind: "utility", category: "theming" };
     return { kind: "utility", category: "utilities" };
@@ -563,10 +572,15 @@ function classifyExportedSymbol(
   ) {
     return { kind: "component", category: "navigation" };
   }
+  if (/(AppShell|PageHeader|SettingsSection)/.test(name)) {
+    return { kind: "component", category: "patterns" };
+  }
   if (/(Alert|Badge|Progress|Skeleton|EmptyState|EmptyIllustration|StatusView)/.test(name)) {
     return { kind: "component", category: "feedback" };
   }
-  if (/(Card|Kpi|DataTable|Avatar|Timeline|CodeBlock|Kbd|Separator|Mark|SealDot)/.test(name)) {
+  if (
+    /(Card|Kpi|DataTable|Avatar|Timeline|CodeBlock|Kbd|Separator|Mark|SealDot|Prose)/.test(name)
+  ) {
     return { kind: "component", category: "data-display" };
   }
   return {
@@ -890,16 +904,16 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
     ? `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/all.json`
     : `npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/base.json ${CANONICAL_ORIGIN}/r/tone/primitives.json`;
 
-  return `# Tone UI (TN-BRAND-111 v10.0)
+  return `# Tone UI (TN-BRAND-111 v11.0)
 
-> One unified, opinionated cross-platform design standard: opaque pure \`#FFFFFF\` / \`#09090B\` content planes paired with zero-config Apple Liquid Glass floating chrome, \`motion/react\` springs, soft-tint architectural SVG avatars, minimalist SVG empty states, responsive mobile/desktop shells, native iOS 26 \`.glassEffect()\` / Android / MiniProgram tokens, and ${components.length} reusable exports.
+> One unified, opinionated cross-platform design standard: opaque pure \`#FFFFFF\` / \`#09090B\` content planes paired with zero-config Apple Liquid Glass floating chrome, Inter Variable + CJK micro-typography, unified 1.5px optical icons (\`ToneIcon\` + 24 animated icons + native SF/Material symbol mapping), \`ToneProse\`, \`motion/react\` springs, tactile haptics, soft-tint architectural SVG avatars, 7 minimalist SVG empty states, 8-step neutral-harmonious SVG charts (\`ToneLineAreaChart\`, \`ToneBarChart\`, \`ToneDonutChart\`, \`ToneHeatmapGrid\`), responsive layout/mobile/desktop shells (\`ToneAppShell\`, \`TonePageHeader\`, \`ToneSettingsSection\`), native iOS 26 \`.glassEffect()\` / Android / MiniProgram tokens, and ${components.length} reusable exports.
 
 ## 5 Aesthetic & Liquid Glass Redlines (Non-Negotiable)
 1. **Zero-Config Liquid Glass Chrome vs. Opaque Content**: Content canvas, cards, tables, inputs, and prose remain 100% opaque pure \`#FFFFFF\` (light) / \`#09090B\` & \`#111113\` (dark). Floating chrome (\`ToneScrollHeader\`, \`ToneGlass\`, \`ToneFloatingDock\`, \`ToneBottomTabBar\`, popovers, \`⌘K\`, dialogs, sheets, toasts) renders Apple Liquid Glass out of the box with zero extra attributes (opt out via \`data-tone-surface="solid"\`). Never stack glass on glass.
 2. **Inverted Monochrome Primary CTA**: Primary buttons and active segmented pills stay solid \`#09090B\` (light) / \`#FAFAFA\` (dark). Reserve \`--tone-accent\` (\`#0B7FFF\` / \`#4099FF\`) strictly for links, focus rings, unread dots, and chart highlights—never tint primary CTAs or add neon/rainbow glass glow.
 3. **Zero Redundant Copy & Zero Candy Badges**: Keep UI copy minimal and direct—no design jargon, parenthetical explanations, or explanatory subtitles. Render table statuses borderless with \`<ToneBadge variant="plain" dot />\`.
-4. **Zero Serif & Zero Monospace KPIs**: Use \`--tone-font-sans\` + \`.tone-tabular\` for KPI numbers and headings. Reserve \`--tone-font-mono\` strictly for code, IDs, CLI commands, and \`<ToneKbd>\`. Never fall back to Songti.
-5. **Physics Motion & Accessibility Discipline**: Never use \`transition-all\`, \`ease-in\`, or hover card lift/scale. Wrap root in \`<ToneMotionRoot>\`, honor \`prefers-reduced-motion\` and \`prefers-reduced-transparency\`, enforce \`useDialogA11y\` Focus Trap, and only reference \`var(--tone-*)\` declared in \`tokens.css\`.
+4. **Zero Serif, Precision Typography & Optical Icons**: Use \`--tone-font-sans\` (Inter Variable + local CJK sans) + \`.tone-tabular\` for KPI numbers and headings, \`formatToneNumber\` for typographic minus \`−\`, and \`ToneIcon\` (\`TONE_ICON_STROKE = 1.5\` + \`absoluteStrokeWidth\`) across UI icons. Reserve \`--tone-font-mono\` strictly for code, IDs, CLI commands, and \`<ToneKbd>\`. Never fall back to Songti.
+5. **Physics Motion, Z-Index Tokens & Accessibility Discipline**: Never use \`transition-all\`, \`ease-in\`, or hover card lift/scale. Wrap root in \`<ToneMotionRoot>\`, honor \`prefers-reduced-motion\`, \`prefers-reduced-transparency\`, \`prefers-contrast: more\`, and \`forced-colors: active\`, align overlays to \`--tone-z-*\`, enforce \`useDialogA11y\` Focus Trap, and only reference \`var(--tone-*)\` declared in \`tokens.css\`.
 
 ## 30-Second Installation
 - **Complete Suite**: \`${addAllCmd}\`
@@ -907,9 +921,9 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
 - **Modular On-Demand Packages (Lightweight)**:
   - Liquid Glass + Scroll Header (\`glass.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/glass.json\`
   - Soft-Tint Architectural SVG Avatars (\`avatar.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/avatar.json\`
-  - Minimal Empty Illustrations (\`empty-state.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/empty-state.json\`
-  - 24 Animated SVG Icons (\`icons.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/icons.json\`
-  - Pure-Neutral SVG Charts (\`charts.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/charts.json\`
+  - 7 Minimal Empty Illustrations (\`empty-state.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/empty-state.json\`
+  - Unified 1.5px Icons + 24 Animated SVG Icons (\`icons.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/icons.json\`
+  - 8-Step Neutral SVG Charts incl. \`ToneBarChart\` (\`charts.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/charts.json\`
   - Mobile & Desktop Shells (\`mobile.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/mobile.json\`
   - AI Agent Workbench (\`ai.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/ai.json\`
 - **ToneNote CLI (full pack + source)**: \`npx @tonenote/cli pull tone --cjk\`
@@ -923,10 +937,10 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
 ## Component Inventory (${components.length} Exports)
 ${categoryLines.join("\n")}
 
-## Cross-Platform Native Tokens (with Liquid Glass)
-- **SwiftUI (iOS 26 \`.glassEffect()\` / macOS 26)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTokens.swift\`
-- **Jetpack Compose (Android Material 3 + Glass)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTheme.kt\`
-- **WeChat Mini Program (WXSS + \`.tone-glass\`)**: \`${CANONICAL_ORIGIN}/r/tone/native/tone.wxss\`
+## Cross-Platform Native Tokens (with Liquid Glass, Icons & Haptics)
+- **SwiftUI (iOS 26 \`.glassEffect()\` + \`ToneSFSymbol\` + \`ToneHaptics\` + Spacing/Z-Index/Icon/8-Chart)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTokens.swift\`
+- **Jetpack Compose (Material 3 + Glass + \`ToneMaterialIcon\` + \`ToneHaptics\` + Spacing/Z-Index/Icon/8-Chart)**: \`${CANONICAL_ORIGIN}/r/tone/native/ToneTheme.kt\`
+- **WeChat Mini Program (WXSS + \`.tone-glass\` + \`.tone-prose\` + \`.tone-scrollbar\` + \`@media print\`/\`prefers-contrast\`)**: \`${CANONICAL_ORIGIN}/r/tone/native/tone.wxss\`
 
 ## AI Coding & Remote MCP Tools (Do NOT Load Full 350 KB Source Files)
 - **Remote MCP Endpoint**: \`${CANONICAL_ORIGIN}/mcp\` (Streamable HTTP JSON-RPC 2.0)
@@ -1015,6 +1029,113 @@ function extractStandaloneMotionConstants(primitivesCode: string): string {
   return ordered.map((name) => extracted.get(name)!).join("\n\n");
 }
 
+function extractDeclarationsByNames(
+  code: string,
+  filename: string,
+  targetNames: ReadonlySet<string>,
+  stripExport = false
+): string {
+  const sf = ts.createSourceFile(filename, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const chunks: string[] = [];
+
+  for (const stmt of sf.statements) {
+    let matched = false;
+    if (
+      (ts.isFunctionDeclaration(stmt) ||
+        ts.isInterfaceDeclaration(stmt) ||
+        ts.isTypeAliasDeclaration(stmt)) &&
+      stmt.name &&
+      targetNames.has(stmt.name.text)
+    ) {
+      matched = true;
+    } else if (ts.isVariableStatement(stmt)) {
+      for (const decl of stmt.declarationList.declarations) {
+        if (ts.isIdentifier(decl.name) && targetNames.has(decl.name.text)) {
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) continue;
+    const text = stmt.getText(sf);
+    chunks.push(stripExport ? text.replace(/^export\s+/, "") : text);
+  }
+
+  return chunks.join("\n\n");
+}
+
+function collectReferencedIdentifiers(code: string, filename: string): Set<string> {
+  const sf = ts.createSourceFile(filename, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const refs = new Set<string>();
+
+  function visit(node: ts.Node): void {
+    if (ts.isIdentifier(node)) {
+      const parent = node.parent;
+      const isMemberName =
+        parent &&
+        ((ts.isPropertyAccessExpression(parent) && parent.name === node) ||
+          (ts.isPropertyAssignment(parent) && parent.name === node) ||
+          (ts.isPropertySignature(parent) && parent.name === node) ||
+          (ts.isMethodDeclaration(parent) && parent.name === node) ||
+          (ts.isMethodSignature(parent) && parent.name === node));
+      if (!isMemberName) {
+        refs.add(node.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sf);
+  return refs;
+}
+
+function collectUsedNamedImports(
+  sourceCode: string,
+  sliceCode: string,
+  moduleSpecifier: string,
+  sliceFilename: string
+): string {
+  if (!sourceCode || !sliceCode) return "";
+  const sourceSf = ts.createSourceFile(
+    "extensions.tsx",
+    sourceCode,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  );
+  const referenced = collectReferencedIdentifiers(sliceCode, sliceFilename);
+  const usedSpecs: string[] = [];
+  const seen = new Set<string>();
+
+  for (const stmt of sourceSf.statements) {
+    if (!ts.isImportDeclaration(stmt)) continue;
+    if (!ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+    if (stmt.moduleSpecifier.text !== moduleSpecifier) continue;
+    const importClause = stmt.importClause;
+    const bindings = importClause?.namedBindings;
+    if (!importClause || !bindings || !ts.isNamedImports(bindings)) continue;
+    const clauseTypeOnly = importClause.isTypeOnly;
+
+    for (const el of bindings.elements) {
+      const localName = el.name.text;
+      if (!referenced.has(localName) || seen.has(localName)) continue;
+      seen.add(localName);
+      const typePrefix = clauseTypeOnly || el.isTypeOnly ? "type " : "";
+      const specText = el.propertyName
+        ? `${typePrefix}${el.propertyName.text} as ${localName}`
+        : `${typePrefix}${localName}`;
+      usedSpecs.push(specText);
+    }
+  }
+
+  if (usedSpecs.length === 0) return "";
+  usedSpecs.sort((a, b) => a.replace(/^type\s+/, "").localeCompare(b.replace(/^type\s+/, "")));
+  if (usedSpecs.length <= 3) {
+    return `import { ${usedSpecs.join(", ")} } from "${moduleSpecifier}";`;
+  }
+  return `import {\n${usedSpecs.map((s) => `  ${s},`).join("\n")}\n} from "${moduleSpecifier}";`;
+}
+
 function sliceSourceBetween(
   source: string,
   startMarker: string,
@@ -1068,16 +1189,42 @@ function buildToneModularSlices(
   );
   const emptyBody = sliceSourceBetween(
     primitivesCode,
-    'export type ToneEmptyIllustrationVariant = "empty"',
+    "export type ToneEmptyIllustrationVariant =",
     "export function ToneKbd(",
     "empty-state"
   );
-  const iconsBody = sliceSourceBetween(
+  const iconsSliceBody = sliceSourceBetween(
     primitivesCode,
     "export interface ToneAnimatedIconProps {",
     "/* ==========================================================================\n * 1. Form & Input Components",
     "icons"
   );
+  const existingIconSymbols = extractExportedSymbolNames(iconsSliceBody, "icons.tsx");
+  const missingIconRuntime = [
+    "TONE_ICON_STROKE",
+    "TONE_ICON_SIZES",
+    "TONE_NATIVE_ICON_MAP",
+    "ToneIcon",
+  ].filter((name) => !existingIconSymbols.has(name));
+  const extraIconSystemCode =
+    missingIconRuntime.length > 0
+      ? extractDeclarationsByNames(
+          primitivesCode,
+          "primitives.tsx",
+          new Set([
+            ...missingIconRuntime,
+            "ToneIconSize",
+            "ToneIconWeight",
+            "ToneNativeIconEntry",
+            "ToneNativeIconKey",
+            "ToneIconProps",
+          ]),
+          false
+        )
+      : "";
+  const iconsBody = extraIconSystemCode
+    ? `${extraIconSystemCode}\n\n${iconsSliceBody}`
+    : iconsSliceBody;
 
   const chartsBody = extensionsCode
     ? sliceSourceBetween(
@@ -1087,6 +1234,34 @@ function buildToneModularSlices(
         "charts"
       )
     : "";
+
+  const chartReferenced = collectReferencedIdentifiers(chartsBody, "charts.tsx");
+  const chartExtraPrimitives = new Set<string>();
+  if (chartReferenced.has("formatToneNumber")) {
+    chartExtraPrimitives.add("ToneLocale");
+    chartExtraPrimitives.add("FormatToneNumberOptions");
+    chartExtraPrimitives.add("ToneNumberFormatOptions");
+    chartExtraPrimitives.add("resolveCurrencySymbol");
+    chartExtraPrimitives.add("formatToneNumber");
+  }
+  if (chartReferenced.has("TONE_ICON_STROKE")) {
+    chartExtraPrimitives.add("TONE_ICON_STROKE");
+  }
+  const chartStandaloneHelpers: string[] = [];
+  if (chartReferenced.has("toneCn")) {
+    chartStandaloneHelpers.push(standaloneCnHelper);
+  }
+  if (chartExtraPrimitives.size > 0) {
+    const extractedChartHelpers = extractDeclarationsByNames(
+      primitivesCode,
+      "primitives.tsx",
+      chartExtraPrimitives,
+      true
+    );
+    if (extractedChartHelpers) {
+      chartStandaloneHelpers.push(extractedChartHelpers);
+    }
+  }
 
   const aiBody = extensionsCode
     ? sliceSourceBetween(
@@ -1105,6 +1280,24 @@ function buildToneModularSlices(
         "mobile"
       )
     : "";
+
+  const mobileImports = [
+    collectUsedNamedImports(extensionsCode ?? "", mobileBody, "lucide-react", "mobile.tsx"),
+    collectUsedNamedImports(extensionsCode ?? "", mobileBody, "motion/react", "mobile.tsx"),
+    'import * as React from "react";',
+    collectUsedNamedImports(extensionsCode ?? "", mobileBody, "./primitives", "mobile.tsx"),
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const aiImports = [
+    collectUsedNamedImports(extensionsCode ?? "", aiBody, "lucide-react", "ai.tsx"),
+    collectUsedNamedImports(extensionsCode ?? "", aiBody, "motion/react", "ai.tsx"),
+    'import * as React from "react";',
+    collectUsedNamedImports(extensionsCode ?? "", aiBody, "./primitives", "ai.tsx"),
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return {
     glass: {
@@ -1136,7 +1329,7 @@ function buildToneModularSlices(
     "empty-state": {
       title: "Tone UI Empty State Illustrations",
       description:
-        "Minimalist pure-SVG empty, search, inbox, and offline state illustrations (ToneEmptyIllustration, ToneEmptyState).",
+        "Minimalist pure-SVG empty, search, inbox, error, offline, forbidden, and not-found state illustrations (ToneEmptyIllustration, ToneEmptyState).",
       type: "registry:ui",
       path: "components/tone/empty-state.tsx",
       target: "src/components/tone/empty-state.tsx",
@@ -1147,9 +1340,9 @@ function buildToneModularSlices(
       ),
     },
     icons: {
-      title: "Tone UI 24 Animated SVG Icons",
+      title: "Tone UI Unified 1.5px Icons & 24 Animated SVG Icons",
       description:
-        "24 spring-driven micro-interaction SVG icons (ToneAnimatedIcon, TONE_ANIMATED_ICONS, ToneIcon*) with view-box transform parity.",
+        "Optical 1.5px icon primitives (ToneIcon, TONE_ICON_STROKE, TONE_ICON_SIZES, TONE_NATIVE_ICON_MAP) plus 24 spring-driven micro-interaction SVG icons (ToneAnimatedIcon, TONE_ANIMATED_ICONS, ToneIcon*).",
       type: "registry:ui",
       path: "components/tone/icons.tsx",
       target: "src/components/tone/icons.tsx",
@@ -1160,16 +1353,16 @@ function buildToneModularSlices(
       ),
     },
     charts: {
-      title: "Tone UI Pure-Neutral SVG Charts",
+      title: "Tone UI 8-Step Neutral SVG Charts",
       description:
-        "Zero-chart-library SVG data visualizations (ToneLineAreaChart, ToneSparkline, ToneDonutChart, ToneHeatmapGrid) driven by --tone-chart-1..5.",
+        "Zero-chart-library SVG data visualizations (ToneLineAreaChart, ToneBarChart, ToneSparkline, ToneDonutChart, ToneHeatmapGrid) driven by --tone-chart-1..8.",
       type: "registry:component",
       path: "components/tone/charts.tsx",
       target: "src/components/tone/charts.tsx",
       dependencies: ["motion"],
       registryDependencies: [`${baseUrl}/base.json`],
       content: ensureUseClientDirective(
-        `import { AnimatePresence, motion, type Transition, useReducedMotion as useMotionReducedMotion } from "motion/react";\nimport * as React from "react";\n\n${standaloneMotionConstants}\n\nfunction useReducedMotion(): boolean {\n  return Boolean(useMotionReducedMotion());\n}\n\nfunction useToneLocale(locale?: "zh" | "en"): "zh" | "en" {\n  return locale ?? "zh";\n}\n\n${chartsBody}\n`
+        `import { AnimatePresence, motion, type Transition, useReducedMotion as useMotionReducedMotion } from "motion/react";\nimport * as React from "react";\n\n${standaloneMotionConstants}${chartStandaloneHelpers.length > 0 ? `\n\n${chartStandaloneHelpers.join("\n\n")}` : ""}\n\nfunction useReducedMotion(): boolean {\n  return Boolean(useMotionReducedMotion());\n}\n\nfunction useToneLocale(locale?: "zh" | "en"): "zh" | "en" {\n  return locale ?? "zh";\n}\n\n${chartsBody}\n`
       ),
     },
     mobile: {
@@ -1181,9 +1374,7 @@ function buildToneModularSlices(
       target: "src/components/tone/mobile.tsx",
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
-      content: ensureUseClientDirective(
-        `import {\n  ChevronLeft,\n  Loader2,\n  Minus,\n  RefreshCw,\n  Search,\n  Square,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneButton,\n  ToneGlass,\n  ToneGlassSurfaceContext,\n  ToneKbd,\n  ToneSheet,\n  useReducedMotion,\n  useToneLocale,\n} from "./primitives";\n\n${mobileBody}\n`
-      ),
+      content: ensureUseClientDirective(`${mobileImports}\n\n${mobileBody}\n`),
     },
     ai: {
       title: "Tone UI AI Agent Workbench Suite",
@@ -1194,9 +1385,7 @@ function buildToneModularSlices(
       target: "src/components/tone/ai.tsx",
       dependencies: ["lucide-react", "motion"],
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
-      content: ensureUseClientDirective(
-        `import {\n  ArrowUpRight,\n  BookOpen,\n  Check,\n  ChevronDown,\n  ChevronRight,\n  FileCode2,\n  Layers,\n  Loader2,\n  Plus,\n  RotateCcw,\n  Sparkles,\n  Trash2,\n  X,\n} from "lucide-react";\nimport { AnimatePresence, motion } from "motion/react";\nimport * as React from "react";\nimport {\n  TONE_EASE_OUT,\n  TONE_SPRING_GENTLE,\n  TONE_SPRING_SNAPPY,\n  TONE_SPRING_TACTILE,\n  ToneBadge,\n  ToneButton,\n  ToneCopyButton,\n  ToneHoverCard,\n  ToneInput,\n  TonePopover,\n  ToneSegmentedControl,\n  useReducedMotion,\n  useToneLocale,\n} from "./primitives";\n\n${aiBody}\n`
-      ),
+      content: ensureUseClientDirective(`${aiImports}\n\n${aiBody}\n`),
     },
   };
 }
@@ -1293,7 +1482,7 @@ function buildToneShadcnRegistry(
     ],
     docs: 'Import "./styles/tone-tokens.css" and "./styles/tone-tailwind.css" after `@import "tailwindcss";` in your global stylesheet, and wrap your app root in `<ToneMotionRoot>`.',
     meta: {
-      version: "10.0.0",
+      version: "11.0.0",
       slug: "tone",
       systemId: pack.manifest.id,
       contentHash,
@@ -1304,9 +1493,9 @@ function buildToneShadcnRegistry(
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "primitives",
     type: "registry:ui",
-    title: "Tone UI Core Primitives & 24 Animated Icons",
+    title: "Tone UI Core Primitives, Unified 1.5px Icons & 24 Animated Icons",
     description:
-      "Production pure-neutral UI primitives, motion/react physics wrappers, Portal-backed overlays, responsive mobile fallbacks, and 24 animated SVG icons.",
+      "Production pure-neutral UI primitives, unified 1.5px optical icons (ToneIcon + native symbol map), ToneProse, formatToneNumber, triggerToneHaptic, motion/react physics wrappers, Portal-backed overlays, responsive mobile fallbacks, 7 empty-state illustrations, and 24 animated SVG icons.",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: [`${baseUrl}/base.json`],
     files: [
@@ -1318,7 +1507,7 @@ function buildToneShadcnRegistry(
       },
     ],
     meta: {
-      version: "10.0.0",
+      version: "11.0.0",
       slug: "tone",
       contentHash,
     },
@@ -1328,9 +1517,9 @@ function buildToneShadcnRegistry(
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "extensions",
     type: "registry:block",
-    title: "Tone UI Extensions (Mobile/Desktop Shells, Charts, AI Agent Suite & Patterns)",
+    title: "Tone UI Extensions (Layout Shells, Mobile/Desktop, 8-Step Charts, AI Suite & Patterns)",
     description:
-      "Mobile & desktop glass shells, pure-neutral SVG charts, AI Agent workbench components, ToneField, ToneSplitPane, ToneFilterBar, ToneDateRangePicker, ToneShortcutSheet, and ToneStatusView.",
+      "Standard page layout shells (ToneAppShell, TonePageHeader, ToneSettingsSection), mobile & desktop glass shells, 8-step pure-neutral SVG charts (incl. ToneBarChart), AI Agent workbench components, ToneField, ToneSplitPane, ToneFilterBar, ToneDateRangePicker, ToneShortcutSheet, and ToneStatusView.",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
     files: hasExtensions
@@ -1344,7 +1533,7 @@ function buildToneShadcnRegistry(
         ]
       : [],
     meta: {
-      version: "10.0.0",
+      version: "11.0.0",
       slug: "tone",
       available: hasExtensions,
       contentHash,
@@ -1357,7 +1546,7 @@ function buildToneShadcnRegistry(
     type: "registry:block",
     title: "Tone UI Complete Design System",
     description:
-      "Installs Tone UI base CSS tokens, Tailwind v4 @theme inline bridge, core primitives, 24 animated icons, and production extensions.",
+      "Installs Tone UI base CSS tokens, Tailwind v4 @theme inline bridge, core primitives, unified 1.5px icons, 24 animated icons, and production extensions.",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: [
       `${baseUrl}/base.json`,
@@ -1366,7 +1555,7 @@ function buildToneShadcnRegistry(
     ],
     files: [],
     meta: {
-      version: "10.0.0",
+      version: "11.0.0",
       slug: "tone",
       contentHash,
     },
@@ -1390,7 +1579,7 @@ function buildToneShadcnRegistry(
       },
     ],
     meta: {
-      version: "10.0.0",
+      version: "11.0.0",
       slug: "tone",
       modular: true,
       contentHash,
@@ -1454,7 +1643,7 @@ function buildToneShadcnRegistry(
     slug: "tone",
     id: pack.manifest.id,
     name: pack.manifest.name,
-    version: "10.0.0",
+    version: "11.0.0",
     generatedAt,
     contentHash,
     registryUrl: `${baseUrl}/registry.json`,

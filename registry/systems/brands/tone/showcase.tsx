@@ -1,16 +1,22 @@
 import {
   Archive,
   Bell,
+  Bookmark,
   Compass,
   Copy,
+  Heart,
   Home,
+  Layers,
   LayoutDashboard,
   MessageSquare,
   MoreHorizontal,
   Pin,
   Search,
+  Server,
+  Settings,
   Share,
   Share2,
+  Shield,
   Trash2,
   User,
 } from "lucide-react";
@@ -29,19 +35,24 @@ import {
   ToneActionSheet,
   ToneAgentPlanCard,
   ToneAgentTree,
+  ToneAppShell,
+  ToneBarChart,
   ToneBottomTabBar,
   ToneCitationChip,
   ToneDateRangePicker,
   ToneDesktopTitlebar,
   ToneDiffViewer,
   ToneDonutChart,
+  ToneField,
   ToneFilterBar,
   ToneFloatingDock,
   ToneHeatmapGrid,
   ToneLineAreaChart,
   ToneMobileHeader,
+  TonePageHeader,
   TonePullRefresh,
   ToneReasoningPanel,
+  ToneSettingsSection,
   ToneSourcesBar,
   ToneSparkline,
   ToneSplitPane,
@@ -53,15 +64,20 @@ import {
   TONE_ANIMATED_ICONS,
   TONE_EASE_OUT,
   TONE_GLASS_CLARITY_STOPS,
+  TONE_ICON_SIZES,
+  TONE_ICON_STROKE,
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
   type ToneCommandItem,
   type ToneDataTableColumn,
   type ToneGlassClarity,
+  type ToneIconSize,
+  type ToneIconWeight,
   type ToneMentionChip,
   type ToneStatefulButtonStatus,
   type ToneToastItem,
   type ToneUploadFile,
+  formatToneNumber,
   resolveToneGlassOptics,
   ToneMark,
   ToneAccordion,
@@ -91,6 +107,7 @@ import {
   ToneGlass,
   ToneGlassPill,
   ToneHoverCard,
+  ToneIcon,
   ToneIconSearch,
   ToneIconSettings,
   ToneInput,
@@ -103,12 +120,14 @@ import {
   TonePortalProvider,
   ToneProgress,
   TonePromptComposer,
+  ToneProse,
   ToneRadioGroup,
   ToneRollingNumber,
   ToneScrollHeader,
   ToneSegmentedControl,
   ToneSelect,
   ToneSheet,
+  ToneSidebarNav,
   ToneSkeleton,
   ToneSlider,
   ToneStatefulButton,
@@ -187,8 +206,13 @@ const DIFF_HUNKS: ReadonlyArray<ToneDiffHunk> = [
     id: "h1",
     header: "@@ -18,4 +18,7 @@ export function openPool(path: string)",
     lines: [
-      { kind: "context", oldLine: 18, newLine: 18, content: "export function openPool(path: string) {" },
-      { kind: "del", oldLine: 19, content: '  return createPool(path, { max: 16 });' },
+      {
+        kind: "context",
+        oldLine: 18,
+        newLine: 18,
+        content: "export function openPool(path: string) {",
+      },
+      { kind: "del", oldLine: 19, content: "  return createPool(path, { max: 16 });" },
       { kind: "add", newLine: 19, content: "  return createWalPool(path, {" },
       { kind: "add", newLine: 20, content: "    writer: 1," },
       { kind: "add", newLine: 21, content: "    readers: 8," },
@@ -344,11 +368,35 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
           opacity="0.34"
         />
         <rect x="0" y="150" width="640" height="90" fill="url(#tg-hz-sea)" />
-        <line x1="0" y1="150" x2="640" y2="150" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1" />
+        <line
+          x1="0"
+          y1="150"
+          x2="640"
+          y2="150"
+          stroke="#ffffff"
+          strokeOpacity="0.45"
+          strokeWidth="1"
+        />
         <polygon points="0,182 360,150 640,172 640,240 0,240" fill="url(#tg-hz-deck)" />
         <line x1="0" y1="182" x2="360" y2="150" stroke="#ffffff" strokeWidth="1.2" />
-        <line x1="120" y1="240" x2="360" y2="150" stroke="#94a3b8" strokeOpacity="0.35" strokeWidth="1" />
-        <line x1="340" y1="240" x2="435" y2="156" stroke="#94a3b8" strokeOpacity="0.28" strokeWidth="1" />
+        <line
+          x1="120"
+          y1="240"
+          x2="360"
+          y2="150"
+          stroke="#94a3b8"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+        />
+        <line
+          x1="340"
+          y1="240"
+          x2="435"
+          y2="156"
+          stroke="#94a3b8"
+          strokeOpacity="0.28"
+          strokeWidth="1"
+        />
         <rect x="448" y="164" width="144" height="6" rx="3" fill="#0f172a" opacity="0.16" />
         <rect x="476" y="178" width="96" height="4" rx="2" fill="#0f172a" opacity="0.1" />
       </svg>
@@ -394,8 +442,24 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
           strokeOpacity="0.22"
           strokeWidth="1"
         />
-        <line x1="-20" y1="168" x2="660" y2="118" stroke="#e0f2fe" strokeOpacity="0.38" strokeWidth="1.2" />
-        <line x1="20" y1="196" x2="640" y2="150" stroke="#93c5fd" strokeOpacity="0.2" strokeWidth="1" />
+        <line
+          x1="-20"
+          y1="168"
+          x2="660"
+          y2="118"
+          stroke="#e0f2fe"
+          strokeOpacity="0.38"
+          strokeWidth="1.2"
+        />
+        <line
+          x1="20"
+          y1="196"
+          x2="640"
+          y2="150"
+          stroke="#93c5fd"
+          strokeOpacity="0.2"
+          strokeWidth="1"
+        />
       </svg>
     );
   }
@@ -442,10 +506,22 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
         opacity="0.22"
       />
       {/* Curved modern glass ring pavilion */}
-      <path d="M312 36 C420 62, 535 76, 640 78 L640 160 C532 158, 420 144, 312 118 Z" fill="url(#tg-pk-glass)" />
-      <path d="M296 24 C412 52, 530 68, 640 70 L640 84 C530 82, 412 66, 296 38 Z" fill="url(#tg-pk-ring)" />
-      <path d="M308 72 C416 96, 532 108, 640 110 L640 120 C532 118, 416 106, 308 82 Z" fill="url(#tg-pk-ring)" />
-      <path d="M316 116 C422 136, 536 146, 640 148 L640 158 C536 156, 422 146, 316 126 Z" fill="#f1f5f9" />
+      <path
+        d="M312 36 C420 62, 535 76, 640 78 L640 160 C532 158, 420 144, 312 118 Z"
+        fill="url(#tg-pk-glass)"
+      />
+      <path
+        d="M296 24 C412 52, 530 68, 640 70 L640 84 C530 82, 412 66, 296 38 Z"
+        fill="url(#tg-pk-ring)"
+      />
+      <path
+        d="M308 72 C416 96, 532 108, 640 110 L640 120 C532 118, 416 106, 308 82 Z"
+        fill="url(#tg-pk-ring)"
+      />
+      <path
+        d="M316 116 C422 136, 536 146, 640 148 L640 158 C536 156, 422 146, 316 126 Z"
+        fill="#f1f5f9"
+      />
       <g stroke="#e0f2fe" strokeOpacity="0.35" strokeWidth="1.2">
         <line x1="368" y1="50" x2="368" y2="128" />
         <line x1="426" y1="62" x2="426" y2="138" />
@@ -455,11 +531,35 @@ function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
       {/* Sunlit courtyard ground & architectural reflecting pool */}
       <path d="M0 162 C180 146, 400 142, 640 162 L640 240 L0 240 Z" fill="url(#tg-pk-lawn)" />
       <polygon points="210,240 296,154 374,154 446,240" fill="url(#tg-pk-pool)" />
-      <line x1="210" y1="240" x2="296" y2="154" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1" />
-      <line x1="446" y1="240" x2="374" y2="154" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="1" />
+      <line
+        x1="210"
+        y1="240"
+        x2="296"
+        y2="154"
+        stroke="#ffffff"
+        strokeOpacity="0.28"
+        strokeWidth="1"
+      />
+      <line
+        x1="446"
+        y1="240"
+        x2="374"
+        y2="154"
+        stroke="#ffffff"
+        strokeOpacity="0.2"
+        strokeWidth="1"
+      />
       {/* Sculptural dark botanical dunes on left edge */}
-      <path d="M0 126 C58 122, 118 142, 182 178 C132 198, 62 212, 0 218 Z" fill="#065f46" opacity="0.78" />
-      <path d="M0 156 C46 154, 92 170, 138 198 C90 218, 40 228, 0 232 Z" fill="#022c22" opacity="0.82" />
+      <path
+        d="M0 126 C58 122, 118 142, 182 178 C132 198, 62 212, 0 218 Z"
+        fill="#065f46"
+        opacity="0.78"
+      />
+      <path
+        d="M0 156 C46 154, 92 170, 138 198 C90 218, 40 228, 0 232 Z"
+        fill="#022c22"
+        opacity="0.82"
+      />
     </svg>
   );
 }
@@ -612,7 +712,11 @@ function LiquidGlassClarityStudio({
           </div>
 
           {/* 4 Apple Clarity Presets */}
-          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={isZh ? "通透度预设" : "Clarity presets"}>
+          <div
+            className="grid grid-cols-4 gap-1.5"
+            role="group"
+            aria-label={isZh ? "通透度预设" : "Clarity presets"}
+          >
             {TONE_GLASS_CLARITY_STOPS.map((stop) => {
               const selected = !reduceTransparency && optics.clarity === stop.id;
               return (
@@ -631,7 +735,10 @@ function LiquidGlassClarityStudio({
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
-                  <span style={{ fontSize: "var(--tone-text-xs)" }} className="font-medium leading-tight">
+                  <span
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="leading-tight font-medium"
+                  >
                     {isZh ? clarityLabels[stop.id].zh : clarityLabels[stop.id].en}
                   </span>
                   <span
@@ -651,9 +758,18 @@ function LiquidGlassClarityStudio({
           {/* Live Optical Telemetry */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
             {[
-              { k: isZh ? "模糊 Blur" : "Blur", v: reduceTransparency ? "0px" : `${optics.blurPx}px` },
-              { k: isZh ? "白雾 Tint" : "Tint", v: reduceTransparency ? "100%" : `${optics.tintPercent}%` },
-              { k: isZh ? "折射 Snell" : "Snell", v: reduceTransparency ? "OFF" : `${optics.refractionScale}px` },
+              {
+                k: isZh ? "模糊 Blur" : "Blur",
+                v: reduceTransparency ? "0px" : `${optics.blurPx}px`,
+              },
+              {
+                k: isZh ? "白雾 Tint" : "Tint",
+                v: reduceTransparency ? "100%" : `${optics.tintPercent}%`,
+              },
+              {
+                k: isZh ? "折射 Snell" : "Snell",
+                v: reduceTransparency ? "OFF" : `${optics.refractionScale}px`,
+              },
               {
                 k: isZh ? "色散 RGB" : "RGB Split",
                 v:
@@ -666,7 +782,10 @@ function LiquidGlassClarityStudio({
                 key={item.k}
                 className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5"
               >
-                <span style={{ fontSize: "var(--tone-text-2xs)" }} className="text-[var(--tone-ink-muted)]">
+                <span
+                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  className="text-[var(--tone-ink-muted)]"
+                >
                   {item.k}
                 </span>
                 <span
@@ -683,7 +802,10 @@ function LiquidGlassClarityStudio({
         {/* Backdrop Switcher + Reduce Transparency A11y + Copy Snippet */}
         <div className="space-y-3 border-t border-[var(--tone-border-subtle)] pt-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span style={{ fontSize: "var(--tone-text-xs)" }} className="text-[var(--tone-ink-muted)]">
+            <span
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="text-[var(--tone-ink-muted)]"
+            >
               {isZh ? "测试背景" : "Backdrop"}
             </span>
             <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
@@ -756,7 +878,7 @@ function LiquidGlassClarityStudio({
                 aria-label={isZh ? "分享" : "Share"}
                 className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               >
-                <Share size={15} />
+                <Share size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
               <button
                 type="button"
@@ -765,7 +887,7 @@ function LiquidGlassClarityStudio({
                 title={isZh ? "点击滚动预览玻璃穿透效果" : "Click to scroll content behind glass"}
                 className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               >
-                <MoreHorizontal size={16} />
+                <MoreHorizontal size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             </ToneGlass>
 
@@ -789,7 +911,7 @@ function LiquidGlassClarityStudio({
                 aria-label={isZh ? "查看当前光学参数" : "Inspect optics"}
                 className="tone-focus inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full"
               >
-                <Copy size={15} />
+                <Copy size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
             </ToneGlass>
 
@@ -801,7 +923,12 @@ function LiquidGlassClarityStudio({
               bezelWidth={20}
               className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-200"
             >
-              <Search size={15} className="shrink-0 opacity-75" />
+              <Search
+                size={15}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="shrink-0 opacity-75"
+              />
               <input
                 type="text"
                 value={previewQuery}
@@ -824,7 +951,8 @@ function LiquidGlassClarityStudio({
 
             <div
               style={{
-                backgroundColor: "color-mix(in srgb, var(--tone-bg-surface) 88%, var(--tone-bg-muted))",
+                backgroundColor:
+                  "color-mix(in srgb, var(--tone-bg-surface) 88%, var(--tone-bg-muted))",
               }}
               className="space-y-3.5 px-5 pt-4 pb-6"
             >
@@ -836,7 +964,9 @@ function LiquidGlassClarityStudio({
                   style={{ fontSize: "var(--tone-text-sm)" }}
                   className="mt-0.5 font-medium text-[var(--tone-ink-muted)]"
                 >
-                  {isZh ? "加利福尼亚，库比蒂诺 · 光学材质实验室" : "Cupertino, California · Optical Material Lab"}
+                  {isZh
+                    ? "加利福尼亚，库比蒂诺 · 光学材质实验室"
+                    : "Cupertino, California · Optical Material Lab"}
                 </div>
               </div>
 
@@ -1015,12 +1145,23 @@ function ToneShowcaseInner({
   const [radioVal, setRadioVal] = React.useState("pro");
   const [sliderVal, setSliderVal] = React.useState(64);
   const [rollVal, setRollVal] = React.useState(12840);
+  const [iconWeight, setIconWeight] = React.useState<ToneIconWeight>("duotone");
+  const [activeAnimIcons, setActiveAnimIcons] = React.useState<Record<string, boolean>>({
+    bookmark: true,
+    heart: true,
+    shield: true,
+  });
+  const [shellNav, setShellNav] = React.useState("routing");
+  const [shellDomain, setShellDomain] = React.useState("edge.tonenote.dev");
+  const [shellTlsStrict, setShellTlsStrict] = React.useState(true);
 
   // Forms state
   const [textVal, setTextVal] = React.useState("edge-gateway");
   const [pwVal, setPwVal] = React.useState("dh_live_98241");
   const [areaVal, setAreaVal] = React.useState(
-    isZh ? "香港与新加坡节点已切换至单写者 WAL 连接池。" : "HKG and SIN nodes switched to single-writer WAL pools."
+    isZh
+      ? "香港与新加坡节点已切换至单写者 WAL 连接池。"
+      : "HKG and SIN nodes switched to single-writer WAL pools."
   );
   const [selectVal, setSelectVal] = React.useState("hkg");
   const [comboVal, setComboVal] = React.useState<string[]>(["hkg", "sin"]);
@@ -1052,7 +1193,11 @@ function ToneShowcaseInner({
     { id: "r1", fieldId: "status", operator: "is", value: "healthy" },
   ]);
   const [savedViews] = React.useState<ToneSavedView[]>([
-    { id: "v1", label: isZh ? "核心节点" : "Core", rules: [{ id: "r1", fieldId: "status", operator: "is", value: "healthy" }] },
+    {
+      id: "v1",
+      label: isZh ? "核心节点" : "Core",
+      rules: [{ id: "r1", fieldId: "status", operator: "is", value: "healthy" }],
+    },
   ]);
 
   // AI state
@@ -1062,11 +1207,20 @@ function ToneShowcaseInner({
     { id: "m1", label: "@sqlite-wal.ts", kind: "file" },
     { id: "m2", label: "/deploy", kind: "command" },
   ]);
-  const [approvalStatus, setApprovalStatus] = React.useState<"pending" | "approved" | "rejected">("pending");
-  const [diffHunks, setDiffHunks] = React.useState<ToneDiffHunk[]>(() => DIFF_HUNKS.map((h) => ({ ...h })));
+  const [approvalStatus, setApprovalStatus] = React.useState<"pending" | "approved" | "rejected">(
+    "pending"
+  );
+  const [diffHunks, setDiffHunks] = React.useState<ToneDiffHunk[]>(() =>
+    DIFF_HUNKS.map((h) => ({ ...h }))
+  );
   const [planSteps, setPlanSteps] = React.useState<ToneAgentPlanStep[]>([
     { id: "p1", title: isZh ? "校验边缘路由配置" : "Validate edge routes", status: "done" },
-    { id: "p2", title: isZh ? "执行连接池回归测试" : "Run pool regression tests", status: "in_progress", detail: "26/30" },
+    {
+      id: "p2",
+      title: isZh ? "执行连接池回归测试" : "Run pool regression tests",
+      status: "in_progress",
+      detail: "26/30",
+    },
     { id: "p3", title: isZh ? "灰度切流至 100%" : "Promote canary to 100%", status: "pending" },
   ]);
 
@@ -1077,9 +1231,24 @@ function ToneShowcaseInner({
   const [phoneTab, setPhoneTab] = React.useState("home");
   const [actionSheetOpen, setActionSheetOpen] = React.useState(false);
   const [swipeItems, setSwipeItems] = React.useState([
-    { id: "s1", title: isZh ? "HKG 边缘节点发布完成" : "HKG edge deploy finished", time: "09:42", pinned: true },
-    { id: "s2", title: isZh ? "TLS 证书自动续期成功" : "TLS certificate renewed", time: "08:15", pinned: false },
-    { id: "s3", title: isZh ? "NRT 延迟恢复至 38ms" : "NRT latency recovered to 38ms", time: "昨天", pinned: false },
+    {
+      id: "s1",
+      title: isZh ? "HKG 边缘节点发布完成" : "HKG edge deploy finished",
+      time: "09:42",
+      pinned: true,
+    },
+    {
+      id: "s2",
+      title: isZh ? "TLS 证书自动续期成功" : "TLS certificate renewed",
+      time: "08:15",
+      pinned: false,
+    },
+    {
+      id: "s3",
+      title: isZh ? "NRT 延迟恢复至 38ms" : "NRT latency recovered to 38ms",
+      time: "昨天",
+      pinned: false,
+    },
   ]);
 
   // Global ⌘K shortcut
@@ -1133,7 +1302,10 @@ function ToneShowcaseInner({
         sortable: true,
         sortValue: (r) => r.id,
         cell: (r) => (
-          <span style={{ fontFamily: "var(--tone-font-mono)" }} className="text-[var(--tone-ink-muted)]">
+          <span
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="text-[var(--tone-ink-muted)]"
+          >
             {r.id}
           </span>
         ),
@@ -1269,11 +1441,17 @@ function ToneShowcaseInner({
                     className="h-12 w-full rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
                   />
                   <div className="space-y-0.5">
-                    <div style={{ fontSize: "var(--tone-text-sm)" }} className="font-medium text-[var(--tone-ink)]">
+                    <div
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="font-medium text-[var(--tone-ink)]"
+                    >
                       {s.name}
                     </div>
                     <div
-                      style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+                      style={{
+                        fontFamily: "var(--tone-font-mono)",
+                        fontSize: "var(--tone-text-2xs)",
+                      }}
                       className="text-[var(--tone-ink-faint)]"
                     >
                       {s.hex}
@@ -1358,9 +1536,21 @@ function ToneShowcaseInner({
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="flex flex-col items-start gap-3.5">
-                  <ToneSwitch checked={sw1} onCheckedChange={setSw1} label={isZh ? "自动部署" : "Auto deploy"} />
-                  <ToneSwitch checked={sw2} onCheckedChange={setSw2} label={isZh ? "仅内网访问" : "Private only"} />
-                  <ToneCheckbox checked={chk1} onCheckedChange={(v) => setChk1(v === true)} label={isZh ? "发布前执行校验" : "Pre-deploy check"} />
+                  <ToneSwitch
+                    checked={sw1}
+                    onCheckedChange={setSw1}
+                    label={isZh ? "自动部署" : "Auto deploy"}
+                  />
+                  <ToneSwitch
+                    checked={sw2}
+                    onCheckedChange={setSw2}
+                    label={isZh ? "仅内网访问" : "Private only"}
+                  />
+                  <ToneCheckbox
+                    checked={chk1}
+                    onCheckedChange={(v) => setChk1(v === true)}
+                    label={isZh ? "发布前执行校验" : "Pre-deploy check"}
+                  />
                   <div className="w-full pt-1">
                     <ToneSlider
                       value={sliderVal}
@@ -1446,11 +1636,21 @@ function ToneShowcaseInner({
           <Exhibit title={isZh ? "状态与数字" : "Status & Figures"}>
             <div className="flex flex-wrap items-center justify-between gap-6">
               <div className="flex flex-wrap items-center gap-3">
-                <ToneBadge variant="plain" tone="success" dot>{isZh ? "正常" : "Healthy"}</ToneBadge>
-                <ToneBadge variant="plain" tone="warning" dot>{isZh ? "告警" : "Warning"}</ToneBadge>
-                <ToneBadge variant="plain" tone="destructive" dot>{isZh ? "中断" : "Down"}</ToneBadge>
-                <ToneBadge variant="plain" tone="info" dot>{isZh ? "同步中" : "Syncing"}</ToneBadge>
-                <ToneBadge variant="plain" tone="ai" dot>Agent</ToneBadge>
+                <ToneBadge variant="plain" tone="success" dot>
+                  {isZh ? "正常" : "Healthy"}
+                </ToneBadge>
+                <ToneBadge variant="plain" tone="warning" dot>
+                  {isZh ? "告警" : "Warning"}
+                </ToneBadge>
+                <ToneBadge variant="plain" tone="destructive" dot>
+                  {isZh ? "中断" : "Down"}
+                </ToneBadge>
+                <ToneBadge variant="plain" tone="info" dot>
+                  {isZh ? "同步中" : "Syncing"}
+                </ToneBadge>
+                <ToneBadge variant="plain" tone="ai" dot>
+                  Agent
+                </ToneBadge>
               </div>
               <div className="flex items-center gap-2">
                 <span
@@ -1466,23 +1666,189 @@ function ToneShowcaseInner({
             </div>
           </Exhibit>
 
-          <Exhibit title={isZh ? "动态图标" : "Animated Icons"}>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-              {TONE_ANIMATED_ICONS.map(({ name, component: IconComp }) => (
-                <div
-                  key={name}
-                  className="tone-hover-card flex flex-col items-center justify-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] py-3.5 text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                >
-                  <IconComp size={18} />
-                  <span
-                    style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
-                    className="max-w-full truncate px-1 text-[var(--tone-ink-faint)]"
+          <Exhibit
+            title={isZh ? "图标" : "Icons"}
+            action={
+              <ToneSegmentedControl<ToneIconWeight>
+                size="sm"
+                ariaLabel={isZh ? "图标状态" : "Icon weight"}
+                value={iconWeight}
+                onChange={setIconWeight}
+                options={[
+                  { value: "outline", label: "Outline" },
+                  { value: "duotone", label: "Duotone" },
+                  { value: "filled", label: "Filled" },
+                ]}
+              />
+            }
+          >
+            <div className="space-y-5">
+              {/* 1.5px Optical Scale & Dual-State Active Icons */}
+              <div className="grid grid-cols-1 gap-4 border-b border-[var(--tone-border-subtle)] pb-5 md:grid-cols-2">
+                <div className="space-y-2">
+                  <div
+                    style={{
+                      fontFamily: "var(--tone-font-mono)",
+                      fontSize: "var(--tone-text-2xs)",
+                    }}
+                    className="text-[var(--tone-ink-faint)]"
                   >
-                    {name}
-                  </span>
+                    1.5px · xs / sm / md / lg / xl
+                  </div>
+                  <div className="flex flex-wrap items-end gap-4">
+                    {(["xs", "sm", "md", "lg", "xl"] as ToneIconSize[]).map((sz) => (
+                      <div key={sz} className="flex flex-col items-center gap-1.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
+                          <ToneIcon icon={Bell} size={sz} weight={iconWeight} />
+                        </div>
+                        <span
+                          style={{
+                            fontFamily: "var(--tone-font-mono)",
+                            fontSize: "var(--tone-text-2xs)",
+                          }}
+                          className="tone-tabular text-[var(--tone-ink-faint)]"
+                        >
+                          {TONE_ICON_SIZES[sz]}px
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
+
+                <div className="space-y-2">
+                  <div
+                    style={{
+                      fontFamily: "var(--tone-font-mono)",
+                      fontSize: "var(--tone-text-2xs)",
+                    }}
+                    className="text-[var(--tone-ink-faint)]"
+                  >
+                    {isZh ? "双态选中图标" : "Dual-State Active"}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(
+                      [
+                        { id: "bookmark", icon: Bookmark, label: isZh ? "收藏" : "Bookmark" },
+                        { id: "heart", icon: Heart, label: isZh ? "赞" : "Like" },
+                        { id: "shield", icon: Shield, label: isZh ? "防护" : "Guard" },
+                        { id: "bell", icon: Bell, label: isZh ? "通知" : "Alerts" },
+                        { id: "layers", icon: Layers, label: isZh ? "层级" : "Layers" },
+                      ] as const
+                    ).map((item) => {
+                      const on = Boolean(activeAnimIcons[item.id]);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() =>
+                            setActiveAnimIcons((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                          }
+                          className={[
+                            "tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-3 text-[length:var(--tone-text-xs)] font-medium transition-colors",
+                            on
+                              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+                          ].join(" ")}
+                        >
+                          <ToneIcon
+                            icon={item.icon}
+                            size="md"
+                            weight={on ? iconWeight : "outline"}
+                          />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* 24 Spring Animated Icons */}
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
+                {TONE_ANIMATED_ICONS.map(({ name, component: IconComp }) => {
+                  const isOn = Boolean(activeAnimIcons[name]);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={isOn}
+                      onClick={() =>
+                        setActiveAnimIcons((prev) => ({ ...prev, [name]: !prev[name] }))
+                      }
+                      className={[
+                        "tone-focus tone-hover-card flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--tone-radius-lg)] border py-3.5 transition-colors",
+                        isOn
+                          ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                      ].join(" ")}
+                    >
+                      <IconComp size={18} active={isOn} />
+                      <span
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-2xs)",
+                        }}
+                        className="max-w-full truncate px-1 text-[var(--tone-ink-faint)]"
+                      >
+                        {name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </Exhibit>
+
+          <Exhibit title={isZh ? "长文排版" : "Prose"}>
+            <ToneProse size="sm" lang={isZh ? "zh" : "en"}>
+              {isZh ? (
+                <>
+                  <h3>边缘 SQLite WAL 单写者架构</h3>
+                  <p>
+                    在 12
+                    个边缘区域部署高并发读节点时，默认回滚日志模式会在写事务期间阻塞只读请求。切换至{" "}
+                    <code>PRAGMA journal_mode = WAL</code> 并设置单写者租约与 8 路只读连接池后，跨区
+                    P99 延迟由 <code>218 ms</code> 稳定降至 <code>34 ms</code>。
+                  </p>
+                  <ul>
+                    <li>
+                      写通道保持 <code>busy_timeout = 5000</code>，避免瞬时锁竞争直接抛出{" "}
+                      <code>SQLITE_BUSY</code>。
+                    </li>
+                    <li>
+                      静态路由表改用惰性编译，冷启动内存峰值下降 <code>−38.4%</code>。
+                    </li>
+                  </ul>
+                  <blockquote>
+                    单节点峰值 QPS 达到 14,800 时，检查点截断耗时仍保持在 4 ms 以内。
+                  </blockquote>
+                </>
+              ) : (
+                <>
+                  <h3>Single-Writer SQLite WAL at the Edge</h3>
+                  <p>
+                    Across 12 edge regions, default rollback journals serialize reads behind active
+                    writes. Switching to <code>PRAGMA journal_mode = WAL</code> with a single-writer
+                    lease and an 8-reader pool reduced global P99 latency from <code>218 ms</code>{" "}
+                    to <code>34 ms</code>.
+                  </p>
+                  <ul>
+                    <li>
+                      Writers enforce <code>busy_timeout = 5000</code> to absorb short lock bursts
+                      without <code>SQLITE_BUSY</code>.
+                    </li>
+                    <li>
+                      Lazy route compilation reduced cold-start memory overhead by{" "}
+                      <code>−38.4%</code>.
+                    </li>
+                  </ul>
+                  <blockquote>
+                    Checkpoint truncation stays below 4 ms even under sustained 14,800 QPS per node.
+                  </blockquote>
+                </>
+              )}
+            </ToneProse>
           </Exhibit>
         </div>
       );
@@ -1546,7 +1912,12 @@ function ToneShowcaseInner({
                 ]}
               />
               <ToneDatePicker value={dateVal} onChange={setDateVal} locale={locale} />
-              <ToneDateRangePicker value={dateRange} onChange={setDateRange} locale={locale} className="w-full" />
+              <ToneDateRangePicker
+                value={dateRange}
+                onChange={setDateRange}
+                locale={locale}
+                className="w-full"
+              />
             </div>
           </Exhibit>
 
@@ -1612,12 +1983,29 @@ function ToneShowcaseInner({
           <Exhibit title={isZh ? "菜单与浮窗" : "Menus & Popovers"}>
             <div className="flex flex-wrap items-center gap-2.5">
               <ToneDropdownMenu
-                trigger={<ToneButton variant="outline">{isZh ? "下拉菜单" : "Dropdown"}</ToneButton>}
+                trigger={
+                  <ToneButton variant="outline">{isZh ? "下拉菜单" : "Dropdown"}</ToneButton>
+                }
                 items={[
-                  { id: "d1", label: isZh ? "复制链接" : "Copy link", shortcut: "⌘C", onSelect: () => fireToast("info") },
-                  { id: "d2", label: isZh ? "导出配置" : "Export", shortcut: "⌘E", onSelect: () => fireToast("success") },
+                  {
+                    id: "d1",
+                    label: isZh ? "复制链接" : "Copy link",
+                    shortcut: "⌘C",
+                    onSelect: () => fireToast("info"),
+                  },
+                  {
+                    id: "d2",
+                    label: isZh ? "导出配置" : "Export",
+                    shortcut: "⌘E",
+                    onSelect: () => fireToast("success"),
+                  },
                   { type: "separator" },
-                  { id: "d3", label: isZh ? "删除" : "Delete", destructive: true, onSelect: () => fireToast("destructive") },
+                  {
+                    id: "d3",
+                    label: isZh ? "删除" : "Delete",
+                    destructive: true,
+                    onSelect: () => fireToast("destructive"),
+                  },
                 ]}
               />
 
@@ -1625,7 +2013,10 @@ function ToneShowcaseInner({
                 trigger={<ToneButton variant="outline">{isZh ? "浮窗" : "Popover"}</ToneButton>}
               >
                 <div className="space-y-2.5">
-                  <div style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                  <div
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink)]"
+                  >
                     HKG-EDGE-01
                   </div>
                   <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
@@ -1634,7 +2025,9 @@ function ToneShowcaseInner({
                   </div>
                   <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
                     <span>Uptime</span>
-                    <span className="tone-tabular font-mono text-[var(--tone-success-ink)]">99.98%</span>
+                    <span className="tone-tabular font-mono text-[var(--tone-success-ink)]">
+                      99.98%
+                    </span>
                   </div>
                 </div>
               </TonePopover>
@@ -1647,10 +2040,16 @@ function ToneShowcaseInner({
                 <div className="flex items-center gap-3">
                   <ToneAvatar name="沈清音" size="md" status="online" />
                   <div className="min-w-0">
-                    <div style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                    <div
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="font-semibold text-[var(--tone-ink)]"
+                    >
                       {isZh ? "沈清音" : "Tone UI"}
                     </div>
-                    <div style={{ fontSize: "var(--tone-text-xs)" }} className="text-[var(--tone-ink-muted)]">
+                    <div
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className="text-[var(--tone-ink-muted)]"
+                    >
                       ToneNote · Maintainer
                     </div>
                   </div>
@@ -1664,9 +2063,18 @@ function ToneShowcaseInner({
               <ToneContextMenu
                 items={[
                   { id: "c1", label: isZh ? "刷新" : "Refresh", onSelect: () => fireToast("info") },
-                  { id: "c2", label: isZh ? "复制 ID" : "Copy ID", onSelect: () => fireToast("success") },
+                  {
+                    id: "c2",
+                    label: isZh ? "复制 ID" : "Copy ID",
+                    onSelect: () => fireToast("success"),
+                  },
                   { type: "separator" },
-                  { id: "c3", label: isZh ? "移除" : "Remove", destructive: true, onSelect: () => fireToast("destructive") },
+                  {
+                    id: "c3",
+                    label: isZh ? "移除" : "Remove",
+                    destructive: true,
+                    onSelect: () => fireToast("destructive"),
+                  },
                 ]}
               >
                 <div className="rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] px-3.5 py-2 text-xs text-[var(--tone-ink-muted)]">
@@ -1692,21 +2100,21 @@ function ToneShowcaseInner({
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    toneToast.promise(
-                      new Promise<void>((res) => window.setTimeout(res, 900)),
-                      {
-                        loading: isZh ? "部署中..." : "Deploying...",
-                        success: isZh ? "部署完成" : "Deployed",
-                        error: isZh ? "部署失败" : "Failed",
-                      }
-                    );
+                    toneToast.promise(new Promise<void>((res) => window.setTimeout(res, 900)), {
+                      loading: isZh ? "部署中..." : "Deploying...",
+                      success: isZh ? "部署完成" : "Deployed",
+                      error: isZh ? "部署失败" : "Failed",
+                    });
                   }}
                 >
                   Promise
                 </ToneButton>
               </div>
 
-              <ToneAlert tone="info" title={isZh ? "证书将于 14 天后自动续期" : "TLS certificate renews in 14 days"} />
+              <ToneAlert
+                tone="info"
+                title={isZh ? "证书将于 14 天后自动续期" : "TLS certificate renews in 14 days"}
+              />
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <ToneFloatingBar
@@ -1772,11 +2180,7 @@ function ToneShowcaseInner({
               />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                 <ToneBreadcrumb
-                  items={[
-                    { label: "ToneNote" },
-                    { label: "tone" },
-                    { label: "v10" },
-                  ]}
+                  items={[{ label: "ToneNote" }, { label: "tone" }, { label: "v11" }]}
                 />
                 <TonePagination page={pageIdx} pageCount={6} onPageChange={setPageIdx} />
               </div>
@@ -1824,7 +2228,7 @@ function ToneShowcaseInner({
               <ToneKpiCard
                 label={isZh ? "接口 P95" : "API P95"}
                 value="34 ms"
-                delta="-11 ms"
+                delta={`${formatToneNumber(-11, { locale })} ms`}
                 deltaTone="success"
                 icon={
                   <ToneSparkline
@@ -1876,6 +2280,54 @@ function ToneShowcaseInner({
                 />
               </div>
             </div>
+            <div className="mt-8 grid grid-cols-1 gap-8 border-t border-[var(--tone-border-subtle)] pt-6 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <ToneBarChart
+                  labels={["HKG", "SIN", "NRT", "SJC", "FRA", "LHR"]}
+                  height={216}
+                  locale={locale}
+                  ariaLabel={isZh ? "区域吞吐对比柱状图" : "Regional throughput bar chart"}
+                  series={[
+                    {
+                      id: "edge",
+                      label: isZh ? "边缘命中" : "Edge Hit",
+                      data: [1240, 980, 860, 1120, 740, 690],
+                      colorVar: "var(--tone-chart-1)",
+                    },
+                    {
+                      id: "origin",
+                      label: isZh ? "回源请求" : "Origin",
+                      data: [310, 260, 290, 240, 210, 195],
+                      colorVar: "var(--tone-chart-4)",
+                    },
+                    {
+                      id: "queue",
+                      label: isZh ? "重试队列" : "Retries",
+                      data: [95, 72, 140, 64, 58, 52],
+                      colorVar: "var(--tone-chart-6)",
+                    },
+                  ]}
+                />
+              </div>
+              <div className="lg:col-span-5">
+                <ToneBarChart
+                  orientation="horizontal"
+                  labels={["HKG-01", "SIN-02", "NRT-03", "SJC-04"]}
+                  height={216}
+                  locale={locale}
+                  valueFormatter={(v) => `${formatToneNumber(v, { locale })} ms`}
+                  ariaLabel={isZh ? "延迟变化水平柱状图" : "Latency delta horizontal bar chart"}
+                  series={[
+                    {
+                      id: "delta",
+                      label: isZh ? "P95 变化 (ms)" : "P95 Delta (ms)",
+                      data: [-18, -11, 14, -9],
+                      colorVar: "var(--tone-chart-7)",
+                    },
+                  ]}
+                />
+              </div>
+            </div>
             <div className="mt-8 border-t border-[var(--tone-border-subtle)] pt-6">
               <ToneHeatmapGrid data={HEATMAP_DATA} locale={locale} />
             </div>
@@ -1903,7 +2355,10 @@ function ToneShowcaseInner({
                     variant="primary"
                     size="sm"
                     onClick={() => {
-                      toast({ title: isZh ? `已重启 ${ids.length} 个节点` : `Restarted ${ids.length}`, tone: "success" });
+                      toast({
+                        title: isZh ? `已重启 ${ids.length} 个节点` : `Restarted ${ids.length}`,
+                        tone: "success",
+                      });
                       clear();
                     }}
                   >
@@ -1919,7 +2374,13 @@ function ToneShowcaseInner({
               <ToneEmptyState illustration="empty" title={isZh ? "暂无项目" : "No items"} />
               <ToneEmptyState illustration="search" title={isZh ? "无匹配结果" : "No matches"} />
               <ToneEmptyState illustration="inbox" title={isZh ? "已全部处理" : "All caught up"} />
-              <ToneEmptyState illustration="error" title={isZh ? "连接中断" : "Offline"} />
+              <ToneEmptyState illustration="error" title={isZh ? "请求异常" : "Request failed"} />
+              <ToneEmptyState illustration="offline" title={isZh ? "网络已断开" : "Offline"} />
+              <ToneEmptyState
+                illustration="forbidden"
+                title={isZh ? "无访问权限" : "Access denied"}
+              />
+              <ToneEmptyState illustration="not-found" title={isZh ? "页面不存在" : "Not found"} />
             </div>
           </Exhibit>
 
@@ -1935,9 +2396,24 @@ function ToneShowcaseInner({
               </div>
               <ToneTimeline
                 items={[
-                  { id: "t1", title: isZh ? "HKG 流量切分 100%" : "HKG 100% traffic", time: "09:42", tone: "success" },
-                  { id: "t2", title: isZh ? "回归测试 30/30 通过" : "30/30 tests passed", time: "09:38", tone: "neutral" },
-                  { id: "t3", title: isZh ? "触发 v2.8.1 构建" : "Triggered v2.8.1 build", time: "09:31", tone: "info" },
+                  {
+                    id: "t1",
+                    title: isZh ? "HKG 流量切分 100%" : "HKG 100% traffic",
+                    time: "09:42",
+                    tone: "success",
+                  },
+                  {
+                    id: "t2",
+                    title: isZh ? "回归测试 30/30 通过" : "30/30 tests passed",
+                    time: "09:38",
+                    tone: "neutral",
+                  },
+                  {
+                    id: "t3",
+                    title: isZh ? "触发 v2.8.1 构建" : "Triggered v2.8.1 build",
+                    time: "09:31",
+                    tone: "info",
+                  },
                 ]}
               />
             </div>
@@ -1961,11 +2437,18 @@ function ToneShowcaseInner({
                       status="done"
                       locale={locale}
                       steps={[
-                        isZh ? "定位 12 区域冷启动路由预编译瓶颈" : "Isolated eager route compile bottleneck",
-                        isZh ? "验证单写者 WAL 池与 8 路读通道" : "Verified single-writer WAL + 8 readers",
+                        isZh
+                          ? "定位 12 区域冷启动路由预编译瓶颈"
+                          : "Isolated eager route compile bottleneck",
+                        isZh
+                          ? "验证单写者 WAL 池与 8 路读通道"
+                          : "Verified single-writer WAL + 8 readers",
                       ]}
                     />
-                    <p style={{ fontSize: "var(--tone-text-base)" }} className="leading-relaxed text-[var(--tone-ink)]">
+                    <p
+                      style={{ fontSize: "var(--tone-text-base)" }}
+                      className="leading-relaxed text-[var(--tone-ink)]"
+                    >
                       {isZh
                         ? "已切换至单写者 WAL 连接池并开启路由惰性编译，12 区域冷启动 P99 从 218ms 降至 34ms"
                         : "Switched to single-writer WAL pool with lazy route compile; 12-region P99 dropped from 218ms to 34ms"}
@@ -1976,9 +2459,27 @@ function ToneShowcaseInner({
                     <ToneToolTrace
                       title={isZh ? "3 项工具调用 · 396ms" : "3 tool calls · 396ms"}
                       steps={[
-                        { id: "tt1", tool: "trace_coldstart", label: "1,240 samples", status: "done", durationMs: 148 },
-                        { id: "tt2", tool: "edit_file", label: "src/pool/sqlite-wal.ts", status: "done", durationMs: 116 },
-                        { id: "tt3", tool: "run_tests", label: "30/30 passed", status: "done", durationMs: 132 },
+                        {
+                          id: "tt1",
+                          tool: "trace_coldstart",
+                          label: "1,240 samples",
+                          status: "done",
+                          durationMs: 148,
+                        },
+                        {
+                          id: "tt2",
+                          tool: "edit_file",
+                          label: "src/pool/sqlite-wal.ts",
+                          status: "done",
+                          durationMs: 116,
+                        },
+                        {
+                          id: "tt3",
+                          tool: "run_tests",
+                          label: "30/30 passed",
+                          status: "done",
+                          durationMs: 132,
+                        },
                       ]}
                     />
                   </div>
@@ -2013,7 +2514,9 @@ function ToneShowcaseInner({
                 filename="src/pool/sqlite-wal.ts"
                 hunks={diffHunks}
                 onDecision={(hunkId, decision) =>
-                  setDiffHunks((prev) => prev.map((h) => (h.id === hunkId ? { ...h, decision } : h)))
+                  setDiffHunks((prev) =>
+                    prev.map((h) => (h.id === hunkId ? { ...h, decision } : h))
+                  )
                 }
                 locale={locale}
               />
@@ -2111,9 +2614,18 @@ function ToneShowcaseInner({
           >
             {/* Top floating 3-tier Liquid Glass comparison directly over live optical geometry */}
             <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <ToneGlass variant="clear" frost={0} rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+              <ToneGlass
+                variant="clear"
+                frost={0}
+                rounded="xl"
+                interactive
+                className="pointer-events-auto px-4 py-3"
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink)]"
+                  >
                     {isZh ? "清透 Clear" : "Clear"}
                   </span>
                   <span
@@ -2124,9 +2636,18 @@ function ToneShowcaseInner({
                   </span>
                 </div>
               </ToneGlass>
-              <ToneGlass variant="regular" frost={33} rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+              <ToneGlass
+                variant="regular"
+                frost={33}
+                rounded="xl"
+                interactive
+                className="pointer-events-auto px-4 py-3"
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink)]"
+                  >
                     {isZh ? "标准 Regular" : "Regular"}
                   </span>
                   <span
@@ -2137,9 +2658,18 @@ function ToneShowcaseInner({
                   </span>
                 </div>
               </ToneGlass>
-              <ToneGlass variant="elevated" frost={100} rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+              <ToneGlass
+                variant="elevated"
+                frost={100}
+                rounded="xl"
+                interactive
+                className="pointer-events-auto px-4 py-3"
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink)]"
+                  >
                     {isZh ? "柔雾 Tinted" : "Tinted"}
                   </span>
                   <span
@@ -2241,7 +2771,9 @@ function ToneShowcaseInner({
                   </div>
                   <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-card)] p-4">
                     <div className="text-xs text-[var(--tone-ink-muted)]">SIN-02</div>
-                    <div className="tone-tabular mt-2 text-2xl font-semibold text-[var(--tone-ink)]">39 ms</div>
+                    <div className="tone-tabular mt-2 text-2xl font-semibold text-[var(--tone-ink)]">
+                      39 ms
+                    </div>
                   </div>
                 </div>
 
@@ -2294,10 +2826,51 @@ function ToneShowcaseInner({
                   onSearchChange={setDockSearch}
                   searchPlaceholder={isZh ? "搜索..." : "Search..."}
                   items={[
-                    { id: "home", label: isZh ? "概览" : "Home", icon: <Home size={15} /> },
-                    { id: "explore", label: isZh ? "发现" : "Explore", icon: <Compass size={15} /> },
-                    { id: "inbox", label: isZh ? "消息" : "Inbox", icon: <MessageSquare size={15} />, badge: 4 },
-                    { id: "me", label: isZh ? "我的" : "Me", icon: <User size={15} /> },
+                    {
+                      id: "home",
+                      label: isZh ? "概览" : "Home",
+                      icon: (
+                        <ToneIcon
+                          icon={Home}
+                          size={15}
+                          weight={dockTab === "home" ? "duotone" : "outline"}
+                        />
+                      ),
+                    },
+                    {
+                      id: "explore",
+                      label: isZh ? "发现" : "Explore",
+                      icon: (
+                        <ToneIcon
+                          icon={Compass}
+                          size={15}
+                          weight={dockTab === "explore" ? "duotone" : "outline"}
+                        />
+                      ),
+                    },
+                    {
+                      id: "inbox",
+                      label: isZh ? "消息" : "Inbox",
+                      icon: (
+                        <ToneIcon
+                          icon={MessageSquare}
+                          size={15}
+                          weight={dockTab === "inbox" ? "duotone" : "outline"}
+                        />
+                      ),
+                      badge: 4,
+                    },
+                    {
+                      id: "me",
+                      label: isZh ? "我的" : "Me",
+                      icon: (
+                        <ToneIcon
+                          icon={User}
+                          size={15}
+                          weight={dockTab === "me" ? "duotone" : "outline"}
+                        />
+                      ),
+                    },
                   ]}
                 />
               </div>
@@ -2320,17 +2893,28 @@ function ToneShowcaseInner({
                   locale={locale}
                   title={
                     phoneTab === "home"
-                      ? isZh ? "概览" : "Home"
+                      ? isZh
+                        ? "概览"
+                        : "Home"
                       : phoneTab === "nodes"
-                        ? isZh ? "节点" : "Nodes"
+                        ? isZh
+                          ? "节点"
+                          : "Nodes"
                         : phoneTab === "ai"
                           ? "AI"
-                          : isZh ? "我的" : "Me"
+                          : isZh
+                            ? "我的"
+                            : "Me"
                   }
                   align="left"
                   right={
-                    <ToneButton variant="outline" size="icon" aria-label={isZh ? "通知" : "Alerts"} onClick={() => fireToast("info")}>
-                      <Bell size={14} />
+                    <ToneButton
+                      variant="outline"
+                      size="icon"
+                      aria-label={isZh ? "通知" : "Alerts"}
+                      onClick={() => fireToast("info")}
+                    >
+                      <Bell size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </ToneButton>
                   }
                 />
@@ -2346,14 +2930,19 @@ function ToneShowcaseInner({
                         className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-3"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[var(--tone-ink)]">{item.service}</span>
-                          <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">{item.p95Ms} ms</span>
+                          <span className="font-semibold text-[var(--tone-ink)]">
+                            {item.service}
+                          </span>
+                          <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
+                            {item.p95Ms} ms
+                          </span>
                         </div>
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
                           <div
                             style={{
                               width: `${Math.min(96, 52 + idx * 10)}%`,
-                              backgroundColor: idx === 1 ? "var(--tone-accent)" : "var(--tone-primary)",
+                              backgroundColor:
+                                idx === 1 ? "var(--tone-accent)" : "var(--tone-primary)",
                             }}
                             className="h-full rounded-full"
                           />
@@ -2369,10 +2958,51 @@ function ToneShowcaseInner({
                   activeId={phoneTab}
                   onChange={setPhoneTab}
                   items={[
-                    { id: "home", label: isZh ? "概览" : "Home", icon: <Home size={17} /> },
-                    { id: "nodes", label: isZh ? "节点" : "Nodes", icon: <LayoutDashboard size={17} /> },
-                    { id: "ai", label: "AI", icon: <MessageSquare size={17} />, badge: 2 },
-                    { id: "me", label: isZh ? "我的" : "Me", icon: <User size={17} /> },
+                    {
+                      id: "home",
+                      label: isZh ? "概览" : "Home",
+                      icon: (
+                        <ToneIcon
+                          icon={Home}
+                          size={17}
+                          weight={phoneTab === "home" ? "duotone" : "outline"}
+                        />
+                      ),
+                    },
+                    {
+                      id: "nodes",
+                      label: isZh ? "节点" : "Nodes",
+                      icon: (
+                        <ToneIcon
+                          icon={LayoutDashboard}
+                          size={17}
+                          weight={phoneTab === "nodes" ? "duotone" : "outline"}
+                        />
+                      ),
+                    },
+                    {
+                      id: "ai",
+                      label: "AI",
+                      icon: (
+                        <ToneIcon
+                          icon={MessageSquare}
+                          size={17}
+                          weight={phoneTab === "ai" ? "duotone" : "outline"}
+                        />
+                      ),
+                      badge: 2,
+                    },
+                    {
+                      id: "me",
+                      label: isZh ? "我的" : "Me",
+                      icon: (
+                        <ToneIcon
+                          icon={User}
+                          size={17}
+                          weight={phoneTab === "me" ? "duotone" : "outline"}
+                        />
+                      ),
+                    },
                   ]}
                 />
               </div>
@@ -2387,7 +3017,7 @@ function ToneShowcaseInner({
                       {
                         id: "pin",
                         label: isZh ? "置顶" : "Pin",
-                        icon: <Pin size={14} />,
+                        icon: <Pin size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                         tone: "accent",
                         onClick: () =>
                           setSwipeItems((prev) =>
@@ -2397,16 +3027,24 @@ function ToneShowcaseInner({
                       {
                         id: "del",
                         label: isZh ? "删除" : "Delete",
-                        icon: <Trash2 size={14} />,
+                        icon: (
+                          <Trash2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        ),
                         tone: "destructive",
-                        onClick: () => setSwipeItems((prev) => prev.filter((r) => r.id !== item.id)),
+                        onClick: () =>
+                          setSwipeItems((prev) => prev.filter((r) => r.id !== item.id)),
                       },
                     ]}
                   >
                     <div className="flex items-center justify-between gap-3 px-4 py-3.5">
                       <div className="flex min-w-0 items-center gap-2">
-                        {item.pinned && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]" />}
-                        <span style={{ fontSize: "var(--tone-text-sm)" }} className="truncate font-medium text-[var(--tone-ink)]">
+                        {item.pinned && (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]" />
+                        )}
+                        <span
+                          style={{ fontSize: "var(--tone-text-sm)" }}
+                          className="truncate font-medium text-[var(--tone-ink)]"
+                        >
                           {item.title}
                         </span>
                       </div>
@@ -2420,7 +3058,7 @@ function ToneShowcaseInner({
 
               <div className="flex items-center gap-2">
                 <ToneButton variant="outline" size="sm" onClick={() => setActionSheetOpen(true)}>
-                  <MoreHorizontal size={14} />
+                  <MoreHorizontal size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "操作表" : "Action Sheet"}</span>
                 </ToneButton>
                 {swipeItems.length < 3 && (
@@ -2429,9 +3067,24 @@ function ToneShowcaseInner({
                     size="sm"
                     onClick={() =>
                       setSwipeItems([
-                        { id: "s1", title: isZh ? "HKG 边缘节点发布完成" : "HKG edge deploy finished", time: "09:42", pinned: true },
-                        { id: "s2", title: isZh ? "TLS 证书自动续期成功" : "TLS certificate renewed", time: "08:15", pinned: false },
-                        { id: "s3", title: isZh ? "NRT 延迟恢复至 38ms" : "NRT latency recovered to 38ms", time: "昨天", pinned: false },
+                        {
+                          id: "s1",
+                          title: isZh ? "HKG 边缘节点发布完成" : "HKG edge deploy finished",
+                          time: "09:42",
+                          pinned: true,
+                        },
+                        {
+                          id: "s2",
+                          title: isZh ? "TLS 证书自动续期成功" : "TLS certificate renewed",
+                          time: "08:15",
+                          pinned: false,
+                        },
+                        {
+                          id: "s3",
+                          title: isZh ? "NRT 延迟恢复至 38ms" : "NRT latency recovered to 38ms",
+                          time: "昨天",
+                          pinned: false,
+                        },
                       ])
                     }
                   >
@@ -2446,9 +3099,25 @@ function ToneShowcaseInner({
                 title={isZh ? "节点操作" : "Node Actions"}
                 locale={locale}
                 actions={[
-                  { id: "share", label: isZh ? "分享链接" : "Share", icon: <Share2 size={15} />, onSelect: () => fireToast("info") },
-                  { id: "archive", label: isZh ? "归档日志" : "Archive", icon: <Archive size={15} />, onSelect: () => fireToast("success") },
-                  { id: "rm", label: isZh ? "停止实例" : "Stop instance", icon: <Trash2 size={15} />, destructive: true, onSelect: () => fireToast("destructive") },
+                  {
+                    id: "share",
+                    label: isZh ? "分享链接" : "Share",
+                    icon: <Share2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                    onSelect: () => fireToast("info"),
+                  },
+                  {
+                    id: "archive",
+                    label: isZh ? "归档日志" : "Archive",
+                    icon: <Archive size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                    onSelect: () => fireToast("success"),
+                  },
+                  {
+                    id: "rm",
+                    label: isZh ? "停止实例" : "Stop instance",
+                    icon: <Trash2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                    destructive: true,
+                    onSelect: () => fireToast("destructive"),
+                  },
                 ]}
               />
             </div>
@@ -2470,7 +3139,12 @@ function ToneShowcaseInner({
                 setCmdOpen(true);
               }}
               right={
-                <ToneButton variant="ghost" size="icon" aria-label="Settings" onClick={() => setSheetOpen(true)}>
+                <ToneButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Settings"
+                  onClick={() => setSheetOpen(true)}
+                >
                   <ToneIconSettings size={13} />
                 </ToneButton>
               }
@@ -2516,6 +3190,191 @@ function ToneShowcaseInner({
             />
           </div>
         </Exhibit>
+
+        <Exhibit title={isZh ? "应用壳层与设置页" : "App Shell & Settings"}>
+          <div className="h-[420px] overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]">
+            <ToneAppShell
+              contained
+              sidebarWidth={184}
+              locale={locale}
+              mobileTitle={isZh ? "边缘路由" : "Edge Routing"}
+              mobileSubtitle="HKG-01 · prod"
+              sidebarHeader={
+                <div className="flex items-center gap-2 px-1">
+                  <ToneMark className="h-5 w-5 shrink-0" />
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="truncate font-semibold text-[var(--tone-ink)]"
+                  >
+                    Edge Console
+                  </span>
+                </div>
+              }
+              sidebar={
+                <ToneSidebarNav
+                  activeId={shellNav}
+                  onSelect={setShellNav}
+                  groups={[
+                    {
+                      label: isZh ? "集群" : "Cluster",
+                      items: [
+                        {
+                          id: "routing",
+                          label: isZh ? "路由配置" : "Routing",
+                          icon: (
+                            <ToneIcon
+                              icon={Server}
+                              size="sm"
+                              weight={shellNav === "routing" ? "duotone" : "outline"}
+                            />
+                          ),
+                          badge: 12,
+                        },
+                        {
+                          id: "security",
+                          label: isZh ? "证书与安全" : "Security",
+                          icon: (
+                            <ToneIcon
+                              icon={Shield}
+                              size="sm"
+                              weight={shellNav === "security" ? "duotone" : "outline"}
+                            />
+                          ),
+                        },
+                        {
+                          id: "prefs",
+                          label: isZh ? "常规设置" : "Settings",
+                          icon: (
+                            <ToneIcon
+                              icon={Settings}
+                              size="sm"
+                              weight={shellNav === "prefs" ? "duotone" : "outline"}
+                            />
+                          ),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+              }
+              header={
+                <div className="flex h-12 items-center justify-between gap-3 px-5">
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                    className="truncate text-[var(--tone-ink-muted)]"
+                  >
+                    prod / hkg-01
+                  </span>
+                  <ToneBadge variant="plain" tone="success" dot>
+                    99.98%
+                  </ToneBadge>
+                </div>
+              }
+              mobileTabs={[
+                {
+                  id: "routing",
+                  label: isZh ? "路由" : "Routing",
+                  icon: (
+                    <ToneIcon
+                      icon={Server}
+                      size={16}
+                      weight={shellNav === "routing" ? "duotone" : "outline"}
+                    />
+                  ),
+                },
+                {
+                  id: "security",
+                  label: isZh ? "安全" : "Security",
+                  icon: (
+                    <ToneIcon
+                      icon={Shield}
+                      size={16}
+                      weight={shellNav === "security" ? "duotone" : "outline"}
+                    />
+                  ),
+                },
+                {
+                  id: "prefs",
+                  label: isZh ? "设置" : "Settings",
+                  icon: (
+                    <ToneIcon
+                      icon={Settings}
+                      size={16}
+                      weight={shellNav === "prefs" ? "duotone" : "outline"}
+                    />
+                  ),
+                },
+              ]}
+              activeMobileTabId={shellNav}
+              onMobileTabChange={setShellNav}
+              mobileTabVariant="floating"
+            >
+              <div className="space-y-6">
+                <TonePageHeader
+                  breadcrumb={
+                    <ToneBreadcrumb
+                      items={[
+                        { label: isZh ? "集群" : "Cluster" },
+                        { label: "HKG-01" },
+                        { label: isZh ? "路由配置" : "Routing" },
+                      ]}
+                    />
+                  }
+                  title={isZh ? "边缘节点配置" : "Edge Node Settings"}
+                  status={
+                    <ToneBadge variant="plain" tone="success" dot>
+                      {isZh ? "运行中" : "Active"}
+                    </ToneBadge>
+                  }
+                  meta={
+                    <>
+                      <span>v2.8.1</span>
+                      <span>12 {isZh ? "区域" : "regions"}</span>
+                      <span>P95 34 ms</span>
+                    </>
+                  }
+                  actions={
+                    <ToneButton variant="primary" size="sm" onClick={() => fireToast("success")}>
+                      {isZh ? "发布变更" : "Deploy"}
+                    </ToneButton>
+                  }
+                />
+
+                <ToneSettingsSection
+                  title={isZh ? "入口域名" : "Ingress Domain"}
+                  hint={isZh ? "TLS 1.3 · 自动续期" : "TLS 1.3 · Auto-renew"}
+                  footer={
+                    <>
+                      <span
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="tone-tabular text-[var(--tone-ink-faint)]"
+                      >
+                        {isZh ? "上次同步 09:42" : "Synced 09:42"}
+                      </span>
+                      <ToneButton variant="outline" size="sm" onClick={() => fireToast("success")}>
+                        {isZh ? "保存" : "Save"}
+                      </ToneButton>
+                    </>
+                  }
+                >
+                  <div className="space-y-4">
+                    <ToneField label={isZh ? "主域名" : "Primary Host"}>
+                      <ToneInput
+                        value={shellDomain}
+                        onChange={(e) => setShellDomain(e.target.value)}
+                      />
+                    </ToneField>
+                    <ToneSwitch
+                      checked={shellTlsStrict}
+                      onCheckedChange={setShellTlsStrict}
+                      label={isZh ? "强制 HTTPS 与 HSTS" : "Enforce HTTPS & HSTS"}
+                    />
+                  </div>
+                </ToneSettingsSection>
+              </div>
+            </ToneAppShell>
+          </div>
+        </Exhibit>
       </div>
     );
   };
@@ -2553,7 +3412,7 @@ function ToneShowcaseInner({
               }}
               aria-label={isZh ? "快速指令" : "Command Palette"}
             >
-              <Search size={13} />
+              <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               <span className="hidden sm:inline">{isZh ? "搜索" : "Search"}</span>
               <ToneKbd>⌘K</ToneKbd>
             </ToneButton>
@@ -2616,7 +3475,10 @@ function ToneShowcaseInner({
       <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-10 px-5 pt-8 pb-32 sm:px-8 lg:grid-cols-[152px_minmax(0,1fr)] lg:gap-14 lg:pt-12">
         <aside className="hidden lg:block">
           <LayoutGroup id={navId}>
-            <nav aria-label={isZh ? "组件分类" : "Component sections"} className="sticky top-24 space-y-1">
+            <nav
+              aria-label={isZh ? "组件分类" : "Component sections"}
+              className="sticky top-24 space-y-1"
+            >
               {SECTIONS.map((s) => {
                 const active = s.id === section;
                 return (
@@ -2654,7 +3516,11 @@ function ToneShowcaseInner({
               key={section}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.12, ease: TONE_EASE_OUT } }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -4, transition: { duration: 0.12, ease: TONE_EASE_OUT } }
+              }
               transition={reduced ? { duration: 0.1 } : TONE_SPRING_GENTLE}
             >
               {renderSection()}
@@ -2687,8 +3553,16 @@ function ToneShowcaseInner({
         }
       >
         <div className="space-y-3">
-          <ToneInput value={textVal} onChange={(e) => setTextVal(e.target.value)} placeholder="edge-node" />
-          <ToneSwitch checked={sw1} onCheckedChange={setSw1} label={isZh ? "启用自动扩缩容" : "Auto scaling"} />
+          <ToneInput
+            value={textVal}
+            onChange={(e) => setTextVal(e.target.value)}
+            placeholder="edge-node"
+          />
+          <ToneSwitch
+            checked={sw1}
+            onCheckedChange={setSw1}
+            label={isZh ? "启用自动扩缩容" : "Auto scaling"}
+          />
         </div>
       </ToneDialog>
 
@@ -2701,7 +3575,9 @@ function ToneShowcaseInner({
         }}
         destructive
         title={isZh ? "确认删除该节点？" : "Delete node?"}
-        message={isZh ? "删除后流量将自动切换至备用节点。" : "Traffic will fail over to standby nodes."}
+        message={
+          isZh ? "删除后流量将自动切换至备用节点。" : "Traffic will fail over to standby nodes."
+        }
         confirmLabel={isZh ? "删除" : "Delete"}
         locale={locale}
       />
@@ -2719,7 +3595,11 @@ function ToneShowcaseInner({
       >
         <div className="space-y-4">
           <ToneInput value={textVal} onChange={(e) => setTextVal(e.target.value)} />
-          <ToneSwitch checked={sw1} onCheckedChange={setSw1} label={isZh ? "自动部署" : "Auto deploy"} />
+          <ToneSwitch
+            checked={sw1}
+            onCheckedChange={setSw1}
+            label={isZh ? "自动部署" : "Auto deploy"}
+          />
         </div>
       </ToneSheet>
 
