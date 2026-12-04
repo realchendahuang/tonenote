@@ -1469,6 +1469,73 @@
   display: none;
 }
 
+/* Apple macOS 26/27 & iOS 26/27 Optical Clarity Presets (Opt-In via data-tone-glass-clarity) */
+[data-tone-glass-clarity="clear"] {
+  --tone-glass-bg: rgba(255, 255, 255, 0.24);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.16);
+  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.42);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.34);
+  --tone-glass-blur: 6px;
+  --tone-glass-blur-clear: 4px;
+  --tone-glass-saturate: 205%;
+}
+
+[data-tone-glass-clarity="frosted"] {
+  --tone-glass-bg: rgba(255, 255, 255, 0.76);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.56);
+  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.88);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.82);
+  --tone-glass-blur: 24px;
+  --tone-glass-blur-clear: 16px;
+  --tone-glass-saturate: 160%;
+}
+
+[data-tone-glass-clarity="tinted"] {
+  --tone-glass-bg: rgba(255, 255, 255, 0.88);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.78);
+  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.94);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.9);
+  --tone-glass-blur: 36px;
+  --tone-glass-blur-clear: 24px;
+  --tone-glass-saturate: 135%;
+}
+
+.dark [data-tone-glass-clarity="clear"],
+[data-theme="dark"] [data-tone-glass-clarity="clear"],
+[data-tn-mode="dark"] [data-tone-glass-clarity="clear"],
+.dark[data-tone-glass-clarity="clear"],
+[data-theme="dark"][data-tone-glass-clarity="clear"],
+[data-tn-mode="dark"][data-tone-glass-clarity="clear"] {
+  --tone-glass-bg: rgba(24, 24, 27, 0.24);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.05);
+  --tone-glass-bg-elevated: rgba(24, 24, 27, 0.42);
+  --tone-glass-bar-bg: rgba(17, 17, 19, 0.36);
+}
+
+.dark [data-tone-glass-clarity="frosted"],
+[data-theme="dark"] [data-tone-glass-clarity="frosted"],
+[data-tn-mode="dark"] [data-tone-glass-clarity="frosted"],
+.dark[data-tone-glass-clarity="frosted"],
+[data-theme="dark"][data-tone-glass-clarity="frosted"],
+[data-tn-mode="dark"][data-tone-glass-clarity="frosted"] {
+  --tone-glass-bg: rgba(24, 24, 27, 0.72);
+  --tone-glass-bg-clear: rgba(24, 24, 27, 0.54);
+  --tone-glass-bg-elevated: rgba(24, 24, 27, 0.84);
+  --tone-glass-bar-bg: rgba(17, 17, 19, 0.82);
+}
+
+.dark [data-tone-glass-clarity="tinted"],
+[data-theme="dark"] [data-tone-glass-clarity="tinted"],
+[data-tn-mode="dark"] [data-tone-glass-clarity="tinted"],
+.dark[data-tone-glass-clarity="tinted"],
+[data-theme="dark"][data-tone-glass-clarity="tinted"],
+[data-tn-mode="dark"][data-tone-glass-clarity="tinted"] {
+  --tone-glass-bg: rgba(24, 24, 27, 0.88);
+  --tone-glass-bg-clear: rgba(24, 24, 27, 0.76);
+  --tone-glass-bg-elevated: rgba(24, 24, 27, 0.94);
+  --tone-glass-bar-bg: rgba(17, 17, 19, 0.92);
+}
+
 /* Concentric Inner Radius Helper (Outer --tone-radius-xl minus 4px padding = 8px) */
 .tone-radius-inner {
   border-radius: calc(var(--tone-radius-xl) - 4px);

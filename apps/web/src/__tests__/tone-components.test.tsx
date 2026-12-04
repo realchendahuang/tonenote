@@ -10,11 +10,13 @@ import {
   ToneSwipeRow,
 } from "../../../../registry/systems/brands/tone/extensions.tsx";
 import {
+  resolveToneGlassOptics,
   toneCn,
   ToneConfirmDialog,
   ToneDataTable,
   type ToneDataTableColumn,
   ToneDialog,
+  ToneGlass,
   ToneInput,
   ToneLocaleProvider,
   TonePortal,
@@ -462,5 +464,39 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </ToneSwipeRow>
     );
     expect(swipeHtml).not.toContain("select-none");
+  });
+
+  it("interpolates continuous Liquid Glass frost optics across Clear, Regular, Frosted, and Tinted stops", () => {
+    const clear = resolveToneGlassOptics(0);
+    const regular = resolveToneGlassOptics(33);
+    const frosted = resolveToneGlassOptics(67);
+    const tinted = resolveToneGlassOptics(100);
+
+    expect(clear.clarity).toBe("clear");
+    expect(regular.clarity).toBe("regular");
+    expect(frosted.clarity).toBe("frosted");
+    expect(tinted.clarity).toBe("tinted");
+    expect(clear.blurPx).toBeLessThan(regular.blurPx);
+    expect(regular.blurPx).toBeLessThan(frosted.blurPx);
+    expect(frosted.blurPx).toBeLessThan(tinted.blurPx);
+    expect(clear.refractionScale).toBeGreaterThan(tinted.refractionScale);
+    expect(resolveToneGlassOptics(-20).frost).toBe(0);
+    expect(resolveToneGlassOptics(140).frost).toBe(100);
+
+    const glassHtml = renderToStaticMarkup(
+      <ToneGlass frost={67} rounded="pill">
+        <span>Frosted Pill</span>
+      </ToneGlass>
+    );
+    expect(glassHtml).toContain("--tone-glass-blur:24px");
+    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-bg-popover) 74%, transparent)");
+
+    const solidHtml = renderToStaticMarkup(
+      <ToneGlass frost={67} data-tone-surface="solid">
+        <span>Solid Fallback</span>
+      </ToneGlass>
+    );
+    expect(solidHtml).toContain('data-tone-surface="solid"');
+    expect(solidHtml).not.toContain("--tone-glass-blur:24px");
   });
 });

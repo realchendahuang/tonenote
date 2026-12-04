@@ -2,12 +2,14 @@ import {
   Archive,
   Bell,
   Compass,
+  Copy,
   Home,
   LayoutDashboard,
   MessageSquare,
   MoreHorizontal,
   Pin,
   Search,
+  Share,
   Share2,
   Trash2,
   User,
@@ -50,14 +52,17 @@ import {
 import {
   TONE_ANIMATED_ICONS,
   TONE_EASE_OUT,
+  TONE_GLASS_CLARITY_STOPS,
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
   type ToneCommandItem,
   type ToneDataTableColumn,
+  type ToneGlassClarity,
   type ToneMentionChip,
   type ToneStatefulButtonStatus,
   type ToneToastItem,
   type ToneUploadFile,
+  resolveToneGlassOptics,
   ToneMark,
   ToneAccordion,
   ToneAlert,
@@ -270,6 +275,627 @@ function Exhibit({
   );
 }
 
+type GlassBackdropId = "park" | "horizon" | "prism";
+
+function GlassClarityIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect
+        x="3.5"
+        y="4.5"
+        width="12.5"
+        height="11"
+        rx="3.2"
+        fill={filled ? "currentColor" : "none"}
+        fillOpacity={filled ? 0.38 : 0}
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <rect
+        x="8"
+        y="8.5"
+        width="12.5"
+        height="11"
+        rx="3.2"
+        fill={filled ? "currentColor" : "var(--tone-bg-surface)"}
+        fillOpacity={filled ? 0.92 : 0.72}
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+    </svg>
+  );
+}
+
+function GlassBackdropArtwork({ scene }: { scene: GlassBackdropId }) {
+  if (scene === "horizon") {
+    return (
+      <svg
+        viewBox="0 0 640 240"
+        preserveAspectRatio="xMidYMid slice"
+        className="block h-[178px] w-full select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="tg-hz-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e6ee8" />
+            <stop offset="52%" stopColor="#65b7ff" />
+            <stop offset="100%" stopColor="#e8f3ff" />
+          </linearGradient>
+          <radialGradient id="tg-hz-sun" cx="72%" cy="32%" r="36%">
+            <stop offset="0%" stopColor="#fff7d6" />
+            <stop offset="48%" stopColor="#ffd384" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#ff9f5a" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="tg-hz-terrace" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#e3dfd5" />
+          </linearGradient>
+        </defs>
+        <rect width="640" height="240" fill="url(#tg-hz-sky)" />
+        <rect width="640" height="240" fill="url(#tg-hz-sun)" />
+        <circle cx="465" cy="76" r="34" fill="#fff8e0" opacity="0.92" />
+        <path d="M0 154 C140 126, 260 144, 410 120 C515 104, 585 112, 640 100 L640 240 L0 240 Z" fill="#1b4d89" opacity="0.28" />
+        <path d="M0 176 L345 118 L640 148 L640 240 L0 240 Z" fill="url(#tg-hz-terrace)" />
+        <path d="M40 240 L215 138 L372 138 L372 240 Z" fill="#d65d38" opacity="0.92" />
+        <path d="M180 240 C192 178, 250 156, 304 156 C356 156, 396 184, 410 240 Z" fill="#0d356b" opacity="0.78" />
+        <rect x="430" y="138" width="180" height="10" rx="5" fill="#ffffff" opacity="0.9" />
+        <rect x="456" y="160" width="140" height="6" rx="3" fill="#b7c6d8" opacity="0.8" />
+      </svg>
+    );
+  }
+
+  if (scene === "prism") {
+    return (
+      <svg
+        viewBox="0 0 640 240"
+        preserveAspectRatio="xMidYMid slice"
+        className="block h-[178px] w-full select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="tg-pr-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#070a14" />
+            <stop offset="50%" stopColor="#101830" />
+            <stop offset="100%" stopColor="#160f24" />
+          </linearGradient>
+          <radialGradient id="tg-pr-b1" cx="24%" cy="34%" r="42%">
+            <stop offset="0%" stopColor="#10b981" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#059669" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#059669" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="tg-pr-b2" cx="68%" cy="32%" r="44%">
+            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.95" />
+            <stop offset="58%" stopColor="#6366f1" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="tg-pr-b3" cx="50%" cy="84%" r="42%">
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.88" />
+            <stop offset="55%" stopColor="#ec4899" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#ec4899" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="640" height="240" fill="url(#tg-pr-bg)" />
+        <rect width="640" height="240" fill="url(#tg-pr-b1)" />
+        <rect width="640" height="240" fill="url(#tg-pr-b2)" />
+        <rect width="640" height="240" fill="url(#tg-pr-b3)" />
+        <path
+          d="M-20 156 C95 72, 210 202, 340 104 C448 22, 545 148, 660 66"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity="0.34"
+          strokeWidth="18"
+          strokeLinecap="round"
+        />
+        <path
+          d="M-20 184 C120 104, 240 218, 385 130 C490 66, 570 156, 660 104"
+          fill="none"
+          stroke="#93c5fd"
+          strokeOpacity="0.48"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+        <circle cx="152" cy="72" r="22" fill="#34d399" opacity="0.72" />
+        <circle cx="468" cy="64" r="28" fill="#60a5fa" opacity="0.65" />
+        <circle cx="322" cy="146" r="18" fill="#fbbf24" opacity="0.82" />
+      </svg>
+    );
+  }
+
+  // Default: "park" — Cupertino sunlit botanical canopy + curved glass architectural ring (Apple Park homage)
+  return (
+    <svg
+      viewBox="0 0 640 240"
+      preserveAspectRatio="xMidYMid slice"
+      className="block h-[178px] w-full select-none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="tg-pk-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#65b4f6" />
+          <stop offset="56%" stopColor="#b8dfff" />
+          <stop offset="100%" stopColor="#e7f3fe" />
+        </linearGradient>
+        <linearGradient id="tg-pk-ring" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#d8e0e8" />
+          <stop offset="42%" stopColor="#f8fafc" />
+          <stop offset="100%" stopColor="#cfd8e3" />
+        </linearGradient>
+        <linearGradient id="tg-pk-glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1e3c5c" />
+          <stop offset="48%" stopColor="#4f8cc9" />
+          <stop offset="100%" stopColor="#1b2d42" />
+        </linearGradient>
+        <linearGradient id="tg-pk-path" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#26292d" />
+          <stop offset="100%" stopColor="#17191c" />
+        </linearGradient>
+      </defs>
+      {/* California sky + soft clouds */}
+      <rect width="640" height="240" fill="url(#tg-pk-sky)" />
+      <ellipse cx="185" cy="36" rx="92" ry="18" fill="#ffffff" opacity="0.52" />
+      <ellipse cx="305" cy="24" rx="110" ry="20" fill="#ffffff" opacity="0.46" />
+      {/* Curved modern glass ring pavilion on right */}
+      <path d="M356 26 C445 58, 545 72, 640 74 L640 166 C535 164, 438 148, 356 122 Z" fill="url(#tg-pk-glass)" />
+      <path d="M342 12 C438 48, 542 64, 640 66 L640 82 C542 80, 436 64, 342 28 Z" fill="url(#tg-pk-ring)" />
+      <path d="M352 68 C444 96, 544 108, 640 110 L640 124 C544 122, 444 110, 352 82 Z" fill="url(#tg-pk-ring)" />
+      <path d="M362 118 C452 138, 548 148, 640 150 L640 162 C548 160, 452 150, 362 130 Z" fill="#e6ecf2" />
+      {/* Sunlit window reflection mullions */}
+      <g stroke="#d4ecff" strokeOpacity="0.45" strokeWidth="2">
+        <line x1="418" y1="44" x2="418" y2="136" />
+        <line x1="468" y1="56" x2="468" y2="146" />
+        <line x1="522" y1="64" x2="522" y2="154" />
+        <line x1="578" y1="68" x2="578" y2="158" />
+      </g>
+      {/* Distant meadow hills & winding path */}
+      <path d="M0 166 C160 154, 340 144, 640 162 L640 240 L0 240 Z" fill="#2e4f1e" />
+      <path d="M298 162 C368 170, 412 198, 466 240 L184 240 C228 200, 260 174, 298 162 Z" fill="url(#tg-pk-path)" />
+      {/* Layered lush botanical trees & foliage on left and right margins */}
+      <g>
+        <circle cx="48" cy="112" r="78" fill="#14360f" />
+        <circle cx="132" cy="126" r="74" fill="#1b4614" />
+        <circle cx="218" cy="144" r="66" fill="#225518" />
+        <circle cx="76" cy="76" r="56" fill="#2b6b1e" />
+        <circle cx="164" cy="94" r="50" fill="#3a7e24" />
+        <circle cx="30" cy="158" r="58" fill="#112c0c" />
+        <circle cx="106" cy="176" r="56" fill="#183e12" />
+        <circle cx="192" cy="184" r="52" fill="#245a19" />
+        {/* Sunlit canopy highlights */}
+        <circle cx="94" cy="64" r="28" fill="#5da62e" opacity="0.88" />
+        <circle cx="176" cy="82" r="24" fill="#78bc3b" opacity="0.82" />
+        <circle cx="134" cy="118" r="26" fill="#589f2c" opacity="0.76" />
+        <circle cx="52" cy="96" r="22" fill="#6ab034" opacity="0.75" />
+        <circle cx="236" cy="136" r="22" fill="#68af33" opacity="0.78" />
+        {/* Right-side foreground meadow bushes */}
+        <circle cx="536" cy="184" r="46" fill="#2d5b1d" />
+        <circle cx="602" cy="178" r="52" fill="#1f4915" />
+        <circle cx="484" cy="196" r="38" fill="#3e7226" />
+        <circle cx="566" cy="166" r="22" fill="#77b43b" opacity="0.72" />
+      </g>
+    </svg>
+  );
+}
+
+function LiquidGlassClarityStudio({
+  locale,
+  frost,
+  onFrostChange,
+  reduceTransparency,
+  onReduceTransparencyChange,
+  onAction,
+}: {
+  locale: "zh" | "en";
+  frost: number;
+  onFrostChange: (next: number) => void;
+  reduceTransparency: boolean;
+  onReduceTransparencyChange: (next: boolean) => void;
+  onAction: (msg: string) => void;
+}) {
+  const isZh = locale === "zh";
+  const [backdrop, setBackdrop] = React.useState<GlassBackdropId>("park");
+  const [previewQuery, setPreviewQuery] = React.useState("");
+  const viewportRef = React.useRef<HTMLDivElement | null>(null);
+
+  const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
+  const clarityLabels: Record<ToneGlassClarity, { zh: string; en: string }> = {
+    clear: { zh: "清透", en: "Clear" },
+    regular: { zh: "标准", en: "Regular" },
+    frosted: { zh: "磨砂", en: "Frosted" },
+    tinted: { zh: "柔雾", en: "Tinted" },
+  };
+
+  const activeLabel = reduceTransparency
+    ? isZh
+      ? "实色无障碍"
+      : "Reduced"
+    : isZh
+      ? clarityLabels[optics.clarity].zh
+      : clarityLabels[optics.clarity].en;
+
+  const snippet = reduceTransparency
+    ? `<html data-tone-surface="solid">\n/* Reduced Transparency — Opaque Chrome */`
+    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Or continuous: <ToneGlass frost={${optics.frost}} /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · Snell ${optics.refractionScale}px */`;
+
+  const scrollPreview = () => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const nextTop = el.scrollTop < 90 ? 148 : 0;
+    el.scrollTo({ top: nextTop, behavior: "smooth" });
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      {/* Left: Apple System Settings Style Label, Presets, Optical Readout & A11y */}
+      <div className="flex flex-col justify-between gap-5 lg:col-span-5">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div
+                style={{ fontSize: "var(--tone-text-base)" }}
+                className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
+              >
+                Liquid Glass
+              </div>
+              <p
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="mt-0.5 text-[var(--tone-ink-muted)]"
+              >
+                {isZh
+                  ? "对齐 macOS / iOS 外观设置，实时调节模糊半径、通透度与边缘折射"
+                  : "Mirrors macOS / iOS Appearance: tune blur, tint opacity, and edge refraction live"}
+              </p>
+            </div>
+            <span
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+              className="tone-tabular shrink-0 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-medium text-[var(--tone-ink-secondary)]"
+            >
+              {activeLabel}
+            </span>
+          </div>
+
+          {/* 4 Apple Clarity Presets */}
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={isZh ? "通透度预设" : "Clarity presets"}>
+            {TONE_GLASS_CLARITY_STOPS.map((stop) => {
+              const selected = !reduceTransparency && optics.clarity === stop.id;
+              return (
+                <button
+                  key={stop.id}
+                  type="button"
+                  onClick={() => {
+                    if (reduceTransparency) onReduceTransparencyChange(false);
+                    onFrostChange(stop.frost);
+                  }}
+                  aria-pressed={selected}
+                  className={[
+                    "tone-focus tone-pressable flex cursor-pointer flex-col items-center rounded-[var(--tone-radius-md)] border px-2 py-2 text-center transition-colors duration-[var(--tone-dur-micro)]",
+                    selected
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  <span style={{ fontSize: "var(--tone-text-xs)" }} className="font-medium leading-tight">
+                    {isZh ? clarityLabels[stop.id].zh : clarityLabels[stop.id].en}
+                  </span>
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className={[
+                      "tone-tabular mt-0.5 text-[10px]",
+                      selected ? "opacity-80" : "text-[var(--tone-ink-faint)]",
+                    ].join(" ")}
+                  >
+                    {stop.blurPx}px
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Live Optical Telemetry */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+            {[
+              { k: isZh ? "模糊 Blur" : "Blur", v: reduceTransparency ? "0px" : `${optics.blurPx}px` },
+              { k: isZh ? "白雾 Tint" : "Tint", v: reduceTransparency ? "100%" : `${optics.tintPercent}%` },
+              { k: isZh ? "折射 Snell" : "Snell", v: reduceTransparency ? "OFF" : `${optics.refractionScale}px` },
+              { k: isZh ? "饱和 Sat" : "Saturate", v: reduceTransparency ? "100%" : `${Math.round(optics.saturate * 100)}%` },
+            ].map((item) => (
+              <div
+                key={item.k}
+                className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5"
+              >
+                <span style={{ fontSize: "var(--tone-text-2xs)" }} className="text-[var(--tone-ink-muted)]">
+                  {item.k}
+                </span>
+                <span
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                  className="tone-tabular font-medium text-[var(--tone-ink)]"
+                >
+                  {item.v}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Backdrop Switcher + Reduce Transparency A11y + Copy Snippet */}
+        <div className="space-y-3 border-t border-[var(--tone-border-subtle)] pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span style={{ fontSize: "var(--tone-text-xs)" }} className="text-[var(--tone-ink-muted)]">
+              {isZh ? "测试背景" : "Backdrop"}
+            </span>
+            <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
+              {(
+                [
+                  { id: "park", zh: "林荫园区", en: "Park" },
+                  { id: "horizon", zh: "晴空建筑", en: "Horizon" },
+                  { id: "prism", zh: "夜光棱镜", en: "Prism" },
+                ] as const
+              ).map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => setBackdrop(b.id)}
+                  className={[
+                    "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    backdrop === b.id
+                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {isZh ? b.zh : b.en}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <ToneSwitch
+              checked={reduceTransparency}
+              onCheckedChange={onReduceTransparencyChange}
+              label={isZh ? "降低透明度（无障碍）" : "Reduce Transparency"}
+            />
+            <ToneCopyButton
+              value={snippet}
+              label={isZh ? "复制配置" : "Copy config"}
+              copiedLabel={isZh ? "已复制" : "Copied"}
+              variant="outline"
+              size="sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Apple Settings Live Scrollable Preview Window + Stepped Continuous Slider */}
+      <div className="space-y-3.5 lg:col-span-7">
+        <div
+          data-tone-surface={reduceTransparency ? "solid" : undefined}
+          className="relative h-[268px] overflow-hidden rounded-[22px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-sm)]"
+        >
+          {/* Floating Liquid Glass Toolbar Cluster — Exact Apple Park Preview Layout */}
+          <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center gap-2">
+            <ToneGlass
+              frost={frost}
+              rounded="pill"
+              interactive
+              bezelWidth={18}
+              className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)]"
+            >
+              <button
+                type="button"
+                onClick={() => onAction(isZh ? "已触发分享动作" : "Share triggered")}
+                aria-label={isZh ? "分享" : "Share"}
+                className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              >
+                <Share size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={scrollPreview}
+                aria-label={isZh ? "滚动预览内容" : "Scroll preview"}
+                title={isZh ? "点击滚动预览玻璃穿透效果" : "Click to scroll content behind glass"}
+                className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              >
+                <MoreHorizontal size={16} />
+              </button>
+            </ToneGlass>
+
+            <ToneGlass
+              frost={frost}
+              rounded="pill"
+              interactive
+              bezelWidth={16}
+              className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)]"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  onAction(
+                    isZh
+                      ? `当前档位：${activeLabel}（blur ${optics.blurPx}px · tint ${optics.tintPercent}%）`
+                      : `Active: ${activeLabel} (blur ${optics.blurPx}px · tint ${optics.tintPercent}%)`
+                  )
+                }
+                aria-label={isZh ? "查看当前光学参数" : "Inspect optics"}
+                className="tone-focus inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full"
+              >
+                <Copy size={15} />
+              </button>
+            </ToneGlass>
+
+            <ToneGlass
+              frost={frost}
+              rounded="pill"
+              interactive
+              bezelWidth={20}
+              className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)]"
+            >
+              <Search size={15} className="shrink-0 opacity-70" />
+              <input
+                type="text"
+                value={previewQuery}
+                onChange={(e) => setPreviewQuery(e.target.value)}
+                placeholder={isZh ? "搜索" : "Search"}
+                aria-label={isZh ? "液态玻璃搜索框预览" : "Liquid Glass search preview"}
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="w-full min-w-0 bg-transparent text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-muted)] focus:outline-none"
+              />
+            </ToneGlass>
+          </div>
+
+          {/* Real Scrollable Content Passing Directly Beneath the Floating Glass Toolbar */}
+          <div
+            ref={viewportRef}
+            className="tone-overscroll-contain h-full overflow-y-auto scroll-smooth"
+          >
+            <GlassBackdropArtwork scene={backdrop} />
+
+            <div
+              style={{
+                backgroundColor: "color-mix(in srgb, var(--tone-bg-surface) 88%, var(--tone-bg-muted))",
+              }}
+              className="space-y-3.5 px-5 pt-4 pb-6"
+            >
+              <div>
+                <div className="text-[18px] leading-snug font-bold tracking-[-0.025em] text-[var(--tone-ink)]">
+                  {isZh ? "欢迎来到 Tone Park" : "Welcome to Tone Park"}
+                </div>
+                <div
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className="mt-0.5 font-medium text-[var(--tone-ink-muted)]"
+                >
+                  {isZh ? "加利福尼亚，库比蒂诺 · 光学材质实验室" : "Cupertino, California · Optical Material Lab"}
+                </div>
+              </div>
+
+              <p
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="leading-relaxed text-[var(--tone-ink-secondary)]"
+              >
+                {isZh
+                  ? "向上滚动此预览卡片，直接观察绿荫、天空曲线与正文文字穿过上方悬浮玻璃工具条时的实时折射与磨砂变化。拖动下方滑块可在清透、标准、磨砂与柔雾之间平滑切换。"
+                  : "Scroll this preview to watch foliage, sky curves, and editorial text pass directly beneath the floating glass toolbar. Drag the slider below to glide between Clear, Regular, Frosted, and Tinted optics."}
+              </p>
+
+              {/* High-contrast strips further down to reward scrolling */}
+              <div className="grid grid-cols-3 gap-2 pt-1">
+                <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent)] px-3 py-2 text-white">
+                  <div className="text-[10px] opacity-80">OPTICS</div>
+                  <div className="tone-tabular text-sm font-semibold">1.52 nD</div>
+                </div>
+                <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] px-3 py-2 text-[var(--tone-ink-on-primary)]">
+                  <div className="text-[10px] opacity-75">BLUR</div>
+                  <div className="tone-tabular text-sm font-semibold">
+                    {reduceTransparency ? "0px" : `${optics.blurPx}px`}
+                  </div>
+                </div>
+                <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+                  <div className="text-[10px] text-[var(--tone-ink-muted)]">TINT</div>
+                  <div className="tone-tabular text-sm font-semibold text-[var(--tone-ink)]">
+                    {reduceTransparency ? "100%" : `${optics.tintPercent}%`}
+                  </div>
+                </div>
+              </div>
+
+              <p
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="leading-relaxed text-[var(--tone-ink-muted)]"
+              >
+                {isZh
+                  ? "仅作用于悬浮导航、工具栏与弹窗等操控层；正文卡片与长文本始终维持纯粹不透明底面与 WCAG AAA 对比度。"
+                  : "Applied strictly to floating chrome, toolbars, and overlays—content cards and prose remain crisp, opaque, and WCAG AAA legible."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Apple macOS 26/27 Stepped Continuous Liquid Glass Slider */}
+        <div
+          className={[
+            "flex items-center gap-3 px-1 transition-opacity duration-[var(--tone-dur-micro)]",
+            reduceTransparency ? "opacity-45" : "opacity-100",
+          ].join(" ")}
+        >
+          <button
+            type="button"
+            disabled={reduceTransparency}
+            onClick={() => onFrostChange(0)}
+            aria-label={isZh ? "设为最清透 (Clear)" : "Set Clear (0%)"}
+            title={isZh ? "清透 Clear" : "Clear"}
+            className="tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed"
+          >
+            <GlassClarityIcon filled={false} />
+          </button>
+
+          <div className="relative flex-1 pt-2 pb-4">
+            {/* Track + Apple-blue fill */}
+            <div className="relative h-[6px] w-full rounded-full bg-[var(--tone-bg-muted)]">
+              <div
+                style={{ width: `${frost}%` }}
+                className="h-full rounded-full bg-[var(--tone-accent)]"
+              />
+              {/* Apple elongated white capsule thumb */}
+              <div
+                style={{ left: `calc(${frost}% - ${(frost / 100) * 30}px)` }}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 h-[20px] w-[30px] -translate-y-1/2 rounded-full border border-[rgba(9,9,11,0.12)] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_0.5px_1px_rgba(0,0,0,0.08)]"
+              />
+            </div>
+
+            {/* Accessible native range input overlay */}
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={frost}
+              disabled={reduceTransparency}
+              onChange={(e) => onFrostChange(Number(e.target.value))}
+              aria-label={isZh ? "液态玻璃模糊与通透度调节" : "Liquid Glass frost and opacity"}
+              aria-valuetext={`${activeLabel} ${frost}%`}
+              className="absolute inset-x-0 top-0 h-7 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            />
+
+            {/* 4 Apple Tick Marks under the track (0%, 33%, 67%, 100%) */}
+            <div className="pointer-events-none absolute inset-x-[15px] bottom-0 flex items-center justify-between">
+              {TONE_GLASS_CLARITY_STOPS.map((stop) => {
+                const isActive = !reduceTransparency && Math.abs(frost - stop.frost) <= 6;
+                return (
+                  <button
+                    key={stop.id}
+                    type="button"
+                    disabled={reduceTransparency}
+                    onClick={() => onFrostChange(stop.frost)}
+                    aria-label={isZh ? clarityLabels[stop.id].zh : clarityLabels[stop.id].en}
+                    className="pointer-events-auto flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed"
+                  >
+                    <span
+                      className={[
+                        "block rounded-full transition-colors duration-[var(--tone-dur-micro)]",
+                        isActive
+                          ? "h-1.5 w-1.5 bg-[var(--tone-accent)]"
+                          : "h-1 w-1 bg-[var(--tone-border-hover)]",
+                      ].join(" ")}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={reduceTransparency}
+            onClick={() => onFrostChange(100)}
+            aria-label={isZh ? "设为最柔雾高对比 (Tinted)" : "Set Tinted (100%)"}
+            title={isZh ? "柔雾 Tinted" : "Tinted"}
+            className="tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed"
+          >
+            <GlassClarityIcon filled />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ToneShowcaseInner({
   locale = "zh",
   showHeader = true,
@@ -286,6 +912,8 @@ function ToneShowcaseInner({
 
   // Foundations state
   const [btnStatus, setBtnStatus] = React.useState<ToneStatefulButtonStatus>("idle");
+  const [glassFrost, setGlassFrost] = React.useState(33);
+  const [glassReduceTransparency, setGlassReduceTransparency] = React.useState(false);
   const [segVal, setSegVal] = React.useState("overview");
   const [glassSegVal, setGlassSegVal] = React.useState("all");
   const [sw1, setSw1] = React.useState(true);
@@ -592,6 +1220,17 @@ function ToneShowcaseInner({
                 size="md"
               />
             </div>
+          </Exhibit>
+
+          <Exhibit title={isZh ? "液态玻璃 · 通透度调节" : "Liquid Glass · Clarity"}>
+            <LiquidGlassClarityStudio
+              locale={locale}
+              frost={glassFrost}
+              onFrostChange={setGlassFrost}
+              reduceTransparency={glassReduceTransparency}
+              onReduceTransparencyChange={setGlassReduceTransparency}
+              onAction={(msg) => toast({ title: msg, tone: "info" })}
+            />
           </Exhibit>
 
           <Exhibit title={isZh ? "分段与开关" : "Controls"}>
@@ -1306,11 +1945,43 @@ function ToneShowcaseInner({
 
     // omni: Cross-Platform & Liquid Glass
     const bars = [44, 72, 58, 92, 68, 100, 82, 94, 62, 96, 76, 88, 64, 90];
+    const omniOptics = resolveToneGlassOptics(glassFrost);
     return (
       <div className="space-y-10">
-        <Exhibit title={isZh ? "液态玻璃" : "Liquid Glass"}>
+        <Exhibit
+          title={isZh ? "液态玻璃" : "Liquid Glass"}
+          action={
+            <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
+              {TONE_GLASS_CLARITY_STOPS.map((stop) => {
+                const active = !glassReduceTransparency && omniOptics.clarity === stop.id;
+                const labelMap: Record<ToneGlassClarity, string> = isZh
+                  ? { clear: "清透", regular: "标准", frosted: "磨砂", tinted: "柔雾" }
+                  : { clear: "Clear", regular: "Regular", frosted: "Frosted", tinted: "Tinted" };
+                return (
+                  <button
+                    key={stop.id}
+                    type="button"
+                    onClick={() => {
+                      if (glassReduceTransparency) setGlassReduceTransparency(false);
+                      setGlassFrost(stop.frost);
+                    }}
+                    className={[
+                      "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      active
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    {labelMap[stop.id]}
+                  </button>
+                );
+              })}
+            </div>
+          }
+        >
           <div
             ref={glassStageRef}
+            data-tone-surface={glassReduceTransparency ? "solid" : undefined}
             style={{
               backgroundImage:
                 "linear-gradient(to right, var(--tone-border) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border) 1px, transparent 1px)",
@@ -1320,42 +1991,42 @@ function ToneShowcaseInner({
           >
             {/* Top floating 3-tier Liquid Glass comparison directly over live optical geometry */}
             <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <ToneGlass variant="regular" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+              <ToneGlass variant="clear" frost={0} rounded="xl" interactive className="pointer-events-auto px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
-                    Regular
+                    {isZh ? "清透 Clear" : "Clear"}
                   </span>
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
                   >
-                    1.52 nD
+                    6px · 24%
                   </span>
                 </div>
               </ToneGlass>
-              <ToneGlass variant="clear" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+              <ToneGlass variant="regular" frost={33} rounded="xl" interactive className="pointer-events-auto px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
-                    Clear
+                    {isZh ? "标准 Regular" : "Regular"}
                   </span>
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
                   >
-                    1.52 nD
+                    14px · 52%
                   </span>
                 </div>
               </ToneGlass>
-              <ToneGlass variant="elevated" rounded="xl" interactive className="pointer-events-auto px-4 py-3">
+              <ToneGlass variant="elevated" frost={100} rounded="xl" interactive className="pointer-events-auto px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
-                    Elevated
+                    {isZh ? "柔雾 Tinted" : "Tinted"}
                   </span>
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className="tone-tabular text-[10px] text-[var(--tone-ink-muted)]"
                   >
-                    1.52 nD
+                    36px · 88%
                   </span>
                 </div>
               </ToneGlass>
@@ -1371,9 +2042,9 @@ function ToneShowcaseInner({
             >
               <ToneGlass
                 variant="clear"
+                frost={glassFrost}
                 rounded="pill"
                 interactive
-                refractionStrength={32}
                 bezelWidth={26}
                 className="inline-flex items-center gap-2.5 px-5 py-2.5 select-none"
               >
@@ -1388,7 +2059,7 @@ function ToneShowcaseInner({
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className="tone-tabular text-[10px] font-medium text-[var(--tone-ink)] opacity-75"
                 >
-                  1.52 nD
+                  {omniOptics.blurPx}px · 1.52 nD
                 </span>
               </ToneGlass>
             </motion.div>
