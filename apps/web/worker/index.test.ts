@@ -1647,5 +1647,22 @@ describe("ToneNote Hono Edge Worker", () => {
       expect(html).toContain('<meta name="robots" content="noindex,nofollow" />');
       expect(html).toContain('<div id="root"></div>');
     }
+
+    // Missing hashed static assets return plain 404 (not an HTML SPA shell)
+    const missingAssetRes = await app.request(
+      "https://tonenote.cherrybook.cc/assets/does-not-exist.js",
+      undefined,
+      { ASSETS: spaAssets }
+    );
+    expect(missingAssetRes.status).toBe(404);
+    expect(missingAssetRes.headers.get("content-type")).toContain("text/plain");
+    expect(missingAssetRes.headers.get("cache-control")).toBe("no-store");
+
+    // Guard wrangler.jsonc against Cloudflare Static Assets Soft-404 interception
+    const wranglerRaw = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../wrangler.jsonc"),
+      "utf-8"
+    );
+    expect(wranglerRaw).toContain('"not_found_handling": "none"');
   });
 });

@@ -650,6 +650,14 @@ seoRouter.all("/og/*", (c) =>
   )
 );
 
+// Missing hashed static assets must not receive an HTML SPA shell
+seoRouter.all("/assets/*", (c) =>
+  c.text("Asset not found", 404, {
+    ...securityHeaders(),
+    "Cache-Control": "no-store",
+  })
+);
+
 // SPA HTML Catch-All with Edge HTMLRewriter, Real HTTP 404 on invalid routes, and Security Headers
 seoRouter.get("*", async (c) => {
   if (!c.env?.ASSETS) {
