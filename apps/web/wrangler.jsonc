@@ -18,6 +18,7 @@
       "/r/*",
       "/api/*",
       "/mcp",
+      "/og/*",
       "/llms.txt",
       "/llms-full.txt",
       "/robots.txt",
