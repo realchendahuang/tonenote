@@ -820,11 +820,11 @@ app.get("/r/tone/theme.json", (c) => {
 
   const glassLightLines =
     surface === "liquid-glass"
-      ? `\n  --tone-glass-bg: rgba(255, 255, 255, 0.34);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.12);\n  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.56);\n  --tone-glass-blur: 10px;\n  --tone-glass-blur-clear: 4px;\n  --tone-glass-saturate: 215%;\n  --tone-scrim: rgba(9, 9, 11, 0.28);`
+      ? `\n  --tone-glass-bg: rgba(255, 255, 255, 0.66);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.34);\n  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.84);\n  --tone-glass-bar-bg: rgba(255, 255, 255, 0.72);\n  --tone-glass-bar-border: rgba(9, 9, 11, 0.07);\n  --tone-glass-blur: 18px;\n  --tone-glass-blur-clear: 10px;\n  --tone-glass-saturate: 185%;\n  --tone-scrim: rgba(9, 9, 11, 0.28);`
       : "";
   const glassDarkLines =
     surface === "liquid-glass"
-      ? `\n  --tone-glass-bg: rgba(26, 28, 34, 0.4);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.08);\n  --tone-glass-bg-elevated: rgba(22, 23, 28, 0.6);\n  --tone-glass-blur: 11px;\n  --tone-glass-blur-clear: 4px;\n  --tone-glass-saturate: 200%;\n  --tone-scrim: rgba(0, 0, 0, 0.58);`
+      ? `\n  --tone-glass-bg: rgba(24, 24, 27, 0.56);\n  --tone-glass-bg-clear: rgba(255, 255, 255, 0.07);\n  --tone-glass-bg-elevated: rgba(24, 24, 27, 0.76);\n  --tone-glass-bar-bg: rgba(17, 17, 19, 0.72);\n  --tone-glass-bar-border: rgba(255, 255, 255, 0.09);\n  --tone-glass-blur: 18px;\n  --tone-glass-blur-clear: 10px;\n  --tone-glass-saturate: 185%;\n  --tone-scrim: rgba(0, 0, 0, 0.58);`
       : "";
 
   const overrideCss = `/* ==========================================================================

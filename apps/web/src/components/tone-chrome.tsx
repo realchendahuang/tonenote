@@ -208,10 +208,10 @@ export function useToneLiquidRefraction(
   const active = Boolean(enabled && supported && dispUrl && box.w > 0);
   const spec =
     variant === "clear"
-      ? { scale: 28, blur: 0.45, sat: "2.0" }
+      ? { scale: 26, blur: 1.2, sat: "1.85" }
       : variant === "elevated"
-        ? { scale: 16, blur: 3.1, sat: "1.7" }
-        : { scale: 24, blur: 1.5, sat: "1.9" };
+        ? { scale: 14, blur: 5.5, sat: "1.65" }
+        : { scale: 20, blur: 3.5, sat: "1.8" };
 
   const backdropStyle: React.CSSProperties | undefined = active
     ? { backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})` }
@@ -326,6 +326,7 @@ export function ToneScrollHeader({
     <header
       ref={headerRef}
       data-scrolled={scrolled ? "true" : "false"}
+      data-tone-glass-surface={scrolled ? "true" : undefined}
       className={["tone-scroll-header z-40 w-full", sticky ? "sticky top-0" : "", className]
         .filter(Boolean)
         .join(" ")}

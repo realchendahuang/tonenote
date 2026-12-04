@@ -2311,9 +2311,9 @@ export type ToneGlassVariant = "regular" | "clear" | "elevated";
 export type ToneGlassRadius = "md" | "lg" | "xl" | "2xl" | "pill";
 
 const TONE_REFRACTION_SPEC: Record<ToneGlassVariant, { scale: number; blur: number; sat: string }> = {
-  clear: { scale: 30, blur: 0.45, sat: "2.0" },
-  regular: { scale: 24, blur: 1.55, sat: "1.9" },
-  elevated: { scale: 16, blur: 3.1, sat: "1.7" },
+  clear: { scale: 26, blur: 1.2, sat: "1.85" },
+  regular: { scale: 20, blur: 3.5, sat: "1.8" },
+  elevated: { scale: 14, blur: 5.5, sat: "1.65" },
 };
 
 export function useToneLiquidRefraction(
@@ -2697,7 +2697,9 @@ export function ToneScrollHeader({
       className={toneCn("tone-scroll-header z-30 w-full", sticky && "sticky top-0", className)}
       {...rest}
     >
-      {children}
+      <ToneGlassSurfaceContext.Provider value={scrolled || insideGlass}>
+        {children}
+      </ToneGlassSurfaceContext.Provider>
     </header>
   );
 }

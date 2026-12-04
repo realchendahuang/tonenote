@@ -2634,32 +2634,32 @@ const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "glassBg",
     cssVars: ["--tone-glass-bg", "--dh-glass-bg"],
-    fallbackLight: "rgba(255, 255, 255, 0.72)",
-    fallbackDark: "rgba(22, 22, 26, 0.68)",
+    fallbackLight: "rgba(255, 255, 255, 0.66)",
+    fallbackDark: "rgba(24, 24, 27, 0.56)",
   },
   {
     key: "glassBgClear",
     cssVars: ["--tone-glass-bg-clear", "--dh-glass-bg-clear"],
-    fallbackLight: "rgba(255, 255, 255, 0.48)",
-    fallbackDark: "rgba(22, 22, 26, 0.44)",
+    fallbackLight: "rgba(255, 255, 255, 0.34)",
+    fallbackDark: "rgba(255, 255, 255, 0.07)",
   },
   {
     key: "glassBgElevated",
     cssVars: ["--tone-glass-bg-elevated", "--dh-glass-bg-elevated"],
     fallbackLight: "rgba(255, 255, 255, 0.84)",
-    fallbackDark: "rgba(20, 20, 24, 0.82)",
+    fallbackDark: "rgba(24, 24, 27, 0.76)",
   },
   {
     key: "glassBorder",
     cssVars: ["--tone-glass-border", "--dh-glass-border"],
-    fallbackLight: "rgba(9, 9, 11, 0.085)",
+    fallbackLight: "rgba(9, 9, 11, 0.08)",
     fallbackDark: "rgba(255, 255, 255, 0.14)",
   },
   {
     key: "glassSpecular",
     cssVars: ["--tone-glass-specular", "--dh-glass-specular"],
     fallbackLight: "rgba(255, 255, 255, 0.96)",
-    fallbackDark: "rgba(255, 255, 255, 0.3)",
+    fallbackDark: "rgba(255, 255, 255, 0.52)",
   },
 ];
 
@@ -3463,51 +3463,54 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-bg", model.colors.glassBg.lightRaw],
     ["--tone-glass-bg-clear", model.colors.glassBgClear.lightRaw],
     ["--tone-glass-bg-elevated", model.colors.glassBgElevated.lightRaw],
+    ["--tone-glass-bar-bg", "rgba(255, 255, 255, 0.72)"],
+    ["--tone-glass-bar-border", "rgba(9, 9, 11, 0.07)"],
+    ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.75)"],
     [
       "--tone-glass-fill",
-      "linear-gradient(174deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.22) 26%, rgba(244, 247, 252, 0.18) 62%, rgba(210, 218, 232, 0.44) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.18) 42%, rgba(255, 255, 255, 0) 100%)",
     ],
     [
       "--tone-glass-fill-clear",
-      "linear-gradient(174deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.08) 28%, rgba(255, 255, 255, 0.05) 66%, rgba(206, 215, 230, 0.24) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 100%)",
     ],
     [
       "--tone-glass-fill-elevated",
-      "linear-gradient(174deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 251, 254, 0.52) 32%, rgba(244, 247, 252, 0.48) 68%, rgba(222, 228, 239, 0.66) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(255, 255, 255, 0.28) 100%)",
     ],
     ["--tone-glass-border", model.colors.glassBorder.lightRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.lightRaw],
-    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.28)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.86)"],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.24)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.72)"],
     [
       "--tone-glass-blur",
       `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}px`,
     ],
     [
       "--tone-glass-blur-clear",
-      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 14)}px`,
+      `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur-clear", "--dh-glass-blur-clear"), model.lightVars, 10)}px`,
     ],
     [
       "--tone-glass-saturate",
-      pickNativeVar(model.lightVars, "--tone-glass-saturate", "--dh-glass-saturate") ?? "1.75",
+      pickNativeVar(model.lightVars, "--tone-glass-saturate", "--dh-glass-saturate") ?? "185%",
     ],
     [
       "--tone-glass-brightness",
-      pickNativeVar(model.lightVars, "--tone-glass-brightness", "--dh-glass-brightness") ?? "1.06",
+      pickNativeVar(model.lightVars, "--tone-glass-brightness", "--dh-glass-brightness") ?? "1.02",
     ],
     [
       "--tone-glass-contrast",
-      pickNativeVar(model.lightVars, "--tone-glass-contrast", "--dh-glass-contrast") ?? "1.05",
+      pickNativeVar(model.lightVars, "--tone-glass-contrast", "--dh-glass-contrast") ?? "1",
     ],
     [
       "--tone-glass-shadow",
       pickNativeVar(model.lightVars, "--tone-glass-shadow", "--dh-glass-shadow") ??
-        "0 8px 28px rgba(0,0,0,0.08)",
+        "0 10px 30px -10px rgba(9, 9, 11, 0.09), 0 2px 8px -2px rgba(9, 9, 11, 0.04), inset 0 1px 0.5px rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(255, 255, 255, 0.6)",
     ],
     [
       "--tone-glass-shadow-sm",
       pickNativeVar(model.lightVars, "--tone-glass-shadow-sm", "--dh-glass-shadow-sm") ??
-        "0 6px 20px -6px rgba(9, 9, 11, 0.16)",
+        "0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(255, 255, 255, 0.5)",
     ],
     ["--tone-radius-sm", `${model.radii.sm}px`],
     ["--tone-radius-md", `${model.radii.md}px`],
@@ -3560,24 +3563,27 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-glass-bg", model.colors.glassBg.darkRaw],
     ["--tone-glass-bg-clear", model.colors.glassBgClear.darkRaw],
     ["--tone-glass-bg-elevated", model.colors.glassBgElevated.darkRaw],
+    ["--tone-glass-bar-bg", "rgba(17, 17, 19, 0.72)"],
+    ["--tone-glass-bar-border", "rgba(255, 255, 255, 0.09)"],
+    ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)"],
     [
       "--tone-glass-fill",
-      "linear-gradient(174deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 24%, rgba(24, 26, 32, 0.34) 64%, rgba(12, 13, 18, 0.58) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 100%)",
     ],
     [
       "--tone-glass-fill-clear",
-      "linear-gradient(174deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 28%, rgba(255, 255, 255, 0.03) 68%, rgba(255, 255, 255, 0.14) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0) 100%)",
     ],
     [
       "--tone-glass-fill-elevated",
-      "linear-gradient(174deg, rgba(255, 255, 255, 0.18) 0%, rgba(24, 25, 30, 0.5) 32%, rgba(20, 21, 26, 0.58) 68%, rgba(12, 13, 17, 0.74) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 100%)",
     ],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
-    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.16)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.48)"],
-    ["--tone-glass-brightness", "1.16"],
-    ["--tone-glass-contrast", "1.07"],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.12)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.24)"],
+    ["--tone-glass-brightness", "1.08"],
+    ["--tone-glass-contrast", "1.02"],
   ];
   for (const [k, v] of requiredDarkFallbacks) {
     if (!emittedDark.has(k)) {
@@ -3686,8 +3692,8 @@ ${darkClassLines.join("\n")}
 .tone-scroll-header[data-scrolled="true"] {
   background-color: var(--tone-bg-popover);
   background-image: none;
-  border-bottom-color: var(--tone-border-strong);
-  box-shadow: var(--tone-shadow-sm);
+  border-bottom-color: var(--tone-border);
+  box-shadow: none;
 }
 
 /* Liquid Glass Floating Chrome Utilities (Floating Nav/Modals Only, Graceful Opaque Fallback) */
@@ -3737,14 +3743,12 @@ ${darkClassLines.join("\n")}
   }
 
   .tone-scroll-header[data-scrolled="true"] {
-    background-color: var(--tone-glass-bg);
-    background-image: var(--tone-glass-fill);
-    border-bottom-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-shadow-sm);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
+    background-color: var(--tone-glass-bar-bg);
+    background-image: none;
+    border-bottom-color: var(--tone-glass-bar-border);
+    box-shadow: var(--tone-glass-bar-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
   }
 
   .tone-glass::before,
@@ -3754,7 +3758,7 @@ ${darkClassLines.join("\n")}
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.5px;
+    padding: 1px;
     pointer-events: none;
     z-index: 2;
     background: linear-gradient(

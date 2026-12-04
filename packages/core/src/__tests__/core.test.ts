@@ -846,6 +846,12 @@ describe("@tonenote/core system pack engine", () => {
       ".tone-glass-interactive:not(.tone-touch-target)::after"
     );
     expect(insideAndAfterSupports).toContain("z-index: -1;");
+    // Crystal-clear Liquid Glass calibration: dedicated sticky bar tokens & zero muddy cool-grey tint
+    expect(tone.tokensCss).toContain("--tone-glass-bar-bg:");
+    expect(insideAndAfterSupports).toContain("background-color: var(--tone-glass-bar-bg);");
+    expect(tone.tokensCss).not.toContain("210, 218, 232");
+    expect(tone.tokensCss).not.toContain("222, 228, 239");
+    expect(tone.tokensCss).not.toContain("26, 28, 34");
 
     // Zero undefined CSS custom properties inside tone tokens.css
     const declaredToneVars = new Set(

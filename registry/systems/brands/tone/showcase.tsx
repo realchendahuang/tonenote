@@ -1715,7 +1715,7 @@ function ToneShowcaseInner({
                       {
                         id: "tokens",
                         label: "tokens.css",
-                        code: `--tone-bg: #ffffff;\n--tone-primary: #09090b;\n--tone-accent: #0b7fff;\n--tone-glass-blur: 10px;`,
+                        code: `--tone-bg: #ffffff;\n--tone-primary: #09090b;\n--tone-accent: #0b7fff;\n--tone-glass-blur: 18px;`,
                       },
                     ]}
                     locale={locale}

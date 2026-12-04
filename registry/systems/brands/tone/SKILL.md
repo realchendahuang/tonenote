@@ -49,7 +49,7 @@ Read `DESIGN.md` and `tokens.css` before writing UI. Consume `--tone-*` custom p
 | Density Scale | `--tone-row-py` / `--tone-card-p` / `--tone-control-h` | `10/20/36px` comfortable | `6/14/30px` via `[data-tone-density="compact"]` |
 | Mobile Safe Area | `--tone-safe-top` / `--tone-safe-bottom` / `--tone-safe-left` / `--tone-safe-right` | `env(safe-area-inset-*, 0px)` | Shared across light and dark |
 | Desktop & Mobile Shells | `--tone-titlebar-h` / `--tone-traffic-lights-w` / `--tone-mobile-header-h` / `--tone-mobile-tabbar-h` / `--tone-sheet-handle-w` / `--tone-sheet-handle-h` | `38px` / `78px` / `52px` / `56px` / `36px` / `4px` | Shared across light and dark |
-| Liquid Glass Optical | `--tone-glass-bg` / `--tone-glass-bg-clear` / `--tone-glass-bg-elevated` / `--tone-glass-fill` / `--tone-glass-border` / `--tone-glass-specular` | `rgba(255,255,255,.34/.12/.56)` / `rgba(9,9,11,.15)` / `rgba(255,255,255,.98)` | `rgba(26,28,34,.40)` · `rgba(255,255,255,.08)` · `rgba(22,23,28,.60)` / `rgba(255,255,255,.24/.84)` |
+| Liquid Glass Optical | `--tone-glass-bg` / `--tone-glass-bg-clear` / `--tone-glass-bg-elevated` / `--tone-glass-bar-bg` / `--tone-glass-fill` / `--tone-glass-border` / `--tone-glass-specular` | `rgba(255,255,255,.66/.34/.84/.72)` / `rgba(9,9,11,.08)` / `rgba(255,255,255,.96)` | `rgba(24,24,27,.56)` · `rgba(255,255,255,.07)` · `rgba(24,24,27,.76)` · `rgba(17,17,19,.72)` / `rgba(255,255,255,.14/.52)` |
 
 ---
 
