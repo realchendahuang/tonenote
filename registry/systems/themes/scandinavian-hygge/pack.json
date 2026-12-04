@@ -29,6 +29,7 @@
     "en": "Cozy Danish wool knit, oatmeal linen daylight (#F5EFE6), pinewood hearth dark (#1F1C18), warm candlelit beeswax amber (#A65514 Light / #F0A85B Dark), and sage stoneware ceramic stillness."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "light",
   "supportsModes": [
     "light",

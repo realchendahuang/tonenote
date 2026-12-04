@@ -21,6 +21,7 @@
     "en": "Classic Atom hackable editor aesthetic: cool desaturated slate (#282c34 / #21252b / #3e4451), chalk ink (#abb2bf), sky blue (#61afef), coral (#e06c75), sage (#98c379), purple (#c678dd), gold (#e5c07b), and cyan (#56b6c2), paired with Atom One Light (#fafafa)."
   },
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

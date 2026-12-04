@@ -29,6 +29,7 @@
     "en": "Uji stone-milled matcha green (#2F592C Light / #8CD186 Dark), woven igusa tatami straw light (#EFEAD8), raku kiln black-glaze dark (#171A16), and serene asymmetric chashitsu tea-room calm."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "light",
   "supportsModes": [
     "light",

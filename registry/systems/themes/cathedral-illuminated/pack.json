@@ -29,6 +29,7 @@
     "print-editorial"
   ],
   "category": "style-theme",
+  "cluster": "print-editorial",
   "defaultMode": "light",
   "supportsModes": [
     "light",

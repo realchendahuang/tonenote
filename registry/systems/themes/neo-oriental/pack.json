@@ -3,6 +3,7 @@
   "slug": "neo-oriental",
   "kind": "theme",
   "category": "style-theme",
+  "cluster": "calm-organic",
   "sourceSurface": "theme",
   "modeProvenance": {
     "light": "official",

@@ -21,6 +21,7 @@
     "en": "Eye-comfort forest-floor moss craft pairing Hard/Medium/Soft charcoal-pine dark tiers (#272e33 / #2d353b / #333c43) with warm parchment light (#fffbef / #fdf6e3 / #f3ead3) and muted sage, aqua, and terracotta pigments."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

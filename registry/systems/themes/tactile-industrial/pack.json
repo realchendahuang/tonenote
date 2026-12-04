@@ -3,6 +3,7 @@
   "slug": "tactile-industrial",
   "kind": "theme",
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "name": {
     "zh": "工业硬件 / 博朗",
     "en": "Tactile Industrial"

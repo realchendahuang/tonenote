@@ -1,3 +1,4 @@
+import { getThemeCluster } from "./clusters.ts";
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
 import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
 import type {
@@ -34,6 +35,9 @@ export function buildSystemSummary(manifest: SystemManifest): CatalogSystemEntry
 }
 
 export function buildGalleryEntry(manifest: SystemManifest): GallerySystemEntry {
+  const cluster =
+    manifest.cluster ?? (manifest.kind === "theme" ? getThemeCluster(manifest.slug) : undefined);
+
   return {
     id: manifest.id,
     slug: manifest.slug,
@@ -43,6 +47,7 @@ export function buildGalleryEntry(manifest: SystemManifest): GallerySystemEntry 
     ...(manifest.tags && manifest.tags.length > 0 ? { tags: manifest.tags } : {}),
     kind: manifest.kind,
     category: manifest.category,
+    ...(cluster ? { cluster } : {}),
     defaultMode: manifest.defaultMode,
     supportsModes: manifest.supportsModes,
     swatches: manifest.swatches.map((s) => ({ label: s.label, hex: s.hex })),

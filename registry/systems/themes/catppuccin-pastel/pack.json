@@ -21,6 +21,7 @@
     "en": "Official Catppuccin four-flavour pastel café (Latte #eff1f5, Frappé #303446, Macchiato #24273a, Mocha #1e1e2e) with all 14 soothing accents, Whiskers port showcase, and live config exporter."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

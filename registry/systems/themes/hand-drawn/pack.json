@@ -17,6 +17,7 @@
   },
   "tags": ["sketch", "hand-drawn", "whiteboard", "notebook", "paper", "playful", "tactile"],
   "category": "style-theme",
+  "cluster": "art-pop",
   "defaultMode": "light",
   "supportsModes": ["light", "dark"],
   "modeProvenance": {

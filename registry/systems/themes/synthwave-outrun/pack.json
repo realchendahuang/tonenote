@@ -21,6 +21,7 @@
     "en": "Deep twilight indigo (#262335 / #1B1728), sunset magenta (#FF7EDB), horizon laser cyan (#36F9F6), and chrome gold (#FEDE5D) with a perspective sun-grid and retro sunset-paper light mode."
   },
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

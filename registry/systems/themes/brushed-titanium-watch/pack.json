@@ -29,6 +29,7 @@
     "en": "Directional brushed Grade-5 titanium hairline grain, chamfered sapphire-crystal bezel rings, recessed chronograph subdials, luminous Super-LumiNova teal indices (#4EF2C8 / #0B6B58), and machined knurled crown controls rooted in Swiss mechanical horology."
   },
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "dark",
   "supportsModes": [
     "dark",

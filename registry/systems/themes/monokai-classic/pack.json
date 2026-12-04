@@ -21,6 +21,7 @@
     "en": "Wimer Hazenberg's iconic 2006 coding palette: warm olive charcoal (#272822 / #1E1F1C / #3E3D32), vivid lime (#A6E22E), hot magenta (#F92672), warm amber (#FD971F), and electric cyan (#66D9EF), paired with crisp Monokai Light paper."
   },
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

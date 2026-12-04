@@ -29,6 +29,7 @@
     "typesetting"
   ],
   "category": "style-theme",
+  "cluster": "print-editorial",
   "defaultMode": "light",
   "supportsModes": [
     "light",

@@ -21,6 +21,7 @@
     "en": "Hokusai's Great Wave mineral pigments translated to digital craft: Sumi Ink dark (#1f1f28 / #2a2a37) paired with Lotus Washi paper light (#f2ecbc / #fbf7df), Crystal Blue, Carp Yellow, and Autumn Red."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

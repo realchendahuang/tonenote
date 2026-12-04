@@ -29,6 +29,7 @@
     "en": "Raw recycled newsprint, photocopier black, safety-pin magenta & acid yellow, rotated ransom-note strips, masking tape, and scissor-cut coupons."
   },
   "category": "style-theme",
+  "cluster": "print-editorial",
   "defaultMode": "light",
   "supportsModes": [
     "light",

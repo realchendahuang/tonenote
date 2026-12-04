@@ -29,6 +29,7 @@
     "en": "Sun-baked Southwestern adobe clay (#F4E6D8 Light / #1E1713 Dark), canyon sienna (#9E3E1C Light / #F28A63 Dark), turquoise silver inlay (#12656E Light / #6BD6DF Dark), and carved viga timber warmth."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "light",
   "supportsModes": [
     "light",

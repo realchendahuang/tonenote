@@ -21,6 +21,7 @@
     "en": "GitHub's most-ported gothic-synth dark palette (#282A36 / #44475A with vampire purple, synth pink, cyan, and neon green) paired with Alucard high-contrast light mode."
   },
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

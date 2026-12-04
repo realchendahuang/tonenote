@@ -21,6 +21,7 @@
   },
   "tags": ["tui", "cli", "lipgloss", "bubbletea", "gum", "huh", "terminal", "gradient"],
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

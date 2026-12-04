@@ -29,6 +29,7 @@
     "en": "Alhambra zellige tilework, 8-point Khatam star tessellation borders, pointed horseshoe arches, and warm carved alabaster craft."
   },
   "category": "style-theme",
+  "cluster": "art-pop",
   "defaultMode": "light",
   "supportsModes": [
     "light",

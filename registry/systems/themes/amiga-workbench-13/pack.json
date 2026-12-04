@@ -21,6 +21,7 @@
     "en": "Iconic 1985 4-color preemptive multitasking desktop: Amiga Blue (#0055AA / #004488), crisp white (#FFFFFF), deep black (#000000), and vivid Workbench Orange (#FF8822 Dark / #B84A00 Light AA), anchored by Topaz-inspired monospace clarity, depth-arrangement gadgets, and 3.5-inch floppy drawer icons."
   },
   "category": "style-theme",
+  "cluster": "retro-computing",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

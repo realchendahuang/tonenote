@@ -29,6 +29,7 @@
     "en": "Spectral prism & thin-film iridescent foil UI: restrained 1.5px refractive borders on deep obsidian glass (#0B0D16 dark) and pearl alabaster (#F7F8FC light), angle-responsive holographic foil cards, embossed collector seals, and iridescent spatial audio spectrum meters."
   },
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

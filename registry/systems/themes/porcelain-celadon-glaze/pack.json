@@ -29,6 +29,7 @@
     "en": "Fine Jingdezhen crackle-glaze porcelain and Song/Longquan celadon optical sheen (#EDF3F0 pale jade-porcelain light / #121A18 dark kiln-vitrine), paired with kiln cobalt glaze (#1B4D7A / #7EC0F5), delicate inline SVG craquelure hairlines, and museum vitrine specular rims."
   },
   "category": "style-theme",
+  "cluster": "tactile-optical",
   "defaultMode": "light",
   "supportsModes": [
     "light",

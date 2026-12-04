@@ -16,6 +16,7 @@
   },
   "tags": ["art-deco", "luxury", "gold", "geometric", "ornate", "vintage", "dark"],
   "category": "style-theme",
+  "cluster": "art-pop",
   "sourceSurface": "theme",
   "modeProvenance": {
     "light": "official",

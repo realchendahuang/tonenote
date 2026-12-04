@@ -16,6 +16,7 @@
   },
   "tags": ["vaporwave", "synthwave", "neon", "retro-futurism", "80s", "dark", "vhs"],
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "sourceSurface": "theme",
   "defaultMode": "dark",
   "supportsModes": ["light", "dark"],

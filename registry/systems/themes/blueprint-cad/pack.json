@@ -29,6 +29,7 @@
     "technical"
   ],
   "category": "style-theme",
+  "cluster": "print-editorial",
   "defaultMode": "dark",
   "supportsModes": [
     "dark",

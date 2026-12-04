@@ -1,3 +1,7 @@
+import type { ThemeClusterId } from "./clusters.ts";
+
+export const TONE_UI_VERSION = "11.0.0" as const;
+
 export type Locale = "zh" | "en";
 export type ColorMode = "light" | "dark";
 
@@ -136,6 +140,7 @@ export interface SystemManifest {
   tags?: string[];
   kind: SystemKind;
   category: SystemCategory;
+  cluster?: ThemeClusterId;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;
@@ -199,6 +204,7 @@ export interface GallerySystemEntry {
   tags?: string[];
   kind: SystemKind;
   category: SystemCategory;
+  cluster?: ThemeClusterId;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
   swatches: SystemSwatch[];
@@ -222,6 +228,7 @@ export interface SystemManifestIndexEntry {
   tags?: string[];
   kind: SystemKind;
   category: SystemCategory;
+  cluster?: ThemeClusterId;
   defaultMode: ColorMode;
   supportsModes: ColorMode[];
   modeProvenance?: ModeProvenance;

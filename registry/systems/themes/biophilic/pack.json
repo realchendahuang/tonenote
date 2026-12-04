@@ -4,6 +4,7 @@
   "kind": "theme",
   "sourceSurface": "theme",
   "category": "style-theme",
+  "cluster": "calm-organic",
   "name": {
     "zh": "有机自然 / 植物疗愈",
     "en": "Organic Biophilic"

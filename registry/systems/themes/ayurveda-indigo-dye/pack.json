@@ -29,6 +29,7 @@
     "en": "Hand-loomed shibori and fermented natural indigo textile dye (#1A3461 Light / #8BB3F5 Dark), unbleached khadi cotton (#F7F3EA Light / #121720 Dark), madder-root brick (#9B3222 Light / #F28575 Dark), and stitched selvedge craft."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "light",
   "supportsModes": [
     "light",

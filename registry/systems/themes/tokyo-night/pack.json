@@ -21,6 +21,7 @@
     "en": "Refined midnight-indigo Tokyo skyline neon (#1A1B26 Night / #24283B Storm with electric blue, violet, and harbor teal) paired with Tokyo Night Day light mode."
   },
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

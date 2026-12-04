@@ -21,6 +21,7 @@
   },
   "tags": ["cyberpunk", "neon", "brutalism", "scifi", "chamfer", "glitch", "yellow"],
   "category": "style-theme",
+  "cluster": "gaming-scifi",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {

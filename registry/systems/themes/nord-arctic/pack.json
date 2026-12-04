@@ -21,6 +21,7 @@
     "en": "Polar Night dark slates, crisp Snow Storm daylight, crystalline Frost blues, and muted Aurora semantics built for calm northern workbenches and editorial tooling."
   },
   "category": "style-theme",
+  "cluster": "calm-organic",
   "defaultMode": "dark",
   "supportsModes": ["dark", "light"],
   "signatureTraits": {
