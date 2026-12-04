@@ -314,9 +314,9 @@
   --tone-glass-brightness: 1.02;
   --tone-glass-contrast: 1;
   --tone-glass-border: rgba(9, 9, 11, 0.08);
-  --tone-glass-specular: rgba(255, 255, 255, 0.96);
-  --tone-glass-specular-mid: rgba(255, 255, 255, 0.24);
-  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.72);
+  --tone-glass-specular: rgba(255, 255, 255, 0.92);
+  --tone-glass-specular-mid: rgba(255, 255, 255, 0.22);
+  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.64);
   --tone-glass-sheen: rgba(255, 255, 255, 0.92);
   --tone-glass-glint: rgba(255, 255, 255, 0.72);
   --tone-glass-pill-bg: linear-gradient(
@@ -327,10 +327,10 @@
   --tone-glass-pill-border: rgba(9, 9, 11, 0.08);
   --tone-glass-shadow:
     0 10px 30px -10px rgba(9, 9, 11, 0.09), 0 2px 8px -2px rgba(9, 9, 11, 0.04),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(255, 255, 255, 0.6);
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.55), inset 0 -0.5px 0 rgba(255, 255, 255, 0.28);
   --tone-glass-shadow-sm:
     0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(255, 255, 255, 0.5);
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.52), inset 0 -0.5px 0 rgba(255, 255, 255, 0.24);
 }
 
 /* Progressive Physics Spring Upgrade via CSS linear() (Chrome 113+ / Safari 17.2+ / FF 112+) */
@@ -571,8 +571,8 @@
   --tone-glass-contrast: 1.02;
   --tone-glass-border: rgba(255, 255, 255, 0.14);
   --tone-glass-specular: rgba(255, 255, 255, 0.52);
-  --tone-glass-specular-mid: rgba(255, 255, 255, 0.12);
-  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.24);
+  --tone-glass-specular-mid: rgba(255, 255, 255, 0.16);
+  --tone-glass-specular-bottom: rgba(255, 255, 255, 0.26);
   --tone-glass-sheen: rgba(255, 255, 255, 0.16);
   --tone-glass-glint: rgba(255, 255, 255, 0.22);
   --tone-glass-pill-bg: linear-gradient(
@@ -582,11 +582,11 @@
   );
   --tone-glass-pill-border: rgba(255, 255, 255, 0.16);
   --tone-glass-shadow:
-    0 16px 40px -10px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
+    0 16px 40px -10px rgba(0, 0, 0, 0.62), 0 4px 12px -2px rgba(0, 0, 0, 0.36),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
   --tone-glass-shadow-sm:
-    0 6px 20px -6px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+    0 6px 20px -6px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* ==========================================================================
@@ -1663,7 +1663,7 @@ textarea,
     }
   }
 
-  /* 45-Degree Dual-Arc Fresnel Specular Bevel Rim (Neutral Optical Catchlight) */
+  /* 45-Degree Dual-Arc Fresnel Specular Bevel Rim (Single-Track Continuous Optical Catchlight) */
   .tone-glass::before,
   .tone-glass-clear::before,
   .tone-glass-elevated::before,
@@ -1682,9 +1682,9 @@ textarea,
     background: linear-gradient(
       135deg,
       var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 28%,
-      transparent 56%,
-      var(--tone-glass-specular-mid) 80%,
+      var(--tone-glass-specular-mid) 30%,
+      color-mix(in srgb, var(--tone-glass-specular-mid) 40%, transparent) 55%,
+      var(--tone-glass-specular-mid) 78%,
       var(--tone-glass-specular-bottom) 100%
     );
     -webkit-mask:
@@ -1695,6 +1695,31 @@ textarea,
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
+  }
+
+  /* Dark Glass Outer Separation Hairline: prevents double bright-track edge beside ::before specular rim */
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    :where(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    ):not([data-tone-glass-tone="light"]),
+  :where(
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-floating-bar
+    )[data-tone-glass-tone="dark"] {
+    border-color: rgba(0, 0, 0, 0.28);
   }
 
   /* Progressive Edge Blur Optical Mask (Smooth Depth Fade Under Floating Headers/Docks) */
@@ -1758,8 +1783,6 @@ textarea,
  * fill/backdrop-filter yet strictly behind all text nodes and children. Excluding .tone-touch-target
  * ensures .tone-touch-target::after's 44px minimum hit-area is never overwritten on any pointer type. */
 .tone-glass-interactive {
-  position: relative;
-  isolation: isolate;
   --tone-glint-x: 50%;
   --tone-glint-y: 0%;
   --tone-glint-o: 0;
@@ -2542,24 +2565,46 @@ textarea,
   }
 }
 
-/* Progressive Continuous Superellipse Corners (Apple-Style Squircle on Supporting Engines) */
+/* Progressive Continuous Superellipse Corners (Rectangular Surfaces Only — Pills & Circles Stay True Round) */
 @supports (corner-shape: squircle) {
-  .tone-card,
-  .tone-concentric-host,
-  .tone-radius-concentric,
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
-  .tone-glass-btn,
-  .tone-glass-pill-active,
-  .tone-chrome-glass,
-  .tone-chrome-glass-clear,
-  .tone-chrome-glass-elevated,
-  .tone-floating-bar,
-  .tone-toast,
-  .tone-avatar,
-  [data-tone-avatar="true"] {
+  :where(
+      .tone-card,
+      .tone-concentric-host,
+      .tone-radius-concentric,
+      .tone-glass,
+      .tone-glass-clear,
+      .tone-glass-elevated,
+      .tone-glass-btn,
+      .tone-chrome-glass,
+      .tone-chrome-glass-clear,
+      .tone-chrome-glass-elevated,
+      .tone-toast
+    ) {
     corner-shape: squircle;
+  }
+
+  /* Capsules, pills, circular buttons, and avatars preserve true circular arcs */
+  .tone-floating-bar,
+  .tone-glass-pill-active,
+  .tone-avatar,
+  [data-tone-avatar="true"],
+  [data-tone-glass-radius="pill"],
+  .rounded-full,
+  [class*="tone-radius-pill"] {
+    corner-shape: round;
+  }
+
+  /* Non-inherited corner-shape must propagate explicitly to optical rim & cursor glint pseudo-elements */
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-glass-btn::before,
+  .tone-chrome-glass::before,
+  .tone-chrome-glass-clear::before,
+  .tone-chrome-glass-elevated::before,
+  .tone-floating-bar::before,
+  .tone-glass-interactive:not(.tone-touch-target)::after {
+    corner-shape: inherit;
   }
 }
 

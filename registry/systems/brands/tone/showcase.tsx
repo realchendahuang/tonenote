@@ -892,7 +892,7 @@ function LiquidGlassClarityStudio({
               tone={toolbarTone}
               rounded="pill"
               interactive
-              bezelWidth={18}
+              bezelWidth={13}
               className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)] transition-colors duration-200"
             >
               <button
@@ -919,7 +919,7 @@ function LiquidGlassClarityStudio({
               tone={toolbarTone}
               rounded="pill"
               interactive
-              bezelWidth={16}
+              bezelWidth={12}
               className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)] transition-colors duration-200"
             >
               <button
@@ -943,7 +943,7 @@ function LiquidGlassClarityStudio({
               tone={toolbarTone}
               rounded="pill"
               interactive
-              bezelWidth={20}
+              bezelWidth={14}
               className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-200"
             >
               <Search

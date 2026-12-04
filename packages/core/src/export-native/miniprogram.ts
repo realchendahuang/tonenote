@@ -69,8 +69,8 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ],
     ["--tone-glass-border", model.colors.glassBorder.lightRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.lightRaw],
-    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.24)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.72)"],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.22)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.64)"],
     [
       "--tone-glass-blur",
       `${parsePxOrCalc(pickNativeVar(model.lightVars, "--tone-glass-blur", "--dh-glass-blur"), model.lightVars, 18)}px`,
@@ -94,12 +94,12 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     [
       "--tone-glass-shadow",
       pickNativeVar(model.lightVars, "--tone-glass-shadow", "--dh-glass-shadow") ??
-        "0 10px 30px -10px rgba(9, 9, 11, 0.09), 0 2px 8px -2px rgba(9, 9, 11, 0.04), inset 0 1px 0.5px rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(255, 255, 255, 0.6)",
+        "0 10px 30px -10px rgba(9, 9, 11, 0.09), 0 2px 8px -2px rgba(9, 9, 11, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.55), inset 0 -0.5px 0 rgba(255, 255, 255, 0.28)",
     ],
     [
       "--tone-glass-shadow-sm",
       pickNativeVar(model.lightVars, "--tone-glass-shadow-sm", "--dh-glass-shadow-sm") ??
-        "0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(255, 255, 255, 0.5)",
+        "0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03), inset 0 0.5px 0 rgba(255, 255, 255, 0.52), inset 0 -0.5px 0 rgba(255, 255, 255, 0.24)",
     ],
     ["--tone-radius-sm", `${model.radii.sm}px`],
     ["--tone-radius-md", `${model.radii.md}px`],
@@ -230,8 +230,8 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
-    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.12)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.24)"],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.16)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.26)"],
     ["--tone-glass-brightness", "1.08"],
     ["--tone-glass-contrast", "1.02"],
     ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],

@@ -547,7 +547,10 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </ToneGlass>
     );
     expect(adaptiveDarkHtml).toContain('data-tone-glass-tone="dark"');
+    expect(adaptiveDarkHtml).toContain('data-tone-glass-radius="pill"');
     expect(adaptiveDarkHtml).toContain("--tone-ink:#fafafa");
+    expect(adaptiveDarkHtml).toContain("--tone-glass-shadow:");
+    expect(adaptiveDarkHtml).toContain("--tone-glass-specular-mid:");
     expect(adaptiveDarkHtml).toContain("color-mix(in srgb, #18181b 24%, transparent)");
 
     const solidHtml = renderToStaticMarkup(

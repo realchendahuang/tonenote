@@ -92,14 +92,21 @@ function canUseChromeSvgBackdrop(): boolean {
   return true;
 }
 
-function buildChromeSnellMap(w: number, h: number, r: number, bezel: number): string | null {
+function buildChromeSnellMap(
+  w: number,
+  h: number,
+  r: number,
+  bezel: number,
+  squircle = false
+): string | null {
   if (typeof document === "undefined" || w < 18 || h < 18) return null;
   const s = Math.min(1, 160 / Math.max(w, h));
   const cw = Math.max(20, Math.round(w * s));
   const ch = Math.max(20, Math.round(h * s));
   const cr = Math.min(cw / 2, ch / 2, Math.max(2, r * s));
   const cb = Math.max(3, Math.min(cw / 2, ch / 2, bezel * s));
-  const key = `${cw}x${ch}:${Math.round(cr)}:${Math.round(cb)}`;
+  const useSquircle = squircle && cr < Math.min(cw, ch) / 2 - 1;
+  const key = `${cw}x${ch}:${Math.round(cr)}:${Math.round(cb)}:${useSquircle ? "sq" : "rd"}`;
   const hit = CHROME_SNELL_CACHE.get(key);
   if (hit) return hit;
 
@@ -127,11 +134,28 @@ function buildChromeSnellMap(w: number, h: number, r: number, bezel: number): st
       let nx = 0;
       let ny = 0;
       if (qx > 0 && qy > 0) {
-        const len = Math.hypot(qx, qy);
-        sdf = len - cr;
-        if (len > 1e-5) {
-          nx = (px < 0 ? -1 : 1) * (qx / len);
-          ny = (py < 0 ? -1 : 1) * (qy / len);
+        if (useSquircle) {
+          const qx2 = qx * qx;
+          const qy2 = qy * qy;
+          const g = Math.pow(qx2 * qx2 + qy2 * qy2, 0.25);
+          if (g > 1e-5) {
+            const g3 = g * g * g;
+            const gx = (qx * qx2) / g3;
+            const gy = (qy * qy2) / g3;
+            const gradLen = Math.hypot(gx, gy) || 1;
+            sdf = (g - cr) / gradLen;
+            nx = (px < 0 ? -1 : 1) * (gx / gradLen);
+            ny = (py < 0 ? -1 : 1) * (gy / gradLen);
+          } else {
+            sdf = -cr;
+          }
+        } else {
+          const len = Math.hypot(qx, qy);
+          sdf = len - cr;
+          if (len > 1e-5) {
+            nx = (px < 0 ? -1 : 1) * (qx / len);
+            ny = (py < 0 ? -1 : 1) * (qy / len);
+          }
         }
       } else if (qx > qy) {
         sdf = qx - cr;
@@ -203,8 +227,8 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
     blurPx: 6,
     barBlurPx: 10,
     svgBlur: 0.7,
-    refractionScale: 28,
-    dispersionPx: 3.2,
+    refractionScale: 22,
+    dispersionPx: 2.0,
     saturate: 2.05,
     tintPercent: 24,
     barTintPercent: 38,
@@ -216,8 +240,8 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
     blurPx: 16,
     barBlurPx: 20,
     svgBlur: 2.8,
-    refractionScale: 20,
-    dispersionPx: 2.0,
+    refractionScale: 16,
+    dispersionPx: 1.3,
     saturate: 1.85,
     tintPercent: 58,
     barTintPercent: 72,
@@ -229,8 +253,8 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
     blurPx: 26,
     barBlurPx: 30,
     svgBlur: 6.0,
-    refractionScale: 11,
-    dispersionPx: 0.8,
+    refractionScale: 9,
+    dispersionPx: 0.6,
     saturate: 1.6,
     tintPercent: 76,
     barTintPercent: 84,
@@ -303,18 +327,30 @@ export function resolveToneGlassAdaptiveVars(
     vars["--tone-ink-secondary"] = "#e4e4e7";
     vars["--tone-ink-muted"] = "rgba(250, 250, 250, 0.78)";
     vars["--tone-bg-hover"] = "rgba(255, 255, 255, 0.14)";
-    vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.22)";
-    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.56)";
-    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.26)";
+    vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.14)";
+    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.54)";
+    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.16)";
+    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.28)";
+    vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.22)";
+    vars["--tone-glass-shadow"] =
+      "0 14px 36px -10px rgba(0, 0, 0, 0.52), 0 3px 10px -2px rgba(0, 0, 0, 0.3), inset 0 0.5px 0 rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)";
+    vars["--tone-glass-shadow-sm"] =
+      "0 6px 20px -6px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.24), inset 0 0.5px 0 rgba(255, 255, 255, 0.16), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05)";
     vars["--tone-bg-popover"] = "#18181b";
   } else if (tone === "light") {
     vars["--tone-ink"] = "#09090b";
     vars["--tone-ink-secondary"] = "#3f3f46";
     vars["--tone-ink-muted"] = "#52525b";
     vars["--tone-bg-hover"] = "rgba(9, 9, 11, 0.06)";
-    vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.09)";
-    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.96)";
-    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.72)";
+    vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.08)";
+    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.92)";
+    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.22)";
+    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.64)";
+    vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.72)";
+    vars["--tone-glass-shadow"] =
+      "0 10px 30px -10px rgba(9, 9, 11, 0.1), 0 2px 8px -2px rgba(9, 9, 11, 0.05), inset 0 0.5px 0 rgba(255, 255, 255, 0.55), inset 0 -0.5px 0 rgba(255, 255, 255, 0.28)";
+    vars["--tone-glass-shadow-sm"] =
+      "0 2px 10px -3px rgba(9, 9, 11, 0.07), 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.52), inset 0 -0.5px 0 rgba(255, 255, 255, 0.24)";
     vars["--tone-bg-popover"] = "#ffffff";
   }
   if (frostOptics) {
@@ -362,6 +398,7 @@ export function useToneLiquidRefraction(
     dispersion?: number;
     blur?: number;
     saturate?: number;
+    shapeKey?: string;
   } = {}
 ) {
   const {
@@ -372,10 +409,11 @@ export function useToneLiquidRefraction(
     dispersion,
     blur,
     saturate,
+    shapeKey,
   } = options;
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const filterId = `tn-ch-lg-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [box, setBox] = React.useState({ w: 0, h: 0, r: 16 });
+  const [box, setBox] = React.useState({ w: 0, h: 0, r: 16, squircle: false });
   const [dispUrl, setDispUrl] = React.useState<string | null>(null);
   const [browserSupported] = React.useState(isChromiumSvgBackdropSupported);
   const [reducedTransparency, setReducedTransparency] = React.useState(() =>
@@ -456,25 +494,33 @@ export function useToneLiquidRefraction(
     }
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const w = Math.round(rect.width);
-      const h = Math.round(rect.height);
-      const pr = parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 16;
-      const r = Math.min(w / 2, h / 2, Math.round(pr));
-      setBox((p) => (p.w === w && p.h === h && p.r === r ? p : { w, h, r }));
+      const w = Math.round(el.offsetWidth || rect.width);
+      const h = Math.round(el.offsetHeight || rect.height);
+      const cs = window.getComputedStyle(el);
+      const pr = parseFloat(cs.borderTopLeftRadius) || 16;
+      const maxR = Math.min(w, h) / 2;
+      const r = Math.min(maxR, Math.round(pr));
+      const cornerShape = cs.getPropertyValue("corner-shape").trim();
+      const squircle =
+        r < maxR - 1 &&
+        (cornerShape.includes("squircle") || cornerShape.includes("superellipse(2)"));
+      setBox((p) =>
+        p.w === w && p.h === h && p.r === r && p.squircle === squircle ? p : { w, h, r, squircle }
+      );
     };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
     return () => ro?.disconnect();
-  }, [effectiveEnabled, ref]);
+  }, [effectiveEnabled, ref, shapeKey]);
 
   React.useEffect(() => {
     if (!effectiveEnabled || box.w < 18 || box.h < 18) {
       setDispUrl(null);
       return;
     }
-    setDispUrl(buildChromeSnellMap(box.w, box.h, box.r, bezelWidth));
-  }, [effectiveEnabled, box.w, box.h, box.r, bezelWidth]);
+    setDispUrl(buildChromeSnellMap(box.w, box.h, box.r, bezelWidth, box.squircle));
+  }, [effectiveEnabled, box.w, box.h, box.r, box.squircle, bezelWidth]);
 
   const active = Boolean(effectiveEnabled && dispUrl && box.w > 0);
   const spec = CHROME_REFRACTION_SPEC[variant];
@@ -517,10 +563,16 @@ export function useToneLiquidRefraction(
               preserveAspectRatio="none"
               result="map"
             />
+            <feGaussianBlur
+              in="SourceGraphic"
+              stdDeviation={resolvedBlur}
+              edgeMode="duplicate"
+              result="frosted"
+            />
             {useRgbDispersion ? (
               <>
                 <feDisplacementMap
-                  in="SourceGraphic"
+                  in="frosted"
                   in2="map"
                   scale={rScale}
                   xChannelSelector="R"
@@ -534,7 +586,7 @@ export function useToneLiquidRefraction(
                   result="cR"
                 />
                 <feDisplacementMap
-                  in="SourceGraphic"
+                  in="frosted"
                   in2="map"
                   scale={scale}
                   xChannelSelector="R"
@@ -548,7 +600,7 @@ export function useToneLiquidRefraction(
                   result="cG"
                 />
                 <feDisplacementMap
-                  in="SourceGraphic"
+                  in="frosted"
                   in2="map"
                   scale={bScale}
                   xChannelSelector="R"
@@ -566,7 +618,7 @@ export function useToneLiquidRefraction(
               </>
             ) : (
               <feDisplacementMap
-                in="SourceGraphic"
+                in="frosted"
                 in2="map"
                 scale={scale}
                 xChannelSelector="R"
@@ -574,8 +626,7 @@ export function useToneLiquidRefraction(
                 result="disp"
               />
             )}
-            <feColorMatrix in="disp" type="saturate" values={resolvedSat} result="sat" />
-            <feGaussianBlur in="sat" stdDeviation={resolvedBlur} edgeMode="duplicate" />
+            <feColorMatrix in="disp" type="saturate" values={resolvedSat} />
           </filter>
         </defs>
       </svg>
@@ -652,6 +703,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     dispersion: dispersion ?? frostOptics?.dispersionPx,
     blur: frostOptics?.svgBlur,
     saturate: frostOptics?.saturate,
+    shapeKey: rounded,
   });
 
   const variantClass: Record<ToneGlassVariant, string> = {
@@ -686,6 +738,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
       ref={setRefs}
       style={mergedStyle}
       data-tone-glass-tone={tone !== "auto" ? tone : undefined}
+      data-tone-glass-radius={rounded}
       onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
         glint.onPointerMove(e);
         onPointerMove?.(e);

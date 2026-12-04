@@ -870,6 +870,9 @@ describe("@tonenote/core system pack engine", () => {
     expect(tone.tokensCss).toContain('[data-tone-glass-clarity="clear"]');
     expect(tone.tokensCss).toContain('[data-tone-glass-clarity="frosted"]');
     expect(tone.tokensCss).toContain('[data-tone-glass-clarity="tinted"]');
+    expect(tone.tokensCss).toContain('[data-tone-glass-radius="pill"]');
+    expect(tone.tokensCss).toContain("corner-shape: round;");
+    expect(tone.tokensCss).toContain("corner-shape: inherit;");
     expect(tone.tokensCss).not.toContain("210, 218, 232");
     expect(tone.tokensCss).not.toContain("222, 228, 239");
     expect(tone.tokensCss).not.toContain("26, 28, 34");
@@ -1101,7 +1104,7 @@ describe("@tonenote/core system pack engine", () => {
     const itemNames = registry.items.map((i) => i.name);
 
     const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
-      glass: { exportName: "export function ToneProgressiveBlur", maxBytes: 42_000 },
+      glass: { exportName: "export function ToneProgressiveBlur", maxBytes: 46_000 },
       avatar: { exportName: "export function ToneAvatar", maxBytes: 26_000 },
       "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 24_000 },
       icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 48_000 },
