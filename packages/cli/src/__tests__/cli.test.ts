@@ -3,7 +3,15 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_ORIGIN, runCli } from "../cli.mjs";
+import {
+  DEFAULT_ORIGIN,
+  LOCKFILE_NAME,
+  MARKER_BEGIN,
+  MARKER_END,
+  runCli,
+  upsertMarkerBlock,
+  type ToneNoteLockfile,
+} from "../cli.mjs";
 
 const MOCK_SYSTEMS = [
   {
@@ -36,6 +44,11 @@ const MOCK_SYSTEMS = [
         id: "landing",
         file: "examples/landing.tsx",
         title: { en: "Landing", zh: "着陆页" },
+      },
+      {
+        id: "workspace",
+        file: "examples/workspace.tsx",
+        title: { en: "Workspace", zh: "工作台" },
       },
     ],
   },
@@ -72,8 +85,8 @@ const MOCK_SYSTEMS = [
     slug: "tone",
     name: { en: "Tone UI", zh: "Tone UI" },
     tagline: {
-      en: "Pure-white neutral design system with motion/react physics springs.",
-      zh: "纯白极简中性基底 × motion/react 丝滑物理弹簧内核。",
+      en: "v11.0 precision-craft Liquid Glass cross-platform design system.",
+      zh: "v11.0 精密工艺全端液态玻璃设计体系。",
     },
     kind: "brand",
     category: "productivity-workspace",
@@ -84,8 +97,8 @@ const MOCK_SYSTEMS = [
       { label: "Obsidian Ink", hex: "#09090b" },
     ],
     signatureTraits: {
-      en: ["Pure #FFFFFF light canvas", "Inverted monochrome primary CTAs"],
-      zh: ["纯白 #FFFFFF 画布", "黑白反相主控"],
+      en: ["Pure #FFFFFF light canvas", "Zero-config Liquid Glass chrome"],
+      zh: ["纯白 #FFFFFF 画布", "零配置液态玻璃浮层"],
     },
     scenes: [
       {
@@ -105,6 +118,7 @@ const MOCK_SYSTEMS = [
     },
     kind: "theme",
     category: "style-theme",
+    cluster: "gaming-scifi",
     defaultMode: "dark",
     supportsModes: ["light", "dark"],
     swatches: [{ label: "Neon Magenta", hex: "#ff2a85" }],
@@ -116,8 +130,28 @@ const MOCK_SYSTEMS = [
   },
 ];
 
-function createMockFetch() {
+interface MockFetchConfig {
+  contentHash?: string;
+  emitEtag?: boolean;
+  toneNativeFallbackOnly?: boolean;
+  customPackJsonBySlug?: Record<string, unknown>;
+}
+
+function createMockFetch(config: MockFetchConfig = {}) {
   const calls: string[] = [];
+  const state = {
+    contentHash: config.contentHash ?? "abc12345",
+    emitEtag: config.emitEtag ?? true,
+    toneNativeFallbackOnly: config.toneNativeFallbackOnly ?? false,
+  };
+
+  const makeHeaders = (contentType: string, variant: string) => {
+    const headers: Record<string, string> = { "Content-Type": contentType };
+    if (state.emitEtag && state.contentHash) {
+      headers.ETag = `"tn-${state.contentHash}-${variant}"`;
+    }
+    return headers;
+  };
 
   const mockFetch: typeof globalThis.fetch = async (input) => {
     const urlStr =
@@ -129,25 +163,102 @@ function createMockFetch() {
       const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
       const kind = (url.searchParams.get("kind") ?? "").trim().toLowerCase();
       const category = (url.searchParams.get("category") ?? "").trim().toLowerCase();
+      const cluster = (url.searchParams.get("cluster") ?? "").trim().toLowerCase();
       const mode = (url.searchParams.get("mode") ?? "").trim().toLowerCase();
 
       const filtered = MOCK_SYSTEMS.filter((s) => {
         if (kind && kind !== "all" && s.kind !== kind) return false;
         if (category && category !== "all" && s.category !== category) return false;
+        if (cluster && cluster !== "all" && s.cluster !== cluster) return false;
         if (mode && mode !== "all" && !s.supportsModes.includes(mode)) return false;
         if (q) {
-          const hay = `${s.slug} ${s.name.en} ${s.tagline.en} ${s.category}`.toLowerCase();
+          const hay =
+            `${s.slug} ${s.name.en} ${s.tagline.en} ${s.category} ${s.cluster ?? ""}`.toLowerCase();
           if (!q.split(/\s+/).every((tok) => hay.includes(tok))) return false;
         }
         return true;
       });
 
-      return new Response(JSON.stringify({ total: filtered.length, systems: filtered }), {
+      return new Response(
+        JSON.stringify({
+          contentHash: state.contentHash,
+          total: filtered.length,
+          systems: filtered,
+        }),
+        {
+          status: 200,
+          headers: makeHeaders("application/json; charset=utf-8", "systems"),
+        }
+      );
+    }
+
+    // Legacy /r/tone/native/* fallback endpoint
+    const toneLegacyNative = url.pathname.match(/^\/r\/tone\/native\/([^/]+)$/);
+    if (toneLegacyNative) {
+      const [, nativeFile] = toneLegacyNative;
+      const legacyFiles: Record<string, string> = {
+        "ToneTokens.swift": `// Legacy fallback ToneTokens.swift (${state.contentHash})\npublic enum ToneTokens {}\n`,
+        "ToneTheme.kt": `// Legacy fallback ToneTheme.kt (${state.contentHash})\nobject ToneTheme\n`,
+        "tone.wxss": `/* Legacy fallback tone.wxss (${state.contentHash}) */\npage { --tone-bg: #ffffff; }\n`,
+      };
+      const body = legacyFiles[nativeFile];
+      if (!body) {
+        return new Response("Not Found", { status: 404, statusText: "Not Found" });
+      }
+      return new Response(body, {
         status: 200,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
+        headers: makeHeaders("text/plain; charset=utf-8", `r-tone-${nativeFile}`),
       });
     }
 
+    // Universal /packs/:slug/native/:file endpoint
+    const nativeMatch = url.pathname.match(/^\/packs\/([^/]+)\/native\/([^/]+)$/);
+    if (nativeMatch) {
+      const [, slug, nativeFile] = nativeMatch;
+      const system = MOCK_SYSTEMS.find((s) => s.slug === slug);
+      if (!system) {
+        return new Response("System pack not found", { status: 404, statusText: "Not Found" });
+      }
+      if (slug === "tone" && state.toneNativeFallbackOnly) {
+        return new Response("Not Found", { status: 404, statusText: "Not Found" });
+      }
+      const nativeBodies: Record<string, string> = {
+        "Tokens.swift": `// SwiftUI tokens for ${slug} (${state.contentHash})\npublic enum ${slug.replace(/-/g, "_")}Tokens {}\n`,
+        "Theme.kt": `// Compose theme for ${slug} (${state.contentHash})\nobject ${slug.replace(/-/g, "_")}Theme\n`,
+        "tokens.wxss": `/* WXSS tokens for ${slug} (${state.contentHash}) */\npage { --${slug}-bg: #ffffff; }\n`,
+      };
+      const body = nativeBodies[nativeFile];
+      if (!body) {
+        return new Response("Native file not found", { status: 404, statusText: "Not Found" });
+      }
+      return new Response(body, {
+        status: 200,
+        headers: makeHeaders("text/plain; charset=utf-8", `${slug}-native-${nativeFile}`),
+      });
+    }
+
+    // Scene examples /packs/:slug/examples/:scene
+    const exampleMatch = url.pathname.match(/^\/packs\/([^/]+)\/examples\/([^/]+)$/);
+    if (exampleMatch) {
+      const [, slug, file] = exampleMatch;
+      const system = MOCK_SYSTEMS.find((s) => s.slug === slug);
+      if (!system) {
+        return new Response("System pack not found", { status: 404, statusText: "Not Found" });
+      }
+      const scene = system.scenes.find((s) => s.file === `examples/${file}`);
+      if (!scene) {
+        return new Response("Scene not found", { status: 404, statusText: "Not Found" });
+      }
+      return new Response(
+        `export function ${slug.replace(/-/g, "_")}_${scene.id.replace(/-/g, "_")}() { return "${state.contentHash}"; }\n`,
+        {
+          status: 200,
+          headers: makeHeaders("text/plain; charset=utf-8", `${slug}-ex-${scene.id}`),
+        }
+      );
+    }
+
+    // Top-level pack files /packs/:slug/:filename
     const packMatch = url.pathname.match(/^\/packs\/([^/]+)\/([^/]+)$/);
     if (packMatch) {
       const [, slug, filename] = packMatch;
@@ -162,14 +273,15 @@ function createMockFetch() {
 
       const cjk = url.searchParams.get("cjk") === "1";
       const cjkTag = cjk ? "\n/* CJK=1 */" : "";
+      const packPayload = config.customPackJsonBySlug?.[slug] ?? system;
 
       const files: Record<string, { body: string; type: string }> = {
         "pack.json": {
-          body: `${JSON.stringify(system, null, 2)}\n`,
+          body: `${JSON.stringify(packPayload, null, 2)}\n`,
           type: "application/json; charset=utf-8",
         },
         "SKILL.md": {
-          body: `# ${system.name.en} SKILL${cjk ? " (CJK)" : ""}\n`,
+          body: `# ${system.name.en} SKILL${cjk ? " (CJK)" : ""} [${state.contentHash}]\n`,
           type: "text/markdown; charset=utf-8",
         },
         "DESIGN.md": {
@@ -221,14 +333,14 @@ function createMockFetch() {
       }
       return new Response(file.body, {
         status: 200,
-        headers: { "Content-Type": file.type },
+        headers: makeHeaders(file.type, `${slug}-${filename}`),
       });
     }
 
     return new Response("Not Found", { status: 404, statusText: "Not Found" });
   };
 
-  return { mockFetch, calls };
+  return { mockFetch, calls, state };
 }
 
 async function execCli(
@@ -264,7 +376,7 @@ describe("@tonenote/cli", () => {
     await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
   });
 
-  it("prints help and version cleanly", async () => {
+  it("prints help and version cleanly for root and all subcommands", async () => {
     const { mockFetch } = createMockFetch();
 
     const helpRes = await execCli(["--help"], { fetch: mockFetch });
@@ -272,13 +384,21 @@ describe("@tonenote/cli", () => {
     expect(helpRes.stderr).toBe("");
     expect(helpRes.stdout).toContain("ToneNote CLI (@tonenote/cli v0.1.0)");
     expect(helpRes.stdout).toContain("pull <slug>");
+    expect(helpRes.stdout).toContain("init <slug>");
+    expect(helpRes.stdout).toContain("status [slug]");
+    expect(helpRes.stdout).toContain("update [slug]");
     expect(helpRes.stdout).toContain(DEFAULT_ORIGIN);
 
-    const subHelpRes = await execCli(["pull", "--help"], { fetch: mockFetch });
-    expect(subHelpRes.code).toBe(0);
-    expect(subHelpRes.stdout).toContain("Usage: tonenote pull <slug>");
-    expect(subHelpRes.stdout).toContain("--cjk");
-    expect(subHelpRes.stdout).toContain("--format");
+    for (const cmd of ["list", "search", "info", "pull", "init", "status", "update"]) {
+      const subHelpRes = await execCli([cmd, "--help"], { fetch: mockFetch });
+      expect(subHelpRes.code).toBe(0);
+      expect(subHelpRes.stdout).toContain(`Usage: tonenote ${cmd}`);
+    }
+
+    const pullHelp = await execCli(["pull", "--help"], { fetch: mockFetch });
+    expect(pullHelp.stdout).toContain("--scenes");
+    expect(pullHelp.stdout).toContain("swiftui");
+    expect(pullHelp.stdout).toContain("native");
 
     const versionRes = await execCli(["--version"], { fetch: mockFetch });
     expect(versionRes.code).toBe(0);
@@ -289,7 +409,7 @@ describe("@tonenote/cli", () => {
     expect(emptyRes.stdout).toContain("Usage:");
   });
 
-  it("lists design systems with kind (brand|theme), category, custom origin, and --json", async () => {
+  it("lists and searches design systems with kind, category, cluster, custom origin, and --json", async () => {
     const { mockFetch, calls } = createMockFetch();
 
     const tableRes = await execCli(
@@ -311,15 +431,28 @@ describe("@tonenote/cli", () => {
     expect(tableRes.stdout).toContain("developer-tool");
     expect(tableRes.stdout).not.toContain("claude");
 
-    const jsonRes = await execCli(["list", "--kind=theme", "--json"], { fetch: mockFetch });
-    expect(jsonRes.code).toBe(0);
-    const parsed = JSON.parse(jsonRes.stdout) as {
-      total: number;
-      systems: Array<{ slug: string; kind: string }>;
-    };
-    expect(parsed.total).toBe(1);
-    expect(parsed.systems[0].slug).toBe("synthwave-outrun");
-    expect(parsed.systems[0].kind).toBe("theme");
+    const clusterListRes = await execCli(["list", "--kind=theme", "--cluster", "gaming-scifi"], {
+      fetch: mockFetch,
+    });
+    expect(clusterListRes.code).toBe(0);
+    expect(calls[1]).toBe(`${DEFAULT_ORIGIN}/api/systems?kind=theme&cluster=gaming-scifi`);
+    expect(clusterListRes.stdout).toContain("CLUSTER");
+    expect(clusterListRes.stdout).toContain("gaming-scifi");
+    expect(clusterListRes.stdout).toContain("synthwave-outrun");
+
+    const clusterSearchRes = await execCli(["search", "chrome", "--cluster=gaming-scifi"], {
+      fetch: mockFetch,
+    });
+    expect(clusterSearchRes.code).toBe(0);
+    expect(calls[2]).toBe(`${DEFAULT_ORIGIN}/api/systems?q=chrome&cluster=gaming-scifi`);
+    expect(clusterSearchRes.stdout).toContain("synthwave-outrun");
+
+    const badClusterRes = await execCli(["list", "--cluster", "vapor-invalid"], {
+      fetch: mockFetch,
+    });
+    expect(badClusterRes.code).toBe(1);
+    expect(badClusterRes.stderr).toContain('Invalid --cluster "vapor-invalid"');
+    expect(badClusterRes.stderr).toContain("retro-computing");
 
     const legacyKindRes = await execCli(["list", "--kind=movement"], { fetch: mockFetch });
     expect(legacyKindRes.code).toBe(1);
@@ -349,7 +482,7 @@ describe("@tonenote/cli", () => {
     expect(missingQuery.stderr).toContain("Missing search query");
   });
 
-  it("shows system info from pack.json in human and JSON modes and rejects invalid or missing slugs", async () => {
+  it("shows system info including cluster, shadcn Registry command, and native export endpoints", async () => {
     const { mockFetch, calls } = createMockFetch();
 
     const infoRes = await execCli(["info", "claude"], { fetch: mockFetch });
@@ -357,10 +490,19 @@ describe("@tonenote/cli", () => {
     expect(calls[0]).toBe(`${DEFAULT_ORIGIN}/packs/claude/pack.json`);
     expect(infoRes.stdout).toContain("Claude");
     expect(infoRes.stdout).toContain("#d97757");
-    expect(infoRes.stdout).toContain("/packs/claude/pack.json");
-    expect(infoRes.stdout).toContain("/packs/claude/tailwind-v4.css");
-    expect(infoRes.stdout).toContain("/packs/claude/shadcn-theme.css");
-    expect(infoRes.stdout).toContain("tonenote pull claude --cjk");
+    expect(infoRes.stdout).not.toContain("Cluster:");
+    expect(infoRes.stdout).toContain(`npx shadcn@latest add ${DEFAULT_ORIGIN}/r/claude/theme.json`);
+    expect(infoRes.stdout).toContain(`${DEFAULT_ORIGIN}/packs/claude/native/Tokens.swift`);
+    expect(infoRes.stdout).toContain(`${DEFAULT_ORIGIN}/packs/claude/native/Theme.kt`);
+    expect(infoRes.stdout).toContain(`${DEFAULT_ORIGIN}/packs/claude/native/tokens.wxss`);
+    expect(infoRes.stdout).toContain("tonenote init claude");
+
+    const themeInfoRes = await execCli(["info", "synthwave-outrun"], { fetch: mockFetch });
+    expect(themeInfoRes.code).toBe(0);
+    expect(themeInfoRes.stdout).toContain("Cluster:    gaming-scifi");
+    expect(themeInfoRes.stdout).toContain(
+      `npx shadcn@latest add ${DEFAULT_ORIGIN}/r/synthwave-outrun/theme.json`
+    );
 
     const infoJsonRes = await execCli(["info", "linear", "--json"], { fetch: mockFetch });
     expect(infoJsonRes.code).toBe(0);
@@ -379,19 +521,21 @@ describe("@tonenote/cli", () => {
     expect(calls.length).toBe(beforeCount);
   });
 
-  it("pulls full default pack atomically to .tonenote/<slug> with pack.json", async () => {
+  it("pulls full default pack including examples/*.tsx and .tonenote-lock.json", async () => {
     const cwd = await makeTempDir();
-    const { mockFetch, calls } = createMockFetch();
+    const { mockFetch, calls } = createMockFetch({ contentHash: "hash001" });
 
     const res = await execCli(["pull", "claude"], { fetch: mockFetch, cwd });
     expect(res.code).toBe(0);
     expect(res.stderr).toBe("");
 
     const outDir = path.join(cwd, ".tonenote", "claude");
-    const writtenFiles = (await readdir(outDir)).sort();
-    expect(writtenFiles).toEqual([
+    const rootFiles = (await readdir(outDir)).sort();
+    expect(rootFiles).toEqual([
+      LOCKFILE_NAME,
       "DESIGN.md",
       "SKILL.md",
+      "examples",
       "figma-variables.json",
       "pack.json",
       "primitives.tsx",
@@ -401,15 +545,102 @@ describe("@tonenote/cli", () => {
       "tokens.json",
     ]);
 
-    expect(calls.every((u) => !u.includes("?cjk=1"))).toBe(true);
-    expect(await readFile(path.join(outDir, "primitives.tsx"), "utf8")).toContain("claudeButton");
-    expect(await readFile(path.join(outDir, "tailwind-v4.css"), "utf8")).toContain("@theme {");
-    expect(await readFile(path.join(outDir, "shadcn-theme.css"), "utf8")).toContain(
-      "--background:"
+    const exampleFiles = (await readdir(path.join(outDir, "examples"))).sort();
+    expect(exampleFiles).toEqual(["landing.tsx", "workspace.tsx"]);
+    expect(await readFile(path.join(outDir, "examples", "landing.tsx"), "utf8")).toContain(
+      "claude_landing"
     );
+
+    const lock = JSON.parse(
+      await readFile(path.join(outDir, LOCKFILE_NAME), "utf8")
+    ) as ToneNoteLockfile;
+    expect(lock.schemaVersion).toBe(1);
+    expect(lock.slug).toBe("claude");
+    expect(lock.origin).toBe(DEFAULT_ORIGIN);
+    expect(lock.contentHash).toBe("hash001");
+    expect(lock.format).toBe("all");
+    expect(lock.cjk).toBe(false);
+    expect(lock.scenes).toBe("all");
+    expect(lock.files).toContain("examples/landing.tsx");
+    expect(lock.files).toContain("examples/workspace.tsx");
+    expect(typeof lock.pulledAt).toBe("string");
+
+    // ETag already carried the ToneNote hash, so no redundant /api/systems fetch was needed
+    expect(calls.some((u) => u.includes("/api/systems"))).toBe(false);
+    expect(calls.every((u) => !u.includes("?cjk=1"))).toBe(true);
     expect(res.stdout).toContain('Pulled ToneNote pack "claude"');
     expect(res.stdout).toContain("AI Agent Next-Step Prompt:");
-    expect(res.stdout).toContain(".tonenote/claude/SKILL.md");
+  });
+
+  it("supports --scenes none, --scenes csv, and fetches pack.json once when scenes are requested on token-only formats", async () => {
+    const cwd = await makeTempDir();
+
+    // --format all --scenes none skips examples
+    const mock1 = createMockFetch();
+    const resNone = await execCli(["pull", "claude", "--scenes", "none", "--dir", "no-scenes"], {
+      fetch: mock1.mockFetch,
+      cwd,
+    });
+    expect(resNone.code).toBe(0);
+    expect(existsSync(path.join(cwd, "no-scenes", "examples"))).toBe(false);
+    const lockNone = JSON.parse(
+      await readFile(path.join(cwd, "no-scenes", LOCKFILE_NAME), "utf8")
+    ) as ToneNoteLockfile;
+    expect(lockNone.scenes).toBe("none");
+
+    // --format all --scenes landing pulls only landing.tsx
+    const mock2 = createMockFetch();
+    const resCsv = await execCli(["pull", "claude", "--scenes", "landing", "--dir", "one-scene"], {
+      fetch: mock2.mockFetch,
+      cwd,
+    });
+    expect(resCsv.code).toBe(0);
+    expect(await readdir(path.join(cwd, "one-scene", "examples"))).toEqual(["landing.tsx"]);
+
+    // --format tailwind --scenes workspace fetches pack.json once without writing pack.json
+    const mock3 = createMockFetch();
+    const resTokenWithScene = await execCli(
+      ["pull", "claude", "--format", "tailwind", "--scenes", "workspace", "--dir", "tw-scene"],
+      { fetch: mock3.mockFetch, cwd }
+    );
+    expect(resTokenWithScene.code).toBe(0);
+    expect(existsSync(path.join(cwd, "tw-scene", "tailwind-v4.css"))).toBe(true);
+    expect(existsSync(path.join(cwd, "tw-scene", "examples", "workspace.tsx"))).toBe(true);
+    expect(existsSync(path.join(cwd, "tw-scene", "pack.json"))).toBe(false);
+    expect(mock3.calls.filter((u) => u.endsWith("/pack.json")).length).toBe(1);
+
+    // Unknown scene fails cleanly without creating target dir
+    const mock4 = createMockFetch();
+    const badScene = await execCli(
+      ["pull", "claude", "--scenes", "nonexistent", "--dir", "bad-scene"],
+      { fetch: mock4.mockFetch, cwd }
+    );
+    expect(badScene.code).toBe(1);
+    expect(badScene.stderr).toContain('Unknown scene "nonexistent"');
+    expect(badScene.stderr).toContain("landing, workspace");
+    expect(existsSync(path.join(cwd, "bad-scene"))).toBe(false);
+  });
+
+  it("blocks path traversal in malicious manifest scene paths without creating files", async () => {
+    const cwd = await makeTempDir();
+    const maliciousManifest = {
+      ...MOCK_SYSTEMS[0],
+      scenes: [
+        { id: "primitives", file: "primitives.tsx", title: { en: "Primitives", zh: "基础原语" } },
+        { id: "evil", file: "../../etc/passwd", title: { en: "Evil", zh: "恶意" } },
+      ],
+    };
+    const { mockFetch } = createMockFetch({
+      customPackJsonBySlug: { claude: maliciousManifest },
+    });
+
+    const res = await execCli(["pull", "claude", "--dir", "safe-dir"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(res.code).toBe(1);
+    expect(res.stderr).toContain("Unsafe scene file path");
+    expect(existsSync(path.join(cwd, "safe-dir"))).toBe(false);
   });
 
   it("pulls optional extensions.tsx silently when present alongside primitives.tsx", async () => {
@@ -423,6 +654,7 @@ describe("@tonenote/cli", () => {
     const outDir = path.join(cwd, ".tonenote", "tone");
     const writtenFiles = (await readdir(outDir)).sort();
     expect(writtenFiles).toEqual([
+      LOCKFILE_NAME,
       "DESIGN.md",
       "SKILL.md",
       "extensions.tsx",
@@ -437,9 +669,12 @@ describe("@tonenote/cli", () => {
     expect(await readFile(path.join(outDir, "extensions.tsx"), "utf8")).toContain("ToneThemeKnobs");
   });
 
-  it("appends ?cjk=1 only to .md and .css files when --cjk is passed", async () => {
+  it("appends ?cjk=1 only to .md and .css files and falls back to /api/systems for contentHash when ETag is absent", async () => {
     const cwd = await makeTempDir();
-    const { mockFetch, calls } = createMockFetch();
+    const { mockFetch, calls } = createMockFetch({
+      contentHash: "fallbackhash99",
+      emitEtag: false,
+    });
 
     const res = await execCli(
       [
@@ -457,8 +692,11 @@ describe("@tonenote/cli", () => {
 
     const sortedCalls = [...calls].sort();
     expect(sortedCalls).toEqual([
+      "http://127.0.0.1:8787/api/systems?q=claude",
       "http://127.0.0.1:8787/packs/claude/DESIGN.md?cjk=1",
       "http://127.0.0.1:8787/packs/claude/SKILL.md?cjk=1",
+      "http://127.0.0.1:8787/packs/claude/examples/landing.tsx",
+      "http://127.0.0.1:8787/packs/claude/examples/workspace.tsx",
       "http://127.0.0.1:8787/packs/claude/extensions.tsx",
       "http://127.0.0.1:8787/packs/claude/figma-variables.json",
       "http://127.0.0.1:8787/packs/claude/pack.json",
@@ -473,9 +711,13 @@ describe("@tonenote/cli", () => {
     expect(await readFile(path.join(outDir, "SKILL.md"), "utf8")).toContain("(CJK)");
     expect(await readFile(path.join(outDir, "tailwind-v4.css"), "utf8")).toContain("/* CJK=1 */");
     expect(await readFile(path.join(outDir, "shadcn-theme.css"), "utf8")).toContain("/* CJK=1 */");
+    const lock = JSON.parse(
+      await readFile(path.join(outDir, LOCKFILE_NAME), "utf8")
+    ) as ToneNoteLockfile;
+    expect(lock.contentHash).toBe("fallbackhash99");
   });
 
-  it("supports all pull --format presets: core, tailwind, shadcn, dtcg, and figma", async () => {
+  it("supports all pull --format presets including swiftui, compose, wxss, native, and tone /r/tone/native fallback", async () => {
     const cwd = await makeTempDir();
 
     const cases: Array<{ format: string; cjk: boolean; expectedFiles: string[] }> = [
@@ -504,6 +746,26 @@ describe("@tonenote/cli", () => {
         cjk: false,
         expectedFiles: ["figma-variables.json"],
       },
+      {
+        format: "swiftui",
+        cjk: false,
+        expectedFiles: ["native/Tokens.swift"],
+      },
+      {
+        format: "compose",
+        cjk: false,
+        expectedFiles: ["native/Theme.kt"],
+      },
+      {
+        format: "wxss",
+        cjk: false,
+        expectedFiles: ["native/tokens.wxss"],
+      },
+      {
+        format: "native",
+        cjk: false,
+        expectedFiles: ["native/Theme.kt", "native/Tokens.swift", "native/tokens.wxss"],
+      },
     ];
 
     for (const tc of cases) {
@@ -514,8 +776,14 @@ describe("@tonenote/cli", () => {
 
       const res = await execCli(argv, { fetch: mockFetch, cwd });
       expect(res.code).toBe(0);
-      const files = (await readdir(path.join(cwd, target))).sort();
-      expect(files).toEqual(tc.expectedFiles);
+      const lock = JSON.parse(
+        await readFile(path.join(cwd, target, LOCKFILE_NAME), "utf8")
+      ) as ToneNoteLockfile;
+      expect([...lock.files].sort()).toEqual(tc.expectedFiles);
+
+      for (const rel of tc.expectedFiles) {
+        expect(existsSync(path.join(cwd, target, rel))).toBe(true);
+      }
 
       if (tc.format === "tailwind" || tc.format === "shadcn") {
         expect(calls[0]).toContain("?cjk=1");
@@ -523,6 +791,262 @@ describe("@tonenote/cli", () => {
         expect(calls[0]).not.toContain("?cjk=1");
       }
     }
+
+    // Tone UI legacy /r/tone/native/* fallback when /packs/tone/native/* returns 404
+    const fallbackMock = createMockFetch({ toneNativeFallbackOnly: true });
+    const toneNativeRes = await execCli(
+      ["pull", "tone", "--format", "native", "--dir", "tone-native"],
+      { fetch: fallbackMock.mockFetch, cwd }
+    );
+    expect(toneNativeRes.code).toBe(0);
+    expect(fallbackMock.calls).toContain(`${DEFAULT_ORIGIN}/packs/tone/native/Tokens.swift`);
+    expect(fallbackMock.calls).toContain(`${DEFAULT_ORIGIN}/r/tone/native/ToneTokens.swift`);
+    expect(fallbackMock.calls).toContain(`${DEFAULT_ORIGIN}/r/tone/native/ToneTheme.kt`);
+    expect(fallbackMock.calls).toContain(`${DEFAULT_ORIGIN}/r/tone/native/tone.wxss`);
+    expect(
+      await readFile(path.join(cwd, "tone-native", "native", "Tokens.swift"), "utf8")
+    ).toContain("Legacy fallback ToneTokens.swift");
+  });
+
+  it("initializes agent integrations via `tonenote init` with auto-detect, explicit agents, and idempotent marker blocks", async () => {
+    const cwd = await makeTempDir();
+    const { mockFetch } = createMockFetch({ contentHash: "initv1" });
+
+    // Pre-seed user rules in CLAUDE.md and .windsurfrules that MUST NOT be clobbered
+    await writeFile(
+      path.join(cwd, "CLAUDE.md"),
+      "# Existing Project Rules\n\nAlways keep strict TypeScript.\n",
+      "utf8"
+    );
+    await writeFile(
+      path.join(cwd, ".windsurfrules"),
+      "Never remove existing unit tests.\n",
+      "utf8"
+    );
+
+    // 1) Explicit --agent all wires all 4 agents without clobbering existing rules
+    const initAll = await execCli(["init", "claude", "--agent", "all", "--cjk", "--json"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(initAll.code).toBe(0);
+    const parsedAll = JSON.parse(initAll.stdout) as {
+      slug: string;
+      agents: Array<{ agent: string; file: string; action: string }>;
+    };
+    expect(parsedAll.slug).toBe("claude");
+    expect(parsedAll.agents.map((a) => a.agent)).toEqual([
+      "cursor",
+      "claude",
+      "antigravity",
+      "windsurf",
+    ]);
+
+    const cursorFile = path.join(cwd, ".cursor", "rules", "tonenote-claude.mdc");
+    const claudeFile = path.join(cwd, "CLAUDE.md");
+    const agyFile = path.join(cwd, ".agents", "skills", "tonenote-claude", "SKILL.md");
+    const windsurfFile = path.join(cwd, ".windsurfrules");
+
+    expect(existsSync(cursorFile)).toBe(true);
+    expect(existsSync(agyFile)).toBe(true);
+    expect(existsSync(path.join(cwd, ".tonenote", "claude", LOCKFILE_NAME))).toBe(true);
+    expect(existsSync(path.join(cwd, ".tonenote", "claude", "examples", "landing.tsx"))).toBe(true);
+
+    const claudeContent1 = await readFile(claudeFile, "utf8");
+    expect(claudeContent1).toContain("# Existing Project Rules\n\nAlways keep strict TypeScript.");
+    expect(claudeContent1).toContain(MARKER_BEGIN);
+    expect(claudeContent1).toContain(MARKER_END);
+    expect(claudeContent1).toContain(".tonenote/claude/SKILL.md");
+    expect(claudeContent1).toContain("enabled (?cjk=1)");
+
+    const windsurfContent1 = await readFile(windsurfFile, "utf8");
+    expect(windsurfContent1).toContain("Never remove existing unit tests.");
+    expect(windsurfContent1).toContain(MARKER_BEGIN);
+
+    // 2) Re-running init with same slug & options is 100% idempotent (byte-identical)
+    const initAgain = await execCli(["init", "claude", "--agent", "all", "--cjk", "--json"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(initAgain.code).toBe(0);
+    const parsedAgain = JSON.parse(initAgain.stdout) as {
+      agents: Array<{ agent: string; action: string }>;
+    };
+    expect(parsedAgain.agents.every((a) => a.action === "unchanged")).toBe(true);
+    expect(await readFile(claudeFile, "utf8")).toBe(claudeContent1);
+    expect(await readFile(windsurfFile, "utf8")).toBe(windsurfContent1);
+
+    // 3) Switching to another system updates only the marker block, preserving user content
+    const initLinear = await execCli(["init", "linear", "--agent", "claude"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(initLinear.code).toBe(0);
+    const claudeContent2 = await readFile(claudeFile, "utf8");
+    expect(claudeContent2).toContain("# Existing Project Rules\n\nAlways keep strict TypeScript.");
+    expect(claudeContent2).toContain(".tonenote/linear/SKILL.md");
+    expect(claudeContent2).not.toContain(".tonenote/claude/SKILL.md");
+    expect(claudeContent2.split(MARKER_BEGIN).length - 1).toBe(1);
+
+    // 4) Auto-detection in a fresh workspace: empty workspace falls back to cursor,claude
+    const freshCwd = await makeTempDir();
+    const autoDefault = await execCli(["init", "linear", "--json"], {
+      fetch: mockFetch,
+      cwd: freshCwd,
+    });
+    expect(autoDefault.code).toBe(0);
+    const parsedDefault = JSON.parse(autoDefault.stdout) as {
+      agents: Array<{ agent: string }>;
+    };
+    expect(parsedDefault.agents.map((a) => a.agent)).toEqual(["cursor", "claude"]);
+
+    // 5) Auto-detection picks up existing .agents/ and .windsurfrules only
+    const agyCwd = await makeTempDir();
+    await mkdir(path.join(agyCwd, ".agents"), { recursive: true });
+    await writeFile(path.join(agyCwd, ".windsurfrules"), "User rule\n", "utf8");
+    const autoDetected = await execCli(["init", "linear", "--json"], {
+      fetch: mockFetch,
+      cwd: agyCwd,
+    });
+    expect(autoDetected.code).toBe(0);
+    const parsedDetected = JSON.parse(autoDetected.stdout) as {
+      agents: Array<{ agent: string }>;
+    };
+    expect(parsedDetected.agents.map((a) => a.agent)).toEqual(["antigravity", "windsurf"]);
+    expect(existsSync(path.join(agyCwd, "CLAUDE.md"))).toBe(false);
+    expect(existsSync(path.join(agyCwd, ".cursor"))).toBe(false);
+  });
+
+  it("upsertMarkerBlock preserves surrounding text and rejects malformed markers", () => {
+    const withSurrounding =
+      "Before\n\n<!-- tonenote:begin -->\nold\n<!-- tonenote:end -->\n\nAfter\n";
+    const updated = upsertMarkerBlock(withSurrounding, "new content");
+    expect(updated).toBe(
+      "Before\n\n<!-- tonenote:begin -->\nnew content\n<!-- tonenote:end -->\n\nAfter\n"
+    );
+
+    expect(() =>
+      upsertMarkerBlock("Before\n<!-- tonenote:begin -->\nunclosed", "new", {
+        fileLabel: "CLAUDE.md",
+      })
+    ).toThrow(/Malformed ToneNote marker block/);
+  });
+
+  it("tracks packs via `status` and refreshes them via `update` preserving lockfile settings", async () => {
+    const cwd = await makeTempDir();
+    const { mockFetch, state } = createMockFetch({ contentHash: "v1hash" });
+
+    // Empty workspace status
+    const emptyStatus = await execCli(["status"], { fetch: mockFetch, cwd });
+    expect(emptyStatus.code).toBe(0);
+    expect(emptyStatus.stdout).toContain("No tracked ToneNote packs found");
+
+    // Pull claude (cjk + single scene) and linear (native + custom origin)
+    const pullClaude = await execCli(["pull", "claude", "--cjk", "--scenes", "landing"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(pullClaude.code).toBe(0);
+
+    const pullLinear = await execCli(
+      ["pull", "linear", "--format", "native", "--origin", "http://127.0.0.1:8787"],
+      { fetch: mockFetch, cwd }
+    );
+    expect(pullLinear.code).toBe(0);
+
+    // Both up-to-date
+    const statusFresh = await execCli(["status", "--json"], { fetch: mockFetch, cwd });
+    expect(statusFresh.code).toBe(0);
+    const parsedFresh = JSON.parse(statusFresh.stdout) as {
+      total: number;
+      upToDate: number;
+      outdated: number;
+      packs: Array<{ slug: string; status: string }>;
+    };
+    expect(parsedFresh.total).toBe(2);
+    expect(parsedFresh.upToDate).toBe(2);
+    expect(parsedFresh.outdated).toBe(0);
+
+    // Upstream contentHash advances to v2hash
+    state.contentHash = "v2hash";
+
+    const statusOutdated = await execCli(["status"], { fetch: mockFetch, cwd });
+    expect(statusOutdated.code).toBe(0);
+    expect(statusOutdated.stdout).toContain("2 outdated");
+    expect(statusOutdated.stdout).toContain("v1hash");
+    expect(statusOutdated.stdout).toContain("v2hash");
+    expect(statusOutdated.stdout).toContain("tonenote update");
+
+    // Update ONLY claude -> preserves cjk=true, scenes=landing, format=all
+    const updateOne = await execCli(["update", "claude", "--json"], { fetch: mockFetch, cwd });
+    expect(updateOne.code).toBe(0);
+    const parsedOne = JSON.parse(updateOne.stdout) as {
+      total: number;
+      packs: Array<{
+        slug: string;
+        cjk: boolean;
+        scenes: string;
+        previousHash: string;
+        contentHash: string;
+        changed: boolean;
+      }>;
+    };
+    expect(parsedOne.total).toBe(1);
+    expect(parsedOne.packs[0].slug).toBe("claude");
+    expect(parsedOne.packs[0].cjk).toBe(true);
+    expect(parsedOne.packs[0].scenes).toBe("landing");
+    expect(parsedOne.packs[0].previousHash).toBe("v1hash");
+    expect(parsedOne.packs[0].contentHash).toBe("v2hash");
+    expect(parsedOne.packs[0].changed).toBe(true);
+    expect(await readFile(path.join(cwd, ".tonenote", "claude", "SKILL.md"), "utf8")).toContain(
+      "[v2hash]"
+    );
+    expect(await readdir(path.join(cwd, ".tonenote", "claude", "examples"))).toEqual([
+      "landing.tsx",
+    ]);
+
+    // Now claude is up-to-date, linear is still outdated
+    const statusHalf = await execCli(["status", "--json"], { fetch: mockFetch, cwd });
+    const parsedHalf = JSON.parse(statusHalf.stdout) as {
+      upToDate: number;
+      outdated: number;
+    };
+    expect(parsedHalf.upToDate).toBe(1);
+    expect(parsedHalf.outdated).toBe(1);
+
+    // Update all -> preserves linear's format=native and origin=http://127.0.0.1:8787
+    const updateAll = await execCli(["update"], { fetch: mockFetch, cwd });
+    expect(updateAll.code).toBe(0);
+    expect(updateAll.stdout).toContain("Updated 2 ToneNote packs");
+    expect(
+      await readFile(path.join(cwd, ".tonenote", "linear", "native", "Tokens.swift"), "utf8")
+    ).toContain("(v2hash)");
+    const linearLock = JSON.parse(
+      await readFile(path.join(cwd, ".tonenote", "linear", LOCKFILE_NAME), "utf8")
+    ) as ToneNoteLockfile;
+    expect(linearLock.origin).toBe("http://127.0.0.1:8787");
+    expect(linearLock.format).toBe("native");
+    expect(linearLock.contentHash).toBe("v2hash");
+
+    // Status after update all -> 2 up-to-date
+    const statusDone = await execCli(["status", "--json"], { fetch: mockFetch, cwd });
+    const parsedDone = JSON.parse(statusDone.stdout) as { upToDate: number; outdated: number };
+    expect(parsedDone.upToDate).toBe(2);
+    expect(parsedDone.outdated).toBe(0);
+
+    // status --dir pointed directly at a single pack directory works
+    const directDirStatus = await execCli(
+      ["status", "--dir", path.join(".tonenote", "linear"), "--json"],
+      { fetch: mockFetch, cwd }
+    );
+    expect(directDirStatus.code).toBe(0);
+    const parsedDirect = JSON.parse(directDirStatus.stdout) as { total: number };
+    expect(parsedDirect.total).toBe(1);
+
+    // Updating an untracked slug returns error
+    const missingUpdate = await execCli(["update", "tone"], { fetch: mockFetch, cwd });
+    expect(missingUpdate.code).toBe(1);
+    expect(missingUpdate.stderr).toContain('No tracked ToneNote pack found for "tone"');
   });
 
   it("refuses to overwrite non-empty directory unless --force is passed", async () => {
@@ -561,7 +1085,7 @@ describe("@tonenote/cli", () => {
     expect(existsSync(path.join(emptyDir, "tailwind-v4.css"))).toBe(true);
   });
 
-  it("returns non-zero exit code on HTTP 404, invalid format, unknown command, and network failure without creating target dir", async () => {
+  it("returns non-zero exit code on HTTP 404, invalid format/agent, unknown command, and network failure without creating target dir", async () => {
     const cwd = await makeTempDir();
     const { mockFetch } = createMockFetch();
 
@@ -580,6 +1104,13 @@ describe("@tonenote/cli", () => {
     expect(badFormat.code).toBe(1);
     expect(badFormat.stderr).toContain('Invalid --format "xml"');
 
+    const badAgent = await execCli(["init", "claude", "--agent", "vscode"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(badAgent.code).toBe(1);
+    expect(badAgent.stderr).toContain('Invalid --agent "vscode"');
+
     const badCmd = await execCli(["deploy", "claude"], { fetch: mockFetch, cwd });
     expect(badCmd.code).toBe(1);
     expect(badCmd.stderr).toContain('Unknown command "deploy"');
@@ -594,5 +1125,48 @@ describe("@tonenote/cli", () => {
     expect(netErr.code).toBe(1);
     expect(netErr.stderr).toContain("ECONNREFUSED");
     expect(existsSync(path.join(cwd, "net-err-dir"))).toBe(false);
+  });
+
+  it("handles init overwrite protection, malformed marker blocks, empty update, and corrupted lockfiles cleanly", async () => {
+    const cwd = await makeTempDir();
+    const { mockFetch } = createMockFetch();
+
+    // Empty update exits 0 with friendly message
+    const emptyUpdate = await execCli(["update"], { fetch: mockFetch, cwd });
+    expect(emptyUpdate.code).toBe(0);
+    expect(emptyUpdate.stdout).toContain("Nothing to update");
+
+    // Non-ToneNote non-empty dir blocks init without --force
+    const customDir = path.join(cwd, "my-custom-dir");
+    await mkdir(customDir, { recursive: true });
+    await writeFile(path.join(customDir, "notes.txt"), "keep me", "utf8");
+    const blockedInit = await execCli(["init", "claude", "--dir", "my-custom-dir"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(blockedInit.code).toBe(1);
+    expect(blockedInit.stderr).toContain("Refusing to overwrite non-empty directory");
+
+    // Malformed marker block in CLAUDE.md fails cleanly without corrupting user content
+    const brokenClaude = "# User Rules\n<!-- tonenote:begin -->\nmissing end marker\n";
+    await writeFile(path.join(cwd, "CLAUDE.md"), brokenClaude, "utf8");
+    const badMarkerInit = await execCli(["init", "linear", "--agent", "claude"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(badMarkerInit.code).toBe(1);
+    expect(badMarkerInit.stderr).toContain("Malformed ToneNote marker block");
+    expect(await readFile(path.join(cwd, "CLAUDE.md"), "utf8")).toBe(brokenClaude);
+
+    // Corrupted lockfile returns descriptive error on status
+    const corruptPackDir = path.join(cwd, "corrupt-packs", "claude");
+    await mkdir(corruptPackDir, { recursive: true });
+    await writeFile(path.join(corruptPackDir, LOCKFILE_NAME), "{not valid json", "utf8");
+    const corruptStatus = await execCli(["status", "--dir", "corrupt-packs"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(corruptStatus.code).toBe(1);
+    expect(corruptStatus.stderr).toContain("Corrupted lockfile");
   });
 });

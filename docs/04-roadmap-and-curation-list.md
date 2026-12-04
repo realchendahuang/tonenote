@@ -1,6 +1,6 @@
-# ToneNote V3 演进路线图与 200 套双百图鉴里程碑
+# ToneNote V4 演进路线图与 211 套全生态里程碑
 
-> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 200 套精选设计系统（100 套全球品牌设计系统 + 100 套视觉美学流派，共 1,000 个同源可交互场景，94 套关联上游 GitHub 开源仓库与 SPDX 溯源，146 套含结构化参考来源，72 组精选反差对比组合）**。
+> 当前线上状态（`https://tonenote.cherrybook.cc`）：**已收录 211 套精选设计系统（111 套品牌参考 + 100 套风格主题，共 1,055 个同源可交互场景，96 套关联上游 GitHub 开源仓库与 SPDX 溯源，177 套含结构化参考来源，内置旗舰 MIT 开源体系 Tone UI v11.0）**。
 
 ---
 
@@ -77,7 +77,7 @@
   - 视觉美学流派（六大谱系 78/78 零孤儿）：`cathedral-illuminated` (`TN-BRAND-167`, Cathedral Illuminated · `print-editorial` 12 套)、`kinetic-swiss-poster` (`TN-BRAND-168`, Kinetic Swiss Poster · `art-pop` 13 套)、`cyber-bioluminescent` (`TN-BRAND-169`, Cyber Bioluminescent · `gaming-scifi` 14 套)、`japanese-kissa-vinyl` (`TN-BRAND-170`, Japanese Kissa Vinyl · `calm-organic` 13 套)
 - [x] **对比与资产同步升级**：`CURATED_COMPARE_PAIRS` 扩充至 **60 组**精选反差组合（新增 `shadcn-zinc` vs `vercel-geist`、`storybook-ui` vs `figma-ui3`、`nuxt-ui` vs `naive-ui`、`nyt-editorial` vs `economist-print`、`ikea-skapa` vs `shopify-polaris`、`gov-singapore` vs `gov-uk`），重绘 `170 Systems` OG 分享图与 `site.webmanifest`，全仓 170/170 通过 8 项严格门禁与 3 套 Vitest 单元测试（25/25）
 
-### Phase 7 · 双百图鉴 200 套里程碑与客户端极速瘦身（当前）
+### Phase 7 · 双百图鉴 200 套里程碑与客户端极速瘦身
 
 - [x] **客户端分包瘦身（Client Bundle Slimming）**：新增超轻量 `@tonenote/core/gallery` 浏览器索引（`gallery-index.ts`，剥离重型 `signatureTraits` / `references` / `scenes` / `fontImportUrls`），将详情页、预览帧、对比台、实验室与 AI 交付抽屉迁移至 `apps/web/src/lib/pack-client.ts` 按需懒加载 `/packs/:slug/brand.json`；在 **200 套 / 1,000 场景** 规模下，客户端 `gallery-index` chunk 仅 **198.82 kB**（`70.25 kB` gzip）、`pack-client` chunk 仅 **11.07 kB**（`4.67 kB` gzip）、最大客户端 JS chunk 仅 **244.24 kB**（`76.62 kB` gzip），彻底消除 Vite `> 500 kB` 客户端分包告警
 - [x] **新增 30 套 Wave F 双百收官设计系统（`TN-BRAND-171`..`200`，品牌 92 → 100、流派 78 → 100、共 1,000 个同源交互场景、94 套 OSS 溯源、146 套结构化参考）**：
@@ -102,3 +102,43 @@
 - [x] 完成客户端分包瘦身（`@tonenote/core/gallery` + 按需 `/packs/:slug/brand.json`），在 200 套规模下实现 **0 条 Vite `> 500 kB` 客户端分包告警**
 - [x] 持续深化行业与开源生态覆盖：`media-publishing`（8 套）、`civic-public`（6 套）、`automotive-industrial`（6 套）、`gaming-entertainment`（6 套）、`hardware-minimal`（5 套）与 28 套主流开源组件库 / 开发者工具（含 React / Vue / CSS 框架生态）
 - [x] 全栈 AI 交付闭环稳定运行：`@tonenote/cli`、Remote MCP (`/mcp`)、`/llms.txt`、Tailwind v4 / shadcn / W3C DTCG / Figma Variables 边缘直出、`/compare` 双主题对比导出与 `/playground` 实时调色实验台
+
+---
+
+### Phase 8 · V4 架构全面升级与 211 套全栈生态里程碑（当前）
+
+- [x] **新增 11 套品牌参考与旗舰 Tone UI v11.0（`TN-BRAND-101`..`111`，品牌 100 → 111、总计 211 套 / 1,055 个交互场景 / 96 套 OSS 溯源 / 177 套结构化参考）**：
+  - **10 套中文生态与 AI 标杆产品（`101`..`110`）**：`deepseek` (DeepSeek)、`huawei-harmonyos` (HarmonyOS Design)、`xiaomi-hyperos` (Xiaomi HyperOS)、`feishu-lark` (Feishu / Lark)、`dingtalk` (DingTalk)、`xiaohongshu` (Xiaohongshu RED)、`bilibili` (Bilibili)、`doubao` (Doubao)、`kimi` (Kimi)、`qwen` (Qwen)
+  - **官方旗舰全端液态玻璃体系（`TN-BRAND-111`）**：**Tone UI v11.0**（MIT）——Zinc 对齐纯白/深黑高对比内容基底 + 零配置 3 通道 RGB 色散 Liquid Glass、Inter Variable 微排版、1.5px 光学双态图标与 32 组跨端 SF/Material 映射、80+ 组件、8 阶图表与柱状图、7 款矢量空状态、按需模块化 shadcn Registry 与 iOS 26 `.glassEffect()` / Compose / 小程序原生导出
+- [x] **Tone UI 模块化真源反转与展馆自举（Dogfooding）**：
+  - 将 `glass`、`avatar`、`empty-state`、`icons`、`charts`、`mobile`、`ai` 抽离为 `registry/systems/brands/tone/modules/*.tsx` 真实模块化源码，彻底删除 `build-registry.ts` 中脆弱的 `sliceSourceBetween` 字符串切片逻辑，同时保持 `primitives.tsx` / `extensions.tsx` 100% 自包含可复制；
+  - 展馆主站 `apps/web/src/styles/globals.css` 与 `tone-chrome.tsx` 直接自举 Tone UI v11.0 令牌与 3 通道 RGB 液态玻璃光学引擎，统一对齐 `v11.0`
+- [x] **`@tonenote/core` 模块化重构与主题谱系晋升**：
+  - 将 4,611 行 `exporters.ts` 拆分为 `color.ts`、`token-extractor.ts`、`export-tailwind.ts`、`export-shadcn.ts`、`export-native/{shared,swiftui,compose,miniprogram,index}.ts`（原 `exporters.ts` 保持向后兼容 barrel 导出），并让 `dtcg.ts` 与 `validate-registry.ts` 复用 `color.ts` 消除重复色值/对比度实现；
+  - 将 `THEME_CLUSTER_GROUPS` / `ThemeClusterId` / `getThemeCluster` 晋升至 `packages/core/src/clusters.ts`，导出 `TONE_UI_VERSION = "11.0.0"`，在 `specs/system-pack.schema.json` 与全部 100 套 `registry/systems/themes/*/pack.json` 补齐显式 `cluster` 字段，并移除废弃的 `catalog` 生成产物
+- [x] **首屏 CSS 瘦身、边缘动态 ZIP 与构建管线提速**：
+  - 入口 `globals.css` 仅扫描 `registry/systems/*/*/cover.tsx`，将全量场景样式抽离至 `registry-preview.css` 随 `BrandPreviewFrame` 按需懒加载，彻底消除首页阻塞式 CSS 膨胀；
+  - 停止预构建 422 份静态 `bundle.zip` / `bundle-cjk.zip`，改由 Cloudflare Worker 动态 DEFLATE 打包 + `caches.default` 边缘缓存；`build-registry.ts` 升级按 slug 增量内容哈希构建
+- [x] **展馆交互架构精简与两项高质感轻量化新特性**：
+  - 路由重构为显式 `/zh/*` & `/en/*` 工厂并修复未知顶层路径重定向 Bug（返回真 404）、`brand-components.ts` 升级 O(1) Map 索引、拆分 `BrandDetailPage` 与 `AiDeliveryDialog` 为清晰子模块并瘦身 CSS 导出 Tab；
+  - 以零导航冗余的轻量化体验替代独立 `/playground` 与 `/compare` 路由：在详情页内嵌 **Inline Live Token Tuner**（主色/圆角实时调优 + 4 组 WCAG 2.1 AA 对比度验算与一键自动修正 + 定制 CSS 导出），在展馆卡片新增 **Quick Compare Pin Drawer**（固定最多 2 套系统，底部 Liquid Glass 悬浮坞一键展开全屏同场景分屏对比、Token Diff 与双主题 CSS 导出）
+- [x] **模块化 Hono Worker、全站 211 套通用 Registry / 原生导出与 MCP v3.1**：
+  - 2,057 行 `worker/index.ts` 拆分为 `lib/shared.ts` + `routes/{packs,registry,api,mcp,seo}.ts`；
+  - 全站 211 套开放 **`GET /r/:slug/theme.json`**（`npx shadcn@latest add`）与 **`GET /packs/:slug/native/{Tokens.swift,Theme.kt,tokens.wxss}`**，`/api/systems` 支持 `?cluster=` 筛选并透出完整端点；
+  - Remote MCP 升级至 **v3.1**：支持 JSON-RPC 批量请求、全站原生 Token 输出、新增 `recommend_design_system` 与 `audit_ui_compliance` 工具，完整支持 `resources/*` 与 `prompts/*`；
+  - 上线每套系统动态 1200×630 SVG OG 卡片（`GET /og/:slug.svg`）、消除 Soft 404（真实 HTTP 404 + `noindex,nofollow`）并统一加强 CSP 等安全响应头
+- [x] **零依赖 `@tonenote/cli` 全面升级**：
+  - 修复 `pull` 场景拉取（`--scenes all|none|<csv>` 原子写入 `examples/*.tsx` + 路径穿越防护），新增 `--format swiftui|compose|wxss|native`（兼容 `tone` 回退 `/r/tone/native/*`）与 `.tonenote-lock.json` 版本锁文件；
+  - 新增 `list` / `search` 的 `--cluster <id>` 筛选、`info <slug>` 展示 `cluster` / `shadcn` 命令 / 原生导出端点；
+  - 新增 **`tonenote init <slug>`**（支持 `--agent cursor|claude|antigravity|windsurf|all` 或自动探测，通过 `<!-- tonenote:begin --> ... <!-- tonenote:end -->` 幂等写入规则绝不覆盖用户配置）、**`tonenote status`** 与 **`tonenote update [slug]`**
+- [x] **CI 门禁与视觉回归冒烟**：
+  - 新增 `.github/workflows/ci.yml` 全量自动门禁（`validate:registry --strict`、`check`、`typecheck:tsc`、`build`）与 `scripts/smoke-preview.mjs`（支持 `--slug` 与 `--changed` 的桌面 1440px / 移动端 390px Playwright 视觉冒烟脚本）
+
+---
+
+## 三、 Phase 8 / V4 里程碑验收清单
+
+- [x] 规模与旗舰标准：**111 品牌（含 Tone UI v11.0）+ 100 风格主题 = 211 套设计系统（1,055 个同源交互场景）**，六大主题谱系显式落入 `pack.json` 且 100/100 零孤儿
+- [x] 工程可维护性与性能：`@tonenote/core`、`apps/web/worker/`、`BrandDetailPage`、`AiDeliveryDialog` 与 `tone/modules/` 全面模块化；首屏 CSS 拆包瘦身、422 份预构建 ZIP 清零、增量按 slug 构建
+- [x] 全栈 AI 与跨端生态闭环：全站 211 套 `shadcn/ui` Registry (`/r/:slug/theme.json`) + SwiftUI/Compose/WXSS 原生导出 + Remote MCP v3.1 (`recommend_design_system` / `audit_ui_compliance` / Resources / Prompts) + 零依赖 `@tonenote/cli` (`init` / `status` / `update`)
+- [x] 自动化质量与 SEO 护城河：`.github/workflows/ci.yml`、`scripts/smoke-preview.mjs`、动态 `/og/:slug.svg`、真实 HTTP 404 与严格 CSP 安全响应头
