@@ -731,15 +731,15 @@ export function ToneStatefulButton({
         ? "border border-[var(--tone-danger-solid)] bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]"
         : "border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]",
     outline:
-      "border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
+      "border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
     secondary:
       "border border-[var(--tone-border)] bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:bg-[var(--tone-secondary-hover)]",
   }[variant];
 
   const sizeCls =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-sm)]"
-      : "h-[var(--tone-control-h)] px-4 text-[length:var(--tone-text-caption)]";
+      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
+      : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
 
   return (
     <motion.button
@@ -1055,7 +1055,7 @@ export function ToneFloatingBar({
           >
             {count !== undefined && (
               <span className="inline-flex items-center gap-1.5 pr-1 font-medium text-[var(--tone-ink)]">
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-primary)] px-1.5 text-[11px] font-semibold text-[var(--tone-ink-on-primary)]">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-primary)] px-1.5 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink-on-primary)]">
                   <ToneRollingNumber value={count} />
                 </span>
                 {label && <span>{label}</span>}
@@ -2198,7 +2198,11 @@ export function ToneProse({
  * ========================================================================== */
 
 export function ToneThinkingShimmer({ text, className = "" }: { text: string; className?: string }) {
-  return <span className={`tone-shimmer-text text-[13px] font-medium ${className}`}>{text}</span>;
+  return (
+    <span className={`tone-shimmer-text text-[length:var(--tone-text-caption)] font-medium ${className}`}>
+      {text}
+    </span>
+  );
 }
 
 export interface ToneMentionChip {
@@ -2564,20 +2568,23 @@ export function ToneToolTrace({
                       </span>
                       <span
                         style={{ fontFamily: "var(--tone-font-mono)" }}
-                        className="shrink-0 text-[11.5px] font-medium text-[var(--tone-ink-muted)]"
+                        className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]"
                       >
                         {step.tool}
                       </span>
                       {step.status === "running" ? (
-                        <ToneThinkingShimmer text={step.label} className="truncate text-xs" />
+                        <ToneThinkingShimmer
+                          text={step.label}
+                          className="truncate text-[length:var(--tone-text-sm)]"
+                        />
                       ) : (
-                        <span className="truncate text-xs text-[var(--tone-ink-secondary)]">
+                        <span className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]">
                           {step.label}
                         </span>
                       )}
                     </span>
                     {step.durationMs !== undefined && (
-                      <span className="tone-tabular shrink-0 text-[11px] text-[var(--tone-ink-faint)]">
+                      <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
                         {step.durationMs}ms
                       </span>
                     )}
@@ -2656,7 +2663,7 @@ export function ToneApprovalCard({
                 : "shrink-0 text-[var(--tone-success)]"
             }
           />
-          <span className="truncate text-[13.5px] font-semibold">{title}</span>
+          <span className="truncate text-[length:var(--tone-text-base)] font-semibold">{title}</span>
         </div>
         {status !== "pending" && (
           <ToneBadge variant="plain" tone={status === "approved" ? "success" : "neutral"} dot>
@@ -2668,7 +2675,7 @@ export function ToneApprovalCard({
       {scope.length > 0 && (
         <ul
           style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="space-y-1 text-[11.5px] text-[var(--tone-ink-secondary)]"
+          className="space-y-1 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
         >
           {scope.map((line, i) => (
             <li key={i} className="truncate">

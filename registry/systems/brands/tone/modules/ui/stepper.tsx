@@ -53,7 +53,7 @@ export function ToneStepper({
       animate={reduced ? undefined : { scale: status === "active" ? 1.05 : 1 }}
       transition={TONE_SPRING_SNAPPY}
       className={toneCn(
-        "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold transition-colors",
+        "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[length:var(--tone-text-xs)] font-semibold transition-colors",
         status === "done"
           ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
           : status === "active"

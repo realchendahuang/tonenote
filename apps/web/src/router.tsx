@@ -154,6 +154,9 @@ const VALID_SHOWCASE_SCENES = new Set([
   "workspace",
   "content-or-chat",
   "auth-and-settings",
+  "issues",
+  "docs",
+  "mobile",
 ]);
 
 function resolveShowcaseScene(raw?: string): string | undefined {

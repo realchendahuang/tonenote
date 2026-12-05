@@ -10,7 +10,6 @@ import {
   ToneAvatar,
   ToneAvatarGroup,
   ToneBadge,
-  ToneButton,
   ToneCodeBlock,
   ToneDataTable,
   ToneDescriptions,
@@ -116,44 +115,87 @@ function DataTableDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function RollingNumberDemo() {
+function RollingNumberDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [val, setVal] = React.useState(12480);
+  const [delta, setDelta] = React.useState(12.4);
+
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="text-3xl font-semibold tracking-tight text-[var(--tone-ink)]">
+    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
+        </span>
+        <ToneBadge tone={delta >= 0 ? "success" : "danger"} dot>
+          {delta >= 0 ? `+${delta.toFixed(1)}%` : `${delta.toFixed(1)}%`}
+        </ToneBadge>
+      </div>
+      <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--tone-ink)]">
         <ToneRollingNumber value={val} prefix="$" decimals={0} />
       </div>
-      <div className="flex gap-2">
-        <ToneButton
-          variant="outline"
-          size="sm"
-          onClick={() => setVal((v) => Math.max(0, v - 1350))}
-        >
-          -1,350
-        </ToneButton>
-        <ToneButton variant="outline" size="sm" onClick={() => setVal((v) => v + 2480)}>
-          +2,480
-        </ToneButton>
+      <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">USD · live</span>
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              setVal((v) => Math.max(0, v - 1350));
+              setDelta(-3.8);
+            }}
+            className="rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+          >
+            -1,350
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setVal((v) => v + 2480);
+              setDelta(14.6);
+            }}
+            className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-xs font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+          >
+            +2,480
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
 function BarChartDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
   return (
     <div className="w-full max-w-xl space-y-3">
-      <div className="flex justify-end gap-1.5">
-        {(["vertical", "horizontal"] as const).map((dir) => (
-          <ToneButton
-            key={dir}
-            size="sm"
-            variant={orientation === dir ? "primary" : "outline"}
-            onClick={() => setOrientation(dir)}
-          >
-            {dir}
-          </ToneButton>
-        ))}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "季度请求分布" : "Quarterly Throughput"}
+        </span>
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["vertical", "horizontal"] as const).map((dir) => {
+            const active = orientation === dir;
+            return (
+              <button
+                key={dir}
+                type="button"
+                onClick={() => setOrientation(dir)}
+                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+                  active
+                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                {dir === "vertical"
+                  ? isZh
+                    ? "纵向柱"
+                    : "Vertical"
+                  : isZh
+                    ? "横向条"
+                    : "Horizontal"}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <ToneBarChart
         height={210}
@@ -169,25 +211,39 @@ function BarChartDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function LineAreaChartDemo() {
+function LineAreaChartDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [smooth, setSmooth] = React.useState(true);
   return (
     <div className="w-full max-w-xl space-y-3">
-      <div className="flex justify-end gap-1.5">
-        <ToneButton
-          size="sm"
-          variant={smooth ? "primary" : "outline"}
-          onClick={() => setSmooth(true)}
-        >
-          Smooth
-        </ToneButton>
-        <ToneButton
-          size="sm"
-          variant={!smooth ? "primary" : "outline"}
-          onClick={() => setSmooth(false)}
-        >
-          Linear
-        </ToneButton>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "近 7 日边缘请求与缓存命中" : "7-Day Requests & Cache Hits"}
+        </span>
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setSmooth(true)}
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+              smooth
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "平滑曲线" : "Smooth"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSmooth(false)}
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+              !smooth
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "折线" : "Linear"}
+          </button>
+        </div>
       </div>
       <ToneLineAreaChart
         height={210}
@@ -244,33 +300,75 @@ export function Example() {
         descriptionEn: "Presence indicator.",
       },
     ],
-    renderDemo: () => (
-      <div className="flex flex-wrap items-center justify-center gap-6">
-        <div className="flex items-center gap-3">
-          <ToneAvatar name="Lin Wei" size="sm" status="online" />
-          <ToneAvatar name="Alex Chen" size="md" status="busy" />
-          <ToneAvatar name="Mina Park" size="lg" status="away" />
+    renderDemo: (locale) => {
+      const isZh = locale === "zh";
+      const members = [
+        {
+          name: "Lin Wei",
+          role: isZh ? "系统架构" : "Architecture",
+          status: "online" as const,
+          size: "md" as const,
+        },
+        {
+          name: "Alex Chen",
+          role: isZh ? "光学渲染" : "Optical UI",
+          status: "busy" as const,
+          size: "md" as const,
+        },
+        {
+          name: "Mina Park",
+          role: isZh ? "设计工程" : "Design Eng",
+          status: "away" as const,
+          size: "md" as const,
+        },
+      ];
+      return (
+        <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <span className="text-xs font-semibold text-[var(--tone-ink)]">
+              {isZh ? "活跃协作者" : "Active Reviewers"}
+            </span>
+            <ToneAvatarGroup
+              max={4}
+              size="sm"
+              items={[
+                { name: "Lin Wei" },
+                { name: "Alex Chen" },
+                { name: "Mina Park" },
+                { name: "Sam Liu" },
+                { name: "Kai Wu" },
+              ]}
+            />
+          </div>
+          <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
+            {members.map((m) => (
+              <div key={m.name} className="flex items-center justify-between py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <ToneAvatar name={m.name} size={m.size} status={m.status} />
+                  <div>
+                    <div className="text-xs font-medium text-[var(--tone-ink)]">{m.name}</div>
+                    <div className="text-[11px] text-[var(--tone-ink-muted)]">{m.role}</div>
+                  </div>
+                </div>
+                <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                  {m.status}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-        <ToneAvatarGroup
-          max={4}
-          items={[
-            { name: "Lin Wei" },
-            { name: "Alex Chen" },
-            { name: "Mina Park" },
-            { name: "Sam Liu" },
-            { name: "Kai Wu" },
-          ]}
-        />
-      </div>
-    ),
+      );
+    },
     renderThumbnail: () => (
-      <div className="flex items-center gap-3">
-        <ToneAvatar name="Lin Wei" size="sm" status="online" />
-        <ToneAvatarGroup
-          max={3}
-          size="sm"
-          items={[{ name: "Alex Chen" }, { name: "Mina Park" }, { name: "Sam Liu" }]}
-        />
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center gap-2">
+          <ToneAvatar name="Lin Wei" size="sm" status="online" />
+          <div className="text-left">
+            <div className="text-[10px] font-medium text-[var(--tone-ink)]">Lin Wei</div>
+            <div className="font-mono text-[9px] text-[var(--tone-ink-muted)]">online</div>
+          </div>
+        </div>
+        <ToneAvatarGroup max={2} size="xs" items={[{ name: "Alex Chen" }, { name: "Mina Park" }]} />
       </div>
     ),
   },
@@ -695,10 +793,16 @@ export function Example() {
         descriptionEn: "Decimal places.",
       },
     ],
-    renderDemo: () => <RollingNumberDemo />,
+    renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="tone-tabular font-mono text-xl font-semibold tracking-tight text-[var(--tone-ink)]">
-        <ToneRollingNumber value={12480} prefix="$" />
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center justify-between text-[10px] text-[var(--tone-ink-muted)]">
+          <span>MRR</span>
+          <span className="font-mono text-[var(--tone-success-ink)]">+12.4%</span>
+        </div>
+        <div className="tone-tabular mt-0.5 font-mono text-lg font-semibold tracking-tight text-[var(--tone-ink)]">
+          <ToneRollingNumber value={12480} prefix="$" />
+        </div>
       </div>
     ),
   },
@@ -875,24 +979,48 @@ export function Example() {
         descriptionEn: "Line measure limit.",
       },
     ],
-    renderDemo: (locale) => (
-      <ToneProse className="w-full max-w-md">
-        <h3>{locale === "zh" ? "双语混排基线" : "Bilingual Typography"}</h3>
-        <p>
-          {locale === "zh"
-            ? "正文字号 14px，行高 1.65，数字启用 tabular-nums 对齐，中英文之间保持清晰呼吸感。"
-            : "Body copy runs at 14px with 1.65 line height and tabular numerals for clean scanability."}
-        </p>
-        <pre>
-          <code>--tone-font-sans: "Geist", system-ui;</code>
-        </pre>
-      </ToneProse>
-    ),
+    renderDemo: (locale) => {
+      const isZh = locale === "zh";
+      return (
+        <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+          <ToneProse size="sm" className="w-full">
+            <h3>
+              {isZh ? "边缘 SQLite WAL 与双语排版基线" : "Edge SQLite WAL & Bilingual Rhythm"}
+            </h3>
+            <p>
+              {isZh
+                ? "在 Cloudflare Durable Objects 中，每个租户独享单写者 SQLite 实例。所有正文采用 14px 字阶与 1.65 光学行高，数值默认开启 tabular-nums 以保障列表垂直齐整。"
+                : "Inside Durable Objects, each workspace owns a single-writer SQLite instance. Body copy uses a 14px baseline with 1.65 line-height and tabular figures for crisp scanning."}
+            </p>
+            <ul>
+              <li>
+                {isZh
+                  ? "中文与拉丁字母自动匹配字重平衡与字距约束"
+                  : "Balanced CJK and Latin optical weight alignment"}
+              </li>
+              <li>
+                {isZh
+                  ? "行内代码 `PRAGMA journal_mode = WAL` 与代码块复用等宽变量"
+                  : "Inline code `PRAGMA journal_mode = WAL` shares mono rhythm"}
+              </li>
+            </ul>
+            <blockquote>
+              {isZh
+                ? "好的界面排版应当隐身于信息之后，只在层次转折处提供清晰秩序。"
+                : "Calm typography recedes behind meaning, surfacing structure only where hierarchy turns."}
+            </blockquote>
+            <pre>
+              <code>{`--tone-font-sans: "Geist Variable", system-ui;\n--tone-font-mono: "JetBrains Mono", monospace;`}</code>
+            </pre>
+          </ToneProse>
+        </div>
+      );
+    },
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 text-left">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left shadow-[var(--tone-shadow-xs)]">
         <div className="text-[11px] font-semibold text-[var(--tone-ink)]">Aa Typography</div>
-        <div className="text-[9px] leading-snug text-[var(--tone-ink-muted)]">
-          14px Geist + CJK baseline with 1.65 rhythm.
+        <div className="text-[10px] leading-snug text-[var(--tone-ink-muted)]">
+          14px Geist + CJK baseline · 1.65 rhythm.
         </div>
       </div>
     ),
@@ -930,15 +1058,17 @@ export function Example() {
         descriptionEn: "Chart series definitions.",
       },
     ],
-    renderDemo: () => <LineAreaChartDemo />,
+    renderDemo: (locale) => <LineAreaChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <ToneSparkline
-        data={[42, 56, 51, 68, 74, 62, 85]}
-        variant="area"
-        width={132}
-        height={42}
-        showEndDot
-      />
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+        <ToneSparkline
+          data={[42, 56, 51, 68, 74, 62, 85]}
+          variant="area"
+          width={132}
+          height={40}
+          showEndDot
+        />
+      </div>
     ),
   },
   {
@@ -980,7 +1110,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <BarChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <ToneSparkline data={[34, 56, 48, 72, 64, 88]} variant="bars" width={128} height={44} />
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+        <ToneSparkline data={[34, 56, 48, 72, 64, 88]} variant="bars" width={128} height={40} />
+      </div>
     ),
   },
   {
@@ -1078,33 +1210,71 @@ export function Example() {
         descriptionEn: "Sparkline style.",
       },
     ],
-    renderDemo: () => (
-      <div className="flex flex-wrap items-center justify-center gap-6">
-        <ToneSparkline
-          data={[12, 18, 15, 24, 21, 30, 28]}
-          variant="line"
-          width={120}
-          height={36}
-          showEndDot
-        />
-        <ToneSparkline
-          data={[8, 14, 19, 16, 25, 29, 34]}
-          variant="area"
-          width={120}
-          height={36}
-          showEndDot
-        />
-        <ToneSparkline data={[14, 22, 18, 26, 20, 32, 24]} variant="bars" width={120} height={36} />
-      </div>
-    ),
+    renderDemo: (locale) => {
+      const isZh = locale === "zh";
+      const rows = [
+        {
+          id: "rps",
+          label: isZh ? "边缘吞吐" : "Edge RPS",
+          value: "14.8k/s",
+          delta: "+8.2%",
+          variant: "line" as const,
+          data: [12, 18, 15, 24, 21, 30, 28],
+        },
+        {
+          id: "cache",
+          label: isZh ? "缓存命中" : "Cache Hit",
+          value: "96.4%",
+          delta: "+1.9%",
+          variant: "area" as const,
+          data: [8, 14, 19, 16, 25, 29, 34],
+        },
+        {
+          id: "queue",
+          label: isZh ? "构建队列" : "Build Queue",
+          value: "24",
+          delta: "-12%",
+          variant: "bars" as const,
+          data: [14, 22, 18, 26, 20, 32, 24],
+        },
+      ];
+      return (
+        <div className="w-full max-w-md divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 shadow-[var(--tone-shadow-xs)]">
+          {rows.map((row) => (
+            <div key={row.id} className="flex items-center justify-between gap-4 py-3">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[var(--tone-ink)]">{row.label}</div>
+                <div className="mt-0.5 flex items-baseline gap-2 font-mono">
+                  <span className="text-sm font-semibold text-[var(--tone-ink)]">{row.value}</span>
+                  <span className="text-[11px] text-[var(--tone-success-ink)]">{row.delta}</span>
+                </div>
+              </div>
+              <ToneSparkline
+                data={row.data}
+                variant={row.variant}
+                width={108}
+                height={30}
+                showEndDot={row.variant !== "bars"}
+              />
+            </div>
+          ))}
+        </div>
+      );
+    },
     renderThumbnail: () => (
-      <ToneSparkline
-        data={[10, 16, 13, 22, 20, 28, 32]}
-        variant="area"
-        width={120}
-        height={34}
-        showEndDot
-      />
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
+          <span className="text-[var(--tone-ink-muted)]">RPS</span>
+          <span className="font-semibold text-[var(--tone-ink)]">14.8k</span>
+        </div>
+        <ToneSparkline
+          data={[10, 16, 13, 22, 20, 28, 32]}
+          variant="area"
+          width={148}
+          height={28}
+          showEndDot
+        />
+      </div>
     ),
   },
   {
@@ -1150,14 +1320,20 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="grid grid-cols-7 gap-1">
-        {[0, 1, 2, 3, 1, 2, 0, 2, 3, 1, 0, 3, 2, 1, 3, 2, 0, 1, 3, 2, 1].map((lvl, idx) => (
-          <span
-            key={idx}
-            style={{ opacity: lvl === 0 ? 0.14 : lvl * 0.31 }}
-            className="h-3 w-3 rounded-[2px] bg-[var(--tone-accent)]"
-          />
-        ))}
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] text-[var(--tone-ink-muted)]">
+          <span>Activity</span>
+          <span>84d</span>
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {[0, 1, 2, 3, 1, 2, 0, 2, 3, 1, 0, 3, 2, 1, 3, 2, 0, 1, 3, 2, 1].map((lvl, idx) => (
+            <span
+              key={idx}
+              style={{ opacity: lvl === 0 ? 0.14 : lvl * 0.31 }}
+              className="h-2.5 w-2.5 rounded-[2px] bg-[var(--tone-accent)]"
+            />
+          ))}
+        </div>
       </div>
     ),
   },

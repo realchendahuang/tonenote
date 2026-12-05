@@ -12,6 +12,7 @@ export interface ToneSliderProps {
   max?: number;
   step?: number;
   marks?: ReadonlyArray<number | { value: number; label?: string }>;
+  tone?: "primary" | "accent";
   label?: string;
   formatValue?: (v: number) => string;
   showValue?: boolean;
@@ -33,6 +34,7 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
     max = 100,
     step = 1,
     marks,
+    tone = "primary",
     label,
     formatValue,
     showValue = true,
@@ -114,8 +116,13 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
         >
-          <BaseSlider.Track className="relative h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
-            <BaseSlider.Indicator className="h-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]" />
+          <BaseSlider.Track className="relative h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] shadow-[inset_0_1px_1px_rgba(9,9,11,0.06)]">
+            <BaseSlider.Indicator
+              className={toneCn(
+                "h-full rounded-[var(--tone-radius-pill)]",
+                tone === "accent" ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-primary)]"
+              )}
+            />
           </BaseSlider.Track>
           <BaseSlider.Thumb
             id={id}
@@ -124,8 +131,9 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
             aria-describedby={ariaDescribedbyProp}
             aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
             data-dragging={dragging ? "true" : undefined}
+            data-tone={tone}
             onBlur={() => setDragging(false)}
-            className="tone-slider-thumb tone-focus h-4 w-4 origin-center rounded-full outline-none"
+            className="tone-slider-thumb tone-focus h-[18px] w-[18px] origin-center rounded-full outline-none"
           />
         </BaseSlider.Control>
       </BaseSlider.Root>
@@ -152,7 +160,7 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-tabular text-[10px] leading-none whitespace-nowrap",
+                      "tone-tabular text-[length:var(--tone-text-2xs)] leading-none whitespace-nowrap",
                       passed ? "font-medium text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
                     )}
                   >

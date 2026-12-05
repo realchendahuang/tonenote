@@ -16,124 +16,194 @@ import { isImeComposing, useReducedMotion, useToneLocale } from "../portal";
 /**
  * 1. ToneTagInput — Origin UI / Linear style tag chip input with popLayout spring reflow.
  */
-export function ToneTagInput({
-  value,
-  onChange,
-  placeholder,
-  maxTags = 12,
-  locale: localeProp,
-  className = "",
-}: {
+export interface ToneTagInputProps {
   value: ReadonlyArray<string>;
   onChange: (next: string[]) => void;
   placeholder?: string;
   maxTags?: number;
+  disabled?: boolean;
+  error?: string | boolean | null;
+  id?: string;
+  "aria-label"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
   locale?: ToneLocale;
   className?: string;
-}) {
-  const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
-  const reduced = useReducedMotion();
-  const [draft, setDraft] = React.useState("");
-  const [armLast, setArmLast] = React.useState(false);
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
-
-  const commit = (raw: string) => {
-    const clean = raw.trim().replace(/^#/, "");
-    if (!clean || value.length >= maxTags || value.includes(clean)) {
-      setDraft("");
-      return;
-    }
-    onChange([...value, clean]);
-    setDraft("");
-    setArmLast(false);
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        inputRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-      });
-    }
-  };
-
-  return (
-    <div
-      style={{ fontFamily: "var(--tone-font-sans)" }}
-      className={toneCn(
-        "flex min-h-[var(--tone-control-h)] flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)] px-2.5 py-1.5 transition-colors focus-within:border-[var(--tone-border-hover)]",
-        className
-      )}
-    >
-      <AnimatePresence mode="popLayout" initial={false}>
-        {value.map((tag, idx) => {
-          const isArmed = armLast && idx === value.length - 1;
-          return (
-            <motion.span
-              key={tag}
-              layout={!reduced}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={
-                reduced
-                  ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
-                  : {
-                      opacity: 0,
-                      scale: 0.9,
-                      transition: { duration: 0.12, ease: TONE_EASE_OUT },
-                    }
-              }
-              transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
-              className={[
-                "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors",
-                isArmed
-                  ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <span>{tag}</span>
-              <button
-                type="button"
-                aria-label={isZh ? `移除 ${tag}` : `Remove ${tag}`}
-                onClick={() => onChange(value.filter((t) => t !== tag))}
-                className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-xs opacity-60 transition-opacity hover:opacity-100"
-              >
-                <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-            </motion.span>
-          );
-        })}
-      </AnimatePresence>
-      <input
-        ref={inputRef}
-        type="text"
-        value={draft}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          setArmLast(false);
-        }}
-        onKeyDown={(e) => {
-          if (isImeComposing(e)) return;
-          if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            commit(draft);
-          } else if (e.key === "Backspace" && !draft && value.length > 0) {
-            if (armLast) {
-              onChange(value.slice(0, -1));
-              setArmLast(false);
-            } else {
-              setArmLast(true);
-            }
-          }
-        }}
-        placeholder={
-          value.length === 0
-            ? (placeholder ?? (isZh ? "输入标签后回车..." : "Type tag and press Enter..."))
-            : value.length >= maxTags
-              ? ""
-              : (isZh ? "添加..." : "Add...")
-        }
-        className="min-w-[88px] flex-1 bg-transparent text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
-      />
-    </div>
-  );
 }
 
+export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps>(
+  function ToneTagInput(
+    {
+      value,
+      onChange,
+      placeholder,
+      maxTags = 12,
+      disabled = false,
+      error,
+      id,
+      "aria-label": ariaLabelProp,
+      "aria-invalid": ariaInvalidProp,
+      "aria-describedby": ariaDescribedbyProp,
+      locale: localeProp,
+      className = "",
+    },
+    forwardedRef
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const reduced = useReducedMotion();
+    const [draft, setDraft] = React.useState("");
+    const [armLast, setArmLast] = React.useState(false);
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+    const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const hasError = Boolean(error) || isAriaInvalid;
+    const errorMessage = typeof error === "string" && error.length > 0 ? error : undefined;
+    const autoId = React.useId();
+    const errorId = `${id ?? autoId}-err`;
+
+    const setRefs = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node;
+        if (typeof forwardedRef === "function") forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+      },
+      [forwardedRef]
+    );
+
+    const commit = (raw: string) => {
+      if (disabled) return;
+      const clean = raw.trim().replace(/^#/, "");
+      if (!clean || value.length >= maxTags || value.includes(clean)) {
+        setDraft("");
+        return;
+      }
+      onChange([...value, clean]);
+      setDraft("");
+      setArmLast(false);
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          inputRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+        });
+      }
+    };
+
+    const describedBy =
+      [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
+      undefined;
+
+    return (
+      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+        <div
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          onClick={() => {
+            if (!disabled) inputRef.current?.focus();
+          }}
+          className={toneCn(
+            "flex min-h-[var(--tone-control-h-md)] flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1.5 shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
+            disabled ? "cursor-not-allowed opacity-50" : "cursor-text",
+            className
+          )}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {value.map((tag, idx) => {
+              const isArmed = armLast && idx === value.length - 1;
+              return (
+                <motion.span
+                  key={tag}
+                  layout={!reduced}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    reduced
+                      ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                      : {
+                          opacity: 0,
+                          scale: 0.9,
+                          transition: { duration: 0.12, ease: TONE_EASE_OUT },
+                        }
+                  }
+                  transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+                  className={toneCn(
+                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors",
+                    isArmed
+                      ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                  )}
+                >
+                  <span>{tag}</span>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-label={isZh ? `移除 ${tag}` : `Remove ${tag}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!disabled) onChange(value.filter((t) => t !== tag));
+                    }}
+                    className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-xs opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed"
+                  >
+                    <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                </motion.span>
+              );
+            })}
+          </AnimatePresence>
+          <input
+            ref={setRefs}
+            id={id}
+            type="text"
+            disabled={disabled}
+            aria-label={ariaLabelProp}
+            aria-invalid={hasError ? true : ariaInvalidProp}
+            aria-describedby={describedBy}
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setArmLast(false);
+            }}
+            onKeyDown={(e) => {
+              if (disabled || isImeComposing(e)) return;
+              if (e.key === "Enter" || e.key === ",") {
+                e.preventDefault();
+                commit(draft);
+              } else if (e.key === "Backspace" && !draft && value.length > 0) {
+                if (armLast) {
+                  onChange(value.slice(0, -1));
+                  setArmLast(false);
+                } else {
+                  setArmLast(true);
+                }
+              }
+            }}
+            placeholder={
+              value.length === 0
+                ? (placeholder ?? (isZh ? "输入标签后回车..." : "Type tag and press Enter..."))
+                : value.length >= maxTags
+                  ? ""
+                  : isZh
+                    ? "添加..."
+                    : "Add..."
+            }
+            className="min-w-[88px] flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed sm:text-[length:var(--tone-text-caption)]"
+          />
+        </div>
+        {errorMessage && (
+          <p
+            id={errorId}
+            role="alert"
+            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            {errorMessage}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+ToneTagInput.displayName = "ToneTagInput";
+
 export const TagInput = ToneTagInput;
+export type TagInputProps = ToneTagInputProps;

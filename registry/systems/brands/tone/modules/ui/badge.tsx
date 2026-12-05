@@ -25,125 +25,112 @@ export interface ToneBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   dot?: boolean;
 }
 
-const BADGE_STYLE_MAP: Record<
+const BADGE_CLASS_MAP: Record<
   ToneBadgeTone,
   {
-    bg: string;
-    ink: string;
-    border: string;
+    soft: string;
+    solid: string;
+    outline: string;
     dot: string;
-    solidBg: string;
-    solidInk: string;
-    outlineBorder: string;
+    solidDot: string;
+    outlineDot: string;
   }
 > = {
   default: {
-    bg: "var(--tone-primary)",
-    ink: "var(--tone-ink-on-primary)",
-    border: "transparent",
-    dot: "var(--tone-ink-on-primary)",
-    solidBg: "var(--tone-primary)",
-    solidInk: "var(--tone-ink-on-primary)",
-    outlineBorder: "var(--tone-border-strong)",
+    soft: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
+    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
+    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
+    dot: "bg-[var(--tone-ink-on-primary)]",
+    solidDot: "bg-[var(--tone-ink-on-primary)]",
+    outlineDot: "bg-[var(--tone-ink-muted)]",
   },
   neutral: {
-    bg: "var(--tone-bg-subtle)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-ink-muted)",
-    solidBg: "var(--tone-primary)",
-    solidInk: "var(--tone-ink-on-primary)",
-    outlineBorder: "var(--tone-border-strong)",
+    soft: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
+    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
+    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]",
+    dot: "bg-[var(--tone-ink-muted)]",
+    solidDot: "bg-[var(--tone-ink-on-primary)]",
+    outlineDot: "bg-[var(--tone-ink-muted)]",
   },
   secondary: {
-    bg: "var(--tone-secondary)",
-    ink: "var(--tone-ink-secondary)",
-    border: "transparent",
-    dot: "var(--tone-ink-muted)",
-    solidBg: "var(--tone-primary)",
-    solidInk: "var(--tone-ink-on-primary)",
-    outlineBorder: "var(--tone-border-strong)",
+    soft: "border-transparent bg-[var(--tone-secondary)] text-[var(--tone-ink-secondary)]",
+    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
+    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]",
+    dot: "bg-[var(--tone-ink-muted)]",
+    solidDot: "bg-[var(--tone-ink-on-primary)]",
+    outlineDot: "bg-[var(--tone-ink-muted)]",
   },
   outline: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink)",
-    border: "var(--tone-border-strong)",
-    dot: "var(--tone-ink-muted)",
-    solidBg: "var(--tone-primary)",
-    solidInk: "var(--tone-ink-on-primary)",
-    outlineBorder: "var(--tone-border-strong)",
+    soft: "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
+    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
+    outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
+    dot: "bg-[var(--tone-ink-muted)]",
+    solidDot: "bg-[var(--tone-ink-on-primary)]",
+    outlineDot: "bg-[var(--tone-ink-muted)]",
   },
   accent: {
-    bg: "var(--tone-accent-soft)",
-    ink: "var(--tone-accent-ink)",
-    border: "var(--tone-accent-border)",
-    dot: "var(--tone-accent)",
-    solidBg: "var(--tone-accent)",
-    solidInk: "var(--tone-ink-on-accent)",
-    outlineBorder: "var(--tone-accent-border)",
+    soft: "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
+    solid: "border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]",
+    outline: "border-[var(--tone-accent-border)] bg-transparent text-[var(--tone-accent-ink)]",
+    dot: "bg-[var(--tone-accent)]",
+    solidDot: "bg-[var(--tone-ink-on-accent)]",
+    outlineDot: "bg-[var(--tone-accent)]",
   },
   seal: {
-    bg: "var(--tone-accent-soft)",
-    ink: "var(--tone-accent-ink)",
-    border: "var(--tone-accent-border)",
-    dot: "var(--tone-accent)",
-    solidBg: "var(--tone-accent)",
-    solidInk: "var(--tone-ink-on-accent)",
-    outlineBorder: "var(--tone-accent-border)",
+    soft: "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
+    solid: "border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]",
+    outline: "border-[var(--tone-accent-border)] bg-transparent text-[var(--tone-accent-ink)]",
+    dot: "bg-[var(--tone-accent)]",
+    solidDot: "bg-[var(--tone-ink-on-accent)]",
+    outlineDot: "bg-[var(--tone-accent)]",
   },
   info: {
-    bg: "var(--tone-info-soft)",
-    ink: "var(--tone-info-ink)",
-    border: "var(--tone-info-border)",
-    dot: "var(--tone-info)",
-    solidBg: "var(--tone-info)",
-    solidInk: "var(--tone-ink-on-accent)",
-    outlineBorder: "var(--tone-info-border)",
+    soft: "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] text-[var(--tone-info-ink)]",
+    solid: "border-transparent bg-[var(--tone-info-solid)] text-[var(--tone-ink-on-info)]",
+    outline: "border-[var(--tone-info-border)] bg-transparent text-[var(--tone-info-ink)]",
+    dot: "bg-[var(--tone-info)]",
+    solidDot: "bg-[var(--tone-ink-on-info)]",
+    outlineDot: "bg-[var(--tone-info)]",
   },
   success: {
-    bg: "var(--tone-success-soft)",
-    ink: "var(--tone-success-ink)",
-    border: "var(--tone-success-border)",
-    dot: "var(--tone-success)",
-    solidBg: "var(--tone-success)",
-    solidInk: "var(--tone-ink-on-accent)",
-    outlineBorder: "var(--tone-success-border)",
+    soft: "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]",
+    solid: "border-transparent bg-[var(--tone-success-solid)] text-[var(--tone-ink-on-success)]",
+    outline: "border-[var(--tone-success-border)] bg-transparent text-[var(--tone-success-ink)]",
+    dot: "bg-[var(--tone-success)]",
+    solidDot: "bg-[var(--tone-ink-on-success)]",
+    outlineDot: "bg-[var(--tone-success)]",
   },
   warning: {
-    bg: "var(--tone-warning-soft)",
-    ink: "var(--tone-warning-ink)",
-    border: "var(--tone-warning-border)",
-    dot: "var(--tone-warning)",
-    solidBg: "var(--tone-warning)",
-    solidInk: "var(--tone-ink-on-accent)",
-    outlineBorder: "var(--tone-warning-border)",
+    soft: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-warning-ink)]",
+    solid: "border-transparent bg-[var(--tone-warning-solid)] text-[var(--tone-ink-on-warning)]",
+    outline: "border-[var(--tone-warning-border)] bg-transparent text-[var(--tone-warning-ink)]",
+    dot: "bg-[var(--tone-warning)]",
+    solidDot: "bg-[var(--tone-ink-on-warning)]",
+    outlineDot: "bg-[var(--tone-warning)]",
   },
   danger: {
-    bg: "var(--tone-danger-soft)",
-    ink: "var(--tone-danger-ink)",
-    border: "var(--tone-danger-border)",
-    dot: "var(--tone-danger)",
-    solidBg: "var(--tone-danger-solid)",
-    solidInk: "var(--tone-ink-on-danger)",
-    outlineBorder: "var(--tone-danger-border)",
+    soft: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]",
+    solid: "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]",
+    outline: "border-[var(--tone-danger-border)] bg-transparent text-[var(--tone-danger-ink)]",
+    dot: "bg-[var(--tone-danger)]",
+    solidDot: "bg-[var(--tone-ink-on-danger)]",
+    outlineDot: "bg-[var(--tone-danger)]",
   },
   destructive: {
-    bg: "var(--tone-danger-soft)",
-    ink: "var(--tone-danger-ink)",
-    border: "var(--tone-danger-border)",
-    dot: "var(--tone-danger)",
-    solidBg: "var(--tone-danger-solid)",
-    solidInk: "var(--tone-ink-on-danger)",
-    outlineBorder: "var(--tone-danger-border)",
+    soft: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]",
+    solid: "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]",
+    outline: "border-[var(--tone-danger-border)] bg-transparent text-[var(--tone-danger-ink)]",
+    dot: "bg-[var(--tone-danger)]",
+    solidDot: "bg-[var(--tone-ink-on-danger)]",
+    outlineDot: "bg-[var(--tone-danger)]",
   },
   ai: {
-    bg: "var(--tone-ai-soft)",
-    ink: "var(--tone-ai-ink)",
-    border: "var(--tone-ai-border)",
-    dot: "var(--tone-ai)",
-    solidBg: "var(--tone-ai)",
-    solidInk: "var(--tone-ink-on-accent)",
-    outlineBorder: "var(--tone-ai-border)",
+    soft: "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)] text-[var(--tone-ai-ink)]",
+    solid: "border-transparent bg-[var(--tone-ai-solid)] text-[var(--tone-ink-on-ai)]",
+    outline: "border-[var(--tone-ai-border)] bg-transparent text-[var(--tone-ai-ink)]",
+    dot: "bg-[var(--tone-ai)]",
+    solidDot: "bg-[var(--tone-ink-on-ai)]",
+    outlineDot: "bg-[var(--tone-ai)]",
   },
 };
 
@@ -159,20 +146,17 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
   },
   ref
 ) {
-  const pal = BADGE_STYLE_MAP[tone] ?? BADGE_STYLE_MAP.neutral;
+  const pal = BADGE_CLASS_MAP[tone] ?? BADGE_CLASS_MAP.neutral;
   const isDangerText = !dot && (tone === "danger" || tone === "destructive");
 
   if (variant === "plain") {
     return (
       <span
         ref={ref}
-        style={{
-          color: isDangerText ? "var(--tone-danger-ink)" : "var(--tone-ink)",
-          fontFamily: "var(--tone-font-sans)",
-          ...style,
-        }}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
           "tone-tabular inline-flex items-center gap-2 text-[length:var(--tone-text-caption)] leading-4 font-medium whitespace-nowrap",
+          isDangerText ? "text-[var(--tone-danger-ink)]" : "text-[var(--tone-ink)]",
           className
         )}
         {...rest}
@@ -180,8 +164,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
         {dot && (
           <span
             aria-hidden="true"
-            style={{ backgroundColor: pal.dot }}
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
+            className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)}
           />
         )}
         {children}
@@ -189,50 +172,27 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
     );
   }
 
-  const surfaceColors =
-    variant === "solid"
-      ? {
-          backgroundColor: pal.solidBg,
-          color: pal.solidInk,
-          borderColor: "transparent",
-          dotColor: pal.solidInk,
-        }
-      : variant === "outline"
-        ? {
-            backgroundColor: "transparent",
-            color: tone === "default" ? "var(--tone-ink)" : pal.ink,
-            borderColor: pal.outlineBorder,
-            dotColor: tone === "default" ? "var(--tone-ink-muted)" : pal.dot,
-          }
-        : {
-            backgroundColor: pal.bg,
-            color: pal.ink,
-            borderColor: pal.border,
-            dotColor: pal.dot,
-          };
+  const surfaceClass =
+    variant === "solid" ? pal.solid : variant === "outline" ? pal.outline : pal.soft;
+  const dotClass =
+    variant === "solid" ? pal.solidDot : variant === "outline" ? pal.outlineDot : pal.dot;
+  const radiusClass =
+    variant === "pill" ? "rounded-full px-2.5" : "rounded-[var(--tone-radius-sm)] px-2";
 
   return (
     <span
       ref={ref}
-      style={{
-        backgroundColor: surfaceColors.backgroundColor,
-        color: surfaceColors.color,
-        borderColor: surfaceColors.borderColor,
-        fontFamily: "var(--tone-font-sans)",
-        ...style,
-      }}
+      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap",
+        "tone-tabular inline-flex items-center gap-1.5 border py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap",
+        radiusClass,
+        surfaceClass,
         className
       )}
       {...rest}
     >
       {dot && (
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: surfaceColors.dotColor }}
-          className="h-1.5 w-1.5 shrink-0 rounded-full"
-        />
+        <span aria-hidden="true" className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", dotClass)} />
       )}
       {children}
     </span>

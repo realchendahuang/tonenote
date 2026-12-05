@@ -6,6 +6,7 @@ import {
   type ToneFilterRule,
 } from "@registry/systems/brands/tone/extensions";
 import {
+  ToneBadge,
   ToneButton,
   ToneCalendar,
   ToneCheckbox,
@@ -89,16 +90,33 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
 }
 
 function TextareaDemo({ locale }: { locale: Locale }) {
-  const [text, setText] = React.useState("");
+  const isZh = locale === "zh";
+  const [text, setText] = React.useState(
+    isZh
+      ? "香港与新加坡边缘节点已切换至单写者 WAL 连接池，P99 稳定在 34 ms。"
+      : "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99."
+  );
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-md space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "版本变更摘要" : "Release summary"}
+        </span>
+        <button
+          type="button"
+          onClick={() => setText("")}
+          className="cursor-pointer font-mono text-[11px] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+        >
+          {isZh ? "清空" : "Clear"}
+        </button>
+      </div>
       <ToneTextarea
         rows={3}
         maxLength={160}
         showCount
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={locale === "zh" ? "输入内容..." : "Write a note..."}
+        placeholder={isZh ? "输入发布说明..." : "Write a release summary..."}
       />
     </div>
   );
@@ -125,20 +143,37 @@ function NumberFieldDemo({ locale }: { locale: Locale }) {
 }
 
 function CheckboxDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [a, setA] = React.useState(true);
   const [b, setB] = React.useState(false);
+  const [c, setC] = React.useState(true);
   return (
-    <div className="flex flex-col gap-3">
-      <ToneCheckbox
-        checked={a}
-        onCheckedChange={setA}
-        label={locale === "zh" ? "接收更新通知" : "Receive updates"}
-      />
-      <ToneCheckbox
-        checked={b}
-        onCheckedChange={setB}
-        label={locale === "zh" ? "记住登录状态" : "Remember me"}
-      />
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] pb-2.5 text-xs">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {isZh ? "部署告警订阅" : "Alert subscriptions"}
+        </span>
+        <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
+          {[a, b, c].filter(Boolean).length}/3
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        <ToneCheckbox
+          checked={a}
+          onCheckedChange={setA}
+          label={isZh ? "生产环境构建完成通知" : "Production build notifications"}
+        />
+        <ToneCheckbox
+          checked={b}
+          onCheckedChange={setB}
+          label={isZh ? "边缘节点延迟波动提醒" : "Edge latency degradation alerts"}
+        />
+        <ToneCheckbox
+          checked={c}
+          onCheckedChange={setC}
+          label={isZh ? "每周安全依赖巡检报告" : "Weekly dependency security digest"}
+        />
+      </div>
     </div>
   );
 }
@@ -193,71 +228,138 @@ function RadioGroupDemo({ locale }: { locale: Locale }) {
 }
 
 function SwitchDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [enabled, setEnabled] = React.useState(true);
   const [autoUpdate, setAutoUpdate] = React.useState(false);
   return (
-    <div className="flex flex-col gap-3">
-      <ToneSwitch
-        checked={enabled}
-        onCheckedChange={setEnabled}
-        label={
-          locale === "zh" ? "桌面通知（长按感受液滴透镜）" : "Notifications (press for droplet)"
-        }
-      />
-      <ToneSwitch
-        checked={autoUpdate}
-        onCheckedChange={setAutoUpdate}
-        label={locale === "zh" ? "自动更新" : "Auto-update"}
-      />
+    <div className="w-full max-w-sm divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-3 py-3.5">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-[var(--tone-ink)]">
+            {isZh ? "液态玻璃浮层" : "Liquid Glass chrome"}
+          </div>
+          <div className="text-[11px] text-[var(--tone-ink-muted)]">
+            {isZh ? "按住开关体验水滴按压形变" : "Press to feel droplet press optics"}
+          </div>
+        </div>
+        <ToneSwitch checked={enabled} onCheckedChange={setEnabled} />
+      </div>
+      <div className="flex items-center justify-between gap-3 py-3.5">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-[var(--tone-ink)]">
+            {isZh ? "自动同步注册表" : "Auto-sync registry"}
+          </div>
+          <div className="text-[11px] text-[var(--tone-ink-muted)]">
+            {isZh ? "检测到新版本后后台预拉取" : "Prefetch updates in background"}
+          </div>
+        </div>
+        <ToneSwitch checked={autoUpdate} onCheckedChange={setAutoUpdate} />
+      </div>
     </div>
   );
 }
 
 function SliderDemo({ locale }: { locale: Locale }) {
-  const [value, setValue] = React.useState(48);
+  const isZh = locale === "zh";
+  const [frost, setFrost] = React.useState(48);
+  const [budget, setBudget] = React.useState(72);
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-sm space-y-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
       <ToneSlider
-        value={value}
-        onValueChange={setValue}
+        value={frost}
+        onValueChange={setFrost}
         min={0}
         max={100}
-        label={locale === "zh" ? "雾度数值（按住拖动变液滴）" : "Value (drag for droplet)"}
+        label={isZh ? "光学雾度" : "Optical frost"}
         showValue
         formatValue={(v) => `${v}%`}
+      />
+      <ToneSlider
+        value={budget}
+        onValueChange={setBudget}
+        min={10}
+        max={100}
+        step={5}
+        label={isZh ? "并发配额上限" : "Concurrency cap"}
+        showValue
+        formatValue={(v) => `${v} req/s`}
       />
     </div>
   );
 }
 
 function SelectDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [pkg, setPkg] = React.useState("pnpm");
+  const [env, setEnv] = React.useState("workers");
   return (
-    <div className="w-full max-w-xs">
-      <ToneSelect
-        value={pkg}
-        onValueChange={setPkg}
-        options={[
-          { value: "pnpm", label: "pnpm" },
-          { value: "npm", label: "npm" },
-          { value: "yarn", label: "yarn" },
-          { value: "bun", label: "bun" },
-        ]}
-        placeholder={locale === "zh" ? "选择包管理器" : "Package manager"}
-      />
+    <div className="w-full max-w-sm space-y-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-semibold text-[var(--tone-ink)]">
+          {isZh ? "项目构建目标" : "Build Target"}
+        </span>
+        <ToneBadge tone="neutral">{`${pkg} · ${env}`}</ToneBadge>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-medium text-[var(--tone-ink-muted)]">
+            {isZh ? "包管理器" : "Package manager"}
+          </span>
+          <ToneSelect
+            value={pkg}
+            onValueChange={setPkg}
+            options={[
+              { value: "pnpm", label: "pnpm" },
+              { value: "npm", label: "npm" },
+              { value: "yarn", label: "yarn" },
+              { value: "bun", label: "bun" },
+            ]}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-medium text-[var(--tone-ink-muted)]">
+            {isZh ? "运行环境" : "Runtime"}
+          </span>
+          <ToneSelect
+            value={env}
+            onValueChange={setEnv}
+            options={[
+              { value: "workers", label: "Workers" },
+              { value: "node", label: "Node 22" },
+              { value: "edge", label: "Edge" },
+            ]}
+          />
+        </div>
+      </div>
     </div>
   );
 }
 
 function ComboboxDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [val, setVal] = React.useState<string | string[]>("tokyo");
+  const latencyMap: Record<string, string> = {
+    tokyo: "18 ms · 12 PoPs",
+    singapore: "24 ms · 8 PoPs",
+    frankfurt: "31 ms · 14 PoPs",
+    virginia: "22 ms · 22 PoPs",
+  };
+  const selectedKey = Array.isArray(val) ? (val[0] ?? "tokyo") : val;
   return (
-    <div className="w-full max-w-xs">
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {isZh ? "主调度区域" : "Primary Region"}
+        </span>
+        <span className="font-mono text-[11px] text-[var(--tone-accent-ink)]">
+          {latencyMap[selectedKey] ?? "18 ms"}
+        </span>
+      </div>
       <ToneCombobox
         value={val}
         onChange={setVal}
-        placeholder={locale === "zh" ? "选择区域" : "Select region"}
-        searchPlaceholder={locale === "zh" ? "搜索区域..." : "Filter regions..."}
+        placeholder={isZh ? "选择区域" : "Select region"}
+        searchPlaceholder={isZh ? "搜索区域..." : "Filter regions..."}
         options={[
           { value: "tokyo", label: "Tokyo (ap-northeast-1)", count: 12 },
           { value: "singapore", label: "Singapore (ap-southeast-1)", count: 8 },
@@ -269,15 +371,45 @@ function ComboboxDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function OtpInputDemo() {
-  const [code, setCode] = React.useState("482");
-  return <ToneOtpInput value={code} onChange={setCode} length={6} />;
+function OtpInputDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [code, setCode] = React.useState("4829");
+  const complete = code.length === 6;
+  return (
+    <div className="w-full max-w-sm space-y-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {isZh ? "双重身份验证 (2FA)" : "Two-Factor Verification"}
+        </span>
+        <ToneBadge tone={complete ? "success" : "neutral"} dot={complete}>
+          {complete ? (isZh ? "已校验" : "Verified") : `${code.length}/6`}
+        </ToneBadge>
+      </div>
+      <ToneOtpInput value={code} onChange={setCode} length={6} />
+      <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-muted)]">
+        <span>{isZh ? "支持粘贴 6 位验证码" : "Paste 6-digit code directly"}</span>
+        <button
+          type="button"
+          onClick={() => setCode(complete ? "" : "482916")}
+          className="cursor-pointer font-medium text-[var(--tone-accent-ink)] hover:underline"
+        >
+          {complete ? (isZh ? "重置" : "Reset") : isZh ? "填入示例" : "Fill sample"}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function TagInputDemo({ locale }: { locale: Locale }) {
   const [tags, setTags] = React.useState(["react", "tailwind", "base-ui"]);
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-sm space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {locale === "zh" ? "技术栈标签" : "Stack tags"}
+        </span>
+        <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">{tags.length}</span>
+      </div>
       <ToneTagInput
         value={tags}
         onChange={setTags}
@@ -294,21 +426,35 @@ function CalendarDemo({ locale }: { locale: Locale }) {
 }
 
 function DatePickerDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [date, setDate] = React.useState("2026-12-10");
   return (
-    <div className="w-full max-w-xs">
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {isZh ? "版本发布排期" : "Release schedule"}
+        </span>
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">{date}</span>
+      </div>
       <ToneDatePicker value={date} onChange={setDate} locale={locale} />
     </div>
   );
 }
 
 function DateRangePickerDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [range, setRange] = React.useState<ToneDateRange>({
     from: "2026-12-01",
     to: "2026-12-14",
   });
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {isZh ? "遥测统计周期" : "Telemetry window"}
+        </span>
+        <ToneBadge tone="neutral">14d</ToneBadge>
+      </div>
       <ToneDateRangePicker value={range} onChange={setRange} locale={locale} />
     </div>
   );
@@ -1012,7 +1158,7 @@ export function Example() {
         descriptionEn: "Number of slots.",
       },
     ],
-    renderDemo: () => <OtpInputDemo />,
+    renderDemo: (locale) => <OtpInputDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex items-center gap-1.5 font-mono text-xs">
         {["4", "8", "2", "·"].map((ch, idx) => (

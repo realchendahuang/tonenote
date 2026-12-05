@@ -191,10 +191,10 @@ export interface ToneGlassOptics {
 }
 
 export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: ToneGlassClarity }> = [
-  { id: "clear", clarity: "clear", frost: 0, blurPx: 5, barBlurPx: 10, svgBlur: 0.5, refractionScale: 24, dispersionPx: 2.4, saturate: 2.05, tintPercent: 16, barTintPercent: 28, sheenPercent: 34 },
-  { id: "regular", clarity: "regular", frost: 33, blurPx: 14, barBlurPx: 18, svgBlur: 1.6, refractionScale: 18, dispersionPx: 1.4, saturate: 1.9, tintPercent: 38, barTintPercent: 54, sheenPercent: 44 },
-  { id: "frosted", clarity: "frosted", frost: 67, blurPx: 24, barBlurPx: 28, svgBlur: 4.2, refractionScale: 10, dispersionPx: 0.6, saturate: 1.65, tintPercent: 64, barTintPercent: 76, sheenPercent: 54 },
-  { id: "tinted", clarity: "tinted", frost: 100, blurPx: 34, barBlurPx: 38, svgBlur: 7.5, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 84, barTintPercent: 90, sheenPercent: 64 },
+  { id: "clear", clarity: "clear", frost: 0, blurPx: 6, barBlurPx: 14, svgBlur: 0.5, refractionScale: 24, dispersionPx: 2.2, saturate: 2.0, tintPercent: 22, barTintPercent: 48, sheenPercent: 34 },
+  { id: "regular", clarity: "regular", frost: 33, blurPx: 14, barBlurPx: 22, svgBlur: 1.5, refractionScale: 18, dispersionPx: 1.3, saturate: 1.88, tintPercent: 44, barTintPercent: 74, sheenPercent: 44 },
+  { id: "frosted", clarity: "frosted", frost: 67, blurPx: 24, barBlurPx: 28, svgBlur: 4.0, refractionScale: 10, dispersionPx: 0.5, saturate: 1.65, tintPercent: 68, barTintPercent: 84, sheenPercent: 54 },
+  { id: "tinted", clarity: "tinted", frost: 100, blurPx: 34, barBlurPx: 38, svgBlur: 7.2, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 86, barTintPercent: 92, sheenPercent: 64 },
 ];
 
 /**
@@ -481,10 +481,10 @@ const GLASS_TONE_VARS: Record<"dark" | "light", Record<string, string>> = {
     "--tone-ink-muted": "rgba(250, 250, 250, 0.78)",
     "--tone-bg-hover": "rgba(255, 255, 255, 0.14)",
     "--tone-glass-tint-base": "#0e0e12",
-    "--tone-glass-bg": "rgba(14, 14, 18, 0.44)",
-    "--tone-glass-bg-clear": "rgba(14, 14, 18, 0.24)",
-    "--tone-glass-bg-elevated": "rgba(14, 14, 18, 0.7)",
-    "--tone-glass-border": "rgba(255, 255, 255, 0.09)",
+    "--tone-glass-bg": "rgba(14, 14, 18, 0.5)",
+    "--tone-glass-bg-clear": "rgba(14, 14, 18, 0.28)",
+    "--tone-glass-bg-elevated": "rgba(14, 14, 18, 0.76)",
+    "--tone-glass-border": "rgba(255, 255, 255, 0.11)",
     "--tone-glass-specular": "rgba(255, 255, 255, 0.34)",
     "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.035)",
     "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.16)",
@@ -501,18 +501,18 @@ const GLASS_TONE_VARS: Record<"dark" | "light", Record<string, string>> = {
     "--tone-ink-muted": "#52525b",
     "--tone-bg-hover": "rgba(9, 9, 11, 0.06)",
     "--tone-glass-tint-base": "#ffffff",
-    "--tone-glass-bg": "rgba(255, 255, 255, 0.36)",
-    "--tone-glass-bg-clear": "rgba(255, 255, 255, 0.14)",
-    "--tone-glass-bg-elevated": "rgba(255, 255, 255, 0.68)",
-    "--tone-glass-border": "rgba(9, 9, 11, 0.08)",
+    "--tone-glass-bg": "rgba(255, 255, 255, 0.44)",
+    "--tone-glass-bg-clear": "rgba(255, 255, 255, 0.22)",
+    "--tone-glass-bg-elevated": "rgba(255, 255, 255, 0.74)",
+    "--tone-glass-border": "rgba(9, 9, 11, 0.12)",
     "--tone-glass-specular": "rgba(255, 255, 255, 0.96)",
-    "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.18)",
-    "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.68)",
+    "--tone-glass-specular-mid": "rgba(255, 255, 255, 0.2)",
+    "--tone-glass-specular-bottom": "rgba(255, 255, 255, 0.72)",
     "--tone-glass-glint": "rgba(255, 255, 255, 0.78)",
     "--tone-glass-shadow":
-      "0 12px 32px -10px rgba(9, 9, 11, 0.11), 0 2px 8px -2px rgba(9, 9, 11, 0.05), inset 0 1px 1.5px rgba(255, 255, 255, 0.88), inset 0 -1px 2px rgba(9, 9, 11, 0.06), inset 1px 0 1px rgba(255, 255, 255, 0.36)",
+      "0 12px 32px -10px rgba(9, 9, 11, 0.12), 0 2px 8px -2px rgba(9, 9, 11, 0.065), 0 0 0 0.5px rgba(9, 9, 11, 0.045), inset 0 1px 1.5px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(9, 9, 11, 0.06), inset 1px 0 1px rgba(255, 255, 255, 0.4)",
     "--tone-glass-shadow-sm":
-      "0 4px 14px -4px rgba(9, 9, 11, 0.08), 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.84), inset 0 -0.5px 1px rgba(9, 9, 11, 0.05)",
+      "0 4px 14px -4px rgba(9, 9, 11, 0.09), 0 1px 3px rgba(9, 9, 11, 0.055), 0 0 0 0.5px rgba(9, 9, 11, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.88), inset 0 -0.5px 1px rgba(9, 9, 11, 0.05)",
     "--tone-bg-popover": "#ffffff",
   },
 };
@@ -588,6 +588,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
   const resolvedSurfaceAttr = insideGlass ? "solid" : (explicitSurface as string | undefined);
   const isActiveGlassSurface = !insideGlass && !isExplicitSolid;
 
+  const isBarEdge = (rest as Record<string, unknown>)["data-tone-glass-edge"] === "bar";
   const opticalVars = React.useMemo<React.CSSProperties | undefined>(() => {
     if (!isActiveGlassSurface) return undefined;
     const vars: Record<string, string> = tone !== "auto" ? { ...GLASS_TONE_VARS[tone] } : {};
@@ -604,18 +605,20 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
           : tone === "light"
             ? "rgba(255, 255, 255, 0.88)"
             : "var(--tone-glass-sheen, rgba(255, 255, 255, 0.16))";
-      const tint = `color-mix(in srgb, ${baseColor} ${frostOptics.tintPercent}%, transparent)`;
+      const tintPct = isBarEdge ? frostOptics.barTintPercent : frostOptics.tintPercent;
+      const blurVal = isBarEdge ? frostOptics.barBlurPx : frostOptics.blurPx;
+      const tint = `color-mix(in srgb, ${baseColor} ${tintPct}%, transparent)`;
       const sheenTop = `color-mix(in srgb, ${sheenColor} ${frostOptics.sheenPercent}%, transparent)`;
       const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.22)}%, transparent)`;
       const sheenBottom = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.28)}%, transparent)`;
       const fill = `linear-gradient(176deg, ${sheenTop} 0%, ${sheenMid} 38%, transparent 74%, ${sheenBottom} 100%)`;
       vars["--tone-glass-bg"] = vars["--tone-glass-bg-clear"] = vars["--tone-glass-bg-elevated"] = tint;
       vars["--tone-glass-fill"] = vars["--tone-glass-fill-clear"] = vars["--tone-glass-fill-elevated"] = fill;
-      vars["--tone-glass-blur"] = vars["--tone-glass-blur-clear"] = `${frostOptics.blurPx}px`;
+      vars["--tone-glass-blur"] = vars["--tone-glass-blur-clear"] = `${blurVal}px`;
       vars["--tone-glass-saturate"] = `${Math.round(frostOptics.saturate * 100)}%`;
     }
     return Object.keys(vars).length > 0 ? (vars as React.CSSProperties) : undefined;
-  }, [frostOptics, tone, isActiveGlassSurface]);
+  }, [frostOptics, tone, isActiveGlassSurface, isBarEdge]);
 
   const mergedStyle: React.CSSProperties | undefined =
     opticalVars || optics.backdropStyle || style

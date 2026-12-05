@@ -372,30 +372,30 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       </ToneScrollHeader>
 
       <main className="flex flex-1 flex-col">
-        {/* Flagship Hero + High-Contrast Spatial Optics Stage with Real Floating Liquid Glass */}
-        <section className="relative border-b border-[var(--tone-border)] px-5 pt-11 pb-14 @3xl:px-8 @3xl:pt-14 @3xl:pb-18">
-          <div className="relative mx-auto max-w-6xl space-y-9">
-            {/* Centered Flagship Headline */}
-            <div className="mx-auto max-w-2xl space-y-4 text-center">
-              <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 text-xs font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+        {/* Flagship Hero + Restrained Architectural Optics Stage (Fits Entirely Above the Fold) */}
+        <section className="relative border-b border-[var(--tone-border)] px-5 pt-7 pb-10 @3xl:px-8 @3xl:pt-9 @3xl:pb-12">
+          <div className="relative mx-auto max-w-6xl space-y-6">
+            {/* Compact Centered Flagship Headline */}
+            <div className="mx-auto max-w-2xl space-y-3 text-center">
+              <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
                 <span>{isZh ? "Lumen 4.0 · 空间光场渲染引擎" : "Lumen 4.0 · Spatial Light-Field Engine"}</span>
               </div>
 
-              <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-5xl">
+              <h1 className="tone-display-heading text-balance text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] @2xl:text-[42px] @2xl:leading-[1.12]">
                 {isZh ? "空间光学与实时渲染工作台" : "Spatial optics, rendered in real time"}
               </h1>
 
-              <p className="mx-auto max-w-xl text-balance text-sm leading-relaxed text-[var(--tone-ink-muted)] @2xl:text-base">
+              <p className="mx-auto max-w-xl text-balance text-sm leading-relaxed text-[var(--tone-ink-muted)]">
                 {isZh
                   ? "物理级凸面折射、Display P3 广色域标定与 120fps 确定性视口，让创意工程所见即所得。"
-                  : "Physically-based refraction, Display P3 grading, and deterministic 120fps viewports for visual engineering teams."}
+                  : "Physically-based refraction, Display P3 grading, and deterministic 120fps viewports."}
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
                 <ToneButton
                   variant="primary"
-                  size="lg"
+                  size="md"
                   onClick={() =>
                     cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
                   }
@@ -405,7 +405,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 </ToneButton>
                 <ToneButton
                   variant="outline"
-                  size="lg"
+                  size="md"
                   onClick={() => {
                     setCmdSource("pointer");
                     setCmdOpen(true);
@@ -417,59 +417,78 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               </div>
             </div>
 
-            {/* Layered Spatial Optics Stage: Vivid Geometric Light-Field Canvas + Real Refracting ToneGlass Islands */}
-            <div className="rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-2 shadow-[var(--tone-shadow-lg)] @3xl:p-3">
+            {/* Layered Architectural Optics Stage: Pure Obsidian + Precision Grid + Single Accent Beam + ToneGlass Islands */}
+            <div className="rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-1.5 shadow-[var(--tone-shadow-lg)] @3xl:p-2.5">
               <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)]">
-                {/* Vivid Architectural Optical Light-Field Viewport (High-Contrast Lines Directly Behind ToneGlass!) */}
-                <div className="relative h-[232px] w-full overflow-hidden border-b border-[var(--tone-border)] bg-[#0b1120] @3xl:h-[264px]">
+                {/* Restrained Vercel/Linear Architectural Obsidian Light-Field Viewport (Zero Vaporwave Clip-Art) */}
+                <div className="relative h-[206px] w-full overflow-hidden border-b border-[var(--tone-border)] bg-[#09090b] @3xl:h-[224px]">
                   <svg
-                    viewBox="0 0 1120 320"
+                    viewBox="0 0 1120 260"
                     fill="none"
                     preserveAspectRatio="xMidYMid slice"
                     className="pointer-events-none absolute inset-0 h-full w-full"
                     aria-hidden="true"
                   >
                     <defs>
-                      <linearGradient id="tn-land-sky" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#0f172a" />
-                        <stop offset="42%" stopColor="#1d4ed8" />
-                        <stop offset="76%" stopColor="#0284c7" />
-                        <stop offset="100%" stopColor="#f97316" />
+                      <linearGradient id="tn-land-base" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#09090b" />
+                        <stop offset="55%" stopColor="#111318" />
+                        <stop offset="100%" stopColor="#0a0c10" />
                       </linearGradient>
-                      <linearGradient id="tn-land-prism" x1="0" y1="0" x2="1" y2="0.8">
-                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.9" />
-                        <stop offset="50%" stopColor="#a855f7" stopOpacity="0.72" />
-                        <stop offset="100%" stopColor="#fb923c" stopOpacity="0.86" />
-                      </linearGradient>
-                      <linearGradient id="tn-land-emerald" x1="0" y1="1" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#059669" stopOpacity="0.85" />
-                        <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.35" />
+                      <radialGradient id="tn-land-beam" cx="68%" cy="32%" r="52%">
+                        <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.34" />
+                        <stop offset="52%" stopColor="#3b9eff" stopOpacity="0.1" />
+                        <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+                      </radialGradient>
+                      <linearGradient id="tn-land-sheen" x1="0" y1="0" x2="1" y2="0.6">
+                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.02" />
+                        <stop offset="50%" stopColor="#ffffff" stopOpacity="0.11" />
+                        <stop offset="100%" stopColor="#ffffff" stopOpacity="0.01" />
                       </linearGradient>
                     </defs>
-                    <rect width="1120" height="320" fill="url(#tn-land-sky)" />
-                    <polygon points="0,235 440,36 740,148 1120,24 1120,320 0,320" fill="url(#tn-land-prism)" />
-                    <polygon points="180,320 560,110 920,320" fill="url(#tn-land-emerald)" />
-                    {/* Sharp diagonal architectural light rays for crisp Snell refraction & RGB dispersion */}
-                    <g stroke="#ffffff" strokeOpacity="0.75" strokeWidth="2.5">
-                      <line x1="90" y1="0" x2="360" y2="320" />
-                      <line x1="170" y1="0" x2="440" y2="320" />
-                      <line x1="250" y1="0" x2="520" y2="320" />
-                      <line x1="620" y1="0" x2="890" y2="320" />
-                      <line x1="700" y1="0" x2="970" y2="320" />
+                    <rect width="1120" height="260" fill="url(#tn-land-base)" />
+                    <rect width="1120" height="260" fill="url(#tn-land-beam)" />
+
+                    {/* Swiss architectural hairline coordinate grid */}
+                    <g stroke="#ffffff" strokeOpacity="0.065" strokeWidth="1">
+                      <line x1="0" y1="65" x2="1120" y2="65" />
+                      <line x1="0" y1="130" x2="1120" y2="130" />
+                      <line x1="0" y1="195" x2="1120" y2="195" />
+                      <line x1="160" y1="0" x2="160" y2="260" />
+                      <line x1="320" y1="0" x2="320" y2="260" />
+                      <line x1="480" y1="0" x2="480" y2="260" />
+                      <line x1="640" y1="0" x2="640" y2="260" />
+                      <line x1="800" y1="0" x2="800" y2="260" />
+                      <line x1="960" y1="0" x2="960" y2="260" />
                     </g>
-                    <g stroke="#fef08a" strokeOpacity="0.65" strokeWidth="2">
-                      <line x1="0" y1="128" x2="1120" y2="128" />
-                      <line x1="0" y1="214" x2="1120" y2="214" />
+
+                    {/* Architectural glass refraction plane & calibrated concentric lens arcs */}
+                    <polygon points="180,260 540,0 740,0 380,260" fill="url(#tn-land-sheen)" />
+                    <g stroke="#ffffff" strokeOpacity="0.16" strokeWidth="1">
+                      <circle cx="760" cy="130" r="76" />
+                      <circle cx="760" cy="130" r="136" strokeOpacity="0.09" />
+                      <line x1="540" y1="0" x2="180" y2="260" strokeOpacity="0.22" />
+                      <line x1="740" y1="0" x2="380" y2="260" strokeOpacity="0.14" />
                     </g>
-                    <circle cx="888" cy="86" r="54" fill="#fef08a" fillOpacity="0.85" />
+                    {/* Single crisp functional blue optical horizon line */}
+                    <line
+                      x1="0"
+                      y1="130"
+                      x2="1120"
+                      y2="130"
+                      stroke="#3b9eff"
+                      strokeOpacity="0.42"
+                      strokeWidth="1.25"
+                    />
+                    <circle cx="760" cy="130" r="4" fill="#3b9eff" />
                   </svg>
 
-                  {/* Top Floating Liquid Glass Navigation Island Directly Over Prism Rays */}
-                  <div className="relative z-10 flex h-full flex-col justify-between p-4 @3xl:p-5">
+                  {/* Top Floating Liquid Glass Navigation Island Directly Over Architectural Light Grid */}
+                  <div className="relative z-10 flex h-full flex-col justify-between p-3.5 @3xl:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
                       <ToneGlass
                         interactive
-                        frost={16}
+                        frost={18}
                         tone="dark"
                         rounded="pill"
                         className="inline-flex items-center gap-1 p-1"
@@ -491,7 +510,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                                 "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                                 active
                                   ? "bg-white text-[#09090b] shadow-xs"
-                                  : "text-white/85 hover:bg-white/15 hover:text-white",
+                                  : "text-white/80 hover:bg-white/12 hover:text-white",
                               ].join(" ")}
                             >
                               <Icon size={12} />
@@ -503,36 +522,36 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
                       <ToneGlass
                         interactive
-                        frost={16}
+                        frost={18}
                         tone="dark"
                         rounded="pill"
                         className="inline-flex items-center gap-2 px-3 py-1 text-xs text-white"
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#3b9eff]" />
                         <span className="tone-tabular font-mono text-[11px]">
                           {canaryLive ? "5.9ms · Raytrace ON" : "7.4ms · Raster"}
                         </span>
                       </ToneGlass>
                     </div>
 
-                    {/* Bottom Floating Liquid Glass HUD Dock Refracting Vivid Geometric Beams */}
+                    {/* Bottom Floating Liquid Glass HUD Dock Refracting Precision Grid & Optical Horizon */}
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <ToneGlass
                         interactive
-                        frost={16}
+                        frost={18}
                         tone="dark"
                         rounded="xl"
-                        className="flex flex-wrap items-center gap-4 px-4 py-2.5 text-white"
+                        className="flex flex-wrap items-center gap-4 px-4 py-2 text-white"
                       >
                         <div>
-                          <div className="text-[10px] tracking-wider text-white/70 uppercase">
+                          <div className="text-[10px] tracking-wider text-white/60 uppercase">
                             {isZh ? "光学渲染管线" : "Optics Pipeline"}
                           </div>
                           <div className="tone-tabular mt-0.5 text-sm font-semibold">
                             120fps · Display P3 · Snell 1.52
                           </div>
                         </div>
-                        <span className="hidden h-7 w-px bg-white/20 @xl:inline-block" />
+                        <span className="hidden h-7 w-px bg-white/16 @xl:inline-block" />
                         <ToneButton
                           variant="primary"
                           size="sm"
@@ -565,7 +584,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 </div>
 
                 {/* Live Telemetry & Inspector Deck Beneath the Optical Viewport */}
-                <div className="p-4 @3xl:p-5">
+                <div className="p-3.5 @3xl:p-4">
                   {heroTab === "metrics" && (
                     <ToneLineAreaChart
                       labels={HERO_FRAME_LABELS}
@@ -585,7 +604,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                           dashed: true,
                         },
                       ]}
-                      height={176}
+                      height={156}
                       valueFormatter={(v) => `${v}ms`}
                     />
                   )}

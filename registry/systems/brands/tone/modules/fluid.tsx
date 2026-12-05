@@ -255,7 +255,7 @@ export function ToneFluidTray({
   const surfaceShell =
     effectiveSurface === "glass" ? (
       <ToneGlass
-        variant="regular"
+        variant="elevated"
         rounded="2xl"
         interactive={!reduced}
         frost={frost}
@@ -883,7 +883,7 @@ export function ToneSelectionToolbar({
                   {action.icon && <span className="shrink-0">{action.icon}</span>}
                   <span>{action.label}</span>
                   {action.shortcut && (
-                    <span className="ml-0.5 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                    <span className="ml-0.5 font-mono text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
                       {action.shortcut}
                     </span>
                   )}

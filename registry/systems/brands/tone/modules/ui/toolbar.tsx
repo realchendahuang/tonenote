@@ -45,7 +45,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
         frost={frost}
         tone={glassTone}
         style={style}
-        className={toneCn("inline-flex p-1", disabled && "opacity-50", className)}
+        className={toneCn("inline-flex p-[3px]", disabled && "opacity-50", className)}
       >
         <BaseToolbar.Root
           ref={ref}
@@ -74,7 +74,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
       aria-label={ariaLabel}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]",
+        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px] shadow-[var(--tone-shadow-xs)]",
         orientation === "vertical" ? "flex-col items-stretch" : "flex-row flex-wrap",
         disabled && "opacity-50",
         className
@@ -89,20 +89,30 @@ ToneToolbar.displayName = "ToneToolbar";
 
 export interface ToneToolbarButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean;
+  appearance?: "surface" | "solid";
   size?: "sm" | "md" | "icon";
 }
 
 export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbarButtonProps>(
   function ToneToolbarButton(
-    { active = false, size = "sm", disabled = false, className = "", children, ...rest },
+    {
+      active = false,
+      appearance = "surface",
+      size = "sm",
+      disabled = false,
+      className = "",
+      children,
+      ...rest
+    },
     ref
   ) {
+    const isSolid = appearance === "solid";
     const sizeClass =
       size === "icon"
-        ? "h-7 w-7 p-0"
+        ? "h-[calc(var(--tone-control-h-md)-8px)] w-[calc(var(--tone-control-h-md)-8px)] p-0"
         : size === "md"
-          ? "h-8 px-2.5 text-[length:var(--tone-text-caption)]"
-          : "h-7 px-2 text-[length:var(--tone-text-xs)]";
+          ? "h-[calc(var(--tone-control-h-md)-8px)] px-2.5 text-[length:var(--tone-text-caption)]"
+          : "h-[calc(var(--tone-control-h-sm)-8px)] px-2 text-[length:var(--tone-text-xs)]";
 
     return (
       <BaseToolbar.Button
@@ -112,7 +122,9 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         className={toneCn(
           "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none",
           active
-            ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+            ? isSolid
+              ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+              : "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
             : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           sizeClass,
@@ -176,7 +188,7 @@ export const ToneToolbarLink = React.forwardRef<
     <BaseToolbar.Link
       ref={ref}
       className={toneCn(
-        "tone-focus inline-flex h-7 items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+        "tone-focus inline-flex h-[calc(var(--tone-control-h-sm)-8px)] items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         className
       )}
       {...rest}

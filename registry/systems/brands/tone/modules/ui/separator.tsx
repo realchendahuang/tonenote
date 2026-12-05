@@ -1,25 +1,55 @@
 "use client";
 
 import * as React from "react";
+import { toneCn } from "../cn";
 
-export function ToneSeparator({
-  orientation = "horizontal",
-  className = "",
-}: {
+export interface ToneSeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: "horizontal" | "vertical";
-  className?: string;
-}) {
-  return (
-    <div
-      role="separator"
-      aria-orientation={orientation}
-      className={
-        orientation === "vertical"
-          ? `h-full min-h-[16px] w-px shrink-0 bg-[var(--tone-border)] ${className}`
-          : `h-px w-full shrink-0 bg-[var(--tone-border)] ${className}`
-      }
-    />
-  );
+  label?: React.ReactNode;
+  decorative?: boolean;
 }
 
+export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps>(
+  function ToneSeparator(
+    { orientation = "horizontal", label, decorative = false, className = "", ...rest },
+    ref
+  ) {
+    if (orientation === "horizontal" && label !== undefined) {
+      return (
+        <div
+          ref={ref}
+          role={decorative ? "none" : "separator"}
+          aria-orientation={decorative ? undefined : "horizontal"}
+          className={toneCn("flex w-full items-center gap-3", className)}
+          {...rest}
+        >
+          <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border)]" />
+          <span className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+            {label}
+          </span>
+          <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border)]" />
+        </div>
+      );
+    }
+
+    return (
+      <div
+        ref={ref}
+        role={decorative ? "none" : "separator"}
+        aria-orientation={decorative ? undefined : orientation}
+        className={toneCn(
+          orientation === "vertical"
+            ? "h-full min-h-[16px] w-px shrink-0 bg-[var(--tone-border)]"
+            : "h-px w-full shrink-0 bg-[var(--tone-border)]",
+          className
+        )}
+        {...rest}
+      />
+    );
+  }
+);
+
+ToneSeparator.displayName = "ToneSeparator";
+
 export const Separator = ToneSeparator;
+export type SeparatorProps = ToneSeparatorProps;

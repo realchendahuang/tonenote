@@ -83,7 +83,7 @@ export function TonePagination({
     <nav
       aria-label={isZh ? "分页导航" : "Pagination"}
       className={toneCn(
-        "flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--tone-ink-muted)]",
+        "flex flex-wrap items-center justify-between gap-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]",
         className
       )}
     >
@@ -113,7 +113,7 @@ export function TonePagination({
         </span>
         <ToneButton
           variant="outline"
-          size="icon"
+          size="icon-sm"
           disabled={safePage <= 1}
           aria-label={isZh ? "首页" : "First page"}
           onClick={() => onPageChange(1)}
@@ -122,7 +122,7 @@ export function TonePagination({
         </ToneButton>
         <ToneButton
           variant="outline"
-          size="icon"
+          size="icon-sm"
           disabled={safePage <= 1}
           aria-label={isZh ? "上一页" : "Previous page"}
           onClick={() => onPageChange(safePage - 1)}
@@ -138,7 +138,7 @@ export function TonePagination({
                   <span
                     key={tok}
                     aria-hidden="true"
-                    className="inline-flex h-[calc(var(--tone-control-h)-4px)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
+                    className="inline-flex h-[var(--tone-control-h-sm)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
                   >
                     <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </span>
@@ -153,10 +153,10 @@ export function TonePagination({
                   aria-label={isZh ? `第 ${tok} 页` : `Page ${tok}`}
                   onClick={() => onPageChange(tok)}
                   className={toneCn(
-                    "tone-pressable tone-focus tone-tabular inline-flex h-[calc(var(--tone-control-h)-4px)] min-w-[calc(var(--tone-control-h)-4px)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-pressable tone-focus tone-tabular inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     active
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      ? "border-[var(--tone-border-hover)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   )}
                 >
                   {tok}
@@ -168,7 +168,7 @@ export function TonePagination({
 
         <ToneButton
           variant="outline"
-          size="icon"
+          size="icon-sm"
           disabled={safePage >= safeCount}
           aria-label={isZh ? "下一页" : "Next page"}
           onClick={() => onPageChange(safePage + 1)}
@@ -177,7 +177,7 @@ export function TonePagination({
         </ToneButton>
         <ToneButton
           variant="outline"
-          size="icon"
+          size="icon-sm"
           disabled={safePage >= safeCount}
           aria-label={isZh ? "末页" : "Last page"}
           onClick={() => onPageChange(safeCount)}

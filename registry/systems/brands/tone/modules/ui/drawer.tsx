@@ -127,7 +127,7 @@ export function ToneDrawer({
                   </div>
                   <ToneButton
                     variant="ghost"
-                    size="icon"
+                    size="icon-sm"
                     onClick={onClose}
                     aria-label={isZh ? "关闭抽屉" : "Close drawer"}
                   >

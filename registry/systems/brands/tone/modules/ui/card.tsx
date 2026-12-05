@@ -16,16 +16,12 @@ export const ToneCard = React.forwardRef<
   return (
     <div
       ref={ref}
-      style={{
-        backgroundColor: elevated ? "var(--tone-bg-elevated)" : "var(--tone-bg-card)",
-        borderRadius: "var(--tone-radius-xl)",
-        boxShadow: elevated
-          ? "var(--tone-specular-top), var(--tone-shadow-md)"
-          : "var(--tone-specular-top), var(--tone-shadow-xs)",
-        ...style,
-      }}
+      style={style}
       className={toneCn(
-        "min-w-0 border border-[var(--tone-border)] text-[var(--tone-ink)]",
+        "min-w-0 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] text-[var(--tone-ink)]",
+        elevated
+          ? "bg-[var(--tone-bg-elevated)] shadow-[var(--tone-specular-top),var(--tone-shadow-md)]"
+          : "bg-[var(--tone-bg-card)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]",
         interactive && "tone-hover-card cursor-pointer",
         className
       )}

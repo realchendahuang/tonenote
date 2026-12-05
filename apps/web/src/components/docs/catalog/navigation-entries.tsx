@@ -78,19 +78,41 @@ function TabsDemo({ locale }: { locale: Locale }) {
 }
 
 function SegmentedControlDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [view, setView] = React.useState<"list" | "board" | "table">("board");
+  const [glassScope, setGlassScope] = React.useState<"all" | "active" | "pinned">("all");
   return (
-    <div className="flex flex-col items-center gap-3">
-      <ToneSegmentedControl
-        value={view}
-        onChange={setView}
-        options={[
-          { value: "list", label: locale === "zh" ? "列表" : "List" },
-          { value: "board", label: locale === "zh" ? "看板" : "Board" },
-          { value: "table", label: locale === "zh" ? "表格" : "Table" },
-        ]}
-      />
-      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">view: {view}</span>
+    <div className="w-full max-w-md space-y-4">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ToneSegmentedControl
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "list", label: isZh ? "列表" : "List" },
+            { value: "board", label: isZh ? "看板" : "Board" },
+            { value: "table", label: isZh ? "表格" : "Table" },
+          ]}
+        />
+        <ToneSegmentedControl
+          surface="glass"
+          size="sm"
+          value={glassScope}
+          onChange={setGlassScope}
+          options={[
+            { value: "all", label: isZh ? "全部" : "All" },
+            { value: "active", label: isZh ? "活跃" : "Active" },
+            { value: "pinned", label: isZh ? "置顶" : "Pinned" },
+          ]}
+        />
+      </div>
+      <div className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 text-xs">
+        <span className="text-[var(--tone-ink-muted)]">
+          {isZh ? "当前工作区视图" : "Active workspace view"}
+        </span>
+        <span className="font-mono font-medium text-[var(--tone-ink)]">
+          {view} · {glassScope}
+        </span>
+      </div>
     </div>
   );
 }
@@ -100,130 +122,140 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
   const [activeTarget, setActiveTarget] = React.useState("Tokens");
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <ToneNavigationMenu
-        items={[
-          {
-            id: "system",
-            label: isZh ? "设计系统" : "System",
-            columns: 2,
-            links: [
-              {
-                title: "Liquid Glass",
-                badge: "v2",
-                description: isZh ? "Snell 折射与 3 通道色散" : "Snell refraction & RGB split",
-                onSelect: () => setActiveTarget("Liquid Glass"),
-              },
-              {
-                title: "Tokens",
-                description: isZh ? "双极色彩、圆角与排版变量" : "Bipolar color, radius & type",
-                onSelect: () => setActiveTarget("Tokens"),
-              },
-              {
-                title: "Motion",
-                description: isZh ? "标定弹簧曲线与液滴物理" : "Calibrated spring physics",
-                onSelect: () => setActiveTarget("Motion"),
-              },
-              {
-                title: "Icons",
-                description: isZh ? "24 款微动效矢量图标" : "24 animated vector icons",
-                onSelect: () => setActiveTarget("Icons"),
-              },
-            ],
-          },
-          {
-            id: "resources",
-            label: isZh ? "协议与资源" : "Resources",
-            links: [
-              {
-                title: "Registry JSON",
-                badge: "API",
-                description: "/r/tone/registry.json",
-                onSelect: () => setActiveTarget("/r/tone/registry.json"),
-              },
-              {
-                title: "llms.txt",
-                description: "/llms.txt",
-                onSelect: () => setActiveTarget("/llms.txt"),
-              },
-            ],
-          },
-          { id: "releases", label: "v2.0", onSelect: () => setActiveTarget("Changelog v2.0") },
-        ]}
-      />
-      <span className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[11px] text-[var(--tone-ink-muted)]">
-        {isZh ? "当前选中：" : "Selected: "}
-        <strong className="text-[var(--tone-ink)]">{activeTarget}</strong>
-      </span>
+    <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
+        <span className="text-xs font-semibold text-[var(--tone-ink)]">Tone</span>
+        <ToneNavigationMenu
+          items={[
+            {
+              id: "system",
+              label: isZh ? "设计系统" : "System",
+              columns: 2,
+              links: [
+                {
+                  title: "Liquid Glass",
+                  badge: "v12",
+                  description: isZh ? "Snell 折射与 3 通道色散" : "Snell refraction & RGB split",
+                  onSelect: () => setActiveTarget("Liquid Glass"),
+                },
+                {
+                  title: "Tokens",
+                  description: isZh ? "双极色彩、圆角与排版变量" : "Bipolar color, radius & type",
+                  onSelect: () => setActiveTarget("Tokens"),
+                },
+                {
+                  title: "Motion",
+                  description: isZh ? "标定弹簧曲线与液滴物理" : "Calibrated spring physics",
+                  onSelect: () => setActiveTarget("Motion"),
+                },
+                {
+                  title: "Icons",
+                  description: isZh ? "24 款微动效矢量图标" : "24 animated vector icons",
+                  onSelect: () => setActiveTarget("Icons"),
+                },
+              ],
+            },
+            {
+              id: "resources",
+              label: isZh ? "协议与资源" : "Resources",
+              links: [
+                {
+                  title: "Registry JSON",
+                  badge: "API",
+                  description: "/r/tone/registry.json",
+                  onSelect: () => setActiveTarget("/r/tone/registry.json"),
+                },
+                {
+                  title: "llms.txt",
+                  description: "/llms.txt",
+                  onSelect: () => setActiveTarget("/llms.txt"),
+                },
+              ],
+            },
+            { id: "releases", label: "v12.0", onSelect: () => setActiveTarget("Changelog v12.0") },
+          ]}
+        />
+      </div>
+      <div className="flex items-center justify-between px-4 py-3 text-xs">
+        <span className="text-[var(--tone-ink-muted)]">
+          {isZh ? "当前导航路由" : "Active destination"}
+        </span>
+        <span className="font-mono font-medium text-[var(--tone-ink)]">{activeTarget}</span>
+      </div>
     </div>
   );
 }
 
 function MenubarDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [lastCmd, setLastCmd] = React.useState(isZh ? "就绪" : "Ready");
+  const [lastCmd, setLastCmd] = React.useState("File → Ready");
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <ToneMenubar
-        menus={[
-          {
-            id: "file",
-            label: isZh ? "文件" : "File",
-            items: [
-              {
-                id: "new",
-                label: isZh ? "新建文件" : "New File",
-                shortcut: "⌘N",
-                onSelect: () => setLastCmd("File → New (⌘N)"),
-              },
-              {
-                id: "save",
-                label: isZh ? "保存" : "Save",
-                shortcut: "⌘S",
-                onSelect: () => setLastCmd("File → Save (⌘S)"),
-              },
-              { type: "separator" },
-              {
-                id: "export",
-                label: isZh ? "导出 JSON" : "Export JSON",
-                onSelect: () => setLastCmd("File → Export JSON"),
-              },
-            ],
-          },
-          {
-            id: "edit",
-            label: isZh ? "编辑" : "Edit",
-            items: [
-              {
-                id: "undo",
-                label: isZh ? "撤销" : "Undo",
-                shortcut: "⌘Z",
-                onSelect: () => setLastCmd("Edit → Undo"),
-              },
-              {
-                id: "redo",
-                label: isZh ? "重做" : "Redo",
-                shortcut: "⇧⌘Z",
-                onSelect: () => setLastCmd("Edit → Redo"),
-              },
-            ],
-          },
-          {
-            id: "view",
-            label: isZh ? "视图" : "View",
-            items: [
-              {
-                id: "sidebar",
-                label: isZh ? "切换侧栏" : "Toggle Sidebar",
-                shortcut: "⌘B",
-                onSelect: () => setLastCmd("View → Toggle Sidebar"),
-              },
-            ],
-          },
-        ]}
-      />
-      <span className="font-mono text-xs text-[var(--tone-ink-muted)]">{lastCmd}</span>
+    <div className="w-full max-w-md overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+      <div className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+        <ToneMenubar
+          menus={[
+            {
+              id: "file",
+              label: isZh ? "文件" : "File",
+              items: [
+                {
+                  id: "new",
+                  label: isZh ? "新建文件" : "New File",
+                  shortcut: "⌘N",
+                  onSelect: () => setLastCmd("File → New (⌘N)"),
+                },
+                {
+                  id: "save",
+                  label: isZh ? "保存" : "Save",
+                  shortcut: "⌘S",
+                  onSelect: () => setLastCmd("File → Save (⌘S)"),
+                },
+                { type: "separator" },
+                {
+                  id: "export",
+                  label: isZh ? "导出 JSON" : "Export JSON",
+                  onSelect: () => setLastCmd("File → Export JSON"),
+                },
+              ],
+            },
+            {
+              id: "edit",
+              label: isZh ? "编辑" : "Edit",
+              items: [
+                {
+                  id: "undo",
+                  label: isZh ? "撤销" : "Undo",
+                  shortcut: "⌘Z",
+                  onSelect: () => setLastCmd("Edit → Undo"),
+                },
+                {
+                  id: "redo",
+                  label: isZh ? "重做" : "Redo",
+                  shortcut: "⇧⌘Z",
+                  onSelect: () => setLastCmd("Edit → Redo"),
+                },
+              ],
+            },
+            {
+              id: "view",
+              label: isZh ? "视图" : "View",
+              items: [
+                {
+                  id: "sidebar",
+                  label: isZh ? "切换侧栏" : "Toggle Sidebar",
+                  shortcut: "⌘B",
+                  onSelect: () => setLastCmd("View → Toggle Sidebar"),
+                },
+              ],
+            },
+          ]}
+        />
+      </div>
+      <div className="flex items-center justify-between px-4 py-3 font-mono text-xs">
+        <span className="text-[var(--tone-ink-faint)]">status</span>
+        <span className="text-[var(--tone-ink)]">{lastCmd}</span>
+      </div>
     </div>
   );
 }
@@ -238,13 +270,97 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
   ].slice(0, depth);
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)]">
       <ToneBreadcrumb items={trail} />
       {depth < 3 ? (
         <ToneButton size="sm" variant="outline" onClick={() => setDepth(3)}>
-          {isZh ? "恢复完整路径" : "Restore full path"}
+          {isZh ? "恢复路径" : "Restore"}
         </ToneButton>
-      ) : null}
+      ) : (
+        <ToneBadge tone="neutral">v12.0</ToneBadge>
+      )}
+    </div>
+  );
+}
+
+function AppShellDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [nav, setNav] = React.useState<"overview" | "deploys" | "settings">("overview");
+  const navItems = [
+    { id: "overview" as const, zh: "总览", en: "Overview" },
+    { id: "deploys" as const, zh: "部署", en: "Deployments" },
+    { id: "settings" as const, zh: "设置", en: "Settings" },
+  ];
+
+  return (
+    <div className="h-64 w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
+      <ToneAppShell
+        contained
+        sidebarWidth={172}
+        sidebarHeader={<span className="text-xs font-semibold">Tone Studio</span>}
+        sidebar={
+          <div className="space-y-1 p-2 text-xs">
+            {navItems.map((item) => {
+              const active = nav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setNav(item.id)}
+                  className={[
+                    "tone-focus flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
+                    active
+                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {isZh ? item.zh : item.en}
+                </button>
+              );
+            })}
+          </div>
+        }
+        header={
+          <div className="flex w-full items-center justify-between text-xs">
+            <span className="font-medium text-[var(--tone-ink)]">
+              {isZh
+                ? navItems.find((i) => i.id === nav)?.zh
+                : navItems.find((i) => i.id === nav)?.en}
+            </span>
+            <ToneBadge tone="success" dot>
+              Online
+            </ToneBadge>
+          </div>
+        }
+      >
+        {nav === "overview" ? (
+          <div className="grid grid-cols-2 gap-3 p-4 text-xs">
+            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
+              <div className="text-[var(--tone-ink-faint)]">Requests</div>
+              <div className="tone-tabular mt-1 text-base font-semibold">128.4k</div>
+            </div>
+            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
+              <div className="text-[var(--tone-ink-faint)]">P95 Latency</div>
+              <div className="tone-tabular mt-1 text-base font-semibold">24 ms</div>
+            </div>
+          </div>
+        ) : nav === "deploys" ? (
+          <div className="space-y-2 p-4 font-mono text-xs">
+            <div className="flex justify-between rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+              <span>v12.0.4 · main</span>
+              <span className="text-[var(--tone-success-ink)]">live</span>
+            </div>
+            <div className="flex justify-between rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+              <span>v12.0.3 · canary</span>
+              <span className="text-[var(--tone-ink-muted)]">2h ago</span>
+            </div>
+          </div>
+        ) : (
+          <div className="p-4">
+            <ToneSwitch defaultChecked label={isZh ? "开启边缘缓存同步" : "Enable edge cache"} />
+          </div>
+        )}
+      </ToneAppShell>
     </div>
   );
 }
@@ -1146,49 +1262,7 @@ export function Example() {
         descriptionEn: "Contain inside parent box.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="h-64 w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ToneAppShell
-          contained
-          sidebarWidth={172}
-          sidebarHeader={<span className="text-xs font-semibold">Tone Studio</span>}
-          sidebar={
-            <div className="space-y-1 p-2 text-xs">
-              <div className="rounded bg-[var(--tone-primary)] px-2 py-1 text-[var(--tone-ink-on-primary)]">
-                {locale === "zh" ? "总览" : "Overview"}
-              </div>
-              <div className="px-2 py-1 text-[var(--tone-ink-muted)]">
-                {locale === "zh" ? "部署" : "Deployments"}
-              </div>
-              <div className="px-2 py-1 text-[var(--tone-ink-muted)]">
-                {locale === "zh" ? "设置" : "Settings"}
-              </div>
-            </div>
-          }
-          header={
-            <div className="flex w-full items-center justify-between text-xs">
-              <span className="font-medium text-[var(--tone-ink)]">
-                {locale === "zh" ? "总览" : "Overview"}
-              </span>
-              <ToneBadge tone="success" dot>
-                Online
-              </ToneBadge>
-            </div>
-          }
-        >
-          <div className="grid grid-cols-2 gap-3 p-4 text-xs">
-            <div className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
-              <div className="text-[var(--tone-ink-faint)]">Requests</div>
-              <div className="tone-tabular mt-1 text-base font-semibold">128.4k</div>
-            </div>
-            <div className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
-              <div className="text-[var(--tone-ink-faint)]">Latency</div>
-              <div className="tone-tabular mt-1 text-base font-semibold">24 ms</div>
-            </div>
-          </div>
-        </ToneAppShell>
-      </div>
-    ),
+    renderDemo: (locale) => <AppShellDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[8px]">
         <div className="w-12 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-1.5 font-medium text-[var(--tone-ink-muted)]">

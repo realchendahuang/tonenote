@@ -121,7 +121,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         variant="outline"
         size="md"
         className={toneCn(
-          "w-full justify-between gap-2 font-normal",
+          "w-full justify-between gap-2 bg-[var(--tone-bg-input)] font-normal",
           hasError && "border-[var(--tone-danger)]"
         )}
       >

@@ -90,7 +90,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
       undefined;
 
     const heightClass =
-      size === "sm" ? "h-[calc(var(--tone-control-h)-4px)]" : "h-[var(--tone-control-h)]";
+      size === "sm" ? "h-[var(--tone-control-h-sm)]" : "h-[var(--tone-control-h-md)]";
     const btnWidthClass = size === "sm" ? "w-8" : "w-9";
 
     return (
@@ -164,7 +164,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
               heightClass,
               hasError
                 ? "border-[var(--tone-danger)]"
-                : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
+                : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
               disabled && "cursor-not-allowed opacity-50"
             )}
           >

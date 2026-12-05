@@ -18,7 +18,10 @@ import { Check, Copy, Globe, RotateCcw } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { InstallCommand } from "@/components/docs/install-command";
-import { GlassBackdropArtwork, useHostDarkMode } from "@/components/docs/optical-demo-stage";
+import {
+  ArchitecturalOpticalBackdrop,
+  useHostDarkMode,
+} from "@/components/docs/optical-demo-stage";
 
 // 100% aligned with apps/web/worker/routes/registry.ts TONE_*_PRESETS
 type ToneAccentKnob = "blue" | "emerald" | "violet" | "amber" | "rose" | "mono";
@@ -583,7 +586,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             className={[
               "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               appliedGlobal
-                ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                 : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
@@ -669,17 +672,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "圆角" : "Radius"}
             </span>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
               {(Object.keys(RADIUS_PRESETS) as ToneRadiusKnob[]).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRadius(r)}
                   className={[
-                    "tone-focus h-8 cursor-pointer rounded-[var(--tone-radius-md)] border text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     radius === r
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? RADIUS_PRESETS[r].labelZh : RADIUS_PRESETS[r].labelEn}
@@ -693,17 +696,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "密度" : "Density"}
             </span>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
               {(Object.keys(DENSITY_PRESETS) as ToneDensityKnob[]).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDensity(d)}
                   className={[
-                    "tone-focus h-8 cursor-pointer rounded-[var(--tone-radius-md)] border px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     density === d
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? DENSITY_PRESETS[d].labelZh : DENSITY_PRESETS[d].labelEn}
@@ -717,17 +720,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "材质平面" : "Surface"}
             </span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
               {(Object.keys(SURFACE_PRESETS) as ToneSurfaceKnob[]).map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setSurface(s)}
                   className={[
-                    "tone-focus h-8 cursor-pointer rounded-[var(--tone-radius-md)] border px-2 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border px-2 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     surface === s
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? SURFACE_PRESETS[s].labelZh : SURFACE_PRESETS[s].labelEn}
@@ -741,17 +744,17 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "动效物理" : "Motion"}
             </span>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
               {(Object.keys(MOTION_PRESETS) as ToneMotionKnob[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMotionPreset(m)}
                   className={[
-                    "tone-focus h-8 cursor-pointer rounded-[var(--tone-radius-md)] border text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     motionPreset === m
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
                   {isZh ? MOTION_PRESETS[m].labelZh : MOTION_PRESETS[m].labelEn}
@@ -761,32 +764,29 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        {/* Live Optical & Control Preview Canvas */}
+        {/* Live Architectural Application Preview Canvas (Zero Clipart, Real 5-Axis Response) */}
         <div
           style={previewStyle}
           data-tone-surface={isGlassSurface ? undefined : "solid"}
           data-tone-motion={motionPreset !== "fluid" ? motionPreset : undefined}
           className="flex max-w-full min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 sm:p-5 lg:col-span-7"
         >
-          {/* High-Contrast Architectural Stage: Liquid Glass vs Solid Surface */}
-          <div className="relative h-[108px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
-            <GlassBackdropArtwork
-              scene={isDark ? "prism" : "park"}
-              className="absolute inset-0 block h-full w-full select-none"
-            />
+          {/* Monochrome Architectural Optical Top Strip: Liquid Glass vs Solid Chrome */}
+          <div className="relative h-[88px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
+            <ArchitecturalOpticalBackdrop dark={isDark} />
             <div className="relative z-10 flex h-full items-center justify-center px-3.5">
               <ToneGlass
-                frost={16}
+                frost={20}
                 tone={isDark ? "dark" : "light"}
                 rounded="pill"
                 interactive
-                bezelWidth={16}
-                className="flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-2"
+                bezelWidth={14}
+                className="flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-1.5"
               >
                 <div className="flex items-center gap-2">
                   <span
                     style={{ backgroundColor: "var(--tone-accent)" }}
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    className="h-2 w-2 shrink-0 rounded-full"
                   />
                   <span className="text-xs font-semibold text-[var(--tone-ink)]">
                     {isZh ? SURFACE_PRESETS[surface].labelZh : SURFACE_PRESETS[surface].labelEn}
@@ -794,7 +794,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                 </div>
 
                 <LayoutGroup id={segId}>
-                  <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]/80 p-0.5">
+                  <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)]/85 p-0.5">
                     {(
                       [
                         { id: "design", zh: "设计", en: "Design" },
@@ -809,9 +809,9 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                           type="button"
                           onClick={() => setPreviewMode(item.id)}
                           className={[
-                            "tone-focus relative cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11px] font-medium transition-colors",
+                            "tone-focus relative cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 text-[11px] font-medium transition-colors",
                             active
-                              ? "text-[var(--tone-ink-on-primary)]"
+                              ? ""
                               : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                           ].join(" ")}
                         >
@@ -846,43 +846,68 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Real Control Card Using Authentic ToneButton & ToneAccent Tokens */}
-          <ToneCard>
-            <ToneCardHeader>
-              <ToneCardTitle>{isZh ? "工作区配置" : "Workspace"}</ToneCardTitle>
-              <ToneBadge tone="accent" dot>
-                {previewLevel}%
-              </ToneBadge>
+          {/* Real Application Preview Card Reflecting Radius, Density, Surface, Accent & Motion */}
+          <ToneCard style={{ boxShadow: surfaceSpec.shadowXs }}>
+            <ToneCardHeader className="!p-0">
+              <div
+                className="flex w-full items-center justify-between gap-2"
+                style={{
+                  paddingInline: densitySpec.cardP,
+                  paddingBlock: densitySpec.rowPy,
+                }}
+              >
+                <div className="min-w-0">
+                  <ToneCardTitle>{isZh ? "发布灰度策略" : "Canary Rollout"}</ToneCardTitle>
+                  <div className="mt-0.5 font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                    {previewMode === "design"
+                      ? "tokens.css · 14-step Zinc"
+                      : previewMode === "code"
+                        ? "registry.json · 87 items"
+                        : "workers.edge · 312 PoPs"}
+                  </div>
+                </div>
+                <ToneBadge tone="accent" dot>
+                  {previewLevel}%
+                </ToneBadge>
+              </div>
             </ToneCardHeader>
-            <ToneCardContent className="space-y-4">
-              <ToneProgress value={previewLevel} tone="accent" />
-              <ToneSlider
-                value={previewLevel}
-                onValueChange={setPreviewLevel}
-                min={0}
-                max={100}
-                label={isZh ? "放量比例" : "Rollout"}
-                showValue
-                formatValue={(v) => `${v}%`}
-              />
-              <ToneInput
-                value={previewName}
-                onChange={(e) => setPreviewName(e.target.value)}
-                placeholder={isZh ? "名称" : "Name"}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <ToneSwitch
-                  checked={previewToggle}
-                  onCheckedChange={setPreviewToggle}
-                  label={isZh ? "自动同步" : "Auto sync"}
+            <ToneCardContent className="!p-0">
+              <div
+                style={{
+                  padding: densitySpec.cardP,
+                  fontSize: densitySpec.fontSize,
+                }}
+                className="space-y-3.5"
+              >
+                <ToneProgress value={previewLevel} tone="accent" />
+                <ToneSlider
+                  value={previewLevel}
+                  onValueChange={setPreviewLevel}
+                  min={0}
+                  max={100}
+                  label={isZh ? "放量比例" : "Rollout traffic"}
+                  showValue
+                  formatValue={(v) => `${v}%`}
                 />
-                <div className="flex flex-wrap items-center gap-2">
-                  <ToneButton variant="outline" size="sm">
-                    {isZh ? "取消" : "Cancel"}
-                  </ToneButton>
-                  <ToneButton variant="primary" size="sm">
-                    {isZh ? "保存" : "Save"}
-                  </ToneButton>
+                <ToneInput
+                  value={previewName}
+                  onChange={(e) => setPreviewName(e.target.value)}
+                  placeholder={isZh ? "工作区名称" : "Workspace name"}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <ToneSwitch
+                    checked={previewToggle}
+                    onCheckedChange={setPreviewToggle}
+                    label={isZh ? "自动同步变量" : "Auto-sync tokens"}
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ToneButton variant="outline" size="sm">
+                      {isZh ? "取消" : "Cancel"}
+                    </ToneButton>
+                    <ToneButton variant="primary" size="sm">
+                      {isZh ? "保存" : "Save"}
+                    </ToneButton>
+                  </div>
                 </div>
               </div>
             </ToneCardContent>

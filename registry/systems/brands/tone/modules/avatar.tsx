@@ -152,17 +152,17 @@ export function ToneAvatar({
   }, [src]);
 
   const sizeConfig = {
-    xs: { box: "h-6 w-6", text: "text-[10.5px]", dot: "h-1.5 w-1.5 bottom-0 right-0" },
-    sm: { box: "h-7 w-7", text: "text-[11px]", dot: "h-2 w-2 bottom-0 right-0" },
-    md: { box: "h-8 w-8", text: "text-[11px] tracking-[-0.02em]", dot: "h-2 w-2 bottom-0 right-0" },
+    xs: { box: "h-6 w-6", text: "text-[length:var(--tone-text-2xs)]", dot: "h-1.5 w-1.5 bottom-0 right-0" },
+    sm: { box: "h-7 w-7", text: "text-[length:var(--tone-text-xs)]", dot: "h-2 w-2 bottom-0 right-0" },
+    md: { box: "h-8 w-8", text: "text-[length:var(--tone-text-xs)] tracking-[-0.02em]", dot: "h-2 w-2 bottom-0 right-0" },
     lg: {
       box: "h-10 w-10",
-      text: "text-[13px] tracking-[-0.02em]",
+      text: "text-[length:var(--tone-text-caption)] tracking-[-0.02em]",
       dot: "h-2.5 w-2.5 bottom-[1px] right-[1px]",
     },
     xl: {
       box: "h-12 w-12",
-      text: "text-[15px] tracking-[-0.02em]",
+      text: "text-[length:var(--tone-text-base)] tracking-[-0.02em]",
       dot: "h-3 w-3 bottom-0.5 right-0.5",
     },
   }[size];
@@ -250,10 +250,10 @@ export function ToneAvatarGroup({
   const shown = items.slice(0, max);
   const extra = items.length - shown.length;
   const sizeClass = {
-    xs: "h-6 w-6 text-[10px]",
-    sm: "h-7 w-7 text-[10.5px]",
-    md: "h-8 w-8 text-[11px]",
-    lg: "h-10 w-10 text-xs",
+    xs: "h-6 w-6 text-[length:var(--tone-text-2xs)]",
+    sm: "h-7 w-7 text-[length:var(--tone-text-xs)]",
+    md: "h-8 w-8 text-[length:var(--tone-text-xs)]",
+    lg: "h-10 w-10 text-[length:var(--tone-text-sm)]",
   }[size];
 
   return (

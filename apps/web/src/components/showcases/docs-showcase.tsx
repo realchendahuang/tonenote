@@ -6,7 +6,6 @@ import {
   type ToneInlineReviewStatus,
 } from "@registry/systems/brands/tone/modules/ai-stream";
 import {
-  ToneAvatarGroup,
   ToneBadge,
   ToneBreadcrumb,
   ToneButton,
@@ -33,6 +32,7 @@ import {
   PanelLeft,
   Search,
   Sparkles,
+  Users,
 } from "lucide-react";
 import * as React from "react";
 
@@ -50,6 +50,8 @@ interface DocPage {
   id: string;
   sectionZh: string;
   sectionEn: string;
+  navTitleZh: string;
+  navTitleEn: string;
   titleZh: string;
   titleEn: string;
   updatedZh: string;
@@ -82,6 +84,8 @@ const DOC_PAGES: ReadonlyArray<DocPage> = [
     id: "optics-pipeline",
     sectionZh: "图形内核",
     sectionEn: "Graphics Core",
+    navTitleZh: "折射着色管线",
+    navTitleEn: "Refraction Pass",
     titleZh: "空间渲染引擎与折射着色管线",
     titleEn: "Spatial Rendering & Refraction Pipeline",
     updatedZh: "14 分钟前",
@@ -142,6 +146,8 @@ const DOC_PAGES: ReadonlyArray<DocPage> = [
     id: "crdt-sync",
     sectionZh: "协同架构",
     sectionEn: "Sync Architecture",
+    navTitleZh: "CRDT 同步协议",
+    navTitleEn: "CRDT Sync",
     titleZh: "离线优先 CRDT 协同同步协议",
     titleEn: "Offline-First CRDT Sync Protocol",
     updatedZh: "2 小时前",
@@ -202,6 +208,8 @@ const DOC_PAGES: ReadonlyArray<DocPage> = [
     id: "audio-graph",
     sectionZh: "图形内核",
     sectionEn: "Graphics Core",
+    navTitleZh: "空间音频拓扑",
+    navTitleEn: "Spatial Audio",
     titleZh: "低延迟 WebAudio 空间声场拓扑",
     titleEn: "Low-Latency Spatial Audio Graph",
     updatedZh: "昨天",
@@ -298,16 +306,16 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
   const docPolishReviews = polishReviews.filter((r) => r.docId === activeDoc.id);
 
   React.useEffect(() => {
-    setActiveAnchor(activeDoc.sections[0]?.id ?? "inline-review");
+    setActiveAnchor("doc-inline-review");
   }, [activeDoc]);
 
   const outlineItems = React.useMemo(
     () => [
+      { id: "doc-inline-review", label: isZh ? "行内评审建议" : "Inline Review" },
       ...activeDoc.sections.map((s) => ({
         id: s.id,
         label: isZh ? s.headingZh : s.headingEn,
       })),
-      { id: "doc-inline-review", label: isZh ? "行内评审建议" : "Inline Review" },
       { id: "doc-code-ref", label: isZh ? "核心代码实现" : "Reference Code" },
     ],
     [activeDoc, isZh]
@@ -333,7 +341,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
         badge: String(graphicsDocs.length),
         children: graphicsDocs.map((d) => ({
           id: d.id,
-          label: isZh ? d.titleZh : d.titleEn,
+          label: isZh ? d.navTitleZh : d.navTitleEn,
           kind: "file",
         })),
       });
@@ -346,7 +354,7 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
         badge: String(syncDocs.length),
         children: syncDocs.map((d) => ({
           id: d.id,
-          label: isZh ? d.titleZh : d.titleEn,
+          label: isZh ? d.navTitleZh : d.navTitleEn,
           kind: "file",
         })),
       });
@@ -481,11 +489,11 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
               />
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <ToneAvatarGroup
-                size="xs"
-                items={[{ name: "沈清音" }, { name: "林知夏" }, { name: "周明远" }]}
-              />
+            <div className="flex items-center gap-2">
+              <span className="hidden items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--tone-ink-muted)] @3xl:inline-flex">
+                <Users size={11} />
+                <span>{isZh ? "3 位协作者" : "3 editors"}</span>
+              </span>
               <ToneBadge
                 variant="plain"
                 dot
@@ -534,10 +542,10 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
         </div>
 
         {/* Content Grid: Center Rich Spec + Right Interactive Outline & Comments */}
-        <div className="grid flex-1 grid-cols-1 @5xl:grid-cols-[minmax(0,1fr)_248px]">
-          <article className="min-w-0 px-5 py-6 @3xl:px-10 @3xl:py-8">
-            <div className="mx-auto max-w-[66ch] space-y-7">
-              <header className="space-y-3 border-b border-[var(--tone-border)] pb-5">
+        <div className="grid flex-1 grid-cols-1 @5xl:grid-cols-[minmax(0,1fr)_240px]">
+          <article className="min-w-0 px-5 py-5 @3xl:px-8 @3xl:py-6">
+            <div className="mx-auto max-w-[66ch] space-y-5">
+              <header className="space-y-2 border-b border-[var(--tone-border)] pb-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--tone-ink-faint)]">
                   <span className="inline-flex items-center gap-1">
                     <FileEdit size={12} />
@@ -546,12 +554,12 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                   <span>·</span>
                   <span style={{ fontFamily: "var(--tone-font-mono)" }}>{activeDoc.codeFile}</span>
                 </div>
-                <h1 className="tone-display-heading text-2xl text-[var(--tone-ink)] @3xl:text-3xl">
+                <h1 className="tone-display-heading text-2xl text-[var(--tone-ink)] @3xl:text-[26px]">
                   {isZh ? activeDoc.titleZh : activeDoc.titleEn}
                 </h1>
               </header>
 
-              {/* Selectable Multi-Section Technical Prose Wrapped in Floating Liquid Glass Selection Toolbar */}
+              {/* Selectable Lead + Interactive AI Inline Review Brought Above the Fold */}
               <ToneSelectionToolbar
                 locale={locale}
                 clearOnAction
@@ -579,14 +587,96 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                   },
                 ]}
               >
-                <ToneProse className="space-y-6">
-                  <p className="text-[15px] leading-relaxed text-[var(--tone-ink)]">
+                <ToneProse className="space-y-4">
+                  <p className="text-[14.5px] leading-relaxed text-[var(--tone-ink)]">
                     {isZh ? activeDoc.leadZh : activeDoc.leadEn}
                   </p>
 
+                  {/* Interactive AI Inline Review Right Near Top of Document */}
+                  <section
+                    id="doc-inline-review"
+                    className="not-prose scroll-mt-20 space-y-2.5 pt-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xs font-semibold tracking-wide text-[var(--tone-ink-muted)] uppercase">
+                        {isZh ? "行内评审建议" : "Inline Review"}
+                      </h2>
+                      <ToneBadge tone={currentReviewStatus === "accepted" ? "success" : "ai"} dot>
+                        {currentReviewStatus === "accepted"
+                          ? isZh
+                            ? "已采纳"
+                            : "Accepted"
+                          : currentReviewStatus === "reverted"
+                            ? isZh
+                              ? "已还原"
+                              : "Reverted"
+                            : isZh
+                              ? "待确认"
+                              : "Pending"}
+                      </ToneBadge>
+                    </div>
+
+                    {docPolishReviews.map((pr) => (
+                      <ToneInlineReview
+                        key={pr.id}
+                        original={pr.original}
+                        proposed={pr.proposed}
+                        confidence={0.93}
+                        source={{ label: isZh ? "AI 划词润色" : "AI Selection Polish" }}
+                        rationale={
+                          isZh
+                            ? "基于你刚刚划选的正文句段实时生成的工程表述优化。"
+                            : "Generated directly from your highlighted paragraph selection."
+                        }
+                        status={pr.status}
+                        onStatusChange={(next) => {
+                          setPolishReviews((prev) =>
+                            prev.map((r) => (r.id === pr.id ? { ...r, status: next } : r))
+                          );
+                          toast({
+                            title:
+                              next === "accepted"
+                                ? isZh
+                                  ? "已采纳 AI 润色修订"
+                                  : "Accepted AI polish"
+                                : isZh
+                                  ? "已保留原句"
+                                  : "Kept original phrasing",
+                            tone: next === "accepted" ? "success" : "neutral",
+                          });
+                        }}
+                        locale={locale}
+                      />
+                    ))}
+
+                    <ToneInlineReview
+                      original={isZh ? activeDoc.reviewOriginalZh : activeDoc.reviewOriginalEn}
+                      proposed={isZh ? activeDoc.reviewProposedZh : activeDoc.reviewProposedEn}
+                      confidence={0.96}
+                      source={{ label: activeDoc.codeFile }}
+                      rationale={isZh ? activeDoc.reviewRationaleZh : activeDoc.reviewRationaleEn}
+                      status={currentReviewStatus}
+                      onStatusChange={(next) => {
+                        setReviewStatuses((prev) => ({ ...prev, [activeDoc.id]: next }));
+                        toast({
+                          title:
+                            next === "accepted"
+                              ? isZh
+                                ? "已应用文档修订"
+                                : "Revision applied"
+                              : isZh
+                                ? "已还原原文"
+                                : "Reverted to original",
+                          tone: next === "accepted" ? "success" : "neutral",
+                        });
+                      }}
+                      locale={locale}
+                    />
+                  </section>
+
                   {activeDoc.sections.map((sec) => (
-                    <section key={sec.id} id={sec.id} className="scroll-mt-20 space-y-3">
-                      <h2 className="text-base font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
+                    <section key={sec.id} id={sec.id} className="scroll-mt-20 space-y-2.5 pt-2">
+                      <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                         {isZh ? sec.headingZh : sec.headingEn}
                       </h2>
                       {(isZh ? sec.paragraphsZh : sec.paragraphsEn).map((para) => (
@@ -598,85 +688,6 @@ function DocsShowcaseInner({ locale }: { locale: Locale }) {
                   ))}
                 </ToneProse>
               </ToneSelectionToolbar>
-
-              {/* Interactive AI Inline Review Section (Includes Live AI Polish Rewrites) */}
-              <section id="doc-inline-review" className="scroll-mt-20 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-semibold tracking-wide text-[var(--tone-ink-muted)] uppercase">
-                    {isZh ? "行内评审建议" : "Inline Review"}
-                  </h2>
-                  <ToneBadge tone={currentReviewStatus === "accepted" ? "success" : "ai"} dot>
-                    {currentReviewStatus === "accepted"
-                      ? isZh
-                        ? "已采纳"
-                        : "Accepted"
-                      : currentReviewStatus === "reverted"
-                        ? isZh
-                          ? "已还原"
-                          : "Reverted"
-                        : isZh
-                          ? "待确认"
-                          : "Pending"}
-                  </ToneBadge>
-                </div>
-
-                {docPolishReviews.map((pr) => (
-                  <ToneInlineReview
-                    key={pr.id}
-                    original={pr.original}
-                    proposed={pr.proposed}
-                    confidence={0.93}
-                    source={{ label: isZh ? "AI 划词润色" : "AI Selection Polish" }}
-                    rationale={
-                      isZh
-                        ? "基于你刚刚划选的正文句段实时生成的工程表述优化。"
-                        : "Generated directly from your highlighted paragraph selection."
-                    }
-                    status={pr.status}
-                    onStatusChange={(next) => {
-                      setPolishReviews((prev) =>
-                        prev.map((r) => (r.id === pr.id ? { ...r, status: next } : r))
-                      );
-                      toast({
-                        title:
-                          next === "accepted"
-                            ? isZh
-                              ? "已采纳 AI 润色修订"
-                              : "Accepted AI polish"
-                            : isZh
-                              ? "已保留原句"
-                              : "Kept original phrasing",
-                        tone: next === "accepted" ? "success" : "neutral",
-                      });
-                    }}
-                    locale={locale}
-                  />
-                ))}
-
-                <ToneInlineReview
-                  original={isZh ? activeDoc.reviewOriginalZh : activeDoc.reviewOriginalEn}
-                  proposed={isZh ? activeDoc.reviewProposedZh : activeDoc.reviewProposedEn}
-                  confidence={0.96}
-                  source={{ label: activeDoc.codeFile }}
-                  rationale={isZh ? activeDoc.reviewRationaleZh : activeDoc.reviewRationaleEn}
-                  status={currentReviewStatus}
-                  onStatusChange={(next) => {
-                    setReviewStatuses((prev) => ({ ...prev, [activeDoc.id]: next }));
-                    toast({
-                      title:
-                        next === "accepted"
-                          ? isZh
-                            ? "已应用文档修订"
-                            : "Revision applied"
-                          : isZh
-                            ? "已还原原文"
-                            : "Reverted to original",
-                      tone: next === "accepted" ? "success" : "neutral",
-                    });
-                  }}
-                  locale={locale}
-                />
-              </section>
 
               {/* Syntax-Highlighted Code Reference */}
               <section id="doc-code-ref" className="scroll-mt-20">

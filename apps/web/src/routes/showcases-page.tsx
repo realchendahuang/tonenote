@@ -1,10 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import * as React from "react";
 import {
   getShowcaseSceneMeta,
   isShowcaseSceneId,
-  SHOWCASE_SCENE_ICONS,
   SHOWCASE_SCENES,
   type ShowcaseSceneId,
   ShowcaseStage,
@@ -58,38 +56,20 @@ export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
     [locale, router]
   );
 
-  // Scene-focused view: /{locale}/showcases/$scene
+  const handleBackToIndex = React.useCallback(() => {
+    void router.navigate({ href: `/${locale}/showcases` });
+  }, [locale, router]);
+
+  // Scene-focused view: /{locale}/showcases/$scene — zero redundant H1 chrome, full fold for live work
   if (hasInitialScene) {
     const activeMeta = getShowcaseSceneMeta(activeScene);
-    const ActiveIcon = SHOWCASE_SCENE_ICONS[activeScene];
-
     return (
-      <div className="space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => void router.navigate({ href: `/${locale}/showcases` })}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-sm font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{isZh ? "样板房" : "Showcases"}</span>
-            </button>
-            <span className="h-4 w-px bg-[var(--tone-border)]" aria-hidden="true" />
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
-                <ActiveIcon className="h-4 w-4" />
-              </span>
-              <h1 className="text-3xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-4xl">
-                {activeMeta.title[locale]}
-              </h1>
-            </div>
-          </div>
-        </header>
-
+      <div className="space-y-2">
+        <h1 className="sr-only">{activeMeta.title[locale]}</h1>
         <ShowcaseStage
           scene={activeScene}
           onSelectScene={handleSelectScene}
+          onBackToIndex={handleBackToIndex}
           fullscreen={fullscreen}
           onFullscreenChange={setFullscreen}
         />
@@ -97,11 +77,11 @@ export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
     );
   }
 
-  // Overview view: /{locale}/showcases — zero duplicate cards, zero duplicate fullscreen buttons
+  // Overview view: /{locale}/showcases — sleek minimal header, 85%+ viewport for the stage
   return (
-    <div className="space-y-6">
-      <header className="flex items-baseline justify-between gap-4 border-b border-[var(--tone-border)] pb-5">
-        <h1 className="text-3xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-4xl">
+    <div className="space-y-3.5">
+      <header className="flex items-baseline justify-between gap-4 border-b border-[var(--tone-border)] pb-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-3xl">
           {isZh ? "样板房" : "Showcases"}
         </h1>
         <span

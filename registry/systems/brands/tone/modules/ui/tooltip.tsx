@@ -79,7 +79,7 @@ export function ToneTooltip({
                 {shortcut && (
                   <kbd
                     style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="rounded-[3px] border border-current/25 px-1 text-[10px] opacity-85"
+                    className="rounded-[3px] border border-current/25 px-1 text-[length:var(--tone-text-2xs)] opacity-85"
                   >
                     {shortcut}
                   </kbd>

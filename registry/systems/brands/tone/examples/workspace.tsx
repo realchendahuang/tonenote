@@ -872,7 +872,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   const [tasks, setTasks] = React.useState<WorkspaceTask[]>(INITIAL_TASKS);
-  const [workspaceName, setWorkspaceName] = React.useState("Acme Console");
+  const [workspaceName, setWorkspaceName] = React.useState("Kite Operations");
   const [activeNav, setActiveNav] = React.useState("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [narrowNavOpen, setNarrowNavOpen] = React.useState(false);
@@ -1296,8 +1296,8 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             { type: "label", label: isZh ? "切换工作区" : "Workspaces" },
             {
               id: "ws-acme",
-              label: "Acme Console",
-              onSelect: () => setWorkspaceName("Acme Console"),
+              label: "Kite Operations",
+              onSelect: () => setWorkspaceName("Kite Operations"),
             },
             {
               id: "ws-edge",
@@ -1538,7 +1538,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         </TonePresence>
 
         {/* Main Scrollable Area */}
-        <main className="flex flex-1 flex-col gap-5 p-4 pb-10 @3xl:p-6 @3xl:pb-12">
+        <main className="flex flex-1 flex-col gap-4 p-4 pb-8 @3xl:p-5 @3xl:pb-10">
           {/* Contextual Top Control Row */}
           {activeView === "overview" || activeView === "tasks" || activeView === "dataset" ? (
             <div className="flex flex-wrap items-center justify-between gap-3">

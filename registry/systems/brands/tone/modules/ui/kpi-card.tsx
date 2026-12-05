@@ -114,7 +114,7 @@ export function ToneKpiCard({
               {delta && (
                 <span
                   className={toneCn(
-                    "tone-tabular inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] leading-none font-medium",
+                    "tone-tabular inline-flex items-center rounded-full border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium",
                     deltaBadgeClass
                   )}
                 >

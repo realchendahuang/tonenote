@@ -61,6 +61,7 @@ import {
   ToneButton,
   ToneButtonGroup,
   ToneCalendar,
+  ToneCard,
   ToneCheckbox,
   ToneCheckboxGroup,
   toneCn,
@@ -111,7 +112,9 @@ import {
   ToneScrollHeader,
   ToneSegmentedControl,
   ToneSelect,
+  ToneSeparator,
   ToneSheet,
+  ToneSkeleton,
   ToneSlider,
   ToneSoundProvider,
   ToneSpinner,
@@ -603,8 +606,8 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(clear.dispersionPx).toBeGreaterThan(regular.dispersionPx);
     expect(regular.dispersionPx).toBeGreaterThan(frosted.dispersionPx);
     expect(tinted.dispersionPx).toBe(0);
-    expect(regular.barBlurPx).toBe(18);
-    expect(regular.barTintPercent).toBe(54);
+    expect(regular.barBlurPx).toBe(22);
+    expect(regular.barTintPercent).toBe(74);
     expect(resolveToneGlassOptics(-20).frost).toBe(0);
     expect(resolveToneGlassOptics(140).frost).toBe(100);
 
@@ -614,7 +617,7 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </ToneGlass>
     );
     expect(glassHtml).toContain("--tone-glass-blur:24px");
-    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-glass-tint-base) 64%, transparent)");
+    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-glass-tint-base) 68%, transparent)");
 
     const adaptiveDarkHtml = renderToStaticMarkup(
       <ToneGlass frost={0} tone="dark" rounded="pill">
@@ -626,7 +629,7 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(adaptiveDarkHtml).toContain("--tone-ink:#fafafa");
     expect(adaptiveDarkHtml).toContain("--tone-glass-shadow:");
     expect(adaptiveDarkHtml).toContain("--tone-glass-specular-mid:");
-    expect(adaptiveDarkHtml).toContain("color-mix(in srgb, #0e0e12 16%, transparent)");
+    expect(adaptiveDarkHtml).toContain("color-mix(in srgb, #0e0e12 22%, transparent)");
 
     const solidHtml = renderToStaticMarkup(
       <ToneGlass frost={67} data-tone-surface="solid">
@@ -1720,5 +1723,94 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(p1Html).toContain("kpi-sp-");
     expect(p1Html).toContain('aria-sort="ascending"');
     expect(p1Html).toContain("tone-scroll-viewport-fade");
+  });
+
+  it("enforces Phase 2 design system kernel contracts (recessed tabs/segments, accent Switch/Slider, Badge pill/AA solid, non-locked Card, unified control scale)", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneTabs
+          value="a"
+          items={[
+            { value: "a", label: "概览" },
+            { value: "b", label: "代码" },
+          ]}
+        />
+        <ToneTabs
+          value="a"
+          appearance="solid"
+          items={[
+            { value: "a", label: "实心" },
+            { value: "b", label: "次级" },
+          ]}
+        />
+        <ToneSegmentedControl
+          value="x"
+          onChange={() => {}}
+          options={[
+            { value: "x", label: "列表" },
+            { value: "y", label: "看板" },
+          ]}
+        />
+        <ToneToggleGroup
+          defaultValue={["b"]}
+          items={[
+            { value: "b", label: "粗体" },
+            { value: "i", label: "斜体" },
+          ]}
+        />
+        <ToneToggle size="icon-sm" ariaLabel="对齐">
+          A
+        </ToneToggle>
+        <ToneButton size="icon-sm" variant="outline" aria-label="小图标">
+          +
+        </ToneButton>
+        <ToneSwitch checked tone="accent" label="信号蓝开关" />
+        <ToneSwitch checked={false} label="未选开关" />
+        <ToneSlider value={64} tone="accent" label="雾度" />
+        <ToneBadge tone="warning" variant="solid">
+          警告
+        </ToneBadge>
+        <ToneBadge tone="accent" variant="pill">
+          胶囊
+        </ToneBadge>
+        <ToneBadge tone="accent" variant="soft">
+          方角
+        </ToneBadge>
+        <ToneCard className="rounded-[var(--tone-radius-2xl)] bg-[var(--tone-bg-subtle)]">
+          可覆写卡片
+        </ToneCard>
+        <ToneSeparator label="或者" />
+        <ToneSkeleton variant="text" lines={2} />
+        <ToneSkeleton variant="card" />
+        <ToneKbd>⌘K</ToneKbd>
+        <ToneTagInput value={["React"]} onChange={() => {}} error="至少 2 个标签" disabled />
+        <ToneAccordion variant="flush" items={[{ id: "f1", title: "常见问题", content: "答案" }]} />
+      </ToneLocaleProvider>
+    );
+
+    // Recessed track + elevated surface pill by default (plus solid opt-in)
+    expect(html).toContain("bg-[var(--tone-bg-recessed)]");
+    expect(html).toContain("bg-[var(--tone-bg-elevated)]");
+    expect(html).toContain("bg-[var(--tone-primary)]");
+    // Unified control height scale
+    expect(html).toContain("h-[var(--tone-control-h-sm)]");
+    // Accent Switch & Slider + crisp switch off track
+    expect(html).toContain('data-tone="accent"');
+    expect(html).toContain("bg-[var(--tone-switch-track)]");
+    expect(html).toContain("h-[18px] w-[18px]");
+    // Badge pill truly rounded-full & WCAG AA warning solid without inline background lock
+    expect(html).toContain("rounded-full px-2.5");
+    expect(html).toContain("bg-[var(--tone-warning-solid)]");
+    expect(html).toContain("text-[var(--tone-ink-on-warning)]");
+    expect(html).not.toContain("background-color:var(--tone-warning)");
+    // Card has zero inline background-color/border-radius lock so className overrides win
+    expect(html).toContain("bg-[var(--tone-bg-subtle)]");
+    expect(html).not.toContain("background-color:var(--tone-bg-card)");
+    // Separator label, Skeleton presets, TagInput error/disabled, Accordion flush hover
+    expect(html).toContain("或者");
+    expect(html).toContain("w-3/4");
+    expect(html).toContain("至少 2 个标签");
+    expect(html).toContain("border-[var(--tone-danger)]");
+    expect(html).toContain("hover:bg-[var(--tone-bg-hover)]");
   });
 });

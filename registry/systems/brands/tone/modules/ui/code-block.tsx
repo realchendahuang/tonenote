@@ -390,9 +390,9 @@ export function ToneCodeBlock({
                   type="button"
                   onClick={() => setActiveId(tab.id)}
                   className={toneCn(
-                    "tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[11.5px] font-medium whitespace-nowrap transition-colors",
+                    "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap transition-colors",
                     active
-                      ? "text-[var(--tone-ink-on-primary)]"
+                      ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   )}
                 >
@@ -400,7 +400,7 @@ export function ToneCodeBlock({
                     <motion.span
                       layoutId={`${tabId}-pill`}
                       transition={TONE_SPRING_SNAPPY}
-                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-xs)]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -443,7 +443,7 @@ export function ToneCodeBlock({
         <pre
           style={{ fontFamily: "var(--tone-font-mono)" }}
           className={toneCn(
-            "tone-scrollbar py-3 text-[12px] leading-[1.68] text-[var(--tone-ink)]",
+            "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
             wrapped ? "overflow-x-hidden" : "overflow-x-auto"
           )}
         >
@@ -464,7 +464,7 @@ export function ToneCodeBlock({
                   {showLineNumbers && (
                     <span
                       className={toneCn(
-                        "tone-tabular mr-4 inline-block w-5 shrink-0 select-none text-right text-[11px]",
+                        "tone-tabular mr-4 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
                         isHighlighted ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-faint)]"
                       )}
                     >

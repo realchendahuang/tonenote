@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowRight,
   AtSign,
   Bell,
   ChevronRight,
@@ -358,43 +357,46 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
       <ToneTransitionPanel activeKey={pageView} direction={pageView === "settings" ? 1 : -1}>
         {pageView === "auth" ? (
-          /* Split-Screen Flagship Auth View with Luminous Optical Prism Canvas */
-          <div className="grid min-h-[600px] grid-cols-1 @4xl:grid-cols-12">
-            {/* Left Architectural Optical Prism Canvas (Crisp Contrast & Depth in Both Light & Dark Modes) */}
-            <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--tone-border)] bg-[#0b1120] p-8 text-[#fafafa] @4xl:col-span-5 @4xl:flex @5xl:p-10">
-              {/* High-Contrast Diagonal Optical Prism Beams for Real Snell Refraction Behind ToneGlass */}
+          /* Split-Screen Flagship Auth View — Restrained Obsidian Contours + Cool-White Optical Specular Beam */
+          <div className="grid min-h-[540px] grid-cols-1 @4xl:grid-cols-12">
+            {/* Left Architectural Obsidian Canvas (Zero Orange/Magenta/Green Clip-Art) */}
+            <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--tone-border)] bg-[#090a0d] p-8 text-[#fafafa] @4xl:col-span-5 @4xl:flex @5xl:p-9">
               <svg
-                viewBox="0 0 420 620"
+                viewBox="0 0 420 560"
                 fill="none"
                 preserveAspectRatio="xMidYMid slice"
                 className="pointer-events-none absolute inset-0 h-full w-full"
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="tn-auth-bg" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#0f172a" />
-                    <stop offset="50%" stopColor="#1e1b4b" />
-                    <stop offset="100%" stopColor="#082f49" />
+                  <linearGradient id="tn-auth-base" x1="0" y1="0" x2="0.4" y2="1">
+                    <stop offset="0%" stopColor="#090a0d" />
+                    <stop offset="55%" stopColor="#111319" />
+                    <stop offset="100%" stopColor="#090a0d" />
                   </linearGradient>
-                  <linearGradient id="tn-auth-beam-1" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity="0.2" />
+                  <linearGradient id="tn-auth-column" x1="0" y1="0" x2="1" y2="0.8">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.1" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                   </linearGradient>
-                  <linearGradient id="tn-auth-beam-2" x1="1" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f97316" stopOpacity="0.72" />
-                    <stop offset="100%" stopColor="#ec4899" stopOpacity="0.16" />
-                  </linearGradient>
+                  <radialGradient id="tn-auth-accent" cx="72%" cy="62%" r="48%">
+                    <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#090a0d" stopOpacity="0" />
+                  </radialGradient>
                 </defs>
-                <rect width="420" height="620" fill="url(#tn-auth-bg)" />
-                <polygon points="-40,120 460,-20 460,190 -40,340" fill="url(#tn-auth-beam-1)" />
-                <polygon points="-40,390 460,240 460,420 -40,560" fill="url(#tn-auth-beam-2)" />
-                <g stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1.5">
-                  <line x1="0" y1="180" x2="420" y2="60" />
-                  <line x1="0" y1="260" x2="420" y2="140" />
-                  <line x1="0" y1="430" x2="420" y2="310" />
-                  <line x1="0" y1="510" x2="420" y2="390" />
+                <rect width="420" height="560" fill="url(#tn-auth-base)" />
+                <rect width="420" height="560" fill="url(#tn-auth-accent)" />
+                {/* Refined architectural elevation contours & cold specular beam */}
+                <polygon points="40,560 250,0 350,0 140,560" fill="url(#tn-auth-column)" />
+                <g stroke="#ffffff" strokeOpacity="0.09" strokeWidth="1">
+                  <circle cx="310" cy="360" r="96" />
+                  <circle cx="310" cy="360" r="168" strokeOpacity="0.06" />
+                  <circle cx="310" cy="360" r="244" strokeOpacity="0.04" />
+                  <line x1="0" y1="140" x2="420" y2="140" strokeOpacity="0.05" />
+                  <line x1="0" y1="360" x2="420" y2="360" strokeOpacity="0.06" />
+                  <line x1="250" y1="0" x2="40" y2="560" strokeOpacity="0.16" />
                 </g>
-                <circle cx="320" cy="410" r="110" fill="#10b981" fillOpacity="0.26" />
+                <circle cx="310" cy="360" r="3" fill="#3b9eff" />
               </svg>
 
               <div className="relative z-10 flex items-center gap-2.5">
@@ -403,21 +405,21 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
               </div>
 
               <div className="relative z-10 space-y-5">
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-white">
                     {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
                   </h2>
-                  <p className="text-xs leading-relaxed text-white/75">
+                  <p className="text-xs leading-relaxed text-white/65">
                     {isZh
                       ? "默认通行密钥与一次性动态码验证，所有工作区凭证与会话受实时审计保护。"
                       : "WebAuthn passkeys and one-time codes by default, backed by live session auditing."}
                   </p>
                 </div>
 
-                {/* Real Interactive Liquid Glass Card Refracting Diagonal Optical Prism Beams */}
+                {/* Pure Cool-Silver / Obsidian Interactive Liquid Glass Card */}
                 <ToneGlass
                   interactive
-                  frost={18}
+                  frost={20}
                   tone="dark"
                   rounded="xl"
                   className="space-y-3 p-4"
@@ -426,36 +428,36 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                     <span className="font-medium text-white">
                       {isZh ? "安全与会话状态" : "Security Posture"}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6ee7b7]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#93c5fd]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#3b9eff]" />
                       WebAuthn
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 border-t border-white/15 pt-3 font-mono text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 border-t border-white/12 pt-3 font-mono text-[11px]">
                     <div>
-                      <div className="text-white/65">MFA</div>
+                      <div className="text-white/55">MFA</div>
                       <div className="mt-0.5 font-semibold text-white">Passkey</div>
                     </div>
                     <div>
-                      <div className="text-white/65">Verify</div>
+                      <div className="text-white/55">Verify</div>
                       <div className="tone-tabular mt-0.5 font-semibold text-white">18ms</div>
                     </div>
                     <div>
-                      <div className="text-white/65">Sessions</div>
+                      <div className="text-white/55">Sessions</div>
                       <div className="tone-tabular mt-0.5 font-semibold text-white">4 Active</div>
                     </div>
                   </div>
                 </ToneGlass>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-white/65">
+              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-white/50">
                 <span>FIDO2 · SOC2</span>
                 <span>TLS 1.3</span>
               </div>
             </aside>
 
             {/* Right Clean Centered Auth Form */}
-            <section className="flex flex-col items-center justify-center bg-[var(--tone-bg)] px-5 py-10 @4xl:col-span-7 @4xl:px-10">
+            <section className="flex flex-col items-center justify-center bg-[var(--tone-bg)] px-5 py-8 @4xl:col-span-7 @4xl:px-10">
               <div className="w-full max-w-[388px] space-y-6">
                 <div className="space-y-2 text-center @4xl:text-left">
                   <div className="inline-flex @4xl:hidden">
@@ -595,21 +597,6 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       <span>Google</span>
                     </ToneButton>
                   </div>
-                </div>
-
-                {/* Subtle In-Scene Preview Switch */}
-                <div className="flex items-center justify-center border-t border-[var(--tone-border-subtle)] pt-4 @4xl:justify-between">
-                  <span className="hidden text-xs text-[var(--tone-ink-faint)] @4xl:inline">
-                    {isZh ? "已登录工作区？" : "Preview settings directly?"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPageView("settings")}
-                    className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-                  >
-                    <span>{isZh ? "查看工作区设置" : "Open Settings"}</span>
-                    <ArrowRight size={13} />
-                  </button>
                 </div>
               </div>
             </section>

@@ -113,8 +113,10 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
     "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-colors",
-    hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-strong)]",
-    size === "sm" ? "h-[calc(var(--tone-control-h)-4px)]" : "h-[var(--tone-control-h)]",
+    hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
+    size === "sm"
+      ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)]"
+      : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
     disabled
       ? "cursor-not-allowed opacity-50"
       : hasError

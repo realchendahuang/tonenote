@@ -410,7 +410,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           </span>
                           <span
                             style={{ fontFamily: "var(--tone-font-mono)" }}
-                            className="tone-tabular shrink-0 text-[10px] text-[var(--tone-ink-faint)]"
+                            className="tone-tabular shrink-0 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]"
                           >
                             #{vRow.index + 1}
                           </span>
@@ -425,7 +425,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               : row.original[col.id];
                           return (
                             <div key={col.id} className="min-w-0">
-                              <div className="truncate text-[10px] text-[var(--tone-ink-faint)]">
+                              <div className="truncate text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
                                 {col.header}
                               </div>
                               <div

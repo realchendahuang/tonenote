@@ -594,10 +594,10 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
       }}
       className="@container relative flex min-h-full w-full flex-col overflow-x-clip antialiased"
     >
-      {/* Scroll-Aware Liquid Glass Header */}
-      <ToneScrollHeader className="z-20 px-4 py-2.5 @3xl:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+      {/* Scroll-Aware Liquid Glass Header with Inline Cycle Progress (Zero Stacked Toolbar Clutter) */}
+      <ToneScrollHeader className="z-20 px-4 py-2 @3xl:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <ToneMark className="h-5 w-5 shrink-0" />
             <span className="text-sm font-semibold tracking-[-0.015em]">Tone Tracker</span>
             <span className="text-[var(--tone-border-strong)]">/</span>
@@ -606,11 +606,23 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                 ? `${filteredIssues.length.toLocaleString()} 项`
                 : `${filteredIssues.length.toLocaleString()} issues`}
             </ToneBadge>
+            <div className="hidden items-center gap-2 border-l border-[var(--tone-border)] pl-2.5 text-[11px] text-[var(--tone-ink-muted)] @4xl:inline-flex">
+              <span>Cycle 24</span>
+              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+                <div
+                  style={{ width: `${counts.donePct}%` }}
+                  className="h-full rounded-full bg-[var(--tone-success)] transition-[width] duration-300"
+                />
+              </div>
+              <span className="tone-tabular font-mono font-medium text-[var(--tone-ink)]">
+                {counts.donePct}%
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5">
-              <div className="w-44 @3xl:w-60">
+              <div className="w-40 @3xl:w-56">
                 <ToneInput
                   value={quickTitle}
                   onChange={(e) => setQuickTitle(e.target.value)}
@@ -637,77 +649,8 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
         </div>
       </ToneScrollHeader>
 
-      <main className="flex flex-1 flex-col gap-3.5 p-4 pb-16 @3xl:px-6 @3xl:py-4">
-        {/* Compact Linear-Caliber Status Strip (Frees Vertical Fold for 8+ Virtual Grid Rows) */}
-        <section
-          aria-label={isZh ? "迭代进度指标" : "Cycle metrics"}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 text-xs"
-        >
-          <div className="flex flex-wrap items-center gap-2 @3xl:gap-4">
-            {(
-              [
-                { id: "in_progress", count: counts.inProgress },
-                { id: "review", count: counts.review },
-                { id: "backlog", count: counts.backlog },
-                { id: "done", count: counts.done },
-              ] as const
-            ).map((stat) => {
-              const active =
-                rules.length === 1 && rules[0]?.fieldId === "status" && rules[0]?.value === stat.id;
-              return (
-                <button
-                  key={stat.id}
-                  type="button"
-                  onClick={() => {
-                    if (active) {
-                      setRules([]);
-                      setActiveViewId(null);
-                    } else {
-                      setRules([
-                        {
-                          id: `stat-${stat.id}`,
-                          fieldId: "status",
-                          operator: "is",
-                          value: stat.id,
-                        },
-                      ]);
-                      setActiveViewId(
-                        stat.id === "in_progress" || stat.id === "review" ? stat.id : null
-                      );
-                    }
-                  }}
-                  className={[
-                    "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 transition-colors",
-                    active
-                      ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  <StatusIcon status={stat.id} />
-                  <span>{statusLabel(stat.id, isZh)}</span>
-                  <span className="tone-tabular font-mono font-semibold text-[var(--tone-ink)]">
-                    {stat.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="text-[11px] text-[var(--tone-ink-faint)]">Cycle 24</span>
-            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
-              <div
-                style={{ width: `${counts.donePct}%` }}
-                className="h-full rounded-full bg-[var(--tone-success)] transition-[width] duration-300"
-              />
-            </div>
-            <span className="tone-tabular font-mono text-[11px] font-semibold text-[var(--tone-ink)]">
-              {counts.donePct}%
-            </span>
-          </div>
-        </section>
-
-        {/* Filter Bar */}
+      <main className="flex flex-1 flex-col gap-3 p-4 pb-12 @3xl:px-6 @3xl:py-3.5">
+        {/* Streamlined Filter Bar */}
         <ToneFilterBar
           fields={filterFields}
           rules={rules}
@@ -842,9 +785,9 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                                   e.stopPropagation();
                                   updateIssueStatus(item.id, nextStatus(item.status));
                                 }}
-                                className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus tone-pressable inline-flex h-5 cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 text-[10px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
-                                <ArrowRight size={12} />
+                                <ArrowRight size={10} />
                               </button>
                             </div>
                             <ToneAvatar name={item.assignee} size="xs" />

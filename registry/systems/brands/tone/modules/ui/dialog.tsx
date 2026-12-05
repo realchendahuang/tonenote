@@ -138,7 +138,7 @@ export function ToneDialog({
         {portal.isInline ? (
           <ToneButton
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             disabled={closeDisabled}
             onClick={onClose}
             aria-label={isZh ? "关闭对话框" : "Close dialog"}
@@ -151,7 +151,7 @@ export function ToneDialog({
             render={
               <ToneButton
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 disabled={closeDisabled}
                 aria-label={isZh ? "关闭对话框" : "Close dialog"}
               />
@@ -165,7 +165,7 @@ export function ToneDialog({
             render={
               <ToneButton
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 disabled={closeDisabled}
                 aria-label={isZh ? "关闭对话框" : "Close dialog"}
               />

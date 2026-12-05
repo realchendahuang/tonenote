@@ -21,6 +21,7 @@ export interface ToneToggleGroupProps<T extends string = string> {
   onValueChange?: (value: T[]) => void;
   multiple?: boolean;
   orientation?: "horizontal" | "vertical";
+  appearance?: "surface" | "solid";
   size?: "sm" | "md";
   disabled?: boolean;
   ariaLabel?: string;
@@ -38,16 +39,18 @@ export function ToneToggleGroup<T extends string = string>({
   onValueChange,
   multiple = false,
   orientation = "horizontal",
+  appearance = "surface",
   size = "sm",
   disabled = false,
   ariaLabel = "Toggle group",
   className = "",
   children,
 }: ToneToggleGroupProps<T>) {
+  const isSolid = appearance === "solid";
   const itemSizeClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-xs)]"
-      : "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-caption)]";
+      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-xs)]"
+      : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
 
   return (
     <BaseToggleGroup
@@ -63,7 +66,8 @@ export function ToneToggleGroup<T extends string = string>({
       }}
       style={{ fontFamily: "var(--tone-font-sans)" }}
       className={toneCn(
-        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px] shadow-[var(--tone-shadow-xs)]",
+        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-[3px]",
+        isSolid ? "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]" : "bg-[var(--tone-bg-recessed)]",
         orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
         disabled && "opacity-50",
         className
@@ -77,7 +81,10 @@ export function ToneToggleGroup<T extends string = string>({
               disabled={Boolean(disabled || item.disabled)}
               aria-label={item.ariaLabel}
               className={toneCn(
-                "tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)] data-[pressed]:shadow-[var(--tone-shadow-xs)] select-none",
+                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent font-medium whitespace-nowrap text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] select-none",
+                isSolid
+                  ? "data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)] data-[pressed]:shadow-[var(--tone-shadow-xs)]"
+                  : "data-[pressed]:border-[var(--tone-border)] data-[pressed]:bg-[var(--tone-bg-elevated)] data-[pressed]:text-[var(--tone-ink)] data-[pressed]:shadow-[var(--tone-shadow-xs)]",
                 item.disabled || disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
                 itemSizeClass
               )}

@@ -133,7 +133,7 @@ export function ToneTreeView({
             }}
             style={{ paddingLeft: `${depth * 14 + 8}px` }}
             className={toneCn(
-              "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[12.5px] transition-colors",
+              "tone-pressable tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
               isSelected
                 ? "font-medium text-[var(--tone-ink)]"
                 : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -173,13 +173,13 @@ export function ToneTreeView({
               )}
               <span
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="truncate text-[12px]"
+                className="truncate text-[length:var(--tone-text-sm)]"
               >
                 {node.label}
               </span>
             </span>
             {node.badge && (
-              <span className="relative z-10 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tone-ink-muted)]">
+              <span className="relative z-10 rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-muted)]">
                 {node.badge}
               </span>
             )}

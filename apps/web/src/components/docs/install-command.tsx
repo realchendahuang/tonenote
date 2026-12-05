@@ -74,7 +74,7 @@ export function InstallCommand({
                   className={[
                     "tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                     active
-                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[inset_0_0_0_1px_var(--tone-border)]"
                       : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >

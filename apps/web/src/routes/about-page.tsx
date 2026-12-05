@@ -1,5 +1,5 @@
 import { TONE_UI_VERSION } from "@tonenote/core";
-import { Blocks, Cpu, ExternalLink, FileCode2, Layers, Sparkles } from "lucide-react";
+import { Blocks, Cpu, ExternalLink, FileCode2, Layers } from "lucide-react";
 import * as React from "react";
 import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
 import { ToneGlass } from "@/components/tone-chrome";
@@ -50,90 +50,74 @@ export function AboutPage() {
       label: "GitHub",
       path: "realchendahuang/tonenote",
       href: "https://github.com/realchendahuang/tonenote",
-      external: true,
     },
     {
       label: "shadcn Registry",
       path: "/r/tone/registry.json",
       href: "/r/tone/registry.json",
-      external: false,
     },
     {
       label: "Component Manifest",
       path: "/r/tone/manifest.json",
       href: "/r/tone/manifest.json",
-      external: false,
     },
     {
       label: "Compact AI Guide",
       path: "/r/tone/llms.txt",
       href: "/r/tone/llms.txt",
-      external: false,
     },
     {
       label: "Agent Skill",
       path: "/packs/tone/SKILL.md",
       href: "/packs/tone/SKILL.md",
-      external: false,
     },
     {
       label: "Design Spec",
       path: "/packs/tone/DESIGN.md",
       href: "/packs/tone/DESIGN.md",
-      external: false,
     },
     {
       label: "Remote MCP",
       path: "/mcp",
       href: "/mcp",
-      external: false,
     },
     {
       label: "W3C DTCG Tokens",
       path: "/packs/tone/tokens.json",
       href: "/packs/tone/tokens.json",
-      external: false,
     },
   ] as const;
 
   return (
     <div className="mx-auto max-w-4xl space-y-12 py-4 sm:py-8">
-      {/* Header Banner with Subtle Optical Specimen Accent */}
-      <section className="relative overflow-hidden rounded-[22px] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-6 shadow-[var(--tone-shadow-xs)] sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-3/5 [mask-image:linear-gradient(to_left,#000_26%,transparent_94%)] opacity-85"
-          style={{
-            background:
-              "linear-gradient(125deg, transparent 10%, color-mix(in srgb, var(--tone-accent) 26%, transparent) 38%, color-mix(in srgb, var(--tone-accent) 52%, transparent) 44%, transparent 45%, color-mix(in srgb, var(--tone-ink) 14%, transparent) 62%, transparent 63%, color-mix(in srgb, var(--tone-accent) 34%, transparent) 82%, transparent 84%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="tone-precision-grid pointer-events-none absolute inset-y-0 right-0 w-1/2 [mask-image:linear-gradient(to_left,#000_20%,transparent_92%)] opacity-65"
-        />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <h1 className="tone-display-heading text-3xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-4xl">
-              {isZh ? "关于 Tone UI" : "About Tone UI"}
-            </h1>
-            <p className="font-mono text-xs text-[var(--tone-ink-faint)]">
-              Web · SwiftUI · Jetpack Compose · MiniProgram
-            </p>
-          </div>
-          <ToneGlass
-            rounded="pill"
-            frost={16}
-            interactive
-            bezelWidth={12}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--tone-ink)]"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--tone-accent)]" />
-            <span className="tone-tabular">{TONE_UI_DISPLAY_VERSION}</span>
-            <span className="text-[var(--tone-border-strong)]">·</span>
-            <span>MIT</span>
-          </ToneGlass>
+      {/* Clean Swiss Two-Column Header */}
+      <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-8">
+        <div className="max-w-xl space-y-2.5">
+          <h1 className="tone-display-heading text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] sm:text-4xl">
+            {isZh ? "关于 Tone UI" : "About Tone UI"}
+          </h1>
+          <p className="text-sm leading-relaxed text-[var(--tone-ink-secondary)]">
+            {isZh
+              ? "单一标准、零外部锁定、面向 Web 与原生多端的液态玻璃设计系统。"
+              : "A single-standard, zero-lock-in Liquid Glass design system built for Web and native platforms."}
+          </p>
+          <p className="font-mono text-xs text-[var(--tone-ink-faint)]">
+            Web · SwiftUI · Jetpack Compose · WeChat MiniProgram
+          </p>
         </div>
+
+        <ToneGlass
+          rounded="pill"
+          frost={18}
+          interactive
+          bezelWidth={12}
+          className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--tone-ink)]"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
+          <span className="tone-tabular">{TONE_UI_DISPLAY_VERSION}</span>
+          <span className="text-[var(--tone-border-strong)]">·</span>
+          <span>MIT</span>
+        </ToneGlass>
       </section>
 
       {/* Structured 3-Column Architecture Specification */}
@@ -180,14 +164,14 @@ export function AboutPage() {
             {isZh ? "开放协议与源码端点" : "Open Endpoints"}
           </h2>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border)] sm:grid-cols-2">
           {endpoints.map((ep) => (
             <a
               key={ep.path}
               href={ep.href}
-              target={ep.external ? "_blank" : undefined}
-              rel={ep.external ? "noreferrer" : undefined}
-              className="tone-card tone-hover-card tone-focus group flex items-center justify-between gap-3 px-4 py-3.5"
+              target="_blank"
+              rel="noreferrer"
+              className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-4 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
             >
               <div className="min-w-0 space-y-0.5">
                 <span className="block text-[13px] font-medium text-[var(--tone-ink)]">

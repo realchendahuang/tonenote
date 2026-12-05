@@ -83,7 +83,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
           "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
           hasError
             ? "border-[var(--tone-danger)]"
-            : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
+            : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
           className
         )}
       />

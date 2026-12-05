@@ -134,11 +134,18 @@ function ComponentIndexGallery() {
     <div className="max-w-full min-w-0 space-y-8 py-4 sm:py-8">
       {/* Header */}
       <header className="flex flex-col gap-5 border-b border-[var(--tone-border)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex items-center gap-3">
-          <h1 className="tone-display-heading text-3xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-4xl">
-            {isZh ? "组件库" : "Components"}
-          </h1>
-          <ToneBadge tone="neutral">{COMPONENT_CATALOG.length}</ToneBadge>
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <h1 className="tone-display-heading text-3xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-4xl">
+              {isZh ? "组件库" : "Components"}
+            </h1>
+            <ToneBadge tone="neutral">{COMPONENT_CATALOG.length}</ToneBadge>
+          </div>
+          <p className="text-sm text-[var(--tone-ink-muted)]">
+            {isZh
+              ? "基于 Base UI 无障碍原语与单色建筑体系，支持单文件按需落盘。"
+              : "Accessible Base UI primitives on a pure neutral plane, installed directly into your repo."}
+          </p>
         </div>
 
         <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
@@ -172,12 +179,12 @@ function ComponentIndexGallery() {
           className={[
             "tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-3 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
             selectedCategory === "all"
-              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
               : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
           ].join(" ")}
         >
           <span>{isZh ? "全部" : "All"}</span>
-          <span className="tone-tabular opacity-70">{COMPONENT_CATALOG.length}</span>
+          <span className="tone-tabular opacity-65">{COMPONENT_CATALOG.length}</span>
         </button>
 
         {populatedCategories.map(({ category, total }) => {
@@ -190,12 +197,12 @@ function ComponentIndexGallery() {
               className={[
                 "tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-3 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
                 active
-                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
               ].join(" ")}
             >
               <span>{isZh ? category.labelZh : category.labelEn}</span>
-              <span className="tone-tabular opacity-70">{total}</span>
+              <span className="tone-tabular opacity-65">{total}</span>
             </button>
           );
         })}
@@ -231,15 +238,8 @@ function ComponentIndexGallery() {
                     }}
                     className="tone-focus tone-hover-card group flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-xs)]"
                   >
-                    {/* Live Miniature Stage */}
-                    <div
-                      style={{
-                        backgroundImage:
-                          "radial-gradient(color-mix(in srgb, var(--tone-ink) 7%, transparent) 1px, transparent 1px)",
-                        backgroundSize: "16px 16px",
-                      }}
-                      className="pointer-events-none relative flex h-40 w-full items-center justify-center overflow-hidden border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/65 p-4 select-none"
-                    >
+                    {/* Live Miniature Stage — Calm Pure Neutral Well */}
+                    <div className="pointer-events-none relative flex h-40 w-full items-center justify-center overflow-hidden border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 p-4 select-none">
                       {item.renderThumbnail
                         ? item.renderThumbnail(locale)
                         : item.renderDemo(locale)}
@@ -328,16 +328,10 @@ function ComponentDetailView({ slug }: { slug: string }) {
     );
   }, [activeEntry.exportName, activeEntry.slug, manifestData]);
 
-  const resolvedRegistryItem = manifestEntry?.registryItem ?? activeEntry.registryItem;
-
-  const registryUrl = React.useMemo(() => {
-    const manifestCmd = manifestEntry?.installCommand;
-    if (manifestCmd) {
-      const match = manifestCmd.match(/https?:\/\/\S+\.json/);
-      if (match) return match[0];
-    }
-    return `https://tonenote.chendahuang.com/r/tone/${resolvedRegistryItem}.json`;
-  }, [resolvedRegistryItem, manifestEntry?.installCommand]);
+  // Always derive the canonical registry item & URL from the catalog entry so every component
+  // points directly to its verified /r/tone/<registryItem>.json (never stale base.json).
+  const resolvedRegistryItem = activeEntry.registryItem;
+  const registryUrl = `https://tonenote.chendahuang.com/r/tone/${resolvedRegistryItem}.json`;
 
   const mergedProps = React.useMemo(
     () => mergeComponentProps(activeEntry, manifestEntry),
@@ -436,7 +430,7 @@ function ComponentDetailView({ slug }: { slug: string }) {
                           className={[
                             "tone-focus flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-sm transition-colors duration-[var(--tone-dur-micro)]",
                             active
-                              ? "bg-[var(--tone-primary)] font-medium text-[var(--tone-ink-on-primary)]"
+                              ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                           ].join(" ")}
                         >
@@ -446,7 +440,7 @@ function ComponentDetailView({ slug }: { slug: string }) {
                               className={[
                                 "shrink-0 text-[11px]",
                                 active
-                                  ? "text-[var(--tone-ink-on-primary)]/75"
+                                  ? "text-[var(--tone-ink-muted)]"
                                   : "text-[var(--tone-ink-faint)]",
                               ].join(" ")}
                             >

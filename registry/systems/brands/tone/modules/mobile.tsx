@@ -144,7 +144,7 @@ export function ToneMobileHeader({
     return (
       <ToneGlass
         as="header"
-        variant="regular"
+        variant="elevated"
         rounded="md"
         frost={frost}
         tone={glassTone}
@@ -297,7 +297,7 @@ export function ToneBottomTabBar({
         >
           <ToneGlass
             as="nav"
-            variant="regular"
+            variant="elevated"
             rounded="pill"
             interactive={!reduced}
             frost={frost}
@@ -459,7 +459,7 @@ export function ToneBottomTabBar({
       <LayoutGroup id={barId}>
         <ToneGlass
           as="nav"
-          variant="regular"
+          variant="elevated"
           rounded="md"
           frost={frost}
           tone={glassTone}

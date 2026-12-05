@@ -290,14 +290,14 @@ export function CodePreviewCard({
     <div className="max-w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 px-3.5 py-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-0.5">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
           <button
             type="button"
             onClick={() => setTab("preview")}
             className={[
               "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               tab === "preview"
-                ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
@@ -310,7 +310,7 @@ export function CodePreviewCard({
             className={[
               "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
               tab === "code"
-                ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
@@ -369,15 +369,10 @@ export function CodePreviewCard({
           style={{
             backgroundColor: "var(--tone-bg)",
             color: "var(--tone-ink)",
-            backgroundImage:
-              effectiveMode === "dark"
-                ? "radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px)"
-                : "radial-gradient(rgba(9, 9, 11, 0.065) 1px, transparent 1px)",
-            backgroundSize: "18px 18px",
           }}
           className={[
             effectiveMode === "dark" ? "dark" : "",
-            "relative flex w-full min-w-0 flex-col justify-center overflow-x-auto p-5 sm:p-9",
+            "relative flex w-full min-w-0 flex-col justify-center overflow-x-auto p-5 sm:p-8",
             align === "center" ? "items-center" : "items-stretch",
             minHeightClass,
           ]

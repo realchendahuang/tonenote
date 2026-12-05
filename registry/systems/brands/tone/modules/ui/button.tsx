@@ -15,7 +15,7 @@ export type ToneButtonVariant =
   | "link"
   | "seal"
   | "glass";
-export type ToneButtonSize = "sm" | "md" | "lg" | "icon";
+export type ToneButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 export interface ToneButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ToneButtonVariant;
@@ -47,10 +47,12 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   const glint = useToneGlassGlint(isGlass && !isDisabled);
 
   const sizeClass: Record<ToneButtonSize, string> = {
-    sm: "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)]",
-    md: "h-[var(--tone-control-h)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
-    lg: "h-[calc(var(--tone-control-h)+6px)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
-    icon: "h-[calc(var(--tone-control-h)-4px)] w-[calc(var(--tone-control-h)-4px)] p-0 rounded-[var(--tone-radius-md)]",
+    sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)]",
+    md: "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
+    lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
+    icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)]",
+    "icon-sm":
+      "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-sm)]",
   };
 
   const variantClass: Record<
@@ -62,7 +64,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     secondary:
       "bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] border-transparent hover:bg-[var(--tone-secondary-hover)]",
     outline:
-      "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)] hover:border-[var(--tone-border-hover)]",
+      "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] border-[var(--tone-border-control)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)] hover:border-[var(--tone-border-hover)]",
     ghost:
       "bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
     destructive:

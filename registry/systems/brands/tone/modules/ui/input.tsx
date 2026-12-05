@@ -168,11 +168,11 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-focus h-[var(--tone-control-h)] w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
+            "tone-focus h-[var(--tone-control-h-md)] w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[16px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] sm:text-[length:var(--tone-text-caption)]",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
             hasError
               ? "border-[var(--tone-danger)]"
-              : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
+              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
             resolvedLeading ? "pl-8" : "px-3",
             fallbackPaddingRightClass,
             className

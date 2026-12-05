@@ -31,15 +31,19 @@ export interface ToneAccordionProps {
   className?: string;
 }
 
-export function ToneAccordion({
-  items,
-  type = "single",
-  value: controlledValue,
-  defaultValue = [],
-  onValueChange,
-  variant = "flush",
-  className = "",
-}: ToneAccordionProps) {
+export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps>(
+  function ToneAccordion(
+    {
+      items,
+      type = "single",
+      value: controlledValue,
+      defaultValue = [],
+      onValueChange,
+      variant = "flush",
+      className = "",
+    },
+    ref
+  ) {
   const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
   const isControlled = controlledValue !== undefined;
   const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
@@ -53,6 +57,7 @@ export function ToneAccordion({
 
   return (
     <BaseAccordion.Root
+      ref={ref}
       multiple={type === "multiple"}
       value={openIds}
       onValueChange={(next) => {
@@ -78,8 +83,10 @@ export function ToneAccordion({
               <BaseAccordion.Trigger
                 disabled={item.disabled}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-3 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors",
-                  variant !== "flush" && "px-4 hover:bg-[var(--tone-bg-hover)]",
+                  "tone-focus group flex w-full items-center justify-between gap-3 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)]",
+                  variant === "flush"
+                    ? "-mx-2 w-[calc(100%+1rem)] rounded-[var(--tone-radius-md)] px-2 hover:bg-[var(--tone-bg-hover)]"
+                    : "px-4 hover:bg-[var(--tone-bg-hover)]",
                   item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
@@ -122,7 +129,9 @@ export function ToneAccordion({
       })}
     </BaseAccordion.Root>
   );
-}
+});
+
+ToneAccordion.displayName = "ToneAccordion";
 
 export const Accordion = ToneAccordion;
 export type AccordionItem = ToneAccordionItem;

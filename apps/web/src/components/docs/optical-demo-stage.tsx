@@ -8,6 +8,7 @@ import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
 
 export type GlassBackdropId = "park" | "horizon" | "prism";
+export type OpticalPlaneMode = "architectural" | "obsidian";
 
 export const GLASS_CLARITY_LABELS: Record<ToneGlassClarity, { zh: string; en: string }> = {
   clear: { zh: "清透", en: "Clear" },
@@ -21,9 +22,9 @@ export const GLASS_BACKDROP_OPTIONS: ReadonlyArray<{
   zh: string;
   en: string;
 }> = [
-  { id: "park", zh: "林荫", en: "Park" },
-  { id: "horizon", zh: "晴空", en: "Sky" },
-  { id: "prism", zh: "夜棱", en: "Prism" },
+  { id: "park", zh: "建筑", en: "Pavilion" },
+  { id: "horizon", zh: "海平", en: "Horizon" },
+  { id: "prism", zh: "暗棱", en: "Obsidian" },
 ];
 
 /**
@@ -86,10 +87,10 @@ export function resolveAdaptiveGlassTone({
   if (reduceTransparency) return "auto";
   const adaptiveDark =
     (backdrop === "prism" && scrollTop < 160 && frost < 74) ||
-    (backdrop === "park" && scrollTop >= 68 && scrollTop < 170 && frost < 48);
+    (backdrop === "park" && scrollTop >= 68 && scrollTop < 160 && frost < 46);
   if (adaptiveDark) return "dark";
   const adaptiveLight =
-    isHostDark && (backdrop === "park" || backdrop === "horizon") && scrollTop < 72 && frost < 46;
+    isHostDark && (backdrop === "park" || backdrop === "horizon") && scrollTop < 72 && frost < 44;
   return adaptiveLight ? "light" : "auto";
 }
 
@@ -123,12 +124,12 @@ export function GlassClarityIcon({ filled }: { filled: boolean }) {
 }
 
 /**
- * 3 high-contrast architectural optical backdrops (Park / Horizon / Prism) with scoped SVG IDs.
- * Crisp diagonal mullions, bright highlights, and dark voids maximize visible Snell refraction & RGB dispersion.
+ * Refined architectural light-study backdrops dedicated exclusively to the Foundations Liquid Glass Studio.
+ * Restrained neutral tones + calibrated signal blue specular planes eliminate crude clipart geometry.
  */
 export function GlassBackdropArtwork({
   scene,
-  className = "block h-[210px] w-full select-none",
+  className = "block h-[196px] w-full select-none",
 }: {
   scene: GlassBackdropId;
   className?: string;
@@ -138,71 +139,63 @@ export function GlassBackdropArtwork({
   if (scene === "horizon") {
     return (
       <svg
-        viewBox="0 0 640 240"
+        viewBox="0 0 640 220"
         preserveAspectRatio="xMidYMid slice"
         className={className}
         aria-hidden="true"
       >
         <defs>
           <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1d4ed8" />
-            <stop offset="56%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#e0f2fe" />
+            <stop offset="0%" stopColor="#1e3a5f" />
+            <stop offset="48%" stopColor="#60a5fa" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#eff6ff" />
           </linearGradient>
-          <radialGradient id={`${uid}-sun`} cx="72%" cy="32%" r="34%">
-            <stop offset="0%" stopColor="#fffbeb" stopOpacity="0.98" />
-            <stop offset="45%" stopColor="#fde68a" stopOpacity="0.52" />
-            <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
+          <radialGradient id={`${uid}-glow`} cx="74%" cy="30%" r="38%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#dbeafe" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#dbeafe" stopOpacity="0" />
           </radialGradient>
           <linearGradient id={`${uid}-sea`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0f294a" />
-            <stop offset="100%" stopColor="#090d16" />
+            <stop offset="0%" stopColor="#182436" />
+            <stop offset="100%" stopColor="#09090b" />
           </linearGradient>
-          <linearGradient id={`${uid}-deck`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#cbd5e1" />
+          <linearGradient id={`${uid}-plinth`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fafafa" />
+            <stop offset="100%" stopColor="#d4d4d8" />
           </linearGradient>
         </defs>
-        <rect width="640" height="240" fill={`url(#${uid}-sky)`} />
-        <rect width="640" height="240" fill={`url(#${uid}-sun)`} />
-        <circle cx="462" cy="72" r="24" fill="#fffef7" opacity="0.96" />
-        <path
-          d="M0 132 L195 108 L380 122 L525 102 L640 116 L640 162 L0 162 Z"
-          fill="#1e293b"
-          opacity="0.38"
-        />
-        <rect x="0" y="148" width="640" height="92" fill={`url(#${uid}-sea)`} />
+        <rect width="640" height="220" fill={`url(#${uid}-sky)`} />
+        <rect width="640" height="220" fill={`url(#${uid}-glow)`} />
+        <rect x="0" y="128" width="640" height="92" fill={`url(#${uid}-sea)`} />
         <line
           x1="0"
-          y1="148"
+          y1="128"
           x2="640"
-          y2="148"
+          y2="128"
           stroke="#ffffff"
-          strokeOpacity="0.6"
-          strokeWidth="1.2"
+          strokeOpacity="0.52"
+          strokeWidth="1"
         />
-        <polygon points="0,182 360,148 640,172 640,240 0,240" fill={`url(#${uid}-deck)`} />
-        <line x1="0" y1="182" x2="360" y2="148" stroke="#ffffff" strokeWidth="1.5" />
+        <polygon points="0,164 380,128 640,148 640,220 0,220" fill={`url(#${uid}-plinth)`} />
+        <line x1="0" y1="164" x2="380" y2="128" stroke="#ffffff" strokeWidth="1.2" />
         <line
-          x1="120"
-          y1="240"
-          x2="360"
-          y2="148"
-          stroke="#64748b"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
+          x1="156"
+          y1="220"
+          x2="380"
+          y2="128"
+          stroke="#71717a"
+          strokeOpacity="0.32"
+          strokeWidth="1"
         />
         <line
-          x1="340"
-          y1="240"
-          x2="435"
-          y2="156"
-          stroke="#64748b"
-          strokeOpacity="0.38"
-          strokeWidth="1.2"
+          x1="364"
+          y1="220"
+          x2="452"
+          y2="136"
+          stroke="#71717a"
+          strokeOpacity="0.24"
+          strokeWidth="1"
         />
-        <rect x="448" y="164" width="144" height="6" rx="3" fill="#0f172a" opacity="0.24" />
-        <rect x="476" y="178" width="96" height="4" rx="2" fill="#0f172a" opacity="0.16" />
       </svg>
     );
   }
@@ -210,7 +203,7 @@ export function GlassBackdropArtwork({
   if (scene === "prism") {
     return (
       <svg
-        viewBox="0 0 640 240"
+        viewBox="0 0 640 220"
         preserveAspectRatio="xMidYMid slice"
         className={className}
         aria-hidden="true"
@@ -218,155 +211,203 @@ export function GlassBackdropArtwork({
         <defs>
           <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#09090b" />
-            <stop offset="52%" stopColor="#0f172a" />
+            <stop offset="56%" stopColor="#11131a" />
             <stop offset="100%" stopColor="#18181b" />
           </linearGradient>
-          <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="1" y2="0.35">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.72" />
-            <stop offset="48%" stopColor="#818cf8" stopOpacity="0.62" />
-            <stop offset="78%" stopColor="#f472b6" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.56" />
+          <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="1" y2="0.25">
+            <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.58" />
+            <stop offset="52%" stopColor="#60a5fa" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#fafafa" stopOpacity="0.16" />
           </linearGradient>
-          <linearGradient id={`${uid}-fa`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.03" />
+          <linearGradient id={`${uid}-facet-a`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
           </linearGradient>
-          <linearGradient id={`${uid}-fb`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.34" />
+          <linearGradient id={`${uid}-facet-b`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.26" />
             <stop offset="100%" stopColor="#09090b" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <rect width="640" height="240" fill={`url(#${uid}-bg)`} />
+        <rect width="640" height="220" fill={`url(#${uid}-bg)`} />
+        <g stroke="#ffffff" strokeOpacity="0.06" strokeWidth="1">
+          <line x1="0" y1="55" x2="640" y2="55" />
+          <line x1="0" y1="110" x2="640" y2="110" />
+          <line x1="0" y1="165" x2="640" y2="165" />
+          <line x1="160" y1="0" x2="160" y2="220" />
+          <line x1="320" y1="0" x2="320" y2="220" />
+          <line x1="480" y1="0" x2="480" y2="220" />
+        </g>
         <polygon
-          points="-20,168 325,68 660,114 660,152 325,114 -20,190"
+          points="-20,152 318,64 660,104 660,136 318,104 -20,174"
           fill={`url(#${uid}-beam)`}
         />
-        <polygon points="150,240 288,28 456,240" fill={`url(#${uid}-fa)`} />
-        <polygon points="288,28 432,76 456,240" fill={`url(#${uid}-fb)`} />
+        <polygon points="164,220 296,26 452,220" fill={`url(#${uid}-facet-a)`} />
+        <polygon points="296,26 432,74 452,220" fill={`url(#${uid}-facet-b)`} />
         <path
-          d="M150 240 L288 28 L456 240 M288 28 L432 76 L456 240"
+          d="M164 220 L296 26 L452 220 M296 26 L432 74 L452 220"
           fill="none"
           stroke="#ffffff"
-          strokeOpacity="0.36"
-          strokeWidth="1.2"
+          strokeOpacity="0.32"
+          strokeWidth="1"
         />
         <line
           x1="-20"
-          y1="168"
+          y1="152"
           x2="660"
-          y2="114"
-          stroke="#e0f2fe"
-          strokeOpacity="0.62"
-          strokeWidth="1.5"
-        />
-        <line
-          x1="20"
-          y1="196"
-          x2="640"
-          y2="148"
-          stroke="#93c5fd"
-          strokeOpacity="0.34"
+          y2="104"
+          stroke="#dbeafe"
+          strokeOpacity="0.54"
           strokeWidth="1.2"
         />
-        <circle cx="148" cy="64" r="34" fill="#38bdf8" opacity="0.24" />
-        <circle cx="516" cy="58" r="28" fill="#f59e0b" opacity="0.24" />
       </svg>
     );
   }
 
-  // Default: "park" — Architectural glass ring pavilion & dark reflecting courtyard
+  // Default: "park" — Architectural monochrome glass pavilion & reflective stone court
   return (
     <svg
-      viewBox="0 0 640 240"
+      viewBox="0 0 640 220"
       preserveAspectRatio="xMidYMid slice"
       className={className}
       aria-hidden="true"
     >
       <defs>
         <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0284c7" stopOpacity="0.46" />
-          <stop offset="48%" stopColor="#bae6fd" stopOpacity="0.56" />
+          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.38" />
+          <stop offset="52%" stopColor="#e2e8f0" stopOpacity="0.65" />
           <stop offset="100%" stopColor="#f8fafc" />
         </linearGradient>
-        <linearGradient id={`${uid}-ring`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#e2e8f0" />
+        <linearGradient id={`${uid}-canopy`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#e4e4e7" />
           <stop offset="48%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#cbd5e1" />
+          <stop offset="100%" stopColor="#d4d4d8" />
         </linearGradient>
-        <linearGradient id={`${uid}-glass`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#0f172a" />
-          <stop offset="52%" stopColor="#1d4ed8" stopOpacity="0.82" />
-          <stop offset="100%" stopColor="#1e293b" />
+        <linearGradient id={`${uid}-curtain`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#09090b" />
+          <stop offset="54%" stopColor="#1e3a5f" />
+          <stop offset="100%" stopColor="#18181b" />
         </linearGradient>
-        <linearGradient id={`${uid}-lawn`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0d9488" stopOpacity="0.92" />
-          <stop offset="100%" stopColor="#064e3b" />
-        </linearGradient>
-        <linearGradient id={`${uid}-pool`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#18181b" />
+        <linearGradient id={`${uid}-terrace`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#27272a" />
           <stop offset="100%" stopColor="#09090b" />
         </linearGradient>
+        <linearGradient id={`${uid}-water`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#0b7fff" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#09090b" stopOpacity="0.06" />
+        </linearGradient>
       </defs>
-      <rect width="640" height="240" fill="#e2e8f0" />
-      <rect width="640" height="240" fill={`url(#${uid}-sky)`} />
+      <rect width="640" height="220" fill="#f4f4f5" />
+      <rect width="640" height="220" fill={`url(#${uid}-sky)`} />
+      {/* Subtle architectural curtain-wall arc */}
       <path
-        d="M0 144 C115 118, 245 128, 365 110 C475 94, 560 108, 640 96 L640 180 L0 180 Z"
-        fill="#64748b"
-        opacity="0.26"
+        d="M276 28 C396 56, 520 72, 640 74 L640 152 C520 150, 396 136, 276 108 Z"
+        fill={`url(#${uid}-curtain)`}
       />
       <path
-        d="M312 36 C420 62, 535 76, 640 78 L640 160 C532 158, 420 144, 312 118 Z"
-        fill={`url(#${uid}-glass)`}
+        d="M262 18 C388 48, 516 64, 640 66 L640 78 C516 76, 388 60, 262 30 Z"
+        fill={`url(#${uid}-canopy)`}
       />
       <path
-        d="M296 24 C412 52, 530 68, 640 70 L640 84 C530 82, 412 66, 296 38 Z"
-        fill={`url(#${uid}-ring)`}
+        d="M274 66 C394 90, 518 104, 640 106 L640 114 C518 112, 394 98, 274 74 Z"
+        fill={`url(#${uid}-canopy)`}
       />
       <path
-        d="M308 72 C416 96, 532 108, 640 110 L640 120 C532 118, 416 106, 308 82 Z"
-        fill={`url(#${uid}-ring)`}
+        d="M282 108 C400 128, 522 140, 640 142 L640 150 C522 148, 400 136, 282 116 Z"
+        fill="#f4f4f5"
       />
-      <path
-        d="M316 116 C422 136, 536 146, 640 148 L640 158 C536 156, 422 146, 316 126 Z"
-        fill="#f1f5f9"
-      />
-      <g stroke="#e0f2fe" strokeOpacity="0.48" strokeWidth="1.4">
-        <line x1="368" y1="50" x2="368" y2="128" />
-        <line x1="426" y1="62" x2="426" y2="138" />
-        <line x1="488" y1="70" x2="488" y2="146" />
-        <line x1="554" y1="75" x2="554" y2="152" />
+      {/* Crisp vertical mullions for visible Snell refraction */}
+      <g stroke="#e0f2fe" strokeOpacity="0.4" strokeWidth="1.2">
+        <line x1="336" y1="44" x2="336" y2="118" />
+        <line x1="398" y1="56" x2="398" y2="130" />
+        <line x1="464" y1="65" x2="464" y2="139" />
+        <line x1="534" y1="71" x2="534" y2="145" />
+        <line x1="596" y1="74" x2="596" y2="148" />
       </g>
-      <path d="M0 162 C180 146, 400 142, 640 162 L640 240 L0 240 Z" fill={`url(#${uid}-lawn)`} />
-      <polygon points="210,240 296,154 374,154 446,240" fill={`url(#${uid}-pool)`} />
+      {/* Reflective dark slate foreground court */}
+      <rect x="0" y="148" width="640" height="72" fill={`url(#${uid}-terrace)`} />
+      <rect x="0" y="148" width="640" height="72" fill={`url(#${uid}-water)`} />
       <line
-        x1="210"
-        y1="240"
-        x2="296"
-        y2="154"
+        x1="0"
+        y1="148"
+        x2="640"
+        y2="148"
         stroke="#ffffff"
         strokeOpacity="0.34"
-        strokeWidth="1.2"
+        strokeWidth="1"
       />
-      <line
-        x1="446"
-        y1="240"
-        x2="374"
-        y2="154"
-        stroke="#ffffff"
-        strokeOpacity="0.24"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M0 126 C58 122, 118 142, 182 178 C132 198, 62 212, 0 218 Z"
-        fill="#065f46"
-        opacity="0.84"
-      />
-      <path
-        d="M0 156 C46 154, 92 170, 138 198 C90 218, 40 228, 0 232 Z"
-        fill="#022c22"
-        opacity="0.88"
-      />
+      {/* Subtle perspective stone seams */}
+      <g stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1">
+        <line x1="168" y1="220" x2="264" y2="148" />
+        <line x1="468" y1="220" x2="384" y2="148" />
+        <line x1="0" y1="184" x2="640" y2="184" />
+      </g>
     </svg>
+  );
+}
+
+/**
+ * Pure architectural monochrome optical background used by thumbnails and component demos.
+ * Zero clipart landscapes, zero rainbow stripes: pure Swiss grid + crisp contrast + single signal-blue cue.
+ */
+export function ArchitecturalOpticalBackdrop({
+  dark = false,
+  className = "absolute inset-0 h-full w-full",
+}: {
+  dark?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        backgroundImage: dark
+          ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)"
+          : "linear-gradient(to right, color-mix(in srgb, var(--tone-ink) 7%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--tone-ink) 7%, transparent) 1px, transparent 1px)",
+        backgroundSize: "18px 18px",
+      }}
+      className={["overflow-hidden", dark ? "bg-[#09090b]" : "bg-[var(--tone-bg)]", className].join(
+        " "
+      )}
+    >
+      {/* Calibrated optical light band */}
+      <div
+        style={{
+          background: dark
+            ? "radial-gradient(ellipse 70% 60% at 24% 28%, rgba(11,127,255,0.28), transparent 68%), radial-gradient(ellipse 55% 55% at 82% 76%, rgba(255,255,255,0.09), transparent 72%)"
+            : "radial-gradient(ellipse 68% 60% at 22% 24%, rgba(11,127,255,0.13), transparent 68%), radial-gradient(ellipse 50% 50% at 84% 78%, rgba(9,9,11,0.08), transparent 72%)",
+        }}
+        className="absolute inset-0"
+      />
+      {/* High-contrast geometric typography rule for clear Snell refraction */}
+      <div className="absolute inset-x-3 top-2.5 flex items-center justify-between font-mono text-[8px] tracking-[0.1em] uppercase">
+        <span className={dark ? "text-white/35" : "text-[var(--tone-ink-faint)]"}>
+          TONE · 1.52 ND
+        </span>
+        <span className={dark ? "text-sky-400/75" : "text-[var(--tone-accent)]"}>OPTICS</span>
+      </div>
+      <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
+        <div className="flex items-end gap-1">
+          {[14, 22, 18, 28, 20].map((h, idx) => (
+            <span
+              key={idx}
+              style={{ height: `${h}px` }}
+              className={[
+                "w-1.5 rounded-t-[2px]",
+                idx === 3 ? "bg-[#0b7fff]" : dark ? "bg-white/25" : "bg-[var(--tone-ink)]/20",
+              ].join(" ")}
+            />
+          ))}
+        </div>
+        <span
+          className={[
+            "font-mono text-[13px] leading-none font-semibold tracking-tight",
+            dark ? "text-white/22" : "text-[var(--tone-ink)]/14",
+          ].join(" ")}
+        >
+          45° FRESNEL
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -394,7 +435,7 @@ export function AppleGlassSlider({
   return (
     <div
       className={[
-        "flex items-center gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-xs)]",
+        "flex items-center gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-xs)]",
         disabled ? "opacity-45" : "",
       ].join(" ")}
     >
@@ -491,21 +532,31 @@ export function AppleGlassSlider({
 
 export interface OpticalDemoStageRenderState {
   frost: number;
-  scene: GlassBackdropId;
+  planeMode: OpticalPlaneMode;
   tone: "auto" | "dark" | "light";
   scrollTop: number;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   triggerScrollDemo: () => void;
 }
 
+const STAGE_BARS = [42, 74, 58, 96, 66, 88, 72, 92] as const;
+
+const STAGE_NODES = [
+  { id: "HKG-01", service: "edge-router", p95: "18 ms", load: 74, accent: false },
+  { id: "NRT-04", service: "optical-cdn", p95: "24 ms", load: 86, accent: true },
+  { id: "SIN-02", service: "sync-worker", p95: "29 ms", load: 58, accent: false },
+  { id: "FRA-03", service: "auth-gateway", p95: "31 ms", load: 64, accent: false },
+] as const;
+
 /**
- * Shared high-contrast optical stage for Liquid Glass, Fluid & Mobile component demos.
- * Guarantees crisp visual contrast underneath glass chrome so Snell refraction & RGB dispersion are unmistakable.
+ * Shared architectural monochrome optical stage for Liquid Glass, Fluid & Mobile component demos.
+ * Uses pure Swiss grid + crisp monochrome / signal-blue geometry (no clipart landscapes or rainbow cards)
+ * and guarantees full-height uniform dark/light polarity so floating overlays never straddle mismatched backgrounds.
  */
 export function OpticalDemoStage({
   locale,
-  defaultFrost = 14,
-  defaultScene = "park",
+  defaultFrost = 16,
+  defaultMode = "architectural",
   heightClass = "h-[320px]",
   showControls = true,
   scrollable = true,
@@ -515,7 +566,7 @@ export function OpticalDemoStage({
 }: {
   locale: Locale;
   defaultFrost?: number;
-  defaultScene?: GlassBackdropId;
+  defaultMode?: OpticalPlaneMode;
   heightClass?: string;
   showControls?: boolean;
   scrollable?: boolean;
@@ -525,30 +576,27 @@ export function OpticalDemoStage({
 }) {
   const isZh = locale === "zh";
   const [frost, setFrost] = React.useState(defaultFrost);
-  const [scene, setScene] = React.useState<GlassBackdropId>(defaultScene);
+  const [planeMode, setPlaneMode] = React.useState<OpticalPlaneMode>(defaultMode);
   const [scrollTop, setScrollTop] = React.useState(0);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(stageRef);
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
-  const tone = resolveAdaptiveGlassTone({
-    backdrop: scene,
-    scrollTop,
-    frost,
-    isHostDark,
-  });
+  const isObsidian = planeMode === "obsidian" || isHostDark;
+  const tone: "auto" | "dark" | "light" =
+    planeMode === "obsidian" ? "dark" : isHostDark ? "dark" : "light";
 
   const triggerScrollDemo = React.useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const nextTop = el.scrollTop < 120 ? 220 : 0;
+    const nextTop = el.scrollTop < 100 ? 180 : 0;
     el.scrollTo({ top: nextTop, behavior: "smooth" });
   }, []);
 
   const renderState: OpticalDemoStageRenderState = {
     frost,
-    scene,
+    planeMode,
     tone,
     scrollTop,
     scrollRef,
@@ -559,26 +607,31 @@ export function OpticalDemoStage({
     <div ref={stageRef} className={["w-full max-w-xl min-w-0 space-y-3", className].join(" ")}>
       {showControls ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-            {GLASS_BACKDROP_OPTIONS.map((b) => (
+          <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
+            {(
+              [
+                { id: "architectural", zh: "建筑网格", en: "Studio" },
+                { id: "obsidian", zh: "黑曜暗场", en: "Obsidian" },
+              ] as const
+            ).map((opt) => (
               <button
-                key={b.id}
+                key={opt.id}
                 type="button"
-                onClick={() => setScene(b.id)}
+                onClick={() => setPlaneMode(opt.id)}
                 className={[
                   "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                  scene === b.id
+                  planeMode === opt.id
                     ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
-                {isZh ? b.zh : b.en}
+                {isZh ? opt.zh : opt.en}
               </button>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
+            <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
               {TONE_GLASS_CLARITY_STOPS.map((stop) => {
                 const active = optics.clarity === stop.id;
                 return (
@@ -589,7 +642,7 @@ export function OpticalDemoStage({
                     className={[
                       "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
-                        ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
@@ -613,71 +666,198 @@ export function OpticalDemoStage({
       ) : null}
 
       <div
+        style={{
+          backgroundImage: isObsidian
+            ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)"
+            : "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
         className={[
-          "relative w-full overflow-hidden rounded-[20px] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]",
+          "relative w-full overflow-hidden rounded-[20px] border shadow-[var(--tone-shadow-xs)]",
+          isObsidian
+            ? "border-white/12 bg-[#09090b] text-white"
+            : "border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]",
           heightClass,
         ].join(" ")}
       >
+        {/* Subtle calibrated ambient field */}
+        <div
+          aria-hidden="true"
+          style={{
+            background: isObsidian
+              ? "radial-gradient(ellipse 68% 55% at 22% 18%, rgba(11,127,255,0.22), transparent 68%), radial-gradient(ellipse 52% 48% at 86% 84%, rgba(255,255,255,0.07), transparent 72%)"
+              : "radial-gradient(ellipse 64% 52% at 20% 16%, rgba(11,127,255,0.09), transparent 66%)",
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
         {renderOverlay(renderState)}
 
         <div
           ref={scrollRef}
           onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
           className={[
-            "tone-no-scrollbar tone-overscroll-contain h-full scroll-smooth",
+            "tone-no-scrollbar tone-overscroll-contain relative z-10 h-full scroll-smooth",
             scrollable ? "overflow-y-auto" : "overflow-hidden",
           ].join(" ")}
         >
           {renderScrollContent ? (
             renderScrollContent(renderState)
           ) : (
-            <div>
-              <GlassBackdropArtwork scene={scene} className="block h-[210px] w-full select-none" />
-              <div className="space-y-3 bg-[var(--tone-bg-surface)] p-4 pb-20">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-[var(--tone-radius-lg)] bg-[#0b7fff] px-3 py-2.5 text-white">
-                    <div className="text-[10px] opacity-80">IOR</div>
-                    <div className="tone-tabular text-sm font-semibold">1.52 nD</div>
+            <div className="space-y-4 p-5 pb-20">
+              {/* Top high-contrast Swiss telemetry strip */}
+              <div
+                className={[
+                  "grid grid-cols-3 items-end gap-3 border-b pb-4",
+                  isObsidian ? "border-white/12" : "border-[var(--tone-border)]",
+                ].join(" ")}
+              >
+                <div>
+                  <div
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className={[
+                      "text-[10px] tracking-[0.06em] uppercase",
+                      isObsidian ? "text-white/55" : "text-[var(--tone-ink-faint)]",
+                    ].join(" ")}
+                  >
+                    EDGE CLUSTER
                   </div>
-                  <div className="rounded-[var(--tone-radius-lg)] bg-[#09090b] px-3 py-2.5 text-white dark:bg-[#fafafa] dark:text-[#09090b]">
-                    <div className="text-[10px] opacity-70">SNELL</div>
-                    <div className="tone-tabular text-sm font-semibold">
-                      {optics.refractionScale}px
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--tone-radius-lg)] bg-gradient-to-br from-[#0d9488] to-[#065f46] px-3 py-2.5 text-white">
-                    <div className="text-[10px] opacity-80">RGB SPLIT</div>
-                    <div className="tone-tabular text-sm font-semibold">
-                      ±{optics.dispersionPx}px
-                    </div>
+                  <div className="tone-tabular mt-1 text-2xl leading-none font-semibold tracking-[-0.03em]">
+                    148,920
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { k: "01 · Optical Rim", v: "45° Dual-Arc Fresnel", bar: "#0b7fff" },
-                    { k: "02 · Snell Map", v: "Superellipse SDF", bar: "#7c3aed" },
-                    { k: "03 · Dispersion", v: "3-Channel R/G/B", bar: "#10b981" },
-                    { k: "04 · Polarity", v: "Bidirectional Auto", bar: "#f59e0b" },
-                  ].map((item) => (
-                    <div
-                      key={item.k}
-                      className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-3"
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          style={{ backgroundColor: item.bar }}
-                          className="h-2 w-2 rounded-full"
-                        />
-                        <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
-                          {item.k}
-                        </span>
-                      </div>
-                      <div className="mt-1 text-xs font-semibold text-[var(--tone-ink)]">
-                        {item.v}
-                      </div>
-                    </div>
+                <div className="flex items-end justify-center gap-1">
+                  {STAGE_BARS.map((pct, i) => (
+                    <span
+                      key={i}
+                      style={{ height: `${Math.round(pct * 0.44)}px` }}
+                      className={[
+                        "w-2.5 rounded-t-[3px]",
+                        i === 3 || i === 7
+                          ? "bg-[#0b7fff]"
+                          : isObsidian
+                            ? i % 2 === 0
+                              ? "bg-white/80"
+                              : "bg-white/20"
+                            : i % 2 === 0
+                              ? "bg-[#09090b]"
+                              : "bg-[#d4d4d8]",
+                      ].join(" ")}
+                    />
                   ))}
                 </div>
+                <div
+                  className={[
+                    "rounded-[var(--tone-radius-lg)] px-3 py-2",
+                    isObsidian
+                      ? "border border-white/14 bg-white/8 text-white"
+                      : "bg-[#09090b] text-white",
+                  ].join(" ")}
+                >
+                  <div className="font-mono text-[9px] opacity-70">SLA</div>
+                  <div className="tone-tabular text-sm font-semibold">99.99%</div>
+                </div>
+              </div>
+
+              {/* Pure monochrome + single signal-blue KPI trio */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <div
+                  className={[
+                    "rounded-[var(--tone-radius-lg)] px-3 py-2.5",
+                    isObsidian
+                      ? "border border-white/14 bg-white/10 text-white"
+                      : "bg-[#09090b] text-white",
+                  ].join(" ")}
+                >
+                  <div className="font-mono text-[10px] opacity-70">HKG-01</div>
+                  <div className="tone-tabular mt-0.5 text-sm font-semibold">18 ms</div>
+                </div>
+                <div
+                  className={[
+                    "rounded-[var(--tone-radius-lg)] border px-3 py-2.5",
+                    isObsidian
+                      ? "border-sky-400/30 bg-[#0b7fff]/18 text-sky-200"
+                      : "border-[#bfdbfe] bg-[#eff6ff] text-[#0066dd]",
+                  ].join(" ")}
+                >
+                  <div className="font-mono text-[10px] opacity-80">NRT-04</div>
+                  <div className="tone-tabular mt-0.5 text-sm font-semibold">99.98%</div>
+                </div>
+                <div
+                  className={[
+                    "rounded-[var(--tone-radius-lg)] border px-3 py-2.5",
+                    isObsidian
+                      ? "border-white/12 bg-white/5 text-white"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  <div
+                    className={[
+                      "font-mono text-[10px]",
+                      isObsidian ? "text-white/55" : "text-[var(--tone-ink-faint)]",
+                    ].join(" ")}
+                  >
+                    SIN-02
+                  </div>
+                  <div className="tone-tabular mt-0.5 text-sm font-semibold">24 ms</div>
+                </div>
+              </div>
+
+              {/* Crisp telemetry rows */}
+              <div className="space-y-1.5">
+                {STAGE_NODES.map((node) => (
+                  <div
+                    key={node.id}
+                    className={[
+                      "flex items-center justify-between rounded-[var(--tone-radius-md)] border px-3 py-2 text-xs",
+                      isObsidian
+                        ? "border-white/10 bg-white/[0.04]"
+                        : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+                    ].join(" ")}
+                  >
+                    <span className="flex items-center gap-2 font-mono">
+                      <span
+                        className={[
+                          "h-2 w-2 rounded-full",
+                          node.accent
+                            ? "bg-[#0b7fff]"
+                            : isObsidian
+                              ? "bg-white/75"
+                              : "bg-[#09090b]",
+                        ].join(" ")}
+                      />
+                      <span>{node.service}</span>
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={[
+                          "hidden h-1.5 w-20 overflow-hidden rounded-full sm:block",
+                          isObsidian ? "bg-white/12" : "bg-[var(--tone-bg-muted)]",
+                        ].join(" ")}
+                      >
+                        <div
+                          style={{ width: `${node.load}%` }}
+                          className={[
+                            "h-full rounded-full",
+                            node.accent
+                              ? "bg-[#0b7fff]"
+                              : isObsidian
+                                ? "bg-white/80"
+                                : "bg-[#09090b]",
+                          ].join(" ")}
+                        />
+                      </div>
+                      <span
+                        className={[
+                          "tone-tabular font-mono text-[11px]",
+                          isObsidian ? "text-white/60" : "text-[var(--tone-ink-muted)]",
+                        ].join(" ")}
+                      >
+                        {node.p95}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

@@ -6,17 +6,7 @@ import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
 import { triggerToneHaptic } from "../portal";
 
-export function ToneOtpInput({
-  length = 6,
-  value,
-  onChange,
-  onComplete,
-  disabled = false,
-  error = false,
-  autoFocus = false,
-  ariaLabel = "One-time verification code",
-  className = "",
-}: {
+export interface ToneOtpInputProps {
   length?: number;
   value: string;
   onChange: (val: string) => void;
@@ -26,8 +16,32 @@ export function ToneOtpInput({
   autoFocus?: boolean;
   ariaLabel?: string;
   className?: string;
-}) {
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
+}
+
+export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps>(
+  function ToneOtpInput(
+    {
+      length = 6,
+      value,
+      onChange,
+      onComplete,
+      disabled = false,
+      error = false,
+      autoFocus = false,
+      ariaLabel = "One-time verification code",
+      className = "",
+    },
+    forwardedRef
+  ) {
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+    const setRefs = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node;
+        if (typeof forwardedRef === "function") forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+      },
+      [forwardedRef]
+    );
   const [focused, setFocused] = React.useState(false);
   const [selection, setSelection] = React.useState<{ start: number; end: number }>({
     start: Math.min(value.length, Math.max(0, length - 1)),
@@ -83,7 +97,7 @@ export function ToneOtpInput({
       }}
     >
       <input
-        ref={inputRef}
+        ref={setRefs}
         type="text"
         inputMode="numeric"
         pattern="[0-9]*"
@@ -134,12 +148,12 @@ export function ToneOtpInput({
             data-filled={char ? "true" : undefined}
             style={{ fontFamily: "var(--tone-font-mono)" }}
             className={toneCn(
-              "tone-tabular relative flex h-10 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-sm font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
+              "tone-tabular relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
               error
                 ? "border-[var(--tone-danger)]"
                 : isActiveSlot || isSelectedRange
-                  ? "border-[var(--tone-primary)] shadow-[var(--tone-shadow-focus)]"
-                  : "border-[var(--tone-border-strong)]",
+                  ? "border-[var(--tone-accent)] shadow-[var(--tone-shadow-focus)]"
+                  : "border-[var(--tone-border-control)]",
               isSelectedRange && "bg-[var(--tone-bg-selected)]",
               disabled && "opacity-45"
             )}
@@ -159,6 +173,9 @@ export function ToneOtpInput({
       })}
     </div>
   );
-}
+});
+
+ToneOtpInput.displayName = "ToneOtpInput";
 
 export const OtpInput = ToneOtpInput;
+export type OtpInputProps = ToneOtpInputProps;

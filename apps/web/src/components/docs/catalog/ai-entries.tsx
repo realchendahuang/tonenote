@@ -54,26 +54,101 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function ChatMessageDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [streaming, setStreaming] = React.useState(false);
+
+  return (
+    <div className="w-full max-w-lg space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+          session · tokens-audit
+        </span>
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setStreaming(false)}
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+              !streaming
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "已完成" : "Complete"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setStreaming(true)}
+            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+              streaming
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "流式输出" : "Streaming"}
+          </button>
+        </div>
+      </div>
+      <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+        <ToneChatMessage
+          role="user"
+          timestamp="14:02"
+          content={
+            isZh
+              ? "检查一下 tokens.css 亮暗双极的正文与次级文案对比度是否满足 WCAG AA。"
+              : "Audit light and dark text contrast pairs in tokens.css against WCAG AA."
+          }
+        />
+        <ToneChatMessage
+          role="assistant"
+          timestamp="14:02"
+          streaming={streaming}
+          copyText="Primary ink 15.4:1, muted ink 5.1:1, accent #0B7FFF passes AA."
+          content={
+            isZh
+              ? streaming
+                ? "已扫描 12 组语义文字对：--tone-ink 对比度 15.4:1，--tone-ink-muted 对比度 5.1:1，正在校验玻璃浮层…"
+                : "已扫描 12 组亮暗语义文字对：\n• --tone-ink / --tone-bg-surface：15.4:1（AAA）\n• --tone-ink-muted / --tone-bg-surface：5.1:1（AA）\n• --tone-accent-ink 信号蓝：4.8:1（AA）"
+              : streaming
+                ? "Audited 12 semantic pairs: --tone-ink at 15.4:1, --tone-ink-muted at 5.1:1, checking glass bars…"
+                : "Audited 12 bipolar semantic pairs:\n• --tone-ink on surface: 15.4:1 (AAA)\n• --tone-ink-muted on surface: 5.1:1 (AA)\n• --tone-accent-ink signal blue: 4.8:1 (AA)"
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 function ReasoningPanelDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [status, setStatus] = React.useState<"thinking" | "done">("done");
   return (
     <div className="w-full max-w-md space-y-3">
-      <div className="flex justify-center gap-1.5">
-        <ToneButton
-          size="sm"
-          variant={status === "thinking" ? "primary" : "outline"}
-          onClick={() => setStatus("thinking")}
-        >
-          {isZh ? "思考中" : "Thinking"}
-        </ToneButton>
-        <ToneButton
-          size="sm"
-          variant={status === "done" ? "primary" : "outline"}
-          onClick={() => setStatus("done")}
-        >
-          {isZh ? "已完成" : "Done"}
-        </ToneButton>
+      <div className="flex justify-center">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setStatus("thinking")}
+            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-xs transition-colors ${
+              status === "thinking"
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "思考中" : "Thinking"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatus("done")}
+            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-xs transition-colors ${
+              status === "done"
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "已完成" : "Done"}
+          </button>
+        </div>
       </div>
       <ToneReasoningPanel
         status={status}
@@ -265,36 +340,14 @@ export function Example() {
         descriptionEn: "Show streaming cursor.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-lg space-y-3">
-        <ToneChatMessage
-          role="user"
-          timestamp="14:02"
-          content={
-            locale === "zh"
-              ? "检查一下亮暗模式的文字对比度。"
-              : "Check text contrast across light and dark themes."
-          }
-        />
-        <ToneChatMessage
-          role="assistant"
-          timestamp="14:02"
-          copyText="All primary and secondary pairs pass WCAG AA."
-          content={
-            locale === "zh"
-              ? "全部正文与次级文案语义对均满足 WCAG AA（≥ 4.5:1）。"
-              : "All primary and secondary pairs pass WCAG AA (>= 4.5:1)."
-          }
-        />
-      </div>
-    ),
+    renderDemo: (locale) => <ChatMessageDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 space-y-1.5 text-[10px]">
-        <div className="ml-auto w-28 rounded-lg bg-[var(--tone-primary)] px-2 py-1 text-[var(--tone-ink-on-primary)]">
-          Check contrast
+        <div className="ml-auto w-28 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-2 py-1 text-right font-medium text-[var(--tone-ink)]">
+          Audit contrast
         </div>
-        <div className="w-32 rounded-lg border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[var(--tone-ink)]">
-          WCAG AA pass
+        <div className="w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-left text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+          15.4:1 · WCAG AAA
         </div>
       </div>
     ),
@@ -341,10 +394,13 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[10px]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[10px] shadow-[var(--tone-shadow-xs)]">
         <div className="font-semibold text-[var(--tone-ink)]">### Summary</div>
         <div className="text-[var(--tone-ink-secondary)]">- registry.json</div>
-        <div className="text-[var(--tone-accent-ink)]">`validate:registry`</div>
+        <div className="text-[var(--tone-accent-ink)]">
+          `validate`
+          <span className="ml-0.5 inline-block h-2.5 w-1 bg-[var(--tone-accent)] align-middle" />
+        </div>
       </div>
     ),
   },
@@ -506,9 +562,13 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[9px]">
-        <div className="text-[var(--tone-danger)] line-through">radius: 4px</div>
-        <div className="text-[var(--tone-success-ink)]">radius: --tone-md</div>
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[10px] shadow-[var(--tone-shadow-xs)]">
+        <div className="rounded bg-[var(--tone-danger-soft)] px-1.5 py-0.5 text-[var(--tone-danger-ink)] line-through">
+          radius: 4px
+        </div>
+        <div className="rounded bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
+          radius: --tone-md
+        </div>
       </div>
     ),
   },
@@ -830,13 +890,15 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="flex items-center gap-1.5 text-[10px]">
-        <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono">
-          [1] base-ui.com
-        </span>
-        <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono">
-          +1
-        </span>
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px] shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center gap-1.5 font-mono">
+          <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink)]">
+            [1] base-ui.com
+          </span>
+          <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]">
+            +1
+          </span>
+        </div>
       </div>
     ),
   },

@@ -1,5 +1,6 @@
 import {
   ToneAlert,
+  ToneBadge,
   ToneBanner,
   ToneButton,
   ToneEmptyState,
@@ -12,35 +13,72 @@ import {
   toneToast,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
+import { Inbox } from "lucide-react";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
 function ProgressDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [value, setValue] = React.useState(68);
+  const done = value >= 100;
+
   return (
-    <div className="w-full max-w-sm space-y-4">
-      <ToneProgress
-        value={value}
-        tone="primary"
-        label={locale === "zh" ? "同步进度" : "Sync progress"}
-        showValue
-      />
-      <ToneProgress value={92} tone="success" size="sm" />
-      <div className="flex justify-center gap-2">
-        <ToneButton
-          variant="outline"
+    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div>
+          <div className="text-xs font-semibold text-[var(--tone-ink)]">
+            {isZh ? "构建并同步注册表产物" : "Build & sync registry bundle"}
+          </div>
+          <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+            edge-prod · 87 items
+          </div>
+        </div>
+        <ToneBadge tone={done ? "success" : "info"} dot>
+          {done ? (isZh ? "已完成" : "Complete") : isZh ? "进行中" : "Running"}
+        </ToneBadge>
+      </div>
+      <div className="space-y-3">
+        <ToneProgress
+          value={value}
+          tone={done ? "success" : "accent"}
+          label={isZh ? "总进度" : "Overall"}
+          showValue
+        />
+        <ToneProgress
+          value={Math.min(100, Math.round(value * 1.15))}
+          tone="primary"
+          label={isZh ? "静态类型校验" : "Typecheck"}
           size="sm"
-          onClick={() => setValue((v) => Math.max(0, v - 15))}
-        >
-          -15%
-        </ToneButton>
-        <ToneButton
-          variant="outline"
-          size="sm"
-          onClick={() => setValue((v) => Math.min(100, v + 15))}
-        >
-          +15%
-        </ToneButton>
+          showValue
+        />
+      </div>
+      <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+          {value === 100 ? "87 / 87" : `${Math.round((value / 100) * 87)} / 87`}
+        </span>
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setValue((v) => Math.max(0, v - 15))}
+            className="rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+          >
+            -15%
+          </button>
+          <button
+            type="button"
+            onClick={() => setValue((v) => Math.min(100, v + 15))}
+            className="rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+          >
+            +15%
+          </button>
+          <button
+            type="button"
+            onClick={() => setValue(done ? 42 : 100)}
+            className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+          >
+            {done ? (isZh ? "重置" : "Reset") : "100%"}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -49,26 +87,185 @@ function ProgressDemo({ locale }: { locale: Locale }) {
 function MeterDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [usage, setUsage] = React.useState(68);
+  const presets = [
+    { value: 34, label: isZh ? "正常 34%" : "Healthy 34%" },
+    { value: 72, label: isZh ? "预警 72%" : "Elevated 72%" },
+    { value: 92, label: isZh ? "临限 92%" : "Critical 92%" },
+  ] as const;
+
   return (
-    <div className="w-full max-w-sm space-y-4">
-      <ToneMeter
-        value={usage}
-        max={100}
-        tone="auto"
-        label={isZh ? "磁盘配额（按阈值自动变色）" : "Disk quota (auto tone)"}
-        showValue
-      />
-      <div className="flex justify-center gap-1.5">
-        {[34, 72, 92].map((v) => (
-          <ToneButton
-            key={v}
-            size="sm"
-            variant={usage === v ? "primary" : "outline"}
-            onClick={() => setUsage(v)}
+    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-[var(--tone-ink)]">
+          {isZh ? "节点资源配额" : "Node Resource Quota"}
+        </span>
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">{usage} / 100 GB</span>
+      </div>
+      <div className="space-y-3">
+        <ToneMeter
+          value={usage}
+          max={100}
+          tone="auto"
+          label={isZh ? "持久化存储（阈值自动变色）" : "Persistent volume (auto tone)"}
+          showValue
+        />
+        <ToneMeter
+          value={42}
+          max={100}
+          tone="auto"
+          size="sm"
+          label={isZh ? "构建缓存卷" : "Build cache"}
+          showValue
+        />
+      </div>
+      <div className="mt-4 flex justify-center">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {presets.map((preset) => {
+            const active = usage === preset.value;
+            return (
+              <button
+                key={preset.value}
+                type="button"
+                onClick={() => setUsage(preset.value)}
+                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+                  active
+                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SpinnerDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [busy, setBusy] = React.useState(true);
+
+  return (
+    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <ToneSpinner size="sm" locale={locale} />
+          <div>
+            <div className="text-xs font-medium text-[var(--tone-ink)]">
+              {busy
+                ? isZh
+                  ? "正在校验 87 项注册表产物…"
+                  : "Verifying 87 registry items…"
+                : isZh
+                  ? "队列空闲 · 等待触发"
+                  : "Queue idle · Ready"}
+            </div>
+            <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+              cloudflare-edge · sha256
+            </div>
+          </div>
+        </div>
+        <ToneButton size="sm" variant="outline" onClick={() => setBusy((v) => !v)}>
+          {busy ? (
+            <span className="inline-flex items-center gap-1.5">
+              <ToneSpinner size="xs" locale={locale} />
+              <span>{isZh ? "同步中" : "Syncing"}</span>
+            </span>
+          ) : isZh ? (
+            "开始同步"
+          ) : (
+            "Sync now"
+          )}
+        </ToneButton>
+      </div>
+      <div className="grid grid-cols-4 gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
+        {(["xs", "sm", "md", "lg"] as const).map((sz) => (
+          <div
+            key={sz}
+            className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] py-2.5"
           >
-            {v}%
-          </ToneButton>
+            <ToneSpinner size={sz} locale={locale} />
+            <span className="font-mono text-[10px] text-[var(--tone-ink-muted)]">{sz}</span>
+          </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function SkeletonDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [loading, setLoading] = React.useState(true);
+
+  return (
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex justify-center">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setLoading(true)}
+            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-xs transition-colors ${
+              loading
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "骨架加载态" : "Loading"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setLoading(false)}
+            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-xs transition-colors ${
+              !loading
+                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "已就绪内容" : "Loaded"}
+          </button>
+        </div>
+      </div>
+      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+        {loading ? (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <ToneSkeleton className="h-9 w-9 shrink-0" rounded="full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <ToneSkeleton className="h-3.5 w-2/3" />
+                <ToneSkeleton className="h-2.5 w-2/5" />
+              </div>
+              <ToneSkeleton className="h-5 w-14" rounded="full" />
+            </div>
+            <ToneSkeleton className="h-2.5 w-full" />
+            <ToneSkeleton className="h-2.5 w-4/5" />
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-xs font-semibold text-[var(--tone-ink)]">
+                  LW
+                </span>
+                <div>
+                  <div className="text-xs font-semibold text-[var(--tone-ink)]">Lin Wei</div>
+                  <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+                    v2.0.4 · 2m ago
+                  </div>
+                </div>
+              </div>
+              <ToneBadge tone="success" dot>
+                {isZh ? "已通过" : "Ready"}
+              </ToneBadge>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+              {isZh
+                ? "已完成 Liquid Glass 表面折射参数与双极语义令牌回归校验。"
+                : "Completed Liquid Glass optical calibration and bipolar token checks."}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -165,20 +362,29 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
   const [retries, setRetries] = React.useState(0);
   return (
     <div className="w-full max-w-md space-y-4">
-      <div className="flex flex-wrap justify-center gap-1.5">
-        {(["404", "500", "offline", "rate-limited"] as const).map((kind) => (
-          <ToneButton
-            key={kind}
-            size="sm"
-            variant={status === kind ? "primary" : "outline"}
-            onClick={() => {
-              setStatus(kind);
-              setRetries(0);
-            }}
-          >
-            {kind}
-          </ToneButton>
-        ))}
+      <div className="flex justify-center">
+        <div className="inline-flex flex-wrap rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["404", "500", "offline", "rate-limited"] as const).map((kind) => {
+            const active = status === kind;
+            return (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => {
+                  setStatus(kind);
+                  setRetries(0);
+                }}
+                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs transition-colors ${
+                  active
+                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                {kind}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <ToneStatusView
         status={status}
@@ -354,7 +560,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ProgressDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
         <ToneProgress value={68} tone="accent" label="Sync" showValue size="sm" />
       </div>
     ),
@@ -394,7 +600,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <MeterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 space-y-2">
+      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
         <ToneMeter value={42} max={100} tone="auto" size="sm" />
         <ToneMeter value={88} max={100} tone="auto" size="sm" />
       </div>
@@ -435,18 +641,14 @@ export function Example() {
         descriptionEn: "Accessible status label.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="flex items-center gap-5">
-        <ToneSpinner size="xs" locale={locale} />
-        <ToneSpinner size="sm" locale={locale} />
-        <ToneSpinner size="md" locale={locale} />
-        <ToneSpinner size="lg" locale={locale} />
-      </div>
-    ),
+    renderDemo: (locale) => <SpinnerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex items-center gap-3">
-        <ToneSpinner size="sm" />
-        <ToneSpinner size="md" />
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center gap-2">
+          <ToneSpinner size="sm" />
+          <span className="text-[11px] font-medium text-[var(--tone-ink)]">Syncing…</span>
+        </div>
+        <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">87</span>
       </div>
     ),
   },
@@ -486,17 +688,9 @@ export function Example() {
         descriptionEn: "Width and height utility classes.",
       },
     ],
-    renderDemo: () => (
-      <div className="flex w-full max-w-xs items-center gap-3">
-        <ToneSkeleton className="h-10 w-10 shrink-0" rounded="full" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <ToneSkeleton className="h-3.5 w-3/4" />
-          <ToneSkeleton className="h-3 w-1/2" />
-        </div>
-      </div>
-    ),
+    renderDemo: (locale) => <SkeletonDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-40 items-center gap-2.5">
+      <div className="flex w-44 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
         <ToneSkeleton className="h-8 w-8 shrink-0" rounded="full" />
         <div className="flex-1 space-y-1.5">
           <ToneSkeleton className="h-2.5 w-4/5" />
@@ -542,11 +736,14 @@ export function Example() {
     ],
     renderDemo: (locale) => <EmptyStateDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-[var(--tone-border-strong)] text-xs text-[var(--tone-ink-faint)]">
-          ∅
+      <div className="flex w-44 flex-col items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-center shadow-[var(--tone-shadow-xs)]">
+        <span className="flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+          <Inbox className="h-3.5 w-3.5" />
         </span>
-        <span className="text-[11px] font-medium text-[var(--tone-ink)]">No results</span>
+        <span className="text-[10px] font-medium text-[var(--tone-ink)]">No matching records</span>
+        <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[9px] text-[var(--tone-ink-secondary)]">
+          Reset
+        </span>
       </div>
     ),
   },
@@ -585,10 +782,13 @@ export function Example() {
     ],
     renderDemo: (locale) => <StatusViewDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex flex-col items-center gap-1 font-mono">
-        <span className="text-lg font-semibold text-[var(--tone-ink)]">404</span>
-        <span className="rounded bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[9px] text-[var(--tone-ink-faint)]">
-          req_94f2a8c
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-xs)]">
+        <div className="text-left">
+          <div className="font-mono text-sm font-semibold text-[var(--tone-ink)]">404</div>
+          <div className="font-mono text-[9px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
+        </div>
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[10px] font-medium text-[var(--tone-ink)]">
+          Retry
         </span>
       </div>
     ),

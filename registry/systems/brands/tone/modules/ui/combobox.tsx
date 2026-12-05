@@ -198,8 +198,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             if (!disabled) setOpen((v) => !v);
           }}
           className={toneCn(
-            "tone-pressable tone-focus inline-flex h-[calc(var(--tone-control-h)-4px)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
-            hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-strong)]",
+            "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-dashed bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
+            hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           )}
         >
@@ -224,12 +224,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         </button>
       ) : (
         <div
-          style={{ minHeight: "var(--tone-control-h)" }}
+          style={{ minHeight: "var(--tone-control-h-md)" }}
           className={toneCn(
-            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-colors",
+            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
-              : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)] focus-within:border-[var(--tone-border-hover)]",
+              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
             disabled && "opacity-50"
           )}
         >

@@ -11,6 +11,7 @@ export interface ToneSwitchProps {
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   label?: string;
+  tone?: "primary" | "accent";
   disabled?: boolean;
   haptic?: boolean;
   sound?: boolean;
@@ -31,6 +32,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     defaultChecked = false,
     onCheckedChange,
     label,
+    tone = "primary",
     disabled = false,
     haptic = true,
     sound = true,
@@ -58,6 +60,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       render={<button type="button" />}
       nativeButton={true}
       id={switchId}
+      data-tone={tone}
       checked={checked}
       disabled={disabled}
       required={required}
@@ -75,8 +78,10 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       className={toneCn(
         "tone-switch tone-focus tone-touch-target shrink-0 border",
         checked
-          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
-          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-muted)]",
+          ? tone === "accent"
+            ? "border-[var(--tone-accent)] bg-[var(--tone-accent)]"
+            : "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
+          : "border-[var(--tone-border)] bg-[var(--tone-switch-track)] shadow-[inset_0_1px_2px_rgba(9,9,11,0.08)]",
         disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
         !label && className
       )}

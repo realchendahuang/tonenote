@@ -224,27 +224,27 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
   {
     id: "clear",
     frost: 0,
-    blurPx: 5,
-    barBlurPx: 10,
+    blurPx: 6,
+    barBlurPx: 14,
     svgBlur: 0.5,
     refractionScale: 24,
-    dispersionPx: 2.4,
-    saturate: 2.05,
-    tintPercent: 16,
-    barTintPercent: 28,
+    dispersionPx: 2.2,
+    saturate: 2.0,
+    tintPercent: 22,
+    barTintPercent: 48,
     sheenPercent: 34,
   },
   {
     id: "regular",
     frost: 33,
     blurPx: 14,
-    barBlurPx: 18,
-    svgBlur: 1.6,
+    barBlurPx: 22,
+    svgBlur: 1.5,
     refractionScale: 18,
-    dispersionPx: 1.4,
-    saturate: 1.9,
-    tintPercent: 38,
-    barTintPercent: 54,
+    dispersionPx: 1.3,
+    saturate: 1.88,
+    tintPercent: 44,
+    barTintPercent: 74,
     sheenPercent: 44,
   },
   {
@@ -252,12 +252,12 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
     frost: 67,
     blurPx: 24,
     barBlurPx: 28,
-    svgBlur: 4.2,
+    svgBlur: 4.0,
     refractionScale: 10,
-    dispersionPx: 0.6,
+    dispersionPx: 0.5,
     saturate: 1.65,
-    tintPercent: 64,
-    barTintPercent: 76,
+    tintPercent: 68,
+    barTintPercent: 84,
     sheenPercent: 54,
   },
   {
@@ -265,12 +265,12 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
     frost: 100,
     blurPx: 34,
     barBlurPx: 38,
-    svgBlur: 7.5,
+    svgBlur: 7.2,
     refractionScale: 4,
     dispersionPx: 0,
     saturate: 1.35,
-    tintPercent: 84,
-    barTintPercent: 90,
+    tintPercent: 86,
+    barTintPercent: 92,
     sheenPercent: 64,
   },
 ];
@@ -328,10 +328,10 @@ export function resolveToneGlassAdaptiveVars(
     vars["--tone-ink-muted"] = "rgba(250, 250, 250, 0.78)";
     vars["--tone-bg-hover"] = "rgba(255, 255, 255, 0.14)";
     vars["--tone-glass-tint-base"] = "#0e0e12";
-    vars["--tone-glass-bg"] = "rgba(14, 14, 18, 0.44)";
-    vars["--tone-glass-bg-clear"] = "rgba(14, 14, 18, 0.24)";
-    vars["--tone-glass-bg-elevated"] = "rgba(14, 14, 18, 0.7)";
-    vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.09)";
+    vars["--tone-glass-bg"] = "rgba(14, 14, 18, 0.5)";
+    vars["--tone-glass-bg-clear"] = "rgba(14, 14, 18, 0.28)";
+    vars["--tone-glass-bg-elevated"] = "rgba(14, 14, 18, 0.76)";
+    vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.11)";
     vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.34)";
     vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.035)";
     vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.16)";
@@ -347,18 +347,18 @@ export function resolveToneGlassAdaptiveVars(
     vars["--tone-ink-muted"] = "#52525b";
     vars["--tone-bg-hover"] = "rgba(9, 9, 11, 0.06)";
     vars["--tone-glass-tint-base"] = "#ffffff";
-    vars["--tone-glass-bg"] = "rgba(255, 255, 255, 0.36)";
-    vars["--tone-glass-bg-clear"] = "rgba(255, 255, 255, 0.14)";
-    vars["--tone-glass-bg-elevated"] = "rgba(255, 255, 255, 0.68)";
-    vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.08)";
+    vars["--tone-glass-bg"] = "rgba(255, 255, 255, 0.44)";
+    vars["--tone-glass-bg-clear"] = "rgba(255, 255, 255, 0.22)";
+    vars["--tone-glass-bg-elevated"] = "rgba(255, 255, 255, 0.74)";
+    vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.12)";
     vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.96)";
-    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.18)";
-    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.68)";
+    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.2)";
+    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.72)";
     vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.78)";
     vars["--tone-glass-shadow"] =
-      "0 12px 32px -10px rgba(9, 9, 11, 0.11), 0 2px 8px -2px rgba(9, 9, 11, 0.05), inset 0 1px 1.5px rgba(255, 255, 255, 0.88), inset 0 -1px 2px rgba(9, 9, 11, 0.06), inset 1px 0 1px rgba(255, 255, 255, 0.36)";
+      "0 12px 32px -10px rgba(9, 9, 11, 0.12), 0 2px 8px -2px rgba(9, 9, 11, 0.065), 0 0 0 0.5px rgba(9, 9, 11, 0.045), inset 0 1px 1.5px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(9, 9, 11, 0.06), inset 1px 0 1px rgba(255, 255, 255, 0.4)";
     vars["--tone-glass-shadow-sm"] =
-      "0 4px 14px -4px rgba(9, 9, 11, 0.08), 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.84), inset 0 -0.5px 1px rgba(9, 9, 11, 0.05)";
+      "0 4px 14px -4px rgba(9, 9, 11, 0.09), 0 1px 3px rgba(9, 9, 11, 0.055), 0 0 0 0.5px rgba(9, 9, 11, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.88), inset 0 -0.5px 1px rgba(9, 9, 11, 0.05)";
     vars["--tone-bg-popover"] = "#ffffff";
   }
   if (frostOptics) {

@@ -34,7 +34,6 @@ import {
   ToneButton,
   ToneChatMessage,
   ToneCodeBlock,
-  ToneGlass,
   ToneIconPlus,
   ToneIconRefresh,
   ToneLocaleProvider,
@@ -803,8 +802,8 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Floating Liquid Glass Composer Dock (Generous Clearance — Zero Message Action Clipping) */}
-          <div className="sticky bottom-0 z-10 bg-gradient-to-t from-[var(--tone-bg)] via-[var(--tone-bg)]/80 to-transparent px-4 pt-4 pb-3.5 @3xl:px-7">
+          {/* Clean Hairline Bottom Composer Dock (Zero Text/Border Bleed Around Rounded Corners) */}
+          <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]/95 px-4 py-3 backdrop-blur-md @3xl:px-7">
             <div className="mx-auto max-w-[680px] space-y-2">
               <TonePresence show={mentions.length === 0} variant="blur-scale">
                 <ToneButton variant="ghost" size="sm" onClick={() => setMentions([...INITIAL_MENTIONS])}>
@@ -813,23 +812,21 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 </ToneButton>
               </TonePresence>
 
-              <ToneGlass frost={18} rounded="2xl" className="p-1.5">
-                <TonePromptComposer
-                  value={draft}
-                  onChange={setDraft}
-                  onSubmit={handleSubmit}
-                  onStop={handleStopStreaming}
-                  streaming={streaming}
-                  mentions={mentions}
-                  onRemoveMention={(id) => setMentions((prev) => prev.filter((item) => item.id !== id))}
-                  models={MODELS}
-                  model={model}
-                  onModelChange={setModel}
-                  contextPercent={contextPct}
-                  locale={locale}
-                  placeholder={isZh ? "输入消息或 / 指令（回车试玩流式回复）…" : "Ask a follow-up (Enter for live stream)…"}
-                />
-              </ToneGlass>
+              <TonePromptComposer
+                value={draft}
+                onChange={setDraft}
+                onSubmit={handleSubmit}
+                onStop={handleStopStreaming}
+                streaming={streaming}
+                mentions={mentions}
+                onRemoveMention={(id) => setMentions((prev) => prev.filter((item) => item.id !== id))}
+                models={MODELS}
+                model={model}
+                onModelChange={setModel}
+                contextPercent={contextPct}
+                locale={locale}
+                placeholder={isZh ? "输入消息或 / 指令（回车试玩流式回复）…" : "Ask a follow-up (Enter for live stream)…"}
+              />
             </div>
           </div>
         </div>

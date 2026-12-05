@@ -20,6 +20,7 @@ export function ToneSegmentedControl<T extends string>({
   onChange,
   size = "sm",
   surface = "default",
+  appearance = "surface",
   frost,
   glassTone = "auto",
   haptic = true,
@@ -31,6 +32,7 @@ export function ToneSegmentedControl<T extends string>({
   onChange: (value: T) => void;
   size?: "sm" | "md";
   surface?: "default" | "glass";
+  appearance?: "surface" | "solid";
   frost?: number;
   glassTone?: "auto" | "light" | "dark";
   haptic?: boolean;
@@ -39,6 +41,7 @@ export function ToneSegmentedControl<T extends string>({
 }) {
   const segId = React.useId();
   const isGlass = surface === "glass";
+  const isSolid = !isGlass && appearance === "solid";
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const selectValue = (nextVal: T) => {
@@ -49,8 +52,8 @@ export function ToneSegmentedControl<T extends string>({
   };
   const padClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-caption)]";
+      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
+      : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
 
   const enabledIndices = options
     .map((o, i) => (o.disabled ? -1 : i))
@@ -106,13 +109,13 @@ export function ToneSegmentedControl<T extends string>({
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
           isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
           active
-            ? isGlass
-              ? "text-[var(--tone-ink)]"
-              : "text-[var(--tone-ink-on-primary)]"
-            : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+            ? isSolid
+              ? "text-[var(--tone-ink-on-primary)]"
+              : "text-[var(--tone-ink)]"
+            : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
           opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           padClass
         )}
@@ -135,7 +138,9 @@ export function ToneSegmentedControl<T extends string>({
               "pointer-events-none absolute inset-0",
               isGlass
                 ? "tone-glass-pill-active rounded-[var(--tone-radius-pill)]"
-                : "rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+                : isSolid
+                  ? "rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                  : "rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-xs)]"
             )}
           />
         )}
@@ -179,7 +184,8 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
+          "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-[3px]",
+          isSolid ? "bg-[var(--tone-bg-surface)]" : "bg-[var(--tone-bg-recessed)]",
           className
         )}
       >
