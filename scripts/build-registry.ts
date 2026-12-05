@@ -28,7 +28,9 @@ import {
   assembleToneExtensions,
   assembleTonePrimitives,
   buildToneModularSlicesFromModules,
+  buildToneUiComponentItems,
   listToneModuleFiles,
+  listToneUiComponentNames,
   type ToneModularSliceName,
 } from "./tone-bundler.ts";
 
@@ -61,6 +63,7 @@ const TONE_REGISTRY_FILES = [
   "mobile.json",
   "ai.json",
   "fluid.json",
+  "editorial.json",
   "ai-stream.json",
   "data-grid.json",
   "blocks.json",
@@ -88,7 +91,7 @@ interface ParsedPropSpec {
   defaultValue?: string;
 }
 
-type ToneRegistryItemName = "primitives" | "extensions" | ToneModularSliceName;
+type ToneRegistryItemName = "primitives" | "extensions" | ToneModularSliceName | (string & {});
 
 type ToneManifestSourceFile =
   | "primitives.tsx"
@@ -328,6 +331,12 @@ function toneRegistryOutputsComplete(): boolean {
   for (const regFile of TONE_REGISTRY_FILES) {
     if (!existsSync(join(toneRegDir, regFile))) return false;
   }
+  for (const libFile of ["utils.json", "portal.json", "format.json"]) {
+    if (!existsSync(join(toneRegDir, libFile))) return false;
+  }
+  for (const uiName of listToneUiComponentNames(TONE_MODULES_DIR)) {
+    if (!existsSync(join(toneRegDir, `${uiName}.json`))) return false;
+  }
   const toneNativeDir = join(toneRegDir, "native");
   for (const nativeFile of TONE_NATIVE_FILES) {
     if (!existsSync(join(toneNativeDir, nativeFile))) return false;
@@ -536,6 +545,7 @@ function classifyExportedSymbol(
     return { kind: "constant", category: "utilities" };
   }
   if (
+    name === "cn" ||
     /^(toneCn|toneToast|getToneTheme|buildToneTheme|buildToneRegistry|formatTone|triggerTone|isToneSound|setToneSound|resolveToneGlass)/.test(
       name
     )
@@ -560,10 +570,17 @@ function classifyExportedSymbol(
   if (/(FluidTray|DynamicPill|SelectionToolbar)/.test(name)) {
     return { kind: "component", category: "fluid" };
   }
+  if (
+    /(EditorialHero|EditorialSection|IndexedList|FeatureStage|DirectoryHeader|DirectoryBar|ShowcaseCard|ActionTile|Marquee)/.test(
+      name
+    )
+  ) {
+    return { kind: "component", category: "editorial" };
+  }
   if (/(MobileHeader|BottomTabBar|ActionSheet|SwipeRow|PullRefresh|DesktopTitlebar)/.test(name)) {
     return { kind: "component", category: "mobile" };
   }
-  if (/(Chart|Sparkline|Heatmap)/.test(name)) {
+  if (/(Chart|Sparkline|Heatmap|BreakdownBar)/.test(name)) {
     return { kind: "component", category: "charts" };
   }
   if (
@@ -648,7 +665,7 @@ function extractComponentsFromSource(
   code: string,
   source: ToneManifestSourceFile,
   defaultRegistryItem: ToneRegistryItemName,
-  modularExportMap?: ReadonlyMap<string, ToneModularSliceName>
+  modularExportMap?: ReadonlyMap<string, ToneRegistryItemName>
 ): ParsedComponentSpec[] {
   const sf = ts.createSourceFile(source, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const ownPropsMap = new Map<string, ParsedPropSpec[]>();
@@ -910,6 +927,7 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
   const categoryOrder = [
     "glass",
     "fluid",
+    "editorial",
     "forms",
     "navigation",
     "overlays",
@@ -946,7 +964,7 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
 
   return `# Tone UI (TN-BRAND-111 ${displayVer})
 
-> One unified, opinionated cross-platform design standard: opaque pure \`#FFFFFF\` / \`#09090B\` content planes paired with zero-config Apple Liquid Glass floating chrome, \`@base-ui/react\` accessible primitives, concentric radii & progressive edge blur (\`ToneProgressiveBlur\`), opt-in zero-asset Web Audio micro-acoustics (\`triggerToneSound\`, \`ToneSoundProvider\`), fluid single-surface interactions (\`ToneFluidTray\`, \`ToneDynamicPill\`, \`ToneSelectionToolbar\`), streaming Markdown (\`ToneStreamMarkdown\`), virtualized 2,000+ row data grids (\`ToneVirtualDataGrid\`), 4 production business Blocks, Inter Variable + CJK micro-typography, unified 1.5px optical icons, 8-step neutral SVG charts, native iOS 26 \`.glassEffect()\` / Android / MiniProgram tokens, and ${components.length} reusable exports.
+> One unified, opinionated cross-platform design standard: opaque pure \`#FFFFFF\` / \`#09090B\` content planes paired with zero-config Apple Liquid Glass floating chrome, \`@base-ui/react\` accessible primitives, concentric radii & progressive edge blur (\`ToneProgressiveBlur\`), opt-in zero-asset Web Audio micro-acoustics (\`triggerToneSound\`, \`ToneSoundProvider\`), fluid single-surface interactions (\`ToneFluidTray\`, \`ToneDynamicPill\`, \`ToneSelectionToolbar\`), editorial brand & portal primitives (\`ToneEditorialHero\`, \`ToneEditorialSection\`, \`ToneFeatureStage\`, \`ToneIndexedList\`), streaming Markdown (\`ToneStreamMarkdown\`), virtualized 2,000+ row data grids (\`ToneVirtualDataGrid\`), 5 production business Blocks, Inter Variable + CJK micro-typography, unified 1.5px optical icons, 8-step neutral SVG charts (\`ToneBarChart\`, \`ToneBreakdownBar\`), native iOS 26 \`.glassEffect()\` / Android / MiniProgram tokens, and ${components.length} reusable exports.
 
 ## 5 Aesthetic & Liquid Glass Redlines (Non-Negotiable)
 1. **Zero-Config Liquid Glass Chrome vs. Opaque Content**: Content canvas, cards, tables, inputs, and prose remain 100% opaque pure \`#FFFFFF\` (light) / \`#09090B\` & \`#111113\` (dark). Floating chrome (\`ToneScrollHeader\`, \`ToneGlass\`, \`ToneFluidTray\`, \`ToneDynamicPill\`, \`ToneFloatingDock\`, \`ToneBottomTabBar\`, popovers, \`⌘K\`, dialogs, sheets, toasts) renders Apple Liquid Glass out of the box with zero extra attributes (opt out via \`data-tone-surface="solid"\`). Never stack glass on glass.
@@ -963,14 +981,15 @@ function buildToneLlmsTxt(components: ParsedComponentSpec[], hasExtensions: bool
   - Soft-Tint Architectural SVG Avatars (\`avatar.tsx\`, 0 deps): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/avatar.json\`
   - 7 Minimal Empty Illustrations (\`empty-state.tsx\`, 0 deps): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/empty-state.json\`
   - Unified 1.5px Icons + 24 Animated SVG Icons (\`icons.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/icons.json\`
-  - 8-Step Neutral SVG Charts incl. \`ToneBarChart\` (\`charts.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/charts.json\`
+  - 8-Step Neutral SVG Charts incl. \`ToneBarChart\` & \`ToneBreakdownBar\` (\`charts.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/charts.json\`
   - Mobile & Desktop Shells (\`mobile.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/mobile.json\`
   - AI Agent Workbench (\`ai.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/ai.json\`
   - Fluid Single-Surface Tray, Dynamic Pill & Selection Toolbar (\`fluid.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/fluid.json\`
+  - Brand, Portal & Editorial Showcase Primitives (\`editorial.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/editorial.json\`
 - **Optional Ecosystem & Business Block Slices**:
   - AI Streaming Markdown & Inline Review (\`ai-stream.tsx\`, Streamdown): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/ai-stream.json\`
   - 2,000+ Row Virtualized Data Grid (\`data-grid.tsx\`, TanStack Table v9 + Virtual): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/data-grid.json\`
-  - 4 Production Business Blocks (\`blocks.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/blocks.json\`
+  - 5 Production Business Blocks (\`blocks.tsx\`): \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/blocks.json\`
 - **ToneNote CLI (full pack + source)**: \`npx @tonenote/cli pull tone --cjk\`
 - **Namespace (\`components.json\`)**: \`{ "registries": { "@tone": "${CANONICAL_ORIGIN}/r/tone/{name}.json" } }\`
 
@@ -1124,9 +1143,9 @@ function buildToneShadcnRegistry(
     name: "extensions",
     type: "registry:block",
     title:
-      "Tone UI Extensions (Fluid Tray/Pill, Layout Shells, Mobile/Desktop, 8-Step Charts, AI Suite & Patterns)",
+      "Tone UI Extensions (Fluid Tray/Pill, Editorial Showcase, Layout Shells, Mobile/Desktop, 8-Step Charts, AI Suite & Patterns)",
     description:
-      "Fluid single-surface interactions (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar), page layout shells (ToneAppShell, TonePageHeader, ToneSettingsSection), mobile & desktop glass shells, 8-step pure-neutral SVG charts, AI Agent workbench components, ToneField, ToneSplitPane, ToneFilterBar, ToneDateRangePicker, ToneShortcutSheet, and ToneStatusView.",
+      "Fluid single-surface interactions (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar), brand & editorial showcase primitives (ToneEditorialHero, ToneEditorialSection, ToneIndexedList, ToneFeatureStage, ToneDirectoryHeader, ToneDirectoryBar, ToneShowcaseCard, ToneActionTile, ToneMarquee), page layout shells (ToneAppShell, TonePageHeader, ToneSettingsSection), mobile & desktop glass shells, 8-step pure-neutral SVG charts (incl. ToneBreakdownBar), AI Agent workbench components, ToneField, ToneSplitPane, ToneFilterBar, ToneDateRangePicker, ToneShortcutSheet, and ToneStatusView.",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
     files: hasExtensions
@@ -1193,11 +1212,43 @@ function buildToneShadcnRegistry(
     },
   }));
 
+  const uiComponentSlices = buildToneUiComponentItems(TONE_MODULES_DIR, CANONICAL_ORIGIN);
+  const uiComponentItems = Object.entries(uiComponentSlices).map(([name, spec]) => ({
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name,
+    type: spec.type,
+    title: spec.title,
+    description: spec.description,
+    dependencies: spec.dependencies,
+    registryDependencies: spec.registryDependencies,
+    files: [
+      {
+        path: spec.path,
+        type: spec.fileType ?? spec.type,
+        target: spec.target,
+        content: spec.content,
+      },
+    ],
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
+      component: spec.type === "registry:ui",
+      contentHash,
+    },
+  }));
+
   const registryIndex = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "tone",
     homepage: `${CANONICAL_ORIGIN}/zh/brands/tone?scene=primitives`,
-    items: [baseItem, primitivesItem, extensionsItem, allItem, ...modularItems].map((item) => ({
+    items: [
+      baseItem,
+      primitivesItem,
+      extensionsItem,
+      allItem,
+      ...modularItems,
+      ...uiComponentItems,
+    ].map((item) => ({
       name: item.name,
       type: item.type,
       title: item.title,
@@ -1214,7 +1265,12 @@ function buildToneShadcnRegistry(
     })),
   };
 
-  const modularExportMap = new Map<string, ToneModularSliceName>();
+  const modularExportMap = new Map<string, ToneRegistryItemName>();
+  for (const [uiName, uiSpec] of Object.entries(uiComponentSlices)) {
+    for (const sym of extractExportedSymbolNames(uiSpec.content, uiSpec.path)) {
+      modularExportMap.set(sym, uiName);
+    }
+  }
   for (const [sliceName, sliceSpec] of Object.entries(modularSlices) as Array<
     [ToneModularSliceName, (typeof modularSlices)[ToneModularSliceName]]
   >) {
@@ -1312,6 +1368,9 @@ function buildToneShadcnRegistry(
       join(regDir, `${modItem.name}.json`),
       `${JSON.stringify(modItem, null, 2)}\n`
     );
+  }
+  for (const uiItem of uiComponentItems) {
+    writeTextIfChanged(join(regDir, `${uiItem.name}.json`), `${JSON.stringify(uiItem, null, 2)}\n`);
   }
   writeTextIfChanged(join(regDir, "manifest.json"), `${JSON.stringify(manifestDoc, null, 2)}\n`);
   writeTextIfChanged(join(regDir, "llms.txt"), llmsTxt);

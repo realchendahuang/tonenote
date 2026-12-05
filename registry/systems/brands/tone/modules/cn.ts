@@ -277,3 +277,6 @@ export function toneCn(...inputs: ReadonlyArray<string | false | null | undefine
 
   return result.filter(Boolean).join(" ");
 }
+
+/** Standard shadcn/ui alias for `toneCn`. */
+export const cn = toneCn;

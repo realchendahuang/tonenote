@@ -166,6 +166,11 @@
   --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
   --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
 
+  /* Fluid Editorial Display Typography Scale (Viewport-Adaptive Brand & Portal Titles) */
+  --tone-text-display-sm: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  --tone-text-display-md: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  --tone-text-display-lg: clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem);
+
   /* 10. Nested Concentric Radius Ladder (Balanced Default; Outer >= Inner + Padding) */
   --tone-radius-xs: 4px;
   --tone-radius-sm: 6px;
@@ -210,6 +215,7 @@
   --tone-dur-sheet: 300ms;
   --tone-dur-spring: 360ms;
   --tone-dur-roll: 480ms;
+  --tone-marquee-duration: 34s;
   --tone-dur-fast: 110ms;
   --tone-dur-base: 160ms;
   --tone-dur-panel: 220ms;
@@ -248,6 +254,9 @@
   --tone-container-md: 768px;
   --tone-container-lg: 1024px;
   --tone-container-xl: 1280px;
+  --tone-container-editorial: 1440px;
+  --tone-section-py: clamp(3rem, 2.2rem + 3vw, 5rem);
+  --tone-section-py-lg: clamp(4rem, 2.8rem + 4.5vw, 7rem);
   --tone-measure-prose: 65ch;
 
   --tone-z-base: 0;
@@ -331,6 +340,42 @@
   --tone-glass-shadow-sm:
     0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.52), inset 0 -0.5px 0 rgba(255, 255, 255, 0.24);
+
+  /* 15. shadcn/ui Standard Semantic Base Layer (Dual-Layer Compatibility)
+   * Note: --accent is neutral hover surface (#f4f4f5), NEVER functional blue (--tone-accent). */
+  --background: var(--tone-bg);
+  --foreground: var(--tone-ink);
+  --card: var(--tone-bg-card);
+  --card-foreground: var(--tone-ink);
+  --popover: var(--tone-bg-popover);
+  --popover-foreground: var(--tone-ink);
+  --primary: var(--tone-primary);
+  --primary-foreground: var(--tone-ink-on-primary);
+  --secondary: var(--tone-secondary);
+  --secondary-foreground: var(--tone-ink-on-secondary);
+  --muted: var(--tone-bg-muted);
+  --muted-foreground: var(--tone-ink-muted);
+  --accent: var(--tone-secondary);
+  --accent-foreground: var(--tone-ink);
+  --destructive: var(--tone-danger-solid);
+  --destructive-foreground: var(--tone-ink-on-danger);
+  --border: var(--tone-border);
+  --input: var(--tone-border-strong);
+  --ring: var(--tone-ring);
+  --radius: var(--tone-radius-md);
+  --chart-1: var(--tone-chart-1);
+  --chart-2: var(--tone-chart-2);
+  --chart-3: var(--tone-chart-3);
+  --chart-4: var(--tone-chart-4);
+  --chart-5: var(--tone-chart-5);
+  --sidebar: var(--tone-bg-sidebar);
+  --sidebar-foreground: var(--tone-ink);
+  --sidebar-primary: var(--tone-primary);
+  --sidebar-primary-foreground: var(--tone-ink-on-primary);
+  --sidebar-accent: var(--tone-secondary);
+  --sidebar-accent-foreground: var(--tone-ink);
+  --sidebar-border: var(--tone-border);
+  --sidebar-ring: var(--tone-ring);
 }
 
 /* Progressive Physics Spring Upgrade via CSS linear() (Chrome 113+ / Safari 17.2+ / FF 112+) */
@@ -587,6 +632,41 @@
   --tone-glass-shadow-sm:
     0 6px 20px -6px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.16), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+
+  /* Dark shadcn/ui Standard Semantic Base Layer (--accent is neutral #27272a, NOT --tone-accent) */
+  --background: var(--tone-bg);
+  --foreground: var(--tone-ink);
+  --card: var(--tone-bg-card);
+  --card-foreground: var(--tone-ink);
+  --popover: var(--tone-bg-popover);
+  --popover-foreground: var(--tone-ink);
+  --primary: var(--tone-primary);
+  --primary-foreground: var(--tone-ink-on-primary);
+  --secondary: var(--tone-secondary);
+  --secondary-foreground: var(--tone-ink-on-secondary);
+  --muted: var(--tone-bg-muted);
+  --muted-foreground: var(--tone-ink-muted);
+  --accent: var(--tone-secondary);
+  --accent-foreground: var(--tone-ink);
+  --destructive: var(--tone-danger-solid);
+  --destructive-foreground: var(--tone-ink-on-danger);
+  --border: var(--tone-border);
+  --input: var(--tone-border-strong);
+  --ring: var(--tone-ring);
+  --radius: var(--tone-radius-md);
+  --chart-1: var(--tone-chart-1);
+  --chart-2: var(--tone-chart-2);
+  --chart-3: var(--tone-chart-3);
+  --chart-4: var(--tone-chart-4);
+  --chart-5: var(--tone-chart-5);
+  --sidebar: var(--tone-bg-sidebar);
+  --sidebar-foreground: var(--tone-ink);
+  --sidebar-primary: var(--tone-primary);
+  --sidebar-primary-foreground: var(--tone-ink-on-primary);
+  --sidebar-accent: var(--tone-secondary);
+  --sidebar-accent-foreground: var(--tone-ink);
+  --sidebar-border: var(--tone-border);
+  --sidebar-ring: var(--tone-ring);
 }
 
 /* ==========================================================================
@@ -746,6 +826,107 @@ textarea,
 
 .tone-display-heading:lang(zh) {
   letter-spacing: -0.005em;
+}
+
+/* Editorial Display Title, Architectural Eyebrow, Tabular Index & Calm Row Utilities */
+.tone-display-title {
+  font-family: var(--tone-font-display);
+  font-size: var(--tone-text-display-lg);
+  font-weight: var(--tone-weight-semibold);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  color: var(--tone-ink);
+  text-wrap: balance;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "calt";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tone-display-title:lang(zh) {
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+}
+
+.tone-eyebrow {
+  font-family: var(--tone-font-sans);
+  font-size: var(--tone-text-xs);
+  font-weight: var(--tone-weight-medium);
+  line-height: var(--tone-leading-none);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tone-ink-faint);
+}
+
+.tone-eyebrow:lang(zh) {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.tone-index-no {
+  font-family: var(--tone-font-sans);
+  font-size: var(--tone-text-xs);
+  font-weight: var(--tone-weight-medium);
+  line-height: var(--tone-leading-none);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-ink-faint);
+}
+
+.tone-editorial-row {
+  transition: background-color 90ms var(--tone-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tone-editorial-row:hover {
+    background-color: var(--tone-bg-hover);
+  }
+}
+
+@keyframes tone-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tone-marquee {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.tone-marquee-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 6%,
+    #000000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 6%,
+    #000000 94%,
+    transparent 100%
+  );
+}
+
+.tone-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tone-marquee-scroll var(--tone-marquee-duration) linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tone-marquee[data-pause-on-hover="true"]:hover .tone-marquee-track,
+  .tone-marquee[data-pause-on-hover="true"]:focus-within .tone-marquee-track {
+    animation-play-state: paused;
+  }
 }
 
 .tone-tabular {
@@ -2499,8 +2680,25 @@ textarea,
   .tone-shimmer-text,
   .tone-skeleton::after,
   .tone-stream-caret,
-  .tone-spinner {
+  .tone-spinner,
+  .tone-marquee-track {
     animation: none !important;
+  }
+
+  .tone-marquee-track {
+    transform: none !important;
+    width: auto !important;
+    flex-wrap: wrap !important;
+    will-change: auto !important;
+  }
+
+  .tone-marquee-fade {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-marquee-clone="true"] {
+    display: none !important;
   }
 
   .tone-shimmer-text {
@@ -2883,5 +3081,21 @@ textarea,
   .tone-prose a {
     color: #000000;
     text-decoration: underline;
+  }
+
+  .tone-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: auto !important;
+    flex-wrap: wrap !important;
+  }
+
+  .tone-marquee-fade {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  [data-tone-marquee-clone="true"] {
+    display: none !important;
   }
 }

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import ts from "typescript";
 
 export type ToneModularSliceName =
@@ -11,6 +11,7 @@ export type ToneModularSliceName =
   | "mobile"
   | "ai"
   | "fluid"
+  | "editorial"
   | "ai-stream"
   | "data-grid"
   | "blocks";
@@ -18,8 +19,8 @@ export type ToneModularSliceName =
 export interface ToneModularSliceArtifact {
   title: string;
   description: string;
-  type: "registry:ui" | "registry:component" | "registry:block";
-  fileType?: "registry:ui" | "registry:component";
+  type: "registry:ui" | "registry:component" | "registry:block" | "registry:lib";
+  fileType?: "registry:ui" | "registry:component" | "registry:lib";
   target: string;
   path: string;
   dependencies: string[];
@@ -69,6 +70,27 @@ const PRIMITIVES_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "icons.tsx" },
   { file: "avatar.tsx" },
   { file: "empty-state.tsx" },
+  { file: "portal.tsx" },
+  { file: "ui/button.tsx" },
+  { file: "ui/badge.tsx" },
+  { file: "ui/card.tsx" },
+  { file: "ui/input.tsx" },
+  { file: "ui/textarea.tsx" },
+  { file: "ui/separator.tsx" },
+  { file: "ui/kbd.tsx" },
+  { file: "ui/skeleton.tsx" },
+  { file: "ui/alert.tsx" },
+  { file: "ui/progress.tsx" },
+  { file: "ui/checkbox.tsx" },
+  { file: "ui/radio-group.tsx" },
+  { file: "ui/switch.tsx" },
+  { file: "ui/slider.tsx" },
+  { file: "ui/tabs.tsx" },
+  { file: "ui/dialog.tsx" },
+  { file: "ui/select.tsx" },
+  { file: "ui/popover.tsx" },
+  { file: "ui/tooltip.tsx" },
+  { file: "ui/dropdown-menu.tsx" },
   { file: "primitives-core.tsx" },
 ];
 
@@ -79,6 +101,7 @@ const EXTENSIONS_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "mobile.tsx" },
   { file: "shells.tsx" },
   { file: "fluid.tsx" },
+  { file: "editorial.tsx" },
 ];
 
 const SHOWCASE_DEFAULT_EXPORT_TRAILER = `/* ==========================================================================
@@ -107,11 +130,27 @@ export default function TonePrimitives(props: { locale?: "zh" | "en" }) {
 const ASSEMBLED_FILE_BANNER =
   "// Assembled deterministically from ./modules/* by scripts/build-registry.ts.\n// Edit source files under registry/systems/brands/tone/modules/ and run `pnpm run build:registry`.";
 
-export function listToneModuleFiles(modulesDir: string): string[] {
+export function listToneModuleFiles(modulesDir: string, prefix = ""): string[] {
   if (!existsSync(modulesDir)) return [];
-  return readdirSync(modulesDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.(?:tsx?|mts|cts)$/.test(entry.name))
-    .map((entry) => entry.name)
+  const results: string[] = [];
+  for (const entry of readdirSync(modulesDir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      results.push(...listToneModuleFiles(join(modulesDir, entry.name), rel));
+    } else if (entry.isFile() && /\.(?:tsx?|mts|cts)$/.test(entry.name)) {
+      results.push(rel);
+    }
+  }
+  return results.sort((a, b) => a.localeCompare(b));
+}
+
+export function listToneUiComponentNames(modulesDir: string): string[] {
+  const uiDir = join(modulesDir, "ui");
+  if (!existsSync(uiDir)) return [];
+  return readdirSync(uiDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".tsx"))
+    .map((entry) => entry.name.slice(0, -4))
     .sort((a, b) => a.localeCompare(b));
 }
 
@@ -270,9 +309,12 @@ function renderFilteredStatements(
   return chunks.join("\n\n");
 }
 
-function resolveLocalModuleStem(specifier: string): string | null {
-  if (!specifier.startsWith("./")) return null;
-  return specifier.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
+function resolveLocalModuleStem(entryFile: string, specifier: string): string | null {
+  if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
+  const baseDir = posix.dirname(entryFile);
+  const resolved = posix.normalize(posix.join(baseDir, specifier));
+  if (resolved.startsWith("..")) return null;
+  return resolved.replace(/\.(?:tsx?|mts|cts)$/, "");
 }
 
 function bundleToneModules(options: BundleOptions): string {
@@ -320,7 +362,7 @@ function bundleToneModules(options: BundleOptions): string {
         if (custom !== undefined) {
           targetSpec = custom;
         } else {
-          const localStem = resolveLocalModuleStem(rawSpec);
+          const localStem = resolveLocalModuleStem(entry.file, rawSpec);
           targetSpec = localStem && includedStems.has(localStem) ? null : rawSpec;
         }
 
@@ -520,6 +562,15 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
     },
   });
 
+  const editorialContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "editorial.tsx" }],
+    rewriteImport(specifier) {
+      if (specifier === "../primitives") return "./primitives";
+      return undefined;
+    },
+  });
+
   const aiStreamContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "ai-stream.tsx" }],
@@ -546,6 +597,7 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
       if (
         specifier === "./ai" ||
         specifier === "./charts" ||
+        specifier === "./editorial" ||
         specifier === "./fluid" ||
         specifier === "./mobile" ||
         specifier === "./patterns" ||
@@ -605,7 +657,7 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
     charts: {
       title: "Tone UI 8-Step Neutral SVG Charts",
       description:
-        "Zero-chart-library SVG data visualizations (ToneLineAreaChart, ToneBarChart, ToneSparkline, ToneDonutChart, ToneHeatmapGrid) driven by --tone-chart-1..8.",
+        "Zero-chart-library SVG data visualizations (ToneLineAreaChart, ToneBarChart, ToneSparkline, ToneDonutChart, ToneHeatmapGrid, ToneBreakdownBar) driven by --tone-chart-1..8.",
       type: "registry:component",
       path: "components/tone/charts.tsx",
       target: "src/components/tone/charts.tsx",
@@ -646,6 +698,17 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
       registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
       content: fluidContent,
     },
+    editorial: {
+      title: "Tone UI Brand, Portal & Editorial Showcase Primitives",
+      description:
+        "Architectural brand website and community portal primitives (ToneEditorialHero, ToneEditorialSection, ToneIndexedList, ToneFeatureStage, ToneDirectoryHeader, ToneDirectoryBar, ToneShowcaseCard, ToneActionTile, ToneMarquee) powered by fluid Display typography tokens.",
+      type: "registry:component",
+      path: "components/tone/editorial.tsx",
+      target: "src/components/tone/editorial.tsx",
+      dependencies: ["lucide-react"],
+      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      content: editorialContent,
+    },
     "ai-stream": {
       title: "Tone UI AI Streaming Markdown & Inline Review",
       description:
@@ -671,7 +734,7 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
     blocks: {
       title: "Tone UI Production Business Blocks",
       description:
-        "Four end-to-end production business templates: Liquid Glass auth flow, ergonomic settings workspace, AI streaming workspace, and virtualized analytics dashboard (ToneAuthGlassBlock, ToneSettingsWorkspaceBlock, ToneAiWorkspaceBlock, ToneAnalyticsDashboardBlock).",
+        "Five end-to-end production business templates: Liquid Glass auth flow, ergonomic settings workspace, AI streaming workspace, virtualized analytics dashboard, and brand editorial portal (ToneAuthGlassBlock, ToneSettingsWorkspaceBlock, ToneAiWorkspaceBlock, ToneAnalyticsDashboardBlock, ToneEditorialPortalBlock).",
       type: "registry:block",
       fileType: "registry:component",
       path: "components/tone/blocks.tsx",
@@ -687,4 +750,263 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
       content: blocksContent,
     },
   };
+}
+
+const TONE_UI_COMPONENT_META: Record<string, { title: string; description: string }> = {
+  alert: {
+    title: "Tone UI Alert",
+    description:
+      "Inline semantic alert banner (ToneAlert / Alert) with neutral, info, success, warning, and destructive tones.",
+  },
+  badge: {
+    title: "Tone UI Badge",
+    description:
+      "Zero-candy status and metadata badge (ToneBadge / Badge) with borderless plain dot mode and semantic tones.",
+  },
+  button: {
+    title: "Tone UI Button",
+    description:
+      "Monochrome inverted primary, secondary, outline, ghost, danger, and Liquid Glass button (ToneButton / Button).",
+  },
+  card: {
+    title: "Tone UI Card",
+    description:
+      "Opaque neutral surface card family (ToneCard / Card, CardHeader, CardTitle, CardContent, CardFooter).",
+  },
+  checkbox: {
+    title: "Tone UI Checkbox",
+    description:
+      "Accessible Base UI checkbox primitive (ToneCheckbox / Checkbox) with indeterminate state and label support.",
+  },
+  dialog: {
+    title: "Tone UI Dialog",
+    description:
+      "Accessible Base UI modal dialog (ToneDialog / Dialog) with Liquid Glass chrome and scoped portal support.",
+  },
+  "dropdown-menu": {
+    title: "Tone UI Dropdown Menu",
+    description:
+      "Accessible Base UI dropdown menu (ToneDropdownMenu / DropdownMenu) with nested submenus, shortcuts, and Liquid Glass surface.",
+  },
+  input: {
+    title: "Tone UI Input",
+    description:
+      "Text input primitive (ToneInput / Input) with leading/trailing icons, clear button, password toggle, and validation state.",
+  },
+  kbd: {
+    title: "Tone UI Kbd",
+    description: "Monospace keyboard shortcut keycap primitive (ToneKbd / Kbd).",
+  },
+  popover: {
+    title: "Tone UI Popover",
+    description:
+      "Accessible Base UI popover (TonePopover / Popover) with Liquid Glass surface and scoped portal support.",
+  },
+  progress: {
+    title: "Tone UI Progress",
+    description:
+      "Reduced-motion-aware progress bar (ToneProgress / Progress) powered by motion/react and semantic tones.",
+  },
+  "radio-group": {
+    title: "Tone UI Radio Group",
+    description:
+      "Accessible Base UI radio group (ToneRadioGroup / RadioGroup) supporting vertical and horizontal layouts.",
+  },
+  select: {
+    title: "Tone UI Select",
+    description:
+      "Accessible Base UI select control (ToneSelect / Select) with Liquid Glass popup and responsive mobile sheet support.",
+  },
+  separator: {
+    title: "Tone UI Separator",
+    description: "Hairline horizontal and vertical divider primitive (ToneSeparator / Separator).",
+  },
+  skeleton: {
+    title: "Tone UI Skeleton",
+    description: "Shimmer placeholder primitive (ToneSkeleton / Skeleton).",
+  },
+  slider: {
+    title: "Tone UI Slider",
+    description:
+      "Accessible Base UI range slider (ToneSlider / Slider) with optional live tabular value readout.",
+  },
+  switch: {
+    title: "Tone UI Switch",
+    description:
+      "Accessible Base UI toggle switch (ToneSwitch / Switch) with tactile haptics and opt-in micro-acoustic cues.",
+  },
+  tabs: {
+    title: "Tone UI Tabs",
+    description:
+      "Accessible Base UI tabs (ToneTabs / Tabs) with spring-driven sliding active indicator.",
+  },
+  textarea: {
+    title: "Tone UI Textarea",
+    description:
+      "Multi-line textarea primitive (ToneTextarea / Textarea) with optional character counter and validation state.",
+  },
+  tooltip: {
+    title: "Tone UI Tooltip",
+    description:
+      "Accessible Base UI tooltip and provider (ToneTooltip / Tooltip, ToneTooltipProvider / TooltipProvider).",
+  },
+};
+
+function normalizeExternalPackageName(specifier: string): string | null {
+  if (
+    specifier.startsWith(".") ||
+    specifier.startsWith("/") ||
+    specifier.startsWith("node:") ||
+    specifier === "react" ||
+    specifier.startsWith("react/") ||
+    specifier === "react-dom" ||
+    specifier.startsWith("react-dom/")
+  ) {
+    return null;
+  }
+  if (specifier.startsWith("@")) {
+    const parts = specifier.split("/");
+    return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : specifier;
+  }
+  return specifier.split("/")[0] ?? specifier;
+}
+
+function formatComponentTitle(name: string): string {
+  const words = name
+    .split("-")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ""))
+    .join(" ");
+  return `Tone UI ${words}`;
+}
+
+export function buildToneUiComponentItems(
+  modulesDir: string,
+  canonicalOrigin: string
+): Record<string, ToneModularSliceArtifact> {
+  const baseUrl = `${canonicalOrigin}/r/tone`;
+  const items: Record<string, ToneModularSliceArtifact> = {};
+
+  const cnPath = join(modulesDir, "cn.ts");
+  if (existsSync(cnPath)) {
+    items.utils = {
+      title: "Tone UI Class Merge Utilities (cn / toneCn)",
+      description:
+        "Zero-dependency conflict-aware Tailwind class merger exporting both shadcn `cn` and `toneCn`.",
+      type: "registry:lib",
+      fileType: "registry:lib",
+      path: "lib/utils.ts",
+      target: "src/lib/utils.ts",
+      dependencies: [],
+      registryDependencies: [],
+      content: readFileSync(cnPath, "utf-8"),
+    };
+  }
+
+  const portalPath = join(modulesDir, "portal.tsx");
+  if (existsSync(portalPath)) {
+    items.portal = {
+      title: "Tone UI Scoped Portal, Locale & A11y Helpers",
+      description:
+        "Shared scope-aware portal, locale provider, reduced-motion, haptic, and dialog accessibility hooks for Tone UI components.",
+      type: "registry:lib",
+      fileType: "registry:lib",
+      path: "lib/tone-portal.tsx",
+      target: "src/lib/tone-portal.tsx",
+      dependencies: [],
+      registryDependencies: [`${baseUrl}/base.json`],
+      content: readFileSync(portalPath, "utf-8"),
+    };
+  }
+
+  const formatPath = join(modulesDir, "format.ts");
+  if (existsSync(formatPath)) {
+    items.format = {
+      title: "Tone UI Number Formatter & Micro-Acoustics",
+      description:
+        "Zero-dependency typographic number formatter (`formatToneNumber`) and opt-in Web Audio cues (`triggerToneSound`).",
+      type: "registry:lib",
+      fileType: "registry:lib",
+      path: "lib/tone-format.ts",
+      target: "src/lib/tone-format.ts",
+      dependencies: [],
+      registryDependencies: [],
+      content: readFileSync(formatPath, "utf-8"),
+    };
+  }
+
+  for (const name of listToneUiComponentNames(modulesDir)) {
+    const filePath = join(modulesDir, "ui", `${name}.tsx`);
+    const rawSource = readFileSync(filePath, "utf-8");
+    const sf = ts.createSourceFile(
+      `${name}.tsx`,
+      rawSource,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    );
+
+    const deps = new Set<string>();
+    const regDeps = new Set<string>([`${baseUrl}/base.json`]);
+    const replacements: Array<{ start: number; end: number; text: string }> = [];
+
+    for (const stmt of sf.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+      const spec = stmt.moduleSpecifier.text;
+      let rewritten: string | null = null;
+
+      if (spec === "../cn") {
+        rewritten = "@/lib/utils";
+        regDeps.add(`${baseUrl}/utils.json`);
+      } else if (spec === "../portal") {
+        rewritten = "@/lib/tone-portal";
+        regDeps.add(`${baseUrl}/portal.json`);
+      } else if (spec === "../format") {
+        rewritten = "@/lib/tone-format";
+        regDeps.add(`${baseUrl}/format.json`);
+      } else if (spec === "../glass") {
+        rewritten = "@/components/tone/glass";
+        regDeps.add(`${baseUrl}/glass.json`);
+      } else if (spec.startsWith("./")) {
+        const sibling = spec.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
+        rewritten = `@/components/ui/${sibling}`;
+        regDeps.add(`${baseUrl}/${sibling}.json`);
+      } else {
+        const pkg = normalizeExternalPackageName(spec);
+        if (pkg) deps.add(pkg);
+      }
+
+      if (rewritten) {
+        replacements.push({
+          start: stmt.moduleSpecifier.getStart(sf),
+          end: stmt.moduleSpecifier.getEnd(),
+          text: JSON.stringify(rewritten),
+        });
+      }
+    }
+
+    let content = rawSource;
+    replacements.sort((a, b) => b.start - a.start);
+    for (const rep of replacements) {
+      content = content.slice(0, rep.start) + rep.text + content.slice(rep.end);
+    }
+
+    const meta = TONE_UI_COMPONENT_META[name] ?? {
+      title: formatComponentTitle(name),
+      description: `Standalone Tone UI ${name} component.`,
+    };
+
+    items[name] = {
+      title: meta.title,
+      description: meta.description,
+      type: "registry:ui",
+      fileType: "registry:ui",
+      path: `components/ui/${name}.tsx`,
+      target: `src/components/ui/${name}.tsx`,
+      dependencies: [...deps].sort((a, b) => a.localeCompare(b)),
+      registryDependencies: [...regDeps].sort((a, b) => a.localeCompare(b)),
+      content,
+    };
+  }
+
+  return items;
 }

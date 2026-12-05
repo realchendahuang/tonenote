@@ -982,22 +982,12 @@ function main() {
     // Tone UI generated shadcn Registry hard quality gates (when _r/tone exists)
     const toneRegDir = join(ROOT, "apps/web/public/_r/tone");
     if (existsSync(toneRegDir)) {
-      const toneTsxItems = [
-        "primitives.json",
-        "extensions.json",
-        "glass.json",
-        "avatar.json",
-        "empty-state.json",
-        "icons.json",
-        "charts.json",
-        "mobile.json",
-        "ai.json",
-        "fluid.json",
-        "ai-stream.json",
-        "data-grid.json",
-        "blocks.json",
-      ];
-      for (const itemFile of toneTsxItems) {
+      const skippedMetaFiles = new Set(["registry.json", "manifest.json", "base.json", "all.json"]);
+      const toneJsonItems = readdirSync(toneRegDir, { withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith(".json") && !skippedMetaFiles.has(e.name))
+        .map((e) => e.name)
+        .sort();
+      for (const itemFile of toneJsonItems) {
         const itemPath = join(toneRegDir, itemFile);
         if (!existsSync(itemPath)) continue;
         try {

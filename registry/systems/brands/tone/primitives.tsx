@@ -5,20 +5,20 @@
 
 import { Accordion } from "@base-ui/react/accordion";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { Checkbox } from "@base-ui/react/checkbox";
+import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ContextMenu } from "@base-ui/react/context-menu";
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Popover } from "@base-ui/react/popover";
+import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard } from "@base-ui/react/preview-card";
 import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
-import { Select } from "@base-ui/react/select";
-import { Slider } from "@base-ui/react/slider";
-import { Switch } from "@base-ui/react/switch";
-import { Tabs } from "@base-ui/react/tabs";
-import { Tooltip } from "@base-ui/react/tooltip";
+import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
+import { Select as BaseSelect } from "@base-ui/react/select";
+import { Slider as BaseSlider } from "@base-ui/react/slider";
+import { Switch as BaseSwitch } from "@base-ui/react/switch";
+import { Tabs as BaseTabs } from "@base-ui/react/tabs";
+import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import {
   AlertCircle,
   AlertTriangle,
@@ -338,6 +338,9 @@ export function toneCn(...inputs: ReadonlyArray<string | false | null | undefine
 
   return result.filter(Boolean).join(" ");
 }
+
+/** Standard shadcn/ui alias for `toneCn`. */
+export const cn = toneCn;
 
 export type ToneLocale = "zh" | "en";
 
@@ -2461,7 +2464,7 @@ export function ToneEmptyState({
   );
 }
 
-const ToneLocaleContext = React.createContext<ToneLocale>("zh");
+const ToneLocaleContext = React.createContext<"zh" | "en">("zh");
 
 /**
  * Provides default UI locale (`"zh"` or `"en"`) to all Tone UI primitives.
@@ -2471,7 +2474,7 @@ export function ToneLocaleProvider({
   locale = "zh",
   children,
 }: {
-  locale?: ToneLocale;
+  locale?: "zh" | "en";
   children: React.ReactNode;
 }) {
   return <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>;
@@ -2481,7 +2484,7 @@ export function ToneLocaleProvider({
  * Reads the active Tone UI locale from `ToneLocaleProvider` (defaults to `"zh"`),
  * with optional explicit prop override.
  */
-export function useToneLocale(override?: ToneLocale): ToneLocale {
+export function useToneLocale(override?: "zh" | "en"): "zh" | "en" {
   const ctx = React.useContext(ToneLocaleContext);
   return override ?? ctx;
 }
@@ -2522,169 +2525,6 @@ export function useToneIsMobile(breakpointPx = 768): boolean {
   return useToneMediaQuery(`(max-width: ${maxWidth}px)`);
 }
 
-export interface ToneSoundContextValue {
-  enabled: boolean;
-  setEnabled: (enabled: boolean) => void;
-  toggle: () => void;
-  play: (kind?: ToneSoundKind, options?: ToneSoundOptions) => boolean;
-}
-
-const ToneSoundContext = React.createContext<ToneSoundContextValue | null>(null);
-
-/**
- * Optional micro-acoustics preferences provider wrapping `./format` Web Audio cues
- * (`isToneSoundEnabled` / `setToneSoundEnabled` / `triggerToneSound`). Default `false` (strict opt-in).
- */
-export function ToneSoundProvider({
-  defaultEnabled = false,
-  enabled: controlledEnabled,
-  onEnabledChange,
-  children,
-}: {
-  defaultEnabled?: boolean;
-  enabled?: boolean;
-  onEnabledChange?: (enabled: boolean) => void;
-  children: React.ReactNode;
-}) {
-  const [uncontrolled, setUncontrolled] = React.useState<boolean>(() =>
-    controlledEnabled !== undefined ? controlledEnabled : defaultEnabled
-  );
-  const enabled = controlledEnabled !== undefined ? controlledEnabled : uncontrolled;
-
-  React.useEffect(() => {
-    setToneSoundEnabled(enabled);
-  }, [enabled]);
-
-  const setEnabled = React.useCallback(
-    (next: boolean) => {
-      setToneSoundEnabled(next);
-      if (controlledEnabled === undefined) setUncontrolled(next);
-      onEnabledChange?.(next);
-    },
-    [controlledEnabled, onEnabledChange]
-  );
-
-  const toggle = React.useCallback(() => {
-    setEnabled(!enabled);
-  }, [enabled, setEnabled]);
-
-  const play = React.useCallback(
-    (kind: ToneSoundKind = "tick", options?: ToneSoundOptions) => {
-      if (!enabled && !options?.force) return false;
-      return triggerToneSound(kind, { ...options, force: options?.force ?? enabled });
-    },
-    [enabled]
-  );
-
-  const ctxValue = React.useMemo<ToneSoundContextValue>(
-    () => ({ enabled, setEnabled, toggle, play }),
-    [enabled, setEnabled, toggle, play]
-  );
-
-  return <ToneSoundContext.Provider value={ctxValue}>{children}</ToneSoundContext.Provider>;
-}
-
-/**
- * Reads and toggles optional Tone UI micro-acoustics (`ToneSoundProvider` or module-level state).
- */
-export function useToneSound(): ToneSoundContextValue {
-  const ctx = React.useContext(ToneSoundContext);
-  const [fallbackEnabled, setFallbackEnabled] = React.useState<boolean>(() => isToneSoundEnabled());
-
-  const setFallback = React.useCallback((next: boolean) => {
-    setToneSoundEnabled(next);
-    setFallbackEnabled(next);
-  }, []);
-
-  const toggleFallback = React.useCallback(() => {
-    const next = !isToneSoundEnabled();
-    setToneSoundEnabled(next);
-    setFallbackEnabled(next);
-  }, []);
-
-  const playFallback = React.useCallback(
-    (kind: ToneSoundKind = "tick", options?: ToneSoundOptions) => triggerToneSound(kind, options),
-    []
-  );
-
-  return React.useMemo(
-    () =>
-      ctx ?? {
-        enabled: fallbackEnabled,
-        setEnabled: setFallback,
-        toggle: toggleFallback,
-        play: playFallback,
-      },
-    [ctx, fallbackEnabled, setFallback, toggleFallback, playFallback]
-  );
-}
-
-export interface ToneVisualViewportState {
-  keyboardInset: number;
-  height: number;
-  offsetTop: number;
-  isKeyboardOpen: boolean;
-}
-
-/**
- * Tracks `window.visualViewport` resize/scroll events to compute mobile soft-keyboard inset
- * and publishes `--tone-keyboard-inset` onto `document.documentElement` (SSR-safe).
- */
-export function useToneVisualViewport(options?: {
-  enabled?: boolean;
-  writeCssVar?: boolean;
-}): ToneVisualViewportState {
-  const enabled = options?.enabled ?? true;
-  const writeCssVar = options?.writeCssVar ?? true;
-  const [state, setState] = React.useState<ToneVisualViewportState>({
-    keyboardInset: 0,
-    height: 0,
-    offsetTop: 0,
-    isKeyboardOpen: false,
-  });
-
-  React.useEffect(() => {
-    if (!enabled || typeof window === "undefined") return;
-    const vv = window.visualViewport;
-    if (!vv) return;
-
-    const sync = () => {
-      const rawInset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      const keyboardInset = rawInset > 40 ? rawInset : 0;
-      const height = Math.round(vv.height);
-      const offsetTop = Math.round(vv.offsetTop);
-      setState((prev) =>
-        prev.keyboardInset === keyboardInset &&
-        prev.height === height &&
-        prev.offsetTop === offsetTop
-          ? prev
-          : {
-              keyboardInset,
-              height,
-              offsetTop,
-              isKeyboardOpen: keyboardInset > 0,
-            }
-      );
-      if (writeCssVar && typeof document !== "undefined") {
-        document.documentElement.style.setProperty("--tone-keyboard-inset", `${keyboardInset}px`);
-      }
-    };
-
-    sync();
-    vv.addEventListener("resize", sync);
-    vv.addEventListener("scroll", sync);
-    return () => {
-      vv.removeEventListener("resize", sync);
-      vv.removeEventListener("scroll", sync);
-      if (writeCssVar && typeof document !== "undefined") {
-        document.documentElement.style.setProperty("--tone-keyboard-inset", "0px");
-      }
-    };
-  }, [enabled, writeCssVar]);
-
-  return state;
-}
-
 export type ToneHapticKind =
   | "selection"
   | "impact-light"
@@ -2720,16 +2560,6 @@ export function triggerToneHaptic(kind: ToneHapticKind = "selection"): void {
   } catch {
     // Ignore browser autoplay/permission restrictions on vibration API
   }
-}
-
-/**
- * CJK IME composition guard: prevents committing forms/commands while confirming IME candidates.
- */
-function isImeComposing(
-  e: React.KeyboardEvent<unknown> | KeyboardEvent
-): boolean {
-  const native = "nativeEvent" in e ? e.nativeEvent : e;
-  return Boolean(native.isComposing || e.keyCode === 229);
 }
 
 const TONE_INHERITED_DATA_ATTRS = [
@@ -2836,11 +2666,10 @@ function resolvePortalContainer(
   return document.body;
 }
 
-const TonePortalContext = React.createContext<HTMLElement | null>(null);
+export const TonePortalContext = React.createContext<HTMLElement | null>(null);
 const TonePortalInlineContext = React.createContext<boolean>(false);
-const TonePortalOriginContext = React.createContext<React.RefObject<HTMLSpanElement | null> | null>(
-  null
-);
+export const TonePortalOriginContext =
+  React.createContext<React.RefObject<HTMLSpanElement | null> | null>(null);
 
 /**
  * Optional portal root provider for custom shadow roots, micro-frontends, SSR tests, or ToneNote previews.
@@ -2867,7 +2696,7 @@ export function TonePortalProvider({
  * Resolves Base UI portal container (`TonePortalProvider ?? closest('[data-tone-portal-root]') ?? closest('[data-tn-brand]') ?? document.body`)
  * and captures inherited Tone theme attributes/variables for scoped previews.
  */
-function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null>) {
+export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null>) {
   const ctxContainer = React.useContext(TonePortalContext);
   const inlineCtx = React.useContext(TonePortalInlineContext);
   const probeRef = React.useRef<HTMLSpanElement | null>(null);
@@ -2919,13 +2748,17 @@ function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null>) {
   };
 }
 
-function resolveBaseUiButtonTrigger(node: React.ReactNode): {
+export function resolveBaseUiButtonTrigger(node: React.ReactNode): {
   render: React.ReactElement;
   nativeButton: boolean;
   children?: React.ReactNode;
 } {
   if (React.isValidElement(node)) {
-    const isNativeBtn = node.type === "button" || node.type === ToneButton;
+    const isNativeBtn =
+      node.type === "button" ||
+      (typeof node.type === "object" &&
+        node.type !== null &&
+        (node.type as { displayName?: string }).displayName === "ToneButton");
     return { render: node, nativeButton: isNativeBtn };
   }
   return { render: <span className="inline-flex" />, nativeButton: false, children: node };
@@ -3152,7 +2985,7 @@ function releaseBodyScrollLock() {
 }
 
 /** Base z-indices aligned with `--tone-z-modal` (50) and `--tone-z-popover` (60). */
-const TONE_Z_MODAL_BASE = 50;
+export const TONE_Z_MODAL_BASE = 50;
 const TONE_Z_POPOVER_BASE = 60;
 
 function resolveToneStackBaseZ(kind: "modal" | "floating"): number {
@@ -3343,6 +3176,2711 @@ export function useDialogA11y(
   return stack;
 }
 
+/**
+ * SSR-safe prefers-reduced-motion observer.
+ */
+export function useReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  return reduced;
+}
+
+export function mergeRefs<T>(
+  ...refs: ReadonlyArray<React.Ref<T> | undefined | null>
+): React.RefCallback<T> {
+  return (node: T | null) => {
+    for (const ref of refs) {
+      if (!ref) continue;
+      if (typeof ref === "function") {
+        ref(node);
+      } else {
+        (ref as React.MutableRefObject<T | null>).current = node;
+      }
+    }
+  };
+}
+
+export type ToneButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "destructive"
+  | "danger"
+  | "link"
+  | "seal"
+  | "glass";
+export type ToneButtonSize = "sm" | "md" | "lg" | "icon";
+
+export interface ToneButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ToneButtonVariant;
+  size?: ToneButtonSize;
+  loading?: boolean;
+}
+
+export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(function ToneButton(
+  {
+    variant = "primary",
+    size = "md",
+    loading = false,
+    disabled = false,
+    type = "button",
+    className = "",
+    style,
+    onPointerMove,
+    onPointerLeave,
+    children,
+    ...rest
+  },
+  ref
+) {
+  const isDisabled = disabled || loading;
+  const resolvedVariant =
+    variant === "seal" ? "primary" : variant === "danger" ? "destructive" : variant;
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const isGlass = resolvedVariant === "glass" && !insideGlass;
+  const glint = useToneGlassGlint(isGlass && !isDisabled);
+
+  const sizeClass: Record<ToneButtonSize, string> = {
+    sm: "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)]",
+    md: "h-[var(--tone-control-h)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
+    lg: "h-[calc(var(--tone-control-h)+6px)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
+    icon: "h-[calc(var(--tone-control-h)-4px)] w-[calc(var(--tone-control-h)-4px)] p-0 rounded-[var(--tone-radius-md)]",
+  };
+
+  const variantClass: Record<
+    "primary" | "secondary" | "outline" | "ghost" | "destructive" | "link" | "glass",
+    string
+  > = {
+    primary:
+      "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] border-transparent shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)]",
+    secondary:
+      "bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] border-transparent hover:bg-[var(--tone-secondary-hover)]",
+    outline:
+      "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)] hover:border-[var(--tone-border-hover)]",
+    ghost:
+      "bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+    destructive:
+      "bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] border-transparent shadow-[var(--tone-shadow-xs)] hover:opacity-90",
+    link: "bg-transparent text-[var(--tone-accent-ink)] border-transparent underline-offset-4 hover:underline px-1",
+    glass: insideGlass ? "tone-glass-btn" : "tone-glass-btn tone-glass-interactive",
+  };
+
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
+      onPointerMove={(e) => {
+        if (isGlass) glint.onPointerMove(e);
+        onPointerMove?.(e);
+      }}
+      onPointerLeave={(e) => {
+        if (isGlass) glint.onPointerLeave(e);
+        onPointerLeave?.(e);
+      }}
+      style={{
+        fontFamily: "var(--tone-font-sans)",
+        ...style,
+      }}
+      className={toneCn(
+        "tone-pressable tone-focus inline-flex items-center justify-center border font-medium whitespace-nowrap select-none",
+        isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+        sizeClass[size],
+        variantClass[resolvedVariant],
+        className
+      )}
+      {...rest}
+    >
+      {loading && <Loader2 size={14} strokeWidth={1.5} absoluteStrokeWidth className="tone-spinner shrink-0" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+});
+
+
+ToneButton.displayName = "ToneButton";
+
+export const Button = ToneButton;
+export type ButtonVariant = ToneButtonVariant;
+export type ButtonSize = ToneButtonSize;
+export type ButtonProps = ToneButtonProps;
+
+export type ToneBadgeTone =
+  | "neutral"
+  | "default"
+  | "secondary"
+  | "outline"
+  | "seal"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger"
+  | "destructive"
+  | "ai";
+
+const BADGE_STYLE_MAP: Record<
+  ToneBadgeTone,
+  { bg: string; ink: string; border: string; dot: string }
+> = {
+  default: {
+    bg: "var(--tone-primary)",
+    ink: "var(--tone-ink-on-primary)",
+    border: "transparent",
+    dot: "var(--tone-ink-on-primary)",
+  },
+  neutral: {
+    bg: "var(--tone-bg-subtle)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-ink-muted)",
+  },
+  secondary: {
+    bg: "var(--tone-secondary)",
+    ink: "var(--tone-ink-secondary)",
+    border: "transparent",
+    dot: "var(--tone-ink-muted)",
+  },
+  outline: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink)",
+    border: "var(--tone-border-strong)",
+    dot: "var(--tone-ink-muted)",
+  },
+  seal: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-accent)",
+  },
+  info: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-info)",
+  },
+  success: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-success)",
+  },
+  warning: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-warning)",
+  },
+  danger: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-danger)",
+  },
+  destructive: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-danger)",
+  },
+  ai: {
+    bg: "var(--tone-bg-surface)",
+    ink: "var(--tone-ink-secondary)",
+    border: "var(--tone-border)",
+    dot: "var(--tone-ai)",
+  },
+};
+
+export function ToneBadge({
+  tone = "neutral",
+  variant = "pill",
+  dot = false,
+  className = "",
+  children,
+}: {
+  tone?: ToneBadgeTone;
+  variant?: "pill" | "plain";
+  dot?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const pal = BADGE_STYLE_MAP[tone];
+  const isDangerText = !dot && (tone === "danger" || tone === "destructive");
+
+  if (variant === "plain") {
+    return (
+      <span
+        style={{
+          color: isDangerText ? "var(--tone-danger-ink)" : "var(--tone-ink)",
+          fontFamily: "var(--tone-font-sans)",
+        }}
+        className={`tone-tabular inline-flex items-center gap-2 text-[length:var(--tone-text-caption)] leading-4 font-medium whitespace-nowrap ${className}`}
+      >
+        {dot && (
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: pal.dot }}
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+          />
+        )}
+        {children}
+      </span>
+    );
+  }
+
+  return (
+    <span
+      style={{
+        backgroundColor: pal.bg,
+        color: isDangerText ? "var(--tone-danger-ink)" : pal.ink,
+        borderColor: pal.border,
+        fontFamily: "var(--tone-font-sans)",
+      }}
+      className={`tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap ${className}`}
+    >
+      {dot && (
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: pal.dot }}
+          className="h-1.5 w-1.5 shrink-0 rounded-full"
+        />
+      )}
+      {children}
+    </span>
+  );
+}
+
+export const Badge = ToneBadge;
+export type BadgeTone = ToneBadgeTone;
+
+export const ToneCard = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & {
+    elevated?: boolean;
+    interactive?: boolean;
+  }
+>(function ToneCard(
+  { elevated = false, interactive = false, className = "", children, style, ...props },
+  ref
+) {
+  return (
+    <div
+      ref={ref}
+      style={{
+        backgroundColor: elevated ? "var(--tone-bg-elevated)" : "var(--tone-bg-card)",
+        borderRadius: "var(--tone-radius-xl)",
+        boxShadow: elevated
+          ? "var(--tone-specular-top), var(--tone-shadow-md)"
+          : "var(--tone-specular-top), var(--tone-shadow-xs)",
+        ...style,
+      }}
+      className={toneCn(
+        "min-w-0 border border-[var(--tone-border)] text-[var(--tone-ink)]",
+        interactive && "tone-hover-card cursor-pointer",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+});
+
+export function ToneCardHeader({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={toneCn(
+        "flex items-start justify-between gap-3 px-[var(--tone-card-p)] pt-[calc(var(--tone-card-p)*0.8)] pb-[calc(var(--tone-card-p)*0.4)]",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function ToneCardTitle({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <h3
+      className={toneCn(
+        "text-[length:var(--tone-text-base)] font-semibold tracking-[-0.01em]",
+        className
+      )}
+    >
+      {children}
+    </h3>
+  );
+}
+
+export function ToneCardContent({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={toneCn(
+        "px-[var(--tone-card-p)] pb-[calc(var(--tone-card-p)*0.85)]",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function ToneCardFooter({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={toneCn(
+        "flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border)] px-[var(--tone-card-p)] py-[calc(var(--tone-card-p)*0.6)]",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export const Card = ToneCard;
+export const CardHeader = ToneCardHeader;
+export const CardTitle = ToneCardTitle;
+export const CardContent = ToneCardContent;
+export const CardFooter = ToneCardFooter;
+
+export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  leadingIcon?: React.ReactNode;
+  trailing?: React.ReactNode;
+  clearable?: boolean;
+  onClear?: () => void;
+  togglePassword?: boolean;
+  error?: string | boolean | null;
+  locale?: "zh" | "en";
+  wrapperClassName?: string;
+}
+
+export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(function ToneInput(
+  {
+    leadingIcon,
+    trailing,
+    clearable = false,
+    onClear,
+    togglePassword = false,
+    error,
+    locale: localeProp,
+    wrapperClassName = "",
+    className = "",
+    style,
+    type = "text",
+    value,
+    defaultValue,
+    onChange,
+    "aria-invalid": ariaInvalidProp,
+    "aria-describedby": ariaDescribedbyProp,
+    ...rest
+  },
+  ref
+) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const [showPwd, setShowPwd] = React.useState(false);
+  const [uncontrolledText, setUncontrolledText] = React.useState(
+    defaultValue !== undefined ? String(defaultValue) : ""
+  );
+  const innerRef = React.useRef<HTMLInputElement | null>(null);
+  const errorId = React.useId();
+
+  const isControlled = value !== undefined;
+  const currentValueStr = isControlled ? String(value) : uncontrolledText;
+  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+  const hasError = Boolean(error) || isAriaInvalid;
+  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+  const effectiveType = togglePassword ? (showPwd ? "text" : "password") : type;
+  const canClear =
+    clearable && !rest.disabled && currentValueStr.length > 0 && (Boolean(onClear) || !isControlled);
+
+  const describedBy =
+    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isControlled) setUncontrolledText(e.target.value);
+    onChange?.(e);
+  };
+
+  const handleClear = () => {
+    if (!isControlled && innerRef.current) {
+      innerRef.current.value = "";
+      setUncontrolledText("");
+    }
+    onClear?.();
+    innerRef.current?.focus();
+  };
+
+  const trailingSlotCount =
+    (canClear ? 1 : 0) + (togglePassword ? 1 : 0) + (trailing ? 1 : 0);
+
+  return (
+    <div className={toneCn("min-w-0 space-y-1", wrapperClassName)}>
+      <div className="relative flex items-center">
+        {leadingIcon && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 inline-flex items-center text-[var(--tone-ink-faint)]"
+          >
+            {leadingIcon}
+          </span>
+        )}
+        <input
+          ref={mergeRefs(innerRef, ref)}
+          type={effectiveType}
+          value={value}
+          defaultValue={defaultValue}
+          onChange={handleChange}
+          aria-invalid={hasError ? true : ariaInvalidProp}
+          aria-describedby={describedBy}
+          style={{
+            fontFamily: "var(--tone-font-sans)",
+            ...style,
+          }}
+          className={toneCn(
+            "tone-focus h-[var(--tone-control-h)] w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
+            "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
+            hasError
+              ? "border-[var(--tone-danger)]"
+              : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
+            leadingIcon ? "pl-8" : "px-3",
+            trailingSlotCount >= 2 ? "pr-14" : trailingSlotCount === 1 ? "pr-8" : leadingIcon ? "pr-3" : "",
+            className
+          )}
+          {...rest}
+        />
+        {trailingSlotCount > 0 && (
+          <span className="absolute right-2 inline-flex items-center gap-1">
+            {canClear && (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label={isZh ? "清除" : "Clear"}
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <X size={13} strokeWidth={1.5} absoluteStrokeWidth />
+              </button>
+            )}
+            {togglePassword && (
+              <button
+                type="button"
+                onClick={() => setShowPwd((v) => !v)}
+                aria-label={
+                  showPwd
+                    ? isZh
+                      ? "隐藏密码"
+                      : "Hide password"
+                    : isZh
+                      ? "显示密码"
+                      : "Show password"
+                }
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                {showPwd ? (
+                  <EyeOff size={13} strokeWidth={1.5} absoluteStrokeWidth />
+                ) : (
+                  <Eye size={13} strokeWidth={1.5} absoluteStrokeWidth />
+                )}
+              </button>
+            )}
+            {trailing}
+          </span>
+        )}
+      </div>
+      {errorMessage && (
+        <p
+          id={errorId}
+          role="alert"
+          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+        >
+          <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+          <span>{errorMessage}</span>
+        </p>
+      )}
+    </div>
+  );
+});
+
+export const Input = ToneInput;
+export type InputProps = ToneInputProps;
+
+export interface ToneTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  showCount?: boolean;
+  error?: string | boolean | null;
+}
+
+export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaProps>(function ToneTextarea(
+  {
+    showCount = false,
+    error,
+    maxLength,
+    value,
+    defaultValue,
+    onChange,
+    style,
+    className = "",
+    "aria-invalid": ariaInvalidProp,
+    "aria-describedby": ariaDescribedbyProp,
+    ...rest
+  },
+  ref
+) {
+  const [uncontrolledLen, setUncontrolledLen] = React.useState(
+    defaultValue !== undefined ? String(defaultValue).length : 0
+  );
+  const errorId = React.useId();
+  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+  const hasError = Boolean(error) || isAriaInvalid;
+  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+  const length = value !== undefined ? String(value).length : uncontrolledLen;
+  const describedBy =
+    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div className="min-w-0 space-y-1">
+      <textarea
+        ref={ref}
+        value={value}
+        defaultValue={defaultValue}
+        maxLength={maxLength}
+        aria-invalid={hasError ? true : ariaInvalidProp}
+        aria-describedby={describedBy}
+        onChange={(e) => {
+          if (value === undefined) setUncontrolledLen(e.target.value.length);
+          onChange?.(e);
+        }}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+        className={toneCn(
+          "tone-focus tone-field-autosize min-h-[84px] w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 py-2 text-[16px] sm:text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
+          "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
+          hasError
+            ? "border-[var(--tone-danger)]"
+            : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
+          className
+        )}
+        {...rest}
+      />
+      {(showCount || errorMessage) && (
+        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
+          {errorMessage ? (
+            <span id={errorId} role="alert" className="font-medium text-[var(--tone-danger-ink)]">
+              {errorMessage}
+            </span>
+          ) : (
+            <span />
+          )}
+          {showCount && (
+            <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+              {length}
+              {maxLength ? ` / ${maxLength}` : ""}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+});
+
+export const Textarea = ToneTextarea;
+export type TextareaProps = ToneTextareaProps;
+
+export function ToneSeparator({
+  orientation = "horizontal",
+  className = "",
+}: {
+  orientation?: "horizontal" | "vertical";
+  className?: string;
+}) {
+  return (
+    <div
+      role="separator"
+      aria-orientation={orientation}
+      className={
+        orientation === "vertical"
+          ? `h-full min-h-[16px] w-px shrink-0 bg-[var(--tone-border)] ${className}`
+          : `h-px w-full shrink-0 bg-[var(--tone-border)] ${className}`
+      }
+    />
+  );
+}
+
+export const Separator = ToneSeparator;
+
+export function ToneKbd({
+  children,
+  inverted = false,
+  className = "",
+}: {
+  children: React.ReactNode;
+  inverted?: boolean;
+  className?: string;
+}) {
+  return (
+    <kbd
+      style={{ fontFamily: "var(--tone-font-mono)" }}
+      className={toneCn(
+        "tone-tabular inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-xs)] border px-1.5 text-[length:var(--tone-text-xs)] leading-none font-medium whitespace-nowrap",
+        inverted
+          ? "border-current/25 bg-current/12 text-current"
+          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]",
+        className
+      )}
+    >
+      {children}
+    </kbd>
+  );
+}
+
+export const Kbd = ToneKbd;
+
+export function ToneSkeleton({
+  className = "h-4 w-full",
+  rounded = "md",
+}: {
+  className?: string;
+  rounded?: "sm" | "md" | "lg" | "full";
+}) {
+  const rClass = {
+    sm: "rounded-[var(--tone-radius-xs)]",
+    md: "rounded-[var(--tone-radius-sm)]",
+    lg: "rounded-[var(--tone-radius-lg)]",
+    full: "rounded-full",
+  }[rounded];
+
+  return <div aria-hidden="true" className={`tone-skeleton ${rClass} ${className}`} />;
+}
+
+export const Skeleton = ToneSkeleton;
+
+export type ToneAlertTone = "neutral" | "info" | "success" | "warning" | "destructive";
+
+export function ToneAlert({
+  tone = "neutral",
+  title,
+  children,
+  action,
+  dismissible = false,
+  onDismiss,
+  locale: localeProp,
+  className = "",
+}: {
+  tone?: ToneAlertTone;
+  title?: string;
+  children?: React.ReactNode;
+  action?: React.ReactNode;
+  dismissible?: boolean;
+  onDismiss?: () => void;
+  locale?: "zh" | "en";
+  className?: string;
+}) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const toneMap = {
+    neutral: {
+      titleInk: "var(--tone-ink)",
+      icon: <Info size={15} strokeWidth={1.5} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]" />,
+    },
+    info: {
+      titleInk: "var(--tone-ink)",
+      icon: <Info size={15} strokeWidth={1.5} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-info)]" />,
+    },
+    success: {
+      titleInk: "var(--tone-ink)",
+      icon: <CheckCircle2 size={15} strokeWidth={1.5} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-success)]" />,
+    },
+    warning: {
+      titleInk: "var(--tone-ink)",
+      icon: <AlertTriangle size={15} strokeWidth={1.5} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-warning)]" />,
+    },
+    destructive: {
+      titleInk: "var(--tone-danger-ink)",
+      icon: <AlertCircle size={15} strokeWidth={1.5} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-danger)]" />,
+    },
+  }[tone];
+
+  return (
+    <div
+      role={tone === "destructive" ? "alert" : "status"}
+      className={toneCn(
+        "flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]",
+        className
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-2.5">
+        {toneMap.icon}
+        <div className="min-w-0 space-y-0.5">
+          {title && (
+            <div style={{ color: toneMap.titleInk }} className="font-semibold">
+              {title}
+            </div>
+          )}
+          {children && <div className="leading-relaxed">{children}</div>}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {action}
+        {dismissible && onDismiss && (
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label={isZh ? "关闭提示" : "Dismiss"}
+            className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
+          >
+            <X size={14} strokeWidth={1.5} absoluteStrokeWidth />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export const Alert = ToneAlert;
+export type AlertTone = ToneAlertTone;
+
+export function ToneProgress({
+  value,
+  max = 100,
+  tone = "primary",
+  size = "sm",
+  label,
+  showValue = false,
+  className = "",
+}: {
+  value: number;
+  max?: number;
+  tone?: "primary" | "accent" | "success" | "warning" | "danger";
+  size?: "sm" | "md";
+  label?: string;
+  showValue?: boolean;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  const fill = {
+    primary: "var(--tone-primary)",
+    accent: "var(--tone-accent)",
+    success: "var(--tone-success)",
+    warning: "var(--tone-warning)",
+    danger: "var(--tone-danger)",
+  }[tone];
+
+  return (
+    <div className={toneCn("w-full min-w-0 space-y-1.5", className)}>
+      {(label || showValue) && (
+        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
+          <span className="truncate font-medium text-[var(--tone-ink-secondary)]">{label}</span>
+          {showValue && (
+            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
+              {Math.round(pct)}%
+            </span>
+          )}
+        </div>
+      )}
+      <div
+        role="progressbar"
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className={`w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] ${
+          size === "md" ? "h-2.5" : "h-1.5"
+        }`}
+      >
+        <motion.div
+          initial={reduced ? false : { scaleX: 0 }}
+          animate={{ scaleX: pct / 100 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.55, ease: [0.32, 0.72, 0, 1] as const }}
+          style={{
+            backgroundColor: fill,
+            transformOrigin: "left center",
+          }}
+          className="h-full w-full rounded-[var(--tone-radius-pill)]"
+        />
+      </div>
+    </div>
+  );
+}
+
+export const Progress = ToneProgress;
+
+export interface ToneCheckboxProps {
+  checked: boolean | "indeterminate";
+  onCheckedChange: (checked: boolean) => void;
+  label?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  id?: string;
+  name?: string;
+  value?: string;
+  required?: boolean;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  className?: string;
+}
+
+export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProps>(function ToneCheckbox(
+  {
+    checked,
+    onCheckedChange,
+    label,
+    disabled = false,
+    ariaLabel,
+    id: idProp,
+    name,
+    value,
+    required,
+    "aria-invalid": ariaInvalidProp,
+    "aria-describedby": ariaDescribedbyProp,
+    "aria-labelledby": ariaLabelledbyProp,
+    className = "",
+  },
+  forwardedRef
+) {
+  const autoId = React.useId();
+  const id = idProp ?? autoId;
+  const isChecked = checked === true;
+  const isIndeterminate = checked === "indeterminate";
+  const isActive = isChecked || isIndeterminate;
+
+  const box = (
+    <BaseCheckbox.Root
+      ref={forwardedRef as React.Ref<HTMLElement>}
+      render={<button type="button" />}
+      nativeButton={true}
+      id={id}
+      checked={isChecked}
+      indeterminate={isIndeterminate}
+      disabled={disabled}
+      required={required}
+      aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : (ariaLabel ?? label ?? "Checkbox")}
+      aria-labelledby={ariaLabelledbyProp}
+      aria-describedby={ariaDescribedbyProp}
+      aria-invalid={ariaInvalidProp}
+      onCheckedChange={(next) => {
+        if (!disabled) onCheckedChange(Boolean(next));
+      }}
+      className={toneCn(
+        "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-micro)]",
+        isActive
+          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] hover:border-[var(--tone-border-hover)]",
+        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+        !label && className
+      )}
+    >
+      <BaseCheckbox.Indicator keepMounted className="inline-flex items-center justify-center">
+        <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" aria-hidden="true">
+          <path
+            d="M3.5 8.5L6.5 11.5L12.5 4.5"
+            pathLength={1}
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            data-checked={isChecked ? "true" : "false"}
+            className="tone-checkbox-path"
+          />
+          <path
+            d="M4 8H12"
+            pathLength={1}
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            data-checked={isIndeterminate ? "true" : "false"}
+            className="tone-checkbox-path"
+          />
+        </svg>
+      </BaseCheckbox.Indicator>
+    </BaseCheckbox.Root>
+  );
+
+  const hiddenInput =
+    name && isChecked ? (
+      <input type="hidden" name={name} value={value ?? "on"} disabled={disabled} />
+    ) : null;
+
+  if (!label) {
+    if (!hiddenInput) return box;
+    return (
+      <>
+        {hiddenInput}
+        {box}
+      </>
+    );
+  }
+
+  return (
+    <div className={toneCn("inline-flex min-w-0 items-center gap-2", className)}>
+      {hiddenInput}
+      {box}
+      <label
+        htmlFor={id}
+        className={`truncate text-[length:var(--tone-text-caption)] font-medium select-none ${
+          disabled
+            ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
+            : "cursor-pointer text-[var(--tone-ink)]"
+        }`}
+      >
+        {label}
+      </label>
+    </div>
+  );
+});
+
+export const Checkbox = ToneCheckbox;
+export type CheckboxProps = ToneCheckboxProps;
+
+export interface ToneRadioOption<T extends string> {
+  value: T;
+  label: string;
+  meta?: string;
+  icon?: React.ReactNode;
+  disabled?: boolean;
+}
+
+export function ToneRadioGroup<T extends string>({
+  value,
+  onValueChange,
+  options,
+  variant = "list",
+  orientation = "vertical",
+  ariaLabel = "Radio group",
+  className = "",
+}: {
+  value: T;
+  onValueChange: (val: T) => void;
+  options: ReadonlyArray<ToneRadioOption<T>>;
+  variant?: "list" | "cards";
+  orientation?: "vertical" | "horizontal";
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <BaseRadioGroup
+      value={value}
+      onValueChange={(next) => {
+        if (typeof next === "string") onValueChange(next as T);
+      }}
+      aria-label={ariaLabel}
+      className={toneCn(
+        variant === "cards"
+          ? orientation === "horizontal"
+            ? "grid grid-cols-1 gap-2 sm:grid-cols-3"
+            : "space-y-2"
+          : orientation === "horizontal"
+            ? "flex flex-wrap items-center gap-4"
+            : "space-y-2",
+        className
+      )}
+    >
+      {options.map((opt) => {
+        const checked = opt.value === value;
+        if (variant === "cards") {
+          return (
+            <Radio.Root
+              key={opt.value}
+              value={opt.value}
+              disabled={opt.disabled}
+              render={<button type="button" />}
+              nativeButton={true}
+              className={toneCn(
+                "tone-pressable tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-colors",
+                checked
+                  ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+                opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+              )}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                {opt.icon && (
+                  <span className="shrink-0 text-[var(--tone-ink-muted)]">{opt.icon}</span>
+                )}
+                <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                  {opt.label}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                {opt.meta && (
+                  <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                    {opt.meta}
+                  </span>
+                )}
+                <span
+                  className={[
+                    "inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors",
+                    checked
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
+                      : "border-[var(--tone-border-strong)]",
+                  ].join(" ")}
+                >
+                  <Radio.Indicator
+                    keepMounted
+                    className={`h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)] ${
+                      checked ? "scale-100" : "scale-0"
+                    }`}
+                  />
+                </span>
+              </span>
+            </Radio.Root>
+          );
+        }
+
+        return (
+          <Radio.Root
+            key={opt.value}
+            value={opt.value}
+            disabled={opt.disabled}
+            render={<button type="button" />}
+            nativeButton={true}
+            className={toneCn(
+              "tone-focus inline-flex items-center gap-2 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] font-medium",
+              opt.disabled
+                ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
+                : "cursor-pointer text-[var(--tone-ink)]"
+            )}
+          >
+            <span
+              className={[
+                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                checked
+                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
+                  : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]",
+              ].join(" ")}
+            >
+              <Radio.Indicator
+                keepMounted
+                className={`h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)] ${
+                  checked ? "scale-100" : "scale-0"
+                }`}
+              />
+            </span>
+            <span>{opt.label}</span>
+          </Radio.Root>
+        );
+      })}
+    </BaseRadioGroup>
+  );
+}
+
+export const RadioGroup = ToneRadioGroup;
+export type RadioOption<T extends string> = ToneRadioOption<T>;
+
+export interface ToneSwitchProps {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  label?: string;
+  disabled?: boolean;
+  haptic?: boolean;
+  sound?: boolean;
+  ariaLabel?: string;
+  id?: string;
+  name?: string;
+  value?: string;
+  required?: boolean;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  className?: string;
+}
+
+export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(function ToneSwitch(
+  {
+    checked,
+    onCheckedChange,
+    label,
+    disabled = false,
+    haptic = true,
+    sound = true,
+    ariaLabel,
+    id: idProp,
+    name,
+    value,
+    required,
+    "aria-invalid": ariaInvalidProp,
+    "aria-describedby": ariaDescribedbyProp,
+    "aria-labelledby": ariaLabelledbyProp,
+    className = "",
+  },
+  forwardedRef
+) {
+  const autoId = React.useId();
+  const switchId = idProp ?? autoId;
+
+  const toggleButton = (
+    <BaseSwitch.Root
+      ref={forwardedRef as React.Ref<HTMLElement>}
+      render={<button type="button" />}
+      nativeButton={true}
+      id={switchId}
+      checked={checked}
+      disabled={disabled}
+      required={required}
+      aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : (ariaLabel ?? label ?? "Toggle")}
+      aria-labelledby={ariaLabelledbyProp}
+      aria-describedby={ariaDescribedbyProp}
+      aria-invalid={ariaInvalidProp}
+      onCheckedChange={(next) => {
+        if (disabled) return;
+        if (haptic) triggerToneHaptic("selection");
+        if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
+        onCheckedChange(next);
+      }}
+      className={toneCn(
+        "tone-switch tone-focus tone-touch-target shrink-0 border",
+        checked
+          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
+          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-muted)]",
+        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+        !label && className
+      )}
+    >
+      <BaseSwitch.Thumb
+        aria-hidden="true"
+        className={`tone-switch-thumb ${
+          checked ? "bg-[var(--tone-ink-on-primary)]" : "bg-[var(--tone-ink-secondary)]"
+        }`}
+      />
+    </BaseSwitch.Root>
+  );
+
+  const hiddenInput =
+    name && checked ? (
+      <input type="hidden" name={name} value={value ?? "on"} disabled={disabled} />
+    ) : null;
+
+  if (!label) {
+    if (!hiddenInput) return toggleButton;
+    return (
+      <>
+        {hiddenInput}
+        {toggleButton}
+      </>
+    );
+  }
+
+  return (
+    <div className={toneCn("inline-flex min-w-0 items-center gap-2.5", className)}>
+      {hiddenInput}
+      {toggleButton}
+      <label
+        htmlFor={switchId}
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className={`truncate text-[length:var(--tone-text-caption)] font-medium select-none ${
+          disabled
+            ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
+            : "cursor-pointer text-[var(--tone-ink)]"
+        }`}
+      >
+        {label}
+      </label>
+    </div>
+  );
+});
+
+export const Switch = ToneSwitch;
+export type SwitchProps = ToneSwitchProps;
+
+export interface ToneSliderProps {
+  value: number;
+  onValueChange: (val: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  marks?: ReadonlyArray<number | { value: number; label?: string }>;
+  label?: string;
+  formatValue?: (v: number) => string;
+  showValue?: boolean;
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  "aria-label"?: string;
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  className?: string;
+}
+
+export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(function ToneSlider(
+  {
+    value,
+    onValueChange,
+    min = 0,
+    max = 100,
+    step = 1,
+    marks,
+    label,
+    formatValue,
+    showValue = true,
+    disabled = false,
+    id: idProp,
+    name,
+    "aria-label": ariaLabelProp,
+    "aria-describedby": ariaDescribedbyProp,
+    "aria-labelledby": ariaLabelledbyProp,
+    className = "",
+  },
+  forwardedRef
+) {
+  const autoId = React.useId();
+  const id = idProp ?? autoId;
+  const labelId = `${id}-label`;
+  const [dragging, setDragging] = React.useState(false);
+
+  const normalizedMarks = React.useMemo(() => {
+    if (!marks || marks.length === 0 || max <= min) return [];
+    return marks
+      .map((m) => (typeof m === "number" ? { value: m, label: undefined } : m))
+      .filter((m) => Number.isFinite(m.value) && m.value >= min && m.value <= max)
+      .map((m) => ({
+        ...m,
+        pct: ((m.value - min) / (max - min)) * 100,
+      }));
+  }, [marks, min, max]);
+
+  const hasMarkLabels = normalizedMarks.some((m) => m.label !== undefined);
+
+  return (
+    <div className={toneCn("w-full min-w-0 space-y-2", className)}>
+      {(label || showValue) && (
+        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
+          {label ? (
+            <label id={labelId} htmlFor={id} className="font-medium text-[var(--tone-ink)]">
+              {label}
+            </label>
+          ) : (
+            <span />
+          )}
+          {showValue && (
+            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
+              {formatValue ? formatValue(value) : value}
+            </span>
+          )}
+        </div>
+      )}
+      <BaseSlider.Root
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+        name={name}
+        onValueChange={(next) => {
+          const v = Array.isArray(next) ? next[0] : next;
+          if (typeof v === "number" && Number.isFinite(v)) onValueChange(v);
+        }}
+        className="w-full"
+      >
+        <BaseSlider.Control
+          onPointerDown={() => {
+            if (!disabled) setDragging(true);
+          }}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          className={toneCn(
+            "tone-slider-input relative flex h-5 w-full touch-none items-center select-none",
+            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+          )}
+        >
+          <BaseSlider.Track className="relative h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
+            <BaseSlider.Indicator className="h-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]" />
+          </BaseSlider.Track>
+          <BaseSlider.Thumb
+            id={id}
+            inputRef={forwardedRef}
+            aria-label={ariaLabelProp}
+            aria-describedby={ariaDescribedbyProp}
+            aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
+            data-dragging={dragging ? "true" : undefined}
+            onBlur={() => setDragging(false)}
+            className="tone-slider-thumb tone-focus h-4 w-4 rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] outline-none data-[dragging]:scale-[1.25] focus-visible:scale-110 focus-visible:border-[var(--tone-accent)] focus-visible:shadow-[var(--tone-shadow-focus)]"
+          />
+        </BaseSlider.Control>
+      </BaseSlider.Root>
+      {normalizedMarks.length > 0 && (
+        <div
+          aria-hidden="true"
+          className={toneCn("relative w-full select-none", hasMarkLabels ? "h-5" : "h-2")}
+        >
+          {normalizedMarks.map((mark) => {
+            const passed = value >= mark.value;
+            return (
+              <div
+                key={mark.value}
+                style={{ left: `${mark.pct}%` }}
+                className="absolute top-0 flex -translate-x-1/2 flex-col items-center gap-0.5"
+              >
+                <span
+                  className={toneCn(
+                    "block h-1.5 w-px transition-colors duration-[var(--tone-dur-micro)]",
+                    passed ? "bg-[var(--tone-ink)]" : "bg-[var(--tone-border-strong)]"
+                  )}
+                />
+                {mark.label !== undefined && (
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className={toneCn(
+                      "tone-tabular text-[10px] leading-none whitespace-nowrap",
+                      passed ? "font-medium text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+                    )}
+                  >
+                    {mark.label}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+});
+
+export const Slider = ToneSlider;
+export type SliderProps = ToneSliderProps;
+
+export interface ToneTabItem<T extends string> {
+  value: T;
+  label: string;
+  icon?: React.ReactNode;
+  badge?: string | number;
+  disabled?: boolean;
+}
+
+export function ToneTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  variant = "segmented",
+  size = "sm",
+  ariaLabel = "Tabs",
+  className = "",
+}: {
+  items: ReadonlyArray<ToneTabItem<T>>;
+  value: T;
+  onChange: (val: T) => void;
+  variant?: "segmented" | "underline";
+  size?: "sm" | "md";
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const tabId = React.useId();
+  const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
+
+  if (variant === "underline") {
+    return (
+      <LayoutGroup id={tabId}>
+        <BaseTabs.Root
+          value={value}
+          onValueChange={(next) => {
+            if (typeof next === "string") onChange(next as T);
+          }}
+        >
+          <BaseTabs.List
+            aria-label={ariaLabel}
+            onMouseLeave={() => setHoveredVal(null)}
+            className={toneCn(
+              "tone-no-scrollbar relative flex items-center gap-1 overflow-x-auto border-b border-[var(--tone-border)]",
+              className
+            )}
+          >
+            {items.map((item) => {
+              const active = item.value === value;
+              const hovered = hoveredVal === item.value && !item.disabled;
+              return (
+                <BaseTabs.Tab
+                  key={item.value}
+                  value={item.value}
+                  disabled={item.disabled}
+                  onMouseEnter={() => {
+                    if (!item.disabled) setHoveredVal(item.value);
+                  }}
+                  className={toneCn(
+                    "tone-focus relative inline-flex items-center gap-1.5 px-3 py-2 font-medium whitespace-nowrap transition-colors",
+                    size === "sm"
+                      ? "text-[length:var(--tone-text-sm)]"
+                      : "text-[length:var(--tone-text-caption)]",
+                    active
+                      ? "font-semibold text-[var(--tone-ink)]"
+                      : "font-normal text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                    item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                  )}
+                >
+                  {hovered && (
+                    <motion.span
+                      layoutId={`${tabId}-hover`}
+                      transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                      className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                    {item.badge !== undefined && (
+                      <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </span>
+                  {active && (
+                    <motion.span
+                      layoutId={`${tabId}-underline`}
+                      transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                      className="pointer-events-none absolute right-1 bottom-0 left-1 h-[2px] rounded-full bg-[var(--tone-primary)]"
+                    />
+                  )}
+                </BaseTabs.Tab>
+              );
+            })}
+          </BaseTabs.List>
+        </BaseTabs.Root>
+      </LayoutGroup>
+    );
+  }
+
+  const padClass =
+    size === "sm"
+      ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
+      : "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-caption)]";
+
+  return (
+    <LayoutGroup id={tabId}>
+      <BaseTabs.Root
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === "string") {
+            if (next !== value) triggerToneHaptic("selection");
+            onChange(next as T);
+          }
+        }}
+      >
+        <BaseTabs.List
+          aria-label={ariaLabel}
+          onMouseLeave={() => setHoveredVal(null)}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          className={toneCn(
+            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
+            className
+          )}
+        >
+          {items.map((item) => {
+            const active = item.value === value;
+            const hovered = hoveredVal === item.value && !active && !item.disabled;
+            return (
+              <BaseTabs.Tab
+                key={item.value}
+                value={item.value}
+                disabled={item.disabled}
+                onMouseEnter={() => {
+                  if (!item.disabled) setHoveredVal(item.value);
+                }}
+                className={toneCn(
+                  "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  active
+                    ? "text-[var(--tone-ink-on-primary)]"
+                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+                  padClass
+                )}
+              >
+                {hovered && (
+                  <motion.span
+                    layoutId={`${tabId}-seg-hover`}
+                    transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                  />
+                )}
+                {active && (
+                  <motion.span
+                    layoutId={`${tabId}-seg-active`}
+                    transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  {item.icon}
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className="tone-tabular text-[length:var(--tone-text-xs)] opacity-65">
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
+              </BaseTabs.Tab>
+            );
+          })}
+        </BaseTabs.List>
+      </BaseTabs.Root>
+    </LayoutGroup>
+  );
+}
+
+export const Tabs = ToneTabs;
+export type TabItem<T extends string> = ToneTabItem<T>;
+
+export function ToneDialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  maxWidth = "md",
+  role = "dialog",
+  closeOnBackdropClick = true,
+  closeOnEscape = true,
+  closeDisabled = false,
+  ariaDescribedby,
+  locale: localeProp,
+  className = "",
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  maxWidth?: "sm" | "md" | "lg";
+  role?: "dialog" | "alertdialog";
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  closeDisabled?: boolean;
+  ariaDescribedby?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const portal = useToneBasePortal();
+  const dialogId = React.useId();
+  const titleId = `${dialogId}-title`;
+  const descriptionId = description ? `${dialogId}-desc` : undefined;
+  const resolvedDescribedBy =
+    [ariaDescribedby, descriptionId].filter(Boolean).join(" ") || undefined;
+
+  const widthClass = {
+    sm: "max-w-sm",
+    md: "max-w-md",
+    lg: "max-w-lg",
+  }[maxWidth];
+
+  const handleOpenChange = React.useCallback(
+    (
+      nextOpen: boolean,
+      details: { reason: string; cancel: () => void }
+    ) => {
+      if (nextOpen) return;
+      if (closeDisabled) {
+        details.cancel();
+        return;
+      }
+      if (details.reason === "escape-key" && !closeOnEscape) {
+        details.cancel();
+        return;
+      }
+      if (details.reason === "outside-press" && !closeOnBackdropClick) {
+        details.cancel();
+        return;
+      }
+      onClose();
+    },
+    [closeDisabled, closeOnEscape, closeOnBackdropClick, onClose]
+  );
+
+  const panelBody = (
+    <ToneGlassSurfaceContext.Provider value={true}>
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5 py-4">
+        <div className="min-w-0 space-y-1">
+          {portal.isInline ? (
+            <h2
+              id={titleId}
+              className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+            >
+              {title}
+            </h2>
+          ) : role === "alertdialog" ? (
+            <AlertDialog.Title
+              id={titleId}
+              className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+            >
+              {title}
+            </AlertDialog.Title>
+          ) : (
+            <BaseDialog.Title
+              id={titleId}
+              className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
+            >
+              {title}
+            </BaseDialog.Title>
+          )}
+          {description &&
+            (portal.isInline ? (
+              <p
+                id={descriptionId}
+                className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+              >
+                {description}
+              </p>
+            ) : role === "alertdialog" ? (
+              <AlertDialog.Description
+                id={descriptionId}
+                className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+              >
+                {description}
+              </AlertDialog.Description>
+            ) : (
+              <BaseDialog.Description
+                id={descriptionId}
+                className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
+              >
+                {description}
+              </BaseDialog.Description>
+            ))}
+        </div>
+        {portal.isInline ? (
+          <ToneButton
+            variant="ghost"
+            size="icon"
+            disabled={closeDisabled}
+            onClick={onClose}
+            aria-label={isZh ? "关闭对话框" : "Close dialog"}
+          >
+            <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+          </ToneButton>
+        ) : role === "alertdialog" ? (
+          <AlertDialog.Close
+            disabled={closeDisabled}
+            render={
+              <ToneButton
+                variant="ghost"
+                size="icon"
+                disabled={closeDisabled}
+                aria-label={isZh ? "关闭对话框" : "Close dialog"}
+              />
+            }
+          >
+            <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+          </AlertDialog.Close>
+        ) : (
+          <BaseDialog.Close
+            disabled={closeDisabled}
+            render={
+              <ToneButton
+                variant="ghost"
+                size="icon"
+                disabled={closeDisabled}
+                aria-label={isZh ? "关闭对话框" : "Close dialog"}
+              />
+            }
+          >
+            <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+          </BaseDialog.Close>
+        )}
+      </div>
+      <div className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4">{children}</div>
+      {footer && (
+        <div className="tone-chrome-glass-footer flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
+          {footer}
+        </div>
+      )}
+    </ToneGlassSurfaceContext.Provider>
+  );
+
+  // SSR / inline test mode fallback: preserves semantic dialog markup when Portal cannot mount.
+  if (portal.isInline) {
+    return (
+      <TonePortal>
+        {open && (
+          <div
+            role={role}
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={resolvedDescribedBy}
+            onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+            style={{
+              backgroundColor: "var(--tone-scrim)",
+              fontFamily: "var(--tone-font-sans)",
+              zIndex: TONE_Z_MODAL_BASE,
+            }}
+            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 antialiased"
+          >
+            <div
+              ref={panelRef}
+              tabIndex={-1}
+              data-tone-glass-surface="true"
+              onClick={(e) => e.stopPropagation()}
+              className={toneCn(
+                "tone-chrome-glass-elevated w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                widthClass,
+                className
+              )}
+            >
+              {panelBody}
+            </div>
+          </div>
+        )}
+      </TonePortal>
+    );
+  }
+
+  if (role === "alertdialog") {
+    return (
+      <>
+        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+        <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
+          <AlertDialog.Portal container={portal.container}>
+            <div
+              data-tone-portal-layer="true"
+              {...portal.attrs}
+              style={{
+                display: "contents",
+                ...(portal.inlineVars as React.CSSProperties),
+              }}
+            >
+              <AlertDialog.Backdrop
+                onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+                style={{
+                  backgroundColor: "var(--tone-scrim)",
+                  zIndex: "var(--tone-z-modal, 50)",
+                }}
+                className="tone-modal-scrim tone-popup-motion fixed inset-0"
+              />
+              <AlertDialog.Viewport
+                style={{
+                  fontFamily: "var(--tone-font-sans)",
+                  zIndex: "var(--tone-z-modal, 50)",
+                }}
+                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
+              >
+                <AlertDialog.Popup
+                  ref={panelRef}
+                  aria-labelledby={titleId}
+                  aria-describedby={resolvedDescribedBy}
+                  data-tone-glass-surface="true"
+                  className={toneCn(
+                    "tone-chrome-glass-elevated tone-popup-motion pointer-events-auto w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                    widthClass,
+                    className
+                  )}
+                >
+                  {panelBody}
+                </AlertDialog.Popup>
+              </AlertDialog.Viewport>
+            </div>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+      <BaseDialog.Root
+        open={open}
+        modal={true}
+        disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
+        onOpenChange={handleOpenChange}
+      >
+        <BaseDialog.Portal container={portal.container}>
+          <div
+            data-tone-portal-layer="true"
+            {...portal.attrs}
+            style={{
+              display: "contents",
+              ...(portal.inlineVars as React.CSSProperties),
+            }}
+          >
+            <BaseDialog.Backdrop
+              style={{
+                backgroundColor: "var(--tone-scrim)",
+                zIndex: "var(--tone-z-modal, 50)",
+              }}
+              className="tone-modal-scrim tone-popup-motion fixed inset-0"
+            />
+            <BaseDialog.Viewport
+              style={{
+                fontFamily: "var(--tone-font-sans)",
+                zIndex: "var(--tone-z-modal, 50)",
+              }}
+              className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
+            >
+              <BaseDialog.Popup
+                ref={panelRef}
+                aria-labelledby={titleId}
+                aria-describedby={resolvedDescribedBy}
+                data-tone-glass-surface="true"
+                className={toneCn(
+                  "tone-chrome-glass-elevated tone-popup-motion pointer-events-auto w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                  widthClass,
+                  className
+                )}
+              >
+                {panelBody}
+              </BaseDialog.Popup>
+            </BaseDialog.Viewport>
+          </div>
+        </BaseDialog.Portal>
+      </BaseDialog.Root>
+    </>
+  );
+}
+
+export const Dialog = ToneDialog;
+
+export interface ToneSelectOption {
+  value: string;
+  label: string;
+  group?: string;
+  disabled?: boolean;
+}
+
+export interface ToneSelectProps {
+  value: string;
+  onValueChange: (val: string) => void;
+  options: ReadonlyArray<ToneSelectOption>;
+  placeholder?: string;
+  disabled?: boolean;
+  size?: "sm" | "md";
+  ariaLabel?: string;
+  mobileSheet?: boolean;
+  mobileTitle?: string;
+  forceMobileSheet?: boolean;
+  id?: string;
+  name?: string;
+  required?: boolean;
+  error?: string | boolean | null;
+  locale?: "zh" | "en";
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  "aria-required"?: React.AriaAttributes["aria-required"];
+  className?: string;
+}
+
+export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(function ToneSelect(
+  {
+    value,
+    onValueChange,
+    options,
+    placeholder,
+    disabled = false,
+    size = "md",
+    ariaLabel,
+    mobileSheet = true,
+    mobileTitle,
+    forceMobileSheet = false,
+    id,
+    name,
+    required,
+    error,
+    locale: localeProp,
+    "aria-invalid": ariaInvalidProp,
+    "aria-describedby": ariaDescribedbyProp,
+    "aria-labelledby": ariaLabelledbyProp,
+    "aria-required": ariaRequiredProp,
+    className = "",
+  },
+  forwardedRef
+) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "BaseSelect...");
+  const resolvedAriaLabel = ariaLabel ?? (isZh ? "选择选项" : "Select option");
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+
+  const [open, setOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const listboxId = React.useId();
+  const errorId = React.useId();
+  const isMobile = useToneIsMobile();
+  const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+  const portal = useToneBasePortal(triggerRef);
+
+  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+  const hasError = Boolean(error) || isAriaInvalid;
+  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+  const describedBy =
+    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+
+  const closeMenu = React.useCallback(() => setOpen(false), []);
+  const selected = options.find((o) => o.value === value);
+
+  const groups = React.useMemo(() => {
+    const map = new Map<string, ToneSelectOption[]>();
+    for (const opt of options) {
+      const g = opt.group ?? "";
+      const list = map.get(g) ?? [];
+      list.push(opt);
+      map.set(g, list);
+    }
+    return Array.from(map.entries());
+  }, [options]);
+
+  const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
+  const triggerClassName = toneCn(
+    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-colors",
+    hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-strong)]",
+    size === "sm" ? "h-[calc(var(--tone-control-h)-4px)]" : "h-[var(--tone-control-h)]",
+    disabled
+      ? "cursor-not-allowed opacity-50"
+      : hasError
+        ? "cursor-pointer"
+        : "cursor-pointer hover:border-[var(--tone-border-hover)]"
+  );
+
+  const triggerInner = (
+    <>
+      <span
+        className={
+          selected ? "truncate text-[var(--tone-ink)]" : "truncate text-[var(--tone-ink-faint)]"
+        }
+      >
+        {selected ? selected.label : resolvedPlaceholder}
+      </span>
+      <ChevronDown
+        size={14}
+        strokeWidth={1.5}
+        absoluteStrokeWidth
+        className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
+          open ? "rotate-180" : ""
+        }`}
+      />
+    </>
+  );
+
+  return (
+    <div className={toneCn("relative inline-block w-full min-w-0", errorMessage && "space-y-1", className)}>
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          value={value}
+          disabled={disabled}
+          required={required}
+        />
+      )}
+
+      {useSheet ? (
+        <>
+          <button
+            ref={mergeRefs(triggerRef, forwardedRef)}
+            id={id}
+            type="button"
+            role="combobox"
+            aria-expanded={open}
+            aria-haspopup="dialog"
+            aria-controls={open ? listboxId : undefined}
+            aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
+            aria-labelledby={ariaLabelledbyProp}
+            aria-describedby={describedBy}
+            aria-invalid={hasError ? true : ariaInvalidProp}
+            aria-required={required || ariaRequiredProp || undefined}
+            disabled={disabled}
+            onClick={() => {
+              if (!disabled) setOpen((v) => !v);
+            }}
+            style={{ fontFamily: "var(--tone-font-sans)" }}
+            className={triggerClassName}
+          >
+            {triggerInner}
+          </button>
+
+          <ToneDialog open={open} onClose={closeMenu} title={sheetTitle} locale={locale}>
+            <div id={listboxId} role="listbox" aria-label={sheetTitle} className="space-y-2">
+              {groups.map(([groupName, groupOpts]) => (
+                <div key={groupName || "__default"} className="space-y-1">
+                  {groupName && (
+                    <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                      {groupName}
+                    </div>
+                  )}
+                  {groupOpts.map((opt) => {
+                    const isSelected = opt.value === value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        disabled={opt.disabled}
+                        onClick={() => {
+                          if (opt.disabled) return;
+                          onValueChange(opt.value);
+                          setOpen(false);
+                        }}
+                        className={toneCn(
+                          "tone-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3.5 py-2.5 text-left text-[length:var(--tone-text-base)] transition-colors",
+                          isSelected
+                            ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] active:bg-[var(--tone-bg-hover)]",
+                          opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                        )}
+                      >
+                        <span className="truncate">{opt.label}</span>
+                        {isSelected && (
+                          <Check
+                            size={16}
+                            className="shrink-0 text-[var(--tone-ink)]"
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </ToneDialog>
+        </>
+      ) : (
+        <>
+          <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+          <BaseSelect.Root
+            value={value || null}
+            onValueChange={(next) => {
+              if (typeof next === "string") onValueChange(next);
+            }}
+            open={open}
+            onOpenChange={(next) => setOpen(next)}
+            disabled={disabled}
+            modal={false}
+          >
+            <BaseSelect.Trigger
+              ref={mergeRefs(triggerRef, forwardedRef)}
+              id={id}
+              aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
+              aria-labelledby={ariaLabelledbyProp}
+              aria-describedby={describedBy}
+              aria-invalid={hasError ? true : ariaInvalidProp}
+              aria-required={required || ariaRequiredProp || undefined}
+              style={{ fontFamily: "var(--tone-font-sans)" }}
+              className={triggerClassName}
+            >
+              {triggerInner}
+            </BaseSelect.Trigger>
+            <BaseSelect.Portal container={portal.container}>
+              <div
+                data-tone-portal-layer="true"
+                {...portal.attrs}
+                style={{
+                  display: "contents",
+                  ...(portal.inlineVars as React.CSSProperties),
+                }}
+              >
+                <BaseSelect.Positioner
+                  side="bottom"
+                  align="start"
+                  sideOffset={6}
+                  alignItemWithTrigger={false}
+                  collisionPadding={8}
+                  style={{ zIndex: "var(--tone-z-popover, 60)" }}
+                >
+                  <BaseSelect.Popup
+                    id={listboxId}
+                    data-tone-surface={insideGlass ? "solid" : undefined}
+                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                    style={{
+                      fontFamily: "var(--tone-font-sans)",
+                      minWidth: "var(--anchor-width, 160px)",
+                    }}
+                    className="tone-chrome-glass tone-scrollbar tone-popup-motion max-h-60 min-w-[160px] overflow-y-auto rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                  >
+                    <ToneGlassSurfaceContext.Provider value={true}>
+                      <BaseSelect.List>
+                        {groups.map(([groupName, groupOpts]) => (
+                          <BaseSelect.Group key={groupName || "__default"} className="mb-1 last:mb-0">
+                            {groupName && (
+                              <BaseSelect.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                                {groupName}
+                              </BaseSelect.GroupLabel>
+                            )}
+                            {groupOpts.map((opt) => (
+                              <BaseSelect.Item
+                                key={opt.value}
+                                value={opt.value}
+                                disabled={opt.disabled}
+                                className={toneCn(
+                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
+                                  opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                                )}
+                              >
+                                <BaseSelect.ItemText className="truncate">{opt.label}</BaseSelect.ItemText>
+                                <BaseSelect.ItemIndicator className="inline-flex shrink-0 text-[var(--tone-ink)]">
+                                  <Check size={13} strokeWidth={2} />
+                                </BaseSelect.ItemIndicator>
+                              </BaseSelect.Item>
+                            ))}
+                          </BaseSelect.Group>
+                        ))}
+                      </BaseSelect.List>
+                    </ToneGlassSurfaceContext.Provider>
+                  </BaseSelect.Popup>
+                </BaseSelect.Positioner>
+              </div>
+            </BaseSelect.Portal>
+          </BaseSelect.Root>
+        </>
+      )}
+
+      {errorMessage && (
+        <p
+          id={errorId}
+          role="alert"
+          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+        >
+          <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+          <span>{errorMessage}</span>
+        </p>
+      )}
+    </div>
+  );
+});
+
+export const Select = ToneSelect;
+export type SelectOption = ToneSelectOption;
+export type SelectProps = ToneSelectProps;
+
+export function TonePopover({
+  trigger,
+  children,
+  open: controlledOpen,
+  onOpenChange,
+  side = "bottom",
+  align = "start",
+  className = "",
+}: {
+  trigger: React.ReactNode;
+  children: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  className?: string;
+}) {
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const portal = useToneBasePortal();
+  const triggerSpec = resolveBaseUiButtonTrigger(trigger);
+
+  return (
+    <span className="inline-flex">
+      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+      <BasePopover.Root
+        open={controlledOpen}
+        onOpenChange={(next) => onOpenChange?.(next)}
+      >
+        <BasePopover.Trigger render={triggerSpec.render} nativeButton={triggerSpec.nativeButton}>
+          {triggerSpec.children}
+        </BasePopover.Trigger>
+        <BasePopover.Portal container={portal.container}>
+          <div
+            data-tone-portal-layer="true"
+            {...portal.attrs}
+            style={{
+              display: "contents",
+              ...(portal.inlineVars as React.CSSProperties),
+            }}
+          >
+            <BasePopover.Positioner
+              side={side}
+              align={align}
+              sideOffset={6}
+              collisionPadding={8}
+              style={{ zIndex: "var(--tone-z-popover, 60)" }}
+            >
+              <BasePopover.Popup
+                data-tone-surface={insideGlass ? "solid" : undefined}
+                data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                style={{ fontFamily: "var(--tone-font-sans)" }}
+                className={toneCn(
+                  "tone-chrome-glass tone-popup-motion min-w-[220px] rounded-[var(--tone-radius-lg)] border p-3.5 text-[var(--tone-ink)] outline-none",
+                  className
+                )}
+              >
+                <ToneGlassSurfaceContext.Provider value={true}>
+                  {children}
+                </ToneGlassSurfaceContext.Provider>
+              </BasePopover.Popup>
+            </BasePopover.Positioner>
+          </div>
+        </BasePopover.Portal>
+      </BasePopover.Root>
+    </span>
+  );
+}
+
+export const Popover = TonePopover;
+
+export function ToneTooltipProvider({
+  delay = 280,
+  closeDelay = 80,
+  timeout = 400,
+  children,
+}: {
+  delay?: number;
+  closeDelay?: number;
+  timeout?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <BaseTooltip.Provider delay={delay} closeDelay={closeDelay} timeout={timeout}>
+      {children}
+    </BaseTooltip.Provider>
+  );
+}
+
+export function ToneTooltip({
+  content,
+  shortcut,
+  side = "top",
+  children,
+}: {
+  content: React.ReactNode;
+  shortcut?: string;
+  side?: "top" | "bottom" | "left" | "right";
+  children: React.ReactNode;
+}) {
+  const portal = useToneBasePortal();
+  const triggerEl = React.isValidElement(children) ? children : null;
+
+  return (
+    <span className="inline-flex">
+      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+      <BaseTooltip.Root>
+        {triggerEl ? (
+          <BaseTooltip.Trigger delay={280} closeDelay={80} render={triggerEl} />
+        ) : (
+          <BaseTooltip.Trigger
+            delay={280}
+            closeDelay={80}
+            render={<span className="inline-flex" />}
+          >
+            {children}
+          </BaseTooltip.Trigger>
+        )}
+        <BaseTooltip.Portal container={portal.container}>
+          <div
+            data-tone-portal-layer="true"
+            {...portal.attrs}
+            style={{
+              display: "contents",
+              ...(portal.inlineVars as React.CSSProperties),
+            }}
+          >
+            <BaseTooltip.Positioner
+              side={side}
+              sideOffset={6}
+              collisionPadding={8}
+              style={{ zIndex: "var(--tone-z-tooltip, 80)" }}
+            >
+              <BaseTooltip.Popup
+                style={{ fontFamily: "var(--tone-font-sans)" }}
+                className="tone-popup-motion inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] outline-none"
+              >
+                <span>{content}</span>
+                {shortcut && (
+                  <kbd
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="rounded-[3px] border border-current/25 px-1 text-[10px] opacity-85"
+                  >
+                    {shortcut}
+                  </kbd>
+                )}
+              </BaseTooltip.Popup>
+            </BaseTooltip.Positioner>
+          </div>
+        </BaseTooltip.Portal>
+      </BaseTooltip.Root>
+    </span>
+  );
+}
+
+export const TooltipProvider = ToneTooltipProvider;
+export const Tooltip = ToneTooltip;
+
+export interface ToneDropdownMenuItem {
+  type?: "item" | "separator" | "label" | "submenu";
+  id?: string;
+  label?: string;
+  icon?: React.ReactNode;
+  shortcut?: string;
+  destructive?: boolean;
+  disabled?: boolean;
+  onSelect?: () => void;
+  children?: ReadonlyArray<ToneDropdownMenuItem>;
+}
+
+export function renderToneBaseMenuItems(
+  items: ReadonlyArray<ToneDropdownMenuItem>,
+  portal: ReturnType<typeof useToneBasePortal>,
+  insideGlass: boolean
+): React.ReactNode {
+  return items.map((item, idx) => {
+    if (item.type === "separator") {
+      return (
+        <Menu.Separator
+          key={item.id ?? `sep-${idx}`}
+          className="my-1 h-px bg-[var(--tone-border)]"
+        />
+      );
+    }
+    if (item.type === "label") {
+      return (
+        <div
+          key={item.id ?? `lbl-${idx}`}
+          className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]"
+        >
+          {item.label}
+        </div>
+      );
+    }
+    if (item.children && item.children.length > 0) {
+      return (
+        <Menu.SubmenuRoot key={item.id ?? `sub-${idx}`}>
+          <Menu.SubmenuTrigger
+            disabled={item.disabled}
+            className={toneCn(
+              "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
+              item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
+              <span className="truncate">{item.label}</span>
+            </span>
+            <ChevronRight
+              size={13}
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              className="shrink-0 text-[var(--tone-ink-faint)]"
+            />
+          </Menu.SubmenuTrigger>
+          <Menu.Portal container={portal.container}>
+            <div
+              data-tone-portal-layer="true"
+              {...portal.attrs}
+              style={{
+                display: "contents",
+                ...(portal.inlineVars as React.CSSProperties),
+              }}
+            >
+              <Menu.Positioner
+                sideOffset={4}
+                alignOffset={-4}
+                collisionPadding={8}
+                style={{ zIndex: "var(--tone-z-popover, 60)" }}
+              >
+                <Menu.Popup
+                  data-tone-surface={insideGlass ? "solid" : undefined}
+                  data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                  style={{ fontFamily: "var(--tone-font-sans)" }}
+                  className="tone-chrome-glass tone-popup-motion min-w-[176px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                >
+                  <ToneGlassSurfaceContext.Provider value={true}>
+                    {renderToneBaseMenuItems(item.children, portal, insideGlass)}
+                  </ToneGlassSurfaceContext.Provider>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </div>
+          </Menu.Portal>
+        </Menu.SubmenuRoot>
+      );
+    }
+    return (
+      <Menu.Item
+        key={item.id ?? `item-${idx}`}
+        disabled={item.disabled}
+        onClick={() => {
+          if (item.disabled) return;
+          item.onSelect?.();
+        }}
+        className={toneCn(
+          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] outline-none transition-colors",
+          item.destructive
+            ? "text-[var(--tone-danger-ink)] data-[highlighted]:bg-[var(--tone-danger-soft)]"
+            : "text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+          item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
+          <span className="truncate">{item.label}</span>
+        </span>
+        {item.shortcut && <ToneKbd>{item.shortcut}</ToneKbd>}
+      </Menu.Item>
+    );
+  });
+}
+
+export function ToneDropdownMenu({
+  trigger,
+  items,
+  align = "end",
+  side = "bottom",
+  className = "",
+}: {
+  trigger: React.ReactNode;
+  items: ReadonlyArray<ToneDropdownMenuItem>;
+  align?: "start" | "end";
+  side?: "bottom" | "top";
+  className?: string;
+}) {
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const portal = useToneBasePortal();
+  const triggerSpec = resolveBaseUiButtonTrigger(trigger);
+
+  return (
+    <span className={toneCn("inline-flex", className)}>
+      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+      <Menu.Root modal={false}>
+        <Menu.Trigger render={triggerSpec.render} nativeButton={triggerSpec.nativeButton}>
+          {triggerSpec.children}
+        </Menu.Trigger>
+        <Menu.Portal container={portal.container}>
+          <div
+            data-tone-portal-layer="true"
+            {...portal.attrs}
+            style={{
+              display: "contents",
+              ...(portal.inlineVars as React.CSSProperties),
+            }}
+          >
+            <Menu.Positioner
+              side={side}
+              align={align}
+              sideOffset={6}
+              collisionPadding={8}
+              style={{ zIndex: "var(--tone-z-popover, 60)" }}
+            >
+              <Menu.Popup
+                data-tone-surface={insideGlass ? "solid" : undefined}
+                data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                style={{ fontFamily: "var(--tone-font-sans)" }}
+                className="tone-chrome-glass tone-popup-motion min-w-[184px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+              >
+                <ToneGlassSurfaceContext.Provider value={true}>
+                  {renderToneBaseMenuItems(items, portal, insideGlass)}
+                </ToneGlassSurfaceContext.Provider>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </div>
+        </Menu.Portal>
+      </Menu.Root>
+    </span>
+  );
+}
+
+export const DropdownMenu = ToneDropdownMenu;
+export type DropdownMenuItem = ToneDropdownMenuItem;
+
+export interface ToneSoundContextValue {
+  enabled: boolean;
+  setEnabled: (enabled: boolean) => void;
+  toggle: () => void;
+  play: (kind?: ToneSoundKind, options?: ToneSoundOptions) => boolean;
+}
+
+const ToneSoundContext = React.createContext<ToneSoundContextValue | null>(null);
+
+/**
+ * Optional micro-acoustics preferences provider wrapping `./format` Web Audio cues
+ * (`isToneSoundEnabled` / `setToneSoundEnabled` / `triggerToneSound`). Default `false` (strict opt-in).
+ */
+export function ToneSoundProvider({
+  defaultEnabled = false,
+  enabled: controlledEnabled,
+  onEnabledChange,
+  children,
+}: {
+  defaultEnabled?: boolean;
+  enabled?: boolean;
+  onEnabledChange?: (enabled: boolean) => void;
+  children: React.ReactNode;
+}) {
+  const [uncontrolled, setUncontrolled] = React.useState<boolean>(() =>
+    controlledEnabled !== undefined ? controlledEnabled : defaultEnabled
+  );
+  const enabled = controlledEnabled !== undefined ? controlledEnabled : uncontrolled;
+
+  React.useEffect(() => {
+    setToneSoundEnabled(enabled);
+  }, [enabled]);
+
+  const setEnabled = React.useCallback(
+    (next: boolean) => {
+      setToneSoundEnabled(next);
+      if (controlledEnabled === undefined) setUncontrolled(next);
+      onEnabledChange?.(next);
+    },
+    [controlledEnabled, onEnabledChange]
+  );
+
+  const toggle = React.useCallback(() => {
+    setEnabled(!enabled);
+  }, [enabled, setEnabled]);
+
+  const play = React.useCallback(
+    (kind: ToneSoundKind = "tick", options?: ToneSoundOptions) => {
+      if (!enabled && !options?.force) return false;
+      return triggerToneSound(kind, { ...options, force: options?.force ?? enabled });
+    },
+    [enabled]
+  );
+
+  const ctxValue = React.useMemo<ToneSoundContextValue>(
+    () => ({ enabled, setEnabled, toggle, play }),
+    [enabled, setEnabled, toggle, play]
+  );
+
+  return <ToneSoundContext.Provider value={ctxValue}>{children}</ToneSoundContext.Provider>;
+}
+
+/**
+ * Reads and toggles optional Tone UI micro-acoustics (`ToneSoundProvider` or module-level state).
+ */
+export function useToneSound(): ToneSoundContextValue {
+  const ctx = React.useContext(ToneSoundContext);
+  const [fallbackEnabled, setFallbackEnabled] = React.useState<boolean>(() => isToneSoundEnabled());
+
+  const setFallback = React.useCallback((next: boolean) => {
+    setToneSoundEnabled(next);
+    setFallbackEnabled(next);
+  }, []);
+
+  const toggleFallback = React.useCallback(() => {
+    const next = !isToneSoundEnabled();
+    setToneSoundEnabled(next);
+    setFallbackEnabled(next);
+  }, []);
+
+  const playFallback = React.useCallback(
+    (kind: ToneSoundKind = "tick", options?: ToneSoundOptions) => triggerToneSound(kind, options),
+    []
+  );
+
+  return React.useMemo(
+    () =>
+      ctx ?? {
+        enabled: fallbackEnabled,
+        setEnabled: setFallback,
+        toggle: toggleFallback,
+        play: playFallback,
+      },
+    [ctx, fallbackEnabled, setFallback, toggleFallback, playFallback]
+  );
+}
+
+export interface ToneVisualViewportState {
+  keyboardInset: number;
+  height: number;
+  offsetTop: number;
+  isKeyboardOpen: boolean;
+}
+
+/**
+ * Tracks `window.visualViewport` resize/scroll events to compute mobile soft-keyboard inset
+ * and publishes `--tone-keyboard-inset` onto `document.documentElement` (SSR-safe).
+ */
+export function useToneVisualViewport(options?: {
+  enabled?: boolean;
+  writeCssVar?: boolean;
+}): ToneVisualViewportState {
+  const enabled = options?.enabled ?? true;
+  const writeCssVar = options?.writeCssVar ?? true;
+  const [state, setState] = React.useState<ToneVisualViewportState>({
+    keyboardInset: 0,
+    height: 0,
+    offsetTop: 0,
+    isKeyboardOpen: false,
+  });
+
+  React.useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const sync = () => {
+      const rawInset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      const keyboardInset = rawInset > 40 ? rawInset : 0;
+      const height = Math.round(vv.height);
+      const offsetTop = Math.round(vv.offsetTop);
+      setState((prev) =>
+        prev.keyboardInset === keyboardInset &&
+        prev.height === height &&
+        prev.offsetTop === offsetTop
+          ? prev
+          : {
+              keyboardInset,
+              height,
+              offsetTop,
+              isKeyboardOpen: keyboardInset > 0,
+            }
+      );
+      if (writeCssVar && typeof document !== "undefined") {
+        document.documentElement.style.setProperty("--tone-keyboard-inset", `${keyboardInset}px`);
+      }
+    };
+
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+      if (writeCssVar && typeof document !== "undefined") {
+        document.documentElement.style.setProperty("--tone-keyboard-inset", "0px");
+      }
+    };
+  }, [enabled, writeCssVar]);
+
+  return state;
+}
+
+
+/**
+ * CJK IME composition guard: prevents committing forms/commands while confirming IME candidates.
+ */
+function isImeComposing(
+  e: React.KeyboardEvent<unknown> | KeyboardEvent
+): boolean {
+  const native = "nativeEvent" in e ? e.nativeEvent : e;
+  return Boolean(native.isComposing || e.keyCode === 229);
+}
+
 export interface ToneFloatingOptions {
   placement?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
@@ -3521,18 +6059,6 @@ export function useFloatingPosition(
   };
 }
 
-function mergeRefs<T>(
-  ...refs: ReadonlyArray<React.Ref<T> | undefined | null>
-): React.RefCallback<T> {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (!ref) continue;
-      if (typeof ref === "function") ref(node);
-      else (ref as React.MutableRefObject<T | null>).current = node;
-    }
-  };
-}
-
 /* ==========================================================================
  * 0.1 Brand Marks, Motion Physics Engine & Silky Presence Primitives
  * ========================================================================== */
@@ -3582,23 +6108,6 @@ export function ToneSealDot({
   );
 }
 
-/**
- * SSR-safe prefers-reduced-motion observer.
- */
-export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  return reduced;
-}
 
 export type TonePresenceState = "entering" | "open" | "exiting";
 
@@ -4673,104 +7182,6 @@ export function ToneFloatingBar({
  * 1. Form & Input Components (12 Exports)
  * ========================================================================== */
 
-export type ToneButtonVariant =
-  | "primary"
-  | "secondary"
-  | "outline"
-  | "ghost"
-  | "destructive"
-  | "danger"
-  | "link"
-  | "seal"
-  | "glass";
-export type ToneButtonSize = "sm" | "md" | "lg" | "icon";
-
-export interface ToneButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ToneButtonVariant;
-  size?: ToneButtonSize;
-  loading?: boolean;
-}
-
-export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(function ToneButton(
-  {
-    variant = "primary",
-    size = "md",
-    loading = false,
-    disabled = false,
-    type = "button",
-    className = "",
-    style,
-    onPointerMove,
-    onPointerLeave,
-    children,
-    ...rest
-  },
-  ref
-) {
-  const isDisabled = disabled || loading;
-  const resolvedVariant =
-    variant === "seal" ? "primary" : variant === "danger" ? "destructive" : variant;
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-  const isGlass = resolvedVariant === "glass" && !insideGlass;
-  const glint = useToneGlassGlint(isGlass && !isDisabled);
-
-  const sizeClass: Record<ToneButtonSize, string> = {
-    sm: "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)]",
-    md: "h-[var(--tone-control-h)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
-    lg: "h-[calc(var(--tone-control-h)+6px)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
-    icon: "h-[calc(var(--tone-control-h)-4px)] w-[calc(var(--tone-control-h)-4px)] p-0 rounded-[var(--tone-radius-md)]",
-  };
-
-  const variantClass: Record<
-    "primary" | "secondary" | "outline" | "ghost" | "destructive" | "link" | "glass",
-    string
-  > = {
-    primary:
-      "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] border-transparent shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)]",
-    secondary:
-      "bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] border-transparent hover:bg-[var(--tone-secondary-hover)]",
-    outline:
-      "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)] hover:border-[var(--tone-border-hover)]",
-    ghost:
-      "bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-    destructive:
-      "bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] border-transparent shadow-[var(--tone-shadow-xs)] hover:opacity-90",
-    link: "bg-transparent text-[var(--tone-accent-ink)] border-transparent underline-offset-4 hover:underline px-1",
-    glass: insideGlass ? "tone-glass-btn" : "tone-glass-btn tone-glass-interactive",
-  };
-
-  return (
-    <button
-      ref={ref}
-      type={type}
-      disabled={isDisabled}
-      aria-busy={loading || undefined}
-      onPointerMove={(e) => {
-        if (isGlass) glint.onPointerMove(e);
-        onPointerMove?.(e);
-      }}
-      onPointerLeave={(e) => {
-        if (isGlass) glint.onPointerLeave(e);
-        onPointerLeave?.(e);
-      }}
-      style={{
-        fontFamily: "var(--tone-font-sans)",
-        ...style,
-      }}
-      className={toneCn(
-        "tone-pressable tone-focus inline-flex items-center justify-center border font-medium whitespace-nowrap select-none",
-        isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-        sizeClass[size],
-        variantClass[resolvedVariant],
-        className
-      )}
-      {...rest}
-    >
-      {loading && <Loader2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="tone-spinner shrink-0" aria-hidden="true" />}
-      {children}
-    </button>
-  );
-});
 
 export function ToneCopyButton({
   value,
@@ -4988,551 +7399,6 @@ export function ToneSegmentedControl<T extends string>({
     </LayoutGroup>
   );
 }
-
-export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  leadingIcon?: React.ReactNode;
-  trailing?: React.ReactNode;
-  clearable?: boolean;
-  onClear?: () => void;
-  togglePassword?: boolean;
-  error?: string | boolean | null;
-  locale?: ToneLocale;
-  wrapperClassName?: string;
-}
-
-export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(function ToneInput(
-  {
-    leadingIcon,
-    trailing,
-    clearable = false,
-    onClear,
-    togglePassword = false,
-    error,
-    locale: localeProp,
-    wrapperClassName = "",
-    className = "",
-    style,
-    type = "text",
-    value,
-    defaultValue,
-    onChange,
-    "aria-invalid": ariaInvalidProp,
-    "aria-describedby": ariaDescribedbyProp,
-    ...rest
-  },
-  ref
-) {
-  const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
-  const [showPwd, setShowPwd] = React.useState(false);
-  const [uncontrolledText, setUncontrolledText] = React.useState(
-    defaultValue !== undefined ? String(defaultValue) : ""
-  );
-  const innerRef = React.useRef<HTMLInputElement | null>(null);
-  const errorId = React.useId();
-
-  const isControlled = value !== undefined;
-  const currentValueStr = isControlled ? String(value) : uncontrolledText;
-  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-  const hasError = Boolean(error) || isAriaInvalid;
-  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
-  const effectiveType = togglePassword ? (showPwd ? "text" : "password") : type;
-  const canClear =
-    clearable && !rest.disabled && currentValueStr.length > 0 && (Boolean(onClear) || !isControlled);
-
-  const describedBy =
-    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isControlled) setUncontrolledText(e.target.value);
-    onChange?.(e);
-  };
-
-  const handleClear = () => {
-    if (!isControlled && innerRef.current) {
-      innerRef.current.value = "";
-      setUncontrolledText("");
-    }
-    onClear?.();
-    innerRef.current?.focus();
-  };
-
-  const trailingSlotCount =
-    (canClear ? 1 : 0) + (togglePassword ? 1 : 0) + (trailing ? 1 : 0);
-
-  return (
-    <div className={toneCn("min-w-0 space-y-1", wrapperClassName)}>
-      <div className="relative flex items-center">
-        {leadingIcon && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 inline-flex items-center text-[var(--tone-ink-faint)]"
-          >
-            {leadingIcon}
-          </span>
-        )}
-        <input
-          ref={mergeRefs(innerRef, ref)}
-          type={effectiveType}
-          value={value}
-          defaultValue={defaultValue}
-          onChange={handleChange}
-          aria-invalid={hasError ? true : ariaInvalidProp}
-          aria-describedby={describedBy}
-          style={{
-            fontFamily: "var(--tone-font-sans)",
-            ...style,
-          }}
-          className={toneCn(
-            "tone-focus h-[var(--tone-control-h)] w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
-            "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
-            leadingIcon ? "pl-8" : "px-3",
-            trailingSlotCount >= 2 ? "pr-14" : trailingSlotCount === 1 ? "pr-8" : leadingIcon ? "pr-3" : "",
-            className
-          )}
-          {...rest}
-        />
-        {trailingSlotCount > 0 && (
-          <span className="absolute right-2 inline-flex items-center gap-1">
-            {canClear && (
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label={isZh ? "清除" : "Clear"}
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-            )}
-            {togglePassword && (
-              <button
-                type="button"
-                onClick={() => setShowPwd((v) => !v)}
-                aria-label={
-                  showPwd
-                    ? isZh
-                      ? "隐藏密码"
-                      : "Hide password"
-                    : isZh
-                      ? "显示密码"
-                      : "Show password"
-                }
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                {showPwd ? (
-                  <EyeOff size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                ) : (
-                  <Eye size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                )}
-              </button>
-            )}
-            {trailing}
-          </span>
-        )}
-      </div>
-      {errorMessage && (
-        <p
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-        >
-          <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
-          <span>{errorMessage}</span>
-        </p>
-      )}
-    </div>
-  );
-});
-
-export interface ToneTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  showCount?: boolean;
-  error?: string | boolean | null;
-}
-
-export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaProps>(function ToneTextarea(
-  {
-    showCount = false,
-    error,
-    maxLength,
-    value,
-    defaultValue,
-    onChange,
-    style,
-    className = "",
-    "aria-invalid": ariaInvalidProp,
-    "aria-describedby": ariaDescribedbyProp,
-    ...rest
-  },
-  ref
-) {
-  const [uncontrolledLen, setUncontrolledLen] = React.useState(
-    defaultValue !== undefined ? String(defaultValue).length : 0
-  );
-  const errorId = React.useId();
-  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-  const hasError = Boolean(error) || isAriaInvalid;
-  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
-  const length = value !== undefined ? String(value).length : uncontrolledLen;
-  const describedBy =
-    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
-
-  return (
-    <div className="min-w-0 space-y-1">
-      <textarea
-        ref={ref}
-        value={value}
-        defaultValue={defaultValue}
-        maxLength={maxLength}
-        aria-invalid={hasError ? true : ariaInvalidProp}
-        aria-describedby={describedBy}
-        onChange={(e) => {
-          if (value === undefined) setUncontrolledLen(e.target.value.length);
-          onChange?.(e);
-        }}
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "tone-focus tone-field-autosize min-h-[84px] w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 py-2 text-[16px] sm:text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
-          "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
-          hasError
-            ? "border-[var(--tone-danger)]"
-            : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
-          className
-        )}
-        {...rest}
-      />
-      {(showCount || errorMessage) && (
-        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-          {errorMessage ? (
-            <span id={errorId} role="alert" className="font-medium text-[var(--tone-danger-ink)]">
-              {errorMessage}
-            </span>
-          ) : (
-            <span />
-          )}
-          {showCount && (
-            <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-              {length}
-              {maxLength ? ` / ${maxLength}` : ""}
-            </span>
-          )}
-        </div>
-      )}
-    </div>
-  );
-});
-
-export interface ToneSelectOption {
-  value: string;
-  label: string;
-  group?: string;
-  disabled?: boolean;
-}
-
-export interface ToneSelectProps {
-  value: string;
-  onValueChange: (val: string) => void;
-  options: ReadonlyArray<ToneSelectOption>;
-  placeholder?: string;
-  disabled?: boolean;
-  size?: "sm" | "md";
-  ariaLabel?: string;
-  mobileSheet?: boolean;
-  mobileTitle?: string;
-  forceMobileSheet?: boolean;
-  id?: string;
-  name?: string;
-  required?: boolean;
-  error?: string | boolean | null;
-  locale?: ToneLocale;
-  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
-  "aria-describedby"?: string;
-  "aria-labelledby"?: string;
-  "aria-required"?: React.AriaAttributes["aria-required"];
-  className?: string;
-}
-
-export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(function ToneSelect(
-  {
-    value,
-    onValueChange,
-    options,
-    placeholder,
-    disabled = false,
-    size = "md",
-    ariaLabel,
-    mobileSheet = true,
-    mobileTitle,
-    forceMobileSheet = false,
-    id,
-    name,
-    required,
-    error,
-    locale: localeProp,
-    "aria-invalid": ariaInvalidProp,
-    "aria-describedby": ariaDescribedbyProp,
-    "aria-labelledby": ariaLabelledbyProp,
-    "aria-required": ariaRequiredProp,
-    className = "",
-  },
-  forwardedRef
-) {
-  const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
-  const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "Select...");
-  const resolvedAriaLabel = ariaLabel ?? (isZh ? "选择选项" : "Select option");
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-
-  const [open, setOpen] = React.useState(false);
-  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
-  const listboxId = React.useId();
-  const errorId = React.useId();
-  const isMobile = useToneIsMobile();
-  const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
-  const portal = useToneBasePortal(triggerRef);
-
-  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-  const hasError = Boolean(error) || isAriaInvalid;
-  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
-  const describedBy =
-    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
-
-  const closeMenu = React.useCallback(() => setOpen(false), []);
-  const selected = options.find((o) => o.value === value);
-
-  const groups = React.useMemo(() => {
-    const map = new Map<string, ToneSelectOption[]>();
-    for (const opt of options) {
-      const g = opt.group ?? "";
-      const list = map.get(g) ?? [];
-      list.push(opt);
-      map.set(g, list);
-    }
-    return Array.from(map.entries());
-  }, [options]);
-
-  const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
-  const triggerClassName = toneCn(
-    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-colors",
-    hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-strong)]",
-    size === "sm" ? "h-[calc(var(--tone-control-h)-4px)]" : "h-[var(--tone-control-h)]",
-    disabled
-      ? "cursor-not-allowed opacity-50"
-      : hasError
-        ? "cursor-pointer"
-        : "cursor-pointer hover:border-[var(--tone-border-hover)]"
-  );
-
-  const triggerInner = (
-    <>
-      <span
-        className={
-          selected ? "truncate text-[var(--tone-ink)]" : "truncate text-[var(--tone-ink-faint)]"
-        }
-      >
-        {selected ? selected.label : resolvedPlaceholder}
-      </span>
-      <ChevronDown
-        size={14}
-        strokeWidth={TONE_ICON_STROKE}
-        absoluteStrokeWidth
-        className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ${
-          open ? "rotate-180" : ""
-        }`}
-      />
-    </>
-  );
-
-  return (
-    <div className={toneCn("relative inline-block w-full min-w-0", errorMessage && "space-y-1", className)}>
-      {name && (
-        <input
-          type="hidden"
-          name={name}
-          value={value}
-          disabled={disabled}
-          required={required}
-        />
-      )}
-
-      {useSheet ? (
-        <>
-          <button
-            ref={mergeRefs(triggerRef, forwardedRef)}
-            id={id}
-            type="button"
-            role="combobox"
-            aria-expanded={open}
-            aria-haspopup="dialog"
-            aria-controls={open ? listboxId : undefined}
-            aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
-            aria-labelledby={ariaLabelledbyProp}
-            aria-describedby={describedBy}
-            aria-invalid={hasError ? true : ariaInvalidProp}
-            aria-required={required || ariaRequiredProp || undefined}
-            disabled={disabled}
-            onClick={() => {
-              if (!disabled) setOpen((v) => !v);
-            }}
-            style={{ fontFamily: "var(--tone-font-sans)" }}
-            className={triggerClassName}
-          >
-            {triggerInner}
-          </button>
-
-          <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
-            <div id={listboxId} role="listbox" aria-label={sheetTitle} className="space-y-2">
-              {groups.map(([groupName, groupOpts]) => (
-                <div key={groupName || "__default"} className="space-y-1">
-                  {groupName && (
-                    <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
-                      {groupName}
-                    </div>
-                  )}
-                  {groupOpts.map((opt) => {
-                    const isSelected = opt.value === value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        disabled={opt.disabled}
-                        onClick={() => {
-                          if (opt.disabled) return;
-                          onValueChange(opt.value);
-                          setOpen(false);
-                        }}
-                        className={toneCn(
-                          "tone-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3.5 py-2.5 text-left text-[length:var(--tone-text-base)] transition-colors",
-                          isSelected
-                            ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-secondary)] active:bg-[var(--tone-bg-hover)]",
-                          opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                        )}
-                      >
-                        <span className="truncate">{opt.label}</span>
-                        {isSelected && (
-                          <Check
-                            size={16}
-                            className="shrink-0 text-[var(--tone-ink)]"
-                            strokeWidth={2}
-                            absoluteStrokeWidth
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </ToneSheet>
-        </>
-      ) : (
-        <>
-          <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-          <Select.Root
-            value={value || null}
-            onValueChange={(next) => {
-              if (typeof next === "string") onValueChange(next);
-            }}
-            open={open}
-            onOpenChange={(next) => setOpen(next)}
-            disabled={disabled}
-            modal={false}
-          >
-            <Select.Trigger
-              ref={mergeRefs(triggerRef, forwardedRef)}
-              id={id}
-              aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
-              aria-labelledby={ariaLabelledbyProp}
-              aria-describedby={describedBy}
-              aria-invalid={hasError ? true : ariaInvalidProp}
-              aria-required={required || ariaRequiredProp || undefined}
-              style={{ fontFamily: "var(--tone-font-sans)" }}
-              className={triggerClassName}
-            >
-              {triggerInner}
-            </Select.Trigger>
-            <Select.Portal container={portal.container}>
-              <div
-                data-tone-portal-layer="true"
-                {...portal.attrs}
-                style={{
-                  display: "contents",
-                  ...(portal.inlineVars as React.CSSProperties),
-                }}
-              >
-                <Select.Positioner
-                  side="bottom"
-                  align="start"
-                  sideOffset={6}
-                  alignItemWithTrigger={false}
-                  collisionPadding={8}
-                  style={{ zIndex: "var(--tone-z-popover, 60)" }}
-                >
-                  <Select.Popup
-                    id={listboxId}
-                    data-tone-surface={insideGlass ? "solid" : undefined}
-                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                    style={{
-                      fontFamily: "var(--tone-font-sans)",
-                      minWidth: "var(--anchor-width, 160px)",
-                    }}
-                    className="tone-chrome-glass tone-scrollbar tone-popup-motion max-h-60 min-w-[160px] overflow-y-auto rounded-[var(--tone-radius-lg)] border p-1 outline-none"
-                  >
-                    <ToneGlassSurfaceContext.Provider value={true}>
-                      <Select.List>
-                        {groups.map(([groupName, groupOpts]) => (
-                          <Select.Group key={groupName || "__default"} className="mb-1 last:mb-0">
-                            {groupName && (
-                              <Select.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
-                                {groupName}
-                              </Select.GroupLabel>
-                            )}
-                            {groupOpts.map((opt) => (
-                              <Select.Item
-                                key={opt.value}
-                                value={opt.value}
-                                disabled={opt.disabled}
-                                className={toneCn(
-                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
-                                  opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                                )}
-                              >
-                                <Select.ItemText className="truncate">{opt.label}</Select.ItemText>
-                                <Select.ItemIndicator className="inline-flex shrink-0 text-[var(--tone-ink)]">
-                                  <Check size={13} strokeWidth={2} />
-                                </Select.ItemIndicator>
-                              </Select.Item>
-                            ))}
-                          </Select.Group>
-                        ))}
-                      </Select.List>
-                    </ToneGlassSurfaceContext.Provider>
-                  </Select.Popup>
-                </Select.Positioner>
-              </div>
-            </Select.Portal>
-          </Select.Root>
-        </>
-      )}
-
-      {errorMessage && (
-        <p
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
-        >
-          <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
-          <span>{errorMessage}</span>
-        </p>
-      )}
-    </div>
-  );
-});
 
 export interface ToneComboboxOption {
   value: string;
@@ -6065,529 +7931,6 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   );
 });
 
-export interface ToneCheckboxProps {
-  checked: boolean | "indeterminate";
-  onCheckedChange: (checked: boolean) => void;
-  label?: string;
-  disabled?: boolean;
-  ariaLabel?: string;
-  id?: string;
-  name?: string;
-  value?: string;
-  required?: boolean;
-  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
-  "aria-describedby"?: string;
-  "aria-labelledby"?: string;
-  className?: string;
-}
-
-export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProps>(function ToneCheckbox(
-  {
-    checked,
-    onCheckedChange,
-    label,
-    disabled = false,
-    ariaLabel,
-    id: idProp,
-    name,
-    value,
-    required,
-    "aria-invalid": ariaInvalidProp,
-    "aria-describedby": ariaDescribedbyProp,
-    "aria-labelledby": ariaLabelledbyProp,
-    className = "",
-  },
-  forwardedRef
-) {
-  const autoId = React.useId();
-  const id = idProp ?? autoId;
-  const isChecked = checked === true;
-  const isIndeterminate = checked === "indeterminate";
-  const isActive = isChecked || isIndeterminate;
-
-  const box = (
-    <Checkbox.Root
-      ref={forwardedRef as React.Ref<HTMLElement>}
-      render={<button type="button" />}
-      nativeButton={true}
-      id={id}
-      checked={isChecked}
-      indeterminate={isIndeterminate}
-      disabled={disabled}
-      required={required}
-      aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : (ariaLabel ?? label ?? "Checkbox")}
-      aria-labelledby={ariaLabelledbyProp}
-      aria-describedby={ariaDescribedbyProp}
-      aria-invalid={ariaInvalidProp}
-      onCheckedChange={(next) => {
-        if (!disabled) onCheckedChange(Boolean(next));
-      }}
-      className={toneCn(
-        "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-micro)]",
-        isActive
-          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] hover:border-[var(--tone-border-hover)]",
-        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-        !label && className
-      )}
-    >
-      <Checkbox.Indicator keepMounted className="inline-flex items-center justify-center">
-        <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" aria-hidden="true">
-          <path
-            d="M3.5 8.5L6.5 11.5L12.5 4.5"
-            pathLength={1}
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            data-checked={isChecked ? "true" : "false"}
-            className="tone-checkbox-path"
-          />
-          <path
-            d="M4 8H12"
-            pathLength={1}
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            data-checked={isIndeterminate ? "true" : "false"}
-            className="tone-checkbox-path"
-          />
-        </svg>
-      </Checkbox.Indicator>
-    </Checkbox.Root>
-  );
-
-  const hiddenInput =
-    name && isChecked ? (
-      <input type="hidden" name={name} value={value ?? "on"} disabled={disabled} />
-    ) : null;
-
-  if (!label) {
-    if (!hiddenInput) return box;
-    return (
-      <>
-        {hiddenInput}
-        {box}
-      </>
-    );
-  }
-
-  return (
-    <div className={toneCn("inline-flex min-w-0 items-center gap-2", className)}>
-      {hiddenInput}
-      {box}
-      <label
-        htmlFor={id}
-        className={`truncate text-[length:var(--tone-text-caption)] font-medium select-none ${
-          disabled
-            ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
-            : "cursor-pointer text-[var(--tone-ink)]"
-        }`}
-      >
-        {label}
-      </label>
-    </div>
-  );
-});
-
-export interface ToneRadioOption<T extends string> {
-  value: T;
-  label: string;
-  meta?: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}
-
-export function ToneRadioGroup<T extends string>({
-  value,
-  onValueChange,
-  options,
-  variant = "list",
-  orientation = "vertical",
-  ariaLabel = "Radio group",
-  className = "",
-}: {
-  value: T;
-  onValueChange: (val: T) => void;
-  options: ReadonlyArray<ToneRadioOption<T>>;
-  variant?: "list" | "cards";
-  orientation?: "vertical" | "horizontal";
-  ariaLabel?: string;
-  className?: string;
-}) {
-  return (
-    <RadioGroup
-      value={value}
-      onValueChange={(next) => {
-        if (typeof next === "string") onValueChange(next as T);
-      }}
-      aria-label={ariaLabel}
-      className={toneCn(
-        variant === "cards"
-          ? orientation === "horizontal"
-            ? "grid grid-cols-1 gap-2 sm:grid-cols-3"
-            : "space-y-2"
-          : orientation === "horizontal"
-            ? "flex flex-wrap items-center gap-4"
-            : "space-y-2",
-        className
-      )}
-    >
-      {options.map((opt) => {
-        const checked = opt.value === value;
-        if (variant === "cards") {
-          return (
-            <Radio.Root
-              key={opt.value}
-              value={opt.value}
-              disabled={opt.disabled}
-              render={<button type="button" />}
-              nativeButton={true}
-              className={toneCn(
-                "tone-pressable tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-colors",
-                checked
-                  ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
-                opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-              )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                {opt.icon && (
-                  <span className="shrink-0 text-[var(--tone-ink-muted)]">{opt.icon}</span>
-                )}
-                <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                  {opt.label}
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2">
-                {opt.meta && (
-                  <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-                    {opt.meta}
-                  </span>
-                )}
-                <span
-                  className={[
-                    "inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors",
-                    checked
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
-                      : "border-[var(--tone-border-strong)]",
-                  ].join(" ")}
-                >
-                  <Radio.Indicator
-                    keepMounted
-                    className={`h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)] ${
-                      checked ? "scale-100" : "scale-0"
-                    }`}
-                  />
-                </span>
-              </span>
-            </Radio.Root>
-          );
-        }
-
-        return (
-          <Radio.Root
-            key={opt.value}
-            value={opt.value}
-            disabled={opt.disabled}
-            render={<button type="button" />}
-            nativeButton={true}
-            className={toneCn(
-              "tone-focus inline-flex items-center gap-2 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] font-medium",
-              opt.disabled
-                ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
-                : "cursor-pointer text-[var(--tone-ink)]"
-            )}
-          >
-            <span
-              className={[
-                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-                checked
-                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
-                  : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]",
-              ].join(" ")}
-            >
-              <Radio.Indicator
-                keepMounted
-                className={`h-1.5 w-1.5 rounded-full bg-[var(--tone-ink-on-primary)] transition-transform duration-[var(--tone-dur-micro)] ${
-                  checked ? "scale-100" : "scale-0"
-                }`}
-              />
-            </span>
-            <span>{opt.label}</span>
-          </Radio.Root>
-        );
-      })}
-    </RadioGroup>
-  );
-}
-
-export interface ToneSwitchProps {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  label?: string;
-  disabled?: boolean;
-  haptic?: boolean;
-  sound?: boolean;
-  ariaLabel?: string;
-  id?: string;
-  name?: string;
-  value?: string;
-  required?: boolean;
-  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
-  "aria-describedby"?: string;
-  "aria-labelledby"?: string;
-  className?: string;
-}
-
-export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(function ToneSwitch(
-  {
-    checked,
-    onCheckedChange,
-    label,
-    disabled = false,
-    haptic = true,
-    sound = true,
-    ariaLabel,
-    id: idProp,
-    name,
-    value,
-    required,
-    "aria-invalid": ariaInvalidProp,
-    "aria-describedby": ariaDescribedbyProp,
-    "aria-labelledby": ariaLabelledbyProp,
-    className = "",
-  },
-  forwardedRef
-) {
-  const autoId = React.useId();
-  const switchId = idProp ?? autoId;
-
-  const toggleButton = (
-    <Switch.Root
-      ref={forwardedRef as React.Ref<HTMLElement>}
-      render={<button type="button" />}
-      nativeButton={true}
-      id={switchId}
-      checked={checked}
-      disabled={disabled}
-      required={required}
-      aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : (ariaLabel ?? label ?? "Toggle")}
-      aria-labelledby={ariaLabelledbyProp}
-      aria-describedby={ariaDescribedbyProp}
-      aria-invalid={ariaInvalidProp}
-      onCheckedChange={(next) => {
-        if (disabled) return;
-        if (haptic) triggerToneHaptic("selection");
-        if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
-        onCheckedChange(next);
-      }}
-      className={toneCn(
-        "tone-switch tone-focus tone-touch-target shrink-0 border",
-        checked
-          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
-          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-muted)]",
-        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-        !label && className
-      )}
-    >
-      <Switch.Thumb
-        aria-hidden="true"
-        className={`tone-switch-thumb ${
-          checked ? "bg-[var(--tone-ink-on-primary)]" : "bg-[var(--tone-ink-secondary)]"
-        }`}
-      />
-    </Switch.Root>
-  );
-
-  const hiddenInput =
-    name && checked ? (
-      <input type="hidden" name={name} value={value ?? "on"} disabled={disabled} />
-    ) : null;
-
-  if (!label) {
-    if (!hiddenInput) return toggleButton;
-    return (
-      <>
-        {hiddenInput}
-        {toggleButton}
-      </>
-    );
-  }
-
-  return (
-    <div className={toneCn("inline-flex min-w-0 items-center gap-2.5", className)}>
-      {hiddenInput}
-      {toggleButton}
-      <label
-        htmlFor={switchId}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
-        className={`truncate text-[length:var(--tone-text-caption)] font-medium select-none ${
-          disabled
-            ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
-            : "cursor-pointer text-[var(--tone-ink)]"
-        }`}
-      >
-        {label}
-      </label>
-    </div>
-  );
-});
-
-export interface ToneSliderProps {
-  value: number;
-  onValueChange: (val: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  marks?: ReadonlyArray<number | { value: number; label?: string }>;
-  label?: string;
-  formatValue?: (v: number) => string;
-  showValue?: boolean;
-  disabled?: boolean;
-  id?: string;
-  name?: string;
-  "aria-label"?: string;
-  "aria-describedby"?: string;
-  "aria-labelledby"?: string;
-  className?: string;
-}
-
-export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(function ToneSlider(
-  {
-    value,
-    onValueChange,
-    min = 0,
-    max = 100,
-    step = 1,
-    marks,
-    label,
-    formatValue,
-    showValue = true,
-    disabled = false,
-    id: idProp,
-    name,
-    "aria-label": ariaLabelProp,
-    "aria-describedby": ariaDescribedbyProp,
-    "aria-labelledby": ariaLabelledbyProp,
-    className = "",
-  },
-  forwardedRef
-) {
-  const autoId = React.useId();
-  const id = idProp ?? autoId;
-  const labelId = `${id}-label`;
-  const [dragging, setDragging] = React.useState(false);
-
-  const normalizedMarks = React.useMemo(() => {
-    if (!marks || marks.length === 0 || max <= min) return [];
-    return marks
-      .map((m) => (typeof m === "number" ? { value: m, label: undefined } : m))
-      .filter((m) => Number.isFinite(m.value) && m.value >= min && m.value <= max)
-      .map((m) => ({
-        ...m,
-        pct: ((m.value - min) / (max - min)) * 100,
-      }));
-  }, [marks, min, max]);
-
-  const hasMarkLabels = normalizedMarks.some((m) => m.label !== undefined);
-
-  return (
-    <div className={toneCn("w-full min-w-0 space-y-2", className)}>
-      {(label || showValue) && (
-        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-          {label ? (
-            <label id={labelId} htmlFor={id} className="font-medium text-[var(--tone-ink)]">
-              {label}
-            </label>
-          ) : (
-            <span />
-          )}
-          {showValue && (
-            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {formatValue ? formatValue(value) : value}
-            </span>
-          )}
-        </div>
-      )}
-      <Slider.Root
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        name={name}
-        onValueChange={(next) => {
-          const v = Array.isArray(next) ? next[0] : next;
-          if (typeof v === "number" && Number.isFinite(v)) onValueChange(v);
-        }}
-        className="w-full"
-      >
-        <Slider.Control
-          onPointerDown={() => {
-            if (!disabled) setDragging(true);
-          }}
-          onPointerUp={() => setDragging(false)}
-          onPointerCancel={() => setDragging(false)}
-          className={toneCn(
-            "tone-slider-input relative flex h-5 w-full touch-none items-center select-none",
-            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-          )}
-        >
-          <Slider.Track className="relative h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
-            <Slider.Indicator className="h-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]" />
-          </Slider.Track>
-          <Slider.Thumb
-            id={id}
-            inputRef={forwardedRef}
-            aria-label={ariaLabelProp}
-            aria-describedby={ariaDescribedbyProp}
-            aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
-            data-dragging={dragging ? "true" : undefined}
-            onBlur={() => setDragging(false)}
-            className="tone-slider-thumb tone-focus h-4 w-4 rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] outline-none data-[dragging]:scale-[1.25] focus-visible:scale-110 focus-visible:border-[var(--tone-accent)] focus-visible:shadow-[var(--tone-shadow-focus)]"
-          />
-        </Slider.Control>
-      </Slider.Root>
-      {normalizedMarks.length > 0 && (
-        <div
-          aria-hidden="true"
-          className={toneCn("relative w-full select-none", hasMarkLabels ? "h-5" : "h-2")}
-        >
-          {normalizedMarks.map((mark) => {
-            const passed = value >= mark.value;
-            return (
-              <div
-                key={mark.value}
-                style={{ left: `${mark.pct}%` }}
-                className="absolute top-0 flex -translate-x-1/2 flex-col items-center gap-0.5"
-              >
-                <span
-                  className={toneCn(
-                    "block h-1.5 w-px transition-colors duration-[var(--tone-dur-micro)]",
-                    passed ? "bg-[var(--tone-ink)]" : "bg-[var(--tone-border-strong)]"
-                  )}
-                />
-                {mark.label !== undefined && (
-                  <span
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className={toneCn(
-                      "tone-tabular text-[10px] leading-none whitespace-nowrap",
-                      passed ? "font-medium text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
-                    )}
-                  >
-                    {mark.label}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-});
-
 export function ToneOtpInput({
   length = 6,
   value,
@@ -6747,181 +8090,6 @@ export function ToneOtpInput({
  * 2. Navigation & Switching Components (8 Exports)
  * ========================================================================== */
 
-export interface ToneTabItem<T extends string> {
-  value: T;
-  label: string;
-  icon?: React.ReactNode;
-  badge?: string | number;
-  disabled?: boolean;
-}
-
-export function ToneTabs<T extends string>({
-  items,
-  value,
-  onChange,
-  variant = "segmented",
-  size = "sm",
-  ariaLabel = "Tabs",
-  className = "",
-}: {
-  items: ReadonlyArray<ToneTabItem<T>>;
-  value: T;
-  onChange: (val: T) => void;
-  variant?: "segmented" | "underline";
-  size?: "sm" | "md";
-  ariaLabel?: string;
-  className?: string;
-}) {
-  const tabId = React.useId();
-  const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
-
-  if (variant === "underline") {
-    return (
-      <LayoutGroup id={tabId}>
-        <Tabs.Root
-          value={value}
-          onValueChange={(next) => {
-            if (typeof next === "string") onChange(next as T);
-          }}
-        >
-          <Tabs.List
-            aria-label={ariaLabel}
-            onMouseLeave={() => setHoveredVal(null)}
-            className={toneCn(
-              "tone-no-scrollbar relative flex items-center gap-1 overflow-x-auto border-b border-[var(--tone-border)]",
-              className
-            )}
-          >
-            {items.map((item) => {
-              const active = item.value === value;
-              const hovered = hoveredVal === item.value && !item.disabled;
-              return (
-                <Tabs.Tab
-                  key={item.value}
-                  value={item.value}
-                  disabled={item.disabled}
-                  onMouseEnter={() => {
-                    if (!item.disabled) setHoveredVal(item.value);
-                  }}
-                  className={toneCn(
-                    "tone-focus relative inline-flex items-center gap-1.5 px-3 py-2 font-medium whitespace-nowrap transition-colors",
-                    size === "sm"
-                      ? "text-[length:var(--tone-text-sm)]"
-                      : "text-[length:var(--tone-text-caption)]",
-                    active
-                      ? "font-semibold text-[var(--tone-ink)]"
-                      : "font-normal text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-                    item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                  )}
-                >
-                  {hovered && (
-                    <motion.span
-                      layoutId={`${tabId}-hover`}
-                      transition={TONE_SPRING_SNAPPY}
-                      className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {item.icon}
-                    <span>{item.label}</span>
-                    {item.badge !== undefined && (
-                      <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
-                        {item.badge}
-                      </span>
-                    )}
-                  </span>
-                  {active && (
-                    <motion.span
-                      layoutId={`${tabId}-underline`}
-                      transition={TONE_SPRING_SNAPPY}
-                      className="pointer-events-none absolute right-1 bottom-0 left-1 h-[2px] rounded-full bg-[var(--tone-primary)]"
-                    />
-                  )}
-                </Tabs.Tab>
-              );
-            })}
-          </Tabs.List>
-        </Tabs.Root>
-      </LayoutGroup>
-    );
-  }
-
-  const padClass =
-    size === "sm"
-      ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-caption)]";
-
-  return (
-    <LayoutGroup id={tabId}>
-      <Tabs.Root
-        value={value}
-        onValueChange={(next) => {
-          if (typeof next === "string") {
-            if (next !== value) triggerToneHaptic("selection");
-            onChange(next as T);
-          }
-        }}
-      >
-        <Tabs.List
-          aria-label={ariaLabel}
-          onMouseLeave={() => setHoveredVal(null)}
-          style={{ fontFamily: "var(--tone-font-sans)" }}
-          className={toneCn(
-            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
-            className
-          )}
-        >
-          {items.map((item) => {
-            const active = item.value === value;
-            const hovered = hoveredVal === item.value && !active && !item.disabled;
-            return (
-              <Tabs.Tab
-                key={item.value}
-                value={item.value}
-                disabled={item.disabled}
-                onMouseEnter={() => {
-                  if (!item.disabled) setHoveredVal(item.value);
-                }}
-                className={toneCn(
-                  "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                  active
-                    ? "text-[var(--tone-ink-on-primary)]"
-                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-                  padClass
-                )}
-              >
-                {hovered && (
-                  <motion.span
-                    layoutId={`${tabId}-seg-hover`}
-                    transition={TONE_SPRING_SNAPPY}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
-                  />
-                )}
-                {active && (
-                  <motion.span
-                    layoutId={`${tabId}-seg-active`}
-                    transition={TONE_SPRING_SNAPPY}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {item.icon}
-                  <span>{item.label}</span>
-                  {item.badge !== undefined && (
-                    <span className="tone-tabular text-[length:var(--tone-text-xs)] opacity-65">
-                      {item.badge}
-                    </span>
-                  )}
-                </span>
-              </Tabs.Tab>
-            );
-          })}
-        </Tabs.List>
-      </Tabs.Root>
-    </LayoutGroup>
-  );
-}
 
 export function ToneBreadcrumb({
   items,
@@ -7474,314 +8642,6 @@ export function ToneFontSizeControl({
  * 3. Feedback & Overlay Components (11 Exports)
  * ========================================================================== */
 
-export function ToneDialog({
-  open,
-  onClose,
-  title,
-  description,
-  children,
-  footer,
-  maxWidth = "md",
-  role = "dialog",
-  closeOnBackdropClick = true,
-  closeOnEscape = true,
-  closeDisabled = false,
-  ariaDescribedby,
-  locale: localeProp,
-  className = "",
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  maxWidth?: "sm" | "md" | "lg";
-  role?: "dialog" | "alertdialog";
-  closeOnBackdropClick?: boolean;
-  closeOnEscape?: boolean;
-  closeDisabled?: boolean;
-  ariaDescribedby?: string;
-  locale?: ToneLocale;
-  className?: string;
-}) {
-  const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
-  const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const portal = useToneBasePortal();
-  const dialogId = React.useId();
-  const titleId = `${dialogId}-title`;
-  const descriptionId = description ? `${dialogId}-desc` : undefined;
-  const resolvedDescribedBy =
-    [ariaDescribedby, descriptionId].filter(Boolean).join(" ") || undefined;
-
-  const widthClass = {
-    sm: "max-w-sm",
-    md: "max-w-md",
-    lg: "max-w-lg",
-  }[maxWidth];
-
-  const handleOpenChange = React.useCallback(
-    (
-      nextOpen: boolean,
-      details: { reason: string; cancel: () => void }
-    ) => {
-      if (nextOpen) return;
-      if (closeDisabled) {
-        details.cancel();
-        return;
-      }
-      if (details.reason === "escape-key" && !closeOnEscape) {
-        details.cancel();
-        return;
-      }
-      if (details.reason === "outside-press" && !closeOnBackdropClick) {
-        details.cancel();
-        return;
-      }
-      onClose();
-    },
-    [closeDisabled, closeOnEscape, closeOnBackdropClick, onClose]
-  );
-
-  const panelBody = (
-    <ToneGlassSurfaceContext.Provider value={true}>
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-5 py-4">
-        <div className="min-w-0 space-y-1">
-          {portal.isInline ? (
-            <h2
-              id={titleId}
-              className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-            >
-              {title}
-            </h2>
-          ) : role === "alertdialog" ? (
-            <AlertDialog.Title
-              id={titleId}
-              className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-            >
-              {title}
-            </AlertDialog.Title>
-          ) : (
-            <Dialog.Title
-              id={titleId}
-              className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em]"
-            >
-              {title}
-            </Dialog.Title>
-          )}
-          {description &&
-            (portal.isInline ? (
-              <p
-                id={descriptionId}
-                className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
-              >
-                {description}
-              </p>
-            ) : role === "alertdialog" ? (
-              <AlertDialog.Description
-                id={descriptionId}
-                className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
-              >
-                {description}
-              </AlertDialog.Description>
-            ) : (
-              <Dialog.Description
-                id={descriptionId}
-                className="text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]"
-              >
-                {description}
-              </Dialog.Description>
-            ))}
-        </div>
-        {portal.isInline ? (
-          <ToneButton
-            variant="ghost"
-            size="icon"
-            disabled={closeDisabled}
-            onClick={onClose}
-            aria-label={isZh ? "关闭对话框" : "Close dialog"}
-          >
-            <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </ToneButton>
-        ) : role === "alertdialog" ? (
-          <AlertDialog.Close
-            disabled={closeDisabled}
-            render={
-              <ToneButton
-                variant="ghost"
-                size="icon"
-                disabled={closeDisabled}
-                aria-label={isZh ? "关闭对话框" : "Close dialog"}
-              />
-            }
-          >
-            <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </AlertDialog.Close>
-        ) : (
-          <Dialog.Close
-            disabled={closeDisabled}
-            render={
-              <ToneButton
-                variant="ghost"
-                size="icon"
-                disabled={closeDisabled}
-                aria-label={isZh ? "关闭对话框" : "Close dialog"}
-              />
-            }
-          >
-            <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </Dialog.Close>
-        )}
-      </div>
-      <div className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4">{children}</div>
-      {footer && (
-        <div className="tone-chrome-glass-footer flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
-          {footer}
-        </div>
-      )}
-    </ToneGlassSurfaceContext.Provider>
-  );
-
-  // SSR / inline test mode fallback: preserves semantic dialog markup when Portal cannot mount.
-  if (portal.isInline) {
-    return (
-      <TonePortal>
-        {open && (
-          <div
-            role={role}
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={resolvedDescribedBy}
-            onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
-            style={{
-              backgroundColor: "var(--tone-scrim)",
-              fontFamily: "var(--tone-font-sans)",
-              zIndex: TONE_Z_MODAL_BASE,
-            }}
-            className="tone-modal-scrim fixed inset-0 flex items-center justify-center p-4 antialiased"
-          >
-            <div
-              ref={panelRef}
-              tabIndex={-1}
-              data-tone-glass-surface="true"
-              onClick={(e) => e.stopPropagation()}
-              className={toneCn(
-                "tone-chrome-glass-elevated w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
-                widthClass,
-                className
-              )}
-            >
-              {panelBody}
-            </div>
-          </div>
-        )}
-      </TonePortal>
-    );
-  }
-
-  if (role === "alertdialog") {
-    return (
-      <>
-        <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-        <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
-          <AlertDialog.Portal container={portal.container}>
-            <div
-              data-tone-portal-layer="true"
-              {...portal.attrs}
-              style={{
-                display: "contents",
-                ...(portal.inlineVars as React.CSSProperties),
-              }}
-            >
-              <AlertDialog.Backdrop
-                onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
-                style={{
-                  backgroundColor: "var(--tone-scrim)",
-                  zIndex: "var(--tone-z-modal, 50)",
-                }}
-                className="tone-modal-scrim tone-popup-motion fixed inset-0"
-              />
-              <AlertDialog.Viewport
-                style={{
-                  fontFamily: "var(--tone-font-sans)",
-                  zIndex: "var(--tone-z-modal, 50)",
-                }}
-                className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
-              >
-                <AlertDialog.Popup
-                  ref={panelRef}
-                  aria-labelledby={titleId}
-                  aria-describedby={resolvedDescribedBy}
-                  data-tone-glass-surface="true"
-                  className={toneCn(
-                    "tone-chrome-glass-elevated tone-popup-motion pointer-events-auto w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
-                    widthClass,
-                    className
-                  )}
-                >
-                  {panelBody}
-                </AlertDialog.Popup>
-              </AlertDialog.Viewport>
-            </div>
-          </AlertDialog.Portal>
-        </AlertDialog.Root>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <Dialog.Root
-        open={open}
-        modal={true}
-        disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
-        onOpenChange={handleOpenChange}
-      >
-        <Dialog.Portal container={portal.container}>
-          <div
-            data-tone-portal-layer="true"
-            {...portal.attrs}
-            style={{
-              display: "contents",
-              ...(portal.inlineVars as React.CSSProperties),
-            }}
-          >
-            <Dialog.Backdrop
-              style={{
-                backgroundColor: "var(--tone-scrim)",
-                zIndex: "var(--tone-z-modal, 50)",
-              }}
-              className="tone-modal-scrim tone-popup-motion fixed inset-0"
-            />
-            <Dialog.Viewport
-              style={{
-                fontFamily: "var(--tone-font-sans)",
-                zIndex: "var(--tone-z-modal, 50)",
-              }}
-              className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 antialiased"
-            >
-              <Dialog.Popup
-                ref={panelRef}
-                aria-labelledby={titleId}
-                aria-describedby={resolvedDescribedBy}
-                data-tone-glass-surface="true"
-                className={toneCn(
-                  "tone-chrome-glass-elevated tone-popup-motion pointer-events-auto w-full overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
-                  widthClass,
-                  className
-                )}
-              >
-                {panelBody}
-              </Dialog.Popup>
-            </Dialog.Viewport>
-          </div>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </>
-  );
-}
 
 export function ToneConfirmDialog({
   open,
@@ -8564,14 +9424,14 @@ export function ToneCommandDialog({
   return (
     <>
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <Dialog.Root
+      <BaseDialog.Root
         open={open}
         modal={true}
         onOpenChange={(nextOpen) => {
           if (!nextOpen) onClose();
         }}
       >
-        <Dialog.Portal container={portal.container}>
+        <BaseDialog.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
             {...portal.attrs}
@@ -8580,7 +9440,7 @@ export function ToneCommandDialog({
               ...(portal.inlineVars as React.CSSProperties),
             }}
           >
-            <Dialog.Backdrop
+            <BaseDialog.Backdrop
               style={{
                 backgroundColor: "var(--tone-scrim)",
                 zIndex: "var(--tone-z-modal, 50)",
@@ -8590,14 +9450,14 @@ export function ToneCommandDialog({
                 !isInstant && "tone-popup-motion"
               )}
             />
-            <Dialog.Viewport
+            <BaseDialog.Viewport
               style={{
                 fontFamily: "var(--tone-font-sans)",
                 zIndex: "var(--tone-z-modal, 50)",
               }}
               className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
             >
-              <Dialog.Popup
+              <BaseDialog.Popup
                 ref={panelRef}
                 data-tone-glass-surface="true"
                 className={toneCn(
@@ -8605,421 +9465,16 @@ export function ToneCommandDialog({
                   !isInstant && "tone-popup-motion"
                 )}
               >
-                <Dialog.Title className="sr-only">
+                <BaseDialog.Title className="sr-only">
                   {isZh ? "指令面板" : "Command palette"}
-                </Dialog.Title>
+                </BaseDialog.Title>
                 {commandBody}
-              </Dialog.Popup>
-            </Dialog.Viewport>
+              </BaseDialog.Popup>
+            </BaseDialog.Viewport>
           </div>
-        </Dialog.Portal>
-      </Dialog.Root>
+        </BaseDialog.Portal>
+      </BaseDialog.Root>
     </>
-  );
-}
-
-export interface ToneDropdownMenuItem {
-  type?: "item" | "separator" | "label" | "submenu";
-  id?: string;
-  label?: string;
-  icon?: React.ReactNode;
-  shortcut?: string;
-  destructive?: boolean;
-  disabled?: boolean;
-  onSelect?: () => void;
-  children?: ReadonlyArray<ToneDropdownMenuItem>;
-}
-
-function renderToneBaseMenuItems(
-  items: ReadonlyArray<ToneDropdownMenuItem>,
-  portal: ReturnType<typeof useToneBasePortal>,
-  insideGlass: boolean
-): React.ReactNode {
-  return items.map((item, idx) => {
-    if (item.type === "separator") {
-      return (
-        <Menu.Separator
-          key={item.id ?? `sep-${idx}`}
-          className="my-1 h-px bg-[var(--tone-border)]"
-        />
-      );
-    }
-    if (item.type === "label") {
-      return (
-        <div
-          key={item.id ?? `lbl-${idx}`}
-          className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]"
-        >
-          {item.label}
-        </div>
-      );
-    }
-    if (item.children && item.children.length > 0) {
-      return (
-        <Menu.SubmenuRoot key={item.id ?? `sub-${idx}`}>
-          <Menu.SubmenuTrigger
-            disabled={item.disabled}
-            className={toneCn(
-              "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
-              item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
-              <span className="truncate">{item.label}</span>
-            </span>
-            <ChevronRight
-              size={13}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="shrink-0 text-[var(--tone-ink-faint)]"
-            />
-          </Menu.SubmenuTrigger>
-          <Menu.Portal container={portal.container}>
-            <div
-              data-tone-portal-layer="true"
-              {...portal.attrs}
-              style={{
-                display: "contents",
-                ...(portal.inlineVars as React.CSSProperties),
-              }}
-            >
-              <Menu.Positioner
-                sideOffset={4}
-                alignOffset={-4}
-                collisionPadding={8}
-                style={{ zIndex: "var(--tone-z-popover, 60)" }}
-              >
-                <Menu.Popup
-                  data-tone-surface={insideGlass ? "solid" : undefined}
-                  data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                  style={{ fontFamily: "var(--tone-font-sans)" }}
-                  className="tone-chrome-glass tone-popup-motion min-w-[176px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
-                >
-                  <ToneGlassSurfaceContext.Provider value={true}>
-                    {renderToneBaseMenuItems(item.children, portal, insideGlass)}
-                  </ToneGlassSurfaceContext.Provider>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </div>
-          </Menu.Portal>
-        </Menu.SubmenuRoot>
-      );
-    }
-    return (
-      <Menu.Item
-        key={item.id ?? `item-${idx}`}
-        disabled={item.disabled}
-        onClick={() => {
-          if (item.disabled) return;
-          item.onSelect?.();
-        }}
-        className={toneCn(
-          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] outline-none transition-colors",
-          item.destructive
-            ? "text-[var(--tone-danger-ink)] data-[highlighted]:bg-[var(--tone-danger-soft)]"
-            : "text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
-          item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-        )}
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
-          <span className="truncate">{item.label}</span>
-        </span>
-        {item.shortcut && <ToneKbd>{item.shortcut}</ToneKbd>}
-      </Menu.Item>
-    );
-  });
-}
-
-export function ToneDropdownMenu({
-  trigger,
-  items,
-  align = "end",
-  side = "bottom",
-  className = "",
-}: {
-  trigger: React.ReactNode;
-  items: ReadonlyArray<ToneDropdownMenuItem>;
-  align?: "start" | "end";
-  side?: "bottom" | "top";
-  className?: string;
-}) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-  const portal = useToneBasePortal();
-  const triggerSpec = resolveBaseUiButtonTrigger(trigger);
-
-  return (
-    <span className={toneCn("inline-flex", className)}>
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <Menu.Root modal={false}>
-        <Menu.Trigger render={triggerSpec.render} nativeButton={triggerSpec.nativeButton}>
-          {triggerSpec.children}
-        </Menu.Trigger>
-        <Menu.Portal container={portal.container}>
-          <div
-            data-tone-portal-layer="true"
-            {...portal.attrs}
-            style={{
-              display: "contents",
-              ...(portal.inlineVars as React.CSSProperties),
-            }}
-          >
-            <Menu.Positioner
-              side={side}
-              align={align}
-              sideOffset={6}
-              collisionPadding={8}
-              style={{ zIndex: "var(--tone-z-popover, 60)" }}
-            >
-              <Menu.Popup
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-chrome-glass tone-popup-motion min-w-[184px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
-              >
-                <ToneGlassSurfaceContext.Provider value={true}>
-                  {renderToneBaseMenuItems(items, portal, insideGlass)}
-                </ToneGlassSurfaceContext.Provider>
-              </Menu.Popup>
-            </Menu.Positioner>
-          </div>
-        </Menu.Portal>
-      </Menu.Root>
-    </span>
-  );
-}
-
-export function TonePopover({
-  trigger,
-  children,
-  open: controlledOpen,
-  onOpenChange,
-  side = "bottom",
-  align = "start",
-  className = "",
-}: {
-  trigger: React.ReactNode;
-  children: React.ReactNode;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  side?: "top" | "bottom" | "left" | "right";
-  align?: "start" | "center" | "end";
-  className?: string;
-}) {
-  const insideGlass = React.useContext(ToneGlassSurfaceContext);
-  const portal = useToneBasePortal();
-  const triggerSpec = resolveBaseUiButtonTrigger(trigger);
-
-  return (
-    <span className="inline-flex">
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <Popover.Root
-        open={controlledOpen}
-        onOpenChange={(next) => onOpenChange?.(next)}
-      >
-        <Popover.Trigger render={triggerSpec.render} nativeButton={triggerSpec.nativeButton}>
-          {triggerSpec.children}
-        </Popover.Trigger>
-        <Popover.Portal container={portal.container}>
-          <div
-            data-tone-portal-layer="true"
-            {...portal.attrs}
-            style={{
-              display: "contents",
-              ...(portal.inlineVars as React.CSSProperties),
-            }}
-          >
-            <Popover.Positioner
-              side={side}
-              align={align}
-              sideOffset={6}
-              collisionPadding={8}
-              style={{ zIndex: "var(--tone-z-popover, 60)" }}
-            >
-              <Popover.Popup
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                style={{ fontFamily: "var(--tone-font-sans)" }}
-                className={toneCn(
-                  "tone-chrome-glass tone-popup-motion min-w-[220px] rounded-[var(--tone-radius-lg)] border p-3.5 text-[var(--tone-ink)] outline-none",
-                  className
-                )}
-              >
-                <ToneGlassSurfaceContext.Provider value={true}>
-                  {children}
-                </ToneGlassSurfaceContext.Provider>
-              </Popover.Popup>
-            </Popover.Positioner>
-          </div>
-        </Popover.Portal>
-      </Popover.Root>
-    </span>
-  );
-}
-
-export function ToneTooltipProvider({
-  delay = 280,
-  closeDelay = 80,
-  timeout = 400,
-  children,
-}: {
-  delay?: number;
-  closeDelay?: number;
-  timeout?: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <Tooltip.Provider delay={delay} closeDelay={closeDelay} timeout={timeout}>
-      {children}
-    </Tooltip.Provider>
-  );
-}
-
-export function ToneTooltip({
-  content,
-  shortcut,
-  side = "top",
-  children,
-}: {
-  content: React.ReactNode;
-  shortcut?: string;
-  side?: "top" | "bottom" | "left" | "right";
-  children: React.ReactNode;
-}) {
-  const portal = useToneBasePortal();
-  const triggerEl = React.isValidElement(children) ? children : null;
-
-  return (
-    <span className="inline-flex">
-      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <Tooltip.Root>
-        {triggerEl ? (
-          <Tooltip.Trigger delay={280} closeDelay={80} render={triggerEl} />
-        ) : (
-          <Tooltip.Trigger
-            delay={280}
-            closeDelay={80}
-            render={<span className="inline-flex" />}
-          >
-            {children}
-          </Tooltip.Trigger>
-        )}
-        <Tooltip.Portal container={portal.container}>
-          <div
-            data-tone-portal-layer="true"
-            {...portal.attrs}
-            style={{
-              display: "contents",
-              ...(portal.inlineVars as React.CSSProperties),
-            }}
-          >
-            <Tooltip.Positioner
-              side={side}
-              sideOffset={6}
-              collisionPadding={8}
-              style={{ zIndex: "var(--tone-z-tooltip, 80)" }}
-            >
-              <Tooltip.Popup
-                style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-popup-motion inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] outline-none"
-              >
-                <span>{content}</span>
-                {shortcut && (
-                  <kbd
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="rounded-[3px] border border-current/25 px-1 text-[10px] opacity-85"
-                  >
-                    {shortcut}
-                  </kbd>
-                )}
-              </Tooltip.Popup>
-            </Tooltip.Positioner>
-          </div>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    </span>
-  );
-}
-
-export type ToneAlertTone = "neutral" | "info" | "success" | "warning" | "destructive";
-
-export function ToneAlert({
-  tone = "neutral",
-  title,
-  children,
-  action,
-  dismissible = false,
-  onDismiss,
-  locale: localeProp,
-  className = "",
-}: {
-  tone?: ToneAlertTone;
-  title?: string;
-  children?: React.ReactNode;
-  action?: React.ReactNode;
-  dismissible?: boolean;
-  onDismiss?: () => void;
-  locale?: ToneLocale;
-  className?: string;
-}) {
-  const isZh = useToneLocale(localeProp) === "zh";
-  const toneMap = {
-    neutral: {
-      titleInk: "var(--tone-ink)",
-      icon: <Info size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]" />,
-    },
-    info: {
-      titleInk: "var(--tone-ink)",
-      icon: <Info size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-info)]" />,
-    },
-    success: {
-      titleInk: "var(--tone-ink)",
-      icon: <CheckCircle2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-success)]" />,
-    },
-    warning: {
-      titleInk: "var(--tone-ink)",
-      icon: <AlertTriangle size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-warning)]" />,
-    },
-    destructive: {
-      titleInk: "var(--tone-danger-ink)",
-      icon: <AlertCircle size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="mt-0.5 shrink-0 text-[var(--tone-danger)]" />,
-    },
-  }[tone];
-
-  return (
-    <div
-      role={tone === "destructive" ? "alert" : "status"}
-      className={toneCn(
-        "flex items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]",
-        className
-      )}
-    >
-      <div className="flex min-w-0 items-start gap-2.5">
-        {toneMap.icon}
-        <div className="min-w-0 space-y-0.5">
-          {title && (
-            <div style={{ color: toneMap.titleInk }} className="font-semibold">
-              {title}
-            </div>
-          )}
-          {children && <div className="leading-relaxed">{children}</div>}
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-1.5">
-        {action}
-        {dismissible && onDismiss && (
-          <button
-            type="button"
-            onClick={onDismiss}
-            aria-label={isZh ? "关闭提示" : "Dismiss"}
-            className="tone-focus tone-touch-target cursor-pointer rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
-          >
-            <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </button>
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -9550,114 +10005,6 @@ export function ToneToaster({
  * 4. Data Display Components (11 Exports)
  * ========================================================================== */
 
-export const ToneCard = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & {
-    elevated?: boolean;
-    interactive?: boolean;
-  }
->(function ToneCard(
-  { elevated = false, interactive = false, className = "", children, style, ...props },
-  ref
-) {
-  return (
-    <div
-      ref={ref}
-      style={{
-        backgroundColor: elevated ? "var(--tone-bg-elevated)" : "var(--tone-bg-card)",
-        borderRadius: "var(--tone-radius-xl)",
-        boxShadow: elevated
-          ? "var(--tone-specular-top), var(--tone-shadow-md)"
-          : "var(--tone-specular-top), var(--tone-shadow-xs)",
-        ...style,
-      }}
-      className={toneCn(
-        "min-w-0 border border-[var(--tone-border)] text-[var(--tone-ink)]",
-        interactive && "tone-hover-card cursor-pointer",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-});
-
-export function ToneCardHeader({
-  className = "",
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={toneCn(
-        "flex items-start justify-between gap-3 px-[var(--tone-card-p)] pt-[calc(var(--tone-card-p)*0.8)] pb-[calc(var(--tone-card-p)*0.4)]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function ToneCardTitle({
-  className = "",
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <h3
-      className={toneCn(
-        "text-[length:var(--tone-text-base)] font-semibold tracking-[-0.01em]",
-        className
-      )}
-    >
-      {children}
-    </h3>
-  );
-}
-
-export function ToneCardContent({
-  className = "",
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={toneCn(
-        "px-[var(--tone-card-p)] pb-[calc(var(--tone-card-p)*0.85)]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function ToneCardFooter({
-  className = "",
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={toneCn(
-        "flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border)] px-[var(--tone-card-p)] py-[calc(var(--tone-card-p)*0.6)]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
 
 export function ToneKpiCard({
   label,
@@ -9716,230 +10063,6 @@ export function ToneKpiCard({
       </div>
     </ToneCard>
   );
-}
-
-export type ToneBadgeTone =
-  | "neutral"
-  | "default"
-  | "secondary"
-  | "outline"
-  | "seal"
-  | "info"
-  | "success"
-  | "warning"
-  | "danger"
-  | "destructive"
-  | "ai";
-
-const BADGE_STYLE_MAP: Record<
-  ToneBadgeTone,
-  { bg: string; ink: string; border: string; dot: string }
-> = {
-  default: {
-    bg: "var(--tone-primary)",
-    ink: "var(--tone-ink-on-primary)",
-    border: "transparent",
-    dot: "var(--tone-ink-on-primary)",
-  },
-  neutral: {
-    bg: "var(--tone-bg-subtle)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-ink-muted)",
-  },
-  secondary: {
-    bg: "var(--tone-secondary)",
-    ink: "var(--tone-ink-secondary)",
-    border: "transparent",
-    dot: "var(--tone-ink-muted)",
-  },
-  outline: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink)",
-    border: "var(--tone-border-strong)",
-    dot: "var(--tone-ink-muted)",
-  },
-  seal: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-accent)",
-  },
-  info: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-info)",
-  },
-  success: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-success)",
-  },
-  warning: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-warning)",
-  },
-  danger: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-danger)",
-  },
-  destructive: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-danger)",
-  },
-  ai: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
-    dot: "var(--tone-ai)",
-  },
-};
-
-export function ToneBadge({
-  tone = "neutral",
-  variant = "pill",
-  dot = false,
-  className = "",
-  children,
-}: {
-  tone?: ToneBadgeTone;
-  variant?: "pill" | "plain";
-  dot?: boolean;
-  className?: string;
-  children?: React.ReactNode;
-}) {
-  const pal = BADGE_STYLE_MAP[tone];
-  const isDangerText = !dot && (tone === "danger" || tone === "destructive");
-
-  if (variant === "plain") {
-    return (
-      <span
-        style={{
-          color: isDangerText ? "var(--tone-danger-ink)" : "var(--tone-ink)",
-          fontFamily: "var(--tone-font-sans)",
-        }}
-        className={`tone-tabular inline-flex items-center gap-2 text-[length:var(--tone-text-caption)] leading-4 font-medium whitespace-nowrap ${className}`}
-      >
-        {dot && (
-          <span
-            aria-hidden="true"
-            style={{ backgroundColor: pal.dot }}
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
-          />
-        )}
-        {children}
-      </span>
-    );
-  }
-
-  return (
-    <span
-      style={{
-        backgroundColor: pal.bg,
-        color: isDangerText ? "var(--tone-danger-ink)" : pal.ink,
-        borderColor: pal.border,
-        fontFamily: "var(--tone-font-sans)",
-      }}
-      className={`tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap ${className}`}
-    >
-      {dot && (
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: pal.dot }}
-          className="h-1.5 w-1.5 shrink-0 rounded-full"
-        />
-      )}
-      {children}
-    </span>
-  );
-}
-
-export function ToneProgress({
-  value,
-  max = 100,
-  tone = "primary",
-  size = "sm",
-  label,
-  showValue = false,
-  className = "",
-}: {
-  value: number;
-  max?: number;
-  tone?: "primary" | "accent" | "success" | "warning" | "danger";
-  size?: "sm" | "md";
-  label?: string;
-  showValue?: boolean;
-  className?: string;
-}) {
-  const reduced = useReducedMotion();
-  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
-  const fill = {
-    primary: "var(--tone-primary)",
-    accent: "var(--tone-accent)",
-    success: "var(--tone-success)",
-    warning: "var(--tone-warning)",
-    danger: "var(--tone-danger)",
-  }[tone];
-
-  return (
-    <div className={toneCn("w-full min-w-0 space-y-1.5", className)}>
-      {(label || showValue) && (
-        <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-          <span className="truncate font-medium text-[var(--tone-ink-secondary)]">{label}</span>
-          {showValue && (
-            <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {Math.round(pct)}%
-            </span>
-          )}
-        </div>
-      )}
-      <div
-        role="progressbar"
-        aria-valuenow={Math.round(pct)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className={`w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] ${
-          size === "md" ? "h-2.5" : "h-1.5"
-        }`}
-      >
-        <motion.div
-          initial={reduced ? false : { scaleX: 0 }}
-          animate={{ scaleX: pct / 100 }}
-          transition={reduced ? { duration: 0 } : { duration: 0.55, ease: TONE_EASE_DRAWER }}
-          style={{
-            backgroundColor: fill,
-            transformOrigin: "left center",
-          }}
-          className="h-full w-full rounded-[var(--tone-radius-pill)]"
-        />
-      </div>
-    </div>
-  );
-}
-
-export function ToneSkeleton({
-  className = "h-4 w-full",
-  rounded = "md",
-}: {
-  className?: string;
-  rounded?: "sm" | "md" | "lg" | "full";
-}) {
-  const rClass = {
-    sm: "rounded-[var(--tone-radius-xs)]",
-    md: "rounded-[var(--tone-radius-sm)]",
-    lg: "rounded-[var(--tone-radius-lg)]",
-    full: "rounded-full",
-  }[rounded];
-
-  return <div aria-hidden="true" className={`tone-skeleton ${rClass} ${className}`} />;
 }
 
 interface ToneRollingToken {
@@ -10900,51 +11023,6 @@ export function ToneDataTable<T>({
         />
       )}
     </div>
-  );
-}
-
-export function ToneKbd({
-  children,
-  inverted = false,
-  className = "",
-}: {
-  children: React.ReactNode;
-  inverted?: boolean;
-  className?: string;
-}) {
-  return (
-    <kbd
-      style={{ fontFamily: "var(--tone-font-mono)" }}
-      className={toneCn(
-        "tone-tabular inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-xs)] border px-1.5 text-[length:var(--tone-text-xs)] leading-none font-medium whitespace-nowrap",
-        inverted
-          ? "border-current/25 bg-current/12 text-current"
-          : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]",
-        className
-      )}
-    >
-      {children}
-    </kbd>
-  );
-}
-
-export function ToneSeparator({
-  orientation = "horizontal",
-  className = "",
-}: {
-  orientation?: "horizontal" | "vertical";
-  className?: string;
-}) {
-  return (
-    <div
-      role="separator"
-      aria-orientation={orientation}
-      className={
-        orientation === "vertical"
-          ? `h-full min-h-[16px] w-px shrink-0 bg-[var(--tone-border)] ${className}`
-          : `h-px w-full shrink-0 bg-[var(--tone-border)] ${className}`
-      }
-    />
   );
 }
 

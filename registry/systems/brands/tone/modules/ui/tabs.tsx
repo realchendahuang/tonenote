@@ -1,0 +1,186 @@
+"use client";
+
+import { Tabs as BaseTabs } from "@base-ui/react/tabs";
+import { LayoutGroup, motion } from "motion/react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { triggerToneHaptic } from "../portal";
+
+export interface ToneTabItem<T extends string> {
+  value: T;
+  label: string;
+  icon?: React.ReactNode;
+  badge?: string | number;
+  disabled?: boolean;
+}
+
+export function ToneTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  variant = "segmented",
+  size = "sm",
+  ariaLabel = "Tabs",
+  className = "",
+}: {
+  items: ReadonlyArray<ToneTabItem<T>>;
+  value: T;
+  onChange: (val: T) => void;
+  variant?: "segmented" | "underline";
+  size?: "sm" | "md";
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const tabId = React.useId();
+  const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
+
+  if (variant === "underline") {
+    return (
+      <LayoutGroup id={tabId}>
+        <BaseTabs.Root
+          value={value}
+          onValueChange={(next) => {
+            if (typeof next === "string") onChange(next as T);
+          }}
+        >
+          <BaseTabs.List
+            aria-label={ariaLabel}
+            onMouseLeave={() => setHoveredVal(null)}
+            className={toneCn(
+              "tone-no-scrollbar relative flex items-center gap-1 overflow-x-auto border-b border-[var(--tone-border)]",
+              className
+            )}
+          >
+            {items.map((item) => {
+              const active = item.value === value;
+              const hovered = hoveredVal === item.value && !item.disabled;
+              return (
+                <BaseTabs.Tab
+                  key={item.value}
+                  value={item.value}
+                  disabled={item.disabled}
+                  onMouseEnter={() => {
+                    if (!item.disabled) setHoveredVal(item.value);
+                  }}
+                  className={toneCn(
+                    "tone-focus relative inline-flex items-center gap-1.5 px-3 py-2 font-medium whitespace-nowrap transition-colors",
+                    size === "sm"
+                      ? "text-[length:var(--tone-text-sm)]"
+                      : "text-[length:var(--tone-text-caption)]",
+                    active
+                      ? "font-semibold text-[var(--tone-ink)]"
+                      : "font-normal text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                    item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                  )}
+                >
+                  {hovered && (
+                    <motion.span
+                      layoutId={`${tabId}-hover`}
+                      transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                      className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                    {item.badge !== undefined && (
+                      <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </span>
+                  {active && (
+                    <motion.span
+                      layoutId={`${tabId}-underline`}
+                      transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                      className="pointer-events-none absolute right-1 bottom-0 left-1 h-[2px] rounded-full bg-[var(--tone-primary)]"
+                    />
+                  )}
+                </BaseTabs.Tab>
+              );
+            })}
+          </BaseTabs.List>
+        </BaseTabs.Root>
+      </LayoutGroup>
+    );
+  }
+
+  const padClass =
+    size === "sm"
+      ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
+      : "h-[calc(var(--tone-control-h)-4px)] px-3 text-[length:var(--tone-text-caption)]";
+
+  return (
+    <LayoutGroup id={tabId}>
+      <BaseTabs.Root
+        value={value}
+        onValueChange={(next) => {
+          if (typeof next === "string") {
+            if (next !== value) triggerToneHaptic("selection");
+            onChange(next as T);
+          }
+        }}
+      >
+        <BaseTabs.List
+          aria-label={ariaLabel}
+          onMouseLeave={() => setHoveredVal(null)}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          className={toneCn(
+            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
+            className
+          )}
+        >
+          {items.map((item) => {
+            const active = item.value === value;
+            const hovered = hoveredVal === item.value && !active && !item.disabled;
+            return (
+              <BaseTabs.Tab
+                key={item.value}
+                value={item.value}
+                disabled={item.disabled}
+                onMouseEnter={() => {
+                  if (!item.disabled) setHoveredVal(item.value);
+                }}
+                className={toneCn(
+                  "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  active
+                    ? "text-[var(--tone-ink-on-primary)]"
+                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+                  padClass
+                )}
+              >
+                {hovered && (
+                  <motion.span
+                    layoutId={`${tabId}-seg-hover`}
+                    transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                  />
+                )}
+                {active && (
+                  <motion.span
+                    layoutId={`${tabId}-seg-active`}
+                    transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  {item.icon}
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className="tone-tabular text-[length:var(--tone-text-xs)] opacity-65">
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
+              </BaseTabs.Tab>
+            );
+          })}
+        </BaseTabs.List>
+      </BaseTabs.Root>
+    </LayoutGroup>
+  );
+}
+
+export const Tabs = ToneTabs;
+export type TabItem<T extends string> = ToneTabItem<T>;
