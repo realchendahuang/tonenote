@@ -1,0 +1,313 @@
+"use client";
+
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { CornerDownLeft } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
+import { ToneGlassSurfaceContext } from "../glass";
+import { TONE_ICON_STROKE, ToneIconSearch } from "../icons";
+import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { isImeComposing, TONE_Z_MODAL_BASE, TonePortal, useToneBasePortal, useToneLocale } from "../portal";
+import { ToneKbd } from "./kbd";
+
+export interface ToneCommandItem {
+  id: string;
+  group: string;
+  label: string;
+  hint?: string;
+  /** Additional search-only keywords (never rendered visibly in the row). */
+  keywords?: string | ReadonlyArray<string>;
+  shortcut?: string;
+  onSelect?: () => void;
+}
+
+export function ToneCommandDialog({
+  open,
+  onClose,
+  items,
+  locale: localeProp,
+  triggerSource = "pointer",
+  placeholder,
+}: {
+  open: boolean;
+  onClose: () => void;
+  items: ToneCommandItem[];
+  locale?: ToneLocale;
+  triggerSource?: "keyboard" | "pointer";
+  placeholder?: string;
+}) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const isInstant = triggerSource === "keyboard";
+  const [query, setQuery] = React.useState("");
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const portal = useToneBasePortal();
+
+  const grouped = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const matched = items.filter((item) => {
+      if (!q) return true;
+      const kwText =
+        typeof item.keywords === "string"
+          ? item.keywords
+          : (item.keywords?.join(" ") ?? "");
+      return (
+        item.label.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        (item.hint?.toLowerCase().includes(q) ?? false) ||
+        kwText.toLowerCase().includes(q)
+      );
+    });
+    const map = new Map<string, ToneCommandItem[]>();
+    for (const item of matched) {
+      const bucket = map.get(item.group) ?? [];
+      bucket.push(item);
+      map.set(item.group, bucket);
+    }
+    const entries = Array.from(map.entries()).map(([group, groupItems]) => ({
+      group,
+      items: groupItems,
+    }));
+    const flat = entries.flatMap((entry) => entry.items);
+    return { entries, flat };
+  }, [items, query]);
+
+  const safeIndex = grouped.flat.length > 0 ? Math.min(activeIndex, grouped.flat.length - 1) : -1;
+
+  React.useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setActiveIndex(0);
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isImeComposing(e)) return;
+      if (grouped.flat.length === 0) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex((idx) => (idx + 1) % grouped.flat.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex((idx) => (idx - 1 + grouped.flat.length) % grouped.flat.length);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const chosen = grouped.flat[safeIndex];
+        if (chosen) {
+          chosen.onSelect?.();
+          onClose();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose, grouped.flat, safeIndex]);
+
+  const cmdId = React.useId();
+  const indexMap = new Map<string, number>();
+  grouped.flat.forEach((item, idx) => indexMap.set(item.id, idx));
+
+  const commandBody = (
+    <ToneGlassSurfaceContext.Provider value={true}>
+      <div className="flex items-center gap-2.5 border-b border-[var(--tone-border)] px-3.5 py-2.5">
+        <ToneIconSearch
+          size={15}
+          active={query.length > 0}
+          className="text-[var(--tone-ink-muted)]"
+        />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={placeholder ?? (isZh ? "搜索指令..." : "Search commands...")}
+          autoFocus
+          className="w-full min-w-0 bg-transparent text-[16px] sm:text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
+        />
+        <ToneKbd>ESC</ToneKbd>
+      </div>
+
+      <LayoutGroup id={cmdId}>
+        <div className="tone-scrollbar max-h-72 overflow-y-auto p-1.5">
+          {grouped.entries.length === 0 ? (
+            <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+              {isZh ? "未找到匹配的指令" : "No matching commands"}
+            </div>
+          ) : (
+            grouped.entries.map((entry) => (
+              <div key={entry.group} className="mb-1.5 last:mb-0">
+                <div className="px-2.5 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                  {entry.group}
+                </div>
+                {entry.items.map((item) => {
+                  const flatIdx = indexMap.get(item.id) ?? -1;
+                  const active = flatIdx === safeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => {
+                        if (flatIdx >= 0) setActiveIndex(flatIdx);
+                      }}
+                      onClick={() => {
+                        item.onSelect?.();
+                        onClose();
+                      }}
+                      className={toneCn(
+                        "tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[length:var(--tone-text-caption)] transition-colors",
+                        active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={`${cmdId}-active`}
+                          transition={TONE_SPRING_SNAPPY}
+                          className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                        />
+                      )}
+                      <span className="relative z-10 min-w-0 flex-1 truncate font-medium">
+                        {item.label}
+                      </span>
+                      <span className="relative z-10 flex min-w-0 shrink items-center gap-2">
+                        {item.hint && (
+                          <span
+                            style={{ fontFamily: "var(--tone-font-mono)" }}
+                            className="tone-tabular max-w-[180px] truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]"
+                          >
+                            {item.hint}
+                          </span>
+                        )}
+                        {item.shortcut && (
+                          <span className="shrink-0">
+                            <ToneKbd>{item.shortcut}</ToneKbd>
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
+      </LayoutGroup>
+
+      <div className="tone-chrome-glass-footer flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex items-center gap-1">
+            <ToneKbd>↑↓</ToneKbd>
+            <span>{isZh ? "选择" : "Move"}</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <ToneKbd>
+              <CornerDownLeft size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </ToneKbd>
+            <span>{isZh ? "执行" : "Run"}</span>
+          </span>
+        </span>
+        <span className="tone-tabular text-[length:var(--tone-text-xs)]">
+          {grouped.flat.length} {isZh ? "项" : "items"}
+        </span>
+      </div>
+    </ToneGlassSurfaceContext.Provider>
+  );
+
+  if (portal.isInline) {
+    return (
+      <TonePortal>
+        {open && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isZh ? "指令面板" : "Command palette"}
+            onClick={onClose}
+            style={{
+              backgroundColor: "var(--tone-scrim)",
+              fontFamily: "var(--tone-font-sans)",
+              zIndex: TONE_Z_MODAL_BASE,
+            }}
+            className="tone-modal-scrim fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
+          >
+            <div
+              ref={panelRef}
+              tabIndex={-1}
+              data-tone-glass-surface="true"
+              onClick={(e) => e.stopPropagation()}
+              className="tone-chrome-glass-elevated w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none"
+            >
+              {commandBody}
+            </div>
+          </div>
+        )}
+      </TonePortal>
+    );
+  }
+
+  return (
+    <>
+      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+      <BaseDialog.Root
+        open={open}
+        modal={true}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) onClose();
+        }}
+      >
+        <BaseDialog.Portal container={portal.container}>
+          <div
+            data-tone-portal-layer="true"
+            {...portal.attrs}
+              className={portal.className || undefined}
+              style={{
+              display: "contents",
+              ...(portal.inlineVars as React.CSSProperties),
+            }}
+          >
+            <BaseDialog.Backdrop
+              style={{
+                backgroundColor: "var(--tone-scrim)",
+                zIndex: "var(--tone-z-modal, 50)",
+              }}
+              className={toneCn(
+                "tone-modal-scrim fixed inset-0",
+                !isInstant && "tone-popup-motion"
+              )}
+            />
+            <BaseDialog.Viewport
+              style={{
+                fontFamily: "var(--tone-font-sans)",
+                zIndex: "var(--tone-z-modal, 50)",
+              }}
+              className="pointer-events-none fixed inset-0 flex items-start justify-center p-4 pt-16 antialiased sm:pt-24"
+            >
+              <BaseDialog.Popup
+                ref={panelRef}
+                data-tone-glass-surface="true"
+                className={toneCn(
+                  "tone-chrome-glass-elevated pointer-events-auto w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-2xl)] border text-[var(--tone-ink)] outline-none",
+                  !isInstant && "tone-popup-motion"
+                )}
+              >
+                <BaseDialog.Title className="sr-only">
+                  {isZh ? "指令面板" : "Command palette"}
+                </BaseDialog.Title>
+                {commandBody}
+              </BaseDialog.Popup>
+            </BaseDialog.Viewport>
+          </div>
+        </BaseDialog.Portal>
+      </BaseDialog.Root>
+    </>
+  );
+}
+
+export const CommandDialog = ToneCommandDialog;
+export type CommandItem = ToneCommandItem;

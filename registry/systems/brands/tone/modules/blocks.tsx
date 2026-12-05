@@ -3,7 +3,9 @@
 import {
   Activity,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
+  Compass,
   KeyRound,
   MessageSquare,
   Plus,
@@ -11,6 +13,7 @@ import {
   Shield,
   Sliders,
   Sparkles,
+  Terminal,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -40,18 +43,30 @@ import {
 } from "../primitives";
 import { ToneReasoningPanel, ToneTokenMeter } from "./ai";
 import { ToneInlineReview, ToneStreamMarkdown } from "./ai-stream";
-import { ToneBarChart, ToneLineAreaChart } from "./charts";
+import { ToneBarChart, ToneBreakdownBar, ToneLineAreaChart } from "./charts";
 import { ToneVirtualDataGrid, type ToneVirtualGridColumn } from "./data-grid";
+import {
+  ToneActionTile,
+  ToneDirectoryBar,
+  ToneDirectoryHeader,
+  ToneEditorialHero,
+  ToneEditorialSection,
+  ToneFeatureStage,
+  ToneIndexedList,
+  ToneMarquee,
+  ToneShowcaseCard,
+} from "./editorial";
 import { ToneDynamicPill, type ToneDynamicPillStatus, ToneFluidTray } from "./fluid";
 import { ToneField, ToneFilterBar, type ToneFilterFieldDef, type ToneFilterRule } from "./patterns";
 import { ToneAppShell, TonePageHeader, ToneSettingsSection } from "./shells";
 
 /* ==========================================================================
- * Tone UI v12.0 — 4 Production Business Blocks (blocks.json)
+ * Tone UI v12.0 — 5 Production Business Blocks (blocks.json)
  *   1. ToneAuthGlassBlock         (Email ↔ OTP ↔ Passkey Verified Liquid Glass Flow)
  *   2. ToneSettingsWorkspaceBlock (AppShell + Density / Font / Glass / Micro-Acoustics)
  *   3. ToneAiWorkspaceBlock       (Sessions + DynamicPill + Reasoning + Streamdown + InlineReview)
  *   4. ToneAnalyticsDashboardBlock(Rolling KPI + Bar/Line Charts + FilterBar + VirtualDataGrid)
+ *   5. ToneEditorialPortalBlock   (Brand & Community Portal: Hero + Stage + Directory + Breakdown)
  * ========================================================================== */
 
 /* --- 1. ToneAuthGlassBlock --- */
@@ -468,14 +483,7 @@ function ToneSettingsWorkspaceInner({
             }
           />
 
-          <ToneSettingsSection
-            title={isZh ? "排版与信息密度" : "Typography & Density"}
-            hint={
-              isZh
-                ? "调整全局行高节奏与正文光学字号"
-                : "Adjust spacing cadence and optical body font scale"
-            }
-          >
+          <ToneSettingsSection title={isZh ? "排版与密度" : "Typography & Density"}>
             <div className="space-y-4">
               <ToneField label={isZh ? "布局密度" : "Layout Density"}>
                 <ToneSegmentedControl
@@ -503,12 +511,7 @@ function ToneSettingsWorkspaceInner({
 
           <ToneSettingsSection
             bordered
-            title={isZh ? "材质与微声学" : "Optics & Micro-Acoustics"}
-            hint={
-              isZh
-                ? "液态玻璃浮层折射与零素材 Web Audio 触感反馈"
-                : "Liquid Glass floating chrome and opt-in Web Audio micro-cues"
-            }
+            title={isZh ? "材质与音效" : "Surface & Sound"}
             footer={
               <>
                 <span
@@ -530,7 +533,7 @@ function ToneSettingsWorkspaceInner({
                   ) : (
                     <VolumeX size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   )}
-                  <span>{isZh ? "试听微音效" : "Test Cue"}</span>
+                  <span>{isZh ? "试听" : "Test"}</span>
                 </ToneButton>
               </>
             }
@@ -542,7 +545,7 @@ function ToneSettingsWorkspaceInner({
                   setGlassEnabled(checked);
                   sound.play(checked ? "toggle-on" : "toggle-off");
                 }}
-                label={isZh ? "启用液态玻璃浮层" : "Enable Liquid Glass Chrome"}
+                label={isZh ? "液态玻璃" : "Liquid Glass"}
               />
               <ToneSwitch
                 checked={sound.enabled}
@@ -552,7 +555,7 @@ function ToneSettingsWorkspaceInner({
                     sound.play("toggle-on", { force: true });
                   }
                 }}
-                label={isZh ? "启用微声学反馈（默认关闭）" : "Enable Micro-Acoustics (Opt-in)"}
+                label={isZh ? "交互音效" : "Sound feedback"}
               />
               <ToneField label={isZh ? "工作区名称" : "Workspace Name"}>
                 <ToneInput
@@ -1183,6 +1186,538 @@ export function ToneAnalyticsDashboardBlock({
         initialPinning={{ left: ["id"] }}
         locale={activeLocale}
       />
+    </div>
+  );
+}
+
+/* --- 5. ToneEditorialPortalBlock --- */
+
+export interface ToneEditorialPortalBlockProps {
+  /** Portal brand mark title (default `"Tone Open"`) */
+  brandName?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+interface PortalDirectoryEntry {
+  id: string;
+  category: "core" | "native" | "tooling";
+  titleZh: string;
+  titleEn: string;
+  descZh: string;
+  descEn: string;
+  version: string;
+  downloads: number;
+}
+
+const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<PortalDirectoryEntry> = [
+  {
+    id: "pkg-tokens",
+    category: "core",
+    titleZh: "基础令牌集",
+    titleEn: "Core Tokens",
+    descZh: "中性色阶、字号与边框变量。",
+    descEn: "Neutral scale, type scale, and border tokens.",
+    version: "v12.0.4",
+    downloads: 48200,
+  },
+  {
+    id: "pkg-editorial",
+    category: "core",
+    titleZh: "门户组件切片",
+    titleEn: "Editorial Slice",
+    descZh: "章节、索引列表、目录条与卡片。",
+    descEn: "Sections, indexed lists, directory bar, and cards.",
+    version: "v12.0.4",
+    downloads: 29600,
+  },
+  {
+    id: "pkg-swiftui",
+    category: "native",
+    titleZh: "SwiftUI 导出",
+    titleEn: "SwiftUI Export",
+    descZh: "Color 资产、圆角与玻璃修饰器。",
+    descEn: "Color assets, radii, and glass modifiers.",
+    version: "v12.0.2",
+    downloads: 18900,
+  },
+  {
+    id: "pkg-compose",
+    category: "native",
+    titleZh: "Compose 主题",
+    titleEn: "Compose Theme",
+    descZh: "LocalToneColors 与 Material 3 映射。",
+    descEn: "LocalToneColors and Material 3 mapping.",
+    version: "v12.0.2",
+    downloads: 15400,
+  },
+  {
+    id: "pkg-mcp",
+    category: "tooling",
+    titleZh: "MCP 服务",
+    titleEn: "MCP Server",
+    descZh: "按需查询组件与 Token 定义。",
+    descEn: "On-demand component and token queries.",
+    version: "v12.0.1",
+    downloads: 34100,
+  },
+];
+
+const PORTAL_MAINTAINERS = [
+  { name: "林知夏" },
+  { name: "周明远" },
+  { name: "苏清禾" },
+  { name: "陈屿" },
+  { name: "Hannah Park" },
+  { name: "Devon Brooks" },
+] as const;
+
+export function ToneEditorialPortalBlock({
+  brandName = "Tone Open",
+  locale,
+  className = "",
+}: ToneEditorialPortalBlockProps) {
+  const activeLocale = useToneLocale(locale);
+  const isZh = activeLocale === "zh";
+
+  const [stageId, setStageId] = React.useState("architecture");
+  const [category, setCategory] = React.useState("all");
+  const [query, setQuery] = React.useState("");
+  const [selectedEntryId, setSelectedEntryId] = React.useState<string>("pkg-editorial");
+  const [activeTile, setActiveTile] = React.useState<string | null>(null);
+
+  const filteredEntries = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PORTAL_DIRECTORY_ENTRIES.filter((entry) => {
+      if (category !== "all" && entry.category !== category) return false;
+      if (!q) return true;
+      const haystack = `${entry.titleZh} ${entry.titleEn} ${entry.descZh} ${entry.descEn} ${entry.version}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [category, query]);
+
+  const counts = React.useMemo(() => {
+    let core = 0;
+    let native = 0;
+    let tooling = 0;
+    for (const item of PORTAL_DIRECTORY_ENTRIES) {
+      if (item.category === "core") core += 1;
+      else if (item.category === "native") native += 1;
+      else tooling += 1;
+    }
+    return { all: PORTAL_DIRECTORY_ENTRIES.length, core, native, tooling };
+  }, []);
+
+  const stageItems = React.useMemo(
+    () => [
+      {
+        id: "architecture",
+        label: isZh ? "令牌架构" : "Tokens",
+        summary: isZh ? "中性表面与悬浮玻璃分层。" : "Neutral surfaces and floating glass.",
+        meta: "AAA",
+        stage: (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {[
+                { label: isZh ? "对比度峰值" : "Peak Contrast", value: "19.9:1" },
+                { label: isZh ? "模块切片" : "Modular Slices", value: "12" },
+                { label: isZh ? "原生目标" : "Native Targets", value: "3" },
+              ].map((m) => (
+                <div
+                  key={m.label}
+                  className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5"
+                >
+                  <div
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="text-[var(--tone-ink-muted)]"
+                  >
+                    {m.label}
+                  </div>
+                  <div
+                    style={{ fontSize: "var(--tone-text-xl)", fontFamily: "var(--tone-font-sans)" }}
+                    className="tone-tabular mt-1 font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
+                  >
+                    {m.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <ToneBreakdownBar
+              locale={activeLocale}
+              title={isZh ? "v12.0 季度里程碑完成度" : "v12.0 Milestone Coverage"}
+              total={240}
+              segments={[
+                {
+                  id: "core-ui",
+                  label: isZh ? "核心原语" : "Core UI",
+                  value: 112,
+                  colorVar: "var(--tone-chart-1)",
+                },
+                {
+                  id: "editorial",
+                  label: isZh ? "门户编辑" : "Editorial",
+                  value: 46,
+                  colorVar: "var(--tone-chart-4)",
+                },
+                {
+                  id: "native",
+                  label: isZh ? "全端原生" : "Native",
+                  value: 48,
+                  colorVar: "var(--tone-chart-2)",
+                },
+              ]}
+            />
+          </div>
+        ),
+      },
+      {
+        id: "native",
+        label: isZh ? "原生导出" : "Native Exports",
+        summary: isZh
+          ? "从 tokens.css 生成 SwiftUI、Compose 与 WXSS。"
+          : "Generates SwiftUI, Compose, and WXSS from tokens.css.",
+        meta: "3 Targets",
+        stage: (
+          <div className="space-y-4">
+            <div className="divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+              {[
+                { target: "SwiftUI · iOS 26", file: "ToneTokens.swift", status: "Ready" },
+                { target: "Jetpack Compose", file: "ToneTheme.kt", status: "Ready" },
+                { target: "WeChat Mini Program", file: "tone.wxss", status: "Ready" },
+              ].map((row) => (
+                <div
+                  key={row.file}
+                  className="flex items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <div
+                      style={{ fontSize: "var(--tone-text-caption)" }}
+                      className="font-medium text-[var(--tone-ink)]"
+                    >
+                      {row.target}
+                    </div>
+                    <div
+                      style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                      className="text-[var(--tone-ink-faint)]"
+                    >
+                      {row.file}
+                    </div>
+                  </div>
+                  <ToneBadge variant="plain" tone="success" dot>
+                    {row.status}
+                  </ToneBadge>
+                </div>
+              ))}
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "pipeline",
+        label: isZh ? "发布校验" : "Release Gate",
+        summary: isZh ? "对比度、令牌一致性与动效检查。" : "Contrast, token parity, and motion checks.",
+        meta: "100%",
+        stage: (
+          <div className="space-y-4">
+            <ToneBreakdownBar
+              locale={activeLocale}
+              title={isZh ? "校验项分布" : "Gate Share"}
+              segments={[
+                {
+                  id: "contrast",
+                  label: isZh ? "对比度" : "Contrast",
+                  value: 44,
+                  colorVar: "var(--tone-chart-1)",
+                },
+                {
+                  id: "tokens",
+                  label: isZh ? "令牌" : "Tokens",
+                  value: 32,
+                  colorVar: "var(--tone-chart-4)",
+                },
+                {
+                  id: "a11y",
+                  label: isZh ? "无障碍" : "A11y",
+                  value: 24,
+                  colorVar: "var(--tone-chart-5)",
+                },
+              ]}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3">
+              <span
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="text-[var(--tone-ink-secondary)]"
+              >
+                {isZh ? "全部校验通过" : "All checks passed"}
+              </span>
+              <span
+                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                className="tone-tabular text-[var(--tone-ink-faint)]"
+              >
+                v12.0.4 · 100%
+              </span>
+            </div>
+          </div>
+        ),
+      },
+    ],
+    [isZh, activeLocale]
+  );
+
+  const marqueeItems = React.useMemo(
+    () =>
+      [
+        "React 19",
+        "Tailwind CSS v4",
+        "@base-ui/react",
+        "shadcn v3 Registry",
+        "SwiftUI iOS 26",
+        "Jetpack Compose",
+        "WeChat WXSS",
+        "Remote MCP",
+      ].map((label) => ({
+        id: label,
+        content: (
+          <span
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="inline-flex h-8 items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink-secondary)]"
+          >
+            {label}
+          </span>
+        ),
+      })),
+    []
+  );
+
+  return (
+    <div
+      className={toneCn(
+        "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+        className
+      )}
+    >
+      {/* 1. Architectural Brand Hero */}
+      <ToneEditorialHero
+        locale={activeLocale}
+        maxWidth="xl"
+        size="md"
+        eyebrow={brandName}
+        title={isZh ? "模块与包目录" : "Module Directory"}
+        actions={
+          <>
+            <ToneButton
+              variant="primary"
+              size="md"
+              onClick={() => {
+                setStageId("architecture");
+                triggerToneSound("tick");
+              }}
+            >
+              <span>{isZh ? "浏览目录" : "Directory"}</span>
+              <ToneIcon icon={ArrowRight} size="sm" />
+            </ToneButton>
+            <ToneButton
+              variant="outline"
+              size="md"
+              onClick={() => {
+                setStageId("native");
+                triggerToneSound("tick");
+              }}
+            >
+              <span>{isZh ? "原生导出" : "Native"}</span>
+            </ToneButton>
+          </>
+        }
+        media={
+          <div className="pt-2">
+            <ToneMarquee
+              items={marqueeItems}
+              ariaLabel={isZh ? "支持平台" : "Supported platforms"}
+            />
+          </div>
+        }
+      />
+
+      {/* 2. Interactive Feature Stage */}
+      <ToneEditorialSection
+        locale={activeLocale}
+        maxWidth="xl"
+        layout="stacked"
+        index={1}
+        title={isZh ? "特性" : "Features"}
+        bordered={false}
+      >
+        <ToneFeatureStage
+          locale={activeLocale}
+          items={stageItems}
+          value={stageId}
+          onValueChange={setStageId}
+        />
+      </ToneEditorialSection>
+
+      {/* 3. Community Directory & Breakdown Metrics */}
+      <ToneEditorialSection
+        locale={activeLocale}
+        maxWidth="xl"
+        index={2}
+        title={isZh ? "发布包与维护者" : "Packages & Maintainers"}
+        layout="stacked"
+      >
+        <div className="space-y-5">
+          <ToneDirectoryHeader
+            locale={activeLocale}
+            title={isZh ? "模块分发" : "Distribution"}
+            avatars={PORTAL_MAINTAINERS}
+            avatarLabel={isZh ? "6 位核心维护者" : "6 core maintainers"}
+            stats={[
+              {
+                id: "downloads",
+                label: isZh ? "月安装量" : "Monthly Installs",
+                value: 146200,
+                compact: true,
+                delta: "+18%",
+              },
+              {
+                id: "slices",
+                label: isZh ? "独立切片" : "Slices",
+                value: 12,
+              },
+              {
+                id: "contrast",
+                label: isZh ? "对比达标" : "AA/AAA Pass",
+                value: 100,
+                suffix: "%",
+              },
+            ]}
+          />
+
+          <ToneDirectoryBar
+            locale={activeLocale}
+            value={category}
+            onValueChange={setCategory}
+            query={query}
+            onQueryChange={setQuery}
+            resultCount={filteredEntries.length}
+            searchPlaceholder={isZh ? "搜索包名或版本..." : "Search packages or versions..."}
+            chips={[
+              { value: "all", label: isZh ? "全部" : "All", count: counts.all },
+              { value: "core", label: isZh ? "核心" : "Core", count: counts.core },
+              { value: "native", label: isZh ? "原生" : "Native", count: counts.native },
+              { value: "tooling", label: isZh ? "工具" : "Tooling", count: counts.tooling },
+            ]}
+          />
+
+          <ToneIndexedList
+            locale={activeLocale}
+            variant="bordered"
+            items={filteredEntries.map((entry) => ({
+              id: entry.id,
+              title: isZh ? entry.titleZh : entry.titleEn,
+              description: isZh ? entry.descZh : entry.descEn,
+              active: selectedEntryId === entry.id,
+              tag: (
+                <ToneBadge tone="secondary">
+                  {entry.version}
+                </ToneBadge>
+              ),
+              meta: `${formatToneNumber(entry.downloads, { locale: activeLocale, compact: true })}/${isZh ? "月" : "mo"}`,
+              onClick: () => setSelectedEntryId(entry.id),
+            }))}
+            emptyLabel={isZh ? "没有匹配的发布包" : "No matching packages"}
+          />
+
+          <div className="tone-card p-5">
+            <ToneBreakdownBar
+              locale={activeLocale}
+              title={isZh ? "各切片月度下载占比" : "Monthly Install Breakdown"}
+              segments={[
+                {
+                  id: "seg-core",
+                  label: isZh ? "核心切片" : "Core Slices",
+                  value: 77800,
+                  colorVar: "var(--tone-chart-1)",
+                },
+                {
+                  id: "seg-tooling",
+                  label: "MCP / CLI",
+                  value: 34100,
+                  colorVar: "var(--tone-chart-4)",
+                },
+                {
+                  id: "seg-swiftui",
+                  label: "SwiftUI",
+                  value: 18900,
+                  colorVar: "var(--tone-chart-2)",
+                },
+                {
+                  id: "seg-compose",
+                  label: "Compose",
+                  value: 15400,
+                  colorVar: "var(--tone-chart-3)",
+                },
+              ]}
+            />
+          </div>
+        </div>
+      </ToneEditorialSection>
+
+      {/* 4. Editorial Stories & Monochrome Action Tiles */}
+      <ToneEditorialSection
+        locale={activeLocale}
+        maxWidth="xl"
+        index={3}
+        title={isZh ? "快速入口" : "Quick Links"}
+      >
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <ToneShowcaseCard
+              locale={activeLocale}
+              index="01"
+              title={isZh ? "表面分层" : "Surface Layers"}
+              description={
+                isZh ? "正文实色，浮层玻璃。" : "Solid content, floating glass chrome."
+              }
+              meta="DESIGN.md"
+              onClick={() => setActiveTile("spec")}
+            />
+            <ToneShowcaseCard
+              locale={activeLocale}
+              index="02"
+              title={isZh ? "字体标尺" : "Type Scale"}
+              description={isZh ? "响应式字号与中英混排。" : "Responsive scale with CJK support."}
+              meta="tokens.css"
+              onClick={() => setActiveTile("type")}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <ToneActionTile
+              locale={activeLocale}
+              tone="primary"
+              title={isZh ? "安装切片" : "Add Slice"}
+              icon={<ToneIcon icon={Terminal} size="md" />}
+              meta={activeTile === "cli" ? (isZh ? "已选中" : "Selected") : "/r/tone/editorial.json"}
+              onClick={() => setActiveTile("cli")}
+            />
+            <ToneActionTile
+              locale={activeLocale}
+              tone="surface"
+              title={isZh ? "规范文档" : "Docs"}
+              icon={<ToneIcon icon={BookOpen} size="md" />}
+              meta={activeTile === "docs" ? (isZh ? "已选中" : "Selected") : "DESIGN.md"}
+              onClick={() => setActiveTile("docs")}
+            />
+            <ToneActionTile
+              locale={activeLocale}
+              tone="subtle"
+              title={isZh ? "原生导出" : "Native Exports"}
+              icon={<ToneIcon icon={Compass} size="md" />}
+              meta={activeTile === "native" ? (isZh ? "已选中" : "Selected") : "Swift · Kotlin · WXSS"}
+              onClick={() => setActiveTile("native")}
+            />
+          </div>
+        </div>
+      </ToneEditorialSection>
     </div>
   );
 }

@@ -41,6 +41,7 @@ export function TonePopover({
           <div
             data-tone-portal-layer="true"
             {...portal.attrs}
+            className={portal.className || undefined}
             style={{
               display: "contents",
               ...(portal.inlineVars as React.CSSProperties),

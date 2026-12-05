@@ -1,0 +1,99 @@
+"use client";
+
+import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { ToneGlassSurfaceContext } from "../glass";
+import { useToneBasePortal } from "../portal";
+import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
+
+export interface ToneMenubarMenu {
+  id: string;
+  label: string;
+  disabled?: boolean;
+  items: ReadonlyArray<ToneDropdownMenuItem>;
+}
+
+export interface ToneMenubarProps {
+  menus: ReadonlyArray<ToneMenubarMenu>;
+  disabled?: boolean;
+  loopFocus?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}
+
+/**
+ * Desktop application menubar powered by `@base-ui/react/menubar` and `@base-ui/react/menu`.
+ */
+export function ToneMenubar({
+  menus,
+  disabled = false,
+  loopFocus = true,
+  ariaLabel = "Menubar",
+  className = "",
+}: ToneMenubarProps) {
+  const insideGlass = React.useContext(ToneGlassSurfaceContext);
+  const portal = useToneBasePortal();
+
+  return (
+    <div className={toneCn("inline-flex", className)}>
+      <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
+      <BaseMenubar
+        disabled={disabled}
+        loopFocus={loopFocus}
+        aria-label={ariaLabel}
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]"
+      >
+        {menus.map((menu) => (
+          <BaseMenu.Root key={menu.id} disabled={Boolean(disabled || menu.disabled)}>
+            <BaseMenu.Trigger
+              disabled={Boolean(disabled || menu.disabled)}
+              className={toneCn(
+                "tone-focus inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                disabled || menu.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+              )}
+            >
+              {menu.label}
+            </BaseMenu.Trigger>
+            <BaseMenu.Portal container={portal.container}>
+              <div
+                data-tone-portal-layer="true"
+                {...portal.attrs}
+                className={portal.className || undefined}
+                style={{
+                  display: "contents",
+                  ...(portal.inlineVars as React.CSSProperties),
+                }}
+              >
+                <BaseMenu.Positioner
+                  side="bottom"
+                  align="start"
+                  sideOffset={6}
+                  collisionPadding={8}
+                  style={{ zIndex: "var(--tone-z-popover, 60)" }}
+                >
+                  <BaseMenu.Popup
+                    data-tone-surface={insideGlass ? "solid" : undefined}
+                    data-tone-glass-surface={!insideGlass ? "true" : undefined}
+                    style={{ fontFamily: "var(--tone-font-sans)" }}
+                    className="tone-chrome-glass tone-popup-motion min-w-[184px] rounded-[var(--tone-radius-lg)] border p-1 outline-none"
+                  >
+                    <ToneGlassSurfaceContext.Provider value={true}>
+                      {renderToneBaseMenuItems(menu.items, portal, insideGlass)}
+                    </ToneGlassSurfaceContext.Provider>
+                  </BaseMenu.Popup>
+                </BaseMenu.Positioner>
+              </div>
+            </BaseMenu.Portal>
+          </BaseMenu.Root>
+        ))}
+      </BaseMenubar>
+    </div>
+  );
+}
+
+export const Menubar = ToneMenubar;
+export type MenubarMenu = ToneMenubarMenu;
+export type MenubarProps = ToneMenubarProps;

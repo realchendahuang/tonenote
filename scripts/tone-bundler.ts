@@ -79,18 +79,64 @@ const PRIMITIVES_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "ui/separator.tsx" },
   { file: "ui/kbd.tsx" },
   { file: "ui/skeleton.tsx" },
+  { file: "ui/spinner.tsx" },
+  { file: "ui/label.tsx" },
   { file: "ui/alert.tsx" },
+  { file: "ui/banner.tsx" },
   { file: "ui/progress.tsx" },
+  { file: "ui/meter.tsx" },
   { file: "ui/checkbox.tsx" },
+  { file: "ui/checkbox-group.tsx" },
   { file: "ui/radio-group.tsx" },
   { file: "ui/switch.tsx" },
   { file: "ui/slider.tsx" },
+  { file: "ui/toggle.tsx" },
+  { file: "ui/toggle-group.tsx" },
+  { file: "ui/toolbar.tsx" },
   { file: "ui/tabs.tsx" },
+  { file: "ui/segmented-control.tsx" },
   { file: "ui/dialog.tsx" },
+  { file: "ui/confirm-dialog.tsx" },
+  { file: "ui/sheet.tsx" },
+  { file: "ui/drawer.tsx" },
   { file: "ui/select.tsx" },
+  { file: "ui/combobox.tsx" },
   { file: "ui/popover.tsx" },
   { file: "ui/tooltip.tsx" },
+  { file: "ui/hover-card.tsx" },
   { file: "ui/dropdown-menu.tsx" },
+  { file: "ui/context-menu.tsx" },
+  { file: "ui/menubar.tsx" },
+  { file: "ui/navigation-menu.tsx" },
+  { file: "ui/command-dialog.tsx" },
+  { file: "ui/toaster.tsx" },
+  { file: "ui/copy-button.tsx" },
+  { file: "ui/transition-panel.tsx" },
+  { file: "ui/animated-list.tsx" },
+  { file: "ui/rolling-number.tsx" },
+  { file: "ui/kpi-card.tsx" },
+  { file: "ui/otp-input.tsx" },
+  { file: "ui/tag-input.tsx" },
+  { file: "ui/number-field.tsx" },
+  { file: "ui/input-group.tsx" },
+  { file: "ui/button-group.tsx" },
+  { file: "ui/form.tsx" },
+  { file: "ui/calendar.tsx" },
+  { file: "ui/date-picker.tsx" },
+  { file: "ui/breadcrumb.tsx" },
+  { file: "ui/pagination.tsx" },
+  { file: "ui/collapsible.tsx" },
+  { file: "ui/accordion.tsx" },
+  { file: "ui/stepper.tsx" },
+  { file: "ui/timeline.tsx" },
+  { file: "ui/file-dropzone.tsx" },
+  { file: "ui/tree-view.tsx" },
+  { file: "ui/code-block.tsx" },
+  { file: "ui/status-view.tsx" },
+  { file: "ui/table.tsx" },
+  { file: "ui/descriptions.tsx" },
+  { file: "ui/scroll-area.tsx" },
+  { file: "ui/aspect-ratio.tsx" },
   { file: "primitives-core.tsx" },
 ];
 
@@ -402,6 +448,31 @@ function bundleToneModules(options: BundleOptions): string {
       );
     } else {
       body = source.slice(lastHeaderEnd);
+      if (options.rewriteImport) {
+        const exportReps: Array<{ start: number; end: number; text: string }> = [];
+        for (const stmt of bodyStatements) {
+          if (
+            ts.isExportDeclaration(stmt) &&
+            stmt.moduleSpecifier &&
+            ts.isStringLiteral(stmt.moduleSpecifier)
+          ) {
+            const rewritten = options.rewriteImport(stmt.moduleSpecifier.text);
+            if (typeof rewritten === "string") {
+              exportReps.push({
+                start: stmt.moduleSpecifier.getStart(sf) - lastHeaderEnd,
+                end: stmt.moduleSpecifier.getEnd() - lastHeaderEnd,
+                text: JSON.stringify(rewritten),
+              });
+            }
+          }
+        }
+        exportReps.sort((a, b) => b.start - a.start);
+        for (const rep of exportReps) {
+          if (rep.start >= 0 && rep.end <= body.length) {
+            body = body.slice(0, rep.start) + rep.text + body.slice(rep.end);
+          }
+        }
+      }
       if (entry.stripExports) {
         body = stripExportKeywords(body, lastHeaderEnd, bodyStatements, sf);
       }
@@ -753,20 +824,55 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
 }
 
 const TONE_UI_COMPONENT_META: Record<string, { title: string; description: string }> = {
+  accordion: {
+    title: "Tone UI Accordion",
+    description:
+      "Accessible Base UI accordion primitive (ToneAccordion / Accordion) with spring chevron rotation and smooth panel height animation.",
+  },
   alert: {
     title: "Tone UI Alert",
     description:
-      "Inline semantic alert banner (ToneAlert / Alert) with neutral, info, success, warning, and destructive tones.",
+      "Inline semantic alert banner (ToneAlert / Alert) with restrained neutral, info, success, warning, destructive, and ai tints.",
+  },
+  "animated-list": {
+    title: "Tone UI Animated List",
+    description:
+      "popLayout spring list container and item primitives (ToneAnimatedList, ToneAnimatedItem) for smooth layout reflow.",
+  },
+  "aspect-ratio": {
+    title: "Tone UI Aspect Ratio",
+    description:
+      "Responsive fixed-ratio container primitive (ToneAspectRatio / AspectRatio) powered by native CSS aspect-ratio.",
   },
   badge: {
     title: "Tone UI Badge",
     description:
-      "Zero-candy status and metadata badge (ToneBadge / Badge) with borderless plain dot mode and semantic tones.",
+      "Zero-candy status and metadata badge (ToneBadge / Badge) with borderless plain dot mode and calibrated semantic tones.",
+  },
+  banner: {
+    title: "Tone UI Banner",
+    description:
+      "Full-width page announcement banner (ToneBanner / Banner) with semantic tones, sticky mode, action slot, and dismissible state.",
+  },
+  breadcrumb: {
+    title: "Tone UI Breadcrumb",
+    description:
+      "Hierarchical path breadcrumb navigation primitive (ToneBreadcrumb / Breadcrumb) with optical 1.5px separators.",
   },
   button: {
     title: "Tone UI Button",
     description:
-      "Monochrome inverted primary, secondary, outline, ghost, danger, and Liquid Glass button (ToneButton / Button).",
+      "Monochrome inverted primary, secondary, outline, ghost, destructive, link, and Liquid Glass button (ToneButton / Button).",
+  },
+  "button-group": {
+    title: "Tone UI Button Group",
+    description:
+      "Joined horizontal or vertical button group (ToneButtonGroup / ButtonGroup) with fused radii and collapsed hairline borders.",
+  },
+  calendar: {
+    title: "Tone UI Calendar",
+    description:
+      "Standalone interactive monthly calendar (ToneCalendar / Calendar) with bilingual labels, min/max guards, and keyboard grid navigation.",
   },
   card: {
     title: "Tone UI Card",
@@ -776,31 +882,146 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   checkbox: {
     title: "Tone UI Checkbox",
     description:
-      "Accessible Base UI checkbox primitive (ToneCheckbox / Checkbox) with indeterminate state and label support.",
+      "Accessible Base UI checkbox primitive (ToneCheckbox / Checkbox) with controlled/uncontrolled and indeterminate state support.",
+  },
+  "checkbox-group": {
+    title: "Tone UI Checkbox Group",
+    description:
+      "Accessible Base UI multi-select checkbox group (ToneCheckboxGroup / CheckboxGroup) with list and card layouts.",
+  },
+  "code-block": {
+    title: "Tone UI Code Block",
+    description:
+      "Tabbed monospace code container (ToneCodeBlock / CodeBlock) with line numbers and animated copy button.",
+  },
+  collapsible: {
+    title: "Tone UI Collapsible",
+    description:
+      "Accessible Base UI collapsible disclosure panel (ToneCollapsible / Collapsible) with height-morphing transition.",
+  },
+  combobox: {
+    title: "Tone UI Combobox",
+    description:
+      "Searchable single and multi-select combobox (ToneCombobox / Combobox) with Liquid Glass popup, IME safety, and mobile sheet fallback.",
+  },
+  "command-dialog": {
+    title: "Tone UI Command Dialog",
+    description:
+      "Keyboard-first ⌘K command palette dialog (ToneCommandDialog / CommandDialog) with grouped search and Liquid Glass chrome.",
+  },
+  "confirm-dialog": {
+    title: "Tone UI Confirm Dialog",
+    description:
+      "Accessible alertdialog confirmation prompt (ToneConfirmDialog / ConfirmDialog) with destructive variant and loading lockout.",
+  },
+  "context-menu": {
+    title: "Tone UI Context Menu",
+    description:
+      "Cursor-anchored right-click context menu (ToneContextMenu / ContextMenu) backed by Base UI with nested submenus.",
+  },
+  "copy-button": {
+    title: "Tone UI Copy Button",
+    description:
+      "Clipboard copy button (ToneCopyButton / CopyButton) with spring-animated copy icon and bilingual status label.",
+  },
+  "date-picker": {
+    title: "Tone UI Date Picker",
+    description:
+      "Calendar popover date picker (ToneDatePicker / DatePicker) with month slide transitions and mobile sheet fallback.",
+  },
+  descriptions: {
+    title: "Tone UI Descriptions",
+    description:
+      "Structured key-value metadata grid (ToneDescriptions / Descriptions) with responsive columns and tabular numerals.",
   },
   dialog: {
     title: "Tone UI Dialog",
     description:
-      "Accessible Base UI modal dialog (ToneDialog / Dialog) with Liquid Glass chrome and scoped portal support.",
+      "Accessible Base UI modal dialog (ToneDialog / Dialog) with alertdialog semantics, Liquid Glass chrome, and scoped dark-mode portal sync.",
+  },
+  drawer: {
+    title: "Tone UI Drawer",
+    description:
+      "Swipe-to-dismiss mobile bottom drawer (ToneDrawer / Drawer) with drag handle and Liquid Glass surface.",
   },
   "dropdown-menu": {
     title: "Tone UI Dropdown Menu",
     description:
       "Accessible Base UI dropdown menu (ToneDropdownMenu / DropdownMenu) with nested submenus, shortcuts, and Liquid Glass surface.",
   },
+  "file-dropzone": {
+    title: "Tone UI File Dropzone",
+    description:
+      "Drag-and-drop file uploader (ToneFileDropzone / FileDropzone) with MIME/size validation and per-file progress bars.",
+  },
+  form: {
+    title: "Tone UI Form & Fieldset",
+    description:
+      "Accessible form and grouped fieldset primitives (ToneForm / Form, ToneFieldset / Fieldset) powered by Base UI.",
+  },
+  "hover-card": {
+    title: "Tone UI Hover Card",
+    description:
+      "Rich hover preview card (ToneHoverCard / HoverCard) backed by Base UI PreviewCard with Liquid Glass surface.",
+  },
   input: {
     title: "Tone UI Input",
     description:
-      "Text input primitive (ToneInput / Input) with leading/trailing icons, clear button, password toggle, and validation state.",
+      "Text input primitive (ToneInput / Input) with auto-measured trailing adornments, clear button, password toggle, and validation state.",
+  },
+  "input-group": {
+    title: "Tone UI Input Group",
+    description:
+      "Composite prefix/suffix input wrapper (ToneInputGroup / InputGroup, ToneInputGroupAddon, ToneInputGroupText).",
   },
   kbd: {
     title: "Tone UI Kbd",
     description: "Monospace keyboard shortcut keycap primitive (ToneKbd / Kbd).",
   },
+  "kpi-card": {
+    title: "Tone UI KPI Card",
+    description:
+      "Metric KPI summary card (ToneKpiCard / KpiCard) with rolling tabular numerals, trend delta, and sparkline slot.",
+  },
+  label: {
+    title: "Tone UI Label",
+    description:
+      "Accessible form label primitive (ToneLabel / Label) with required asterisk, optional hint, and disabled state.",
+  },
+  menubar: {
+    title: "Tone UI Menubar",
+    description:
+      "Desktop application menubar (ToneMenubar / Menubar) powered by Base UI with Liquid Glass dropdown menus and shortcuts.",
+  },
+  meter: {
+    title: "Tone UI Meter",
+    description:
+      "Accessible scalar measurement gauge (ToneMeter / Meter) backed by Base UI with semantic and threshold-aware fills.",
+  },
+  "navigation-menu": {
+    title: "Tone UI Navigation Menu",
+    description:
+      "Rich desktop navigation menu (ToneNavigationMenu / NavigationMenu) backed by Base UI with Liquid Glass dropdown panels.",
+  },
+  "number-field": {
+    title: "Tone UI Number Field",
+    description:
+      "Accessible numeric stepper input (ToneNumberField / NumberField) backed by Base UI with tabular numerals and prefix/suffix slots.",
+  },
+  "otp-input": {
+    title: "Tone UI OTP Input",
+    description:
+      "Segmented verification code input (ToneOtpInput / OtpInput) with paste support, keyboard navigation, and tactile feedback.",
+  },
+  pagination: {
+    title: "Tone UI Pagination",
+    description:
+      "Ellipsis-aware pagination bar (TonePagination / Pagination) with optional page size selector and bilingual labels.",
+  },
   popover: {
     title: "Tone UI Popover",
     description:
-      "Accessible Base UI popover (TonePopover / Popover) with Liquid Glass surface and scoped portal support.",
+      "Accessible Base UI popover (TonePopover / Popover) with Liquid Glass surface and scoped portal dark-mode sync.",
   },
   progress: {
     title: "Tone UI Progress",
@@ -810,16 +1031,36 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "radio-group": {
     title: "Tone UI Radio Group",
     description:
-      "Accessible Base UI radio group (ToneRadioGroup / RadioGroup) supporting vertical and horizontal layouts.",
+      "Accessible Base UI radio group (ToneRadioGroup / RadioGroup) with list/cards variants, forwardRef, name, disabled, and error state.",
+  },
+  "rolling-number": {
+    title: "Tone UI Rolling Number",
+    description:
+      "Per-digit spring-animated tabular numeral drum (ToneRollingNumber / RollingNumber) with typographic minus sign.",
+  },
+  "scroll-area": {
+    title: "Tone UI Scroll Area",
+    description:
+      "Cross-platform thin custom scrollbar container (ToneScrollArea / ScrollArea) backed by Base UI.",
+  },
+  "segmented-control": {
+    title: "Tone UI Segmented Control",
+    description:
+      "Spring-sliding segmented radio control (ToneSegmentedControl / SegmentedControl) with monochrome inverted active pill.",
   },
   select: {
     title: "Tone UI Select",
     description:
-      "Accessible Base UI select control (ToneSelect / Select) with Liquid Glass popup and responsive mobile sheet support.",
+      "Accessible Base UI select control (ToneSelect / Select) with controlled/uncontrolled API, Liquid Glass popup, and mobile sheet support.",
   },
   separator: {
     title: "Tone UI Separator",
     description: "Hairline horizontal and vertical divider primitive (ToneSeparator / Separator).",
+  },
+  sheet: {
+    title: "Tone UI Sheet",
+    description:
+      "Multi-side drawer and multi-snap mobile bottom sheet (ToneSheet / Sheet) with background scaling and Liquid Glass chrome.",
   },
   skeleton: {
     title: "Tone UI Skeleton",
@@ -828,27 +1069,87 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   slider: {
     title: "Tone UI Slider",
     description:
-      "Accessible Base UI range slider (ToneSlider / Slider) with optional live tabular value readout.",
+      "Accessible Base UI range slider (ToneSlider / Slider) with optional live tabular value readout and marks.",
+  },
+  spinner: {
+    title: "Tone UI Spinner",
+    description:
+      "Precision SVG loading indicator (ToneSpinner / Spinner) with optical stroke calibration and bilingual status semantics.",
+  },
+  "status-view": {
+    title: "Tone UI Status View",
+    description:
+      "Full-panel state view (ToneStatusView / StatusView) for empty, 404, 403, 500, offline, and rate-limited states with Trace ID copy.",
+  },
+  stepper: {
+    title: "Tone UI Stepper",
+    description:
+      "Multi-step workflow progress indicator (ToneStepper / Stepper) supporting horizontal and vertical layouts.",
   },
   switch: {
     title: "Tone UI Switch",
     description:
-      "Accessible Base UI toggle switch (ToneSwitch / Switch) with tactile haptics and opt-in micro-acoustic cues.",
+      "Accessible Base UI toggle switch (ToneSwitch / Switch) with controlled/uncontrolled API, haptics, and opt-in micro-acoustic cues.",
+  },
+  table: {
+    title: "Tone UI Table",
+    description:
+      "Lightweight semantic HTML table family (ToneTable / Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption).",
   },
   tabs: {
     title: "Tone UI Tabs",
     description:
-      "Accessible Base UI tabs (ToneTabs / Tabs) with spring-driven sliding active indicator.",
+      "Accessible Base UI tabs (ToneTabs / Tabs) with zero-jitter underline layout and spring-driven sliding active indicator.",
+  },
+  "tag-input": {
+    title: "Tone UI Tag Input",
+    description:
+      "Tokenized multi-tag input (ToneTagInput / TagInput) with IME composition safety, max tag guard, and keyboard removal.",
   },
   textarea: {
     title: "Tone UI Textarea",
     description:
       "Multi-line textarea primitive (ToneTextarea / Textarea) with optional character counter and validation state.",
   },
+  timeline: {
+    title: "Tone UI Timeline",
+    description:
+      "Vertical chronological activity timeline (ToneTimeline / Timeline) with semantic status dots and timestamps.",
+  },
+  toaster: {
+    title: "Tone UI Toaster",
+    description:
+      "Promise-aware toast notification engine (ToneToaster / Toaster, toneToast, useToneToast) with pause-on-hover and Liquid Glass surface.",
+  },
+  toggle: {
+    title: "Tone UI Toggle",
+    description:
+      "Two-state pressable toggle button (ToneToggle / Toggle) backed by Base UI with monochrome active styling.",
+  },
+  "toggle-group": {
+    title: "Tone UI Toggle Group",
+    description:
+      "Single or multi-selection toggle group (ToneToggleGroup / ToggleGroup) backed by Base UI.",
+  },
+  toolbar: {
+    title: "Tone UI Toolbar",
+    description:
+      "Keyboard-roving action toolbar (ToneToolbar / Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarLink) backed by Base UI.",
+  },
   tooltip: {
     title: "Tone UI Tooltip",
     description:
-      "Accessible Base UI tooltip and provider (ToneTooltip / Tooltip, ToneTooltipProvider / TooltipProvider).",
+      "Accessible Base UI tooltip and provider (ToneTooltip / Tooltip, ToneTooltipProvider / TooltipProvider) respecting provider delay.",
+  },
+  "transition-panel": {
+    title: "Tone UI Transition Panel",
+    description:
+      "Height-morphing view transition panel (ToneTransitionPanel / TransitionPanel) with directional slide motion.",
+  },
+  "tree-view": {
+    title: "Tone UI Tree View",
+    description:
+      "Hierarchical expandable file/folder tree (ToneTreeView / TreeView) with keyboard navigation and animated disclosure.",
   },
 };
 
@@ -934,6 +1235,22 @@ export function buildToneUiComponentItems(
     };
   }
 
+  const motionPath = join(modulesDir, "motion-tokens.ts");
+  if (existsSync(motionPath)) {
+    items.motion = {
+      title: "Tone UI Spring & Easing Motion Tokens",
+      description:
+        "Calibrated physics spring constants (`TONE_SPRING_SNAPPY`, `TONE_SPRING_GENTLE`, `TONE_SPRING_TACTILE`, `TONE_SPRING_FLUID`) and cubic-bezier curves.",
+      type: "registry:lib",
+      fileType: "registry:lib",
+      path: "lib/tone-motion.ts",
+      target: "src/lib/tone-motion.ts",
+      dependencies: ["motion"],
+      registryDependencies: [],
+      content: readFileSync(motionPath, "utf-8"),
+    };
+  }
+
   for (const name of listToneUiComponentNames(modulesDir)) {
     const filePath = join(modulesDir, "ui", `${name}.tsx`);
     const rawSource = readFileSync(filePath, "utf-8");
@@ -963,9 +1280,21 @@ export function buildToneUiComponentItems(
       } else if (spec === "../format") {
         rewritten = "@/lib/tone-format";
         regDeps.add(`${baseUrl}/format.json`);
+      } else if (spec === "../motion-tokens") {
+        rewritten = "@/lib/tone-motion";
+        regDeps.add(`${baseUrl}/motion.json`);
       } else if (spec === "../glass") {
         rewritten = "@/components/tone/glass";
         regDeps.add(`${baseUrl}/glass.json`);
+      } else if (spec === "../icons") {
+        rewritten = "@/components/tone/icons";
+        regDeps.add(`${baseUrl}/icons.json`);
+      } else if (spec === "../empty-state") {
+        rewritten = "@/components/tone/empty-state";
+        regDeps.add(`${baseUrl}/empty-state.json`);
+      } else if (spec === "../avatar") {
+        rewritten = "@/components/tone/avatar";
+        regDeps.add(`${baseUrl}/avatar.json`);
       } else if (spec.startsWith("./")) {
         const sibling = spec.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
         rewritten = `@/components/ui/${sibling}`;

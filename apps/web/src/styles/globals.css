@@ -2,183 +2,95 @@
 @source not "../__tests__";
 @source "../../../../registry/systems/brands/tone";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));
 
 /* ==========================================================================
- * ToneNote Storefront — Dogfoods Tone UI v11.0 Precision Liquid Glass
- * - Imports Tone UI v11.0 tokens & optical chrome into @layer components so
- *   Tailwind utilities (fixed / sticky / absolute) always take precedence.
- * - Keeps dark mode HUD scoped to [data-tone-mode="dark"] for isolation
- *   from embedded design system preview frames.
+ * Self-Hosted Variable Fonts (Geist + Geist Mono) & Calibrated CJK Fallback
+ * - Served from local edge /fonts/*.woff2 (0 external CDN blocking, full OpenType)
+ * - Tone CJK Sans applies 96% size-adjust to harmonize CJK cap-height with Geist
+ * ========================================================================== */
+
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 96%;
+  src:
+    local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
+    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans Regular"),
+    local("MiSans"), local("Hiragino Sans GB W3"), local("Hiragino Sans GB"),
+    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("Microsoft YaHei UI");
+}
+
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 500;
+  size-adjust: 96%;
+  src:
+    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS Sans SC Medium"),
+    local("MiSans Medium"), local("Hiragino Sans GB W3"), local("Noto Sans SC Medium"),
+    local("Microsoft YaHei UI");
+}
+
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 96%;
+  src:
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS Sans SC Bold"),
+    local("MiSans Demibold"), local("Hiragino Sans GB W6"), local("Noto Sans SC Bold"),
+    local("Microsoft YaHei UI Bold");
+}
+
+/* ==========================================================================
+ * Tone UI Single-Source Tokens & Tailwind v4 Runtime Font Bridge
+ * - Imports Tone UI tokens.css into @layer components so Tailwind utilities
+ *   always compose cleanly while dark mode stays unified on one token source.
  * ========================================================================== */
 
 @import "../../../../registry/systems/brands/tone/tokens.css" layer(components);
 
-/* Scoped Dark Polarity for Storefront HUD & Device Frames (Isolated from Preview Packs) */
+@theme inline {
+  --font-sans: var(--tone-font-sans);
+  --font-display: var(--tone-font-display);
+  --font-mono: var(--tone-font-mono);
+}
+
 @layer components {
-  [data-tone-mode="dark"] {
-    color-scheme: dark;
-
-    --tone-bg: #09090b;
-    --tone-bg-surface: #111113;
-    --tone-bg-card: #111113;
-    --tone-bg-sidebar: #09090b;
-    --tone-bg-recessed: #0c0c0e;
-    --tone-bg-subtle: #141416;
-    --tone-bg-muted: #27272a;
-    --tone-bg-elevated: #18181b;
-    --tone-bg-popover: #18181b;
-    --tone-bg-input: #09090b;
-    --tone-bg-hover: rgba(255, 255, 255, 0.055);
-    --tone-bg-selected: rgba(255, 255, 255, 0.09);
-    --tone-bg-active: rgba(255, 255, 255, 0.12);
-    --tone-bg-bubble: #18181b;
-    --tone-bg-disabled: #18181b;
-    --tone-scrim: rgba(0, 0, 0, 0.58);
-
-    --tone-ink: #fafafa;
-    --tone-ink-secondary: #d4d4d8;
-    --tone-ink-muted: #a1a1aa;
-    --tone-ink-faint: #8e8e96;
-    --tone-ink-disabled: #52525b;
-
-    --tone-primary: #fafafa;
-    --tone-primary-hover: #e4e4e7;
-    --tone-primary-active: #ffffff;
-    --tone-ink-on-primary: #09090b;
-
-    --tone-secondary: #27272a;
-    --tone-secondary-hover: #3f3f46;
-    --tone-ink-on-secondary: #fafafa;
-
-    --tone-accent: #4099ff;
-    --tone-accent-hover: #60aaff;
-    --tone-accent-ink: #7dc0ff;
-    --tone-accent-soft: rgba(64, 153, 255, 0.14);
-    --tone-accent-border: rgba(64, 153, 255, 0.3);
-    --tone-selection-bg: rgba(64, 153, 255, 0.28);
-    --tone-selection-ink: #fafafa;
-
-    --tone-border: rgba(255, 255, 255, 0.1);
-    --tone-border-subtle: rgba(255, 255, 255, 0.065);
-    --tone-border-strong: rgba(255, 255, 255, 0.18);
-    --tone-border-hover: rgba(255, 255, 255, 0.24);
-    --tone-ring: rgba(64, 153, 255, 0.35);
-    --tone-ring-neutral: rgba(255, 255, 255, 0.16);
-    --tone-specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-
-    --tone-success: #34d399;
-    --tone-success-ink: #6ee7b7;
-    --tone-success-soft: rgba(52, 211, 153, 0.12);
-    --tone-success-border: rgba(52, 211, 153, 0.22);
-
-    --tone-warning: #fbbf24;
-    --tone-warning-ink: #fcd34d;
-    --tone-warning-soft: rgba(251, 191, 36, 0.12);
-    --tone-warning-border: rgba(251, 191, 36, 0.22);
-
-    --tone-danger: #f87171;
-    --tone-danger-solid: #dc2626;
-    --tone-danger-ink: #fca5a5;
-    --tone-danger-soft: rgba(248, 113, 113, 0.12);
-    --tone-danger-border: rgba(248, 113, 113, 0.22);
-    --tone-ink-on-danger: #ffffff;
-
-    --tone-info: #60a5fa;
-    --tone-info-ink: #93c5fd;
-    --tone-info-soft: rgba(96, 165, 250, 0.12);
-    --tone-info-border: rgba(96, 165, 250, 0.22);
-
-    --tone-ai: #a78bfa;
-    --tone-ai-ink: #c4b5fd;
-    --tone-ai-soft: rgba(167, 139, 250, 0.12);
-    --tone-ai-border: rgba(196, 181, 253, 0.22);
-
-    --tone-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.36);
-    --tone-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.42);
-    --tone-shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.56);
-    --tone-shadow-lg: 0 18px 42px -10px rgba(0, 0, 0, 0.72);
-    --tone-shadow-card:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.36),
-      0 0 0 1px rgba(255, 255, 255, 0.09);
-    --tone-shadow-popover:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 16px 38px -10px rgba(0, 0, 0, 0.68),
-      0 0 0 1px rgba(255, 255, 255, 0.11);
-
-    --tone-glass-bg: rgba(24, 24, 27, 0.56);
-    --tone-glass-bg-clear: rgba(255, 255, 255, 0.07);
-    --tone-glass-bg-elevated: rgba(24, 24, 27, 0.76);
-    --tone-glass-bar-bg: rgba(17, 17, 19, 0.72);
-    --tone-glass-bar-border: rgba(255, 255, 255, 0.09);
-    --tone-glass-bar-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
-    --tone-glass-fill: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.03) 38%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    --tone-glass-fill-clear: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.03) 42%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    --tone-glass-fill-elevated: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.02) 40%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    --tone-glass-blur: 18px;
-    --tone-glass-blur-clear: 10px;
-    --tone-glass-saturate: 185%;
-    --tone-glass-brightness: 1.08;
-    --tone-glass-contrast: 1.02;
-    --tone-glass-border: rgba(255, 255, 255, 0.14);
-    --tone-glass-specular: rgba(255, 255, 255, 0.52);
-    --tone-glass-specular-mid: rgba(255, 255, 255, 0.16);
-    --tone-glass-specular-bottom: rgba(255, 255, 255, 0.26);
-    --tone-glass-sheen: rgba(255, 255, 255, 0.16);
-    --tone-glass-glint: rgba(255, 255, 255, 0.22);
-    --tone-glass-pill-bg: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.08) 100%
-    );
-    --tone-glass-pill-border: rgba(255, 255, 255, 0.16);
-    --tone-glass-shadow:
-      0 16px 40px -10px rgba(0, 0, 0, 0.62), 0 4px 12px -2px rgba(0, 0, 0, 0.36),
-      inset 0 0.5px 0 rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
-    --tone-glass-shadow-sm:
-      0 6px 20px -6px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28),
-      inset 0 0.5px 0 rgba(255, 255, 255, 0.16), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
-  }
-
-  @supports (color: oklch(0 0 0)) {
-    [data-tone-mode="dark"] {
-      --tone-accent: oklch(67.9% 0.178 254.2);
-      --tone-accent-hover: oklch(72.71% 0.15 253.2);
-      --tone-accent-soft: color-mix(in oklch, var(--tone-accent) 14%, transparent);
-      --tone-accent-border: color-mix(in oklch, var(--tone-accent) 30%, transparent);
-      --tone-ring: color-mix(in oklch, var(--tone-accent) 35%, transparent);
-      --tone-selection-bg: color-mix(in oklch, var(--tone-accent) 28%, transparent);
-      --tone-glass-bg: color-mix(in oklch, var(--tone-bg-popover) 56%, transparent);
-      --tone-glass-bg-elevated: color-mix(in oklch, var(--tone-bg-popover) 76%, transparent);
-      --tone-glass-bar-bg: color-mix(in oklch, var(--tone-bg-surface) 72%, transparent);
-    }
-  }
-
-  [data-tone-mode="dark"] .tone-card {
-    box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
-  }
-
-  [data-tone-mode="dark"] .tone-glass-pill-active {
-    box-shadow:
-      0 4px 12px -2px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  }
-
-  /* Storefront-Specific Gallery Sleeve Card & Scrollbar Utility Alias */
   .tone-sleeve-card {
     transition:
       box-shadow var(--tone-dur-control) var(--tone-ease-out),
@@ -203,15 +115,24 @@
   }
 }
 
-html,
+/* Preserve browser root 16px so Tailwind rem scales stay crisp integer pixels. */
+html {
+  margin: 0;
+  background-color: var(--tone-bg);
+  color: var(--tone-ink);
+  font-family: var(--tone-font-sans);
+  font-optical-sizing: auto;
+  font-feature-settings: "calt", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   margin: 0;
   background-color: var(--tone-bg);
   color: var(--tone-ink);
   font-family: var(--tone-font-sans);
   font-size: var(--tone-text-base);
-  font-optical-sizing: auto;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "calt";
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
 }

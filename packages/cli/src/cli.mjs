@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-export const DEFAULT_ORIGIN = "https://tonenote.cherrybook.cc";
+export const DEFAULT_ORIGIN = "https://tonenote.chendahuang.com";
 
 export const VALID_KINDS = new Set(["brand", "theme", "all"]);
 export const VALID_MODES = new Set(["light", "dark", "all"]);

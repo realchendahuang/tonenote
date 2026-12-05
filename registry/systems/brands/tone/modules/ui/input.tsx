@@ -3,11 +3,13 @@
 import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { mergeRefs, useToneLocale } from "../portal";
+import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
 
 export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   leadingIcon?: React.ReactNode;
+  startAdornment?: React.ReactNode;
   trailing?: React.ReactNode;
+  endAdornment?: React.ReactNode;
   clearable?: boolean;
   onClear?: () => void;
   togglePassword?: boolean;
@@ -19,7 +21,9 @@ export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputEleme
 export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(function ToneInput(
   {
     leadingIcon,
+    startAdornment,
     trailing,
+    endAdornment,
     clearable = false,
     onClear,
     togglePassword = false,
@@ -45,8 +49,12 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     defaultValue !== undefined ? String(defaultValue) : ""
   );
   const innerRef = React.useRef<HTMLInputElement | null>(null);
+  const trailingRef = React.useRef<HTMLSpanElement | null>(null);
+  const [measuredTrailingPx, setMeasuredTrailingPx] = React.useState<number | null>(null);
   const errorId = React.useId();
 
+  const resolvedLeading = leadingIcon ?? startAdornment;
+  const resolvedTrailing = trailing ?? endAdornment;
   const isControlled = value !== undefined;
   const currentValueStr = isControlled ? String(value) : uncontrolledText;
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
@@ -74,17 +82,47 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
   };
 
   const trailingSlotCount =
-    (canClear ? 1 : 0) + (togglePassword ? 1 : 0) + (trailing ? 1 : 0);
+    (canClear ? 1 : 0) + (togglePassword ? 1 : 0) + (resolvedTrailing ? 1 : 0);
+
+  useIsomorphicLayoutEffect(() => {
+    const el = trailingRef.current;
+    if (!el || trailingSlotCount === 0) {
+      setMeasuredTrailingPx(null);
+      return;
+    }
+    const update = () => {
+      const width = Math.ceil(el.getBoundingClientRect().width);
+      setMeasuredTrailingPx(width > 0 ? width + 16 : null);
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [trailingSlotCount, canClear, togglePassword, Boolean(resolvedTrailing)]);
+
+  const fallbackPaddingRightClass =
+    trailingSlotCount === 0
+      ? resolvedLeading
+        ? "pr-3"
+        : ""
+      : resolvedTrailing && (canClear || togglePassword)
+        ? "pr-24"
+        : trailingSlotCount >= 2
+          ? "pr-16"
+          : resolvedTrailing
+            ? "pr-14"
+            : "pr-9";
 
   return (
     <div className={toneCn("min-w-0 space-y-1", wrapperClassName)}>
       <div className="relative flex items-center">
-        {leadingIcon && (
+        {resolvedLeading && (
           <span
             aria-hidden="true"
             className="pointer-events-none absolute left-2.5 inline-flex items-center text-[var(--tone-ink-faint)]"
           >
-            {leadingIcon}
+            {resolvedLeading}
           </span>
         )}
         <input
@@ -97,6 +135,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           aria-describedby={describedBy}
           style={{
             fontFamily: "var(--tone-font-sans)",
+            ...(measuredTrailingPx !== null ? { paddingRight: `${measuredTrailingPx}px` } : {}),
             ...style,
           }}
           className={toneCn(
@@ -105,14 +144,17 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
-            leadingIcon ? "pl-8" : "px-3",
-            trailingSlotCount >= 2 ? "pr-14" : trailingSlotCount === 1 ? "pr-8" : leadingIcon ? "pr-3" : "",
+            resolvedLeading ? "pl-8" : "px-3",
+            fallbackPaddingRightClass,
             className
           )}
           {...rest}
         />
         {trailingSlotCount > 0 && (
-          <span className="absolute right-2 inline-flex items-center gap-1">
+          <span
+            ref={trailingRef}
+            className="absolute right-2 inline-flex shrink-0 items-center gap-1.5"
+          >
             {canClear && (
               <button
                 type="button"
@@ -145,7 +187,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 )}
               </button>
             )}
-            {trailing}
+            {resolvedTrailing}
           </span>
         )}
       </div>

@@ -41,3 +41,8 @@ export const TONE_EXIT_TRANSITION: Transition = {
   duration: 0.13,
   ease: TONE_EASE_OUT,
 };
+
+export const TONE_REDUCED_TRANSITION: Transition = {
+  duration: 0.12,
+  ease: "easeOut",
+};

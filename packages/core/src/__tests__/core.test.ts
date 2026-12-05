@@ -102,7 +102,7 @@ const tonenoteBundle = { systems: loadAllSystemPacksFromDisk() };
 describe("@tonenote/core system pack engine", () => {
   it("separates brands and themes cleanly across disk, gallery-index, and manifest-index", () => {
     const diskSlugs = tonenoteBundle.systems.map((s) => s.manifest.slug);
-    expect(diskSlugs.length).toBe(211);
+    expect(diskSlugs.length).toBe(212);
     expect(tonenoteGalleryIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteManifestIndex.systems.map((s) => s.slug)).toEqual(diskSlugs);
     expect(tonenoteManifestIndex.contentHash).toMatch(/^[a-f0-9]{16}$/);
@@ -111,7 +111,7 @@ describe("@tonenote/core system pack engine", () => {
     const brands = tonenoteManifestIndex.systems.filter((s) => s.kind === "brand");
     const themes = tonenoteManifestIndex.systems.filter((s) => s.kind === "theme");
     expect(brands).toHaveLength(111);
-    expect(themes).toHaveLength(100);
+    expect(themes).toHaveLength(101);
 
     // Brands come first (TN-BRAND-001..N), Themes follow (TN-THEME-001..N)
     brands.forEach((b, idx) => {
@@ -233,20 +233,22 @@ describe("@tonenote/core system pack engine", () => {
     expect(appleDesignCjk).not.toContain("Anthropic");
 
     const skill = renderSkillMd(linear, {
-      origin: "https://tonenote.cherrybook.cc",
+      origin: "https://tonenote.chendahuang.com",
       includeCjk: true,
     });
     expect(skill).toContain("## Font Loading");
     expect(skill).toContain('<link rel="stylesheet" href="https://fonts.googleapis.com/');
-    expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/pack.json");
-    expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/tokens.json");
-    expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/figma-variables.json");
-    expect(skill).toContain("https://tonenote.cherrybook.cc/packs/linear/DESIGN.md?cjk=1");
+    expect(skill).toContain("https://tonenote.chendahuang.com/packs/linear/pack.json");
+    expect(skill).toContain("https://tonenote.chendahuang.com/packs/linear/tokens.json");
+    expect(skill).toContain("https://tonenote.chendahuang.com/packs/linear/figma-variables.json");
+    expect(skill).toContain("https://tonenote.chendahuang.com/packs/linear/DESIGN.md?cjk=1");
 
     // Style Theme without openSource uses Inspiration & References heading when references exist
     const kyoto = tonenoteBundle.systems.find((s) => s.manifest.slug === "kyoto-matcha-tea")!;
-    const kyotoSkill = renderSkillMd(kyoto, { origin: "https://tonenote.cherrybook.cc" });
-    expect(kyotoSkill).toContain("https://tonenote.cherrybook.cc/packs/kyoto-matcha-tea/pack.json");
+    const kyotoSkill = renderSkillMd(kyoto, { origin: "https://tonenote.chendahuang.com" });
+    expect(kyotoSkill).toContain(
+      "https://tonenote.chendahuang.com/packs/kyoto-matcha-tea/pack.json"
+    );
     if (
       kyoto.manifest.references &&
       kyoto.manifest.references.length > 0 &&
@@ -325,11 +327,11 @@ describe("@tonenote/core system pack engine", () => {
 
     const apple = tonenoteBundle.systems.find((s) => s.manifest.slug === "apple")!;
     const appleStore = buildSystemZipBytes(apple, {
-      origin: "https://tonenote.cherrybook.cc",
+      origin: "https://tonenote.chendahuang.com",
       includeCjk: true,
     });
     const appleDeflate = await buildSystemZipBytesCompressed(apple, {
-      origin: "https://tonenote.cherrybook.cc",
+      origin: "https://tonenote.chendahuang.com",
       includeCjk: true,
     });
     expect(appleDeflate[0]).toBe(0x50);
@@ -958,6 +960,9 @@ describe("@tonenote/core system pack engine", () => {
     expect(twBridge).toContain("--radius-tone-concentric: var(--tone-radius-concentric);");
     expect(twBridge).toContain("--shadow-tone-bevel-primary: var(--tone-bevel-primary);");
     expect(twBridge).toContain("--shadow-tone-bevel-pressed: var(--tone-bevel-pressed);");
+    expect(twBridge).toContain("--text-tone-display-lg: var(--tone-text-display-lg);");
+    expect(twBridge).toContain("--container-tone-editorial: var(--tone-container-editorial);");
+    expect(twBridge).toContain("--spacing-tone-section-py: var(--tone-section-py);");
   });
 
   it("exports cross-platform native tokens for SwiftUI, Jetpack Compose, and WeChat MiniProgram", () => {
@@ -988,6 +993,12 @@ describe("@tonenote/core system pack engine", () => {
     expect(swift).toContain("public static let md: CGFloat = 8");
     expect(swift).toContain("public static let sizeBase: CGFloat = 14");
     expect(swift).toContain("public static let size3xl: CGFloat = 30");
+    expect(swift).toContain("public static let sizeDisplaySm: CGFloat = 34");
+    expect(swift).toContain("public static let sizeDisplayMd: CGFloat = 45");
+    expect(swift).toContain("public static let sizeDisplayLg: CGFloat = 56");
+    expect(swift).toContain("public static let containerEditorial: CGFloat = 1440");
+    expect(swift).toContain("public static let sectionPy: CGFloat = 64");
+    expect(swift).toContain("public static let sectionPyLg: CGFloat = 88");
     expect(swift).toContain("public static let body: Font = .system(.body, design: .default)");
     expect(swift).toContain("public static func scaledFont(");
     expect(swift).toContain("public static func customScaled(");
@@ -1031,6 +1042,12 @@ describe("@tonenote/core system pack engine", () => {
     expect(compose).toContain("val aiSoft = Color(");
     expect(compose).toContain("val md = 8.dp");
     expect(compose).toContain("val sizeBase = 14.sp");
+    expect(compose).toContain("val sizeDisplaySm = 34.sp");
+    expect(compose).toContain("val sizeDisplayMd = 45.sp");
+    expect(compose).toContain("val sizeDisplayLg = 56.sp");
+    expect(compose).toContain("val containerEditorial = 1440.dp");
+    expect(compose).toContain("val sectionPy = 64.dp");
+    expect(compose).toContain("val sectionPyLg = 88.dp");
     expect(compose).toContain("object Glass");
     expect(compose).toContain("enum class ToneGlassStyle");
     expect(compose).toContain("fun toneGlassBorderBrush(");
@@ -1059,6 +1076,8 @@ describe("@tonenote/core system pack engine", () => {
     expect(wxss).toContain("--tone-accent: #0b7fff;");
     expect(wxss).toContain("--tone-text-2xs: 9px;");
     expect(wxss).toContain("--tone-text-3xl: 30px;");
+    expect(wxss).toContain("--tone-text-display-lg:");
+    expect(wxss).toContain("--tone-container-editorial: 1440px;");
     expect(wxss).toContain("--tone-glass-bg:");
     expect(wxss).toContain("@media (prefers-color-scheme: dark)");
     expect(wxss).toContain("--tone-bg: #09090b;");
@@ -1108,13 +1127,14 @@ describe("@tonenote/core system pack engine", () => {
       avatar: { exportName: "export function ToneAvatar", maxBytes: 26_000 },
       "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 24_000 },
       icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 48_000 },
-      charts: { exportName: "export function ToneLineAreaChart", maxBytes: 45_000 },
+      charts: { exportName: "export function ToneBreakdownBar", maxBytes: 64_000 },
       mobile: { exportName: "export function ToneFloatingDock", maxBytes: 58_000 },
       ai: { exportName: "export function ToneReasoningPanel", maxBytes: 75_000 },
       fluid: { exportName: "export function ToneFluidTray", maxBytes: 42_000 },
+      editorial: { exportName: "export function ToneEditorialHero", maxBytes: 64_000 },
       "ai-stream": { exportName: "export function ToneStreamMarkdown", maxBytes: 28_000 },
       "data-grid": { exportName: "export function ToneVirtualDataGrid", maxBytes: 42_000 },
-      blocks: { exportName: "export function ToneAuthGlassBlock", maxBytes: 58_000 },
+      blocks: { exportName: "export function ToneEditorialPortalBlock", maxBytes: 78_000 },
     };
 
     for (const [mod, spec] of Object.entries(expectedModules)) {
@@ -1133,7 +1153,7 @@ describe("@tonenote/core system pack engine", () => {
     }
   });
 
-  it("promotes theme clusters, TONE_UI_VERSION, and schema cluster enum across all 100 themes", () => {
+  it("promotes theme clusters, TONE_UI_VERSION, and schema cluster enum across all 101 themes", () => {
     expect(TONE_UI_VERSION).toBe("12.0.0");
     expect(THEME_CLUSTER_IDS).toEqual([
       "retro-computing",
@@ -1164,11 +1184,12 @@ describe("@tonenote/core system pack engine", () => {
         expect(getThemeCluster(slug)).toBe(clusterId);
       }
     }
-    expect(allGroupedSlugs.size).toBe(100);
+    expect(allGroupedSlugs.size).toBe(101);
+    expect(getThemeCluster("signal-noir-editorial")).toBe("print-editorial");
     expect(getThemeCluster("claude")).toBeUndefined();
     expect(getThemeCluster("nonexistent-theme")).toBeUndefined();
 
-    // All 100 theme manifests on disk carry matching cluster; brands omit cluster
+    // All 101 theme manifests on disk carry matching cluster; brands omit cluster
     for (const pack of tonenoteBundle.systems) {
       if (pack.manifest.kind === "theme") {
         const expectedCluster = getThemeCluster(pack.manifest.slug);

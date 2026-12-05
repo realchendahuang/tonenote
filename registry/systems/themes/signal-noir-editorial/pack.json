@@ -1,0 +1,193 @@
+{
+  "id": "TN-THEME-101",
+  "slug": "signal-noir-editorial",
+  "kind": "theme",
+  "sourceSurface": "theme",
+  "modeProvenance": {
+    "dark": "official",
+    "light": "official"
+  },
+  "name": {
+    "zh": "暗夜信号橙瑞士编辑风",
+    "en": "Signal Noir Editorial"
+  },
+  "shortTag": {
+    "zh": "信号黑编辑",
+    "en": "Signal Noir"
+  },
+  "tags": [
+    "signal-noir",
+    "neo-swiss",
+    "editorial",
+    "dark-first",
+    "signal-orange",
+    "creator-network",
+    "typography",
+    "warm-carbon"
+  ],
+  "tagline": {
+    "zh": "高对比暗夜优先的新瑞士编辑与建造者网络系统：暖碳哑光阶梯、1px 锐利细线、巨幅无衬线字阶反差，以及克制的信号橙（#FF6A00）焦点标点。",
+    "en": "High-contrast dark-first Neo-Swiss editorial & builder-network system: warm carbon matte surfaces, crisp 1px hairlines, monumental grotesque scale contrast, and disciplined Signal Orange (#FF6A00) focal punctuation."
+  },
+  "category": "style-theme",
+  "cluster": "print-editorial",
+  "defaultMode": "dark",
+  "supportsModes": ["dark", "light"],
+  "signatureTraits": {
+    "zh": [
+      "暖碳哑光深色阶梯（#0A0A0A 画布 / #111111 柔碳面 / #141413 卡片槽 / #1C1C1E 浮升面 / #2A2A2E 1px 细线）与建筑日光编辑纸浅色模式（#F6F5F2 / #FFFFFF / #EAE7E0），双模式全链路通过 WCAG 2.1 AA 对比度校验",
+      "极致克制的信号橙（#FF6A00）焦点标点语法：仅用于巨幅标题方形句点、激活筛选胶囊、满铺高信念行动卡与主趋势折线；辅以哑光铜琥珀（#D59155 / 浅色 #7F4514）专司 01/02 章节编号与导语标头",
+      "瑞士 170px 左侧索引栏布局、极宽字阶跨度（10–11px 0.08em 等宽大写索引 vs 48–88px -0.03em 巨幅无衬线主标）、严格 tabular-nums 指标对齐与纯白/纯碳高反差主行动按钮",
+      "通过原创虚构独立工程与设计协作网络「KINETA LAB // 信号工坊」完整演绎叙事首页、社区影响力脉冲看板、01–08 章节舞台与活动刊物目录、以及多段式建造者入会申请与偏好配置"
+    ],
+    "en": [
+      "Warm carbon matte dark ladder (#0A0A0A canvas / #111111 soft surface / #141413 card well / #1C1C1E elevated / #2A2A2E 1px hairlines) paired with architectural daylight paper light mode (#F6F5F2 / #FFFFFF / #EAE7E0), verified to WCAG 2.1 AA across every text pair",
+      "Disciplined Signal Orange (#FF6A00) focal punctuation reserved for square display periods, active filter indicators, full-bleed high-conviction CTA tiles, and primary trend strokes—complemented by muted copper-amber (#D59155 / light #7F4514) for 01/02 section numerals and kickers",
+      "170px Swiss editorial left-rail architecture, extreme grotesque scale contrast (10–11px 0.08em uppercase monospace indices vs 48–88px -0.03em display headlines), strict tabular-nums KPIs, and crisp high-contrast white/carbon primary action pills",
+      "Delivered through the original fictional creative-engineering collective KINETA LAB spanning a sculptural narrative landing page, community impact telemetry dashboard, 01–08 chapter stage & dispatch hub, and structured builder fellowship intake"
+    ]
+  },
+  "swatches": [
+    {
+      "label": "Warm Carbon Canvas",
+      "hex": "#0a0a0a"
+    },
+    {
+      "label": "Carbon Card Well",
+      "hex": "#141413"
+    },
+    {
+      "label": "Signal Orange",
+      "hex": "#ff6a00"
+    },
+    {
+      "label": "Copper Index",
+      "hex": "#d59155"
+    },
+    {
+      "label": "Warm Off-White",
+      "hex": "#f7f7f5"
+    },
+    {
+      "label": "Editorial Paper",
+      "hex": "#f6f5f2"
+    }
+  ],
+  "fontImportUrls": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"
+  ],
+  "iconStrategy": {
+    "library": "lucide-react (calibrated 1.5px architectural editorial lineweight)",
+    "strokeWidth": 1.5,
+    "cornerStyle": "crisp geometric 1.5px strokes aligned to hairline dividers and tabular index rails",
+    "sizeScale": "14px (xs index tags & row arrows · 1.6px) / 16px (sm pills, filters & inputs · 1.5px) / 18px (md section controls · 1.5px) / 22px (lg full-bleed CTA tiles · 1.4px)",
+    "activeTreatment": "Active states resolve into Signal Orange (#FF6A00 graphic dot or border) / Burnt Orange text (#A63D00 light, #FF8229 dark) or stark inverted solid action pills—never soft neon glows",
+    "spotIllustration": "Pure editorial typographic geometry: square Signal Orange display period, 170px index rails, segmented milestone bars, SVG orange-glow telemetry spark-area charts, and sculptural chapter index stages",
+    "rationale": "Restrained 1.5px technical iconography acts as quiet navigational punctuation so oversized neo-grotesque typography and 1px hairline grids command the visual stage."
+  },
+  "motionSignature": {
+    "personality": {
+      "zh": "瑞士精密滑尺切换 · 零弹性过冲 · 沉稳连续走马灯",
+      "en": "Swiss editorial rail precision, zero elastic bounce, steady horizontal ticker glide"
+    },
+    "primaryCurve": "cubic-bezier(0.2, 0, 0, 1) (--sn-ease-swiss) + linear (--sn-ease-linear)",
+    "springPhysics": "Zero elastic spring overshoot — decisive 90ms–240ms deceleration settling dead-flat on hairline grids",
+    "durationScale": "90ms hairline snap · 150ms pill/row state · 240ms chapter stage transition · 28s marquee loop",
+    "restraintRule": "Never use transition-all or bouncy card lifts. Restrict motion to explicit color/border/opacity/transform transitions, crisp stage cross-slides, and reduced-motion-safe marquee strips."
+  },
+  "attribution": {
+    "inspiredBy": "International Typographic Style (Neo-Swiss grid systems), contemporary darkroom architectural monographs, and industrial high-visibility signal-orange instrumentation",
+    "referenceUrls": [
+      "https://en.wikipedia.org/wiki/International_Typographic_Style",
+      "https://en.wikipedia.org/wiki/International_orange",
+      "https://fonts.google.com/specimen/Inter"
+    ],
+    "disclaimer": "100% clean-room original aesthetic theme created for ToneNote. Showcased through the fictional independent builder collective KINETA LAB with zero third-party brand marks, trademarks, or proprietary fonts.",
+    "fontStrategy": [
+      {
+        "reference": "Neo-Grotesque Display & Editorial Sans",
+        "implementation": "\"Helvetica Neue\", \"Inter\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", sans-serif",
+        "rationale": "Delivers tight-tracked (-0.03em) grotesque authority from 14px body copy up to 88px sculptural headlines with crisp Simplified Chinese optical balance."
+      },
+      {
+        "reference": "Technical Index Monospace",
+        "implementation": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace",
+        "rationale": "Locks 10–11px uppercase kickers, chapter indices (01–08), timestamps, and tabular community metrics into exact vertical grid columns."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "landing",
+      "file": "examples/landing.tsx",
+      "role": "core",
+      "archetype": "sculptural-editorial-network-homepage",
+      "title": {
+        "zh": "叙事首页",
+        "en": "Narrative Home"
+      },
+      "summary": {
+        "zh": "KINETA LAB 雕塑感巨幅首屏、双轨核心行动卡、170px 瑞士索引栏、编号工坊目录、满铺信号橙行动块与巨幅排版页脚。",
+        "en": "KINETA LAB sculptural hero with square signal period, dual action cards, 170px Swiss rail showcase, numbered directory, full-bleed Signal Orange CTA, and monumental footer."
+      }
+    },
+    {
+      "id": "workspace",
+      "file": "examples/workspace.tsx",
+      "role": "core",
+      "archetype": "community-impact-telemetry-dashboard",
+      "title": {
+        "zh": "脉搏看板",
+        "en": "Network Pulse"
+      },
+      "summary": {
+        "zh": "社区影响力与建造脉冲仪表盘：大字号等宽指标、暖橙微光 30 日增长卡、分段里程碑条、信号橙趋势折线图与可筛选建造者项目台账。",
+        "en": "Community impact & builder pulse dashboard with tabular KPIs, warm-glow 30-day growth highlight card, segmented milestone distribution bar, orange-glow trend chart, and filterable project ledger."
+      }
+    },
+    {
+      "id": "content-or-chat",
+      "file": "examples/content-or-chat.tsx",
+      "role": "signature",
+      "archetype": "chapter-stage-and-dispatch-hub",
+      "title": {
+        "zh": "章节与刊物",
+        "en": "Events & Journal"
+      },
+      "summary": {
+        "zh": "01–08 交互式章节舞台切换器搭配可计数筛选栏，聚合全球 18 城硬件黑客松、排印工作坊与工坊一线田野纪要。",
+        "en": "Interactive 01–08 Chapter Stage switcher paired with a countable filter bar curating global build sprints, studio workshops, and field engineering dispatches."
+      }
+    },
+    {
+      "id": "auth-and-settings",
+      "file": "examples/auth-and-settings.tsx",
+      "role": "core",
+      "archetype": "fellowship-intake-and-member-preferences",
+      "title": {
+        "zh": "入会与偏好",
+        "en": "Network Intake"
+      },
+      "summary": {
+        "zh": "结构化多段式建造者网络入会申请表（含实时表单校验与满铺信号橙提交态）联动成员通知频道、城市分会与工坊显示偏好。",
+        "en": "Structured multi-part builder network fellowship application with live validation and full-bleed Signal Orange submission, paired with member dispatch & workspace preferences."
+      }
+    },
+    {
+      "id": "primitives",
+      "file": "primitives.tsx",
+      "role": "signature",
+      "archetype": "signal-noir-editorial-primitives",
+      "title": {
+        "zh": "编辑原语集",
+        "en": "Editorial Primitives"
+      },
+      "summary": {
+        "zh": "信号句点主标、170px 瑞士索引栏区块、编号目录行、章节舞台切换器、满铺信号橙行动卡、计数筛选栏、暖光指标卡、分段里程碑条与走马灯带。",
+        "en": "Signal-period display heading, 170px Swiss rail section, numbered directory rows, chapter stage switcher, full-bleed Signal CTA tile, countable filter bar, warm-glow KPI card, segmented milestone bar, and marquee strip."
+      }
+    }
+  ],
+  "license": "MIT",
+  "status": "published"
+}

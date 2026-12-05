@@ -879,7 +879,7 @@ export function buildFigmaVariables(
         collectionName: `ToneNote / ${manifest.name.en}`,
         modes: modesList,
         defaultMode: manifest.defaultMode,
-        source: `https://tonenote.cherrybook.cc/packs/${manifest.slug}/figma-variables.json`,
+        source: `https://tonenote.chendahuang.com/packs/${manifest.slug}/figma-variables.json`,
       },
     },
     color: {},

@@ -5,8 +5,9 @@ import * as React from "react";
 import { toneCn } from "../cn";
 
 export interface ToneCheckboxProps {
-  checked: boolean | "indeterminate";
-  onCheckedChange: (checked: boolean) => void;
+  checked?: boolean | "indeterminate";
+  defaultChecked?: boolean | "indeterminate";
+  onCheckedChange?: (checked: boolean) => void;
   label?: string;
   disabled?: boolean;
   ariaLabel?: string;
@@ -22,7 +23,8 @@ export interface ToneCheckboxProps {
 
 export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProps>(function ToneCheckbox(
   {
-    checked,
+    checked: controlledChecked,
+    defaultChecked = false,
     onCheckedChange,
     label,
     disabled = false,
@@ -40,6 +42,11 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
 ) {
   const autoId = React.useId();
   const id = idProp ?? autoId;
+  const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean | "indeterminate">(
+    defaultChecked
+  );
+  const isControlled = controlledChecked !== undefined;
+  const checked = isControlled ? controlledChecked : uncontrolledChecked;
   const isChecked = checked === true;
   const isIndeterminate = checked === "indeterminate";
   const isActive = isChecked || isIndeterminate;
@@ -59,7 +66,10 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       aria-describedby={ariaDescribedbyProp}
       aria-invalid={ariaInvalidProp}
       onCheckedChange={(next) => {
-        if (!disabled) onCheckedChange(Boolean(next));
+        if (disabled) return;
+        const nextBool = Boolean(next);
+        if (!isControlled) setUncontrolledChecked(nextBool);
+        onCheckedChange?.(nextBool);
       }}
       className={toneCn(
         "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-micro)]",

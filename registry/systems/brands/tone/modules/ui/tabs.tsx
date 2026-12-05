@@ -16,7 +16,8 @@ export interface ToneTabItem<T extends string> {
 
 export function ToneTabs<T extends string>({
   items,
-  value,
+  value: controlledValue,
+  defaultValue,
   onChange,
   variant = "segmented",
   size = "sm",
@@ -24,8 +25,9 @@ export function ToneTabs<T extends string>({
   className = "",
 }: {
   items: ReadonlyArray<ToneTabItem<T>>;
-  value: T;
-  onChange: (val: T) => void;
+  value?: T;
+  defaultValue?: T;
+  onChange?: (val: T) => void;
   variant?: "segmented" | "underline";
   size?: "sm" | "md";
   ariaLabel?: string;
@@ -33,6 +35,16 @@ export function ToneTabs<T extends string>({
 }) {
   const tabId = React.useId();
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
+    () => defaultValue ?? items[0]?.value
+  );
+  const isControlled = controlledValue !== undefined;
+  const value = isControlled ? controlledValue : (uncontrolledValue ?? items[0]?.value);
+
+  const handleSelect = (next: T) => {
+    if (!isControlled) setUncontrolledValue(next);
+    onChange?.(next);
+  };
 
   if (variant === "underline") {
     return (
@@ -40,7 +52,7 @@ export function ToneTabs<T extends string>({
         <BaseTabs.Root
           value={value}
           onValueChange={(next) => {
-            if (typeof next === "string") onChange(next as T);
+            if (typeof next === "string") handleSelect(next as T);
           }}
         >
           <BaseTabs.List
@@ -68,21 +80,41 @@ export function ToneTabs<T extends string>({
                       ? "text-[length:var(--tone-text-sm)]"
                       : "text-[length:var(--tone-text-caption)]",
                     active
-                      ? "font-semibold text-[var(--tone-ink)]"
-                      : "font-normal text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
                     item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >
                   {hovered && (
                     <motion.span
                       layoutId={`${tabId}-hover`}
-                      transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                      transition={{
+                        type: "spring" as const,
+                        stiffness: 520,
+                        damping: 32,
+                        mass: 0.85,
+                      }}
                       className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
                     {item.icon}
-                    <span>{item.label}</span>
+                    <span className="inline-grid">
+                      <span
+                        aria-hidden="true"
+                        className="invisible col-start-1 row-start-1 font-semibold select-none"
+                      >
+                        {item.label}
+                      </span>
+                      <span
+                        className={toneCn(
+                          "col-start-1 row-start-1",
+                          active ? "font-semibold" : "font-medium"
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                    </span>
                     {item.badge !== undefined && (
                       <span className="tone-tabular rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                         {item.badge}
@@ -92,7 +124,12 @@ export function ToneTabs<T extends string>({
                   {active && (
                     <motion.span
                       layoutId={`${tabId}-underline`}
-                      transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                      transition={{
+                        type: "spring" as const,
+                        stiffness: 520,
+                        damping: 32,
+                        mass: 0.85,
+                      }}
                       className="pointer-events-none absolute right-1 bottom-0 left-1 h-[2px] rounded-full bg-[var(--tone-primary)]"
                     />
                   )}
@@ -117,7 +154,7 @@ export function ToneTabs<T extends string>({
         onValueChange={(next) => {
           if (typeof next === "string") {
             if (next !== value) triggerToneHaptic("selection");
-            onChange(next as T);
+            handleSelect(next as T);
           }
         }}
       >
@@ -153,14 +190,24 @@ export function ToneTabs<T extends string>({
                 {hovered && (
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
-                    transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                    transition={{
+                      type: "spring" as const,
+                      stiffness: 520,
+                      damping: 32,
+                      mass: 0.85,
+                    }}
                     className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                   />
                 )}
                 {active && (
                   <motion.span
                     layoutId={`${tabId}-seg-active`}
-                    transition={{ type: "spring" as const, stiffness: 520, damping: 32, mass: 0.85 }}
+                    transition={{
+                      type: "spring" as const,
+                      stiffness: 520,
+                      damping: 32,
+                      mass: 0.85,
+                    }}
                     className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                   />
                 )}

@@ -3,19 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴</title>
-    <meta
-      name="description"
-      content="收藏顶级界面美学，写成 AI 读得懂的氛围手册。分馆收录真实科技产品的品牌参考与自由演绎的风格主题（SKILL.md + DESIGN.md + tokens.css + React 源码）。"
-    />
-    <meta
-      name="keywords"
-      content="ToneNote,氛围手册,品牌参考,风格主题,UI设计系统,Design System,Vibe Coding,Liquid Glass,AI Context Pack,SKILL.md,DESIGN.md,Tailwind CSS,Claude,Notion,Apple HIG"
-    />
-    <meta name="author" content="ToneNote" />
+    <title>Tone UI</title>
+    <meta name="description" content="Tone UI 组件库与设计系统。" />
+    <meta name="keywords" content="Tone UI,Design System,shadcn,React,Tailwind CSS,Liquid Glass" />
+    <meta name="author" content="Tone UI" />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="canonical" href="https://tonenote.cherrybook.cc/" />
+    <script src="/theme-init.js"></script>
+    <link rel="canonical" href="https://tonenote.chendahuang.com/" />
 
     <!-- Icons & Manifest -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -24,72 +19,48 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph -->
-    <meta property="og:site_name" content="ToneNote · 氛围手册" />
+    <meta property="og:site_name" content="Tone UI" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://tonenote.cherrybook.cc/" />
-    <meta property="og:title" content="ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴" />
-    <meta
-      property="og:description"
-      content="收藏顶级界面美学，写成 AI 读得懂的氛围手册。分馆收录真实科技产品的品牌参考与自由演绎的风格主题。"
-    />
-    <meta property="og:image" content="https://tonenote.cherrybook.cc/og-image.png" />
+    <meta property="og:url" content="https://tonenote.chendahuang.com/" />
+    <meta property="og:title" content="Tone UI" />
+    <meta property="og:description" content="Tone UI 组件库与设计系统。" />
+    <meta property="og:image" content="https://tonenote.chendahuang.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴" />
+    <meta property="og:image:alt" content="Tone UI" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ToneNote · 氛围手册 — 开源 UI 品牌参考与风格主题图鉴" />
-    <meta
-      name="twitter:description"
-      content="收藏顶级界面美学，写成 AI 读得懂的氛围手册。分馆收录真实科技产品的品牌参考与自由演绎的风格主题。"
-    />
-    <meta name="twitter:image" content="https://tonenote.cherrybook.cc/og-image.png" />
+    <meta name="twitter:title" content="Tone UI" />
+    <meta name="twitter:description" content="Tone UI 组件库与设计系统。" />
+    <meta name="twitter:image" content="https://tonenote.chendahuang.com/og-image.png" />
 
-    <!-- Fonts (Inter Variable + JetBrains Mono; CJK prefers local PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei UI) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Self-Hosted Variable Fonts (Geist + Geist Mono served from edge; calibrated CJK local stack) -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="preload"
+      href="/fonts/geist-variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/geist-mono-variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": "ToneNote · 氛围手册",
-        "alternateName": "氛围手册",
-        "url": "https://tonenote.cherrybook.cc/",
-        "description": "收藏顶级界面美学，写成 AI 读得懂的氛围手册。分馆收录真实科技产品的品牌参考与自由演绎的风格主题。",
-        "license": "https://opensource.org/licenses/MIT",
-        "publisher": {
-          "@type": "Organization",
-          "name": "ToneNote",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://tonenote.cherrybook.cc/logo.svg"
-          }
-        },
-        "hasPart": [
-          {
-            "@type": "CreativeWork",
-            "name": "Claude Brand Reference",
-            "url": "https://tonenote.cherrybook.cc/zh/brands/claude"
-          },
-          {
-            "@type": "CreativeWork",
-            "name": "Linear Brand Reference",
-            "url": "https://tonenote.cherrybook.cc/zh/brands/linear"
-          },
-          {
-            "@type": "CreativeWork",
-            "name": "Bauhaus Style Theme",
-            "url": "https://tonenote.cherrybook.cc/zh/themes/bauhaus"
-          }
-        ]
+        "@type": "WebSite",
+        "name": "Tone UI",
+        "url": "https://tonenote.chendahuang.com/",
+        "description": "Tone UI 组件库与设计系统。",
+        "license": "https://opensource.org/licenses/MIT"
       }
     </script>
   </head>

@@ -5,8 +5,9 @@ import * as React from "react";
 import { toneCn } from "../cn";
 
 export interface ToneSliderProps {
-  value: number;
-  onValueChange: (val: number) => void;
+  value?: number;
+  defaultValue?: number;
+  onValueChange?: (val: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -25,7 +26,8 @@ export interface ToneSliderProps {
 
 export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(function ToneSlider(
   {
-    value,
+    value: controlledValue,
+    defaultValue,
     onValueChange,
     min = 0,
     max = 100,
@@ -48,6 +50,11 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
   const id = idProp ?? autoId;
   const labelId = `${id}-label`;
   const [dragging, setDragging] = React.useState(false);
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<number>(
+    () => defaultValue ?? min
+  );
+  const isControlled = controlledValue !== undefined;
+  const value = isControlled ? controlledValue : uncontrolledValue;
 
   const normalizedMarks = React.useMemo(() => {
     if (!marks || marks.length === 0 || max <= min) return [];
@@ -89,7 +96,10 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
         name={name}
         onValueChange={(next) => {
           const v = Array.isArray(next) ? next[0] : next;
-          if (typeof v === "number" && Number.isFinite(v)) onValueChange(v);
+          if (typeof v === "number" && Number.isFinite(v)) {
+            if (!isControlled) setUncontrolledValue(v);
+            onValueChange?.(v);
+          }
         }}
         className="w-full"
       >
@@ -115,7 +125,8 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
             aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
             data-dragging={dragging ? "true" : undefined}
             onBlur={() => setDragging(false)}
-            className="tone-slider-thumb tone-focus h-4 w-4 rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] outline-none data-[dragging]:scale-[1.25] focus-visible:scale-110 focus-visible:border-[var(--tone-accent)] focus-visible:shadow-[var(--tone-shadow-focus)]"
+            style={dragging ? { transform: "scale(1.2)" } : undefined}
+            className="tone-slider-thumb tone-focus h-4 w-4 origin-center rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] outline-none focus-visible:border-[var(--tone-accent)] focus-visible:shadow-[var(--tone-shadow-focus)]"
           />
         </BaseSlider.Control>
       </BaseSlider.Root>

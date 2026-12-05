@@ -26,11 +26,15 @@ export function ToneTooltip({
   content,
   shortcut,
   side = "top",
+  delay,
+  closeDelay,
   children,
 }: {
   content: React.ReactNode;
   shortcut?: string;
   side?: "top" | "bottom" | "left" | "right";
+  delay?: number;
+  closeDelay?: number;
   children: React.ReactNode;
 }) {
   const portal = useToneBasePortal();
@@ -41,11 +45,11 @@ export function ToneTooltip({
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <BaseTooltip.Root>
         {triggerEl ? (
-          <BaseTooltip.Trigger delay={280} closeDelay={80} render={triggerEl} />
+          <BaseTooltip.Trigger delay={delay} closeDelay={closeDelay} render={triggerEl} />
         ) : (
           <BaseTooltip.Trigger
-            delay={280}
-            closeDelay={80}
+            delay={delay}
+            closeDelay={closeDelay}
             render={<span className="inline-flex" />}
           >
             {children}
@@ -55,6 +59,7 @@ export function ToneTooltip({
           <div
             data-tone-portal-layer="true"
             {...portal.attrs}
+            className={portal.className || undefined}
             style={{
               display: "contents",
               ...(portal.inlineVars as React.CSSProperties),

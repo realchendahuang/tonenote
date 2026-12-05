@@ -144,6 +144,9 @@ ${darkLines.join("\n")}
         val mobileHeaderHeight = ${model.spacing.mobileHeaderHeight}.dp
         val mobileTabbarHeight = ${model.spacing.mobileTabbarHeight}.dp
         val touchTargetMin = ${model.spacing.touchTargetMin}.dp
+        val containerEditorial = ${model.spacing.containerEditorial}.dp
+        val sectionPy = ${model.spacing.sectionPy}.dp
+        val sectionPyLg = ${model.spacing.sectionPyLg}.dp
     }
 
     object ZIndex {
@@ -176,6 +179,9 @@ ${darkLines.join("\n")}
         val sizeXl = ${model.fontSizes.sizeXl}.sp
         val size2xl = ${model.fontSizes.size2xl}.sp
         val size3xl = ${model.fontSizes.size3xl}.sp
+        val sizeDisplaySm = ${model.fontSizes.sizeDisplaySm}.sp
+        val sizeDisplayMd = ${model.fontSizes.sizeDisplayMd}.sp
+        val sizeDisplayLg = ${model.fontSizes.sizeDisplayLg}.sp
         const val leadingNone = ${model.leading.none}f
         const val leadingTight = ${model.leading.tight}f
         const val leadingSnug = ${model.leading.snug}f

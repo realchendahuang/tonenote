@@ -1,0 +1,202 @@
+"use client";
+
+import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
+import { AlertCircle, Minus, Plus } from "lucide-react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { TONE_ICON_STROKE } from "../icons";
+import { triggerToneHaptic, useToneLocale } from "../portal";
+
+export interface ToneNumberFieldProps {
+  value?: number | null;
+  defaultValue?: number;
+  onValueChange?: (value: number | null) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  smallStep?: number;
+  largeStep?: number;
+  label?: string;
+  placeholder?: string;
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
+  format?: Intl.NumberFormatOptions;
+  size?: "sm" | "md";
+  disabled?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  allowWheelScrub?: boolean;
+  error?: string | boolean | null;
+  id?: string;
+  name?: string;
+  locale?: "zh" | "en";
+  "aria-label"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  className?: string;
+}
+
+/**
+ * Accessible numeric stepper input backed by `@base-ui/react/number-field` with tabular numerals and tactile step buttons.
+ */
+export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFieldProps>(
+  function ToneNumberField(
+    {
+      value,
+      defaultValue,
+      onValueChange,
+      min,
+      max,
+      step = 1,
+      smallStep,
+      largeStep,
+      label,
+      placeholder,
+      prefix,
+      suffix,
+      format,
+      size = "md",
+      disabled = false,
+      readOnly = false,
+      required = false,
+      allowWheelScrub = false,
+      error,
+      id: idProp,
+      name,
+      locale: localeProp,
+      "aria-label": ariaLabelProp,
+      "aria-invalid": ariaInvalidProp,
+      "aria-describedby": ariaDescribedbyProp,
+      "aria-labelledby": ariaLabelledbyProp,
+      className = "",
+    },
+    forwardedRef
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const autoId = React.useId();
+    const id = idProp ?? autoId;
+    const errorId = `${id}-error`;
+
+    const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const hasError = Boolean(error) || isAriaInvalid;
+    const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+    const describedBy =
+      [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
+      undefined;
+
+    const heightClass =
+      size === "sm" ? "h-[calc(var(--tone-control-h)-4px)]" : "h-[var(--tone-control-h)]";
+    const btnWidthClass = size === "sm" ? "w-8" : "w-9";
+
+    return (
+      <div className={toneCn("min-w-0 space-y-1.5", className)}>
+        <BaseNumberField.Root
+          id={id}
+          name={name}
+          value={value}
+          defaultValue={defaultValue}
+          min={min}
+          max={max}
+          step={step}
+          smallStep={smallStep}
+          largeStep={largeStep}
+          format={format}
+          disabled={disabled}
+          readOnly={readOnly}
+          required={required}
+          allowWheelScrub={allowWheelScrub}
+          onValueChange={(next, details) => {
+            if (details.reason === "increment-press" || details.reason === "decrement-press") {
+              triggerToneHaptic("selection");
+            }
+            onValueChange?.(next);
+          }}
+          className="flex min-w-0 flex-col gap-1.5"
+        >
+          {label && (
+            <label
+              htmlFor={id}
+              style={{ fontFamily: "var(--tone-font-sans)" }}
+              className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
+            >
+              {label}
+              {required && (
+                <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                  *
+                </span>
+              )}
+            </label>
+          )}
+          <BaseNumberField.Group
+            className={toneCn(
+              "inline-flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
+              heightClass,
+              hasError
+                ? "border-[var(--tone-danger)]"
+                : "border-[var(--tone-border-strong)] hover:border-[var(--tone-border-hover)]",
+              disabled && "cursor-not-allowed opacity-50"
+            )}
+          >
+            <BaseNumberField.Decrement
+              aria-label={isZh ? "减少数值" : "Decrease value"}
+              className={toneCn(
+                "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                btnWidthClass
+              )}
+            >
+              <Minus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </BaseNumberField.Decrement>
+            <div className="flex min-w-0 flex-1 items-center gap-1 px-2.5">
+              {prefix && (
+                <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)] select-none">
+                  {prefix}
+                </span>
+              )}
+              <BaseNumberField.Input
+                ref={forwardedRef}
+                placeholder={placeholder}
+                aria-label={ariaLabelProp}
+                aria-labelledby={ariaLabelledbyProp}
+                aria-describedby={describedBy}
+                aria-invalid={hasError ? true : ariaInvalidProp}
+                style={{ fontFamily: "var(--tone-font-sans)" }}
+                className="tone-tabular w-full min-w-0 bg-transparent text-center text-[16px] font-medium text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+              />
+              {suffix && (
+                <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)] select-none">
+                  {suffix}
+                </span>
+              )}
+            </div>
+            <BaseNumberField.Increment
+              aria-label={isZh ? "增加数值" : "Increase value"}
+              className={toneCn(
+                "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                btnWidthClass
+              )}
+            >
+              <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </BaseNumberField.Increment>
+          </BaseNumberField.Group>
+        </BaseNumberField.Root>
+        {errorMessage && (
+          <p
+            id={errorId}
+            role="alert"
+            className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+            <span>{errorMessage}</span>
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+ToneNumberField.displayName = "ToneNumberField";
+
+export const NumberField = ToneNumberField;
+export type NumberFieldProps = ToneNumberFieldProps;

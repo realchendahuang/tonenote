@@ -58,7 +58,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     string
   > = {
     primary:
-      "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] border-transparent shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)]",
+      "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] border-transparent shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] hover:shadow-[var(--tone-shadow-sm)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
     secondary:
       "bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] border-transparent hover:bg-[var(--tone-secondary-hover)]",
     outline:
@@ -66,7 +66,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     ghost:
       "bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
     destructive:
-      "bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] border-transparent shadow-[var(--tone-shadow-xs)] hover:opacity-90",
+      "bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] border-transparent shadow-[var(--tone-shadow-xs)] hover:bg-[color-mix(in_srgb,var(--tone-danger-solid)_88%,black)] active:bg-[color-mix(in_srgb,var(--tone-danger-solid)_78%,black)]",
     link: "bg-transparent text-[var(--tone-accent-ink)] border-transparent underline-offset-4 hover:underline px-1",
     glass: insideGlass ? "tone-glass-btn" : "tone-glass-btn tone-glass-interactive",
   };

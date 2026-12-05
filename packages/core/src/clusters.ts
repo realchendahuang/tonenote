@@ -65,6 +65,7 @@ export const THEME_CLUSTER_GROUPS: Record<ThemeClusterId, readonly string[]> = {
     "maritime-nautical-chart",
     "vintage-passport-stamp",
     "astronomical-star-atlas",
+    "signal-noir-editorial",
   ],
   "tactile-optical": [
     "neumorphism",

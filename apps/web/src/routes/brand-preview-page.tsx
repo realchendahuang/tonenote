@@ -9,17 +9,12 @@ import {
 } from "@/components/preview-hud";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
-  getLocalizedDetailRoute,
-  getLocalizedGalleryRoute,
+  getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
-  getLocalizedThemesRoute,
+  getLocalizedShowcasesRoute,
 } from "@/lib/locale-url";
 import { getCachedSystemManifest, loadSystemManifest } from "@/lib/pack-client";
-import {
-  getCompactSceneLabel,
-  isBrandOverlayOrInputFocused,
-  resolvePrimaryOfficialUrl,
-} from "@/lib/preview-utils";
+import { getCompactSceneLabel, isBrandOverlayOrInputFocused } from "@/lib/preview-utils";
 import { useGallery } from "@/state/gallery-store";
 
 type PreviewViewport = PreviewViewportMode;
@@ -42,7 +37,14 @@ export function BrandPreviewPage({
   langOverride?: Locale;
 }) {
   const router = useRouter();
-  const { locale, setLocale, cjkEnabled, deliverySystemSlug, openDeliveryFor } = useGallery();
+  const {
+    locale,
+    setLocale,
+    mode: siteMode,
+    cjkEnabled,
+    deliverySystemSlug,
+    openDeliveryFor,
+  } = useGallery();
   const activeLocale = langOverride ?? locale;
   const copy = getGalleryCopy(activeLocale);
 
@@ -55,12 +57,12 @@ export function BrandPreviewPage({
     (scene as SystemSceneId) || "landing"
   );
   const [mode, setMode] = React.useState<ColorMode>(() =>
-    initialMode === "dark" || initialMode === "light"
-      ? initialMode
-      : (getCachedSystemManifest(slug)?.defaultMode ?? "light")
+    initialMode === "dark" || initialMode === "light" ? initialMode : siteMode
   );
   const [viewport, setViewport] = React.useState<PreviewViewport>("desktop");
   const [hudCollapsed, setHudCollapsed] = React.useState<boolean>(false);
+
+  const isEmbedded = embedded || (typeof window !== "undefined" && window.self !== window.top);
 
   React.useEffect(() => {
     setActiveScene((scene as SystemSceneId) || "landing");
@@ -69,8 +71,25 @@ export function BrandPreviewPage({
   React.useEffect(() => {
     if (initialMode === "dark" || initialMode === "light") {
       setMode(initialMode);
+    } else if (!isEmbedded) {
+      setMode(siteMode);
     }
-  }, [initialMode]);
+  }, [initialMode, isEmbedded, siteMode]);
+
+  // Keep embedded iframe root synchronized with preview mode for portals and scrollbars
+  React.useEffect(() => {
+    if (!isEmbedded || typeof document === "undefined") return;
+    const root = document.documentElement;
+    if (mode === "dark") {
+      root.classList.add("dark");
+      root.setAttribute("data-theme", "dark");
+      root.setAttribute("data-tone-mode", "dark");
+    } else {
+      root.classList.remove("dark");
+      root.setAttribute("data-theme", "light");
+      root.removeAttribute("data-tone-mode");
+    }
+  }, [isEmbedded, mode]);
 
   React.useEffect(() => {
     setViewport("desktop");
@@ -88,9 +107,6 @@ export function BrandPreviewPage({
         return;
       }
       setManifest(cached);
-      if (initialMode !== "dark" && initialMode !== "light") {
-        setMode(cached.defaultMode);
-      }
       return;
     }
 
@@ -104,9 +120,6 @@ export function BrandPreviewPage({
           return;
         }
         setManifest(loaded);
-        if (initialMode !== "dark" && initialMode !== "light") {
-          setMode(loaded.defaultMode);
-        }
       })
       .catch(() => {
         if (active) {
@@ -118,51 +131,24 @@ export function BrandPreviewPage({
     return () => {
       active = false;
     };
-  }, [slug, expectedKind, initialMode]);
+  }, [slug, expectedKind]);
 
   const system = manifest?.slug === slug && manifest.kind === expectedKind ? manifest : null;
-  const isEmbedded = embedded || (typeof window !== "undefined" && window.self !== window.top);
   const routeSegment = expectedKind === "theme" ? "themes" : "brands";
-  const galleryRoute = getLocalizedGalleryRoute(activeLocale, expectedKind);
-  const detailRoute = getLocalizedDetailRoute(activeLocale, expectedKind);
-  const backLabel =
-    expectedKind === "theme" ? copy.actions.backToThemes : copy.actions.backToBrands;
 
-  const syncStandaloneUrl = React.useCallback(
-    (nextScene: SystemSceneId, nextMode: ColorMode) => {
-      if (isEmbedded || !system) return;
-      const params = new URLSearchParams();
-      if (nextMode !== system.defaultMode) params.set("mode", nextMode);
-      const query = params.toString();
-      const basePath = `/${activeLocale}/${routeSegment}/${system.slug}/preview/${nextScene}`;
-      const href = query ? `${basePath}?${query}` : basePath;
-      void router.navigate({ href, replace: true });
-    },
-    [activeLocale, isEmbedded, routeSegment, router, system]
-  );
-
-  const handleSelectScene = React.useCallback(
-    (nextScene: SystemSceneId) => {
-      setActiveScene(nextScene);
-      syncStandaloneUrl(nextScene, mode);
-    },
-    [mode, syncStandaloneUrl]
-  );
-
-  const handleToggleMode = React.useCallback(() => {
-    const nextMode: ColorMode = mode === "dark" ? "light" : "dark";
-    setMode(nextMode);
-    syncStandaloneUrl(activeScene, nextMode);
-  }, [activeScene, mode, syncStandaloneUrl]);
+  const exitToShowcases = React.useCallback(() => {
+    const href =
+      activeScene === "primitives"
+        ? `/${activeLocale}/components`
+        : `/${activeLocale}/showcases/${activeScene}`;
+    void router.navigate({ href });
+  }, [activeLocale, activeScene, router]);
 
   React.useEffect(() => {
     if (system && !isEmbedded) {
       const sceneMeta = system.scenes.find((s) => s.id === activeScene);
       const sceneLabel = sceneMeta ? sceneMeta.title[activeLocale] : activeScene;
-      document.title =
-        activeLocale === "zh"
-          ? `${system.name.zh} · ${sceneLabel} ｜ ToneNote · 氛围手册`
-          : `${system.name.en} · ${sceneLabel} — ToneNote`;
+      document.title = `${system.name[activeLocale]} · ${sceneLabel} · Tone UI`;
     }
   }, [system, activeScene, activeLocale, isEmbedded]);
 
@@ -171,24 +157,11 @@ export function BrandPreviewPage({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || deliverySystemSlug) return;
       if (isBrandOverlayOrInputFocused()) return;
-      void router.navigate({
-        to: detailRoute,
-        params: { slug: system.slug },
-        search: { view: "detail", scene: activeScene, mode },
-      });
+      exitToShowcases();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    activeLocale,
-    activeScene,
-    deliverySystemSlug,
-    detailRoute,
-    isEmbedded,
-    mode,
-    router,
-    system,
-  ]);
+  }, [deliverySystemSlug, exitToShowcases, isEmbedded, system]);
 
   if (notFound) {
     return (
@@ -199,19 +172,19 @@ export function BrandPreviewPage({
         >
           {copy.notFound.eyebrow}
         </p>
-        <h1 className="tone-display-heading mt-3 text-[length:var(--tone-text-2xl)] text-[var(--tone-ink)] sm:text-[length:var(--tone-text-3xl)]">
+        <h1 className="tone-display-heading mt-3 text-2xl text-[var(--tone-ink)] sm:text-3xl">
           {copy.notFound.title}
         </h1>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to={getLocalizedHomeRoute(activeLocale)}
-            className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
+            className="tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-sm font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
           >
             {copy.notFound.cta}
           </Link>
           <Link
-            to={getLocalizedThemesRoute(activeLocale)}
-            className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+            to={getLocalizedComponentsRoute(activeLocale)}
+            className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-sm font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.notFound.ctaThemes}
           </Link>
@@ -240,13 +213,9 @@ export function BrandPreviewPage({
   }
 
   const resolvedCjk = cjkOverride ?? cjkEnabled;
-  const iframeSrc = `/${activeLocale}/${routeSegment}/${system.slug}/preview/${activeScene}?mode=${mode}&embed=1&cjk=${resolvedCjk ? "1" : "0"}`;
+  const iframeSrc = `/${activeLocale}/${routeSegment}/${system.slug}/preview/${activeScene}?mode=${mode}&embed=1&cjk=${resolvedCjk ? "1" : "0"}&lang=${activeLocale}`;
   const activeSceneMeta = system.scenes.find((s) => s.id === activeScene) ?? system.scenes[0];
-  const primaryOfficial = system.kind === "brand" ? resolvePrimaryOfficialUrl(system) : null;
-  const activeModeProvenance = system.modeProvenance?.[mode];
-  const modeToggleHint = activeModeProvenance
-    ? `${copy.detail.modeShort[mode]} · ${copy.detail.modeProvenance[activeModeProvenance]}`
-    : copy.detail.modeShort[mode];
+  const modeToggleHint = copy.detail.modeShort[mode];
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip">
@@ -281,30 +250,19 @@ export function BrandPreviewPage({
           scenes={system.scenes}
           activeScene={activeScene}
           getSceneLabel={(id, title) => getCompactSceneLabel(id, title, activeLocale)}
-          galleryRoute={galleryRoute}
-          backLabel={backLabel}
+          backLabel={activeLocale === "zh" ? "返回样板房" : "Back to Showcases"}
           modeHint={modeToggleHint}
-          primaryOfficial={
-            primaryOfficial
-              ? {
-                  url: primaryOfficial.url,
-                  ariaLabel: `${copy.actions.officialDesignSystem}: ${primaryOfficial.host}`,
-                  title: `${copy.actions.officialDesignSystem} · ${primaryOfficial.host}`,
-                }
-              : null
-          }
           collapsed={hudCollapsed}
           onSetCollapsed={setHudCollapsed}
-          onSelectScene={handleSelectScene}
-          onToggleMode={handleToggleMode}
+          onSelectScene={(nextScene) => setActiveScene(nextScene)}
+          onToggleMode={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
           onSelectViewport={setViewport}
           onToggleLocale={() => setLocale(activeLocale === "zh" ? "en" : "zh")}
           onOpenDelivery={() => openDeliveryFor(system.slug, activeScene)}
-          inspectLink={{
-            to: detailRoute,
-            params: { slug: system.slug },
-            search: { view: "detail", scene: activeScene, mode },
-          }}
+          onExitFullscreen={exitToShowcases}
+          onInspectSpec={() =>
+            void router.navigate({ to: getLocalizedShowcasesRoute(activeLocale) })
+          }
         />
       ) : null}
     </div>

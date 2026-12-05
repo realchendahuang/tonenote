@@ -1,8 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { TONE_SPRING_SNAPPY, ToneScrollHeader, useToneGlassGlint } from "@/components/tone-chrome";
+import { TONE_SPRING_SNAPPY, ToneScrollHeader } from "@/components/tone-chrome";
 import { ToneNoteWordmark } from "@/components/tonenote-logo";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
@@ -33,14 +33,22 @@ function resolveActiveNav(pathname: string): NavItemId | null {
   return null;
 }
 
+const GlobalCommandMenu = React.lazy(() =>
+  import("@/components/global-command-menu").then((m) => ({ default: m.GlobalCommandMenu }))
+);
+
+function dispatchOpenCommand() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("tonenote:open-command"));
+  }
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, setLocale, mode, toggleMode } = useGallery();
   const copy = getGalleryCopy(locale);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const activeNav = resolveActiveNav(pathname);
   const [hoveredNav, setHoveredNav] = React.useState<NavItemId | null>(null);
-  const modeGlint = useToneGlassGlint(true);
-  const langGlint = useToneGlassGlint(true);
 
   const navItems: NavItem[] = [
     { id: "overview", label: copy.nav.overview, to: getLocalizedHomeRoute(locale) },
@@ -50,31 +58,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div
-      style={{
-        backgroundColor: "var(--tone-bg)",
-        color: "var(--tone-ink)",
-        fontFamily: "var(--tone-font-sans)",
-        fontSize: "var(--tone-text-base)",
-      }}
-      className="flex min-h-dvh flex-col overflow-x-clip antialiased"
-    >
-      {/* Flush at scroll rest -> floats smoothly into Apple Liquid Glass on scroll */}
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)] antialiased">
+      {/* Flush at scroll rest -> transitions cleanly into frosted translucent bar without nested-glass jump */}
       <ToneScrollHeader className="z-40">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-5 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             to={getLocalizedHomeRoute(locale)}
             className="tone-focus inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)]"
           >
-            <ToneNoteWordmark locale={locale} />
+            <ToneNoteWordmark />
           </Link>
 
-          {/* Desktop Primary Navigation (Tone UI Liquid Glass Segmented Rail) */}
+          {/* Desktop Primary Navigation (Recessed Segmented Rail — zero glass-on-glass scroll jump) */}
           <LayoutGroup id="app-shell-desktop-nav">
             <nav
               onMouseLeave={() => setHoveredNav(null)}
               aria-label={locale === "zh" ? "主导航" : "Primary navigation"}
-              className="tone-chrome-glass relative hidden items-center gap-0.5 rounded-[var(--tone-radius-pill)] border p-[3px] md:inline-flex"
+              className="relative hidden items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)]/85 p-[3px] md:inline-flex"
             >
               {navItems.map((item) => {
                 const active = activeNav === item.id;
@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     onMouseEnter={() => setHoveredNav(item.id)}
                     className={[
-                      "tone-focus relative inline-flex h-[calc(var(--tone-control-h)-8px)] items-center justify-center rounded-[var(--tone-radius-pill)] px-3.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus relative inline-flex h-8 items-center justify-center rounded-[var(--tone-radius-pill)] px-3.5 text-[13.5px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "text-[var(--tone-ink-on-primary)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <motion.span
                         layoutId="app-shell-nav-pill"
                         transition={TONE_SPRING_SNAPPY}
-                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
                       />
                     ) : null}
                     <span className="relative z-10">{item.label}</span>
@@ -113,13 +113,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </LayoutGroup>
 
-          {/* Right Utilities: Theme Polarity, Language, GitHub */}
-          <div className="flex shrink-0 items-center gap-2 text-[length:var(--tone-text-sm)]">
+          {/* Right Utilities: Command Search, Theme Polarity, Language, GitHub */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={dispatchOpenCommand}
+              aria-label={locale === "zh" ? "打开快捷搜索" : "Open command search"}
+              className="tone-pressable tone-focus tone-touch-target inline-flex h-8 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+            >
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">{locale === "zh" ? "搜索" : "Search"}</span>
+              <kbd className="tone-tabular hidden rounded border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--tone-ink-faint)] sm:inline-block">
+                ⌘K
+              </kbd>
+            </button>
+
             <button
               type="button"
               onClick={toggleMode}
-              onPointerMove={modeGlint.onPointerMove}
-              onPointerLeave={modeGlint.onPointerLeave}
               aria-label={
                 mode === "dark"
                   ? locale === "zh"
@@ -138,7 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ? "暗色模式"
                     : "Dark mode"
               }
-              className="tone-glass-btn tone-glass-interactive tone-pressable tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink)]"
+              className="tone-pressable tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
             >
               {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
@@ -146,10 +157,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
-              onPointerMove={langGlint.onPointerMove}
-              onPointerLeave={langGlint.onPointerLeave}
               aria-label="Toggle language"
-              className="tone-glass-btn tone-glass-interactive tone-pressable tone-focus tone-touch-target inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[11px] font-medium"
+              className="tone-pressable tone-focus tone-touch-target inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
             >
               {locale === "zh" ? "EN" : "中文"}
             </button>
@@ -158,7 +167,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="https://github.com/realchendahuang/tonenote"
               target="_blank"
               rel="noreferrer"
-              className="tone-focus tone-touch-target inline-flex h-8 items-center rounded-[var(--tone-radius-pill)] px-1.5 font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target hidden h-8 items-center rounded-[var(--tone-radius-pill)] px-2 text-[13px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] sm:inline-flex"
             >
               GitHub
             </a>
@@ -168,7 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Mobile Horizontal Menu Strip */}
         <LayoutGroup id="app-shell-mobile-nav">
           <nav
-            className="tone-no-scrollbar tone-scroll-fade-r flex items-center gap-1 overflow-x-auto border-t border-[var(--tone-border-subtle)] px-5 py-2 md:hidden"
+            className="tone-no-scrollbar tone-scroll-fade-r flex items-center gap-1 overflow-x-auto border-t border-[var(--tone-border-subtle)] px-4 py-2 md:hidden"
             aria-label={locale === "zh" ? "移动主导航" : "Mobile navigation"}
           >
             {navItems.map((item) => {
@@ -179,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   to={item.to}
                   aria-current={active ? "page" : undefined}
                   className={[
-                    "tone-focus tone-touch-target relative inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                    "tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                     active
                       ? "text-[var(--tone-ink-on-primary)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -200,15 +209,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </LayoutGroup>
       </ToneScrollHeader>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-20 sm:px-6 sm:pt-8 sm:pb-24">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-20 sm:px-6 sm:pt-8 sm:pb-24">
         {children}
       </main>
 
-      <footer
-        style={{ fontSize: "var(--tone-text-sm)" }}
-        className="mt-16 border-t border-[var(--tone-border)] py-8 text-[var(--tone-ink-faint)]"
-      >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 sm:px-6">
+      <footer className="mt-16 border-t border-[var(--tone-border)] py-8 text-[13px] text-[var(--tone-ink-faint)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="font-medium text-[var(--tone-ink-secondary)]">Tone UI</span>
             <span aria-hidden="true" className="text-[var(--tone-border-strong)]">
@@ -220,11 +226,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {copy.nav.about}
             </Link>
+            <span aria-hidden="true" className="text-[var(--tone-border-strong)] sm:hidden">
+              ·
+            </span>
+            <a
+              href="https://github.com/realchendahuang/tonenote"
+              target="_blank"
+              rel="noreferrer"
+              className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] sm:hidden"
+            >
+              GitHub
+            </a>
           </div>
-          <div
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="flex flex-wrap items-center gap-5 text-xs"
-          >
+          <div className="flex flex-wrap items-center gap-5 font-mono text-xs">
             <a
               href="/r/tone/registry.json"
               className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
@@ -243,10 +257,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               /mcp
             </a>
-            <span>MIT</span>
+            <span className="tone-tabular">MIT</span>
           </div>
         </div>
       </footer>
+      <React.Suspense fallback={null}>
+        <GlobalCommandMenu />
+      </React.Suspense>
     </div>
   );
 }

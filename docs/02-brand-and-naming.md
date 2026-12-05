@@ -10,7 +10,7 @@
 - **浏览器标题**：
   - 中文：`ToneNote · 氛围手册 — 开源 UI 设计系统与美学图鉴`
   - 英文：`ToneNote — Open-Source UI Design Systems & Visual Aesthetics`
-- **生产域名**：`https://tonenote.cherrybook.cc`
+- **生产域名**：`https://tonenote.chendahuang.com`
 - **CLI / npm 包名规范**：`tonenote`（主包/CLI）、`@tonenote/core`（核心库与打包原语）、`@tonenote/mcp`（可选 MCP Server）
 - **编号前缀**：`TN-BRAND-001`、`TN-BRAND-002` ...
 
@@ -52,6 +52,6 @@
 
 ## 五、 站点发布清单
 
-- **线上域名**：`https://tonenote.cherrybook.cc`
+- **线上域名**：`https://tonenote.chendahuang.com`
 - **GitHub Repository**：`https://github.com/realchendahuang/tonenote`
 - **品牌静态资产生成**：`pnpm run generate:assets`（产出 `apps/web/public/{favicon.ico,favicon.svg,logo.svg,apple-touch-icon.png,icon-192.png,icon-512.png,og-image.png,site.webmanifest}`）

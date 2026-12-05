@@ -529,7 +529,7 @@ registryRouter.get("/tone/theme.json", (c) => {
   );
 });
 
-// Universal shadcn v3 Theme Registry for ALL 211 design systems
+// Universal shadcn v3 Theme Registry for ALL 212 design systems
 registryRouter.get("/:slug/theme.json", async (c) => {
   const slug = c.req.param("slug");
   const system = findSystem(slug);

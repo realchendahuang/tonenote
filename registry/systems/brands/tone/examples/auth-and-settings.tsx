@@ -1,43 +1,51 @@
+"use client";
+
 import {
+  ArrowRight,
   AtSign,
   Bell,
   ChevronRight,
   Columns2,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Fingerprint,
   GitBranch,
   Globe,
   KeyRound,
   LayoutPanelLeft,
-  Lock,
   LogOut,
   Mail,
   PanelTop,
+  Plus,
   RotateCcw,
+  ShieldCheck,
   SlidersHorizontal,
   User,
+  Users,
 } from "lucide-react";
 import * as React from "react";
 import { ToneActionSheet } from "../extensions";
 import {
-  ToneMark,
   ToneAlert,
   ToneAvatar,
   ToneBadge,
   ToneButton,
   ToneCard,
-  ToneCheckbox,
   ToneConfirmDialog,
+  ToneCopyButton,
   ToneFontSizeControl,
   type ToneFontSizeStep,
   ToneHoverHighlight,
-  ToneIconLock,
   ToneIconTrash,
   ToneInput,
+  ToneLocaleProvider,
+  ToneMark,
   ToneMotionRoot,
   ToneOtpInput,
+  ToneProgress,
   ToneRadioGroup,
-  ToneRevealItem,
   ToneSceneReveal,
-  ToneSegmentedControl,
   ToneSelect,
   ToneSeparator,
   ToneSlider,
@@ -55,109 +63,113 @@ import {
 } from "../primitives";
 
 type Locale = "zh" | "en";
-type AuthTab = "password" | "otp";
-type SettingsSection = "appearance" | "account" | "security";
+type AuthMethod = "passkey" | "otp";
+type SettingsSection = "appearance" | "account" | "api-keys" | "members" | "billing-security";
 type LayoutMode = "split" | "compact-rail" | "focused";
 
+interface ApiKeyItem {
+  id: string;
+  name: string;
+  prefix: string;
+  secret: string;
+  scope: "read-write" | "read-only";
+  lastUsedZh: string;
+  lastUsedEn: string;
+}
+
+interface MemberItem {
+  id: string;
+  name: string;
+  email: string;
+  role: "owner" | "admin" | "member";
+  status: "online" | "away";
+}
+
 const STRICT_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const INITIAL_API_KEYS: readonly ApiKeyItem[] = [
+  {
+    id: "key-1",
+    name: "Production Edge Worker",
+    prefix: "tn_live_9f4a",
+    secret: "tn_live_9f4a81d3c2e7b510a94f3c8e21",
+    scope: "read-write",
+    lastUsedZh: "4 分钟前",
+    lastUsedEn: "4m ago",
+  },
+  {
+    id: "key-2",
+    name: "CI Registry Publish",
+    prefix: "tn_live_2b8c",
+    secret: "tn_live_2b8c6401e9f2a311d08e5a77",
+    scope: "read-only",
+    lastUsedZh: "2 小时前",
+    lastUsedEn: "2h ago",
+  },
+];
+
+const INITIAL_MEMBERS: readonly MemberItem[] = [
+  { id: "m-1", name: "沈清音", email: "alex@toneui.dev", role: "owner", status: "online" },
+  { id: "m-2", name: "林知夏", email: "lin@toneui.dev", role: "admin", status: "online" },
+  { id: "m-3", name: "周明远", email: "zhou@toneui.dev", role: "member", status: "away" },
+  { id: "m-4", name: "苏清禾", email: "su@toneui.dev", role: "member", status: "online" },
+];
+
+const INVOICES = [
+  { id: "INV-2026-12", date: "2026-12-01", amount: "$96.00", status: "paid" as const },
+  { id: "INV-2026-11", date: "2026-11-01", amount: "$96.00", status: "paid" as const },
+  { id: "INV-2026-10", date: "2026-10-01", amount: "$72.00", status: "paid" as const },
+] as const;
 
 function AuthAndSettingsInner({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const { toast } = useToneToast();
-  const rootRef = React.useRef<HTMLDivElement>(null);
   const redirectTimerRef = React.useRef<number | null>(null);
 
-  // Separate View State: Dedicated Auth Page vs Dedicated Settings Studio
   const [pageView, setPageView] = React.useState<"auth" | "settings">("auth");
 
-  // Auth state
-  const [authTab, setAuthTab] = React.useState<AuthTab>("password");
-  const [email, setEmail] = React.useState("hello@toneui.dev");
-  const [password, setPassword] = React.useState("dh_2026_demo");
-  const [rememberMe, setRememberMe] = React.useState(true);
-  const [otp, setOtp] = React.useState("482910");
+  // Auth state (Zero hardcoded plaintext passwords — Passkey + 6-digit OTP)
+  const [authMethod, setAuthMethod] = React.useState<AuthMethod>("passkey");
+  const [email, setEmail] = React.useState("alex@toneui.dev");
+  const [otp, setOtp] = React.useState("");
   const [emailError, setEmailError] = React.useState<string | null>(null);
-  const [passwordError, setPasswordError] = React.useState<string | null>(null);
   const [otpError, setOtpError] = React.useState(false);
 
-  // Settings state (Restrained real app preferences)
+  // Settings navigation & appearance
   const [section, setSection] = React.useState<SettingsSection>("appearance");
   const [fontSize, setFontSize] = React.useState<ToneFontSizeStep>(14);
   const [layoutMode, setLayoutMode] = React.useState<LayoutMode>("split");
   const [compactSidebar, setCompactSidebar] = React.useState(false);
 
-  // Account tab state
+  // Account
   const [displayName, setDisplayName] = React.useState(isZh ? "沈清音" : "Alex Chen");
   const [handle, setHandle] = React.useState("alexchen");
   const [role, setRole] = React.useState("engineering");
   const [bio, setBio] = React.useState(
-    isZh
-      ? "负责设计系统、边缘运行时与多终端工程工作台。"
-      : "Building design systems, edge runtimes, and engineering workbenches."
+    isZh ? "设计系统与工程工作台。" : "Design systems and engineering."
   );
   const [skillTags, setSkillTags] = React.useState<string[]>(["Design System", "Motion", "Edge"]);
   const [saveState, setSaveState] = React.useState<ToneStatefulButtonStatus>("idle");
 
-  const runSaveAccount = () => {
-    if (saveState !== "idle") return;
-    setSaveState("loading");
-    window.setTimeout(() => {
-      setSaveState("success");
-      toast({
-        title: isZh ? "账户资料已保存" : "Account profile saved",
-        tone: "success",
-      });
-      window.setTimeout(() => setSaveState("idle"), 1400);
-    }, 650);
-  };
+  // API Keys
+  const [apiKeys, setApiKeys] = React.useState<ApiKeyItem[]>(() => [...INITIAL_API_KEYS]);
+  const [revealedKeyIds, setRevealedKeyIds] = React.useState<Set<string>>(() => new Set());
+  const [newKeyName, setNewKeyName] = React.useState("");
 
-  // Security & notifications tab state
+  // Members
+  const [members, setMembers] = React.useState<MemberItem[]>(() => [...INITIAL_MEMBERS]);
+  const [inviteEmail, setInviteEmail] = React.useState("");
+
+  // Security & Billing
   const [buildAlerts, setBuildAlerts] = React.useState(true);
   const [confirmDestructive, setConfirmDestructive] = React.useState(true);
   const [quietHours, setQuietHours] = React.useState(false);
   const [sessionMinutes, setSessionMinutes] = React.useState(60);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const [actionSheetKind, setActionSheetKind] = React.useState<
-    "reset" | "signout" | "revoke" | null
-  >(null);
+  const [actionSheetKind, setActionSheetKind] = React.useState<"reset" | "signout" | "revoke" | null>(
+    null
+  );
   const isMobile = useToneIsMobile();
-
-  const executeResetConfig = React.useCallback(() => {
-    setFontSize(14);
-    setLayoutMode("split");
-    setCompactSidebar(false);
-    setBuildAlerts(true);
-    setConfirmDestructive(true);
-    setQuietHours(false);
-    setSessionMinutes(60);
-    toast({
-      title: isZh ? "已恢复默认设置" : "Settings reset",
-      tone: "info",
-    });
-  }, [isZh, toast]);
-
-  const executeSignOut = React.useCallback(() => {
-    setPageView("auth");
-    toast({
-      title: isZh ? "已退出当前账号" : "Signed out",
-      tone: "neutral",
-    });
-  }, [isZh, toast]);
-
-  const executeRevokeSessions = React.useCallback(() => {
-    toast({
-      title: isZh ? "已注销其他 4 台设备会话" : "Revoked 4 other active sessions",
-      tone: "destructive",
-      action: {
-        label: isZh ? "撤销" : "Undo",
-        onClick: () =>
-          toast({
-            title: isZh ? "已恢复设备会话" : "Sessions restored",
-            tone: "neutral",
-          }),
-      },
-    });
-  }, [isZh, toast]);
 
   React.useEffect(() => {
     return () => {
@@ -167,766 +179,830 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
   React.useEffect(() => {
     setEmailError(null);
-    setPasswordError(null);
     setOtpError(false);
     setDisplayName(locale === "zh" ? "沈清音" : "Alex Chen");
-    setBio(
-      locale === "zh"
-        ? "负责设计系统、边缘运行时与多终端工程工作台。"
-        : "Building design systems, edge runtimes, and engineering workbenches."
-    );
+    setBio(locale === "zh" ? "设计系统与工程工作台。" : "Design systems and engineering.");
   }, [locale]);
 
-  const themeScopeStyle = React.useMemo(
-    () =>
-      ({
-        backgroundColor: "var(--tone-bg)",
-        color: "var(--tone-ink)",
-        fontFamily: "var(--tone-font-sans)",
-        fontSize: "var(--tone-text-base)",
-      }) as React.CSSProperties,
-    []
-  );
-
-  // Unified strict auth validation — never auto-navigates if any error is present
-  const handleAuthSubmit = (e: React.FormEvent): boolean => {
-    e.preventDefault();
-    if (redirectTimerRef.current !== null) {
-      window.clearTimeout(redirectTimerRef.current);
+  const enterSettingsWithToast = (title: string) => {
+    toast({ title, tone: "success" });
+    redirectTimerRef.current = window.setTimeout(() => {
+      setPageView("settings");
       redirectTimerRef.current = null;
-    }
+    }, 360);
+  };
 
-    const cleanedEmail = email.trim();
-    if (!STRICT_EMAIL_REGEX.test(cleanedEmail)) {
+  const handleAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim();
+    if (!STRICT_EMAIL_REGEX.test(cleaned)) {
       setEmailError(isZh ? "请输入有效的邮箱地址" : "Enter a valid email address");
-      return false;
+      return;
     }
     setEmailError(null);
 
-    if (authTab === "password") {
-      if (password.trim().length < 6) {
-        setPasswordError(isZh ? "密码至少 6 位" : "Password must be at least 6 characters");
-        return false;
-      }
-      setPasswordError(null);
-      toast({
-        title: isZh ? `已登录 ${cleanedEmail}` : `Signed in as ${cleanedEmail}`,
-        tone: "success",
-      });
-      redirectTimerRef.current = window.setTimeout(() => {
-        setPageView("settings");
-        redirectTimerRef.current = null;
-      }, 520);
-      return true;
+    if (authMethod === "passkey") {
+      enterSettingsWithToast(
+        isZh ? `通行密钥已验证 · ${cleaned}` : `Passkey verified · ${cleaned}`
+      );
+      return;
     }
 
     if (!/^\d{6}$/.test(otp)) {
       setOtpError(true);
-      return false;
+      toast({
+        title: isZh ? "请输入 6 位验证码（或点击填充示例码）" : "Enter 6-digit code",
+        tone: "warning",
+      });
+      return;
     }
     setOtpError(false);
-    toast({
-      title: isZh ? `验证码通过 · ${cleanedEmail}` : `OTP verified · ${cleanedEmail}`,
-      tone: "success",
-    });
-    redirectTimerRef.current = window.setTimeout(() => {
-      setPageView("settings");
-      redirectTimerRef.current = null;
-    }, 520);
-    return true;
+    enterSettingsWithToast(isZh ? `验证码通过 · ${cleaned}` : `Code verified · ${cleaned}`);
   };
+
+  const handleCreateKey = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newKeyName.trim();
+    if (!trimmed) return;
+    const rand = Math.random().toString(16).slice(2, 6);
+    const created: ApiKeyItem = {
+      id: `key-${Date.now()}`,
+      name: trimmed,
+      prefix: `tn_live_${rand}`,
+      secret: `tn_live_${rand}71c9a0e4b2d8f613c50a19`,
+      scope: "read-write",
+      lastUsedZh: "刚刚创建",
+      lastUsedEn: "Just created",
+    };
+    setApiKeys((prev) => [created, ...prev]);
+    setRevealedKeyIds((prev) => new Set(prev).add(created.id));
+    setNewKeyName("");
+    toast({ title: isZh ? `已生成密钥 ${created.prefix}…` : `Created key ${created.prefix}…`, tone: "success" });
+  };
+
+  const handleInviteMember = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = inviteEmail.trim();
+    if (!STRICT_EMAIL_REGEX.test(cleaned)) {
+      toast({ title: isZh ? "邮箱格式无效" : "Invalid email address", tone: "warning" });
+      return;
+    }
+    const namePart = cleaned.split("@")[0] ?? "member";
+    setMembers((prev) => [
+      ...prev,
+      { id: `m-${Date.now()}`, name: namePart, email: cleaned, role: "member", status: "away" },
+    ]);
+    setInviteEmail("");
+    toast({ title: isZh ? `已向 ${cleaned} 发送邀请` : `Invited ${cleaned}`, tone: "success" });
+  };
+
+  const runSaveAccount = () => {
+    if (saveState !== "idle") return;
+    setSaveState("loading");
+    window.setTimeout(() => {
+      setSaveState("success");
+      toast({ title: isZh ? "账户资料已保存" : "Account profile saved", tone: "success" });
+      window.setTimeout(() => setSaveState("idle"), 1400);
+    }, 550);
+  };
+
+  const executeResetConfig = React.useCallback(() => {
+    setFontSize(14);
+    setLayoutMode("split");
+    setCompactSidebar(false);
+    setBuildAlerts(true);
+    setConfirmDestructive(true);
+    setQuietHours(false);
+    setSessionMinutes(60);
+    toast({ title: isZh ? "已恢复默认设置" : "Settings reset", tone: "info" });
+  }, [isZh, toast]);
+
+  const executeSignOut = React.useCallback(() => {
+    setPageView("auth");
+    toast({ title: isZh ? "已退出当前账号" : "Signed out", tone: "neutral" });
+  }, [isZh, toast]);
+
+  const executeRevokeSessions = React.useCallback(() => {
+    toast({
+      title: isZh ? "已注销其他 4 台设备会话" : "Revoked 4 other active sessions",
+      tone: "destructive",
+      action: {
+        label: isZh ? "撤销" : "Undo",
+        onClick: () => toast({ title: isZh ? "已恢复设备会话" : "Sessions restored", tone: "neutral" }),
+      },
+    });
+  }, [isZh, toast]);
 
   const navItems: ReadonlyArray<{
     id: SettingsSection;
     label: string;
     icon: React.ReactNode;
   }> = [
-    {
-      id: "appearance",
-      label: isZh ? "外观与排印" : "Appearance",
-      icon: <SlidersHorizontal size={14} />,
-    },
-    {
-      id: "account",
-      label: isZh ? "账户资料" : "Account",
-      icon: <User size={14} />,
-    },
-    {
-      id: "security",
-      label: isZh ? "通知与安全" : "Security",
-      icon: <Bell size={14} />,
-    },
+    { id: "appearance", label: isZh ? "外观" : "Appearance", icon: <SlidersHorizontal size={14} /> },
+    { id: "account", label: isZh ? "账户" : "Account", icon: <User size={14} /> },
+    { id: "api-keys", label: "API Keys", icon: <KeyRound size={14} /> },
+    { id: "members", label: isZh ? "成员" : "Members", icon: <Users size={14} /> },
+    { id: "billing-security", label: isZh ? "账单与安全" : "Billing & Security", icon: <CreditCard size={14} /> },
   ];
 
   return (
     <div
-      ref={rootRef}
       data-tone-font-size={fontSize}
-      style={themeScopeStyle}
-      className="@container min-h-dvh w-full overflow-x-clip antialiased"
+      style={{
+        backgroundColor: "var(--tone-bg)",
+        color: "var(--tone-ink)",
+        fontFamily: "var(--tone-font-sans)",
+        fontSize: "var(--tone-text-base)",
+      }}
+      className="@container min-h-full w-full overflow-x-clip antialiased"
     >
-      {/* Clean Sticky Liquid Glass Top Bar with Dedicated View Switcher */}
-      <header className="tone-chrome-glass-bar sticky top-0 z-20 border-b px-4 py-3 @[720px]:px-6">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <ToneMark className="h-6 w-6 shrink-0" />
-            <span
-              style={{ fontSize: "var(--tone-text-base)" }}
-              className="truncate font-semibold tracking-[-0.015em]"
-            >
-              {pageView === "auth"
-                ? isZh
-                  ? "账户登录"
-                  : "Sign In"
-                : isZh
-                  ? "系统设置"
-                  : "Settings"}
-            </span>
-          </div>
+      <ToneTransitionPanel activeKey={pageView} direction={pageView === "settings" ? 1 : -1}>
+        {pageView === "auth" ? (
+          /* Split-Screen Flagship Auth View */
+          <div className="grid min-h-[640px] grid-cols-1 @4xl:grid-cols-12">
+            {/* Left Dark Brand Visual Canvas */}
+            <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#09090b] p-8 text-[#fafafa] @4xl:col-span-5 @4xl:flex @5xl:p-10">
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), radial-gradient(75% 55% at 20% 15%, rgba(64,153,255,0.22) 0%, transparent 70%)",
+                  backgroundSize: "18px 18px, 100% 100%",
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
 
-          <ToneSegmentedControl<"auth" | "settings">
-            size="sm"
-            ariaLabel={isZh ? "切换登录页或设置页" : "Switch auth or settings view"}
-            value={pageView}
-            onChange={setPageView}
-            options={[
-              {
-                value: "auth",
-                label: isZh ? "登录" : "Sign In",
-                icon: <ToneIconLock size={13} />,
-              },
-              {
-                value: "settings",
-                label: isZh ? "设置" : "Settings",
-                icon: <SlidersHorizontal size={13} />,
-              },
-            ]}
-          />
-        </div>
-      </header>
+              <div className="relative z-10 flex items-center gap-2.5">
+                <ToneMark className="h-6 w-6" />
+                <span className="text-sm font-semibold tracking-[-0.015em]">Tone Cloud</span>
+              </div>
 
-      {/* Dedicated Full-Stage Views via ToneTransitionPanel (Never Crammed Side-by-Side) */}
-      <main className="tone-pb-safe mx-auto max-w-5xl px-4 pt-6 pb-[max(24px,var(--tone-safe-bottom))] @[720px]:px-6 @[720px]:pt-10 @[720px]:pb-28">
-        <ToneTransitionPanel activeKey={pageView} direction={pageView === "settings" ? 1 : -1}>
-          {pageView === "auth" ? (
-            /* Dedicated Centered Authentication Page */
-            <section className="mx-auto max-w-[420px] py-4 @[720px]:py-10">
-              <ToneRevealItem delay={0} y={20}>
-                <ToneCard
-                  style={{ padding: "var(--tone-card-p)" }}
-                  className="space-y-5 shadow-[var(--tone-shadow-sm)] @[640px]:p-8"
-                >
-                  <ToneRevealItem
-                    delay={0.04}
-                    y={12}
-                    className="flex flex-col items-center gap-2.5 text-center"
-                  >
-                    <ToneMark className="h-9 w-9" />
-                    <h1
-                      style={{ fontSize: "var(--tone-text-xl)" }}
-                      className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
-                    >
-                      {isZh ? "登录 Tone 工作台" : "Sign in to Tone"}
-                    </h1>
-                  </ToneRevealItem>
+              <div className="relative z-10 space-y-5">
+                <div className="space-y-2.5">
+                  <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-white">
+                    {isZh ? "安全无感的工程工作区入口" : "Fast, passwordless workspace access"}
+                  </h2>
+                  <p className="text-xs leading-relaxed text-[#a1a1aa]">
+                    {isZh
+                      ? "默认通行密钥与一次性验证码登录，所有会话均受实时审计保护。"
+                      : "Hardware passkeys and one-time codes by default, backed by live audit trails."}
+                  </p>
+                </div>
 
-                  <ToneRevealItem delay={0.1} y={10} className="flex justify-center">
-                    <ToneTabs<AuthTab>
-                      variant="segmented"
-                      size="sm"
-                      ariaLabel={isZh ? "登录方式" : "Authentication method"}
-                      value={authTab}
-                      onChange={(next) => {
-                        setAuthTab(next);
-                        setEmailError(null);
-                        setPasswordError(null);
-                        setOtpError(false);
-                      }}
-                      items={[
-                        {
-                          value: "password",
-                          label: isZh ? "密码登录" : "Password",
-                          icon: <Lock size={13} />,
-                        },
-                        {
-                          value: "otp",
-                          label: isZh ? "验证码登录" : "OTP Code",
-                          icon: <KeyRound size={13} />,
-                        },
-                      ]}
-                    />
-                  </ToneRevealItem>
-
-                  <form onSubmit={handleAuthSubmit} noValidate className="space-y-4">
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="tone-login-email"
-                        style={{ fontSize: "var(--tone-text-sm)" }}
-                        className="block font-medium text-[var(--tone-ink-secondary)]"
-                      >
-                        {isZh ? "工作邮箱" : "Email"}
-                      </label>
-                      <ToneInput
-                        id="tone-login-email"
-                        type="email"
-                        autoComplete="off"
-                        value={email}
-                        leadingIcon={<Mail size={14} />}
-                        clearable
-                        onClear={() => setEmail("")}
-                        error={emailError}
-                        placeholder="name@company.dev"
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (emailError) setEmailError(null);
-                        }}
-                      />
+                {/* Ambient Status Preview Card */}
+                <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-white/12 bg-white/[0.04] p-4 backdrop-blur-md">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-white">
+                      {isZh ? "当前集群状态" : "Cluster Status"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6ee7b7]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                      99.98%
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 font-mono text-[11px]">
+                    <div>
+                      <div className="text-[#8e8e96]">Auth</div>
+                      <div className="mt-0.5 font-semibold text-white">Passkey</div>
                     </div>
-
-                    <ToneTransitionPanel activeKey={authTab} direction={authTab === "otp" ? 1 : -1}>
-                      {authTab === "password" ? (
-                        <div className="space-y-4">
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <label
-                                htmlFor="tone-login-password"
-                                style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="font-medium text-[var(--tone-ink-secondary)]"
-                              >
-                                {isZh ? "密码" : "Password"}
-                              </label>
-                              <ToneButton
-                                variant="link"
-                                size="sm"
-                                className="tone-touch-target h-auto px-0"
-                                onClick={() =>
-                                  toast({
-                                    title: isZh
-                                      ? "重置链接已发送至邮箱"
-                                      : "Password reset link sent",
-                                    tone: "info",
-                                  })
-                                }
-                              >
-                                {isZh ? "忘记密码？" : "Forgot?"}
-                              </ToneButton>
-                            </div>
-                            <ToneInput
-                              id="tone-login-password"
-                              autoComplete="new-password"
-                              value={password}
-                              leadingIcon={<ToneIconLock size={14} />}
-                              togglePassword
-                              error={passwordError}
-                              placeholder="••••••••"
-                              onChange={(e) => {
-                                setPassword(e.target.value);
-                                if (passwordError) setPasswordError(null);
-                              }}
-                            />
-                          </div>
-
-                          <ToneCheckbox
-                            checked={rememberMe}
-                            onCheckedChange={setRememberMe}
-                            label={isZh ? "保持 30 天登录" : "Remember for 30 days"}
-                          />
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="font-medium text-[var(--tone-ink-secondary)]"
-                            >
-                              {isZh ? "6 位动态验证码" : "6-Digit Code"}
-                            </span>
-                            <ToneButton
-                              variant="link"
-                              size="sm"
-                              className="tone-touch-target h-auto px-0"
-                              onClick={() => {
-                                setOtp("482910");
-                                setOtpError(false);
-                                toast({
-                                  title: isZh ? "新验证码已发送" : "New code sent",
-                                  tone: "info",
-                                });
-                              }}
-                            >
-                              {isZh ? "重新发送" : "Resend"}
-                            </ToneButton>
-                          </div>
-                          <ToneOtpInput
-                            length={6}
-                            value={otp}
-                            error={otpError}
-                            onChange={(next) => {
-                              setOtp(next);
-                              if (otpError) setOtpError(false);
-                            }}
-                            onComplete={(code) =>
-                              toast({
-                                title: isZh ? `已填满验证码 ${code}` : `Code ${code} ready`,
-                                tone: "neutral",
-                              })
-                            }
-                            className="w-full justify-between"
-                          />
-                        </div>
-                      )}
-                    </ToneTransitionPanel>
-
-                    <ToneButton type="submit" variant="primary" size="md" className="w-full">
-                      {authTab === "password"
-                        ? isZh
-                          ? "登录"
-                          : "Sign in"
-                        : isZh
-                          ? "验证并登录"
-                          : "Verify & Sign in"}
-                    </ToneButton>
-                  </form>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                      <span className="h-px flex-1 bg-[var(--tone-border)]" />
-                      <span
-                        style={{ fontSize: "var(--tone-text-xs)" }}
-                        className="text-[var(--tone-ink-faint)]"
-                      >
-                        {isZh ? "或使用第三方账号" : "Or continue with"}
-                      </span>
-                      <span className="h-px flex-1 bg-[var(--tone-border)]" />
+                    <div>
+                      <div className="text-[#8e8e96]">P95</div>
+                      <div className="tone-tabular mt-0.5 font-semibold text-white">31ms</div>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <ToneButton
-                        variant="outline"
-                        size="md"
-                        onClick={() =>
-                          toast({
-                            title: isZh
-                              ? "已发起 GitHub OAuth 授权"
-                              : "Redirecting to GitHub OAuth",
-                            tone: "neutral",
-                          })
-                        }
-                      >
-                        <GitBranch size={14} />
-                        <span>GitHub</span>
-                      </ToneButton>
-                      <ToneButton
-                        variant="outline"
-                        size="md"
-                        onClick={() =>
-                          toast({
-                            title: isZh ? "已发起 Google SSO 授权" : "Redirecting to Google SSO",
-                            tone: "neutral",
-                          })
-                        }
-                      >
-                        <Globe size={14} />
-                        <span>Google</span>
-                      </ToneButton>
+                    <div>
+                      <div className="text-[#8e8e96]">Regions</div>
+                      <div className="tone-tabular mt-0.5 font-semibold text-white">12</div>
                     </div>
                   </div>
-                </ToneCard>
-              </ToneRevealItem>
-            </section>
-          ) : (
-            /* Dedicated Spacious Full-Width Settings Studio */
-            <section className="mx-auto max-w-4xl">
-              <ToneCard className="overflow-hidden shadow-[var(--tone-shadow-xs)]">
-                <div className="grid grid-cols-1 @[640px]:grid-cols-[200px_minmax(0,1fr)]">
-                  {/* Left Sticky Settings Nav with Gliding layoutId Active/Hover Pill */}
-                  <aside
-                    style={{ padding: "var(--tone-card-p)" }}
-                    className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] @[640px]:border-r @[640px]:border-b-0"
-                  >
-                    <ToneHoverHighlight
-                      activeId={section}
-                      onSelect={(id) => setSection(id as SettingsSection)}
-                      items={navItems.map((item) => ({
-                        id: item.id,
-                        label: item.label,
-                        icon: item.icon,
-                      }))}
+                </div>
+              </div>
+
+              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-[#8e8e96]">
+                <span>SOC2 · WebAuthn</span>
+                <span>TLS 1.3</span>
+              </div>
+            </aside>
+
+            {/* Right Clean Centered Auth Form */}
+            <section className="flex flex-col items-center justify-center bg-[var(--tone-bg)] px-5 py-10 @4xl:col-span-7 @4xl:px-10">
+              <div className="w-full max-w-[388px] space-y-6">
+                <div className="space-y-2 text-center @4xl:text-left">
+                  <div className="inline-flex @4xl:hidden">
+                    <ToneMark className="h-8 w-8" />
+                  </div>
+                  <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
+                    {isZh ? "登录工作区" : "Sign in to Workspace"}
+                  </h1>
+                  <p className="text-xs text-[var(--tone-ink-muted)]">
+                    {isZh
+                      ? "使用本机通行密钥或邮箱 6 位动态码继续"
+                      : "Continue with a device passkey or 6-digit email code"}
+                  </p>
+                </div>
+
+                <ToneTabs<AuthMethod>
+                  variant="segmented"
+                  size="sm"
+                  ariaLabel={isZh ? "登录方式" : "Sign-in method"}
+                  value={authMethod}
+                  onChange={(next) => {
+                    setAuthMethod(next);
+                    setEmailError(null);
+                    setOtpError(false);
+                  }}
+                  items={[
+                    {
+                      value: "passkey",
+                      label: isZh ? "通行密钥" : "Passkey",
+                      icon: <Fingerprint size={13} />,
+                    },
+                    {
+                      value: "otp",
+                      label: isZh ? "验证码" : "OTP Code",
+                      icon: <KeyRound size={13} />,
+                    },
+                  ]}
+                />
+
+                <form onSubmit={handleAuthSubmit} noValidate className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="tone-auth-email"
+                      className="block text-xs font-medium text-[var(--tone-ink-secondary)]"
+                    >
+                      {isZh ? "工作邮箱" : "Work Email"}
+                    </label>
+                    <ToneInput
+                      id="tone-auth-email"
+                      type="email"
+                      autoComplete="username webauthn"
+                      value={email}
+                      leadingIcon={<Mail size={14} />}
+                      clearable
+                      onClear={() => setEmail("")}
+                      error={emailError}
+                      placeholder="name@company.dev"
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (emailError) setEmailError(null);
+                      }}
                     />
-                  </aside>
+                  </div>
 
-                  {/* Right Settings Form Panel with Height-Morph Transition */}
-                  <div className="min-w-0">
-                    <ToneTransitionPanel activeKey={section}>
-                      {section === "appearance" ? (
-                        <div className="divide-y divide-[var(--tone-border)]">
-                          <div style={{ padding: "var(--tone-card-p)" }} className="space-y-5">
-                            <h2
-                              style={{ fontSize: "var(--tone-text-lg)" }}
-                              className="font-semibold tracking-[-0.02em]"
-                            >
-                              {isZh ? "界面偏好" : "Preferences"}
-                            </h2>
+                  {authMethod === "otp" && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          {isZh ? "6 位动态验证码" : "6-Digit Code"}
+                        </span>
+                        <ToneButton
+                          variant="link"
+                          size="sm"
+                          className="h-auto px-0 text-xs"
+                          onClick={() => {
+                            setOtp("482910");
+                            setOtpError(false);
+                            toast({ title: isZh ? "已填入示例验证码 482910" : "Filled demo code 482910", tone: "info" });
+                          }}
+                        >
+                          {isZh ? "发送并填入" : "Send code"}
+                        </ToneButton>
+                      </div>
+                      <ToneOtpInput
+                        length={6}
+                        value={otp}
+                        error={otpError}
+                        onChange={(next) => {
+                          setOtp(next);
+                          if (otpError) setOtpError(false);
+                        }}
+                        className="w-full justify-between"
+                      />
+                    </div>
+                  )}
 
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                              <span
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="font-medium text-[var(--tone-ink)]"
-                              >
-                                {isZh ? "字号" : "Font Size"}
-                              </span>
-                              <ToneFontSizeControl
-                                size={fontSize}
-                                onChange={setFontSize}
-                                locale={locale}
-                              />
+                  <ToneButton type="submit" variant="primary" size="md" className="w-full">
+                    {authMethod === "passkey" ? (
+                      <>
+                        <Fingerprint size={14} />
+                        <span>{isZh ? "使用通行密钥登录" : "Continue with Passkey"}</span>
+                      </>
+                    ) : (
+                      <span>{isZh ? "验证并登录" : "Verify & Sign in"}</span>
+                    )}
+                  </ToneButton>
+                </form>
+
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <span className="h-px flex-1 bg-[var(--tone-border)]" />
+                    <span className="text-[11px] text-[var(--tone-ink-faint)]">
+                      {isZh ? "或" : "Or"}
+                    </span>
+                    <span className="h-px flex-1 bg-[var(--tone-border)]" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <ToneButton
+                      variant="outline"
+                      size="md"
+                      onClick={() =>
+                        enterSettingsWithToast(isZh ? "GitHub 授权已通过" : "Signed in with GitHub")
+                      }
+                    >
+                      <GitBranch size={14} />
+                      <span>GitHub</span>
+                    </ToneButton>
+                    <ToneButton
+                      variant="outline"
+                      size="md"
+                      onClick={() =>
+                        enterSettingsWithToast(isZh ? "Google SSO 已通过" : "Signed in with Google")
+                      }
+                    >
+                      <Globe size={14} />
+                      <span>Google</span>
+                    </ToneButton>
+                  </div>
+                </div>
+
+                {/* Subtle In-Scene Preview Switch */}
+                <div className="flex items-center justify-center border-t border-[var(--tone-border-subtle)] pt-4 @4xl:justify-between">
+                  <span className="hidden text-xs text-[var(--tone-ink-faint)] @4xl:inline">
+                    {isZh ? "已登录工作区？" : "Preview settings directly?"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPageView("settings")}
+                    className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+                  >
+                    <span>{isZh ? "查看工作区设置" : "Open Settings"}</span>
+                    <ArrowRight size={13} />
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        ) : (
+          /* Full-Featured Workspace Settings Studio */
+          <div className="grid min-h-[640px] grid-cols-1 @3xl:grid-cols-[224px_minmax(0,1fr)]">
+            {/* Recessed Sidebar Navigation */}
+            <aside className="flex flex-col justify-between gap-4 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-4 @3xl:border-r @3xl:border-b-0">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between px-1">
+                  <div className="flex items-center gap-2">
+                    <ToneMark className="h-5 w-5" />
+                    <span className="text-sm font-semibold tracking-[-0.015em]">
+                      {isZh ? "工作区设置" : "Settings"}
+                    </span>
+                  </div>
+                  <ToneBadge tone="secondary">Pro</ToneBadge>
+                </div>
+
+                <ToneHoverHighlight
+                  activeId={section}
+                  onSelect={(id) => setSection(id as SettingsSection)}
+                  items={navItems.map((item) => ({
+                    id: item.id,
+                    label: item.label,
+                    icon: item.icon,
+                  }))}
+                />
+              </div>
+
+              <div className="border-t border-[var(--tone-border)] pt-3">
+                <ToneButton
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start text-[var(--tone-ink-muted)] hover:text-[var(--tone-danger-ink)]"
+                  onClick={() => (isMobile ? setActionSheetKind("signout") : executeSignOut())}
+                >
+                  <LogOut size={14} />
+                  <span>{isZh ? "退出登录" : "Sign out"}</span>
+                </ToneButton>
+              </div>
+            </aside>
+
+            {/* Right Panel */}
+            <main className="min-w-0 bg-[var(--tone-bg)] p-5 @3xl:p-8">
+              <div className="mx-auto max-w-2xl">
+                <ToneTransitionPanel activeKey={section}>
+                  {section === "appearance" && (
+                    <div className="space-y-6">
+                      <div className="border-b border-[var(--tone-border)] pb-4">
+                        <h2 className="text-lg font-semibold tracking-[-0.02em]">
+                          {isZh ? "外观与排版" : "Appearance"}
+                        </h2>
+                      </div>
+
+                      <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+                          <span className="text-sm font-medium text-[var(--tone-ink)]">
+                            {isZh ? "界面字号" : "Font Size"}
+                          </span>
+                          <ToneFontSizeControl
+                            size={fontSize}
+                            onChange={setFontSize}
+                            locale={locale}
+                          />
+                        </div>
+
+                        <div className="space-y-2.5 p-5">
+                          <div className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+                            {isZh ? "工作区布局" : "Workspace Layout"}
+                          </div>
+                          <ToneRadioGroup<LayoutMode>
+                            variant="cards"
+                            orientation="horizontal"
+                            ariaLabel={isZh ? "布局" : "Layout mode"}
+                            value={layoutMode}
+                            onValueChange={setLayoutMode}
+                            options={[
+                              { value: "split", label: isZh ? "默认双栏" : "Split", icon: <Columns2 size={14} /> },
+                              { value: "compact-rail", label: isZh ? "窄侧栏" : "Rail", icon: <LayoutPanelLeft size={14} /> },
+                              { value: "focused", label: isZh ? "聚焦单栏" : "Focused", icon: <PanelTop size={14} /> },
+                            ]}
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 p-5">
+                          <ToneSwitch
+                            checked={compactSidebar}
+                            onCheckedChange={setCompactSidebar}
+                            label={isZh ? "窄屏自动折叠侧边栏" : "Auto-collapse sidebar"}
+                          />
+                        </div>
+
+                        <ToneButton
+                          variant="ghost"
+                          onClick={() => (isMobile ? setActionSheetKind("reset") : executeResetConfig())}
+                          className="h-auto min-h-[48px] w-full justify-between rounded-none px-5 py-3 text-left font-medium"
+                        >
+                          <span className="inline-flex items-center gap-2 text-sm">
+                            <RotateCcw size={14} className="text-[var(--tone-ink-muted)]" />
+                            <span>{isZh ? "重置偏好" : "Reset preferences"}</span>
+                          </span>
+                          <ChevronRight size={15} className="text-[var(--tone-ink-faint)]" />
+                        </ToneButton>
+                      </ToneCard>
+                    </div>
+                  )}
+
+                  {section === "account" && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        runSaveAccount();
+                      }}
+                      className="space-y-6"
+                    >
+                      <div className="border-b border-[var(--tone-border)] pb-4">
+                        <h2 className="text-lg font-semibold tracking-[-0.02em]">
+                          {isZh ? "账户资料" : "Account"}
+                        </h2>
+                      </div>
+
+                      <div className="flex items-center gap-3.5">
+                        <ToneAvatar
+                          name={displayName || (isZh ? "沈清音" : "Alex Chen")}
+                          seed={handle || displayName}
+                          size="xl"
+                          status="online"
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
+                            {displayName || (isZh ? "未命名" : "Unnamed")}
+                          </div>
+                          <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
+                            @{handle || "tone"}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <label htmlFor="tone-acc-name" className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                            {isZh ? "显示名称" : "Display Name"}
+                          </label>
+                          <ToneInput
+                            id="tone-acc-name"
+                            value={displayName}
+                            clearable
+                            onClear={() => setDisplayName("")}
+                            onChange={(e) => setDisplayName(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label htmlFor="tone-acc-handle" className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                            {isZh ? "用户名" : "Username"}
+                          </label>
+                          <ToneInput
+                            id="tone-acc-handle"
+                            value={handle}
+                            leadingIcon={<AtSign size={13} />}
+                            onChange={(e) => setHandle(e.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          {isZh ? "所属职能" : "Team Role"}
+                        </span>
+                        <ToneSelect
+                          value={role}
+                          onValueChange={setRole}
+                          ariaLabel={isZh ? "所属职能" : "Team role"}
+                          options={[
+                            { value: "engineering", label: isZh ? "产品工程" : "Product Engineering" },
+                            { value: "design", label: isZh ? "设计系统" : "Design Systems" },
+                            { value: "infra", label: isZh ? "基础架构" : "Infrastructure" },
+                          ]}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="tone-acc-bio" className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          {isZh ? "简介" : "Bio"}
+                        </label>
+                        <ToneTextarea
+                          id="tone-acc-bio"
+                          value={bio}
+                          maxLength={160}
+                          showCount
+                          onChange={(e) => setBio(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+                          {isZh ? "负责领域" : "Focus Tags"}
+                        </span>
+                        <ToneTagInput value={skillTags} onChange={setSkillTags} locale={locale} />
+                      </div>
+
+                      <div className="flex justify-end">
+                        <ToneStatefulButton
+                          status={saveState}
+                          idleLabel={isZh ? "保存更改" : "Save changes"}
+                          loadingLabel={isZh ? "同步中..." : "Saving..."}
+                          successLabel={isZh ? "已保存" : "Saved"}
+                          size="sm"
+                          onClick={runSaveAccount}
+                        />
+                      </div>
+                    </form>
+                  )}
+
+                  {section === "api-keys" && (
+                    <div className="space-y-6">
+                      <div className="border-b border-[var(--tone-border)] pb-4">
+                        <h2 className="text-lg font-semibold tracking-[-0.02em]">API Keys</h2>
+                      </div>
+
+                      <form onSubmit={handleCreateKey} className="flex flex-wrap gap-2">
+                        <div className="min-w-[200px] flex-1">
+                          <ToneInput
+                            value={newKeyName}
+                            onChange={(e) => setNewKeyName(e.target.value)}
+                            placeholder={isZh ? "输入密钥用途名称，如 Edge CI..." : "Key name, e.g. Edge CI..."}
+                          />
+                        </div>
+                        <ToneButton type="submit" variant="primary" size="md">
+                          <Plus size={14} />
+                          <span>{isZh ? "生成密钥" : "Create key"}</span>
+                        </ToneButton>
+                      </form>
+
+                      <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
+                        {apiKeys.map((k) => {
+                          const revealed = revealedKeyIds.has(k.id);
+                          return (
+                            <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                              <div className="min-w-0 space-y-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="truncate text-sm font-medium text-[var(--tone-ink)]">
+                                    {k.name}
+                                  </span>
+                                  <ToneBadge tone="secondary">{k.scope}</ToneBadge>
+                                </div>
+                                <div className="flex items-center gap-2 font-mono text-xs text-[var(--tone-ink-muted)]">
+                                  <span className="truncate">
+                                    {revealed ? k.secret : `${k.prefix}••••••••••••`}
+                                  </span>
+                                  <span>·</span>
+                                  <span>{isZh ? k.lastUsedZh : k.lastUsedEn}</span>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5">
+                                <ToneButton
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={revealed ? "Hide key" : "Reveal key"}
+                                  onClick={() =>
+                                    setRevealedKeyIds((prev) => {
+                                      const next = new Set(prev);
+                                      if (next.has(k.id)) next.delete(k.id);
+                                      else next.add(k.id);
+                                      return next;
+                                    })
+                                  }
+                                >
+                                  {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+                                </ToneButton>
+                                <ToneCopyButton
+                                  value={k.secret}
+                                  label={isZh ? "复制" : "Copy"}
+                                  copiedLabel={isZh ? "已复制" : "Copied"}
+                                  variant="outline"
+                                  size="sm"
+                                />
+                                <ToneButton
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={isZh ? "吊销密钥" : "Revoke key"}
+                                  onClick={() => {
+                                    setApiKeys((prev) => prev.filter((item) => item.id !== k.id));
+                                    toast({ title: isZh ? `已吊销 ${k.name}` : `Revoked ${k.name}`, tone: "warning" });
+                                  }}
+                                >
+                                  <ToneIconTrash size={14} />
+                                </ToneButton>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </ToneCard>
+                    </div>
+                  )}
+
+                  {section === "members" && (
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between border-b border-[var(--tone-border)] pb-4">
+                        <h2 className="text-lg font-semibold tracking-[-0.02em]">
+                          {isZh ? "团队成员" : "Team Members"}
+                        </h2>
+                        <ToneBadge tone="secondary" className="tone-tabular">
+                          {members.length} / 10
+                        </ToneBadge>
+                      </div>
+
+                      <form onSubmit={handleInviteMember} className="flex flex-wrap gap-2">
+                        <div className="min-w-[200px] flex-1">
+                          <ToneInput
+                            type="email"
+                            value={inviteEmail}
+                            onChange={(e) => setInviteEmail(e.target.value)}
+                            placeholder={isZh ? "colleague@company.dev" : "colleague@company.dev"}
+                          />
+                        </div>
+                        <ToneButton type="submit" variant="primary" size="md">
+                          <Plus size={14} />
+                          <span>{isZh ? "发送邀请" : "Invite"}</span>
+                        </ToneButton>
+                      </form>
+
+                      <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
+                        {members.map((m) => (
+                          <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <ToneAvatar name={m.name} size="sm" status={m.status} />
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-medium text-[var(--tone-ink)]">
+                                  {m.name}
+                                </div>
+                                <div className="truncate font-mono text-xs text-[var(--tone-ink-muted)]">
+                                  {m.email}
+                                </div>
+                              </div>
                             </div>
 
-                            <div className="space-y-2 pt-1">
-                              <div
-                                style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="font-medium text-[var(--tone-ink-secondary)]"
-                              >
-                                {isZh ? "布局" : "Layout"}
-                              </div>
-                              <ToneRadioGroup<LayoutMode>
-                                variant="cards"
-                                orientation="horizontal"
-                                ariaLabel={isZh ? "布局" : "Layout mode"}
-                                value={layoutMode}
-                                onValueChange={setLayoutMode}
+                            <div className="w-32">
+                              <ToneSelect
+                                size="sm"
+                                value={m.role}
+                                onValueChange={(nextRole) => {
+                                  setMembers((prev) =>
+                                    prev.map((item) =>
+                                      item.id === m.id
+                                        ? { ...item, role: nextRole as MemberItem["role"] }
+                                        : item
+                                    )
+                                  );
+                                  toast({ title: isZh ? `已更新 ${m.name} 角色` : `Updated ${m.name}'s role`, tone: "info" });
+                                }}
                                 options={[
-                                  {
-                                    value: "split",
-                                    label: isZh ? "默认双栏" : "Split",
-                                    icon: <Columns2 size={14} />,
-                                  },
-                                  {
-                                    value: "compact-rail",
-                                    label: isZh ? "窄侧栏" : "Rail",
-                                    icon: <LayoutPanelLeft size={14} />,
-                                  },
-                                  {
-                                    value: "focused",
-                                    label: isZh ? "聚焦单栏" : "Focused",
-                                    icon: <PanelTop size={14} />,
-                                  },
+                                  { value: "owner", label: "Owner" },
+                                  { value: "admin", label: "Admin" },
+                                  { value: "member", label: "Member" },
                                 ]}
                               />
                             </div>
+                          </div>
+                        ))}
+                      </ToneCard>
+                    </div>
+                  )}
 
-                            <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
-                              <ToneSwitch
-                                checked={compactSidebar}
-                                onCheckedChange={setCompactSidebar}
-                                label={isZh ? "自动折叠侧边栏" : "Auto-collapse sidebar"}
-                              />
+                  {section === "billing-security" && (
+                    <div className="space-y-6">
+                      <div className="border-b border-[var(--tone-border)] pb-4">
+                        <h2 className="text-lg font-semibold tracking-[-0.02em]">
+                          {isZh ? "账单与安全" : "Billing & Security"}
+                        </h2>
+                      </div>
+
+                      {/* Usage Quota Card */}
+                      <ToneCard className="space-y-4 p-5">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="text-sm font-semibold">Pro Plan · $96/mo</div>
+                            <div className="text-xs text-[var(--tone-ink-muted)]">
+                              {isZh ? "本月边缘请求已用 7.4M / 10M" : "7.4M / 10M edge requests used"}
                             </div>
                           </div>
-
-                          <ToneButton
-                            variant="ghost"
-                            onClick={() =>
-                              isMobile ? setActionSheetKind("reset") : executeResetConfig()
-                            }
-                            style={{ paddingInline: "var(--tone-card-p)" }}
-                            className="tone-tap-highlight-none h-auto min-h-[48px] w-full justify-between gap-3 rounded-none py-3 text-left font-medium text-[var(--tone-ink)]"
-                          >
-                            <span className="inline-flex items-center gap-2 text-[length:var(--tone-text-base)]">
-                              <RotateCcw size={15} className="text-[var(--tone-ink-muted)]" />
-                              <span>{isZh ? "重置外观与偏好配置" : "Reset preferences"}</span>
-                            </span>
-                            <ChevronRight size={15} className="shrink-0 text-[var(--tone-ink-faint)]" />
-                          </ToneButton>
+                          <ToneBadge tone="success" dot>
+                            {isZh ? "正常" : "Active"}
+                          </ToneBadge>
                         </div>
-                      ) : section === "account" ? (
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            runSaveAccount();
-                          }}
-                          style={{ padding: "var(--tone-card-p)" }}
-                          className="space-y-4"
+                        <ToneProgress value={74} size="sm" showValue label={isZh ? "月度配额" : "Monthly Quota"} />
+
+                        <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] pt-2">
+                          {INVOICES.map((inv) => (
+                            <div key={inv.id} className="flex items-center justify-between py-2 text-xs">
+                              <span className="font-mono text-[var(--tone-ink-secondary)]">{inv.id}</span>
+                              <span className="tone-tabular text-[var(--tone-ink-faint)]">{inv.date}</span>
+                              <span className="tone-tabular font-medium">{inv.amount}</span>
+                              <ToneBadge variant="plain" dot tone="success">
+                                {isZh ? "已付" : "Paid"}
+                              </ToneBadge>
+                            </div>
+                          ))}
+                        </div>
+                      </ToneCard>
+
+                      <ToneAlert
+                        tone="info"
+                        title={isZh ? "Webhook 实时推送已连接 · 3 订阅" : "Live webhooks active · 3 hooks"}
+                      />
+
+                      {/* Security Controls */}
+                      <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
+                        <div className="flex items-center justify-between px-4 py-3.5">
+                          <span className="inline-flex items-center gap-2 text-sm font-medium">
+                            <Bell size={14} className="text-[var(--tone-ink-muted)]" />
+                            <span>{isZh ? "构建失败即时告警" : "Build failure alerts"}</span>
+                          </span>
+                          <ToneSwitch checked={buildAlerts} onCheckedChange={setBuildAlerts} />
+                        </div>
+                        <div className="flex items-center justify-between px-4 py-3.5">
+                          <span className="inline-flex items-center gap-2 text-sm font-medium">
+                            <ShieldCheck size={14} className="text-[var(--tone-ink-muted)]" />
+                            <span>{isZh ? "敏感操作二次确认" : "Confirm destructive actions"}</span>
+                          </span>
+                          <ToneSwitch checked={confirmDestructive} onCheckedChange={setConfirmDestructive} />
+                        </div>
+                        <div className="flex items-center justify-between px-4 py-3.5">
+                          <span className="text-sm font-medium">{isZh ? "夜间静音" : "Quiet hours"}</span>
+                          <ToneSwitch checked={quietHours} onCheckedChange={setQuietHours} />
+                        </div>
+                      </ToneCard>
+
+                      <ToneSlider
+                        label={isZh ? "会话空闲超时" : "Session Idle Timeout"}
+                        value={sessionMinutes}
+                        onValueChange={setSessionMinutes}
+                        min={15}
+                        max={120}
+                        step={15}
+                        formatValue={(v) => `${v} min`}
+                      />
+
+                      <ToneSeparator />
+
+                      {/* Danger Zone */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-4 py-3.5">
+                        <span className="text-sm font-medium text-[var(--tone-danger-ink)]">
+                          {isZh ? "注销其他设备" : "Revoke other sessions"}
+                        </span>
+                        <ToneButton
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => (isMobile ? setActionSheetKind("revoke") : setConfirmOpen(true))}
                         >
-                          <h2
-                            style={{ fontSize: "var(--tone-text-lg)" }}
-                            className="font-semibold tracking-[-0.02em]"
-                          >
-                            {isZh ? "账户资料" : "Account"}
-                          </h2>
-
-                          <div className="flex items-center gap-3.5">
-                            <ToneAvatar
-                              name={displayName || (isZh ? "沈清音" : "Alex Chen")}
-                              seed={handle || displayName}
-                              size="xl"
-                              status="online"
-                            />
-                            <div className="min-w-0">
-                              <div
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="truncate font-semibold text-[var(--tone-ink)]"
-                              >
-                                {displayName || (isZh ? "未命名" : "Unnamed")}
-                              </div>
-                              <div
-                                style={{
-                                  fontFamily: "var(--tone-font-mono)",
-                                  fontSize: "var(--tone-text-xs)",
-                                }}
-                                className="truncate text-[var(--tone-ink-muted)]"
-                              >
-                                @{handle || "tone"}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 gap-4 @[520px]:grid-cols-2">
-                            <div className="space-y-1.5">
-                              <label
-                                htmlFor="tone-acc-name"
-                                style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="block font-medium text-[var(--tone-ink-secondary)]"
-                              >
-                                {isZh ? "显示名称" : "Display Name"}
-                              </label>
-                              <ToneInput
-                                id="tone-acc-name"
-                                value={displayName}
-                                clearable
-                                onClear={() => setDisplayName("")}
-                                onChange={(e) => setDisplayName(e.target.value)}
-                              />
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <label
-                                htmlFor="tone-acc-handle"
-                                style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="block font-medium text-[var(--tone-ink-secondary)]"
-                              >
-                                {isZh ? "用户名" : "Username"}
-                              </label>
-                              <ToneInput
-                                id="tone-acc-handle"
-                                value={handle}
-                                leadingIcon={<AtSign size={13} />}
-                                onChange={(e) => setHandle(e.target.value)}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <span
-                              style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="block font-medium text-[var(--tone-ink-secondary)]"
-                            >
-                              {isZh ? "所属职能" : "Team Role"}
-                            </span>
-                            <ToneSelect
-                              value={role}
-                              onValueChange={setRole}
-                              ariaLabel={isZh ? "所属职能" : "Team role"}
-                              mobileTitle={isZh ? "所属职能" : "Team Role"}
-                              options={[
-                                {
-                                  value: "engineering",
-                                  label: isZh ? "产品工程" : "Product Engineering",
-                                },
-                                { value: "design", label: isZh ? "设计系统" : "Design Systems" },
-                                { value: "infra", label: isZh ? "基础架构" : "Infrastructure" },
-                              ]}
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label
-                              htmlFor="tone-acc-bio"
-                              style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="block font-medium text-[var(--tone-ink-secondary)]"
-                            >
-                              {isZh ? "个人简介" : "Bio"}
-                            </label>
-                            <ToneTextarea
-                              id="tone-acc-bio"
-                              value={bio}
-                              maxLength={160}
-                              showCount
-                              onChange={(e) => setBio(e.target.value)}
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <span
-                              style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="block font-medium text-[var(--tone-ink-secondary)]"
-                            >
-                              {isZh ? "负责领域标签" : "Focus Tags"}
-                            </span>
-                            <ToneTagInput value={skillTags} onChange={setSkillTags} locale={locale} />
-                          </div>
-
-                          <div className="flex justify-end pt-1">
-                            <ToneStatefulButton
-                              status={saveState}
-                              idleLabel={isZh ? "保存更改" : "Save changes"}
-                              loadingLabel={isZh ? "同步中..." : "Saving..."}
-                              successLabel={isZh ? "已保存" : "Saved"}
-                              size="sm"
-                              onClick={runSaveAccount}
-                            />
-                          </div>
-                        </form>
-                      ) : (
-                        <div style={{ padding: "var(--tone-card-p)" }} className="space-y-5">
-                          <h2
-                            style={{ fontSize: "var(--tone-text-lg)" }}
-                            className="font-semibold tracking-[-0.02em]"
-                          >
-                            {isZh ? "通知与安全" : "Notifications & Security"}
-                          </h2>
-
-                          <ToneAlert
-                            tone="info"
-                            title={
-                              isZh
-                                ? "Webhook 实时推送已连接 · 3 订阅"
-                                : "Live webhooks active · 3 hooks"
-                            }
-                          />
-
-                          <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-                            <div
-                              style={{ paddingBlock: "var(--tone-row-py)" }}
-                              className="flex min-h-[48px] items-center justify-between gap-3 px-3.5"
-                            >
-                              <span
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="font-medium text-[var(--tone-ink)]"
-                              >
-                                {isZh ? "构建失败即时告警" : "Build failure alerts"}
-                              </span>
-                              <ToneSwitch checked={buildAlerts} onCheckedChange={setBuildAlerts} />
-                            </div>
-                            <div
-                              style={{ paddingBlock: "var(--tone-row-py)" }}
-                              className="flex min-h-[48px] items-center justify-between gap-3 px-3.5"
-                            >
-                              <span
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="font-medium text-[var(--tone-ink)]"
-                              >
-                                {isZh ? "敏感操作二次确认" : "Confirm destructive actions"}
-                              </span>
-                              <ToneSwitch
-                                checked={confirmDestructive}
-                                onCheckedChange={setConfirmDestructive}
-                              />
-                            </div>
-                            <div
-                              style={{ paddingBlock: "var(--tone-row-py)" }}
-                              className="flex min-h-[48px] items-center justify-between gap-3 px-3.5"
-                            >
-                              <span
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="font-medium text-[var(--tone-ink)]"
-                              >
-                                {isZh ? "夜间桌面静音" : "Quiet hours mute"}
-                              </span>
-                              <ToneSwitch checked={quietHours} onCheckedChange={setQuietHours} />
-                            </div>
-                          </div>
-
-                          <ToneSlider
-                            label={isZh ? "会话空闲超时" : "Session Idle Timeout"}
-                            value={sessionMinutes}
-                            onValueChange={setSessionMinutes}
-                            min={15}
-                            max={120}
-                            step={15}
-                            formatValue={(v) => `${v} min`}
-                          />
-
-                          <div className="flex justify-end">
-                            <ToneButton
-                              variant="primary"
-                              size="sm"
-                              onClick={() =>
-                                toast({
-                                  title: isZh ? "安全策略已更新" : "Security preferences updated",
-                                  tone: "success",
-                                })
-                              }
-                            >
-                              {isZh ? "保存策略" : "Save policy"}
-                            </ToneButton>
-                          </div>
-
-                          <ToneSeparator />
-
-                          {/* Touch-Friendly Account & Session Action Rows */}
-                          <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-                            <ToneButton
-                              variant="ghost"
-                              onClick={() =>
-                                isMobile ? setActionSheetKind("reset") : executeResetConfig()
-                              }
-                              className="tone-tap-highlight-none h-auto min-h-[48px] w-full justify-between gap-3 rounded-none px-4 py-2.5 text-left font-medium text-[var(--tone-ink)]"
-                            >
-                              <span className="inline-flex items-center gap-2.5 text-[length:var(--tone-text-base)]">
-                                <RotateCcw size={15} className="text-[var(--tone-ink-muted)]" />
-                                <span>{isZh ? "重置全部配置" : "Reset all settings"}</span>
-                              </span>
-                              <ChevronRight size={15} className="shrink-0 text-[var(--tone-ink-faint)]" />
-                            </ToneButton>
-
-                            <ToneButton
-                              variant="ghost"
-                              onClick={() =>
-                                isMobile ? setActionSheetKind("signout") : executeSignOut()
-                              }
-                              className="tone-tap-highlight-none h-auto min-h-[48px] w-full justify-between gap-3 rounded-none px-4 py-2.5 text-left font-medium text-[var(--tone-danger-ink)] hover:text-[var(--tone-danger-ink)]"
-                            >
-                              <span className="inline-flex items-center gap-2.5 text-[length:var(--tone-text-base)]">
-                                <LogOut size={15} />
-                                <span>{isZh ? "退出登录" : "Sign out"}</span>
-                              </span>
-                              <ChevronRight size={15} className="shrink-0 text-[var(--tone-ink-faint)]" />
-                            </ToneButton>
-                          </div>
-
-                          {/* Danger Zone */}
-                          <div
-                            style={{ paddingBlock: "var(--tone-row-py)" }}
-                            className="flex min-h-[52px] flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-4"
-                          >
-                            <span
-                              style={{ fontSize: "var(--tone-text-base)" }}
-                              className="font-medium text-[var(--tone-danger-ink)]"
-                            >
-                              {isZh ? "注销全部活跃设备会话" : "Revoke all active device sessions"}
-                            </span>
-                            <ToneButton
-                              variant="destructive"
-                              size="sm"
-                              onClick={() =>
-                                isMobile ? setActionSheetKind("revoke") : setConfirmOpen(true)
-                              }
-                            >
-                              <ToneIconTrash size={13} />
-                              <span>{isZh ? "立即注销" : "Revoke all"}</span>
-                            </ToneButton>
-                          </div>
-                        </div>
-                      )}
-                    </ToneTransitionPanel>
-                  </div>
-                </div>
-              </ToneCard>
-            </section>
-          )}
-        </ToneTransitionPanel>
-      </main>
+                          <ToneIconTrash size={13} />
+                          <span>{isZh ? "立即注销" : "Revoke all"}</span>
+                        </ToneButton>
+                      </div>
+                    </div>
+                  )}
+                </ToneTransitionPanel>
+              </div>
+            </main>
+          </div>
+        )}
+      </ToneTransitionPanel>
 
       <ToneConfirmDialog
         open={confirmOpen}
@@ -946,7 +1022,6 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
         locale={locale}
       />
 
-      {/* Mobile Bottom Action Sheet for Sign Out / Reset / Revoke */}
       <ToneActionSheet
         open={actionSheetKind !== null}
         onClose={() => setActionSheetKind(null)}
@@ -958,10 +1033,10 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
               : "Sign out"
             : actionSheetKind === "reset"
               ? isZh
-                ? "重置全部配置"
+                ? "重置设置"
                 : "Reset settings"
               : isZh
-                ? "注销全部活跃设备"
+                ? "注销其他设备"
                 : "Revoke all sessions"
         }
         actions={
@@ -1002,16 +1077,18 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
 export default function ToneAuthAndSettingsExample({ locale = "zh" }: { locale?: Locale }) {
   return (
-    <div className="min-h-dvh w-full">
-      <ToneMotionRoot>
-        <ToneTooltipProvider>
-          <ToneToaster>
-            <ToneSceneReveal className="min-h-dvh">
-              <AuthAndSettingsInner locale={locale} />
-            </ToneSceneReveal>
-          </ToneToaster>
-        </ToneTooltipProvider>
-      </ToneMotionRoot>
+    <div className="min-h-full w-full">
+      <ToneLocaleProvider locale={locale}>
+        <ToneMotionRoot>
+          <ToneTooltipProvider>
+            <ToneToaster position="bottom-right">
+              <ToneSceneReveal className="min-h-full">
+                <AuthAndSettingsInner locale={locale} />
+              </ToneSceneReveal>
+            </ToneToaster>
+          </ToneTooltipProvider>
+        </ToneMotionRoot>
+      </ToneLocaleProvider>
     </div>
   );
 }

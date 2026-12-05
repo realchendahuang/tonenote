@@ -1,0 +1,1340 @@
+import {
+  ToneDateRangePicker,
+  ToneField,
+  ToneFilterBar,
+  type ToneDateRange,
+  type ToneFilterRule,
+} from "@registry/systems/brands/tone/extensions";
+import {
+  ToneButton,
+  ToneCalendar,
+  ToneCheckbox,
+  ToneCheckboxGroup,
+  ToneCombobox,
+  ToneDatePicker,
+  ToneFieldset,
+  ToneFileDropzone,
+  ToneForm,
+  ToneInput,
+  ToneInputGroup,
+  ToneInputGroupAddon,
+  ToneInputGroupText,
+  ToneKbd,
+  ToneNumberField,
+  ToneOtpInput,
+  ToneRadioGroup,
+  ToneSelect,
+  ToneSlider,
+  ToneSwitch,
+  ToneTagInput,
+  ToneTextarea,
+  type ToneUploadFile,
+} from "@registry/systems/brands/tone/primitives";
+import type { Locale } from "@tonenote/core";
+import { Calendar as CalendarIcon, Search, Upload } from "lucide-react";
+import * as React from "react";
+import type { ComponentDocEntry } from "./types";
+
+function InputDemo({ locale }: { locale: Locale }) {
+  const [val, setVal] = React.useState("");
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <ToneInput
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        leadingIcon={<Search className="h-3.5 w-3.5" />}
+        trailing={<ToneKbd>⌘K</ToneKbd>}
+        clearable
+        onClear={() => setVal("")}
+        placeholder={locale === "zh" ? "搜索..." : "Search..."}
+      />
+      <ToneInput
+        type="password"
+        defaultValue="password123"
+        togglePassword
+        placeholder={locale === "zh" ? "密码" : "Password"}
+      />
+    </div>
+  );
+}
+
+function InputGroupDemo({ locale }: { locale: Locale }) {
+  const [slug, setSlug] = React.useState("tonenote");
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <ToneInputGroup>
+        <ToneInputGroupAddon align="inline-start">
+          <ToneInputGroupText>https://</ToneInputGroupText>
+        </ToneInputGroupAddon>
+        <ToneInput value={slug} onChange={(e) => setSlug(e.target.value)} aria-label="Subdomain" />
+        <ToneInputGroupAddon align="inline-end">
+          <ToneInputGroupText>.app</ToneInputGroupText>
+        </ToneInputGroupAddon>
+      </ToneInputGroup>
+      <ToneInputGroup>
+        <ToneInputGroupAddon align="inline-start">
+          <ToneInputGroupText>$</ToneInputGroupText>
+        </ToneInputGroupAddon>
+        <ToneInput defaultValue="48.00" aria-label={locale === "zh" ? "金额" : "Amount"} />
+        <ToneInputGroupAddon align="inline-end">
+          <ToneInputGroupText>USD</ToneInputGroupText>
+        </ToneInputGroupAddon>
+      </ToneInputGroup>
+    </div>
+  );
+}
+
+function TextareaDemo({ locale }: { locale: Locale }) {
+  const [text, setText] = React.useState("");
+  return (
+    <div className="w-full max-w-md">
+      <ToneTextarea
+        rows={3}
+        maxLength={160}
+        showCount
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={locale === "zh" ? "输入内容..." : "Write a note..."}
+      />
+    </div>
+  );
+}
+
+function NumberFieldDemo({ locale }: { locale: Locale }) {
+  const [qty, setQty] = React.useState<number | null>(8);
+  return (
+    <div className="w-full max-w-[220px]">
+      <ToneNumberField
+        value={qty}
+        onValueChange={setQty}
+        min={1}
+        max={64}
+        step={1}
+        label={locale === "zh" ? "并发数" : "Concurrency"}
+        suffix={locale === "zh" ? "线程" : "workers"}
+        locale={locale}
+      />
+    </div>
+  );
+}
+
+function CheckboxDemo({ locale }: { locale: Locale }) {
+  const [a, setA] = React.useState(true);
+  const [b, setB] = React.useState(false);
+  return (
+    <div className="space-y-3">
+      <ToneCheckbox
+        checked={a}
+        onCheckedChange={setA}
+        label={locale === "zh" ? "接收更新通知" : "Receive updates"}
+      />
+      <ToneCheckbox
+        checked={b}
+        onCheckedChange={setB}
+        label={locale === "zh" ? "记住登录状态" : "Remember me"}
+      />
+    </div>
+  );
+}
+
+function CheckboxGroupDemo({ locale }: { locale: Locale }) {
+  const [selected, setSelected] = React.useState<string[]>(["tokens", "cli"]);
+  return (
+    <div className="w-full max-w-sm">
+      <ToneCheckboxGroup
+        value={selected}
+        onValueChange={setSelected}
+        variant="cards"
+        label={locale === "zh" ? "安装模块" : "Modules"}
+        options={[
+          {
+            value: "tokens",
+            label: "CSS Tokens",
+            description: locale === "zh" ? "颜色、间距与圆角变量" : "Color, spacing & radius",
+          },
+          {
+            value: "cli",
+            label: "Registry CLI",
+            description: locale === "zh" ? "按需拉取组件源码" : "Add components on demand",
+          },
+          {
+            value: "charts",
+            label: "Charts",
+            description: locale === "zh" ? "SVG 数据可视化套件" : "SVG visualization suite",
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function RadioGroupDemo({ locale }: { locale: Locale }) {
+  const [val, setVal] = React.useState<"light" | "dark" | "system">("light");
+  return (
+    <div className="w-full max-w-sm">
+      <ToneRadioGroup
+        value={val}
+        onValueChange={setVal}
+        variant="cards"
+        options={[
+          { value: "light", label: locale === "zh" ? "浅色" : "Light" },
+          { value: "dark", label: locale === "zh" ? "深色" : "Dark" },
+          { value: "system", label: locale === "zh" ? "跟随系统" : "System" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function SwitchDemo({ locale }: { locale: Locale }) {
+  const [enabled, setEnabled] = React.useState(true);
+  const [autoUpdate, setAutoUpdate] = React.useState(false);
+  return (
+    <div className="space-y-3">
+      <ToneSwitch
+        checked={enabled}
+        onCheckedChange={setEnabled}
+        label={locale === "zh" ? "桌面通知" : "Notifications"}
+      />
+      <ToneSwitch
+        checked={autoUpdate}
+        onCheckedChange={setAutoUpdate}
+        label={locale === "zh" ? "自动更新" : "Auto-update"}
+      />
+    </div>
+  );
+}
+
+function SliderDemo({ locale }: { locale: Locale }) {
+  const [value, setValue] = React.useState(48);
+  return (
+    <div className="w-full max-w-sm">
+      <ToneSlider
+        value={value}
+        onValueChange={setValue}
+        min={0}
+        max={100}
+        label={locale === "zh" ? "数值" : "Value"}
+        showValue
+        formatValue={(v) => `${v}%`}
+      />
+    </div>
+  );
+}
+
+function SelectDemo({ locale }: { locale: Locale }) {
+  const [pkg, setPkg] = React.useState("pnpm");
+  return (
+    <div className="w-full max-w-xs">
+      <ToneSelect
+        value={pkg}
+        onValueChange={setPkg}
+        options={[
+          { value: "pnpm", label: "pnpm" },
+          { value: "npm", label: "npm" },
+          { value: "yarn", label: "yarn" },
+          { value: "bun", label: "bun" },
+        ]}
+        placeholder={locale === "zh" ? "选择包管理器" : "Package manager"}
+      />
+    </div>
+  );
+}
+
+function ComboboxDemo({ locale }: { locale: Locale }) {
+  const [val, setVal] = React.useState<string | string[]>("tokyo");
+  return (
+    <div className="w-full max-w-xs">
+      <ToneCombobox
+        value={val}
+        onChange={setVal}
+        placeholder={locale === "zh" ? "选择区域" : "Select region"}
+        searchPlaceholder={locale === "zh" ? "搜索区域..." : "Filter regions..."}
+        options={[
+          { value: "tokyo", label: "Tokyo (ap-northeast-1)", count: 12 },
+          { value: "singapore", label: "Singapore (ap-southeast-1)", count: 8 },
+          { value: "frankfurt", label: "Frankfurt (eu-central-1)", count: 14 },
+          { value: "virginia", label: "Virginia (us-east-1)", count: 22 },
+        ]}
+      />
+    </div>
+  );
+}
+
+function OtpInputDemo() {
+  const [code, setCode] = React.useState("482");
+  return <ToneOtpInput value={code} onChange={setCode} length={6} />;
+}
+
+function TagInputDemo({ locale }: { locale: Locale }) {
+  const [tags, setTags] = React.useState(["react", "tailwind", "base-ui"]);
+  return (
+    <div className="w-full max-w-sm">
+      <ToneTagInput
+        value={tags}
+        onChange={setTags}
+        placeholder={locale === "zh" ? "输入标签并回车..." : "Add tag and press Enter..."}
+        locale={locale}
+      />
+    </div>
+  );
+}
+
+function CalendarDemo({ locale }: { locale: Locale }) {
+  const [date, setDate] = React.useState("2026-12-10");
+  return <ToneCalendar value={date} onChange={setDate} showTodayButton locale={locale} />;
+}
+
+function DatePickerDemo({ locale }: { locale: Locale }) {
+  const [date, setDate] = React.useState("2026-12-10");
+  return (
+    <div className="w-full max-w-xs">
+      <ToneDatePicker value={date} onChange={setDate} locale={locale} />
+    </div>
+  );
+}
+
+function DateRangePickerDemo({ locale }: { locale: Locale }) {
+  const [range, setRange] = React.useState<ToneDateRange>({
+    from: "2026-12-01",
+    to: "2026-12-14",
+  });
+  return (
+    <div className="w-full max-w-sm">
+      <ToneDateRangePicker value={range} onChange={setRange} locale={locale} />
+    </div>
+  );
+}
+
+function FileDropzoneDemo({ locale }: { locale: Locale }) {
+  const [files, setFiles] = React.useState<ToneUploadFile[]>([
+    { id: "1", name: "tokens.json", size: "18 KB", progress: 100 },
+    { id: "2", name: "release-notes.md", size: "6.4 KB", progress: 72 },
+  ]);
+  return (
+    <div className="w-full max-w-md">
+      <ToneFileDropzone
+        files={files}
+        onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+        onAddFiles={(names) => {
+          const added: ToneUploadFile[] = names.map((fileName, idx) => ({
+            id: `${Date.now()}-${idx}`,
+            name: fileName,
+            size: "12 KB",
+            progress: 100,
+          }));
+          setFiles((prev) => [...prev, ...added]);
+        }}
+        hint={
+          locale === "zh" ? "支持 JSON / MD / PNG，单文件 ≤ 10MB" : "JSON, MD or PNG up to 10MB"
+        }
+      />
+    </div>
+  );
+}
+
+function FormDemo({ locale }: { locale: Locale }) {
+  const [name, setName] = React.useState("tonenote-web");
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [saved, setSaved] = React.useState(false);
+
+  const handleSubmit = (values: Record<string, unknown>) => {
+    const project = typeof values.project === "string" ? values.project.trim() : "";
+    if (project.length < 3) {
+      setErrors({ project: locale === "zh" ? "至少输入 3 个字符" : "At least 3 characters" });
+      setSaved(false);
+      return;
+    }
+    setErrors({});
+    setSaved(true);
+  };
+
+  return (
+    <ToneForm errors={errors} onFormSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
+      <ToneFieldset legend={locale === "zh" ? "项目信息" : "Project"}>
+        <ToneField
+          label={locale === "zh" ? "项目名称" : "Project name"}
+          htmlFor="demo-form-project"
+          required
+          error={errors.project}
+        >
+          <ToneInput
+            id="demo-form-project"
+            name="project"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setSaved(false);
+            }}
+          />
+        </ToneField>
+      </ToneFieldset>
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-[var(--tone-success-ink)]">
+          {saved ? (locale === "zh" ? "已保存" : "Saved") : ""}
+        </span>
+        <ToneButton type="submit" size="sm">
+          {locale === "zh" ? "提交" : "Submit"}
+        </ToneButton>
+      </div>
+    </ToneForm>
+  );
+}
+
+function FieldDemo({ locale }: { locale: Locale }) {
+  const [email, setEmail] = React.useState("invalid-email");
+  const isInvalid = email.length > 0 && !email.includes("@");
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <ToneField
+        label={locale === "zh" ? "工作邮箱" : "Work email"}
+        htmlFor="demo-field-email"
+        required
+        description={locale === "zh" ? "用于接收构建与告警邮件" : "Receives build alerts"}
+        error={
+          isInvalid ? (locale === "zh" ? "请输入有效邮箱地址" : "Enter a valid email") : undefined
+        }
+      >
+        <ToneInput id="demo-field-email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </ToneField>
+    </div>
+  );
+}
+
+function FilterBarDemo({ locale }: { locale: Locale }) {
+  const [rules, setRules] = React.useState<ToneFilterRule[]>([
+    { id: "r1", fieldId: "status", operator: "is", value: "open" },
+  ]);
+  return (
+    <div className="w-full">
+      <ToneFilterBar
+        rules={rules}
+        onChange={setRules}
+        locale={locale}
+        fields={[
+          {
+            id: "status",
+            label: locale === "zh" ? "状态" : "Status",
+            options: [
+              { value: "open", label: locale === "zh" ? "进行中" : "Open" },
+              { value: "done", label: locale === "zh" ? "已完成" : "Done" },
+              { value: "blocked", label: locale === "zh" ? "阻塞" : "Blocked" },
+            ],
+          },
+          {
+            id: "priority",
+            label: locale === "zh" ? "优先级" : "Priority",
+            options: [
+              { value: "p0", label: "P0" },
+              { value: "p1", label: "P1" },
+              { value: "p2", label: "P2" },
+            ],
+          },
+        ]}
+        savedViews={[
+          {
+            id: "v-open",
+            label: locale === "zh" ? "进行中" : "Open",
+            rules: [{ id: "r1", fieldId: "status", operator: "is", value: "open" }],
+          },
+          {
+            id: "v-p0",
+            label: "P0",
+            rules: [{ id: "r2", fieldId: "priority", operator: "is", value: "p0" }],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+export const FORM_ENTRIES: readonly ComponentDocEntry[] = [
+  {
+    slug: "input",
+    name: "Input",
+    nameZh: "输入框",
+    exportName: "ToneInput",
+    category: "form",
+    registryItem: "input",
+    keywords: ["text", "field", "search", "password", "输入框", "文本"],
+    code: `import { ToneInput } from "@/components/ui/input";
+import { Search } from "lucide-react";
+
+export function Example() {
+  return (
+    <ToneInput
+      leadingIcon={<Search className="h-3.5 w-3.5" />}
+      clearable
+      placeholder="Search..."
+    />
+  );
+}`,
+    props: [
+      {
+        name: "leadingIcon",
+        type: "React.ReactNode",
+        descriptionZh: "前置图标。",
+        descriptionEn: "Leading icon slot.",
+      },
+      {
+        name: "clearable",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "显示一键清空按钮。",
+        descriptionEn: "Show clear button when non-empty.",
+      },
+      {
+        name: "togglePassword",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "密码显示切换按钮。",
+        descriptionEn: "Toggle password visibility.",
+      },
+    ],
+    renderDemo: (locale) => <InputDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="flex h-8 w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-2.5 text-xs text-[var(--tone-ink-faint)]">
+        <span className="inline-flex items-center gap-1.5">
+          <Search className="h-3 w-3" />
+          <span>{locale === "zh" ? "搜索..." : "Search..."}</span>
+        </span>
+        <ToneKbd>⌘K</ToneKbd>
+      </div>
+    ),
+  },
+  {
+    slug: "input-group",
+    name: "Input Group",
+    nameZh: "组合输入框",
+    exportName: "ToneInputGroup",
+    category: "form",
+    registryItem: "input-group",
+    keywords: ["addon", "prefix", "suffix", "url", "currency", "组合输入", "前后缀"],
+    code: `import { ToneInput } from "@/components/ui/input";
+import { ToneInputGroup, ToneInputGroupAddon, ToneInputGroupText } from "@/components/ui/input-group";
+
+export function Example() {
+  return (
+    <ToneInputGroup>
+      <ToneInputGroupAddon align="inline-start">
+        <ToneInputGroupText>https://</ToneInputGroupText>
+      </ToneInputGroupAddon>
+      <ToneInput defaultValue="tonenote" />
+      <ToneInputGroupAddon align="inline-end">
+        <ToneInputGroupText>.app</ToneInputGroupText>
+      </ToneInputGroupAddon>
+    </ToneInputGroup>
+  );
+}`,
+    props: [
+      {
+        name: "size",
+        type: '"sm" | "md"',
+        defaultValue: '"md"',
+        descriptionZh: "输入组尺寸。",
+        descriptionEn: "Group size scale.",
+      },
+      {
+        name: "invalid",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "错误态高亮边框。",
+        descriptionEn: "Highlight invalid state.",
+      },
+    ],
+    renderDemo: (locale) => <InputGroupDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="inline-flex h-8 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[11px]">
+        <span className="border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1.5 text-[var(--tone-ink-muted)]">
+          https://
+        </span>
+        <span className="px-2.5 text-[var(--tone-ink)]">tonenote</span>
+      </div>
+    ),
+  },
+  {
+    slug: "textarea",
+    name: "Textarea",
+    nameZh: "多行文本框",
+    exportName: "ToneTextarea",
+    category: "form",
+    registryItem: "textarea",
+    keywords: ["multiline", "editor", "comment", "notes", "多行输入", "文本域"],
+    code: `import { ToneTextarea } from "@/components/ui/textarea";
+
+export function Example() {
+  return <ToneTextarea rows={3} maxLength={160} showCount placeholder="Write a note..." />;
+}`,
+    props: [
+      {
+        name: "showCount",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "显示字符计数。",
+        descriptionEn: "Show character counter.",
+      },
+      {
+        name: "error",
+        type: "string | boolean",
+        descriptionZh: "错误状态。",
+        descriptionEn: "Error state highlight.",
+      },
+    ],
+    renderDemo: (locale) => <TextareaDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex h-16 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] p-2">
+        <div className="space-y-1.5">
+          <div className="h-1.5 w-28 rounded-full bg-[var(--tone-border-strong)]" />
+          <div className="h-1.5 w-20 rounded-full bg-[var(--tone-border)]" />
+        </div>
+        <div className="text-right font-mono text-[10px] text-[var(--tone-ink-faint)]">24/160</div>
+      </div>
+    ),
+  },
+  {
+    slug: "number-field",
+    name: "Number Field",
+    nameZh: "数字步进框",
+    exportName: "ToneNumberField",
+    category: "form",
+    registryItem: "number-field",
+    keywords: ["numeric", "stepper", "counter", "quantity", "数字输入", "步进器"],
+    code: `import { ToneNumberField } from "@/components/ui/number-field";
+
+export function Example() {
+  return <ToneNumberField defaultValue={8} min={1} max={64} label="Concurrency" />;
+}`,
+    props: [
+      {
+        name: "value",
+        type: "number | null",
+        descriptionZh: "受控数值。",
+        descriptionEn: "Controlled numeric value.",
+      },
+      {
+        name: "min",
+        type: "number",
+        descriptionZh: "最小值。",
+        descriptionEn: "Minimum value.",
+      },
+      {
+        name: "max",
+        type: "number",
+        descriptionZh: "最大值。",
+        descriptionEn: "Maximum value.",
+      },
+    ],
+    renderDemo: (locale) => <NumberFieldDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="inline-flex h-8 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-xs">
+        <span className="border-r border-[var(--tone-border)] px-2.5 text-[var(--tone-ink-muted)]">
+          −
+        </span>
+        <span className="tone-tabular px-4 font-medium text-[var(--tone-ink)]">8</span>
+        <span className="border-l border-[var(--tone-border)] px-2.5 text-[var(--tone-ink-muted)]">
+          +
+        </span>
+      </div>
+    ),
+  },
+  {
+    slug: "checkbox",
+    name: "Checkbox",
+    nameZh: "复选框",
+    exportName: "ToneCheckbox",
+    category: "form",
+    registryItem: "checkbox",
+    keywords: ["check", "boolean", "selection", "复选框", "勾选"],
+    code: `import { ToneCheckbox } from "@/components/ui/checkbox";
+
+export function Example() {
+  return <ToneCheckbox defaultChecked label="Receive updates" />;
+}`,
+    props: [
+      {
+        name: "checked",
+        type: "boolean",
+        descriptionZh: "受控选中态。",
+        descriptionEn: "Controlled checked state.",
+      },
+      {
+        name: "label",
+        type: "React.ReactNode",
+        descriptionZh: "选项文案。",
+        descriptionEn: "Option label.",
+      },
+    ],
+    renderDemo: (locale) => <CheckboxDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="space-y-2">
+        <ToneCheckbox defaultChecked label={locale === "zh" ? "已启用" : "Enabled"} />
+        <ToneCheckbox label={locale === "zh" ? "静默模式" : "Quiet"} />
+      </div>
+    ),
+  },
+  {
+    slug: "checkbox-group",
+    name: "Checkbox Group",
+    nameZh: "复选框组",
+    exportName: "ToneCheckboxGroup",
+    category: "form",
+    registryItem: "checkbox-group",
+    keywords: ["multi", "options", "cards", "复选组", "多选"],
+    code: `import { ToneCheckboxGroup } from "@/components/ui/checkbox-group";
+
+export function Example() {
+  return (
+    <ToneCheckboxGroup
+      defaultValue={["tokens"]}
+      variant="cards"
+      options={[
+        { value: "tokens", label: "CSS Tokens" },
+        { value: "cli", label: "Registry CLI" },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "options",
+        type: "ReadonlyArray<ToneCheckboxGroupOption>",
+        descriptionZh: "复选项列表。",
+        descriptionEn: "Selectable checkbox options.",
+      },
+      {
+        name: "variant",
+        type: '"list" | "cards"',
+        defaultValue: '"list"',
+        descriptionZh: "列表或卡片外观。",
+        descriptionEn: "List or card appearance.",
+      },
+    ],
+    renderDemo: (locale) => <CheckboxGroupDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-40 space-y-1.5">
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] font-medium">
+          <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] bg-[var(--tone-primary)] text-[9px] text-[var(--tone-ink-on-primary)]">
+            ✓
+          </span>
+          <span>Tokens</span>
+        </div>
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] text-[var(--tone-ink-muted)]">
+          <span className="h-3.5 w-3.5 rounded-[3px] border border-[var(--tone-border-strong)]" />
+          <span>Charts</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "radio-group",
+    name: "Radio Group",
+    nameZh: "单选组",
+    exportName: "ToneRadioGroup",
+    category: "form",
+    registryItem: "radio-group",
+    keywords: ["radio", "choice", "option", "单选", "单选框"],
+    code: `import { ToneRadioGroup } from "@/components/ui/radio-group";
+
+export function Example() {
+  return (
+    <ToneRadioGroup
+      defaultValue="light"
+      variant="cards"
+      options={[
+        { value: "light", label: "Light" },
+        { value: "dark", label: "Dark" },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "options",
+        type: "ReadonlyArray<ToneRadioOption>",
+        descriptionZh: "选项配置列表。",
+        descriptionEn: "Radio options array.",
+      },
+      {
+        name: "variant",
+        type: '"list" | "cards"',
+        defaultValue: '"list"',
+        descriptionZh: "列表或卡片样式。",
+        descriptionEn: "List or cards layout.",
+      },
+    ],
+    renderDemo: (locale) => <RadioGroupDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-40 space-y-1.5">
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] font-medium">
+          <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[var(--tone-primary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-primary)]" />
+          </span>
+          <span>Light</span>
+        </div>
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] text-[var(--tone-ink-muted)]">
+          <span className="h-3.5 w-3.5 rounded-full border border-[var(--tone-border-strong)]" />
+          <span>Dark</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "switch",
+    name: "Switch",
+    nameZh: "开关",
+    exportName: "ToneSwitch",
+    category: "form",
+    registryItem: "switch",
+    keywords: ["toggle", "boolean", "on", "off", "开关"],
+    code: `import { ToneSwitch } from "@/components/ui/switch";
+
+export function Example() {
+  return <ToneSwitch defaultChecked label="Notifications" />;
+}`,
+    props: [
+      {
+        name: "checked",
+        type: "boolean",
+        descriptionZh: "受控开关状态。",
+        descriptionEn: "Controlled switch state.",
+      },
+      {
+        name: "label",
+        type: "React.ReactNode",
+        descriptionZh: "标签文案。",
+        descriptionEn: "Label text.",
+      },
+    ],
+    renderDemo: (locale) => <SwitchDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="space-y-2">
+        <ToneSwitch defaultChecked label={locale === "zh" ? "开启" : "On"} />
+        <ToneSwitch label={locale === "zh" ? "关闭" : "Off"} />
+      </div>
+    ),
+  },
+  {
+    slug: "slider",
+    name: "Slider",
+    nameZh: "滑块",
+    exportName: "ToneSlider",
+    category: "form",
+    registryItem: "slider",
+    keywords: ["range", "input", "scrubber", "滑块", "滑动条"],
+    code: `import { ToneSlider } from "@/components/ui/slider";
+
+export function Example() {
+  return <ToneSlider defaultValue={48} min={0} max={100} label="Value" showValue />;
+}`,
+    props: [
+      {
+        name: "value",
+        type: "number",
+        descriptionZh: "当前数值。",
+        descriptionEn: "Current value.",
+      },
+      {
+        name: "showValue",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "显示数值读数。",
+        descriptionEn: "Show value readout.",
+      },
+    ],
+    renderDemo: (locale) => <SliderDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-40 space-y-2">
+        <div className="flex justify-between font-mono text-[10px] text-[var(--tone-ink-muted)]">
+          <span>Value</span>
+          <span>64%</span>
+        </div>
+        <div className="relative h-1.5 rounded-full bg-[var(--tone-border)]">
+          <div className="h-full w-2/3 rounded-full bg-[var(--tone-primary)]" />
+          <span className="absolute top-1/2 left-2/3 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-primary)] bg-[var(--tone-bg-surface)]" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "select",
+    name: "Select",
+    nameZh: "下拉选择",
+    exportName: "ToneSelect",
+    category: "form",
+    registryItem: "select",
+    keywords: ["dropdown", "picker", "option", "选择框", "下拉"],
+    code: `import { ToneSelect } from "@/components/ui/select";
+
+export function Example() {
+  return (
+    <ToneSelect
+      defaultValue="pnpm"
+      options={[
+        { value: "pnpm", label: "pnpm" },
+        { value: "npm", label: "npm" },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "options",
+        type: "ReadonlyArray<ToneSelectOption>",
+        descriptionZh: "下拉选项数组。",
+        descriptionEn: "Dropdown options.",
+      },
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "当前选中值。",
+        descriptionEn: "Selected value.",
+      },
+    ],
+    renderDemo: (locale) => <SelectDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex h-8 w-40 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-xs text-[var(--tone-ink)]">
+        <span>pnpm</span>
+        <span className="text-[10px] text-[var(--tone-ink-faint)]">▾</span>
+      </div>
+    ),
+  },
+  {
+    slug: "combobox",
+    name: "Combobox",
+    nameZh: "可检索下拉框",
+    exportName: "ToneCombobox",
+    category: "form",
+    registryItem: "combobox",
+    keywords: ["autocomplete", "search", "select", "filter", "搜索选择", "联想框"],
+    code: `import { ToneCombobox } from "@/components/ui/combobox";
+
+export function Example() {
+  const [value, setValue] = React.useState<string | string[]>("tokyo");
+  return (
+    <ToneCombobox
+      value={value}
+      onChange={setValue}
+      options={[
+        { value: "tokyo", label: "Tokyo", count: 12 },
+        { value: "singapore", label: "Singapore", count: 8 },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "options",
+        type: "ReadonlyArray<ToneComboboxOption>",
+        descriptionZh: "可检索选项列表。",
+        descriptionEn: "Searchable option list.",
+      },
+      {
+        name: "multiple",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否启用多选。",
+        descriptionEn: "Enable multi-select mode.",
+      },
+    ],
+    renderDemo: (locale) => <ComboboxDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px]">
+        <div className="flex items-center justify-between text-[var(--tone-ink)]">
+          <span>Tokyo</span>
+          <span className="text-[10px] text-[var(--tone-ink-faint)]">12</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "otp-input",
+    name: "OTP Input",
+    nameZh: "验证码输入",
+    exportName: "ToneOtpInput",
+    category: "form",
+    registryItem: "otp-input",
+    keywords: ["pin", "code", "verification", "2fa", "验证码", "一次性密码"],
+    code: `import { ToneOtpInput } from "@/components/ui/otp-input";
+
+export function Example() {
+  const [code, setCode] = React.useState("482");
+  return <ToneOtpInput value={code} onChange={setCode} length={6} />;
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "验证码字符串。",
+        descriptionEn: "Current OTP string.",
+      },
+      {
+        name: "length",
+        type: "number",
+        defaultValue: "6",
+        descriptionZh: "输入位数。",
+        descriptionEn: "Number of slots.",
+      },
+    ],
+    renderDemo: () => <OtpInputDemo />,
+    renderThumbnail: () => (
+      <div className="flex items-center gap-1.5 font-mono text-xs">
+        {["4", "8", "2", "·"].map((ch, idx) => (
+          <span
+            key={idx}
+            className="flex h-8 w-7 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)]"
+          >
+            {ch}
+          </span>
+        ))}
+      </div>
+    ),
+  },
+  {
+    slug: "tag-input",
+    name: "Tag Input",
+    nameZh: "标签输入框",
+    exportName: "ToneTagInput",
+    category: "form",
+    registryItem: "tag-input",
+    keywords: ["chips", "tokens", "keywords", "tags", "标签输入"],
+    code: `import { ToneTagInput } from "@/components/ui/tag-input";
+
+export function Example() {
+  const [tags, setTags] = React.useState(["react", "base-ui"]);
+  return <ToneTagInput value={tags} onChange={setTags} />;
+}`,
+    props: [
+      {
+        name: "value",
+        type: "ReadonlyArray<string>",
+        descriptionZh: "当前标签数组。",
+        descriptionEn: "Current tag values.",
+      },
+      {
+        name: "maxTags",
+        type: "number",
+        descriptionZh: "最大允许标签数量。",
+        descriptionEn: "Maximum number of tags.",
+      },
+    ],
+    renderDemo: (locale) => <TagInputDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex w-44 flex-wrap items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-1.5">
+        <span className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--tone-ink)]">
+          react ×
+        </span>
+        <span className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--tone-ink)]">
+          base-ui ×
+        </span>
+      </div>
+    ),
+  },
+  {
+    slug: "calendar",
+    name: "Calendar",
+    nameZh: "日历",
+    exportName: "ToneCalendar",
+    category: "form",
+    registryItem: "calendar",
+    keywords: ["date", "month", "grid", "schedule", "日历", "日期选择"],
+    code: `import { ToneCalendar } from "@/components/ui/calendar";
+
+export function Example() {
+  const [date, setDate] = React.useState("2026-12-10");
+  return <ToneCalendar value={date} onChange={setDate} showTodayButton />;
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "受控 ISO 日期（YYYY-MM-DD）。",
+        descriptionEn: "Controlled ISO date string.",
+      },
+      {
+        name: "showTodayButton",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "显示「今天」快捷跳转按钮。",
+        descriptionEn: "Show jump-to-today control.",
+      },
+    ],
+    renderDemo: (locale) => <CalendarDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
+        <div className="mb-1.5 text-center font-mono text-[10px] font-medium text-[var(--tone-ink)]">
+          2026 · 12
+        </div>
+        <div className="grid grid-cols-7 gap-0.5 text-center font-mono text-[9px] text-[var(--tone-ink-muted)]">
+          {Array.from({ length: 14 }, (_, i) => (
+            <span
+              key={i}
+              className={
+                i === 9 ? "rounded bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]" : ""
+              }
+            >
+              {i + 1}
+            </span>
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "date-picker",
+    name: "Date Picker",
+    nameZh: "日期选择器",
+    exportName: "ToneDatePicker",
+    category: "form",
+    registryItem: "date-picker",
+    keywords: ["date", "calendar", "popover", "日期", "选择器"],
+    code: `import { ToneDatePicker } from "@/components/ui/date-picker";
+
+export function Example() {
+  const [date, setDate] = React.useState("2026-12-10");
+  return <ToneDatePicker value={date} onChange={setDate} />;
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "ISO 日期字符串。",
+        descriptionEn: "ISO date string.",
+      },
+      {
+        name: "mobileSheet",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "移动端自动切换底部抽屉。",
+        descriptionEn: "Use bottom sheet on small screens.",
+      },
+    ],
+    renderDemo: (locale) => <DatePickerDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="inline-flex h-8 w-40 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[11px] text-[var(--tone-ink)]">
+        <CalendarIcon className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
+        <span>2026-12-10</span>
+      </div>
+    ),
+  },
+  {
+    slug: "date-range-picker",
+    name: "Date Range Picker",
+    nameZh: "日期范围选择",
+    exportName: "ToneDateRangePicker",
+    category: "form",
+    registryItem: "extensions",
+    keywords: ["range", "period", "preset", "calendar", "日期范围", "区间"],
+    code: `import { ToneDateRangePicker } from "@/components/tone/extensions";
+
+export function Example() {
+  return (
+    <ToneDateRangePicker
+      defaultValue={{ from: "2026-12-01", to: "2026-12-14" }}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "ToneDateRange",
+        descriptionZh: "受控起止日期对象。",
+        descriptionEn: "Controlled start/end range.",
+      },
+      {
+        name: "locale",
+        type: '"zh" | "en"',
+        descriptionZh: "语言与快捷区间文案。",
+        descriptionEn: "Locale for labels and presets.",
+      },
+    ],
+    renderDemo: (locale) => <DateRangePickerDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[10px] text-[var(--tone-ink)]">
+        <CalendarIcon className="h-3 w-3 text-[var(--tone-ink-muted)]" />
+        <span>12-01 → 12-14</span>
+      </div>
+    ),
+  },
+  {
+    slug: "file-dropzone",
+    name: "File Dropzone",
+    nameZh: "文件拖拽上传",
+    exportName: "ToneFileDropzone",
+    category: "form",
+    registryItem: "file-dropzone",
+    keywords: ["upload", "drag", "drop", "file", "上传", "文件拖拽"],
+    code: `import { ToneFileDropzone } from "@/components/ui/file-dropzone";
+
+export function Example() {
+  const [files, setFiles] = React.useState([
+    { id: "1", name: "tokens.json", size: "18 KB", progress: 100 },
+  ]);
+  return (
+    <ToneFileDropzone
+      files={files}
+      onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "files",
+        type: "ReadonlyArray<ToneUploadFile>",
+        descriptionZh: "已选文件及上传进度列表。",
+        descriptionEn: "Uploaded or queued files.",
+      },
+      {
+        name: "accept",
+        type: "string",
+        descriptionZh: "允许的文件 MIME/后缀。",
+        descriptionEn: "Accepted file types.",
+      },
+    ],
+    renderDemo: (locale) => <FileDropzoneDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex h-20 w-44 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[10px] text-[var(--tone-ink-muted)]">
+        <Upload className="h-4 w-4" />
+        <span>Drop files</span>
+      </div>
+    ),
+  },
+  {
+    slug: "form",
+    name: "Form",
+    nameZh: "表单",
+    exportName: "ToneForm",
+    category: "form",
+    registryItem: "form",
+    keywords: ["fieldset", "validation", "submit", "表单", "校验"],
+    code: `import { ToneForm, ToneFieldset } from "@/components/ui/form";
+import { ToneInput } from "@/components/ui/input";
+import { ToneButton } from "@/components/ui/button";
+
+export function Example() {
+  return (
+    <ToneForm onFormSubmit={(values) => console.log(values)}>
+      <ToneFieldset legend="Project">
+        <ToneInput name="project" defaultValue="tonenote-web" />
+      </ToneFieldset>
+      <ToneButton type="submit">Submit</ToneButton>
+    </ToneForm>
+  );
+}`,
+    props: [
+      {
+        name: "errors",
+        type: "Record<string, string | string[]>",
+        descriptionZh: "服务端或外部字段错误映射。",
+        descriptionEn: "External field error map.",
+      },
+      {
+        name: "onFormSubmit",
+        type: "(values: Record<string, unknown>) => void",
+        descriptionZh: "校验通过后的表单值回调。",
+        descriptionEn: "Submit callback with parsed values.",
+      },
+    ],
+    renderDemo: (locale) => <FormDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-40 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
+        <div className="h-2 w-12 rounded-full bg-[var(--tone-ink-muted)]/60" />
+        <div className="h-6 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-input)]" />
+        <div className="ml-auto h-5 w-12 rounded bg-[var(--tone-primary)]" />
+      </div>
+    ),
+  },
+  {
+    slug: "field",
+    name: "Field",
+    nameZh: "表单项",
+    exportName: "ToneField",
+    category: "form",
+    registryItem: "extensions",
+    keywords: ["form", "error", "hint", "a11y", "表单项", "校验提示"],
+    code: `import { ToneField } from "@/components/tone/extensions";
+import { ToneInput } from "@/components/ui/input";
+
+export function Example() {
+  return (
+    <ToneField label="Work email" htmlFor="email" required description="Receives alerts">
+      <ToneInput id="email" placeholder="dev@tonenote.dev" />
+    </ToneField>
+  );
+}`,
+    props: [
+      {
+        name: "label",
+        type: "React.ReactNode",
+        descriptionZh: "字段标签。",
+        descriptionEn: "Field label.",
+      },
+      {
+        name: "error",
+        type: "React.ReactNode",
+        descriptionZh: "校验错误文案并联动 aria-invalid。",
+        descriptionEn: "Validation error message.",
+      },
+    ],
+    renderDemo: (locale) => <FieldDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-40 space-y-1">
+        <div className="text-[10px] font-medium text-[var(--tone-ink)]">Email *</div>
+        <div className="h-6 rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]" />
+        <div className="text-[9px] text-[var(--tone-danger)]">Invalid format</div>
+      </div>
+    ),
+  },
+  {
+    slug: "filter-bar",
+    name: "Filter Bar",
+    nameZh: "条件筛选条",
+    exportName: "ToneFilterBar",
+    category: "form",
+    registryItem: "extensions",
+    keywords: ["query", "rules", "views", "faceted", "筛选器", "过滤"],
+    wideStage: true,
+    code: `import { ToneFilterBar } from "@/components/tone/extensions";
+
+export function Example() {
+  return (
+    <ToneFilterBar
+      fields={[
+        {
+          id: "status",
+          label: "Status",
+          options: [
+            { value: "open", label: "Open" },
+            { value: "done", label: "Done" },
+          ],
+        },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "fields",
+        type: "ReadonlyArray<ToneFilterFieldDef>",
+        descriptionZh: "可筛选字段定义。",
+        descriptionEn: "Filterable field definitions.",
+      },
+      {
+        name: "savedViews",
+        type: "ReadonlyArray<ToneSavedView>",
+        descriptionZh: "快捷视图预设。",
+        descriptionEn: "Saved filter view presets.",
+      },
+    ],
+    renderDemo: (locale) => <FilterBarDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[10px] text-[var(--tone-ink)]">
+          Status: Open ×
+        </span>
+        <span className="rounded-[var(--tone-radius-pill)] border border-dashed border-[var(--tone-border-strong)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-muted)]">
+          + Filter
+        </span>
+      </div>
+    ),
+  },
+];

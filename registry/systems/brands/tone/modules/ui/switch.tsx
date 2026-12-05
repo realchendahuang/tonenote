@@ -7,8 +7,9 @@ import { triggerToneSound } from "../format";
 import { triggerToneHaptic } from "../portal";
 
 export interface ToneSwitchProps {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
   label?: string;
   disabled?: boolean;
   haptic?: boolean;
@@ -26,7 +27,8 @@ export interface ToneSwitchProps {
 
 export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(function ToneSwitch(
   {
-    checked,
+    checked: controlledChecked,
+    defaultChecked = false,
     onCheckedChange,
     label,
     disabled = false,
@@ -46,6 +48,9 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
 ) {
   const autoId = React.useId();
   const switchId = idProp ?? autoId;
+  const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean>(defaultChecked);
+  const isControlled = controlledChecked !== undefined;
+  const checked = isControlled ? controlledChecked : uncontrolledChecked;
 
   const toggleButton = (
     <BaseSwitch.Root
@@ -64,7 +69,8 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         if (disabled) return;
         if (haptic) triggerToneHaptic("selection");
         if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
-        onCheckedChange(next);
+        if (!isControlled) setUncontrolledChecked(next);
+        onCheckedChange?.(next);
       }}
       className={toneCn(
         "tone-switch tone-focus tone-touch-target shrink-0 border",

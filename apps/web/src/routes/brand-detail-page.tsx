@@ -19,7 +19,6 @@ import {
   Smartphone,
   Sun,
   Tablet,
-  Terminal,
 } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -63,12 +62,6 @@ import { useGallery } from "@/state/gallery-store";
 type StageViewport = PreviewViewportMode;
 
 const EMPTY_FONT_IMPORT_URLS: readonly string[] = [];
-
-const TONE_DETAIL_NATIVE_LINKS = [
-  { label: "SwiftUI", file: "ToneTokens.swift" },
-  { label: "Compose", file: "ToneTheme.kt" },
-  { label: "WXSS", file: "tone.wxss" },
-] as const;
 
 const VALID_SCENES: SystemSceneId[] = [
   "landing",
@@ -433,10 +426,6 @@ export function BrandDetailPage({
   }
 
   const isTheme = system.kind === "theme";
-  const isTone = system.slug === "tone";
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://tonenote.cherrybook.cc";
-  const toneShadcnCmd = `npx shadcn@latest add ${origin}/r/tone/all.json`;
   const routeSegment = isTheme ? "themes" : "brands";
   const iframeSrc = `/${locale}/${routeSegment}/${system.slug}/preview/${activeScene}?mode=${previewMode}&embed=1&cjk=${cjkEnabled ? "1" : "0"}`;
   const standalonePreviewHref = `/${locale}/${routeSegment}/${system.slug}/preview/${activeScene}?mode=${previewMode}`;
@@ -593,72 +582,6 @@ export function BrandDetailPage({
               </button>
             </div>
           </div>
-
-          {isTone ? (
-            <div
-              role="region"
-              aria-label={copy.detail.toneQuickInstallLabel}
-              className="tone-card flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between"
-            >
-              <div className="flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
-                  <code
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="truncate text-xs text-[var(--tone-ink)]"
-                  >
-                    {toneShadcnCmd}
-                  </code>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy("tone-shadcn-all", toneShadcnCmd)}
-                  className="tone-surface tone-pressable tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                >
-                  {copiedKey === "tone-shadcn-all" ? (
-                    <Check className="h-3 w-3 text-[var(--tone-success-ink)]" />
-                  ) : (
-                    <Copy className="h-3 w-3" />
-                  )}
-                  <span>
-                    {copiedKey === "tone-shadcn-all" ? copy.actions.copied : copy.actions.copy}
-                  </span>
-                </button>
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                <a
-                  href="/r/tone/llms.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                >
-                  <span>llms.txt</span>
-                  <ExternalLink className="h-3 w-3 text-[var(--tone-ink-faint)]" />
-                </a>
-
-                <span
-                  aria-hidden="true"
-                  className="mx-0.5 hidden h-4 w-px bg-[var(--tone-border-strong)] sm:block"
-                />
-
-                {TONE_DETAIL_NATIVE_LINKS.map((item) => (
-                  <a
-                    key={item.file}
-                    href={`/r/tone/native/${item.file}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={item.file}
-                    className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center gap-1 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
-                  >
-                    <span>{item.label}</span>
-                    <ExternalLink className="h-3 w-3 text-[var(--tone-ink-faint)]" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </section>
 
         {/* Single-Row Stage Toolbar + Framed Interactive Stage */}

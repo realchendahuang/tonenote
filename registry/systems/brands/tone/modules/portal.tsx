@@ -110,6 +110,7 @@ const TONE_INHERITED_DATA_ATTRS = [
   "data-tone-surface",
   "data-tone-glass-clarity",
   "data-tone-motion",
+  "data-tone-mode",
 ] as const;
 
 const TONE_SCOPE_ROOT_DATA_ATTRS = [
@@ -117,6 +118,7 @@ const TONE_SCOPE_ROOT_DATA_ATTRS = [
   "data-tn-mode",
   "data-theme",
   "data-mode",
+  "data-tone-mode",
 ] as const;
 
 const TONE_SCOPE_ROOT_CLASSES = ["dark", "tn-prose-cjk"] as const;
@@ -149,6 +151,7 @@ function collectInheritedThemeState(
   if (!source) return { attrs, inlineVars, scopeAttrs, scopeClassName: "" };
 
   let el: HTMLElement | null = source;
+  let explicitLightScope = false;
   while (el && el !== document.body && el !== document.documentElement) {
     for (const attr of TONE_INHERITED_DATA_ATTRS) {
       if (!(attr in attrs)) {
@@ -160,10 +163,19 @@ function collectInheritedThemeState(
       for (const attr of TONE_SCOPE_ROOT_DATA_ATTRS) {
         if (!(attr in scopeAttrs)) {
           const val = el.getAttribute(attr);
-          if (val !== null) scopeAttrs[attr] = val;
+          if (val !== null) {
+            scopeAttrs[attr] = val;
+            if (
+              (attr === "data-theme" || attr === "data-tone-mode" || attr === "data-tn-mode") &&
+              val === "light"
+            ) {
+              explicitLightScope = true;
+            }
+          }
         }
       }
       for (const cls of TONE_SCOPE_ROOT_CLASSES) {
+        if (cls === "dark" && explicitLightScope) continue;
         if (el.classList.contains(cls)) scopeClasses.add(cls);
       }
     }
@@ -243,19 +255,30 @@ export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null
     container: HTMLElement | null;
     attrs: Record<string, string>;
     inlineVars: Record<string, string>;
-  }>({ container: null, attrs: {}, inlineVars: {} });
+    className: string;
+  }>({ container: null, attrs: {}, inlineVars: {}, className: "" });
 
   useIsomorphicLayoutEffect(() => {
     const source = anchorRef?.current ?? probeRef.current;
     const sync = () => {
       const container = resolvePortalContainer(undefined, ctxContainer, source);
       const inherited = collectInheritedThemeState(source, container);
+      const mergedAttrs: Record<string, string> = {
+        ...inherited.scopeAttrs,
+        ...inherited.attrs,
+      };
       setResolved((prev) =>
         prev.container === container &&
-        isSameStringRecord(prev.attrs, inherited.attrs) &&
+        prev.className === inherited.scopeClassName &&
+        isSameStringRecord(prev.attrs, mergedAttrs) &&
         isSameStringRecord(prev.inlineVars, inherited.inlineVars)
           ? prev
-          : { container, attrs: inherited.attrs, inlineVars: inherited.inlineVars }
+          : {
+              container,
+              attrs: mergedAttrs,
+              inlineVars: inherited.inlineVars,
+              className: inherited.scopeClassName,
+            }
       );
     };
     sync();
@@ -263,15 +286,20 @@ export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null
     if (typeof MutationObserver === "undefined" || !source) return;
     const observed: HTMLElement[] = [];
     let el: HTMLElement | null = source;
-    while (el && el !== document.documentElement) {
+    while (el && el !== document.body && el !== document.documentElement) {
       observed.push(el);
       if (el.hasAttribute("data-tn-brand")) break;
       el = el.parentElement;
     }
-    observed.push(document.documentElement);
+    observed.push(document.body, document.documentElement);
 
     const observer = new MutationObserver(sync);
-    const attrFilter = [...TONE_INHERITED_DATA_ATTRS, "style"];
+    const attrFilter = [
+      ...TONE_INHERITED_DATA_ATTRS,
+      ...TONE_SCOPE_ROOT_DATA_ATTRS,
+      "class",
+      "style",
+    ];
     for (const node of observed) {
       observer.observe(node, { attributes: true, attributeFilter: attrFilter });
     }
@@ -283,6 +311,7 @@ export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null
     container: resolved.container,
     attrs: resolved.attrs,
     inlineVars: resolved.inlineVars,
+    className: resolved.className,
     isInline: typeof document === "undefined" || inlineCtx,
   };
 }
@@ -745,5 +774,193 @@ export function mergeRefs<T>(
         (ref as React.MutableRefObject<T | null>).current = node;
       }
     }
+  };
+}
+
+/**
+ * Checks whether a keyboard event is part of an active IME composition session (CJK input safety).
+ */
+export function isImeComposing(
+  e: React.KeyboardEvent<unknown> | KeyboardEvent
+): boolean {
+  const native = "nativeEvent" in e ? e.nativeEvent : e;
+  return Boolean(native.isComposing || e.keyCode === 229);
+}
+
+export interface ToneFloatingOptions {
+  placement?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  offset?: number;
+  matchWidth?: boolean;
+  padding?: number;
+}
+
+/**
+ * Viewport-safe floating positioning hook with automatic flip, shift clamping, scroll/resize sync,
+ * and fixed-origin calibration for `contain: layout paint` preview frames.
+ */
+export function useFloatingPosition(
+  triggerRef: React.RefObject<HTMLElement | null>,
+  open: boolean,
+  options?: ToneFloatingOptions
+): {
+  floatingRef: React.RefObject<HTMLDivElement | null>;
+  style: React.CSSProperties;
+  actualPlacement: "top" | "bottom" | "left" | "right";
+  ready: boolean;
+  update: () => void;
+} {
+  const placement = options?.placement ?? "bottom";
+  const align = options?.align ?? "start";
+  const offset = options?.offset ?? 6;
+  const matchWidth = options?.matchWidth ?? false;
+  const padding = options?.padding ?? 8;
+
+  const floatingRef = React.useRef<HTMLDivElement | null>(null);
+  const originProbeRef = React.useContext(TonePortalOriginContext);
+  const [pos, setPos] = React.useState<{
+    left: number;
+    top: number;
+    width?: number;
+    actualPlacement: "top" | "bottom" | "left" | "right";
+    ready: boolean;
+  }>({ left: 0, top: 0, actualPlacement: placement, ready: false });
+
+  const update = React.useCallback(() => {
+    const trigger = triggerRef.current;
+    const floating = floatingRef.current;
+    if (!trigger || !floating || typeof window === "undefined") return;
+
+    const tr = trigger.getBoundingClientRect();
+    const fr = floating.getBoundingClientRect();
+    const floatW = matchWidth ? Math.max(tr.width, fr.width || tr.width) : fr.width || 180;
+    const floatH = fr.height || 160;
+
+    // Calibrate fixed coordinate origin (handles ToneNote `contain: layout paint` preview boxes seamlessly)
+    let originLeft = 0;
+    let originTop = 0;
+    let boundLeft = 0;
+    let boundTop = 0;
+    let boundRight = window.innerWidth;
+    let boundBottom = window.innerHeight;
+
+    const originProbe =
+      originProbeRef?.current ??
+      floating
+        .closest<HTMLElement>("[data-tone-portal-layer]")
+        ?.querySelector<HTMLElement>("[data-tone-origin-probe]") ??
+      null;
+    if (originProbe) {
+      const or = originProbe.getBoundingClientRect();
+      originLeft = or.left;
+      originTop = or.top;
+      if (Math.abs(originLeft) > 0.5 || Math.abs(originTop) > 0.5) {
+        const host = originProbe.closest<HTMLElement>("[data-tn-brand]") ?? originProbe.parentElement;
+        if (host) {
+          const hr = host.getBoundingClientRect();
+          boundLeft = Math.max(0, hr.left);
+          boundTop = Math.max(0, hr.top);
+          boundRight = Math.min(window.innerWidth, hr.right);
+          boundBottom = Math.min(window.innerHeight, hr.bottom);
+        }
+      }
+    }
+
+    let resolvedPlacement: "top" | "bottom" | "left" | "right" = placement;
+    const spaceBelow = boundBottom - tr.bottom - padding;
+    const spaceAbove = tr.top - boundTop - padding;
+    const spaceRight = boundRight - tr.right - padding;
+    const spaceLeft = tr.left - boundLeft - padding;
+
+    if (placement === "bottom" && floatH + offset > spaceBelow && spaceAbove > spaceBelow) {
+      resolvedPlacement = "top";
+    } else if (placement === "top" && floatH + offset > spaceAbove && spaceBelow > spaceAbove) {
+      resolvedPlacement = "bottom";
+    } else if (placement === "right" && floatW + offset > spaceRight && spaceLeft > spaceRight) {
+      resolvedPlacement = "left";
+    } else if (placement === "left" && floatW + offset > spaceLeft && spaceRight > spaceLeft) {
+      resolvedPlacement = "right";
+    }
+
+    let vpLeft = tr.left;
+    let vpTop = tr.bottom + offset;
+
+    if (resolvedPlacement === "bottom" || resolvedPlacement === "top") {
+      vpTop = resolvedPlacement === "bottom" ? tr.bottom + offset : tr.top - floatH - offset;
+      if (align === "end") vpLeft = tr.right - floatW;
+      else if (align === "center") vpLeft = tr.left + tr.width / 2 - floatW / 2;
+      else vpLeft = tr.left;
+    } else {
+      vpLeft = resolvedPlacement === "right" ? tr.right + offset : tr.left - floatW - offset;
+      if (align === "end") vpTop = tr.bottom - floatH;
+      else if (align === "center") vpTop = tr.top + tr.height / 2 - floatH / 2;
+      else vpTop = tr.top;
+    }
+
+    const minLeft = boundLeft + padding;
+    const maxLeft = Math.max(minLeft, boundRight - padding - floatW);
+    const minTop = boundTop + padding;
+    const maxTop = Math.max(minTop, boundBottom - padding - floatH);
+
+    vpLeft = Math.min(Math.max(vpLeft, minLeft), maxLeft);
+    vpTop = Math.min(Math.max(vpTop, minTop), maxTop);
+
+    const nextLeft = Math.round((vpLeft - originLeft) * 10) / 10;
+    const nextTop = Math.round((vpTop - originTop) * 10) / 10;
+    const nextWidth = matchWidth ? Math.round(tr.width * 10) / 10 : undefined;
+
+    setPos((prev) =>
+      prev.ready &&
+      prev.left === nextLeft &&
+      prev.top === nextTop &&
+      prev.width === nextWidth &&
+      prev.actualPlacement === resolvedPlacement
+        ? prev
+        : {
+            left: nextLeft,
+            top: nextTop,
+            width: nextWidth,
+            actualPlacement: resolvedPlacement,
+            ready: true,
+          }
+    );
+  }, [triggerRef, originProbeRef, placement, align, offset, matchWidth, padding]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open) {
+      setPos((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    update();
+    const raf1 = window.requestAnimationFrame(update);
+    const onRelayout = () => update();
+    window.addEventListener("scroll", onRelayout, true);
+    window.addEventListener("resize", onRelayout);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onRelayout) : null;
+    if (triggerRef.current) ro?.observe(triggerRef.current);
+    if (floatingRef.current) ro?.observe(floatingRef.current);
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.removeEventListener("scroll", onRelayout, true);
+      window.removeEventListener("resize", onRelayout);
+      ro?.disconnect();
+    };
+  }, [open, update, triggerRef]);
+
+  const style: React.CSSProperties = {
+    position: "fixed",
+    left: pos.left,
+    top: pos.top,
+    minWidth: pos.width,
+    visibility: pos.ready ? "visible" : "hidden",
+  };
+
+  return {
+    floatingRef,
+    style,
+    actualPlacement: pos.actualPlacement,
+    ready: pos.ready,
+    update,
   };
 }

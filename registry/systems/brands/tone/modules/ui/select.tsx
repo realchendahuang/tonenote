@@ -16,8 +16,9 @@ export interface ToneSelectOption {
 }
 
 export interface ToneSelectProps {
-  value: string;
-  onValueChange: (val: string) => void;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (val: string) => void;
   options: ReadonlyArray<ToneSelectOption>;
   placeholder?: string;
   disabled?: boolean;
@@ -40,7 +41,8 @@ export interface ToneSelectProps {
 
 export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(function ToneSelect(
   {
-    value,
+    value: controlledValue,
+    defaultValue = "",
     onValueChange,
     options,
     placeholder,
@@ -65,9 +67,20 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
-  const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "BaseSelect...");
+  const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "Select...");
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "选择选项" : "Select option");
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
+
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
+  const isControlled = controlledValue !== undefined;
+  const value = isControlled ? controlledValue : uncontrolledValue;
+  const handleSelectValue = React.useCallback(
+    (next: string) => {
+      if (!isControlled) setUncontrolledValue(next);
+      onValueChange?.(next);
+    },
+    [isControlled, onValueChange]
+  );
 
   const [open, setOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
@@ -186,7 +199,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                         disabled={opt.disabled}
                         onClick={() => {
                           if (opt.disabled) return;
-                          onValueChange(opt.value);
+                          handleSelectValue(opt.value);
                           setOpen(false);
                         }}
                         className={toneCn(
@@ -220,7 +233,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
           <BaseSelect.Root
             value={value || null}
             onValueChange={(next) => {
-              if (typeof next === "string") onValueChange(next);
+              if (typeof next === "string") handleSelectValue(next);
             }}
             open={open}
             onOpenChange={(next) => setOpen(next)}
@@ -244,6 +257,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
               <div
                 data-tone-portal-layer="true"
                 {...portal.attrs}
+                className={portal.className || undefined}
                 style={{
                   display: "contents",
                   ...(portal.inlineVars as React.CSSProperties),

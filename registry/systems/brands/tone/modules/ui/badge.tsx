@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toneCn } from "../cn";
 
 export type ToneBadgeTone =
   | "neutral"
@@ -14,6 +15,12 @@ export type ToneBadgeTone =
   | "danger"
   | "destructive"
   | "ai";
+
+export interface ToneBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  tone?: ToneBadgeTone;
+  variant?: "pill" | "plain";
+  dot?: boolean;
+}
 
 const BADGE_STYLE_MAP: Record<
   ToneBadgeTone,
@@ -44,73 +51,78 @@ const BADGE_STYLE_MAP: Record<
     dot: "var(--tone-ink-muted)",
   },
   seal: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-accent-soft)",
+    ink: "var(--tone-accent-ink)",
+    border: "var(--tone-accent-border)",
     dot: "var(--tone-accent)",
   },
   info: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-info-soft)",
+    ink: "var(--tone-info-ink)",
+    border: "var(--tone-info-border)",
     dot: "var(--tone-info)",
   },
   success: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-success-soft)",
+    ink: "var(--tone-success-ink)",
+    border: "var(--tone-success-border)",
     dot: "var(--tone-success)",
   },
   warning: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-warning-soft)",
+    ink: "var(--tone-warning-ink)",
+    border: "var(--tone-warning-border)",
     dot: "var(--tone-warning)",
   },
   danger: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-danger-soft)",
+    ink: "var(--tone-danger-ink)",
+    border: "var(--tone-danger-border)",
     dot: "var(--tone-danger)",
   },
   destructive: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-danger-soft)",
+    ink: "var(--tone-danger-ink)",
+    border: "var(--tone-danger-border)",
     dot: "var(--tone-danger)",
   },
   ai: {
-    bg: "var(--tone-bg-surface)",
-    ink: "var(--tone-ink-secondary)",
-    border: "var(--tone-border)",
+    bg: "var(--tone-ai-soft)",
+    ink: "var(--tone-ai-ink)",
+    border: "var(--tone-ai-border)",
     dot: "var(--tone-ai)",
   },
 };
 
-export function ToneBadge({
-  tone = "neutral",
-  variant = "pill",
-  dot = false,
-  className = "",
-  children,
-}: {
-  tone?: ToneBadgeTone;
-  variant?: "pill" | "plain";
-  dot?: boolean;
-  className?: string;
-  children?: React.ReactNode;
-}) {
+export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(function ToneBadge(
+  {
+    tone = "neutral",
+    variant = "pill",
+    dot = false,
+    className = "",
+    style,
+    children,
+    ...rest
+  },
+  ref
+) {
   const pal = BADGE_STYLE_MAP[tone];
   const isDangerText = !dot && (tone === "danger" || tone === "destructive");
 
   if (variant === "plain") {
     return (
       <span
+        ref={ref}
         style={{
           color: isDangerText ? "var(--tone-danger-ink)" : "var(--tone-ink)",
           fontFamily: "var(--tone-font-sans)",
+          ...style,
         }}
-        className={`tone-tabular inline-flex items-center gap-2 text-[length:var(--tone-text-caption)] leading-4 font-medium whitespace-nowrap ${className}`}
+        className={toneCn(
+          "tone-tabular inline-flex items-center gap-2 text-[length:var(--tone-text-caption)] leading-4 font-medium whitespace-nowrap",
+          className
+        )}
+        {...rest}
       >
         {dot && (
           <span
@@ -126,13 +138,19 @@ export function ToneBadge({
 
   return (
     <span
+      ref={ref}
       style={{
         backgroundColor: pal.bg,
-        color: isDangerText ? "var(--tone-danger-ink)" : pal.ink,
+        color: pal.ink,
         borderColor: pal.border,
         fontFamily: "var(--tone-font-sans)",
+        ...style,
       }}
-      className={`tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap ${className}`}
+      className={toneCn(
+        "tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap",
+        className
+      )}
+      {...rest}
     >
       {dot && (
         <span
@@ -144,7 +162,10 @@ export function ToneBadge({
       {children}
     </span>
   );
-}
+});
+
+ToneBadge.displayName = "ToneBadge";
 
 export const Badge = ToneBadge;
 export type BadgeTone = ToneBadgeTone;
+export type BadgeProps = ToneBadgeProps;

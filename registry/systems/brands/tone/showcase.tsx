@@ -40,30 +40,40 @@ import {
   type ToneHeatmapCell,
   type ToneSavedView,
   ToneActionSheet,
+  ToneActionTile,
   ToneAgentPlanCard,
   ToneAgentTree,
   ToneAppShell,
   ToneBarChart,
   ToneBottomTabBar,
+  ToneBreakdownBar,
   ToneCitationChip,
   ToneDateRangePicker,
   ToneDesktopTitlebar,
   ToneDiffViewer,
+  ToneDirectoryBar,
+  ToneDirectoryHeader,
   ToneDonutChart,
   ToneDynamicPill,
   type ToneDynamicPillStatus,
+  ToneEditorialHero,
+  ToneEditorialSection,
+  ToneFeatureStage,
   ToneField,
   ToneFilterBar,
   ToneFloatingDock,
   ToneFluidTray,
   ToneHeatmapGrid,
+  ToneIndexedList,
   ToneLineAreaChart,
+  ToneMarquee,
   ToneMobileHeader,
   TonePageHeader,
   TonePullRefresh,
   ToneReasoningPanel,
   ToneSelectionToolbar,
   ToneSettingsSection,
+  ToneShowcaseCard,
   ToneSourcesBar,
   ToneSparkline,
   ToneSplitPane,
@@ -76,6 +86,7 @@ import {
   ToneAiWorkspaceBlock,
   ToneAnalyticsDashboardBlock,
   ToneAuthGlassBlock,
+  ToneEditorialPortalBlock,
   ToneSettingsWorkspaceBlock,
 } from "./modules/blocks";
 import { ToneVirtualDataGrid, type ToneVirtualGridColumn } from "./modules/data-grid";
@@ -175,7 +186,15 @@ import {
  * 6 Minimal Sections · Pure Neutral Content Plane + Floating Liquid Glass
  * ========================================================================== */
 
-type SectionId = "foundations" | "forms" | "overlays" | "data" | "ai" | "omni" | "v12";
+type SectionId =
+  | "foundations"
+  | "forms"
+  | "overlays"
+  | "data"
+  | "ai"
+  | "omni"
+  | "editorial"
+  | "v12";
 
 interface SectionDef {
   id: SectionId;
@@ -190,6 +209,7 @@ const SECTIONS: ReadonlyArray<SectionDef> = [
   { id: "data", labelZh: "数据", labelEn: "Data" },
   { id: "ai", labelZh: "AI", labelEn: "AI" },
   { id: "omni", labelZh: "全端", labelEn: "Cross-Platform" },
+  { id: "editorial", labelZh: "门户", labelEn: "Editorial" },
   { id: "v12", labelZh: "精修", labelEn: "Craft" },
 ];
 
@@ -1419,8 +1439,10 @@ function V12CraftSection({
     [isZh, locale]
   );
 
-  // 6. 4 Business Blocks Tab Previewer
-  const [blockTab, setBlockTab] = React.useState<"auth" | "settings" | "ai" | "analytics">("auth");
+  // 6. 5 Business Blocks Tab Previewer
+  const [blockTab, setBlockTab] = React.useState<
+    "auth" | "settings" | "ai" | "analytics" | "portal"
+  >("auth");
 
   return (
     <div className="space-y-12">
@@ -1955,8 +1977,8 @@ function V12CraftSection({
                   className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 leading-[1.7] text-[var(--tone-ink-secondary)]"
                 >
                   {isZh
-                    ? "内容平面保持纯粹高对比，将液态玻璃严格留给悬浮操控层。划选任意词句即可呼出操作条。"
-                    : "Keep content planes crisp and opaque, reserving Liquid Glass for floating chrome. Select any phrase."}
+                    ? "选中任意文本即可唤出快捷操作栏。"
+                    : "Select any text to open the action toolbar."}
                 </p>
               </ToneSelectionToolbar>
             </div>
@@ -2125,7 +2147,7 @@ function V12CraftSection({
         </div>
       </Exhibit>
 
-      {/* 6. 4 Production Business Blocks Previewer */}
+      {/* 6. 5 Production Business Blocks Previewer */}
       <Exhibit
         frameless
         title={isZh ? "场景模板" : "Templates"}
@@ -2134,12 +2156,15 @@ function V12CraftSection({
             <ToneSegmentedControl
               size="sm"
               value={blockTab}
-              onChange={(v) => setBlockTab(v as "auth" | "settings" | "ai" | "analytics")}
+              onChange={(v) =>
+                setBlockTab(v as "auth" | "settings" | "ai" | "analytics" | "portal")
+              }
               options={[
                 { value: "auth", label: isZh ? "登录" : "Auth" },
                 { value: "settings", label: isZh ? "设置" : "Settings" },
                 { value: "ai", label: isZh ? "AI 工作台" : "AI" },
                 { value: "analytics", label: isZh ? "数据看板" : "Analytics" },
+                { value: "portal", label: isZh ? "品牌门户" : "Portal" },
               ]}
             />
           </div>
@@ -2151,6 +2176,7 @@ function V12CraftSection({
         {blockTab === "settings" && <ToneSettingsWorkspaceBlock locale={locale} />}
         {blockTab === "ai" && <ToneAiWorkspaceBlock locale={locale} />}
         {blockTab === "analytics" && <ToneAnalyticsDashboardBlock locale={locale} />}
+        {blockTab === "portal" && <ToneEditorialPortalBlock locale={locale} />}
       </Exhibit>
 
       {/* Floating Family Tray Modal + Multi-Snap Bottom Sheet */}
@@ -2216,6 +2242,287 @@ function V12CraftSection({
           ))}
         </div>
       </ToneSheet>
+    </div>
+  );
+}
+
+function EditorialShowcaseSection({
+  locale,
+  onToast,
+}: {
+  locale: "zh" | "en";
+  onToast: (tone: ToneToastItem["tone"]) => void;
+}) {
+  const isZh = locale === "zh";
+  const [stageId, setStageId] = React.useState("scale");
+  const [chip, setChip] = React.useState("all");
+  const [dirQuery, setDirQuery] = React.useState("");
+  const [activeRow, setActiveRow] = React.useState("ed-01");
+
+  const directoryItems = React.useMemo(
+    () => [
+      {
+        id: "ed-01",
+        cat: "layout",
+        title: isZh ? "英雄区与章节" : "Hero & Sections",
+        desc: isZh ? "展示字阶与 1440px 容器。" : "Display scale and 1440px container.",
+        meta: "ToneEditorialHero",
+      },
+      {
+        id: "ed-02",
+        cat: "nav",
+        title: isZh ? "索引列表与舞台" : "Indexed List & Stage",
+        desc: isZh ? "序号列表与键盘切换。" : "Numbered list and arrow-key nav.",
+        meta: "ToneFeatureStage",
+      },
+      {
+        id: "ed-03",
+        cat: "portal",
+        title: isZh ? "目录与筛选条" : "Directory & Filter Bar",
+        desc: isZh ? "头像组、统计与搜索。" : "Avatars, metrics, and search.",
+        meta: "ToneDirectoryBar",
+      },
+      {
+        id: "ed-04",
+        cat: "portal",
+        title: isZh ? "占比条与磁贴" : "Breakdown & Tiles",
+        desc: isZh ? "分段占比与动作磁贴。" : "Segmented breakdown and action tiles.",
+        meta: "ToneBreakdownBar",
+      },
+    ],
+    [isZh]
+  );
+
+  const visibleDirectory = React.useMemo(() => {
+    const q = dirQuery.trim().toLowerCase();
+    return directoryItems.filter((item) => {
+      if (chip !== "all" && item.cat !== chip) return false;
+      if (!q) return true;
+      return `${item.title} ${item.desc} ${item.meta}`.toLowerCase().includes(q);
+    });
+  }, [directoryItems, chip, dirQuery]);
+
+  const marqueeItems = React.useMemo(
+    () =>
+      [
+        "editorial.json",
+        "ToneEditorialHero",
+        "ToneEditorialSection",
+        "ToneFeatureStage",
+        "ToneIndexedList",
+        "ToneDirectoryBar",
+        "ToneBreakdownBar",
+        "ToneActionTile",
+      ].map((name) => ({
+        id: name,
+        content: (
+          <span
+            style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
+            className="inline-flex h-8 items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[var(--tone-ink-secondary)]"
+          >
+            {name}
+          </span>
+        ),
+      })),
+    []
+  );
+
+  return (
+    <div className="space-y-12">
+      <Exhibit frameless title={isZh ? "展示字阶与英雄区" : "Display Scale & Hero"}>
+        <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+          <ToneEditorialHero
+            locale={locale}
+            size="md"
+            maxWidth="xl"
+            bordered={false}
+            title={isZh ? "门户原语" : "Portal Primitives"}
+            actions={
+              <>
+                <ToneButton variant="primary" size="sm" onClick={() => onToast("success")}>
+                  {isZh ? "安装" : "Install"}
+                </ToneButton>
+                <ToneButton variant="outline" size="sm" onClick={() => onToast("info")}>
+                  {isZh ? "令牌" : "Tokens"}
+                </ToneButton>
+              </>
+            }
+          />
+          <div className="border-t border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-5 py-4 sm:px-8">
+            <ToneMarquee
+              items={marqueeItems}
+              ariaLabel={isZh ? "门户切片导出列表" : "Editorial slice exports"}
+            />
+          </div>
+        </div>
+      </Exhibit>
+
+      <Exhibit frameless title={isZh ? "章节与舞台" : "Section & Stage"}>
+        <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]">
+          <ToneEditorialSection
+            locale={locale}
+            maxWidth="xl"
+            layout="stacked"
+            bordered={false}
+            spacing="compact"
+            index={1}
+            title={isZh ? "索引切换" : "Indexed Showcase"}
+          >
+            <ToneFeatureStage
+              locale={locale}
+              value={stageId}
+              onValueChange={setStageId}
+              items={[
+                {
+                  id: "scale",
+                  label: isZh ? "展示字阶" : "Display Scale",
+                  summary: "390px–1440px",
+                  meta: "clamp()",
+                  stage: (
+                    <div className="space-y-4">
+                      <div>
+                        <span className="tone-eyebrow">DISPLAY-MD</span>
+                        <div
+                          style={{ fontSize: "var(--tone-text-display-md)" }}
+                          className="tone-display-title mt-1.5"
+                        >
+                          {isZh ? "Aa 展示标题" : "Aa Display"}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="tone-eyebrow">DISPLAY-SM</span>
+                        <div
+                          style={{ fontSize: "var(--tone-text-display-sm)" }}
+                          className="tone-display-title mt-1"
+                        >
+                          {isZh ? "二级标题样本" : "Section Heading"}
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  id: "breakdown",
+                  label: isZh ? "分段占比" : "Breakdown",
+                  summary: "--tone-chart-1..8",
+                  meta: "Charts",
+                  stage: (
+                    <ToneBreakdownBar
+                      locale={locale}
+                      title={isZh ? "模块占比" : "Coverage"}
+                      total={120}
+                      segments={[
+                        { id: "b1", label: isZh ? "基础" : "Core", value: 48, colorVar: "var(--tone-chart-1)" },
+                        { id: "b2", label: isZh ? "门户" : "Editorial", value: 28, colorVar: "var(--tone-chart-4)" },
+                        { id: "b3", label: isZh ? "原生" : "Native", value: 24, colorVar: "var(--tone-chart-2)" },
+                      ]}
+                      onSelect={() => onToast("info")}
+                    />
+                  ),
+                },
+              ]}
+            />
+          </ToneEditorialSection>
+        </div>
+      </Exhibit>
+
+      <Exhibit title={isZh ? "目录与索引列表" : "Directory & Indexed List"}>
+        <div className="space-y-5">
+          <ToneDirectoryHeader
+            locale={locale}
+            title={isZh ? "组件清单" : "Inventory"}
+            avatars={[
+              { name: "林知夏" },
+              { name: "周明远" },
+              { name: "苏清禾" },
+              { name: "Alex Chen" },
+            ]}
+            avatarLabel={isZh ? "4 位维护者" : "4 maintainers"}
+            stats={[
+              { id: "st-exp", label: isZh ? "导出" : "Exports", value: 11 },
+              { id: "st-aa", label: isZh ? "对比度" : "Contrast", value: "19.9:1" },
+            ]}
+          />
+
+          <ToneDirectoryBar
+            locale={locale}
+            value={chip}
+            onValueChange={setChip}
+            query={dirQuery}
+            onQueryChange={setDirQuery}
+            resultCount={visibleDirectory.length}
+            chips={[
+              { value: "all", label: isZh ? "全部" : "All", count: directoryItems.length },
+              { value: "layout", label: isZh ? "布局" : "Layout", count: 1 },
+              { value: "nav", label: isZh ? "索引" : "Index", count: 1 },
+              { value: "portal", label: isZh ? "门户" : "Portal", count: 2 },
+            ]}
+          />
+
+          <ToneIndexedList
+            locale={locale}
+            items={visibleDirectory.map((item) => ({
+              id: item.id,
+              title: item.title,
+              description: item.desc,
+              meta: item.meta,
+              active: activeRow === item.id,
+              onClick: () => {
+                setActiveRow(item.id);
+                onToast("info");
+              },
+            }))}
+          />
+        </div>
+      </Exhibit>
+
+      <Exhibit frameless title={isZh ? "卡片与磁贴" : "Cards & Tiles"}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <ToneShowcaseCard
+              locale={locale}
+              index="01"
+              title={isZh ? "边框高亮" : "Border Highlight"}
+              meta="tokens.css"
+              onClick={() => onToast("info")}
+            />
+            <ToneShowcaseCard
+              locale={locale}
+              index="02"
+              title={isZh ? "减弱动态回退" : "Reduced Motion Fallback"}
+              meta="WCAG AAA"
+              onClick={() => onToast("info")}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <ToneActionTile
+              locale={locale}
+              tone="primary"
+              title={isZh ? "安装切片" : "Install Slice"}
+              icon={<ToneIcon icon={Layers} size="md" />}
+              meta="/r/tone/editorial.json"
+              onClick={() => onToast("success")}
+            />
+            <ToneActionTile
+              locale={locale}
+              tone="surface"
+              title={isZh ? "原生导出" : "Native Exports"}
+              icon={<ToneIcon icon={Compass} size="md" />}
+              meta="3 Targets"
+              onClick={() => onToast("info")}
+            />
+            <ToneActionTile
+              locale={locale}
+              tone="subtle"
+              title={isZh ? "门户模板" : "Portal Block"}
+              icon={<ToneIcon icon={Sparkles} size="md" />}
+              meta="ToneEditorialPortalBlock"
+              onClick={() => onToast("info")}
+            />
+          </div>
+        </div>
+      </Exhibit>
     </div>
   );
 }
@@ -2560,7 +2867,7 @@ function ToneShowcaseInner({
                 successLabel={isZh ? "已完成" : "Done"}
               />
               <ToneCopyButton
-                value="npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/all.json"
+                value="npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/all.json"
                 label={isZh ? "复制" : "Copy"}
                 copiedLabel={isZh ? "已复制" : "Copied"}
                 variant="outline"
@@ -3372,6 +3679,18 @@ function ToneShowcaseInner({
               </div>
             </div>
             <div className="mt-8 border-t border-[var(--tone-border-subtle)] pt-6">
+              <ToneBreakdownBar
+                locale={locale}
+                title={isZh ? "区域流量占比" : "Regional Traffic Share"}
+                segments={[
+                  { id: "br-hkg", label: "HKG", value: 44200, colorVar: "var(--tone-chart-1)" },
+                  { id: "br-sin", label: "SIN", value: 28600, colorVar: "var(--tone-chart-4)" },
+                  { id: "br-sjc", label: "SJC", value: 18400, colorVar: "var(--tone-chart-2)" },
+                  { id: "br-fra", label: "FRA", value: 10800, colorVar: "var(--tone-chart-3)" },
+                ]}
+              />
+            </div>
+            <div className="mt-8 border-t border-[var(--tone-border-subtle)] pt-6">
               <ToneHeatmapGrid data={HEATMAP_DATA} locale={locale} />
             </div>
           </Exhibit>
@@ -3617,6 +3936,10 @@ function ToneShowcaseInner({
           </Exhibit>
         </div>
       );
+    }
+
+    if (section === "editorial") {
+      return <EditorialShowcaseSection locale={locale} onToast={fireToast} />;
     }
 
     if (section === "v12") {

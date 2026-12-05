@@ -94,7 +94,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
     <text x="649" y="32" text-anchor="middle" fill="#fafaf9" font-family="Menlo, JetBrains Mono, monospace" font-size="13.5" font-weight="500">Brands · Style Themes</text>
   </g>
 
-  <text x="1096" y="497" text-anchor="end" fill="#787670" font-family="Menlo, JetBrains Mono, monospace" font-size="15">tonenote.cherrybook.cc</text>
+  <text x="1096" y="497" text-anchor="end" fill="#787670" font-family="Menlo, JetBrains Mono, monospace" font-size="15">tonenote.chendahuang.com</text>
 </svg>
 `;
 

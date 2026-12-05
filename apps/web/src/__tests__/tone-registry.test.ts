@@ -32,6 +32,7 @@ const EXPECTED_JSON_FILES = [
   "mobile.json",
   "ai.json",
   "fluid.json",
+  "editorial.json",
   "ai-stream.json",
   "data-grid.json",
   "blocks.json",
@@ -49,10 +50,36 @@ const TSX_REGISTRY_ITEMS = [
   "mobile",
   "ai",
   "fluid",
+  "editorial",
   "ai-stream",
   "data-grid",
   "blocks",
 ] as const;
+
+const SINGLE_UI_COMPONENT_ITEMS = [
+  "alert",
+  "badge",
+  "button",
+  "card",
+  "checkbox",
+  "dialog",
+  "dropdown-menu",
+  "input",
+  "kbd",
+  "popover",
+  "progress",
+  "radio-group",
+  "select",
+  "separator",
+  "skeleton",
+  "slider",
+  "switch",
+  "tabs",
+  "textarea",
+  "tooltip",
+] as const;
+
+const SINGLE_UI_LIB_ITEMS = ["utils", "portal", "format"] as const;
 
 const NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
 
@@ -172,6 +199,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       mobile: ["lucide-react", "motion"],
       ai: ["lucide-react", "motion"],
       fluid: ["lucide-react", "motion"],
+      editorial: ["lucide-react"],
       "ai-stream": ["lucide-react", "motion", "streamdown"],
       "data-grid": ["@tanstack/react-table", "@tanstack/react-virtual", "lucide-react"],
       blocks: ["lucide-react"],
@@ -335,11 +363,21 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       ["ToneEmptyState", "empty-state.json"],
       ["ToneAnimatedIcon", "icons.json"],
       ["ToneLineAreaChart", "charts.json"],
+      ["ToneBreakdownBar", "charts.json"],
       ["ToneDesktopTitlebar", "mobile.json"],
       ["ToneDiffViewer", "ai.json"],
       ["ToneFluidTray", "fluid.json"],
       ["ToneDynamicPill", "fluid.json"],
       ["ToneSelectionToolbar", "fluid.json"],
+      ["ToneEditorialHero", "editorial.json"],
+      ["ToneEditorialSection", "editorial.json"],
+      ["ToneIndexedList", "editorial.json"],
+      ["ToneFeatureStage", "editorial.json"],
+      ["ToneDirectoryHeader", "editorial.json"],
+      ["ToneDirectoryBar", "editorial.json"],
+      ["ToneShowcaseCard", "editorial.json"],
+      ["ToneActionTile", "editorial.json"],
+      ["ToneMarquee", "editorial.json"],
       ["ToneStreamMarkdown", "ai-stream.json"],
       ["ToneInlineReview", "ai-stream.json"],
       ["ToneVirtualDataGrid", "data-grid.json"],
@@ -347,6 +385,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       ["ToneSettingsWorkspaceBlock", "blocks.json"],
       ["ToneAiWorkspaceBlock", "blocks.json"],
       ["ToneAnalyticsDashboardBlock", "blocks.json"],
+      ["ToneEditorialPortalBlock", "blocks.json"],
     ];
 
     expect(manifest.version).toBe("12.0.0");
@@ -392,7 +431,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(wxss).toContain(".tone-progressive-blur-bottom");
   });
 
-  it("strictly compiles all 13 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
+  it("strictly compiles all 14 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
     const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-registry-tsc-")));
     try {
       symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
@@ -439,6 +478,88 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       });
 
       expect(formatted, `TypeScript diagnostics:\n${formatted.join("\n")}`).toEqual([]);
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("emits all 20 single-component UI JSON items and strictly compiles them with @/* path mapping", () => {
+    const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-single-ui-tsc-")));
+    try {
+      symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
+
+      const entryFiles: string[] = [];
+      const allSingleItems = [
+        ...SINGLE_UI_LIB_ITEMS,
+        "glass",
+        ...SINGLE_UI_COMPONENT_ITEMS,
+      ] as const;
+
+      for (const itemName of allSingleItems) {
+        const raw = readRegistryText(`${itemName}.json`);
+        expect(raw.trim().length, `${itemName}.json must not be empty`).toBeGreaterThan(0);
+        const doc = JSON.parse(raw) as RegistryItemDoc;
+        expect(doc.name).toBe(itemName);
+        expect(doc.files.length, `${itemName}.json must contain at least one file`).toBeGreaterThan(
+          0
+        );
+
+        for (const file of doc.files) {
+          if (typeof file.content !== "string") continue;
+          if ((SINGLE_UI_COMPONENT_ITEMS as readonly string[]).includes(itemName)) {
+            expect(
+              file.content.startsWith('"use client";'),
+              `${itemName}.json must start with "use client";`
+            ).toBe(true);
+            expect(file.content, `${itemName}.json must not contain transition-all`).not.toMatch(
+              /\btransition-all\b/
+            );
+            expect(file.content, `${itemName}.json must not reference @radix-ui`).not.toContain(
+              "@radix-ui"
+            );
+          }
+          if (!file.path.endsWith(".ts") && !file.path.endsWith(".tsx")) continue;
+          const outPath = join(tmpDir, file.path);
+          mkdirSync(dirname(outPath), { recursive: true });
+          writeFileSync(outPath, file.content, "utf-8");
+          entryFiles.push(outPath);
+        }
+      }
+
+      expect(entryFiles.length).toBeGreaterThanOrEqual(allSingleItems.length);
+
+      const compilerOptions: ts.CompilerOptions = {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        jsx: ts.JsxEmit.ReactJSX,
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+        esModuleInterop: true,
+        isolatedModules: true,
+        baseUrl: tmpDir,
+        paths: {
+          "@/*": ["./*"],
+        },
+        lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
+        typeRoots: [join(tmpDir, "node_modules/@types")],
+      };
+
+      const program = ts.createProgram(entryFiles, compilerOptions);
+      const diagnostics = ts.getPreEmitDiagnostics(program);
+
+      const formatted = diagnostics.map((diag) => {
+        const message = ts.flattenDiagnosticMessageText(diag.messageText, "\n");
+        if (diag.file && diag.start !== undefined) {
+          const { line, character } = diag.file.getLineAndCharacterOfPosition(diag.start);
+          const relFile = diag.file.fileName.replace(`${tmpDir}/`, "");
+          return `${relFile}:${line + 1}:${character + 1} TS${diag.code}: ${message}`;
+        }
+        return `TS${diag.code}: ${message}`;
+      });
+
+      expect(formatted, `Single-component TS diagnostics:\n${formatted.join("\n")}`).toEqual([]);
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }

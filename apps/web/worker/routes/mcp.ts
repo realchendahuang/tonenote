@@ -107,7 +107,7 @@ const MCP_TOOLS = [
   {
     name: "get_design_tokens",
     description:
-      "Fetch design tokens for ANY of ToneNote's 211 system packs in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), Figma Variables native JSON ('figma'), or universal cross-platform native exports ('swiftui', 'compose', 'miniprogram').",
+      "Fetch design tokens for ANY of ToneNote's 212 system packs in CSS custom properties ('css'), Tailwind CSS v4 ('tailwind-v4'), shadcn/ui ('shadcn'), W3C DTCG 2025.10 ('dtcg'), Figma Variables native JSON ('figma'), or universal cross-platform native exports ('swiftui', 'compose', 'miniprogram').",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -176,7 +176,7 @@ const MCP_TOOLS = [
   {
     name: "recommend_design_system",
     description:
-      "Score all 211 ToneNote design systems against a product or aesthetic brief (English or Chinese) and return Top-N ranked recommendations with rationale, swatches, shadcn install command, native token URLs, and SKILL.md URL.",
+      "Score all 212 ToneNote design systems against a product or aesthetic brief (English or Chinese) and return Top-N ranked recommendations with rationale, swatches, shadcn install command, native token URLs, and SKILL.md URL.",
     inputSchema: {
       type: "object",
       required: ["brief"],
@@ -290,7 +290,7 @@ const MCP_STATIC_RESOURCES = [
     uri: "tonenote://systems",
     name: "ToneNote Design Systems Catalog",
     description:
-      "Complete catalog of all 211 Brand References and Style Themes with metadata, clusters, swatches, and pack endpoints.",
+      "Complete catalog of all 212 Brand References and Style Themes with metadata, clusters, swatches, and pack endpoints.",
     mimeType: "application/json",
   },
   ...RESOURCE_PACK_FILES.map((entry) => ({
@@ -306,7 +306,7 @@ const MCP_RESOURCE_TEMPLATES = [
     uriTemplate: "tonenote://packs/{slug}/{file}",
     name: "ToneNote Context Pack File",
     description:
-      "Read any core context pack file (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json) for any of the 211 slugs.",
+      "Read any core context pack file (SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, pack.json) for any of the 212 slugs.",
     mimeType: "text/plain",
   },
 ] as const;
@@ -1636,7 +1636,7 @@ Execution steps:
 1. Fetch Tone UI's entry skill via \`get_system_skill({ slug: "tone", cjk: true })\` and review \`${origin}/r/tone/llms.txt\`.
 2. Install the Tone UI base tokens and modular slices from the shadcn v3 custom registry:
    \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/primitives.json\`
-   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native exports: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
+   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`editorial.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native exports: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
 4. Enforce Tone UI v12.0 invariants: pure-white / deep-obsidian canvas, monochrome inverted primary CTAs, zero-config Liquid Glass floating controls, \`@base-ui/react\` primitives, Inter Variable + 1.5px optical icons, and zero \`transition-all\`.
 5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
@@ -1837,7 +1837,7 @@ mcpRouter.get("/", (c) => {
       },
       tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
       resources: [
-        { uri: "tonenote://systems", description: "Complete 211-system catalog JSON" },
+        { uri: "tonenote://systems", description: "Complete 212-system catalog JSON" },
         {
           uriTemplate: "tonenote://packs/{slug}/{file}",
           description:

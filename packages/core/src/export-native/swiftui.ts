@@ -143,6 +143,9 @@ ${darkColorLines.join("\n")}
         public static let mobileHeaderHeight: CGFloat = ${model.spacing.mobileHeaderHeight}
         public static let mobileTabbarHeight: CGFloat = ${model.spacing.mobileTabbarHeight}
         public static let touchTargetMin: CGFloat = ${model.spacing.touchTargetMin}
+        public static let containerEditorial: CGFloat = ${model.spacing.containerEditorial}
+        public static let sectionPy: CGFloat = ${model.spacing.sectionPy}
+        public static let sectionPyLg: CGFloat = ${model.spacing.sectionPyLg}
     }
 
     public enum ZIndex {
@@ -176,6 +179,9 @@ ${darkColorLines.join("\n")}
         public static let sizeXl: CGFloat = ${model.fontSizes.sizeXl}
         public static let size2xl: CGFloat = ${model.fontSizes.size2xl}
         public static let size3xl: CGFloat = ${model.fontSizes.size3xl}
+        public static let sizeDisplaySm: CGFloat = ${model.fontSizes.sizeDisplaySm}
+        public static let sizeDisplayMd: CGFloat = ${model.fontSizes.sizeDisplayMd}
+        public static let sizeDisplayLg: CGFloat = ${model.fontSizes.sizeDisplayLg}
 
         public static let leadingNone: CGFloat = ${model.leading.none}
         public static let leadingTight: CGFloat = ${model.leading.tight}

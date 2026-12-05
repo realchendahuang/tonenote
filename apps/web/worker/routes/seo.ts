@@ -20,6 +20,18 @@ import {
   type Bindings,
 } from "../lib/shared.ts";
 
+const SHOWCASE_SCENE_IDS = [
+  "landing",
+  "workspace",
+  "content-or-chat",
+  "auth-and-settings",
+  "issues",
+  "docs",
+  "mobile",
+] as const;
+
+const SHOWCASE_SCENE_ID_SET = new Set<string>(SHOWCASE_SCENE_IDS);
+
 export interface PageMeta {
   status: 200 | 404;
   robots: string;
@@ -163,7 +175,7 @@ function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
   const routeSegment = system.kind === "theme" ? "themes" : "brands";
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${escapeXml(system.name.en)} — ToneNote Design System">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${escapeXml(system.name.en)} — Tone UI">
   <defs>
     <radialGradient id="tn-aura" cx="88%" cy="14%" r="58%">
       <stop offset="0%" stop-color="${escapeXml(accentHex)}" stop-opacity="${isDark ? "0.28" : "0.16"}" />
@@ -183,9 +195,9 @@ function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
 
   <!-- Top Brand & Metadata Bar -->
   <g transform="translate(64, 58)">
-    <rect width="236" height="36" rx="18" fill="${escapeXml(badgeBg)}" stroke="${escapeXml(borderColor)}" stroke-width="1" />
+    <rect width="140" height="36" rx="18" fill="${escapeXml(badgeBg)}" stroke="${escapeXml(borderColor)}" stroke-width="1" />
     <circle cx="20" cy="18" r="5" fill="${escapeXml(accentHex)}" />
-    <text x="35" y="23" font-family="Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="${escapeXml(inkHex)}">ToneNote · 氛围手册</text>
+    <text x="35" y="23" font-family="Geist, Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="${escapeXml(inkHex)}">Tone UI</text>
   </g>
 
   <g transform="translate(620, 58)" text-anchor="end">
@@ -202,7 +214,7 @@ ${swatchCards}
 
   <!-- Footer -->
   <line x1="64" y1="564" x2="1136" y2="564" stroke="${escapeXml(borderColor)}" stroke-width="1" />
-  <text x="64" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">tonenote.cherrybook.cc/${escapeXml(routeSegment)}/${escapeXml(system.slug)}</text>
+  <text x="64" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">tonenote.chendahuang.com/${escapeXml(routeSegment)}/${escapeXml(system.slug)}</text>
   <text x="1136" y="592" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="${escapeXml(mutedInkHex)}">SKILL.md · DESIGN.md · tokens.css · shadcn v3 · SwiftUI / Compose / WXSS</text>
 </svg>
 `;
@@ -239,10 +251,7 @@ export function resolvePageMeta(url: URL): PageMeta {
         robots: "index,follow",
         htmlLang,
         ogLocale,
-        title:
-          locale === "en"
-            ? `${system.name.en} — ToneNote`
-            : `${system.name.zh} ｜ ToneNote · 氛围手册`,
+        title: locale === "en" ? `${system.name.en} — Tone UI` : `${system.name.zh} ｜ Tone UI`,
         description:
           locale === "en"
             ? `${system.tagline.en} — ${system.tagline.zh}`
@@ -261,14 +270,9 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "noindex,nofollow",
       htmlLang,
       ogLocale,
-      title:
-        locale === "en"
-          ? "404 — Design System Not Found | ToneNote"
-          : "404 · 未找到设计体系 ｜ ToneNote · 氛围手册",
+      title: locale === "en" ? "404 — Tone UI" : "404 ｜ Tone UI",
       description:
-        locale === "en"
-          ? "The requested ToneNote design system or preview scene does not exist."
-          : "您访问的 ToneNote 设计体系或预览场景不存在。",
+        locale === "en" ? "The requested page could not be found." : "您访问的页面不存在。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -287,8 +291,28 @@ export function resolvePageMeta(url: URL): PageMeta {
       title: locale === "en" ? "Foundations — Tone UI" : "设计系统 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI design foundations: shadcn semantic tokens, Inter + CJK typography scale, Liquid Glass optics, motion physics, and Live Theme Studio."
-          : "Tone UI 设计系统底座：shadcn 语义色板、Inter + CJK 排版标尺、Liquid Glass 光学材质、弹簧动效与在线调色台。",
+          ? "Tone UI design tokens, typography, color, surfaces, and motion."
+          : "Tone UI 设计系统：语义色阶、字体、圆角、材质与动效。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+    };
+  }
+
+  if (normalizedSection === "/components") {
+    const zhAlternateUrl = `${seoOrigin}/zh/components`;
+    const enAlternateUrl = `${seoOrigin}/en/components`;
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "Components — Tone UI" : "组件库 ｜ Tone UI",
+      description:
+        locale === "en"
+          ? "Tone UI React components with live previews and shadcn CLI installation."
+          : "Tone UI React 组件库：实时预览与 shadcn CLI 按需安装。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -310,8 +334,8 @@ export function resolvePageMeta(url: URL): PageMeta {
         locale === "en" ? `${compName} — Components | Tone UI` : `${compName} — 组件库 ｜ Tone UI`,
       description:
         locale === "en"
-          ? `Interactive preview, shadcn CLI install command, and Props API for Tone UI ${compName}.`
-          : `Tone UI ${compName} 组件实时预览、shadcn 单组件安装命令与 Props API 文档。`,
+          ? `Live preview, install command, and Props API for Tone UI ${compName}.`
+          : `Tone UI ${compName} 实时预览、安装命令与 Props API。`,
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -322,12 +346,7 @@ export function resolvePageMeta(url: URL): PageMeta {
   const showcaseSceneMatch = normalizedSection.match(/^\/showcases(?:\/([a-z0-9-]+))?$/i);
   if (showcaseSceneMatch) {
     const sceneId = showcaseSceneMatch[1];
-    const validScene =
-      !sceneId ||
-      sceneId === "landing" ||
-      sceneId === "workspace" ||
-      sceneId === "content-or-chat" ||
-      sceneId === "auth-and-settings";
+    const validScene = !sceneId || SHOWCASE_SCENE_ID_SET.has(sceneId);
     if (validScene) {
       const suffix = sceneId ? `/${sceneId}` : "";
       const zhAlternateUrl = `${seoOrigin}/zh/showcases${suffix}`;
@@ -347,8 +366,8 @@ export function resolvePageMeta(url: URL): PageMeta {
               : "样板房 ｜ Tone UI",
         description:
           locale === "en"
-            ? "Production-grade Tone UI reference showcases across Desktop, Tablet, and Mobile viewports."
-            : "基于 Tone UI 构建的 4 套真实产品级样板房，支持桌面/平板/移动端多视口与源码检视。",
+            ? "7 interactive Tone UI reference showcases across viewports."
+            : "Tone UI 7 套多视口交互样板房与源码检视。",
         canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
         zhAlternateUrl,
         enAlternateUrl,
@@ -357,27 +376,19 @@ export function resolvePageMeta(url: URL): PageMeta {
     }
   }
 
-  if (
-    normalizedSection === "/components" ||
-    normalizedSection === "/examples" ||
-    /^\/examples\/[^/]+$/.test(normalizedSection)
-  ) {
-    const toneSystem = findSystem("tone");
-    const zhAlternateUrl = `${seoOrigin}/zh/brands/tone`;
-    const enAlternateUrl = `${seoOrigin}/en/brands/tone`;
+  if (normalizedSection === "/examples" || /^\/examples\/[^/]+$/.test(normalizedSection)) {
+    const zhAlternateUrl = `${seoOrigin}/zh/showcases`;
+    const enAlternateUrl = `${seoOrigin}/en/showcases`;
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title:
-        locale === "en"
-          ? `${toneSystem?.name.en ?? "Tone UI"} — ToneNote`
-          : `${toneSystem?.name.zh ?? "Tone UI"} ｜ ToneNote · 氛围手册`,
+      title: locale === "en" ? "Showcases — Tone UI" : "样板房 ｜ Tone UI",
       description:
         locale === "en"
-          ? (toneSystem?.tagline.en ?? "Tone UI cross-platform Liquid Glass design system.")
-          : (toneSystem?.tagline.zh ?? "Tone UI 单一标准全端液态玻璃设计体系。"),
+          ? "Interactive Tone UI reference showcases across viewports."
+          : "Tone UI 多视口交互样板房与源码检视。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -393,11 +404,11 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Brand References — ToneNote" : "品牌参考 ｜ ToneNote · 氛围手册",
+      title: locale === "en" ? "Brand References — Tone UI" : "品牌参考 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Clean-room Open-Source Studies of 110+ real product & OS design systems with SKILL.md, DESIGN.md, tokens.css, and live React source."
-          : "基于净室研读的 110+ 真实科技产品与开源设计系统参考图鉴，配套 AI 可读的 SKILL.md、tokens.css 与同源 React 源码。",
+          ? "Tone UI component library and design system references."
+          : "Tone UI 组件库与设计系统参考。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -413,11 +424,11 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Style Themes — ToneNote" : "风格主题 ｜ ToneNote · 氛围手册",
+      title: locale === "en" ? "Style Themes — Tone UI" : "风格主题 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Curated non-brand UI Style Themes distilled from visual movements, craft materials, print heritage, and retro computing—delivered as context packs for coding agents."
-          : "从艺术流派、材质工艺、出版排印与复古计算文化演绎的非品牌 UI 风格主题，附带 AI 可读的 SKILL.md、tokens.css 与同源 React 源码。",
+          ? "Tone UI style themes and design token packs."
+          : "Tone UI 风格主题与设计 Token 包。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -433,15 +444,15 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "About — ToneNote" : "关于 ｜ ToneNote · 氛围手册",
+      title: locale === "en" ? "About — Tone UI" : "关于 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Curating iconic UI aesthetics into context packs coding agents actually follow. Principles, clean-room policy, and open-source mission."
-          : "收藏顶级界面美学，写成 AI 读得懂的氛围手册。了解 ToneNote 的初心、同源上下文原则与 Clean-room 开源规范。",
+          ? "Tone UI specification, license, and open endpoints."
+          : "Tone UI 技术规格、开源协议与开放端点。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: defaultOgImageUrl,
+      ogImageUrl: `${seoOrigin}/og/tone.svg`,
     };
   }
 
@@ -453,18 +464,15 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title:
-        locale === "en"
-          ? "ToneNote — Brand References & Style Themes"
-          : "ToneNote · 氛围手册 — 品牌参考与风格主题图鉴",
+      title: "Tone UI",
       description:
         locale === "en"
-          ? "Gallery of 110+ product brand design systems (pinned with Tone UI) and 100+ style themes paired with SKILL.md, DESIGN.md, tokens.css, and live React scenes."
-          : "收录 110+ 真实产品品牌设计系统（置顶官方标准 Tone UI）与 100+ 风格主题图鉴，配套 SKILL.md、DESIGN.md、tokens.css 与同源 React 源码。",
+          ? "Tone UI component library and design system."
+          : "Tone UI 组件库与设计系统。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
-      ogImageUrl: defaultOgImageUrl,
+      ogImageUrl: `${seoOrigin}/og/tone.svg`,
     };
   }
 
@@ -476,14 +484,9 @@ export function resolvePageMeta(url: URL): PageMeta {
     robots: "noindex,nofollow",
     htmlLang,
     ogLocale,
-    title:
-      locale === "en"
-        ? "404 — Page Not Found | ToneNote"
-        : "404 · 页面未找到 ｜ ToneNote · 氛围手册",
+    title: locale === "en" ? "404 — Tone UI" : "404 ｜ Tone UI",
     description:
-      locale === "en"
-        ? "The requested page could not be found on ToneNote."
-        : "您访问的页面在 ToneNote 上不存在。",
+      locale === "en" ? "The requested page could not be found." : "您访问的页面不存在。",
     canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
     zhAlternateUrl,
     enAlternateUrl,
@@ -651,12 +654,19 @@ seoRouter.get("/sitemap.xml", (c) => {
 
   const localizedPages: Array<{ path: string; priority: string }> = [
     { path: "", priority: "1.0" },
-    { path: "/brands", priority: "0.95" },
-    { path: "/themes", priority: "0.95" },
+    { path: "/foundations", priority: "0.95" },
+    { path: "/components", priority: "0.95" },
+    { path: "/showcases", priority: "0.95" },
+    ...SHOWCASE_SCENE_IDS.map((sceneId) => ({
+      path: `/showcases/${sceneId}`,
+      priority: "0.9",
+    })),
     { path: "/about", priority: "0.85" },
+    { path: "/brands", priority: "0.85" },
+    { path: "/themes", priority: "0.85" },
     ...tonenoteManifestIndex.systems.map((s) => ({
       path: s.kind === "theme" ? `/themes/${s.slug}` : `/brands/${s.slug}`,
-      priority: "0.9",
+      priority: "0.8",
     })),
   ];
 

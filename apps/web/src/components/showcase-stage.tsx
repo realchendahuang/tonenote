@@ -1,15 +1,20 @@
-import { useRouter } from "@tanstack/react-router";
-import type { ColorMode, SystemSceneId } from "@tonenote/core";
+import type { ColorMode, Locale, SystemSceneId } from "@tonenote/core";
 import {
+  ArrowUpRight,
+  BookOpen,
+  Bot,
   Check,
   Code2,
   Copy,
   Eye,
   Languages,
+  LayoutDashboard,
+  ListChecks,
   Maximize2,
   Minimize2,
   Monitor,
   Moon,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
@@ -23,137 +28,129 @@ import {
   type PreviewViewportMode,
   ViewportDeviceFrame,
 } from "@/components/preview-hud";
-import { getLocalizedHomeRoute } from "@/lib/locale-url";
 import { fetchPackText } from "@/lib/pack-client";
-import { getCompactSceneLabel, isBrandOverlayOrInputFocused } from "@/lib/preview-utils";
+import { isBrandOverlayOrInputFocused } from "@/lib/preview-utils";
 import { useGallery } from "@/state/gallery-store";
 
-export type ShowcaseSceneId = "landing" | "workspace" | "content-or-chat" | "auth-and-settings";
+export type ShowcaseSceneId =
+  | "landing"
+  | "workspace"
+  | "content-or-chat"
+  | "auth-and-settings"
+  | "issues"
+  | "docs"
+  | "mobile";
 
-export interface ShowcaseComponentTag {
-  id: string;
-  label: string;
-}
+export type RegistryShowcaseSceneId =
+  | "landing"
+  | "workspace"
+  | "content-or-chat"
+  | "auth-and-settings";
 
 export interface ShowcaseSceneMeta {
   id: ShowcaseSceneId;
-  index: string;
+  kind: "registry" | "local";
   file: string;
+  urlPath: string;
   title: { zh: string; en: string };
-  subtitle: { zh: string; en: string };
-  summary: { zh: string; en: string };
-  highlights: { zh: readonly string[]; en: readonly string[] };
-  components: readonly ShowcaseComponentTag[];
 }
 
-export const TONE_FONT_IMPORT_URLS: readonly string[] = [
-  "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap",
-];
+export const TONE_FONT_IMPORT_URLS: readonly string[] = [];
 
 export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
   {
     id: "landing",
-    index: "01",
+    kind: "registry",
     file: "examples/landing.tsx",
-    title: { zh: "产品官网", en: "Product Landing" },
-    subtitle: { zh: "编辑级排版与交互画廊", en: "Editorial Typography & Interactive Lab" },
-    summary: {
-      zh: "高对比黑白内容平面搭配 Liquid Glass 顶栏、交互控件实验室、部署状态表与按需 CLI 安装条。",
-      en: "High-contrast monochrome planes paired with a Liquid Glass navbar, interactive lab, deploy table, and on-demand CLI.",
-    },
-    highlights: {
-      zh: ["Liquid Glass 吸顶导航", "交互控件实验室", "单组件 CLI 按需安装"],
-      en: ["Liquid Glass header", "Live control lab", "On-demand CLI"],
-    },
-    components: [
-      { id: "button", label: "Button" },
-      { id: "card", label: "Card" },
-      { id: "badge", label: "Badge" },
-      { id: "tabs", label: "Tabs" },
-      { id: "slider", label: "Slider" },
-      { id: "switch", label: "Switch" },
-      { id: "dialog", label: "Dialog" },
-      { id: "kbd", label: "Kbd" },
-    ],
+    urlPath: "tone.ui",
+    title: { zh: "产品官网", en: "Landing" },
   },
   {
     id: "workspace",
-    index: "02",
+    kind: "registry",
     file: "examples/workspace.tsx",
-    title: { zh: "效率工作台", en: "Admin Workspace" },
-    subtitle: { zh: "响应式侧栏与数据表格", en: "Responsive Sidebar & Data Table" },
-    summary: {
-      zh: "多工作区切换侧栏、KPI 指标卡、可筛选排序的任务数据表、⌘K 全局命令面板与任务创建抽屉。",
-      en: "Workspace switcher sidebar, KPI cards, filterable & sortable task table, ⌘K command palette, and task drawer.",
-    },
-    highlights: {
-      zh: ["可折叠工作区侧栏", "高密度数据表格", "⌘K 命令面板与表单抽屉"],
-      en: ["Collapsible sidebar", "High-density table", "⌘K palette & drawer"],
-    },
-    components: [
-      { id: "button", label: "Button" },
-      { id: "card", label: "Card" },
-      { id: "input", label: "Input" },
-      { id: "select", label: "Select" },
-      { id: "dropdown-menu", label: "DropdownMenu" },
-      { id: "tabs", label: "Tabs" },
-      { id: "avatar", label: "Avatar" },
-      { id: "dialog", label: "Dialog" },
-    ],
+    urlPath: "app.tone.ui/overview",
+    title: { zh: "工作台", en: "Workspace" },
   },
   {
     id: "content-or-chat",
-    index: "03",
+    kind: "registry",
     file: "examples/content-or-chat.tsx",
-    title: { zh: "AI 智能对话", en: "AI Workbench" },
-    subtitle: { zh: "推理面板、引用与 Diff 审批", en: "Reasoning, Citations & Diff Review" },
-    summary: {
-      zh: "面向 Agent 与深度阅读的双模式工作台，涵盖推理过程折叠、Multi-Agent 执行树、来源引用与代码块。",
-      en: "Dual-mode AI & editorial workbench with reasoning trace, Multi-Agent execution tree, citations, and code blocks.",
-    },
-    highlights: {
-      zh: ["推理链路与执行树", "代码 Diff 与来源引用", "技术文档长文排版"],
-      en: ["Reasoning & agent tree", "Diff & citations", "Technical prose"],
-    },
-    components: [
-      { id: "button", label: "Button" },
-      { id: "card", label: "Card" },
-      { id: "tabs", label: "Tabs" },
-      { id: "textarea", label: "Textarea" },
-      { id: "badge", label: "Badge" },
-      { id: "popover", label: "Popover" },
-      { id: "separator", label: "Separator" },
-      { id: "progress", label: "Progress" },
-    ],
+    urlPath: "ai.tone.ui/session",
+    title: { zh: "AI 工作台", en: "AI Workbench" },
   },
   {
     id: "auth-and-settings",
-    index: "04",
+    kind: "registry",
     file: "examples/auth-and-settings.tsx",
-    title: { zh: "认证与设置", en: "Auth & Settings" },
-    subtitle: { zh: "登录表单与人体工学设置", en: "Sign-In Flow & Ergonomic Settings" },
-    summary: {
-      zh: "完整双栏认证页与多分组设置中心，内置相对字号标尺、布局密度切换、安全策略与移动端操作表单。",
-      en: "Split-layout sign-in flow and structured settings hub with relative font sizing, density controls, and mobile sheets.",
-    },
-    highlights: {
-      zh: ["登录与双因素验证", "字号与密度实时调控", "移动端触控操作行"],
-      en: ["Sign-in & 2FA", "Live typography scale", "Touch action rows"],
-    },
-    components: [
-      { id: "button", label: "Button" },
-      { id: "card", label: "Card" },
-      { id: "input", label: "Input" },
-      { id: "checkbox", label: "Checkbox" },
-      { id: "switch", label: "Switch" },
-      { id: "select", label: "Select" },
-      { id: "alert", label: "Alert" },
-      { id: "separator", label: "Separator" },
-    ],
+    urlPath: "app.tone.ui/account",
+    title: { zh: "登录与设置", en: "Auth & Settings" },
+  },
+  {
+    id: "issues",
+    kind: "local",
+    file: "showcases/issues-showcase.tsx",
+    urlPath: "app.tone.ui/issues",
+    title: { zh: "Issue 追踪", en: "Issues" },
+  },
+  {
+    id: "docs",
+    kind: "local",
+    file: "showcases/docs-showcase.tsx",
+    urlPath: "docs.tone.ui/spec",
+    title: { zh: "协作文档", en: "Docs" },
+  },
+  {
+    id: "mobile",
+    kind: "local",
+    file: "showcases/mobile-showcase.tsx",
+    urlPath: "mobile.tone.ui",
+    title: { zh: "移动端玻璃", en: "Mobile" },
   },
 ];
 
+export const SHOWCASE_SCENE_ICONS: Record<
+  ShowcaseSceneId,
+  React.ComponentType<{ className?: string }>
+> = {
+  landing: Sparkles,
+  workspace: LayoutDashboard,
+  "content-or-chat": Bot,
+  "auth-and-settings": ShieldCheck,
+  issues: ListChecks,
+  docs: BookOpen,
+  mobile: Smartphone,
+};
+
+const LOCAL_SCENE_COMPONENTS: Record<
+  "issues" | "docs" | "mobile",
+  React.LazyExoticComponent<React.ComponentType<{ locale?: Locale }>>
+> = {
+  issues: React.lazy(() => import("@/components/showcases/issues-showcase")),
+  docs: React.lazy(() => import("@/components/showcases/docs-showcase")),
+  mobile: React.lazy(() => import("@/components/showcases/mobile-showcase")),
+};
+
+const LOCAL_SCENE_RAW_LOADERS: Record<
+  "issues" | "docs" | "mobile",
+  () => Promise<{ default: string }>
+> = {
+  issues: () => import("@/components/showcases/issues-showcase.tsx?raw"),
+  docs: () => import("@/components/showcases/docs-showcase.tsx?raw"),
+  mobile: () => import("@/components/showcases/mobile-showcase.tsx?raw"),
+};
+
+const STAGE_MAT_STYLE: React.CSSProperties = {
+  backgroundImage:
+    "radial-gradient(color-mix(in srgb, var(--tone-ink) 9%, transparent) 1px, transparent 1px)",
+  backgroundSize: "16px 16px",
+};
+
 export function isShowcaseSceneId(value?: string): value is ShowcaseSceneId {
+  return SHOWCASE_SCENES.some((item) => item.id === value);
+}
+
+export function isRegistrySceneId(value: ShowcaseSceneId): value is RegistryShowcaseSceneId {
   return (
     value === "landing" ||
     value === "workspace" ||
@@ -163,18 +160,67 @@ export function isShowcaseSceneId(value?: string): value is ShowcaseSceneId {
 }
 
 export function getShowcaseSceneMeta(sceneId: ShowcaseSceneId): ShowcaseSceneMeta {
-  return SHOWCASE_SCENES.find((item) => item.id === sceneId) ?? SHOWCASE_SCENES[0];
+  return SHOWCASE_SCENES.find((item) => item.id === sceneId) ?? SHOWCASE_SCENES[0]!;
 }
 
-const HUD_SCENES: readonly HudSceneItem[] = SHOWCASE_SCENES.map((scene) => ({
+const HUD_SCENES: readonly HudSceneItem<ShowcaseSceneId>[] = SHOWCASE_SCENES.map((scene) => ({
   id: scene.id,
   title: scene.title,
-  summary: scene.summary,
 }));
+
+function LocalSceneHost({
+  scene,
+  mode,
+  locale,
+  cjkEnabled,
+  contained,
+  className = "",
+}: {
+  scene: "issues" | "docs" | "mobile";
+  mode: ColorMode;
+  locale: Locale;
+  cjkEnabled: boolean;
+  contained?: boolean;
+  className?: string;
+}) {
+  const Component = LOCAL_SCENE_COMPONENTS[scene];
+  return (
+    <div
+      data-tn-brand="tone"
+      data-tn-mode={mode}
+      data-theme={mode}
+      data-tone-mode={mode}
+      style={contained ? { contain: "layout paint" } : undefined}
+      className={[
+        mode === "dark" ? "dark" : "",
+        cjkEnabled ? "tn-prose-cjk" : "",
+        "relative flex min-h-full w-full flex-col overflow-x-clip bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <React.Suspense
+        fallback={
+          <div
+            role="status"
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="flex min-h-[420px] w-full items-center justify-center text-xs text-[var(--tone-ink-muted)]"
+          >
+            tone/{scene}
+          </div>
+        }
+      >
+        <Component locale={locale} />
+      </React.Suspense>
+    </div>
+  );
+}
 
 export interface ShowcaseStageProps {
   scene: ShowcaseSceneId;
   onSelectScene: (scene: ShowcaseSceneId) => void;
+  onOpenSceneRoute?: (scene: ShowcaseSceneId) => void;
   fullscreen?: boolean;
   onFullscreenChange?: (next: boolean) => void;
   initialMode?: ColorMode;
@@ -184,16 +230,23 @@ export interface ShowcaseStageProps {
 export function ShowcaseStage({
   scene,
   onSelectScene,
+  onOpenSceneRoute,
   fullscreen = false,
   onFullscreenChange,
-  initialMode = "light",
+  initialMode,
   showSourceByDefault = false,
 }: ShowcaseStageProps) {
-  const router = useRouter();
-  const { locale, setLocale, cjkEnabled, setCjkEnabled, openDeliveryFor } = useGallery();
+  const {
+    locale,
+    setLocale,
+    mode: siteMode,
+    cjkEnabled,
+    setCjkEnabled,
+    openDeliveryFor,
+  } = useGallery();
   const isZh = locale === "zh";
 
-  const [mode, setMode] = React.useState<ColorMode>(initialMode);
+  const [mode, setMode] = React.useState<ColorMode>(initialMode ?? siteMode);
   const [viewport, setViewport] = React.useState<PreviewViewportMode>("desktop");
   const [activeTab, setActiveTab] = React.useState<"preview" | "source">(
     showSourceByDefault ? "source" : "preview"
@@ -204,6 +257,23 @@ export function ShowcaseStage({
   const [sourceLoading, setSourceLoading] = React.useState<boolean>(false);
   const [sourceError, setSourceError] = React.useState<string | null>(null);
   const [copiedSource, setCopiedSource] = React.useState<boolean>(false);
+  const tablistRef = React.useRef<HTMLDivElement | null>(null);
+
+  // Sync stage color mode automatically whenever the user toggles global site polarity
+  React.useEffect(() => {
+    setMode(siteMode);
+  }, [siteMode]);
+
+  // Keep active scene tab visible inside horizontally scrollable mobile tablist
+  React.useEffect(() => {
+    const container = tablistRef.current;
+    if (!container || container.scrollWidth <= container.clientWidth) return;
+    const activeBtn = container.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    if (!activeBtn) return;
+    const targetLeft =
+      activeBtn.offsetLeft - Math.max(0, (container.clientWidth - activeBtn.offsetWidth) / 2);
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }, [scene]);
 
   const activeMeta = getShowcaseSceneMeta(scene);
   const sourceText = sourceCache[scene] ?? "";
@@ -220,7 +290,11 @@ export function ShowcaseStage({
     setSourceLoading(true);
     setSourceError(null);
 
-    fetchPackText(`/packs/tone/${activeMeta.file}`)
+    const loader = isRegistrySceneId(scene)
+      ? fetchPackText(`/packs/tone/${activeMeta.file}`)
+      : LOCAL_SCENE_RAW_LOADERS[scene]().then((mod) => mod.default);
+
+    loader
       .then((text) => {
         if (!active) return;
         setSourceCache((prev) => ({ ...prev, [scene]: text }));
@@ -257,7 +331,7 @@ export function ShowcaseStage({
       const idx = Number(event.key) - 1;
       if (idx >= 0 && idx < SHOWCASE_SCENES.length) {
         event.preventDefault();
-        onSelectScene(SHOWCASE_SCENES[idx].id);
+        onSelectScene(SHOWCASE_SCENES[idx]!.id);
       }
     };
 
@@ -273,29 +347,43 @@ export function ShowcaseStage({
     });
   }, [sourceText]);
 
-  const handleNavigateComponent = React.useCallback(
-    (componentId: string) => {
-      void router.navigate({ href: `/${locale}/components/${componentId}` });
-    },
-    [locale, router]
-  );
-
-  const iframeSrc = `/${locale}/brands/tone/preview/${scene}?embed=1&mode=${mode}&cjk=${
-    cjkEnabled ? "1" : "0"
-  }&lang=${locale}`;
+  const deliveryScene: SystemSceneId = isRegistrySceneId(scene) ? scene : "landing";
+  const iframeSrc = isRegistrySceneId(scene)
+    ? `/${locale}/brands/tone/preview/${scene}?embed=1&mode=${mode}&cjk=${
+        cjkEnabled ? "1" : "0"
+      }&lang=${locale}`
+    : undefined;
   const iframeKey = `tone-${scene}-${mode}-${cjkEnabled ? "cjk" : "raw"}-${locale}-${viewport}`;
   const iframeTitle = `Tone UI · ${activeMeta.title[locale]} (${viewport})`;
 
-  const handleHudSelectScene = React.useCallback(
-    (nextScene: SystemSceneId) => {
-      if (isShowcaseSceneId(nextScene)) {
-        onSelectScene(nextScene);
-      }
-    },
-    [onSelectScene]
-  );
+  const renderSceneContent = (isContained: boolean) => {
+    if (isRegistrySceneId(scene)) {
+      return (
+        <BrandPreviewFrame
+          slug="tone"
+          fontImportUrls={TONE_FONT_IMPORT_URLS}
+          sceneId={scene}
+          mode={mode}
+          locale={locale}
+          cjkEnabled={cjkEnabled}
+          contained={isContained}
+          className={isContained ? "min-h-full" : "min-h-dvh"}
+        />
+      );
+    }
+    return (
+      <LocalSceneHost
+        scene={scene}
+        mode={mode}
+        locale={locale}
+        cjkEnabled={cjkEnabled}
+        contained={isContained}
+        className={isContained ? "min-h-full" : "min-h-dvh"}
+      />
+    );
+  };
 
-  // Fullscreen immersive overlay reusing BrandPreviewFrame + ViewportDeviceFrame + PreviewFloatingHud
+  // Fullscreen immersive overlay
   if (fullscreen) {
     return (
       <div
@@ -305,19 +393,14 @@ export function ShowcaseStage({
           isZh ? `全屏预览：${activeMeta.title.zh}` : `Fullscreen: ${activeMeta.title.en}`
         }
         data-tone-mode={mode === "dark" ? "dark" : "light"}
-        className="fixed inset-0 z-50 overflow-y-auto bg-[var(--tone-bg)] text-[var(--tone-ink)]"
+        className={[
+          mode === "dark" ? "dark" : "",
+          "fixed inset-0 z-50 overflow-y-auto bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+        ].join(" ")}
       >
         {viewport === "desktop" ? (
-          <BrandPreviewFrame
-            slug="tone"
-            fontImportUrls={TONE_FONT_IMPORT_URLS}
-            sceneId={scene}
-            mode={mode}
-            locale={locale}
-            cjkEnabled={cjkEnabled}
-            className="min-h-dvh"
-          />
-        ) : (
+          renderSceneContent(false)
+        ) : isRegistrySceneId(scene) ? (
           <ViewportDeviceFrame
             viewport={viewport}
             mode={mode}
@@ -326,26 +409,34 @@ export function ShowcaseStage({
             iframeTitle={iframeTitle}
             iframeKey={iframeKey}
           />
+        ) : (
+          <ViewportDeviceFrame
+            viewport={viewport}
+            mode={mode}
+            title={`Tone UI · ${activeMeta.title[locale]}`}
+          >
+            {renderSceneContent(true)}
+          </ViewportDeviceFrame>
         )}
 
-        <PreviewFloatingHud
+        <PreviewFloatingHud<ShowcaseSceneId>
           systemName="Tone UI"
           locale={locale}
           mode={mode}
           viewport={viewport}
           scenes={HUD_SCENES}
           activeScene={scene}
-          getSceneLabel={(sceneId, fullTitle) => getCompactSceneLabel(sceneId, fullTitle, locale)}
-          galleryRoute={getLocalizedHomeRoute(locale)}
-          backLabel={isZh ? "返回 Tone UI 首页" : "Back to Tone UI"}
-          modeHint={isZh ? "切换明暗模式 (M)" : "Toggle Light/Dark (M)"}
+          getSceneLabel={(_id, fullTitle) => fullTitle}
+          backLabel={isZh ? "退出全屏" : "Exit Fullscreen"}
+          modeHint={isZh ? "明暗 (M)" : "Theme (M)"}
           collapsed={hudCollapsed}
           onSetCollapsed={setHudCollapsed}
-          onSelectScene={handleHudSelectScene}
+          onSelectScene={onSelectScene}
           onToggleMode={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
           onSelectViewport={setViewport}
           onToggleLocale={() => setLocale(locale === "zh" ? "en" : "zh")}
-          onOpenDelivery={() => openDeliveryFor("tone", scene)}
+          onOpenDelivery={() => openDeliveryFor("tone", deliveryScene)}
+          onExitFullscreen={() => onFullscreenChange?.(false)}
           onInspectSpec={() => {
             onFullscreenChange?.(false);
             setActiveTab("source");
@@ -356,20 +447,19 @@ export function ShowcaseStage({
   }
 
   return (
-    <section
-      aria-label={isZh ? "样板房交互舞台" : "Interactive showcase stage"}
-      className="space-y-4"
-    >
-      {/* Stage Controls Toolbar */}
-      <div className="flex flex-col gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-xs)] lg:flex-row lg:items-center lg:justify-between">
-        {/* Scene Tabs */}
+    <section aria-label={isZh ? "样板房舞台" : "Showcase stage"} className="space-y-4">
+      {/* Two-Tier Unified Stage Control Bar: Row 1 = 7 Scene Tabs (Zero Clipping) · Row 2 = View/Viewport/Actions */}
+      <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+        {/* Row 1: Full-Width 7-Scene Navigation */}
         <div
+          ref={tablistRef}
           role="tablist"
-          aria-label={isZh ? "样板房场景切换" : "Showcase scene switcher"}
-          className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto"
+          aria-label={isZh ? "场景切换" : "Scene switcher"}
+          className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-[var(--tone-border-subtle)] px-2 py-2 sm:flex-wrap sm:overflow-visible"
         >
           {SHOWCASE_SCENES.map((item) => {
             const active = item.id === scene;
+            const Icon = SHOWCASE_SCENE_ICONS[item.id];
             return (
               <button
                 key={item.id}
@@ -378,220 +468,238 @@ export function ShowcaseStage({
                 aria-selected={active}
                 onClick={() => onSelectScene(item.id)}
                 className={[
-                  "tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus tone-pressable inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                   active
-                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
                     : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
-                <span
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className={
-                    active ? "text-[10px] opacity-75" : "text-[10px] text-[var(--tone-ink-faint)]"
-                  }
-                >
-                  {item.index}
-                </span>
+                <Icon className="h-3.5 w-3.5 shrink-0 opacity-85" />
                 <span>{item.title[locale]}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Viewport / Theme / CJK / Source / Fullscreen Controls */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Preview / Source segmented switch */}
-          <div
-            role="group"
-            aria-label={isZh ? "视图切换" : "View mode"}
-            className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab("preview")}
-              aria-pressed={activeTab === "preview"}
-              className={[
-                "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                activeTab === "preview"
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <Eye className="h-3.5 w-3.5" />
-              <span>{isZh ? "预览" : "Preview"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("source")}
-              aria-pressed={activeTab === "source"}
-              className={[
-                "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                activeTab === "source"
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <Code2 className="h-3.5 w-3.5" />
-              <span>{isZh ? "源码与组件" : "Source"}</span>
-            </button>
-          </div>
-
-          {/* Viewport Switcher */}
-          {activeTab === "preview" ? (
+        {/* Row 2: Left = Preview/Source + Viewport · Right = Theme · CJK · Open · AI · Single Fullscreen */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--tone-bg-subtle)]/55 px-2.5 py-2">
+          <div className="flex items-center gap-1.5">
+            {/* Preview / Source */}
             <div
               role="group"
-              aria-label={isZh ? "视口尺寸" : "Viewport size"}
-              className="hidden items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 sm:inline-flex"
+              aria-label={isZh ? "视图切换" : "View mode"}
+              className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5"
             >
-              {(
-                [
-                  { id: "desktop", icon: Monitor, label: isZh ? "桌面端" : "Desktop" },
-                  { id: "tablet", icon: Tablet, label: isZh ? "平板 768px" : "Tablet 768px" },
-                  { id: "mobile", icon: Smartphone, label: isZh ? "移动端 390px" : "Mobile 390px" },
-                ] as const
-              ).map(({ id, icon: Icon, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setViewport(id)}
-                  aria-label={label}
-                  aria-pressed={viewport === id}
-                  title={label}
-                  className={[
-                    "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
-                    viewport === id
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => setActiveTab("preview")}
+                aria-pressed={activeTab === "preview"}
+                className={[
+                  "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  activeTab === "preview"
+                    ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>{isZh ? "预览" : "Preview"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("source")}
+                aria-pressed={activeTab === "source"}
+                className={[
+                  "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                  activeTab === "source"
+                    ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                <span>{isZh ? "源码" : "Source"}</span>
+              </button>
             </div>
-          ) : null}
 
-          {/* Light / Dark Toggle */}
-          <button
-            type="button"
-            onClick={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
-            aria-label={isZh ? "切换舞台明暗模式" : "Toggle stage color mode"}
-            title={
-              mode === "dark" ? (isZh ? "切换亮色" : "Light mode") : isZh ? "切换暗色" : "Dark mode"
-            }
-            className="tone-surface tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">
-              {mode === "dark" ? (isZh ? "暗色" : "Dark") : isZh ? "亮色" : "Light"}
-            </span>
-          </button>
+            {/* Viewport Switcher */}
+            {activeTab === "preview" ? (
+              <div
+                role="group"
+                aria-label={isZh ? "视口尺寸" : "Viewport size"}
+                className="hidden items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 sm:inline-flex"
+              >
+                {(
+                  [
+                    { id: "desktop", icon: Monitor, label: isZh ? "桌面端" : "Desktop" },
+                    { id: "tablet", icon: Tablet, label: isZh ? "平板 768px" : "Tablet 768px" },
+                    {
+                      id: "mobile",
+                      icon: Smartphone,
+                      label: isZh ? "移动端 390px" : "Mobile 390px",
+                    },
+                  ] as const
+                ).map(({ id, icon: Icon, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setViewport(id)}
+                    aria-label={label}
+                    aria-pressed={viewport === id}
+                    title={label}
+                    className={[
+                      "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                      viewport === id
+                        ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
 
-          {/* CJK Mixed Typography Toggle */}
-          <button
-            type="button"
-            onClick={() => setCjkEnabled((prev) => !prev)}
-            aria-pressed={cjkEnabled}
-            aria-label={isZh ? "切换 CJK 混排优化" : "Toggle CJK typography rules"}
-            title={isZh ? "切换 CJK 混排优化" : "Toggle CJK typography rules"}
-            className={[
-              "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[11px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-              cjkEnabled
-                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
-          >
-            <Languages className="h-3.5 w-3.5" />
-            <span>CJK</span>
-          </button>
-
-          {/* AI Delivery Trigger */}
-          <button
-            type="button"
-            onClick={() => openDeliveryFor("tone", scene)}
-            className="tone-surface tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{isZh ? "给 AI 使用" : "Use with AI"}</span>
-          </button>
-
-          {/* Fullscreen Toggle */}
-          {onFullscreenChange ? (
+          <div className="flex items-center gap-1.5">
+            {/* Local Stage Light / Dark Override */}
             <button
               type="button"
-              onClick={() => onFullscreenChange(!fullscreen)}
-              aria-label={isZh ? "全屏沉浸体验" : "Enter fullscreen stage"}
-              title={isZh ? "全屏沉浸体验" : "Enter fullscreen stage"}
-              className="tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[11px] font-medium text-[var(--tone-ink-on-primary)] transition-colors hover:bg-[var(--tone-primary-hover)]"
+              onClick={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
+              aria-label={isZh ? "切换舞台明暗" : "Toggle stage color mode"}
+              title={mode === "dark" ? (isZh ? "切换亮色" : "Light") : isZh ? "切换暗色" : "Dark"}
+              className="tone-surface tone-focus tone-pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              {fullscreen ? (
-                <Minimize2 className="h-3.5 w-3.5" />
-              ) : (
-                <Maximize2 className="h-3.5 w-3.5" />
-              )}
-              <span className="hidden sm:inline">{isZh ? "全屏" : "Fullscreen"}</span>
+              {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
-          ) : null}
+
+            {/* CJK Toggle */}
+            <button
+              type="button"
+              onClick={() => setCjkEnabled((prev) => !prev)}
+              aria-pressed={cjkEnabled}
+              aria-label={isZh ? "CJK 混排" : "CJK typography"}
+              title={isZh ? "CJK 混排" : "CJK typography"}
+              className={[
+                "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                cjkEnabled
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              <Languages className="h-3.5 w-3.5" />
+              <span>CJK</span>
+            </button>
+
+            {/* Open Standalone Route (when on index view) */}
+            {onOpenSceneRoute ? (
+              <button
+                type="button"
+                onClick={() => onOpenSceneRoute(scene)}
+                aria-label={isZh ? "独立页打开" : "Open scene page"}
+                title={isZh ? "独立页打开" : "Open scene page"}
+                className="tone-surface tone-focus tone-pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
+
+            {/* AI Delivery */}
+            <button
+              type="button"
+              onClick={() => openDeliveryFor("tone", deliveryScene)}
+              aria-label={isZh ? "交付 AI" : "Use with AI"}
+              title={isZh ? "交付 AI" : "Use with AI"}
+              className="tone-surface tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">{isZh ? "交付 AI" : "Use with AI"}</span>
+            </button>
+
+            {/* Single Fullscreen Trigger */}
+            {onFullscreenChange ? (
+              <button
+                type="button"
+                onClick={() => onFullscreenChange(!fullscreen)}
+                aria-label={isZh ? "全屏" : "Fullscreen"}
+                title={isZh ? "全屏" : "Fullscreen"}
+                className="tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-xs font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-primary-hover)]"
+              >
+                {fullscreen ? (
+                  <Minimize2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" />
+                )}
+                <span className="hidden sm:inline">{isZh ? "全屏" : "Fullscreen"}</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
-      {/* Used Tone Components Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium text-[var(--tone-ink-muted)]">
-            {isZh ? "本样板房用到的 Tone 组件：" : "Tone components in this showcase:"}
-          </span>
-          {activeMeta.components.map((comp) => (
-            <button
-              key={comp.id}
-              type="button"
-              onClick={() => handleNavigateComponent(comp.id)}
-              style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-focus inline-flex h-6 cursor-pointer items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 text-[11px] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
-            >
-              {comp.label}
-            </button>
-          ))}
-        </div>
-        <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="text-[11px] text-[var(--tone-ink-faint)]"
-        >
-          registry/systems/brands/tone/{activeMeta.file}
-        </span>
-      </div>
-
-      {/* Stage Canvas or Source Panel */}
+      {/* Stage Canvas (Recessed Dot-Matrix Mat + Elevated Window Frame) or Source Panel */}
       {activeTab === "preview" ? (
         <div
           data-tone-mode={mode === "dark" ? "dark" : "light"}
-          className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-md)]"
+          className={[
+            mode === "dark" ? "dark" : "",
+            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-sm)]",
+          ].join(" ")}
         >
           {viewport === "desktop" ? (
-            <div className="max-h-[78vh] overflow-y-auto">
-              <BrandPreviewFrame
-                slug="tone"
-                fontImportUrls={TONE_FONT_IMPORT_URLS}
-                sceneId={scene}
-                mode={mode}
-                locale={locale}
-                cjkEnabled={cjkEnabled}
-                contained
-              />
+            <div style={STAGE_MAT_STYLE} className="p-2.5 sm:p-4">
+              <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-md)]">
+                {/* Refined Window Chrome Bar */}
+                <div className="flex h-9 items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] px-3.5">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--tone-border-strong)]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--tone-border-strong)]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--tone-border-strong)]" />
+                  </div>
+
+                  <div
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="flex h-6 max-w-[260px] flex-1 items-center justify-center truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[11px] text-[var(--tone-ink-muted)]"
+                  >
+                    {activeMeta.urlPath}
+                  </div>
+
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                    className="hidden text-[10px] tracking-wider text-[var(--tone-ink-faint)] uppercase sm:inline"
+                  >
+                    {mode}
+                  </span>
+                </div>
+
+                {/* Live Interactive Viewport */}
+                <div className="tone-scrollbar h-[74vh] max-h-[820px] min-h-[560px] overflow-x-clip overflow-y-auto">
+                  {renderSceneContent(true)}
+                </div>
+              </div>
             </div>
-          ) : (
+          ) : isRegistrySceneId(scene) ? (
             <ViewportDeviceFrame
+              embedded
               viewport={viewport}
               mode={mode}
-              title={`Tone UI · ${activeMeta.title[locale]}`}
+              title={activeMeta.urlPath}
               iframeSrc={iframeSrc}
               iframeTitle={iframeTitle}
               iframeKey={iframeKey}
             />
+          ) : (
+            <ViewportDeviceFrame
+              embedded
+              viewport={viewport}
+              mode={mode}
+              title={activeMeta.urlPath}
+            >
+              {renderSceneContent(true)}
+            </ViewportDeviceFrame>
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+        <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] px-4 py-2.5">
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 text-[var(--tone-ink-muted)]" />
               <span
@@ -605,28 +713,20 @@ export function ShowcaseStage({
               type="button"
               onClick={handleCopySource}
               disabled={!sourceText}
-              className="tone-surface tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="tone-surface tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {copiedSource ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>
-                {copiedSource
-                  ? isZh
-                    ? "已复制源码"
-                    : "Copied"
-                  : isZh
-                    ? "复制源码"
-                    : "Copy source"}
-              </span>
+              <span>{copiedSource ? (isZh ? "已复制" : "Copied") : isZh ? "复制" : "Copy"}</span>
             </button>
           </div>
 
-          <div className="max-h-[72vh] overflow-auto bg-[var(--tone-bg)] p-4">
+          <div className="tone-scrollbar max-h-[72vh] overflow-auto bg-[var(--tone-bg)] p-4">
             {sourceLoading ? (
               <p
                 style={{ fontFamily: "var(--tone-font-mono)" }}
                 className="py-12 text-center text-xs text-[var(--tone-ink-muted)]"
               >
-                {isZh ? "正在加载样板房源码…" : "Loading showcase source..."}
+                {isZh ? "加载中…" : "Loading..."}
               </p>
             ) : sourceError ? (
               <p className="py-12 text-center text-xs text-[var(--tone-danger-ink)]">
@@ -635,7 +735,7 @@ export function ShowcaseStage({
             ) : (
               <pre
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="text-[12px] leading-[1.65] text-[var(--tone-ink-secondary)]"
+                className="text-[12.5px] leading-[1.68] text-[var(--tone-ink-secondary)]"
               >
                 <code>{sourceText}</code>
               </pre>

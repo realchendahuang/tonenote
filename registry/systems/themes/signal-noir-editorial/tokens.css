@@ -1,0 +1,330 @@
+/* ==========================================================================
+ * Signal Noir Editorial — KINETA LAB Builder Network (TN-THEME-101)
+ * High-contrast dark-first Neo-Swiss editorial & creator-network tokens:
+ *   1) Architectural Daylight Editorial Paper (:root — #F6F5F2 / #FFFFFF)
+ *   2) Warm Carbon Matte Noir (.dark — #0A0A0A / #141413 Default)
+ *   3) Disciplined Signal Orange (#FF6A00) focal punctuation & Copper Index
+ *   4) Crisp 1px Hairline Surface Grammar & Tabular Technical Indices
+ * Fonts load dynamically via pack.json fontImportUrls.
+ * Strictly prefixed --sn-* / .sn-* / sn-*.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Architectural Daylight Editorial Paper Ladder (Light Mode) */
+  --sn-bg: #f6f5f2;
+  --sn-bg-soft: #efede7;
+  --sn-bg-card: #ffffff;
+  --sn-bg-elevated: #eae7e0;
+  --sn-bg-hover: #e2ded5;
+
+  /* Daylight Carbon Ink Hierarchy (WCAG 2.1 AA+ verified) */
+  --sn-ink: #111110;
+  --sn-ink-body: #383632;
+  --sn-ink-muted: #57534e;
+
+  /* Crisp 1px Architectural Hairline Borders */
+  --sn-border: #d8d3c9;
+  --sn-border-strong: #9b958a;
+  --sn-border-faint: #e6e2da;
+
+  /* Signal Orange Focal Punctuation & WCAG AA Burnt Orange Ink */
+  --sn-signal: #ff6a00;
+  --sn-signal-deep: #e05a00;
+  --sn-signal-warm: #e87a1e;
+  --sn-signal-text: #a63d00;
+  --sn-signal-badge-ink: #993700;
+  --sn-on-signal: #0a0a0a;
+  --sn-signal-soft: rgba(194, 73, 0, 0.1);
+
+  /* Burnished Copper Section Numerals & Editorial Kickers */
+  --sn-copper: #7f4514;
+  --sn-copper-soft: rgba(127, 69, 20, 0.1);
+
+  /* Standard High-Contrast Editorial Action Pill */
+  --sn-action-bg: #111110;
+  --sn-action-hover: #2b2a28;
+  --sn-action-ink: #ffffff;
+
+  /* Semantic Telemetry Status */
+  --sn-success: #0b6647;
+  --sn-success-soft: rgba(11, 102, 71, 0.1);
+  --sn-danger: #a81818;
+  --sn-danger-soft: rgba(168, 24, 24, 0.1);
+
+  /* Canonical Primary Accent Bridge */
+  --sn-accent: #c24900;
+  --sn-on-accent: #ffffff;
+
+  /* Atmospheric Warmth & Chart Gradient Channels */
+  --sn-signal-glow: radial-gradient(
+    ellipse 82% 70% at 86% 14%,
+    rgba(255, 106, 0, 0.13) 0%,
+    rgba(194, 73, 0, 0.04) 44%,
+    transparent 74%
+  );
+  --sn-hero-glow: radial-gradient(
+    ellipse 64% 48% at 78% 12%,
+    rgba(255, 106, 0, 0.09) 0%,
+    transparent 68%
+  );
+  --sn-chart-grid: rgba(17, 17, 16, 0.08);
+  --sn-chart-fill-top: rgba(255, 106, 0, 0.24);
+  --sn-chart-fill-bottom: rgba(255, 106, 0, 0.01);
+
+  /* 2. Neo-Swiss Grotesque & Technical Monospace Stacks (with CJK Fallbacks) */
+  --sn-font-display:
+    "Helvetica Neue", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --sn-font-sans:
+    "Helvetica Neue", "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --sn-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+  /* 3. Editorial Geometry & Swiss Rail Proportions */
+  --sn-radius-none: 0px;
+  --sn-radius-sm: 4px;
+  --sn-radius-md: 8px;
+  --sn-radius-lg: 12px;
+  --sn-radius-pill: 999px;
+  --sn-rail-width: 170px;
+  --sn-icon-stroke: 1.5;
+
+  /* 4. Precision Swiss Editorial Motion Tokens (Zero Elastic Bounce) */
+  --sn-dur-snap: 90ms;
+  --sn-dur-fast: 150ms;
+  --sn-dur-base: 240ms;
+  --sn-dur-marquee: 28s;
+  --sn-ease-swiss: cubic-bezier(0.2, 0, 0, 1);
+  --sn-ease-linear: linear;
+}
+
+.dark,
+[data-tn-mode="dark"] {
+  color-scheme: dark;
+
+  /* 1. Warm Carbon Matte Surface Ladder (Dark Mode — Default) */
+  --sn-bg: #0a0a0a;
+  --sn-bg-soft: #111111;
+  --sn-bg-card: #141413;
+  --sn-bg-elevated: #1c1c1e;
+  --sn-bg-hover: #232326;
+
+  /* Warm Off-White & Ash Ink Hierarchy (WCAG 2.1 AA+ verified) */
+  --sn-ink: #f7f7f5;
+  --sn-ink-body: #b6b6b2;
+  --sn-ink-muted: #9a9a9f;
+
+  /* Crisp 1px Carbon Hairlines */
+  --sn-border: #2a2a2e;
+  --sn-border-strong: #424248;
+  --sn-border-faint: #1e1e21;
+
+  /* Signal Orange Focal Punctuation & High-Luminance Text Accent */
+  --sn-signal: #ff6a00;
+  --sn-signal-deep: #ff3d00;
+  --sn-signal-warm: #ffb347;
+  --sn-signal-text: #ff8229;
+  --sn-signal-badge-ink: #ff984d;
+  --sn-on-signal: #0a0a0a;
+  --sn-signal-soft: rgba(255, 106, 0, 0.14);
+
+  /* Muted Copper-Amber Section Numerals & Editorial Kickers */
+  --sn-copper: #d59155;
+  --sn-copper-soft: rgba(213, 145, 85, 0.14);
+
+  /* Pure White Standard Primary Action Pill */
+  --sn-action-bg: #ffffff;
+  --sn-action-hover: #e8e8e4;
+  --sn-action-ink: #0a0a0a;
+
+  /* Semantic Telemetry Status */
+  --sn-success: #34d399;
+  --sn-success-soft: rgba(52, 211, 153, 0.14);
+  --sn-danger: #ff6b6b;
+  --sn-danger-soft: rgba(255, 107, 107, 0.14);
+
+  /* Canonical Primary Accent Bridge */
+  --sn-accent: #ff6a00;
+  --sn-on-accent: #0a0a0a;
+
+  /* Dark-Orange Radial Warmth on Hero & Impact Highlight Cards */
+  --sn-signal-glow: radial-gradient(
+    ellipse 84% 72% at 86% 14%,
+    rgba(255, 106, 0, 0.22) 0%,
+    rgba(255, 61, 0, 0.08) 42%,
+    transparent 74%
+  );
+  --sn-hero-glow: radial-gradient(
+    ellipse 64% 48% at 78% 12%,
+    rgba(255, 106, 0, 0.14) 0%,
+    rgba(255, 61, 0, 0.04) 44%,
+    transparent 70%
+  );
+  --sn-chart-grid: rgba(247, 247, 245, 0.08);
+  --sn-chart-fill-top: rgba(255, 106, 0, 0.3);
+  --sn-chart-fill-bottom: rgba(255, 106, 0, 0.01);
+}
+
+/* ==========================================================================
+ * 5. Neo-Swiss Canvas, Typography & Structural Surface Utilities
+ * ========================================================================== */
+.sn-root {
+  background-color: var(--sn-bg);
+  color: var(--sn-ink);
+  font-family: var(--sn-font-sans);
+  transition:
+    background-color var(--sn-dur-base) var(--sn-ease-swiss),
+    color var(--sn-dur-base) var(--sn-ease-swiss);
+}
+
+.sn-display {
+  font-family: var(--sn-font-display);
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+}
+
+.sn-kicker {
+  font-family: var(--sn-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.sn-mono {
+  font-family: var(--sn-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sn-card {
+  background-color: var(--sn-bg-card);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius-md);
+}
+
+.sn-card-warm {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--sn-bg-card);
+  background-image: var(--sn-signal-glow);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius-md);
+}
+
+.sn-surface-soft {
+  background-color: var(--sn-bg-soft);
+  border: 1px solid var(--sn-border);
+}
+
+.sn-well {
+  background-color: var(--sn-bg-elevated);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius-sm);
+}
+
+/* Explicit Property Transitions (Zero transition-all) */
+.sn-transition {
+  transition:
+    color var(--sn-dur-fast) var(--sn-ease-swiss),
+    background-color var(--sn-dur-fast) var(--sn-ease-swiss),
+    border-color var(--sn-dur-fast) var(--sn-ease-swiss),
+    opacity var(--sn-dur-fast) var(--sn-ease-swiss),
+    transform var(--sn-dur-fast) var(--sn-ease-swiss);
+}
+
+.sn-focus:focus-visible {
+  outline: 2px solid var(--sn-signal);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * 6. Prefixed Editorial Motion Keyframes
+ * ========================================================================== */
+@keyframes sn-marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.sn-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sn-marquee-scroll var(--sn-dur-marquee) var(--sn-ease-linear) infinite;
+}
+
+.sn-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes sn-rule-draw {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.sn-rule-draw {
+  animation: sn-rule-draw var(--sn-dur-base) var(--sn-ease-swiss) both;
+}
+
+@keyframes sn-stage-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sn-stage-enter {
+  animation: sn-stage-enter var(--sn-dur-base) var(--sn-ease-swiss) both;
+}
+
+@keyframes sn-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.sn-pulse-dot {
+  animation: sn-pulse-dot 2.2s ease-in-out infinite;
+}
+
+@keyframes sn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sn-spin {
+  animation: sn-spin 0.8s var(--sn-ease-linear) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-root,
+  .sn-transition {
+    transition-duration: 0.01ms !important;
+  }
+  .sn-marquee-track,
+  .sn-rule-draw,
+  .sn-stage-enter,
+  .sn-pulse-dot,
+  .sn-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

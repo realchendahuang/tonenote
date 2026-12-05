@@ -5,7 +5,7 @@
   "compatibility_date": "2026-05-01",
   "routes": [
     {
-      "pattern": "tonenote.cherrybook.cc",
+      "pattern": "tonenote.chendahuang.com",
       "custom_domain": true,
     },
   ],
@@ -24,7 +24,11 @@
       "/robots.txt",
       "/sitemap.xml",
       "/",
+      "/foundations",
       "/components",
+      "/components/*",
+      "/showcases",
+      "/showcases/*",
       "/examples",
       "/examples/*",
       "/brands",

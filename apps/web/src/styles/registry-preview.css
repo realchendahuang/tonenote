@@ -2,7 +2,7 @@
  * Lazy Registry Preview Utilities
  * - Loaded on demand only by BrandPreviewFrame (Detail, Preview & Quick Compare).
  * - Uses tailwindcss/theme + tailwindcss/utilities with source(none) so Tailwind
- *   preflight/reset is never duplicated while all 211 preview systems stay 100% styled.
+ *   preflight/reset is never duplicated while all 212 preview systems stay 100% styled.
  * ========================================================================== */
 
 @layer theme, base, components, utilities;

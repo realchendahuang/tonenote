@@ -2,18 +2,28 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  ToneActionTile,
   ToneAgentPlanCard,
   ToneBottomTabBar,
+  ToneBreakdownBar,
   ToneDesktopTitlebar,
+  ToneDirectoryBar,
+  ToneDirectoryHeader,
   ToneDynamicPill,
+  ToneEditorialHero,
+  ToneEditorialSection,
+  ToneFeatureStage,
   ToneField,
   ToneFloatingDock,
   ToneFluidTray,
+  ToneIndexedList,
   ToneLineAreaChart,
+  ToneMarquee,
   ToneMobileHeader,
   TonePullRefresh,
   ToneReasoningPanel,
   ToneSelectionToolbar,
+  ToneShowcaseCard,
   ToneSourcesBar,
   ToneStatusView,
   ToneSwipeRow,
@@ -26,6 +36,7 @@ import {
   ToneAiWorkspaceBlock,
   ToneAnalyticsDashboardBlock,
   ToneAuthGlassBlock,
+  ToneEditorialPortalBlock,
   ToneSettingsWorkspaceBlock,
 } from "../../../../registry/systems/brands/tone/modules/blocks.tsx";
 import {
@@ -37,37 +48,96 @@ import {
   resolveToneGlassOptics,
   setToneSoundEnabled,
   ToneAccordion,
+  ToneAlert,
+  ToneAnimatedItem,
+  ToneAnimatedList,
+  ToneAspectRatio,
   ToneAvatar,
   ToneAvatarGroup,
+  ToneBadge,
+  ToneBanner,
+  ToneBreadcrumb,
   ToneButton,
+  ToneButtonGroup,
+  ToneCalendar,
   ToneCheckbox,
+  ToneCheckboxGroup,
   toneCn,
+  ToneCodeBlock,
   ToneCollapsible,
   ToneCombobox,
+  ToneCommandDialog,
   ToneConfirmDialog,
+  ToneContextMenu,
+  ToneCopyButton,
   ToneDataTable,
   type ToneDataTableColumn,
+  ToneDatePicker,
+  ToneDescriptions,
   ToneDialog,
+  ToneDrawer,
   ToneDropdownMenu,
+  ToneFieldset,
+  ToneFileDropzone,
+  ToneForm,
   ToneGlass,
+  ToneHoverCard,
   ToneInput,
+  ToneInputGroup,
+  ToneInputGroupAddon,
+  ToneInputGroupText,
+  ToneKbd,
+  ToneKpiCard,
+  ToneLabel,
   ToneLocaleProvider,
+  ToneMenubar,
+  ToneMeter,
+  ToneNavigationMenu,
+  ToneNumberField,
   ToneOtpInput,
+  TonePagination,
   TonePortal,
   ToneProgressiveBlur,
   TonePromptComposer,
   ToneRadioGroup,
+  ToneRevealItem,
   ToneRollingNumber,
+  ToneScrollArea,
   ToneScrollHeader,
+  ToneSegmentedControl,
   ToneSelect,
   ToneSheet,
   ToneSlider,
   ToneSoundProvider,
+  ToneSpinner,
   ToneStatefulButton,
+  ToneStatusView as TonePrimitiveStatusView,
+  ToneStepper,
   ToneSwitch,
+  ToneTable,
+  ToneTableBody,
+  ToneTableCaption,
+  ToneTableCell,
+  ToneTableFooter,
+  ToneTableHead,
+  ToneTableHeader,
+  ToneTableRow,
   ToneTabs,
   ToneTagInput,
   ToneTextarea,
+  ToneTimeline,
+  ToneToaster,
+  ToneToggle,
+  ToneToggleGroup,
+  ToneToolbar,
+  ToneToolbarButton,
+  ToneToolbarGroup,
+  ToneToolbarLink,
+  ToneToolbarSeparator,
+  ToneTooltip,
+  ToneTooltipProvider,
+  ToneTransitionPanel,
+  ToneTreeView,
   triggerToneSound,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
 
@@ -871,7 +941,7 @@ describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4
     const mdHtml = renderToStaticMarkup(
       <ToneStreamMarkdown isAnimating={false}>
         {
-          "## 部署检查\n\n使用 `pnpm run build` 验证产物，详见 [ToneNote](https://tonenote.cherrybook.cc)。"
+          "## 部署检查\n\n使用 `pnpm run build` 验证产物，详见 [ToneNote](https://tonenote.chendahuang.com)。"
         }
       </ToneStreamMarkdown>
     );
@@ -884,7 +954,7 @@ describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4
         original="timeout: 3000"
         proposed="timeout: 1500"
         confidence={0.94}
-        source={{ label: "SLA Policy", href: "https://tonenote.cherrybook.cc" }}
+        source={{ label: "SLA Policy", href: "https://tonenote.chendahuang.com" }}
         rationale="收紧超时阈值以降低尾延迟"
       />
     );
@@ -951,17 +1021,19 @@ describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4
     expect(mobileHtml).toContain("40");
   });
 
-  it("renders all 4 production Business Blocks in both zh and en without errors", () => {
+  it("renders all 5 production Business Blocks in both zh and en without errors", () => {
     const zhHtml = renderToStaticMarkup(
       <ToneLocaleProvider locale="zh">
         <ToneAuthGlassBlock defaultEmail="alex@tonenote.dev" />
         <ToneSettingsWorkspaceBlock contained />
         <ToneAiWorkspaceBlock />
         <ToneAnalyticsDashboardBlock rowCount={200} />
+        <ToneEditorialPortalBlock brandName="Tone Open" />
       </ToneLocaleProvider>
     );
     expect(zhHtml).toContain("alex@tonenote.dev");
     expect(zhHtml).toContain("tone-glass");
+    expect(zhHtml).toContain("Tone Open");
     expect(zhHtml.length).toBeGreaterThan(2000);
 
     const enHtml = renderToStaticMarkup(
@@ -970,9 +1042,458 @@ describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4
         <ToneSettingsWorkspaceBlock contained />
         <ToneAiWorkspaceBlock />
         <ToneAnalyticsDashboardBlock rowCount={200} />
+        <ToneEditorialPortalBlock brandName="Tone Open" />
       </ToneLocaleProvider>
     );
     expect(enHtml).toContain("alex@tonenote.dev");
+    expect(enHtml).toContain("Tone Open");
     expect(enHtml.length).toBeGreaterThan(2000);
+  });
+
+  it("renders Editorial Showcase primitives and ToneBreakdownBar cleanly in SSR", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneEditorialHero
+          eyebrow="EDITION 12"
+          title="空间工艺设计体系"
+          lead="面向品牌站点与社区门户的建筑感排版原语。"
+          actions={<ToneButton variant="primary">开始使用</ToneButton>}
+        />
+        <ToneEditorialSection index={1} eyebrow="INDEX" title="核心架构">
+          <ToneIndexedList
+            items={[
+              { id: "r1", title: "纯白与深黑画布", description: "高对比内容承载面", meta: "v12.0" },
+              {
+                id: "r2",
+                title: "零配置液态玻璃",
+                description: "浮层控制专属材质",
+                meta: "iOS 26",
+              },
+            ]}
+          />
+          <ToneFeatureStage
+            items={[
+              {
+                id: "s1",
+                label: "令牌层",
+                summary: "单一标准变量体系",
+                stage: <div>令牌预览</div>,
+              },
+              {
+                id: "s2",
+                label: "原语层",
+                summary: "Base UI 无障碍底座",
+                stage: <div>原语预览</div>,
+              },
+            ]}
+          />
+          <ToneDirectoryHeader
+            title="社区目录"
+            avatars={[{ name: "沈清音" }, { name: "Alex Chen" }]}
+            stats={[{ id: "st1", label: "模块切片", value: 12 }]}
+          />
+          <ToneDirectoryBar
+            chips={[
+              { value: "all", label: "全部", count: 12 },
+              { value: "editorial", label: "编辑风", count: 9 },
+            ]}
+            value="all"
+            onValueChange={() => {}}
+            query=""
+            onQueryChange={() => {}}
+          />
+          <ToneShowcaseCard index="01" title="品牌发布页" description="建筑级比例与留白节奏" />
+          <ToneActionTile tone="primary" title="安装切片" description="一键接入 editorial.json" />
+          <ToneMarquee
+            items={[
+              { id: "m1", content: <span>Tokens</span> },
+              { id: "m2", content: <span>Editorial</span> },
+            ]}
+          />
+          <ToneBreakdownBar
+            title="组件分布"
+            segments={[
+              { id: "c1", label: "原语", value: 60 },
+              { id: "c2", label: "扩展", value: 40 },
+            ]}
+          />
+        </ToneEditorialSection>
+      </ToneLocaleProvider>
+    );
+
+    expect(html).toContain("空间工艺设计体系");
+    expect(html).toContain("纯白与深黑画布");
+    expect(html).toContain("令牌预览");
+    expect(html).toContain("社区目录");
+    expect(html).toContain("品牌发布页");
+    expect(html).toContain("安装切片");
+    expect(html).toContain("组件分布");
+    expect(html).toContain("var(--tone-chart-1)");
+  });
+});
+
+describe("Tone UI Wave 1 craft, a11y, and uncontrolled form upgrades", () => {
+  it("applies optical bevel on primary button, crisp semantic hover on destructive, and semantic tints on Alert & Badge", () => {
+    const primaryBtn = renderToStaticMarkup(<ToneButton variant="primary">部署</ToneButton>);
+    expect(primaryBtn).toContain("shadow-[var(--tone-bevel-primary)]");
+
+    const dangerBtn = renderToStaticMarkup(<ToneButton variant="destructive">删除</ToneButton>);
+    expect(dangerBtn).not.toContain("hover:opacity-90");
+
+    const alertHtml = renderToStaticMarkup(
+      <>
+        <ToneAlert tone="info" title="同步提示" dismissible>
+          已连接最新节点
+        </ToneAlert>
+        <ToneAlert tone="success" title="构建完成">
+          产物校验通过
+        </ToneAlert>
+        <ToneAlert tone="warning" title="配额预警">
+          接近本月阈值
+        </ToneAlert>
+        <ToneAlert tone="destructive" title="部署失败">
+          请检查日志
+        </ToneAlert>
+        <ToneAlert tone="ai" title="智能建议">
+          建议压缩静态资源
+        </ToneAlert>
+      </>
+    );
+    expect(alertHtml).toContain("bg-[var(--tone-info-soft)]");
+    expect(alertHtml).toContain("border-[var(--tone-info-border)]");
+    expect(alertHtml).toContain("bg-[var(--tone-success-soft)]");
+    expect(alertHtml).toContain("bg-[var(--tone-warning-soft)]");
+    expect(alertHtml).toContain("bg-[var(--tone-danger-soft)]");
+    expect(alertHtml).toContain("bg-[var(--tone-ai-soft)]");
+    // Uncontrolled dismissible button renders even without onDismiss
+    expect(alertHtml).toContain('aria-label="关闭提示"');
+
+    const badgeHtml = renderToStaticMarkup(
+      <>
+        <ToneBadge tone="info" data-testid="badge-info">
+          Info
+        </ToneBadge>
+        <ToneBadge tone="success">Success</ToneBadge>
+        <ToneBadge tone="warning">Warning</ToneBadge>
+        <ToneBadge tone="danger">Danger</ToneBadge>
+        <ToneBadge tone="ai">AI</ToneBadge>
+      </>
+    );
+    expect(badgeHtml).toContain('data-testid="badge-info"');
+    expect(badgeHtml).toContain("var(--tone-info-soft)");
+    expect(badgeHtml).toContain("var(--tone-success-soft)");
+    expect(badgeHtml).toContain("var(--tone-warning-soft)");
+    expect(badgeHtml).toContain("var(--tone-danger-soft)");
+    expect(badgeHtml).toContain("var(--tone-ai-soft)");
+  });
+
+  it("fixes Dialog empty body gap, Tabs underline jitter guard, Slider single-scale, Input clearable+Kbd padding, RadioGroup form attrs, and ToneRevealItem blur removal", () => {
+    const emptyDialogHtml = renderWithInlinePortals(
+      <ToneDialog
+        open
+        onClose={() => {}}
+        title="确认重置"
+        role="alertdialog"
+        footer={<ToneButton>确定</ToneButton>}
+      >
+        {null}
+      </ToneDialog>
+    );
+    expect(emptyDialogHtml).toContain('role="alertdialog"');
+    expect(emptyDialogHtml).not.toContain("max-h-[min(75vh,640px)]");
+
+    const tabsHtml = renderToStaticMarkup(
+      <ToneTabs
+        variant="underline"
+        defaultValue="overview"
+        items={[
+          { value: "overview", label: "概览" },
+          { value: "tokens", label: "令牌" },
+        ]}
+      />
+    );
+    expect(tabsHtml).toContain("invisible col-start-1 row-start-1 font-semibold");
+
+    const sliderHtml = renderToStaticMarkup(<ToneSlider defaultValue={60} label="缩放" />);
+    expect(sliderHtml).toContain("tone-slider-thumb");
+    expect(sliderHtml).not.toContain("data-[dragging]:scale-[1.25]");
+
+    const inputHtml = renderToStaticMarkup(
+      <ToneInput defaultValue="search query" clearable endAdornment={<ToneKbd>⌘K</ToneKbd>} />
+    );
+    expect(inputHtml).toContain("pr-24");
+    expect(inputHtml).toContain("⌘K");
+
+    const radioHtml = renderToStaticMarkup(
+      <ToneRadioGroup
+        name="plan"
+        defaultValue="pro"
+        disabled
+        error="请选择有效方案"
+        options={[
+          { value: "free", label: "Free" },
+          { value: "pro", label: "Pro" },
+        ]}
+      />
+    );
+    expect(radioHtml).toContain('aria-invalid="true"');
+    expect(radioHtml).toContain("请选择有效方案");
+
+    const uncontrolledFormHtml = renderToStaticMarkup(
+      <>
+        <ToneCheckbox defaultChecked label="记住偏好" />
+        <ToneSwitch defaultChecked label="自动保存" />
+        <ToneSelect
+          defaultValue="zh"
+          options={[
+            { value: "zh", label: "中文" },
+            { value: "en", label: "English" },
+          ]}
+        />
+        <ToneTooltipProvider delay={120}>
+          <ToneTooltip content="快速保存">
+            <ToneButton size="sm">保存</ToneButton>
+          </ToneTooltip>
+        </ToneTooltipProvider>
+        <ToneRevealItem>
+          <span>Crisp reveal</span>
+        </ToneRevealItem>
+      </>
+    );
+    expect(uncontrolledFormHtml).toContain("记住偏好");
+    expect(uncontrolledFormHtml).toContain("自动保存");
+    expect(uncontrolledFormHtml).toContain("中文");
+    expect(uncontrolledFormHtml).toContain("Crisp reveal");
+    expect(uncontrolledFormHtml).not.toContain("blur(4px)");
+    expect(TonePrimitiveStatusView).toBe(ToneStatusView);
+  });
+});
+
+describe("Tone UI 19 new P0 foundation primitives & extracted single-file components", () => {
+  it("renders all 19 new P0 Base UI & layout primitives cleanly in SSR (zh & en)", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneForm>
+          <ToneFieldset legend="工作区配置" description="管理核心参数" variant="card">
+            <ToneLabel htmlFor="ws-name" required>
+              工作区名称
+            </ToneLabel>
+            <ToneInputGroup>
+              <ToneInputGroupAddon align="inline-start">
+                <ToneInputGroupText>https://</ToneInputGroupText>
+              </ToneInputGroupAddon>
+              <ToneInput id="ws-name" defaultValue="tone-ui" />
+              <ToneInputGroupAddon align="inline-end">
+                <ToneInputGroupText>.app</ToneInputGroupText>
+              </ToneInputGroupAddon>
+            </ToneInputGroup>
+            <ToneNumberField label="并发配额" defaultValue={16} min={1} max={128} suffix="req/s" />
+            <ToneCheckboxGroup
+              label="通知渠道"
+              defaultValue={["email"]}
+              options={[
+                { value: "email", label: "邮件通知", description: "关键告警即时送达" },
+                { value: "webhook", label: "Webhook", description: "推送 JSON 事件" },
+              ]}
+            />
+          </ToneFieldset>
+        </ToneForm>
+
+        <ToneButtonGroup>
+          <ToneButton variant="outline" size="sm">
+            日视图
+          </ToneButton>
+          <ToneButton variant="outline" size="sm">
+            周视图
+          </ToneButton>
+        </ToneButtonGroup>
+
+        <ToneToggle defaultPressed>粗体</ToneToggle>
+        <ToneToggleGroup
+          defaultValue={["left"]}
+          items={[
+            { value: "left", label: "左对齐" },
+            { value: "center", label: "居中" },
+          ]}
+        />
+
+        <ToneToolbar>
+          <ToneToolbarGroup>
+            <ToneToolbarButton active>编辑</ToneToolbarButton>
+            <ToneToolbarButton>预览</ToneToolbarButton>
+          </ToneToolbarGroup>
+          <ToneToolbarSeparator />
+          <ToneToolbarLink href="#docs">文档</ToneToolbarLink>
+        </ToneToolbar>
+
+        <ToneNavigationMenu
+          items={[
+            {
+              id: "products",
+              label: "产品",
+              links: [{ title: "Tone UI", description: "设计系统原语", href: "#tone" }],
+            },
+            { id: "pricing", label: "定价", href: "#pricing" },
+          ]}
+        />
+
+        <ToneMenubar
+          menus={[
+            {
+              id: "file",
+              label: "文件",
+              items: [{ id: "new", label: "新建", shortcut: "⌘N" }],
+            },
+          ]}
+        />
+
+        <ToneScrollArea className="h-24">
+          <div>可滚动内容区域</div>
+        </ToneScrollArea>
+
+        <ToneMeter label="存储用量" value={76} max={100} tone="auto" />
+        <ToneSpinner size="md" label="同步中" />
+        <ToneBanner tone="info" title="版本发布" dismissible>
+          Tone UI 现已提供 66 个独立单文件组件。
+        </ToneBanner>
+
+        <ToneTable>
+          <ToneTableCaption>节点状态表</ToneTableCaption>
+          <ToneTableHeader>
+            <ToneTableRow>
+              <ToneTableHead>区域</ToneTableHead>
+              <ToneTableHead>延迟</ToneTableHead>
+            </ToneTableRow>
+          </ToneTableHeader>
+          <ToneTableBody>
+            <ToneTableRow>
+              <ToneTableCell>hkg-01</ToneTableCell>
+              <ToneTableCell>14ms</ToneTableCell>
+            </ToneTableRow>
+          </ToneTableBody>
+          <ToneTableFooter>
+            <ToneTableRow>
+              <ToneTableCell>总计</ToneTableCell>
+              <ToneTableCell>1 节点</ToneTableCell>
+            </ToneTableRow>
+          </ToneTableFooter>
+        </ToneTable>
+
+        <ToneCalendar defaultValue="2026-12-05" />
+
+        <ToneAspectRatio ratio={16 / 9}>
+          <div>16:9 媒体画框</div>
+        </ToneAspectRatio>
+
+        <ToneDescriptions
+          title="实例元信息"
+          columns={2}
+          items={[
+            { label: "区域", value: "ap-east-1", mono: true },
+            { label: "版本", value: "v12.0.0", mono: true },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(html).toContain("工作区配置");
+    expect(html).toContain("https://");
+    expect(html).toContain("并发配额");
+    expect(html).toContain("通知渠道");
+    expect(html).toContain("日视图");
+    expect(html).toContain("粗体");
+    expect(html).toContain("左对齐");
+    expect(html).toContain("编辑");
+    expect(html).toContain("产品");
+    expect(html).toContain("文件");
+    expect(html).toContain("可滚动内容区域");
+    expect(html).toContain("存储用量");
+    expect(html).toContain("同步中");
+    expect(html).toContain("版本发布");
+    expect(html).toContain("节点状态表");
+    expect(html).toContain("2026 年 12 月");
+    expect(html).toContain("16:9 媒体画框");
+    expect(html).toContain("实例元信息");
+    expect(html).toContain("ap-east-1");
+  });
+
+  it("renders extracted standalone single-file primitives cleanly in SSR", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneBreadcrumb items={[{ label: "首页", href: "/" }, { label: "组件" }]} />
+        <ToneSegmentedControl
+          value="a"
+          onChange={() => {}}
+          options={[
+            { value: "a", label: "甲" },
+            { value: "b", label: "乙" },
+          ]}
+        />
+        <TonePagination page={1} pageCount={5} onPageChange={() => {}} />
+        <ToneKpiCard label="活跃节点" value={1280} delta="+12.4%" deltaTone="success" />
+        <ToneDatePicker value="2026-12-05" onChange={() => {}} />
+        <ToneStepper
+          currentIndex={1}
+          steps={[
+            { id: "s1", label: "安装令牌" },
+            { id: "s2", label: "接入组件" },
+          ]}
+        />
+        <ToneTimeline
+          items={[{ id: "t1", title: "发布 v12", time: "10:00", detail: "全量单文件拆包" }]}
+        />
+        <ToneFileDropzone files={[]} onAddFiles={() => {}} onRemoveFile={() => {}} />
+        <ToneTreeView
+          nodes={[
+            {
+              id: "n1",
+              label: "modules",
+              kind: "folder",
+              children: [{ id: "n2", label: "ui", kind: "folder" }],
+            },
+          ]}
+        />
+        <ToneCodeBlock tabs={[{ id: "cli", label: "CLI", code: "npx shadcn@latest add tone" }]} />
+        <ToneCopyButton value="hello" label="复制" />
+        <ToneHoverCard trigger={<span>预览</span>}>
+          <div>卡片详情</div>
+        </ToneHoverCard>
+        <ToneContextMenu items={[{ id: "copy", label: "复制" }]}>
+          <div>右键区域</div>
+        </ToneContextMenu>
+        <ToneCommandDialog
+          open={false}
+          onClose={() => {}}
+          items={[
+            {
+              id: "vg",
+              group: "数据",
+              label: "虚拟数据表",
+              hint: "ToneVirtualDataGrid",
+              keywords: ["virtual-data-grid", "tanstack", "虚拟表"],
+            },
+          ]}
+        />
+        <ToneDrawer open={false} onClose={() => {}} title="抽屉">
+          <div>内容</div>
+        </ToneDrawer>
+        <ToneToaster />
+        <ToneTransitionPanel activeKey="p1">
+          <div>面板一</div>
+        </ToneTransitionPanel>
+        <ToneAnimatedList>
+          <ToneAnimatedItem key="i1">条目一</ToneAnimatedItem>
+        </ToneAnimatedList>
+      </ToneLocaleProvider>
+    );
+
+    expect(html).toContain("组件");
+    expect(html).toContain("活跃节点");
+    expect(html).toContain("安装令牌");
+    expect(html).toContain("发布 v12");
+    expect(html).toContain("modules");
+    expect(html).toContain("npx shadcn@latest add tone");
+    expect(html).toContain("面板一");
+    expect(html).toContain("条目一");
   });
 });

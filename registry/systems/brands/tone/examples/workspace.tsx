@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Activity,
   BarChart3,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import {
+  ToneBarChart,
   ToneBottomTabBar,
   type ToneBottomTabItem,
   ToneFilterBar,
@@ -36,8 +39,11 @@ import {
   ToneStatusView,
 } from "../extensions";
 import {
+  ToneVirtualDataGrid,
+  type ToneVirtualGridColumn,
+} from "../modules/data-grid";
+import {
   ToneMark,
-  ToneAnimatedBar,
   ToneAvatar,
   ToneBadge,
   type ToneBadgeTone,
@@ -60,6 +66,7 @@ import {
   ToneIconSearch,
   ToneInput,
   ToneKbd,
+  ToneLocaleProvider,
   ToneMotionRoot,
   TonePresence,
   ToneProgress,
@@ -83,11 +90,43 @@ import {
 } from "../primitives";
 
 type PeriodKey = "7d" | "30d" | "90d";
-type MainTab = "overview" | "tasks";
-type WorkspaceView = "overview" | "tasks" | "nodes" | "audit" | "settings";
+type MainTab = "overview" | "tasks" | "dataset";
+type WorkspaceView = "overview" | "tasks" | "dataset" | "nodes" | "audit" | "settings";
 type ChartMode = "bar" | "area";
 type TaskStatus = "published" | "review" | "in_progress" | "blocked";
 type ProductPillar = "ai" | "b2b" | "editorial" | "infra";
+
+interface TelemetryRow extends Record<string, unknown> {
+  id: string;
+  service: string;
+  region: string;
+  status: "200 OK" | "201 OK" | "429 Limit" | "502 Edge";
+  p95Ms: number;
+  rps: number;
+  version: string;
+}
+
+const VIRTUAL_SERVICES = ["api-gateway", "agent-router", "search-index", "billing-sync", "webhook-relay", "wal-proxy"] as const;
+const VIRTUAL_REGIONS = ["HKG", "SIN", "NRT", "FRA", "IAD", "SJC"] as const;
+const VIRTUAL_STATUSES: ReadonlyArray<TelemetryRow["status"]> = ["200 OK", "200 OK", "200 OK", "201 OK", "429 Limit", "502 Edge"];
+
+const VIRTUAL_TELEMETRY_ROWS: readonly TelemetryRow[] = Array.from({ length: 2000 }, (_, i) => {
+  const status = VIRTUAL_STATUSES[(i * 7 + (i % 5)) % VIRTUAL_STATUSES.length]!;
+  return {
+    id: `REQ-${String(92000 - i).padStart(5, "0")}`,
+    service: VIRTUAL_SERVICES[i % VIRTUAL_SERVICES.length]!,
+    region: VIRTUAL_REGIONS[(i * 3) % VIRTUAL_REGIONS.length]!,
+    status,
+    p95Ms: status.startsWith("2") ? 22 + ((i * 11) % 44) : 95 + ((i * 13) % 140),
+    rps: 420 + ((i * 37) % 1800),
+    version: i % 4 === 0 ? "v2.8.0" : "v2.8.1",
+  };
+});
+
+function nextTaskStatus(status: TaskStatus): TaskStatus {
+  const order: readonly TaskStatus[] = ["in_progress", "review", "published", "blocked"];
+  return order[(order.indexOf(status) + 1) % order.length]!;
+}
 
 interface EdgeNodeRecord {
   code: string;
@@ -508,7 +547,10 @@ function getPillarLabel(p: ProductPillar, isZh: boolean) {
   return isZh ? map[p].zh : map[p].en;
 }
 
-function buildWorkspaceColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<WorkspaceTask>> {
+function buildWorkspaceColumns(
+  isZh: boolean,
+  onCycleStatus: (id: string, next: TaskStatus) => void
+): ReadonlyArray<ToneDataTableColumn<WorkspaceTask>> {
   return [
     {
       id: "task",
@@ -552,9 +594,19 @@ function buildWorkspaceColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn
       sortable: true,
       sortValue: (r) => r.status,
       cell: (r) => (
-        <ToneBadge variant="plain" tone={statusBadgeTone(r.status)} dot>
-          {getStatusLabel(r.status, isZh)}
-        </ToneBadge>
+        <button
+          type="button"
+          title={isZh ? "点击切换状态" : "Click to cycle status"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onCycleStatus(r.id, nextTaskStatus(r.status));
+          }}
+          className="tone-focus inline-flex cursor-pointer rounded-[var(--tone-radius-pill)] transition-opacity hover:opacity-80"
+        >
+          <ToneBadge variant="plain" tone={statusBadgeTone(r.status)} dot>
+            {getStatusLabel(r.status, isZh)}
+          </ToneBadge>
+        </button>
       ),
     },
     {
@@ -587,6 +639,110 @@ function buildWorkspaceColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn
           />
           <span className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]">{r.progress}%</span>
         </div>
+      ),
+    },
+  ];
+}
+
+function buildVirtualTelemetryColumns(
+  isZh: boolean
+): ReadonlyArray<ToneVirtualGridColumn<TelemetryRow>> {
+  return [
+    {
+      id: "id",
+      accessorKey: "id",
+      header: "Request ID",
+      size: 120,
+      cell: (r) => (
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="tone-tabular text-xs font-medium text-[var(--tone-ink-muted)]"
+        >
+          {r.id}
+        </span>
+      ),
+    },
+    {
+      id: "service",
+      accessorKey: "service",
+      header: isZh ? "服务" : "Service",
+      size: 160,
+      cell: (r) => <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>,
+    },
+    {
+      id: "region",
+      accessorKey: "region",
+      header: isZh ? "节点" : "Region",
+      size: 96,
+      cell: (r) => <ToneBadge tone="secondary">{r.region}</ToneBadge>,
+    },
+    {
+      id: "status",
+      accessorKey: "status",
+      header: isZh ? "状态" : "Status",
+      size: 112,
+      cell: (r) => (
+        <ToneBadge
+          variant="plain"
+          dot
+          tone={
+            r.status.startsWith("2")
+              ? "success"
+              : r.status.startsWith("4")
+                ? "warning"
+                : "destructive"
+          }
+        >
+          {r.status}
+        </ToneBadge>
+      ),
+    },
+    {
+      id: "p95Ms",
+      accessorKey: "p95Ms",
+      header: "P95",
+      size: 96,
+      align: "right",
+      numeric: true,
+      cell: (r) => (
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="tone-tabular text-xs text-[var(--tone-ink-secondary)]"
+        >
+          {r.p95Ms}ms
+        </span>
+      ),
+    },
+    {
+      id: "rps",
+      accessorKey: "rps",
+      header: "RPS",
+      size: 96,
+      align: "right",
+      numeric: true,
+      hideOnMobile: true,
+      cell: (r) => (
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="tone-tabular text-xs text-[var(--tone-ink-muted)]"
+        >
+          {r.rps.toLocaleString("en-US")}
+        </span>
+      ),
+    },
+    {
+      id: "version",
+      accessorKey: "version",
+      header: isZh ? "版本" : "Build",
+      size: 96,
+      hideOnMobile: true,
+      cell: (r) => (
+        <span
+          style={{ fontFamily: "var(--tone-font-mono)" }}
+          className="tone-tabular text-xs text-[var(--tone-ink-faint)]"
+        >
+          {r.version}
+        </span>
       ),
     },
   ];
@@ -931,27 +1087,30 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
     });
   }, [tasks, activeNav]);
 
-  const updateTaskStatus = (id: string, nextStatus: TaskStatus) => {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              status: nextStatus,
-              progress: nextStatus === "published" ? 100 : t.progress,
-              updatedZh: "刚刚",
-              updatedEn: "Just now",
-            }
-          : t
-      )
-    );
-    toast({
-      title: isZh
-        ? `${id} 状态已更新为「${statusLabel(nextStatus)}」`
-        : `${id} marked as ${statusLabel(nextStatus)}`,
-      tone: nextStatus === "published" ? "success" : "neutral",
-    });
-  };
+  const updateTaskStatus = React.useCallback(
+    (id: string, nextStatus: TaskStatus) => {
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === id
+            ? {
+                ...t,
+                status: nextStatus,
+                progress: nextStatus === "published" ? 100 : t.progress,
+                updatedZh: "刚刚",
+                updatedEn: "Just now",
+              }
+            : t
+        )
+      );
+      toast({
+        title: isZh
+          ? `${id} 状态已更新为「${getStatusLabel(nextStatus, true)}」`
+          : `${id} marked as ${getStatusLabel(nextStatus, false)}`,
+        tone: nextStatus === "published" ? "success" : "neutral",
+      });
+    },
+    [isZh, toast]
+  );
 
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1020,7 +1179,11 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
     });
   };
 
-  const columns = React.useMemo(() => buildWorkspaceColumns(isZh), [isZh]);
+  const columns = React.useMemo(
+    () => buildWorkspaceColumns(isZh, updateTaskStatus),
+    [isZh, updateTaskStatus]
+  );
+  const virtualColumns = React.useMemo(() => buildVirtualTelemetryColumns(isZh), [isZh]);
   const edgeNodeColumns = React.useMemo(() => buildEdgeNodeColumns(isZh), [isZh]);
   const mobileTabItems: ReadonlyArray<ToneBottomTabItem> = React.useMemo(
     () => [
@@ -1167,7 +1330,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           {!collapsed && (
             <div className="min-w-0">
               <div className="truncate text-xs font-medium text-[var(--tone-ink)]">
-                {isZh ? "沈清音" : "Tone UI"}
+                {isZh ? "沈清音" : "Alex Chen"}
               </div>
               <div className="truncate text-[11px] text-[var(--tone-ink-faint)]">Admin</div>
             </div>
@@ -1194,7 +1357,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
       {/* Pure-Neutral Collapsible Sidebar */}
       <aside
         aria-label={isZh ? "主侧边栏" : "Primary sidebar"}
-        className={`hidden shrink-0 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 pb-28 transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] @3xl:block ${
+        className={`hidden shrink-0 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 pb-8 transition-[width] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] @3xl:block ${
           sidebarCollapsed ? "w-[64px]" : "w-[228px]"
         }`}
       >
@@ -1304,7 +1467,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   </ToneButton>
                 }
                 items={[
-                  { type: "label", label: isZh ? "沈清音 · Admin" : "Tone UI · Admin" },
+                  { type: "label", label: isZh ? "沈清音 · Admin" : "Alex Chen · Admin" },
                   {
                     id: "u-profile",
                     label: isZh ? "个人资料" : "Profile",
@@ -1323,14 +1486,14 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   },
                   {
                     id: "u-reset",
-                    label: isZh ? "重置演示数据" : "Reset Demo Data",
+                    label: isZh ? "重置数据" : "Reset Data",
                     icon: <RotateCcw size={13} />,
                     onSelect: () => {
                       setTasks(INITIAL_TASKS);
                       setActiveNav("overview");
                       setMainTab("overview");
                       toast({
-                        title: isZh ? "已恢复初始数据" : "Demo data restored",
+                        title: isZh ? "已重置数据" : "Data reset",
                         tone: "info",
                       });
                     },
@@ -1342,7 +1505,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     icon: <LogOut size={13} />,
                     destructive: true,
                     onSelect: () =>
-                      toast({ title: isZh ? "演示会话保持登录" : "Demo session stays active" }),
+                      toast({ title: isZh ? "当前会话保持登录" : "Session active" }),
                   },
                 ]}
               />
@@ -1357,10 +1520,10 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           </div>
         </TonePresence>
 
-        {/* Main Scrollable Area (Mobile clears sticky ToneBottomTabBar, Desktop clears floating dock) */}
-        <main className="flex flex-1 flex-col gap-5 p-4 pb-8 @3xl:p-5 @3xl:pb-28">
+        {/* Main Scrollable Area */}
+        <main className="flex flex-1 flex-col gap-5 p-4 pb-10 @3xl:p-6 @3xl:pb-12">
           {/* Contextual Top Control Row */}
-          {activeView === "overview" || activeView === "tasks" ? (
+          {activeView === "overview" || activeView === "tasks" || activeView === "dataset" ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <ToneTabs<MainTab>
                 variant="underline"
@@ -1374,6 +1537,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 items={[
                   { value: "overview", label: isZh ? "经营总览" : "Overview" },
                   { value: "tasks", label: isZh ? "任务队列" : "Task Queue", badge: tasks.length },
+                  { value: "dataset", label: isZh ? "实时日志 (2k)" : "Telemetry (2k)" },
                 ]}
               />
 
@@ -1415,7 +1579,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 size="sm"
                 onClick={() => handleSelectNav("overview")}
               >
-                {isZh ? "返回经营总览" : "Back to Overview"}
+                {isZh ? "返回总览" : "Overview"}
               </ToneButton>
             </div>
           )}
@@ -1478,22 +1642,16 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     <ToneRevealItem key={kpi.id} delay={kpi.delay}>
                       <ToneCard style={{ padding: "var(--tone-card-p)" }}>
                         <div className="flex items-center justify-between gap-2">
-                          <span
-                            style={{ fontSize: "var(--tone-text-sm)" }}
-                            className="truncate font-medium text-[var(--tone-ink-muted)]"
-                          >
+                          <span className="truncate text-xs font-medium text-[var(--tone-ink-muted)]">
                             {kpi.label}
                           </span>
                           <span className="shrink-0 text-[var(--tone-ink-faint)]">{kpi.icon}</span>
                         </div>
-                        <div className="mt-2.5 flex items-end justify-between gap-2">
+                        <div className="mt-3 flex items-end justify-between gap-2">
                           <div className="min-w-0">
                             <div
-                              style={{
-                                fontFamily: "var(--tone-font-sans)",
-                                fontSize: "var(--tone-text-2xl)",
-                              }}
-                              className="tone-tabular leading-tight font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
+                              style={{ fontFamily: "var(--tone-font-sans)" }}
+                              className="tone-tabular text-[26px] leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]"
                             >
                               <ToneRollingNumber
                                 value={kpi.value}
@@ -1502,17 +1660,14 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                                 decimals={kpi.decimals}
                               />
                             </div>
-                            <span
-                              style={{ fontSize: "var(--tone-text-xs)" }}
-                              className="tone-tabular mt-1 inline-block font-medium text-[var(--tone-success-ink)]"
-                            >
+                            <span className="tone-tabular mt-2 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--tone-success-ink)]">
                               {kpi.delta}
                             </span>
                           </div>
                           <ToneSparkline
                             data={kpi.spark}
                             width={74}
-                            height={26}
+                            height={28}
                             colorVar={kpi.colorVar}
                             variant="area"
                             ariaLabel={kpi.label}
@@ -1526,8 +1681,8 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
 
                 {/* 7-Column Analytics Row (shadcn-admin 4:3 Rhythm) */}
                 <section className="grid grid-cols-1 gap-4 @4xl:grid-cols-7">
-                  {/* Left 4 Cols: Overview Chart (Bar <-> Area Switch) */}
-                  <ToneRevealItem delay={0.22} className="@4xl:col-span-4">
+                  {/* Left 4 Cols: Overview Chart (Real ToneBarChart <-> ToneLineAreaChart) */}
+                  <ToneRevealItem delay={0.14} className="@4xl:col-span-4">
                     <ToneCard className="flex h-full flex-col justify-between">
                       <ToneCardHeader className="items-center">
                         <div className="flex min-w-0 items-baseline gap-2.5">
@@ -1560,41 +1715,22 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       </ToneCardHeader>
                       <ToneCardContent>
                         {chartMode === "bar" ? (
-                          <div className="relative pt-4">
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 top-4 flex h-[168px] flex-col justify-between"
-                            >
-                              <div className="border-t border-[var(--tone-border-subtle)]" />
-                              <div className="border-t border-[var(--tone-border-subtle)]" />
-                              <div className="border-t border-[var(--tone-border-subtle)]" />
-                              <div className="border-t border-[var(--tone-border-subtle)]" />
-                            </div>
-                            <div className="relative z-10 grid grid-cols-12 gap-1.5 @xl:gap-2.5">
-                              {dash.bars.map((bar, barIdx) => {
-                                const barPx = Math.max(8, Math.round((bar.pct / 100) * 168));
-                                return (
-                                  <div
-                                    key={bar.label}
-                                    className="flex min-w-0 flex-col items-center gap-2 [&>span]:w-full"
-                                  >
-                                    <ToneTooltip
-                                      content={`${bar.label} · ¥${bar.value.toLocaleString("en-US")}`}
-                                    >
-                                      <div className="flex h-[168px] w-full cursor-pointer items-end">
-                                        <ToneAnimatedBar heightPx={barPx} delay={0.24 + barIdx * 0.03} />
-                                      </div>
-                                    </ToneTooltip>
-                                    <span
-                                      style={{ fontSize: "var(--tone-text-xs)" }}
-                                      className="tone-tabular font-medium text-[var(--tone-ink-faint)]"
-                                    >
-                                      {bar.label}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
+                          <div className="pt-2">
+                            <ToneBarChart
+                              labels={dash.bars.map((b) => b.label)}
+                              series={[
+                                {
+                                  id: "revenue",
+                                  label: isZh ? "当期营收" : "Revenue",
+                                  data: dash.bars.map((b) => b.value),
+                                  colorVar: "var(--tone-chart-1)",
+                                },
+                              ]}
+                              height={216}
+                              showLegend={false}
+                              valueFormatter={(v) => `¥${v.toLocaleString("en-US")}`}
+                              locale={locale}
+                            />
                           </div>
                         ) : (
                           <div className="pt-2">
@@ -1616,7 +1752,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                                   dashed: true,
                                 },
                               ]}
-                              height={204}
+                              height={216}
                               valueFormatter={(v) => `¥${v.toLocaleString("en-US")}`}
                             />
                           </div>
@@ -1689,16 +1825,14 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       style={{ fontSize: "var(--tone-text-sm)" }}
                       className="text-[var(--tone-ink-secondary)]"
                     >
-                      {isZh
-                        ? "当前仅展示「评审中」任务队列"
-                        : "Filtered to tasks currently In Review"}
+                      {isZh ? "仅看评审中" : "In Review only"}
                     </span>
                     <ToneButton
                       variant="ghost"
                       size="sm"
                       onClick={() => handleSelectNav("tasks")}
                     >
-                      {isZh ? "查看全部任务" : "Show all tasks"}
+                      {isZh ? "查看全部" : "Show all"}
                     </ToneButton>
                   </div>
                 )}
@@ -1718,6 +1852,31 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   locale={locale}
                   onRowClick={(row) => setActiveSheetId(row.id)}
                   bulkActions={renderBulkActions}
+                />
+              </section>
+            )}
+
+            {activeView === "dataset" && (
+              <section className="space-y-3">
+                <ToneVirtualDataGrid<TelemetryRow>
+                  data={VIRTUAL_TELEMETRY_ROWS}
+                  columns={virtualColumns}
+                  getRowId={(r) => r.id}
+                  height={440}
+                  rowHeight={40}
+                  initialPinning={{ left: ["id"] }}
+                  searchPlaceholder={
+                    isZh
+                      ? "在 2,000 条边缘请求日志中即时检索..."
+                      : "Search 2,000 virtualized edge telemetry rows..."
+                  }
+                  onRowClick={(row) =>
+                    toast({
+                      title: `${row.id} · ${row.service} (${row.region}) · ${row.p95Ms}ms`,
+                      tone: row.status.startsWith("2") ? "neutral" : "warning",
+                    })
+                  }
+                  locale={locale}
                 />
               </section>
             )}
@@ -1965,9 +2124,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       <ToneSwitch
                         checked={wsAutoCanary}
                         onCheckedChange={setWsAutoCanary}
-                        label={
-                          isZh ? "发布自动启用 10% 灰度放量" : "Auto-stage 10% canary rollout"
-                        }
+                        label={isZh ? "自动 10% 灰度" : "Auto 10% canary"}
                       />
                     </div>
 
@@ -1981,7 +2138,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       <ToneSwitch
                         checked={wsStrictAudit}
                         onCheckedChange={setWsStrictAudit}
-                        label={isZh ? "强制开启审计轨迹留存" : "Enforce immutable audit trail"}
+                        label={isZh ? "开启审计留存" : "Audit trail"}
                       />
                       <ToneButton
                         variant="primary"
@@ -2244,16 +2401,18 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
 
 export default function ToneWorkspaceExample({ locale = "zh" }: { locale?: "zh" | "en" }) {
   return (
-    <div className="min-h-dvh w-full">
-      <ToneMotionRoot>
-        <ToneTooltipProvider>
-          <ToneToaster position="bottom-right">
-            <ToneSceneReveal className="min-h-dvh">
-              <WorkspaceContent locale={locale} />
-            </ToneSceneReveal>
-          </ToneToaster>
-        </ToneTooltipProvider>
-      </ToneMotionRoot>
+    <div className="min-h-full w-full">
+      <ToneLocaleProvider locale={locale}>
+        <ToneMotionRoot>
+          <ToneTooltipProvider>
+            <ToneToaster position="bottom-right">
+              <ToneSceneReveal className="min-h-full">
+                <WorkspaceContent locale={locale} />
+              </ToneSceneReveal>
+            </ToneToaster>
+          </ToneTooltipProvider>
+        </ToneMotionRoot>
+      </ToneLocaleProvider>
     </div>
   );
 }

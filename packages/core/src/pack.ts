@@ -201,11 +201,20 @@ ${provenanceLines.join("\n")}
   }
 
   if (options.origin) {
-    const base = `${options.origin.replace(/\/+$/, "")}/packs/${slug}`;
+    const cleanOrigin = options.origin.replace(/\/+$/, "");
+    const base = `${cleanOrigin}/packs/${slug}`;
+    const isTone = slug === "tone";
     const exampleLines = pack.manifest.scenes
       .filter((s) => s.id !== "primitives")
       .map((s) => `- **${s.title.en}** (\`${s.file}\`): ${base}/${s.file}`)
       .join("\n");
+    const shadcnCmd = isTone
+      ? `npx shadcn@latest add ${cleanOrigin}/r/tone/all.json`
+      : `npx shadcn@latest add ${cleanOrigin}/r/${slug}/theme.json${cjkSuffix}`;
+    const cliCmd = `npx @tonenote/cli pull ${slug}${options.includeCjk ? " --cjk" : ""}`;
+    const toneExtraLines = isTone
+      ? `- **Registry Index (\`llms.txt\`)**: ${cleanOrigin}/r/tone/llms.txt\n- **Registry Manifest (\`manifest.json\`)**: ${cleanOrigin}/r/tone/manifest.json\n- **Extensions Source (\`extensions.tsx\`)**: ${base}/extensions.tsx\n`
+      : "";
 
     out += `
 
@@ -215,15 +224,19 @@ ${provenanceLines.join("\n")}
 
 Fetch only the files you need for the current task:
 - **Manifest Metadata (\`pack.json\`)**: ${base}/pack.json
-- **Design Bible (\`DESIGN.md\`)**: ${base}/DESIGN.md${cjkSuffix}
-- **Design Tokens & Materials (\`tokens.css\`)**: ${base}/tokens.css${cjkSuffix}
-- **Tailwind CSS v4 Theme (\`tailwind-v4.css\`)**: ${base}/tailwind-v4.css${cjkSuffix}
-- **shadcn/ui CSS Variables (\`shadcn-theme.css\`)**: ${base}/shadcn-theme.css${cjkSuffix}
-- **W3C DTCG 2025.10 Tokens (\`tokens.json\`)**: ${base}/tokens.json
-- **Figma Variables JSON (\`figma-variables.json\`)**: ${base}/figma-variables.json
+- **Design Spec (\`DESIGN.md\`)**: ${base}/DESIGN.md${cjkSuffix}
+- **Design Tokens (\`tokens.css\`)**: ${base}/tokens.css${cjkSuffix}
+- **Tailwind CSS v4 (\`tailwind-v4.css\`)**: ${base}/tailwind-v4.css${cjkSuffix}
+- **shadcn/ui CSS (\`shadcn-theme.css\`)**: ${base}/shadcn-theme.css${cjkSuffix}
+- **W3C DTCG Tokens (\`tokens.json\`)**: ${base}/tokens.json
+- **Figma Variables (\`figma-variables.json\`)**: ${base}/figma-variables.json
+- **Native Exports**: ${base}/native/Tokens.swift | ${base}/native/Theme.kt | ${base}/native/tokens.wxss
 - **Core Primitives (\`primitives.tsx\`)**: ${base}/primitives.tsx
-${exampleLines}
-- **Full Offline Archive (\`bundle.zip\`)**: ${base}/bundle.zip${cjkSuffix}
+${toneExtraLines}${exampleLines}
+- **shadcn Registry CLI**: \`${shadcnCmd}\`
+- **ToneNote CLI Pull**: \`${cliCmd}\`
+- **Offline Archive (\`bundle.zip\`)**: ${base}/bundle.zip${cjkSuffix}
+- **Remote MCP**: ${cleanOrigin}/mcp
 `;
   }
 

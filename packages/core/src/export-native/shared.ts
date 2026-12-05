@@ -54,7 +54,10 @@ export interface NativeTokenModel {
     | "titlebarHeight"
     | "mobileHeaderHeight"
     | "mobileTabbarHeight"
-    | "touchTargetMin",
+    | "touchTargetMin"
+    | "containerEditorial"
+    | "sectionPy"
+    | "sectionPyLg",
     number
   >;
   zIndex: Record<
@@ -70,7 +73,10 @@ export interface NativeTokenModel {
     | "sizeLg"
     | "sizeXl"
     | "size2xl"
-    | "size3xl",
+    | "size3xl"
+    | "sizeDisplaySm"
+    | "sizeDisplayMd"
+    | "sizeDisplayLg",
     number
   >;
   leading: Record<"none" | "tight" | "snug" | "normal" | "relaxed", number>;
@@ -708,6 +714,22 @@ export function parsePxOrCalc(
     }
   }
 
+  const clampMatch = resolved.match(/^clamp\(([\s\S]+)\)$/i);
+  if (clampMatch) {
+    const args = splitTopLevelCommasSimple(clampMatch[1]);
+    if (args.length === 3) {
+      const minVal = parsePxOrCalc(args[0], map, Number.NaN);
+      const prefVal = parsePxOrCalc(args[1], map, Number.NaN);
+      const maxVal = parsePxOrCalc(args[2], map, Number.NaN);
+      if (!Number.isNaN(minVal) && !Number.isNaN(maxVal)) {
+        if (!Number.isNaN(prefVal)) {
+          return Math.round(Math.min(maxVal, Math.max(minVal, prefVal)) * 100) / 100;
+        }
+        return Math.round(((minVal + maxVal) / 2) * 100) / 100;
+      }
+    }
+  }
+
   const calcMatch = resolved.match(/^calc\(\s*(-?[\d.]+)px\s*([+-])\s*(-?[\d.]+)px\s*\)$/i);
   if (calcMatch) {
     const a = parseFloat(calcMatch[1]);
@@ -880,6 +902,9 @@ export function extractNativeTokenModel(
     mobileHeaderHeight: pickPx("mobile-header-h", 52),
     mobileTabbarHeight: pickPx("mobile-tabbar-h", 56),
     touchTargetMin: 44,
+    containerEditorial: pickPx("container-editorial", 1440),
+    sectionPy: pickPx("section-py", 64),
+    sectionPyLg: pickPx("section-py-lg", 88),
   };
 
   const zIndex = {
@@ -903,6 +928,9 @@ export function extractNativeTokenModel(
     sizeXl: pickPx("text-xl", 18),
     size2xl: pickPx("text-2xl", 24),
     size3xl: pickPx("text-3xl", 30),
+    sizeDisplaySm: pickPx("text-display-sm", 34),
+    sizeDisplayMd: pickPx("text-display-md", 45),
+    sizeDisplayLg: pickPx("text-display-lg", 56),
   };
 
   const leading = {

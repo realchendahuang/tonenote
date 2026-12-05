@@ -7,13 +7,27 @@ export type SiteColorMode = "light" | "dark";
 
 const MODE_STORAGE_KEY = "tonenote-color-mode";
 
-function readInitialMode(): SiteColorMode {
-  if (typeof window === "undefined") return "light";
+function readStoredMode(): SiteColorMode | null {
+  if (typeof window === "undefined") return null;
   try {
     const stored = window.localStorage.getItem(MODE_STORAGE_KEY);
     if (stored === "dark" || stored === "light") return stored;
   } catch {
     // Ignore storage read failures in restricted environments.
+  }
+  return null;
+}
+
+function readInitialMode(): SiteColorMode {
+  if (typeof window === "undefined") return "light";
+  const stored = readStoredMode();
+  if (stored) return stored;
+  try {
+    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+      return "dark";
+    }
+  } catch {
+    // Ignore matchMedia read failures.
   }
   return "light";
 }
@@ -59,6 +73,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [mode, setModeState] = React.useState<SiteColorMode>(readInitialMode);
+  const [hasExplicitMode, setHasExplicitMode] = React.useState<boolean>(
+    () => readStoredMode() !== null
+  );
   const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(true);
   const [deliverySystemSlug, setDeliverySystemSlug] = React.useState<string | null>(null);
   const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<SystemSceneId | null>(
@@ -83,18 +100,39 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       root.setAttribute("data-theme", "light");
       root.classList.remove("dark");
     }
-    try {
-      window.localStorage.setItem(MODE_STORAGE_KEY, mode);
-    } catch {
-      // Ignore storage write failures.
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", mode === "dark" ? "#09090b" : "#ffffff");
     }
-  }, [mode]);
+    if (hasExplicitMode) {
+      try {
+        window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+      } catch {
+        // Ignore storage write failures.
+      }
+    }
+  }, [hasExplicitMode, mode]);
+
+  React.useEffect(() => {
+    if (hasExplicitMode || typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (event: MediaQueryListEvent) => {
+      setModeState(event.matches ? "dark" : "light");
+    };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    return undefined;
+  }, [hasExplicitMode]);
 
   const setMode = React.useCallback((nextMode: SiteColorMode) => {
+    setHasExplicitMode(true);
     setModeState(nextMode);
   }, []);
 
   const toggleMode = React.useCallback(() => {
+    setHasExplicitMode(true);
     setModeState((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 

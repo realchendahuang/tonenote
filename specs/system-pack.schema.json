@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://tonenote.cherrybook.cc/specs/system-pack.schema.json",
+  "$id": "https://tonenote.chendahuang.com/specs/system-pack.schema.json",
   "title": "ToneNote Design System Pack Manifest",
   "description": "Schema for a curated design system pack under registry/systems/{brands,themes}/<slug>/pack.json",
   "type": "object",

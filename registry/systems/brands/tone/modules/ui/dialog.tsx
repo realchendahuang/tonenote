@@ -18,7 +18,7 @@ export function ToneDialog({
   footer,
   maxWidth = "md",
   role = "dialog",
-  closeOnBackdropClick = true,
+  closeOnBackdropClick: closeOnBackdropClickProp,
   closeOnEscape = true,
   closeDisabled = false,
   ariaDescribedby,
@@ -29,7 +29,7 @@ export function ToneDialog({
   onClose: () => void;
   title: string;
   description?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   footer?: React.ReactNode;
   maxWidth?: "sm" | "md" | "lg";
   role?: "dialog" | "alertdialog";
@@ -40,6 +40,12 @@ export function ToneDialog({
   locale?: "zh" | "en";
   className?: string;
 }) {
+  const closeOnBackdropClick = closeOnBackdropClickProp ?? role !== "alertdialog";
+  const hasBody =
+    children !== null &&
+    children !== undefined &&
+    children !== false &&
+    (!Array.isArray(children) || children.some((c) => c !== null && c !== undefined && c !== false));
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -169,7 +175,11 @@ export function ToneDialog({
           </BaseDialog.Close>
         )}
       </div>
-      <div className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4">{children}</div>
+      {hasBody && (
+        <div className="tone-scrollbar max-h-[min(75vh,640px)] overflow-y-auto px-5 py-4">
+          {children}
+        </div>
+      )}
       {footer && (
         <div className="tone-chrome-glass-footer flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
           {footer}
@@ -224,6 +234,7 @@ export function ToneDialog({
             <div
               data-tone-portal-layer="true"
               {...portal.attrs}
+              className={portal.className || undefined}
               style={{
                 display: "contents",
                 ...(portal.inlineVars as React.CSSProperties),
@@ -278,6 +289,7 @@ export function ToneDialog({
           <div
             data-tone-portal-layer="true"
             {...portal.attrs}
+            className={portal.className || undefined}
             style={{
               display: "contents",
               ...(portal.inlineVars as React.CSSProperties),

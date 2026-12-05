@@ -47,7 +47,7 @@ const PUBLIC_PACKS_DIR = join(ROOT, "apps/web/public/_packs");
 const PUBLIC_REGISTRY_DIR = join(ROOT, "apps/web/public/_r");
 const HASH_PATH = join(OUT_DIR, ".build-hash");
 const SLUG_HASHES_PATH = join(OUT_DIR, ".slug-hashes.json");
-const CANONICAL_ORIGIN = "https://tonenote.cherrybook.cc";
+const CANONICAL_ORIGIN = "https://tonenote.chendahuang.com";
 const COMPANION_FILES = ["extensions.tsx", "showcase.tsx"] as const;
 const TONE_REGISTRY_FILES = [
   "registry.json",
@@ -331,7 +331,7 @@ function toneRegistryOutputsComplete(): boolean {
   for (const regFile of TONE_REGISTRY_FILES) {
     if (!existsSync(join(toneRegDir, regFile))) return false;
   }
-  for (const libFile of ["utils.json", "portal.json", "format.json"]) {
+  for (const libFile of ["utils.json", "portal.json", "format.json", "motion.json"]) {
     if (!existsSync(join(toneRegDir, libFile))) return false;
   }
   for (const uiName of listToneUiComponentNames(TONE_MODULES_DIR)) {
@@ -608,14 +608,14 @@ function classifyExportedSymbol(
     return { kind: "component", category: "overlays" };
   }
   if (
-    /(Button|Input|Textarea|Select|Combobox|Checkbox|Switch|Radio|Slider|Otp|TagInput|DatePicker|DateRange|FileDropzone|Field|FilterBar)/.test(
+    /(Button|Input|Textarea|Select|Combobox|Checkbox|Switch|Radio|Slider|Otp|TagInput|DatePicker|DateRange|FileDropzone|Field|FilterBar|Label|Form|Fieldset|NumberField|Toggle|Calendar)/.test(
       name
     )
   ) {
     return { kind: "component", category: "forms" };
   }
   if (
-    /(Tabs|Segmented|SidebarNav|Breadcrumb|Pagination|Stepper|Accordion|Collapsible|TreeView|SplitPane|ShortcutSheet)/.test(
+    /(Tabs|Segmented|SidebarNav|Breadcrumb|Pagination|Stepper|Accordion|Collapsible|TreeView|SplitPane|ShortcutSheet|NavigationMenu|Menubar|Toolbar)/.test(
       name
     )
   ) {
@@ -624,11 +624,15 @@ function classifyExportedSymbol(
   if (/(AppShell|PageHeader|SettingsSection)/.test(name)) {
     return { kind: "component", category: "patterns" };
   }
-  if (/(Alert|Badge|Progress|Skeleton|EmptyState|EmptyIllustration|StatusView)/.test(name)) {
+  if (
+    /(Alert|Badge|Progress|Skeleton|EmptyState|EmptyIllustration|StatusView|Spinner|Meter|Banner)/.test(
+      name
+    )
+  ) {
     return { kind: "component", category: "feedback" };
   }
   if (
-    /(Card|Kpi|DataTable|VirtualDataGrid|Avatar|Timeline|CodeBlock|Kbd|Separator|Mark|SealDot|Prose)/.test(
+    /(Card|Kpi|DataTable|VirtualDataGrid|Table|Descriptions|ScrollArea|AspectRatio|Avatar|Timeline|CodeBlock|Kbd|Separator|Mark|SealDot|Prose)/.test(
       name
     )
   ) {
@@ -1026,7 +1030,8 @@ function buildToneShadcnRegistry(
   mkdirSync(regDir, { recursive: true });
 
   const baseUrl = `${CANONICAL_ORIGIN}/r/tone`;
-  const tokensCss = renderTokensCss(pack, { includeCjk: false });
+  // Keep tone-tokens.css free of render-blocking remote Google Fonts `@import` statements
+  const tokensCss = pack.tokensCss;
   const tailwindBridgeCss = buildToneTailwindBridgeCss(pack.tokensCss);
   const extracted = extractBrandTokens(pack, { includeCjk: false });
 

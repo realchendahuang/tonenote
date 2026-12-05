@@ -35,8 +35,8 @@ export function getSystemCluster(system: SystemManifestIndexEntry): ThemeCluster
   return undefined;
 }
 
-export const CANONICAL_PRODUCTION_ORIGIN = "https://tonenote.cherrybook.cc";
-export const ALLOWED_ORIGIN_HOSTS = new Set(["tonenote.cherrybook.cc", "localhost", "127.0.0.1"]);
+export const CANONICAL_PRODUCTION_ORIGIN = "https://tonenote.chendahuang.com";
+export const ALLOWED_ORIGIN_HOSTS = new Set(["tonenote.chendahuang.com", "localhost", "127.0.0.1"]);
 
 export const PACK_CACHE_CONTROL =
   "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800";
