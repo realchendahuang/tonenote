@@ -686,10 +686,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 />
                 <div className="flex items-center gap-2">
                   <ToneBadge tone="neutral">REL-204</ToneBadge>
-                  <span
-                    style={{ fontSize: "var(--tone-text-xs)" }}
-                    className="tone-tabular text-[var(--tone-ink-faint)]"
-                  >
+                  <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
                     396ms · 26/26
                   </span>
                 </div>
@@ -988,17 +985,11 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                   ]}
                 />
 
-                <h1
-                  style={{ fontSize: "var(--tone-text-2xl)" }}
-                  className="tone-display-heading text-[var(--tone-ink)]"
-                >
+                <h1 className="tone-display-heading text-[length:var(--tone-text-2xl)] text-[var(--tone-ink)]">
                   {isZh ? "SQLite WAL 连接池与冷启动收敛" : "SQLite WAL Pooling & Cold-Start Guide"}
                 </h1>
 
-                <div
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="flex flex-wrap items-center gap-2.5 text-[var(--tone-ink-faint)]"
-                >
+                <div className="flex flex-wrap items-center gap-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   <ToneBadge tone="neutral">v2.4.0</ToneBadge>
                   <span className="tone-tabular">2026-12-02</span>
                   <span>·</span>
@@ -1009,10 +1000,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
 
             <ToneRevealItem delay={0.08} y={16}>
               <section className="space-y-3">
-                <h2
-                  style={{ fontSize: "var(--tone-text-lg)" }}
-                  className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
-                >
+                <h2 className="text-[length:var(--tone-text-lg)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                   {isZh ? "1. 单写者租约与只读池隔离" : "1. Single-Writer Lease & Reader Isolation"}
                 </h2>
                 <p className="tone-wrap-phrase leading-[1.75] text-[var(--tone-ink-secondary)]">
@@ -1040,10 +1028,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
 
             <ToneRevealItem viewportTrigger y={16}>
               <section className="space-y-3">
-                <h2
-                  style={{ fontSize: "var(--tone-text-lg)" }}
-                  className="font-semibold tracking-[-0.02em] text-[var(--tone-ink)]"
-                >
+                <h2 className="text-[length:var(--tone-text-lg)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
                   {isZh ? "2. 按路由惰性编译查询计划" : "2. Lazy Per-Route Plan Compilation"}
                 </h2>
                 <p className="tone-wrap-phrase leading-[1.75] text-[var(--tone-ink-secondary)]">
@@ -1057,10 +1042,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             {/* Collapsible Technical Appendix Accordion */}
             <ToneRevealItem viewportTrigger y={16}>
               <section className="space-y-2">
-                <h3
-                  style={{ fontSize: "var(--tone-text-base)" }}
-                  className="font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
-                >
+                <h3 className="text-[length:var(--tone-text-base)] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
                   {isZh ? "技术附录" : "Technical Appendix"}
                 </h3>
                 <ToneCard style={{ paddingInline: "var(--tone-card-p)" }} className="py-1">

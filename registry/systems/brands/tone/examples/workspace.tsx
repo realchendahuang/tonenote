@@ -1109,16 +1109,17 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         <ToneDropdownMenu
           align="start"
           trigger={
-            <button
-              type="button"
-              className={`tone-focus flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)] ${
+            <ToneButton
+              variant="outline"
+              size="sm"
+              className={`h-auto w-full px-2 py-1.5 text-left shadow-none ${
                 collapsed ? "justify-center" : "justify-between gap-2"
               }`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 <ToneMark className="h-5 w-5 shrink-0" />
                 {!collapsed && (
-                  <span className="truncate text-[13px] font-semibold tracking-[-0.015em]">
+                  <span className="truncate text-[length:var(--tone-text-caption)] font-semibold tracking-[-0.015em]">
                     {workspaceName}
                   </span>
                 )}
@@ -1126,7 +1127,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               {!collapsed && (
                 <ChevronsUpDown size={13} className="shrink-0 text-[var(--tone-ink-faint)]" />
               )}
-            </button>
+            </ToneButton>
           }
           items={[
             { type: "label", label: isZh ? "切换工作区" : "Workspaces" },
@@ -1293,13 +1294,14 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
 
               <ToneDropdownMenu
                 trigger={
-                  <button
-                    type="button"
+                  <ToneButton
+                    variant="ghost"
+                    size="icon"
                     aria-label={isZh ? "用户菜单" : "User menu"}
-                    className="tone-focus cursor-pointer rounded-full"
+                    className="h-8 w-8 rounded-full p-0"
                   >
                     <ToneAvatar name="沈清音" size="sm" status="online" />
-                  </button>
+                  </ToneButton>
                 }
                 items={[
                   { type: "label", label: isZh ? "沈清音 · Admin" : "Tone UI · Admin" },
