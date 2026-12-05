@@ -4,10 +4,20 @@ export const SUPPORTED_LOCALES: readonly Locale[] = ["zh", "en"] as const;
 export const DEFAULT_LOCALE: Locale = "zh";
 
 export type LocalizedHomeRoute = "/zh" | "/en";
+export type LocalizedFoundationsRoute = "/zh/foundations" | "/en/foundations";
+export type LocalizedComponentsRoute = "/zh/components" | "/en/components";
+export type LocalizedComponentDetailRoute = "/zh/components/$name" | "/en/components/$name";
+export type LocalizedShowcasesRoute = "/zh/showcases" | "/en/showcases";
+export type LocalizedShowcaseSceneRoute = "/zh/showcases/$scene" | "/en/showcases/$scene";
 export type LocalizedThemesRoute = "/zh/themes" | "/en/themes";
 export type LocalizedAboutRoute = "/zh/about" | "/en/about";
 export type LocalizedGalleryRoute = LocalizedHomeRoute | LocalizedThemesRoute;
-export type LocalizedNavRoute = LocalizedHomeRoute | LocalizedThemesRoute | LocalizedAboutRoute;
+export type LocalizedNavRoute =
+  | LocalizedHomeRoute
+  | LocalizedFoundationsRoute
+  | LocalizedComponentsRoute
+  | LocalizedShowcasesRoute
+  | LocalizedAboutRoute;
 export type LocalizedDetailRoute =
   | "/zh/brands/$slug"
   | "/en/brands/$slug"
@@ -20,6 +30,26 @@ export function isSupportedLocale(value: unknown): value is Locale {
 
 export function getLocalizedHomeRoute(locale: Locale): LocalizedHomeRoute {
   return locale === "en" ? "/en" : "/zh";
+}
+
+export function getLocalizedFoundationsRoute(locale: Locale): LocalizedFoundationsRoute {
+  return locale === "en" ? "/en/foundations" : "/zh/foundations";
+}
+
+export function getLocalizedComponentsRoute(locale: Locale): LocalizedComponentsRoute {
+  return locale === "en" ? "/en/components" : "/zh/components";
+}
+
+export function getLocalizedComponentDetailRoute(locale: Locale): LocalizedComponentDetailRoute {
+  return locale === "en" ? "/en/components/$name" : "/zh/components/$name";
+}
+
+export function getLocalizedShowcasesRoute(locale: Locale): LocalizedShowcasesRoute {
+  return locale === "en" ? "/en/showcases" : "/zh/showcases";
+}
+
+export function getLocalizedShowcaseSceneRoute(locale: Locale): LocalizedShowcaseSceneRoute {
+  return locale === "en" ? "/en/showcases/$scene" : "/zh/showcases/$scene";
 }
 
 export function getLocalizedThemesRoute(locale: Locale): LocalizedThemesRoute {

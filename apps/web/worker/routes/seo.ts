@@ -276,6 +276,87 @@ export function resolvePageMeta(url: URL): PageMeta {
     };
   }
 
+  if (normalizedSection === "/foundations") {
+    const zhAlternateUrl = `${seoOrigin}/zh/foundations`;
+    const enAlternateUrl = `${seoOrigin}/en/foundations`;
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      ogLocale,
+      title: locale === "en" ? "Foundations — Tone UI" : "设计系统 ｜ Tone UI",
+      description:
+        locale === "en"
+          ? "Tone UI design foundations: shadcn semantic tokens, Inter + CJK typography scale, Liquid Glass optics, motion physics, and Live Theme Studio."
+          : "Tone UI 设计系统底座：shadcn 语义色板、Inter + CJK 排版标尺、Liquid Glass 光学材质、弹簧动效与在线调色台。",
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+    };
+  }
+
+  const componentDetailMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
+  if (componentDetailMatch) {
+    const compName = componentDetailMatch[1].toLowerCase();
+    const zhAlternateUrl = `${seoOrigin}/zh/components/${compName}`;
+    const enAlternateUrl = `${seoOrigin}/en/components/${compName}`;
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      ogLocale,
+      title:
+        locale === "en" ? `${compName} — Components | Tone UI` : `${compName} — 组件库 ｜ Tone UI`,
+      description:
+        locale === "en"
+          ? `Interactive preview, shadcn CLI install command, and Props API for Tone UI ${compName}.`
+          : `Tone UI ${compName} 组件实时预览、shadcn 单组件安装命令与 Props API 文档。`,
+      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+      zhAlternateUrl,
+      enAlternateUrl,
+      ogImageUrl: `${seoOrigin}/og/tone.svg`,
+    };
+  }
+
+  const showcaseSceneMatch = normalizedSection.match(/^\/showcases(?:\/([a-z0-9-]+))?$/i);
+  if (showcaseSceneMatch) {
+    const sceneId = showcaseSceneMatch[1];
+    const validScene =
+      !sceneId ||
+      sceneId === "landing" ||
+      sceneId === "workspace" ||
+      sceneId === "content-or-chat" ||
+      sceneId === "auth-and-settings";
+    if (validScene) {
+      const suffix = sceneId ? `/${sceneId}` : "";
+      const zhAlternateUrl = `${seoOrigin}/zh/showcases${suffix}`;
+      const enAlternateUrl = `${seoOrigin}/en/showcases${suffix}`;
+      return {
+        status: 200,
+        robots: "index,follow",
+        htmlLang,
+        ogLocale,
+        title:
+          locale === "en"
+            ? sceneId
+              ? `${sceneId} Showcase — Tone UI`
+              : "Showcases — Tone UI"
+            : sceneId
+              ? `${sceneId} 样板房 ｜ Tone UI`
+              : "样板房 ｜ Tone UI",
+        description:
+          locale === "en"
+            ? "Production-grade Tone UI reference showcases across Desktop, Tablet, and Mobile viewports."
+            : "基于 Tone UI 构建的 4 套真实产品级样板房，支持桌面/平板/移动端多视口与源码检视。",
+        canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
+        zhAlternateUrl,
+        enAlternateUrl,
+        ogImageUrl: `${seoOrigin}/og/tone.svg`,
+      };
+    }
+  }
+
   if (
     normalizedSection === "/components" ||
     normalizedSection === "/examples" ||
@@ -478,8 +559,8 @@ seoRouter.get("/llms.txt", (c) => {
   - Tools: \`list_design_systems\`, \`search_design_systems\`, \`recommend_design_system\`, \`audit_ui_compliance\`, \`get_system_skill\`, \`get_system_file\`, \`get_design_tokens\`, \`search_components\`, \`get_component_spec\`
   - Resources: \`tonenote://systems\`, \`tonenote://packs/{slug}/{file}\`
   - Prompts: \`apply-design-system\`, \`migrate-to-tone-ui\`, \`audit-ui-compliance\`
-- **Universal shadcn v3 Theme Registry (All 211 Systems)**: \`npx shadcn@latest add ${origin}/r/<slug>/theme.json\` · Tone UI Full Registry: ${origin}/r/tone/registry.json · Compact AI Guide: ${origin}/r/tone/llms.txt
-- **Universal Cross-Platform Native Exports (All 211 Systems)**: \`${origin}/packs/<slug>/native/{Tokens.swift,Theme.kt,tokens.wxss}\`
+- **Universal shadcn v3 Theme Registry (All 212 Systems)**: \`npx shadcn@latest add ${origin}/r/<slug>/theme.json\` · Tone UI Full Registry: ${origin}/r/tone/registry.json · Compact AI Guide: ${origin}/r/tone/llms.txt
+- **Universal Cross-Platform Native Exports (All 212 Systems)**: \`${origin}/packs/<slug>/native/{Tokens.swift,Theme.kt,tokens.wxss}\`
 - **Filterable Systems Catalog JSON**: ${origin}/api/systems?q=&kind=brand|theme&mode=light|dark&category=&cluster=
 - **Per-System Dynamic SVG OG Cards**: \`${origin}/og/<slug>.svg\`
 - **Full Expanded Index (all scene URLs)**: ${origin}/llms-full.txt

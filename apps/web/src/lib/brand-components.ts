@@ -10,27 +10,23 @@ interface SceneModule {
 }
 
 const EXAMPLE_MODULES = import.meta.glob<SceneModule>([
-  "../../../../registry/systems/brands/*/examples/*.tsx",
-  "../../../../registry/systems/themes/*/examples/*.tsx",
+  "../../../../registry/systems/brands/tone/examples/*.tsx",
 ]);
 const PRIMITIVES_MODULES = import.meta.glob<SceneModule>([
-  "../../../../registry/systems/brands/*/primitives.tsx",
-  "../../../../registry/systems/themes/*/primitives.tsx",
+  "../../../../registry/systems/brands/tone/primitives.tsx",
 ]);
 
 const SCENE_LOADER_BY_KEY = new Map<string, () => Promise<SceneModule>>();
 
 for (const [key, loader] of Object.entries(PRIMITIVES_MODULES)) {
-  const match = key.match(/\/registry\/systems\/(?:brands|themes)\/([^/]+)\/primitives\.tsx$/);
+  const match = key.match(/\/registry\/systems\/brands\/(tone)\/primitives\.tsx$/);
   if (match) {
     SCENE_LOADER_BY_KEY.set(`${match[1]}/primitives`, loader);
   }
 }
 
 for (const [key, loader] of Object.entries(EXAMPLE_MODULES)) {
-  const match = key.match(
-    /\/registry\/systems\/(?:brands|themes)\/([^/]+)\/examples\/([^/]+)\.tsx$/
-  );
+  const match = key.match(/\/registry\/systems\/brands\/(tone)\/examples\/([^/]+)\.tsx$/);
   if (match) {
     SCENE_LOADER_BY_KEY.set(`${match[1]}/${match[2]}`, loader);
   }
@@ -42,6 +38,8 @@ export function getSystemSceneComponent(
   slug: string,
   sceneId: SystemSceneId
 ): SystemSceneComponent | undefined {
+  if (slug !== "tone") return undefined;
+
   const cacheKey = `${slug}/${sceneId}`;
   const cached = LAZY_COMPONENT_CACHE.get(cacheKey);
   if (cached) return cached;

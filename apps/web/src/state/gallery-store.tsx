@@ -3,9 +3,27 @@ import type { Locale, SystemSceneId } from "@tonenote/core";
 import * as React from "react";
 import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
 
+export type SiteColorMode = "light" | "dark";
+
+const MODE_STORAGE_KEY = "tonenote-color-mode";
+
+function readInitialMode(): SiteColorMode {
+  if (typeof window === "undefined") return "light";
+  try {
+    const stored = window.localStorage.getItem(MODE_STORAGE_KEY);
+    if (stored === "dark" || stored === "light") return stored;
+  } catch {
+    // Ignore storage read failures in restricted environments.
+  }
+  return "light";
+}
+
 interface GalleryContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
+  mode: SiteColorMode;
+  setMode: (mode: SiteColorMode) => void;
+  toggleMode: () => void;
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   deliverySystemSlug: string | null;
@@ -40,6 +58,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [location.pathname, location.searchStr]
   );
 
+  const [mode, setModeState] = React.useState<SiteColorMode>(readInitialMode);
   const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(true);
   const [deliverySystemSlug, setDeliverySystemSlug] = React.useState<string | null>(null);
   const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<SystemSceneId | null>(
@@ -52,6 +71,32 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
   }, [locale]);
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    if (mode === "dark") {
+      root.setAttribute("data-tone-mode", "dark");
+      root.setAttribute("data-theme", "dark");
+      root.classList.add("dark");
+    } else {
+      root.removeAttribute("data-tone-mode");
+      root.setAttribute("data-theme", "light");
+      root.classList.remove("dark");
+    }
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage write failures.
+    }
+  }, [mode]);
+
+  const setMode = React.useCallback((nextMode: SiteColorMode) => {
+    setModeState(nextMode);
+  }, []);
+
+  const toggleMode = React.useCallback(() => {
+    setModeState((prev) => (prev === "dark" ? "light" : "dark"));
+  }, []);
 
   const setLocale = React.useCallback(
     (nextLocale: Locale) => {
@@ -114,6 +159,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     () => ({
       locale,
       setLocale,
+      mode,
+      setMode,
+      toggleMode,
       cjkEnabled,
       setCjkEnabled,
       deliverySystemSlug,
@@ -141,11 +189,14 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       deliverySystemSlug,
       galleryToolbarHost,
       locale,
+      mode,
       openCompareDrawer,
       openDeliveryFor,
       pinnedCompareSlugs,
       setLocale,
+      setMode,
       swapPinnedCompare,
+      toggleMode,
       togglePinCompare,
       unpinCompare,
     ]
