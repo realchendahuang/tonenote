@@ -1,6 +1,6 @@
 @import "tailwindcss" source("../");
 @source not "../__tests__";
-@source "../../../../registry/systems/*/*/cover.tsx";
+@source "../../../../registry/systems/brands/tone";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

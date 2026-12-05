@@ -13,30 +13,32 @@ import { AppShell } from "@/components/app-shell";
 import { ToneMotionRoot } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
-  getLocalizedDetailRoute,
+  getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
-  getLocalizedThemesRoute,
   isSupportedLocale,
 } from "@/lib/locale-url";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
-const HomePage = React.lazy(() =>
-  import("./routes/home-page").then((m) => ({ default: m.HomePage }))
+const OverviewPage = React.lazy(() =>
+  import("@/routes/overview-page").then((m) => ({ default: m.OverviewPage }))
+);
+const FoundationsPage = React.lazy(() =>
+  import("@/routes/foundations-page").then((m) => ({ default: m.FoundationsPage }))
+);
+const ComponentsPage = React.lazy(() =>
+  import("@/routes/components-page").then((m) => ({ default: m.ComponentsPage }))
+);
+const ShowcasesPage = React.lazy(() =>
+  import("@/routes/showcases-page").then((m) => ({ default: m.ShowcasesPage }))
 );
 const AboutPage = React.lazy(() =>
-  import("./routes/about-page").then((m) => ({ default: m.AboutPage }))
-);
-const BrandDetailPage = React.lazy(() =>
-  import("./routes/brand-detail-page").then((m) => ({ default: m.BrandDetailPage }))
+  import("@/routes/about-page").then((m) => ({ default: m.AboutPage }))
 );
 const BrandPreviewPage = React.lazy(() =>
-  import("./routes/brand-preview-page").then((m) => ({ default: m.BrandPreviewPage }))
+  import("@/routes/brand-preview-page").then((m) => ({ default: m.BrandPreviewPage }))
 );
 const AiDeliveryDialog = React.lazy(() =>
   import("@/components/ai-delivery-dialog").then((m) => ({ default: m.AiDeliveryDialog }))
-);
-const QuickCompareDrawer = React.lazy(() =>
-  import("@/components/quick-compare-drawer").then((m) => ({ default: m.QuickCompareDrawer }))
 );
 
 function RouteLoadingFallback() {
@@ -49,7 +51,7 @@ function RouteLoadingFallback() {
     >
       <span className="inline-flex items-center gap-2">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--tone-accent)]" />
-        <span>ToneNote</span>
+        <span>Tone UI</span>
       </span>
     </div>
   );
@@ -61,16 +63,6 @@ function LazyDeliveryModal() {
   return (
     <React.Suspense fallback={null}>
       <AiDeliveryDialog />
-    </React.Suspense>
-  );
-}
-
-function LazyCompareModal() {
-  const { compareDrawerOpen, pinnedCompareSlugs } = useGallery();
-  if (!compareDrawerOpen || pinnedCompareSlugs.length < 2) return null;
-  return (
-    <React.Suspense fallback={null}>
-      <QuickCompareDrawer />
     </React.Suspense>
   );
 }
@@ -98,7 +90,7 @@ function NotFoundPage() {
             {copy.notFound.cta}
           </Link>
           <Link
-            to={getLocalizedThemesRoute(locale)}
+            to={getLocalizedComponentsRoute(locale)}
             className="tone-surface tone-pressable tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-sm)] font-medium hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {copy.notFound.ctaThemes}
@@ -157,17 +149,18 @@ function validatePreviewSearch(search: Record<string, unknown>): PreviewSearch {
   };
 }
 
-function resolveToneExampleScene(raw?: string): string {
-  if (
-    raw === "workspace" ||
-    raw === "content-or-chat" ||
-    raw === "auth-and-settings" ||
-    raw === "landing" ||
-    raw === "primitives"
-  ) {
+const VALID_SHOWCASE_SCENES = new Set([
+  "landing",
+  "workspace",
+  "content-or-chat",
+  "auth-and-settings",
+]);
+
+function resolveShowcaseScene(raw?: string): string | undefined {
+  if (raw && VALID_SHOWCASE_SCENES.has(raw)) {
     return raw;
   }
-  return "workspace";
+  return undefined;
 }
 
 function buildQueryHref(basePath: string, params: Record<string, string | undefined>): string {
@@ -187,7 +180,6 @@ const rootRoute = createRootRoute({
           <Outlet />
         </React.Suspense>
         <LazyDeliveryModal />
-        <LazyCompareModal />
       </GalleryProvider>
     </ToneMotionRoot>
   ),
@@ -230,7 +222,22 @@ function createStorefrontBranch<TParent extends AnyRoute>(
         });
       }
     },
-    component: () => <HomePage galleryKind="brand" />,
+    component: OverviewPage,
+  });
+
+  const foundationsRoute = createRoute({
+    getParentRoute: () => galleryLayout,
+    path: "/foundations",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ search }) => {
+      if (isSupportedLocale(search.lang)) {
+        throw redirect({
+          href: `/${search.lang}/foundations`,
+          replace: true,
+        });
+      }
+    },
+    component: FoundationsPage,
   });
 
   const componentsRoute = createRoute({
@@ -238,44 +245,68 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     path: "/components",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        to: getLocalizedDetailRoute(targetLang, "brand"),
-        params: { slug: "tone" },
-        search: { scene: "primitives" },
-        replace: true,
-      });
-    },
-  });
-
-  const brandsIndexRoute = createRoute({
-    getParentRoute: () => galleryLayout,
-    path: "/brands",
-    validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
       if (isSupportedLocale(search.lang)) {
         throw redirect({
-          href: `/${search.lang}/brands`,
+          href: `/${search.lang}/components`,
           replace: true,
         });
       }
     },
-    component: () => <HomePage galleryKind="brand" />,
+    component: () => <ComponentsPage />,
   });
 
-  const themesIndexRoute = createRoute({
+  const componentDetailRoute = createRoute({
     getParentRoute: () => galleryLayout,
-    path: "/themes",
+    path: "/components/$name",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
+    beforeLoad: ({ params, search }) => {
       if (isSupportedLocale(search.lang)) {
         throw redirect({
-          href: `/${search.lang}/themes`,
+          href: `/${search.lang}/components/${params.name}`,
           replace: true,
         });
       }
     },
-    component: () => <HomePage galleryKind="theme" />,
+    component: () => {
+      const { name } = componentDetailRoute.useParams() as { name: string };
+      return <ComponentsPage initialComponent={name} />;
+    },
+  });
+
+  const showcasesRoute = createRoute({
+    getParentRoute: () => galleryLayout,
+    path: "/showcases",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ search }) => {
+      if (isSupportedLocale(search.lang)) {
+        throw redirect({
+          href: `/${search.lang}/showcases`,
+          replace: true,
+        });
+      }
+    },
+    component: () => <ShowcasesPage />,
+  });
+
+  const showcaseSceneRoute = createRoute({
+    getParentRoute: () => galleryLayout,
+    path: "/showcases/$scene",
+    validateSearch: validatePreviewSearch,
+    beforeLoad: ({ params, search }) => {
+      if (isSupportedLocale(search.lang)) {
+        throw redirect({
+          href: buildQueryHref(`/${search.lang}/showcases/${params.scene}`, {
+            mode: search.mode,
+            cjk: search.cjk,
+          }),
+          replace: true,
+        });
+      }
+    },
+    component: () => {
+      const { scene } = showcaseSceneRoute.useParams() as { scene: string };
+      return <ShowcasesPage initialScene={scene} />;
+    },
   });
 
   const aboutRoute = createRoute({
@@ -293,6 +324,33 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: AboutPage,
   });
 
+  // Legacy gallery routes: safely redirect to Tone UI storefront entry points
+  const brandsIndexRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/brands",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ search }) => {
+      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      throw redirect({
+        href: `/${targetLang}`,
+        replace: true,
+      });
+    },
+  });
+
+  const themesIndexRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/themes",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ search }) => {
+      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      throw redirect({
+        href: `/${targetLang}`,
+        replace: true,
+      });
+    },
+  });
+
   const examplesIndexRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/examples",
@@ -300,9 +358,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
       throw redirect({
-        to: getLocalizedDetailRoute(targetLang, "brand"),
-        params: { slug: "tone" },
-        search: { scene: "workspace", mode: search.mode },
+        href: `/${targetLang}/showcases`,
         replace: true,
       });
     },
@@ -314,10 +370,15 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     validateSearch: validatePreviewSearch,
     beforeLoad: ({ params, search }) => {
       const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      if (params.scene === "primitives") {
+        throw redirect({
+          href: `/${targetLang}/components`,
+          replace: true,
+        });
+      }
+      const resolved = resolveShowcaseScene(params.scene);
       throw redirect({
-        to: getLocalizedDetailRoute(targetLang, "brand"),
-        params: { slug: "tone" },
-        search: { scene: resolveToneExampleScene(params.scene), mode: search.mode },
+        href: resolved ? `/${targetLang}/showcases/${resolved}` : `/${targetLang}/showcases`,
         replace: true,
       });
     },
@@ -328,29 +389,20 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     path: "/brands/$slug",
     validateSearch: validateSystemDetailSearch,
     beforeLoad: ({ params, search }) => {
-      if (isSupportedLocale(search.lang)) {
+      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      if (params.slug === "tone") {
+        const showcaseScene = resolveShowcaseScene(search.scene);
         throw redirect({
-          href: buildQueryHref(`/${search.lang}/brands/${params.slug}`, {
-            view: search.view,
-            scene: search.scene,
-            mode: search.mode,
-          }),
+          href: showcaseScene
+            ? `/${targetLang}/showcases/${showcaseScene}`
+            : `/${targetLang}/components`,
           replace: true,
         });
       }
-    },
-    component: () => {
-      const { slug } = brandDetailRoute.useParams() as { slug: string };
-      const { view, scene, mode } = brandDetailRoute.useSearch() as SystemDetailSearch;
-      return (
-        <BrandDetailPage
-          slug={slug}
-          expectedKind="brand"
-          initialView={view === "detail" ? "detail" : "fullscreen"}
-          initialScene={scene}
-          initialMode={mode}
-        />
-      );
+      throw redirect({
+        href: `/${targetLang}`,
+        replace: true,
+      });
     },
   });
 
@@ -358,30 +410,12 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/themes/$slug",
     validateSearch: validateSystemDetailSearch,
-    beforeLoad: ({ params, search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: buildQueryHref(`/${search.lang}/themes/${params.slug}`, {
-            view: search.view,
-            scene: search.scene,
-            mode: search.mode,
-          }),
-          replace: true,
-        });
-      }
-    },
-    component: () => {
-      const { slug } = themeDetailRoute.useParams() as { slug: string };
-      const { view, scene, mode } = themeDetailRoute.useSearch() as SystemDetailSearch;
-      return (
-        <BrandDetailPage
-          slug={slug}
-          expectedKind="theme"
-          initialView={view === "detail" ? "detail" : "fullscreen"}
-          initialScene={scene}
-          initialMode={mode}
-        />
-      );
+    beforeLoad: ({ search }) => {
+      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      throw redirect({
+        href: `/${targetLang}`,
+        replace: true,
+      });
     },
   });
 
@@ -390,16 +424,23 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     path: "/brands/$slug/preview/$scene",
     validateSearch: validatePreviewSearch,
     beforeLoad: ({ params, search }) => {
-      if (isSupportedLocale(search.lang) && search.embed !== "1") {
+      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      if (params.slug === "tone" && search.embed === "1") {
+        return;
+      }
+      if (params.slug === "tone") {
+        const showcaseScene = resolveShowcaseScene(params.scene);
         throw redirect({
-          href: buildQueryHref(`/${search.lang}/brands/${params.slug}/preview/${params.scene}`, {
-            mode: search.mode,
-            embed: search.embed,
-            cjk: search.cjk,
-          }),
+          href: showcaseScene
+            ? `/${targetLang}/showcases/${showcaseScene}`
+            : `/${targetLang}/components`,
           replace: true,
         });
       }
+      throw redirect({
+        href: `/${targetLang}`,
+        replace: true,
+      });
     },
     component: () => {
       const { slug, scene } = brandPreviewRoute.useParams() as { slug: string; scene: string };
@@ -423,44 +464,27 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/themes/$slug/preview/$scene",
     validateSearch: validatePreviewSearch,
-    beforeLoad: ({ params, search }) => {
-      if (isSupportedLocale(search.lang) && search.embed !== "1") {
-        throw redirect({
-          href: buildQueryHref(`/${search.lang}/themes/${params.slug}/preview/${params.scene}`, {
-            mode: search.mode,
-            embed: search.embed,
-            cjk: search.cjk,
-          }),
-          replace: true,
-        });
-      }
-    },
-    component: () => {
-      const { slug, scene } = themePreviewRoute.useParams() as { slug: string; scene: string };
-      const { mode, embed, cjk, lang } = themePreviewRoute.useSearch() as PreviewSearch;
-      const resolvedLang = isSupportedLocale(lang) ? lang : fixedLang;
-      return (
-        <BrandPreviewPage
-          slug={slug}
-          expectedKind="theme"
-          scene={scene}
-          initialMode={mode}
-          embedded={embed === "1"}
-          cjkOverride={cjk === "1" ? true : cjk === "0" ? false : undefined}
-          langOverride={resolvedLang}
-        />
-      );
+    beforeLoad: ({ search }) => {
+      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
+      throw redirect({
+        href: `/${targetLang}`,
+        replace: true,
+      });
     },
   });
 
   return [
     galleryLayout.addChildren([
       indexRoute,
+      foundationsRoute,
       componentsRoute,
-      brandsIndexRoute,
-      themesIndexRoute,
+      componentDetailRoute,
+      showcasesRoute,
+      showcaseSceneRoute,
       aboutRoute,
     ]),
+    brandsIndexRoute,
+    themesIndexRoute,
     examplesIndexRoute,
     examplesSceneRoute,
     brandDetailRoute,

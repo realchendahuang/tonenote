@@ -1,23 +1,22 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { Moon, Sun } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { TONE_SPRING_SNAPPY, ToneScrollHeader, useToneGlassGlint } from "@/components/tone-chrome";
-
-const LazyCompareFloatingDock = React.lazy(() =>
-  import("@/components/compare-dock").then((m) => ({ default: m.CompareFloatingDock }))
-);
 import { ToneNoteWordmark } from "@/components/tonenote-logo";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
   getLocalizedAboutRoute,
+  getLocalizedComponentsRoute,
+  getLocalizedFoundationsRoute,
   getLocalizedHomeRoute,
-  getLocalizedThemesRoute,
+  getLocalizedShowcasesRoute,
   stripLocalePrefix,
   type LocalizedNavRoute,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-type NavItemId = "brands" | "themes" | "about";
+type NavItemId = "overview" | "foundations" | "components" | "showcases";
 
 interface NavItem {
   id: NavItemId;
@@ -25,26 +24,29 @@ interface NavItem {
   to: LocalizedNavRoute;
 }
 
-function resolveActiveNav(pathname: string): NavItemId {
+function resolveActiveNav(pathname: string): NavItemId | null {
   const stripped = stripLocalePrefix(pathname);
-  if (stripped.startsWith("/themes")) return "themes";
-  if (stripped.startsWith("/about")) return "about";
-  return "brands";
+  if (stripped === "/" || stripped === "") return "overview";
+  if (stripped.startsWith("/foundations")) return "foundations";
+  if (stripped.startsWith("/components")) return "components";
+  if (stripped.startsWith("/showcases")) return "showcases";
+  return null;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { locale, setLocale, setGalleryToolbarHost, pinnedCompareSlugs, compareDrawerOpen } =
-    useGallery();
+  const { locale, setLocale, mode, toggleMode } = useGallery();
   const copy = getGalleryCopy(locale);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const activeNav = resolveActiveNav(pathname);
   const [hoveredNav, setHoveredNav] = React.useState<NavItemId | null>(null);
+  const modeGlint = useToneGlassGlint(true);
   const langGlint = useToneGlassGlint(true);
 
   const navItems: NavItem[] = [
-    { id: "brands", label: copy.nav.brands, to: getLocalizedHomeRoute(locale) },
-    { id: "themes", label: copy.nav.themes, to: getLocalizedThemesRoute(locale) },
-    { id: "about", label: copy.nav.about, to: getLocalizedAboutRoute(locale) },
+    { id: "overview", label: copy.nav.overview, to: getLocalizedHomeRoute(locale) },
+    { id: "foundations", label: copy.nav.foundations, to: getLocalizedFoundationsRoute(locale) },
+    { id: "components", label: copy.nav.components, to: getLocalizedComponentsRoute(locale) },
+    { id: "showcases", label: copy.nav.showcases, to: getLocalizedShowcasesRoute(locale) },
   ];
 
   return (
@@ -84,7 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     onMouseEnter={() => setHoveredNav(item.id)}
                     className={[
-                      "tone-focus relative inline-flex h-[calc(var(--tone-control-h)-8px)] items-center justify-center rounded-[var(--tone-radius-pill)] px-3 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus relative inline-flex h-[calc(var(--tone-control-h)-8px)] items-center justify-center rounded-[var(--tone-radius-pill)] px-3.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "text-[var(--tone-ink-on-primary)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
@@ -111,12 +113,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </LayoutGroup>
 
-          {/* Right Gallery Controls Portal + Utilities */}
-          <div className="flex shrink-0 items-center gap-2.5 text-[length:var(--tone-text-sm)]">
-            <div
-              ref={setGalleryToolbarHost}
-              className="hidden items-center gap-2 empty:hidden md:flex"
-            />
+          {/* Right Utilities: Theme Polarity, Language, GitHub */}
+          <div className="flex shrink-0 items-center gap-2 text-[length:var(--tone-text-sm)]">
+            <button
+              type="button"
+              onClick={toggleMode}
+              onPointerMove={modeGlint.onPointerMove}
+              onPointerLeave={modeGlint.onPointerLeave}
+              aria-label={
+                mode === "dark"
+                  ? locale === "zh"
+                    ? "切换到浅色模式"
+                    : "Switch to light mode"
+                  : locale === "zh"
+                    ? "切换到暗色模式"
+                    : "Switch to dark mode"
+              }
+              title={
+                mode === "dark"
+                  ? locale === "zh"
+                    ? "浅色模式"
+                    : "Light mode"
+                  : locale === "zh"
+                    ? "暗色模式"
+                    : "Dark mode"
+              }
+              className="tone-glass-btn tone-glass-interactive tone-pressable tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink)]"
+            >
+              {mode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
 
             <button
               type="button"
@@ -183,9 +208,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         style={{ fontSize: "var(--tone-text-sm)" }}
         className="mt-16 border-t border-[var(--tone-border)] py-8 text-[var(--tone-ink-faint)]"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-6">
-          <span className="font-medium text-[var(--tone-ink-secondary)]">ToneNote</span>
-          <div style={{ fontFamily: "var(--tone-font-mono)" }} className="flex items-center gap-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="font-medium text-[var(--tone-ink-secondary)]">Tone UI</span>
+            <span aria-hidden="true" className="text-[var(--tone-border-strong)]">
+              ·
+            </span>
+            <Link
+              to={getLocalizedAboutRoute(locale)}
+              className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            >
+              {copy.nav.about}
+            </Link>
+          </div>
+          <div
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="flex flex-wrap items-center gap-5 text-xs"
+          >
+            <a
+              href="/r/tone/registry.json"
+              className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            >
+              /r/tone/registry.json
+            </a>
             <a
               href="/llms.txt"
               className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
@@ -193,21 +238,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               /llms.txt
             </a>
             <a
-              href="/api/systems.json"
+              href="/mcp"
               className="tone-focus rounded-[var(--tone-radius-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
-              /api/systems.json
+              /mcp
             </a>
             <span>MIT</span>
           </div>
         </div>
       </footer>
-
-      {pinnedCompareSlugs.length > 0 && !compareDrawerOpen ? (
-        <React.Suspense fallback={null}>
-          <LazyCompareFloatingDock />
-        </React.Suspense>
-      ) : null}
     </div>
   );
 }
