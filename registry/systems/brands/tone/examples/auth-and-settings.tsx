@@ -624,23 +624,20 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             </div>
                           </div>
 
-                          <button
-                            type="button"
+                          <ToneButton
+                            variant="ghost"
                             onClick={() =>
                               isMobile ? setActionSheetKind("reset") : executeResetConfig()
                             }
                             style={{ paddingInline: "var(--tone-card-p)" }}
-                            className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                            className="tone-tap-highlight-none h-auto min-h-[48px] w-full justify-between gap-3 rounded-none py-3 text-left font-medium text-[var(--tone-ink)]"
                           >
-                            <span
-                              style={{ fontSize: "var(--tone-text-base)" }}
-                              className="inline-flex items-center gap-2 font-medium text-[var(--tone-ink)]"
-                            >
+                            <span className="inline-flex items-center gap-2 text-[length:var(--tone-text-base)]">
                               <RotateCcw size={15} className="text-[var(--tone-ink-muted)]" />
                               <span>{isZh ? "重置外观与偏好配置" : "Reset preferences"}</span>
                             </span>
                             <ChevronRight size={15} className="shrink-0 text-[var(--tone-ink-faint)]" />
-                          </button>
+                          </ToneButton>
                         </div>
                       ) : section === "account" ? (
                         <form
@@ -869,39 +866,33 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
                           {/* Touch-Friendly Account & Session Action Rows */}
                           <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-                            <button
-                              type="button"
+                            <ToneButton
+                              variant="ghost"
                               onClick={() =>
                                 isMobile ? setActionSheetKind("reset") : executeResetConfig()
                               }
-                              className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                              className="tone-tap-highlight-none h-auto min-h-[48px] w-full justify-between gap-3 rounded-none px-4 py-2.5 text-left font-medium text-[var(--tone-ink)]"
                             >
-                              <span
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="inline-flex items-center gap-2.5 font-medium text-[var(--tone-ink)]"
-                              >
+                              <span className="inline-flex items-center gap-2.5 text-[length:var(--tone-text-base)]">
                                 <RotateCcw size={15} className="text-[var(--tone-ink-muted)]" />
                                 <span>{isZh ? "重置全部配置" : "Reset all settings"}</span>
                               </span>
                               <ChevronRight size={15} className="shrink-0 text-[var(--tone-ink-faint)]" />
-                            </button>
+                            </ToneButton>
 
-                            <button
-                              type="button"
+                            <ToneButton
+                              variant="ghost"
                               onClick={() =>
                                 isMobile ? setActionSheetKind("signout") : executeSignOut()
                               }
-                              className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                              className="tone-tap-highlight-none h-auto min-h-[48px] w-full justify-between gap-3 rounded-none px-4 py-2.5 text-left font-medium text-[var(--tone-danger-ink)] hover:text-[var(--tone-danger-ink)]"
                             >
-                              <span
-                                style={{ fontSize: "var(--tone-text-base)" }}
-                                className="inline-flex items-center gap-2.5 font-medium text-[var(--tone-danger-ink)]"
-                              >
+                              <span className="inline-flex items-center gap-2.5 text-[length:var(--tone-text-base)]">
                                 <LogOut size={15} />
                                 <span>{isZh ? "退出登录" : "Sign out"}</span>
                               </span>
                               <ChevronRight size={15} className="shrink-0 text-[var(--tone-ink-faint)]" />
-                            </button>
+                            </ToneButton>
                           </div>
 
                           {/* Danger Zone */}

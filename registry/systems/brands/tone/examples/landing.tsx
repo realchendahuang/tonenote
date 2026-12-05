@@ -9,9 +9,13 @@ import {
   Users,
 } from "lucide-react";
 import * as React from "react";
-import { ToneSparkline } from "../extensions";
 import {
-  ToneMark,
+  ToneBreakdownBar,
+  ToneEditorialHero,
+  ToneEditorialSection,
+  ToneSparkline,
+} from "../extensions";
+import {
   ToneAnimatedBar,
   ToneApprovalCard,
   ToneAvatar,
@@ -29,6 +33,7 @@ import {
   type ToneDataTableColumn,
   type ToneDataTableFacet,
   ToneDialog,
+  ToneIcon,
   ToneIconArrowRight,
   ToneIconBell,
   ToneIconLayers,
@@ -36,6 +41,8 @@ import {
   ToneIconSparkles,
   ToneIconTerminal,
   ToneKbd,
+  ToneLocaleProvider,
+  ToneMark,
   ToneMotionRoot,
   ToneRevealItem,
   ToneRollingNumber,
@@ -159,7 +166,7 @@ const MINI_DEPLOYS: readonly MiniDeployRow[] = [
   },
 ];
 
-const CLI_INSTALL_CMD = "npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/all.json";
+const CLI_INSTALL_CMD = "npx shadcn@latest add https://tonenote.cherrybook.cc/r/tone/button.json";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -184,8 +191,8 @@ function buildMiniDeployColumns(isZh: boolean): ReadonlyArray<ToneDataTableColum
         <div className="flex items-baseline gap-2">
           <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>
           <span
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="tone-tabular text-[11px] text-[var(--tone-ink-faint)]"
+            style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+            className="tone-tabular text-[var(--tone-ink-faint)]"
           >
             {r.id}
           </span>
@@ -203,8 +210,8 @@ function buildMiniDeployColumns(isZh: boolean): ReadonlyArray<ToneDataTableColum
       hideBelowMd: true,
       cell: (r) => (
         <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs text-[var(--tone-ink-secondary)]"
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+          className="tone-tabular text-[var(--tone-ink-secondary)]"
         >
           {r.version}
         </span>
@@ -243,8 +250,8 @@ function buildMiniDeployColumns(isZh: boolean): ReadonlyArray<ToneDataTableColum
       sortValue: (r) => r.latencyMs,
       cell: (r) => (
         <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular text-xs text-[var(--tone-ink-secondary)]"
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+          className="tone-tabular text-[var(--tone-ink-secondary)]"
         >
           {r.latencyMs}ms
         </span>
@@ -314,7 +321,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
+      if (e.isComposing || e.keyCode === 229) return;
       const key = e.key.toLowerCase();
       if ((e.metaKey || e.ctrlKey) && key === "k") {
         e.preventDefault();
@@ -405,9 +412,16 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
     {
       id: "cmd-scenes",
       group: isZh ? "跳转" : "Navigate",
-      label: isZh ? "典型场景" : "Scenes",
+      label: isZh ? "产品切片" : "Scenes",
       shortcut: "2",
       onSelect: () => scenesRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+    },
+    {
+      id: "cmd-cli",
+      group: isZh ? "跳转" : "Navigate",
+      label: isZh ? "接入" : "Install",
+      shortcut: "3",
+      onSelect: () => cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
     },
     {
       id: "cmd-toast",
@@ -443,8 +457,11 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
       className="@container flex min-h-dvh w-full flex-col overflow-x-clip antialiased"
     >
       {/* Minimal Sticky Liquid Glass Top Navbar */}
-      <ToneScrollHeader className="z-20">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 @xl:px-8">
+      <ToneScrollHeader className="z-[var(--tone-z-header)]">
+        <div
+          style={{ maxWidth: "var(--tone-container-editorial)" }}
+          className="mx-auto flex h-14 w-full items-center justify-between gap-4 px-5 sm:px-8"
+        >
           <div className="flex min-w-0 items-center gap-6">
             <div className="flex min-w-0 items-center gap-2.5">
               <ToneMark className="h-6 w-6 shrink-0" />
@@ -452,30 +469,30 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 style={{ fontSize: "var(--tone-text-base)" }}
                 className="truncate font-semibold tracking-[-0.02em]"
               >
-                {isZh ? "Tone UI" : "Tone UI"}
+                Tone UI
               </span>
             </div>
 
             <nav
               aria-label={isZh ? "主导航" : "Main navigation"}
-              className="hidden items-center gap-5 @3xl:flex"
+              className="hidden items-center gap-5 md:flex"
             >
               {[
                 { label: isZh ? "交互" : "Interactions", ref: labRef },
                 { label: isZh ? "场景" : "Scenes", ref: scenesRef },
                 { label: isZh ? "接入" : "Install", ref: cliRef },
               ].map((nav) => (
-                <button
+                <ToneButton
                   key={nav.label}
-                  type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() =>
                     nav.ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
                   }
-                  style={{ fontSize: "var(--tone-text-caption)" }}
-                  className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-1 font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+                  className="h-7 px-2 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                 >
                   {nav.label}
-                </button>
+                </ToneButton>
               ))}
             </nav>
           </div>
@@ -490,22 +507,25 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             aria-label={isZh ? "打开指令面板" : "Open command dialog"}
           >
             <ToneIconSearch size={13} />
-            <span className="hidden @xl:inline">{isZh ? "搜索" : "Search"}</span>
+            <span className="hidden sm:inline">{isZh ? "搜索" : "Search"}</span>
             <ToneKbd>⌘K</ToneKbd>
           </ToneButton>
         </div>
       </ToneScrollHeader>
 
-      {/* Restrained Spacious Hero */}
-      <section className="border-b border-[var(--tone-border)] px-5 py-14 @xl:px-8 @xl:py-20">
-        <div className="mx-auto max-w-6xl space-y-5">
-          <ToneRevealItem delay={0} y={16}>
-            <h1 className="max-w-3xl text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--tone-ink)] @xl:text-[44px] @3xl:text-[52px]">
-              Tone UI
-            </h1>
-          </ToneRevealItem>
-
-          <ToneRevealItem delay={0.1} y={14} className="flex flex-wrap items-center gap-2.5 pt-2">
+      {/* Flagship Editorial Hero */}
+      <ToneEditorialHero
+        locale={locale}
+        layout="split"
+        size="lg"
+        title={isZh ? "一套标准，贯通全端界面。" : "One standard for every interface."}
+        lead={
+          isZh
+            ? "纯白与深黑高对比内容平面，搭配零配置液态玻璃浮层。"
+            : "Opaque monochrome content planes paired with floating Liquid Glass chrome."
+        }
+        actions={
+          <>
             <ToneButton
               variant="primary"
               size="md"
@@ -513,7 +533,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 cliRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
               }
             >
-              <span>{isZh ? "立即接入" : "Get Started"}</span>
+              <span>{isZh ? "接入" : "Get Started"}</span>
               <ToneIconArrowRight size={14} />
             </ToneButton>
             <ToneButton
@@ -524,28 +544,111 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 setCmdOpen(true);
               }}
             >
-              <span>{isZh ? "指令面板" : "Command"}</span>
+              <span>{isZh ? "指令" : "Command"}</span>
               <ToneKbd>⌘K</ToneKbd>
             </ToneButton>
-          </ToneRevealItem>
-        </div>
-      </section>
+          </>
+        }
+        media={
+          <div className="tone-card space-y-5 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] pb-3.5">
+              <div className="flex items-center gap-2.5">
+                <ToneMark className="h-5 w-5 shrink-0" />
+                <span
+                  style={{ fontSize: "var(--tone-text-caption)" }}
+                  className="font-semibold tracking-[-0.015em] text-[var(--tone-ink)]"
+                >
+                  Tone UI
+                </span>
+              </div>
+              <ToneBadge variant="plain" tone="success" dot>
+                AAA
+              </ToneBadge>
+            </div>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-5 pt-10 pb-28 @xl:px-8 @xl:pt-12">
-        {/* Core Interactions */}
-        <section ref={labRef} className="space-y-4">
-          <ToneRevealItem delay={0.16}>
-            <h2
-              style={{ fontSize: "var(--tone-text-lg)" }}
-              className="font-semibold tracking-[-0.02em]"
-            >
-              {isZh ? "核心交互" : "Core Interactions"}
-            </h2>
-          </ToneRevealItem>
+            <div className="grid grid-cols-3 divide-x divide-[var(--tone-border-subtle)]">
+              {[
+                { label: isZh ? "对比度" : "Contrast", value: "19.9:1" },
+                { label: isZh ? "线宽" : "Stroke", value: "1.5px" },
+                { label: "⌘K", value: "0ms" },
+              ].map((item, idx) => (
+                <div
+                  key={item.label}
+                  className={idx === 0 ? "pr-3" : idx === 1 ? "px-3" : "pl-3"}
+                >
+                  <div
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="text-[var(--tone-ink-faint)]"
+                  >
+                    {item.label}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--tone-font-sans)",
+                      fontSize: "var(--tone-text-xl)",
+                    }}
+                    className="tone-tabular mt-1 font-semibold tracking-[-0.025em] text-[var(--tone-ink)]"
+                  >
+                    {item.value}
+                  </div>
+                </div>
+              ))}
+            </div>
 
-          <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-3">
+            <ToneBreakdownBar
+              locale={locale}
+              title={isZh ? "组件构成" : "Components"}
+              segments={[
+                {
+                  id: "h-prim",
+                  label: isZh ? "原语" : "Primitives",
+                  value: 118,
+                  colorVar: "var(--tone-chart-1)",
+                },
+                {
+                  id: "h-ext",
+                  label: isZh ? "扩展" : "Extensions",
+                  value: 44,
+                  colorVar: "var(--tone-chart-4)",
+                },
+                {
+                  id: "h-edit",
+                  label: isZh ? "门户" : "Editorial",
+                  value: 11,
+                  colorVar: "var(--tone-chart-2)",
+                },
+                {
+                  id: "h-blk",
+                  label: "Blocks",
+                  value: 5,
+                  colorVar: "var(--tone-chart-5)",
+                },
+              ]}
+            />
+          </div>
+        }
+      />
+
+      <main className="flex w-full flex-1 flex-col pb-12">
+        {/* 01 · Core Interactions */}
+        <ToneEditorialSection
+          ref={labRef}
+          locale={locale}
+          index={1}
+          bordered={false}
+          title={isZh ? "核心交互" : "Interactions"}
+          aside={
+            <div className="flex items-center gap-1.5 pt-1">
+              <ToneKbd>T</ToneKbd>
+              <ToneKbd>D</ToneKbd>
+              <ToneKbd>S</ToneKbd>
+              <ToneKbd>⌘K</ToneKbd>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {/* Card A */}
-            <ToneRevealItem delay={0.2} className="flex flex-col">
+            <ToneRevealItem delay={0.08} className="flex flex-col">
               <ToneCard className="flex flex-1 flex-col">
                 <ToneCardHeader className="items-center pb-3">
                   <ToneCardTitle>{isZh ? "营收趋势" : "Revenue"}</ToneCardTitle>
@@ -565,7 +668,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 <ToneCardContent className="flex flex-1 flex-col justify-between space-y-5">
                   <div className="flex items-baseline justify-between gap-2">
                     <span
-                      style={{ fontFamily: "var(--tone-font-sans)", fontSize: "var(--tone-text-2xl)" }}
+                      style={{
+                        fontFamily: "var(--tone-font-sans)",
+                        fontSize: "var(--tone-text-2xl)",
+                      }}
                       className="tone-tabular font-bold tracking-[-0.03em] text-[var(--tone-ink)]"
                     >
                       <ToneRollingNumber value={periodData.revenue} prefix="¥" />
@@ -590,7 +696,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                             content={`${bar.label} · ¥${bar.value.toLocaleString("en-US")}`}
                           >
                             <div className="flex h-[80px] w-full cursor-pointer items-end">
-                              <ToneAnimatedBar heightPx={barPx} delay={0.24 + barIdx * 0.04} />
+                              <ToneAnimatedBar heightPx={barPx} delay={0.14 + barIdx * 0.04} />
                             </div>
                           </ToneTooltip>
                           <span
@@ -608,11 +714,15 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             </ToneRevealItem>
 
             {/* Card B */}
-            <ToneRevealItem delay={0.26} className="flex flex-col">
+            <ToneRevealItem delay={0.14} className="flex flex-col">
               <ToneCard className="flex flex-1 flex-col">
                 <ToneCardHeader className="items-center pb-3">
                   <ToneCardTitle>{isZh ? "运行配置" : "Controls"}</ToneCardTitle>
-                  <SlidersHorizontal size={14} className="shrink-0 text-[var(--tone-ink-faint)]" />
+                  <ToneIcon
+                    icon={SlidersHorizontal}
+                    size="sm"
+                    className="text-[var(--tone-ink-faint)]"
+                  />
                 </ToneCardHeader>
 
                 <ToneCardContent className="flex flex-1 flex-col justify-between gap-4">
@@ -671,14 +781,19 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                         })
                       }
                     />
-                    <span className="tone-tabular text-xs text-[var(--tone-ink-faint)]">HKG · SIN</span>
+                    <span
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className="tone-tabular text-[var(--tone-ink-faint)]"
+                    >
+                      HKG · SIN
+                    </span>
                   </div>
                 </ToneCardContent>
               </ToneCard>
             </ToneRevealItem>
 
             {/* Card C */}
-            <ToneRevealItem delay={0.32} className="flex flex-col">
+            <ToneRevealItem delay={0.2} className="flex flex-col">
               <ToneCard className="flex flex-1 flex-col">
                 <ToneCardHeader className="items-center pb-3">
                   <ToneCardTitle>{isZh ? "浮层与通知" : "Overlays"}</ToneCardTitle>
@@ -724,7 +839,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       onClick={() => setSheetOpen(true)}
                     >
                       <span className="inline-flex items-center gap-2">
-                        <PanelRight size={14} />
+                        <ToneIcon icon={PanelRight} size="sm" />
                         <span>{isZh ? "抽屉" : "Sheet"}</span>
                       </span>
                       <ToneKbd>S</ToneKbd>
@@ -748,289 +863,297 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               </ToneCard>
             </ToneRevealItem>
           </div>
-        </section>
+        </ToneEditorialSection>
 
-        {/* Focused Product Scenes */}
-        <ToneRevealItem viewportTrigger y={18}>
-          <section ref={scenesRef} className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2
-                style={{ fontSize: "var(--tone-text-lg)" }}
-                className="font-semibold tracking-[-0.02em]"
-              >
-                {isZh ? "典型场景" : "Scenes"}
-              </h2>
-              <ToneTabs<SceneTab>
-                variant="segmented"
-                size="sm"
-                value={sceneTab}
-                onChange={setSceneTab}
-                ariaLabel={isZh ? "产品场景切换" : "Product scenes"}
-                items={[
-                  {
-                    value: "dashboard",
-                    label: isZh ? "仪表盘" : "Dashboard",
-                    icon: <LayoutDashboard size={13} />,
-                  },
-                  {
-                    value: "ai",
-                    label: isZh ? "AI 协作" : "AI",
-                    icon: <ToneIconSparkles size={13} />,
-                  },
-                  {
-                    value: "table",
-                    label: isZh ? "表格" : "Table",
-                    icon: <Table2 size={13} />,
-                  },
-                ]}
-              />
-            </div>
-
-            <ToneTransitionPanel activeKey={sceneTab}>
-              {/* Scene Slice 1: Admin Dashboard (KPIs with Embedded Neutral ToneSparkline) */}
-              {sceneTab === "dashboard" && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 @xl:grid-cols-3">
-                    {[
-                      {
-                        id: "rev",
-                        label: isZh ? "月度收入" : "Monthly Revenue",
-                        value: 184650,
-                        prefix: "¥",
-                        delta: "+22.8%",
-                        icon: <CreditCard size={15} />,
-                        spark: [118, 129, 124, 146, 152, 168, 174, 185],
-                        colorVar: "var(--tone-chart-1)",
-                      },
-                      {
-                        id: "ws",
-                        label: isZh ? "活跃工作区" : "Active Workspaces",
-                        value: 1284,
-                        delta: "+12.6%",
-                        icon: <Users size={15} />,
-                        spark: [920, 960, 1015, 1040, 1110, 1175, 1220, 1284],
-                        colorVar: "var(--tone-chart-4)",
-                      },
-                      {
-                        id: "p95",
-                        label: isZh ? "接口 P95" : "API P95",
-                        value: 38,
-                        suffix: "ms",
-                        delta: "-11ms",
-                        icon: <Activity size={15} />,
-                        spark: [64, 58, 55, 49, 46, 44, 41, 38],
-                        colorVar: "var(--tone-chart-2)",
-                      },
-                    ].map((item) => (
-                      <ToneCard key={item.id} style={{ padding: "var(--tone-card-p)" }}>
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            style={{ fontSize: "var(--tone-text-sm)" }}
-                            className="truncate font-medium text-[var(--tone-ink-muted)]"
-                          >
-                            {item.label}
-                          </span>
-                          <span className="shrink-0 text-[var(--tone-ink-faint)]">{item.icon}</span>
-                        </div>
-                        <div className="mt-2.5 flex items-end justify-between gap-2">
-                          <div className="min-w-0">
-                            <div
-                              style={{
-                                fontFamily: "var(--tone-font-sans)",
-                                fontSize: "var(--tone-text-2xl)",
-                              }}
-                              className="tone-tabular leading-tight font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
-                            >
-                              <ToneRollingNumber
-                                value={item.value}
-                                prefix={item.prefix}
-                                suffix={item.suffix}
-                              />
-                            </div>
-                            <span
-                              style={{ fontSize: "var(--tone-text-xs)" }}
-                              className="tone-tabular mt-1 inline-block font-medium text-[var(--tone-success-ink)]"
-                            >
-                              {item.delta}
-                            </span>
-                          </div>
-                          <ToneSparkline
-                            data={item.spark}
-                            width={78}
-                            height={28}
-                            colorVar={item.colorVar}
-                            variant="area"
-                            ariaLabel={item.label}
-                            className="shrink-0"
-                          />
-                        </div>
-                      </ToneCard>
-                    ))}
-                  </div>
-
-                  <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
-                    {[
-                      { name: "林知夏", role: "Enterprise", time: "2m", amount: "+¥24,800" },
-                      { name: "周明远", role: "Team Pro", time: "18m", amount: "+¥12,400" },
-                      { name: "苏清禾", role: "Cloud Edge", time: "44m", amount: "+¥8,900" },
-                    ].map((item) => (
-                      <div
-                        key={item.name}
-                        style={{
-                          paddingBlock: "var(--tone-row-py)",
-                          paddingInline: "var(--tone-card-p)",
-                        }}
-                        className="flex items-center justify-between gap-3"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <ToneAvatar name={item.name} size="sm" status="online" />
-                          <div className="min-w-0">
-                            <div
-                              style={{ fontSize: "var(--tone-text-base)" }}
-                              className="truncate font-medium text-[var(--tone-ink)]"
-                            >
-                              {item.name}
-                            </div>
-                            <div
-                              style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="tone-tabular text-[var(--tone-ink-muted)]"
-                            >
-                              {item.role} · {item.time}
-                            </div>
-                          </div>
-                        </div>
+        {/* 02 · Focused Product Scenes */}
+        <ToneEditorialSection
+          ref={scenesRef}
+          locale={locale}
+          index={2}
+          title={isZh ? "产品切片" : "Scenes"}
+          headerAction={
+            <ToneTabs<SceneTab>
+              variant="segmented"
+              size="sm"
+              value={sceneTab}
+              onChange={setSceneTab}
+              ariaLabel={isZh ? "产品场景切换" : "Product scenes"}
+              items={[
+                {
+                  value: "dashboard",
+                  label: isZh ? "仪表盘" : "Dashboard",
+                  icon: <ToneIcon icon={LayoutDashboard} size="xs" />,
+                },
+                {
+                  value: "ai",
+                  label: isZh ? "AI 协作" : "AI",
+                  icon: <ToneIconSparkles size={13} />,
+                },
+                {
+                  value: "table",
+                  label: isZh ? "表格" : "Table",
+                  icon: <ToneIcon icon={Table2} size="xs" />,
+                },
+              ]}
+            />
+          }
+        >
+          <ToneTransitionPanel activeKey={sceneTab}>
+            {/* Scene Slice 1: Admin Dashboard */}
+            {sceneTab === "dashboard" && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {[
+                    {
+                      id: "rev",
+                      label: isZh ? "月度收入" : "Monthly Revenue",
+                      value: 184650,
+                      prefix: "¥",
+                      delta: "+22.8%",
+                      icon: <ToneIcon icon={CreditCard} size="sm" />,
+                      spark: [118, 129, 124, 146, 152, 168, 174, 185],
+                      colorVar: "var(--tone-chart-1)",
+                    },
+                    {
+                      id: "ws",
+                      label: isZh ? "活跃工作区" : "Active Workspaces",
+                      value: 1284,
+                      delta: "+12.6%",
+                      icon: <ToneIcon icon={Users} size="sm" />,
+                      spark: [920, 960, 1015, 1040, 1110, 1175, 1220, 1284],
+                      colorVar: "var(--tone-chart-4)",
+                    },
+                    {
+                      id: "p95",
+                      label: isZh ? "接口 P95" : "API P95",
+                      value: 38,
+                      suffix: "ms",
+                      delta: "−11ms",
+                      icon: <ToneIcon icon={Activity} size="sm" />,
+                      spark: [64, 58, 55, 49, 46, 44, 41, 38],
+                      colorVar: "var(--tone-chart-2)",
+                    },
+                  ].map((item) => (
+                    <ToneCard key={item.id} style={{ padding: "var(--tone-card-p)" }}>
+                      <div className="flex items-center justify-between gap-2">
                         <span
-                          style={{ fontSize: "var(--tone-text-base)" }}
-                          className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]"
+                          style={{ fontSize: "var(--tone-text-sm)" }}
+                          className="truncate font-medium text-[var(--tone-ink-muted)]"
                         >
-                          {item.amount}
+                          {item.label}
                         </span>
+                        <span className="shrink-0 text-[var(--tone-ink-faint)]">{item.icon}</span>
                       </div>
-                    ))}
-                  </ToneCard>
+                      <div className="mt-2.5 flex items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <div
+                            style={{
+                              fontFamily: "var(--tone-font-sans)",
+                              fontSize: "var(--tone-text-2xl)",
+                            }}
+                            className="tone-tabular leading-tight font-bold tracking-[-0.025em] text-[var(--tone-ink)]"
+                          >
+                            <ToneRollingNumber
+                              value={item.value}
+                              prefix={item.prefix}
+                              suffix={item.suffix}
+                            />
+                          </div>
+                          <span
+                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            className="tone-tabular mt-1 inline-block font-medium text-[var(--tone-success-ink)]"
+                          >
+                            {item.delta}
+                          </span>
+                        </div>
+                        <ToneSparkline
+                          data={item.spark}
+                          width={78}
+                          height={28}
+                          colorVar={item.colorVar}
+                          variant="area"
+                          ariaLabel={item.label}
+                          className="shrink-0"
+                        />
+                      </div>
+                    </ToneCard>
+                  ))}
                 </div>
-              )}
 
-              {/* Scene Slice 2: AI Workbench */}
-              {sceneTab === "ai" && (
-                <ToneCard style={{ padding: "var(--tone-card-p)" }} className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Terminal size={15} className="text-[var(--tone-ink-muted)]" />
-                      <span style={{ fontSize: "var(--tone-text-base)" }} className="font-semibold">
-                        {isZh ? "边缘冷启动排查会话" : "Edge Cold-Start Investigation"}
+                <ToneCard className="divide-y divide-[var(--tone-border-subtle)]">
+                  {[
+                    { name: "林知夏", role: "Enterprise", time: "2m", amount: "+¥24,800" },
+                    { name: "周明远", role: "Team Pro", time: "18m", amount: "+¥12,400" },
+                    { name: "苏清禾", role: "Cloud Edge", time: "44m", amount: "+¥8,900" },
+                  ].map((item) => (
+                    <div
+                      key={item.name}
+                      style={{
+                        paddingBlock: "var(--tone-row-py)",
+                        paddingInline: "var(--tone-card-p)",
+                      }}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <ToneAvatar name={item.name} size="sm" status="online" />
+                        <div className="min-w-0">
+                          <div
+                            style={{ fontSize: "var(--tone-text-base)" }}
+                            className="truncate font-medium text-[var(--tone-ink)]"
+                          >
+                            {item.name}
+                          </div>
+                          <div
+                            style={{ fontSize: "var(--tone-text-sm)" }}
+                            className="tone-tabular text-[var(--tone-ink-muted)]"
+                          >
+                            {item.role} · {item.time}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        style={{ fontSize: "var(--tone-text-base)" }}
+                        className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]"
+                      >
+                        {item.amount}
                       </span>
                     </div>
-                    <ToneBadge tone="ai" dot>
-                      Claude 3.7
-                    </ToneBadge>
-                  </div>
-
-                  <ToneToolTrace
-                    steps={traceSteps}
-                    title={isZh ? "已完成 3 步诊断 · 85ms" : "3 diagnostic steps · 85ms"}
-                    defaultOpen
-                  />
-
-                  <ToneApprovalCard
-                    title={isZh ? "合并连接池补丁并发布 v2.8.1" : "Merge pool patch & ship v2.8.1"}
-                    scope={["worker/pool.ts", "db/wal.sql", "26/26 tests"]}
-                    status={approvalStatus}
-                    locale={locale}
-                    onApprove={() => {
-                      setApprovalStatus("approved");
-                      toast({
-                        title: isZh ? "已批准合并发布" : "Release approved",
-                        tone: "success",
-                      });
-                    }}
-                    onReject={() => {
-                      setApprovalStatus("rejected");
-                      toast({
-                        title: isZh ? "已退回修改" : "Changes requested",
-                        tone: "warning",
-                      });
-                    }}
-                  />
+                  ))}
                 </ToneCard>
-              )}
+              </div>
+            )}
 
-              {/* Scene Slice 3: Data Table */}
-              {sceneTab === "table" && (
-                <ToneDataTable<MiniDeployRow>
-                  data={MINI_DEPLOYS}
-                  columns={miniColumns}
-                  getRowId={(r) => r.id}
-                  searchKeys={["id", "service", "version"]}
-                  searchPlaceholder={isZh ? "搜索服务..." : "Filter services..."}
-                  facets={miniFacets}
-                  mobileView="cards"
-                  pageSize={5}
+            {/* Scene Slice 2: AI Workbench */}
+            {sceneTab === "ai" && (
+              <ToneCard style={{ padding: "var(--tone-card-p)" }} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ToneIcon
+                      icon={Terminal}
+                      size="sm"
+                      className="text-[var(--tone-ink-muted)]"
+                    />
+                    <span style={{ fontSize: "var(--tone-text-base)" }} className="font-semibold">
+                      {isZh ? "边缘冷启动排查会话" : "Edge Cold-Start Investigation"}
+                    </span>
+                  </div>
+                  <ToneBadge tone="ai" dot>
+                    Claude 3.7
+                  </ToneBadge>
+                </div>
+
+                <ToneToolTrace
+                  steps={traceSteps}
+                  title={isZh ? "已完成 3 步诊断 · 85ms" : "3 diagnostic steps · 85ms"}
+                  defaultOpen
+                />
+
+                <ToneApprovalCard
+                  title={isZh ? "合并连接池补丁并发布 v2.8.1" : "Merge pool patch & ship v2.8.1"}
+                  scope={["worker/pool.ts", "db/wal.sql", "26/26 tests"]}
+                  status={approvalStatus}
                   locale={locale}
-                  onRowClick={(row) =>
+                  onApprove={() => {
+                    setApprovalStatus("approved");
                     toast({
-                      title: `${row.id} · ${row.service} · ${row.latencyMs}ms`,
-                      tone: row.status === "failed" ? "destructive" : "neutral",
-                    })
-                  }
-                />
-              )}
-            </ToneTransitionPanel>
-          </section>
-        </ToneRevealItem>
-
-        {/* Single Canonical Install Bar */}
-        <ToneRevealItem viewportTrigger y={16}>
-          <section ref={cliRef}>
-            <ToneCard
-              style={{ padding: "var(--tone-card-p)" }}
-              className="flex flex-col gap-3 @2xl:flex-row @2xl:items-center @2xl:justify-between"
-            >
-              <div className="flex items-center gap-2">
-                <ToneIconTerminal size={15} className="text-[var(--tone-ink-muted)]" />
-                <span style={{ fontSize: "var(--tone-text-base)" }} className="font-medium">
-                  {isZh ? "快速接入" : "Install"}
-                </span>
-              </div>
-
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <code
-                  style={{
-                    fontFamily: "var(--tone-font-mono)",
-                    fontSize: "var(--tone-text-sm)",
-                    height: "var(--tone-control-h)",
-                  }}
-                  className="tone-no-scrollbar flex min-w-0 flex-1 items-center overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 font-mono whitespace-nowrap text-[var(--tone-ink)] @2xl:max-w-[520px] @2xl:flex-none"
-                >
-                  {CLI_INSTALL_CMD}
-                </code>
-                <ToneCopyButton
-                  value={CLI_INSTALL_CMD}
-                  label={isZh ? "复制" : "Copy"}
-                  copiedLabel={isZh ? "已复制" : "Copied"}
-                  variant="primary"
-                  size="sm"
-                  onCopied={() =>
-                    toast({
-                      title: isZh ? "已复制安装命令" : "Install command copied",
+                      title: isZh ? "已批准合并发布" : "Release approved",
                       tone: "success",
-                    })
-                  }
+                    });
+                  }}
+                  onReject={() => {
+                    setApprovalStatus("rejected");
+                    toast({
+                      title: isZh ? "已退回修改" : "Changes requested",
+                      tone: "warning",
+                    });
+                  }}
                 />
-              </div>
-            </ToneCard>
-          </section>
-        </ToneRevealItem>
+              </ToneCard>
+            )}
 
-        {/* Minimal Footer */}
-        <footer
-          style={{ fontSize: "var(--tone-text-sm)" }}
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border)] pt-5 text-[var(--tone-ink-faint)]"
+            {/* Scene Slice 3: Data Table */}
+            {sceneTab === "table" && (
+              <ToneDataTable<MiniDeployRow>
+                data={MINI_DEPLOYS}
+                columns={miniColumns}
+                getRowId={(r) => r.id}
+                searchKeys={["id", "service", "version"]}
+                searchPlaceholder={isZh ? "搜索服务..." : "Filter services..."}
+                facets={miniFacets}
+                mobileView="cards"
+                pageSize={5}
+                locale={locale}
+                onRowClick={(row) =>
+                  toast({
+                    title: `${row.id} · ${row.service} · ${row.latencyMs}ms`,
+                    tone: row.status === "failed" ? "destructive" : "neutral",
+                  })
+                }
+              />
+            )}
+          </ToneTransitionPanel>
+        </ToneEditorialSection>
+
+        {/* 03 · Canonical Install */}
+        <ToneEditorialSection
+          ref={cliRef}
+          locale={locale}
+          index={3}
+          title={isZh ? "接入" : "Install"}
         >
-          <span>{isZh ? "Tone UI" : "Tone UI"}</span>
-          <span style={{ fontFamily: "var(--tone-font-mono)" }}>MIT</span>
-        </footer>
+          <ToneCard
+            style={{ padding: "var(--tone-card-p)" }}
+            className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+          >
+            <div className="flex items-center gap-2">
+              <ToneIconTerminal size={15} className="text-[var(--tone-ink-muted)]" />
+              <span style={{ fontSize: "var(--tone-text-base)" }} className="font-medium">
+                shadcn CLI
+              </span>
+            </div>
+
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <code
+                style={{
+                  fontFamily: "var(--tone-font-mono)",
+                  fontSize: "var(--tone-text-sm)",
+                  height: "var(--tone-control-h)",
+                }}
+                className="tone-no-scrollbar flex min-w-0 flex-1 items-center overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 font-mono whitespace-nowrap text-[var(--tone-ink)] lg:max-w-[520px] lg:flex-none"
+              >
+                {CLI_INSTALL_CMD}
+              </code>
+              <ToneCopyButton
+                value={CLI_INSTALL_CMD}
+                label={isZh ? "复制" : "Copy"}
+                copiedLabel={isZh ? "已复制" : "Copied"}
+                variant="primary"
+                size="sm"
+                onCopied={() =>
+                  toast({
+                    title: isZh ? "已复制" : "Copied",
+                    tone: "success",
+                  })
+                }
+              />
+            </div>
+          </ToneCard>
+        </ToneEditorialSection>
       </main>
+
+      {/* Minimal Architectural Footer */}
+      <footer className="border-t border-[var(--tone-border)] bg-[var(--tone-bg)]">
+        <div
+          style={{
+            maxWidth: "var(--tone-container-editorial)",
+            fontSize: "var(--tone-text-sm)",
+          }}
+          className="mx-auto flex w-full flex-wrap items-center justify-between gap-2 px-5 py-6 text-[var(--tone-ink-faint)] sm:px-8"
+        >
+          <span>Tone UI</span>
+          <span style={{ fontFamily: "var(--tone-font-mono)" }}>MIT</span>
+        </div>
+      </footer>
 
       {/* Overlays */}
       <ToneCommandDialog
@@ -1063,7 +1186,10 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
           </>
         }
       >
-        <div className="space-y-2 text-sm text-[var(--tone-ink-secondary)]">
+        <div
+          style={{ fontSize: "var(--tone-text-base)" }}
+          className="space-y-2 text-[var(--tone-ink-secondary)]"
+        >
           <div className="flex items-center justify-between">
             <span>{isZh ? "单元测试" : "Unit tests"}</span>
             <ToneBadge tone="success" dot>
@@ -1108,15 +1234,17 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 export default function ToneLandingExample({ locale = "zh" }: { locale?: "zh" | "en" }) {
   return (
     <div className="min-h-dvh w-full">
-      <ToneMotionRoot>
-        <ToneTooltipProvider>
-          <ToneToaster position="bottom-right">
-            <ToneSceneReveal className="min-h-dvh">
-              <LandingContent locale={locale} />
-            </ToneSceneReveal>
-          </ToneToaster>
-        </ToneTooltipProvider>
-      </ToneMotionRoot>
+      <ToneLocaleProvider locale={locale}>
+        <ToneMotionRoot>
+          <ToneTooltipProvider>
+            <ToneToaster position="bottom-right">
+              <ToneSceneReveal className="min-h-dvh">
+                <LandingContent locale={locale} />
+              </ToneSceneReveal>
+            </ToneToaster>
+          </ToneTooltipProvider>
+        </ToneMotionRoot>
+      </ToneLocaleProvider>
     </div>
   );
 }
