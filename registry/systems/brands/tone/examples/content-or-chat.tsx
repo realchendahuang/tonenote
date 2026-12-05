@@ -34,6 +34,7 @@ import {
   ToneButton,
   ToneChatMessage,
   ToneCodeBlock,
+  ToneGlass,
   ToneIconPlus,
   ToneIconRefresh,
   ToneLocaleProvider,
@@ -43,6 +44,7 @@ import {
   TonePresence,
   TonePromptComposer,
   ToneSceneReveal,
+  ToneScrollHeader,
   ToneSegmentedControl,
   ToneThinkingShimmer,
   ToneToaster,
@@ -332,6 +334,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const { toast } = useToneToast();
 
+  const [sessions, setSessions] = React.useState<ChatSession[]>(() => [...SESSIONS]);
   const [sessionId, setSessionId] = React.useState<string>(SESSIONS[0]!.id);
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const [inspectorOpen, setInspectorOpen] = React.useState(true);
@@ -366,7 +369,32 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
     setSimulatingTrace(false);
   }, [locale, sessionId]);
 
-  const activeSession = SESSIONS.find((s) => s.id === sessionId) ?? SESSIONS[0]!;
+  const activeSession = sessions.find((s) => s.id === sessionId) ?? sessions[0]!;
+  const handleCreateSession = () => {
+    const nextIndex = sessions.length + 1;
+    const id = `sess-custom-${Date.now()}`;
+    const created: ChatSession = {
+      id,
+      titleZh: `新排查会话 #${nextIndex}`,
+      titleEn: `New Session #${nextIndex}`,
+      branch: `fix/session-${nextIndex}`,
+      timeZh: "刚刚",
+      timeEn: "Just now",
+      userPromptZh: "请扫描最近一次提交的性能回归并生成验证脚本。",
+      userPromptEn: "Scan the latest commit for performance regressions and draft a verification check.",
+      assistantMdZh:
+        "已初始化隔离上下文并挂载仓库索引。你可以在下方输入具体文件路径、报错堆栈或使用 `/` 指令开始流式分析。",
+      assistantMdEn:
+        "Initialized a clean workspace context with repository indexing ready. Ask about any file, stack trace, or run a `/` command below.",
+      file: "scripts/perf-check.ts",
+      code: `export async function measureColdStart(samples = 10) {\n  const timings: number[] = [];\n  for (let i = 0; i < samples; i += 1) timings.push(32 + (i % 5));\n  return { p95Ms: Math.max(...timings), samples };\n}`,
+    };
+    setSessions((prev) => [created, ...prev]);
+    setSessionId(id);
+    setExtraTurns([]);
+    setDraft("");
+    toast({ title: isZh ? `已新建会话 #${nextIndex}` : `Created Session #${nextIndex}`, tone: "info" });
+  };
   const initialSteps = React.useMemo(
     () => buildInitialSteps(locale, simulatingTrace),
     [locale, simulatingTrace]
@@ -540,63 +568,65 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
         }
       />
 
-      {/* Desktop Workbench Top Bar (@3xl+) */}
-      <header className="sticky top-0 z-20 hidden h-12 items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg)]/95 px-4 backdrop-blur-md @3xl:flex">
-        <div className="flex min-w-0 items-center gap-2">
-          <ToneTooltip content={isZh ? "会话栏" : "Toggle sessions"}>
-            <ToneButton
-              variant="ghost"
-              size="icon"
-              aria-label={isZh ? "切换会话栏" : "Toggle sessions"}
-              onClick={() => setSidebarOpen((v) => !v)}
+      {/* Desktop Scroll-Aware Liquid Glass Workbench Top Bar (@3xl+) */}
+      <ToneScrollHeader className="z-20 hidden h-12 items-center px-4 @3xl:flex">
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <ToneTooltip content={isZh ? "会话栏" : "Toggle sessions"}>
+              <ToneButton
+                variant="ghost"
+                size="icon"
+                aria-label={isZh ? "切换会话栏" : "Toggle sessions"}
+                onClick={() => setSidebarOpen((v) => !v)}
+              >
+                <PanelLeft size={14} />
+              </ToneButton>
+            </ToneTooltip>
+            <ToneMark className="h-5 w-5 shrink-0" />
+            <span
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)]"
             >
-              <PanelLeft size={14} />
-            </ToneButton>
-          </ToneTooltip>
-          <ToneMark className="h-5 w-5 shrink-0" />
-          <span
-            style={{ fontFamily: "var(--tone-font-mono)" }}
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--tone-ink-secondary)]"
-          >
-            <GitBranch size={12} className="shrink-0 text-[var(--tone-ink-muted)]" />
-            <span className="truncate">{activeSession.branch}</span>
-          </span>
-        </div>
+              <GitBranch size={12} className="shrink-0 text-[var(--tone-ink-muted)]" />
+              <span className="truncate">{activeSession.branch}</span>
+            </span>
+          </div>
 
-        <div className="flex items-center gap-2.5">
-          <ToneTokenMeter
-            usedTokens={usedTokens}
-            maxTokens={128000}
-            breakdown={{
-              system: Math.round(usedTokens * 0.14),
-              history: Math.round(usedTokens * 0.34),
-              files: Math.round(usedTokens * 0.42),
-              output: Math.round(usedTokens * 0.1),
-            }}
-            cacheHitRate={0.86}
-            estimatedCostUsd={0.042}
-            tokensPerSec={94}
-            model={activeModelLabel}
-            align="end"
-            locale={locale}
-          />
+          <div className="flex items-center gap-2.5">
+            <ToneTokenMeter
+              usedTokens={usedTokens}
+              maxTokens={128000}
+              breakdown={{
+                system: Math.round(usedTokens * 0.14),
+                history: Math.round(usedTokens * 0.34),
+                files: Math.round(usedTokens * 0.42),
+                output: Math.round(usedTokens * 0.1),
+              }}
+              cacheHitRate={0.86}
+              estimatedCostUsd={0.042}
+              tokensPerSec={94}
+              model={activeModelLabel}
+              align="end"
+              locale={locale}
+            />
 
-          <ToneTooltip content={isZh ? "检视面板 (Diff / Code)" : "Toggle Artifact Panel"}>
-            <ToneButton
-              variant={inspectorOpen ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setInspectorOpen((v) => !v)}
-              className="hidden @5xl:inline-flex"
-            >
-              <PanelRight size={14} />
-              <span>{isZh ? "代码面板" : "Artifacts"}</span>
-            </ToneButton>
-          </ToneTooltip>
+            <ToneTooltip content={isZh ? "检视面板 (Diff / Code)" : "Toggle Artifact Panel"}>
+              <ToneButton
+                variant={inspectorOpen ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => setInspectorOpen((v) => !v)}
+                className="hidden @5xl:inline-flex"
+              >
+                <PanelRight size={14} />
+                <span>{isZh ? "代码面板" : "Artifacts"}</span>
+              </ToneButton>
+            </ToneTooltip>
+          </div>
         </div>
-      </header>
+      </ToneScrollHeader>
 
       {/* 3-Pane Split Workspace Body */}
-      <div className="flex min-h-[600px] flex-1">
+      <div className="flex min-h-0 flex-1">
         {/* Left Collapsible Session Rail (@4xl+) */}
         {sidebarOpen && (
           <aside className="hidden w-[224px] shrink-0 flex-col justify-between border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 @4xl:flex">
@@ -605,11 +635,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 variant="outline"
                 size="sm"
                 className="w-full justify-start"
-                onClick={() => {
-                  setExtraTurns([]);
-                  setDraft("");
-                  toast({ title: isZh ? "已开启新对话上下文" : "Started fresh session", tone: "info" });
-                }}
+                onClick={handleCreateSession}
               >
                 <Plus size={13} />
                 <span>{isZh ? "新建会话" : "New Session"}</span>
@@ -619,7 +645,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 <div className="px-2 pb-1 text-[11px] font-medium text-[var(--tone-ink-faint)]">
                   {isZh ? "近期会话" : "Recent"}
                 </div>
-                {SESSIONS.map((s) => {
+                {sessions.map((s) => {
                   const active = s.id === activeSession.id;
                   return (
                     <button
@@ -659,7 +685,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
 
         {/* Center Stream Conversation Column */}
         <div className="flex min-w-0 flex-1 flex-col justify-between bg-[var(--tone-bg)]">
-          <div className="flex-1 px-4 py-5 @3xl:px-7">
+          <div className="flex-1 px-4 pt-5 pb-12 @3xl:px-7 @3xl:pb-14">
             <div className="mx-auto max-w-[680px] space-y-5">
               {/* User Turn */}
               <ToneChatMessage
@@ -777,8 +803,8 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Flush Bottom Liquid Glass Composer (Zero 96px Floating Void) */}
-          <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]/90 px-4 py-3 backdrop-blur-md @3xl:px-7">
+          {/* Floating Liquid Glass Composer Dock (Generous Clearance — Zero Message Action Clipping) */}
+          <div className="sticky bottom-0 z-10 bg-gradient-to-t from-[var(--tone-bg)] via-[var(--tone-bg)]/80 to-transparent px-4 pt-4 pb-3.5 @3xl:px-7">
             <div className="mx-auto max-w-[680px] space-y-2">
               <TonePresence show={mentions.length === 0} variant="blur-scale">
                 <ToneButton variant="ghost" size="sm" onClick={() => setMentions([...INITIAL_MENTIONS])}>
@@ -787,21 +813,23 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                 </ToneButton>
               </TonePresence>
 
-              <TonePromptComposer
-                value={draft}
-                onChange={setDraft}
-                onSubmit={handleSubmit}
-                onStop={handleStopStreaming}
-                streaming={streaming}
-                mentions={mentions}
-                onRemoveMention={(id) => setMentions((prev) => prev.filter((item) => item.id !== id))}
-                models={MODELS}
-                model={model}
-                onModelChange={setModel}
-                contextPercent={contextPct}
-                locale={locale}
-                placeholder={isZh ? "输入消息或 / 指令（回车试玩流式回复）…" : "Ask a follow-up (Enter for live stream)…"}
-              />
+              <ToneGlass frost={18} rounded="2xl" className="p-1.5">
+                <TonePromptComposer
+                  value={draft}
+                  onChange={setDraft}
+                  onSubmit={handleSubmit}
+                  onStop={handleStopStreaming}
+                  streaming={streaming}
+                  mentions={mentions}
+                  onRemoveMention={(id) => setMentions((prev) => prev.filter((item) => item.id !== id))}
+                  models={MODELS}
+                  model={model}
+                  onModelChange={setModel}
+                  contextPercent={contextPct}
+                  locale={locale}
+                  placeholder={isZh ? "输入消息或 / 指令（回车试玩流式回复）…" : "Ask a follow-up (Enter for live stream)…"}
+                />
+              </ToneGlass>
             </div>
           </div>
         </div>

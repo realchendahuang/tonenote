@@ -85,6 +85,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
   const [activeIdx, setActiveIdx] = React.useState(0);
   const triggerAnchorRef = React.useRef<HTMLDivElement | null>(null);
   const triggerBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const listboxId = React.useId();
   const reduced = useReducedMotion();
   const isMobile = useToneIsMobile();
@@ -154,6 +155,14 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
   const selectedOptions = options.filter((o) => selectedValues.includes(o.value));
   const safeActiveIdx = filtered.length > 0 ? Math.min(activeIdx, filtered.length - 1) : -1;
+
+  React.useEffect(() => {
+    if (!open || useSheet || safeActiveIdx < 0) return;
+    const el = optionRefs.current[safeActiveIdx];
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, useSheet, safeActiveIdx]);
 
   return (
     <div ref={triggerAnchorRef} className={toneCn("relative inline-block min-w-0", className)}>
@@ -400,20 +409,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           opacity: 0,
                           scale: 0.96,
                           y: actualPlacement === "top" ? 6 : -6,
-                          filter: "blur(4px)",
                         }
                   }
-                  animate={
-                    reduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          scale: 1,
-                          y: 0,
-                          filter: "blur(0px)",
-                          transitionEnd: { filter: "none" },
-                        }
-                  }
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={
                     reduced
                       ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
@@ -421,7 +419,6 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           opacity: 0,
                           scale: 0.97,
                           y: actualPlacement === "top" ? 4 : -4,
-                          filter: "blur(3px)",
                           transition: { duration: 0.12, ease: TONE_EASE_OUT },
                         }
                   }
@@ -486,6 +483,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           return (
                             <button
                               key={opt.value}
+                              ref={(el) => {
+                                optionRefs.current[idx] = el;
+                              }}
                               id={`${listboxId}-opt-${idx}`}
                               type="button"
                               role="option"

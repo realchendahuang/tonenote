@@ -1,68 +1,181 @@
 "use client";
 
+import { AlertCircle } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneIconCheck } from "../icons";
+import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
 import { TONE_EASE_DRAWER, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useReducedMotion } from "../portal";
 
-/**
- * 3. ToneStepper — Animated progress rail + stroke-draw checkmark steps.
- */
+export type ToneStepperStepStatus = "pending" | "active" | "done" | "error";
+
 export interface ToneStepperStep {
   id: string;
   label: string;
   meta?: string;
+  description?: React.ReactNode;
+  status?: ToneStepperStepStatus;
+  disabled?: boolean;
 }
 
+export interface ToneStepperProps {
+  steps: ReadonlyArray<ToneStepperStep>;
+  currentIndex: number;
+  orientation?: "horizontal" | "vertical";
+  onStepClick?: (index: number) => void;
+  className?: string;
+}
+
+/**
+ * Multi-step workflow stepper supporting horizontal and vertical layouts with distinct
+ * done, active, pending, and error visual indicators.
+ */
 export function ToneStepper({
   steps,
   currentIndex,
+  orientation = "horizontal",
   onStepClick,
   className = "",
-}: {
-  steps: ReadonlyArray<ToneStepperStep>;
-  currentIndex: number;
-  onStepClick?: (index: number) => void;
-  className?: string;
-}) {
+}: ToneStepperProps) {
   const reduced = useReducedMotion();
+
+  const resolveStatus = (step: ToneStepperStep, idx: number): ToneStepperStepStatus => {
+    if (step.status) return step.status;
+    if (idx < currentIndex) return "done";
+    if (idx === currentIndex) return "active";
+    return "pending";
+  };
+
+  const renderBadge = (status: ToneStepperStepStatus, idx: number) => (
+    <motion.span
+      layout={!reduced}
+      animate={reduced ? undefined : { scale: status === "active" ? 1.05 : 1 }}
+      transition={TONE_SPRING_SNAPPY}
+      className={toneCn(
+        "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold transition-colors",
+        status === "done"
+          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          : status === "active"
+            ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[0_0_0_3px_var(--tone-bg-selected)]"
+            : status === "error"
+              ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
+              : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
+      )}
+    >
+      {status === "done" ? (
+        <ToneIconCheck size={12} strokeWidth={2.4} active />
+      ) : status === "error" ? (
+        <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      ) : (
+        idx + 1
+      )}
+    </motion.span>
+  );
+
+  if (orientation === "vertical") {
+    return (
+      <ol className={toneCn("m-0 flex list-none flex-col p-0", className)}>
+        {steps.map((step, idx) => {
+          const status = resolveStatus(step, idx);
+          const clickable = Boolean(onStepClick) && !step.disabled;
+          const isLast = idx === steps.length - 1;
+          return (
+            <li key={step.id} className="relative flex gap-3 pb-5 last:pb-0">
+              <div className="flex flex-col items-center">
+                <button
+                  type="button"
+                  disabled={!clickable}
+                  aria-current={status === "active" ? "step" : undefined}
+                  onClick={() => clickable && onStepClick?.(idx)}
+                  className={toneCn(
+                    "tone-focus rounded-full",
+                    clickable ? "cursor-pointer" : "cursor-default",
+                    step.disabled && "opacity-45"
+                  )}
+                >
+                  {renderBadge(status, idx)}
+                </button>
+                {!isLast && (
+                  <div className="mt-1.5 w-[1.5px] flex-1 overflow-hidden rounded-full bg-[var(--tone-border)]">
+                    <motion.div
+                      initial={false}
+                      animate={{ scaleY: idx < currentIndex ? 1 : 0 }}
+                      transition={
+                        reduced ? { duration: 0 } : { duration: 0.3, ease: TONE_EASE_DRAWER }
+                      }
+                      style={{ originY: 0 }}
+                      className="h-full w-full bg-[var(--tone-primary)]"
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={!clickable}
+                    onClick={() => clickable && onStepClick?.(idx)}
+                    className={toneCn(
+                      "tone-focus text-left text-[length:var(--tone-text-caption)] font-medium",
+                      status === "error"
+                        ? "text-[var(--tone-danger-ink)]"
+                        : status === "active" || status === "done"
+                          ? "text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)]",
+                      clickable ? "cursor-pointer hover:underline" : "cursor-default"
+                    )}
+                  >
+                    {step.label}
+                  </button>
+                  {step.meta && (
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                      {step.meta}
+                    </span>
+                  )}
+                </div>
+                {step.description && (
+                  <div className="mt-1 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+                    {step.description}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
   return (
     <div className={toneCn("flex items-center", className)}>
       {steps.map((step, idx) => {
-        const done = idx < currentIndex;
-        const active = idx === currentIndex;
-        const clickable = Boolean(onStepClick);
+        const status = resolveStatus(step, idx);
+        const clickable = Boolean(onStepClick) && !step.disabled;
         return (
           <React.Fragment key={step.id}>
             <button
               type="button"
               disabled={!clickable}
-              aria-current={active ? "step" : undefined}
-              onClick={() => onStepClick?.(idx)}
-              className={`tone-focus group flex items-center gap-2 rounded-[var(--tone-radius-md)] text-left ${
-                clickable ? "cursor-pointer" : "cursor-default"
-              }`}
+              aria-current={status === "active" ? "step" : undefined}
+              onClick={() => clickable && onStepClick?.(idx)}
+              className={toneCn(
+                "tone-focus group flex items-center gap-2 rounded-[var(--tone-radius-md)] text-left",
+                clickable ? "cursor-pointer" : "cursor-default",
+                step.disabled && "opacity-45"
+              )}
             >
-              <motion.span
-                layout={!reduced}
-                animate={reduced ? undefined : { scale: active ? 1.04 : 1 }}
-                transition={TONE_SPRING_SNAPPY}
-                className={[
-                  "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold transition-colors",
-                  done || active
-                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]",
-                ].join(" ")}
-              >
-                {done ? <ToneIconCheck size={12} strokeWidth={2.4} active /> : idx + 1}
-              </motion.span>
+              {renderBadge(status, idx)}
               <span className="min-w-0">
                 <span
-                  className={`block truncate text-[length:var(--tone-text-sm)] font-medium ${
-                    active || done ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"
-                  }`}
+                  className={toneCn(
+                    "block truncate text-[length:var(--tone-text-sm)] font-medium",
+                    status === "error"
+                      ? "text-[var(--tone-danger-ink)]"
+                      : status === "active" || status === "done"
+                        ? "text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-muted)]"
+                  )}
                 >
                   {step.label}
                 </span>
@@ -93,3 +206,5 @@ export function ToneStepper({
 
 export const Stepper = ToneStepper;
 export type StepperStep = ToneStepperStep;
+export type StepperStepStatus = ToneStepperStepStatus;
+export type StepperProps = ToneStepperProps;

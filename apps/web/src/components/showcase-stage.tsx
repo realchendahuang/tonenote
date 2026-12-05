@@ -1,11 +1,10 @@
+import { ToneCodeBlock } from "@registry/systems/brands/tone/primitives";
 import type { ColorMode, Locale, SystemSceneId } from "@tonenote/core";
 import {
   ArrowUpRight,
   BookOpen,
   Bot,
-  Check,
   Code2,
-  Copy,
   Eye,
   Languages,
   LayoutDashboard,
@@ -190,7 +189,7 @@ function LocalSceneHost({
       data-tn-mode={mode}
       data-theme={mode}
       data-tone-mode={mode}
-      style={contained ? { contain: "layout paint" } : undefined}
+      style={contained ? { isolation: "isolate" } : undefined}
       className={[
         mode === "dark" ? "dark" : "",
         cjkEnabled ? "tn-prose-cjk" : "",
@@ -256,7 +255,6 @@ export function ShowcaseStage({
   const [sourceCache, setSourceCache] = React.useState<Record<string, string>>({});
   const [sourceLoading, setSourceLoading] = React.useState<boolean>(false);
   const [sourceError, setSourceError] = React.useState<string | null>(null);
-  const [copiedSource, setCopiedSource] = React.useState<boolean>(false);
   const tablistRef = React.useRef<HTMLDivElement | null>(null);
 
   // Sync stage color mode automatically whenever the user toggles global site polarity
@@ -339,14 +337,6 @@ export function ShowcaseStage({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [fullscreen, onFullscreenChange, onSelectScene]);
 
-  const handleCopySource = React.useCallback(() => {
-    if (!sourceText || typeof navigator === "undefined" || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(sourceText).then(() => {
-      setCopiedSource(true);
-      window.setTimeout(() => setCopiedSource(false), 1800);
-    });
-  }, [sourceText]);
-
   const deliveryScene: SystemSceneId = isRegistrySceneId(scene) ? scene : "landing";
   const iframeSrc = isRegistrySceneId(scene)
     ? `/${locale}/brands/tone/preview/${scene}?embed=1&mode=${mode}&cjk=${
@@ -356,7 +346,7 @@ export function ShowcaseStage({
   const iframeKey = `tone-${scene}-${mode}-${cjkEnabled ? "cjk" : "raw"}-${locale}-${viewport}`;
   const iframeTitle = `Tone UI · ${activeMeta.title[locale]} (${viewport})`;
 
-  const renderSceneContent = (isContained: boolean) => {
+  const renderSceneContent = (isEmbedded: boolean) => {
     if (isRegistrySceneId(scene)) {
       return (
         <BrandPreviewFrame
@@ -366,8 +356,8 @@ export function ShowcaseStage({
           mode={mode}
           locale={locale}
           cjkEnabled={cjkEnabled}
-          contained={isContained}
-          className={isContained ? "min-h-full" : "min-h-dvh"}
+          contained={isEmbedded}
+          className={isEmbedded ? "min-h-full" : "min-h-dvh"}
         />
       );
     }
@@ -377,8 +367,8 @@ export function ShowcaseStage({
         mode={mode}
         locale={locale}
         cjkEnabled={cjkEnabled}
-        contained={isContained}
-        className={isContained ? "min-h-full" : "min-h-dvh"}
+        contained={isEmbedded}
+        className={isEmbedded ? "min-h-full" : "min-h-dvh"}
       />
     );
   };
@@ -698,49 +688,31 @@ export function ShowcaseStage({
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <Code2 className="h-4 w-4 text-[var(--tone-ink-muted)]" />
-              <span
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="text-xs font-medium text-[var(--tone-ink)]"
-              >
-                {activeMeta.file}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopySource}
-              disabled={!sourceText}
-              className="tone-surface tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+        <div
+          data-tone-mode={mode === "dark" ? "dark" : "light"}
+          className={[
+            mode === "dark" ? "dark" : "",
+            "overflow-hidden rounded-[var(--tone-radius-2xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
+          ].join(" ")}
+        >
+          {sourceLoading ? (
+            <p
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className="py-16 text-center text-xs text-[var(--tone-ink-muted)]"
             >
-              {copiedSource ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copiedSource ? (isZh ? "已复制" : "Copied") : isZh ? "复制" : "Copy"}</span>
-            </button>
-          </div>
-
-          <div className="tone-scrollbar max-h-[72vh] overflow-auto bg-[var(--tone-bg)] p-4">
-            {sourceLoading ? (
-              <p
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="py-12 text-center text-xs text-[var(--tone-ink-muted)]"
-              >
-                {isZh ? "加载中…" : "Loading..."}
-              </p>
-            ) : sourceError ? (
-              <p className="py-12 text-center text-xs text-[var(--tone-danger-ink)]">
-                {sourceError}
-              </p>
-            ) : (
-              <pre
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="text-[12.5px] leading-[1.68] text-[var(--tone-ink-secondary)]"
-              >
-                <code>{sourceText}</code>
-              </pre>
-            )}
-          </div>
+              {isZh ? "加载源码…" : "Loading source..."}
+            </p>
+          ) : sourceError ? (
+            <p className="py-16 text-center text-xs text-[var(--tone-danger-ink)]">{sourceError}</p>
+          ) : (
+            <ToneCodeBlock
+              key={scene}
+              locale={locale}
+              showLineNumbers
+              tabs={[{ id: scene, label: activeMeta.file, code: sourceText }]}
+              className="rounded-none border-0 shadow-none [&>div:last-child]:max-h-[72vh] [&>div:last-child]:overflow-auto"
+            />
+          )}
         </div>
       )}
     </section>

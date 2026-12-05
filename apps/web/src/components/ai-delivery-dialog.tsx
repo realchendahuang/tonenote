@@ -1,7 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { ToneButton, ToneSwitch } from "@registry/systems/brands/tone/primitives";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
-import { Check, Copy, Download, ExternalLink, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Sparkles, X } from "lucide-react";
 import * as React from "react";
 import { getGalleryCopy } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
@@ -63,9 +63,14 @@ export function AiDeliveryDialog() {
           {/* Header & Prompt Body */}
           <div className="relative z-10 space-y-4 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <Dialog.Title className="truncate text-base font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
-                {system.name[locale]}
-              </Dialog.Title>
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <Dialog.Title className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
+                  {system.name[locale]}
+                </Dialog.Title>
+              </div>
               <Dialog.Description className="sr-only">
                 {copy.delivery.description}
               </Dialog.Description>
@@ -77,20 +82,31 @@ export function AiDeliveryDialog() {
               </Dialog.Close>
             </div>
 
-            <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 font-mono text-[13px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)]">
+            <pre className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]/80 p-3.5 font-mono text-[13px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
               {agentPrompt}
             </pre>
 
-            <div className="flex items-center justify-between gap-3">
-              <a
-                href={skillUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-xs)] font-mono text-xs text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-              >
-                <span>SKILL.md</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
+            <div className="flex items-center justify-between gap-3 pt-0.5">
+              <div className="flex items-center gap-3.5 font-mono text-xs">
+                <a
+                  href={skillUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                >
+                  <span>SKILL.md</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href={slug === "tone" ? "/r/tone/llms.txt" : "/llms.txt"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                >
+                  <span>llms.txt</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
 
               <ToneButton variant="primary" size="sm" onClick={handleCopy}>
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -99,8 +115,8 @@ export function AiDeliveryDialog() {
             </div>
           </div>
 
-          {/* Full-Bleed Footer Bar */}
-          <div className="relative z-10 flex items-center justify-between gap-4 border-t border-[var(--tone-border)] bg-[var(--tone-bg-recessed)]/70 px-5 py-3.5 text-xs text-[var(--tone-ink-muted)] sm:px-6">
+          {/* Translucent Glass Footer Well */}
+          <div className="tone-chrome-glass-footer relative z-10 flex items-center justify-between gap-4 border-t px-5 py-3.5 text-xs text-[var(--tone-ink-muted)] sm:px-6">
             <ToneSwitch
               checked={cjkEnabled}
               onCheckedChange={setCjkEnabled}

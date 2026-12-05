@@ -4,6 +4,7 @@ import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
+import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   leadingIcon?: React.ReactNode;
@@ -44,6 +45,9 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const fieldCtx = useToneFieldContext();
+  const resolvedName = rest.name ?? fieldCtx?.name;
+  const formError = useToneFormError(resolvedName);
   const [showPwd, setShowPwd] = React.useState(false);
   const [uncontrolledText, setUncontrolledText] = React.useState(
     defaultValue !== undefined ? String(defaultValue) : ""
@@ -58,14 +62,34 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
   const isControlled = value !== undefined;
   const currentValueStr = isControlled ? String(value) : uncontrolledText;
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-  const hasError = Boolean(error) || isAriaInvalid;
-  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+  const effectiveDisabled = Boolean(rest.disabled ?? fieldCtx?.disabled);
+  const effectiveRequired = Boolean(rest.required ?? fieldCtx?.required);
+  const effectiveId = rest.id ?? fieldCtx?.controlId;
+  const inheritedError = fieldCtx ? null : formError;
+  const hasError =
+    Boolean(error) ||
+    isAriaInvalid ||
+    Boolean(fieldCtx?.invalid) ||
+    Boolean(inheritedError);
+  const errorMessage =
+    typeof error === "string" && error.length > 0
+      ? error
+      : error === false
+        ? null
+        : inheritedError;
   const effectiveType = togglePassword ? (showPwd ? "text" : "password") : type;
   const canClear =
-    clearable && !rest.disabled && currentValueStr.length > 0 && (Boolean(onClear) || !isControlled);
+    clearable && !effectiveDisabled && currentValueStr.length > 0 && (Boolean(onClear) || !isControlled);
 
   const describedBy =
-    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+    [
+      ariaDescribedbyProp,
+      fieldCtx?.descriptionId,
+      fieldCtx?.errorId,
+      errorMessage ? errorId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isControlled) setUncontrolledText(e.target.value);
@@ -115,8 +139,8 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             : "pr-9";
 
   return (
-    <div className={toneCn("min-w-0 space-y-1", wrapperClassName)}>
-      <div className="relative flex items-center">
+    <div data-tone-input-root="" className={toneCn("w-full min-w-0 space-y-1", wrapperClassName)}>
+      <div className="relative flex h-full items-center">
         {resolvedLeading && (
           <span
             aria-hidden="true"
@@ -126,7 +150,12 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           </span>
         )}
         <input
+          {...rest}
           ref={mergeRefs(innerRef, ref)}
+          id={effectiveId}
+          name={resolvedName}
+          disabled={effectiveDisabled}
+          required={effectiveRequired}
           type={effectiveType}
           value={value}
           defaultValue={defaultValue}
@@ -148,7 +177,6 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             fallbackPaddingRightClass,
             className
           )}
-          {...rest}
         />
         {trailingSlotCount > 0 && (
           <span

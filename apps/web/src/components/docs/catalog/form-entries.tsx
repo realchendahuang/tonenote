@@ -1,6 +1,6 @@
 import {
   ToneDateRangePicker,
-  ToneField,
+  ToneFieldGroup,
   ToneFilterBar,
   type ToneDateRange,
   type ToneFilterRule,
@@ -12,6 +12,10 @@ import {
   ToneCheckboxGroup,
   ToneCombobox,
   ToneDatePicker,
+  ToneField,
+  ToneFieldDescription,
+  ToneFieldError,
+  ToneFieldLabel,
   ToneFieldset,
   ToneFileDropzone,
   ToneForm,
@@ -101,17 +105,19 @@ function TextareaDemo({ locale }: { locale: Locale }) {
 }
 
 function NumberFieldDemo({ locale }: { locale: Locale }) {
-  const [qty, setQty] = React.useState<number | null>(8);
+  const isZh = locale === "zh";
+  const [qty, setQty] = React.useState<number | null>(16);
   return (
-    <div className="w-full max-w-[220px]">
+    <div className="w-full max-w-[240px] space-y-2">
       <ToneNumberField
         value={qty}
         onValueChange={setQty}
         min={1}
-        max={64}
+        max={128}
         step={1}
-        label={locale === "zh" ? "并发数" : "Concurrency"}
-        suffix={locale === "zh" ? "线程" : "workers"}
+        scrub
+        label={isZh ? "并发线程（可拖标签调数）" : "Workers (drag label to scrub)"}
+        suffix={isZh ? "线程" : "workers"}
         locale={locale}
       />
     </div>
@@ -122,7 +128,7 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
   const [a, setA] = React.useState(true);
   const [b, setB] = React.useState(false);
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <ToneCheckbox
         checked={a}
         onCheckedChange={setA}
@@ -190,11 +196,13 @@ function SwitchDemo({ locale }: { locale: Locale }) {
   const [enabled, setEnabled] = React.useState(true);
   const [autoUpdate, setAutoUpdate] = React.useState(false);
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <ToneSwitch
         checked={enabled}
         onCheckedChange={setEnabled}
-        label={locale === "zh" ? "桌面通知" : "Notifications"}
+        label={
+          locale === "zh" ? "桌面通知（长按感受液滴透镜）" : "Notifications (press for droplet)"
+        }
       />
       <ToneSwitch
         checked={autoUpdate}
@@ -214,7 +222,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
         onValueChange={setValue}
         min={0}
         max={100}
-        label={locale === "zh" ? "数值" : "Value"}
+        label={locale === "zh" ? "雾度数值（按住拖动变液滴）" : "Value (drag for droplet)"}
         showValue
         formatValue={(v) => `${v}%`}
       />
@@ -334,47 +342,74 @@ function FileDropzoneDemo({ locale }: { locale: Locale }) {
 }
 
 function FormDemo({ locale }: { locale: Locale }) {
-  const [name, setName] = React.useState("tonenote-web");
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const isZh = locale === "zh";
+  const [project, setProject] = React.useState("tn");
+  const [email, setEmail] = React.useState("dev@tonenote.dev");
+  const [errors, setErrors] = React.useState<Record<string, string>>({
+    project: isZh ? "项目名至少需要 3 个字符" : "Project name must be at least 3 characters",
+  });
   const [saved, setSaved] = React.useState(false);
 
   const handleSubmit = (values: Record<string, unknown>) => {
-    const project = typeof values.project === "string" ? values.project.trim() : "";
-    if (project.length < 3) {
-      setErrors({ project: locale === "zh" ? "至少输入 3 个字符" : "At least 3 characters" });
-      setSaved(false);
-      return;
+    const nextErrors: Record<string, string> = {};
+    const projVal = (typeof values.project === "string" ? values.project : project).trim();
+    const emailVal = (typeof values.email === "string" ? values.email : email).trim();
+    if (projVal.length < 3) {
+      nextErrors.project = isZh ? "项目名至少需要 3 个字符" : "At least 3 characters";
     }
-    setErrors({});
-    setSaved(true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      nextErrors.email = isZh ? "请输入有效邮箱地址" : "Enter a valid email";
+    }
+    setErrors(nextErrors);
+    setSaved(Object.keys(nextErrors).length === 0);
   };
 
   return (
     <ToneForm errors={errors} onFormSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
-      <ToneFieldset legend={locale === "zh" ? "项目信息" : "Project"}>
-        <ToneField
-          label={locale === "zh" ? "项目名称" : "Project name"}
-          htmlFor="demo-form-project"
-          required
-          error={errors.project}
-        >
-          <ToneInput
-            id="demo-form-project"
-            name="project"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setSaved(false);
-            }}
-          />
-        </ToneField>
+      <ToneFieldset legend={isZh ? "项目信息" : "Project"}>
+        <div className="space-y-3">
+          <ToneField name="project" label={isZh ? "项目名称" : "Project name"} required>
+            <ToneInput
+              name="project"
+              value={project}
+              onChange={(e) => {
+                const next = e.target.value;
+                setProject(next);
+                setSaved(false);
+                if (errors.project && next.trim().length >= 3) {
+                  setErrors((prev) => {
+                    const { project: _removed, ...rest } = prev;
+                    return rest;
+                  });
+                }
+              }}
+            />
+          </ToneField>
+          <ToneField name="email" label={isZh ? "告警邮箱" : "Alert email"} required>
+            <ToneInput
+              name="email"
+              value={email}
+              onChange={(e) => {
+                const next = e.target.value;
+                setEmail(next);
+                setSaved(false);
+                if (errors.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.trim())) {
+                  setErrors((prev) => {
+                    const { email: _removed, ...rest } = prev;
+                    return rest;
+                  });
+                }
+              }}
+            />
+          </ToneField>
+        </div>
       </ToneFieldset>
       <div className="flex items-center justify-between">
         <span className="text-xs text-[var(--tone-success-ink)]">
-          {saved ? (locale === "zh" ? "已保存" : "Saved") : ""}
+          {saved ? (isZh ? "✓ 校验通过并已保存" : "✓ Validated & saved") : ""}
         </span>
         <ToneButton type="submit" size="sm">
-          {locale === "zh" ? "提交" : "Submit"}
+          {isZh ? "提交校验" : "Submit"}
         </ToneButton>
       </div>
     </ToneForm>
@@ -382,20 +417,24 @@ function FormDemo({ locale }: { locale: Locale }) {
 }
 
 function FieldDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [email, setEmail] = React.useState("invalid-email");
-  const isInvalid = email.length > 0 && !email.includes("@");
+  const error =
+    email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      ? isZh
+        ? "请输入有效邮箱地址"
+        : "Enter a valid email address"
+      : undefined;
+
   return (
-    <div className="w-full max-w-sm space-y-4">
-      <ToneField
-        label={locale === "zh" ? "工作邮箱" : "Work email"}
-        htmlFor="demo-field-email"
-        required
-        description={locale === "zh" ? "用于接收构建与告警邮件" : "Receives build alerts"}
-        error={
-          isInvalid ? (locale === "zh" ? "请输入有效邮箱地址" : "Enter a valid email") : undefined
-        }
-      >
-        <ToneInput id="demo-field-email" value={email} onChange={(e) => setEmail(e.target.value)} />
+    <div className="w-full max-w-sm">
+      <ToneField name="work-email" required invalid={Boolean(error)}>
+        <ToneFieldLabel>{isZh ? "工作邮箱" : "Work email"}</ToneFieldLabel>
+        <ToneInput value={email} onChange={(e) => setEmail(e.target.value)} />
+        <ToneFieldDescription>
+          {isZh ? "用于接收构建完成与告警邮件" : "Used for build alerts and reports"}
+        </ToneFieldDescription>
+        {error ? <ToneFieldError message={error} /> : null}
       </ToneField>
     </div>
   );
@@ -493,12 +532,13 @@ export function Example() {
     ],
     renderDemo: (locale) => <InputDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="flex h-8 w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-2.5 text-xs text-[var(--tone-ink-faint)]">
-        <span className="inline-flex items-center gap-1.5">
-          <Search className="h-3 w-3" />
-          <span>{locale === "zh" ? "搜索..." : "Search..."}</span>
-        </span>
-        <ToneKbd>⌘K</ToneKbd>
+      <div className="w-44">
+        <ToneInput
+          leadingIcon={<Search className="h-3.5 w-3.5" />}
+          trailing={<ToneKbd>⌘K</ToneKbd>}
+          placeholder={locale === "zh" ? "搜索..." : "Search..."}
+          readOnly
+        />
       </div>
     ),
   },
@@ -544,11 +584,13 @@ export function Example() {
     ],
     renderDemo: (locale) => <InputGroupDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex h-8 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[11px]">
-        <span className="border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1.5 text-[var(--tone-ink-muted)]">
-          https://
-        </span>
-        <span className="px-2.5 text-[var(--tone-ink)]">tonenote</span>
+      <div className="w-44">
+        <ToneInputGroup size="sm">
+          <ToneInputGroupAddon align="inline-start">
+            <ToneInputGroupText>https://</ToneInputGroupText>
+          </ToneInputGroupAddon>
+          <ToneInput defaultValue="tone" readOnly />
+        </ToneInputGroup>
       </div>
     ),
   },
@@ -582,12 +624,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <TextareaDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex h-16 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] p-2">
-        <div className="space-y-1.5">
-          <div className="h-1.5 w-28 rounded-full bg-[var(--tone-border-strong)]" />
-          <div className="h-1.5 w-20 rounded-full bg-[var(--tone-border)]" />
-        </div>
-        <div className="text-right font-mono text-[10px] text-[var(--tone-ink-faint)]">24/160</div>
+      <div className="flex h-16 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] p-2 text-left text-[10px]">
+        <span className="text-[var(--tone-ink-secondary)]">Release notes for v2.0...</span>
+        <span className="text-right font-mono text-[9px] text-[var(--tone-ink-faint)]">24/160</span>
       </div>
     ),
   },
@@ -598,11 +637,19 @@ export function Example() {
     exportName: "ToneNumberField",
     category: "form",
     registryItem: "number-field",
-    keywords: ["numeric", "stepper", "counter", "quantity", "数字输入", "步进器"],
+    keywords: ["numeric", "stepper", "counter", "quantity", "scrub", "数字输入", "步进器"],
     code: `import { ToneNumberField } from "@/components/ui/number-field";
 
 export function Example() {
-  return <ToneNumberField defaultValue={8} min={1} max={64} label="Concurrency" />;
+  return (
+    <ToneNumberField
+      defaultValue={16}
+      min={1}
+      max={128}
+      scrub
+      label="Workers (drag label)"
+    />
+  );
 }`,
     props: [
       {
@@ -612,28 +659,18 @@ export function Example() {
         descriptionEn: "Controlled numeric value.",
       },
       {
-        name: "min",
-        type: "number",
-        descriptionZh: "最小值。",
-        descriptionEn: "Minimum value.",
+        name: "scrub",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "按住标签水平拖拽连续调数。",
+        descriptionEn: "Enable horizontal label drag scrubbing.",
       },
-      {
-        name: "max",
-        type: "number",
-        descriptionZh: "最大值。",
-        descriptionEn: "Maximum value.",
-      },
+      { name: "min", type: "number", descriptionZh: "最小值。", descriptionEn: "Minimum value." },
     ],
     renderDemo: (locale) => <NumberFieldDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex h-8 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-xs">
-        <span className="border-r border-[var(--tone-border)] px-2.5 text-[var(--tone-ink-muted)]">
-          −
-        </span>
-        <span className="tone-tabular px-4 font-medium text-[var(--tone-ink)]">8</span>
-        <span className="border-l border-[var(--tone-border)] px-2.5 text-[var(--tone-ink-muted)]">
-          +
-        </span>
+      <div className="w-36">
+        <ToneNumberField defaultValue={16} size="sm" aria-label="Workers" />
       </div>
     ),
   },
@@ -666,7 +703,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <CheckboxDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2.5 text-left">
         <ToneCheckbox defaultChecked label={locale === "zh" ? "已启用" : "Enabled"} />
         <ToneCheckbox label={locale === "zh" ? "静默模式" : "Quiet"} />
       </div>
@@ -785,7 +822,7 @@ export function Example() {
     exportName: "ToneSwitch",
     category: "form",
     registryItem: "switch",
-    keywords: ["toggle", "boolean", "on", "off", "开关"],
+    keywords: ["toggle", "boolean", "on", "off", "droplet", "开关"],
     code: `import { ToneSwitch } from "@/components/ui/switch";
 
 export function Example() {
@@ -807,7 +844,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <SwitchDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2.5">
         <ToneSwitch defaultChecked label={locale === "zh" ? "开启" : "On"} />
         <ToneSwitch label={locale === "zh" ? "关闭" : "Off"} />
       </div>
@@ -820,7 +857,7 @@ export function Example() {
     exportName: "ToneSlider",
     category: "form",
     registryItem: "slider",
-    keywords: ["range", "input", "scrubber", "滑块", "滑动条"],
+    keywords: ["range", "input", "scrubber", "droplet", "滑块", "滑动条"],
     code: `import { ToneSlider } from "@/components/ui/slider";
 
 export function Example() {
@@ -843,15 +880,15 @@ export function Example() {
     ],
     renderDemo: (locale) => <SliderDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 space-y-2">
-        <div className="flex justify-between font-mono text-[10px] text-[var(--tone-ink-muted)]">
-          <span>Value</span>
-          <span>64%</span>
-        </div>
-        <div className="relative h-1.5 rounded-full bg-[var(--tone-border)]">
-          <div className="h-full w-2/3 rounded-full bg-[var(--tone-primary)]" />
-          <span className="absolute top-1/2 left-2/3 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-primary)] bg-[var(--tone-bg-surface)]" />
-        </div>
+      <div className="w-40">
+        <ToneSlider
+          defaultValue={64}
+          min={0}
+          max={100}
+          label="Frost"
+          showValue
+          formatValue={(v) => `${v}%`}
+        />
       </div>
     ),
   },
@@ -892,7 +929,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <SelectDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex h-8 w-40 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-xs text-[var(--tone-ink)]">
+      <div className="flex h-8 w-40 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-xs font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
         <span>pnpm</span>
         <span className="text-[10px] text-[var(--tone-ink-faint)]">▾</span>
       </div>
@@ -938,10 +975,10 @@ export function Example() {
     ],
     renderDemo: (locale) => <ComboboxDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px]">
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[11px] shadow-[var(--tone-shadow-xs)]">
         <div className="flex items-center justify-between text-[var(--tone-ink)]">
           <span>Tokyo</span>
-          <span className="text-[10px] text-[var(--tone-ink-faint)]">12</span>
+          <span className="font-mono text-[10px] text-[var(--tone-accent-ink)]">12</span>
         </div>
       </div>
     ),
@@ -1060,8 +1097,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <CalendarDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-        <div className="mb-1.5 text-center font-mono text-[10px] font-medium text-[var(--tone-ink)]">
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="mb-1.5 text-center font-mono text-[10px] font-semibold text-[var(--tone-ink)]">
           2026 · 12
         </div>
         <div className="grid grid-cols-7 gap-0.5 text-center font-mono text-[9px] text-[var(--tone-ink-muted)]">
@@ -1110,7 +1147,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DatePickerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex h-8 w-40 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[11px] text-[var(--tone-ink)]">
+      <div className="inline-flex h-8 w-40 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[11px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
         <CalendarIcon className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
         <span>2026-12-10</span>
       </div>
@@ -1137,8 +1174,8 @@ export function Example() {
       {
         name: "value",
         type: "ToneDateRange",
-        descriptionZh: "受控起止日期对象。",
-        descriptionEn: "Controlled start/end range.",
+        descriptionZh: "受控起止日期对象（from / to）。",
+        descriptionEn: "Controlled from/to date range.",
       },
       {
         name: "locale",
@@ -1149,7 +1186,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DateRangePickerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[10px] text-[var(--tone-ink)]">
+      <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[10px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
         <CalendarIcon className="h-3 w-3 text-[var(--tone-ink-muted)]" />
         <span>12-01 → 12-14</span>
       </div>
@@ -1193,8 +1230,8 @@ export function Example() {
     renderDemo: (locale) => <FileDropzoneDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex h-20 w-44 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[10px] text-[var(--tone-ink-muted)]">
-        <Upload className="h-4 w-4" />
-        <span>Drop files</span>
+        <Upload className="h-4 w-4 text-[var(--tone-accent)]" />
+        <span>Drop JSON / PNG</span>
       </div>
     ),
   },
@@ -1205,16 +1242,19 @@ export function Example() {
     exportName: "ToneForm",
     category: "form",
     registryItem: "form",
-    keywords: ["fieldset", "validation", "submit", "表单", "校验"],
+    keywords: ["fieldset", "validation", "submit", "errors", "表单", "校验"],
     code: `import { ToneForm, ToneFieldset } from "@/components/ui/form";
+import { ToneField } from "@/components/ui/field";
 import { ToneInput } from "@/components/ui/input";
 import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
   return (
-    <ToneForm onFormSubmit={(values) => console.log(values)}>
+    <ToneForm errors={{ project: "At least 3 characters" }} onFormSubmit={console.log}>
       <ToneFieldset legend="Project">
-        <ToneInput name="project" defaultValue="tonenote-web" />
+        <ToneField name="project" label="Project name" required>
+          <ToneInput name="project" defaultValue="tn" />
+        </ToneField>
       </ToneFieldset>
       <ToneButton type="submit">Submit</ToneButton>
     </ToneForm>
@@ -1224,8 +1264,8 @@ export function Example() {
       {
         name: "errors",
         type: "Record<string, string | string[]>",
-        descriptionZh: "服务端或外部字段错误映射。",
-        descriptionEn: "External field error map.",
+        descriptionZh: "服务端或外部字段错误映射，自动下发到对应 ToneField。",
+        descriptionEn: "Field error map propagated to nested ToneField.",
       },
       {
         name: "onFormSubmit",
@@ -1236,10 +1276,17 @@ export function Example() {
     ],
     renderDemo: (locale) => <FormDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
-        <div className="h-2 w-12 rounded-full bg-[var(--tone-ink-muted)]/60" />
-        <div className="h-6 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-input)]" />
-        <div className="ml-auto h-5 w-12 rounded bg-[var(--tone-primary)]" />
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px]">
+        <div className="font-semibold text-[var(--tone-ink)]">Project *</div>
+        <div className="rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-input)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
+          tn
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-[var(--tone-danger)]">≥ 3 chars</span>
+          <span className="rounded bg-[var(--tone-primary)] px-2 py-0.5 text-[var(--tone-ink-on-primary)]">
+            Submit
+          </span>
+        </div>
       </div>
     ),
   },
@@ -1249,38 +1296,108 @@ export function Example() {
     nameZh: "表单项",
     exportName: "ToneField",
     category: "form",
-    registryItem: "extensions",
-    keywords: ["form", "error", "hint", "a11y", "表单项", "校验提示"],
-    code: `import { ToneField } from "@/components/tone/extensions";
+    registryItem: "field",
+    keywords: ["form", "error", "hint", "a11y", "base-ui", "表单项", "校验提示"],
+    code: `import { ToneField, ToneFieldLabel, ToneFieldDescription, ToneFieldError } from "@/components/ui/field";
 import { ToneInput } from "@/components/ui/input";
 
 export function Example() {
   return (
-    <ToneField label="Work email" htmlFor="email" required description="Receives alerts">
-      <ToneInput id="email" placeholder="dev@tonenote.dev" />
+    <ToneField name="email" required invalid>
+      <ToneFieldLabel>Work email</ToneFieldLabel>
+      <ToneInput defaultValue="invalid-email" />
+      <ToneFieldDescription>Used for build alerts</ToneFieldDescription>
+      <ToneFieldError message="Enter a valid email" />
     </ToneField>
   );
 }`,
     props: [
       {
-        name: "label",
-        type: "React.ReactNode",
-        descriptionZh: "字段标签。",
-        descriptionEn: "Field label.",
+        name: "name",
+        type: "string",
+        descriptionZh: "字段名，用于自动消费 ToneForm 的 errors 映射。",
+        descriptionEn: "Field key matching ToneForm errors map.",
       },
       {
         name: "error",
         type: "React.ReactNode",
-        descriptionZh: "校验错误文案并联动 aria-invalid。",
+        descriptionZh: "校验错误文案并自动联动 aria-invalid。",
         descriptionEn: "Validation error message.",
       },
     ],
     renderDemo: (locale) => <FieldDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 space-y-1">
-        <div className="text-[10px] font-medium text-[var(--tone-ink)]">Email *</div>
-        <div className="h-6 rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]" />
-        <div className="text-[9px] text-[var(--tone-danger)]">Invalid format</div>
+      <div className="w-44 space-y-1 text-left">
+        <div className="text-[10px] font-medium text-[var(--tone-ink)]">Work email *</div>
+        <div className="rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-[9px] text-[var(--tone-ink)]">
+          invalid-email
+        </div>
+        <div className="text-[9px] text-[var(--tone-danger)]">Invalid email format</div>
+      </div>
+    ),
+  },
+  {
+    slug: "field-group",
+    name: "Field Group",
+    nameZh: "表单项分组",
+    exportName: "ToneFieldGroup",
+    category: "form",
+    registryItem: "extensions",
+    keywords: ["fieldset", "grid", "columns", "form", "表单分组"],
+    wideStage: true,
+    code: `import { ToneFieldGroup } from "@/components/tone/extensions";
+import { ToneField } from "@/components/ui/field";
+import { ToneInput } from "@/components/ui/input";
+
+export function Example() {
+  return (
+    <ToneFieldGroup legend="Billing Profile" columns={2}>
+      <ToneField label="Organization"><ToneInput defaultValue="Tone Labs" /></ToneField>
+      <ToneField label="Tax ID"><ToneInput defaultValue="US-94-2026" /></ToneField>
+    </ToneFieldGroup>
+  );
+}`,
+    props: [
+      {
+        name: "legend",
+        type: "React.ReactNode",
+        descriptionZh: "分组标题。",
+        descriptionEn: "Group heading.",
+      },
+      {
+        name: "columns",
+        type: "1 | 2",
+        defaultValue: "1",
+        descriptionZh: "表单网格列数。",
+        descriptionEn: "Responsive column count.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="w-full max-w-lg">
+        <ToneFieldGroup
+          legend={locale === "zh" ? "账单主体" : "Billing Profile"}
+          description={locale === "zh" ? "用于自动生成发票抬头" : "Appears on monthly invoices"}
+          columns={2}
+        >
+          <ToneField label={locale === "zh" ? "组织名称" : "Organization"} required>
+            <ToneInput defaultValue="Tone Labs" />
+          </ToneField>
+          <ToneField label={locale === "zh" ? "税号" : "Tax ID"}>
+            <ToneInput defaultValue="US-94-2026" />
+          </ToneField>
+        </ToneFieldGroup>
+      </div>
+    ),
+    renderThumbnail: () => (
+      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+        <div>
+          <div className="text-[var(--tone-ink-faint)]">Org</div>
+          <div className="font-medium text-[var(--tone-ink)]">Tone Labs</div>
+        </div>
+        <div>
+          <div className="text-[var(--tone-ink-faint)]">Tax ID</div>
+          <div className="font-mono text-[var(--tone-ink)]">US-94</div>
+        </div>
       </div>
     ),
   },
@@ -1328,7 +1445,7 @@ export function Example() {
     renderDemo: (locale) => <FilterBarDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[10px] text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--tone-ink)]">
           Status: Open ×
         </span>
         <span className="rounded-[var(--tone-radius-pill)] border border-dashed border-[var(--tone-border-strong)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-muted)]">

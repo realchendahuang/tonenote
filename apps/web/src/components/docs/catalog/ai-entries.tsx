@@ -10,6 +10,7 @@ import {
 } from "@registry/systems/brands/tone/extensions";
 import {
   ToneApprovalCard,
+  ToneButton,
   ToneChatMessage,
   TonePromptComposer,
   ToneToolTrace,
@@ -29,7 +30,7 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
   const [val, setVal] = React.useState("");
   const [streaming, setStreaming] = React.useState(false);
   const [mentions, setMentions] = React.useState([
-    { id: "1", label: "button.tsx", kind: "file" as const },
+    { id: "1", label: "glass.tsx", kind: "file" as const },
   ]);
 
   return (
@@ -53,10 +54,50 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function ReasoningPanelDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [status, setStatus] = React.useState<"thinking" | "done">("done");
+  return (
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex justify-center gap-1.5">
+        <ToneButton
+          size="sm"
+          variant={status === "thinking" ? "primary" : "outline"}
+          onClick={() => setStatus("thinking")}
+        >
+          {isZh ? "思考中" : "Thinking"}
+        </ToneButton>
+        <ToneButton
+          size="sm"
+          variant={status === "done" ? "primary" : "outline"}
+          onClick={() => setStatus("done")}
+        >
+          {isZh ? "已完成" : "Done"}
+        </ToneButton>
+      </div>
+      <ToneReasoningPanel
+        status={status}
+        durationSec={1.8}
+        defaultOpen
+        locale={locale}
+        steps={
+          isZh
+            ? ["读取 manifest.json 组件索引", "匹配导出 Props 签名", "生成交互预览配置"]
+            : [
+                "Read manifest.json symbol index",
+                "Match exported prop signatures",
+                "Assemble demo specs",
+              ]
+        }
+      />
+    </div>
+  );
+}
+
 function ApprovalCardDemo({ locale }: { locale: Locale }) {
   const [status, setStatus] = React.useState<"pending" | "approved" | "rejected">("pending");
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-md space-y-2.5">
       <ToneApprovalCard
         title={locale === "zh" ? "执行数据库迁移脚本" : "Run schema migration"}
         scope={["pnpm db:migrate --env=staging"]}
@@ -65,6 +106,13 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
         onReject={() => setStatus("rejected")}
         locale={locale}
       />
+      {status !== "pending" ? (
+        <div className="flex justify-center">
+          <ToneButton size="sm" variant="outline" onClick={() => setStatus("pending")}>
+            {locale === "zh" ? "重置为待审批" : "Reset status"}
+          </ToneButton>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -171,11 +219,11 @@ export function Example() {
     ],
     renderDemo: (locale) => <PromptComposerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2">
+      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-left">
         <div className="text-[10px] text-[var(--tone-ink-faint)]">Ask anything...</div>
         <div className="mt-2 flex items-center justify-between">
           <span className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[9px]">
-            @button.tsx
+            @glass.tsx
           </span>
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[10px] text-[var(--tone-ink-on-primary)]">
             ↑
@@ -293,10 +341,10 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-40 space-y-1 font-mono text-[10px] text-[var(--tone-ink-secondary)]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[10px]">
         <div className="font-semibold text-[var(--tone-ink)]">### Summary</div>
-        <div>- registry.json</div>
-        <div>- manifest.json</div>
+        <div className="text-[var(--tone-ink-secondary)]">- registry.json</div>
+        <div className="text-[var(--tone-accent-ink)]">`validate:registry`</div>
       </div>
     ),
   },
@@ -314,7 +362,7 @@ export function Example() {
   return (
     <ToneReasoningPanel
       status="done"
-      durationSec={2.4}
+      durationSec={1.8}
       defaultOpen
       steps={["Read manifest.json", "Verify exported prop types"]}
     />
@@ -334,32 +382,14 @@ export function Example() {
         descriptionEn: "Reasoning step list.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-md">
-        <ToneReasoningPanel
-          status="done"
-          durationSec={1.8}
-          defaultOpen
-          locale={locale}
-          steps={
-            locale === "zh"
-              ? ["读取 manifest.json 组件索引", "匹配导出 Props 签名", "生成交互预览配置"]
-              : [
-                  "Read manifest.json symbol index",
-                  "Match exported prop signatures",
-                  "Assemble demo specs",
-                ]
-          }
-        />
-      </div>
-    ),
+    renderDemo: (locale) => <ReasoningPanelDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[10px]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="flex justify-between font-medium text-[var(--tone-ink)]">
           <span>Thought</span>
           <span className="font-mono text-[var(--tone-ink-faint)]">1.8s</span>
         </div>
-        <div className="mt-1 h-1.5 w-28 rounded-full bg-[var(--tone-border)]" />
+        <div className="mt-1 text-[9px] text-[var(--tone-ink-muted)]">3 reasoning steps</div>
       </div>
     ),
   },
@@ -421,11 +451,11 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[9px]">
         <div className="flex justify-between">
-          <span>✓ read_file</span>
+          <span className="text-[var(--tone-success-ink)]">✓ read_file</span>
           <span className="text-[var(--tone-ink-faint)]">38ms</span>
         </div>
         <div className="flex justify-between">
-          <span>✓ edit_file</span>
+          <span className="text-[var(--tone-success-ink)]">✓ edit_file</span>
           <span className="text-[var(--tone-ink-faint)]">120ms</span>
         </div>
       </div>
@@ -476,7 +506,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[9px]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left font-mono text-[9px]">
         <div className="text-[var(--tone-danger)] line-through">radius: 4px</div>
         <div className="text-[var(--tone-success-ink)]">radius: --tone-md</div>
       </div>
@@ -493,7 +523,13 @@ export function Example() {
     code: `import { ToneApprovalCard } from "@/components/tone/primitives";
 
 export function Example() {
-  return <ToneApprovalCard title="Run schema migration" scope={["pnpm db:migrate"]} />;
+  return (
+    <ToneApprovalCard
+      title="Run schema migration"
+      scope={["pnpm db:migrate"]}
+      status="pending"
+    />
+  );
 }`,
     props: [
       {
@@ -512,7 +548,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ApprovalCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-[10px]">
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="font-medium text-[var(--tone-ink)]">Run migration</div>
         <div className="mt-2 flex justify-end gap-1">
           <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[9px]">
@@ -537,7 +573,21 @@ export function Example() {
     code: `import { ToneDiffViewer } from "@/components/tone/ai";
 
 export function Example() {
-  return <ToneDiffViewer filename="src/tokens.ts" hunks={hunks} />;
+  return (
+    <ToneDiffViewer
+      filename="src/tokens.ts"
+      hunks={[
+        {
+          id: "h1",
+          header: "@@ -12,2 +12,2 @@",
+          lines: [
+            { kind: "del", oldLine: 12, content: 'radius: "6px",' },
+            { kind: "add", newLine: 12, content: 'radius: "8px",' },
+          ],
+        },
+      ]}
+    />
+  );
 }`,
     props: [
       {
@@ -555,12 +605,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <DiffViewerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[9px]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[9px]">
         <div className="bg-[var(--tone-danger-soft)] px-2 py-0.5 text-[var(--tone-danger-ink)]">
-          - 6px
+          - radius: 6px
         </div>
         <div className="bg-[var(--tone-success-soft)] px-2 py-0.5 text-[var(--tone-success-ink)]">
-          + 8px
+          + radius: 8px
         </div>
       </div>
     ),
@@ -577,7 +627,24 @@ export function Example() {
     code: `import { ToneAgentTree } from "@/components/tone/ai";
 
 export function Example() {
-  return <ToneAgentTree totalDurationMs={1200} nodes={nodes} />;
+  return (
+    <ToneAgentTree
+      totalDurationMs={1400}
+      defaultExpandedIds={["root"]}
+      nodes={[
+        {
+          id: "root",
+          name: "coordinator",
+          status: "done",
+          startMs: 0,
+          durationMs: 1400,
+          children: [
+            { id: "c1", name: "builder", status: "done", startMs: 180, durationMs: 620 },
+          ],
+        },
+      ]}
+    />
+  );
 }`,
     props: [
       {
@@ -634,10 +701,19 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5">
-        <div className="h-2 w-full rounded-full bg-[var(--tone-primary)]/80" />
-        <div className="ml-4 h-2 w-20 rounded-full bg-[var(--tone-accent)]" />
-        <div className="ml-16 h-2 w-16 rounded-full bg-[var(--tone-success)]" />
+      <div className="w-44 space-y-1.5 text-left font-mono text-[9px]">
+        <div className="flex items-center gap-1.5">
+          <span className="w-14 truncate text-[var(--tone-ink)]">coord</span>
+          <span className="h-2 flex-1 rounded-full bg-[var(--tone-primary)]/85" />
+        </div>
+        <div className="flex items-center gap-1.5 pl-2">
+          <span className="w-12 truncate text-[var(--tone-ink-muted)]">build</span>
+          <span className="ml-2 h-2 w-12 rounded-full bg-[var(--tone-accent)]" />
+        </div>
+        <div className="flex items-center gap-1.5 pl-2">
+          <span className="w-12 truncate text-[var(--tone-ink-muted)]">qa</span>
+          <span className="ml-10 h-2 w-10 rounded-full bg-[var(--tone-success)]" />
+        </div>
       </div>
     ),
   },
@@ -656,7 +732,7 @@ export function Example() {
     <ToneTokenMeter
       usedTokens={48200}
       maxTokens={128000}
-      model="claude-sonnet"
+      model="tone-4.5"
       cacheHitRate={0.78}
       estimatedCostUsd={0.14}
     />
@@ -689,10 +765,7 @@ export function Example() {
       />
     ),
     renderThumbnail: () => (
-      <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[10px]">
-        <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
-        <span>48.2k / 128k</span>
-      </div>
+      <ToneTokenMeter usedTokens={48200} maxTokens={128000} model="tone-4.5" />
     ),
   },
   {
@@ -721,6 +794,13 @@ export function Example() {
         type: "ReadonlyArray<ToneCitationSource>",
         descriptionZh: "来源列表。",
         descriptionEn: "Citation sources.",
+      },
+      {
+        name: "defaultExpanded",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "默认展开摘录卡片。",
+        descriptionEn: "Expand source excerpts by default.",
       },
     ],
     renderDemo: (locale) => (
@@ -798,7 +878,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AgentPlanCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[10px]">
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[10px]">
         <div className="text-[var(--tone-success-ink)]">✓ Scan exports</div>
         <div className="font-medium text-[var(--tone-ink)]">● Generate demos</div>
         <div className="text-[var(--tone-ink-faint)]">○ Typecheck</div>

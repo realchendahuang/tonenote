@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AlertCircle,
   Calendar,
   Check,
   ChevronLeft,
@@ -38,175 +37,20 @@ import {
  *    ToneDateRangePicker, ToneFilterBar, ToneShortcutProvider / Sheet
  * ========================================================================== */
 
-/* --- 2.1 ToneField & ToneFieldGroup --- */
+/* --- 2.1 ToneField (extracted to modules/ui/field.tsx; re-exported for backward compatibility) & ToneFieldGroup --- */
 
-export interface ToneFieldContextValue {
-  id: string;
-  descriptionId?: string;
-  errorId?: string;
-  describedBy?: string;
-  invalid: boolean;
-  required: boolean;
-}
-
-const ToneFieldContext = React.createContext<ToneFieldContextValue | null>(null);
-
-export function useToneFieldContext(): ToneFieldContextValue | null {
-  return React.useContext(ToneFieldContext);
-}
-
-export interface ToneFieldProps {
-  label?: React.ReactNode;
-  htmlFor?: string;
-  required?: boolean;
-  description?: React.ReactNode;
-  error?: React.ReactNode;
-  hint?: React.ReactNode;
-  orientation?: "vertical" | "horizontal";
-  className?: string;
-  children: React.ReactNode;
-}
-
-export function ToneField({
-  label,
-  htmlFor,
-  required = false,
-  description,
-  error,
-  hint,
-  orientation = "vertical",
-  className = "",
-  children,
-}: ToneFieldProps) {
-  const autoId = React.useId();
-  const childExplicitId =
-    React.isValidElement(children) &&
-    children.type !== React.Fragment &&
-    typeof (children.props as Record<string, unknown>).id === "string"
-      ? ((children.props as Record<string, unknown>).id as string)
-      : undefined;
-  const fieldId = htmlFor ?? childExplicitId ?? `tone-field-${autoId}`;
-  const descriptionId = description ? `${fieldId}-desc` : undefined;
-  const errorId = error ? `${fieldId}-err` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
-  const invalid = Boolean(error);
-
-  const ctxValue = React.useMemo<ToneFieldContextValue>(
-    () => ({ id: fieldId, descriptionId, errorId, describedBy, invalid, required }),
-    [fieldId, descriptionId, errorId, describedBy, invalid, required]
-  );
-
-  const enhancedChild = React.useMemo(() => {
-    if (!React.isValidElement(children) || children.type === React.Fragment) return children;
-    const childProps = children.props as Record<string, unknown>;
-    const nextProps: Record<string, unknown> = {};
-    if (childProps.id === undefined) nextProps.id = fieldId;
-    if (describedBy) {
-      const existing =
-        typeof childProps["aria-describedby"] === "string"
-          ? childProps["aria-describedby"].trim()
-          : "";
-      if (!existing) {
-        nextProps["aria-describedby"] = describedBy;
-      } else {
-        const merged = Array.from(
-          new Set([...existing.split(/\s+/), ...describedBy.split(/\s+/)])
-        ).join(" ");
-        if (merged !== existing) nextProps["aria-describedby"] = merged;
-      }
-    }
-    if (invalid && childProps["aria-invalid"] === undefined) {
-      nextProps["aria-invalid"] = true;
-    }
-    if (required && childProps["aria-required"] === undefined) {
-      nextProps["aria-required"] = true;
-    }
-    return Object.keys(nextProps).length > 0 ? React.cloneElement(children, nextProps) : children;
-  }, [children, fieldId, describedBy, invalid, required]);
-
-  return (
-    <ToneFieldContext.Provider value={ctxValue}>
-      <div
-        className={[
-          orientation === "horizontal"
-            ? "grid grid-cols-1 items-start gap-2 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4"
-            : "space-y-1.5",
-          className,
-        ].join(" ")}
-      >
-        {(label || hint) && (
-          <div
-            className={`flex items-baseline justify-between gap-2 ${
-              orientation === "horizontal" ? "sm:pt-2" : ""
-            }`}
-          >
-            {label ? (
-              <label
-                htmlFor={fieldId}
-                style={{ fontSize: "var(--tone-text-sm)" }}
-                className="font-medium text-[var(--tone-ink)]"
-              >
-                {label}
-                {required && (
-                  <span className="ml-1 text-[var(--tone-danger)]" aria-hidden="true">
-                    *
-                  </span>
-                )}
-              </label>
-            ) : (
-              <span />
-            )}
-            {hint && (
-              <span
-                style={{ fontSize: "var(--tone-text-xs)" }}
-                className="shrink-0 text-[var(--tone-ink-faint)]"
-              >
-                {hint}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="min-w-0 space-y-1.5">
-          {enhancedChild}
-          {description && (
-            <p
-              id={descriptionId}
-              style={{ fontSize: "var(--tone-text-xs)" }}
-              className="leading-relaxed text-[var(--tone-ink-muted)]"
-            >
-              {description}
-            </p>
-          )}
-          <AnimatePresence initial={false}>
-            {error && (
-              <motion.p
-                key="field-error"
-                id={errorId}
-                role="alert"
-                aria-live="polite"
-                initial={{ opacity: 0, height: 0, y: -2 }}
-                animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -2 }}
-                transition={{ duration: 0.16, ease: TONE_EASE_OUT }}
-                style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-danger-ink)" }}
-                className="flex items-center gap-1.5 overflow-hidden font-medium"
-              >
-                <AlertCircle
-                  size={12}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  className="shrink-0"
-                />
-                <span>{error}</span>
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-    </ToneFieldContext.Provider>
-  );
-}
+export {
+  ToneField,
+  ToneFieldDescription,
+  ToneFieldError,
+  ToneFieldLabel,
+  useToneFieldContext,
+  type ToneFieldContextValue,
+  type ToneFieldDescriptionProps,
+  type ToneFieldErrorProps,
+  type ToneFieldLabelProps,
+  type ToneFieldProps,
+} from "../primitives";
 
 export interface ToneFieldGroupProps {
   legend?: React.ReactNode;

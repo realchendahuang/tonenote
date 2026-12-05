@@ -64,6 +64,7 @@ const SINGLE_UI_COMPONENT_ITEMS = [
   "checkbox",
   "dialog",
   "dropdown-menu",
+  "field",
   "input",
   "kbd",
   "popover",

@@ -36,6 +36,7 @@ import {
   ToneCopyButton,
   ToneFontSizeControl,
   type ToneFontSizeStep,
+  ToneGlass,
   ToneHoverHighlight,
   ToneIconTrash,
   ToneInput,
@@ -46,6 +47,8 @@ import {
   ToneProgress,
   ToneRadioGroup,
   ToneSceneReveal,
+  ToneScrollHeader,
+  ToneSegmentedControl,
   ToneSelect,
   ToneSeparator,
   ToneSlider,
@@ -314,71 +317,139 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
         fontFamily: "var(--tone-font-sans)",
         fontSize: "var(--tone-text-base)",
       }}
-      className="@container min-h-full w-full overflow-x-clip antialiased"
+      className="@container flex min-h-full w-full flex-col overflow-x-clip antialiased"
     >
+      {/* Clear Scroll-Aware Top Bar with Immediate Auth <-> Settings Switcher */}
+      <ToneScrollHeader className="z-20 px-4 py-2.5 @3xl:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <ToneMark className="h-5 w-5 shrink-0" />
+            <span className="text-sm font-semibold tracking-[-0.015em]">
+              {pageView === "auth"
+                ? isZh
+                  ? "账号与安全入口"
+                  : "Identity & Access"
+                : isZh
+                  ? "工作区设置中心"
+                  : "Workspace Settings"}
+            </span>
+          </div>
+
+          <ToneSegmentedControl<"auth" | "settings">
+            size="sm"
+            value={pageView}
+            onChange={setPageView}
+            ariaLabel={isZh ? "切换登录或设置视图" : "Switch auth or settings view"}
+            options={[
+              {
+                value: "auth",
+                label: isZh ? "登录体验" : "Sign In",
+                icon: <Fingerprint size={12} />,
+              },
+              {
+                value: "settings",
+                label: isZh ? "工作区设置" : "Settings",
+                icon: <SlidersHorizontal size={12} />,
+              },
+            ]}
+          />
+        </div>
+      </ToneScrollHeader>
+
       <ToneTransitionPanel activeKey={pageView} direction={pageView === "settings" ? 1 : -1}>
         {pageView === "auth" ? (
-          /* Split-Screen Flagship Auth View */
-          <div className="grid min-h-[640px] grid-cols-1 @4xl:grid-cols-12">
-            {/* Left Dark Brand Visual Canvas */}
-            <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#09090b] p-8 text-[#fafafa] @4xl:col-span-5 @4xl:flex @5xl:p-10">
-              <div
+          /* Split-Screen Flagship Auth View with Luminous Optical Prism Canvas */
+          <div className="grid min-h-[600px] grid-cols-1 @4xl:grid-cols-12">
+            {/* Left Architectural Optical Prism Canvas (Crisp Contrast & Depth in Both Light & Dark Modes) */}
+            <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--tone-border)] bg-[#0b1120] p-8 text-[#fafafa] @4xl:col-span-5 @4xl:flex @5xl:p-10">
+              {/* High-Contrast Diagonal Optical Prism Beams for Real Snell Refraction Behind ToneGlass */}
+              <svg
+                viewBox="0 0 420 620"
+                fill="none"
+                preserveAspectRatio="xMidYMid slice"
+                className="pointer-events-none absolute inset-0 h-full w-full"
                 aria-hidden="true"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), radial-gradient(75% 55% at 20% 15%, rgba(64,153,255,0.22) 0%, transparent 70%)",
-                  backgroundSize: "18px 18px, 100% 100%",
-                }}
-                className="pointer-events-none absolute inset-0"
-              />
+              >
+                <defs>
+                  <linearGradient id="tn-auth-bg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#0f172a" />
+                    <stop offset="50%" stopColor="#1e1b4b" />
+                    <stop offset="100%" stopColor="#082f49" />
+                  </linearGradient>
+                  <linearGradient id="tn-auth-beam-1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#6366f1" stopOpacity="0.2" />
+                  </linearGradient>
+                  <linearGradient id="tn-auth-beam-2" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f97316" stopOpacity="0.72" />
+                    <stop offset="100%" stopColor="#ec4899" stopOpacity="0.16" />
+                  </linearGradient>
+                </defs>
+                <rect width="420" height="620" fill="url(#tn-auth-bg)" />
+                <polygon points="-40,120 460,-20 460,190 -40,340" fill="url(#tn-auth-beam-1)" />
+                <polygon points="-40,390 460,240 460,420 -40,560" fill="url(#tn-auth-beam-2)" />
+                <g stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1.5">
+                  <line x1="0" y1="180" x2="420" y2="60" />
+                  <line x1="0" y1="260" x2="420" y2="140" />
+                  <line x1="0" y1="430" x2="420" y2="310" />
+                  <line x1="0" y1="510" x2="420" y2="390" />
+                </g>
+                <circle cx="320" cy="410" r="110" fill="#10b981" fillOpacity="0.26" />
+              </svg>
 
               <div className="relative z-10 flex items-center gap-2.5">
                 <ToneMark className="h-6 w-6" />
-                <span className="text-sm font-semibold tracking-[-0.015em]">Tone Cloud</span>
+                <span className="text-sm font-semibold tracking-[-0.015em]">Lumen Identity</span>
               </div>
 
               <div className="relative z-10 space-y-5">
                 <div className="space-y-2.5">
                   <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-white">
-                    {isZh ? "安全无感的工程工作区入口" : "Fast, passwordless workspace access"}
+                    {isZh ? "无密码硬件级工程访问" : "Hardware-backed passwordless access"}
                   </h2>
-                  <p className="text-xs leading-relaxed text-[#a1a1aa]">
+                  <p className="text-xs leading-relaxed text-white/75">
                     {isZh
-                      ? "默认通行密钥与一次性验证码登录，所有会话均受实时审计保护。"
-                      : "Hardware passkeys and one-time codes by default, backed by live audit trails."}
+                      ? "默认通行密钥与一次性动态码验证，所有工作区凭证与会话受实时审计保护。"
+                      : "WebAuthn passkeys and one-time codes by default, backed by live session auditing."}
                   </p>
                 </div>
 
-                {/* Ambient Status Preview Card */}
-                <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-white/12 bg-white/[0.04] p-4 backdrop-blur-md">
+                {/* Real Interactive Liquid Glass Card Refracting Diagonal Optical Prism Beams */}
+                <ToneGlass
+                  interactive
+                  frost={18}
+                  tone="dark"
+                  rounded="xl"
+                  className="space-y-3 p-4"
+                >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-white">
-                      {isZh ? "当前集群状态" : "Cluster Status"}
+                      {isZh ? "安全与会话状态" : "Security Posture"}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6ee7b7]">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-                      99.98%
+                      WebAuthn
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 font-mono text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 border-t border-white/15 pt-3 font-mono text-[11px]">
                     <div>
-                      <div className="text-[#8e8e96]">Auth</div>
+                      <div className="text-white/65">MFA</div>
                       <div className="mt-0.5 font-semibold text-white">Passkey</div>
                     </div>
                     <div>
-                      <div className="text-[#8e8e96]">P95</div>
-                      <div className="tone-tabular mt-0.5 font-semibold text-white">31ms</div>
+                      <div className="text-white/65">Verify</div>
+                      <div className="tone-tabular mt-0.5 font-semibold text-white">18ms</div>
                     </div>
                     <div>
-                      <div className="text-[#8e8e96]">Regions</div>
-                      <div className="tone-tabular mt-0.5 font-semibold text-white">12</div>
+                      <div className="text-white/65">Sessions</div>
+                      <div className="tone-tabular mt-0.5 font-semibold text-white">4 Active</div>
                     </div>
                   </div>
-                </div>
+                </ToneGlass>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-[#8e8e96]">
-                <span>SOC2 · WebAuthn</span>
+              <div className="relative z-10 flex items-center justify-between font-mono text-[11px] text-white/65">
+                <span>FIDO2 · SOC2</span>
                 <span>TLS 1.3</span>
               </div>
             </aside>

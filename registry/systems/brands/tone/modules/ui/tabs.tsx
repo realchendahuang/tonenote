@@ -28,7 +28,7 @@ export function ToneTabs<T extends string>({
   value?: T;
   defaultValue?: T;
   onChange?: (val: T) => void;
-  variant?: "segmented" | "underline";
+  variant?: "segmented" | "underline" | "pill";
   size?: "sm" | "md";
   ariaLabel?: string;
   className?: string;
@@ -142,6 +142,7 @@ export function ToneTabs<T extends string>({
     );
   }
 
+  const isPill = variant === "pill";
   const padClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
@@ -163,7 +164,8 @@ export function ToneTabs<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
+            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
+            isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-lg)]",
             className
           )}
         >
@@ -179,7 +181,8 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
                   active
                     ? "text-[var(--tone-ink-on-primary)]"
                     : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -196,7 +199,10 @@ export function ToneTabs<T extends string>({
                       damping: 32,
                       mass: 0.85,
                     }}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                    className={toneCn(
+                      "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
+                      isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
+                    )}
                   />
                 )}
                 {active && (
@@ -208,7 +214,10 @@ export function ToneTabs<T extends string>({
                       damping: 32,
                       mass: 0.85,
                     }}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                    className={toneCn(
+                      "pointer-events-none absolute inset-0 bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]",
+                      isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
+                    )}
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">

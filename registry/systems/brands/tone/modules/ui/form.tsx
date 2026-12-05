@@ -4,6 +4,7 @@ import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { ToneFormErrorsContext } from "./field";
 
 export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
   errors?: Record<string, string | string[]>;
@@ -29,18 +30,20 @@ export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(functio
   ref
 ) {
   return (
-    <BaseForm
-      ref={ref}
-      errors={errors}
-      validationMode={validationMode}
-      onFormSubmit={onFormSubmit ? (values) => onFormSubmit(values) : undefined}
-      onSubmit={onSubmit}
-      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-      className={toneCn("flex w-full min-w-0 flex-col gap-4", className)}
-      {...rest}
-    >
-      {children}
-    </BaseForm>
+    <ToneFormErrorsContext.Provider value={errors}>
+      <BaseForm
+        ref={ref}
+        errors={errors}
+        validationMode={validationMode}
+        onFormSubmit={onFormSubmit ? (values) => onFormSubmit(values) : undefined}
+        onSubmit={onSubmit}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+        className={toneCn("flex w-full min-w-0 flex-col gap-4", className)}
+        {...rest}
+      >
+        {children}
+      </BaseForm>
+    </ToneFormErrorsContext.Provider>
   );
 });
 

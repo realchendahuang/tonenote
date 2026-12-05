@@ -19,8 +19,9 @@ interface BrandPreviewFrameProps {
   locale?: Locale;
   cjkEnabled?: boolean;
   /**
-   * When true (framed detail card), applies `contain: layout paint` to trap `position: fixed`
-   * overlays inside the preview box. Fullscreen keeps `overflow-x-clip` so `position: sticky` works.
+   * When true (framed detail card), isolates stacking context via `isolation: isolate` while
+   * keeping `overflow-x-clip` so `position: sticky` headers and glass bars work naturally inside
+   * scrollable preview stages.
    */
   contained?: boolean;
   /**
@@ -266,7 +267,7 @@ export function BrandPreviewFrame({
     <div
       data-tn-brand={slug}
       data-tn-mode={mode}
-      style={contained ? { contain: "layout paint" } : undefined}
+      style={contained ? { isolation: "isolate" } : undefined}
       className={[
         mode === "dark" ? "dark" : "",
         cjkEnabled ? "tn-prose-cjk" : "",

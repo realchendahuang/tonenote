@@ -191,18 +191,18 @@ export default function Cover({
           </div>
         </div>
 
-        {/* Floating Liquid Glass Capsule */}
+        {/* Floating Crystal Liquid Glass Capsule */}
         <div
           style={{
             background: isDark
-              ? "linear-gradient(166deg, rgba(39,39,42,0.82) 0%, rgba(24,24,27,0.62) 100%)"
-              : "linear-gradient(166deg, rgba(255,255,255,0.82) 0%, rgba(246,248,252,0.48) 100%)",
-            borderColor: isDark ? "rgba(255,255,255,0.16)" : "rgba(9,9,11,0.12)",
+              ? "linear-gradient(166deg, rgba(44,44,50,0.68) 0%, rgba(20,20,24,0.44) 48%, rgba(32,32,38,0.56) 100%)"
+              : "linear-gradient(166deg, rgba(255,255,255,0.78) 0%, rgba(246,248,252,0.42) 48%, rgba(222,228,238,0.52) 100%)",
+            borderColor: isDark ? "rgba(255,255,255,0.2)" : "rgba(9,9,11,0.14)",
             boxShadow: isDark
-              ? "0 8px 20px -6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.16)"
-              : "0 8px 20px -6px rgba(9,9,11,0.16), inset 0 1px 0 rgba(255,255,255,0.9)",
-            backdropFilter: "blur(8px) saturate(160%)",
-            WebkitBackdropFilter: "blur(8px) saturate(160%)",
+              ? "0 8px 20px -6px rgba(0,0,0,0.65), 0 2px 6px -1px rgba(0,0,0,0.35), inset 0 1.5px 1.5px rgba(255,255,255,0.28), inset 0 -1.5px 3px rgba(0,0,0,0.45)"
+              : "0 8px 20px -6px rgba(9,9,11,0.2), 0 2px 6px -1px rgba(9,9,11,0.08), inset 0 1.5px 1.5px rgba(255,255,255,0.96), inset 0 -1.5px 3px rgba(9,9,11,0.1)",
+            backdropFilter: "blur(6px) saturate(190%)",
+            WebkitBackdropFilter: "blur(6px) saturate(190%)",
           }}
           className="relative z-10 mx-auto -mt-3 flex w-[84%] items-center justify-between rounded-full border px-2.5 py-1"
         >

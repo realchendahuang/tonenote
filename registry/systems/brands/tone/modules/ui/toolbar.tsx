@@ -3,6 +3,7 @@
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { ToneGlass } from "../glass";
 
 export interface ToneToolbarProps {
   orientation?: "horizontal" | "vertical";
@@ -10,13 +11,15 @@ export interface ToneToolbarProps {
   loopFocus?: boolean;
   ariaLabel?: string;
   surface?: "solid" | "glass";
+  frost?: number;
+  glassTone?: "auto" | "light" | "dark";
   className?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
 
 /**
- * Keyboard-roving action toolbar backed by `@base-ui/react/toolbar` with solid or Liquid Glass chrome.
+ * Keyboard-roving action toolbar backed by `@base-ui/react/toolbar` with solid or optical Liquid Glass chrome.
  */
 export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(function ToneToolbar(
   {
@@ -25,12 +28,43 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
     loopFocus = true,
     ariaLabel = "Toolbar",
     surface = "solid",
+    frost,
+    glassTone = "auto",
     className = "",
     style,
     children,
   },
   ref
 ) {
+  if (surface === "glass") {
+    return (
+      <ToneGlass
+        variant="regular"
+        rounded="lg"
+        interactive={!disabled}
+        frost={frost}
+        tone={glassTone}
+        style={style}
+        className={toneCn("inline-flex p-1", disabled && "opacity-50", className)}
+      >
+        <BaseToolbar.Root
+          ref={ref}
+          orientation={orientation}
+          disabled={disabled}
+          loopFocus={loopFocus}
+          aria-label={ariaLabel}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          className={toneCn(
+            "inline-flex items-center gap-1",
+            orientation === "vertical" ? "flex-col items-stretch" : "flex-row flex-wrap"
+          )}
+        >
+          {children}
+        </BaseToolbar.Root>
+      </ToneGlass>
+    );
+  }
+
   return (
     <BaseToolbar.Root
       ref={ref}
@@ -38,14 +72,10 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
       disabled={disabled}
       loopFocus={loopFocus}
       aria-label={ariaLabel}
-      data-tone-glass-surface={surface === "glass" ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-1 rounded-[var(--tone-radius-lg)] border p-1",
+        "inline-flex items-center gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]",
         orientation === "vertical" ? "flex-col items-stretch" : "flex-row flex-wrap",
-        surface === "glass"
-          ? "tone-chrome-glass"
-          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
         disabled && "opacity-50",
         className
       )}

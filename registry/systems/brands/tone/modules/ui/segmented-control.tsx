@@ -3,6 +3,7 @@
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { ToneGlass } from "../glass";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic } from "../portal";
 
@@ -19,6 +20,8 @@ export function ToneSegmentedControl<T extends string>({
   onChange,
   size = "sm",
   surface = "default",
+  frost,
+  glassTone = "auto",
   haptic = true,
   ariaLabel = "Segmented control",
   className = "",
@@ -28,6 +31,8 @@ export function ToneSegmentedControl<T extends string>({
   onChange: (value: T) => void;
   size?: "sm" | "md";
   surface?: "default" | "glass";
+  frost?: number;
+  glassTone?: "auto" | "light" | "dark";
   haptic?: boolean;
   ariaLabel?: string;
   className?: string;
@@ -78,6 +83,94 @@ export function ToneSegmentedControl<T extends string>({
   const hasActive = options.some((o) => o.value === value && !o.disabled);
   const firstEnabledIdx = enabledIndices[0] ?? 0;
 
+  const tabButtons = options.map((opt, idx) => {
+    const active = opt.value === value;
+    const hovered = hoveredVal === opt.value && !active && !opt.disabled;
+    const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
+    return (
+      <button
+        key={opt.value}
+        ref={(el) => {
+          tabRefs.current[idx] = el;
+        }}
+        type="button"
+        role="tab"
+        tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
+        disabled={opt.disabled}
+        aria-selected={active}
+        onMouseEnter={() => {
+          if (!opt.disabled) setHoveredVal(opt.value);
+        }}
+        onKeyDown={(e) => handleKeyDown(e, idx)}
+        onClick={() => {
+          if (!opt.disabled) selectValue(opt.value);
+        }}
+        className={toneCn(
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
+          active
+            ? isGlass
+              ? "text-[var(--tone-ink)]"
+              : "text-[var(--tone-ink-on-primary)]"
+            : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+          opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+          padClass
+        )}
+      >
+        {hovered && (
+          <motion.span
+            layoutId={`${segId}-hover`}
+            transition={TONE_SPRING_SNAPPY}
+            className={toneCn(
+              "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
+              isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
+            )}
+          />
+        )}
+        {active && (
+          <motion.span
+            layoutId={`${segId}-pill`}
+            transition={TONE_SPRING_SNAPPY}
+            className={toneCn(
+              "pointer-events-none absolute inset-0",
+              isGlass
+                ? "tone-glass-pill-active rounded-[var(--tone-radius-pill)]"
+                : "rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+            )}
+          />
+        )}
+        <span className="relative z-10 inline-flex items-center gap-1.5">
+          {opt.icon}
+          <span>{opt.label}</span>
+        </span>
+      </button>
+    );
+  });
+
+  if (isGlass) {
+    return (
+      <LayoutGroup id={segId}>
+        <ToneGlass
+          variant="regular"
+          rounded="pill"
+          interactive
+          frost={frost}
+          tone={glassTone}
+          role="tablist"
+          aria-label={ariaLabel}
+          onMouseLeave={() => setHoveredVal(null)}
+          style={{ fontFamily: "var(--tone-font-sans)" }}
+          className={toneCn(
+            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto p-[3px]",
+            className
+          )}
+        >
+          {tabButtons}
+        </ToneGlass>
+      </LayoutGroup>
+    );
+  }
+
   return (
     <LayoutGroup id={segId}>
       <div
@@ -86,76 +179,11 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto border p-[3px]",
-          isGlass
-            ? "tone-glass rounded-[var(--tone-radius-pill)]"
-            : "rounded-[var(--tone-radius-lg)] border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+          "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px]",
           className
         )}
       >
-        {options.map((opt, idx) => {
-          const active = opt.value === value;
-          const hovered = hoveredVal === opt.value && !active && !opt.disabled;
-          const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
-          return (
-            <button
-              key={opt.value}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              type="button"
-              role="tab"
-              tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
-              disabled={opt.disabled}
-              aria-selected={active}
-              onMouseEnter={() => {
-                if (!opt.disabled) setHoveredVal(opt.value);
-              }}
-              onKeyDown={(e) => handleKeyDown(e, idx)}
-              onClick={() => {
-                if (!opt.disabled) selectValue(opt.value);
-              }}
-              className={toneCn(
-                "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
-                active
-                  ? isGlass
-                    ? "text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-on-primary)]"
-                  : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-                opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-                padClass
-              )}
-            >
-              {hovered && (
-                <motion.span
-                  layoutId={`${segId}-hover`}
-                  transition={TONE_SPRING_SNAPPY}
-                  className={toneCn(
-                    "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-                    isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
-                  )}
-                />
-              )}
-              {active && (
-                <motion.span
-                  layoutId={`${segId}-pill`}
-                  transition={TONE_SPRING_SNAPPY}
-                  className={toneCn(
-                    "pointer-events-none absolute inset-0",
-                    isGlass
-                      ? "tone-glass-pill-active rounded-[var(--tone-radius-pill)]"
-                      : "rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
-                  )}
-                />
-              )}
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                {opt.icon}
-                <span>{opt.label}</span>
-              </span>
-            </button>
-          );
-        })}
+        {tabButtons}
       </div>
     </LayoutGroup>
   );

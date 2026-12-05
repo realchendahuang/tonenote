@@ -11,6 +11,7 @@ import { ToneBadge, ToneButton } from "@registry/systems/brands/tone/primitives"
 import type { Locale } from "@tonenote/core";
 import { ArrowUpRight, Blocks, Layers, Terminal } from "lucide-react";
 import * as React from "react";
+import { GlassBackdropArtwork } from "../optical-demo-stage";
 import type { ComponentDocEntry } from "./types";
 
 const LazyAuthGlassBlock = React.lazy(() =>
@@ -40,6 +41,7 @@ function BlockFallback({ locale }: { locale: Locale }) {
 function DirectoryBarDemo({ locale }: { locale: Locale }) {
   const [cat, setCat] = React.useState("all");
   const [q, setQ] = React.useState("");
+  const counts: Record<string, number> = { all: 127, ui: 67, ai: 12, charts: 6 };
   return (
     <div className="w-full">
       <ToneDirectoryBar
@@ -47,16 +49,50 @@ function DirectoryBarDemo({ locale }: { locale: Locale }) {
         onValueChange={setCat}
         query={q}
         onQueryChange={setQ}
-        resultCount={cat === "all" ? 86 : 24}
+        resultCount={counts[cat] ?? 127}
         searchPlaceholder={locale === "zh" ? "筛选目录..." : "Filter directory..."}
         locale={locale}
         chips={[
-          { value: "all", label: locale === "zh" ? "全部" : "All", count: 86 },
-          { value: "ui", label: "UI", count: 66 },
+          { value: "all", label: locale === "zh" ? "全部" : "All", count: 127 },
+          { value: "ui", label: "UI", count: 67 },
           { value: "ai", label: "AI", count: 12 },
           { value: "charts", label: "Charts", count: 6 },
         ]}
       />
+    </div>
+  );
+}
+
+function ActionTileDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [picked, setPicked] = React.useState("");
+  return (
+    <div className="w-full max-w-lg space-y-2.5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ToneActionTile
+          tone="primary"
+          eyebrow="CLI"
+          title={isZh ? "按需安装" : "Registry CLI"}
+          icon={<Terminal className="h-4 w-4" />}
+          meta="/r/tone/registry.json"
+          onClick={() => setPicked("CLI → /r/tone/registry.json")}
+          locale={locale}
+        />
+        <ToneActionTile
+          tone="surface"
+          eyebrow="Blocks"
+          title={isZh ? "整页区块" : "Page Blocks"}
+          icon={<Blocks className="h-4 w-4" />}
+          meta="5 presets"
+          onClick={() => setPicked("Blocks → 5 full-page presets")}
+          locale={locale}
+        />
+      </div>
+      {picked ? (
+        <div className="text-center font-mono text-[11px] text-[var(--tone-ink-muted)]">
+          {picked}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -121,11 +157,18 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5">
-        <div className="h-1.5 w-10 rounded-full bg-[var(--tone-ink-faint)]" />
-        <div className="h-3 w-36 rounded-full bg-[var(--tone-ink)]/85" />
-        <div className="h-3 w-24 rounded-full bg-[var(--tone-ink)]/65" />
-        <div className="mt-2 h-5 w-16 rounded bg-[var(--tone-primary)]" />
+      <div className="w-44 space-y-1 text-left">
+        <div className="font-mono text-[8px] tracking-wider text-[var(--tone-accent-ink)] uppercase">
+          TONE UI · V2
+        </div>
+        <div className="text-xs leading-tight font-semibold text-[var(--tone-ink)]">
+          Interface primitives for calm tools
+        </div>
+        <div className="pt-1">
+          <span className="inline-block rounded bg-[var(--tone-primary)] px-2 py-0.5 text-[9px] text-[var(--tone-ink-on-primary)]">
+            Browse
+          </span>
+        </div>
       </div>
     ),
   },
@@ -145,7 +188,7 @@ export function Example() {
     <ToneIndexedList
       items={[
         { id: "1", title: "Tokens", meta: "CSS" },
-        { id: "2", title: "Primitives", meta: "66 files" },
+        { id: "2", title: "Primitives", meta: "67 files" },
       ]}
     />
   );
@@ -181,7 +224,7 @@ export function Example() {
               id: "2",
               title: locale === "zh" ? "基础原语组件" : "UI Primitives",
               description: "components/ui/*.tsx",
-              meta: "66",
+              meta: "67",
             },
             {
               id: "3",
@@ -197,11 +240,13 @@ export function Example() {
       <div className="w-44 divide-y divide-[var(--tone-border)] font-mono text-[10px]">
         <div className="flex justify-between py-1">
           <span className="text-[var(--tone-ink-faint)]">01</span>
-          <span className="text-[var(--tone-ink)]">Tokens</span>
+          <span className="font-medium text-[var(--tone-ink)]">Tokens</span>
+          <span className="text-[var(--tone-ink-muted)]">CSS</span>
         </div>
         <div className="flex justify-between py-1">
           <span className="text-[var(--tone-ink-faint)]">02</span>
-          <span className="text-[var(--tone-ink)]">Primitives</span>
+          <span className="font-medium text-[var(--tone-ink)]">Primitives</span>
+          <span className="text-[var(--tone-ink-muted)]">67</span>
         </div>
       </div>
     ),
@@ -233,6 +278,13 @@ export function Example() {
         type: "ReadonlyArray<ToneFeatureStageItem>",
         descriptionZh: "左侧导航项与对应画布。",
         descriptionEn: "Rail items and stage canvases.",
+      },
+      {
+        name: "railPosition",
+        type: '"left" | "right"',
+        defaultValue: '"left"',
+        descriptionZh: "索引轨道所在侧边。",
+        descriptionEn: "Index rail placement.",
       },
     ],
     renderDemo: (locale) => (
@@ -271,12 +323,18 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="flex h-16 w-44 gap-2">
-        <div className="w-16 space-y-1">
-          <div className="h-4 rounded bg-[var(--tone-primary)]" />
-          <div className="h-4 rounded bg-[var(--tone-bg-subtle)]" />
+      <div className="flex h-16 w-44 gap-2 text-[9px]">
+        <div className="w-16 space-y-1 text-left">
+          <div className="rounded bg-[var(--tone-primary)] px-1.5 py-1 text-[var(--tone-ink-on-primary)]">
+            01 Tokens
+          </div>
+          <div className="rounded bg-[var(--tone-bg-surface)] px-1.5 py-1 text-[var(--tone-ink-muted)]">
+            02 CLI
+          </div>
         </div>
-        <div className="flex-1 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
+        <div className="flex flex-1 items-center justify-center rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[var(--tone-accent-ink)]">
+          Stage
+        </div>
       </div>
     ),
   },
@@ -298,8 +356,8 @@ export function Example() {
       value={cat}
       onValueChange={setCat}
       chips={[
-        { value: "all", label: "All", count: 86 },
-        { value: "ui", label: "UI", count: 66 },
+        { value: "all", label: "All", count: 127 },
+        { value: "ui", label: "UI", count: 67 },
       ]}
     />
   );
@@ -311,12 +369,18 @@ export function Example() {
         descriptionZh: "分类筛选胶囊。",
         descriptionEn: "Category filter chips.",
       },
+      {
+        name: "resultCount",
+        type: "number",
+        descriptionZh: "右侧实时匹配计数。",
+        descriptionEn: "Live matching result count.",
+      },
     ],
     renderDemo: (locale) => <DirectoryBarDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex items-center gap-1.5 text-[10px]">
-        <span className="rounded-full bg-[var(--tone-primary)] px-2 py-0.5 text-[var(--tone-ink-on-primary)]">
-          All
+        <span className="rounded-full bg-[var(--tone-primary)] px-2.5 py-0.5 font-medium text-[var(--tone-ink-on-primary)]">
+          All 127
         </span>
         <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-muted)]">
           UI
@@ -369,20 +433,17 @@ export function Example() {
           title={locale === "zh" ? "研发工单工作台" : "Issue Tracker"}
           badge={<ToneBadge tone="neutral">Live</ToneBadge>}
           meta="ToneFilterBar · ToneSheet"
-          media={
-            <div className="flex h-24 items-center justify-center bg-[var(--tone-bg-subtle)] font-mono text-xs text-[var(--tone-ink-muted)]">
-              issues-showcase
-            </div>
-          }
+          media={<GlassBackdropArtwork scene="prism" className="block h-28 w-full" />}
           locale={locale}
         />
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-36 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <div className="h-10 bg-[var(--tone-bg-subtle)]" />
-        <div className="p-2">
-          <div className="h-2 w-16 rounded-full bg-[var(--tone-ink)]/75" />
+      <div className="w-40 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left shadow-[var(--tone-shadow-xs)]">
+        <GlassBackdropArtwork scene="prism" className="block h-11 w-full" />
+        <div className="flex items-center justify-between px-2 py-1.5 text-[10px]">
+          <span className="font-semibold text-[var(--tone-ink)]">Issue Tracker</span>
+          <span className="font-mono text-[8px] text-[var(--tone-ink-faint)]">01</span>
         </div>
       </div>
     ),
@@ -415,36 +476,21 @@ export function Example() {
         descriptionZh: "高对比主色或中性卡面。",
         descriptionEn: "Surface tone.",
       },
+      {
+        name: "href",
+        type: "string",
+        descriptionZh: "可选跳转链接。",
+        descriptionEn: "Optional target URL.",
+      },
     ],
-    renderDemo: (locale) => (
-      <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
-        <ToneActionTile
-          tone="primary"
-          eyebrow="CLI"
-          title={locale === "zh" ? "按需安装" : "Registry CLI"}
-          icon={<Terminal className="h-4 w-4" />}
-          meta="/r/tone/registry.json"
-          onClick={() => {}}
-          locale={locale}
-        />
-        <ToneActionTile
-          tone="surface"
-          eyebrow="Blocks"
-          title={locale === "zh" ? "整页区块" : "Page Blocks"}
-          icon={<Blocks className="h-4 w-4" />}
-          meta="5 presets"
-          onClick={() => {}}
-          locale={locale}
-        />
-      </div>
-    ),
+    renderDemo: (locale) => <ActionTileDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex h-16 w-40 flex-col justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] p-2.5 text-[10px] text-[var(--tone-ink-on-primary)]">
-        <div className="flex justify-between">
-          <span>CLI</span>
+      <div className="flex h-16 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] p-2.5 text-left text-[10px] text-[var(--tone-ink-on-primary)]">
+        <div className="flex justify-between opacity-75">
+          <span className="font-mono">CLI</span>
           <ArrowUpRight className="h-3 w-3" />
         </div>
-        <span className="font-semibold">Install</span>
+        <span className="font-semibold">Install via Registry</span>
       </div>
     ),
   },
@@ -504,15 +550,12 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="flex items-center gap-1.5 overflow-hidden text-[10px] text-[var(--tone-ink-muted)]">
+      <div className="flex items-center gap-1.5 overflow-hidden font-mono text-[10px] text-[var(--tone-ink)]">
         <span className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5">
-          React
+          React 19
         </span>
         <span className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5">
           Base UI
-        </span>
-        <span className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5">
-          CSS
         </span>
       </div>
     ),
@@ -549,10 +592,12 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-36 space-y-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 text-center">
-        <div className="mx-auto h-2 w-12 rounded-full bg-[var(--tone-ink)]/75" />
-        <div className="h-5 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-input)]" />
-        <div className="h-5 rounded bg-[var(--tone-primary)]" />
+      <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
+        <GlassBackdropArtwork scene="prism" className="absolute inset-0 h-full w-full" />
+        <div className="relative z-10 w-32 rounded-[var(--tone-radius-md)] border border-white/20 bg-black/55 p-2 text-center text-[9px] text-white backdrop-blur-md">
+          <div className="font-semibold">Sign in</div>
+          <div className="mt-1 rounded bg-white/15 py-0.5 font-mono text-[8px]">dev@tone.dev</div>
+        </div>
       </div>
     ),
   },
@@ -578,6 +623,12 @@ export function Example() {
         descriptionZh: "内嵌于容器高度内滚动。",
         descriptionEn: "Contain inside parent box.",
       },
+      {
+        name: "locale",
+        type: '"zh" | "en"',
+        descriptionZh: "界面语言。",
+        descriptionEn: "UI language.",
+      },
     ],
     renderDemo: (locale) => (
       <React.Suspense fallback={<BlockFallback locale={locale} />}>
@@ -585,14 +636,16 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <div className="w-12 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5">
-          <div className="h-1.5 w-full rounded bg-[var(--tone-primary)]" />
-          <div className="h-1.5 w-3/4 rounded bg-[var(--tone-border-strong)]" />
+      <div className="flex h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[8px]">
+        <div className="w-14 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-1.5 text-left">
+          <div className="rounded bg-[var(--tone-primary)] px-1 py-0.5 text-[var(--tone-ink-on-primary)]">
+            Profile
+          </div>
+          <div className="px-1 text-[var(--tone-ink-muted)]">Keys</div>
         </div>
-        <div className="flex-1 space-y-1.5 p-2">
-          <div className="h-2 w-14 rounded bg-[var(--tone-ink)]/75" />
-          <div className="h-4 rounded border border-[var(--tone-border)]" />
+        <div className="flex-1 p-2 text-left">
+          <div className="font-semibold text-[var(--tone-ink)]">Preferences</div>
+          <div className="mt-1 text-[var(--tone-ink-muted)]">5 sections</div>
         </div>
       </div>
     ),
@@ -609,7 +662,7 @@ export function Example() {
     code: `import { ToneAiWorkspaceBlock } from "@/components/tone/blocks";
 
 export function Example() {
-  return <ToneAiWorkspaceBlock />;
+  return <ToneAiWorkspaceBlock locale="zh" />;
 }`,
     props: [
       {
@@ -618,6 +671,12 @@ export function Example() {
         descriptionZh: "工作台界面语言。",
         descriptionEn: "UI language.",
       },
+      {
+        name: "className",
+        type: "string",
+        descriptionZh: "外容器样式类。",
+        descriptionEn: "Optional class name.",
+      },
     ],
     renderDemo: (locale) => (
       <React.Suspense fallback={<BlockFallback locale={locale} />}>
@@ -625,12 +684,14 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
+      <div className="flex h-20 w-44 flex-col justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div className="space-y-1">
-          <div className="h-2 w-24 rounded bg-[var(--tone-accent-soft)]" />
-          <div className="h-2 w-32 rounded bg-[var(--tone-border)]" />
+          <div className="font-medium text-[var(--tone-accent-ink)]">✦ AI Agent · Diff</div>
+          <div className="font-mono text-[8px] text-[var(--tone-ink-muted)]">+3 hunks reviewed</div>
         </div>
-        <div className="h-4 rounded border border-[var(--tone-border-strong)]" />
+        <div className="rounded border border-[var(--tone-border-strong)] px-1.5 py-0.5 text-[8px] text-[var(--tone-ink-faint)]">
+          Ask assistant...
+        </div>
       </div>
     ),
   },
@@ -656,6 +717,12 @@ export function Example() {
         descriptionZh: "内置虚拟表格模拟行数。",
         descriptionEn: "Simulated virtual grid rows.",
       },
+      {
+        name: "locale",
+        type: '"zh" | "en"',
+        descriptionZh: "仪表盘界面语言。",
+        descriptionEn: "UI language.",
+      },
     ],
     renderDemo: (locale) => (
       <React.Suspense fallback={<BlockFallback locale={locale} />}>
@@ -663,13 +730,23 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[8px]">
         <div className="grid grid-cols-3 gap-1">
-          <div className="h-5 rounded bg-[var(--tone-bg-subtle)]" />
-          <div className="h-5 rounded bg-[var(--tone-bg-subtle)]" />
-          <div className="h-5 rounded bg-[var(--tone-bg-subtle)]" />
+          <div className="rounded bg-[var(--tone-bg-subtle)] p-1 font-semibold">128k</div>
+          <div className="rounded bg-[var(--tone-bg-subtle)] p-1 font-semibold">24ms</div>
+          <div className="rounded bg-[var(--tone-bg-subtle)] p-1 text-[var(--tone-success-ink)]">
+            99.9%
+          </div>
         </div>
-        <div className="h-8 rounded border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/50" />
+        <div className="flex h-6 items-end gap-1 rounded bg-[var(--tone-bg-subtle)] px-1.5 pb-1">
+          {[40, 75, 55, 90, 68, 95].map((h, i) => (
+            <span
+              key={i}
+              style={{ height: `${Math.round((h / 100) * 16)}px` }}
+              className="flex-1 rounded-t bg-[var(--tone-accent)]"
+            />
+          ))}
+        </div>
       </div>
     ),
   },
@@ -694,6 +771,12 @@ export function Example() {
         descriptionZh: "门户顶部品牌名。",
         descriptionEn: "Masthead brand label.",
       },
+      {
+        name: "locale",
+        type: '"zh" | "en"',
+        descriptionZh: "门户界面语言。",
+        descriptionEn: "UI language.",
+      },
     ],
     renderDemo: (locale) => (
       <React.Suspense fallback={<BlockFallback locale={locale} />}>
@@ -701,15 +784,14 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-        <div className="flex items-center gap-1">
-          <Layers className="h-3 w-3 text-[var(--tone-ink)]" />
-          <div className="h-2 w-16 rounded-full bg-[var(--tone-ink)]/75" />
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
+        <div className="flex items-center gap-1 font-semibold text-[var(--tone-ink)]">
+          <Layers className="h-3 w-3 text-[var(--tone-accent)]" />
+          <span>Tone Portal</span>
         </div>
-        <div className="h-3 w-32 rounded-full bg-[var(--tone-border-strong)]" />
-        <div className="grid grid-cols-2 gap-1">
-          <div className="h-5 rounded bg-[var(--tone-bg-subtle)]" />
-          <div className="h-5 rounded bg-[var(--tone-bg-subtle)]" />
+        <div className="grid grid-cols-2 gap-1 font-mono text-[8px] text-[var(--tone-ink-muted)]">
+          <div className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-1">01 Docs</div>
+          <div className="rounded bg-[var(--tone-bg-subtle)] px-1.5 py-1">02 API</div>
         </div>
       </div>
     ),

@@ -224,54 +224,54 @@ export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<{
   {
     id: "clear",
     frost: 0,
-    blurPx: 6,
+    blurPx: 5,
     barBlurPx: 10,
-    svgBlur: 0.7,
-    refractionScale: 22,
-    dispersionPx: 2.0,
+    svgBlur: 0.5,
+    refractionScale: 24,
+    dispersionPx: 2.4,
     saturate: 2.05,
-    tintPercent: 24,
-    barTintPercent: 38,
-    sheenPercent: 40,
+    tintPercent: 16,
+    barTintPercent: 28,
+    sheenPercent: 34,
   },
   {
     id: "regular",
     frost: 33,
-    blurPx: 16,
-    barBlurPx: 20,
-    svgBlur: 2.8,
-    refractionScale: 16,
-    dispersionPx: 1.3,
-    saturate: 1.85,
-    tintPercent: 58,
-    barTintPercent: 72,
-    sheenPercent: 56,
+    blurPx: 14,
+    barBlurPx: 18,
+    svgBlur: 1.6,
+    refractionScale: 18,
+    dispersionPx: 1.4,
+    saturate: 1.9,
+    tintPercent: 38,
+    barTintPercent: 54,
+    sheenPercent: 44,
   },
   {
     id: "frosted",
     frost: 67,
-    blurPx: 26,
-    barBlurPx: 30,
-    svgBlur: 6.0,
-    refractionScale: 9,
+    blurPx: 24,
+    barBlurPx: 28,
+    svgBlur: 4.2,
+    refractionScale: 10,
     dispersionPx: 0.6,
-    saturate: 1.6,
-    tintPercent: 76,
-    barTintPercent: 84,
-    sheenPercent: 68,
+    saturate: 1.65,
+    tintPercent: 64,
+    barTintPercent: 76,
+    sheenPercent: 54,
   },
   {
     id: "tinted",
     frost: 100,
-    blurPx: 36,
-    barBlurPx: 40,
-    svgBlur: 10,
+    blurPx: 34,
+    barBlurPx: 38,
+    svgBlur: 7.5,
     refractionScale: 4,
     dispersionPx: 0,
     saturate: 1.35,
-    tintPercent: 88,
-    barTintPercent: 92,
-    sheenPercent: 78,
+    tintPercent: 84,
+    barTintPercent: 90,
+    sheenPercent: 64,
   },
 ];
 
@@ -327,49 +327,58 @@ export function resolveToneGlassAdaptiveVars(
     vars["--tone-ink-secondary"] = "#e4e4e7";
     vars["--tone-ink-muted"] = "rgba(250, 250, 250, 0.78)";
     vars["--tone-bg-hover"] = "rgba(255, 255, 255, 0.14)";
-    vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.14)";
-    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.54)";
-    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.16)";
-    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.28)";
-    vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.22)";
+    vars["--tone-glass-tint-base"] = "#0e0e12";
+    vars["--tone-glass-bg"] = "rgba(14, 14, 18, 0.44)";
+    vars["--tone-glass-bg-clear"] = "rgba(14, 14, 18, 0.24)";
+    vars["--tone-glass-bg-elevated"] = "rgba(14, 14, 18, 0.7)";
+    vars["--tone-glass-border"] = "rgba(255, 255, 255, 0.09)";
+    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.34)";
+    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.035)";
+    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.16)";
+    vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.24)";
     vars["--tone-glass-shadow"] =
-      "0 14px 36px -10px rgba(0, 0, 0, 0.52), 0 3px 10px -2px rgba(0, 0, 0, 0.3), inset 0 0.5px 0 rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)";
+      "0 16px 40px -10px rgba(0, 0, 0, 0.64), 0 4px 12px -2px rgba(0, 0, 0, 0.36), inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -0.5px 1px rgba(255, 255, 255, 0.05)";
     vars["--tone-glass-shadow-sm"] =
-      "0 6px 20px -6px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.24), inset 0 0.5px 0 rgba(255, 255, 255, 0.16), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05)";
-    vars["--tone-bg-popover"] = "#18181b";
+      "0 6px 20px -6px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 0.75px 0.5px rgba(255, 255, 255, 0.14), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.04)";
+    vars["--tone-bg-popover"] = "#141418";
   } else if (tone === "light") {
     vars["--tone-ink"] = "#09090b";
     vars["--tone-ink-secondary"] = "#3f3f46";
     vars["--tone-ink-muted"] = "#52525b";
     vars["--tone-bg-hover"] = "rgba(9, 9, 11, 0.06)";
+    vars["--tone-glass-tint-base"] = "#ffffff";
+    vars["--tone-glass-bg"] = "rgba(255, 255, 255, 0.36)";
+    vars["--tone-glass-bg-clear"] = "rgba(255, 255, 255, 0.14)";
+    vars["--tone-glass-bg-elevated"] = "rgba(255, 255, 255, 0.68)";
     vars["--tone-glass-border"] = "rgba(9, 9, 11, 0.08)";
-    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.92)";
-    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.22)";
-    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.64)";
-    vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.72)";
+    vars["--tone-glass-specular"] = "rgba(255, 255, 255, 0.96)";
+    vars["--tone-glass-specular-mid"] = "rgba(255, 255, 255, 0.18)";
+    vars["--tone-glass-specular-bottom"] = "rgba(255, 255, 255, 0.68)";
+    vars["--tone-glass-glint"] = "rgba(255, 255, 255, 0.78)";
     vars["--tone-glass-shadow"] =
-      "0 10px 30px -10px rgba(9, 9, 11, 0.1), 0 2px 8px -2px rgba(9, 9, 11, 0.05), inset 0 0.5px 0 rgba(255, 255, 255, 0.55), inset 0 -0.5px 0 rgba(255, 255, 255, 0.28)";
+      "0 12px 32px -10px rgba(9, 9, 11, 0.11), 0 2px 8px -2px rgba(9, 9, 11, 0.05), inset 0 1px 1.5px rgba(255, 255, 255, 0.88), inset 0 -1px 2px rgba(9, 9, 11, 0.06), inset 1px 0 1px rgba(255, 255, 255, 0.36)";
     vars["--tone-glass-shadow-sm"] =
-      "0 2px 10px -3px rgba(9, 9, 11, 0.07), 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.52), inset 0 -0.5px 0 rgba(255, 255, 255, 0.24)";
+      "0 4px 14px -4px rgba(9, 9, 11, 0.08), 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.84), inset 0 -0.5px 1px rgba(9, 9, 11, 0.05)";
     vars["--tone-bg-popover"] = "#ffffff";
   }
   if (frostOptics) {
     const baseColor =
-      tone === "dark" ? "#18181b" : tone === "light" ? "#ffffff" : "var(--tone-bg-popover)";
+      tone === "dark" ? "#0e0e12" : tone === "light" ? "#ffffff" : "var(--tone-glass-tint-base)";
     const sheenColor =
       tone === "dark"
         ? "rgba(255, 255, 255, 0.16)"
         : tone === "light"
-          ? "rgba(255, 255, 255, 0.92)"
-          : "var(--tone-glass-sheen, rgba(255, 255, 255, 0.18))";
+          ? "rgba(255, 255, 255, 0.88)"
+          : "var(--tone-glass-sheen, rgba(255, 255, 255, 0.16))";
     const tint = `color-mix(in srgb, ${baseColor} ${frostOptics.tintPercent}%, transparent)`;
     const sheenTop = `color-mix(in srgb, ${sheenColor} ${frostOptics.sheenPercent}%, transparent)`;
-    const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.24)}%, transparent)`;
+    const sheenMid = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.22)}%, transparent)`;
+    const sheenBottom = `color-mix(in srgb, ${sheenColor} ${Math.round(frostOptics.sheenPercent * 0.28)}%, transparent)`;
     vars["--tone-glass-bg"] = tint;
     vars["--tone-glass-bg-clear"] = tint;
     vars["--tone-glass-bg-elevated"] = tint;
     vars["--tone-glass-fill"] =
-      `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 44%, transparent 100%)`;
+      `linear-gradient(176deg, ${sheenTop} 0%, ${sheenMid} 38%, transparent 74%, ${sheenBottom} 100%)`;
     vars["--tone-glass-fill-clear"] = vars["--tone-glass-fill"];
     vars["--tone-glass-fill-elevated"] = vars["--tone-glass-fill"];
     vars["--tone-glass-blur"] = `${frostOptics.blurPx}px`;
@@ -383,9 +392,9 @@ const CHROME_REFRACTION_SPEC: Record<
   ToneGlassVariant,
   { scale: number; blur: number; dispersion: number; sat: string }
 > = {
-  clear: { scale: 24, blur: 1.2, dispersion: 1.0, sat: "1.85" },
-  regular: { scale: 18, blur: 3.5, dispersion: 0, sat: "1.8" },
-  elevated: { scale: 12, blur: 5.5, dispersion: 0, sat: "1.65" },
+  clear: { scale: 24, blur: 0.6, dispersion: 2.4, sat: "1.95" },
+  regular: { scale: 18, blur: 1.6, dispersion: 1.4, sat: "1.88" },
+  elevated: { scale: 12, blur: 2.6, dispersion: 0.5, sat: "1.7" },
 };
 
 export function useToneLiquidRefraction(
@@ -563,16 +572,10 @@ export function useToneLiquidRefraction(
               preserveAspectRatio="none"
               result="map"
             />
-            <feGaussianBlur
-              in="SourceGraphic"
-              stdDeviation={resolvedBlur}
-              edgeMode="duplicate"
-              result="frosted"
-            />
             {useRgbDispersion ? (
               <>
                 <feDisplacementMap
-                  in="frosted"
+                  in="SourceGraphic"
                   in2="map"
                   scale={rScale}
                   xChannelSelector="R"
@@ -586,7 +589,7 @@ export function useToneLiquidRefraction(
                   result="cR"
                 />
                 <feDisplacementMap
-                  in="frosted"
+                  in="SourceGraphic"
                   in2="map"
                   scale={scale}
                   xChannelSelector="R"
@@ -600,7 +603,7 @@ export function useToneLiquidRefraction(
                   result="cG"
                 />
                 <feDisplacementMap
-                  in="frosted"
+                  in="SourceGraphic"
                   in2="map"
                   scale={bScale}
                   xChannelSelector="R"
@@ -618,7 +621,7 @@ export function useToneLiquidRefraction(
               </>
             ) : (
               <feDisplacementMap
-                in="frosted"
+                in="SourceGraphic"
                 in2="map"
                 scale={scale}
                 xChannelSelector="R"
@@ -626,7 +629,12 @@ export function useToneLiquidRefraction(
                 result="disp"
               />
             )}
-            <feColorMatrix in="disp" type="saturate" values={resolvedSat} />
+            <feColorMatrix in="disp" type="saturate" values={resolvedSat} result="sat" />
+            <feGaussianBlur
+              in="sat"
+              stdDeviation={Math.max(0.01, resolvedBlur)}
+              edgeMode="duplicate"
+            />
           </filter>
         </defs>
       </svg>

@@ -2,6 +2,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  ToneActionSheet,
   ToneActionTile,
   ToneAgentPlanCard,
   ToneBottomTabBar,
@@ -77,6 +78,10 @@ import {
   ToneDialog,
   ToneDrawer,
   ToneDropdownMenu,
+  ToneField as TonePrimitiveField,
+  ToneFieldDescription,
+  ToneFieldError,
+  ToneFieldLabel,
   ToneFieldset,
   ToneFileDropzone,
   ToneForm,
@@ -598,8 +603,8 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(clear.dispersionPx).toBeGreaterThan(regular.dispersionPx);
     expect(regular.dispersionPx).toBeGreaterThan(frosted.dispersionPx);
     expect(tinted.dispersionPx).toBe(0);
-    expect(regular.barBlurPx).toBe(20);
-    expect(regular.barTintPercent).toBe(72);
+    expect(regular.barBlurPx).toBe(18);
+    expect(regular.barTintPercent).toBe(54);
     expect(resolveToneGlassOptics(-20).frost).toBe(0);
     expect(resolveToneGlassOptics(140).frost).toBe(100);
 
@@ -608,8 +613,8 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
         <span>Frosted Pill</span>
       </ToneGlass>
     );
-    expect(glassHtml).toContain("--tone-glass-blur:26px");
-    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-bg-popover) 76%, transparent)");
+    expect(glassHtml).toContain("--tone-glass-blur:24px");
+    expect(glassHtml).toContain("color-mix(in srgb, var(--tone-glass-tint-base) 64%, transparent)");
 
     const adaptiveDarkHtml = renderToStaticMarkup(
       <ToneGlass frost={0} tone="dark" rounded="pill">
@@ -621,7 +626,7 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(adaptiveDarkHtml).toContain("--tone-ink:#fafafa");
     expect(adaptiveDarkHtml).toContain("--tone-glass-shadow:");
     expect(adaptiveDarkHtml).toContain("--tone-glass-specular-mid:");
-    expect(adaptiveDarkHtml).toContain("color-mix(in srgb, #18181b 24%, transparent)");
+    expect(adaptiveDarkHtml).toContain("color-mix(in srgb, #0e0e12 16%, transparent)");
 
     const solidHtml = renderToStaticMarkup(
       <ToneGlass frost={67} data-tone-surface="solid">
@@ -1492,8 +1497,228 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("安装令牌");
     expect(html).toContain("发布 v12");
     expect(html).toContain("modules");
-    expect(html).toContain("npx shadcn@latest add tone");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("npx shadcn@latest add tone");
     expect(html).toContain("面板一");
     expect(html).toContain("条目一");
+  });
+
+  it("wires ToneForm errors into ToneField, ToneInput, and ToneTextarea and unifies ToneField exports", () => {
+    expect(TonePrimitiveField).toBe(ToneField);
+
+    const formHtml = renderToStaticMarkup(
+      <ToneForm errors={{ email: "邮箱格式无效", bio: "简介过短", apiKey: "密钥缺失" }}>
+        <TonePrimitiveField name="email" label="工作邮箱" description="接收告警通知" required>
+          <ToneInput placeholder="name@tone.dev" />
+        </TonePrimitiveField>
+        <TonePrimitiveField name="bio">
+          <ToneFieldLabel>个人简介</ToneFieldLabel>
+          <ToneTextarea />
+          <ToneFieldDescription>最多 200 字</ToneFieldDescription>
+          <ToneFieldError />
+        </TonePrimitiveField>
+        <ToneInput name="apiKey" placeholder="sk_..." />
+      </ToneForm>
+    );
+
+    expect(formHtml).toContain("邮箱格式无效");
+    expect(formHtml).toContain("简介过短");
+    expect(formHtml).toContain("密钥缺失");
+    expect(formHtml).toContain('aria-invalid="true"');
+    expect(formHtml).toContain("接收告警通知");
+    expect(formHtml).toContain("最多 200 字");
+  });
+
+  it("supports Phase 2 Liquid Glass contracts (frost, glassTone, contained ActionSheet) and droplet-safe Switch/Slider", () => {
+    const switchHtml = renderToStaticMarkup(<ToneSwitch checked label="液态玻璃" />);
+    const thumbMatch = switchHtml.match(/<span[^>]*tone-switch-thumb[^>]*>/)?.[0] ?? "";
+    expect(thumbMatch).toBeTruthy();
+    expect(thumbMatch).not.toContain("bg-[var(--tone-ink-on-primary)]");
+
+    const sliderHtml = renderToStaticMarkup(<ToneSlider value={40} label="清晰度" />);
+    const sliderThumb = sliderHtml.match(/<div[^>]*tone-slider-thumb[^>]*>/)?.[0] ?? "";
+    expect(sliderThumb).toBeTruthy();
+    expect(sliderThumb).not.toContain("bg-[var(--tone-bg-surface)]");
+    expect(sliderThumb).not.toContain("border-[var(--tone-primary)]");
+
+    const contractsHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneMobileHeader title="表参道" glass frost={16} glassTone="dark" />
+        <ToneBottomTabBar
+          variant="floating"
+          frost={18}
+          glassTone="dark"
+          activeId="home"
+          onChange={() => {}}
+          items={[{ id: "home", label: "首页", icon: <span>H</span> }]}
+        />
+        <ToneFluidTray
+          open
+          placement="inline"
+          viewKey="v1"
+          surface="glass"
+          frost={20}
+          glassTone="light"
+          title="托盘"
+        >
+          <div>内容</div>
+        </ToneFluidTray>
+        <ToneDynamicPill status="idle" label="播放中" frost={16} glassTone="dark" />
+        <ToneSelectionToolbar
+          frost={16}
+          glassTone="light"
+          actions={[{ id: "copy", label: "复制" }]}
+        >
+          <p>可选文本</p>
+        </ToneSelectionToolbar>
+        <ToneActionSheet
+          open
+          contained
+          onClose={() => {}}
+          title="分享选项"
+          actions={[{ id: "a1", label: "复制链接", onSelect: () => {} }]}
+        />
+        <ToneToolbar surface="glass" frost={16}>
+          <ToneToolbarButton>加粗</ToneToolbarButton>
+        </ToneToolbar>
+        <ToneSegmentedControl
+          surface="glass"
+          frost={16}
+          value="a"
+          onChange={() => {}}
+          options={[
+            { value: "a", label: "视图 A" },
+            { value: "b", label: "视图 B" },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(contractsHtml).toContain('data-tone-glass-edge="bar"');
+    expect(contractsHtml).toContain('data-tone-glass-tone="dark"');
+    expect(contractsHtml).toContain('data-tone-glass-tone="light"');
+    expect(contractsHtml).toContain("分享选项");
+    expect(contractsHtml).toContain("absolute inset-0");
+    expect(contractsHtml).toContain("tone-glass");
+  });
+
+  it("renders upgraded P0/P1 primitives (Calendar roving tabindex, CodeBlock highlight, Pagination numbers, Stepper vertical, Table sort, KpiCard sparkline)", () => {
+    const calHtml = renderToStaticMarkup(
+      <ToneCalendar defaultValue="2026-12-05" weekStartsOn={1} locale="zh" />
+    );
+    const tabStopZeroCount = (calHtml.match(/tabindex="0"/g) ?? []).length;
+    expect(tabStopZeroCount).toBe(1);
+
+    const rangeCalHtml = renderToStaticMarkup(
+      <ToneCalendar
+        mode="range"
+        defaultRangeValue={{ from: "2026-12-05", to: "2026-12-10" }}
+        locale="en"
+      />
+    );
+    expect(rangeCalHtml).toContain("2026-12-05 → 2026-12-10");
+
+    const p1Html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneNumberField label="透明度" defaultValue={36} scrub />
+        <ToneCodeBlock
+          code={'const x = "hello";\n<ToneButton variant="glass">Go</ToneButton>'}
+          language="tsx"
+          highlightLines={[2]}
+        />
+        <TonePagination page={5} pageCount={12} onPageChange={() => {}} />
+        <ToneAccordion
+          variant="cards"
+          value={["a1"]}
+          onValueChange={() => {}}
+          items={[
+            { id: "a1", title: "第一项", content: "正文" },
+            { id: "a2", title: "禁用项", content: "不可展开", disabled: true },
+          ]}
+        />
+        <ToneBreadcrumb
+          maxItems={3}
+          items={[
+            { label: "首页", href: "/" },
+            { label: "系统", href: "/sys" },
+            { label: "光学", href: "/sys/optics" },
+            { label: "折射" },
+          ]}
+        />
+        <ToneStepper
+          orientation="vertical"
+          currentIndex={1}
+          steps={[
+            { id: "s1", label: "校准", status: "done" },
+            { id: "s2", label: "构建", status: "error", description: "检查参数" },
+          ]}
+        />
+        <ToneTimeline
+          items={[
+            {
+              id: "tl1",
+              title: "上线完成",
+              time: "22:00",
+              tone: "success",
+              icon: <span>✓</span>,
+              badge: <ToneBadge tone="success">v12</ToneBadge>,
+            },
+          ]}
+        />
+        <ToneKpiCard
+          label="边缘 P99"
+          value={14.2}
+          suffix="ms"
+          delta="-18%"
+          deltaTone="success"
+          comparison="较上周"
+          sparkline={[22, 19, 17, 16, 14.2]}
+        />
+        <ToneTable density="compact" stickyHeader striped>
+          <ToneTableHeader>
+            <ToneTableRow>
+              <ToneTableHead sortable sortDirection="asc" onSort={() => {}}>
+                延迟
+              </ToneTableHead>
+            </ToneTableRow>
+          </ToneTableHeader>
+          <ToneTableBody>
+            <ToneTableRow>
+              <ToneTableCell>14ms</ToneTableCell>
+            </ToneTableRow>
+          </ToneTableBody>
+        </ToneTable>
+        <ToneScrollArea fadeEdges>
+          <div>滚动区</div>
+        </ToneScrollArea>
+        <ToneDropdownMenu
+          trigger={<ToneButton size="sm">视图</ToneButton>}
+          items={[
+            { type: "checkbox", id: "grid", label: "网格线", checked: true },
+            {
+              type: "radio-group",
+              id: "theme",
+              label: "密度",
+              value: "compact",
+              options: [
+                { value: "compact", label: "紧凑" },
+                { value: "comfortable", label: "舒适" },
+              ],
+            },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(p1Html).toContain("cursor-ew-resize");
+    expect(p1Html).toContain("var(--tone-ai-ink)");
+    expect(p1Html).toContain("var(--tone-success-ink)");
+    expect(p1Html).toContain('aria-current="page"');
+    expect(p1Html).toContain("5 / 12");
+    expect(p1Html).toContain("检查参数");
+    expect(p1Html).not.toContain("ring-[var(--tone-bg-surface)]");
+    expect(p1Html).toContain("较上周");
+    expect(p1Html).toContain("kpi-sp-");
+    expect(p1Html).toContain('aria-sort="ascending"');
+    expect(p1Html).toContain("tone-scroll-viewport-fade");
   });
 });

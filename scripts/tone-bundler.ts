@@ -71,6 +71,7 @@ const PRIMITIVES_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "avatar.tsx" },
   { file: "empty-state.tsx" },
   { file: "portal.tsx" },
+  { file: "ui/field.tsx" },
   { file: "ui/button.tsx" },
   { file: "ui/badge.tsx" },
   { file: "ui/card.tsx" },
@@ -948,6 +949,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Dropdown Menu",
     description:
       "Accessible Base UI dropdown menu (ToneDropdownMenu / DropdownMenu) with nested submenus, shortcuts, and Liquid Glass surface.",
+  },
+  field: {
+    title: "Tone UI Field",
+    description:
+      "Accessible form field primitive family (ToneField / Field, ToneFieldLabel, ToneFieldDescription, ToneFieldError) powered by Base UI Field and synced with ToneForm errors.",
   },
   "file-dropzone": {
     title: "Tone UI File Dropzone",

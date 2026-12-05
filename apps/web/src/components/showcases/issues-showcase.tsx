@@ -19,12 +19,13 @@ import {
   ToneButton,
   ToneCard,
   ToneCheckbox,
+  ToneGlass,
   ToneInput,
   ToneKbd,
-  ToneKpiCard,
   ToneLocaleProvider,
   ToneMark,
   ToneMotionRoot,
+  ToneScrollHeader,
   ToneSegmentedControl,
   ToneSelect,
   ToneSheet,
@@ -33,13 +34,12 @@ import {
   useToneToast,
 } from "@registry/systems/brands/tone/primitives";
 import {
-  AlertCircle,
+  ArrowRight,
   CheckCircle2,
   Circle,
   CircleDot,
   Clock,
   Kanban,
-  Layers,
   List,
   Plus,
   Sparkles,
@@ -73,112 +73,85 @@ const ASSIGNEES = ["沈清音", "林知夏", "周明远", "苏清禾", "陆星�
 const TEAMS = ["Core", "Runtime", "Design", "AI", "Infra"] as const;
 const LABELS = ["UI", "Perf", "A11y", "API", "Tokens", "Mobile"] as const;
 const STATUSES: readonly IssueStatus[] = ["in_progress", "review", "backlog", "done"];
-const PRIORITIES: readonly IssuePriority[] = ["urgent", "high", "medium", "low"];
 
-const SEED_TITLES: ReadonlyArray<{ zh: string; en: string; label: string; team: string }> = [
-  {
-    zh: "暗色模式下弹层 Portal 主题同步",
-    en: "Sync dark mode attributes across portal roots",
-    label: "UI",
-    team: "Core",
-  },
-  {
-    zh: "虚拟数据表列宽拖拽防抖优化",
-    en: "Debounce column resize handles in virtual grid",
-    label: "Perf",
-    team: "Runtime",
-  },
-  {
-    zh: "移动端抽屉多停靠点惯性回弹校准",
-    en: "Calibrate bottom sheet snap-point spring velocity",
-    label: "Mobile",
-    team: "Design",
-  },
-  {
-    zh: "键盘快捷键 ⌘K 命令检索拼音模糊匹配",
-    en: "Support fuzzy matching in ⌘K command palette",
-    label: "A11y",
-    team: "Core",
-  },
-  {
-    zh: "边缘节点 SQLite WAL 写锁超时收敛",
-    en: "Eliminate SQLite WAL write lock contention on edge",
-    label: "Perf",
-    team: "Infra",
-  },
-  {
-    zh: "流式 Markdown 代码块零闪烁重排",
-    en: "Prevent layout shift during streaming markdown blocks",
-    label: "UI",
-    team: "AI",
-  },
-  {
-    zh: "OKLCH 色阶对比度自动校验门禁",
-    en: "Enforce WCAG AA contrast gate on OKLCH tokens",
-    label: "Tokens",
-    team: "Design",
-  },
-  {
-    zh: "Webhook 签名轮换与重试死信队列",
-    en: "Add HMAC key rotation and webhook dead-letter queue",
-    label: "API",
-    team: "Infra",
-  },
-  {
-    zh: "iOS 安全区底部悬浮导航栏避让",
-    en: "Respect safe-area inset on floating mobile tab bar",
-    label: "Mobile",
-    team: "Design",
-  },
-  {
-    zh: "多选工具条聚焦陷阱与 ESC 层级仲裁",
-    en: "Arbitrate nested Escape stack for selection toolbars",
-    label: "A11y",
-    team: "Core",
-  },
-  {
-    zh: "图表 X 轴标签自适应抽稀避免折行",
-    en: "Auto-step chart X-axis ticks to prevent wrapping",
-    label: "UI",
-    team: "Runtime",
-  },
-  {
-    zh: "多 Agent 执行树耗时火焰条缩放",
-    en: "Add timeline zoom controls to multi-agent tree",
-    label: "UI",
-    team: "AI",
-  },
+const ISSUE_AREAS: ReadonlyArray<{ zh: string; en: string; team: string; label: string }> = [
+  { zh: "光学渲染管线", en: "Optics shader pipeline", team: "Design", label: "UI" },
+  { zh: "虚拟网格视口", en: "Virtual grid viewport", team: "Runtime", label: "Perf" },
+  { zh: "手势回弹物理", en: "Sheet snap physics", team: "Design", label: "Mobile" },
+  { zh: "键盘命令面板", en: "Command palette fuzzy index", team: "Core", label: "A11y" },
+  { zh: "离线 CRDT 合并", en: "Offline CRDT merge engine", team: "Infra", label: "API" },
+  { zh: "流式语法高亮", en: "Streaming code highlighter", team: "AI", label: "UI" },
+  { zh: "色彩对比度门禁", en: "OKLCH contrast audit gate", team: "Design", label: "Tokens" },
+  { zh: "Webhook 签名轮换", en: "Webhook HMAC key rotation", team: "Infra", label: "API" },
+  { zh: "安全区底栏避让", en: "Safe-area floating tab bar", team: "Design", label: "Mobile" },
+  { zh: "弹层焦点栈仲裁", en: "Nested portal Escape stack", team: "Core", label: "A11y" },
+  { zh: "图表轴标抽稀", en: "Chart X-axis auto-stepping", team: "Runtime", label: "UI" },
+  { zh: "执行树火焰缩放", en: "Agent trace timeline zoom", team: "AI", label: "Perf" },
+  { zh: "增量快照压缩", en: "Incremental snapshot codec", team: "Infra", label: "Perf" },
+  { zh: "语音转写流对齐", en: "Realtime transcript cursor", team: "AI", label: "API" },
 ];
+
+const ISSUE_ACTIONS: ReadonlyArray<{ zh: string; en: string }> = [
+  { zh: "消除 Safari 下亚像素边缘闪烁", en: "Fix subpixel border flicker on WebKit" },
+  { zh: "优化高频拖拽下的帧时间抖动", en: "Eliminate frame jitter during drag resize" },
+  { zh: "补齐键盘漫游焦点与屏幕朗读标签", en: "Wire roving tabindex and aria labels" },
+  { zh: "收紧暗色高对比模式下的文字反差", en: "Calibrate dark high-contrast ink tokens" },
+  { zh: "减少首次水合阶段的重排与样式重算", en: "Reduce hydration layout thrashing" },
+  { zh: "支持批量操作撤回与乐观更新回滚", en: "Support optimistic undo on bulk actions" },
+  { zh: "修复高倍缩放视口下的水平滚动穿帮", en: "Prevent horizontal overflow at 200% zoom" },
+  { zh: "补齐异常断网重连时的幂等重试保护", en: "Add idempotent retry on reconnect" },
+  { zh: "收敛超大列表内存峰值与对象回收", en: "Lower peak heap on 10k-row datasets" },
+];
+
+const ISSUE_SCOPES = ["macOS", "WebKit", "Chromium", "iOS 26", "Worker", "CLI", "SSR"] as const;
+
+// Realistic weighted distribution (never equal 250/250/250/250 splits!)
+function pickWeightedStatus(idx: number): IssueStatus {
+  const bucket = (idx * 37 + ((idx * idx) % 19)) % 100;
+  if (bucket < 18) return "in_progress";
+  if (bucket < 29) return "review";
+  if (bucket < 58) return "done";
+  return "backlog";
+}
+
+function pickWeightedPriority(idx: number): IssuePriority {
+  const bucket = (idx * 29 + (idx % 11) * 7) % 100;
+  if (bucket < 9) return "urgent";
+  if (bucket < 33) return "high";
+  if (bucket < 74) return "medium";
+  return "low";
+}
 
 function generateIssues(count: number): IssueRecord[] {
   const timesZh = ["3 分钟前", "18 分钟前", "1 小时前", "4 小时前", "昨天", "2 天前"];
   const timesEn = ["3m ago", "18m ago", "1h ago", "4h ago", "Yesterday", "2d ago"];
   return Array.from({ length: count }, (_, idx) => {
-    const seed = SEED_TITLES[idx % SEED_TITLES.length]!;
-    const cycleNum = 24 - (idx % 3);
+    const area = ISSUE_AREAS[idx % ISSUE_AREAS.length]!;
+    const action =
+      ISSUE_ACTIONS[(idx * 5 + Math.floor(idx / ISSUE_AREAS.length)) % ISSUE_ACTIONS.length]!;
+    const scope =
+      ISSUE_SCOPES[
+        Math.floor(idx / (ISSUE_AREAS.length * ISSUE_ACTIONS.length)) % ISSUE_SCOPES.length
+      ]!;
+    const cycleNum = 24 - (idx % 4);
     const num = 1480 - idx;
-    const status = STATUSES[(idx * 3 + (idx % 5)) % STATUSES.length]!;
-    const priority = PRIORITIES[(idx * 5 + (idx % 4)) % PRIORITIES.length]!;
+    const status = pickWeightedStatus(idx);
+    const priority = pickWeightedPriority(idx);
+    const hasScope = idx >= ISSUE_AREAS.length * ISSUE_ACTIONS.length;
     return {
       id: `iss-${num}`,
       key: `TON-${num}`,
-      titleZh:
-        idx < SEED_TITLES.length
-          ? seed.zh
-          : `${seed.zh} #${Math.floor(idx / SEED_TITLES.length) + 1}`,
-      titleEn:
-        idx < SEED_TITLES.length
-          ? seed.en
-          : `${seed.en} #${Math.floor(idx / SEED_TITLES.length) + 1}`,
+      titleZh: hasScope ? `${area.zh}：${action.zh} (${scope})` : `${area.zh}：${action.zh}`,
+      titleEn: hasScope ? `${area.en}: ${action.en} (${scope})` : `${area.en}: ${action.en}`,
       status,
       priority,
-      assignee: ASSIGNEES[idx % ASSIGNEES.length]!,
-      team: seed.team,
-      label: seed.label,
+      assignee: ASSIGNEES[(idx * 3 + (idx % 2)) % ASSIGNEES.length]!,
+      team: area.team,
+      label: area.label,
       cycle: `C${cycleNum}`,
       updatedZh: timesZh[idx % timesZh.length]!,
       updatedEn: timesEn[idx % timesEn.length]!,
-      estimate: [1, 2, 3, 5, 8][idx % 5]!,
+      estimate: [1, 2, 3, 5, 8][(idx * 7) % 5]!,
     };
   });
 }
@@ -400,6 +373,12 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
   const [activeIssueId, setActiveIssueId] = React.useState<string | null>(null);
   const [quickTitle, setQuickTitle] = React.useState("");
+  const [boardLimits, setBoardLimits] = React.useState<Record<IssueStatus, number>>({
+    backlog: 8,
+    in_progress: 8,
+    review: 8,
+    done: 8,
+  });
 
   const filterFields: ReadonlyArray<ToneFilterFieldDef> = React.useMemo(
     () => [
@@ -486,17 +465,19 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
   }, [issues, rules]);
 
   const counts = React.useMemo(() => {
-    let open = 0;
+    let backlog = 0;
     let inProgress = 0;
     let review = 0;
     let done = 0;
     for (const item of filteredIssues) {
       if (item.status === "done") done += 1;
-      else open += 1;
-      if (item.status === "in_progress") inProgress += 1;
-      if (item.status === "review") review += 1;
+      else if (item.status === "in_progress") inProgress += 1;
+      else if (item.status === "review") review += 1;
+      else backlog += 1;
     }
-    return { open, inProgress, review, done };
+    const total = Math.max(1, filteredIssues.length);
+    const donePct = Math.round((done / total) * 100);
+    return { backlog, inProgress, review, done, donePct };
   }, [filteredIssues]);
 
   const activeIssue = React.useMemo(
@@ -613,80 +594,117 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
       }}
       className="@container relative flex min-h-full w-full flex-col overflow-x-clip antialiased"
     >
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] px-4 py-3 @3xl:px-6">
-        <div className="flex items-center gap-2.5">
-          <ToneMark className="h-5 w-5 shrink-0" />
-          <span className="text-sm font-semibold tracking-[-0.015em]">
-            {isZh ? "Tone Tracker" : "Tone Tracker"}
-          </span>
-          <span className="text-[var(--tone-border-strong)]">/</span>
-          <ToneBadge tone="secondary" className="tone-tabular">
-            {isZh
-              ? `${filteredIssues.length.toLocaleString()} 项`
-              : `${filteredIssues.length.toLocaleString()} issues`}
-          </ToneBadge>
-        </div>
+      {/* Scroll-Aware Liquid Glass Header */}
+      <ToneScrollHeader className="z-20 px-4 py-2.5 @3xl:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <ToneMark className="h-5 w-5 shrink-0" />
+            <span className="text-sm font-semibold tracking-[-0.015em]">Tone Tracker</span>
+            <span className="text-[var(--tone-border-strong)]">/</span>
+            <ToneBadge tone="secondary" className="tone-tabular">
+              {isZh
+                ? `${filteredIssues.length.toLocaleString()} 项`
+                : `${filteredIssues.length.toLocaleString()} issues`}
+            </ToneBadge>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5">
-            <div className="w-44 @3xl:w-60">
-              <ToneInput
-                value={quickTitle}
-                onChange={(e) => setQuickTitle(e.target.value)}
-                placeholder={isZh ? "快速新建议题..." : "Quick create issue..."}
+          <div className="flex flex-wrap items-center gap-2">
+            <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5">
+              <div className="w-44 @3xl:w-60">
+                <ToneInput
+                  value={quickTitle}
+                  onChange={(e) => setQuickTitle(e.target.value)}
+                  placeholder={isZh ? "快速新建议题..." : "Quick create issue..."}
+                />
+              </div>
+              <ToneButton type="submit" variant="primary" size="sm">
+                <Plus size={13} />
+                <span className="hidden @xl:inline">{isZh ? "新建" : "New"}</span>
+              </ToneButton>
+            </form>
+
+            <ToneSegmentedControl<IssueView>
+              size="sm"
+              value={view}
+              onChange={setView}
+              ariaLabel={isZh ? "视图切换" : "View mode"}
+              options={[
+                { value: "grid", label: isZh ? "虚拟表" : "Grid", icon: <List size={12} /> },
+                { value: "board", label: isZh ? "看板" : "Board", icon: <Kanban size={12} /> },
+              ]}
+            />
+          </div>
+        </div>
+      </ToneScrollHeader>
+
+      <main className="flex flex-1 flex-col gap-3.5 p-4 pb-16 @3xl:px-6 @3xl:py-4">
+        {/* Compact Linear-Caliber Status Strip (Frees Vertical Fold for 8+ Virtual Grid Rows) */}
+        <section
+          aria-label={isZh ? "迭代进度指标" : "Cycle metrics"}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 text-xs"
+        >
+          <div className="flex flex-wrap items-center gap-2 @3xl:gap-4">
+            {(
+              [
+                { id: "in_progress", count: counts.inProgress },
+                { id: "review", count: counts.review },
+                { id: "backlog", count: counts.backlog },
+                { id: "done", count: counts.done },
+              ] as const
+            ).map((stat) => {
+              const active =
+                rules.length === 1 && rules[0]?.fieldId === "status" && rules[0]?.value === stat.id;
+              return (
+                <button
+                  key={stat.id}
+                  type="button"
+                  onClick={() => {
+                    if (active) {
+                      setRules([]);
+                      setActiveViewId(null);
+                    } else {
+                      setRules([
+                        {
+                          id: `stat-${stat.id}`,
+                          fieldId: "status",
+                          operator: "is",
+                          value: stat.id,
+                        },
+                      ]);
+                      setActiveViewId(
+                        stat.id === "in_progress" || stat.id === "review" ? stat.id : null
+                      );
+                    }
+                  }}
+                  className={[
+                    "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 transition-colors",
+                    active
+                      ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  <StatusIcon status={stat.id} />
+                  <span>{statusLabel(stat.id, isZh)}</span>
+                  <span className="tone-tabular font-mono font-semibold text-[var(--tone-ink)]">
+                    {stat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span className="text-[11px] text-[var(--tone-ink-faint)]">Cycle 24</span>
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+              <div
+                style={{ width: `${counts.donePct}%` }}
+                className="h-full rounded-full bg-[var(--tone-success)] transition-[width] duration-300"
               />
             </div>
-            <ToneButton type="submit" variant="primary" size="sm">
-              <Plus size={13} />
-              <span className="hidden @xl:inline">{isZh ? "新建" : "New"}</span>
-            </ToneButton>
-          </form>
-
-          <ToneSegmentedControl<IssueView>
-            size="sm"
-            value={view}
-            onChange={setView}
-            ariaLabel={isZh ? "视图切换" : "View mode"}
-            options={[
-              { value: "grid", label: isZh ? "虚拟表" : "Grid", icon: <List size={12} /> },
-              { value: "board", label: isZh ? "看板" : "Board", icon: <Kanban size={12} /> },
-            ]}
-          />
-        </div>
-      </header>
-
-      <main className="flex flex-1 flex-col gap-5 p-4 pb-16 @3xl:p-6">
-        {/* KPI Row */}
-        <section className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
-          <ToneKpiCard
-            label={isZh ? "活跃议题" : "Open Issues"}
-            value={counts.open}
-            delta="+12"
-            deltaTone="neutral"
-            icon={<Layers size={14} />}
-          />
-          <ToneKpiCard
-            label={isZh ? "进行中" : "In Progress"}
-            value={counts.inProgress}
-            delta="C24"
-            deltaTone="neutral"
-            icon={<CircleDot size={14} />}
-          />
-          <ToneKpiCard
-            label={isZh ? "待审校" : "In Review"}
-            value={counts.review}
-            delta="P95 2h"
-            deltaTone="success"
-            icon={<AlertCircle size={14} />}
-          />
-          <ToneKpiCard
-            label={isZh ? "已完成" : "Completed"}
-            value={counts.done}
-            delta="+18.4%"
-            deltaTone="success"
-            icon={<CheckCircle2 size={14} />}
-          />
+            <span className="tone-tabular font-mono text-[11px] font-semibold text-[var(--tone-ink)]">
+              {counts.donePct}%
+            </span>
+          </div>
         </section>
 
         {/* Filter Bar */}
@@ -762,7 +780,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
               data={filteredIssues}
               columns={columns}
               getRowId={(r) => r.id}
-              height={460}
+              height={520}
               rowHeight={42}
               initialPinning={{ left: ["select", "key"] }}
               searchPlaceholder={isZh ? "搜索议题..." : "Search issues..."}
@@ -772,7 +790,10 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
           ) : (
             <div className="grid grid-cols-1 gap-3.5 @2xl:grid-cols-2 @5xl:grid-cols-4">
               {STATUSES.map((st) => {
-                const colItems = filteredIssues.filter((i) => i.status === st).slice(0, 8);
+                const allColItems = filteredIssues.filter((i) => i.status === st);
+                const limit = boardLimits[st];
+                const colItems = allColItems.slice(0, limit);
+                const remaining = allColItems.length - colItems.length;
                 return (
                   <div
                     key={st}
@@ -786,7 +807,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                         </span>
                       </div>
                       <span className="tone-tabular font-mono text-[11px] text-[var(--tone-ink-faint)]">
-                        {filteredIssues.filter((i) => i.status === st).length}
+                        {allColItems.length}
                       </span>
                     </div>
                     <div className="space-y-2">
@@ -811,13 +832,36 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
                           <p className="line-clamp-2 text-xs leading-snug font-medium text-[var(--tone-ink)]">
                             {isZh ? item.titleZh : item.titleEn}
                           </p>
-                          <div className="flex items-center justify-between pt-0.5">
-                            <ToneBadge tone="secondary">{item.label}</ToneBadge>
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <div className="flex items-center gap-1.5">
+                              <ToneBadge tone="secondary">{item.label}</ToneBadge>
+                              <button
+                                type="button"
+                                title={isZh ? "推进到下一状态" : "Advance status"}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateIssueStatus(item.id, nextStatus(item.status));
+                                }}
+                                className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              >
+                                <ArrowRight size={12} />
+                              </button>
+                            </div>
                             <ToneAvatar name={item.assignee} size="xs" />
                           </div>
                         </ToneCard>
                       ))}
                     </div>
+                    {remaining > 0 && (
+                      <ToneButton
+                        variant="ghost"
+                        size="sm"
+                        className="w-full text-xs text-[var(--tone-ink-muted)]"
+                        onClick={() => setBoardLimits((prev) => ({ ...prev, [st]: prev[st] + 8 }))}
+                      >
+                        {isZh ? `加载更多（剩余 ${remaining}）` : `Load more (${remaining} left)`}
+                      </ToneButton>
+                    )}
                   </div>
                 );
               })}
@@ -826,9 +870,14 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
         </ToneSelectionToolbar>
       </main>
 
-      {/* Floating Bulk Action Bar */}
+      {/* Floating Liquid Glass Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="sticky bottom-4 z-30 mx-auto flex w-fit flex-wrap items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3.5 py-2 shadow-[var(--tone-shadow-lg)]">
+        <ToneGlass
+          interactive
+          frost={20}
+          rounded="pill"
+          className="sticky bottom-4 z-30 mx-auto flex w-fit flex-wrap items-center gap-2 px-3.5 py-2"
+        >
           <span className="tone-tabular text-xs font-semibold text-[var(--tone-ink)]">
             {isZh ? `已选 ${selectedIds.size} 项` : `${selectedIds.size} selected`}
           </span>
@@ -847,7 +896,7 @@ function IssuesShowcaseInner({ locale }: { locale: Locale }) {
           <ToneButton variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
             <ToneKbd>ESC</ToneKbd>
           </ToneButton>
-        </div>
+        </ToneGlass>
       )}
 
       {/* Inspector Sheet */}

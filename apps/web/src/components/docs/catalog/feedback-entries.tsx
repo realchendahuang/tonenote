@@ -46,6 +46,34 @@ function ProgressDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function MeterDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [usage, setUsage] = React.useState(68);
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <ToneMeter
+        value={usage}
+        max={100}
+        tone="auto"
+        label={isZh ? "磁盘配额（按阈值自动变色）" : "Disk quota (auto tone)"}
+        showValue
+      />
+      <div className="flex justify-center gap-1.5">
+        {[34, 72, 92].map((v) => (
+          <ToneButton
+            key={v}
+            size="sm"
+            variant={usage === v ? "primary" : "outline"}
+            onClick={() => setUsage(v)}
+          >
+            {v}%
+          </ToneButton>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function BannerDemo({ locale }: { locale: Locale }) {
   const [visible, setVisible] = React.useState(true);
   if (!visible) {
@@ -106,8 +134,35 @@ function ToasterDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function EmptyStateDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [resetCount, setResetCount] = React.useState(0);
+  return (
+    <ToneEmptyState
+      illustration="search"
+      title={isZh ? "暂无匹配记录" : "No matching records"}
+      description={
+        resetCount > 0
+          ? isZh
+            ? `已重置筛选条件（第 ${resetCount} 次）`
+            : `Filters reset (${resetCount}x)`
+          : isZh
+            ? "调整筛选条件或清空关键词后重试。"
+            : "Adjust filters or clear the search query."
+      }
+      action={
+        <ToneButton size="sm" variant="outline" onClick={() => setResetCount((c) => c + 1)}>
+          {isZh ? "重置筛选" : "Reset filters"}
+        </ToneButton>
+      }
+    />
+  );
+}
+
 function StatusViewDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
   const [status, setStatus] = React.useState<"404" | "500" | "offline" | "rate-limited">("404");
+  const [retries, setRetries] = React.useState(0);
   return (
     <div className="w-full max-w-md space-y-4">
       <div className="flex flex-wrap justify-center gap-1.5">
@@ -116,7 +171,10 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
             key={kind}
             size="sm"
             variant={status === kind ? "primary" : "outline"}
-            onClick={() => setStatus(kind)}
+            onClick={() => {
+              setStatus(kind);
+              setRetries(0);
+            }}
           >
             {kind}
           </ToneButton>
@@ -124,10 +182,10 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
       </div>
       <ToneStatusView
         status={status}
-        traceId="req_94f2a8c"
+        traceId={retries > 0 ? `req_94f2a8c · retry #${retries}` : "req_94f2a8c"}
         primaryAction={{
-          label: locale === "zh" ? "重试" : "Retry",
-          onClick: () => {},
+          label: isZh ? "重试请求" : "Retry",
+          onClick: () => setRetries((n) => n + 1),
         }}
         locale={locale}
       />
@@ -174,9 +232,10 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-info)]/30 bg-[var(--tone-info-soft)] p-2.5 text-[10px]">
-        <div className="font-semibold text-[var(--tone-info-ink)]">Info</div>
-        <div className="mt-0.5 text-[var(--tone-ink-secondary)]">Saved automatically.</div>
+      <div className="w-44 scale-90">
+        <ToneAlert tone="info" title="Synced">
+          Tokens active.
+        </ToneAlert>
       </div>
     ),
   },
@@ -247,12 +306,21 @@ export function Example() {
         descriptionZh: "通知弹出停靠位置。",
         descriptionEn: "Viewport anchor position.",
       },
+      {
+        name: "children",
+        type: "React.ReactNode",
+        descriptionZh: "包裹应用根节点。",
+        descriptionEn: "App tree children.",
+      },
     ],
     renderDemo: (locale) => <ToasterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-40 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[10px] shadow-[var(--tone-shadow-sm)]">
-        <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
-        <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
+      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[10px] shadow-[var(--tone-shadow-sm)]">
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
+          <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
+        </span>
+        <span className="text-[var(--tone-ink-faint)]">×</span>
       </div>
     ),
   },
@@ -286,14 +354,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <ProgressDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-40 space-y-1.5">
-        <div className="flex justify-between font-mono text-[10px] text-[var(--tone-ink-muted)]">
-          <span>Sync</span>
-          <span>68%</span>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[var(--tone-border)]">
-          <div className="h-full w-2/3 rounded-full bg-[var(--tone-primary)]" />
-        </div>
+      <div className="w-40">
+        <ToneProgress value={68} tone="accent" label="Sync" showValue size="sm" />
       </div>
     ),
   },
@@ -308,7 +370,12 @@ export function Example() {
     code: `import { ToneMeter } from "@/components/ui/meter";
 
 export function Example() {
-  return <ToneMeter value={74} max={100} tone="auto" label="Storage" showValue />;
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <ToneMeter value={42} max={100} tone="auto" label="Memory" showValue />
+      <ToneMeter value={88} max={100} tone="auto" label="Disk quota" showValue />
+    </div>
+  );
 }`,
     props: [
       {
@@ -325,32 +392,11 @@ export function Example() {
         descriptionEn: "Auto shifts color by threshold.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-sm space-y-4">
-        <ToneMeter
-          value={42}
-          max={100}
-          tone="auto"
-          label={locale === "zh" ? "内存占用" : "Memory"}
-          showValue
-        />
-        <ToneMeter
-          value={86}
-          max={100}
-          tone="auto"
-          label={locale === "zh" ? "磁盘配额" : "Disk quota"}
-          showValue
-        />
-      </div>
-    ),
+    renderDemo: (locale) => <MeterDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-40 space-y-2">
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--tone-border)]">
-          <div className="h-full w-2/5 rounded-full bg-[var(--tone-success)]" />
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--tone-border)]">
-          <div className="h-full w-4/5 rounded-full bg-[var(--tone-warning)]" />
-        </div>
+        <ToneMeter value={42} max={100} tone="auto" size="sm" />
+        <ToneMeter value={88} max={100} tone="auto" size="sm" />
       </div>
     ),
   },
@@ -382,6 +428,12 @@ export function Example() {
         descriptionZh: "指示器尺寸。",
         descriptionEn: "Spinner size.",
       },
+      {
+        name: "label",
+        type: "string",
+        descriptionZh: "屏幕阅读器无障碍提示。",
+        descriptionEn: "Accessible status label.",
+      },
     ],
     renderDemo: (locale) => (
       <div className="flex items-center gap-5">
@@ -392,9 +444,9 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="flex items-center gap-3 text-[var(--tone-ink)]">
-        <span className="h-4 w-4 rounded-full border-2 border-[var(--tone-border-strong)] border-t-[var(--tone-primary)]" />
-        <span className="text-xs text-[var(--tone-ink-muted)]">Loading</span>
+      <div className="flex items-center gap-3">
+        <ToneSpinner size="sm" />
+        <ToneSpinner size="md" />
       </div>
     ),
   },
@@ -427,6 +479,12 @@ export function Example() {
         descriptionZh: "圆角规格。",
         descriptionEn: "Border radius scale.",
       },
+      {
+        name: "className",
+        type: "string",
+        descriptionZh: "控制占位块宽高尺寸。",
+        descriptionEn: "Width and height utility classes.",
+      },
     ],
     renderDemo: () => (
       <div className="flex w-full max-w-xs items-center gap-3">
@@ -439,10 +497,10 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="flex w-40 items-center gap-2.5">
-        <span className="h-8 w-8 shrink-0 rounded-full bg-[var(--tone-border)]" />
+        <ToneSkeleton className="h-8 w-8 shrink-0" rounded="full" />
         <div className="flex-1 space-y-1.5">
-          <span className="block h-2.5 w-4/5 rounded bg-[var(--tone-border)]" />
-          <span className="block h-2 w-1/2 rounded bg-[var(--tone-border-subtle)]" />
+          <ToneSkeleton className="h-2.5 w-4/5" />
+          <ToneSkeleton className="h-2 w-1/2" />
         </div>
       </div>
     ),
@@ -482,28 +540,13 @@ export function Example() {
         descriptionEn: "Built-in monochrome illustration.",
       },
     ],
-    renderDemo: (locale) => (
-      <ToneEmptyState
-        illustration="search"
-        title={locale === "zh" ? "暂无匹配记录" : "No matching records"}
-        description={
-          locale === "zh"
-            ? "调整筛选条件或清空关键词后重试。"
-            : "Adjust filters or clear the search query."
-        }
-        action={
-          <ToneButton size="sm" variant="outline">
-            {locale === "zh" ? "重置筛选" : "Reset filters"}
-          </ToneButton>
-        }
-      />
-    ),
+    renderDemo: (locale) => <EmptyStateDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex flex-col items-center gap-1.5 text-center">
         <span className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-[var(--tone-border-strong)] text-xs text-[var(--tone-ink-faint)]">
           ∅
         </span>
-        <span className="text-[11px] font-medium text-[var(--tone-ink-muted)]">No results</span>
+        <span className="text-[11px] font-medium text-[var(--tone-ink)]">No results</span>
       </div>
     ),
   },
@@ -522,7 +565,7 @@ export function Example() {
     <ToneStatusView
       status="404"
       traceId="req_94f2a8c"
-      primaryAction={{ label: "Retry", onClick: () => {} }}
+      primaryAction={{ label: "Retry", onClick: () => location.reload() }}
     />
   );
 }`,
@@ -544,7 +587,9 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex flex-col items-center gap-1 font-mono">
         <span className="text-lg font-semibold text-[var(--tone-ink)]">404</span>
-        <span className="text-[10px] text-[var(--tone-ink-faint)]">req_94f2a8c</span>
+        <span className="rounded bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[9px] text-[var(--tone-ink-faint)]">
+          req_94f2a8c
+        </span>
       </div>
     ),
   },

@@ -39,6 +39,7 @@ import {
   Undo2,
 } from "lucide-react";
 import * as React from "react";
+import { GlassBackdropArtwork } from "../optical-demo-stage";
 import type { ComponentDocEntry } from "./types";
 
 function ButtonDemo({ locale }: { locale: Locale }) {
@@ -67,7 +68,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 function ButtonGroupDemo({ locale }: { locale: Locale }) {
   const [active, setActive] = React.useState<"day" | "week" | "month">("week");
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-3">
       <ToneButtonGroup attached>
         <ToneButton
           variant={active === "day" ? "primary" : "outline"}
@@ -91,6 +92,103 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
           {locale === "zh" ? "月" : "Month"}
         </ToneButton>
       </ToneButtonGroup>
+      <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">range: {active}</span>
+    </div>
+  );
+}
+
+function BadgeDemo({ locale }: { locale: Locale }) {
+  const [variant, setVariant] = React.useState<"soft" | "outline" | "solid">("soft");
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex gap-1.5">
+        {(["soft", "outline", "solid"] as const).map((v) => (
+          <ToneButton
+            key={v}
+            size="sm"
+            variant={variant === v ? "primary" : "outline"}
+            onClick={() => setVariant(v)}
+          >
+            {v}
+          </ToneButton>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneBadge tone="neutral" variant={variant}>
+          {locale === "zh" ? "中性" : "Neutral"}
+        </ToneBadge>
+        <ToneBadge tone="accent" variant={variant}>
+          Accent
+        </ToneBadge>
+        <ToneBadge tone="success" variant={variant} dot>
+          {locale === "zh" ? "正常" : "Active"}
+        </ToneBadge>
+        <ToneBadge tone="warning" variant={variant}>
+          {locale === "zh" ? "待处理" : "Pending"}
+        </ToneBadge>
+        <ToneBadge tone="danger" variant={variant}>
+          {locale === "zh" ? "异常" : "Failed"}
+        </ToneBadge>
+        <ToneBadge tone="ai" variant={variant}>
+          AI
+        </ToneBadge>
+      </div>
+    </div>
+  );
+}
+
+function CardDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [upgraded, setUpgraded] = React.useState(false);
+  return (
+    <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <ToneCard>
+        <ToneCardHeader>
+          <ToneCardTitle>{isZh ? "项目配额" : "Workspace Quota"}</ToneCardTitle>
+          <ToneBadge tone="neutral">Default</ToneBadge>
+        </ToneCardHeader>
+        <ToneCardContent className="space-y-1.5 text-sm text-[var(--tone-ink-secondary)]">
+          <div className="flex items-center justify-between">
+            <span>{isZh ? "存储空间" : "Storage"}</span>
+            <span className="tone-tabular font-medium text-[var(--tone-ink)]">
+              {upgraded ? "14.2 / 200 GB" : "14.2 / 50 GB"}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
+            <span>{isZh ? "边缘带宽" : "Bandwidth"}</span>
+            <span className="tone-tabular">1.8 TB</span>
+          </div>
+        </ToneCardContent>
+        <ToneCardFooter className="flex justify-end gap-2">
+          <ToneButton variant="outline" size="sm" onClick={() => setUpgraded(false)}>
+            {isZh ? "重置" : "Reset"}
+          </ToneButton>
+          <ToneButton variant="primary" size="sm" onClick={() => setUpgraded(true)}>
+            {upgraded ? (isZh ? "已升级" : "Upgraded") : isZh ? "升级" : "Upgrade"}
+          </ToneButton>
+        </ToneCardFooter>
+      </ToneCard>
+
+      <ToneCard elevated interactive>
+        <ToneCardHeader>
+          <ToneCardTitle>{isZh ? "交互抬升卡" : "Interactive Elevated"}</ToneCardTitle>
+          <ToneBadge tone="accent" dot>
+            Hover
+          </ToneBadge>
+        </ToneCardHeader>
+        <ToneCardContent className="space-y-1.5 text-sm text-[var(--tone-ink-secondary)]">
+          <div className="flex items-center justify-between">
+            <span>API Key</span>
+            <code className="font-mono text-xs text-[var(--tone-ink)]">sk_live_•••8a2f</code>
+          </div>
+          <div className="text-xs text-[var(--tone-ink-muted)]">
+            {isZh ? "悬停观察微阴影与边框响应" : "Hover to feel crisp rim elevation"}
+          </div>
+        </ToneCardContent>
+        <ToneCardFooter className="text-xs text-[var(--tone-ink-faint)]">
+          {isZh ? "更新于 2 天前" : "Updated 2d ago"}
+        </ToneCardFooter>
+      </ToneCard>
     </div>
   );
 }
@@ -148,29 +246,90 @@ function ToggleGroupDemo({ locale }: { locale: Locale }) {
 function ToolbarDemo({ locale }: { locale: Locale }) {
   const [bold, setBold] = React.useState(true);
   const [italic, setItalic] = React.useState(false);
+  const [linked, setLinked] = React.useState(false);
+  const [historyStep, setHistoryStep] = React.useState(3);
+
   return (
-    <ToneToolbar ariaLabel={locale === "zh" ? "编辑工具栏" : "Formatting toolbar"}>
-      <ToneToolbarGroup>
-        <ToneToolbarButton aria-label={locale === "zh" ? "撤销" : "Undo"}>
-          <Undo2 className="h-3.5 w-3.5" />
-        </ToneToolbarButton>
-        <ToneToolbarButton aria-label={locale === "zh" ? "重做" : "Redo"}>
-          <Redo2 className="h-3.5 w-3.5" />
-        </ToneToolbarButton>
-      </ToneToolbarGroup>
-      <ToneToolbarSeparator />
-      <ToneToolbarGroup>
-        <ToneToolbarButton active={bold} onClick={() => setBold((v) => !v)} aria-label="Bold">
-          <Bold className="h-3.5 w-3.5" />
-        </ToneToolbarButton>
-        <ToneToolbarButton active={italic} onClick={() => setItalic((v) => !v)} aria-label="Italic">
-          <Italic className="h-3.5 w-3.5" />
-        </ToneToolbarButton>
-        <ToneToolbarButton aria-label="Link">
-          <Link2 className="h-3.5 w-3.5" />
-        </ToneToolbarButton>
-      </ToneToolbarGroup>
-    </ToneToolbar>
+    <div className="flex flex-col items-center gap-3">
+      <ToneToolbar ariaLabel={locale === "zh" ? "编辑工具栏" : "Formatting toolbar"}>
+        <ToneToolbarGroup>
+          <ToneToolbarButton
+            aria-label={locale === "zh" ? "撤销" : "Undo"}
+            onClick={() => setHistoryStep((s) => Math.max(0, s - 1))}
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </ToneToolbarButton>
+          <ToneToolbarButton
+            aria-label={locale === "zh" ? "重做" : "Redo"}
+            onClick={() => setHistoryStep((s) => s + 1)}
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </ToneToolbarButton>
+        </ToneToolbarGroup>
+        <ToneToolbarSeparator />
+        <ToneToolbarGroup>
+          <ToneToolbarButton active={bold} onClick={() => setBold((v) => !v)} aria-label="Bold">
+            <Bold className="h-3.5 w-3.5" />
+          </ToneToolbarButton>
+          <ToneToolbarButton
+            active={italic}
+            onClick={() => setItalic((v) => !v)}
+            aria-label="Italic"
+          >
+            <Italic className="h-3.5 w-3.5" />
+          </ToneToolbarButton>
+          <ToneToolbarButton active={linked} onClick={() => setLinked((v) => !v)} aria-label="Link">
+            <Link2 className="h-3.5 w-3.5" />
+          </ToneToolbarButton>
+        </ToneToolbarGroup>
+      </ToneToolbar>
+
+      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2 text-xs text-[var(--tone-ink)]">
+        <span
+          className={[
+            bold ? "font-semibold" : "",
+            italic ? "italic" : "",
+            linked ? "text-[var(--tone-accent-ink)] underline" : "",
+          ].join(" ")}
+        >
+          Tone UI Optical Primitives
+        </span>
+        <span className="ml-2 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+          rev #{historyStep}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function AspectRatioDemo() {
+  const [ratio, setRatio] = React.useState<"16/9" | "4/3" | "21/9">("16/9");
+  const numeric = ratio === "16/9" ? 16 / 9 : ratio === "4/3" ? 4 / 3 : 21 / 9;
+
+  return (
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex justify-center gap-1.5">
+        {(["16/9", "4/3", "21/9"] as const).map((r) => (
+          <ToneButton
+            key={r}
+            size="sm"
+            variant={ratio === r ? "primary" : "outline"}
+            onClick={() => setRatio(r)}
+          >
+            {r}
+          </ToneButton>
+        ))}
+      </div>
+      <ToneAspectRatio
+        ratio={numeric}
+        className="relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)]"
+      >
+        <GlassBackdropArtwork scene="horizon" className="h-full w-full" />
+        <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-[11px] text-white backdrop-blur-sm">
+          {ratio}
+        </span>
+      </ToneAspectRatio>
+    </div>
   );
 }
 
@@ -335,17 +494,17 @@ export function Example() {
     ],
     renderDemo: (locale) => <ButtonGroupDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[11px]">
-        <span className="bg-[var(--tone-primary)] px-2.5 py-1 font-medium text-[var(--tone-ink-on-primary)]">
+      <ToneButtonGroup attached>
+        <ToneButton variant="primary" size="sm">
           Day
-        </span>
-        <span className="border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-secondary)]">
+        </ToneButton>
+        <ToneButton variant="outline" size="sm">
           Week
-        </span>
-        <span className="border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-secondary)]">
+        </ToneButton>
+        <ToneButton variant="outline" size="sm">
           Month
-        </span>
-      </div>
+        </ToneButton>
+      </ToneButtonGroup>
     ),
   },
   {
@@ -363,8 +522,8 @@ export function Example() {
     <div className="flex flex-wrap gap-2">
       <ToneBadge tone="neutral">Neutral</ToneBadge>
       <ToneBadge tone="success" dot>Active</ToneBadge>
-      <ToneBadge tone="warning">Pending</ToneBadge>
-      <ToneBadge tone="danger">Failed</ToneBadge>
+      <ToneBadge tone="warning" variant="outline">Pending</ToneBadge>
+      <ToneBadge tone="danger" variant="solid">Failed</ToneBadge>
       <ToneBadge tone="ai">AI</ToneBadge>
     </div>
   );
@@ -381,7 +540,7 @@ export function Example() {
         name: "variant",
         type: '"soft" | "outline" | "solid"',
         defaultValue: '"soft"',
-        descriptionZh: "视觉形态。",
+        descriptionZh: "柔和填充、描边或实色形态。",
         descriptionEn: "Surface style.",
       },
       {
@@ -392,24 +551,15 @@ export function Example() {
         descriptionEn: "Render leading status dot.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <ToneBadge tone="neutral">{locale === "zh" ? "中性" : "Neutral"}</ToneBadge>
-        <ToneBadge tone="success" dot>
-          {locale === "zh" ? "正常" : "Active"}
-        </ToneBadge>
-        <ToneBadge tone="warning">{locale === "zh" ? "待处理" : "Pending"}</ToneBadge>
-        <ToneBadge tone="danger">{locale === "zh" ? "异常" : "Failed"}</ToneBadge>
-        <ToneBadge tone="info">{locale === "zh" ? "信息" : "Info"}</ToneBadge>
-        <ToneBadge tone="ai">AI</ToneBadge>
-      </div>
-    ),
+    renderDemo: (locale) => <BadgeDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <ToneBadge tone="success" dot>
           Active
         </ToneBadge>
-        <ToneBadge tone="warning">Pending</ToneBadge>
+        <ToneBadge tone="warning" variant="outline">
+          Pending
+        </ToneBadge>
         <ToneBadge tone="ai">AI</ToneBadge>
       </div>
     ),
@@ -422,6 +572,7 @@ export function Example() {
     category: "core",
     registryItem: "card",
     keywords: ["container", "panel", "surface", "box", "卡片", "容器"],
+    wideStage: true,
     code: `import {
   ToneCard,
   ToneCardHeader,
@@ -432,7 +583,7 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneCard className="w-full max-w-sm">
+    <ToneCard elevated interactive className="w-full max-w-sm">
       <ToneCardHeader>
         <ToneCardTitle>API Key</ToneCardTitle>
       </ToneCardHeader>
@@ -457,32 +608,18 @@ export function Example() {
         descriptionEn: "Enable hover elevation feedback.",
       },
     ],
-    renderDemo: (locale) => (
-      <ToneCard className="w-full max-w-sm">
-        <ToneCardHeader>
-          <ToneCardTitle>{locale === "zh" ? "项目配额" : "Workspace Quota"}</ToneCardTitle>
-        </ToneCardHeader>
-        <ToneCardContent className="text-sm text-[var(--tone-ink-secondary)]">
-          <div className="flex items-center justify-between">
-            <span>{locale === "zh" ? "存储空间" : "Storage"}</span>
-            <span className="tone-tabular font-medium text-[var(--tone-ink)]">14.2 / 50 GB</span>
-          </div>
-        </ToneCardContent>
-        <ToneCardFooter className="flex justify-end gap-2">
-          <ToneButton variant="outline" size="sm">
-            {locale === "zh" ? "管理" : "Manage"}
-          </ToneButton>
-          <ToneButton variant="primary" size="sm">
-            {locale === "zh" ? "升级" : "Upgrade"}
-          </ToneButton>
-        </ToneCardFooter>
-      </ToneCard>
-    ),
+    renderDemo: (locale) => <CardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-xs)]">
-        <div className="h-2.5 w-16 rounded-full bg-[var(--tone-ink)]/70" />
-        <div className="mt-2 h-2 w-full rounded-full bg-[var(--tone-border-strong)]" />
-        <div className="mt-1.5 h-2 w-2/3 rounded-full bg-[var(--tone-border)]" />
+      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold text-[var(--tone-ink)]">Quota</span>
+          <ToneBadge tone="success" dot>
+            OK
+          </ToneBadge>
+        </div>
+        <div className="mt-1.5 font-mono text-[10px] text-[var(--tone-ink-muted)]">
+          14.2 / 50 GB
+        </div>
       </div>
     ),
   },
@@ -516,8 +653,14 @@ export function Example() {
         name: "orientation",
         type: '"horizontal" | "vertical"',
         defaultValue: '"horizontal"',
-        descriptionZh: "分割线方向。",
+        descriptionZh: "水平或垂直分割方向。",
         descriptionEn: "Separator orientation.",
+      },
+      {
+        name: "className",
+        type: "string",
+        descriptionZh: "自定义间距与颜色类。",
+        descriptionEn: "Optional custom class name.",
       },
     ],
     renderDemo: () => (
@@ -534,15 +677,13 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-40 space-y-2.5 text-center text-[11px] text-[var(--tone-ink-muted)]">
-        <div className="font-medium text-[var(--tone-ink)]">Header</div>
+      <div className="w-40 space-y-2 text-center text-[11px] text-[var(--tone-ink-muted)]">
+        <div className="font-medium text-[var(--tone-ink)]">Tone UI</div>
         <ToneSeparator />
-        <div className="flex h-3.5 items-center justify-center gap-2.5">
-          <span>A</span>
+        <div className="flex h-3.5 items-center justify-center gap-2">
+          <span>Tokens</span>
           <ToneSeparator orientation="vertical" />
-          <span>B</span>
-          <ToneSeparator orientation="vertical" />
-          <span>C</span>
+          <span>API</span>
         </div>
       </div>
     ),
@@ -562,6 +703,7 @@ export function Example() {
     <div className="flex items-center gap-2">
       <ToneKbd>⌘</ToneKbd>
       <ToneKbd>K</ToneKbd>
+      <ToneKbd inverted>Enter</ToneKbd>
     </div>
   );
 }`,
@@ -570,8 +712,14 @@ export function Example() {
         name: "inverted",
         type: "boolean",
         defaultValue: "false",
-        descriptionZh: "深底反白样式。",
+        descriptionZh: "深底反白高对比样式。",
         descriptionEn: "Inverted contrast styling.",
+      },
+      {
+        name: "children",
+        type: "React.ReactNode",
+        descriptionZh: "键帽符号或快捷键文本。",
+        descriptionEn: "Keycap label.",
       },
     ],
     renderDemo: () => (
@@ -586,12 +734,14 @@ export function Example() {
           <ToneKbd>P</ToneKbd>
         </span>
         <ToneKbd>Esc</ToneKbd>
+        <ToneKbd inverted>Enter</ToneKbd>
       </div>
     ),
     renderThumbnail: () => (
       <div className="flex items-center gap-1.5">
         <ToneKbd>⌘</ToneKbd>
         <ToneKbd>K</ToneKbd>
+        <ToneKbd inverted>↵</ToneKbd>
       </div>
     ),
   },
@@ -649,9 +799,11 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div className="w-40 space-y-1">
-        <ToneLabel required>{locale === "zh" ? "邮箱" : "Email"}</ToneLabel>
-        <div className="h-7 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
+      <div className="w-40 space-y-1.5 text-left">
+        <ToneLabel required>{locale === "zh" ? "工作邮箱" : "Work email"}</ToneLabel>
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[10px] text-[var(--tone-ink-faint)]">
+          dev@tonenote.dev
+        </div>
       </div>
     ),
   },
@@ -666,7 +818,12 @@ export function Example() {
     code: `import { ToneCopyButton } from "@/components/ui/copy-button";
 
 export function Example() {
-  return <ToneCopyButton value="npx shadcn@latest add @tone/button" />;
+  return (
+    <div className="flex items-center gap-2">
+      <ToneCopyButton value="npx shadcn@latest add @tone/button" />
+      <ToneCopyButton value="sk_live_94f2" variant="ghost" />
+    </div>
+  );
 }`,
     props: [
       {
@@ -693,9 +850,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div className="inline-flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-xs text-[var(--tone-ink-secondary)]">
-        <span>{locale === "zh" ? "复制" : "Copy"}</span>
-      </div>
+      <ToneCopyButton value="npx shadcn@latest add @tone/button" size="sm" locale={locale} />
     ),
   },
   {
@@ -709,12 +864,17 @@ export function Example() {
     code: `import { ToneStatefulButton } from "@/components/tone/primitives";
 
 export function Example() {
+  const [status, setStatus] = React.useState<"idle" | "loading" | "success">("idle");
   return (
     <ToneStatefulButton
-      status="idle"
+      status={status}
       idleLabel="Publish"
       loadingLabel="Publishing..."
       successLabel="Published"
+      onClick={() => {
+        setStatus("loading");
+        setTimeout(() => setStatus("success"), 800);
+      }}
     />
   );
 }`,
@@ -736,12 +896,7 @@ export function Example() {
     renderDemo: (locale) => <StatefulButtonDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex items-center gap-1.5">
-        <span className="rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2.5 py-1 text-[11px] font-medium text-[var(--tone-ink-on-primary)]">
-          Publish
-        </span>
-        <span className="rounded-[var(--tone-radius-md)] border border-[var(--tone-success)]/35 bg-[var(--tone-success-soft)] px-2 py-1 text-[11px] font-medium text-[var(--tone-success-ink)]">
-          ✓
-        </span>
+        <ToneStatefulButton status="idle" idleLabel="Publish" />
       </div>
     ),
   },
@@ -782,12 +937,13 @@ export function Example() {
     renderDemo: (locale) => <ToggleDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex items-center gap-2">
-        <span className="inline-flex h-7 items-center gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2.5 text-[11px] font-medium text-[var(--tone-ink-on-primary)]">
-          <Pin className="h-3 w-3" /> Pin
-        </span>
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+        <ToneToggle defaultPressed variant="outline" size="sm">
+          <Pin className="h-3 w-3" />
+          <span>Pinned</span>
+        </ToneToggle>
+        <ToneToggle variant="default" size="sm" ariaLabel="Italic">
           <Italic className="h-3 w-3" />
-        </span>
+        </ToneToggle>
       </div>
     ),
   },
@@ -831,17 +987,15 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToggleGroupDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5">
-        <span className="rounded bg-[var(--tone-primary)] p-1.5 text-[var(--tone-ink-on-primary)]">
-          <Bold className="h-3 w-3" />
-        </span>
-        <span className="p-1.5 text-[var(--tone-ink-muted)]">
-          <Italic className="h-3 w-3" />
-        </span>
-        <span className="p-1.5 text-[var(--tone-ink-muted)]">
-          <Underline className="h-3 w-3" />
-        </span>
-      </div>
+      <ToneToggleGroup
+        defaultValue={["bold"]}
+        size="sm"
+        items={[
+          { value: "bold", icon: <Bold className="h-3 w-3" />, ariaLabel: "Bold" },
+          { value: "italic", icon: <Italic className="h-3 w-3" />, ariaLabel: "Italic" },
+          { value: "underline", icon: <Underline className="h-3 w-3" />, ariaLabel: "Underline" },
+        ]}
+      />
     ),
   },
   {
@@ -887,20 +1041,28 @@ export function Example() {
         name: "surface",
         type: '"solid" | "glass"',
         defaultValue: '"solid"',
-        descriptionZh: "材质表面。",
+        descriptionZh: "实色或液态玻璃材质表面。",
         descriptionEn: "Toolbar surface material.",
       },
     ],
     renderDemo: (locale) => <ToolbarDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[var(--tone-ink-muted)]">
-        <Undo2 className="h-3 w-3" />
-        <Redo2 className="h-3 w-3" />
-        <span className="mx-1 h-3 w-px bg-[var(--tone-border)]" />
-        <Bold className="h-3 w-3 text-[var(--tone-ink)]" />
-        <Italic className="h-3 w-3" />
-        <Link2 className="h-3 w-3" />
-      </div>
+      <ToneToolbar>
+        <ToneToolbarGroup>
+          <ToneToolbarButton aria-label="Undo">
+            <Undo2 className="h-3 w-3" />
+          </ToneToolbarButton>
+          <ToneToolbarButton active aria-label="Bold">
+            <Bold className="h-3 w-3" />
+          </ToneToolbarButton>
+          <ToneToolbarButton aria-label="Italic">
+            <Italic className="h-3 w-3" />
+          </ToneToolbarButton>
+          <ToneToolbarButton aria-label="Link">
+            <Link2 className="h-3 w-3" />
+          </ToneToolbarButton>
+        </ToneToolbarGroup>
+      </ToneToolbar>
     ),
   },
   {
@@ -916,8 +1078,10 @@ export function Example() {
 export function Example() {
   return (
     <div className="w-full max-w-sm">
-      <ToneAspectRatio ratio={16 / 9} className="rounded-lg border bg-[var(--tone-bg-subtle)]">
-        <div className="flex h-full items-center justify-center text-xs">16 : 9</div>
+      <ToneAspectRatio ratio={16 / 9} className="overflow-hidden rounded-xl border">
+        <div className="flex h-full items-center justify-center bg-gradient-to-br from-sky-500 to-indigo-600 text-xs font-mono text-white">
+          16 : 9
+        </div>
       </ToneAspectRatio>
     </div>
   );
@@ -927,33 +1091,23 @@ export function Example() {
         name: "ratio",
         type: "number",
         defaultValue: "16 / 9",
-        descriptionZh: "宽与高的比值。",
+        descriptionZh: "宽与高的比值（如 16/9、4/3、21/9）。",
         descriptionEn: "Width divided by height.",
       },
+      {
+        name: "children",
+        type: "React.ReactNode",
+        descriptionZh: "自适应铺满容器的媒体或画布内容。",
+        descriptionEn: "Media element filling the aspect frame.",
+      },
     ],
-    renderDemo: () => (
-      <div className="grid w-full max-w-md grid-cols-2 gap-3">
-        <ToneAspectRatio
-          ratio={16 / 9}
-          className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-        >
-          <div className="flex h-full items-center justify-center font-mono text-xs text-[var(--tone-ink-muted)]">
-            16 : 9
-          </div>
-        </ToneAspectRatio>
-        <ToneAspectRatio
-          ratio={4 / 3}
-          className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-        >
-          <div className="flex h-full items-center justify-center font-mono text-xs text-[var(--tone-ink-muted)]">
-            4 : 3
-          </div>
-        </ToneAspectRatio>
-      </div>
-    ),
+    renderDemo: () => <AspectRatioDemo />,
     renderThumbnail: () => (
-      <div className="flex h-16 w-28 items-center justify-center rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] font-mono text-[11px] text-[var(--tone-ink-muted)]">
-        16 : 9
+      <div className="relative h-20 w-36 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)]">
+        <GlassBackdropArtwork scene="horizon" className="h-full w-full" />
+        <span className="absolute right-1.5 bottom-1.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[9px] text-white">
+          16:9
+        </span>
       </div>
     ),
   },
@@ -971,7 +1125,7 @@ export function Example() {
   return (
     <ToneScrollArea className="h-44 w-full max-w-xs rounded-lg border p-3">
       {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="py-1.5 text-xs">Release v1.{i}.0</div>
+        <div key={i} className="py-1.5 text-xs">Release v2.{12 - i}.0</div>
       ))}
     </ToneScrollArea>
   );
@@ -1007,14 +1161,20 @@ export function Example() {
       </ToneScrollArea>
     ),
     renderThumbnail: () => (
-      <div className="relative h-20 w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
-        <div className="space-y-1.5 pr-2">
-          <div className="h-2 w-24 rounded-full bg-[var(--tone-border-strong)]" />
-          <div className="h-2 w-28 rounded-full bg-[var(--tone-border)]" />
-          <div className="h-2 w-20 rounded-full bg-[var(--tone-border)]" />
-          <div className="h-2 w-24 rounded-full bg-[var(--tone-border)]" />
+      <div className="relative h-20 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 font-mono text-[10px]">
+        <div className="flex justify-between py-0.5 text-[var(--tone-ink)]">
+          <span>v2.12.0</span>
+          <span className="text-[var(--tone-accent-ink)]">latest</span>
         </div>
-        <span className="absolute top-2 right-1.5 h-8 w-1 rounded-full bg-[var(--tone-ink-faint)]/60" />
+        <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
+          <span>v2.11.0</span>
+          <span>3d</span>
+        </div>
+        <div className="flex justify-between py-0.5 text-[var(--tone-ink-faint)]">
+          <span>v2.10.0</span>
+          <span>6d</span>
+        </div>
+        <span className="absolute top-2 right-1 h-8 w-1 rounded-full bg-[var(--tone-ink-faint)]/65" />
       </div>
     ),
   },
@@ -1048,7 +1208,7 @@ export function Example() {
     ],
     renderDemo: () => <AnimatedIconDemo />,
     renderThumbnail: () => (
-      <div className="flex items-center gap-2 text-[var(--tone-ink)]">
+      <div className="flex items-center gap-2.5 text-[var(--tone-ink)]">
         <ToneAnimatedIcon name="bell" size={16} />
         <ToneAnimatedIcon name="sparkles" size={16} active />
         <ToneAnimatedIcon name="zap" size={16} />

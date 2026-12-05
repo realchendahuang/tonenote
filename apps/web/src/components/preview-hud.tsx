@@ -14,6 +14,7 @@ import {
   Wifi,
 } from "lucide-react";
 import * as React from "react";
+import { useToneGlassGlint, useToneLiquidRefraction } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import type { LocalizedDetailRoute, LocalizedGalleryRoute } from "@/lib/locale-url";
 
@@ -203,20 +204,39 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
   const copy = getGalleryCopy(locale);
   const toneMode = mode === "dark" ? "dark" : "light";
   const isZh = locale === "zh";
+  const pillGlint = useToneGlassGlint(true);
+  const barGlint = useToneGlassGlint(true);
+  const pillRef = React.useRef<HTMLButtonElement | null>(null);
+  const barRef = React.useRef<HTMLDivElement | null>(null);
+  const pillOptics = useToneLiquidRefraction(pillRef, {
+    enabled: collapsed,
+    variant: "regular",
+    dispersion: 1.4,
+  });
+  const barOptics = useToneLiquidRefraction(barRef, {
+    enabled: !collapsed,
+    variant: "regular",
+    dispersion: 1.4,
+  });
 
   if (collapsed) {
     return (
       <div data-tone-mode={toneMode} className={mode === "dark" ? "dark" : ""}>
         <button
+          ref={pillRef}
           type="button"
+          data-tone-glass-surface="true"
           onClick={() => onSetCollapsed(false)}
+          onPointerMove={pillGlint.onPointerMove}
+          onPointerLeave={pillGlint.onPointerLeave}
           aria-label={copy.actions.showHud}
           title={copy.actions.showHud}
-          style={{ fontFamily: "var(--tone-font-sans)" }}
-          className="tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)]/90 px-3 text-[12px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-md)] backdrop-blur-xl"
+          style={{ fontFamily: "var(--tone-font-sans)", ...pillOptics.backdropStyle }}
+          className="tone-glass-btn tone-glass-interactive tone-pressable tone-focus fixed right-4 bottom-[max(1rem,var(--tone-safe-bottom))] z-[999] inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[12px] font-medium text-[var(--tone-ink)]"
         >
-          <span>{systemName}</span>
-          <ChevronUp className="h-3.5 w-3.5 opacity-75" />
+          {pillOptics.filterNode}
+          <span className="relative z-10">{systemName}</span>
+          <ChevronUp className="relative z-10 h-3.5 w-3.5 opacity-75" />
         </button>
       </div>
     );
@@ -225,10 +245,15 @@ export function PreviewFloatingHud<TScene extends string = SystemSceneId>({
   return (
     <div data-tone-mode={toneMode} className={mode === "dark" ? "dark" : ""}>
       <div
-        style={{ fontFamily: "var(--tone-font-sans)" }}
-        className="fixed inset-x-3 bottom-[max(0.75rem,var(--tone-safe-bottom))] z-[999] mx-auto max-w-[calc(100vw-24px)] rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)]/88 px-2 py-1.5 text-[12px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-lg)] backdrop-blur-xl sm:bottom-[max(1rem,var(--tone-safe-bottom))] sm:w-fit"
+        ref={barRef}
+        data-tone-glass-surface="true"
+        onPointerMove={barGlint.onPointerMove}
+        onPointerLeave={barGlint.onPointerLeave}
+        style={{ fontFamily: "var(--tone-font-sans)", ...barOptics.backdropStyle }}
+        className="tone-chrome-glass tone-floating-bar tone-glass-interactive fixed inset-x-3 bottom-[max(0.75rem,var(--tone-safe-bottom))] z-[999] mx-auto max-w-[calc(100vw-24px)] px-2.5 py-1.5 text-[12px] text-[var(--tone-ink)] sm:bottom-[max(1rem,var(--tone-safe-bottom))] sm:w-fit"
       >
-        <div className="tone-no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto">
+        {barOptics.filterNode}
+        <div className="tone-no-scrollbar relative z-10 flex flex-nowrap items-center gap-1 overflow-x-auto">
           {onExitFullscreen ? (
             <button
               type="button"

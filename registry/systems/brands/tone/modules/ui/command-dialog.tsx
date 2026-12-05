@@ -16,11 +16,28 @@ export interface ToneCommandItem {
   id: string;
   group: string;
   label: string;
+  icon?: React.ReactNode;
   hint?: string;
   /** Additional search-only keywords (never rendered visibly in the row). */
   keywords?: string | ReadonlyArray<string>;
   shortcut?: string;
   onSelect?: () => void;
+}
+
+function renderCommandLabelMatch(label: string, query: string): React.ReactNode {
+  const q = query.trim();
+  if (!q) return label;
+  const idx = label.toLowerCase().indexOf(q.toLowerCase());
+  if (idx < 0) return label;
+  return (
+    <>
+      {label.slice(0, idx)}
+      <mark className="rounded-[2px] bg-[var(--tone-accent-soft)] px-0.5 text-[var(--tone-accent-ink)]">
+        {label.slice(idx, idx + q.length)}
+      </mark>
+      {label.slice(idx + q.length)}
+    </>
+  );
 }
 
 export function ToneCommandDialog({
@@ -44,6 +61,7 @@ export function ToneCommandDialog({
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const portal = useToneBasePortal();
 
   const grouped = React.useMemo(() => {
@@ -87,6 +105,14 @@ export function ToneCommandDialog({
   React.useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  React.useEffect(() => {
+    if (!open || safeIndex < 0) return;
+    const node = itemRefs.current[safeIndex];
+    if (node && typeof node.scrollIntoView === "function") {
+      node.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, safeIndex]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -153,6 +179,9 @@ export function ToneCommandDialog({
                   return (
                     <button
                       key={item.id}
+                      ref={(el) => {
+                        if (flatIdx >= 0) itemRefs.current[flatIdx] = el;
+                      }}
                       type="button"
                       onMouseEnter={() => {
                         if (flatIdx >= 0) setActiveIndex(flatIdx);
@@ -173,8 +202,15 @@ export function ToneCommandDialog({
                           className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
                         />
                       )}
-                      <span className="relative z-10 min-w-0 flex-1 truncate font-medium">
-                        {item.label}
+                      <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2">
+                        {item.icon && (
+                          <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                            {item.icon}
+                          </span>
+                        )}
+                        <span className="truncate font-medium">
+                          {renderCommandLabelMatch(item.label, query)}
+                        </span>
                       </span>
                       <span className="relative z-10 flex min-w-0 shrink items-center gap-2">
                         {item.hint && (

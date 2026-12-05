@@ -1,38 +1,76 @@
 "use client";
 
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { TONE_ICON_STROKE } from "../icons";
+
+export type ToneTableDensity = "compact" | "default" | "relaxed";
+export type ToneTableSortDirection = "asc" | "desc" | null;
+
+interface ToneTableContextValue {
+  density: ToneTableDensity;
+  stickyHeader: boolean;
+  striped: boolean;
+}
+
+const ToneTableContext = React.createContext<ToneTableContextValue>({
+  density: "default",
+  stickyHeader: false,
+  striped: false,
+});
 
 export interface ToneTableProps extends React.TableHTMLAttributes<HTMLTableElement> {
   wrapperClassName?: string;
   bordered?: boolean;
+  density?: ToneTableDensity;
+  stickyHeader?: boolean;
+  striped?: boolean;
 }
 
 /**
- * Lightweight semantic HTML table primitives with hairline dividers, tabular numerals, and responsive horizontal scroll.
+ * Semantic HTML table primitives with configurable density, sticky header, zebra striping,
+ * sortable header helpers, hairline dividers, and tabular numerals.
  */
 export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(function ToneTable(
-  { wrapperClassName = "", bordered = true, className = "", style, ...rest },
+  {
+    wrapperClassName = "",
+    bordered = true,
+    density = "default",
+    stickyHeader = false,
+    striped = false,
+    className = "",
+    style,
+    ...rest
+  },
   ref
 ) {
+  const ctxValue = React.useMemo<ToneTableContextValue>(
+    () => ({ density, stickyHeader, striped }),
+    [density, stickyHeader, striped]
+  );
+
   return (
-    <div
-      className={toneCn(
-        "tone-scrollbar relative w-full min-w-0 overflow-x-auto bg-[var(--tone-bg-surface)]",
-        bordered && "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]",
-        wrapperClassName
-      )}
-    >
-      <table
-        ref={ref}
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+    <ToneTableContext.Provider value={ctxValue}>
+      <div
         className={toneCn(
-          "tone-tabular w-full caption-bottom border-collapse text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)]",
-          className
+          "tone-scrollbar relative w-full min-w-0 overflow-x-auto bg-[var(--tone-bg-surface)]",
+          stickyHeader && "overflow-y-auto",
+          bordered && "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]",
+          wrapperClassName
         )}
-        {...rest}
-      />
-    </div>
+      >
+        <table
+          ref={ref}
+          style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+          className={toneCn(
+            "tone-tabular w-full caption-bottom border-collapse text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)]",
+            className
+          )}
+          {...rest}
+        />
+      </div>
+    </ToneTableContext.Provider>
   );
 });
 
@@ -42,11 +80,13 @@ export const ToneTableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(function ToneTableHeader({ className = "", ...rest }, ref) {
+  const { stickyHeader } = React.useContext(ToneTableContext);
   return (
     <thead
       ref={ref}
       className={toneCn(
         "border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] [&_tr]:border-b-0",
+        stickyHeader && "sticky top-0 z-10 shadow-[inset_0_-1px_0_var(--tone-border)]",
         className
       )}
       {...rest}
@@ -60,10 +100,15 @@ export const ToneTableBody = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(function ToneTableBody({ className = "", ...rest }, ref) {
+  const { striped } = React.useContext(ToneTableContext);
   return (
     <tbody
       ref={ref}
-      className={toneCn("divide-y divide-[var(--tone-border-subtle)]", className)}
+      className={toneCn(
+        "divide-y divide-[var(--tone-border-subtle)]",
+        striped && "[&>tr:nth-child(even)]:bg-[var(--tone-bg-subtle)]/55",
+        className
+      )}
       {...rest}
     />
   );
@@ -107,21 +152,71 @@ export const ToneTableRow = React.forwardRef<
 
 ToneTableRow.displayName = "ToneTableRow";
 
-export const ToneTableHead = React.forwardRef<
-  HTMLTableCellElement,
-  React.ThHTMLAttributes<HTMLTableCellElement>
->(function ToneTableHead({ className = "", ...rest }, ref) {
-  return (
-    <th
-      ref={ref}
-      className={toneCn(
-        "px-3.5 py-2.5 text-left align-middle text-[length:var(--tone-text-xs)] font-semibold tracking-[0.01em] whitespace-nowrap text-[var(--tone-ink-muted)]",
-        className
-      )}
-      {...rest}
-    />
-  );
-});
+export interface ToneTableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
+  sortable?: boolean;
+  sortDirection?: ToneTableSortDirection;
+  onSort?: () => void;
+}
+
+export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHeadProps>(
+  function ToneTableHead(
+    { sortable = false, sortDirection = null, onSort, className = "", children, ...rest },
+    ref
+  ) {
+    const { density } = React.useContext(ToneTableContext);
+    const padClass =
+      density === "compact"
+        ? "px-3 py-2"
+        : density === "relaxed"
+          ? "px-4 py-3"
+          : "px-3.5 py-2.5";
+
+    const ariaSort = sortable
+      ? sortDirection === "asc"
+        ? "ascending"
+        : sortDirection === "desc"
+          ? "descending"
+          : "none"
+      : rest["aria-sort"];
+
+    return (
+      <th
+        ref={ref}
+        aria-sort={ariaSort}
+        className={toneCn(
+          padClass,
+          "text-left align-middle text-[length:var(--tone-text-xs)] font-semibold tracking-[0.01em] whitespace-nowrap text-[var(--tone-ink-muted)]",
+          className
+        )}
+        {...rest}
+      >
+        {sortable ? (
+          <button
+            type="button"
+            onClick={onSort}
+            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-xs)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
+          >
+            <span>{children}</span>
+            {sortDirection === "asc" ? (
+              <ArrowUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            ) : sortDirection === "desc" ? (
+              <ArrowDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            ) : (
+              <ArrowUpDown
+                size={12}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="opacity-50"
+              />
+            )}
+          </button>
+        ) : (
+          children
+        )}
+      </th>
+    );
+  }
+);
 
 ToneTableHead.displayName = "ToneTableHead";
 
@@ -129,13 +224,18 @@ export const ToneTableCell = React.forwardRef<
   HTMLTableCellElement,
   React.TdHTMLAttributes<HTMLTableCellElement>
 >(function ToneTableCell({ className = "", ...rest }, ref) {
+  const { density } = React.useContext(ToneTableContext);
+  const padClass =
+    density === "compact"
+      ? "px-3 py-1.5"
+      : density === "relaxed"
+        ? "px-4 py-3.5"
+        : "px-3.5 py-[var(--tone-row-py)]";
+
   return (
     <td
       ref={ref}
-      className={toneCn(
-        "px-3.5 py-[var(--tone-row-py)] align-middle text-[var(--tone-ink-secondary)]",
-        className
-      )}
+      className={toneCn(padClass, "align-middle text-[var(--tone-ink-secondary)]", className)}
       {...rest}
     />
   );
@@ -170,3 +270,6 @@ export const TableHead = ToneTableHead;
 export const TableCell = ToneTableCell;
 export const TableCaption = ToneTableCaption;
 export type TableProps = ToneTableProps;
+export type TableDensity = ToneTableDensity;
+export type TableSortDirection = ToneTableSortDirection;
+export type TableHeadProps = ToneTableHeadProps;

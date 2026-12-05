@@ -11,37 +11,86 @@ import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 export interface ToneAccordionItem {
   id: string;
   title: React.ReactNode;
+  icon?: React.ReactNode;
   meta?: React.ReactNode;
   content: React.ReactNode;
+  disabled?: boolean;
+}
+
+export type ToneAccordionVariant = "flush" | "bordered" | "cards";
+
+export interface ToneAccordionProps {
+  items: ReadonlyArray<ToneAccordionItem>;
+  type?: "single" | "multiple";
+  /** Controlled open item IDs. */
+  value?: ReadonlyArray<string>;
+  /** Initial uncontrolled open item IDs. */
+  defaultValue?: ReadonlyArray<string>;
+  onValueChange?: (value: string[]) => void;
+  variant?: ToneAccordionVariant;
+  className?: string;
 }
 
 export function ToneAccordion({
   items,
   type = "single",
+  value: controlledValue,
   defaultValue = [],
+  onValueChange,
+  variant = "flush",
   className = "",
-}: {
-  items: ReadonlyArray<ToneAccordionItem>;
-  type?: "single" | "multiple";
-  defaultValue?: ReadonlyArray<string>;
-  className?: string;
-}) {
-  const [openIds, setOpenIds] = React.useState<string[]>([...defaultValue]);
+}: ToneAccordionProps) {
+  const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
+  const isControlled = controlledValue !== undefined;
+  const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
+
+  const rootClass =
+    variant === "cards"
+      ? "space-y-2"
+      : variant === "bordered"
+        ? "divide-y divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-xs)]"
+        : "divide-y divide-[var(--tone-border)]";
 
   return (
     <BaseAccordion.Root
       multiple={type === "multiple"}
       value={openIds}
-      onValueChange={(next) => setOpenIds(next as string[])}
-      className={toneCn("divide-y divide-[var(--tone-border)]", className)}
+      onValueChange={(next) => {
+        const arr = (next as string[]).map(String);
+        if (!isControlled) setUncontrolledIds(arr);
+        onValueChange?.(arr);
+      }}
+      className={toneCn(rootClass, className)}
     >
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
         return (
-          <BaseAccordion.Item key={item.id} value={item.id}>
+          <BaseAccordion.Item
+            key={item.id}
+            value={item.id}
+            disabled={item.disabled}
+            className={toneCn(
+              variant === "cards" &&
+                "overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] transition-colors data-[open]:border-[var(--tone-border-strong)]"
+            )}
+          >
             <BaseAccordion.Header className="m-0">
-              <BaseAccordion.Trigger className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors hover:text-[var(--tone-ink)]">
-                <span className="min-w-0 flex-1">{item.title}</span>
+              <BaseAccordion.Trigger
+                disabled={item.disabled}
+                className={toneCn(
+                  "tone-focus flex w-full items-center justify-between gap-3 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors",
+                  variant !== "flush" && "px-4 hover:bg-[var(--tone-bg-hover)]",
+                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                )}
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  {item.icon && (
+                    <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                      {item.icon}
+                    </span>
+                  )}
+                  <span className="truncate">{item.title}</span>
+                </span>
                 <span className="flex shrink-0 items-center gap-2">
                   {item.meta && (
                     <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
@@ -59,7 +108,12 @@ export function ToneAccordion({
               </BaseAccordion.Trigger>
             </BaseAccordion.Header>
             <BaseAccordion.Panel className="h-[var(--accordion-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-drawer)] data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0">
-              <div className="pb-3.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]">
+              <div
+                className={toneCn(
+                  "pb-3.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]",
+                  variant !== "flush" && "px-4"
+                )}
+              >
                 {item.content}
               </div>
             </BaseAccordion.Panel>
@@ -72,3 +126,5 @@ export function ToneAccordion({
 
 export const Accordion = ToneAccordion;
 export type AccordionItem = ToneAccordionItem;
+export type AccordionVariant = ToneAccordionVariant;
+export type AccordionProps = ToneAccordionProps;

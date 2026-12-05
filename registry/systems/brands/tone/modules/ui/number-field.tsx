@@ -1,7 +1,7 @@
 "use client";
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import { AlertCircle, Minus, Plus } from "lucide-react";
+import { AlertCircle, Minus, MoveHorizontal, Plus } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
@@ -26,6 +26,8 @@ export interface ToneNumberFieldProps {
   readOnly?: boolean;
   required?: boolean;
   allowWheelScrub?: boolean;
+  /** Enable horizontal pointer-drag scrubbing on the field label (default `true` when `label` is set). */
+  scrub?: boolean;
   error?: string | boolean | null;
   id?: string;
   name?: string;
@@ -61,6 +63,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
       readOnly = false,
       required = false,
       allowWheelScrub = false,
+      scrub = true,
       error,
       id: idProp,
       name,
@@ -115,20 +118,46 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
           }}
           className="flex min-w-0 flex-col gap-1.5"
         >
-          {label && (
-            <label
-              htmlFor={id}
-              style={{ fontFamily: "var(--tone-font-sans)" }}
-              className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
-            >
-              {label}
-              {required && (
-                <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
-                  *
-                </span>
-              )}
-            </label>
-          )}
+          {label &&
+            (scrub && !disabled && !readOnly ? (
+              <BaseNumberField.ScrubArea className="inline-flex w-fit cursor-ew-resize items-center gap-1.5 select-none">
+                <label
+                  htmlFor={id}
+                  style={{ fontFamily: "var(--tone-font-sans)" }}
+                  className="cursor-ew-resize text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
+                >
+                  {label}
+                  {required && (
+                    <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                      *
+                    </span>
+                  )}
+                </label>
+                <MoveHorizontal
+                  size={12}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                  className="text-[var(--tone-ink-faint)] opacity-70"
+                />
+                <BaseNumberField.ScrubAreaCursor className="pointer-events-none flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]">
+                  <MoveHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </BaseNumberField.ScrubAreaCursor>
+              </BaseNumberField.ScrubArea>
+            ) : (
+              <label
+                htmlFor={id}
+                style={{ fontFamily: "var(--tone-font-sans)" }}
+                className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
+              >
+                {label}
+                {required && (
+                  <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                    *
+                  </span>
+                )}
+              </label>
+            ))}
           <BaseNumberField.Group
             className={toneCn(
               "inline-flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
@@ -142,7 +171,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
             <BaseNumberField.Decrement
               aria-label={isZh ? "减少数值" : "Decrease value"}
               className={toneCn(
-                "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
                 btnWidthClass
               )}
             >
@@ -173,7 +202,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
             <BaseNumberField.Increment
               aria-label={isZh ? "增加数值" : "Increase value"}
               className={toneCn(
-                "tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40",
+                "tone-pressable tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-40",
                 btnWidthClass
               )}
             >

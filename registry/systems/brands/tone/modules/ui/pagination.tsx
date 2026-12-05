@@ -1,11 +1,61 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MoreHorizontal } from "lucide-react";
+import * as React from "react";
+import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../portal";
 import { ToneButton } from "./button";
 import { ToneSelect } from "./select";
+
+export interface TonePaginationProps {
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+  pageSize?: number;
+  pageSizeOptions?: ReadonlyArray<number>;
+  onPageSizeChange?: (size: number) => void;
+  totalItems?: number;
+  /** Render numbered page buttons with smart ellipsis (default `true`). */
+  showPageNumbers?: boolean;
+  /** Number of sibling pages on each side of the current page (default `1`). */
+  siblingCount?: number;
+  locale?: ToneLocale;
+  className?: string;
+}
+
+type PageToken = number | "ellipsis-left" | "ellipsis-right";
+
+function buildPageRange(current: number, total: number, siblings: number): PageToken[] {
+  const totalSlots = siblings * 2 + 5;
+  if (total <= totalSlots) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+
+  const leftSibling = Math.max(current - siblings, 1);
+  const rightSibling = Math.min(current + siblings, total);
+  const showLeftEllipsis = leftSibling > 2;
+  const showRightEllipsis = rightSibling < total - 1;
+
+  if (!showLeftEllipsis && showRightEllipsis) {
+    const leftCount = 3 + 2 * siblings;
+    const head = Array.from({ length: leftCount }, (_, idx) => idx + 1);
+    return [...head, "ellipsis-right", total];
+  }
+
+  if (showLeftEllipsis && !showRightEllipsis) {
+    const rightCount = 3 + 2 * siblings;
+    const tail = Array.from({ length: rightCount }, (_, idx) => total - rightCount + 1 + idx);
+    return [1, "ellipsis-left", ...tail];
+  }
+
+  const middle = Array.from(
+    { length: rightSibling - leftSibling + 1 },
+    (_, idx) => leftSibling + idx
+  );
+  return [1, "ellipsis-left", ...middle, "ellipsis-right", total];
+}
 
 export function TonePagination({
   page,
@@ -15,29 +65,29 @@ export function TonePagination({
   pageSizeOptions,
   onPageSizeChange,
   totalItems,
+  showPageNumbers = true,
+  siblingCount = 1,
   locale: localeProp,
   className = "",
-}: {
-  page: number;
-  pageCount: number;
-  onPageChange: (page: number) => void;
-  pageSize?: number;
-  pageSizeOptions?: ReadonlyArray<number>;
-  onPageSizeChange?: (size: number) => void;
-  totalItems?: number;
-  locale?: ToneLocale;
-  className?: string;
-}) {
+}: TonePaginationProps) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const safeCount = Math.max(1, pageCount);
   const safePage = Math.min(Math.max(1, page), safeCount);
+  const tokens = React.useMemo(
+    () => buildPageRange(safePage, safeCount, Math.max(0, siblingCount)),
+    [safePage, safeCount, siblingCount]
+  );
 
   return (
-    <div
-      className={`flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--tone-ink-muted)] ${className}`}
+    <nav
+      aria-label={isZh ? "分页导航" : "Pagination"}
+      className={toneCn(
+        "flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--tone-ink-muted)]",
+        className
+      )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         {totalItems !== undefined && (
           <span className="tone-tabular">{isZh ? `共 ${totalItems} 条` : `${totalItems} rows`}</span>
         )}
@@ -57,8 +107,8 @@ export function TonePagination({
         )}
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <span className="tone-tabular px-1.5 font-medium text-[var(--tone-ink)]">
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="tone-tabular px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
           {safePage} / {safeCount}
         </span>
         <ToneButton
@@ -79,6 +129,43 @@ export function TonePagination({
         >
           <ChevronLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </ToneButton>
+
+        {showPageNumbers && (
+          <div className="mx-0.5 flex items-center gap-1">
+            {tokens.map((tok) => {
+              if (typeof tok !== "number") {
+                return (
+                  <span
+                    key={tok}
+                    aria-hidden="true"
+                    className="inline-flex h-[calc(var(--tone-control-h)-4px)] w-7 items-center justify-center text-[var(--tone-ink-faint)] select-none"
+                  >
+                    <MoreHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </span>
+                );
+              }
+              const active = tok === safePage;
+              return (
+                <button
+                  key={tok}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  aria-label={isZh ? `第 ${tok} 页` : `Page ${tok}`}
+                  onClick={() => onPageChange(tok)}
+                  className={toneCn(
+                    "tone-pressable tone-focus tone-tabular inline-flex h-[calc(var(--tone-control-h)-4px)] min-w-[calc(var(--tone-control-h)-4px)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    active
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  )}
+                >
+                  {tok}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <ToneButton
           variant="outline"
           size="icon"
@@ -98,8 +185,9 @@ export function TonePagination({
           <ChevronsRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </ToneButton>
       </div>
-    </div>
+    </nav>
   );
 }
 
 export const Pagination = TonePagination;
+export type PaginationProps = TonePaginationProps;

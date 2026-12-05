@@ -81,12 +81,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         !label && className
       )}
     >
-      <BaseSwitch.Thumb
-        aria-hidden="true"
-        className={`tone-switch-thumb ${
-          checked ? "bg-[var(--tone-ink-on-primary)]" : "bg-[var(--tone-ink-secondary)]"
-        }`}
-      />
+      <BaseSwitch.Thumb aria-hidden="true" className="tone-switch-thumb" />
     </BaseSwitch.Root>
   );
 

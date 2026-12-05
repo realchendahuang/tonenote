@@ -116,7 +116,7 @@ function DataTableDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function RollingNumberDemo({ locale }: { locale: Locale }) {
+function RollingNumberDemo() {
   const [val, setVal] = React.useState(12480);
   return (
     <div className="flex flex-col items-center gap-4">
@@ -132,9 +132,72 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
           -1,350
         </ToneButton>
         <ToneButton variant="outline" size="sm" onClick={() => setVal((v) => v + 2480)}>
-          {locale === "zh" ? "+2,480" : "+2,480"}
+          +2,480
         </ToneButton>
       </div>
+    </div>
+  );
+}
+
+function BarChartDemo({ locale }: { locale: Locale }) {
+  const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex justify-end gap-1.5">
+        {(["vertical", "horizontal"] as const).map((dir) => (
+          <ToneButton
+            key={dir}
+            size="sm"
+            variant={orientation === dir ? "primary" : "outline"}
+            onClick={() => setOrientation(dir)}
+          >
+            {dir}
+          </ToneButton>
+        ))}
+      </div>
+      <ToneBarChart
+        height={210}
+        orientation={orientation}
+        locale={locale}
+        labels={["Q1", "Q2", "Q3", "Q4"]}
+        series={[
+          { id: "web", label: "Web", data: [120, 168, 152, 214] },
+          { id: "cli", label: "CLI", data: [64, 92, 118, 146], colorVar: "var(--tone-chart-2)" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function LineAreaChartDemo() {
+  const [smooth, setSmooth] = React.useState(true);
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex justify-end gap-1.5">
+        <ToneButton
+          size="sm"
+          variant={smooth ? "primary" : "outline"}
+          onClick={() => setSmooth(true)}
+        >
+          Smooth
+        </ToneButton>
+        <ToneButton
+          size="sm"
+          variant={!smooth ? "primary" : "outline"}
+          onClick={() => setSmooth(false)}
+        >
+          Linear
+        </ToneButton>
+      </div>
+      <ToneLineAreaChart
+        height={210}
+        smooth={smooth}
+        labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
+        series={[
+          { id: "req", label: "Requests", data: [42, 56, 51, 68, 74, 62, 85], area: true },
+          { id: "cached", label: "Cached", data: [28, 34, 38, 44, 52, 48, 63], dashed: true },
+        ]}
+      />
     </div>
   );
 }
@@ -257,33 +320,46 @@ export function Example() {
         descriptionZh: "外层卡片边框包裹。",
         descriptionEn: "Wrap table in bordered frame.",
       },
+      {
+        name: "wrapperClassName",
+        type: "string",
+        descriptionZh: "外层滚动容器类名。",
+        descriptionEn: "Scroll wrapper class name.",
+      },
     ],
     renderDemo: () => (
-      <div className="w-full max-w-lg">
+      <div className="w-full">
         <ToneTable>
           <ToneTableHeader>
             <ToneTableRow>
               <ToneTableHead>Endpoint</ToneTableHead>
               <ToneTableHead>Method</ToneTableHead>
+              <ToneTableHead>Status</ToneTableHead>
               <ToneTableHead className="text-right">P95</ToneTableHead>
             </ToneTableRow>
           </ToneTableHeader>
           <ToneTableBody>
-            <ToneTableRow>
-              <ToneTableCell className="font-mono text-xs">/r/tone/registry.json</ToneTableCell>
-              <ToneTableCell>GET</ToneTableCell>
-              <ToneTableCell className="tone-tabular text-right">18 ms</ToneTableCell>
-            </ToneTableRow>
-            <ToneTableRow>
-              <ToneTableCell className="font-mono text-xs">/r/tone/manifest.json</ToneTableCell>
-              <ToneTableCell>GET</ToneTableCell>
-              <ToneTableCell className="tone-tabular text-right">24 ms</ToneTableCell>
-            </ToneTableRow>
-            <ToneTableRow>
-              <ToneTableCell className="font-mono text-xs">/llms.txt</ToneTableCell>
-              <ToneTableCell>GET</ToneTableCell>
-              <ToneTableCell className="tone-tabular text-right">9 ms</ToneTableCell>
-            </ToneTableRow>
+            {[
+              { ep: "/r/tone/registry.json", method: "GET", status: "200", p95: "18 ms" },
+              { ep: "/r/tone/manifest.json", method: "GET", status: "200", p95: "24 ms" },
+              { ep: "/r/tone/theme.json", method: "GET", status: "200", p95: "14 ms" },
+              { ep: "/llms.txt", method: "GET", status: "200", p95: "9 ms" },
+            ].map((row) => (
+              <ToneTableRow key={row.ep}>
+                <ToneTableCell className="font-mono text-xs">{row.ep}</ToneTableCell>
+                <ToneTableCell className="font-mono text-xs text-[var(--tone-ink-muted)]">
+                  {row.method}
+                </ToneTableCell>
+                <ToneTableCell>
+                  <ToneBadge tone="success" dot>
+                    {row.status}
+                  </ToneBadge>
+                </ToneTableCell>
+                <ToneTableCell className="tone-tabular text-right font-mono text-xs">
+                  {row.p95}
+                </ToneTableCell>
+              </ToneTableRow>
+            ))}
           </ToneTableBody>
         </ToneTable>
       </div>
@@ -295,15 +371,15 @@ export function Example() {
           <span>Code</span>
           <span className="text-right">P95</span>
         </div>
-        <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2 py-1">
-          <span>/api</span>
-          <span>200</span>
+        <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2 py-1 font-mono">
+          <span>/r/tone</span>
+          <span className="text-[var(--tone-success-ink)]">200</span>
           <span className="text-right">18ms</span>
         </div>
-        <div className="grid grid-cols-3 px-2 py-1">
-          <span>/r</span>
-          <span>200</span>
-          <span className="text-right">24ms</span>
+        <div className="grid grid-cols-3 px-2 py-1 font-mono">
+          <span>/llms</span>
+          <span className="text-[var(--tone-success-ink)]">200</span>
+          <span className="text-right">9ms</span>
         </div>
       </div>
     ),
@@ -319,14 +395,23 @@ export function Example() {
     wideStage: true,
     code: `import { ToneDataTable } from "@/components/tone/primitives";
 
+const rows = [
+  { id: "1", name: "@tone/button", version: "2.0.4", size: "2.1 KB" },
+  { id: "2", name: "@tone/dialog", version: "2.0.4", size: "3.4 KB" },
+];
+
 export function Example() {
   return (
     <ToneDataTable
       data={rows}
-      columns={columns}
       getRowId={(r) => r.id}
       searchKeys={["name"]}
       selectable
+      columns={[
+        { id: "name", header: "Package", sortable: true, sortValue: (r) => r.name, cell: (r) => r.name },
+        { id: "version", header: "Version", cell: (r) => r.version },
+        { id: "size", header: "Size", align: "right", cell: (r) => r.size },
+      ]}
     />
   );
 }`,
@@ -353,13 +438,20 @@ export function Example() {
     ],
     renderDemo: (locale) => <DataTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-44 space-y-1.5">
-        <div className="h-5 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 text-[9px] leading-5 text-[var(--tone-ink-faint)]">
-          Filter...
+      <div className="w-44 space-y-1.5 text-[9px]">
+        <div className="flex items-center justify-between rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[var(--tone-ink-faint)]">
+          <span>Filter packages...</span>
+          <span className="font-mono">5</span>
         </div>
-        <div className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
-          <div className="h-2 w-full rounded bg-[var(--tone-bg-subtle)]" />
-          <div className="mt-1 h-2 w-4/5 rounded bg-[var(--tone-border-subtle)]" />
+        <div className="divide-y divide-[var(--tone-border-subtle)] rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono">
+          <div className="flex justify-between px-2 py-1">
+            <span>@tone/button</span>
+            <span className="text-[var(--tone-success-ink)]">2.0.4</span>
+          </div>
+          <div className="flex justify-between px-2 py-1">
+            <span>@tone/dialog</span>
+            <span className="text-[var(--tone-success-ink)]">2.0.4</span>
+          </div>
         </div>
       </div>
     ),
@@ -375,14 +467,24 @@ export function Example() {
     wideStage: true,
     code: `import { ToneVirtualDataGrid } from "@/components/tone/data-grid";
 
+const rows = Array.from({ length: 200 }, (_, i) => ({
+  id: \`node-\${i + 1}\`,
+  service: "edge-router",
+  latencyMs: 14 + (i % 40),
+}));
+
 export function Example() {
   return (
     <ToneVirtualDataGrid
       data={rows}
-      columns={columns}
       getRowId={(r) => r.id}
-      height={360}
+      height={340}
       enableFiltering
+      columns={[
+        { id: "id", accessorKey: "id", header: "ID", size: 110, sortable: true, pinnable: true },
+        { id: "service", accessorKey: "service", header: "Service", size: 150 },
+        { id: "latencyMs", accessorKey: "latencyMs", header: "Latency", align: "right", numeric: true },
+      ]}
     />
   );
 }`,
@@ -413,15 +515,20 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 font-mono text-[9px]">
-        <div className="flex justify-between text-[var(--tone-ink-faint)]">
+      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[9px]">
+        <div className="flex justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink-muted)]">
           <span>200 rows</span>
-          <span>60fps</span>
+          <span className="text-[var(--tone-accent-ink)]">60fps</span>
         </div>
-        <div className="space-y-1">
-          <div className="h-2 rounded bg-[var(--tone-bg-subtle)]" />
-          <div className="h-2 rounded bg-[var(--tone-border-subtle)]" />
-          <div className="h-2 rounded bg-[var(--tone-bg-subtle)]" />
+        <div className="divide-y divide-[var(--tone-border-subtle)]">
+          <div className="flex justify-between px-2 py-1">
+            <span>node-001</span>
+            <span>14 ms</span>
+          </div>
+          <div className="flex justify-between px-2 py-1">
+            <span>node-002</span>
+            <span>29 ms</span>
+          </div>
         </div>
       </div>
     ),
@@ -475,20 +582,20 @@ export function Example() {
             { label: locale === "zh" ? "版本" : "Version", value: "2.0.4", mono: true },
             { label: locale === "zh" ? "协议" : "License", value: "MIT" },
             { label: "Runtime", value: "Cloudflare Workers" },
-            { label: "Hash", value: "dd0afc40", mono: true },
+            { label: "Hash", value: "dd78bf2a", mono: true },
           ]}
         />
       </div>
     ),
     renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[9px]">
+      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px]">
         <div>
           <div className="text-[var(--tone-ink-faint)]">Version</div>
-          <div className="font-mono font-medium">2.0.4</div>
+          <div className="font-mono font-semibold text-[var(--tone-ink)]">2.0.4</div>
         </div>
         <div>
           <div className="text-[var(--tone-ink-faint)]">License</div>
-          <div className="font-medium">MIT</div>
+          <div className="font-semibold text-[var(--tone-ink)]">MIT</div>
         </div>
       </div>
     ),
@@ -504,7 +611,12 @@ export function Example() {
     code: `import { ToneKpiCard } from "@/components/ui/kpi-card";
 
 export function Example() {
-  return <ToneKpiCard label="Active Users" value={24890} delta="+14.2%" deltaTone="success" />;
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <ToneKpiCard label="Active Users" value={24890} delta="+14.2%" deltaTone="success" />
+      <ToneKpiCard label="P95 Latency" value={24} suffix=" ms" delta="-6.1%" deltaTone="success" />
+    </div>
+  );
 }`,
     props: [
       {
@@ -545,12 +657,8 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
-        <div className="text-[10px] text-[var(--tone-ink-muted)]">Requests</div>
-        <div className="mt-1 flex items-baseline justify-between">
-          <span className="tone-tabular text-base font-semibold text-[var(--tone-ink)]">128k</span>
-          <span className="text-[10px] font-medium text-[var(--tone-success-ink)]">+12%</span>
-        </div>
+      <div className="w-44 scale-90">
+        <ToneKpiCard label="Requests" value="128.4k" delta="+12.4%" deltaTone="success" />
       </div>
     ),
   },
@@ -565,7 +673,12 @@ export function Example() {
     code: `import { ToneRollingNumber } from "@/components/ui/rolling-number";
 
 export function Example() {
-  return <ToneRollingNumber value={12480} prefix="$" />;
+  const [value, setValue] = React.useState(12480);
+  return (
+    <button type="button" onClick={() => setValue((v) => v + 2480)}>
+      <ToneRollingNumber value={value} prefix="$" decimals={0} />
+    </button>
+  );
 }`,
     props: [
       {
@@ -582,10 +695,10 @@ export function Example() {
         descriptionEn: "Decimal places.",
       },
     ],
-    renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
+    renderDemo: () => <RollingNumberDemo />,
     renderThumbnail: () => (
       <div className="tone-tabular font-mono text-xl font-semibold tracking-tight text-[var(--tone-ink)]">
-        $12,480
+        <ToneRollingNumber value={12480} prefix="$" />
       </div>
     ),
   },
@@ -616,6 +729,12 @@ export function Example() {
         descriptionZh: "时间节点数组。",
         descriptionEn: "Timeline event entries.",
       },
+      {
+        name: "className",
+        type: "string",
+        descriptionZh: "外容器自定义类。",
+        descriptionEn: "Optional class name.",
+      },
     ],
     renderDemo: (locale) => (
       <div className="w-full max-w-md">
@@ -625,7 +744,7 @@ export function Example() {
               id: "1",
               title: locale === "zh" ? "生产环境发布完成" : "Production deploy succeeded",
               time: "14:22",
-              detail: "dd0afc4 · Workers",
+              detail: "dd78bf2 · Workers",
               tone: "success",
             },
             {
@@ -646,14 +765,14 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-40 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-[10px]">
+      <div className="w-40 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-left text-[10px]">
         <div className="relative">
           <span className="absolute top-1 -left-[15.5px] h-2 w-2 rounded-full bg-[var(--tone-success)]" />
-          <div className="font-medium text-[var(--tone-ink)]">Deployed</div>
+          <div className="font-medium text-[var(--tone-ink)]">Deployed v2.0.4</div>
         </div>
         <div className="relative">
-          <span className="absolute top-1 -left-[15.5px] h-2 w-2 rounded-full bg-[var(--tone-border-strong)]" />
-          <div className="text-[var(--tone-ink-muted)]">Built</div>
+          <span className="absolute top-1 -left-[15.5px] h-2 w-2 rounded-full bg-[var(--tone-info)]" />
+          <div className="text-[var(--tone-ink-muted)]">Registry compiled</div>
         </div>
       </div>
     ),
@@ -672,6 +791,7 @@ export function Example() {
 export function Example() {
   return (
     <ToneCodeBlock
+      showLineNumbers
       tabs={[
         { id: "pnpm", label: "pnpm", code: "pnpm dlx shadcn@latest add @tone/button" },
         { id: "npm", label: "npm", code: "npx shadcn@latest add @tone/button" },
@@ -715,8 +835,9 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-2.5 font-mono text-[10px] text-[var(--tone-ink-secondary)]">
-        <div>&lt;ToneButton /&gt;</div>
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-2.5 text-left font-mono text-[10px]">
+        <div className="text-[var(--tone-accent-ink)]">&lt;ToneButton</div>
+        <div className="pl-2 text-[var(--tone-ink-muted)]">variant=&quot;primary&quot; /&gt;</div>
       </div>
     ),
   },
@@ -768,11 +889,11 @@ export function Example() {
       </ToneProse>
     ),
     renderThumbnail: () => (
-      <div className="w-40 space-y-1.5">
-        <div className="h-2.5 w-20 rounded-full bg-[var(--tone-ink)]/80" />
-        <div className="h-1.5 w-full rounded-full bg-[var(--tone-border-strong)]" />
-        <div className="h-1.5 w-5/6 rounded-full bg-[var(--tone-border)]" />
-        <div className="h-1.5 w-2/3 rounded-full bg-[var(--tone-border)]" />
+      <div className="w-44 space-y-1 text-left">
+        <div className="text-[11px] font-semibold text-[var(--tone-ink)]">Aa Typography</div>
+        <div className="text-[9px] leading-snug text-[var(--tone-ink-muted)]">
+          14px Geist + CJK baseline with 1.65 rhythm.
+        </div>
       </div>
     ),
   },
@@ -809,28 +930,15 @@ export function Example() {
         descriptionEn: "Chart series definitions.",
       },
     ],
-    renderDemo: () => (
-      <div className="w-full max-w-xl">
-        <ToneLineAreaChart
-          height={210}
-          labels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
-          series={[
-            { id: "req", label: "Requests", data: [42, 56, 51, 68, 74, 62, 85], area: true },
-            { id: "err", label: "Cached", data: [28, 34, 38, 44, 52, 48, 63], dashed: true },
-          ]}
-        />
-      </div>
-    ),
+    renderDemo: () => <LineAreaChartDemo />,
     renderThumbnail: () => (
-      <svg viewBox="0 0 120 48" className="h-14 w-36" aria-hidden="true">
-        <path
-          d="M4 38 L24 28 L44 32 L66 18 L88 22 L116 8"
-          fill="none"
-          stroke="var(--tone-primary)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
+      <ToneSparkline
+        data={[42, 56, 51, 68, 74, 62, 85]}
+        variant="area"
+        width={132}
+        height={42}
+        showEndDot
+      />
     ),
   },
   {
@@ -848,7 +956,10 @@ export function Example() {
   return (
     <ToneBarChart
       labels={["Q1", "Q2", "Q3", "Q4"]}
-      series={[{ id: "rev", label: "Volume", data: [120, 168, 152, 214] }]}
+      series={[
+        { id: "web", label: "Web", data: [120, 168, 152, 214] },
+        { id: "cli", label: "CLI", data: [64, 92, 118, 146] },
+      ]}
     />
   );
 }`,
@@ -857,33 +968,19 @@ export function Example() {
         name: "orientation",
         type: '"vertical" | "horizontal"',
         defaultValue: '"vertical"',
-        descriptionZh: "柱体方向。",
+        descriptionZh: "垂直或水平柱体方向。",
         descriptionEn: "Bar orientation.",
       },
+      {
+        name: "series",
+        type: "ReadonlyArray<ToneBarSeries>",
+        descriptionZh: "多组柱图数据序列。",
+        descriptionEn: "Bar series definitions.",
+      },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-xl">
-        <ToneBarChart
-          height={210}
-          locale={locale}
-          labels={["Q1", "Q2", "Q3", "Q4"]}
-          series={[
-            { id: "web", label: "Web", data: [120, 168, 152, 214] },
-            { id: "cli", label: "CLI", data: [64, 92, 118, 146], colorVar: "var(--tone-chart-2)" },
-          ]}
-        />
-      </div>
-    ),
+    renderDemo: (locale) => <BarChartDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex h-14 items-end gap-2">
-        {[24, 40, 32, 48].map((h, i) => (
-          <span
-            key={i}
-            style={{ height: `${h}px` }}
-            className="w-4 rounded-t bg-[var(--tone-primary)]/85"
-          />
-        ))}
-      </div>
+      <ToneSparkline data={[34, 56, 48, 72, 64, 88]} variant="bars" width={128} height={44} />
     ),
   },
   {
@@ -935,19 +1032,17 @@ export function Example() {
       />
     ),
     renderThumbnail: () => (
-      <svg viewBox="0 0 48 48" className="h-14 w-14" aria-hidden="true">
-        <circle cx="24" cy="24" r="16" fill="none" stroke="var(--tone-border)" strokeWidth="6" />
-        <circle
-          cx="24"
-          cy="24"
-          r="16"
-          fill="none"
-          stroke="var(--tone-primary)"
-          strokeWidth="6"
-          strokeDasharray="68 100"
-          transform="rotate(-90 24 24)"
-        />
-      </svg>
+      <ToneDonutChart
+        size={78}
+        thickness={10}
+        centerValue="86"
+        showLegend={false}
+        segments={[
+          { id: "ui", label: "UI", value: 66 },
+          { id: "ext", label: "Ext", value: 15 },
+          { id: "blocks", label: "Blocks", value: 5 },
+        ]}
+      />
     ),
   },
   {
@@ -961,7 +1056,12 @@ export function Example() {
     code: `import { ToneSparkline } from "@/components/tone/charts";
 
 export function Example() {
-  return <ToneSparkline data={[12, 18, 15, 24, 21, 30, 28]} variant="area" showEndDot />;
+  return (
+    <div className="flex items-center gap-4">
+      <ToneSparkline data={[12, 18, 15, 24, 21, 30, 28]} variant="line" showEndDot />
+      <ToneSparkline data={[8, 14, 19, 16, 25, 29, 34]} variant="area" showEndDot />
+    </div>
+  );
 }`,
     props: [
       {
@@ -1001,8 +1101,8 @@ export function Example() {
       <ToneSparkline
         data={[10, 16, 13, 22, 20, 28, 32]}
         variant="area"
-        width={110}
-        height={32}
+        width={120}
+        height={34}
         showEndDot
       />
     ),
@@ -1018,6 +1118,11 @@ export function Example() {
     wideStage: true,
     code: `import { ToneHeatmapGrid } from "@/components/tone/charts";
 
+const cells = Array.from({ length: 28 }, (_, i) => ({
+  date: \`2026-12-\${String(i + 1).padStart(2, "0")}\`,
+  count: (i * 3) % 10,
+}));
+
 export function Example() {
   return <ToneHeatmapGrid data={cells} unitLabel="commits" />;
 }`,
@@ -1027,6 +1132,12 @@ export function Example() {
         type: "ReadonlyArray<ToneHeatmapCell>",
         descriptionZh: "日期与计数值数组。",
         descriptionEn: "Date-count heatmap cells.",
+      },
+      {
+        name: "unitLabel",
+        type: "string",
+        descriptionZh: "悬浮提示中的计量单位文案。",
+        descriptionEn: "Unit label in cell tooltip.",
       },
     ],
     renderDemo: (locale) => (
@@ -1040,11 +1151,11 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="grid grid-cols-7 gap-1">
-        {[0, 1, 2, 3, 1, 2, 0, 2, 3, 1, 0, 3, 2, 1].map((lvl, idx) => (
+        {[0, 1, 2, 3, 1, 2, 0, 2, 3, 1, 0, 3, 2, 1, 3, 2, 0, 1, 3, 2, 1].map((lvl, idx) => (
           <span
             key={idx}
-            style={{ opacity: lvl === 0 ? 0.15 : lvl * 0.3 }}
-            className="h-3 w-3 rounded-[2px] bg-[var(--tone-primary)]"
+            style={{ opacity: lvl === 0 ? 0.14 : lvl * 0.31 }}
+            className="h-3 w-3 rounded-[2px] bg-[var(--tone-accent)]"
           />
         ))}
       </div>
@@ -1099,10 +1210,17 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="flex h-2.5 w-44 overflow-hidden rounded-full bg-[var(--tone-border)]">
-        <span className="w-1/2 bg-[var(--tone-primary)]" />
-        <span className="w-1/4 bg-[var(--tone-accent)]" />
-        <span className="w-1/6 bg-[var(--tone-success)]" />
+      <div className="w-44">
+        <ToneBreakdownBar
+          showLegend={false}
+          showTotal={false}
+          height={8}
+          segments={[
+            { id: "a", label: "UI", value: 52 },
+            { id: "b", label: "Motion", value: 30 },
+            { id: "c", label: "Icons", value: 18 },
+          ]}
+        />
       </div>
     ),
   },

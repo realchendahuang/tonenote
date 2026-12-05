@@ -1470,10 +1470,16 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   { type: "label", label: isZh ? "沈清音 · Admin" : "Alex Chen · Admin" },
                   {
                     id: "u-profile",
-                    label: isZh ? "个人资料" : "Profile",
+                    label: isZh ? "个人资料与偏好" : "Profile & Preferences",
                     icon: <User size={13} />,
-                    onSelect: () =>
-                      toast({ title: isZh ? "当前角色：Admin" : "Role: Admin", tone: "neutral" }),
+                    onSelect: () => {
+                      handleSelectNav("settings");
+                      setWsSubTab("config");
+                      toast({
+                        title: isZh ? "已打开工作区配置面板" : "Opened workspace preferences",
+                        tone: "neutral",
+                      });
+                    },
                   },
                   {
                     id: "u-cmd",
@@ -1486,14 +1492,14 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   },
                   {
                     id: "u-reset",
-                    label: isZh ? "重置数据" : "Reset Data",
+                    label: isZh ? "重置演示数据" : "Reset Demo Data",
                     icon: <RotateCcw size={13} />,
                     onSelect: () => {
                       setTasks(INITIAL_TASKS);
                       setActiveNav("overview");
                       setMainTab("overview");
                       toast({
-                        title: isZh ? "已重置数据" : "Data reset",
+                        title: isZh ? "已重置全部工作台数据" : "Workspace data reset",
                         tone: "info",
                       });
                     },
@@ -1501,11 +1507,22 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                   { type: "separator" },
                   {
                     id: "u-logout",
-                    label: isZh ? "退出登录" : "Sign out",
+                    label: isZh ? "锁定当前会话" : "Lock Session",
                     icon: <LogOut size={13} />,
                     destructive: true,
                     onSelect: () =>
-                      toast({ title: isZh ? "当前会话保持登录" : "Session active" }),
+                      toast({
+                        title: isZh ? "已启用只读安全锁（可随时撤销）" : "Session locked (read-only)",
+                        tone: "warning",
+                        action: {
+                          label: isZh ? "解锁" : "Unlock",
+                          onClick: () =>
+                            toast({
+                              title: isZh ? "会话已重新验证解锁" : "Session unlocked",
+                              tone: "success",
+                            }),
+                        },
+                      }),
                   },
                 ]}
               />
@@ -2199,6 +2216,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           onChange={handleSelectNav}
           position="sticky"
           variant="floating"
+          frost={18}
           ariaLabel={isZh ? "移动端主导航" : "Mobile navigation"}
           className="@3xl:hidden"
         />

@@ -36,6 +36,7 @@ export function ToneTagInput({
   const reduced = useReducedMotion();
   const [draft, setDraft] = React.useState("");
   const [armLast, setArmLast] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   const commit = (raw: string) => {
     const clean = raw.trim().replace(/^#/, "");
@@ -46,6 +47,11 @@ export function ToneTagInput({
     onChange([...value, clean]);
     setDraft("");
     setArmLast(false);
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        inputRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      });
+    }
   };
 
   return (
@@ -63,25 +69,15 @@ export function ToneTagInput({
             <motion.span
               key={tag}
               layout={!reduced}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.86, filter: "blur(3px)" }}
-              animate={
-                reduced
-                  ? { opacity: 1 }
-                  : {
-                      opacity: 1,
-                      scale: 1,
-                      filter: "blur(0px)",
-                      transitionEnd: { filter: "none" },
-                    }
-              }
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
               exit={
                 reduced
                   ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
                   : {
                       opacity: 0,
-                      scale: 0.85,
-                      filter: "blur(3px)",
-                      transition: { duration: 0.13, ease: TONE_EASE_OUT },
+                      scale: 0.9,
+                      transition: { duration: 0.12, ease: TONE_EASE_OUT },
                     }
               }
               transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
@@ -106,6 +102,7 @@ export function ToneTagInput({
         })}
       </AnimatePresence>
       <input
+        ref={inputRef}
         type="text"
         value={draft}
         onChange={(e) => {

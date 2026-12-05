@@ -225,6 +225,10 @@ function ComponentIndexGallery() {
                     key={item.slug}
                     to={detailRoute}
                     params={{ name: item.slug }}
+                    style={{
+                      contentVisibility: "auto",
+                      containIntrinsicSize: "212px",
+                    }}
                     className="tone-focus tone-hover-card group flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-xs)]"
                   >
                     {/* Live Miniature Stage */}
@@ -234,7 +238,7 @@ function ComponentIndexGallery() {
                           "radial-gradient(color-mix(in srgb, var(--tone-ink) 7%, transparent) 1px, transparent 1px)",
                         backgroundSize: "16px 16px",
                       }}
-                      className="pointer-events-none relative flex h-36 w-full items-center justify-center overflow-hidden border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/65 p-4 select-none"
+                      className="pointer-events-none relative flex h-40 w-full items-center justify-center overflow-hidden border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/65 p-4 select-none"
                     >
                       {item.renderThumbnail
                         ? item.renderThumbnail(locale)

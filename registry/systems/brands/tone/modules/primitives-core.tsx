@@ -385,86 +385,54 @@ export function TonePresence({
       }
     : {
         "blur-scale": {
-          initial: { opacity: 0, scale: 0.92, y: 12, filter: "blur(6px)" },
-          animate: {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            filter: "blur(0px)",
-            transitionEnd: { filter: "none" },
-          },
+          initial: { opacity: 0, scale: 0.96, y: 10 },
+          animate: { opacity: 1, scale: 1, y: 0 },
           exit: {
             opacity: 0,
-            scale: 0.94,
+            scale: 0.97,
             y: -6,
-            filter: "blur(4px)",
-            transition: { duration: 0.15, ease: TONE_EASE_OUT },
+            transition: { duration: 0.14, ease: TONE_EASE_OUT },
           },
           transition: TONE_SPRING_GENTLE,
         },
         "slide-up": {
-          initial: { opacity: 0, y: 24, filter: "blur(4px)" },
-          animate: {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            transitionEnd: { filter: "none" },
-          },
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
           exit: {
             opacity: 0,
-            y: -14,
-            filter: "blur(3px)",
-            transition: { duration: 0.15, ease: TONE_EASE_OUT },
+            y: -12,
+            transition: { duration: 0.14, ease: TONE_EASE_OUT },
           },
           transition: TONE_SPRING_GENTLE,
         },
         "slide-down": {
-          initial: { opacity: 0, y: -22, filter: "blur(4px)" },
-          animate: {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            transitionEnd: { filter: "none" },
-          },
+          initial: { opacity: 0, y: -18 },
+          animate: { opacity: 1, y: 0 },
           exit: {
             opacity: 0,
-            y: 14,
-            filter: "blur(3px)",
-            transition: { duration: 0.15, ease: TONE_EASE_OUT },
+            y: 12,
+            transition: { duration: 0.14, ease: TONE_EASE_OUT },
           },
           transition: TONE_SPRING_GENTLE,
         },
         collapse: {
-          initial: { opacity: 0, height: 0, y: -8, filter: "blur(3px)" },
-          animate: {
-            opacity: 1,
-            height: "auto",
-            y: 0,
-            filter: "blur(0px)",
-            transitionEnd: { filter: "none" },
-          },
+          initial: { opacity: 0, height: 0, y: -6 },
+          animate: { opacity: 1, height: "auto", y: 0 },
           exit: {
             opacity: 0,
             height: 0,
-            y: -6,
-            filter: "blur(3px)",
-            transition: { duration: 0.2, ease: TONE_EASE_DRAWER },
+            y: -4,
+            transition: { duration: 0.18, ease: TONE_EASE_DRAWER },
           },
-          transition: { duration: 0.3, ease: TONE_EASE_DRAWER },
+          transition: { duration: 0.28, ease: TONE_EASE_DRAWER },
         },
         pop: {
-          initial: { opacity: 0, scale: 0.84, filter: "blur(4px)" },
-          animate: {
-            opacity: 1,
-            scale: 1,
-            filter: "blur(0px)",
-            transitionEnd: { filter: "none" },
-          },
+          initial: { opacity: 0, scale: 0.9 },
+          animate: { opacity: 1, scale: 1 },
           exit: {
             opacity: 0,
-            scale: 0.88,
-            filter: "blur(3px)",
-            transition: { duration: 0.14, ease: TONE_EASE_OUT },
+            scale: 0.92,
+            transition: { duration: 0.13, ease: TONE_EASE_OUT },
           },
           transition: TONE_SPRING_TACTILE,
         },
@@ -705,13 +673,9 @@ export function ToneTextMorph({
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={text}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(3px)" }}
-          animate={
-            reduced
-              ? { opacity: 1 }
-              : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }
-          }
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(3px)" }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
           transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT }}
           className="inline-block whitespace-nowrap"
         >
@@ -1013,17 +977,8 @@ export function ToneMorphCard({
                     </div>
                   </div>
                   <motion.div
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(3px)" }}
-                    animate={
-                      reduced
-                        ? { opacity: 1 }
-                        : {
-                            opacity: 1,
-                            y: 0,
-                            filter: "blur(0px)",
-                            transitionEnd: { filter: "none" },
-                          }
-                    }
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
                     transition={
                       reduced ? TONE_REDUCED_TRANSITION : { duration: 0.2, ease: TONE_EASE_OUT, delay: 0.04 }
@@ -1072,26 +1027,15 @@ export function ToneFloatingBar({
       {open && (
         <motion.div
           key="tone-floating-bar"
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.95, filter: "blur(4px)" }}
-          animate={
-            reduced
-              ? { opacity: 1 }
-              : {
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  filter: "blur(0px)",
-                  transitionEnd: { filter: "none" },
-                }
-          }
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
             reduced
               ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
               : {
                   opacity: 0,
                   y: 10,
-                  scale: 0.96,
-                  filter: "blur(3px)",
+                  scale: 0.97,
                   transition: { duration: 0.14, ease: TONE_EASE_OUT },
                 }
           }
@@ -2358,22 +2302,9 @@ export function TonePromptComposer({
                 <motion.span
                   key={m.id}
                   layout={!reduced}
-                  initial={
-                    reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88, filter: "blur(3px)" }
-                  }
-                  animate={
-                    reduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          scale: 1,
-                          filter: "blur(0px)",
-                          transitionEnd: { filter: "none" },
-                        }
-                  }
-                  exit={
-                    reduced ? { opacity: 0 } : { opacity: 0, scale: 0.86, filter: "blur(3px)" }
-                  }
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                   transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                   style={{ fontFamily: "var(--tone-font-mono)" }}
                   className="inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]"
@@ -2504,18 +2435,8 @@ export function ToneChatMessage({
   if (role === "user") {
     return (
       <motion.div
-        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98, filter: "blur(3px)" }}
-        animate={
-          reduced
-            ? { opacity: 1 }
-            : {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                filter: "blur(0px)",
-                transitionEnd: { filter: "none" },
-              }
-        }
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_OUT }}
         className={toneCn("flex justify-end", className)}
       >
@@ -2528,13 +2449,9 @@ export function ToneChatMessage({
 
   return (
     <motion.div
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(3px)" }}
-      animate={
-        reduced
-          ? { opacity: 1 }
-          : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }
-      }
-      transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.24, ease: TONE_EASE_OUT }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_OUT }}
       className={toneCn("space-y-2", className)}
     >
       <div className="tone-wrap-phrase text-[length:var(--tone-text-base)] leading-[1.7] text-[var(--tone-ink)]">
@@ -2622,17 +2539,8 @@ export function ToneToolTrace({
               {steps.map((step, sIdx) => (
                 <motion.div
                   key={step.id}
-                  initial={reduced ? { opacity: 0 } : { opacity: 0, x: -10, filter: "blur(3px)" }}
-                  animate={
-                    reduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          x: 0,
-                          filter: "blur(0px)",
-                          transitionEnd: { filter: "none" },
-                        }
-                  }
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
                   transition={
                     reduced ? TONE_REDUCED_TRANSITION : { ...TONE_SPRING_GENTLE, delay: sIdx * 0.06 }
                   }

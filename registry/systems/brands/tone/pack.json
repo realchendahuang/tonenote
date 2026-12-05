@@ -44,14 +44,14 @@
   ],
   "signatureTraits": {
     "zh": [
-      "基于 @base-ui/react 无障碍原语",
-      "明暗双极高对比中性色阶与语义 Token",
-      "支持 shadcn Registry 按需安装与原生 Token 导出"
+      "光学液态玻璃内核（Snell 凸面折射 + 3 通道 RGB 微色散 + 水滴放大控件）",
+      "基于 @base-ui/react 无障碍原语与明暗双极高对比中性色阶",
+      "支持 shadcn Registry 单组件按需安装与多平台原生 Token 导出"
     ],
     "en": [
-      "Built on @base-ui/react accessible primitives",
-      "High-contrast light and dark neutral semantic tokens",
-      "On-demand shadcn Registry slices and native token exports"
+      "Optical Liquid Glass kernel with Snell refraction, RGB dispersion, and droplet controls",
+      "Built on @base-ui/react accessible primitives with high-contrast neutral tokens",
+      "On-demand shadcn Registry single-component slices and native token exports"
     ]
   },
   "swatches": [

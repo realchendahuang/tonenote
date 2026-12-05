@@ -8,10 +8,12 @@ export interface ToneScrollAreaProps extends React.HTMLAttributes<HTMLDivElement
   orientation?: "vertical" | "horizontal" | "both";
   viewportClassName?: string;
   scrollbarVisibility?: "hover" | "always";
+  /** Feather top & bottom viewport edges dynamically while overflowing vertically (default `true`). */
+  fadeEdges?: boolean;
 }
 
 /**
- * Cross-platform thin scrollbar container powered by `@base-ui/react/scroll-area`.
+ * Cross-platform thin scrollbar container powered by `@base-ui/react/scroll-area` with dynamic edge fade masks.
  */
 export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaProps>(
   function ToneScrollArea(
@@ -19,6 +21,7 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
       orientation = "vertical",
       viewportClassName = "",
       scrollbarVisibility = "hover",
+      fadeEdges = true,
       className = "",
       style,
       children,
@@ -42,7 +45,11 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
         {...rest}
       >
         <BaseScrollArea.Viewport
-          className={toneCn("tone-focus h-full w-full overscroll-contain rounded-[inherit]", viewportClassName)}
+          className={toneCn(
+            "tone-focus h-full w-full overscroll-contain rounded-[inherit]",
+            fadeEdges && showVertical && "tone-scroll-viewport-fade",
+            viewportClassName
+          )}
         >
           <BaseScrollArea.Content className="min-w-full">{children}</BaseScrollArea.Content>
         </BaseScrollArea.Viewport>
@@ -51,11 +58,11 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
           <BaseScrollArea.Scrollbar
             orientation="vertical"
             className={toneCn(
-              "pointer-events-none m-1 flex w-1.5 justify-center rounded-full bg-transparent select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
+              "pointer-events-none flex w-2.5 justify-center bg-transparent p-[2px] select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
               barVisibilityClass
             )}
           >
-            <BaseScrollArea.Thumb className="w-full rounded-full bg-[var(--tone-border-strong)] transition-colors hover:bg-[var(--tone-ink-faint)]" />
+            <BaseScrollArea.Thumb className="w-1.5 rounded-full bg-[var(--tone-border-strong)] transition-colors hover:bg-[var(--tone-ink-faint)] active:bg-[var(--tone-ink-muted)]" />
           </BaseScrollArea.Scrollbar>
         )}
 
@@ -63,11 +70,11 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
           <BaseScrollArea.Scrollbar
             orientation="horizontal"
             className={toneCn(
-              "pointer-events-none m-1 flex h-1.5 items-center rounded-full bg-transparent select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
+              "pointer-events-none flex h-2.5 items-center bg-transparent p-[2px] select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
               barVisibilityClass
             )}
           >
-            <BaseScrollArea.Thumb className="h-full rounded-full bg-[var(--tone-border-strong)] transition-colors hover:bg-[var(--tone-ink-faint)]" />
+            <BaseScrollArea.Thumb className="h-1.5 rounded-full bg-[var(--tone-border-strong)] transition-colors hover:bg-[var(--tone-ink-faint)] active:bg-[var(--tone-ink-muted)]" />
           </BaseScrollArea.Scrollbar>
         )}
 

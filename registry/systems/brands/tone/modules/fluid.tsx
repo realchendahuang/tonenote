@@ -47,6 +47,10 @@ export interface ToneFluidTrayProps {
   backLabel?: string;
   /** Liquid Glass floating chrome or pure neutral solid card (default `"glass"`) */
   surface?: ToneFluidTraySurface;
+  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  frost?: number;
+  /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
+  glassTone?: "auto" | "light" | "dark";
   /** Floating bottom tray (default), centered modal tray, or in-flow inline morphing surface */
   placement?: ToneFluidTrayPlacement;
   /** Maximum tray width in px (default 420 for floating placements) */
@@ -70,6 +74,8 @@ export function ToneFluidTray({
   onBack,
   backLabel,
   surface = "glass",
+  frost,
+  glassTone = "auto",
   placement = "bottom",
   maxWidth = 420,
   showClose,
@@ -224,19 +230,14 @@ export function ToneFluidTray({
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={viewKey}
-                initial={
-                  reduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: navDirection * 14, filter: "blur(2px)" }
-                }
-                animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, filter: "blur(0px)" }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, x: navDirection * 14 }}
+                animate={{ opacity: 1, x: 0 }}
                 exit={
                   reduced
                     ? { opacity: 0 }
                     : {
                         opacity: 0,
                         x: navDirection * -12,
-                        filter: "blur(2px)",
                         transition: { duration: 0.12, ease: TONE_EASE_OUT },
                       }
                 }
@@ -254,9 +255,11 @@ export function ToneFluidTray({
   const surfaceShell =
     effectiveSurface === "glass" ? (
       <ToneGlass
-        variant="elevated"
+        variant="regular"
         rounded="2xl"
-        interactive={false}
+        interactive={!reduced}
+        frost={frost}
+        tone={glassTone}
         className={toneCn("w-full overflow-hidden", className)}
       >
         {innerBody}
@@ -388,6 +391,10 @@ export interface ToneDynamicPillProps {
   action?: React.ReactNode;
   /** Anchoring mode: `"inline"` (default), viewport `"top"`, or viewport `"bottom"` */
   position?: ToneDynamicPillPosition;
+  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  frost?: number;
+  /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
+  glassTone?: "auto" | "light" | "dark";
   locale?: "zh" | "en";
   className?: string;
 }
@@ -403,6 +410,8 @@ export function ToneDynamicPill({
   expandedContent,
   action,
   position = "inline",
+  frost,
+  glassTone = "auto",
   locale,
   className = "",
 }: ToneDynamicPillProps) {
@@ -506,9 +515,11 @@ export function ToneDynamicPill({
       )}
     >
       <ToneGlass
-        variant="elevated"
+        variant="regular"
         rounded={isExpanded ? "2xl" : "pill"}
-        interactive
+        interactive={!reduced}
+        frost={frost}
+        tone={glassTone}
         className="overflow-hidden"
       >
         <div
@@ -657,6 +668,10 @@ export interface ToneSelectionToolbarProps {
   disabled?: boolean;
   /** Clear DOM text selection after clicking an action (default `false`) */
   clearOnAction?: boolean;
+  /** Optional continuous Liquid Glass clarity/frost calibration (0 = clear .. 100 = tinted) */
+  frost?: number;
+  /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
+  glassTone?: "auto" | "light" | "dark";
   locale?: "zh" | "en";
   className?: string;
   children?: React.ReactNode;
@@ -677,6 +692,8 @@ export function ToneSelectionToolbar({
   offset = 10,
   disabled = false,
   clearOnAction = false,
+  frost,
+  glassTone = "auto",
   locale,
   className = "",
   children,
@@ -828,9 +845,11 @@ export function ToneSelectionToolbar({
           className="z-[var(--tone-z-popover)]"
         >
           <ToneGlass
-            variant="elevated"
+            variant="regular"
             rounded="pill"
-            interactive
+            interactive={!reduced}
+            frost={frost}
+            tone={glassTone}
             className="flex items-center gap-0.5 px-1.5 py-1"
           >
             {actions.map((action) => (

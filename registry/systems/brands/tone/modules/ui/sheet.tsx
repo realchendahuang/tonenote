@@ -99,6 +99,7 @@ export function ToneSheet({
   activeSnapPoint,
   onSnapPointChange,
   scaleBackground = false,
+  contained = false,
   role = "dialog",
   closeOnBackdropClick = true,
   closeOnEscape = true,
@@ -118,6 +119,8 @@ export function ToneSheet({
   activeSnapPoint?: number;
   onSnapPointChange?: (snap: number) => void;
   scaleBackground?: boolean;
+  /** Render inside the nearest `relative` container instead of portaling to `document.body`. */
+  contained?: boolean;
   role?: "dialog" | "alertdialog";
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
@@ -139,7 +142,10 @@ export function ToneSheet({
   const subtitleId = subtitle ? `${sheetId}-desc` : undefined;
   const resolvedDescribedBy =
     [ariaDescribedby, subtitleId].filter(Boolean).join(" ") || undefined;
-  const { zIndex } = useDialogA11y(open, panelRef, onClose, { closeOnEscape });
+  const { zIndex } = useDialogA11y(open, panelRef, onClose, {
+    closeOnEscape,
+    lockScroll: !contained,
+  });
   const isBottom = side === "bottom";
 
   const sortedSnaps = React.useMemo(() => {
@@ -204,13 +210,13 @@ export function ToneSheet({
   );
 
   React.useEffect(() => {
-    if (!open || !scaleBackground || reduced) return;
+    if (!open || !scaleBackground || reduced || contained) return;
     const acquired = acquireToneScaleBackground(panelRef.current ?? portalCtxContainer);
     if (!acquired) return;
     return () => {
       releaseToneScaleBackground();
     };
-  }, [open, scaleBackground, reduced, portalCtxContainer]);
+  }, [open, scaleBackground, reduced, contained, portalCtxContainer]);
 
   const initialMotion = reduced
     ? { opacity: 0 }
@@ -247,41 +253,42 @@ export function ToneSheet({
       : "justify-end";
 
   const panelShapeClass = isBottom
-    ? sortedSnaps.length > 0
-      ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
-      : "max-h-[85vh] w-full max-w-2xl rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
+    ? contained
+      ? "max-h-[86%] w-full rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
+      : sortedSnaps.length > 0
+        ? "max-h-[96dvh] w-full max-w-2xl rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
+        : "max-h-[85vh] w-full max-w-2xl rounded-t-[var(--tone-radius-2xl)] border-t border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
     : side === "left"
       ? "h-full w-full max-w-md border-r border-[var(--tone-border)] shadow-[var(--tone-shadow-lg)]"
       : "h-full w-full max-w-md border-l border-[var(--tone-border)] shadow-[var(--tone-shadow-sheet)]";
 
   const hasHeader = Boolean(title || subtitle);
 
-  return (
-    <TonePortal viewport>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="tone-sheet-backdrop"
-            role={role}
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
-            aria-describedby={resolvedDescribedBy}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT },
-            }}
-            transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_OUT }}
-            onClick={closeOnBackdropClick ? onClose : undefined}
-            style={{
-              backgroundColor: "var(--tone-scrim)",
-              fontFamily: "var(--tone-font-sans)",
-              zIndex,
-            }}
-            className={`tone-modal-scrim fixed inset-0 flex antialiased ${layoutClass}`}
-          >
+  const sheetLayer = (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="tone-sheet-backdrop"
+          role={role}
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
+          aria-describedby={resolvedDescribedBy}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{
+            opacity: 0,
+            transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.18, ease: TONE_EASE_OUT },
+          }}
+          transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.22, ease: TONE_EASE_OUT }}
+          onClick={closeOnBackdropClick ? onClose : undefined}
+          style={{
+            backgroundColor: "var(--tone-scrim)",
+            fontFamily: "var(--tone-font-sans)",
+            zIndex: contained ? 40 : zIndex,
+          }}
+          className={`tone-modal-scrim ${contained ? "absolute" : "fixed"} inset-0 flex antialiased ${layoutClass}`}
+        >
             <motion.div
               ref={panelRef}
               tabIndex={-1}
@@ -495,8 +502,13 @@ export function ToneSheet({
           </motion.div>
         )}
       </AnimatePresence>
-    </TonePortal>
   );
+
+  if (contained) {
+    return sheetLayer;
+  }
+
+  return <TonePortal viewport>{sheetLayer}</TonePortal>;
 }
 
 export const Sheet = ToneSheet;

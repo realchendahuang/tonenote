@@ -80,41 +80,43 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
             {extra && <div className="flex shrink-0 items-center gap-2">{extra}</div>}
           </div>
         )}
-        <dl
-          className={toneCn(
-            "m-0 grid",
-            gridColsClass[columns],
-            bordered ? "divide-y divide-[var(--tone-border-subtle)] sm:divide-y-0" : "gap-x-6 gap-y-4"
-          )}
-        >
-          {items.map((item, idx) => (
-            <div
-              key={item.id ?? `desc-${idx}`}
-              className={toneCn(
-                "min-w-0",
-                item.span ? spanClass[item.span] : "",
-                layout === "horizontal"
-                  ? "flex items-baseline justify-between gap-4"
-                  : "flex flex-col gap-1",
-                bordered &&
-                  "border-[var(--tone-border-subtle)] px-4 py-3 sm:border-b sm:border-r last:border-b-0"
-              )}
-            >
-              <dt className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-                {item.label}
-              </dt>
-              <dd
-                style={item.mono ? { fontFamily: "var(--tone-font-mono)" } : undefined}
+        <div className={toneCn(bordered && "overflow-hidden")}>
+          <dl
+            className={toneCn(
+              "m-0 grid",
+              gridColsClass[columns],
+              bordered ? "-mt-px -ml-px" : "gap-x-6 gap-y-4"
+            )}
+          >
+            {items.map((item, idx) => (
+              <div
+                key={item.id ?? `desc-${idx}`}
                 className={toneCn(
-                  "tone-tabular m-0 min-w-0 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]",
-                  layout === "horizontal" && "text-right"
+                  "min-w-0",
+                  item.span ? spanClass[item.span] : "",
+                  layout === "horizontal"
+                    ? "flex items-baseline justify-between gap-4"
+                    : "flex flex-col gap-1",
+                  bordered &&
+                    "border-t border-l border-[var(--tone-border-subtle)] px-4 py-3"
                 )}
               >
-                {item.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+                <dt className="shrink-0 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                  {item.label}
+                </dt>
+                <dd
+                  style={item.mono ? { fontFamily: "var(--tone-font-mono)" } : undefined}
+                  className={toneCn(
+                    "tone-tabular m-0 min-w-0 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]",
+                    layout === "horizontal" && "text-right"
+                  )}
+                >
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     );
   }

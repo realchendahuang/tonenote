@@ -125,8 +125,7 @@ export const ToneSlider = React.forwardRef<HTMLInputElement, ToneSliderProps>(fu
             aria-labelledby={ariaLabelledbyProp ?? (label ? labelId : undefined)}
             data-dragging={dragging ? "true" : undefined}
             onBlur={() => setDragging(false)}
-            style={dragging ? { transform: "scale(1.2)" } : undefined}
-            className="tone-slider-thumb tone-focus h-4 w-4 origin-center rounded-full border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] outline-none focus-visible:border-[var(--tone-accent)] focus-visible:shadow-[var(--tone-shadow-focus)]"
+            className="tone-slider-thumb tone-focus h-4 w-4 origin-center rounded-full outline-none"
           />
         </BaseSlider.Control>
       </BaseSlider.Root>
