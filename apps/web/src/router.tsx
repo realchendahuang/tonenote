@@ -1,3 +1,4 @@
+import { ToneMotionRoot } from "@registry/systems/brands/tone/primitives";
 import {
   createRootRoute,
   createRoute,
@@ -10,7 +11,6 @@ import {
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
-import { ToneMotionRoot } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
   getLocalizedComponentsRoute,

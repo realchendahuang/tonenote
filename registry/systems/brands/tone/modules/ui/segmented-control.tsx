@@ -3,9 +3,10 @@
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
 import { ToneGlass } from "../glass";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
 
 export interface ToneSegmentedOption<T extends string> {
   value: T;
@@ -21,9 +22,11 @@ export function ToneSegmentedControl<T extends string>({
   size = "sm",
   surface = "default",
   appearance = "surface",
+  fullWidth = false,
   frost,
   glassTone = "auto",
   haptic = true,
+  sound = true,
   ariaLabel = "Segmented control",
   className = "",
 }: {
@@ -33,23 +36,28 @@ export function ToneSegmentedControl<T extends string>({
   size?: "sm" | "md";
   surface?: "default" | "glass";
   appearance?: "surface" | "solid";
+  fullWidth?: boolean;
   frost?: number;
   glassTone?: "auto" | "light" | "dark";
   haptic?: boolean;
+  sound?: boolean;
   ariaLabel?: string;
   className?: string;
 }) {
   const segId = React.useId();
+  const reduced = useReducedMotion();
   const isGlass = surface === "glass";
   const isSolid = !isGlass && appearance === "solid";
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const selectValue = (nextVal: T) => {
-    if (nextVal !== value && haptic) {
-      triggerToneHaptic("selection");
+    if (nextVal !== value) {
+      if (haptic) triggerToneHaptic("selection");
+      if (sound) triggerToneSound("tick");
     }
     onChange(nextVal);
   };
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
   const padClass =
     size === "sm"
       ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
@@ -110,6 +118,7 @@ export function ToneSegmentedControl<T extends string>({
         }}
         className={toneCn(
           "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+          fullWidth && "min-w-0 flex-1",
           isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
           active
             ? isSolid
@@ -123,7 +132,7 @@ export function ToneSegmentedControl<T extends string>({
         {hovered && (
           <motion.span
             layoutId={`${segId}-hover`}
-            transition={TONE_SPRING_SNAPPY}
+            transition={springTx}
             className={toneCn(
               "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
               isGlass ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
@@ -133,7 +142,7 @@ export function ToneSegmentedControl<T extends string>({
         {active && (
           <motion.span
             layoutId={`${segId}-pill`}
-            transition={TONE_SPRING_SNAPPY}
+            transition={springTx}
             className={toneCn(
               "pointer-events-none absolute inset-0",
               isGlass
@@ -158,7 +167,7 @@ export function ToneSegmentedControl<T extends string>({
         <ToneGlass
           variant="regular"
           rounded="pill"
-          interactive
+          interactive={!reduced}
           frost={frost}
           tone={glassTone}
           role="tablist"
@@ -166,7 +175,8 @@ export function ToneSegmentedControl<T extends string>({
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto p-[3px]",
+            "tone-no-scrollbar relative max-w-full items-center gap-0.5 overflow-x-auto p-[3px]",
+            fullWidth ? "flex w-full" : "inline-flex",
             className
           )}
         >
@@ -184,7 +194,8 @@ export function ToneSegmentedControl<T extends string>({
         onMouseLeave={() => setHoveredVal(null)}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-[3px]",
+          "tone-no-scrollbar relative max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-[3px]",
+          fullWidth ? "flex w-full" : "inline-flex",
           isSolid ? "bg-[var(--tone-bg-surface)]" : "bg-[var(--tone-bg-recessed)]",
           className
         )}

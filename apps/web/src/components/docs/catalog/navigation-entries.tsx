@@ -18,7 +18,10 @@ import {
   ToneStepper,
   ToneSwitch,
   ToneTabs,
+  ToneToc,
   ToneTreeView,
+  type ToneTocItem,
+  type ToneTocVariant,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
 import {
@@ -129,28 +132,28 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
           items={[
             {
               id: "system",
-              label: isZh ? "设计系统" : "System",
+              label: isZh ? "样式" : "Styles",
               columns: 2,
               links: [
                 {
                   title: "Liquid Glass",
                   badge: "v12",
-                  description: isZh ? "Snell 折射与 3 通道色散" : "Snell refraction & RGB split",
+                  description: isZh ? "通透的毛玻璃表面效果" : "Translucent glass surfaces",
                   onSelect: () => setActiveTarget("Liquid Glass"),
                 },
                 {
                   title: "Tokens",
-                  description: isZh ? "双极色彩、圆角与排版变量" : "Bipolar color, radius & type",
+                  description: isZh ? "明暗配色、圆角与字体" : "Colors, radius & typography",
                   onSelect: () => setActiveTarget("Tokens"),
                 },
                 {
                   title: "Motion",
-                  description: isZh ? "标定弹簧曲线与液滴物理" : "Calibrated spring physics",
+                  description: isZh ? "自然跟手的弹簧过渡" : "Natural spring transitions",
                   onSelect: () => setActiveTarget("Motion"),
                 },
                 {
                   title: "Icons",
-                  description: isZh ? "24 款微动效矢量图标" : "24 animated vector icons",
+                  description: isZh ? "24 款微动效图标" : "24 animated icons",
                   onSelect: () => setActiveTarget("Icons"),
                 },
               ],
@@ -265,7 +268,7 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
   const [depth, setDepth] = React.useState(3);
   const trail = [
     { label: isZh ? "工作区" : "Workspace", onClick: () => setDepth(1) },
-    { label: isZh ? "组件库" : "Components", onClick: () => setDepth(2) },
+    { label: isZh ? "组件" : "Components", onClick: () => setDepth(2) },
     { label: "Button" },
   ].slice(0, depth);
 
@@ -559,6 +562,101 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
           label={isZh ? "开启云端自动保存" : "Enable cloud auto-save"}
         />
       </ToneSettingsSection>
+    </div>
+  );
+}
+
+function TocDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [activeId, setActiveId] = React.useState("toc-demo-overview");
+  const [variant, setVariant] = React.useState<ToneTocVariant>("rail");
+
+  const sections: ReadonlyArray<ToneTocItem & { summary: string }> = [
+    {
+      id: "toc-demo-overview",
+      title: isZh ? "架构总览" : "Overview",
+      depth: 0,
+      summary: isZh
+        ? "L0 令牌、L1 原子原语、L2 套件与 L3 区块组成四层单向依赖架构。"
+        : "L0 tokens, L1 primitives, L2 patterns, and L3 blocks form a strict one-way dependency graph.",
+    },
+    {
+      id: "toc-demo-tokens",
+      title: isZh ? "语义颜色令牌" : "Semantic Tokens",
+      depth: 1,
+      summary: isZh
+        ? "全链路采用 OKLCH 中性纸面与语义状态色，无需手动编写暗色覆写。"
+        : "OKLCH neutral paper surfaces and semantic states adapt cleanly across light and dark modes.",
+    },
+    {
+      id: "toc-demo-glass",
+      title: isZh ? "液态玻璃材质" : "Liquid Glass",
+      depth: 1,
+      badge: "v12",
+      summary: isZh
+        ? "面向导航胶囊与浮层操控层，默认零 RGB 色散以保证阅读清晰度。"
+        : "Reserved for floating capsules and overlays with zero RGB dispersion by default.",
+    },
+    {
+      id: "toc-demo-a11y",
+      title: isZh ? "键盘与无障碍" : "Accessibility",
+      depth: 0,
+      summary: isZh
+        ? "内置 aria-current 激活态、平滑定位与移动端底部目录抽屉回退。"
+        : "Provides aria-current tracking, smooth scroll offsets, and a mobile sheet outline fallback.",
+    },
+  ];
+
+  const current = sections.find((s) => s.id === activeId) ?? sections[0]!;
+
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["rail", "floating"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setVariant(v)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors",
+                variant === v
+                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+        <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">#{activeId}</span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:grid-cols-[1fr_196px]">
+        <div className="flex flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-4">
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10px] text-[var(--tone-ink-faint)] uppercase">
+              {isZh ? "当前锚点章节" : "Active section"}
+            </div>
+            <div className="text-sm font-semibold text-[var(--tone-ink)]">{current.title}</div>
+            <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
+              {current.summary}
+            </p>
+          </div>
+          <div className="mt-4 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+            {isZh ? "点击右侧目录切换激活章节" : "Click outline items to switch section"}
+          </div>
+        </div>
+
+        <ToneToc
+          items={sections}
+          activeId={activeId}
+          onActiveChange={setActiveId}
+          variant={variant}
+          mobileTrigger={false}
+          locale={locale}
+        />
+      </div>
     </div>
   );
 }
@@ -903,21 +1001,21 @@ export function Example() {
           items={[
             {
               id: "tokens",
-              title: locale === "zh" ? "设计变量" : "Design Tokens",
-              meta: "CSS",
+              title: locale === "zh" ? "支持深色模式吗？" : "Does it support dark mode?",
+              meta: locale === "zh" ? "主题" : "Theme",
               content:
                 locale === "zh"
-                  ? "亮暗双极与强调色通过 --tone-* 语义变量实时响应。"
-                  : "Polarity and accent adapt via --tone-* CSS custom properties.",
+                  ? "支持浅色与深色两套配色，也可按需替换强调色和圆角风格。"
+                  : "Yes. Both light and dark themes are built in, and accents can be customized.",
             },
             {
               id: "base-ui",
-              title: "Base UI",
-              meta: "A11y",
+              title: locale === "zh" ? "支持键盘操作吗？" : "Is it keyboard accessible?",
+              meta: locale === "zh" ? "交互" : "Keys",
               content:
                 locale === "zh"
-                  ? "键盘导航、焦点管理与 ARIA 属性由 @base-ui/react 原生处理。"
-                  : "Keyboard navigation, focus management, and ARIA powered by Base UI.",
+                  ? "常用表单、菜单和弹窗均内置键盘导航与焦点高亮，开箱即用。"
+                  : "Forms, menus, and dialogs include keyboard navigation and focus rings out of the box.",
             },
           ]}
         />
@@ -926,11 +1024,11 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[10px]">
         <div className="flex items-center justify-between px-2.5 py-1.5 font-medium text-[var(--tone-ink)]">
-          <span>Design Tokens</span>
+          <span>Dark mode</span>
           <ChevronDown className="h-3 w-3" />
         </div>
         <div className="flex items-center justify-between px-2.5 py-1.5 text-[var(--tone-ink-muted)]">
-          <span>Base UI A11y</span>
+          <span>Keyboard support</span>
           <ChevronDown className="h-3 w-3 -rotate-90" />
         </div>
       </div>
@@ -1158,10 +1256,10 @@ export function Example() {
     nameZh: "可拖拽分栏",
     exportName: "ToneSplitPane",
     category: "navigation",
-    registryItem: "extensions",
+    registryItem: "patterns",
     keywords: ["resizable", "panels", "layout", "splitter", "分栏", "拖拽面板"],
     wideStage: true,
-    code: `import { ToneSplitPane } from "@/components/tone/extensions";
+    code: `import { ToneSplitPane } from "@/components/tone/patterns";
 
 export function Example() {
   return (
@@ -1230,10 +1328,10 @@ export function Example() {
     nameZh: "应用框架",
     exportName: "ToneAppShell",
     category: "navigation",
-    registryItem: "extensions",
+    registryItem: "shells",
     keywords: ["layout", "workspace", "frame", "sidebar", "应用外壳", "框架"],
     wideStage: true,
-    code: `import { ToneAppShell } from "@/components/tone/extensions";
+    code: `import { ToneAppShell } from "@/components/tone/shells";
 
 export function Example() {
   return (
@@ -1292,10 +1390,10 @@ export function Example() {
     nameZh: "页头栏",
     exportName: "TonePageHeader",
     category: "navigation",
-    registryItem: "extensions",
+    registryItem: "shells",
     keywords: ["header", "title", "actions", "breadcrumb", "页头"],
     wideStage: true,
-    code: `import { TonePageHeader } from "@/components/tone/extensions";
+    code: `import { TonePageHeader } from "@/components/tone/shells";
 import { ToneBadge } from "@/components/ui/badge";
 import { ToneButton } from "@/components/ui/button";
 
@@ -1342,9 +1440,9 @@ export function Example() {
     nameZh: "设置区块",
     exportName: "ToneSettingsSection",
     category: "navigation",
-    registryItem: "extensions",
+    registryItem: "shells",
     keywords: ["preferences", "config", "form", "panel", "设置卡片"],
-    code: `import { ToneSettingsSection } from "@/components/tone/extensions";
+    code: `import { ToneSettingsSection } from "@/components/tone/shells";
 import { ToneSwitch } from "@/components/ui/switch";
 
 export function Example() {
@@ -1376,6 +1474,98 @@ export function Example() {
           <ToneBadge tone="success">Active</ToneBadge>
         </div>
         <div className="mt-1.5 text-[9px] text-[var(--tone-ink-muted)]">Sync drafts after idle</div>
+      </div>
+    ),
+  },
+  {
+    slug: "toc",
+    name: "Table of Contents",
+    nameZh: "文档目录",
+    exportName: "ToneToc",
+    category: "navigation",
+    registryItem: "toc",
+    keywords: ["outline", "scrollspy", "headings", "anchor", "docs", "目录", "大纲", "滚动监听"],
+    wideStage: true,
+    code: `import { ToneToc } from "@/components/ui/toc";
+
+export function Example() {
+  return (
+    <ToneToc
+      variant="rail"
+      items={[
+        { id: "overview", title: "Overview", depth: 0 },
+        { id: "tokens", title: "Semantic Tokens", depth: 1 },
+        { id: "glass", title: "Liquid Glass", depth: 1, badge: "v12" },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "items",
+        type: "ReadonlyArray<ToneTocItem>",
+        descriptionZh: "显式目录大纲项；省略时自动扫描 containerRef 或文档标题。",
+        descriptionEn: "Explicit outline items; auto-scans DOM headings when omitted.",
+      },
+      {
+        name: "activeId",
+        type: "string",
+        descriptionZh: "受控当前激活锚点 ID。",
+        descriptionEn: "Controlled active heading ID.",
+      },
+      {
+        name: "onActiveChange",
+        type: "(id: string) => void",
+        descriptionZh: "ScrollSpy 或点击切换章节时的回调。",
+        descriptionEn: "Callback fired when active heading changes.",
+      },
+      {
+        name: "variant",
+        type: '"rail" | "floating"',
+        defaultValue: '"rail"',
+        descriptionZh: "视觉容器样式：侧边细轨（rail）或液态玻璃浮卡（floating）。",
+        descriptionEn: "Chrome style: side hairline rail or floating Liquid Glass card.",
+      },
+      {
+        name: "containerRef",
+        type: "React.RefObject<HTMLElement | null>",
+        descriptionZh: "自动扫描标题时的目标容器引用。",
+        descriptionEn: "Root container ref used for automatic heading discovery.",
+      },
+      {
+        name: "scrollOffset",
+        type: "number",
+        defaultValue: "80",
+        descriptionZh: "点击跳转时为吸顶导航预留的像素偏移。",
+        descriptionEn: "Top scroll offset in pixels to account for sticky headers.",
+      },
+      {
+        name: "mobileTrigger",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "移动端自动渲染吸顶玻璃大纲入口与底部抽屉。",
+        descriptionEn:
+          "Show sticky Liquid Glass mobile trigger and bottom sheet on small viewports.",
+      },
+    ],
+    renderDemo: (locale) => <TocDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="w-40 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+        <div className="mb-1 text-[8px] font-semibold tracking-wide text-[var(--tone-ink-faint)] uppercase">
+          {locale === "zh" ? "本页目录" : "On this page"}
+        </div>
+        <div className="space-y-1 border-l border-[var(--tone-border)] pl-2">
+          <div className="relative font-medium text-[var(--tone-ink)]">
+            <span className="absolute top-0 bottom-0 -left-[9.5px] w-[2px] rounded-full bg-[var(--tone-primary)]" />
+            {locale === "zh" ? "架构总览" : "Overview"}
+          </div>
+          <div className="pl-2 text-[var(--tone-ink-muted)]">
+            {locale === "zh" ? "语义令牌" : "Tokens"}
+          </div>
+          <div className="pl-2 text-[var(--tone-ink-muted)]">
+            {locale === "zh" ? "液态玻璃" : "Liquid Glass"}
+          </div>
+        </div>
       </div>
     ),
   },

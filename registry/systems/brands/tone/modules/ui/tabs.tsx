@@ -4,7 +4,9 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneHaptic } from "../portal";
+import { triggerToneSound } from "../format";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { triggerToneHaptic, useReducedMotion } from "../portal";
 
 export interface ToneTabItem<T extends string> {
   value: T;
@@ -14,6 +16,34 @@ export interface ToneTabItem<T extends string> {
   disabled?: boolean;
 }
 
+export interface ToneTabPanelProps {
+  value: string;
+  keepMounted?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * Accessible tab panel wired to `@base-ui/react/tabs` (`role="tabpanel"`, `aria-labelledby`).
+ * Place inside `<ToneTabs>` as children for full tab-to-panel ARIA linkage.
+ */
+export function ToneTabPanel({
+  value,
+  keepMounted = false,
+  className = "",
+  children,
+}: ToneTabPanelProps) {
+  return (
+    <BaseTabs.Panel
+      value={value}
+      keepMounted={keepMounted}
+      className={toneCn("tone-focus min-w-0 flex-1 outline-none", className)}
+    >
+      {children}
+    </BaseTabs.Panel>
+  );
+}
+
 export function ToneTabs<T extends string>({
   items,
   value: controlledValue,
@@ -21,9 +51,13 @@ export function ToneTabs<T extends string>({
   onChange,
   variant = "segmented",
   appearance = "surface",
+  orientation = "horizontal",
   size = "sm",
+  sound = true,
   ariaLabel = "Tabs",
   className = "",
+  rootClassName = "",
+  children,
 }: {
   items: ReadonlyArray<ToneTabItem<T>>;
   value?: T;
@@ -31,11 +65,18 @@ export function ToneTabs<T extends string>({
   onChange?: (val: T) => void;
   variant?: "segmented" | "underline" | "pill";
   appearance?: "surface" | "solid";
+  orientation?: "horizontal" | "vertical";
   size?: "sm" | "md";
+  sound?: boolean;
   ariaLabel?: string;
   className?: string;
+  rootClassName?: string;
+  children?: React.ReactNode;
 }) {
   const tabId = React.useId();
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+  const isVertical = orientation === "vertical";
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
     () => defaultValue ?? items[0]?.value
@@ -44,24 +85,39 @@ export function ToneTabs<T extends string>({
   const value = isControlled ? controlledValue : (uncontrolledValue ?? items[0]?.value);
 
   const handleSelect = (next: T) => {
+    if (next !== value) {
+      triggerToneHaptic("selection");
+      if (sound) triggerToneSound("tick");
+    }
     if (!isControlled) setUncontrolledValue(next);
     onChange?.(next);
   };
+
+  const hasChildren = React.Children.count(children) > 0;
+  const rootLayoutClass = toneCn(
+    hasChildren && (isVertical ? "flex flex-col gap-4 sm:flex-row sm:items-start" : "flex flex-col gap-3"),
+    rootClassName
+  );
 
   if (variant === "underline") {
     return (
       <LayoutGroup id={tabId}>
         <BaseTabs.Root
           value={value}
+          orientation={orientation}
           onValueChange={(next) => {
             if (typeof next === "string") handleSelect(next as T);
           }}
+          className={rootLayoutClass || undefined}
         >
           <BaseTabs.List
             aria-label={ariaLabel}
             onMouseLeave={() => setHoveredVal(null)}
             className={toneCn(
-              "tone-no-scrollbar relative flex items-center gap-1 overflow-x-auto border-b border-[var(--tone-border)]",
+              "tone-no-scrollbar relative flex gap-1",
+              isVertical
+                ? "shrink-0 flex-col items-stretch border-r border-[var(--tone-border)] pr-1"
+                : "items-center overflow-x-auto border-b border-[var(--tone-border)]",
               className
             )}
           >
@@ -78,6 +134,7 @@ export function ToneTabs<T extends string>({
                   }}
                   className={toneCn(
                     "tone-focus relative inline-flex items-center gap-1.5 px-3 py-2 font-medium whitespace-nowrap transition-colors",
+                    isVertical && "justify-between text-left",
                     size === "sm"
                       ? "text-[length:var(--tone-text-sm)]"
                       : "text-[length:var(--tone-text-caption)]",
@@ -90,12 +147,7 @@ export function ToneTabs<T extends string>({
                   {hovered && (
                     <motion.span
                       layoutId={`${tabId}-hover`}
-                      transition={{
-                        type: "spring" as const,
-                        stiffness: 520,
-                        damping: 32,
-                        mass: 0.85,
-                      }}
+                      transition={springTx}
                       className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
                     />
                   )}
@@ -126,19 +178,20 @@ export function ToneTabs<T extends string>({
                   {active && (
                     <motion.span
                       layoutId={`${tabId}-underline`}
-                      transition={{
-                        type: "spring" as const,
-                        stiffness: 520,
-                        damping: 32,
-                        mass: 0.85,
-                      }}
-                      className="pointer-events-none absolute right-1 bottom-0 left-1 h-[2px] rounded-full bg-[var(--tone-primary)]"
+                      transition={springTx}
+                      className={toneCn(
+                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)]",
+                        isVertical
+                          ? "top-1.5 right-[-5px] bottom-1.5 w-[2px]"
+                          : "right-1 bottom-0 left-1 h-[2px]"
+                      )}
                     />
                   )}
                 </BaseTabs.Tab>
               );
             })}
           </BaseTabs.List>
+          {children}
         </BaseTabs.Root>
       </LayoutGroup>
     );
@@ -155,21 +208,25 @@ export function ToneTabs<T extends string>({
     <LayoutGroup id={tabId}>
       <BaseTabs.Root
         value={value}
+        orientation={orientation}
         onValueChange={(next) => {
           if (typeof next === "string") {
-            if (next !== value) triggerToneHaptic("selection");
             handleSelect(next as T);
           }
         }}
+        className={rootLayoutClass || undefined}
       >
         <BaseTabs.List
           aria-label={ariaLabel}
           onMouseLeave={() => setHoveredVal(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "tone-no-scrollbar relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto border border-[var(--tone-border)] p-[3px]",
+            "tone-no-scrollbar relative inline-flex max-w-full gap-0.5 border border-[var(--tone-border)] p-[3px]",
+            isVertical
+              ? "shrink-0 flex-col items-stretch"
+              : "items-center overflow-x-auto",
             isSolid ? "bg-[var(--tone-bg-surface)]" : "bg-[var(--tone-bg-recessed)]",
-            isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-lg)]",
+            isPill && !isVertical ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-lg)]",
             className
           )}
         >
@@ -185,8 +242,11 @@ export function ToneTabs<T extends string>({
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
                 className={toneCn(
-                  "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                  isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]",
+                  "tone-pressable tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  isVertical ? "justify-between text-left" : "justify-center",
+                  isPill && !isVertical
+                    ? "rounded-[var(--tone-radius-pill)]"
+                    : "rounded-[var(--tone-radius-sm)]",
                   active
                     ? isSolid
                       ? "text-[var(--tone-ink-on-primary)]"
@@ -199,33 +259,27 @@ export function ToneTabs<T extends string>({
                 {hovered && (
                   <motion.span
                     layoutId={`${tabId}-seg-hover`}
-                    transition={{
-                      type: "spring" as const,
-                      stiffness: 520,
-                      damping: 32,
-                      mass: 0.85,
-                    }}
+                    transition={springTx}
                     className={toneCn(
                       "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-                      isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
+                      isPill && !isVertical
+                        ? "rounded-[var(--tone-radius-pill)]"
+                        : "rounded-[var(--tone-radius-sm)]"
                     )}
                   />
                 )}
                 {active && (
                   <motion.span
                     layoutId={`${tabId}-seg-active`}
-                    transition={{
-                      type: "spring" as const,
-                      stiffness: 520,
-                      damping: 32,
-                      mass: 0.85,
-                    }}
+                    transition={springTx}
                     className={toneCn(
                       "pointer-events-none absolute inset-0 shadow-[var(--tone-shadow-xs)]",
                       isSolid
                         ? "bg-[var(--tone-primary)]"
                         : "border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)]",
-                      isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]"
+                      isPill && !isVertical
+                        ? "rounded-[var(--tone-radius-pill)]"
+                        : "rounded-[var(--tone-radius-sm)]"
                     )}
                   />
                 )}
@@ -242,10 +296,13 @@ export function ToneTabs<T extends string>({
             );
           })}
         </BaseTabs.List>
+        {children}
       </BaseTabs.Root>
     </LayoutGroup>
   );
 }
 
 export const Tabs = ToneTabs;
+export const TabPanel = ToneTabPanel;
 export type TabItem<T extends string> = ToneTabItem<T>;
+export type TabPanelProps = ToneTabPanelProps;

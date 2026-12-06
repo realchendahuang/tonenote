@@ -27,6 +27,7 @@ import {
   ToneGlassSurfaceContext,
   ToneKbd,
   ToneSheet,
+  ToneTooltip,
   triggerToneHaptic,
   useReducedMotion,
   useToneLocale,
@@ -615,7 +616,10 @@ export interface ToneSwipeAction {
 
 export interface ToneSwipeRowProps {
   children: React.ReactNode;
-  actions: ReadonlyArray<ToneSwipeAction>;
+  /** Trailing (right-side) actions revealed when swiping left. */
+  actions?: ReadonlyArray<ToneSwipeAction>;
+  /** Optional leading (left-side) actions revealed when swiping right (e.g. pin / mark read). */
+  leadingActions?: ReadonlyArray<ToneSwipeAction>;
   actionWidth?: number;
   disabled?: boolean;
   className?: string;
@@ -623,7 +627,8 @@ export interface ToneSwipeRowProps {
 
 export function ToneSwipeRow({
   children,
-  actions,
+  actions = [],
+  leadingActions = [],
   actionWidth = 72,
   disabled = false,
   className = "",
@@ -633,24 +638,29 @@ export function ToneSwipeRow({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const rowRef = React.useRef<HTMLDivElement | null>(null);
   const thresholdHapticRef = React.useRef(false);
-  const [opened, setOpened] = React.useState(false);
+  const [openedSide, setOpenedSide] = React.useState<"left" | "right" | null>(null);
   const [isDragging, setIsDragging] = React.useState(false);
   const x = useMotionValue(0);
-  const actionsOpacity = useTransform(x, [-12, -1], [1, 0]);
-  const totalWidth = Math.max(0, actions.length * actionWidth);
+  const trailingOpacity = useTransform(x, [-12, -1], [1, 0]);
+  const leadingOpacity = useTransform(x, [1, 12], [0, 1]);
+  const rightWidth = Math.max(0, actions.length * actionWidth);
+  const leftWidth = Math.max(0, leadingActions.length * actionWidth);
+  const hasAnyActions = rightWidth > 0 || leftWidth > 0;
+  const opened = openedSide !== null;
 
-  const setRowOpened = React.useCallback(
-    (next: boolean) => {
-      if (next && (disabled || totalWidth === 0)) return;
-      setOpened(next);
-      if (next) notifyToneSwipeRowOpen(rowId);
+  const setRowOpenedSide = React.useCallback(
+    (next: "left" | "right" | null) => {
+      if (next === "right" && (disabled || rightWidth === 0)) return;
+      if (next === "left" && (disabled || leftWidth === 0)) return;
+      setOpenedSide(next);
+      if (next !== null) notifyToneSwipeRowOpen(rowId);
     },
-    [disabled, totalWidth, rowId]
+    [disabled, rightWidth, leftWidth, rowId]
   );
 
   React.useEffect(() => {
     const onSiblingOpen: ToneSwipeRowListener = (openedRowId) => {
-      if (openedRowId !== rowId) setOpened(false);
+      if (openedRowId !== rowId) setOpenedSide(null);
     };
     toneSwipeRowBus.add(onSiblingOpen);
     return () => {
@@ -662,12 +672,12 @@ export function ToneSwipeRow({
     if (!opened) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpened(false);
+        setOpenedSide(null);
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpened(false);
+        setOpenedSide(null);
       }
     };
     document.addEventListener("pointerdown", handleOutsidePointerDown);
@@ -679,7 +689,7 @@ export function ToneSwipeRow({
   }, [opened]);
 
   const handleRowKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled || totalWidth === 0) return;
+    if (disabled || !hasAnyActions) return;
     const target = e.target as HTMLElement | null;
     if (
       target &&
@@ -690,12 +700,27 @@ export function ToneSwipeRow({
     ) {
       return;
     }
-    if (e.key === "ArrowLeft" && !opened) {
+    if (e.key === "ArrowLeft") {
+      if (openedSide === "left") {
+        e.preventDefault();
+        setRowOpenedSide(null);
+        rowRef.current?.focus();
+      } else if (openedSide === null && rightWidth > 0) {
+        e.preventDefault();
+        setRowOpenedSide("right");
+      }
+    } else if (e.key === "ArrowRight") {
+      if (openedSide === "right") {
+        e.preventDefault();
+        setRowOpenedSide(null);
+        rowRef.current?.focus();
+      } else if (openedSide === null && leftWidth > 0) {
+        e.preventDefault();
+        setRowOpenedSide("left");
+      }
+    } else if (e.key === "Escape" && opened) {
       e.preventDefault();
-      setRowOpened(true);
-    } else if ((e.key === "ArrowRight" || e.key === "Escape") && opened) {
-      e.preventDefault();
-      setRowOpened(false);
+      setRowOpenedSide(null);
       rowRef.current?.focus();
     }
   };
@@ -706,6 +731,8 @@ export function ToneSwipeRow({
     destructive: { bg: "var(--tone-danger-solid)", fg: "var(--tone-ink-on-danger)" },
   };
 
+  const targetX = openedSide === "right" ? -rightWidth : openedSide === "left" ? leftWidth : 0;
+
   return (
     <div
       ref={containerRef}
@@ -715,24 +742,28 @@ export function ToneSwipeRow({
       {/* Draggable Foreground Row (First in DOM so keyboard Tab flows cleanly into revealed actions) */}
       <motion.div
         ref={rowRef}
-        tabIndex={disabled || totalWidth === 0 ? undefined : 0}
-        aria-expanded={totalWidth > 0 ? opened : undefined}
-        drag={disabled || totalWidth === 0 ? false : "x"}
+        tabIndex={disabled || !hasAnyActions ? undefined : 0}
+        aria-expanded={hasAnyActions ? opened : undefined}
+        drag={disabled || !hasAnyActions ? false : "x"}
         dragDirectionLock
-        dragConstraints={{ left: -totalWidth, right: 0 }}
+        dragConstraints={{ left: -rightWidth, right: leftWidth }}
         dragElastic={0.1}
         style={{ x, backgroundColor: "var(--tone-bg-surface)" }}
-        animate={{ x: opened ? -totalWidth : 0 }}
+        animate={{ x: targetX }}
         transition={reduced ? { duration: 0.1 } : TONE_SPRING_SNAPPY}
         onDragStart={() => {
           thresholdHapticRef.current = false;
           setIsDragging(true);
         }}
         onDrag={(_, info) => {
-          if (totalWidth <= 0) return;
-          const crossed = !opened
-            ? info.offset.x <= -totalWidth * 0.42
-            : info.offset.x >= totalWidth * 0.25;
+          if (!hasAnyActions) return;
+          const crossed =
+            openedSide === null
+              ? (rightWidth > 0 && info.offset.x <= -rightWidth * 0.42) ||
+                (leftWidth > 0 && info.offset.x >= leftWidth * 0.42)
+              : openedSide === "right"
+                ? info.offset.x >= rightWidth * 0.25
+                : info.offset.x <= -leftWidth * 0.25;
           if (crossed && !thresholdHapticRef.current) {
             thresholdHapticRef.current = true;
             triggerToneHaptic("impact-medium");
@@ -743,21 +774,39 @@ export function ToneSwipeRow({
         onDragEnd={(_, info) => {
           setIsDragging(false);
           const projected = info.offset.x + info.velocity.x * 0.12;
-          if (!opened && (projected < -totalWidth * 0.42 || info.velocity.x < -280)) {
-            if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
-            setRowOpened(true);
-          } else if (opened && (projected > totalWidth * 0.25 || info.velocity.x > 240)) {
-            if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
-            setRowOpened(false);
-          } else if (opened) {
-            setRowOpened(true);
+          if (openedSide === null) {
+            if (rightWidth > 0 && (projected < -rightWidth * 0.42 || info.velocity.x < -280)) {
+              if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
+              setRowOpenedSide("right");
+            } else if (leftWidth > 0 && (projected > leftWidth * 0.42 || info.velocity.x > 280)) {
+              if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
+              setRowOpenedSide("left");
+            } else {
+              setRowOpenedSide(null);
+            }
+          } else if (openedSide === "right") {
+            if (projected > rightWidth * 0.25 || info.velocity.x > 240) {
+              if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
+              setRowOpenedSide(
+                leftWidth > 0 && -rightWidth + projected > leftWidth * 0.42 ? "left" : null
+              );
+            } else {
+              setRowOpenedSide("right");
+            }
           } else {
-            setRowOpened(false);
+            if (projected < -leftWidth * 0.25 || info.velocity.x < -240) {
+              if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
+              setRowOpenedSide(
+                rightWidth > 0 && leftWidth + projected < -rightWidth * 0.42 ? "right" : null
+              );
+            } else {
+              setRowOpenedSide("left");
+            }
           }
           thresholdHapticRef.current = false;
         }}
         onClick={() => {
-          if (opened) setRowOpened(false);
+          if (opened) setRowOpenedSide(null);
         }}
         className={`tone-focus tone-tap-highlight-none relative z-10 w-full touch-pan-y ${
           isDragging ? "select-none" : ""
@@ -766,13 +815,49 @@ export function ToneSwipeRow({
         {children}
       </motion.div>
 
-      {/* Revealed Right Actions */}
-      {totalWidth > 0 && (
+      {/* Revealed Leading (Left) Actions */}
+      {leftWidth > 0 && (
         <motion.div
-          aria-hidden={!opened}
-          style={{ width: totalWidth, opacity: opened ? 1 : actionsOpacity }}
+          aria-hidden={openedSide !== "left"}
+          style={{ width: leftWidth, opacity: openedSide === "left" ? 1 : leadingOpacity }}
+          className={`absolute inset-y-px left-px z-0 flex items-stretch overflow-hidden rounded-l-[calc(var(--tone-radius-xl)-1px)] ${
+            openedSide === "left" ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
+          {leadingActions.map((action) => {
+            const tone = actionColors[action.tone ?? "accent"];
+            return (
+              <button
+                key={action.id}
+                type="button"
+                tabIndex={openedSide === "left" ? 0 : -1}
+                onClick={() => {
+                  setRowOpenedSide(null);
+                  action.onClick();
+                }}
+                style={{
+                  width: actionWidth,
+                  backgroundColor: tone.bg,
+                  color: tone.fg,
+                  fontSize: "var(--tone-text-xs)",
+                }}
+                className="tone-focus tone-tap-highlight-none flex min-h-[44px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 px-2 font-medium transition-opacity hover:opacity-90"
+              >
+                {action.icon && <span className="shrink-0">{action.icon}</span>}
+                <span className="truncate">{action.label}</span>
+              </button>
+            );
+          })}
+        </motion.div>
+      )}
+
+      {/* Revealed Trailing (Right) Actions */}
+      {rightWidth > 0 && (
+        <motion.div
+          aria-hidden={openedSide !== "right"}
+          style={{ width: rightWidth, opacity: openedSide === "right" ? 1 : trailingOpacity }}
           className={`absolute inset-y-px right-px z-0 flex items-stretch overflow-hidden rounded-r-[calc(var(--tone-radius-xl)-1px)] ${
-            opened ? "pointer-events-auto" : "pointer-events-none"
+            openedSide === "right" ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
           {actions.map((action) => {
@@ -781,9 +866,9 @@ export function ToneSwipeRow({
               <button
                 key={action.id}
                 type="button"
-                tabIndex={opened ? 0 : -1}
+                tabIndex={openedSide === "right" ? 0 : -1}
                 onClick={() => {
-                  setRowOpened(false);
+                  setRowOpenedSide(null);
                   action.onClick();
                 }}
                 style={{
@@ -1361,15 +1446,16 @@ export function ToneFloatingDock({
             {items.map((item, idx) => {
               const active = item.id === activeId;
               const isFocusable = active || (!hasActiveTab && idx === firstEnabledIdx);
-              return (
+              const tabButton = (
                 <button
-                  key={item.id}
+                  key={showLabels ? item.id : undefined}
                   ref={(el) => {
                     tabRefs.current[idx] = el;
                   }}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-label={!showLabels ? item.label : undefined}
                   tabIndex={item.disabled ? -1 : isFocusable ? 0 : -1}
                   disabled={item.disabled}
                   onClick={() => selectItem(item.id)}
@@ -1417,6 +1503,15 @@ export function ToneFloatingDock({
                   )}
                 </button>
               );
+
+              if (!showLabels) {
+                return (
+                  <ToneTooltip key={item.id} content={item.label} side="top">
+                    {tabButton}
+                  </ToneTooltip>
+                );
+              }
+              return tabButton;
             })}
           </div>
         </ToneGlass>

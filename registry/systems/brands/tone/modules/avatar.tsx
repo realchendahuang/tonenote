@@ -126,11 +126,14 @@ function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
   );
 }
 
+export type ToneAvatarShape = "circle" | "squircle";
+
 export function ToneAvatar({
   name,
   src,
   seed,
   size = "md",
+  shape = "circle",
   status,
   showInitials = true,
   compactInitials,
@@ -140,6 +143,7 @@ export function ToneAvatar({
   src?: string;
   seed?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
+  shape?: ToneAvatarShape;
   status?: "online" | "busy" | "away" | "offline";
   showInitials?: boolean;
   compactInitials?: boolean;
@@ -152,20 +156,39 @@ export function ToneAvatar({
   }, [src]);
 
   const sizeConfig = {
-    xs: { box: "h-6 w-6", text: "text-[length:var(--tone-text-2xs)]", dot: "h-1.5 w-1.5 bottom-0 right-0" },
-    sm: { box: "h-7 w-7", text: "text-[length:var(--tone-text-xs)]", dot: "h-2 w-2 bottom-0 right-0" },
-    md: { box: "h-8 w-8", text: "text-[length:var(--tone-text-xs)] tracking-[-0.02em]", dot: "h-2 w-2 bottom-0 right-0" },
+    xs: {
+      box: "h-6 w-6",
+      text: "text-[length:var(--tone-text-2xs)]",
+      dot: shape === "squircle" ? "h-1.5 w-1.5 -bottom-0.5 -right-0.5" : "h-1.5 w-1.5 bottom-0 right-0",
+      squircle: "rounded-[var(--tone-radius-sm)]",
+    },
+    sm: {
+      box: "h-7 w-7",
+      text: "text-[length:var(--tone-text-xs)]",
+      dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -right-0.5" : "h-2 w-2 bottom-0 right-0",
+      squircle: "rounded-[var(--tone-radius-md)]",
+    },
+    md: {
+      box: "h-8 w-8",
+      text: "text-[length:var(--tone-text-xs)] tracking-[-0.02em]",
+      dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -right-0.5" : "h-2 w-2 bottom-0 right-0",
+      squircle: "rounded-[var(--tone-radius-md)]",
+    },
     lg: {
       box: "h-10 w-10",
       text: "text-[length:var(--tone-text-caption)] tracking-[-0.02em]",
-      dot: "h-2.5 w-2.5 bottom-[1px] right-[1px]",
+      dot: shape === "squircle" ? "h-2.5 w-2.5 -bottom-0.5 -right-0.5" : "h-2.5 w-2.5 bottom-[1px] right-[1px]",
+      squircle: "rounded-[var(--tone-radius-lg)]",
     },
     xl: {
       box: "h-12 w-12",
       text: "text-[length:var(--tone-text-base)] tracking-[-0.02em]",
-      dot: "h-3 w-3 bottom-0.5 right-0.5",
+      dot: shape === "squircle" ? "h-3 w-3 -bottom-0.5 -right-0.5" : "h-3 w-3 bottom-0.5 right-0.5",
+      squircle: "rounded-[var(--tone-radius-xl)]",
     },
   }[size];
+
+  const radiusClass = shape === "squircle" ? sizeConfig.squircle : "rounded-full";
 
   const isCompact = compactInitials ?? (size === "xs" || size === "sm");
   const initials = React.useMemo(
@@ -195,7 +218,7 @@ export function ToneAvatar({
           src={src}
           alt={name}
           onError={() => setImgFailed(true)}
-          className={`rounded-full border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
+          className={`${radiusClass} border border-[var(--tone-border)] object-cover ${sizeConfig.box}`}
         />
       ) : (
         <span
@@ -207,7 +230,7 @@ export function ToneAvatar({
               : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
             borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
           }}
-          className={`relative inline-flex items-center justify-center overflow-hidden rounded-full border select-none ${sizeConfig.box}`}
+          className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} border select-none ${sizeConfig.box}`}
         >
           {!initials && <ToneAvatarAmbientDisc seed={resolvedSeed} />}
           {initials && (
@@ -238,12 +261,14 @@ export function ToneAvatarGroup({
   items,
   max = 4,
   size = "sm",
+  shape = "circle",
   showInitials = true,
   className = "",
 }: {
   items: ReadonlyArray<{ name: string; src?: string; seed?: string; showInitials?: boolean }>;
   max?: number;
   size?: "xs" | "sm" | "md" | "lg";
+  shape?: ToneAvatarShape;
   showInitials?: boolean;
   className?: string;
 }) {
@@ -255,6 +280,14 @@ export function ToneAvatarGroup({
     md: "h-8 w-8 text-[length:var(--tone-text-xs)]",
     lg: "h-10 w-10 text-[length:var(--tone-text-sm)]",
   }[size];
+  const radiusClass =
+    shape === "squircle"
+      ? size === "xs"
+        ? "rounded-[var(--tone-radius-sm)]"
+        : size === "lg"
+          ? "rounded-[var(--tone-radius-lg)]"
+          : "rounded-[var(--tone-radius-md)]"
+      : "rounded-full";
 
   return (
     <div className={toneCn("inline-flex items-center -space-x-1.5", className)}>
@@ -265,14 +298,15 @@ export function ToneAvatarGroup({
           src={item.src}
           seed={item.seed}
           size={size}
+          shape={shape}
           compactInitials
           showInitials={item.showInitials ?? showInitials}
-          className="rounded-full ring-2 ring-[var(--tone-bg-surface)]"
+          className={`${radiusClass} ring-2 ring-[var(--tone-bg-surface)]`}
         />
       ))}
       {extra > 0 && (
         <span
-          className={`tone-tabular inline-flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-muted)] font-medium text-[var(--tone-ink-secondary)] ring-2 ring-[var(--tone-bg-surface)] ${sizeClass}`}
+          className={`tone-tabular inline-flex items-center justify-center ${radiusClass} border border-[var(--tone-border)] bg-[var(--tone-bg-muted)] font-medium text-[var(--tone-ink-secondary)] ring-2 ring-[var(--tone-bg-surface)] ${sizeClass}`}
         >
           +{extra}
         </span>

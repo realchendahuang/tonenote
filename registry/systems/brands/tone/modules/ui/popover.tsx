@@ -1,31 +1,95 @@
 "use client";
 
 import { Popover as BasePopover } from "@base-ui/react/popover";
+import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { resolveBaseUiButtonTrigger, useToneBasePortal } from "../portal";
+import { TONE_ICON_STROKE } from "../icons";
+import { resolveBaseUiButtonTrigger, useToneBasePortal, useToneLocale } from "../portal";
+
+export function TonePopoverHeader({
+  className = "",
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={toneCn(
+        "mb-2 flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]",
+        className
+      )}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function TonePopoverBody({
+  className = "",
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={toneCn("min-w-0", className)} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+export function TonePopoverFooter({
+  className = "",
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={toneCn(
+        "mt-2.5 flex items-center justify-end gap-2 border-t border-[var(--tone-border-subtle)] pt-2",
+        className
+      )}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function TonePopover({
   trigger,
   children,
+  title,
+  showClose = false,
   open: controlledOpen,
   onOpenChange,
   side = "bottom",
   align = "start",
+  sideOffset = 6,
+  alignOffset = 0,
+  surface = "glass",
+  locale: localeProp,
   className = "",
 }: {
   trigger: React.ReactNode;
   children: React.ReactNode;
+  title?: React.ReactNode;
+  showClose?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  surface?: "glass" | "solid";
+  locale?: "zh" | "en";
   className?: string;
 }) {
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
+  const isZh = useToneLocale(localeProp) === "zh";
   const triggerSpec = resolveBaseUiButtonTrigger(trigger);
+  const isSolid = surface === "solid" || insideGlass;
 
   return (
     <span className="inline-flex">
@@ -50,20 +114,50 @@ export function TonePopover({
             <BasePopover.Positioner
               side={side}
               align={align}
-              sideOffset={6}
+              sideOffset={sideOffset}
+              alignOffset={alignOffset}
               collisionPadding={8}
               style={{ zIndex: "var(--tone-z-popover, 60)" }}
             >
               <BasePopover.Popup
-                data-tone-surface={insideGlass ? "solid" : undefined}
-                data-tone-glass-surface={!insideGlass ? "true" : undefined}
-                style={{ fontFamily: "var(--tone-font-sans)" }}
+                data-tone-surface={isSolid ? "solid" : undefined}
+                data-tone-glass-surface={!isSolid ? "true" : undefined}
+                style={
+                  {
+                    fontFamily: "var(--tone-font-sans)",
+                    "--tone-parent-radius": "var(--tone-radius-lg)",
+                    "--tone-parent-pad": "4px",
+                    "--tone-radius-concentric": "max(calc(var(--tone-radius-lg) - 4px), 2px)",
+                  } as React.CSSProperties
+                }
                 className={toneCn(
-                  "tone-chrome-glass tone-popup-motion min-w-[220px] rounded-[var(--tone-radius-lg)] border p-3.5 text-[var(--tone-ink)] outline-none",
+                  "tone-popup-motion min-w-[220px] rounded-[var(--tone-radius-lg)] border p-3.5 text-[var(--tone-ink)] outline-none",
+                  surface === "solid"
+                    ? "border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-md)]"
+                    : "tone-chrome-glass",
                   className
                 )}
               >
-                <ToneGlassSurfaceContext.Provider value={true}>
+                <ToneGlassSurfaceContext.Provider value={!isSolid}>
+                  {(title || showClose) && (
+                    <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
+                      {title ? (
+                        <BasePopover.Title className="truncate text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
+                          {title}
+                        </BasePopover.Title>
+                      ) : (
+                        <span />
+                      )}
+                      {showClose && (
+                        <BasePopover.Close
+                          aria-label={isZh ? "关闭浮窗" : "Close popover"}
+                          className="tone-focus tone-touch-target inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        </BasePopover.Close>
+                      )}
+                    </div>
+                  )}
                   {children}
                 </ToneGlassSurfaceContext.Provider>
               </BasePopover.Popup>
@@ -76,3 +170,6 @@ export function TonePopover({
 }
 
 export const Popover = TonePopover;
+export const PopoverHeader = TonePopoverHeader;
+export const PopoverBody = TonePopoverBody;
+export const PopoverFooter = TonePopoverFooter;

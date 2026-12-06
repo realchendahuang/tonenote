@@ -1,3 +1,7 @@
+import {
+  useToneGlassGlint,
+  useToneLiquidRefraction,
+} from "@registry/systems/brands/tone/primitives";
 import { Link } from "@tanstack/react-router";
 import type { ColorMode, Locale, SystemSceneId } from "@tonenote/core";
 import {
@@ -14,7 +18,6 @@ import {
   Wifi,
 } from "lucide-react";
 import * as React from "react";
-import { useToneGlassGlint, useToneLiquidRefraction } from "@/components/tone-chrome";
 import { getGalleryCopy } from "@/lib/i18n";
 import type { LocalizedDetailRoute, LocalizedGalleryRoute } from "@/lib/locale-url";
 

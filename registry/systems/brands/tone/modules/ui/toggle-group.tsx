@@ -4,6 +4,7 @@ import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
 import { triggerToneHaptic } from "../portal";
 
 export interface ToneToggleGroupOption<T extends string = string> {
@@ -23,6 +24,7 @@ export interface ToneToggleGroupProps<T extends string = string> {
   orientation?: "horizontal" | "vertical";
   appearance?: "surface" | "solid";
   size?: "sm" | "md";
+  sound?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
   className?: string;
@@ -30,7 +32,8 @@ export interface ToneToggleGroupProps<T extends string = string> {
 }
 
 /**
- * Single or multi-selection toggle button group powered by `@base-ui/react/toggle-group`.
+ * Single or multi-selection tactile keycap toggle group powered by `@base-ui/react/toggle-group`.
+ * Visually distinct from `ToneSegmentedControl` (independent pressable keycaps vs sliding lens).
  */
 export function ToneToggleGroup<T extends string = string>({
   items,
@@ -41,6 +44,7 @@ export function ToneToggleGroup<T extends string = string>({
   orientation = "horizontal",
   appearance = "surface",
   size = "sm",
+  sound = true,
   disabled = false,
   ariaLabel = "Toggle group",
   className = "",
@@ -62,12 +66,12 @@ export function ToneToggleGroup<T extends string = string>({
       aria-label={ariaLabel}
       onValueChange={(next) => {
         triggerToneHaptic("selection");
+        if (sound) triggerToneSound("tick");
         onValueChange?.(next as T[]);
       }}
       style={{ fontFamily: "var(--tone-font-sans)" }}
       className={toneCn(
-        "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-[3px]",
-        isSolid ? "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]" : "bg-[var(--tone-bg-recessed)]",
+        "inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[3px] shadow-[var(--tone-shadow-xs)]",
         orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
         disabled && "opacity-50",
         className
@@ -81,10 +85,10 @@ export function ToneToggleGroup<T extends string = string>({
               disabled={Boolean(disabled || item.disabled)}
               aria-label={item.ariaLabel}
               className={toneCn(
-                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent font-medium whitespace-nowrap text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] select-none",
+                "tone-pressable tone-focus inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-xs)] border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-micro)] select-none",
                 isSolid
-                  ? "data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)] data-[pressed]:shadow-[var(--tone-shadow-xs)]"
-                  : "data-[pressed]:border-[var(--tone-border)] data-[pressed]:bg-[var(--tone-bg-elevated)] data-[pressed]:text-[var(--tone-ink)] data-[pressed]:shadow-[var(--tone-shadow-xs)]",
+                  ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-primary)] data-[pressed]:bg-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)] data-[pressed]:shadow-[var(--tone-bevel-primary)]"
+                  : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-subtle)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-border-strong)] data-[pressed]:bg-[var(--tone-bg-selected)] data-[pressed]:text-[var(--tone-ink)] data-[pressed]:shadow-[inset_0_1px_1.5px_rgba(9,9,11,0.06)]",
                 item.disabled || disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
                 itemSizeClass
               )}

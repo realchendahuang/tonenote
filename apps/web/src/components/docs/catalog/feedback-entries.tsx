@@ -3,14 +3,17 @@ import {
   ToneBadge,
   ToneBanner,
   ToneButton,
+  ToneCallout,
   ToneEmptyState,
   ToneMeter,
   ToneProgress,
+  ToneProgressRing,
   ToneSkeleton,
   ToneSpinner,
   ToneStatusView,
   ToneToaster,
   toneToast,
+  type ToneCalloutVariant,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
 import { Inbox } from "lucide-react";
@@ -261,8 +264,8 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
             </div>
             <p className="text-xs leading-relaxed text-[var(--tone-ink-secondary)]">
               {isZh
-                ? "已完成 Liquid Glass 表面折射参数与双极语义令牌回归校验。"
-                : "Completed Liquid Glass optical calibration and bipolar token checks."}
+                ? "最新版本的页面样式与交互检查已全部完成，可以随时发布。"
+                : "Latest layout and interaction checks passed and are ready to ship."}
             </p>
           </div>
         )}
@@ -289,8 +292,8 @@ function BannerDemo({ locale }: { locale: Locale }) {
         onDismiss={() => setVisible(false)}
       >
         {locale === "zh"
-          ? "Tone UI 2.0 现已支持 Base UI 1.9 原语。"
-          : "Tone UI 2.0 now ships Base UI 1.9 primitives."}
+          ? "新一批组件已上线，点击即可预览并复制代码。"
+          : "New components are live — preview and copy them anytime."}
       </ToneBanner>
       <ToneBanner tone="warning" title={locale === "zh" ? "配额提醒" : "Quota notice"}>
         {locale === "zh" ? "本月 API 用量已达 85%。" : "Monthly API usage reached 85%."}
@@ -395,6 +398,190 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
         }}
         locale={locale}
       />
+    </div>
+  );
+}
+
+function ProgressRingDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [value, setValue] = React.useState(78);
+  const [indeterminate, setIndeterminate] = React.useState(false);
+
+  return (
+    <div className="w-full max-w-md space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <ToneProgressRing
+            value={value}
+            indeterminate={indeterminate}
+            size="lg"
+            tone="auto"
+            showValue
+            locale={locale}
+          />
+          <div>
+            <div className="text-xs font-semibold text-[var(--tone-ink)]">
+              {isZh ? "节点健康评分（auto 阈值）" : "Node health score (auto tone)"}
+            </div>
+            <div className="mt-0.5 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+              {indeterminate
+                ? isZh
+                  ? "轮询采样中..."
+                  : "Polling telemetry..."
+                : value >= 75
+                  ? isZh
+                    ? "状态正常 · ≥ 75%"
+                    : "Healthy · ≥ 75%"
+                  : value >= 40
+                    ? isZh
+                      ? "关注阈值 · 40–74%"
+                      : "Elevated · 40–74%"
+                    : isZh
+                      ? "告警阈值 · < 40%"
+                      : "Critical · < 40%"}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ToneProgressRing value={value} size="sm" tone="accent" />
+          <ToneProgressRing value={value} size="xs" tone="default" />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {([28, 62, 78, 100] as const).map((pct) => (
+            <button
+              key={pct}
+              type="button"
+              onClick={() => {
+                setIndeterminate(false);
+                setValue(pct);
+              }}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-xs transition-colors",
+                !indeterminate && value === pct
+                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {pct}%
+            </button>
+          ))}
+        </div>
+
+        <ToneButton
+          size="sm"
+          variant={indeterminate ? "primary" : "outline"}
+          onClick={() => setIndeterminate((v) => !v)}
+        >
+          {indeterminate
+            ? isZh
+              ? "切回确定态"
+              : "Determinate"
+            : isZh
+              ? "不定态"
+              : "Indeterminate"}
+        </ToneButton>
+      </div>
+    </div>
+  );
+}
+
+function CalloutDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [variant, setVariant] = React.useState<ToneCalloutVariant>("note");
+  const [collapsible, setCollapsible] = React.useState(false);
+
+  const variants: ReadonlyArray<ToneCalloutVariant> = [
+    "note",
+    "tip",
+    "important",
+    "warning",
+    "caution",
+    "quote",
+  ];
+
+  const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
+    note: {
+      body: isZh
+        ? "所有 L1 原子组件均基于 @base-ui/react 无障碍原语构建，默认继承 Zinc 纸面令牌。"
+        : "All L1 primitives build on @base-ui/react accessibility primitives and inherit Zinc paper tokens.",
+    },
+    tip: {
+      body: isZh
+        ? "按需安装独立切片（如 button、time-picker）可将客户端增量控制在数 KB 级别。"
+        : "Install standalone slices (such as button or time-picker) to keep client bundles minimal.",
+    },
+    important: {
+      body: isZh
+        ? "液态玻璃材质仅用于浮空导航与浮层控件，正文字面始终保持高对比不透明纸面。"
+        : "Reserve Liquid Glass for floating chrome and overlays; keep reading surfaces opaque paper.",
+    },
+    warning: {
+      body: isZh
+        ? "在暗色背景下禁用自定义阴影色值，请使用 --tone-shadow-* 语义令牌以防脏边。"
+        : "Avoid hardcoded box-shadow colors in dark mode; use --tone-shadow-* tokens instead.",
+    },
+    caution: {
+      body: isZh
+        ? "吊销生产环境访问令牌会立即断开在线客户端连接，请提前轮换备用密钥。"
+        : "Revoking a production token disconnects active clients immediately; rotate keys beforehand.",
+    },
+    quote: {
+      body: isZh
+        ? "克制的界面把视觉预算留给内容本身，材质只在空间层次变化时发声。"
+        : "Restrained interfaces save visual weight for content; material speaks only when depth changes.",
+      cite: isZh ? "Tone Design Spec · TN-BRAND-111" : "Tone Design Spec · TN-BRAND-111",
+    },
+  };
+
+  return (
+    <div className="w-full max-w-lg space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex flex-wrap items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {variants.map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setVariant(v)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-[11px] transition-colors",
+                variant === v
+                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsible((c) => !c)}
+          className={[
+            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-1 text-xs transition-colors",
+            collapsible
+              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+          ].join(" ")}
+        >
+          {isZh
+            ? `可折叠: ${collapsible ? "开" : "关"}`
+            : `collapsible: ${collapsible ? "on" : "off"}`}
+        </button>
+      </div>
+
+      <ToneCallout
+        variant={variant}
+        collapsible={collapsible}
+        cite={copyMap[variant].cite}
+        locale={locale}
+      >
+        {copyMap[variant].body}
+      </ToneCallout>
     </div>
   );
 }
@@ -790,6 +977,146 @@ export function Example() {
         <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[10px] font-medium text-[var(--tone-ink)]">
           Retry
         </span>
+      </div>
+    ),
+  },
+  {
+    slug: "progress-ring",
+    name: "Progress Ring",
+    nameZh: "环形进度条",
+    exportName: "ToneProgressRing",
+    category: "feedback",
+    registryItem: "progress-ring",
+    keywords: ["ring", "circle", "progress", "radial", "loader", "环形进度", "圆环"],
+    code: `import { ToneProgressRing } from "@/components/ui/progress-ring";
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-4">
+      <ToneProgressRing value={78} size="lg" tone="auto" showValue />
+      <ToneProgressRing indeterminate size="md" tone="accent" />
+    </div>
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "number",
+        defaultValue: "0",
+        descriptionZh: "当前进度数值（indeterminate 为 true 时忽略）。",
+        descriptionEn: "Current progress value (ignored when indeterminate is true).",
+      },
+      {
+        name: "max",
+        type: "number",
+        defaultValue: "100",
+        descriptionZh: "进度最大值。",
+        descriptionEn: "Maximum value.",
+      },
+      {
+        name: "indeterminate",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "渲染连续旋转的不定态轨道。",
+        descriptionEn: "Render continuous indeterminate orbit animation.",
+      },
+      {
+        name: "size",
+        type: '"xs" | "sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "光学比例尺寸档位（16 / 24 / 42 / 64px）。",
+        descriptionEn: "Optical size preset (16 / 24 / 42 / 64px).",
+      },
+      {
+        name: "tone",
+        type: '"default" | "accent" | "success" | "warning" | "danger" | "auto"',
+        defaultValue: '"default"',
+        descriptionZh: "圆弧语义色；auto 根据阈值自动映射 danger / warning / success。",
+        descriptionEn: "Semantic stroke tone; auto maps thresholds to danger/warning/success.",
+      },
+      {
+        name: "showValue",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "在圆环中心显示等宽百分比读数。",
+        descriptionEn: "Show centered percentage readout inside the ring.",
+      },
+    ],
+    renderDemo: (locale) => <ProgressRingDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 shadow-[var(--tone-shadow-xs)]">
+        <ToneProgressRing value={78} size="md" tone="auto" showValue />
+        <div className="text-left">
+          <div className="text-[10px] font-semibold text-[var(--tone-ink)]">Health</div>
+          <div className="font-mono text-[9px] text-[var(--tone-ink-faint)]">auto tone</div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "callout",
+    name: "Callout",
+    nameZh: "知识标注框",
+    exportName: "ToneCallout",
+    category: "feedback",
+    registryItem: "callout",
+    keywords: ["admonition", "note", "tip", "quote", "docs", "markdown", "标注框", "提示块"],
+    code: `import { ToneCallout } from "@/components/ui/callout";
+
+export function Example() {
+  return (
+    <ToneCallout variant="tip" title="Performance tip" collapsible>
+      Install standalone UI slices to keep client bundles lightweight.
+    </ToneCallout>
+  );
+}`,
+    props: [
+      {
+        name: "variant",
+        type: '"note" | "tip" | "important" | "warning" | "caution" | "quote"',
+        defaultValue: '"note"',
+        descriptionZh: "6 种知识库文档语义变体。",
+        descriptionEn: "Six semantic editorial and knowledge-base variants.",
+      },
+      {
+        name: "title",
+        type: "React.ReactNode | null",
+        descriptionZh: "标题文案，默认使用本地化变体名；传 null 隐藏标题行。",
+        descriptionEn: "Heading text (defaults to localized variant label; null hides header).",
+      },
+      {
+        name: "cite",
+        type: "React.ReactNode",
+        descriptionZh: "quote 变体底部的出处标注。",
+        descriptionEn: "Optional citation attribution beneath quote content.",
+      },
+      {
+        name: "collapsible",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "开启平滑折叠展开能力。",
+        descriptionEn: "Enable collapsible disclosure behavior.",
+      },
+      {
+        name: "open",
+        type: "boolean",
+        descriptionZh: "折叠模式下的受控展开状态。",
+        descriptionEn: "Controlled open state when collapsible is enabled.",
+      },
+      {
+        name: "action",
+        type: "React.ReactNode",
+        descriptionZh: "标题行右侧附加操作槽位。",
+        descriptionEn: "Optional trailing action slot on the header row.",
+      },
+    ],
+    renderDemo: (locale) => <CalloutDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-2.5 py-2 text-left">
+        <div className="text-[10px] font-semibold text-[var(--tone-info-ink)]">Note</div>
+        <div className="mt-0.5 text-[9px] text-[var(--tone-ink-secondary)]">
+          Paper tokens active.
+        </div>
       </div>
     ),
   },

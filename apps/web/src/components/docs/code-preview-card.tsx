@@ -329,13 +329,13 @@ export function CodePreviewCard({
             >
               {effectiveMode === "dark" ? (
                 <>
-                  <Sun className="h-3.5 w-3.5" />
-                  <span>Dark</span>
+                  <Moon className="h-3.5 w-3.5" />
+                  <span>{locale === "zh" ? "深色" : "Dark"}</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5" />
-                  <span>Light</span>
+                  <Sun className="h-3.5 w-3.5" />
+                  <span>{locale === "zh" ? "浅色" : "Light"}</span>
                 </>
               )}
             </button>

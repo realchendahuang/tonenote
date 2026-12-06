@@ -2,14 +2,18 @@
 
 import {
   type ColumnDef,
+  type ColumnFiltersState,
   type ColumnPinningPosition,
   type ColumnPinningState,
   type ColumnSizingState,
+  type ColumnVisibilityState,
+  type FilterFn,
   type SortingState,
   columnFilteringFeature,
   columnPinningFeature,
   columnResizingFeature,
   columnSizingFeature,
+  columnVisibilityFeature,
   createFilteredRowModel,
   createSortedRowModel,
   filterFns,
@@ -21,28 +25,50 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, ArrowUpDown, Pin, PinOff, Search, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronRight,
+  Filter,
+  Pin,
+  PinOff,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import * as React from "react";
 import {
   TONE_ICON_STROKE,
+  ToneBadge,
+  ToneButton,
+  ToneCheckbox,
   ToneEmptyState,
+  ToneFloatingBar,
   ToneInput,
+  TonePopover,
+  ToneSkeleton,
   formatToneNumber,
   toneCn,
+  triggerToneHaptic,
+  triggerToneSound,
+  useReducedMotion,
   useToneIsMobile,
   useToneLocale,
 } from "../primitives";
 
 /* ==========================================================================
- * Tone UI v12.0 — Virtualized Data Grid Ecosystem Slice
+ * Tone UI v12.0 — Virtualized Data Grid Ecosystem Slice (v2)
  *   ToneVirtualDataGrid (@tanstack/react-table v9 + @tanstack/react-virtual)
- *   2,000+ rows · Sort · Global Filter · Column Resize · Sticky Pin · Mobile Cards
+ *   2,000+ rows · Sort · Global & Column Filter · Visibility · Selection + FloatingBar
+ *   Expandable Sub-Rows · Sticky Summary Footer · Resize · Sticky Pin · Skeleton · Mobile Cards
  * ========================================================================== */
 
 const GRID_FEATURES = tableFeatures({
   rowSortingFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  columnVisibilityFeature,
   columnSizingFeature,
   columnResizingFeature,
   columnPinningFeature,
@@ -54,11 +80,19 @@ const GRID_FEATURES = tableFeatures({
 
 type GridFeatures = typeof GRID_FEATURES;
 
+const SELECT_COL_ID = "__tone_select__";
+const EXPAND_COL_ID = "__tone_expand__";
+
 export interface ToneVirtualGridPinning {
   left?: string[];
   right?: string[];
   start?: string[];
   end?: string[];
+}
+
+export interface ToneVirtualGridFilterOption {
+  value: string;
+  label: string;
 }
 
 export interface ToneVirtualGridColumn<TData extends Record<string, unknown>> {
@@ -71,6 +105,8 @@ export interface ToneVirtualGridColumn<TData extends Record<string, unknown>> {
   header: React.ReactNode;
   /** Custom cell renderer */
   cell?: (row: TData, value: unknown) => React.ReactNode;
+  /** Optional sticky footer summary renderer or static node */
+  footer?: React.ReactNode | ((rows: ReadonlyArray<TData>) => React.ReactNode);
   /** Initial column width in px (default 150) */
   size?: number;
   minSize?: number;
@@ -79,6 +115,12 @@ export interface ToneVirtualGridColumn<TData extends Record<string, unknown>> {
   sortable?: boolean;
   resizable?: boolean;
   pinnable?: boolean;
+  /** Allow toggling column visibility in the Columns popover (default `true`) */
+  hideable?: boolean;
+  /** Enable column-level filtering when `enableColumnFilters` is active */
+  filterable?: boolean;
+  /** Enumerated filter options (renders multi-select checkboxes instead of text input) */
+  filterOptions?: ReadonlyArray<ToneVirtualGridFilterOption>;
   /** Mark column as tabular numeric alignment */
   numeric?: boolean;
   /** Hide in automatic `< 768px` mobile card summary */
@@ -96,22 +138,50 @@ export interface ToneVirtualDataGridProps<TData extends Record<string, unknown>>
   height?: number;
   /** Estimated row height in px on desktop (default 40) */
   rowHeight?: number;
+  /** Estimated expanded sub-row height in px for virtualizer estimation (default 120) */
+  subRowHeight?: number;
   /** Estimated card height in px on mobile `< 768px` (default 118) */
   mobileCardHeight?: number;
   /** Overscan rows rendered beyond viewport bounds (default 10) */
   overscan?: number;
   /** Enable global search input bar (default `true`) */
   enableFiltering?: boolean;
+  /** Enable per-column filter popovers wired to TanStack `columnFilters` */
+  enableColumnFilters?: boolean;
   /** Enable column sorting (default `true`) */
   enableSorting?: boolean;
   /** Enable interactive drag column resizing (default `true`) */
   enableResizing?: boolean;
   /** Enable sticky left/right column pinning controls (default `true`) */
   enablePinning?: boolean;
+  /** Enable toolbar Columns visibility popover (default `false`) */
+  enableColumnVisibility?: boolean;
+  /** Initial column visibility map (`{ [columnId]: false }` hides a column) */
+  initialColumnVisibility?: Record<string, boolean>;
   /** Initial sorting state */
   initialSorting?: SortingState;
   /** Initial sticky pinned column ids (supports `left`/`right` or logical `start`/`end`) */
   initialPinning?: ToneVirtualGridPinning;
+  /** Enable multi-row checkbox selection with sticky left checkbox column and `ToneFloatingBar` */
+  selectable?: boolean;
+  /** Controlled selected row IDs */
+  selectedRowIds?: string[];
+  /** Uncontrolled initial selected row IDs */
+  defaultSelectedRowIds?: string[];
+  /** Called whenever row selection changes */
+  onSelectionChange?: (ids: string[]) => void;
+  /** Action buttons rendered inside `ToneFloatingBar` when rows are selected */
+  bulkActions?: (selectedIds: string[], clear: () => void) => React.ReactNode;
+  /** Render an expandable detail panel beneath a row */
+  renderSubRow?: (row: TData) => React.ReactNode;
+  /** Initially expanded row IDs */
+  defaultExpandedRowIds?: string[];
+  /** Show sticky summary footer row (also auto-enabled when any column provides `footer`) */
+  showFooter?: boolean;
+  /** Render column-aligned skeleton rows (or mobile skeleton cards) while loading */
+  loading?: boolean;
+  /** Number of skeleton placeholder rows/cards when `loading` is `true` (default `8`) */
+  skeletonRows?: number;
   /** Optional external filter placeholder */
   searchPlaceholder?: string;
   /** Optional row click handler */
@@ -128,20 +198,47 @@ export interface ToneVirtualDataGridProps<TData extends Record<string, unknown>>
   className?: string;
 }
 
+function getColumnTextLabel<TData extends Record<string, unknown>>(
+  col: ToneVirtualGridColumn<TData>
+): string {
+  if (typeof col.header === "string" || typeof col.header === "number") {
+    return String(col.header);
+  }
+  return col.id;
+}
+
+function isUtilityColId(id: string): boolean {
+  return id === SELECT_COL_ID || id === EXPAND_COL_ID;
+}
+
 export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   data,
   columns,
   getRowId,
   height = 440,
   rowHeight = 40,
+  subRowHeight = 120,
   mobileCardHeight = 118,
   overscan = 10,
   enableFiltering = true,
+  enableColumnFilters,
   enableSorting = true,
   enableResizing = true,
   enablePinning = true,
+  enableColumnVisibility = false,
+  initialColumnVisibility,
   initialSorting,
   initialPinning,
+  selectable = false,
+  selectedRowIds: controlledSelectedIds,
+  defaultSelectedRowIds,
+  onSelectionChange,
+  bulkActions,
+  renderSubRow,
+  defaultExpandedRowIds,
+  showFooter = false,
+  loading = false,
+  skeletonRows = 8,
   searchPlaceholder,
   onRowClick,
   mobileCardRender,
@@ -154,16 +251,110 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 }: ToneVirtualDataGridProps<TData>) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
+  const reduced = useReducedMotion();
   const detectedMobile = useToneIsMobile(768);
   const isMobile = forceMobile ?? detectedMobile;
 
+  const hasSubRows = Boolean(renderSubRow);
+  const columnFiltersEnabled =
+    enableColumnFilters ??
+    columns.some((c) => c.filterable === true || Boolean(c.filterOptions?.length));
+  const hasFooter = Boolean(showFooter || columns.some((c) => c.footer !== undefined));
+
   const [sorting, setSorting] = React.useState<SortingState>(() => initialSorting ?? []);
   const [globalFilter, setGlobalFilter] = React.useState("");
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>(
+    () => initialColumnVisibility ?? {}
+  );
   const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({});
   const [columnPinning, setColumnPinning] = React.useState<ColumnPinningState>(() => ({
     start: initialPinning?.start ?? initialPinning?.left ?? [],
     end: initialPinning?.end ?? initialPinning?.right ?? [],
   }));
+
+  const [uncontrolledSelectedIds, setUncontrolledSelectedIds] = React.useState<string[]>(
+    () => defaultSelectedRowIds ?? []
+  );
+  const isSelectionControlled = controlledSelectedIds !== undefined;
+
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(
+    () => new Set(defaultExpandedRowIds ?? [])
+  );
+
+  const validRowIdSet = React.useMemo(() => {
+    const set = new Set<string>();
+    for (let i = 0; i < data.length; i++) {
+      set.add(getRowId ? getRowId(data[i], i) : String(i));
+    }
+    return set;
+  }, [data, getRowId]);
+
+  const rawSelectedIds = isSelectionControlled ? controlledSelectedIds : uncontrolledSelectedIds;
+  const validSelectedIds = React.useMemo(
+    () => rawSelectedIds.filter((id) => validRowIdSet.has(id)),
+    [rawSelectedIds, validRowIdSet]
+  );
+  const selectedIdSet = React.useMemo(() => new Set(validSelectedIds), [validSelectedIds]);
+
+  const updateSelectedIds = React.useCallback(
+    (updater: (prev: string[]) => string[]) => {
+      const next = updater(validSelectedIds);
+      if (!isSelectionControlled) setUncontrolledSelectedIds(next);
+      onSelectionChange?.(next);
+    },
+    [validSelectedIds, isSelectionControlled, onSelectionChange]
+  );
+
+  const clearSelection = React.useCallback(() => {
+    updateSelectedIds(() => []);
+  }, [updateSelectedIds]);
+
+  const toggleRowSelection = React.useCallback(
+    (rowId: string, checked: boolean) => {
+      triggerToneHaptic("selection");
+      triggerToneSound("tick");
+      updateSelectedIds((prev) =>
+        checked ? (prev.includes(rowId) ? prev : [...prev, rowId]) : prev.filter((id) => id !== rowId)
+      );
+    },
+    [updateSelectedIds]
+  );
+
+  const toggleRowExpanded = React.useCallback((rowId: string) => {
+    triggerToneHaptic("selection");
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(rowId)) next.delete(rowId);
+      else next.add(rowId);
+      return next;
+    });
+  }, []);
+
+  const effectiveColumnPinning = React.useMemo<ColumnPinningState>(() => {
+    const leading: string[] = [];
+    if (selectable) leading.push(SELECT_COL_ID);
+    if (hasSubRows) leading.push(EXPAND_COL_ID);
+    const userStart = columnPinning.start.filter((id) => !isUtilityColId(id));
+    const userEnd = columnPinning.end.filter((id) => !isUtilityColId(id));
+    return {
+      start: [...leading, ...userStart],
+      end: userEnd,
+    };
+  }, [selectable, hasSubRows, columnPinning]);
+
+  const handleColumnPinningChange = React.useCallback(
+    (updater: React.SetStateAction<ColumnPinningState>) => {
+      setColumnPinning((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        return {
+          start: next.start.filter((id) => !isUtilityColId(id)),
+          end: next.end.filter((id) => !isUtilityColId(id)),
+        };
+      });
+    },
+    []
+  );
 
   const columnMetaMap = React.useMemo(() => {
     const map = new Map<string, ToneVirtualGridColumn<TData>>();
@@ -171,34 +362,105 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     return map;
   }, [columns]);
 
-  const tableColumns = React.useMemo<ColumnDef<GridFeatures, TData, unknown>[]>(
-    () =>
-      columns.map((col) => {
-        const def: ColumnDef<GridFeatures, TData, unknown> = {
-          id: col.id,
-          accessorFn: (row, index) => {
-            if (col.accessorFn) return col.accessorFn(row, index);
-            if (col.accessorKey) return row[col.accessorKey];
-            return row[col.id];
-          },
-          header: () => col.header,
-          cell: (ctx) => {
-            const val = ctx.getValue();
-            if (col.cell) return col.cell(ctx.row.original, val);
-            return val === null || val === undefined ? "—" : String(val);
-          },
-          size: col.size ?? 150,
-          minSize: col.minSize ?? 84,
-          maxSize: col.maxSize ?? 520,
-          enableSorting: enableSorting && col.sortable !== false,
-          enableResizing: enableResizing && col.resizable !== false,
-          enablePinning: enablePinning && col.pinnable !== false,
-          enableGlobalFilter: true,
-        };
-        return def;
-      }),
-    [columns, enableSorting, enableResizing, enablePinning]
-  );
+  const tableColumns = React.useMemo<ColumnDef<GridFeatures, TData, unknown>[]>(() => {
+    const defs: ColumnDef<GridFeatures, TData, unknown>[] = [];
+
+    if (selectable) {
+      defs.push({
+        id: SELECT_COL_ID,
+        header: () => null,
+        cell: () => null,
+        size: 42,
+        minSize: 42,
+        maxSize: 42,
+        enableSorting: false,
+        enableResizing: false,
+        enablePinning: false,
+        enableHiding: false,
+        enableColumnFilter: false,
+        enableGlobalFilter: false,
+      });
+    }
+
+    if (hasSubRows) {
+      defs.push({
+        id: EXPAND_COL_ID,
+        header: () => null,
+        cell: () => null,
+        size: 38,
+        minSize: 38,
+        maxSize: 38,
+        enableSorting: false,
+        enableResizing: false,
+        enablePinning: false,
+        enableHiding: false,
+        enableColumnFilter: false,
+        enableGlobalFilter: false,
+      });
+    }
+
+    for (const col of columns) {
+      const hasOptions = Boolean(col.filterOptions && col.filterOptions.length > 0);
+      const colFilterFn: FilterFn<GridFeatures, TData> = hasOptions
+        ? (row, columnId, filterValue) => {
+            if (!Array.isArray(filterValue) || filterValue.length === 0) return true;
+            const raw = row.getValue(columnId);
+            return filterValue.includes(String(raw ?? ""));
+          }
+        : (row, columnId, filterValue) => {
+            const q = String(filterValue ?? "")
+              .trim()
+              .toLowerCase();
+            if (!q) return true;
+            const raw = row.getValue(columnId);
+            return String(raw ?? "")
+              .toLowerCase()
+              .includes(q);
+          };
+
+      const canColFilter =
+        columnFiltersEnabled &&
+        (col.filterable !== undefined
+          ? col.filterable
+          : enableColumnFilters === true || hasOptions);
+
+      defs.push({
+        id: col.id,
+        accessorFn: (row, index) => {
+          if (col.accessorFn) return col.accessorFn(row, index);
+          if (col.accessorKey) return row[col.accessorKey];
+          return row[col.id];
+        },
+        header: () => col.header,
+        cell: (ctx) => {
+          const val = ctx.getValue();
+          if (col.cell) return col.cell(ctx.row.original, val);
+          return val === null || val === undefined ? "—" : String(val);
+        },
+        size: col.size ?? 150,
+        minSize: col.minSize ?? 84,
+        maxSize: col.maxSize ?? 520,
+        enableSorting: enableSorting && col.sortable !== false,
+        enableResizing: enableResizing && col.resizable !== false,
+        enablePinning: enablePinning && col.pinnable !== false,
+        enableHiding: col.hideable !== false,
+        enableColumnFilter: canColFilter,
+        filterFn: colFilterFn,
+        enableGlobalFilter: true,
+      });
+    }
+
+    return defs;
+  }, [
+    columns,
+    selectable,
+    hasSubRows,
+    enableSorting,
+    enableResizing,
+    enablePinning,
+    columnFiltersEnabled,
+    enableColumnFilters,
+  ]);
 
   const mutableData = React.useMemo(() => [...data], [data]);
 
@@ -209,30 +471,59 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     getRowId: getRowId ? (row, idx) => getRowId(row, idx) : undefined,
     columnResizeMode: "onChange",
     enableColumnResizing: enableResizing,
-    enableColumnPinning: enablePinning,
+    enableColumnPinning: enablePinning || selectable || hasSubRows,
+    enableColumnFilters: columnFiltersEnabled,
+    enableHiding: true,
     enableSorting,
     enableGlobalFilter: enableFiltering,
     state: {
       sorting,
       globalFilter,
+      columnFilters,
+      columnVisibility,
       columnSizing,
-      columnPinning,
+      columnPinning: effectiveColumnPinning,
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
     onColumnSizingChange: setColumnSizing,
-    onColumnPinningChange: setColumnPinning,
+    onColumnPinningChange: handleColumnPinningChange,
   });
 
   const rows = table.getRowModel().rows;
+  const visibleLeafColumns = table.getVisibleLeafColumns();
+  const visibleDataColumns = React.useMemo(
+    () =>
+      columns.filter((col) => {
+        const tableCol = table.getColumn(col.id);
+        return tableCol ? tableCol.getIsVisible() : true;
+      }),
+    [columns, table, columnVisibility]
+  );
+
+  const filteredOriginals = React.useMemo(() => rows.map((r) => r.original), [rows]);
+
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
 
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollContainerRef.current,
-    estimateSize: () => (isMobile ? mobileCardHeight : rowHeight),
+    estimateSize: (index) => {
+      const base = isMobile ? mobileCardHeight : rowHeight;
+      if (!hasSubRows) return base;
+      const row = rows[index];
+      return row && expandedIds.has(row.id) ? base + subRowHeight : base;
+    },
     overscan,
   });
+
+  React.useEffect(() => {
+    if (hasSubRows) {
+      rowVirtualizer.measure();
+    }
+  }, [expandedIds, hasSubRows, rowVirtualizer]);
 
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalVirtualSize = rowVirtualizer.getTotalSize();
@@ -241,10 +532,56 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   const totalCount = data.length;
   const filteredCount = rows.length;
 
+  const filteredRowIds = React.useMemo(() => rows.map((r) => r.id), [rows]);
+  const selectedFilteredCount = React.useMemo(
+    () => filteredRowIds.reduce((acc, id) => acc + (selectedIdSet.has(id) ? 1 : 0), 0),
+    [filteredRowIds, selectedIdSet]
+  );
+  const allFilteredSelected =
+    filteredRowIds.length > 0 && selectedFilteredCount === filteredRowIds.length;
+  const someFilteredSelected =
+    selectedFilteredCount > 0 && selectedFilteredCount < filteredRowIds.length;
+
+  const handleToggleAllFiltered = (checked: boolean) => {
+    triggerToneHaptic("selection");
+    triggerToneSound("tick");
+    updateSelectedIds((prev) => {
+      if (checked) {
+        return Array.from(new Set([...prev, ...filteredRowIds]));
+      }
+      const filteredSet = new Set(filteredRowIds);
+      return prev.filter((id) => !filteredSet.has(id));
+    });
+  };
+
+  const toggleableColumns = React.useMemo(
+    () => columns.filter((col) => col.hideable !== false),
+    [columns]
+  );
+  const hiddenColumnCount = React.useMemo(
+    () =>
+      toggleableColumns.reduce(
+        (acc, col) => acc + (columnVisibility[col.id] === false ? 1 : 0),
+        0
+      ),
+    [toggleableColumns, columnVisibility]
+  );
+
+  const filterableColumns = React.useMemo(
+    () =>
+      columns.filter((col) => {
+        const tableCol = table.getColumn(col.id);
+        return Boolean(tableCol?.getCanFilter());
+      }),
+    [columns, table, columnFiltersEnabled]
+  );
+
+  const hasAnyFilter = Boolean(globalFilter.trim() || columnFilters.length > 0);
+
   const toggleColumnPin = (colId: string, currentPin: ColumnPinningPosition) => {
     setColumnPinning((prev) => {
-      const start = prev.start.filter((id) => id !== colId);
-      const end = prev.end.filter((id) => id !== colId);
+      const start = prev.start.filter((id) => id !== colId && !isUtilityColId(id));
+      const end = prev.end.filter((id) => id !== colId && !isUtilityColId(id));
       if (currentPin === false) {
         return { start: [...start, colId], end };
       }
@@ -255,82 +592,432 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     });
   };
 
+  const formatColumnFilterSummary = (colId: string, value: unknown): string => {
+    const meta = columnMetaMap.get(colId);
+    if (Array.isArray(value)) {
+      const labels = value.map(
+        (v) => meta?.filterOptions?.find((opt) => opt.value === String(v))?.label ?? String(v)
+      );
+      return labels.length <= 2
+        ? labels.join(", ")
+        : `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`;
+    }
+    return String(value ?? "");
+  };
+
+  const showToolbar = Boolean(
+    enableFiltering ||
+      enableColumnVisibility ||
+      (isMobile && columnFiltersEnabled && filterableColumns.length > 0) ||
+      toolbarRight ||
+      selectable
+  );
+
+  const skeletonCount = Math.max(1, Math.min(24, Math.round(skeletonRows)));
+
   return (
     <div
       data-tone-virtual-grid="true"
       className={toneCn(
-        "tone-card flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
+        "tone-card relative flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
         className
       )}
     >
       {/* Top Precision Toolbar */}
-      {(enableFiltering || toolbarRight) && (
+      {showToolbar && (
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
-          {enableFiltering ? (
-            <div className="relative flex min-w-[200px] flex-1 items-center sm:max-w-[300px]">
-              <Search
-                size={14}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                className="pointer-events-none absolute left-2.5 text-[var(--tone-ink-faint)]"
-              />
-              <ToneInput
-                value={globalFilter}
-                onChange={(e) => setGlobalFilter(e.target.value)}
-                placeholder={
-                  searchPlaceholder ??
-                  (isZh
-                    ? `筛选 ${formatToneNumber(totalCount, { locale: "zh" })} 条记录...`
-                    : `Filter ${formatToneNumber(totalCount, { locale: "en" })} rows...`)
-                }
-                aria-label={isZh ? "筛选数据表" : "Filter data grid"}
-                className="h-8 pr-7 pl-8"
-              />
-              {globalFilter && (
-                <button
-                  type="button"
-                  onClick={() => setGlobalFilter("")}
-                  aria-label={isZh ? "清空筛选" : "Clear filter"}
-                  className="tone-focus absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
-                >
-                  <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
-              )}
-            </div>
-          ) : (
-            <div />
-          )}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            {enableFiltering && (
+              <div className="relative flex min-w-[200px] flex-1 items-center sm:max-w-[300px]">
+                <Search
+                  size={14}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="pointer-events-none absolute left-2.5 text-[var(--tone-ink-faint)]"
+                />
+                <ToneInput
+                  value={globalFilter}
+                  onChange={(e) => setGlobalFilter(e.target.value)}
+                  placeholder={
+                    searchPlaceholder ??
+                    (isZh
+                      ? `筛选 ${formatToneNumber(totalCount, { locale: "zh" })} 条记录...`
+                      : `Filter ${formatToneNumber(totalCount, { locale: "en" })} rows...`)
+                  }
+                  aria-label={isZh ? "筛选数据表" : "Filter data grid"}
+                  className="h-8 pr-7 pl-8"
+                />
+                {globalFilter && (
+                  <button
+                    type="button"
+                    onClick={() => setGlobalFilter("")}
+                    aria-label={isZh ? "清空筛选" : "Clear filter"}
+                    className="tone-focus absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+                  >
+                    <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                )}
+              </div>
+            )}
 
-          <div className="flex items-center gap-2.5">
+            {/* Mobile Column Filter Popover */}
+            {isMobile && columnFiltersEnabled && filterableColumns.length > 0 && (
+              <TonePopover
+                side="bottom"
+                align="start"
+                className="w-64 p-3"
+                trigger={
+                  <ToneButton variant="outline" size="sm">
+                    <Filter size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <span>{isZh ? "筛选" : "Filters"}</span>
+                    {columnFilters.length > 0 && (
+                      <span className="tone-tabular text-[var(--tone-accent-ink)]">
+                        {columnFilters.length}
+                      </span>
+                    )}
+                  </ToneButton>
+                }
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span>{isZh ? "列筛选" : "Column filters"}</span>
+                    {columnFilters.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setColumnFilters([])}
+                        className="tone-focus cursor-pointer text-[var(--tone-accent-ink)] hover:underline"
+                      >
+                        {isZh ? "重置" : "Reset"}
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-64 space-y-2.5 overflow-y-auto pr-0.5">
+                    {filterableColumns.map((col) => {
+                      const tableCol = table.getColumn(col.id);
+                      if (!tableCol) return null;
+                      const label = getColumnTextLabel(col);
+                      const rawVal = tableCol.getFilterValue();
+                      return (
+                        <div key={col.id} className="space-y-1">
+                          <div className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                            {label}
+                          </div>
+                          {col.filterOptions && col.filterOptions.length > 0 ? (
+                            <div className="space-y-1">
+                              {col.filterOptions.map((opt) => {
+                                const selectedList = Array.isArray(rawVal)
+                                  ? (rawVal as string[])
+                                  : [];
+                                const checked = selectedList.includes(opt.value);
+                                return (
+                                  <ToneCheckbox
+                                    key={opt.value}
+                                    label={opt.label}
+                                    checked={checked}
+                                    onCheckedChange={(next) => {
+                                      const updated = next
+                                        ? [...selectedList, opt.value]
+                                        : selectedList.filter((v) => v !== opt.value);
+                                      tableCol.setFilterValue(
+                                        updated.length > 0 ? updated : undefined
+                                      );
+                                    }}
+                                  />
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <ToneInput
+                              value={typeof rawVal === "string" ? rawVal : ""}
+                              onChange={(e) =>
+                                tableCol.setFilterValue(e.target.value || undefined)
+                              }
+                              placeholder={isZh ? `筛选 ${label}...` : `Filter ${label}...`}
+                              className="h-7 text-[length:var(--tone-text-xs)]"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </TonePopover>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <span
               style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
               className="tone-tabular text-[var(--tone-ink-muted)]"
             >
-              {formatToneNumber(filteredCount, { locale: activeLocale })}
-              {filteredCount !== totalCount && (
-                <span className="text-[var(--tone-ink-faint)]">
-                  {" "}
-                  / {formatToneNumber(totalCount, { locale: activeLocale })}
-                </span>
-              )}{" "}
-              {isZh ? "行" : "rows"}
+              {loading ? (
+                <span>{isZh ? "加载中..." : "Loading..."}</span>
+              ) : (
+                <>
+                  {formatToneNumber(filteredCount, { locale: activeLocale })}
+                  {filteredCount !== totalCount && (
+                    <span className="text-[var(--tone-ink-faint)]">
+                      {" "}
+                      / {formatToneNumber(totalCount, { locale: activeLocale })}
+                    </span>
+                  )}{" "}
+                  {isZh ? "行" : "rows"}
+                </>
+              )}
             </span>
+
+            {enableColumnVisibility && toggleableColumns.length > 0 && (
+              <TonePopover
+                side="bottom"
+                align="end"
+                className="w-56 p-2"
+                trigger={
+                  <ToneButton
+                    variant="outline"
+                    size="sm"
+                    aria-label={isZh ? "列显示设置" : "Toggle columns"}
+                  >
+                    <SlidersHorizontal
+                      size={12}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                    />
+                    <span>{isZh ? "列" : "Columns"}</span>
+                    {hiddenColumnCount > 0 && (
+                      <span className="tone-tabular text-[var(--tone-ink-muted)]">
+                        {toggleableColumns.length - hiddenColumnCount}/{toggleableColumns.length}
+                      </span>
+                    )}
+                  </ToneButton>
+                }
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-1 pb-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span>{isZh ? "显示列" : "Visible columns"}</span>
+                    {hiddenColumnCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setColumnVisibility({})}
+                        className="tone-focus cursor-pointer text-[var(--tone-accent-ink)] hover:underline"
+                      >
+                        {isZh ? "重置" : "Reset"}
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-60 space-y-0.5 overflow-y-auto">
+                    {toggleableColumns.map((col) => {
+                      const isVisible = columnVisibility[col.id] !== false;
+                      const isLastVisible = isVisible && visibleDataColumns.length <= 1;
+                      return (
+                        <div
+                          key={col.id}
+                          className="rounded-[var(--tone-radius-sm)] px-1.5 py-1 hover:bg-[var(--tone-bg-hover)]"
+                        >
+                          <ToneCheckbox
+                            label={getColumnTextLabel(col)}
+                            checked={isVisible}
+                            disabled={isLastVisible}
+                            onCheckedChange={(checked) => {
+                              setColumnVisibility((prev) => ({
+                                ...prev,
+                                [col.id]: checked,
+                              }));
+                            }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </TonePopover>
+            )}
+
             {toolbarRight}
           </div>
         </div>
       )}
 
-      {/* Empty State */}
-      {rows.length === 0 ? (
+      {/* Active Column Filters Chip Bar */}
+      {columnFilters.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
+          <span className="text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+            {isZh ? "已筛选：" : "Active filters:"}
+          </span>
+          {columnFilters.map((f) => {
+            const meta = columnMetaMap.get(f.id);
+            const colLabel = meta ? getColumnTextLabel(meta) : f.id;
+            const summary = formatColumnFilterSummary(f.id, f.value);
+            return (
+              <ToneBadge key={f.id} tone="neutral" variant="soft" className="gap-1 pr-1">
+                <span className="text-[var(--tone-ink-muted)]">{colLabel}:</span>
+                <span className="max-w-[140px] truncate text-[var(--tone-ink)]">{summary}</span>
+                <button
+                  type="button"
+                  onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
+                  aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
+                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              </ToneBadge>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setColumnFilters([])}
+            className="tone-focus ml-1 cursor-pointer text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] hover:underline"
+          >
+            {isZh ? "清空全部" : "Clear all"}
+          </button>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {loading ? (
+        isMobile ? (
+          <div
+            style={{ height }}
+            aria-busy="true"
+            className="tone-scrollbar space-y-2.5 overflow-y-auto bg-[var(--tone-bg)] p-3"
+          >
+            {Array.from({ length: skeletonCount }, (_, idx) => (
+              <div
+                key={`mobile-skel-${idx}`}
+                data-tone-loading="true"
+                className="space-y-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
+                  <ToneSkeleton className="h-4 w-2/5 rounded-[var(--tone-radius-xs)]" />
+                  <ToneSkeleton className="h-3.5 w-10 rounded-[var(--tone-radius-xs)]" />
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+                  <div className="space-y-1">
+                    <ToneSkeleton className="h-2.5 w-12 rounded-[var(--tone-radius-xs)]" />
+                    <ToneSkeleton className="h-3.5 w-20 rounded-[var(--tone-radius-xs)]" />
+                  </div>
+                  <div className="space-y-1">
+                    <ToneSkeleton className="h-2.5 w-14 rounded-[var(--tone-radius-xs)]" />
+                    <ToneSkeleton className="h-3.5 w-16 rounded-[var(--tone-radius-xs)]" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            style={{ height }}
+            aria-busy="true"
+            className="tone-scrollbar relative w-full overflow-auto bg-[var(--tone-bg-surface)]"
+          >
+            <div style={{ width: Math.max(totalTableWidth, 100), minWidth: "100%" }}>
+              <div className="sticky top-0 z-[var(--tone-z-sticky)] flex border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                {visibleLeafColumns.map((col) => {
+                  const meta = columnMetaMap.get(col.id);
+                  const pinned = col.getIsPinned();
+                  const isLastLeftPin =
+                    pinned === "start" &&
+                    effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] === col.id;
+                  const isFirstRightPin =
+                    pinned === "end" && effectiveColumnPinning.end[0] === col.id;
+                  return (
+                    <div
+                      key={`skel-hdr-${col.id}`}
+                      style={{
+                        width: col.getSize(),
+                        flex: `0 0 ${col.getSize()}px`,
+                        position: pinned ? "sticky" : "relative",
+                        left: pinned === "start" ? col.getStart("start") : undefined,
+                        right: pinned === "end" ? col.getAfter("end") : undefined,
+                        zIndex: pinned ? 3 : 1,
+                        fontSize: "var(--tone-text-xs)",
+                      }}
+                      className={toneCn(
+                        "flex h-9 items-center border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)] last:border-r-0",
+                        isUtilityColId(col.id) && "justify-center px-0",
+                        meta?.align === "right" && "justify-end",
+                        meta?.align === "center" && "justify-center",
+                        isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                        isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                      )}
+                    >
+                      <span className="truncate">
+                        {isUtilityColId(col.id) ? null : meta?.header}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {Array.from({ length: skeletonCount }, (_, rIdx) => (
+                <div
+                  key={`skel-row-${rIdx}`}
+                  data-tone-loading="true"
+                  style={{ height: rowHeight }}
+                  className="flex border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]"
+                >
+                  {visibleLeafColumns.map((col, cIdx) => {
+                    const meta = columnMetaMap.get(col.id);
+                    const pinned = col.getIsPinned();
+                    const isLastLeftPin =
+                      pinned === "start" &&
+                      effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] ===
+                        col.id;
+                    const isFirstRightPin =
+                      pinned === "end" && effectiveColumnPinning.end[0] === col.id;
+                    const widthClass =
+                      (rIdx + cIdx) % 3 === 0
+                        ? "w-3/5"
+                        : (rIdx + cIdx) % 3 === 1
+                          ? "w-4/5"
+                          : "w-1/2";
+
+                    return (
+                      <div
+                        key={`skel-cell-${rIdx}-${col.id}`}
+                        style={{
+                          width: col.getSize(),
+                          flex: `0 0 ${col.getSize()}px`,
+                          position: pinned ? "sticky" : "relative",
+                          left: pinned === "start" ? col.getStart("start") : undefined,
+                          right: pinned === "end" ? col.getAfter("end") : undefined,
+                          zIndex: pinned ? 2 : 0,
+                        }}
+                        className={toneCn(
+                          "flex items-center border-r border-[var(--tone-border-subtle)] px-3 last:border-r-0",
+                          pinned && "bg-[var(--tone-bg-surface)]",
+                          isUtilityColId(col.id) && "justify-center px-0",
+                          meta?.align === "right" && "justify-end",
+                          meta?.align === "center" && "justify-center",
+                          isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                          isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                        )}
+                      >
+                        {isUtilityColId(col.id) ? (
+                          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-xs)]" />
+                        ) : (
+                          <ToneSkeleton
+                            className={toneCn("h-3.5 rounded-[var(--tone-radius-xs)]", widthClass)}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      ) : rows.length === 0 ? (
+        /* Empty State */
         <div
           style={{ minHeight: Math.min(height, 260) }}
-          className="flex items-center justify-center p-6"
+          className="flex flex-col items-center justify-center gap-3 p-6"
         >
           <ToneEmptyState
-            illustration={globalFilter ? "search" : "empty"}
+            illustration={hasAnyFilter ? "search" : "empty"}
             title={
               emptyTitle ??
-              (globalFilter
+              (hasAnyFilter
                 ? isZh
                   ? "未找到匹配记录"
                   : "No matching rows"
@@ -340,13 +1027,25 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
             }
             description={
               emptyDescription ??
-              (globalFilter
+              (hasAnyFilter
                 ? isZh
                   ? "尝试缩短关键词或清除筛选条件。"
-                  : "Try a different keyword or clear the filter."
+                  : "Try a different keyword or clear active filters."
                 : undefined)
             }
           />
+          {hasAnyFilter && (
+            <ToneButton
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setGlobalFilter("");
+                setColumnFilters([]);
+              }}
+            >
+              {isZh ? "重置全部筛选" : "Reset filters"}
+            </ToneButton>
+          )}
         </div>
       ) : isMobile ? (
         /* Mobile < 768px Virtualized Card List Fallback */
@@ -355,11 +1054,29 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
           style={{ height }}
           className="tone-scrollbar overflow-y-auto bg-[var(--tone-bg)] p-3"
         >
+          {selectable && rows.length > 0 && (
+            <div className="mb-2.5 flex items-center justify-between px-1">
+              <ToneCheckbox
+                label={isZh ? "全选当前结果" : "Select all results"}
+                checked={
+                  allFilteredSelected ? true : someFilteredSelected ? "indeterminate" : false
+                }
+                onCheckedChange={handleToggleAllFiltered}
+              />
+              {validSelectedIds.length > 0 && (
+                <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                  {validSelectedIds.length} {isZh ? "已选" : "selected"}
+                </span>
+              )}
+            </div>
+          )}
           <div style={{ height: totalVirtualSize, position: "relative", width: "100%" }}>
             {virtualItems.map((vRow) => {
               const row = rows[vRow.index];
               if (!row) return null;
-              const visibleCols = columns.filter((c) => !c.hideOnMobile);
+              const isSelected = selectedIdSet.has(row.id);
+              const isExpanded = hasSubRows && expandedIds.has(row.id);
+              const visibleCols = visibleDataColumns.filter((c) => !c.hideOnMobile);
               const primaryCol = visibleCols[0];
               const secondaryCols = visibleCols.slice(1, 5);
 
@@ -383,37 +1100,83 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     <div
                       onClick={() => onRowClick?.(row.original)}
                       className={toneCn(
-                        "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3",
+                        "rounded-[var(--tone-radius-lg)] border p-3 transition-colors duration-[var(--tone-dur-micro)]",
+                        isSelected
+                          ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
+                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
                         onRowClick && "cursor-pointer active:bg-[var(--tone-bg-hover)]"
                       )}
                     >
-                      {primaryCol && (
+                      {(primaryCol || selectable || hasSubRows) && (
                         <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
-                          <span
-                            style={{ fontSize: "var(--tone-text-sm)" }}
-                            className="truncate font-semibold text-[var(--tone-ink)]"
-                          >
-                            {primaryCol.cell
-                              ? primaryCol.cell(
-                                  row.original,
-                                  primaryCol.accessorFn
-                                    ? primaryCol.accessorFn(row.original, vRow.index)
-                                    : primaryCol.accessorKey
-                                      ? row.original[primaryCol.accessorKey]
-                                      : row.original[primaryCol.id]
-                                )
-                              : String(
-                                  primaryCol.accessorKey
-                                    ? row.original[primaryCol.accessorKey]
-                                    : (row.original[primaryCol.id] ?? "—")
-                                )}
-                          </span>
-                          <span
-                            style={{ fontFamily: "var(--tone-font-mono)" }}
-                            className="tone-tabular shrink-0 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]"
-                          >
-                            #{vRow.index + 1}
-                          </span>
+                          <div className="flex min-w-0 items-center gap-2">
+                            {selectable && (
+                              <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+                                <ToneCheckbox
+                                  checked={isSelected}
+                                  ariaLabel={
+                                    isZh
+                                      ? `选择第 ${vRow.index + 1} 行`
+                                      : `Select row ${vRow.index + 1}`
+                                  }
+                                  onCheckedChange={(checked) =>
+                                    toggleRowSelection(row.id, checked)
+                                  }
+                                />
+                              </span>
+                            )}
+                            {primaryCol && (
+                              <span
+                                style={{ fontSize: "var(--tone-text-sm)" }}
+                                className="truncate font-semibold text-[var(--tone-ink)]"
+                              >
+                                {primaryCol.cell
+                                  ? primaryCol.cell(
+                                      row.original,
+                                      primaryCol.accessorFn
+                                        ? primaryCol.accessorFn(row.original, vRow.index)
+                                        : primaryCol.accessorKey
+                                          ? row.original[primaryCol.accessorKey]
+                                          : row.original[primaryCol.id]
+                                    )
+                                  : String(
+                                      primaryCol.accessorKey
+                                        ? row.original[primaryCol.accessorKey]
+                                        : (row.original[primaryCol.id] ?? "—")
+                                    )}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span
+                              style={{ fontFamily: "var(--tone-font-mono)" }}
+                              className="tone-tabular text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]"
+                            >
+                              #{vRow.index + 1}
+                            </span>
+                            {hasSubRows && (
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-label={isZh ? "展开详情" : "Toggle details"}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleRowExpanded(row.id);
+                                }}
+                                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              >
+                                <ChevronRight
+                                  size={14}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                  className={toneCn(
+                                    !reduced && "transition-transform duration-[var(--tone-dur-micro)]",
+                                    isExpanded && "rotate-90"
+                                  )}
+                                />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
@@ -441,6 +1204,14 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           );
                         })}
                       </div>
+                      {isExpanded && renderSubRow && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="mt-2.5 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                        >
+                          {renderSubRow(row.original)}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -473,12 +1244,72 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     const pinned = col.getIsPinned();
                     const isLastLeftPin =
                       pinned === "start" &&
-                      columnPinning.start[columnPinning.start.length - 1] === col.id;
-                    const isFirstRightPin = pinned === "end" && columnPinning.end[0] === col.id;
+                      effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] ===
+                        col.id;
+                    const isFirstRightPin =
+                      pinned === "end" && effectiveColumnPinning.end[0] === col.id;
+
+                    if (col.id === SELECT_COL_ID) {
+                      return (
+                        <div
+                          key={header.id}
+                          role="columnheader"
+                          style={{
+                            width: header.getSize(),
+                            flex: `0 0 ${header.getSize()}px`,
+                            position: pinned ? "sticky" : "relative",
+                            left: pinned === "start" ? col.getStart("start") : undefined,
+                            zIndex: pinned ? 3 : 1,
+                          }}
+                          className={toneCn(
+                            "flex h-9 items-center justify-center border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] select-none",
+                            isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                          )}
+                        >
+                          <ToneCheckbox
+                            checked={
+                              allFilteredSelected
+                                ? true
+                                : someFilteredSelected
+                                  ? "indeterminate"
+                                  : false
+                            }
+                            ariaLabel={isZh ? "全选当前行" : "Select all rows"}
+                            onCheckedChange={handleToggleAllFiltered}
+                          />
+                        </div>
+                      );
+                    }
+
+                    if (col.id === EXPAND_COL_ID) {
+                      return (
+                        <div
+                          key={header.id}
+                          role="columnheader"
+                          aria-label={isZh ? "展开操作" : "Expand"}
+                          style={{
+                            width: header.getSize(),
+                            flex: `0 0 ${header.getSize()}px`,
+                            position: pinned ? "sticky" : "relative",
+                            left: pinned === "start" ? col.getStart("start") : undefined,
+                            zIndex: pinned ? 3 : 1,
+                          }}
+                          className={toneCn(
+                            "flex h-9 items-center justify-center border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] select-none",
+                            isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                          )}
+                        />
+                      );
+                    }
+
                     const sorted = col.getIsSorted();
                     const canSort = col.getCanSort();
                     const canResize = col.getCanResize();
                     const canPin = col.getCanPin();
+                    const canFilter = col.getCanFilter();
+                    const isColFiltered = col.getIsFiltered();
+                    const colTextLabel = meta ? getColumnTextLabel(meta) : col.id;
+                    const rawFilterVal = col.getFilterValue();
 
                     return (
                       <div
@@ -554,6 +1385,94 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           )}
                         </button>
 
+                        {/* Per-Column Filter Popover */}
+                        {canFilter && (
+                          <TonePopover
+                            side="bottom"
+                            align={meta?.align === "right" ? "end" : "start"}
+                            className="w-56 p-2.5"
+                            trigger={
+                              <button
+                                type="button"
+                                aria-label={
+                                  isZh ? `筛选列 ${colTextLabel}` : `Filter column ${colTextLabel}`
+                                }
+                                title={
+                                  isZh ? `筛选 ${colTextLabel}` : `Filter ${colTextLabel}`
+                                }
+                                className={toneCn(
+                                  "tone-focus relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-opacity duration-[var(--tone-dur-micro)]",
+                                  isColFiltered
+                                    ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] opacity-100"
+                                    : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100"
+                                )}
+                              >
+                                <Filter
+                                  size={11}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                />
+                              </button>
+                            }
+                          >
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                                <span className="truncate">{colTextLabel}</span>
+                                {isColFiltered && (
+                                  <button
+                                    type="button"
+                                    onClick={() => col.setFilterValue(undefined)}
+                                    className="tone-focus shrink-0 cursor-pointer text-[var(--tone-accent-ink)] hover:underline"
+                                  >
+                                    {isZh ? "清除" : "Clear"}
+                                  </button>
+                                )}
+                              </div>
+                              {meta?.filterOptions && meta.filterOptions.length > 0 ? (
+                                <div className="max-h-48 space-y-0.5 overflow-y-auto">
+                                  {meta.filterOptions.map((opt) => {
+                                    const selectedList = Array.isArray(rawFilterVal)
+                                      ? (rawFilterVal as string[])
+                                      : [];
+                                    const isChecked = selectedList.includes(opt.value);
+                                    return (
+                                      <div
+                                        key={opt.value}
+                                        className="rounded-[var(--tone-radius-sm)] px-1.5 py-1 hover:bg-[var(--tone-bg-hover)]"
+                                      >
+                                        <ToneCheckbox
+                                          label={opt.label}
+                                          checked={isChecked}
+                                          onCheckedChange={(checked) => {
+                                            const next = checked
+                                              ? [...selectedList, opt.value]
+                                              : selectedList.filter((v) => v !== opt.value);
+                                            col.setFilterValue(
+                                              next.length > 0 ? next : undefined
+                                            );
+                                          }}
+                                        />
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <ToneInput
+                                  autoFocus
+                                  value={typeof rawFilterVal === "string" ? rawFilterVal : ""}
+                                  onChange={(e) =>
+                                    col.setFilterValue(e.target.value || undefined)
+                                  }
+                                  placeholder={
+                                    isZh ? `筛选 ${colTextLabel}...` : `Filter ${colTextLabel}...`
+                                  }
+                                  className="h-7 text-[length:var(--tone-text-xs)]"
+                                />
+                              )}
+                            </div>
+                          </TonePopover>
+                        )}
+
                         {canPin && (
                           <button
                             type="button"
@@ -583,7 +1502,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             className={toneCn(
                               "tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] transition-opacity duration-[var(--tone-dur-micro)]",
                               pinned
-                                ? "text-[var(--tone-accent)] opacity-100"
+                                ? "text-[var(--tone-accent-ink)] opacity-100"
                                 : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100"
                             )}
                           >
@@ -631,12 +1550,175 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
               {virtualItems.map((vRow) => {
                 const row = rows[vRow.index];
                 if (!row) return null;
+                const isSelected = selectedIdSet.has(row.id);
+                const isExpanded = hasSubRows && expandedIds.has(row.id);
+
+                const rowCells = row.getVisibleCells().map((cell) => {
+                  const col = cell.column;
+                  const meta = columnMetaMap.get(col.id);
+                  const pinned = col.getIsPinned();
+                  const isLastLeftPin =
+                    pinned === "start" &&
+                    effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] ===
+                      col.id;
+                  const isFirstRightPin =
+                    pinned === "end" && effectiveColumnPinning.end[0] === col.id;
+
+                  const pinnedBgClass = pinned
+                    ? isSelected
+                      ? "bg-[var(--tone-bg-surface)] bg-[image:linear-gradient(var(--tone-bg-selected),var(--tone-bg-selected))]"
+                      : "bg-[var(--tone-bg-surface)] group-hover/row:bg-[image:linear-gradient(var(--tone-bg-hover),var(--tone-bg-hover))]"
+                    : undefined;
+
+                  if (col.id === SELECT_COL_ID) {
+                    return (
+                      <div
+                        key={cell.id}
+                        role="cell"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                          width: col.getSize(),
+                          flex: `0 0 ${col.getSize()}px`,
+                          position: pinned ? "sticky" : "relative",
+                          left: pinned === "start" ? col.getStart("start") : undefined,
+                          zIndex: pinned ? 2 : 0,
+                        }}
+                        className={toneCn(
+                          "flex items-center justify-center border-r border-[var(--tone-border-subtle)]",
+                          pinnedBgClass,
+                          isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                        )}
+                      >
+                        <ToneCheckbox
+                          checked={isSelected}
+                          ariaLabel={
+                            isZh ? `选择第 ${vRow.index + 1} 行` : `Select row ${vRow.index + 1}`
+                          }
+                          onCheckedChange={(checked) => toggleRowSelection(row.id, checked)}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (col.id === EXPAND_COL_ID) {
+                    return (
+                      <div
+                        key={cell.id}
+                        role="cell"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                          width: col.getSize(),
+                          flex: `0 0 ${col.getSize()}px`,
+                          position: pinned ? "sticky" : "relative",
+                          left: pinned === "start" ? col.getStart("start") : undefined,
+                          zIndex: pinned ? 2 : 0,
+                        }}
+                        className={toneCn(
+                          "flex items-center justify-center border-r border-[var(--tone-border-subtle)]",
+                          pinnedBgClass,
+                          isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                        )}
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-label={isZh ? "展开或收起子行" : "Toggle sub-row"}
+                          onClick={() => toggleRowExpanded(row.id)}
+                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        >
+                          <ChevronRight
+                            size={13}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            className={toneCn(
+                              !reduced && "transition-transform duration-[var(--tone-dur-micro)]",
+                              isExpanded && "rotate-90 text-[var(--tone-ink)]"
+                            )}
+                          />
+                        </button>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={cell.id}
+                      role="cell"
+                      style={{
+                        width: col.getSize(),
+                        flex: `0 0 ${col.getSize()}px`,
+                        position: pinned ? "sticky" : "relative",
+                        left: pinned === "start" ? col.getStart("start") : undefined,
+                        right: pinned === "end" ? col.getAfter("end") : undefined,
+                        zIndex: pinned ? 2 : 0,
+                        fontSize: "var(--tone-text-xs)",
+                      }}
+                      className={toneCn(
+                        "flex items-center overflow-hidden border-r border-[var(--tone-border-subtle)] px-3 text-[var(--tone-ink)] last:border-r-0",
+                        pinnedBgClass,
+                        meta?.numeric && "tone-tabular font-mono",
+                        meta?.align === "right" && "justify-end text-right",
+                        meta?.align === "center" && "justify-center text-center",
+                        isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                        isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                      )}
+                    >
+                      <span className="truncate">
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </span>
+                    </div>
+                  );
+                });
+
+                if (hasSubRows) {
+                  return (
+                    <div
+                      key={row.id}
+                      data-index={vRow.index}
+                      ref={rowVirtualizer.measureElement}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "100%",
+                        transform: `translate3d(0, ${vRow.start}px, 0)`,
+                      }}
+                      className="border-b border-[var(--tone-border-subtle)]"
+                    >
+                      <div
+                        role="row"
+                        aria-rowindex={vRow.index + 1}
+                        aria-selected={selectable ? isSelected : undefined}
+                        onClick={() => onRowClick?.(row.original)}
+                        style={{ height: rowHeight }}
+                        className={toneCn(
+                          "group/row flex transition-colors duration-[var(--tone-dur-micro)]",
+                          isSelected
+                            ? "bg-[var(--tone-bg-selected)]"
+                            : "bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
+                          onRowClick && "cursor-pointer"
+                        )}
+                      >
+                        {rowCells}
+                      </div>
+                      {isExpanded && renderSubRow && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="w-full border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+                        >
+                          {renderSubRow(row.original)}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
 
                 return (
                   <div
                     key={row.id}
                     role="row"
                     aria-rowindex={vRow.index + 1}
+                    aria-selected={selectable ? isSelected : undefined}
                     onClick={() => onRowClick?.(row.original)}
                     style={{
                       position: "absolute",
@@ -647,52 +1729,96 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       transform: `translate3d(0, ${vRow.start}px, 0)`,
                     }}
                     className={toneCn(
-                      "flex border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]",
+                      "group/row flex border-b border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-micro)]",
+                      isSelected
+                        ? "bg-[var(--tone-bg-selected)]"
+                        : "bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
                       onRowClick && "cursor-pointer"
                     )}
                   >
-                    {row.getAllCells().map((cell) => {
-                      const col = cell.column;
-                      const meta = columnMetaMap.get(col.id);
-                      const pinned = col.getIsPinned();
-                      const isLastLeftPin =
-                        pinned === "start" &&
-                        columnPinning.start[columnPinning.start.length - 1] === col.id;
-                      const isFirstRightPin = pinned === "end" && columnPinning.end[0] === col.id;
-
-                      return (
-                        <div
-                          key={cell.id}
-                          role="cell"
-                          style={{
-                            width: col.getSize(),
-                            flex: `0 0 ${col.getSize()}px`,
-                            position: pinned ? "sticky" : "relative",
-                            left: pinned === "start" ? col.getStart("start") : undefined,
-                            right: pinned === "end" ? col.getAfter("end") : undefined,
-                            zIndex: pinned ? 2 : 0,
-                            fontSize: "var(--tone-text-xs)",
-                          }}
-                          className={toneCn(
-                            "flex items-center overflow-hidden border-r border-[var(--tone-border-subtle)] px-3 text-[var(--tone-ink)] last:border-r-0",
-                            pinned && "bg-[var(--tone-bg-surface)]",
-                            meta?.numeric && "tone-tabular font-mono",
-                            meta?.align === "right" && "justify-end text-right",
-                            meta?.align === "center" && "justify-center text-center",
-                            isLastLeftPin && "border-r-[var(--tone-border-strong)]",
-                            isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
-                          )}
-                        >
-                          <span className="truncate">
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </span>
-                        </div>
-                      );
-                    })}
+                    {rowCells}
                   </div>
                 );
               })}
             </div>
+
+            {/* Sticky Summary Footer Row */}
+            {hasFooter && (
+              <div
+                role="rowgroup"
+                className="sticky bottom-0 z-[var(--tone-z-sticky)] border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+              >
+                <div role="row" className="flex h-9 w-full">
+                  {visibleLeafColumns.map((col) => {
+                    const meta = columnMetaMap.get(col.id);
+                    const pinned = col.getIsPinned();
+                    const isLastLeftPin =
+                      pinned === "start" &&
+                      effectiveColumnPinning.start[effectiveColumnPinning.start.length - 1] ===
+                        col.id;
+                    const isFirstRightPin =
+                      pinned === "end" && effectiveColumnPinning.end[0] === col.id;
+
+                    const footerContent =
+                      meta?.footer !== undefined
+                        ? typeof meta.footer === "function"
+                          ? meta.footer(filteredOriginals)
+                          : meta.footer
+                        : null;
+
+                    return (
+                      <div
+                        key={`footer-${col.id}`}
+                        role="cell"
+                        style={{
+                          width: col.getSize(),
+                          flex: `0 0 ${col.getSize()}px`,
+                          position: pinned ? "sticky" : "relative",
+                          left: pinned === "start" ? col.getStart("start") : undefined,
+                          right: pinned === "end" ? col.getAfter("end") : undefined,
+                          zIndex: pinned ? 3 : 1,
+                          fontSize: "var(--tone-text-xs)",
+                        }}
+                        className={toneCn(
+                          "flex items-center overflow-hidden border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 font-semibold text-[var(--tone-ink)] last:border-r-0",
+                          isUtilityColId(col.id) && "justify-center px-0",
+                          meta?.numeric && "tone-tabular font-mono",
+                          meta?.align === "right" && "justify-end text-right",
+                          meta?.align === "center" && "justify-center text-center",
+                          isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                          isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                        )}
+                      >
+                        <span className="truncate">{footerContent}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Multi-Select Floating Action Bar */}
+      {selectable && (
+        <div
+          className={toneCn(
+            "pointer-events-none absolute inset-x-0 z-[var(--tone-z-dock)] flex justify-center px-3",
+            hasFooter && !isMobile && !loading && rows.length > 0 ? "bottom-11" : "bottom-3"
+          )}
+        >
+          <div className="pointer-events-auto">
+            <ToneFloatingBar
+              open={validSelectedIds.length > 0}
+              count={validSelectedIds.length}
+              label={isZh ? "项已选" : "selected"}
+              locale={activeLocale}
+              position="inline"
+              onClear={clearSelection}
+            >
+              {bulkActions?.(validSelectedIds, clearSelection)}
+            </ToneFloatingBar>
           </div>
         </div>
       )}

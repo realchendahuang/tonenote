@@ -2,9 +2,23 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
+import { formatToneNumber } from "../format";
+import { useReducedMotion } from "../portal";
 import { ToneCard } from "./card";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSkeleton } from "./skeleton";
+
+export interface ToneKpiCardTarget {
+  current: number;
+  goal: number;
+  label?: string;
+  showPercent?: boolean;
+}
+
+export interface ToneKpiCardSecondaryMetric {
+  label: string;
+  value: React.ReactNode;
+}
 
 export interface ToneKpiCardProps {
   label: string;
@@ -19,6 +33,18 @@ export interface ToneKpiCardProps {
   /** Optional mini trend values rendered as a precision SVG sparkline. */
   sparkline?: ReadonlyArray<number>;
   icon?: React.ReactNode;
+  /** Optional status slot rendered in the top-right header (e.g. a `ToneBadge`). */
+  status?: React.ReactNode;
+  /** Optional goal progress bar (4px precision track + tabular target readout). */
+  target?: ToneKpiCardTarget;
+  /** Optional secondary comparison metric row rendered beneath the primary KPI. */
+  secondaryMetric?: ToneKpiCardSecondaryMetric;
+  /** Optional footer slot rendered beneath a hairline divider. */
+  footer?: React.ReactNode;
+  /** Optional click drill-down handler (enables interactive card affordance & keyboard activation). */
+  onClick?: () => void;
+  /** Optional navigation drill-down link (renders the card as an accessible anchor). */
+  href?: string;
   animateNumber?: boolean;
   loading?: boolean;
   className?: string;
@@ -35,11 +61,18 @@ export function ToneKpiCard({
   comparison,
   sparkline,
   icon,
+  status,
+  target,
+  secondaryMetric,
+  footer,
+  onClick,
+  href,
   animateNumber = true,
   loading = false,
   className = "",
 }: ToneKpiCardProps) {
   const sparkId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const reduced = useReducedMotion();
 
   const deltaBadgeClass =
     deltaTone === "success"
@@ -73,6 +106,23 @@ export function ToneKpiCard({
     return { w, h, linePath, areaPath };
   }, [sparkline]);
 
+  const targetMetrics = React.useMemo(() => {
+    if (!target) return null;
+    const safeCurrent = Number.isFinite(target.current) ? target.current : 0;
+    const safeGoal = Number.isFinite(target.goal) && target.goal > 0 ? target.goal : 0;
+    const rawPct = safeGoal > 0 ? (safeCurrent / safeGoal) * 100 : 0;
+    const clampedPct = Math.max(0, Math.min(100, rawPct));
+    const reached = safeGoal > 0 && safeCurrent >= safeGoal;
+    return {
+      current: safeCurrent,
+      goal: safeGoal,
+      rawPct,
+      clampedPct,
+      reached,
+      showPercent: target.showPercent ?? true,
+    };
+  }, [target]);
+
   if (loading) {
     return (
       <ToneCard className={toneCn("space-y-3 p-[var(--tone-card-p)]", className)}>
@@ -84,17 +134,58 @@ export function ToneKpiCard({
           <ToneSkeleton className="h-7 w-28 rounded-[var(--tone-radius-sm)]" />
           <ToneSkeleton className="h-5 w-14 rounded-full" />
         </div>
+        {target && <ToneSkeleton className="h-1 w-full rounded-[var(--tone-radius-pill)]" />}
+        {(secondaryMetric || footer) && (
+          <ToneSkeleton className="h-3.5 w-3/4 rounded-[var(--tone-radius-xs)]" />
+        )}
       </ToneCard>
     );
   }
 
-  return (
-    <ToneCard className={toneCn("p-[var(--tone-card-p)]", className)}>
+  const isInteractive = Boolean(href || onClick);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!onClick || e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
+  const innerContent = (
+    <>
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
           {label}
         </span>
-        {icon && <span className="shrink-0 text-[var(--tone-ink-faint)]">{icon}</span>}
+        {(status || icon || isInteractive) && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {status}
+            {icon && <span className="shrink-0 text-[var(--tone-ink-faint)]">{icon}</span>}
+            {isInteractive && (
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+                className={toneCn(
+                  "shrink-0 text-[var(--tone-ink-faint)] group-hover/kpi:text-[var(--tone-ink)] group-focus-visible/kpi:text-[var(--tone-ink)]",
+                  !reduced &&
+                    "transition-transform duration-[var(--tone-dur-micro)] group-hover/kpi:translate-x-0.5 group-hover/kpi:-translate-y-0.5"
+                )}
+              >
+                <path
+                  d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+          </div>
+        )}
       </div>
 
       <div
@@ -156,7 +247,106 @@ export function ToneKpiCard({
           </svg>
         )}
       </div>
-    </ToneCard>
+
+      {targetMetrics && (
+        <div className="mt-3 space-y-1.5">
+          <div className="tone-tabular flex items-baseline justify-between gap-2 text-[length:var(--tone-text-xs)]">
+            <span className="truncate text-[var(--tone-ink-muted)]">
+              {target?.label ?? `${formatToneNumber(targetMetrics.current, { locale: "en" })} / ${formatToneNumber(targetMetrics.goal, { locale: "en" })}`}
+            </span>
+            <span className="shrink-0 font-medium text-[var(--tone-ink-secondary)]">
+              {target?.label && (
+                <span className="mr-1.5 text-[var(--tone-ink-faint)]">
+                  {formatToneNumber(targetMetrics.current, { locale: "en" })} /{" "}
+                  {formatToneNumber(targetMetrics.goal, { locale: "en" })}
+                </span>
+              )}
+              {targetMetrics.showPercent && (
+                <span
+                  className={
+                    targetMetrics.reached
+                      ? "font-semibold text-[var(--tone-success-ink)]"
+                      : "font-semibold text-[var(--tone-ink)]"
+                  }
+                >
+                  {Math.round(targetMetrics.rawPct)}%
+                </span>
+              )}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuenow={Math.round(targetMetrics.clampedPct)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={target?.label ?? `${label} progress`}
+            className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]"
+          >
+            <div
+              style={{
+                width: `${targetMetrics.clampedPct}%`,
+                backgroundColor: targetMetrics.reached
+                  ? "var(--tone-success)"
+                  : "var(--tone-primary)",
+              }}
+              className={toneCn(
+                "h-full rounded-[var(--tone-radius-pill)]",
+                !reduced && "transition-[width] duration-[var(--tone-dur-surface)]"
+              )}
+            />
+          </div>
+        </div>
+      )}
+
+      {secondaryMetric && (
+        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-xs)]">
+          <span className="truncate text-[var(--tone-ink-muted)]">{secondaryMetric.label}</span>
+          <span className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-secondary)]">
+            {secondaryMetric.value}
+          </span>
+        </div>
+      )}
+
+      {footer && (
+        <div className="mt-3 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+          {footer}
+        </div>
+      )}
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        onClick={onClick}
+        className={toneCn(
+          "group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]",
+          className
+        )}
+      >
+        {innerContent}
+      </a>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <ToneCard
+        interactive
+        role="button"
+        tabIndex={0}
+        onClick={onClick}
+        onKeyDown={handleKeyDown}
+        className={toneCn("group/kpi tone-focus p-[var(--tone-card-p)]", className)}
+      >
+        {innerContent}
+      </ToneCard>
+    );
+  }
+
+  return (
+    <ToneCard className={toneCn("p-[var(--tone-card-p)]", className)}>{innerContent}</ToneCard>
   );
 }
 

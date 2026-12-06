@@ -5,12 +5,16 @@ import { toneCn } from "../cn";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  size?: "sm" | "md" | "lg";
+  surface?: "default" | "subtle" | "ghost";
   showCount?: boolean;
   error?: string | boolean | null;
 }
 
 export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaProps>(function ToneTextarea(
   {
+    size = "md",
+    surface = "default",
     showCount = false,
     error,
     maxLength,
@@ -79,11 +83,24 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-focus tone-field-autosize min-h-[84px] w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 py-2 text-[16px] sm:text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)]",
+          "tone-focus tone-field-autosize w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
           "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
-          hasError
-            ? "border-[var(--tone-danger)]"
-            : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
+          size === "sm"
+            ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
+            : size === "lg"
+              ? "min-h-[108px] px-3.5 py-2.5 sm:text-[length:var(--tone-text-base)]"
+              : "min-h-[84px] px-3 py-2 sm:text-[length:var(--tone-text-caption)]",
+          surface === "ghost"
+            ? hasError
+              ? "border-[var(--tone-danger)] bg-transparent shadow-none"
+              : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-input)]"
+            : surface === "subtle"
+              ? hasError
+                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
+                : "border-transparent bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-input)]"
+              : hasError
+                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]"
+                : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
           className
         )}
       />

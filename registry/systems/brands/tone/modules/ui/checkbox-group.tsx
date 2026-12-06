@@ -5,12 +5,16 @@ import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-grou
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
 import { triggerToneHaptic } from "../portal";
+import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneCheckboxGroupOption {
   value: string;
   label: string;
   description?: string;
+  icon?: React.ReactNode;
+  meta?: string;
   disabled?: boolean;
 }
 
@@ -23,6 +27,8 @@ export interface ToneCheckboxGroupProps {
   orientation?: "vertical" | "horizontal";
   variant?: "list" | "cards";
   disabled?: boolean;
+  sound?: boolean;
+  id?: string;
   name?: string;
   error?: string | boolean | null;
   ariaLabel?: string;
@@ -45,7 +51,9 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
       label,
       orientation = "vertical",
       variant = "list",
-      disabled = false,
+      disabled: disabledProp,
+      sound = true,
+      id: idProp,
       name,
       error,
       ariaLabel,
@@ -56,7 +64,13 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
     },
     ref
   ) {
+    const fieldCtx = useToneFieldContext();
+    const resolvedName = name ?? fieldCtx?.name;
+    const formError = useToneFormError(resolvedName);
     const groupId = React.useId();
+    const effectiveId = idProp ?? fieldCtx?.controlId;
+    const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+    const inheritedError = fieldCtx ? null : formError;
     const labelId = label ? `${groupId}-label` : undefined;
     const errorId = `${groupId}-error`;
     const [uncontrolled, setUncontrolled] = React.useState<string[]>(() => [...defaultValue]);
@@ -65,11 +79,26 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
     const allValues = React.useMemo(() => options.map((o) => o.value), [options]);
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-    const hasError = Boolean(error) || isAriaInvalid;
-    const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+    const hasError =
+      Boolean(error) ||
+      isAriaInvalid ||
+      Boolean(fieldCtx?.invalid) ||
+      Boolean(inheritedError);
+    const errorMessage =
+      typeof error === "string" && error.length > 0
+        ? error
+        : error === false
+          ? null
+          : inheritedError;
     const describedBy =
-      [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
-      undefined;
+      [
+        ariaDescribedbyProp,
+        fieldCtx?.descriptionId,
+        fieldCtx?.errorId,
+        errorMessage ? errorId : undefined,
+      ]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
     return (
       <div className={toneCn("min-w-0 space-y-2", className)}>
@@ -84,15 +113,17 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
         )}
         <BaseCheckboxGroup
           ref={ref}
+          id={effectiveId}
           value={activeValues}
           allValues={allValues}
-          disabled={disabled}
+          disabled={effectiveDisabled}
           aria-label={ariaLabelledbyProp || labelId ? undefined : (ariaLabel ?? "Checkbox group")}
           aria-labelledby={ariaLabelledbyProp ?? labelId}
           aria-describedby={describedBy}
           aria-invalid={hasError ? true : ariaInvalidProp}
           onValueChange={(next) => {
             triggerToneHaptic("selection");
+            if (sound) triggerToneSound("tick");
             if (!isControlled) setUncontrolled(next);
             onValueChange?.(next);
           }}
@@ -108,13 +139,13 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
         >
           {options.map((opt) => {
             const checked = activeValues.includes(opt.value);
-            const itemDisabled = Boolean(disabled || opt.disabled);
+            const itemDisabled = Boolean(effectiveDisabled || opt.disabled);
             const itemId = `${groupId}-${opt.value}`;
 
             const checkboxBox = (
               <BaseCheckbox.Root
                 id={itemId}
-                name={name}
+                name={resolvedName}
                 value={opt.value}
                 disabled={itemDisabled}
                 render={<button type="button" />}
@@ -152,7 +183,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   key={opt.value}
                   htmlFor={itemId}
                   className={toneCn(
-                    "flex items-start gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 transition-colors select-none",
+                    "flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2.5 transition-colors select-none",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                       : checked
@@ -161,17 +192,29 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                     itemDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                   )}
                 >
-                  <span className="mt-0.5 inline-flex">{checkboxBox}</span>
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                      {opt.label}
-                    </span>
-                    {opt.description && (
-                      <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
-                        {opt.description}
+                  <span className="flex min-w-0 items-start gap-2.5">
+                    <span className="mt-0.5 inline-flex">{checkboxBox}</span>
+                    {opt.icon && (
+                      <span className="mt-0.5 inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                        {opt.icon}
                       </span>
                     )}
+                    <span className="min-w-0 space-y-0.5">
+                      <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                        {opt.label}
+                      </span>
+                      {opt.description && (
+                        <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
+                          {opt.description}
+                        </span>
+                      )}
+                    </span>
                   </span>
+                  {opt.meta && (
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                      {opt.meta}
+                    </span>
+                  )}
                 </label>
               );
             }
@@ -188,8 +231,13 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                       : "cursor-pointer text-[var(--tone-ink)]"
                   )}
                 >
-                  <span className="block text-[length:var(--tone-text-caption)] font-medium">
-                    {opt.label}
+                  <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium">
+                    {opt.icon && (
+                      <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                        {opt.icon}
+                      </span>
+                    )}
+                    <span>{opt.label}</span>
                   </span>
                   {opt.description && (
                     <span className="block text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">

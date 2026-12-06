@@ -28,14 +28,57 @@ export interface InstallCommandProps {
   className?: string;
 }
 
+const PM_STORAGE_KEY = "tonenote-package-manager";
+const PM_CHANGE_EVENT = "tonenote:pm-change";
+
+function isPackageManager(value: string | null): value is PackageManager {
+  return value === "pnpm" || value === "npm" || value === "yarn" || value === "bun";
+}
+
+export function usePackageManagerPreference(fallback: PackageManager = "pnpm") {
+  const [pm, setPmState] = React.useState<PackageManager>(() => {
+    if (typeof window === "undefined") return fallback;
+    try {
+      const stored = window.localStorage.getItem(PM_STORAGE_KEY);
+      if (isPackageManager(stored)) return stored;
+    } catch {
+      // Ignore storage access errors.
+    }
+    return fallback;
+  });
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onSync = (event: Event) => {
+      const next = (event as CustomEvent<PackageManager>).detail;
+      if (isPackageManager(next)) setPmState(next);
+    };
+    window.addEventListener(PM_CHANGE_EVENT, onSync);
+    return () => window.removeEventListener(PM_CHANGE_EVENT, onSync);
+  }, []);
+
+  const setPm = React.useCallback((next: PackageManager) => {
+    setPmState(next);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(PM_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors.
+    }
+    window.dispatchEvent(new CustomEvent<PackageManager>(PM_CHANGE_EVENT, { detail: next }));
+  }, []);
+
+  return [pm, setPm] as const;
+}
+
 export function InstallCommand({
   registryUrl,
   locale,
-  defaultPm = "npm",
+  defaultPm = "pnpm",
   compact = false,
   className = "",
 }: InstallCommandProps) {
-  const [pm, setPm] = React.useState<PackageManager>(defaultPm);
+  const [pm, setPm] = usePackageManagerPreference(defaultPm);
   const [copied, setCopied] = React.useState(false);
 
   const command = formatShadcnAddCommand(registryUrl, pm);

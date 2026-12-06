@@ -1,8 +1,8 @@
+import { ToneGlass } from "@registry/systems/brands/tone/primitives";
 import { TONE_UI_VERSION } from "@tonenote/core";
-import { Blocks, Cpu, ExternalLink, FileCode2, Layers } from "lucide-react";
+import { Blocks, Cpu, ExternalLink, FileCode2, Layers, Smartphone } from "lucide-react";
 import * as React from "react";
 import { COMPONENT_CATALOG } from "@/components/docs/component-catalog";
-import { ToneGlass } from "@/components/tone-chrome";
 import { useGallery } from "@/state/gallery-store";
 
 const TONE_UI_DISPLAY_VERSION = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
@@ -18,30 +18,66 @@ export function AboutPage() {
   const architectureGroups = [
     {
       icon: Blocks,
-      title: isZh ? "运行时与原语" : "Runtime & Primitives",
+      title: isZh ? "Web 组件架构" : "Web Architecture",
       rows: [
-        { k: isZh ? "无障碍原语" : "Accessibility", v: "@base-ui/react" },
-        { k: isZh ? "弹簧物理" : "Motion", v: "motion/react · linear()" },
-        { k: isZh ? "组件规模" : "Catalog", v: `${COMPONENT_CATALOG.length} components` },
+        { k: isZh ? "无障碍底座" : "Primitives", v: "@base-ui/react" },
+        { k: isZh ? "动效引擎" : "Motion", v: "Motion (Spring)" },
+        {
+          k: isZh ? "分层与目录" : "Layered Catalog",
+          v: `L0–L4 · ${COMPONENT_CATALOG.length}`,
+        },
       ],
     },
     {
       icon: Layers,
-      title: isZh ? "光学与 Token 体系" : "Optics & Tokens",
+      title: isZh ? "视觉与排印工艺" : "Visual & Type Craft",
       rows: [
-        { k: isZh ? "样式引擎" : "Styling", v: "Tailwind CSS v4 · OKLCH" },
-        { k: isZh ? "液态玻璃" : "Liquid Glass", v: "Snell IOR 1.52 · RGB" },
-        { k: isZh ? "字体排印" : "Typography", v: "Geist Variable + Tone CJK" },
+        { k: isZh ? "样式引擎" : "CSS", v: "Tailwind CSS v4" },
+        {
+          k: isZh ? "材质二元律" : "Material",
+          v: isZh ? "Zinc 纸面 × 中性玻璃" : "Zinc Paper × Neutral Glass",
+        },
+        {
+          k: isZh ? "字体排印" : "Typography",
+          v: "Geist + Tone CJK + Mono",
+        },
       ],
     },
     {
       icon: Cpu,
-      title: isZh ? "标准与协议" : "Standards & Protocols",
+      title: isZh ? "交付与原生桥接" : "Delivery & Bridges",
       rows: [
-        { k: isZh ? "Token 格式" : "Tokens", v: "W3C DTCG 2025.10" },
-        { k: isZh ? "分发协议" : "Registry", v: "shadcn v3 · Remote MCP" },
-        { k: isZh ? "开源许可" : "License", v: `MIT · ${TONE_UI_DISPLAY_VERSION}` },
+        { k: isZh ? "Web 安装" : "Web Install", v: "shadcn CLI · MCP" },
+        {
+          k: isZh ? "原生桥接" : "Native Bridges",
+          v: "SwiftUI · Compose · WXSS",
+        },
+        { k: isZh ? "协议与版本" : "License", v: `MIT · ${TONE_UI_DISPLAY_VERSION}` },
       ],
+    },
+  ] as const;
+
+  const nativeBridges = [
+    {
+      platform: "iOS 26 · SwiftUI",
+      scope: isZh
+        ? "色阶 Token + 4 档 Clarity 映射 + .glassEffect() 材质封装"
+        : "Color tokens + 4-tier Clarity map + .glassEffect() bridge",
+      path: "/r/tone/native/ToneTokens.swift",
+    },
+    {
+      platform: "Android · Jetpack Compose",
+      scope: isZh
+        ? "MaterialTheme 映射 + RenderEffect 模糊与无障碍降级"
+        : "Theme tokens + RenderEffect blur & reduced-transparency fallback",
+      path: "/r/tone/native/ToneTheme.kt",
+    },
+    {
+      platform: isZh ? "微信小程序 · WXSS" : "WeChat MiniProgram · WXSS",
+      scope: isZh
+        ? "14 阶 Zinc 变量、相对字阶与卡片/浮层样式 Token"
+        : "14-step Zinc CSS vars, type scale & surface tokens",
+      path: "/r/tone/native/tone.wxss",
     },
   ] as const;
 
@@ -90,25 +126,24 @@ export function AboutPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-12 py-4 sm:py-8">
-      {/* Clean Swiss Two-Column Header */}
-      <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-8">
-        <div className="max-w-xl space-y-2.5">
+      {/* Clean Two-Column Header */}
+      <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
+        <div className="max-w-2xl space-y-2.5">
           <h1 className="tone-display-heading text-3xl font-semibold tracking-[-0.03em] text-[var(--tone-ink)] sm:text-4xl">
             {isZh ? "关于 Tone UI" : "About Tone UI"}
           </h1>
           <p className="text-sm leading-relaxed text-[var(--tone-ink-secondary)]">
             {isZh
-              ? "单一标准、零外部锁定、面向 Web 与原生多端的液态玻璃设计系统。"
-              : "A single-standard, zero-lock-in Liquid Glass design system built for Web and native platforms."}
-          </p>
-          <p className="font-mono text-xs text-[var(--tone-ink-faint)]">
-            Web · SwiftUI · Jetpack Compose · WeChat MiniProgram
+              ? "基于 @base-ui/react 与 Tailwind CSS v4 的界面组件库，配套 iOS 26 / Android / 小程序原生 Token 桥接。"
+              : "Interface component library on @base-ui/react & Tailwind CSS v4, with native token bridges for iOS 26, Android & MiniProgram."}
           </p>
         </div>
 
         <ToneGlass
           rounded="pill"
-          frost={18}
+          frost={20}
+          refraction={false}
+          dispersion={0}
           interactive
           bezelWidth={12}
           className="inline-flex shrink-0 items-center gap-2 px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--tone-ink)]"
@@ -123,7 +158,7 @@ export function AboutPage() {
       {/* Structured 3-Column Architecture Specification */}
       <section className="space-y-4">
         <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-          {isZh ? "架构规格" : "Architecture"}
+          {isZh ? "技术规格" : "Architecture"}
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           {architectureGroups.map((group) => {
@@ -156,12 +191,46 @@ export function AboutPage() {
         </div>
       </section>
 
+      {/* Native Token & Glass Material Bridges */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Smartphone className="h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
+          <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
+            {isZh ? "原生 Token 与玻璃材质桥接" : "Native Token & Glass Bridges"}
+          </h2>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          {nativeBridges.map((item) => (
+            <a
+              key={item.path}
+              href={item.path}
+              target="_blank"
+              rel="noreferrer"
+              className="tone-card tone-hover-card tone-focus group flex flex-col justify-between gap-3 p-4"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[var(--tone-ink)]">
+                    {item.platform}
+                  </span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]" />
+                </div>
+                <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">{item.scope}</p>
+              </div>
+              <code className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[11px] text-[var(--tone-ink-secondary)]">
+                {item.path}
+              </code>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* Open Endpoints & Machine Specs */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <FileCode2 className="h-3.5 w-3.5 text-[var(--tone-ink-faint)]" />
           <h2 className="text-xs font-semibold tracking-[0.06em] text-[var(--tone-ink-faint)] uppercase">
-            {isZh ? "开放协议与源码端点" : "Open Endpoints"}
+            {isZh ? "开放协议与机器接口" : "Open Endpoints"}
           </h2>
         </div>
         <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border)] sm:grid-cols-2">

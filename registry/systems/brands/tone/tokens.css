@@ -2,18 +2,81 @@
  * Tone UI (Tone UI) — TN-BRAND-111 (v12.0 Spatial Craft & Liquid Glass Standard)
  * - Pure #FFFFFF Light & #09090B Obsidian Dark neutral planes (Zinc-aligned ladder)
  * - Zero-config Apple Liquid Glass optical layer & progressive edge blur on floating chrome
- * - High-contrast monochrome primary controls, #0B7FFF/#4099FF functional accent (+ OKLCH)
+ * - High-contrast monochrome primary controls, #0B7FFF/#4099FF functional accent (+ P3 OKLCH)
  * - Concentric nested radii, Swiss precision grid, tactile bevels, Base UI motion hooks
- * - Geist Variable micro-typography, 8-step neutral-harmonious charts, 4px spacing & z-index scales
+ * - Geist Variable + Tone CJK Sans micro-typography, colorblind-safe charts, 4px spacing & z-index
  * - Prose, thin scrollbars, Retina hairlines, squircle optics, print & accessibility modes
  * ========================================================================== */
+
+/* Metric-Calibrated Local CJK Sans Fallback (96% scale + baseline metrics harmonized with Geist) */
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 100 400;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+  src:
+    local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
+    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans Regular"),
+    local("MiSans"), local("Noto Sans SC Regular"), local("Noto Sans SC"),
+    local("Hiragino Sans GB W3"), local("Hiragino Sans GB"), local("Microsoft YaHei UI");
+}
+
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 500;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+  src:
+    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS Sans SC Medium"),
+    local("MiSans Medium"), local("Noto Sans SC Medium"), local("Source Han Sans SC Medium"),
+    local("Hiragino Sans GB W3"), local("Microsoft YaHei UI");
+}
+
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 600;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+  src:
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS Sans SC Medium"),
+    local("MiSans Demibold"), local("Noto Sans SC SemiBold"), local("Source Han Sans SC Medium"),
+    local("Hiragino Sans GB W6"), local("Microsoft YaHei UI Bold");
+}
+
+@font-face {
+  font-family: "Tone CJK Sans";
+  font-style: normal;
+  font-weight: 700 900;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+  unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+  src:
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS Sans SC Bold"),
+    local("MiSans Bold"), local("Noto Sans SC Bold"), local("Source Han Sans SC Bold"),
+    local("Hiragino Sans GB W6"), local("Microsoft YaHei UI Bold");
+}
 
 :root {
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  font-feature-settings: "ss03", "ss05";
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
   caret-color: var(--tone-accent);
 
   /* 1. 14-Step Zinc-Aligned Neutral Ladder (Unified across surfaces, borders & inks — zero mismatch) */
@@ -48,7 +111,7 @@
   --tone-bg-active: rgba(9, 9, 11, 0.07);
   --tone-bg-bubble: #f4f4f5;
   --tone-bg-disabled: #f4f4f5;
-  --tone-switch-track: #d4d4d8;
+  --tone-switch-track: #94949d;
   --tone-scrim: rgba(9, 9, 11, 0.28);
 
   /* 3. Light Content Inks (Opaque Neutral HEX — Full WCAG 2.1 AA/AAA: 5.42:1 to 19.90:1) */
@@ -72,6 +135,8 @@
   /* 5. Independent Functional Accent (Default: Functional Blue — Links, Focus, Dots, Charts) */
   --tone-accent: #0b7fff;
   --tone-accent-solid: #0066dd;
+  --tone-accent-solid-hover: #0052b8;
+  --tone-accent-active: #004499;
   --tone-ink-on-accent: #ffffff;
   --tone-accent-hover: #0066dd;
   --tone-accent-ink: #0066dd;
@@ -93,6 +158,7 @@
   /* 7. Five Refined Semantic Status Groups (Calm Dot/Icon Hues + Verified WCAG AA Solid Fills) */
   --tone-success: #16a34a;
   --tone-success-solid: #15803d;
+  --tone-success-solid-hover: #166534;
   --tone-success-ink: #15803d;
   --tone-success-soft: #f2fbf5;
   --tone-success-border: #dcfce7;
@@ -100,6 +166,7 @@
 
   --tone-warning: #d97706;
   --tone-warning-solid: #b45309;
+  --tone-warning-solid-hover: #92400e;
   --tone-warning-ink: #a16207;
   --tone-warning-soft: #fefaf0;
   --tone-warning-border: #fef3c7;
@@ -107,6 +174,7 @@
 
   --tone-danger: #dc2626;
   --tone-danger-solid: #dc2626;
+  --tone-danger-solid-hover: #b91c1c;
   --tone-danger-ink: #b91c1c;
   --tone-danger-soft: #fef5f5;
   --tone-danger-border: #fee2e2;
@@ -114,6 +182,7 @@
 
   --tone-info: #2563eb;
   --tone-info-solid: #1d4ed8;
+  --tone-info-solid-hover: #1e40af;
   --tone-info-ink: #1d4ed8;
   --tone-info-soft: #f0f6ff;
   --tone-info-border: #dbeafe;
@@ -121,22 +190,31 @@
 
   --tone-ai: #7c3aed;
   --tone-ai-solid: #6d28d9;
+  --tone-ai-solid-hover: #5b21b6;
   --tone-ai-ink: #6d28d9;
   --tone-ai-soft: #f7f4ff;
   --tone-ai-border: #ede9fe;
   --tone-ink-on-ai: #ffffff;
 
-  /* 8. 8-Step Colorblind-Aware Neutral-Harmonious Data Visualization Scale */
+  /* 8. 8-Step Colorblind-Aware Neutral-Harmonious Data Visualization Scale (+ Sequential & Diverging) */
   --tone-chart-1: #09090b;
   --tone-chart-2: #52525b;
-  --tone-chart-3: #a1a1aa;
+  --tone-chart-3: #767680;
   --tone-chart-4: #0b7fff;
   --tone-chart-5: #15803d;
   --tone-chart-6: #d97706;
   --tone-chart-7: #7c3aed;
   --tone-chart-8: #0e7490;
+  --tone-chart-seq-1: #dbeafe;
+  --tone-chart-seq-2: #93c5fd;
+  --tone-chart-seq-3: #3b82f6;
+  --tone-chart-seq-4: #0b7fff;
+  --tone-chart-seq-5: #0052b8;
+  --tone-chart-div-neg: #dc2626;
+  --tone-chart-div-mid: #e4e4e7;
+  --tone-chart-div-pos: #15803d;
 
-  /* 9. Typography Stacks (Geist Variable + Metric-Calibrated CJK Sans + Geist Mono) */
+  /* 9. Typography Stacks (Geist Variable + Metric-Calibrated CJK Sans + 2ch-Aligned Geist Mono + Kbd) */
   --tone-font-sans:
     "Geist Variable", "Geist", "Tone CJK Sans", -apple-system, BlinkMacSystemFont, "PingFang SC",
     "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI",
@@ -147,8 +225,10 @@
     sans-serif;
   --tone-font-mono:
     "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Tone CJK Sans", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC",
-    monospace;
+    "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC", monospace;
+  --tone-font-kbd:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Mono Variable", "Geist Mono",
+    "Apple Symbols", "Segoe UI Symbol", ui-monospace, SFMono-Regular, monospace;
 
   /* Typography Scale Tokens (Leading, Tracking & Weight) */
   --tone-leading-none: 1;
@@ -167,15 +247,16 @@
   --tone-weight-semibold: 600;
   --tone-weight-bold: 700;
 
-  /* Relative UI Font-Size Ladder (Never Scales Root rem Icons/Spacing) */
+  /* Relative UI Font-Size Ladder (Never Scales Root rem Icons/Spacing; 10px 2xs Floor + 20px Step) */
   --tone-ui-font-size: 14px;
-  --tone-text-2xs: calc(var(--tone-ui-font-size) - 5px);
+  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 4px), 10px);
   --tone-text-xs: calc(var(--tone-ui-font-size) - 3px);
   --tone-text-sm: calc(var(--tone-ui-font-size) - 2px);
   --tone-text-caption: calc(var(--tone-ui-font-size) - 1px);
   --tone-text-base: var(--tone-ui-font-size);
   --tone-text-lg: calc(var(--tone-ui-font-size) + 2px);
   --tone-text-xl: calc(var(--tone-ui-font-size) + 4px);
+  --tone-text-xl-plus: calc(var(--tone-ui-font-size) + 6px);
   --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
   --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
 
@@ -232,7 +313,7 @@
   --tone-dur-surface: 220ms;
   --tone-dur-sheet: 300ms;
   --tone-dur-spring: 360ms;
-  --tone-dur-roll: 480ms;
+  --tone-dur-roll: 440ms;
   --tone-marquee-duration: 34s;
   --tone-dur-fast: 110ms;
   --tone-dur-base: 160ms;
@@ -243,7 +324,8 @@
   --tone-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --tone-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --tone-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-  --tone-ease-spring-snappy: cubic-bezier(0.22, 1.06, 0.36, 1);
+  --tone-ease-spring-snappy: cubic-bezier(0.22, 1.03, 0.36, 1);
+  --tone-ease-spring-tactile: cubic-bezier(0.22, 1.08, 0.36, 1);
   --tone-ease-spring-soft: cubic-bezier(0.19, 1, 0.22, 1);
 
   /* 13. Multi-Density Rhythm, 4px Spacing Scale, Layout, Containers, Z-Index & Icon Scale */
@@ -317,7 +399,7 @@
   --tone-glass-bg: rgba(255, 255, 255, 0.44);
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.22);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.74);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.76);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.74);
   --tone-glass-bar-blur: 22px;
   --tone-glass-bar-border: rgba(9, 9, 11, 0.09);
   --tone-glass-bar-shadow:
@@ -405,90 +487,114 @@
   --sidebar-ring: var(--tone-ring);
 }
 
-/* Progressive Physics Spring Upgrade via CSS linear() (Chrome 113+ / Safari 17.2+ / FF 112+) */
+/* Progressive Physics Spring Upgrade via CSS linear() (1:1 Parity with motion-tokens.ts) */
 @supports (animation-timing-function: linear(0, 1)) {
   :root {
-    /* 1. Critically Damped Spring: k=520, c=45.6, m=1, zeta=1.000 (Zero Bounce) */
+    /* 1. Fluid Damped Spring (TONE_SPRING_FLUID): k=420, c=34, m=0.85, zeta=0.900 */
     --tone-ease-spring: linear(
       0,
-      0.0644,
-      0.1988,
-      0.3487,
-      0.4885,
-      0.608,
-      0.705,
-      0.7812,
-      0.8395,
-      0.8833,
-      0.9159,
-      0.9397,
-      0.957,
-      0.9695,
-      0.9785,
-      0.9849,
-      0.9894,
-      0.9926,
-      0.9948,
-      0.9964,
+      0.0578,
+      0.1848,
+      0.3334,
+      0.4775,
+      0.6043,
+      0.7093,
+      0.7923,
+      0.8558,
+      0.9027,
+      0.9364,
+      0.96,
+      0.976,
+      0.9866,
+      0.9933,
+      0.9974,
+      0.9997,
+      1.0009,
+      1.0014,
+      1.0015,
+      1.0014,
       1
     );
-    /* 2. Micro-Tactile Detent Spring: k=580, c=37.5, m=1, zeta=0.779 (<= 2% Overshoot) */
+    /* 2. Snappy Control Spring (TONE_SPRING_SNAPPY): k=520, c=38, m=0.9, zeta=0.878 */
     --tone-ease-spring-snappy: linear(
       0,
-      0.0537,
-      0.1773,
-      0.3286,
-      0.481,
-      0.6189,
-      0.735,
-      0.8274,
-      0.897,
-      0.9469,
-      0.9806,
-      1.0017,
-      1.0136,
-      1.019,
-      1.0203,
-      1.019,
-      1.0164,
-      1.0133,
-      1.0102,
-      1.0075,
-      1.0052,
-      1.0033,
+      0.0603,
+      0.1926,
+      0.3468,
+      0.4955,
+      0.6252,
+      0.7312,
+      0.8139,
+      0.8758,
+      0.9205,
+      0.9517,
+      0.9727,
+      0.9862,
+      0.9945,
+      0.9993,
+      1.0018,
+      1.0029,
+      1.0031,
+      1.0029,
+      1.0025,
+      1.002,
       1
     );
-    /* 3. Soft Settling Spring: k=280, c=33.5, m=1, zeta=1.001 (Rolling Number / Toast Stack) */
+    /* 3. Micro-Tactile Detent Spring (TONE_SPRING_TACTILE): k=500, c=30, m=0.8, zeta=0.750 (2.8% Overshoot) */
+    --tone-ease-spring-tactile: linear(
+      0,
+      0.0739,
+      0.2363,
+      0.4236,
+      0.599,
+      0.7447,
+      0.8554,
+      0.9329,
+      0.9826,
+      1.0111,
+      1.0245,
+      1.0284,
+      1.0266,
+      1.0221,
+      1.0168,
+      1.0118,
+      1.0075,
+      1.0043,
+      1.0021,
+      1.0006,
+      0.9997,
+      1
+    );
+    /* 4. Gentle Settling Spring (TONE_SPRING_GENTLE): k=320, c=34, m=1.0, zeta=0.950 */
     --tone-ease-spring-soft: linear(
       0,
-      0.055,
-      0.1733,
-      0.3099,
-      0.4419,
-      0.5587,
-      0.657,
-      0.7369,
-      0.8004,
-      0.8498,
-      0.8879,
-      0.9168,
-      0.9385,
-      0.9548,
-      0.9669,
-      0.9759,
-      0.9825,
-      0.9873,
-      0.9908,
-      0.9934,
-      0.9952,
-      0.9966,
+      0.0555,
+      0.1766,
+      0.3177,
+      0.4547,
+      0.5761,
+      0.6777,
+      0.7595,
+      0.8236,
+      0.8725,
+      0.9092,
+      0.9362,
+      0.9557,
+      0.9697,
+      0.9796,
+      0.9865,
+      0.9912,
+      0.9944,
+      0.9965,
+      0.9979,
+      0.9988,
       1
     );
   }
 }
 
 /* ==========================================================================
- * Dark Polarity (Deep Obsidian #09090B -> #111113 -> #18181B)
+ * Dark Polarity (Deep Obsidian #09090B -> #0C0C0F -> #111114 -> #131316 -> #1D1D22 -> #27272A)
  * ========================================================================== */
 
 .dark,
@@ -497,23 +603,23 @@
 [data-tone-mode="dark"] {
   color-scheme: dark;
 
-  /* Dark Semantic Surfaces (Clear Luminance Steps: #09090b -> #121215 -> #141418 -> #18181c -> #1c1c21) */
+  /* Dark Semantic Surfaces (Distinct Luminance Ladder Anchored to 14-Step Neutral Scale) */
   --tone-bg: #09090b;
-  --tone-bg-surface: #121215;
-  --tone-bg-card: #121215;
-  --tone-bg-sidebar: #141418;
-  --tone-bg-recessed: #0d0d10;
-  --tone-bg-subtle: #18181c;
-  --tone-bg-muted: #242429;
-  --tone-bg-elevated: #1c1c21;
-  --tone-bg-popover: #1c1c21;
+  --tone-bg-surface: #131316;
+  --tone-bg-card: #131316;
+  --tone-bg-sidebar: #111114;
+  --tone-bg-recessed: #0c0c0f;
+  --tone-bg-subtle: #18181b;
+  --tone-bg-muted: #27272a;
+  --tone-bg-elevated: #1d1d22;
+  --tone-bg-popover: #1d1d22;
   --tone-bg-input: #0e0e11;
   --tone-bg-hover: rgba(255, 255, 255, 0.06);
   --tone-bg-selected: rgba(255, 255, 255, 0.095);
   --tone-bg-active: rgba(255, 255, 255, 0.13);
-  --tone-bg-bubble: #1c1c21;
-  --tone-bg-disabled: #18181c;
-  --tone-switch-track: #2c2c32;
+  --tone-bg-bubble: #1d1d22;
+  --tone-bg-disabled: #18181b;
+  --tone-switch-track: #61616b;
   --tone-scrim: rgba(0, 0, 0, 0.62);
 
   /* Dark Content Inks (Opaque Neutral HEX — Verified WCAG 2.1 AA/AAA across every surface) */
@@ -537,6 +643,8 @@
   /* Independent Functional Blue (Dark) */
   --tone-accent: #4099ff;
   --tone-accent-solid: #4099ff;
+  --tone-accent-solid-hover: #60aaff;
+  --tone-accent-active: #7dc0ff;
   --tone-ink-on-accent: #09090b;
   --tone-accent-hover: #60aaff;
   --tone-accent-ink: #7dc0ff;
@@ -558,6 +666,7 @@
   /* Dark Refined Semantic Status Groups (Verified WCAG AA/AAA Solid Fills) */
   --tone-success: #34d399;
   --tone-success-solid: #34d399;
+  --tone-success-solid-hover: #6ee7b7;
   --tone-success-ink: #6ee7b7;
   --tone-success-soft: rgba(52, 211, 153, 0.12);
   --tone-success-border: rgba(52, 211, 153, 0.22);
@@ -565,6 +674,7 @@
 
   --tone-warning: #fbbf24;
   --tone-warning-solid: #fbbf24;
+  --tone-warning-solid-hover: #fcd34d;
   --tone-warning-ink: #fcd34d;
   --tone-warning-soft: rgba(251, 191, 36, 0.12);
   --tone-warning-border: rgba(251, 191, 36, 0.22);
@@ -573,6 +683,7 @@
   /* --tone-danger (#f87171) for dots/icons/text (6.82:1); --tone-danger-solid (#dc2626) + #fff for CTA (4.83:1 AA) */
   --tone-danger: #f87171;
   --tone-danger-solid: #dc2626;
+  --tone-danger-solid-hover: #b91c1c;
   --tone-danger-ink: #fca5a5;
   --tone-danger-soft: rgba(248, 113, 113, 0.12);
   --tone-danger-border: rgba(248, 113, 113, 0.22);
@@ -580,6 +691,7 @@
 
   --tone-info: #60a5fa;
   --tone-info-solid: #60a5fa;
+  --tone-info-solid-hover: #93c5fd;
   --tone-info-ink: #93c5fd;
   --tone-info-soft: rgba(96, 165, 250, 0.12);
   --tone-info-border: rgba(96, 165, 250, 0.22);
@@ -587,20 +699,29 @@
 
   --tone-ai: #a78bfa;
   --tone-ai-solid: #a78bfa;
+  --tone-ai-solid-hover: #c4b5fd;
   --tone-ai-ink: #c4b5fd;
   --tone-ai-soft: rgba(167, 139, 250, 0.12);
   --tone-ai-border: rgba(196, 181, 253, 0.22);
   --tone-ink-on-ai: #09090b;
 
-  /* Dark 8-Step Colorblind-Aware Neutral-Harmonious Chart Scale */
+  /* Dark 8-Step Colorblind-Aware Neutral-Harmonious Chart Scale (+ Sequential & Diverging) */
   --tone-chart-1: #fafafa;
   --tone-chart-2: #a1a1aa;
-  --tone-chart-3: #52525b;
+  --tone-chart-3: #71717a;
   --tone-chart-4: #4099ff;
-  --tone-chart-5: #4ade80;
+  --tone-chart-5: #22c55e;
   --tone-chart-6: #fbbf24;
   --tone-chart-7: #a78bfa;
   --tone-chart-8: #22d3ee;
+  --tone-chart-seq-1: #172554;
+  --tone-chart-seq-2: #1d4ed8;
+  --tone-chart-seq-3: #2563eb;
+  --tone-chart-seq-4: #4099ff;
+  --tone-chart-seq-5: #93c5fd;
+  --tone-chart-div-neg: #f87171;
+  --tone-chart-div-mid: #27272a;
+  --tone-chart-div-pos: #22c55e;
 
   /* Dark Elevation & Focus Halo */
   --tone-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.36);
@@ -713,68 +834,105 @@
 }
 
 /* ==========================================================================
- * Progressive Wide-Gamut P3 / OKLCH Color Enhancement (Hex/RGBA Fallback Above)
+ * Progressive Wide-Gamut P3 / OKLCH Color Enhancement (sRGB Displays Keep Exact Hex Above)
  * ========================================================================== */
 
 @supports (color: oklch(0 0 0)) {
-  :root {
-    --tone-accent: oklch(61.39% 0.218 256.7);
-    --tone-accent-hover: oklch(53.51% 0.202 258.1);
-    --tone-accent-soft: color-mix(in oklch, var(--tone-accent) 9%, var(--tone-bg));
-    --tone-accent-border: color-mix(in oklch, var(--tone-accent) 26%, var(--tone-bg));
-    --tone-ring: color-mix(in oklch, var(--tone-accent) 28%, transparent);
-    --tone-selection-bg: color-mix(in oklch, var(--tone-accent) 18%, transparent);
-    --tone-success-soft: color-mix(in oklch, var(--tone-success) 8%, var(--tone-bg));
-    --tone-warning-soft: color-mix(in oklch, var(--tone-warning) 9%, var(--tone-bg));
-    --tone-danger-soft: color-mix(in oklch, var(--tone-danger) 8%, var(--tone-bg));
-    --tone-info-soft: color-mix(in oklch, var(--tone-info) 8%, var(--tone-bg));
-    --tone-ai-soft: color-mix(in oklch, var(--tone-ai) 8%, var(--tone-bg));
-  }
+  @media (color-gamut: p3) {
+    :root {
+      --tone-accent: oklch(61.39% 0.224 256.7);
+      --tone-accent-solid: oklch(53.51% 0.21 258.1);
+      --tone-accent-solid-hover: oklch(46.8% 0.195 258.8);
+      --tone-accent-active: oklch(41.2% 0.18 259.4);
+      --tone-accent-hover: oklch(53.51% 0.21 258.1);
+      --tone-accent-ink: oklch(53.51% 0.21 258.1);
+      --tone-accent-soft: color-mix(in oklch, var(--tone-accent) 9%, var(--tone-bg));
+      --tone-accent-border: color-mix(in oklch, var(--tone-accent) 26%, var(--tone-bg));
+      --tone-ring: color-mix(in oklch, var(--tone-accent) 28%, transparent);
+      --tone-selection-bg: color-mix(in oklch, var(--tone-accent) 18%, transparent);
+      --tone-chart-4: var(--tone-accent);
+      --tone-success: oklch(62.71% 0.185 149.2);
+      --tone-success-solid: oklch(52.73% 0.152 150.1);
+      --tone-success-soft: color-mix(in oklch, var(--tone-success) 8%, var(--tone-bg));
+      --tone-warning: oklch(66.58% 0.172 58.3);
+      --tone-warning-solid: oklch(55.53% 0.158 49);
+      --tone-warning-soft: color-mix(in oklch, var(--tone-warning) 9%, var(--tone-bg));
+      --tone-danger: oklch(57.71% 0.232 27.3);
+      --tone-danger-solid: oklch(57.71% 0.232 27.3);
+      --tone-danger-soft: color-mix(in oklch, var(--tone-danger) 8%, var(--tone-bg));
+      --tone-info: oklch(54.61% 0.23 262.9);
+      --tone-info-solid: oklch(48.82% 0.228 264.4);
+      --tone-info-soft: color-mix(in oklch, var(--tone-info) 8%, var(--tone-bg));
+      --tone-ai: oklch(54.13% 0.262 293);
+      --tone-ai-solid: oklch(49.07% 0.254 292.6);
+      --tone-ai-soft: color-mix(in oklch, var(--tone-ai) 8%, var(--tone-bg));
+    }
 
-  .dark,
-  [data-theme="dark"],
-  [data-tn-mode="dark"],
-  [data-tone-mode="dark"] {
-    --tone-accent: oklch(67.9% 0.178 254.2);
-    --tone-accent-hover: oklch(72.71% 0.15 253.2);
-    --tone-accent-soft: color-mix(in oklch, var(--tone-accent) 14%, transparent);
-    --tone-accent-border: color-mix(in oklch, var(--tone-accent) 30%, transparent);
-    --tone-ring: color-mix(in oklch, var(--tone-accent) 35%, transparent);
-    --tone-selection-bg: color-mix(in oklch, var(--tone-accent) 28%, transparent);
-    --tone-success-soft: color-mix(in oklch, var(--tone-success) 12%, transparent);
-    --tone-warning-soft: color-mix(in oklch, var(--tone-warning) 12%, transparent);
-    --tone-danger-soft: color-mix(in oklch, var(--tone-danger) 12%, transparent);
-    --tone-info-soft: color-mix(in oklch, var(--tone-info) 12%, transparent);
-    --tone-ai-soft: color-mix(in oklch, var(--tone-ai) 12%, transparent);
+    .dark,
+    [data-theme="dark"],
+    [data-tn-mode="dark"],
+    [data-tone-mode="dark"] {
+      --tone-accent: oklch(67.9% 0.186 254.2);
+      --tone-accent-solid: oklch(67.9% 0.186 254.2);
+      --tone-accent-solid-hover: oklch(72.71% 0.158 253.2);
+      --tone-accent-active: oklch(78.76% 0.125 248);
+      --tone-accent-hover: oklch(72.71% 0.158 253.2);
+      --tone-accent-ink: oklch(78.76% 0.125 248);
+      --tone-accent-soft: color-mix(in oklch, var(--tone-accent) 14%, transparent);
+      --tone-accent-border: color-mix(in oklch, var(--tone-accent) 30%, transparent);
+      --tone-ring: color-mix(in oklch, var(--tone-accent) 35%, transparent);
+      --tone-selection-bg: color-mix(in oklch, var(--tone-accent) 28%, transparent);
+      --tone-chart-4: var(--tone-accent);
+      --tone-success: oklch(77.29% 0.168 163.2);
+      --tone-success-solid: oklch(77.29% 0.168 163.2);
+      --tone-success-soft: color-mix(in oklch, var(--tone-success) 12%, transparent);
+      --tone-warning: oklch(83.69% 0.178 84.4);
+      --tone-warning-solid: oklch(83.69% 0.178 84.4);
+      --tone-warning-soft: color-mix(in oklch, var(--tone-warning) 12%, transparent);
+      --tone-danger: oklch(71.06% 0.182 22.2);
+      --tone-danger-solid: oklch(57.71% 0.232 27.3);
+      --tone-danger-soft: color-mix(in oklch, var(--tone-danger) 12%, transparent);
+      --tone-info: oklch(71.37% 0.158 254.6);
+      --tone-info-solid: oklch(71.37% 0.158 254.6);
+      --tone-info-soft: color-mix(in oklch, var(--tone-info) 12%, transparent);
+      --tone-ai: oklch(70.9% 0.174 293.5);
+      --tone-ai-solid: oklch(70.9% 0.174 293.5);
+      --tone-ai-soft: color-mix(in oklch, var(--tone-ai) 12%, transparent);
+    }
   }
 }
 
 /* ==========================================================================
- * Relative UI Font-Size Presets (Never Alters Root html font-size)
+ * Relative UI Font-Size Presets (Numeric 13..16 & Semantic Aliases; Never Alters Root html)
  * ========================================================================== */
 
-[data-tone-font-size="13"] {
+[data-tone-font-size="13"],
+[data-tone-font-size="compact"] {
   --tone-ui-font-size: 13px;
 }
-[data-tone-font-size="14"] {
+[data-tone-font-size="14"],
+[data-tone-font-size="default"] {
   --tone-ui-font-size: 14px;
 }
-[data-tone-font-size="15"] {
+[data-tone-font-size="15"],
+[data-tone-font-size="comfortable"] {
   --tone-ui-font-size: 15px;
 }
-[data-tone-font-size="16"] {
+[data-tone-font-size="16"],
+[data-tone-font-size="large"] {
   --tone-ui-font-size: 16px;
 }
 
 /* Re-evaluate derived relative type ladder at scoped [data-tone-font-size] nodes */
 [data-tone-font-size] {
-  --tone-text-2xs: calc(var(--tone-ui-font-size) - 5px);
+  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 4px), 10px);
   --tone-text-xs: calc(var(--tone-ui-font-size) - 3px);
   --tone-text-sm: calc(var(--tone-ui-font-size) - 2px);
   --tone-text-caption: calc(var(--tone-ui-font-size) - 1px);
   --tone-text-base: var(--tone-ui-font-size);
   --tone-text-lg: calc(var(--tone-ui-font-size) + 2px);
   --tone-text-xl: calc(var(--tone-ui-font-size) + 4px);
+  --tone-text-xl-plus: calc(var(--tone-ui-font-size) + 6px);
   --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
   --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
 }
@@ -812,6 +970,36 @@
 }
 
 /* ==========================================================================
+ * Motion Pace Presets (Crisp / Instant — Opt-In via [data-tone-motion])
+ * ========================================================================== */
+
+[data-tone-motion="crisp"] {
+  --tone-dur-instant: 60ms;
+  --tone-dur-micro: 90ms;
+  --tone-dur-control: 130ms;
+  --tone-dur-surface: 180ms;
+  --tone-dur-sheet: 240ms;
+  --tone-dur-spring: 260ms;
+  --tone-dur-roll: 320ms;
+  --tone-dur-fast: 90ms;
+  --tone-dur-base: 130ms;
+  --tone-dur-panel: 180ms;
+}
+
+[data-tone-motion="instant"] {
+  --tone-dur-instant: 0ms;
+  --tone-dur-micro: 40ms;
+  --tone-dur-control: 75ms;
+  --tone-dur-surface: 100ms;
+  --tone-dur-sheet: 140ms;
+  --tone-dur-spring: 160ms;
+  --tone-dur-roll: 200ms;
+  --tone-dur-fast: 40ms;
+  --tone-dur-base: 75ms;
+  --tone-dur-panel: 100ms;
+}
+
+/* ==========================================================================
  * Core Surface, Selection, Typography, Prose, Scrollbar, Touch & CJK Utilities
  * ========================================================================== */
 
@@ -830,8 +1018,7 @@ textarea,
   background-color: var(--tone-bg-surface);
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  font-feature-settings: "ss03", "ss05";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -842,8 +1029,7 @@ textarea,
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
   box-shadow: var(--tone-shadow-xs);
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  font-feature-settings: "ss03", "ss05";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -878,8 +1064,7 @@ textarea,
   letter-spacing: -0.025em;
   line-height: 1.15;
   text-wrap: balance;
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  font-feature-settings: "ss03", "ss05";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -897,8 +1082,7 @@ textarea,
   line-height: 1.06;
   color: var(--tone-ink);
   text-wrap: balance;
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  font-feature-settings: "ss03", "ss05";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1064,13 +1248,15 @@ textarea,
 
 /* Refined Long-Form Markdown & AI Response Typography */
 .tone-prose {
+  --tone-prose-leading: var(--tone-leading-relaxed);
   max-width: var(--tone-measure-prose);
   color: var(--tone-ink);
   font-family: var(--tone-font-sans);
   font-size: var(--tone-text-base);
-  line-height: var(--tone-leading-relaxed);
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  line-height: var(--tone-prose-leading);
+  font-feature-settings: "ss03", "ss05";
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
   overflow-wrap: break-word;
   word-break: normal;
   line-break: strict;
@@ -1080,7 +1266,9 @@ textarea,
 }
 
 .tone-prose:lang(zh) {
-  line-height: 1.75;
+  --tone-prose-leading: 1.75;
+  line-height: var(--tone-prose-leading);
+  max-width: 40ic;
 }
 
 .tone-prose > :first-child {
@@ -1091,7 +1279,7 @@ textarea,
   margin-bottom: 0;
 }
 
-.tone-prose :is(h1, h2, h3, h4) {
+.tone-prose :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--tone-font-display);
   color: var(--tone-ink);
   font-weight: var(--tone-weight-semibold);
@@ -1107,7 +1295,7 @@ textarea,
 }
 
 .tone-prose h2 {
-  font-size: var(--tone-text-xl);
+  font-size: var(--tone-text-xl-plus);
   line-height: var(--tone-leading-tight);
   letter-spacing: var(--tone-tracking-tight);
   margin-top: var(--tone-space-6);
@@ -1132,7 +1320,31 @@ textarea,
   margin-bottom: var(--tone-space-1-5);
 }
 
-.tone-prose :is(h1, h2, h3, h4):lang(zh) {
+.tone-prose h5 {
+  font-size: var(--tone-text-caption);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-normal);
+  color: var(--tone-ink-secondary);
+  margin-top: var(--tone-space-4);
+  margin-bottom: var(--tone-space-1);
+}
+
+.tone-prose h6 {
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-snug);
+  letter-spacing: var(--tone-tracking-wide);
+  text-transform: uppercase;
+  color: var(--tone-ink-muted);
+  margin-top: var(--tone-space-3);
+  margin-bottom: var(--tone-space-1);
+}
+
+.tone-prose h6:lang(zh) {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.tone-prose :is(h1, h2, h3, h4, h5, h6):lang(zh) {
   letter-spacing: -0.005em;
 }
 
@@ -1214,7 +1426,7 @@ textarea,
 .tone-prose :not(pre) > code {
   font-family: var(--tone-font-mono);
   font-size: 0.875em;
-  font-feature-settings: normal;
+  font-feature-settings: "ss09" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
   background-color: var(--tone-bg-muted);
@@ -1234,7 +1446,7 @@ textarea,
   font-family: var(--tone-font-mono);
   font-size: var(--tone-text-sm);
   line-height: var(--tone-leading-normal);
-  font-feature-settings: normal;
+  font-feature-settings: "ss09" 1;
   font-variant-numeric: slashed-zero;
   overflow-x: auto;
 }
@@ -1247,8 +1459,59 @@ textarea,
   color: inherit;
 }
 
+.tone-prose kbd {
+  font-family: var(--tone-font-kbd);
+  font-size: 0.82em;
+  line-height: 1;
+  padding: 0.15em 0.4em;
+  border-radius: var(--tone-radius-xs);
+  border: 1px solid var(--tone-border-control);
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink-secondary);
+  box-shadow: inset 0 -1px 0 var(--tone-border);
+}
+
+.tone-prose mark {
+  background-color: var(--tone-warning-soft);
+  color: var(--tone-ink);
+  border-radius: 3px;
+  padding: 0.05em 0.25em;
+}
+
+.tone-prose del {
+  color: var(--tone-ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--tone-border-hover);
+}
+
+.tone-prose figure {
+  margin: var(--tone-space-5) 0;
+}
+
+.tone-prose figure > img,
+.tone-prose > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--tone-radius-lg);
+  border: 1px solid var(--tone-border);
+}
+
+.tone-prose figcaption {
+  margin-top: var(--tone-space-2);
+  font-size: var(--tone-text-xs);
+  line-height: var(--tone-leading-normal);
+  color: var(--tone-ink-muted);
+  text-align: center;
+}
+
 .tone-prose table {
-  width: 100%;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: var(--tone-space-4) 0;
   border-collapse: collapse;
   font-size: var(--tone-text-caption);
@@ -1422,6 +1685,12 @@ textarea,
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
+.tone-switch:not([data-checked="true"]):not([data-checked=""]):not([aria-checked="true"]) {
+  box-shadow:
+    inset 0 0 0 1px var(--tone-border-control),
+    inset 0 1px 2px rgba(9, 9, 11, 0.08);
+}
+
 .tone-switch-thumb {
   display: block;
   width: 16px;
@@ -1555,8 +1824,8 @@ textarea,
 
 .tone-popover-panel {
   transition:
-    opacity 180ms var(--tone-ease-out),
-    transform 180ms var(--tone-ease-out);
+    opacity var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-control) var(--tone-ease-out);
 }
 
 .tone-tooltip-panel {
@@ -1590,7 +1859,7 @@ textarea,
 }
 
 .tone-popover-panel[data-state="exiting"] {
-  transition-duration: 120ms;
+  transition-duration: var(--tone-dur-micro);
 }
 
 .tone-tooltip-panel[data-state="exiting"] {
@@ -1856,6 +2125,33 @@ textarea,
   box-shadow: var(--tone-shadow-xs);
 }
 
+/* Progressive Edge Blur Base & Clean Canvas-Fade Fallbacks (Declared BEFORE @supports so optical layer wins) */
+.tone-progressive-blur-top,
+.tone-progressive-blur-bottom {
+  --tone-blur-edge: var(--tone-blur-edge-md);
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+}
+
+.tone-progressive-blur-top {
+  background-image: linear-gradient(to bottom, var(--tone-bg) 0%, transparent 100%);
+  background-image: linear-gradient(
+    to bottom,
+    var(--tone-bg) 0%,
+    color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+  );
+}
+
+.tone-progressive-blur-bottom {
+  background-image: linear-gradient(to top, var(--tone-bg) 0%, transparent 100%);
+  background-image: linear-gradient(
+    to top,
+    var(--tone-bg) 0%,
+    color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
+  );
+}
+
 /* Progressive Liquid Glass Optical Layer (requires backdrop-filter support) */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .tone-glass,
@@ -1981,7 +2277,8 @@ textarea,
   .tone-chrome-glass::before,
   .tone-chrome-glass-clear::before,
   .tone-chrome-glass-elevated::before,
-  .tone-floating-bar::before {
+  .tone-floating-bar::before,
+  .tone-toast::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -2022,7 +2319,8 @@ textarea,
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
-      .tone-floating-bar
+      .tone-floating-bar,
+      .tone-toast
     ):not([data-tone-glass-tone="light"]),
   [data-theme="dark"]
     :where(
@@ -2033,7 +2331,8 @@ textarea,
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
-      .tone-floating-bar
+      .tone-floating-bar,
+      .tone-toast
     ):not([data-tone-glass-tone="light"]),
   [data-tn-mode="dark"]
     :where(
@@ -2044,7 +2343,8 @@ textarea,
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
-      .tone-floating-bar
+      .tone-floating-bar,
+      .tone-toast
     ):not([data-tone-glass-tone="light"]),
   [data-tone-mode="dark"]
     :where(
@@ -2055,7 +2355,8 @@ textarea,
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
-      .tone-floating-bar
+      .tone-floating-bar,
+      .tone-toast
     ):not([data-tone-glass-tone="light"]),
   :where(
       .tone-glass,
@@ -2065,7 +2366,8 @@ textarea,
       .tone-chrome-glass,
       .tone-chrome-glass-clear,
       .tone-chrome-glass-elevated,
-      .tone-floating-bar
+      .tone-floating-bar,
+      .tone-toast
     )[data-tone-glass-tone="dark"] {
     border-color: rgba(0, 0, 0, 0.28);
   }
@@ -2291,7 +2593,8 @@ textarea,
     .tone-chrome-glass,
     .tone-chrome-glass-clear,
     .tone-chrome-glass-elevated,
-    .tone-floating-bar
+    .tone-floating-bar,
+    .tone-toast
   )::before {
   display: none;
 }
@@ -2373,6 +2676,7 @@ textarea,
 [data-tone-surface="solid"].tone-chrome-glass-clear::before,
 [data-tone-surface="solid"].tone-chrome-glass-elevated::before,
 [data-tone-surface="solid"].tone-floating-bar::before,
+[data-tone-surface="solid"].tone-toast::before,
 [data-tone-surface="solid"] .tone-glass::before,
 [data-tone-surface="solid"] .tone-glass-clear::before,
 [data-tone-surface="solid"] .tone-glass-elevated::before,
@@ -2381,6 +2685,7 @@ textarea,
 [data-tone-surface="solid"] .tone-chrome-glass-clear::before,
 [data-tone-surface="solid"] .tone-chrome-glass-elevated::before,
 [data-tone-surface="solid"] .tone-floating-bar::before,
+[data-tone-surface="solid"] .tone-toast::before,
 [data-tone-surface="crisp"].tone-glass::before,
 [data-tone-surface="crisp"].tone-glass-clear::before,
 [data-tone-surface="crisp"].tone-glass-elevated::before,
@@ -2389,6 +2694,7 @@ textarea,
 [data-tone-surface="crisp"].tone-chrome-glass-clear::before,
 [data-tone-surface="crisp"].tone-chrome-glass-elevated::before,
 [data-tone-surface="crisp"].tone-floating-bar::before,
+[data-tone-surface="crisp"].tone-toast::before,
 [data-tone-surface="crisp"] .tone-glass::before,
 [data-tone-surface="crisp"] .tone-glass-clear::before,
 [data-tone-surface="crisp"] .tone-glass-elevated::before,
@@ -2397,6 +2703,7 @@ textarea,
 [data-tone-surface="crisp"] .tone-chrome-glass-clear::before,
 [data-tone-surface="crisp"] .tone-chrome-glass-elevated::before,
 [data-tone-surface="crisp"] .tone-floating-bar::before,
+[data-tone-surface="crisp"] .tone-toast::before,
 [data-tone-surface="solid"].tone-glass-interactive:not(.tone-touch-target)::after,
 [data-tone-surface="solid"] .tone-glass-interactive:not(.tone-touch-target)::after,
 [data-tone-surface="crisp"].tone-glass-interactive:not(.tone-touch-target)::after,
@@ -2404,23 +2711,23 @@ textarea,
   display: none;
 }
 
-/* Apple macOS 26/27 & iOS 26/27 Optical Clarity Presets (Opt-In via data-tone-glass-clarity) */
+/* Apple macOS 26/27 & iOS 26/27 Optical Clarity Presets (Single-Source Parity with glass.tsx) */
 [data-tone-glass-clarity="clear"] {
-  --tone-glass-bg: rgba(255, 255, 255, 0.16);
-  --tone-glass-bg-clear: rgba(255, 255, 255, 0.12);
-  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.34);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.28);
-  --tone-glass-bar-blur: 10px;
-  --tone-glass-blur: 5px;
-  --tone-glass-blur-clear: 3px;
-  --tone-glass-saturate: 210%;
+  --tone-glass-bg: rgba(255, 255, 255, 0.22);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.16);
+  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.36);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.48);
+  --tone-glass-bar-blur: 14px;
+  --tone-glass-blur: 6px;
+  --tone-glass-blur-clear: 4px;
+  --tone-glass-saturate: 200%;
 }
 
 [data-tone-glass-clarity="frosted"] {
-  --tone-glass-bg: rgba(255, 255, 255, 0.64);
-  --tone-glass-bg-clear: rgba(255, 255, 255, 0.46);
-  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.78);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.76);
+  --tone-glass-bg: rgba(255, 255, 255, 0.68);
+  --tone-glass-bg-clear: rgba(255, 255, 255, 0.48);
+  --tone-glass-bg-elevated: rgba(255, 255, 255, 0.8);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.84);
   --tone-glass-bar-blur: 28px;
   --tone-glass-blur: 24px;
   --tone-glass-blur-clear: 14px;
@@ -2428,17 +2735,17 @@ textarea,
 }
 
 [data-tone-glass-clarity="tinted"] {
-  --tone-glass-bg: rgba(255, 255, 255, 0.84);
+  --tone-glass-bg: rgba(255, 255, 255, 0.86);
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.72);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.92);
-  --tone-glass-bar-bg: rgba(255, 255, 255, 0.9);
+  --tone-glass-bar-bg: rgba(255, 255, 255, 0.92);
   --tone-glass-bar-blur: 38px;
   --tone-glass-blur: 34px;
   --tone-glass-blur-clear: 22px;
   --tone-glass-saturate: 135%;
 }
 
-/* Disable droplet glass translucency under explicit opaque opt-out */
+/* Disable droplet glass translucency under explicit opaque opt-out (Preserves Dark & Checked Contrast) */
 [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
 [data-tone-surface="crisp"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
 [data-tone-surface="solid"] .tone-slider-input:active:not(:disabled) ~ .tone-slider-thumb,
@@ -2451,6 +2758,35 @@ textarea,
   backdrop-filter: none !important;
 }
 
+.dark [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-theme="dark"] [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-tn-mode="dark"] [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-tone-mode="dark"] [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+.dark [data-tone-surface="crisp"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-theme="dark"] [data-tone-surface="crisp"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-tn-mode="dark"] [data-tone-surface="crisp"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
+[data-tone-mode="dark"] [data-tone-surface="crisp"] .tone-switch:active:not(:disabled) .tone-switch-thumb {
+  background-color: #fafafa;
+}
+
+[data-tone-surface="solid"] .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="solid"] .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="solid"] .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
+  background-color: var(--tone-ink-on-primary);
+}
+
+[data-tone-surface="solid"] .tone-switch[data-tone="accent"][data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="solid"] .tone-switch[data-tone="accent"][data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="solid"] .tone-switch[data-tone="accent"][aria-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch[data-tone="accent"][data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch[data-tone="accent"][data-checked=""]:active:not(:disabled) .tone-switch-thumb,
+[data-tone-surface="crisp"] .tone-switch[data-tone="accent"][aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
+  background-color: #ffffff;
+}
+
 .dark [data-tone-glass-clarity="clear"],
 [data-theme="dark"] [data-tone-glass-clarity="clear"],
 [data-tn-mode="dark"] [data-tone-glass-clarity="clear"],
@@ -2460,9 +2796,9 @@ textarea,
 [data-tn-mode="dark"][data-tone-glass-clarity="clear"],
 [data-tone-mode="dark"][data-tone-glass-clarity="clear"] {
   --tone-glass-bg: rgba(14, 14, 18, 0.22);
-  --tone-glass-bg-clear: rgba(14, 14, 18, 0.14);
-  --tone-glass-bg-elevated: rgba(14, 14, 18, 0.38);
-  --tone-glass-bar-bg: rgba(12, 12, 16, 0.3);
+  --tone-glass-bg-clear: rgba(14, 14, 18, 0.16);
+  --tone-glass-bg-elevated: rgba(14, 14, 18, 0.36);
+  --tone-glass-bar-bg: rgba(12, 12, 16, 0.48);
 }
 
 .dark [data-tone-glass-clarity="frosted"],
@@ -2473,10 +2809,10 @@ textarea,
 [data-theme="dark"][data-tone-glass-clarity="frosted"],
 [data-tn-mode="dark"][data-tone-glass-clarity="frosted"],
 [data-tone-mode="dark"][data-tone-glass-clarity="frosted"] {
-  --tone-glass-bg: rgba(14, 14, 18, 0.64);
-  --tone-glass-bg-clear: rgba(14, 14, 18, 0.46);
+  --tone-glass-bg: rgba(14, 14, 18, 0.68);
+  --tone-glass-bg-clear: rgba(14, 14, 18, 0.48);
   --tone-glass-bg-elevated: rgba(14, 14, 18, 0.8);
-  --tone-glass-bar-bg: rgba(12, 12, 16, 0.78);
+  --tone-glass-bar-bg: rgba(12, 12, 16, 0.84);
 }
 
 .dark [data-tone-glass-clarity="tinted"],
@@ -2487,10 +2823,10 @@ textarea,
 [data-theme="dark"][data-tone-glass-clarity="tinted"],
 [data-tn-mode="dark"][data-tone-glass-clarity="tinted"],
 [data-tone-mode="dark"][data-tone-glass-clarity="tinted"] {
-  --tone-glass-bg: rgba(14, 14, 18, 0.84);
+  --tone-glass-bg: rgba(14, 14, 18, 0.86);
   --tone-glass-bg-clear: rgba(14, 14, 18, 0.72);
   --tone-glass-bg-elevated: rgba(14, 14, 18, 0.92);
-  --tone-glass-bar-bg: rgba(12, 12, 16, 0.9);
+  --tone-glass-bar-bg: rgba(12, 12, 16, 0.92);
 }
 
 /* NavigationMenu Smooth Viewport Morph & Directional Cross-Fade */
@@ -2582,33 +2918,7 @@ textarea,
   );
 }
 
-/* Progressive Edge Blur Base & Clean Canvas-Fade Fallbacks (Zero Dark/Gray Fringe) */
-.tone-progressive-blur-top,
-.tone-progressive-blur-bottom {
-  --tone-blur-edge: var(--tone-blur-edge-md);
-  pointer-events: none;
-  user-select: none;
-  isolation: isolate;
-}
-
-.tone-progressive-blur-top {
-  background-image: linear-gradient(to bottom, var(--tone-bg) 0%, transparent 100%);
-  background-image: linear-gradient(
-    to bottom,
-    var(--tone-bg) 0%,
-    color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-  );
-}
-
-.tone-progressive-blur-bottom {
-  background-image: linear-gradient(to top, var(--tone-bg) 0%, transparent 100%);
-  background-image: linear-gradient(
-    to top,
-    var(--tone-bg) 0%,
-    color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-  );
-}
-
+/* Progressive Edge Blur Explicit Opaque Opt-Out Overrides */
 [data-tone-surface="solid"].tone-progressive-blur-top,
 [data-tone-surface="solid"] .tone-progressive-blur-top,
 [data-tone-surface="crisp"].tone-progressive-blur-top,
@@ -2789,11 +3099,15 @@ textarea,
     background-color: transparent;
     border-bottom-color: transparent;
     box-shadow: none;
+    -webkit-backdrop-filter: blur(0px) saturate(100%);
+    backdrop-filter: blur(0px) saturate(100%);
   }
   to {
     background-color: var(--tone-glass-bar-bg);
     border-bottom-color: var(--tone-glass-bar-border);
     box-shadow: var(--tone-glass-bar-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 22px)) saturate(var(--tone-glass-saturate, 195%));
+    backdrop-filter: blur(var(--tone-glass-bar-blur, 22px)) saturate(var(--tone-glass-saturate, 195%));
   }
 }
 
@@ -2811,13 +3125,13 @@ textarea,
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
   font-family: var(--tone-font-mono);
-  font-feature-settings: normal;
+  font-feature-settings: "ss09" 1;
   font-variant-numeric: slashed-zero;
 }
 
 .tone-code-literal {
   font-family: var(--tone-font-mono);
-  font-feature-settings: normal;
+  font-feature-settings: "ss09" 1;
   font-variant-numeric: slashed-zero;
   font-variant-ligatures: none;
 }
@@ -2856,6 +3170,7 @@ textarea,
     --tone-dur-roll: 1ms;
     --tone-ease-spring: ease;
     --tone-ease-spring-snappy: ease;
+    --tone-ease-spring-tactile: ease;
     --tone-ease-spring-soft: ease;
   }
 
@@ -2873,8 +3188,9 @@ textarea,
   }
 
   .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
+  .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-    transform: translate3d(16px, 0, 0) !important;
+    transform: translate3d(18px, 0, 0) !important;
   }
 
   .tone-popover-panel,
@@ -2957,6 +3273,7 @@ textarea,
   .tone-chrome-glass-clear::before,
   .tone-chrome-glass-elevated::before,
   .tone-floating-bar::before,
+  .tone-toast::before,
   .tone-glass-interactive:not(.tone-touch-target)::after,
   [data-tone-progressive-blur-layer="true"] {
     display: none !important;
@@ -3043,17 +3360,24 @@ textarea,
   .tone-chrome-glass-clear::before,
   .tone-chrome-glass-elevated::before,
   .tone-floating-bar::before,
+  .tone-toast::before,
   .tone-glass-interactive:not(.tone-touch-target)::after {
     corner-shape: inherit;
   }
 }
 
-/* High-Contrast Accessibility Mode (Stronger Hairlines, Higher Ink Contrast, Opaque Chrome) */
+/* High-Contrast Accessibility Mode (Stronger Hairlines, Higher Ink & Semantic Contrast, Opaque Chrome) */
 @media (prefers-contrast: more) {
   :root {
     --tone-ink-secondary: #18181b;
     --tone-ink-muted: #27272a;
     --tone-ink-faint: #3f3f46;
+    --tone-accent-ink: #0047b3;
+    --tone-success-ink: #14532d;
+    --tone-warning-ink: #78350f;
+    --tone-danger-ink: #991b1b;
+    --tone-info-ink: #1e3a8a;
+    --tone-ai-ink: #4c1d95;
     --tone-border: #71717a;
     --tone-border-subtle: #a1a1aa;
     --tone-border-strong: #3f3f46;
@@ -3064,11 +3388,18 @@ textarea,
 
   .dark,
   [data-theme="dark"],
-  [data-tn-mode="dark"] {
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"] {
     --tone-ink: #ffffff;
     --tone-ink-secondary: #f4f4f5;
     --tone-ink-muted: #e4e4e7;
     --tone-ink-faint: #d4d4d8;
+    --tone-accent-ink: #a5d3ff;
+    --tone-success-ink: #a7f3d0;
+    --tone-warning-ink: #fde68a;
+    --tone-danger-ink: #fecaca;
+    --tone-info-ink: #bfdbfe;
+    --tone-ai-ink: #ddd6fe;
     --tone-border: rgba(255, 255, 255, 0.36);
     --tone-border-subtle: rgba(255, 255, 255, 0.24);
     --tone-border-strong: rgba(255, 255, 255, 0.56);
@@ -3093,6 +3424,18 @@ textarea,
     border-color: var(--tone-border-strong) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+
+  .tone-glass::before,
+  .tone-glass-clear::before,
+  .tone-glass-elevated::before,
+  .tone-glass-btn::before,
+  .tone-chrome-glass::before,
+  .tone-chrome-glass-clear::before,
+  .tone-chrome-glass-elevated::before,
+  .tone-floating-bar::before,
+  .tone-toast::before {
+    display: none !important;
   }
 
   .tone-focus:focus-visible,
@@ -3166,6 +3509,7 @@ textarea,
   .tone-chrome-glass-clear::before,
   .tone-chrome-glass-elevated::before,
   .tone-floating-bar::before,
+  .tone-toast::before,
   .tone-glass-interactive:not(.tone-touch-target)::after,
   .tone-progressive-blur-top,
   .tone-progressive-blur-bottom,
@@ -3209,7 +3553,8 @@ textarea,
   :root,
   .dark,
   [data-theme="dark"],
-  [data-tn-mode="dark"] {
+  [data-tn-mode="dark"],
+  [data-tone-mode="dark"] {
     color-scheme: light;
     --tone-bg: #ffffff;
     --tone-bg-surface: #ffffff;
@@ -3265,7 +3610,8 @@ textarea,
   .tone-glass-elevated::before,
   .tone-chrome-glass::before,
   .tone-chrome-glass-clear::before,
-  .tone-chrome-glass-elevated::before {
+  .tone-chrome-glass-elevated::before,
+  .tone-toast::before {
     display: none !important;
   }
 
@@ -3274,7 +3620,7 @@ textarea,
     color: #000000 !important;
   }
 
-  .tone-prose :is(h1, h2, h3, h4) {
+  .tone-prose :is(h1, h2, h3, h4, h5, h6) {
     break-after: avoid;
   }
 

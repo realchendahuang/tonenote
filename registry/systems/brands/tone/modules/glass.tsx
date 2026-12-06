@@ -30,7 +30,7 @@ export function useToneGlassGlint(enabled = true) {
   return { onPointerMove, onPointerLeave };
 }
 
-/* Zero-dependency Snell's Law convex bezel displacement map (Chromium native backdrop refraction) */
+/* Zero-dependency Snell's Law convex bezel displacement map (opt-in Chromium native backdrop refraction) */
 const TONE_SNELL_CACHE = new Map<string, string>();
 let TONE_SNELL_LUT: Float32Array | null = null;
 
@@ -69,9 +69,18 @@ function isChromiumSvgBackdropSupported(): boolean {
   return /(?:Chrome|Chromium|Edg)\//.test(ua) && !/Firefox/i.test(ua);
 }
 
+function isGlassOpticsRestricted(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return Boolean(
+    window.matchMedia("(prefers-reduced-transparency: reduce)").matches ||
+      window.matchMedia("(prefers-contrast: more)").matches ||
+      window.matchMedia("(forced-colors: active)").matches
+  );
+}
+
 function canUseToneSvgBackdrop(): boolean {
   if (!isChromiumSvgBackdropSupported()) return false;
-  if (window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches) return false;
+  if (isGlassOpticsRestricted()) return false;
   return true;
 }
 
@@ -175,6 +184,7 @@ function buildToneSnellMap(
 export type ToneGlassVariant = "regular" | "clear" | "elevated";
 export type ToneGlassRadius = "md" | "lg" | "xl" | "2xl" | "pill";
 export type ToneGlassClarity = "clear" | "regular" | "frosted" | "tinted";
+export type ToneGlassOptical = "neutral" | "refraction";
 
 export interface ToneGlassOptics {
   frost: number;
@@ -190,16 +200,22 @@ export interface ToneGlassOptics {
   sheenPercent: number;
 }
 
+/**
+ * Single-source optical clarity curve — 1:1 aligned with `tokens.css` `[data-tone-glass-clarity]`.
+ * Neutral optical defaults (`dispersionPx: 0`) keep floating chrome pure and cross-browser consistent;
+ * `svgBlur` is calibrated at ~0.5x `blurPx` so opt-in `optical="refraction"` matches CSS `backdrop-filter`.
+ */
 export const TONE_GLASS_CLARITY_STOPS: ReadonlyArray<ToneGlassOptics & { id: ToneGlassClarity }> = [
-  { id: "clear", clarity: "clear", frost: 0, blurPx: 6, barBlurPx: 14, svgBlur: 0.5, refractionScale: 24, dispersionPx: 2.2, saturate: 2.0, tintPercent: 22, barTintPercent: 48, sheenPercent: 34 },
-  { id: "regular", clarity: "regular", frost: 33, blurPx: 14, barBlurPx: 22, svgBlur: 1.5, refractionScale: 18, dispersionPx: 1.3, saturate: 1.88, tintPercent: 44, barTintPercent: 74, sheenPercent: 44 },
-  { id: "frosted", clarity: "frosted", frost: 67, blurPx: 24, barBlurPx: 28, svgBlur: 4.0, refractionScale: 10, dispersionPx: 0.5, saturate: 1.65, tintPercent: 68, barTintPercent: 84, sheenPercent: 54 },
-  { id: "tinted", clarity: "tinted", frost: 100, blurPx: 34, barBlurPx: 38, svgBlur: 7.2, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 86, barTintPercent: 92, sheenPercent: 64 },
+  { id: "clear", clarity: "clear", frost: 0, blurPx: 6, barBlurPx: 14, svgBlur: 3, refractionScale: 24, dispersionPx: 0, saturate: 2.0, tintPercent: 22, barTintPercent: 48, sheenPercent: 34 },
+  { id: "regular", clarity: "regular", frost: 33, blurPx: 14, barBlurPx: 22, svgBlur: 7, refractionScale: 18, dispersionPx: 0, saturate: 1.95, tintPercent: 44, barTintPercent: 74, sheenPercent: 44 },
+  { id: "frosted", clarity: "frosted", frost: 67, blurPx: 24, barBlurPx: 28, svgBlur: 12, refractionScale: 10, dispersionPx: 0, saturate: 1.65, tintPercent: 68, barTintPercent: 84, sheenPercent: 54 },
+  { id: "tinted", clarity: "tinted", frost: 100, blurPx: 34, barBlurPx: 38, svgBlur: 17, refractionScale: 4, dispersionPx: 0, saturate: 1.35, tintPercent: 86, barTintPercent: 92, sheenPercent: 64 },
 ];
 
 /**
- * Interpolates continuous optical blur, tint opacity, saturation, RGB dispersion, and Snell bezel
- * refraction across Apple's 4 Liquid Glass clarity stops (Clear -> Regular -> Frosted -> Tinted).
+ * Interpolates continuous optical blur, tint opacity, saturation, and opt-in Snell bezel refraction
+ * across Apple's 4 Liquid Glass clarity stops (Clear -> Regular -> Frosted -> Tinted).
+ * RGB chromatic dispersion defaults to `0` (pure neutral optics).
  */
 export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
   const frost = Math.max(0, Math.min(100, Number.isFinite(frostInput) ? frostInput : 33));
@@ -239,9 +255,9 @@ const TONE_REFRACTION_SPEC: Record<
   ToneGlassVariant,
   { scale: number; blur: number; dispersion: number; sat: string }
 > = {
-  clear: { scale: 24, blur: 0.6, dispersion: 2.4, sat: "1.95" },
-  regular: { scale: 18, blur: 1.6, dispersion: 1.4, sat: "1.88" },
-  elevated: { scale: 12, blur: 2.6, dispersion: 0.5, sat: "1.7" },
+  clear: { scale: 24, blur: 3, dispersion: 0, sat: "2" },
+  regular: { scale: 18, blur: 7, dispersion: 0, sat: "1.95" },
+  elevated: { scale: 12, blur: 10, dispersion: 0, sat: "1.7" },
 };
 
 export function useToneLiquidRefraction(
@@ -272,24 +288,28 @@ export function useToneLiquidRefraction(
   const [box, setBox] = React.useState({ w: 0, h: 0, r: 16, squircle: false });
   const [dispUrl, setDispUrl] = React.useState<string | null>(null);
   const [browserSupported] = React.useState(isChromiumSvgBackdropSupported);
-  const [reducedTransparency, setReducedTransparency] = React.useState(() =>
-    typeof window !== "undefined"
-      ? Boolean(window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches)
-      : false
-  );
+  const [opticsRestricted, setOpticsRestricted] = React.useState(isGlassOpticsRestricted);
   const [surfaceDisabled, setSurfaceDisabled] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-reduced-transparency: reduce)");
-    const sync = () => setReducedTransparency(mq.matches);
+    const queries = [
+      window.matchMedia("(prefers-reduced-transparency: reduce)"),
+      window.matchMedia("(prefers-contrast: more)"),
+      window.matchMedia("(forced-colors: active)"),
+    ];
+    const sync = () => setOpticsRestricted(queries.some((mq) => mq.matches));
     sync();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", sync);
-      return () => mq.removeEventListener("change", sync);
+    for (const mq of queries) {
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+      else mq.addListener(sync);
     }
-    mq.addListener(sync);
-    return () => mq.removeListener(sync);
+    return () => {
+      for (const mq of queries) {
+        if (typeof mq.removeEventListener === "function") mq.removeEventListener("change", sync);
+        else mq.removeListener(sync);
+      }
+    };
   }, []);
 
   React.useEffect(() => {
@@ -333,7 +353,7 @@ export function useToneLiquidRefraction(
   const effectiveEnabled = Boolean(
     enabled &&
       browserSupported &&
-      !reducedTransparency &&
+      !opticsRestricted &&
       !insideGlass &&
       !surfaceDisabled &&
       canUseToneSvgBackdrop()
@@ -349,7 +369,9 @@ export function useToneLiquidRefraction(
       setDispUrl(null);
       return;
     }
+    let rafId = 0;
     const measure = () => {
+      rafId = 0;
       const rect = el.getBoundingClientRect();
       const w = Math.round(el.offsetWidth || rect.width);
       const h = Math.round(el.offsetHeight || rect.height);
@@ -364,10 +386,17 @@ export function useToneLiquidRefraction(
         p.w === w && p.h === h && p.r === r && p.squircle === squircle ? p : { w, h, r, squircle }
       );
     };
+    const scheduleMeasure = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(measure);
+    };
     measure();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
     ro?.observe(el);
-    return () => ro?.disconnect();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
   }, [effectiveEnabled, ref, shapeKey]);
 
   React.useEffect(() => {
@@ -375,7 +404,11 @@ export function useToneLiquidRefraction(
       setDispUrl(null);
       return;
     }
-    setDispUrl(buildToneSnellMap(box.w, box.h, box.r, bezelWidth, box.squircle));
+    let rafId = 0;
+    rafId = window.requestAnimationFrame(() => {
+      setDispUrl(buildToneSnellMap(box.w, box.h, box.r, bezelWidth, box.squircle));
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [effectiveEnabled, box.w, box.h, box.r, box.squircle, bezelWidth]);
 
   const active = Boolean(effectiveEnabled && dispUrl && box.w > 0);
@@ -493,7 +526,7 @@ const GLASS_TONE_VARS: Record<"dark" | "light", Record<string, string>> = {
       "0 16px 40px -10px rgba(0, 0, 0, 0.64), 0 4px 12px -2px rgba(0, 0, 0, 0.36), inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -0.5px 1px rgba(255, 255, 255, 0.05)",
     "--tone-glass-shadow-sm":
       "0 6px 20px -6px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 0.75px 0.5px rgba(255, 255, 255, 0.14), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.04)",
-    "--tone-bg-popover": "#141418",
+    "--tone-bg-popover": "#1d1d22",
   },
   light: {
     "--tone-ink": "#09090b",
@@ -522,6 +555,13 @@ export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
   rounded?: ToneGlassRadius;
   interactive?: boolean;
   specularGlint?: boolean;
+  /**
+   * Optical rendering mode:
+   * - `"neutral"` (default): Cross-browser consistent CSS `backdrop-filter` + 45° Fresnel specular rim.
+   * - `"refraction"`: Opt-in Chromium Snell's Law bezel refraction filter (for standalone pills/hero optics).
+   */
+  optical?: ToneGlassOptical;
+  /** Legacy boolean opt-in for SVG bezel refraction; prefer `optical="refraction"`. */
   refraction?: boolean;
   bezelWidth?: number;
   refractionStrength?: number;
@@ -538,7 +578,8 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     rounded = "2xl",
     interactive = false,
     specularGlint = true,
-    refraction = true,
+    optical,
+    refraction,
     bezelWidth = 22,
     refractionStrength,
     dispersion,
@@ -572,9 +613,12 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
     [frost]
   );
 
+  const enableRefraction =
+    optical !== undefined ? optical === "refraction" : Boolean(refraction);
+
   const glint = useToneGlassGlint(interactive && specularGlint && !insideGlass && !isExplicitSolid);
   const optics = useToneLiquidRefraction(hostRef, {
-    enabled: refraction && !insideGlass && !isExplicitSolid,
+    enabled: enableRefraction && !insideGlass && !isExplicitSolid,
     variant,
     bezelWidth,
     strength: refractionStrength ?? frostOptics?.refractionScale,
@@ -631,6 +675,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
       style={mergedStyle}
       data-tone-glass-tone={tone !== "auto" ? tone : undefined}
       data-tone-glass-radius={rounded}
+      data-tone-glass-optical={enableRefraction && isActiveGlassSurface ? "refraction" : undefined}
       onPointerMove={(e: React.PointerEvent<HTMLElement>) => {
         glint.onPointerMove(e);
         onPointerMove?.(e);
@@ -661,6 +706,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
 export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "regular" | "clear";
   interactive?: boolean;
+  optical?: ToneGlassOptical;
   frost?: number;
   tone?: "auto" | "light" | "dark";
   icon?: React.ReactNode;
@@ -673,6 +719,7 @@ export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement>
 export function ToneGlassPill({
   variant = "regular",
   interactive = true,
+  optical,
   frost,
   tone = "auto",
   icon,
@@ -686,6 +733,7 @@ export function ToneGlassPill({
       variant={variant}
       rounded="pill"
       interactive={interactive}
+      optical={optical}
       frost={frost}
       tone={tone}
       className={toneCn(

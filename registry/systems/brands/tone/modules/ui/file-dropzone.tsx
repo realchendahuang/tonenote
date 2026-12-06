@@ -1,24 +1,36 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, FileText, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconTrash, ToneIconUpload } from "../icons";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneLocale } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion, useToneLocale } from "../portal";
 import { ToneAnimatedItem, ToneAnimatedList } from "./animated-list";
+import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneProgress } from "./progress";
 
 /**
- * 5. ToneFileDropzone — Drag-over spring frame + popLayout upload queue with File[] delivery & dragCounter.
+ * 5. ToneFileDropzone — Drag-over spring frame + popLayout upload queue with File[] delivery,
+ * validation rejection feedback, upload state machine, retry, and thumbnail preview.
  */
+export type ToneUploadFileStatus = "queued" | "uploading" | "done" | "error";
+
 export interface ToneUploadFile {
   id: string;
   name: string;
   size: string;
   progress: number;
+  status?: ToneUploadFileStatus;
+  error?: string;
+  previewUrl?: string;
+}
+
+export interface ToneRejectedFile {
+  file: File;
+  reason: "accept" | "maxSize" | "maxFiles";
 }
 
 function fileMatchesAccept(file: File, accept?: string): boolean {
@@ -49,9 +61,17 @@ export function ToneFileDropzone({
   onAddFiles,
   onFiles,
   onFilesSelected,
+  onReject,
   onRemoveFile,
+  onRetryFile,
   accept,
   maxSizeBytes,
+  maxFiles,
+  multiple = true,
+  disabled: disabledProp,
+  error,
+  id: idProp,
+  name,
   hint,
   locale: localeProp,
   className = "",
@@ -60,25 +80,88 @@ export function ToneFileDropzone({
   onAddFiles?: (names: string[]) => void;
   onFiles?: (names: string[]) => void;
   onFilesSelected?: (files: File[]) => void;
+  onReject?: (rejected: ToneRejectedFile[]) => void;
   onRemoveFile: (id: string) => void;
+  onRetryFile?: (id: string) => void;
   accept?: string;
   maxSizeBytes?: number;
+  maxFiles?: number;
+  multiple?: boolean;
+  disabled?: boolean;
+  error?: string | boolean | null;
+  id?: string;
+  name?: string;
   hint?: string;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const reduced = useReducedMotion();
+  const fieldCtx = useToneFieldContext();
+  const resolvedName = name ?? fieldCtx?.name;
+  const formError = useToneFormError(resolvedName);
+  const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+  const effectiveId = idProp ?? fieldCtx?.controlId;
   const [dragging, setDragging] = React.useState(false);
+  const [rejectMessage, setRejectMessage] = React.useState<string | null>(null);
   const dragCounterRef = React.useRef(0);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
+  const inheritedError = fieldCtx ? null : formError;
+  const externalError =
+    typeof error === "string" && error.length > 0
+      ? error
+      : error === false
+        ? null
+        : inheritedError;
+  const displayedError = externalError ?? rejectMessage;
+  const hasError = Boolean(error) || Boolean(fieldCtx?.invalid) || Boolean(displayedError);
+
   const dispatchFiles = (rawList: File[]) => {
-    const valid = rawList.filter((file) => {
-      if (!fileMatchesAccept(file, accept)) return false;
-      if (maxSizeBytes !== undefined && file.size > maxSizeBytes) return false;
-      return true;
-    });
+    if (effectiveDisabled || rawList.length === 0) return;
+    const valid: File[] = [];
+    const rejected: ToneRejectedFile[] = [];
+    const remainingSlots =
+      maxFiles !== undefined ? Math.max(0, maxFiles - files.length) : Number.POSITIVE_INFINITY;
+
+    for (const file of rawList) {
+      if (!fileMatchesAccept(file, accept)) {
+        rejected.push({ file, reason: "accept" });
+        continue;
+      }
+      if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
+        rejected.push({ file, reason: "maxSize" });
+        continue;
+      }
+      if (valid.length >= remainingSlots) {
+        rejected.push({ file, reason: "maxFiles" });
+        continue;
+      }
+      valid.push(file);
+      if (!multiple) break;
+    }
+
+    if (rejected.length > 0) {
+      onReject?.(rejected);
+      const first = rejected[0]!;
+      const msg =
+        first.reason === "accept"
+          ? isZh
+            ? `不支持的文件格式：${first.file.name}`
+            : `Unsupported file type: ${first.file.name}`
+          : first.reason === "maxSize"
+            ? isZh
+              ? `${first.file.name} 超过大小上限 (${formatMaxBytes(maxSizeBytes!)})`
+              : `${first.file.name} exceeds ${formatMaxBytes(maxSizeBytes!)}`
+            : isZh
+              ? `最多仅支持上传 ${maxFiles} 个文件`
+              : `Maximum ${maxFiles} files allowed`;
+      setRejectMessage(msg);
+    } else {
+      setRejectMessage(null);
+    }
+
     if (valid.length === 0) return;
     onFilesSelected?.(valid);
     const names = valid.map((f) => f.name);
@@ -88,61 +171,85 @@ export function ToneFileDropzone({
 
   const resolvedHint =
     hint ??
-    (accept || maxSizeBytes
-      ? [
-          accept ? accept.replace(/\./g, "").toUpperCase() : null,
-          maxSizeBytes
-            ? isZh
-              ? `最大 ${formatMaxBytes(maxSizeBytes)}`
-              : `max ${formatMaxBytes(maxSizeBytes)}`
-            : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : isZh
-        ? "PNG, SVG, JSON, TSX · 最大 20 MB"
-        : "PNG, SVG, JSON, TSX · max 20 MB");
+    (() => {
+      const parts: string[] = [];
+      if (accept) parts.push(accept.replace(/\./g, "").toUpperCase());
+      if (maxSizeBytes !== undefined) {
+        parts.push(
+          isZh ? `最大 ${formatMaxBytes(maxSizeBytes)}` : `max ${formatMaxBytes(maxSizeBytes)}`
+        );
+      }
+      if (maxFiles !== undefined) {
+        parts.push(isZh ? `最多 ${maxFiles} 个` : `up to ${maxFiles} files`);
+      }
+      if (parts.length > 0) return parts.join(" · ");
+      return isZh ? "支持任意格式文件" : "Any file type supported";
+    })();
+
+  const resolveFileStatus = (file: ToneUploadFile): ToneUploadFileStatus => {
+    if (file.status) return file.status;
+    if (file.error) return "error";
+    if (file.progress >= 100) return "done";
+    if (file.progress > 0) return "uploading";
+    return "queued";
+  };
 
   return (
     <div className={toneCn("space-y-2.5", className)}>
       <motion.div
         role="button"
-        tabIndex={0}
+        tabIndex={effectiveDisabled ? -1 : 0}
+        aria-disabled={effectiveDisabled || undefined}
+        aria-invalid={hasError || undefined}
         data-dragging={dragging ? "true" : "false"}
-        animate={{ scale: dragging ? 1.01 : 1 }}
-        transition={TONE_SPRING_SNAPPY}
-        onClick={() => inputRef.current?.click()}
+        animate={reduced ? undefined : { scale: dragging ? 1.01 : 1 }}
+        transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
+        onClick={() => {
+          if (!effectiveDisabled) inputRef.current?.click();
+        }}
         onKeyDown={(e) => {
+          if (effectiveDisabled) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             inputRef.current?.click();
           }
         }}
         onDragEnter={(e) => {
+          if (effectiveDisabled) return;
           e.preventDefault();
           dragCounterRef.current += 1;
           setDragging(true);
         }}
         onDragOver={(e) => {
+          if (effectiveDisabled) return;
           e.preventDefault();
         }}
         onDragLeave={(e) => {
+          if (effectiveDisabled) return;
           e.preventDefault();
           dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
           if (dragCounterRef.current === 0) setDragging(false);
         }}
         onDrop={(e) => {
+          if (effectiveDisabled) return;
           e.preventDefault();
           dragCounterRef.current = 0;
           setDragging(false);
           dispatchFiles(Array.from(e.dataTransfer.files));
         }}
-        className="tone-dropzone tone-focus flex cursor-pointer flex-col items-center justify-center gap-1.5 px-4 py-5 text-center"
+        className={toneCn(
+          "tone-dropzone tone-focus flex flex-col items-center justify-center gap-1.5 px-4 py-5 text-center",
+          hasError && "border-[var(--tone-danger)]",
+          effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+        )}
       >
         <input
           ref={inputRef}
+          id={effectiveId}
+          name={resolvedName}
           type="file"
-          multiple
+          multiple={multiple}
+          disabled={effectiveDisabled}
           accept={accept}
           className="hidden"
           onChange={(e) => {
@@ -167,32 +274,94 @@ export function ToneFileDropzone({
         </div>
       </motion.div>
 
+      {displayedError && (
+        <p
+          role="alert"
+          className="flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+        >
+          <AlertCircle size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
+          <span>{displayedError}</span>
+        </p>
+      )}
+
       <ToneAnimatedList className="space-y-1.5">
-        {files.map((file) => (
-          <ToneAnimatedItem
-            key={file.id}
-            className="flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2"
-          >
-            <FileText size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-muted)]" />
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
-                <span className="truncate font-medium text-[var(--tone-ink)]">{file.name}</span>
-                <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                  {file.progress < 100 ? `${file.progress}%` : file.size}
-                </span>
-              </div>
-              {file.progress < 100 && <ToneProgress value={file.progress} size="sm" />}
-            </div>
-            <button
-              type="button"
-              aria-label={isZh ? `移除 ${file.name}` : `Remove ${file.name}`}
-              onClick={() => onRemoveFile(file.id)}
-              className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded p-1 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        {files.map((file) => {
+          const status = resolveFileStatus(file);
+          return (
+            <ToneAnimatedItem
+              key={file.id}
+              className={toneCn(
+                "flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2",
+                status === "error" ? "border-[var(--tone-danger-border)]" : "border-[var(--tone-border)]"
+              )}
             >
-              <ToneIconTrash size={13} />
-            </button>
-          </ToneAnimatedItem>
-        ))}
+              {file.previewUrl ? (
+                <img
+                  src={file.previewUrl}
+                  alt={file.name}
+                  className="h-8 w-8 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] object-cover"
+                />
+              ) : (
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+                  {status === "error" ? (
+                    <AlertCircle size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-danger)]" />
+                  ) : status === "done" ? (
+                    <CheckCircle2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-success)]" />
+                  ) : status === "queued" ? (
+                    <Clock size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  ) : (
+                    <FileText size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  )}
+                </span>
+              )}
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
+                  <span className="truncate font-medium text-[var(--tone-ink)]">{file.name}</span>
+                  <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    {status === "uploading"
+                      ? `${file.progress}%`
+                      : status === "queued"
+                        ? isZh
+                          ? "等待中"
+                          : "Queued"
+                        : status === "error"
+                          ? isZh
+                            ? "失败"
+                            : "Failed"
+                          : file.size}
+                  </span>
+                </div>
+                {status === "uploading" && <ToneProgress value={file.progress} size="sm" />}
+                {status === "error" && file.error && (
+                  <p className="truncate text-[length:var(--tone-text-xs)] text-[var(--tone-danger-ink)]">
+                    {file.error}
+                  </p>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {status === "error" && onRetryFile && (
+                  <button
+                    type="button"
+                    aria-label={isZh ? `重试 ${file.name}` : `Retry ${file.name}`}
+                    onClick={() => onRetryFile(file.id)}
+                    className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  >
+                    <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={effectiveDisabled}
+                  aria-label={isZh ? `移除 ${file.name}` : `Remove ${file.name}`}
+                  onClick={() => onRemoveFile(file.id)}
+                  className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded p-1 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <ToneIconTrash size={13} />
+                </button>
+              </div>
+            </ToneAnimatedItem>
+          );
+        })}
       </ToneAnimatedList>
     </div>
   );
@@ -200,3 +369,5 @@ export function ToneFileDropzone({
 
 export const FileDropzone = ToneFileDropzone;
 export type UploadFile = ToneUploadFile;
+export type UploadFileStatus = ToneUploadFileStatus;
+export type RejectedFile = ToneRejectedFile;

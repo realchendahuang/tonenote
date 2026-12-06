@@ -26,19 +26,27 @@ export function ToneTooltip({
   content,
   shortcut,
   side = "top",
+  align = "center",
   delay,
   closeDelay,
+  disabled = false,
   children,
 }: {
   content: React.ReactNode;
   shortcut?: string;
   side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
   delay?: number;
   closeDelay?: number;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   const portal = useToneBasePortal();
   const triggerEl = React.isValidElement(children) ? children : null;
+
+  if (disabled || content === null || content === undefined || content === "") {
+    return <>{children}</>;
+  }
 
   return (
     <span className="inline-flex">
@@ -67,19 +75,20 @@ export function ToneTooltip({
           >
             <BaseTooltip.Positioner
               side={side}
+              align={align}
               sideOffset={6}
               collisionPadding={8}
               style={{ zIndex: "var(--tone-z-tooltip, 80)" }}
             >
               <BaseTooltip.Popup
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-popup-motion inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] outline-none"
+                className="tone-popup-motion inline-flex w-max max-w-[min(280px,calc(100vw-24px))] items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-[length:var(--tone-text-xs)] leading-snug font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] outline-none"
               >
-                <span>{content}</span>
+                <span className="min-w-0 break-words">{content}</span>
                 {shortcut && (
                   <kbd
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className="rounded-[3px] border border-current/25 px-1 text-[length:var(--tone-text-2xs)] opacity-85"
+                    style={{ fontFamily: "var(--tone-font-kbd, var(--tone-font-mono))" }}
+                    className="shrink-0 rounded-[3px] border border-current/25 px-1 text-[length:var(--tone-text-2xs)] opacity-85"
                   >
                     {shortcut}
                   </kbd>

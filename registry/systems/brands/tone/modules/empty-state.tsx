@@ -3,7 +3,15 @@
 import * as React from "react";
 import { toneCn } from "./cn";
 
-export type ToneEmptyIllustrationVariant = "empty" | "search" | "error" | "inbox" | "offline" | "forbidden" | "not-found";
+export type ToneEmptyIllustrationVariant =
+  | "empty"
+  | "search"
+  | "error"
+  | "inbox"
+  | "offline"
+  | "forbidden"
+  | "not-found"
+  | "rate-limited";
 
 /**
  * Minimalist architectural SVG illustrations for empty, search, error, inbox, offline, forbidden, and not-found states.
@@ -18,6 +26,20 @@ export function ToneEmptyIllustration({
 }) {
   const rawId = React.useId();
   const uid = React.useMemo(() => `tone-empty-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`, [rawId]);
+
+  if (variant === "rate-limited") {
+    return (
+      <svg viewBox="0 0 96 64" fill="none" aria-hidden="true" className={toneCn("h-16 w-24 shrink-0", className)}>
+        <rect x="18" y="10" width="60" height="44" rx="10" fill="var(--tone-bg-muted)" stroke="var(--tone-border)" strokeDasharray="3 3" />
+        <circle cx="48" cy="32" r="15.5" fill="var(--tone-bg-surface)" stroke="var(--tone-border-strong)" strokeWidth="1.5" />
+        <path d="M48 16.5A15.5 15.5 0 0 1 63.5 32" stroke="var(--tone-warning)" strokeWidth="2" strokeLinecap="round" />
+        <line x1="48" y1="32" x2="48" y2="23.5" stroke="var(--tone-ink)" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="48" y1="32" x2="54.5" y2="35.5" stroke="var(--tone-ink-muted)" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="48" cy="32" r="2" fill="var(--tone-ink)" />
+        <circle cx="67.5" cy="18.5" r="3.5" fill="var(--tone-warning-soft)" stroke="var(--tone-warning)" strokeWidth="1.2" />
+      </svg>
+    );
+  }
 
   if (variant === "offline") {
     return (
@@ -234,19 +256,24 @@ export function ToneEmptyState({
   title,
   description,
   action,
+  secondaryAction,
+  compact = false,
   className = "",
 }: {
   icon?: React.ReactNode;
   illustration?: ToneEmptyIllustrationVariant;
-  title: string;
-  description?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
   action?: React.ReactNode;
+  secondaryAction?: React.ReactNode;
+  compact?: boolean;
   className?: string;
 }) {
   return (
     <div
       className={toneCn(
-        "flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-5 py-8 text-center",
+        "flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] text-center",
+        compact ? "px-4 py-6" : "px-5 py-8",
         className
       )}
     >
@@ -267,7 +294,12 @@ export function ToneEmptyState({
           {description}
         </div>
       )}
-      {action && <div className="mt-3.5">{action}</div>}
+      {(action || secondaryAction) && (
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+          {action}
+          {secondaryAction}
+        </div>
+      )}
     </div>
   );
 }

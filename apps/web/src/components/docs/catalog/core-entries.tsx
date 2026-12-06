@@ -10,13 +10,18 @@ import {
   ToneCardFooter,
   ToneCardHeader,
   ToneCardTitle,
+  ToneCarousel,
+  ToneCarouselSlide,
   ToneCopyButton,
   ToneIcon,
+  ToneInlineEdit,
   ToneInput,
   ToneKbd,
   ToneLabel,
+  ToneRating,
   ToneScrollArea,
   ToneSeparator,
+  ToneSplitButton,
   ToneStatefulButton,
   ToneToggle,
   ToneToggleGroup,
@@ -25,6 +30,9 @@ import {
   ToneToolbarGroup,
   ToneToolbarSeparator,
   type ToneIconWeight,
+  type ToneRatingShape,
+  type ToneRatingTone,
+  type ToneSplitButtonVariant,
   type ToneStatefulButtonStatus,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
@@ -35,13 +43,19 @@ import {
   Bell,
   Bold,
   Bookmark,
+  CalendarClock,
+  ChevronDown,
+  FileEdit,
   Heart,
   Italic,
   Link2,
+  Pencil,
   Pin,
   Redo2,
+  Send,
   Shield,
   Sparkles,
+  Trash2,
   Underline,
   Undo2,
 } from "lucide-react";
@@ -64,13 +78,13 @@ function ButtonDemo({ locale }: { locale: Locale }) {
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-[var(--tone-border-subtle)] pt-3.5">
         <ToneButton variant="primary" size="sm">
-          Small
+          {isZh ? "小号" : "Small"}
         </ToneButton>
         <ToneButton variant="outline" size="md">
-          Medium
+          {isZh ? "中号" : "Medium"}
         </ToneButton>
         <ToneButton variant="outline" size="lg">
-          Large
+          {isZh ? "大号" : "Large"}
         </ToneButton>
         <ToneButton
           variant="primary"
@@ -507,6 +521,349 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function SplitButtonDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [variant, setVariant] = React.useState<ToneSplitButtonVariant>("primary");
+  const [notifyChannel, setNotifyChannel] = React.useState(true);
+  const [loading, setLoading] = React.useState(false);
+  const [lastAction, setLastAction] = React.useState(isZh ? "等待触发操作" : "Ready to publish");
+
+  const runPrimary = () => {
+    setLoading(true);
+    setLastAction(isZh ? "正在发布 v12.1.0..." : "Publishing v12.1.0...");
+    window.setTimeout(() => {
+      setLoading(false);
+      setLastAction(
+        isZh
+          ? `已发布 v12.1.0${notifyChannel ? " · 已通知频道" : ""}`
+          : `Published v12.1.0${notifyChannel ? " · channel notified" : ""}`
+      );
+    }, 850);
+  };
+
+  return (
+    <div className="w-full max-w-md space-y-4">
+      <div className="flex justify-center">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["primary", "outline", "glass"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setVariant(v)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors",
+                variant === v
+                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+        <ToneSplitButton
+          variant={variant}
+          loading={loading}
+          locale={locale}
+          onPrimaryClick={runPrimary}
+          items={[
+            {
+              id: "draft",
+              label: isZh ? "存为草稿" : "Save as draft",
+              shortcut: "⌘S",
+              icon: <FileEdit className="h-3.5 w-3.5" />,
+              onSelect: () => setLastAction(isZh ? "已保存为草稿" : "Saved as draft"),
+            },
+            {
+              id: "schedule",
+              label: isZh ? "定时发布" : "Schedule release",
+              description: isZh ? "明日 09:00 UTC+8" : "Tomorrow 09:00 UTC",
+              icon: <CalendarClock className="h-3.5 w-3.5" />,
+              onSelect: () =>
+                setLastAction(isZh ? "已排期至明日 09:00" : "Scheduled for tomorrow 09:00"),
+            },
+            { type: "separator" },
+            {
+              type: "checkbox",
+              id: "notify",
+              label: isZh ? "同步通知变更频道" : "Notify release channel",
+              checked: notifyChannel,
+              onCheckedChange: (checked) => {
+                setNotifyChannel(checked);
+                setLastAction(
+                  isZh
+                    ? `频道通知已${checked ? "开启" : "关闭"}`
+                    : `Release notification ${checked ? "enabled" : "muted"}`
+                );
+              },
+            },
+            { type: "separator" },
+            {
+              id: "discard",
+              label: isZh ? "丢弃待发变更" : "Discard draft",
+              icon: <Trash2 className="h-3.5 w-3.5" />,
+              destructive: true,
+              onSelect: () => setLastAction(isZh ? "已丢弃草稿变更" : "Draft changes discarded"),
+            },
+          ]}
+        >
+          <Send className="h-3.5 w-3.5" />
+          <span>{isZh ? "立即发布" : "Publish"}</span>
+        </ToneSplitButton>
+
+        <span className="font-mono text-[11px] text-[var(--tone-ink-muted)]">{lastAction}</span>
+      </div>
+    </div>
+  );
+}
+
+function InlineEditDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [title, setTitle] = React.useState(
+    isZh ? "空间设计系统 v12 规范" : "Spatial Design Spec v12"
+  );
+  const [summary, setSummary] = React.useState(
+    isZh
+      ? "点击标题或正文即可原地编辑，支持 Enter 确认、Esc 取消与输入法组合保护。"
+      : "Click the heading or summary to edit in place with Enter commit, Esc cancel, and IME guards."
+  );
+  const [savedCount, setSavedCount] = React.useState(0);
+
+  return (
+    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-[11px] text-[var(--tone-ink-faint)]">
+        <span className="font-mono">doc/spec-v12.md</span>
+        <span className="font-mono">
+          {savedCount > 0
+            ? isZh
+              ? `已提交 ${savedCount} 次`
+              : `${savedCount} saved`
+            : isZh
+              ? "点击文字编辑"
+              : "Click text to edit"}
+        </span>
+      </div>
+
+      <ToneInlineEdit
+        value={title}
+        size="lg"
+        locale={locale}
+        placeholder={isZh ? "输入文档标题..." : "Enter document title..."}
+        validate={(next) =>
+          next.length < 3 ? (isZh ? "标题至少 3 个字符" : "Title needs at least 3 chars") : null
+        }
+        onSave={(next) => {
+          setTitle(next);
+          setSavedCount((c) => c + 1);
+        }}
+      />
+
+      <ToneInlineEdit
+        value={summary}
+        multiline
+        rows={2}
+        size="md"
+        locale={locale}
+        placeholder={isZh ? "补充摘要说明..." : "Add summary..."}
+        onSave={(next) => {
+          setSummary(next);
+          setSavedCount((c) => c + 1);
+        }}
+      />
+    </div>
+  );
+}
+
+function RatingDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [score, setScore] = React.useState(4.5);
+  const [shape, setShape] = React.useState<ToneRatingShape>("star");
+  const [tone, setTone] = React.useState<ToneRatingTone>("default");
+  const labels = isZh
+    ? ["较差", "一般", "良好", "优秀", "卓越"]
+    : ["Poor", "Fair", "Good", "Great", "Excellent"];
+
+  return (
+    <div className="w-full max-w-md space-y-4">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["star", "circle"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setShape(s)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors",
+                shape === s
+                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["default", "accent", "warning"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTone(t)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors",
+                tone === t
+                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+        <ToneRating
+          value={score}
+          onChange={setScore}
+          allowHalf
+          clearable
+          shape={shape}
+          tone={tone}
+          size="lg"
+          showValue
+          labels={labels}
+          locale={locale}
+        />
+        <div className="flex w-full items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-xs text-[var(--tone-ink-muted)]">
+          <span>{isZh ? "组件文档综合评分（只读）" : "Docs average (read-only)"}</span>
+          <ToneRating value={4.5} allowHalf readOnly size="sm" shape={shape} showValue />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarouselDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [index, setIndex] = React.useState(0);
+  const [slidesPerView, setSlidesPerView] = React.useState<1 | 2>(1);
+  const [placement, setPlacement] = React.useState<"below" | "overlay">("below");
+
+  const plates = [
+    {
+      code: "01",
+      tag: isZh ? "纸面层级" : "Paper Layer",
+      title: isZh ? "高对比中性基纸" : "High-Contrast Neutral Paper",
+      desc: isZh
+        ? "亮黑双态对齐 Zinc 灰阶，正文字体对比度稳定超过 12:1。"
+        : "Zinc-calibrated light and dark surfaces maintaining >12:1 body contrast.",
+      metric: "L* 99 / 9",
+    },
+    {
+      code: "02",
+      tag: isZh ? "液态玻璃" : "Liquid Glass",
+      title: isZh ? "中性浮空操控层" : "Neutral Floating Controls",
+      desc: isZh
+        ? "零 RGB 色散的中性磨砂表面，用于悬浮栏、弹窗与导航胶囊。"
+        : "Zero-dispersion frosted glass reserved for floating toolbars and overlays.",
+      metric: "blur 20px",
+    },
+    {
+      code: "03",
+      tag: isZh ? "光学笔触" : "Optical 1.5px",
+      title: isZh ? "等宽视觉线框系统" : "Uniform Stroke Geometry",
+      desc: isZh
+        ? "图标与指示环共享 1.5px 绝对描边与圆角端帽，缩放不发虚。"
+        : "Icons and rings share 1.5px absolute stroke width with crisp rounded caps.",
+      metric: "1.5px",
+    },
+    {
+      code: "04",
+      tag: isZh ? "交互物理" : "Spring Motion",
+      title: isZh ? "零回弹阻尼曲线" : "Damped Tactile Springs",
+      desc: isZh
+        ? "遵循系统减弱动态偏好，桌面与移动端共用一致的跟手节奏。"
+        : "Respects reduced-motion settings while keeping pointer and scroll snap crisp.",
+      metric: "stiffness 420",
+    },
+  ];
+
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {([1, 2] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => {
+                setSlidesPerView(n);
+                setIndex(0);
+              }}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-xs transition-colors",
+                slidesPerView === n
+                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {n} / view
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPlacement((p) => (p === "below" ? "overlay" : "below"))}
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+          >
+            indicators: {placement}
+          </button>
+          <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">
+            {index + 1} / {plates.length - slidesPerView + 1}
+          </span>
+        </div>
+      </div>
+
+      <ToneCarousel
+        index={index}
+        onIndexChange={setIndex}
+        slidesPerView={slidesPerView}
+        indicatorsPlacement={placement}
+        loop
+        locale={locale}
+      >
+        {plates.map((plate) => (
+          <ToneCarouselSlide key={plate.code}>
+            <div className="flex h-40 flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
+              <div className="flex items-center justify-between gap-2">
+                <ToneBadge tone="neutral" variant="soft">
+                  {plate.tag}
+                </ToneBadge>
+                <span className="font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                  {plate.code}
+                </span>
+              </div>
+              <div className="space-y-1">
+                <div className="text-sm font-semibold text-[var(--tone-ink)]">{plate.title}</div>
+                <p className="text-xs leading-relaxed text-[var(--tone-ink-muted)]">{plate.desc}</p>
+              </div>
+              <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                <span>TN-BRAND-111</span>
+                <span className="text-[var(--tone-ink-secondary)]">{plate.metric}</span>
+              </div>
+            </div>
+          </ToneCarouselSlide>
+        ))}
+      </ToneCarousel>
+    </div>
+  );
+}
+
 export const CORE_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "button",
@@ -535,8 +892,8 @@ export function Example() {
         name: "variant",
         type: '"primary" | "glass" | "secondary" | "outline" | "ghost" | "destructive"',
         defaultValue: '"primary"',
-        descriptionZh: "按钮视觉样式（含招牌液态玻璃变体）。",
-        descriptionEn: "Visual style variant including Liquid Glass.",
+        descriptionZh: "按钮样式风格。",
+        descriptionEn: "Button visual style.",
       },
       {
         name: "size",
@@ -605,16 +962,16 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ButtonGroupDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <ToneButtonGroup attached>
         <ToneButton variant="outline" size="sm">
-          Day
+          {locale === "zh" ? "日" : "Day"}
         </ToneButton>
         <ToneButton variant="primary" size="sm">
-          Week
+          {locale === "zh" ? "周" : "Week"}
         </ToneButton>
         <ToneButton variant="outline" size="sm">
-          Month
+          {locale === "zh" ? "月" : "Month"}
         </ToneButton>
       </ToneButtonGroup>
     ),
@@ -664,13 +1021,13 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BadgeDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <ToneBadge tone="success" dot>
-          Active
+          {locale === "zh" ? "正常" : "Active"}
         </ToneBadge>
         <ToneBadge tone="warning" variant="outline">
-          Pending
+          {locale === "zh" ? "待处理" : "Pending"}
         </ToneBadge>
         <ToneBadge tone="accent">v12</ToneBadge>
       </div>
@@ -721,12 +1078,14 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CardDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left shadow-[var(--tone-shadow-xs)]">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-[var(--tone-ink)]">Quota</span>
+          <span className="text-[11px] font-semibold text-[var(--tone-ink)]">
+            {locale === "zh" ? "存储配额" : "Quota"}
+          </span>
           <ToneBadge tone="success" dot>
-            OK
+            {locale === "zh" ? "正常" : "OK"}
           </ToneBadge>
         </div>
         <div className="mt-1.5 font-mono text-[10px] text-[var(--tone-ink-muted)]">
@@ -778,20 +1137,20 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
         <div className="space-y-1">
-          <div className="text-sm font-semibold text-[var(--tone-ink)]">Tone UI v12</div>
+          <div className="text-sm font-semibold text-[var(--tone-ink)]">Tone UI</div>
           <p className="text-xs text-[var(--tone-ink-muted)]">
             {locale === "zh"
-              ? "纯中性建筑平面与 Base UI 无障碍原语体系。"
-              : "Pure neutral architecture on Base UI primitives."}
+              ? "简洁直观的跨端界面组件库。"
+              : "Clean UI components for web and native apps."}
           </p>
         </div>
         <ToneSeparator className="my-3.5" />
         <div className="flex h-4 items-center gap-3 text-xs font-medium text-[var(--tone-ink-secondary)]">
-          <span>{locale === "zh" ? "设计变量" : "Tokens"}</span>
+          <span>{locale === "zh" ? "样式" : "Styles"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "组件库" : "Components"}</span>
+          <span>{locale === "zh" ? "组件" : "Components"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "样板房" : "Showcases"}</span>
+          <span>{locale === "zh" ? "示例" : "Examples"}</span>
         </div>
       </div>
     ),
@@ -875,17 +1234,21 @@ export function Example() {
         ))}
       </div>
     ),
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-40 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[10px] shadow-[var(--tone-shadow-xs)]">
         <div className="flex items-center justify-between">
-          <span className="text-[var(--tone-ink-muted)]">Search</span>
+          <span className="text-[var(--tone-ink-muted)]">
+            {locale === "zh" ? "搜索" : "Search"}
+          </span>
           <span className="inline-flex gap-0.5">
             <ToneKbd>⌘</ToneKbd>
             <ToneKbd>K</ToneKbd>
           </span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[var(--tone-ink-muted)]">Submit</span>
+          <span className="text-[var(--tone-ink-muted)]">
+            {locale === "zh" ? "提交" : "Submit"}
+          </span>
           <ToneKbd inverted>↵</ToneKbd>
         </div>
       </div>
@@ -1062,9 +1425,9 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <StatefulButtonDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="flex items-center gap-1.5">
-        <ToneStatefulButton status="idle" idleLabel="Publish" />
+        <ToneStatefulButton status="idle" idleLabel={locale === "zh" ? "发布" : "Publish"} />
       </div>
     ),
   },
@@ -1103,11 +1466,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ToggleDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="flex items-center gap-2">
         <ToneToggle defaultPressed variant="outline" size="sm">
           <Pin className="h-3 w-3" />
-          <span>Pinned</span>
+          <span>{locale === "zh" ? "已置顶" : "Pinned"}</span>
         </ToneToggle>
         <ToneToggle variant="default" size="sm" ariaLabel="Italic">
           <Italic className="h-3 w-3" />
@@ -1325,37 +1688,37 @@ export function Example() {
       const releases = [
         {
           ver: "v12.0.4",
-          note: locale === "zh" ? "Snell 折射管线精修" : "Snell refraction optics",
+          note: locale === "zh" ? "优化玻璃边缘质感" : "Refined glass surface edges",
           tag: "latest",
         },
         {
           ver: "v12.0.3",
-          note: locale === "zh" ? "单文件 ToneField 落地" : "Single-file ToneField",
+          note: locale === "zh" ? "新增表单字段组件" : "Added form field helper",
           tag: "2d",
         },
         {
           ver: "v12.0.2",
-          note: locale === "zh" ? "移动端 ActionSheet 屏内隔离" : "Contained ActionSheet",
+          note: locale === "zh" ? "修复移动端底部弹窗滚动" : "Fixed mobile sheet scroll",
           tag: "4d",
         },
         {
           ver: "v12.0.1",
-          note: locale === "zh" ? "同心圆角公式变量" : "Concentric radius tokens",
+          note: locale === "zh" ? "统一卡片与按钮圆角" : "Unified card & button radii",
           tag: "6d",
         },
         {
           ver: "v12.0.0",
-          note: locale === "zh" ? "Base UI 1.9 全面迁移" : "Base UI 1.9 foundation",
+          note: locale === "zh" ? "全新升级组件交互与键盘导航" : "Upgraded keyboard navigation",
           tag: "1w",
         },
         {
           ver: "v11.9.4",
-          note: locale === "zh" ? "Web Audio 微声学引擎" : "Micro-acoustics engine",
+          note: locale === "zh" ? "新增可选交互提示音" : "Optional interaction sounds",
           tag: "2w",
         },
         {
           ver: "v11.9.2",
-          note: locale === "zh" ? "2000 行虚拟滚动表格" : "Virtual data grid",
+          note: locale === "zh" ? "支持长列表流畅滚动" : "Smooth large table scrolling",
           tag: "3w",
         },
       ];
@@ -1452,6 +1815,323 @@ export function Example() {
             <ToneAnimatedIcon name={name} size={15} active={name === "sparkles"} />
           </span>
         ))}
+      </div>
+    ),
+  },
+  {
+    slug: "split-button",
+    name: "Split Button",
+    nameZh: "分段下拉按钮",
+    exportName: "ToneSplitButton",
+    category: "core",
+    registryItem: "split-button",
+    keywords: ["button", "dropdown", "actions", "menu", "split", "分段按钮", "下拉操作"],
+    code: `import { ToneSplitButton } from "@/components/ui/split-button";
+
+export function Example() {
+  return (
+    <ToneSplitButton
+      variant="primary"
+      onPrimaryClick={() => console.log("publish")}
+      items={[
+        { id: "draft", label: "Save as draft", shortcut: "⌘S" },
+        { id: "schedule", label: "Schedule release" },
+        { type: "separator" },
+        { id: "discard", label: "Discard draft", destructive: true },
+      ]}
+    >
+      Publish
+    </ToneSplitButton>
+  );
+}`,
+    props: [
+      {
+        name: "items",
+        type: "ReadonlyArray<ToneSplitButtonItem>",
+        descriptionZh: "右侧菜单动作列表（支持分组、复选、单选与子菜单）。",
+        descriptionEn:
+          "Dropdown menu items supporting separators, checkboxes, radios, and submenus.",
+      },
+      {
+        name: "onPrimaryClick",
+        type: "(e: React.MouseEvent<HTMLButtonElement>) => void",
+        descriptionZh: "点击左侧主操作按钮的回调。",
+        descriptionEn: "Handler for the primary button segment.",
+      },
+      {
+        name: "variant",
+        type: '"primary" | "secondary" | "outline" | "destructive" | "glass"',
+        defaultValue: '"primary"',
+        descriptionZh: "外观变体。",
+        descriptionEn: "Visual style variant.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "按钮高度与字号尺寸。",
+        descriptionEn: "Control height and typography scale.",
+      },
+      {
+        name: "loading",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "主操作加载态，自动锁定交互。",
+        descriptionEn: "Shows loading spinner on the primary action.",
+      },
+      {
+        name: "mobileSheet",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "移动端自动切换为底部抽屉操作列表。",
+        descriptionEn: "Fall back to a bottom action sheet on mobile viewports.",
+      },
+    ],
+    renderDemo: (locale) => <SplitButtonDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="inline-flex h-8 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
+        <span className="inline-flex items-center px-3 text-[11px] font-medium">
+          {locale === "zh" ? "立即发布" : "Publish"}
+        </span>
+        <span className="w-px bg-current opacity-25" />
+        <span className="inline-flex w-7 items-center justify-center">
+          <ChevronDown className="h-3.5 w-3.5" />
+        </span>
+      </div>
+    ),
+  },
+  {
+    slug: "inline-edit",
+    name: "Inline Edit",
+    nameZh: "行内编辑",
+    exportName: "ToneInlineEdit",
+    category: "core",
+    registryItem: "inline-edit",
+    keywords: ["editable", "rename", "inplace", "text", "click-to-edit", "行内编辑", "原地修改"],
+    code: `import { ToneInlineEdit } from "@/components/ui/inline-edit";
+
+export function Example() {
+  return (
+    <ToneInlineEdit
+      defaultValue="Spatial Design Spec v12"
+      size="lg"
+      validate={(v) => (v.length < 3 ? "At least 3 characters" : null)}
+      onSave={(next) => console.log("saved:", next)}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "受控文本值。",
+        descriptionEn: "Controlled text value.",
+      },
+      {
+        name: "onSave",
+        type: "(value: string) => void | Promise<void>",
+        descriptionZh: "确认提交回调，返回 Promise 时自动显示保存中状态。",
+        descriptionEn: "Commit handler; displays saving spinner while async Promise resolves.",
+      },
+      {
+        name: "validate",
+        type: "(value: string) => string | null | undefined",
+        descriptionZh: "同步校验函数，返回错误文案时阻止提交。",
+        descriptionEn: "Validator returning an inline error message to block commit.",
+      },
+      {
+        name: "multiline",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "启用多行文本域编辑模式（Cmd/Ctrl+Enter 提交）。",
+        descriptionEn: "Switch to multi-line textarea mode.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg" | "display"',
+        defaultValue: '"md"',
+        descriptionZh: "文本字号与留白规格，与静态展示基线对齐。",
+        descriptionEn: "Typography and padding scale aligned between display and input.",
+      },
+      {
+        name: "submitOnBlur",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "失焦时是否自动提交更改。",
+        descriptionEn: "Commit changes when focus leaves the input.",
+      },
+    ],
+    renderDemo: (locale) => <InlineEditDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left shadow-[var(--tone-shadow-xs)]">
+        <span className="truncate text-[11px] font-medium text-[var(--tone-ink)]">
+          {locale === "zh" ? "空间规范 v12" : "Design Spec v12"}
+        </span>
+        <Pencil className="h-3 w-3 shrink-0 text-[var(--tone-ink-muted)]" />
+      </div>
+    ),
+  },
+  {
+    slug: "rating",
+    name: "Rating",
+    nameZh: "评分",
+    exportName: "ToneRating",
+    category: "core",
+    registryItem: "rating",
+    keywords: ["stars", "score", "review", "feedback", "half-star", "评分", "星级"],
+    code: `import { ToneRating } from "@/components/ui/rating";
+
+export function Example() {
+  const [score, setScore] = React.useState(4.5);
+  return (
+    <ToneRating
+      value={score}
+      onChange={setScore}
+      allowHalf
+      clearable
+      showValue
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "number",
+        descriptionZh: "受控分值（allowHalf 时支持 0.5 步长）。",
+        descriptionEn:
+          "Controlled rating value supporting 0.5 increments when allowHalf is enabled.",
+      },
+      {
+        name: "onChange",
+        type: "(value: number) => void",
+        descriptionZh: "分值变更回调。",
+        descriptionEn: "Callback invoked when rating changes.",
+      },
+      {
+        name: "max",
+        type: "number",
+        defaultValue: "5",
+        descriptionZh: "总星数 / 最大分值。",
+        descriptionEn: "Maximum rating count.",
+      },
+      {
+        name: "allowHalf",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "允许半星精度选择与键盘步进。",
+        descriptionEn: "Enable half-step selection via pointer split and arrow keys.",
+      },
+      {
+        name: "shape",
+        type: '"star" | "circle"',
+        defaultValue: '"star"',
+        descriptionZh: "1.5px 光学几何图形风格。",
+        descriptionEn: "Optical 1.5px geometric glyph shape.",
+      },
+      {
+        name: "tone",
+        type: '"default" | "accent" | "warning"',
+        defaultValue: '"default"',
+        descriptionZh: "填充色调，默认克制单色墨黑。",
+        descriptionEn: "Glyph fill tone; defaults to monochrome ink.",
+      },
+      {
+        name: "showValue",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "在右侧显示等宽分值读数（如 4.5 / 5）。",
+        descriptionEn: "Show tabular numeric readout beside glyphs.",
+      },
+    ],
+    renderDemo: (locale) => <RatingDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-xs)]">
+        <ToneRating value={4.5} allowHalf readOnly size="sm" showValue />
+      </div>
+    ),
+  },
+  {
+    slug: "carousel",
+    name: "Carousel",
+    nameZh: "轮播画廊",
+    exportName: "ToneCarousel",
+    category: "core",
+    registryItem: "carousel",
+    keywords: ["slider", "gallery", "snap", "slides", "swiper", "轮播", "画廊"],
+    wideStage: true,
+    code: `import { ToneCarousel, ToneCarouselSlide } from "@/components/ui/carousel";
+
+export function Example() {
+  return (
+    <ToneCarousel loop slidesPerView={1}>
+      <ToneCarouselSlide>
+        <div className="rounded-xl border p-6">Slide 01</div>
+      </ToneCarouselSlide>
+      <ToneCarouselSlide>
+        <div className="rounded-xl border p-6">Slide 02</div>
+      </ToneCarouselSlide>
+    </ToneCarousel>
+  );
+}`,
+    props: [
+      {
+        name: "index",
+        type: "number",
+        descriptionZh: "受控当前幻灯片索引（从 0 开始）。",
+        descriptionEn: "Controlled zero-based slide index.",
+      },
+      {
+        name: "onIndexChange",
+        type: "(index: number) => void",
+        descriptionZh: "切换帧时的索引回调。",
+        descriptionEn: "Callback fired when the active slide changes.",
+      },
+      {
+        name: "slidesPerView",
+        type: "number",
+        defaultValue: "1",
+        descriptionZh: "视口内同时可见的帧数。",
+        descriptionEn: "Number of slides visible per viewport width.",
+      },
+      {
+        name: "loop",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否首尾循环切换。",
+        descriptionEn: "Wrap around between first and last slide.",
+      },
+      {
+        name: "autoPlay",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "自动轮播（悬停、聚焦或减弱动态时自动暂停）。",
+        descriptionEn: "Auto-advance slides, pausing on hover, focus, or reduced motion.",
+      },
+      {
+        name: "indicatorsPlacement",
+        type: '"below" | "overlay"',
+        defaultValue: '"below"',
+        descriptionZh: "页码指示点置于轨道下方或浮于底部玻璃胶囊。",
+        descriptionEn: "Render indicator dots below the track or as an overlay glass capsule.",
+      },
+    ],
+    renderDemo: (locale) => <CarouselDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex w-44 flex-col items-center gap-1.5">
+        <div className="flex h-14 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 shadow-[var(--tone-shadow-xs)]">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--tone-border)] text-[9px] text-[var(--tone-ink-muted)]">
+            ‹
+          </span>
+          <span className="font-mono text-[10px] font-medium text-[var(--tone-ink)]">01 / 04</span>
+          <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--tone-border)] text-[9px] text-[var(--tone-ink-muted)]">
+            ›
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="h-1 w-3.5 rounded-full bg-[var(--tone-ink)]" />
+          <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
+          <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
+        </div>
       </div>
     ),
   },

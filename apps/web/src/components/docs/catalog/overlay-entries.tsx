@@ -9,15 +9,27 @@ import {
   ToneDrawer,
   ToneDropdownMenu,
   ToneHoverCard,
+  ToneImageCompare,
   ToneInput,
   ToneKbd,
+  ToneLightbox,
   TonePopover,
   ToneSheet,
   ToneTooltip,
   ToneTooltipProvider,
+  type ToneLightboxItem,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
-import { Copy, Download, Keyboard, MoreHorizontal, Search, Settings, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Download,
+  Keyboard,
+  Maximize2,
+  MoreHorizontal,
+  Search,
+  Settings,
+  Trash2,
+} from "lucide-react";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
@@ -435,12 +447,284 @@ function ShortcutSheetDemo({ locale }: { locale: Locale }) {
           {
             id: "s3",
             keys: "g c",
-            label: isZh ? "跳转组件库" : "Go to components",
+            label: isZh ? "去看组件" : "Go to components",
             group: "Navigation",
           },
         ]}
       />
     </ToneShortcutProvider>
+  );
+}
+
+function svgDataUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`;
+}
+
+const LIGHTBOX_PLATE_GRID = svgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <rect width="960" height="600" fill="#fafafa"/>
+  <g stroke="#e4e4e7" stroke-width="1">
+    <path d="M0 120H960M0 240H960M0 360H960M0 480H960M160 0V600M320 0V600M480 0V600M640 0V600M800 0V600"/>
+  </g>
+  <rect x="160" y="120" width="640" height="360" rx="20" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
+  <circle cx="480" cy="300" r="118" fill="none" stroke="#18181b" stroke-width="1.5"/>
+  <circle cx="480" cy="300" r="72" fill="#f4f4f5" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <line x1="320" y1="300" x2="640" y2="300" stroke="#71717a" stroke-width="1"/>
+  <line x1="480" y1="150" x2="480" y2="450" stroke="#71717a" stroke-width="1"/>
+  <text x="196" y="164" font-family="ui-monospace, monospace" font-size="14" fill="#71717a">PLATE 01 · OPTICAL 1.5PX GRID</text>
+  <text x="196" y="452" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="#18181b">Tone Spatial Geometry</text>
+  <text x="764" y="452" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="#2563eb">960 × 600</text>
+</svg>
+`);
+
+const LIGHTBOX_PLATE_GLASS = svgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <linearGradient id="g-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#09090b"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+    <linearGradient id="g-card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="url(#g-bg)"/>
+  <circle cx="290" cy="210" r="140" fill="#2563eb" opacity="0.22"/>
+  <circle cx="670" cy="390" r="160" fill="#a1a1aa" opacity="0.14"/>
+  <rect x="180" y="130" width="600" height="340" rx="24" fill="url(#g-card)" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+  <rect x="220" y="190" width="230" height="190" rx="14" fill="#09090b" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.16"/>
+  <rect x="480" y="190" width="260" height="84" rx="14" fill="#09090b" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.16"/>
+  <rect x="480" y="296" width="260" height="84" rx="14" fill="#2563eb" fill-opacity="0.24" stroke="#60a5fa" stroke-opacity="0.5"/>
+  <text x="220" y="166" font-family="ui-monospace, monospace" font-size="14" fill="#a1a1aa">PLATE 02 · LIQUID GLASS ELEVATION</text>
+  <text x="220" y="438" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="#fafafa">Neutral Floating Surface</text>
+  <text x="740" y="438" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="#60a5fa">blur 20px</text>
+</svg>
+`);
+
+const LIGHTBOX_PLATE_TOKENS = svgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <rect width="960" height="600" fill="#f4f4f5"/>
+  <rect x="110" y="96" width="740" height="408" rx="20" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5"/>
+  <text x="150" y="146" font-family="ui-monospace, monospace" font-size="14" fill="#71717a">PLATE 03 · OKLCH ZINC + SEMANTIC RAMP</text>
+  <g transform="translate(150, 184)">
+    <rect x="0" y="0" width="96" height="170" rx="12" fill="#09090b"/>
+    <rect x="112" y="0" width="96" height="170" rx="12" fill="#27272a"/>
+    <rect x="224" y="0" width="96" height="170" rx="12" fill="#52525b"/>
+    <rect x="336" y="0" width="96" height="170" rx="12" fill="#a1a1aa"/>
+    <rect x="448" y="0" width="96" height="170" rx="12" fill="#2563eb"/>
+    <rect x="560" y="0" width="100" height="170" rx="12" fill="#16a34a"/>
+  </g>
+  <text x="150" y="408" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="#18181b">Monochrome-First Token System</text>
+  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="#71717a">TN-BRAND-111 v12</text>
+</svg>
+`);
+
+const COMPARE_LIGHT_SVG = svgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#fafafa"/>
+  <rect x="24" y="24" width="752" height="452" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
+  <rect x="24" y="24" width="176" height="452" rx="18" fill="#f4f4f5"/>
+  <line x1="200" y1="24" x2="200" y2="476" stroke="#e4e4e7" stroke-width="1.5"/>
+  <line x1="200" y1="84" x2="776" y2="84" stroke="#e4e4e7" stroke-width="1.5"/>
+  <circle cx="54" cy="54" r="6" fill="#18181b"/>
+  <rect x="72" y="48" width="82" height="12" rx="4" fill="#18181b"/>
+  <rect x="44" y="108" width="136" height="30" rx="8" fill="#18181b"/>
+  <rect x="44" y="150" width="136" height="24" rx="6" fill="#e4e4e7"/>
+  <rect x="44" y="186" width="112" height="24" rx="6" fill="#e4e4e7"/>
+  <rect x="44" y="222" width="124" height="24" rx="6" fill="#e4e4e7"/>
+  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#18181b">ARCHITECTURE · LIGHT PAPER</text>
+  <rect x="652" y="42" width="100" height="26" rx="8" fill="#2563eb"/>
+  <rect x="226" y="108" width="166" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
+  <rect x="408" y="108" width="166" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
+  <rect x="590" y="108" width="162" height="96" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
+  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#71717a">P99 LATENCY</text>
+  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#18181b">24 ms</text>
+  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#71717a">CONTRAST</text>
+  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#18181b">15.8 : 1</text>
+  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#71717a">BUNDLE</text>
+  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#2563eb">14 KB</text>
+  <rect x="226" y="224" width="526" height="226" rx="14" fill="#fafafa" stroke="#e4e4e7" stroke-width="1.5"/>
+  <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>
+`);
+
+const COMPARE_DARK_SVG = svgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#09090b"/>
+  <rect x="24" y="24" width="752" height="452" rx="18" fill="#111113" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="24" y="24" width="176" height="452" rx="18" fill="#18181b"/>
+  <line x1="200" y1="24" x2="200" y2="476" stroke="#27272a" stroke-width="1.5"/>
+  <line x1="200" y1="84" x2="776" y2="84" stroke="#27272a" stroke-width="1.5"/>
+  <circle cx="54" cy="54" r="6" fill="#fafafa"/>
+  <rect x="72" y="48" width="82" height="12" rx="4" fill="#fafafa"/>
+  <rect x="44" y="108" width="136" height="30" rx="8" fill="#fafafa"/>
+  <rect x="44" y="150" width="136" height="24" rx="6" fill="#27272a"/>
+  <rect x="44" y="186" width="112" height="24" rx="6" fill="#27272a"/>
+  <rect x="44" y="222" width="124" height="24" rx="6" fill="#27272a"/>
+  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#fafafa">ARCHITECTURE · DARK OBSIDIAN</text>
+  <rect x="652" y="42" width="100" height="26" rx="8" fill="#3b82f6"/>
+  <rect x="226" y="108" width="166" height="96" rx="12" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="408" y="108" width="166" height="96" rx="12" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
+  <rect x="590" y="108" width="162" height="96" rx="12" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
+  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">P99 LATENCY</text>
+  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#fafafa">24 ms</text>
+  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">CONTRAST</text>
+  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#fafafa">15.8 : 1</text>
+  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">BUNDLE</text>
+  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="#60a5fa">14 KB</text>
+  <rect x="226" y="224" width="526" height="226" rx="14" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
+  <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>
+`);
+
+function LightboxDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [open, setOpen] = React.useState(false);
+  const [index, setIndex] = React.useState(0);
+
+  const items: ToneLightboxItem[] = [
+    {
+      src: LIGHTBOX_PLATE_GRID,
+      alt: isZh ? "光学 1.5px 网格规范图" : "Optical 1.5px grid specimen",
+      title: isZh ? "01 · 光学几何网格" : "01 · Optical Grid",
+      caption: isZh
+        ? "支持滚轮 / +/- 缩放、拖拽平移与 R 键旋转。"
+        : "Supports +/- zoom, drag-to-pan, and R-key rotation.",
+    },
+    {
+      src: LIGHTBOX_PLATE_GLASS,
+      alt: isZh ? "液态玻璃层级规范图" : "Liquid Glass elevation specimen",
+      title: isZh ? "02 · 液态玻璃浮层" : "02 · Liquid Glass Surface",
+      caption: isZh
+        ? "底部缩略图轨与液态玻璃操控胶囊自动对齐。"
+        : "Floating Liquid Glass capsule paired with thumbnail rail.",
+    },
+    {
+      src: LIGHTBOX_PLATE_TOKENS,
+      alt: isZh ? "OKLCH 色阶令牌规范图" : "OKLCH token ramp specimen",
+      title: isZh ? "03 · OKLCH 令牌色阶" : "03 · OKLCH Token Ramp",
+      caption: isZh
+        ? "支持键盘左右方向键循环切换与 Esc 退出。"
+        : "Loop navigation with Left/Right arrows and Esc dismiss.",
+    },
+  ];
+
+  return (
+    <div className="w-full max-w-lg space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "点击任意图版打开全屏灯箱" : "Click any plate to inspect fullscreen"}
+        </span>
+        <ToneButton
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setIndex(0);
+            setOpen(true);
+          }}
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          <span>{isZh ? "打开画廊" : "Open gallery"}</span>
+        </ToneButton>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2.5">
+        {items.map((item, idx) => (
+          <button
+            key={item.title}
+            type="button"
+            onClick={() => {
+              setIndex(idx);
+              setOpen(true);
+            }}
+            className="tone-focus group cursor-pointer overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-left transition-colors hover:border-[var(--tone-border-strong)]"
+          >
+            <img
+              src={item.src}
+              alt={item.alt}
+              className="aspect-[16/10] w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+            />
+            <div className="truncate px-2 py-1.5 font-mono text-[10px] text-[var(--tone-ink-secondary)]">
+              {item.title}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <ToneLightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        items={items}
+        index={index}
+        onIndexChange={setIndex}
+        loop
+        showThumbnails
+        allowDownload
+        locale={locale}
+      />
+    </div>
+  );
+}
+
+function ImageCompareDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [split, setSplit] = React.useState(50);
+  const [orientation, setOrientation] = React.useState<"horizontal" | "vertical">("horizontal");
+
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["horizontal", "vertical"] as const).map((dir) => (
+            <button
+              key={dir}
+              type="button"
+              onClick={() => setOrientation(dir)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors",
+                orientation === dir
+                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {dir}
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex items-center gap-1.5">
+          {([25, 50, 75] as const).map((pct) => (
+            <button
+              key={pct}
+              type="button"
+              onClick={() => setSplit(pct)}
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+            >
+              {pct}%
+            </button>
+          ))}
+          <span className="ml-1 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+            {Math.round(split)}%
+          </span>
+        </div>
+      </div>
+
+      <ToneImageCompare
+        beforeSrc={COMPARE_LIGHT_SVG}
+        afterSrc={COMPARE_DARK_SVG}
+        beforeAlt={isZh ? "亮色纸面架构图" : "Light Paper architecture"}
+        afterAlt={isZh ? "暗色黑曜石架构图" : "Dark Obsidian architecture"}
+        beforeLabel={isZh ? "亮色纸面" : "Light Paper"}
+        afterLabel={isZh ? "暗色黑曜石" : "Dark Obsidian"}
+        value={split}
+        onValueChange={setSplit}
+        orientation={orientation}
+        aspectRatio="16 / 10"
+        locale={locale}
+      />
+    </div>
   );
 }
 
@@ -865,8 +1149,8 @@ export function Example() {
                 </div>
                 <p className="text-xs text-[var(--tone-ink-muted)]">
                   {locale === "zh"
-                    ? "基于 Base UI 与 Tailwind v4 的跨端设计系统。"
-                    : "Base UI + Tailwind v4 cross-platform design system."}
+                    ? "开源跨端界面组件与设计规范。"
+                    : "Open-source UI components and design system."}
                 </p>
               </div>
             </ToneHoverCard>
@@ -883,7 +1167,7 @@ export function Example() {
             <span>Tone UI</span>
             <span className="text-[var(--tone-accent-ink)]">v2.0</span>
           </div>
-          <div className="text-[9px] text-[var(--tone-ink-muted)]">Base UI + Tailwind v4</div>
+          <div className="text-[9px] text-[var(--tone-ink-muted)]">Web · iOS · Android</div>
         </div>
       </div>
     ),
@@ -1038,9 +1322,9 @@ export function Example() {
     nameZh: "快捷键速查表",
     exportName: "ToneShortcutSheet",
     category: "overlay",
-    registryItem: "extensions",
+    registryItem: "patterns",
     keywords: ["hotkeys", "cheatsheet", "keyboard", "快捷键表"],
-    code: `import { ToneShortcutProvider, ToneShortcutSheet } from "@/components/tone/extensions";
+    code: `import { ToneShortcutProvider, ToneShortcutSheet } from "@/components/tone/patterns";
 
 export function Example() {
   return (
@@ -1077,6 +1361,166 @@ export function Example() {
           <span className="text-[var(--tone-ink-muted)]">Sidebar</span>
           <ToneKbd>⌘B</ToneKbd>
         </div>
+      </div>
+    ),
+  },
+  {
+    slug: "lightbox",
+    name: "Lightbox",
+    nameZh: "媒体灯箱",
+    exportName: "ToneLightbox",
+    category: "overlay",
+    registryItem: "lightbox",
+    keywords: ["gallery", "zoom", "preview", "viewer", "media", "图片预览", "灯箱"],
+    code: `import { ToneLightbox } from "@/components/ui/lightbox";
+import { ToneButton } from "@/components/ui/button";
+
+export function Example() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <ToneButton variant="outline" onClick={() => setOpen(true)}>Inspect</ToneButton>
+      <ToneLightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        items={[{ src: "/plates/grid.svg", title: "Optical Grid" }]}
+      />
+    </>
+  );
+}`,
+    props: [
+      {
+        name: "open",
+        type: "boolean",
+        descriptionZh: "控制全屏灯箱显隐。",
+        descriptionEn: "Controlled fullscreen open state.",
+      },
+      {
+        name: "onClose",
+        type: "() => void",
+        descriptionZh: "关闭回调（支持 Esc 与点击遮罩关闭）。",
+        descriptionEn: "Close handler invoked on Esc, close button, or backdrop click.",
+      },
+      {
+        name: "items",
+        type: "ReadonlyArray<ToneLightboxItem>",
+        descriptionZh: "媒体条目数组（含 src、title、caption、thumbnail 等）。",
+        descriptionEn: "Media items array with src, title, caption, and optional thumbnail.",
+      },
+      {
+        name: "index",
+        type: "number",
+        descriptionZh: "受控当前帧索引。",
+        descriptionEn: "Controlled active slide index.",
+      },
+      {
+        name: "loop",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "是否支持首尾循环切换。",
+        descriptionEn: "Wrap navigation between first and last item.",
+      },
+      {
+        name: "showThumbnails",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "多图时在底部渲染缩略图轨道。",
+        descriptionEn: "Render bottom thumbnail rail when multiple items exist.",
+      },
+      {
+        name: "allowDownload",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "悬浮玻璃操控胶囊中显示下载按钮。",
+        descriptionEn: "Show download action inside the floating glass capsule.",
+      },
+    ],
+    renderDemo: (locale) => <LightboxDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="flex h-20 w-44 flex-col items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-primary)] p-2 text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
+        <div className="h-9 w-28 rounded-[var(--tone-radius-sm)] border border-current/25 bg-[var(--tone-bg-surface)]/15" />
+        <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-current/20 px-2.5 py-0.5 font-mono text-[8px]">
+          <span>−</span>
+          <span>100%</span>
+          <span>+</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "image-compare",
+    name: "Image Compare",
+    nameZh: "图像对比滑块",
+    exportName: "ToneImageCompare",
+    category: "overlay",
+    registryItem: "lightbox",
+    keywords: ["before-after", "diff", "slider", "split", "compare", "图像对比", "前后对比"],
+    wideStage: true,
+    code: `import { ToneImageCompare } from "@/components/ui/lightbox";
+
+export function Example() {
+  return (
+    <ToneImageCompare
+      beforeSrc="/plates/light.svg"
+      afterSrc="/plates/dark.svg"
+      beforeLabel="Light Paper"
+      afterLabel="Dark Obsidian"
+      defaultValue={50}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "beforeSrc",
+        type: "string",
+        descriptionZh: "对比前（左侧 / 上侧）图像地址。",
+        descriptionEn: "Before image URL (left or top side).",
+      },
+      {
+        name: "afterSrc",
+        type: "string",
+        descriptionZh: "对比后（右侧 / 下侧）图像地址。",
+        descriptionEn: "After image URL (right or bottom side).",
+      },
+      {
+        name: "value",
+        type: "number",
+        descriptionZh: "受控分割百分比（0–100）。",
+        descriptionEn: "Controlled split percentage (0–100).",
+      },
+      {
+        name: "onValueChange",
+        type: "(percentage: number) => void",
+        descriptionZh: "拖动或键盘方向键调整时的百分比回调。",
+        descriptionEn: "Callback fired when split percentage changes.",
+      },
+      {
+        name: "orientation",
+        type: '"horizontal" | "vertical"',
+        defaultValue: '"horizontal"',
+        descriptionZh: "滑块分割方向。",
+        descriptionEn: "Split divider orientation.",
+      },
+      {
+        name: "aspectRatio",
+        type: "string",
+        defaultValue: '"16 / 10"',
+        descriptionZh: "容器宽高比 CSS 值。",
+        descriptionEn: "CSS aspect-ratio applied to the comparison frame.",
+      },
+    ],
+    renderDemo: (locale) => <ImageCompareDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="relative flex h-16 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] shadow-[var(--tone-shadow-xs)]">
+        <div className="flex w-1/2 items-center justify-center bg-[var(--tone-bg-surface)] font-mono text-[9px] text-[var(--tone-ink)]">
+          Light
+        </div>
+        <div className="flex w-1/2 items-center justify-center bg-[var(--tone-primary)] font-mono text-[9px] text-[var(--tone-ink-on-primary)]">
+          Dark
+        </div>
+        <span className="absolute top-1/2 left-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] font-mono text-[8px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+          ↔
+        </span>
       </div>
     ),
   },

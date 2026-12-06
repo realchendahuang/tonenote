@@ -1,8 +1,8 @@
+import { TONE_SPRING_SNAPPY, ToneScrollHeader } from "@registry/systems/brands/tone/primitives";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Moon, Search, Sparkles, Sun } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { TONE_SPRING_SNAPPY } from "@/components/tone-chrome";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
 import { getGalleryCopy } from "@/lib/i18n";
 import {
@@ -57,15 +57,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const activeNav = resolveActiveNav(pathname);
   const [hoveredNav, setHoveredNav] = React.useState<NavItemId | null>(null);
-  const [scrolled, setScrolled] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const sync = () => setScrolled(window.scrollY > 8);
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    return () => window.removeEventListener("scroll", sync);
-  }, []);
 
   const navItems: NavItem[] = [
     { id: "overview", label: copy.nav.overview, to: getLocalizedHomeRoute(locale) },
@@ -76,15 +67,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)] antialiased">
-      {/* Single-Optical-Plane Liquid Glass Header: flush & borderless at rest, unified translucent glass bar on scroll */}
-      <header
-        className={[
-          "sticky top-0 z-40 w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200",
-          scrolled
-            ? "border-[var(--tone-glass-bar-border)] bg-[var(--tone-glass-bar-bg)] shadow-[var(--tone-glass-bar-shadow)] backdrop-blur-[22px] backdrop-saturate-[185%]"
-            : "border-transparent bg-transparent",
-        ].join(" ")}
-      >
+      {/* Self-Hosted ToneScrollHeader: flush & borderless at rest, Liquid Glass bar on scroll */}
+      <ToneScrollHeader threshold={8} className="z-40">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             to={getLocalizedHomeRoute(locale)}
@@ -160,11 +144,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => openDeliveryFor("tone")}
-              aria-label={locale === "zh" ? "交付 AI" : "Use with AI"}
+              aria-label={locale === "zh" ? "给 AI 用" : "For AI"}
               className="tone-pressable tone-focus tone-touch-target hidden h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--tone-accent)]" />
-              <span>{locale === "zh" ? "交付 AI" : "AI"}</span>
+              <span>{locale === "zh" ? "给 AI 用" : "AI"}</span>
             </button>
 
             <button
@@ -248,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
         </LayoutGroup>
-      </header>
+      </ToneScrollHeader>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-20 sm:px-6 sm:pt-7 sm:pb-24">
         {children}

@@ -148,7 +148,7 @@ export function ToneStepper({
   }
 
   return (
-    <div className={toneCn("flex items-center", className)}>
+    <div className={toneCn("flex items-start", className)}>
       {steps.map((step, idx) => {
         const status = resolveStatus(step, idx);
         const clickable = Boolean(onStepClick) && !step.disabled;
@@ -160,34 +160,41 @@ export function ToneStepper({
               aria-current={status === "active" ? "step" : undefined}
               onClick={() => clickable && onStepClick?.(idx)}
               className={toneCn(
-                "tone-focus group flex items-center gap-2 rounded-[var(--tone-radius-md)] text-left",
+                "tone-focus group flex items-start gap-2 rounded-[var(--tone-radius-md)] text-left",
                 clickable ? "cursor-pointer" : "cursor-default",
                 step.disabled && "opacity-45"
               )}
             >
               {renderBadge(status, idx)}
-              <span className="min-w-0">
-                <span
-                  className={toneCn(
-                    "block truncate text-[length:var(--tone-text-sm)] font-medium",
-                    status === "error"
-                      ? "text-[var(--tone-danger-ink)]"
-                      : status === "active" || status === "done"
-                        ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)]"
+              <span className="min-w-0 pt-0.5">
+                <span className="flex items-baseline gap-1.5">
+                  <span
+                    className={toneCn(
+                      "block truncate text-[length:var(--tone-text-sm)] font-medium",
+                      status === "error"
+                        ? "text-[var(--tone-danger-ink)]"
+                        : status === "active" || status === "done"
+                          ? "text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)]"
+                    )}
+                  >
+                    {step.label}
+                  </span>
+                  {step.meta && (
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                      {step.meta}
+                    </span>
                   )}
-                >
-                  {step.label}
                 </span>
-                {step.meta && (
-                  <span className="block truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
-                    {step.meta}
+                {step.description && (
+                  <span className="mt-0.5 block text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                    {step.description}
                   </span>
                 )}
               </span>
             </button>
             {idx < steps.length - 1 && (
-              <div className="mx-2.5 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-full bg-[var(--tone-border)]">
+              <div className="mx-2.5 mt-3 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-full bg-[var(--tone-border)]">
                 <motion.div
                   initial={false}
                   animate={{ scaleX: idx < currentIndex ? 1 : 0 }}

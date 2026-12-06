@@ -1,0 +1,747 @@
+"use client";
+
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  MoveHorizontal,
+  RotateCw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { ToneGlassSurfaceContext } from "../glass";
+import { TONE_ICON_STROKE } from "../icons";
+import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
+import {
+  TonePortal,
+  triggerToneHaptic,
+  useDialogA11y,
+  useReducedMotion,
+  useToneLocale,
+} from "../portal";
+
+/* ==========================================================================
+ * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Liquid Glass Capsule
+ * ========================================================================== */
+
+export interface ToneLightboxItem {
+  src: string;
+  alt?: string;
+  title?: string;
+  caption?: string;
+  thumbnail?: string;
+  downloadUrl?: string;
+  downloadName?: string;
+}
+
+export interface ToneLightboxProps {
+  open: boolean;
+  onClose: () => void;
+  items: ReadonlyArray<ToneLightboxItem>;
+  /** Controlled active slide index. */
+  index?: number;
+  /** Uncontrolled initial slide index (default `0`). */
+  defaultIndex?: number;
+  onIndexChange?: (index: number) => void;
+  /** Wrap around from last item to first and vice versa (default `true`). */
+  loop?: boolean;
+  /** Show bottom thumbnail strip when `items.length > 1` (default `true`). */
+  showThumbnails?: boolean;
+  /** Show download button in the floating Liquid Glass capsule (default `true`). */
+  allowDownload?: boolean;
+  onDownload?: (item: ToneLightboxItem, index: number) => void;
+  closeOnBackdropClick?: boolean;
+  locale?: ToneLocale;
+  className?: string;
+}
+
+const LIGHTBOX_MIN_ZOOM = 0.5;
+const LIGHTBOX_MAX_ZOOM = 4;
+const LIGHTBOX_ZOOM_STEP = 0.25;
+
+/**
+ * Fullscreen image viewer rendered through `TonePortal` with a deep soft-blur dark backdrop,
+ * keyboard navigation (`←`/`→`/`Esc`/`+`/`-`/`0`/`R`), drag-to-pan zoom, and a floating
+ * Liquid Glass control capsule + thumbnail rail.
+ */
+export function ToneLightbox({
+  open,
+  onClose,
+  items,
+  index: controlledIndex,
+  defaultIndex = 0,
+  onIndexChange,
+  loop = true,
+  showThumbnails = true,
+  allowDownload = true,
+  onDownload,
+  closeOnBackdropClick = true,
+  locale: localeProp,
+  className = "",
+}: ToneLightboxProps) {
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const reduced = useReducedMotion();
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const { zIndex } = useDialogA11y(open, panelRef, onClose, {
+    closeOnEscape: true,
+    lockScroll: true,
+    restoreFocus: true,
+  });
+
+  const isControlled = controlledIndex !== undefined;
+  const [uncontrolledIdx, setUncontrolledIdx] = React.useState(defaultIndex);
+  const rawIdx = isControlled ? controlledIndex : uncontrolledIdx;
+  const safeIdx = items.length > 0 ? Math.max(0, Math.min(items.length - 1, rawIdx)) : 0;
+  const currentItem = items[safeIdx];
+
+  const [zoom, setZoom] = React.useState(1);
+  const [rotation, setRotation] = React.useState(0);
+  const [pan, setPan] = React.useState({ x: 0, y: 0 });
+  const dragOriginRef = React.useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null);
+
+  const resetTransform = React.useCallback(() => {
+    setZoom(1);
+    setRotation(0);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  React.useEffect(() => {
+    resetTransform();
+  }, [safeIdx, open, resetTransform]);
+
+  const goTo = React.useCallback(
+    (next: number) => {
+      if (items.length === 0) return;
+      let target = next;
+      if (loop) {
+        target = ((next % items.length) + items.length) % items.length;
+      } else {
+        target = Math.max(0, Math.min(items.length - 1, next));
+      }
+      if (target === safeIdx) return;
+      triggerToneHaptic("selection");
+      triggerToneSound("tick");
+      if (!isControlled) setUncontrolledIdx(target);
+      onIndexChange?.(target);
+    },
+    [items.length, loop, safeIdx, isControlled, onIndexChange]
+  );
+
+  const stepZoom = React.useCallback((delta: number) => {
+    setZoom((prev) => {
+      const next = Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, prev + delta)) * 100) / 100;
+      if (next <= 1) setPan({ x: 0, y: 0 });
+      return next;
+    });
+  }, []);
+
+  const rotateRight = React.useCallback(() => {
+    triggerToneHaptic("selection");
+    setRotation((prev) => prev + 90);
+  }, []);
+
+  const handleDownload = React.useCallback(() => {
+    if (!currentItem) return;
+    triggerToneHaptic("selection");
+    if (onDownload) {
+      onDownload(currentItem, safeIdx);
+      return;
+    }
+    if (typeof document === "undefined") return;
+    const link = document.createElement("a");
+    link.href = currentItem.downloadUrl ?? currentItem.src;
+    link.download = currentItem.downloadName ?? currentItem.title ?? `image-${safeIdx + 1}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }, [currentItem, onDownload, safeIdx]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goTo(safeIdx - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goTo(safeIdx + 1);
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        stepZoom(LIGHTBOX_ZOOM_STEP);
+      } else if (e.key === "-") {
+        e.preventDefault();
+        stepZoom(-LIGHTBOX_ZOOM_STEP);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        resetTransform();
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        rotateRight();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, goTo, safeIdx, stepZoom, resetTransform, rotateRight]);
+
+  const hasMultiple = items.length > 1;
+  const canPrev = hasMultiple && (loop || safeIdx > 0);
+  const canNext = hasMultiple && (loop || safeIdx < items.length - 1);
+
+  return (
+    <TonePortal viewport>
+      <AnimatePresence>
+        {open && currentItem && (
+          <motion.div
+            key="tone-lightbox-backdrop"
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={currentItem.title ?? currentItem.alt ?? (isZh ? "图片预览" : "Image lightbox")}
+            data-tone-mode="dark"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{
+              opacity: 0,
+              transition: reduced ? TONE_REDUCED_TRANSITION : { duration: 0.16, ease: TONE_EASE_OUT },
+            }}
+            transition={reduced ? TONE_REDUCED_TRANSITION : { duration: 0.2, ease: TONE_EASE_OUT }}
+            onClick={closeOnBackdropClick ? onClose : undefined}
+            style={{
+              zIndex,
+              fontFamily: "var(--tone-font-sans)",
+              backgroundColor: "color-mix(in srgb, var(--tone-neutral-950) 88%, transparent)",
+            }}
+            className={toneCn(
+              "dark fixed inset-0 flex flex-col justify-between backdrop-blur-md outline-none select-none",
+              className
+            )}
+          >
+            {/* Top header bar */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(14px,var(--tone-safe-top))] pb-2"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                {hasMultiple && (
+                  <span className="tone-chrome-glass tone-tabular rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]">
+                    {safeIdx + 1} / {items.length}
+                  </span>
+                )}
+                {(currentItem.title || currentItem.caption) && (
+                  <div className="min-w-0">
+                    {currentItem.title && (
+                      <div className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                        {currentItem.title}
+                      </div>
+                    )}
+                    {currentItem.caption && (
+                      <div className="truncate text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                        {currentItem.caption}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isZh ? "关闭预览" : "Close lightbox"}
+                className="tone-glass-btn tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)]"
+              >
+                <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </button>
+            </div>
+
+            {/* Center media canvas */}
+            <div
+              onClick={(e) => {
+                if (e.target === e.currentTarget && closeOnBackdropClick) onClose();
+              }}
+              onWheel={(e) => {
+                if (Math.abs(e.deltaY) < 4) return;
+                stepZoom(e.deltaY < 0 ? LIGHTBOX_ZOOM_STEP : -LIGHTBOX_ZOOM_STEP);
+              }}
+              className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-2 sm:px-14"
+            >
+              {canPrev && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goTo(safeIdx - 1);
+                  }}
+                  aria-label={isZh ? "上一张" : "Previous image"}
+                  className="tone-glass-btn tone-focus absolute left-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)] sm:left-5"
+                >
+                  <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
+
+              <motion.img
+                key={`${safeIdx}-${currentItem.src}`}
+                src={currentItem.src}
+                alt={currentItem.alt ?? currentItem.title ?? ""}
+                draggable={false}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                animate={{
+                  opacity: 1,
+                  scale: zoom,
+                  rotate: rotation,
+                  x: pan.x,
+                  y: pan.y,
+                }}
+                transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID}
+                onClick={(e) => e.stopPropagation()}
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  if (zoom > 1) {
+                    resetTransform();
+                  } else {
+                    setZoom(2);
+                  }
+                }}
+                onPointerDown={(e) => {
+                  if (zoom <= 1) return;
+                  e.stopPropagation();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  dragOriginRef.current = {
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    panX: pan.x,
+                    panY: pan.y,
+                  };
+                }}
+                onPointerMove={(e) => {
+                  if (!dragOriginRef.current) return;
+                  const dx = e.clientX - dragOriginRef.current.startX;
+                  const dy = e.clientY - dragOriginRef.current.startY;
+                  setPan({
+                    x: dragOriginRef.current.panX + dx,
+                    y: dragOriginRef.current.panY + dy,
+                  });
+                }}
+                onPointerUp={() => {
+                  dragOriginRef.current = null;
+                }}
+                onPointerCancel={() => {
+                  dragOriginRef.current = null;
+                }}
+                className={toneCn(
+                  "max-h-[72vh] max-w-[90vw] rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)]",
+                  zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+                )}
+              />
+
+              {canNext && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goTo(safeIdx + 1);
+                  }}
+                  aria-label={isZh ? "下一张" : "Next image"}
+                  className="tone-glass-btn tone-focus absolute right-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-[var(--tone-ink)] sm:right-5"
+                >
+                  <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
+            </div>
+
+            {/* Bottom floating Liquid Glass control capsule + thumbnail strip */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex shrink-0 flex-col items-center gap-2.5 px-4 pt-2 pb-[max(16px,var(--tone-safe-bottom))]"
+            >
+              <ToneGlassSurfaceContext.Provider value={true}>
+                <div
+                  role="toolbar"
+                  aria-label={isZh ? "图片控制栏" : "Image controls"}
+                  data-tone-glass-surface="true"
+                  className="tone-chrome-glass-elevated inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border px-2 py-1 text-[var(--tone-ink)]"
+                >
+                  {hasMultiple && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={!canPrev}
+                        onClick={() => goTo(safeIdx - 1)}
+                        aria-label={isZh ? "上一张" : "Previous"}
+                        className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canNext}
+                        onClick={() => goTo(safeIdx + 1)}
+                        aria-label={isZh ? "下一张" : "Next"}
+                        className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </button>
+                      <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--tone-border)]" />
+                    </>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={zoom <= LIGHTBOX_MIN_ZOOM}
+                    onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
+                    aria-label={isZh ? "缩小" : "Zoom out"}
+                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ZoomOut size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={resetTransform}
+                    aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
+                    className="tone-focus tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-full px-2 text-[length:var(--tone-text-xs)] font-medium transition-colors hover:bg-[var(--tone-bg-hover)]"
+                  >
+                    {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={zoom >= LIGHTBOX_MAX_ZOOM}
+                    onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
+                    aria-label={isZh ? "放大" : "Zoom in"}
+                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ZoomIn size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+
+                  <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--tone-border)]" />
+
+                  <button
+                    type="button"
+                    onClick={rotateRight}
+                    aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
+                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)]"
+                  >
+                    <RotateCw size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+
+                  {allowDownload && (
+                    <button
+                      type="button"
+                      onClick={handleDownload}
+                      aria-label={isZh ? "下载原图" : "Download image"}
+                      className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--tone-bg-hover)]"
+                    >
+                      <Download size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  )}
+                </div>
+              </ToneGlassSurfaceContext.Provider>
+
+              {showThumbnails && hasMultiple && (
+                <div
+                  role="tablist"
+                  aria-label={isZh ? "缩略图列表" : "Thumbnails"}
+                  className="tone-no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-0.5"
+                >
+                  {items.map((item, idx) => {
+                    const active = idx === safeIdx;
+                    return (
+                      <button
+                        key={`${idx}-${item.src}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={
+                          item.title ?? (isZh ? `第 ${idx + 1} 张图片` : `Image ${idx + 1}`)
+                        }
+                        onClick={() => goTo(idx)}
+                        className={toneCn(
+                          "tone-focus h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-[opacity,border-color,transform] duration-[var(--tone-dur-micro)]",
+                          active
+                            ? "scale-105 border-[var(--tone-neutral-0)] opacity-100"
+                            : "border-[var(--tone-border)] opacity-55 hover:opacity-90"
+                        )}
+                      >
+                        <img
+                          src={item.thumbnail ?? item.src}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </TonePortal>
+  );
+}
+
+/* ==========================================================================
+ * 2. ToneImageCompare — Precision Hairline Before/After Drag Comparison
+ * ========================================================================== */
+
+export interface ToneImageCompareProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+  beforeSrc: string;
+  afterSrc: string;
+  beforeAlt?: string;
+  afterAlt?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  /** Controlled split percentage (`0` to `100`). */
+  value?: number;
+  /** Uncontrolled initial split percentage (default `50`). */
+  defaultValue?: number;
+  onValueChange?: (percentage: number) => void;
+  orientation?: "horizontal" | "vertical";
+  /** Keyboard arrow increment step in percent (default `5`; hold Shift for `1`). */
+  step?: number;
+  /** CSS aspect-ratio value (default `"16 / 10"`). */
+  aspectRatio?: string;
+  locale?: ToneLocale;
+}
+
+function clampImageComparePct(val: number): number {
+  if (!Number.isFinite(val)) return 50;
+  return Math.round(Math.min(100, Math.max(0, val)) * 10) / 10;
+}
+
+/**
+ * Precision Before/After image comparison slider with a 1px optical divider, Liquid Glass handle,
+ * pointer capture dragging, and full keyboard slider accessibility (`ArrowLeft`/`ArrowRight`/`Home`/`End`).
+ */
+export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompareProps>(
+  function ToneImageCompare(
+    {
+      beforeSrc,
+      afterSrc,
+      beforeAlt,
+      afterAlt,
+      beforeLabel,
+      afterLabel,
+      value: controlledValue,
+      defaultValue = 50,
+      onValueChange,
+      orientation = "horizontal",
+      step = 5,
+      aspectRatio = "16 / 10",
+      locale: localeProp,
+      className = "",
+      style,
+      ...rest
+    },
+    ref
+  ) {
+    const isZh = useToneLocale(localeProp) === "zh";
+    const containerRef = React.useRef<HTMLDivElement | null>(null);
+    const draggingRef = React.useRef(false);
+    const [dragging, setDragging] = React.useState(false);
+
+    const isControlled = controlledValue !== undefined;
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(() =>
+      clampImageComparePct(defaultValue)
+    );
+    const position = clampImageComparePct(isControlled ? controlledValue : uncontrolledValue);
+
+    const isVertical = orientation === "vertical";
+
+    const commitPosition = React.useCallback(
+      (next: number) => {
+        const clamped = clampImageComparePct(next);
+        if (!isControlled) setUncontrolledValue(clamped);
+        onValueChange?.(clamped);
+      },
+      [isControlled, onValueChange]
+    );
+
+    const updateFromPointer = React.useCallback(
+      (clientX: number, clientY: number) => {
+        const el = containerRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const raw = isVertical
+          ? ((clientY - rect.top) / rect.height) * 100
+          : ((clientX - rect.left) / rect.width) * 100;
+        commitPosition(raw);
+      },
+      [isVertical, commitPosition]
+    );
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      const delta = e.shiftKey ? 1 : step;
+      if (
+        (!isVertical && e.key === "ArrowLeft") ||
+        (isVertical && e.key === "ArrowUp")
+      ) {
+        e.preventDefault();
+        triggerToneHaptic("selection");
+        commitPosition(position - delta);
+      } else if (
+        (!isVertical && e.key === "ArrowRight") ||
+        (isVertical && e.key === "ArrowDown")
+      ) {
+        e.preventDefault();
+        triggerToneHaptic("selection");
+        commitPosition(position + delta);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        triggerToneHaptic("selection");
+        commitPosition(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        triggerToneHaptic("selection");
+        commitPosition(100);
+      }
+    };
+
+    const setContainerRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        containerRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref]
+    );
+
+    const clipPath = isVertical
+      ? `inset(0 0 ${100 - position}% 0)`
+      : `inset(0 ${100 - position}% 0 0)`;
+
+    return (
+      <div
+        ref={setContainerRef}
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          setDragging(true);
+          e.currentTarget.setPointerCapture(e.pointerId);
+          updateFromPointer(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (!draggingRef.current) return;
+          updateFromPointer(e.clientX, e.clientY);
+        }}
+        onPointerUp={() => {
+          draggingRef.current = false;
+          setDragging(false);
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+          setDragging(false);
+        }}
+        style={{
+          aspectRatio,
+          fontFamily: "var(--tone-font-sans)",
+          ...style,
+        }}
+        className={toneCn(
+          "relative w-full touch-none overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] select-none",
+          isVertical ? "cursor-ns-resize" : "cursor-ew-resize",
+          className
+        )}
+        {...rest}
+      >
+        {/* After layer (full canvas underneath) */}
+        <img
+          src={afterSrc}
+          alt={afterAlt ?? afterLabel ?? (isZh ? "对比后图片" : "After image")}
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+
+        {/* Before layer (clipped along active split axis) */}
+        <img
+          src={beforeSrc}
+          alt={beforeAlt ?? beforeLabel ?? (isZh ? "对比前图片" : "Before image")}
+          draggable={false}
+          style={{ clipPath }}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+
+        {/* Floating corner labels */}
+        {beforeLabel && (
+          <span
+            aria-hidden="true"
+            className="tone-chrome-glass pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+          >
+            {beforeLabel}
+          </span>
+        )}
+        {afterLabel && (
+          <span
+            aria-hidden="true"
+            className="tone-chrome-glass pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink)]"
+          >
+            {afterLabel}
+          </span>
+        )}
+
+        {/* Hairline split divider + accessible slider handle */}
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label={isZh ? "对比分割位置" : "Comparison split position"}
+          aria-orientation={orientation}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(position)}
+          aria-valuetext={`${Math.round(position)}%`}
+          onKeyDown={handleKeyDown}
+          style={
+            isVertical
+              ? { top: `${position}%`, left: 0, right: 0 }
+              : { left: `${position}%`, top: 0, bottom: 0 }
+          }
+          className={toneCn(
+            "tone-focus absolute z-10 flex items-center justify-center outline-none",
+            isVertical ? "h-0 -translate-y-1/2" : "w-0 -translate-x-1/2"
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={toneCn(
+              "pointer-events-none bg-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)]",
+              isVertical ? "h-px w-full" : "h-full w-px"
+            )}
+          />
+          <span
+            aria-hidden="true"
+            className={toneCn(
+              "tone-chrome-glass-elevated absolute inline-flex h-8 w-8 items-center justify-center rounded-full border text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)]",
+              dragging && "scale-110"
+            )}
+          >
+            <MoveHorizontal
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              className={isVertical ? "rotate-90" : undefined}
+            />
+          </span>
+        </div>
+      </div>
+    );
+  }
+);
+
+ToneImageCompare.displayName = "ToneImageCompare";
+
+export const Lightbox = ToneLightbox;
+export type LightboxItem = ToneLightboxItem;
+export type LightboxProps = ToneLightboxProps;
+
+export const ImageCompare = ToneImageCompare;
+export type ImageCompareProps = ToneImageCompareProps;

@@ -1,32 +1,62 @@
 "use client";
 
 import {
+  AlertTriangle,
+  Bell,
+  BellOff,
   Calendar,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Columns3,
+  Eye,
+  EyeOff,
   Filter,
   GripHorizontal,
   GripVertical,
+  KeyRound,
+  Keyboard,
+  Lock,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Pencil,
   Plus,
+  RotateCcw,
+  Save,
   Search,
+  Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import {
-  TONE_EASE_OUT,
   TONE_ICON_STROKE,
   TONE_SPRING_SNAPPY,
+  ToneAvatar,
   ToneBadge,
   ToneButton,
+  ToneCheckbox,
+  ToneCopyButton,
   ToneDialog,
+  ToneFloatingBar,
+  ToneGlass,
   ToneInput,
   ToneKbd,
   TonePopover,
+  ToneRollingNumber,
+  ToneSegmentedControl,
+  ToneSelect,
   ToneSheet,
+  ToneSwitch,
+  isImeComposing,
+  toneCn,
+  triggerToneHaptic,
+  triggerToneSound,
+  useReducedMotion,
   useToneIsMobile,
   useToneLocale,
 } from "../primitives";
@@ -93,68 +123,149 @@ export function ToneFieldGroup({
   );
 }
 
-/* --- 2.2 ToneSplitPane --- */
+/* --- 2.2 ToneSplitPane (v2: 2/3-pane, dual collapse, localStorage persistence, glass restore pill) --- */
+
+export type ToneSplitPaneCollapsed = "first" | "second" | "third" | null;
 
 export interface ToneSplitPaneProps {
   first: React.ReactNode;
   second: React.ReactNode;
+  /** Optional third pane enabling a 3-column workbench layout */
+  third?: React.ReactNode;
   direction?: "horizontal" | "vertical";
   /** Automatically stack vertically when container width falls below this threshold (px) */
   stackBelow?: number;
+  /** Ratio of first pane (0.1..0.9, default 0.42 for 2-pane or 0.24 for 3-pane) */
   defaultRatio?: number;
   ratio?: number;
   onRatioChange?: (ratio: number) => void;
+  /** Ratio of third pane when `third` is provided (0.1..0.5, default 0.26) */
+  defaultThirdRatio?: number;
+  thirdRatio?: number;
+  onThirdRatioChange?: (ratio: number) => void;
+  /** Persist pane ratios across reloads via localStorage */
+  storageKey?: string;
   minFirstPx?: number;
   minSecondPx?: number;
-  collapsible?: boolean;
-  collapsed?: "first" | "second" | null;
-  onCollapsedChange?: (collapsed: "first" | "second" | null) => void;
+  minThirdPx?: number;
+  /** Allow collapsing first pane (`true`/`"first"`), second (`"second"`), or both edges (`"both"`) */
+  collapsible?: boolean | "first" | "second" | "both";
+  collapsed?: ToneSplitPaneCollapsed;
+  onCollapsedChange?: (collapsed: ToneSplitPaneCollapsed) => void;
+  /** Labels shown on the floating Liquid Glass restore pill */
+  firstLabel?: string;
+  secondLabel?: string;
+  thirdLabel?: string;
+  locale?: "zh" | "en";
   className?: string;
   firstClassName?: string;
   secondClassName?: string;
+  thirdClassName?: string;
+}
+
+function readStoredSplitRatios(key?: string): { r1?: number; r3?: number } | null {
+  if (!key || typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(`tone-split:${key}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { r1?: number; r3?: number };
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 export function ToneSplitPane({
   first,
   second,
+  third,
   direction = "horizontal",
   stackBelow = 600,
-  defaultRatio = 0.42,
+  defaultRatio,
   ratio: controlledRatio,
   onRatioChange,
+  defaultThirdRatio = 0.26,
+  thirdRatio: controlledThirdRatio,
+  onThirdRatioChange,
+  storageKey,
   minFirstPx = 150,
   minSecondPx = 150,
+  minThirdPx = 160,
   collapsible = false,
   collapsed: controlledCollapsed,
   onCollapsedChange,
+  firstLabel,
+  secondLabel,
+  thirdLabel,
+  locale: localeProp,
   className = "",
   firstClassName = "",
   secondClassName = "",
+  thirdClassName = "",
 }: ToneSplitPaneProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const hasThird = third !== undefined && third !== null;
+  const resolvedDefaultRatio = defaultRatio ?? (hasThird ? 0.24 : 0.42);
+
   const containerRef = React.useRef<HTMLDivElement | null>(null);
-  const [internalRatio, setInternalRatio] = React.useState(defaultRatio);
-  const [internalCollapsed, setInternalCollapsed] = React.useState<"first" | "second" | null>(null);
-  const [dragging, setDragging] = React.useState(false);
+  const [internalRatio, setInternalRatio] = React.useState<number>(() => {
+    const stored = readStoredSplitRatios(storageKey);
+    return typeof stored?.r1 === "number" ? stored.r1 : resolvedDefaultRatio;
+  });
+  const [internalThirdRatio, setInternalThirdRatio] = React.useState<number>(() => {
+    const stored = readStoredSplitRatios(storageKey);
+    return typeof stored?.r3 === "number" ? stored.r3 : defaultThirdRatio;
+  });
+  const [internalCollapsed, setInternalCollapsed] = React.useState<ToneSplitPaneCollapsed>(null);
+  const [draggingHandle, setDraggingHandle] = React.useState<null | "primary" | "secondary">(null);
   const [narrowStack, setNarrowStack] = React.useState(false);
 
   const ratio = controlledRatio ?? internalRatio;
+  const thirdRatio = controlledThirdRatio ?? internalThirdRatio;
   const collapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
   const effectiveDir: "horizontal" | "vertical" =
     direction === "horizontal" && narrowStack ? "vertical" : direction;
+  const dragging = draggingHandle !== null;
+
+  const persistRatios = React.useCallback(
+    (r1: number, r3: number) => {
+      if (!storageKey || typeof window === "undefined") return;
+      try {
+        window.localStorage.setItem(`tone-split:${storageKey}`, JSON.stringify({ r1, r3 }));
+      } catch {
+        // ignore storage quota failures
+      }
+    },
+    [storageKey]
+  );
 
   const setRatio = React.useCallback(
     (next: number) => {
-      const clamped = Math.max(0.1, Math.min(0.9, next));
+      const maxR1 = hasThird ? Math.max(0.2, 0.85 - thirdRatio) : 0.9;
+      const clamped = Math.max(0.1, Math.min(maxR1, next));
       if (controlledRatio === undefined) setInternalRatio(clamped);
+      persistRatios(clamped, thirdRatio);
       onRatioChange?.(clamped);
     },
-    [controlledRatio, onRatioChange]
+    [controlledRatio, hasThird, onRatioChange, persistRatios, thirdRatio]
+  );
+
+  const setThirdRatio = React.useCallback(
+    (next: number) => {
+      const maxR3 = Math.max(0.15, 0.85 - ratio);
+      const clamped = Math.max(0.12, Math.min(maxR3, next));
+      if (controlledThirdRatio === undefined) setInternalThirdRatio(clamped);
+      persistRatios(ratio, clamped);
+      onThirdRatioChange?.(clamped);
+    },
+    [controlledThirdRatio, onThirdRatioChange, persistRatios, ratio]
   );
 
   const setCollapsed = React.useCallback(
-    (next: "first" | "second" | null) => {
+    (next: ToneSplitPaneCollapsed) => {
       if (controlledCollapsed === undefined) setInternalCollapsed(next);
       onCollapsedChange?.(next);
+      triggerToneHaptic("selection");
     },
     [controlledCollapsed, onCollapsedChange]
   );
@@ -170,7 +281,7 @@ export function ToneSplitPane({
     return () => ro.disconnect();
   }, [stackBelow]);
 
-  const computeClampedRatio = React.useCallback(
+  const computePrimaryRatio = React.useCallback(
     (clientX: number, clientY: number) => {
       const el = containerRef.current;
       if (!el) return ratio;
@@ -179,62 +290,238 @@ export function ToneSplitPane({
       if (total <= 0) return ratio;
       const offset = effectiveDir === "horizontal" ? clientX - rect.left : clientY - rect.top;
       const minR = Math.min(0.45, minFirstPx / total);
-      const maxR = Math.max(0.55, 1 - minSecondPx / total);
+      const reservedTail = hasThird && collapsed !== "third" ? thirdRatio : 0;
+      const maxR = Math.max(minR + 0.05, 1 - reservedTail - minSecondPx / total);
       return Math.max(minR, Math.min(maxR, offset / total));
     },
-    [effectiveDir, minFirstPx, minSecondPx, ratio]
+    [collapsed, effectiveDir, hasThird, minFirstPx, minSecondPx, ratio, thirdRatio]
   );
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging(true);
-    if (collapsed) setCollapsed(null);
-  };
+  const computeThirdRatio = React.useCallback(
+    (clientX: number, clientY: number) => {
+      const el = containerRef.current;
+      if (!el) return thirdRatio;
+      const rect = el.getBoundingClientRect();
+      const total = effectiveDir === "horizontal" ? rect.width : rect.height;
+      if (total <= 0) return thirdRatio;
+      const fromEnd = effectiveDir === "horizontal" ? rect.right - clientX : rect.bottom - clientY;
+      const minR = Math.min(0.4, minThirdPx / total);
+      const reservedHead = collapsed !== "first" ? ratio : 0;
+      const maxR = Math.max(minR + 0.05, 1 - reservedHead - minSecondPx / total);
+      return Math.max(minR, Math.min(maxR, fromEnd / total));
+    },
+    [collapsed, effectiveDir, minSecondPx, minThirdPx, ratio, thirdRatio]
+  );
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    setRatio(computeClampedRatio(e.clientX, e.clientY));
-  };
+  const handlePointerDown =
+    (which: "primary" | "secondary") => (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDraggingHandle(which);
+      if (collapsed) setCollapsed(null);
+    };
+
+  const handlePointerMove =
+    (which: "primary" | "secondary") => (e: React.PointerEvent<HTMLDivElement>) => {
+      if (draggingHandle !== which) return;
+      if (which === "primary") setRatio(computePrimaryRatio(e.clientX, e.clientY));
+      else setThirdRatio(computeThirdRatio(e.clientX, e.clientY));
+    };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
+    if (!draggingHandle) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    setDragging(false);
+    setDraggingHandle(null);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const step = e.shiftKey ? 0.1 : 0.03;
-    const decKey = effectiveDir === "horizontal" ? "ArrowLeft" : "ArrowUp";
-    const incKey = effectiveDir === "horizontal" ? "ArrowRight" : "ArrowDown";
-    if (e.key === decKey) {
-      e.preventDefault();
-      if (collapsed) setCollapsed(null);
-      setRatio(ratio - step);
-    } else if (e.key === incKey) {
-      e.preventDefault();
-      if (collapsed) setCollapsed(null);
-      setRatio(ratio + step);
-    } else if (e.key === "Enter" || e.key === "0") {
-      e.preventDefault();
-      setCollapsed(null);
-      setRatio(defaultRatio);
-    } else if (collapsible && e.key === "Home") {
-      e.preventDefault();
-      setCollapsed(collapsed === "first" ? null : "first");
-    } else if (collapsible && e.key === "End") {
-      e.preventDefault();
-      setCollapsed(collapsed === "second" ? null : "second");
-    }
-  };
+  const canCollapseFirst =
+    collapsible === true || collapsible === "first" || collapsible === "both";
+  const canCollapseSecond = collapsible === "second" || collapsible === "both";
+  const canCollapseThird = hasThird && (collapsible === true || collapsible === "both" || collapsible === "second");
+
+  const handleKeyDown =
+    (which: "primary" | "secondary") => (e: React.KeyboardEvent<HTMLDivElement>) => {
+      const step = e.shiftKey ? 0.1 : 0.03;
+      const decKey = effectiveDir === "horizontal" ? "ArrowLeft" : "ArrowUp";
+      const incKey = effectiveDir === "horizontal" ? "ArrowRight" : "ArrowDown";
+      if (e.key === decKey) {
+        e.preventDefault();
+        if (collapsed) setCollapsed(null);
+        if (which === "primary") setRatio(ratio - step);
+        else setThirdRatio(thirdRatio + step);
+      } else if (e.key === incKey) {
+        e.preventDefault();
+        if (collapsed) setCollapsed(null);
+        if (which === "primary") setRatio(ratio + step);
+        else setThirdRatio(thirdRatio - step);
+      } else if (e.key === "Enter" || e.key === "0") {
+        e.preventDefault();
+        setCollapsed(null);
+        if (which === "primary") setRatio(resolvedDefaultRatio);
+        else setThirdRatio(defaultThirdRatio);
+      } else if (canCollapseFirst && e.key === "Home") {
+        e.preventDefault();
+        setCollapsed(collapsed === "first" ? null : "first");
+      } else if ((canCollapseSecond || canCollapseThird) && e.key === "End") {
+        e.preventDefault();
+        const tailTarget: ToneSplitPaneCollapsed = hasThird ? "third" : "second";
+        setCollapsed(collapsed === tailTarget ? null : tailTarget);
+      }
+    };
 
   const firstPct =
-    collapsed === "first" ? 0 : collapsed === "second" ? 100 : Math.round(ratio * 1000) / 10;
-  const secondPct = 100 - firstPct;
+    collapsed === "first"
+      ? 0
+      : !hasThird && collapsed === "second"
+        ? 100
+        : Math.round(ratio * 1000) / 10;
+  const thirdPct = !hasThird
+    ? 0
+    : collapsed === "third"
+      ? 0
+      : Math.round(thirdRatio * 1000) / 10;
+  const secondPct = Math.max(0, Math.round((100 - firstPct - thirdPct) * 10) / 10);
   const isHoriz = effectiveDir === "horizontal";
+
+  const renderDivider = (which: "primary" | "secondary") => {
+    const isActive = draggingHandle === which;
+    const isPrimary = which === "primary";
+    const showFirstBtn = isPrimary && canCollapseFirst;
+    const showSecondBtn = isPrimary && !hasThird && canCollapseSecond;
+    const showThirdBtn = !isPrimary && canCollapseThird;
+
+    return (
+      <div
+        role="separator"
+        tabIndex={0}
+        aria-orientation={isHoriz ? "vertical" : "horizontal"}
+        aria-valuenow={Math.round(isPrimary ? firstPct : 100 - thirdPct)}
+        aria-valuemin={10}
+        aria-valuemax={90}
+        aria-label={isZh ? "调整分栏宽度" : "Resize split pane"}
+        onPointerDown={handlePointerDown(which)}
+        onPointerMove={handlePointerMove(which)}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onDoubleClick={() => {
+          setCollapsed(null);
+          if (isPrimary) setRatio(resolvedDefaultRatio);
+          else setThirdRatio(defaultThirdRatio);
+        }}
+        onKeyDown={handleKeyDown(which)}
+        className={[
+          "tone-focus group relative z-10 flex shrink-0 items-center justify-center touch-none",
+          isHoriz ? "w-px cursor-col-resize" : "h-px cursor-row-resize",
+        ].join(" ")}
+        style={{
+          backgroundColor: isActive ? "var(--tone-accent)" : "var(--tone-border)",
+        }}
+      >
+        <span
+          className={
+            isHoriz
+              ? "absolute inset-y-0 -right-1.5 -left-1.5"
+              : "absolute inset-x-0 -top-1.5 -bottom-1.5"
+          }
+          aria-hidden="true"
+        />
+        <span
+          className={[
+            "pointer-events-none absolute transition-colors",
+            isHoriz ? "inset-y-0 w-[3px]" : "inset-x-0 h-[3px]",
+            isActive
+              ? "bg-[var(--tone-accent)]"
+              : "bg-transparent group-hover:bg-[var(--tone-border-hover)]",
+          ].join(" ")}
+          aria-hidden="true"
+        />
+        <span
+          className={[
+            "pointer-events-none relative z-10 flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-faint)] shadow-[var(--tone-shadow-xs)] transition-opacity",
+            isHoriz ? "h-7 w-3.5" : "h-3.5 w-7",
+            isActive
+              ? "opacity-100 border-[var(--tone-accent)] text-[var(--tone-accent-ink)]"
+              : "opacity-80 group-hover:opacity-100",
+          ].join(" ")}
+        >
+          {isHoriz ? (
+            <GripVertical size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          ) : (
+            <GripHorizontal size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          )}
+        </span>
+
+        {(showFirstBtn || showSecondBtn || showThirdBtn) && (
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute top-2 z-20 flex flex-col gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+          >
+            {showFirstBtn && (
+              <button
+                type="button"
+                aria-label={
+                  collapsed === "first"
+                    ? isZh
+                      ? "展开左侧面板"
+                      : "Restore first pane"
+                    : isZh
+                      ? "折叠左侧面板"
+                      : "Collapse first pane"
+                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCollapsed(collapsed === "first" ? null : "first");
+                }}
+                className="tone-focus tone-touch-target flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              >
+                {collapsed === "first" ? (
+                  <PanelLeftOpen size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                ) : (
+                  <PanelLeftClose size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
+              </button>
+            )}
+            {(showSecondBtn || showThirdBtn) && (
+              <button
+                type="button"
+                aria-label={
+                  collapsed === (hasThird ? "third" : "second")
+                    ? isZh
+                      ? "展开右侧面板"
+                      : "Restore trailing pane"
+                    : isZh
+                      ? "折叠右侧面板"
+                      : "Collapse trailing pane"
+                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const target: ToneSplitPaneCollapsed = hasThird ? "third" : "second";
+                  setCollapsed(collapsed === target ? null : target);
+                }}
+                className="tone-focus tone-touch-target flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              >
+                {collapsed === (hasThird ? "third" : "second") ? (
+                  <PanelRightOpen size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                ) : (
+                  <PanelRightClose size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const restoreLabel =
+    collapsed === "first"
+      ? (firstLabel ?? (isZh ? "展开左侧栏" : "Show left pane"))
+      : collapsed === "third"
+        ? (thirdLabel ?? (isZh ? "展开右侧栏" : "Show inspector"))
+        : (secondLabel ?? (isZh ? "展开右侧栏" : "Show right pane"));
 
   return (
     <div
@@ -259,88 +546,7 @@ export function ToneSplitPane({
         {first}
       </div>
 
-      {/* Resizable Divider */}
-      <div
-        role="separator"
-        tabIndex={0}
-        aria-orientation={isHoriz ? "vertical" : "horizontal"}
-        aria-valuenow={Math.round(firstPct)}
-        aria-valuemin={10}
-        aria-valuemax={90}
-        aria-label="Resize split pane"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-        onDoubleClick={() => {
-          setCollapsed(null);
-          setRatio(defaultRatio);
-        }}
-        onKeyDown={handleKeyDown}
-        className={[
-          "tone-focus group relative z-10 flex shrink-0 items-center justify-center touch-none",
-          isHoriz ? "w-px cursor-col-resize" : "h-px cursor-row-resize",
-        ].join(" ")}
-        style={{
-          backgroundColor: dragging ? "var(--tone-accent)" : "var(--tone-border)",
-        }}
-      >
-        {/* Invisible expanded hit zone */}
-        <span
-          className={
-            isHoriz
-              ? "absolute inset-y-0 -right-1.5 -left-1.5"
-              : "absolute inset-x-0 -top-1.5 -bottom-1.5"
-          }
-          aria-hidden="true"
-        />
-        {/* Hover & active hairline highlight */}
-        <span
-          className={[
-            "pointer-events-none absolute transition-colors",
-            isHoriz ? "inset-y-0 w-[3px]" : "inset-x-0 h-[3px]",
-            dragging
-              ? "bg-[var(--tone-accent)]"
-              : "bg-transparent group-hover:bg-[var(--tone-border-hover)]",
-          ].join(" ")}
-          aria-hidden="true"
-        />
-        {/* Subtle grip handle */}
-        <span
-          className={[
-            "pointer-events-none relative z-10 flex items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-faint)] shadow-[var(--tone-shadow-xs)] transition-opacity",
-            isHoriz ? "h-7 w-3.5" : "h-3.5 w-7",
-            dragging
-              ? "opacity-100 border-[var(--tone-accent)] text-[var(--tone-accent)]"
-              : "opacity-80 group-hover:opacity-100",
-          ].join(" ")}
-        >
-          {isHoriz ? (
-            <GripVertical size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          ) : (
-            <GripHorizontal size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          )}
-        </span>
-
-        {collapsible && (
-          <button
-            type="button"
-            aria-label={collapsed ? "Restore pane" : "Collapse first pane"}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              setCollapsed(collapsed === "first" ? null : "first");
-            }}
-            className="tone-focus tone-touch-target absolute top-2 z-20 flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] opacity-0 shadow-[var(--tone-shadow-xs)] transition-opacity group-hover:opacity-100 hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] focus-visible:opacity-100"
-          >
-            {collapsed === "first" ? (
-              <PanelLeftOpen size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            ) : (
-              <PanelLeftClose size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            )}
-          </button>
-        )}
-      </div>
+      {collapsed !== "first" && (hasThird || collapsed !== "second") && renderDivider("primary")}
 
       {/* Second Pane */}
       <div
@@ -354,6 +560,62 @@ export function ToneSplitPane({
       >
         {second}
       </div>
+
+      {/* Optional Third Pane */}
+      {hasThird && (
+        <>
+          {collapsed !== "third" && renderDivider("secondary")}
+          <div
+            style={{
+              flexBasis: `${thirdPct}%`,
+              flexGrow: 0,
+              flexShrink: 0,
+              transition: dragging
+                ? "none"
+                : "flex-basis var(--tone-dur-control) var(--tone-ease-out)",
+            }}
+            className={`tone-scrollbar min-h-0 min-w-0 overflow-auto ${collapsed === "third" ? "hidden" : ""} ${thirdClassName}`}
+          >
+            {third}
+          </div>
+        </>
+      )}
+
+      {/* Floating Liquid Glass Edge Restore Pill */}
+      {collapsed !== null && (
+        <div
+          className={toneCn(
+            "pointer-events-none absolute z-30",
+            isHoriz
+              ? collapsed === "first"
+                ? "top-3 left-3"
+                : "top-3 right-3"
+              : collapsed === "first"
+                ? "top-3 left-1/2 -translate-x-1/2"
+                : "bottom-3 left-1/2 -translate-x-1/2"
+          )}
+        >
+          <ToneGlass
+            variant="regular"
+            rounded="pill"
+            className="pointer-events-auto inline-flex items-center"
+          >
+            <button
+              type="button"
+              onClick={() => setCollapsed(null)}
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+            >
+              {collapsed === "first" ? (
+                <PanelLeftOpen size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              ) : (
+                <PanelRightOpen size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              )}
+              <span>{restoreLabel}</span>
+            </button>
+          </ToneGlass>
+        </div>
+      )}
     </div>
   );
 }
@@ -366,17 +628,31 @@ export {
   type ToneStatusViewProps,
 } from "../primitives";
 
-/* --- 2.4 ToneDateRangePicker --- */
+/* --- 2.4 ToneDateRangePicker (v2: minDate/maxDate/disabledDates + custom presets) --- */
 
 export interface ToneDateRange {
   from: string; // YYYY-MM-DD
   to: string; // YYYY-MM-DD
 }
 
+export interface ToneDateRangePreset {
+  id: string;
+  label: string;
+  range: ToneDateRange;
+}
+
 export interface ToneDateRangePickerProps {
   value?: ToneDateRange;
   defaultValue?: ToneDateRange;
   onChange?: (range: ToneDateRange) => void;
+  /** Earliest selectable ISO date (`YYYY-MM-DD`) */
+  minDate?: string;
+  /** Latest selectable ISO date (`YYYY-MM-DD`) */
+  maxDate?: string;
+  /** Explicit disabled ISO dates or predicate `(iso) => boolean` */
+  disabledDates?: ReadonlyArray<string> | ((iso: string) => boolean);
+  /** Custom preset ranges replacing built-in 7d/30d/90d/MTD */
+  presets?: ReadonlyArray<ToneDateRangePreset>;
   locale?: "zh" | "en";
   align?: "start" | "center" | "end";
   placeholder?: string;
@@ -422,6 +698,10 @@ export function ToneDateRangePicker({
   value,
   defaultValue,
   onChange,
+  minDate,
+  maxDate,
+  disabledDates,
+  presets: customPresets,
   locale: localeProp,
   align = "start",
   placeholder,
@@ -440,6 +720,22 @@ export function ToneDateRangePicker({
   const [open, setOpen] = React.useState(false);
   const [draftStart, setDraftStart] = React.useState<string | null>(null);
   const [hoverIso, setHoverIso] = React.useState<string | null>(null);
+
+  const disabledSet = React.useMemo(
+    () => (Array.isArray(disabledDates) ? new Set(disabledDates) : null),
+    [disabledDates]
+  );
+
+  const isDateDisabled = React.useCallback(
+    (iso: string): boolean => {
+      if (minDate && iso < minDate) return true;
+      if (maxDate && iso > maxDate) return true;
+      if (disabledSet && disabledSet.has(iso)) return true;
+      if (typeof disabledDates === "function" && disabledDates(iso)) return true;
+      return false;
+    },
+    [minDate, maxDate, disabledSet, disabledDates]
+  );
 
   const initialAnchor = parseIsoDate(range.from) ?? new Date();
   const [view, setView] = React.useState({
@@ -472,7 +768,8 @@ export function ToneDateRangePicker({
     return { year: dt.getFullYear(), month: dt.getMonth() };
   }, [view]);
 
-  const presets = React.useMemo(() => {
+  const presets = React.useMemo<ReadonlyArray<ToneDateRangePreset>>(() => {
+    if (customPresets && customPresets.length > 0) return customPresets;
     const today = new Date();
     const todayIso = formatIsoDate(today);
     const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -498,7 +795,7 @@ export function ToneDateRangePicker({
         range: { from: formatIsoDate(monthStart), to: todayIso },
       },
     ];
-  }, [isZh]);
+  }, [customPresets, isZh]);
 
   const activeStart = draftStart ?? range.from;
   const activeEnd = draftStart ? (hoverIso ?? draftStart) : range.to;
@@ -506,6 +803,7 @@ export function ToneDateRangePicker({
     activeStart <= activeEnd ? [activeStart, activeEnd] : [activeEnd, activeStart];
 
   const handleDayClick = (iso: string) => {
+    if (isDateDisabled(iso)) return;
     if (!draftStart) {
       setDraftStart(iso);
       setHoverIso(iso);
@@ -553,17 +851,20 @@ export function ToneDateRangePicker({
           ))}
           {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
             const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-            const isStart = iso === normFrom;
-            const isEnd = iso === normTo;
+            const disabled = isDateDisabled(iso);
+            const isStart = !disabled && iso === normFrom;
+            const isEnd = !disabled && iso === normTo;
             const isEndpoint = isStart || isEnd;
-            const inRange = iso > normFrom && iso < normTo;
+            const inRange = !disabled && iso > normFrom && iso < normTo;
 
             return (
               <button
                 key={iso}
                 type="button"
+                disabled={disabled}
+                aria-disabled={disabled || undefined}
                 onMouseEnter={() => {
-                  if (draftStart) setHoverIso(iso);
+                  if (draftStart && !disabled) setHoverIso(iso);
                 }}
                 onClick={() => handleDayClick(iso)}
                 style={{
@@ -573,10 +874,15 @@ export function ToneDateRangePicker({
                     : inRange
                       ? "var(--tone-bg-muted)"
                       : "transparent",
-                  color: isEndpoint ? "var(--tone-ink-on-primary)" : "var(--tone-ink)",
+                  color: disabled
+                    ? "var(--tone-ink-disabled)"
+                    : isEndpoint
+                      ? "var(--tone-ink-on-primary)"
+                      : "var(--tone-ink)",
                 }}
                 className={[
-                  "tone-focus tone-tabular tone-tap-highlight-none flex w-full cursor-pointer items-center justify-center font-medium transition-colors",
+                  "tone-focus tone-tabular tone-tap-highlight-none flex w-full items-center justify-center font-medium transition-colors",
+                  disabled ? "cursor-not-allowed opacity-45 line-through" : "cursor-pointer",
                   fullWidth ? "h-10" : "h-7",
                   isStart && isEnd
                     ? "rounded-[var(--tone-radius-sm)]"
@@ -586,7 +892,9 @@ export function ToneDateRangePicker({
                         ? "rounded-r-[var(--tone-radius-sm)]"
                         : inRange
                           ? "rounded-none"
-                          : "rounded-[var(--tone-radius-sm)] hover:bg-[var(--tone-bg-hover)]",
+                          : disabled
+                            ? "rounded-[var(--tone-radius-sm)]"
+                            : "rounded-[var(--tone-radius-sm)] hover:bg-[var(--tone-bg-hover)]",
                 ].join(" ")}
               >
                 {day}
@@ -802,13 +1110,26 @@ export function ToneDateRangePicker({
   );
 }
 
-/* --- 2.5 ToneFilterBar (Linear-Style Structured Faceted Filter Bar) --- */
+/* --- 2.5 ToneFilterBar v2 (Faceted Filter Bar + Multi-Op + Inline Chip Edit + Saved Views CRUD) --- */
 
-export type ToneFilterOperator = "is" | "is_not" | "contains" | "gt";
+export type ToneFilterOperator =
+  | "is"
+  | "is_not"
+  | "contains"
+  | "not_contains"
+  | "gt"
+  | "lt"
+  | "between"
+  | "in"
+  | "is_empty";
+
+export type ToneFilterFieldType = "text" | "select" | "multi-select" | "number" | "date" | "boolean";
 
 export interface ToneFilterFieldDef {
   id: string;
   label: string;
+  /** Semantic field type guiding default operators and inline value editors */
+  type?: ToneFilterFieldType;
   operators?: ReadonlyArray<ToneFilterOperator>;
   options?: ReadonlyArray<{ value: string; label: string; dotColor?: string }>;
   placeholder?: string;
@@ -818,6 +1139,7 @@ export interface ToneFilterRule {
   id: string;
   fieldId: string;
   operator: ToneFilterOperator;
+  /** Scalar value, comma-separated list for `in`, or `min..max` for `between` */
   value: string;
 }
 
@@ -825,6 +1147,8 @@ export interface ToneSavedView {
   id: string;
   label: string;
   rules: ReadonlyArray<ToneFilterRule>;
+  /** Whether this view can be deleted by the user */
+  deletable?: boolean;
 }
 
 export interface ToneFilterBarProps {
@@ -832,9 +1156,16 @@ export interface ToneFilterBarProps {
   rules?: ReadonlyArray<ToneFilterRule>;
   defaultRules?: ReadonlyArray<ToneFilterRule>;
   onChange?: (rules: ToneFilterRule[]) => void;
+  /** Optional AND / OR combiner for multi-rule filtering */
+  logic?: "and" | "or";
+  onLogicChange?: (logic: "and" | "or") => void;
   savedViews?: ReadonlyArray<ToneSavedView>;
   activeViewId?: string | null;
   onSelectView?: (view: ToneSavedView | null) => void;
+  /** Enable creating new saved views from active rules */
+  allowSaveView?: boolean;
+  onCreateView?: (label: string, rules: ToneFilterRule[]) => void;
+  onDeleteView?: (viewId: string) => void;
   locale?: "zh" | "en";
   className?: string;
 }
@@ -843,31 +1174,78 @@ const OPERATOR_LABELS: Record<ToneFilterOperator, { zh: string; en: string }> = 
   is: { zh: "等于", en: "is" },
   is_not: { zh: "不等于", en: "is not" },
   contains: { zh: "包含", en: "contains" },
+  not_contains: { zh: "不包含", en: "not contains" },
   gt: { zh: "大于", en: ">" },
+  lt: { zh: "小于", en: "<" },
+  between: { zh: "介于", en: "between" },
+  in: { zh: "任一", en: "in" },
+  is_empty: { zh: "为空", en: "is empty" },
 };
+
+function getDefaultOperatorsForField(field?: ToneFilterFieldDef): ReadonlyArray<ToneFilterOperator> {
+  if (field?.operators && field.operators.length > 0) return field.operators;
+  switch (field?.type) {
+    case "number":
+    case "date":
+      return ["is", "gt", "lt", "between", "is_empty"];
+    case "multi-select":
+      return ["in", "is", "is_not", "is_empty"];
+    case "select":
+      return ["is", "is_not", "in", "is_empty"];
+    case "boolean":
+      return ["is"];
+    default:
+      return field?.options && field.options.length > 0
+        ? ["is", "is_not", "in", "is_empty"]
+        : ["contains", "not_contains", "is", "is_not", "is_empty"];
+  }
+}
 
 export function ToneFilterBar({
   fields,
   rules: controlledRules,
   defaultRules = [],
   onChange,
-  savedViews,
+  logic: controlledLogic,
+  onLogicChange,
+  savedViews: controlledSavedViews,
   activeViewId: controlledViewId,
   onSelectView,
+  allowSaveView = false,
+  onCreateView,
+  onDeleteView,
   locale: localeProp,
   className = "",
 }: ToneFilterBarProps) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const reduced = useReducedMotion();
   const [internalRules, setInternalRules] = React.useState<ToneFilterRule[]>([...defaultRules]);
+  const [internalLogic, setInternalLogic] = React.useState<"and" | "or">("and");
   const [internalViewId, setInternalViewId] = React.useState<string | null>(null);
+  const [localExtraViews, setLocalExtraViews] = React.useState<ToneSavedView[]>([]);
   const [addOpen, setAddOpen] = React.useState(false);
+  const [saveViewOpen, setSaveViewOpen] = React.useState(false);
+  const [newViewName, setNewViewName] = React.useState("");
+  const [editingRuleId, setEditingRuleId] = React.useState<string | null>(null);
+  const [editDraft, setEditDraft] = React.useState("");
+  const [editDraftMax, setEditDraftMax] = React.useState("");
+
   const [draftFieldId, setDraftFieldId] = React.useState<string>(fields[0]?.id ?? "");
-  const [draftOp, setDraftOp] = React.useState<ToneFilterOperator>("is");
+  const [draftOp, setDraftOp] = React.useState<ToneFilterOperator>(() =>
+    getDefaultOperatorsForField(fields[0])[0] ?? "is"
+  );
   const [draftVal, setDraftVal] = React.useState("");
+  const [draftValMax, setDraftValMax] = React.useState("");
+  const [draftMulti, setDraftMulti] = React.useState<string[]>([]);
 
   const rules = controlledRules ?? internalRules;
+  const logic = controlledLogic ?? internalLogic;
   const activeViewId = controlledViewId !== undefined ? controlledViewId : internalViewId;
+  const savedViews = React.useMemo(
+    () => [...(controlledSavedViews ?? []), ...localExtraViews],
+    [controlledSavedViews, localExtraViews]
+  );
 
   const updateRules = React.useCallback(
     (next: ToneFilterRule[]) => {
@@ -879,24 +1257,36 @@ export function ToneFilterBar({
   );
 
   const selectedField = fields.find((f) => f.id === draftFieldId) ?? fields[0];
-  const allowedOps: ReadonlyArray<ToneFilterOperator> = selectedField?.operators ?? [
-    "is",
-    "is_not",
-    "contains",
-  ];
+  const allowedOps = getDefaultOperatorsForField(selectedField);
 
   const handleSelectField = (fieldId: string) => {
     setDraftFieldId(fieldId);
     const f = fields.find((item) => item.id === fieldId);
-    const ops = f?.operators ?? ["is", "is_not", "contains"];
-    setDraftOp(ops[0]);
+    const ops = getDefaultOperatorsForField(f);
+    setDraftOp(ops[0] ?? "is");
     setDraftVal(f?.options?.[0]?.value ?? "");
+    setDraftValMax("");
+    setDraftMulti([]);
   };
 
   const commitDraftRule = (explicitValue?: string) => {
     if (!selectedField) return;
-    const val = (explicitValue ?? draftVal).trim();
-    if (!val) return;
+    let val = "";
+    if (draftOp === "is_empty") {
+      val = "";
+    } else if (draftOp === "between") {
+      const a = draftVal.trim();
+      const b = draftValMax.trim();
+      if (!a || !b) return;
+      val = `${a}..${b}`;
+    } else if (draftOp === "in" && !explicitValue) {
+      if (draftMulti.length === 0) return;
+      val = draftMulti.join(",");
+    } else {
+      val = (explicitValue ?? draftVal).trim();
+      if (!val) return;
+    }
+
     const nextRule: ToneFilterRule = {
       id: `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
       fieldId: selectedField.id,
@@ -905,15 +1295,24 @@ export function ToneFilterBar({
     };
     updateRules([...rules, nextRule]);
     setDraftVal("");
+    setDraftValMax("");
+    setDraftMulti([]);
     setAddOpen(false);
+    triggerToneHaptic("selection");
   };
 
   const cycleRuleOperator = (rule: ToneFilterRule) => {
     const field = fields.find((f) => f.id === rule.fieldId);
-    const ops = field?.operators ?? (["is", "is_not", "contains", "gt"] as const);
+    const ops = getDefaultOperatorsForField(field);
     const idx = ops.indexOf(rule.operator);
-    const nextOp = ops[(idx + 1) % ops.length];
-    updateRules(rules.map((r) => (r.id === rule.id ? { ...r, operator: nextOp } : r)));
+    const nextOp = ops[(idx + 1) % ops.length] ?? "is";
+    updateRules(
+      rules.map((r) =>
+        r.id === rule.id
+          ? { ...r, operator: nextOp, value: nextOp === "is_empty" ? "" : r.value }
+          : r
+      )
+    );
   };
 
   const updateRuleValue = (ruleId: string, nextVal: string) => {
@@ -924,10 +1323,59 @@ export function ToneFilterBar({
     updateRules(rules.filter((r) => r.id !== ruleId));
   };
 
+  const handleSaveCurrentView = () => {
+    const label = newViewName.trim();
+    if (!label || rules.length === 0) return;
+    const clonedRules = rules.map((r) => ({ ...r }));
+    if (onCreateView) {
+      onCreateView(label, clonedRules);
+    } else {
+      const created: ToneSavedView = {
+        id: `view-${Date.now().toString(36)}`,
+        label,
+        rules: clonedRules,
+        deletable: true,
+      };
+      setLocalExtraViews((prev) => [...prev, created]);
+      if (controlledViewId === undefined) setInternalViewId(created.id);
+      onSelectView?.(created);
+    }
+    setNewViewName("");
+    setSaveViewOpen(false);
+    triggerToneHaptic("success");
+    triggerToneSound("confirm");
+  };
+
+  const handleDeleteView = (view: ToneSavedView) => {
+    if (onDeleteView) {
+      onDeleteView(view.id);
+    } else {
+      setLocalExtraViews((prev) => prev.filter((v) => v.id !== view.id));
+    }
+    if (activeViewId === view.id) {
+      if (controlledViewId === undefined) setInternalViewId(null);
+      onSelectView?.(null);
+    }
+  };
+
+  const formatRuleDisplayValue = (rule: ToneFilterRule, field?: ToneFilterFieldDef): string => {
+    if (rule.operator === "is_empty") return "";
+    if (rule.operator === "between") {
+      const [lo, hi] = rule.value.split("..");
+      return `${lo ?? ""} – ${hi ?? ""}`;
+    }
+    if (rule.operator === "in") {
+      const vals = rule.value.split(",").filter(Boolean);
+      const labels = vals.map((v) => field?.options?.find((o) => o.value === v)?.label ?? v);
+      return labels.length > 2 ? `${labels.slice(0, 2).join(", ")} +${labels.length - 2}` : labels.join(", ");
+    }
+    return field?.options?.find((o) => o.value === rule.value)?.label ?? rule.value;
+  };
+
   return (
     <div className={`space-y-2.5 ${className}`}>
       {/* Saved Views Strip */}
-      {savedViews && savedViews.length > 0 && (
+      {(savedViews.length > 0 || (allowSaveView && rules.length > 0)) && (
         <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <span
             style={{ fontSize: "var(--tone-text-xs)" }}
@@ -938,52 +1386,135 @@ export function ToneFilterBar({
           {savedViews.map((view) => {
             const active = activeViewId === view.id;
             return (
-              <button
+              <div
                 key={view.id}
-                type="button"
-                onClick={() => {
-                  if (active) {
-                    if (controlledViewId === undefined) setInternalViewId(null);
-                    onSelectView?.(null);
-                    if (!controlledRules) setInternalRules([]);
-                    onChange?.([]);
-                  } else {
-                    if (controlledViewId === undefined) setInternalViewId(view.id);
-                    onSelectView?.(view);
-                    if (!controlledRules) setInternalRules([...view.rules]);
-                    onChange?.([...view.rules]);
-                  }
-                }}
                 style={{
                   fontSize: "var(--tone-text-xs)",
                   backgroundColor: active ? "var(--tone-primary)" : "var(--tone-bg-surface)",
                   color: active ? "var(--tone-ink-on-primary)" : "var(--tone-ink-secondary)",
                   borderColor: active ? "var(--tone-primary)" : "var(--tone-border)",
                 }}
-                className="tone-focus tone-pressable inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 font-medium transition-colors hover:border-[var(--tone-border-hover)]"
+                className="inline-flex shrink-0 items-center overflow-hidden rounded-[var(--tone-radius-md)] border transition-colors hover:border-[var(--tone-border-hover)]"
               >
-                <span>{view.label}</span>
-                <span className="tone-tabular opacity-70">{view.rules.length}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (active) {
+                      if (controlledViewId === undefined) setInternalViewId(null);
+                      onSelectView?.(null);
+                      if (!controlledRules) setInternalRules([]);
+                      onChange?.([]);
+                    } else {
+                      if (controlledViewId === undefined) setInternalViewId(view.id);
+                      onSelectView?.(view);
+                      if (!controlledRules) setInternalRules([...view.rules]);
+                      onChange?.([...view.rules]);
+                    }
+                  }}
+                  className="tone-focus inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 font-medium"
+                >
+                  <span>{view.label}</span>
+                  <span className="tone-tabular opacity-70">{view.rules.length}</span>
+                </button>
+                {(view.deletable || onDeleteView) && (
+                  <button
+                    type="button"
+                    aria-label={isZh ? `删除视图 ${view.label}` : `Delete view ${view.label}`}
+                    onClick={() => handleDeleteView(view)}
+                    className="tone-focus inline-flex h-full cursor-pointer items-center pr-2 pl-0.5 opacity-60 transition-opacity hover:opacity-100"
+                  >
+                    <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                )}
+              </div>
             );
           })}
+
+          {allowSaveView && rules.length > 0 && (
+            <TonePopover
+              open={saveViewOpen}
+              onOpenChange={setSaveViewOpen}
+              align="start"
+              className="w-60 p-3"
+              trigger={
+                <ToneButton variant="ghost" size="sm" className="h-7 shrink-0 px-2 text-xs">
+                  <Save size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{isZh ? "保存当前视图" : "Save view"}</span>
+                </ToneButton>
+              }
+            >
+              <div className="space-y-2.5">
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-semibold text-[var(--tone-ink)]"
+                >
+                  {isZh ? "保存为新视图" : "Save current filters"}
+                </div>
+                <ToneInput
+                  value={newViewName}
+                  onChange={(e) => setNewViewName(e.target.value)}
+                  placeholder={isZh ? "输入视图名称..." : "View name..."}
+                  onKeyDown={(e) => {
+                    if (isImeComposing(e)) return;
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSaveCurrentView();
+                    }
+                  }}
+                />
+                <div className="flex justify-end gap-1.5">
+                  <ToneButton variant="ghost" size="sm" onClick={() => setSaveViewOpen(false)}>
+                    {isZh ? "取消" : "Cancel"}
+                  </ToneButton>
+                  <ToneButton
+                    variant="primary"
+                    size="sm"
+                    disabled={!newViewName.trim()}
+                    onClick={handleSaveCurrentView}
+                  >
+                    {isZh ? "保存" : "Save"}
+                  </ToneButton>
+                </div>
+              </div>
+            </TonePopover>
+          )}
         </div>
       )}
 
-      {/* Structured Filter Chips + Add Filter */}
+      {/* Structured Filter Chips + AND/OR Combiner + Add Filter */}
       <div className="flex flex-wrap items-center gap-1.5">
+        {rules.length > 1 && (onLogicChange || controlledLogic !== undefined) && (
+          <button
+            type="button"
+            onClick={() => {
+              const next = logic === "and" ? "or" : "and";
+              if (controlledLogic === undefined) setInternalLogic(next);
+              onLogicChange?.(next);
+            }}
+            style={{ fontSize: "var(--tone-text-2xs)", fontFamily: "var(--tone-font-mono)" }}
+            className="tone-focus inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-semibold text-[var(--tone-ink-secondary)] uppercase transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            title={isZh ? "切换匹配逻辑（且 / 或）" : "Toggle match logic (AND / OR)"}
+          >
+            {logic === "and" ? (isZh ? "且 AND" : "AND") : isZh ? "或 OR" : "OR"}
+          </button>
+        )}
+
         <AnimatePresence mode="popLayout" initial={false}>
           {rules.map((rule) => {
             const field = fields.find((f) => f.id === rule.fieldId);
             const opt = field?.options?.find((o) => o.value === rule.value);
+            const isEditing = editingRuleId === rule.id;
+            const displayVal = formatRuleDisplayValue(rule, field);
+            const selectedMultiSet = new Set(rule.value.split(",").filter(Boolean));
+
             return (
               <motion.div
                 key={rule.id}
-                layout="position"
-                initial={{ opacity: 0, scale: 0.94 }}
+                layout={reduced ? false : "position"}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.12 } }}
-                transition={TONE_SPRING_SNAPPY}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92, transition: { duration: 0.12 } }}
+                transition={reduced ? { duration: 0.08 } : TONE_SPRING_SNAPPY}
                 style={{ fontSize: "var(--tone-text-xs)" }}
                 className="inline-flex h-7 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
               >
@@ -998,51 +1529,160 @@ export function ToneFilterBar({
                 >
                   {isZh ? OPERATOR_LABELS[rule.operator].zh : OPERATOR_LABELS[rule.operator].en}
                 </button>
-                {field?.options && field.options.length > 0 ? (
+                {rule.operator !== "is_empty" && (
                   <TonePopover
+                    open={isEditing}
+                    onOpenChange={(nextOpen) => {
+                      if (nextOpen) {
+                        setEditingRuleId(rule.id);
+                        if (rule.operator === "between") {
+                          const [lo, hi] = rule.value.split("..");
+                          setEditDraft(lo ?? "");
+                          setEditDraftMax(hi ?? "");
+                        } else {
+                          setEditDraft(rule.value);
+                          setEditDraftMax("");
+                        }
+                      } else if (editingRuleId === rule.id) {
+                        setEditingRuleId(null);
+                      }
+                    }}
                     align="start"
-                    className="min-w-[140px] p-1"
+                    className="min-w-[184px] p-2"
                     trigger={
                       <button
                         type="button"
-                        className="tone-focus inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus inline-flex max-w-[180px] cursor-pointer items-center gap-1.5 px-2 py-1 font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                       >
                         {opt?.dotColor && (
                           <span
-                            className="h-1.5 w-1.5 rounded-full"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
                             style={{ backgroundColor: opt.dotColor }}
                           />
                         )}
-                        <span>{opt?.label ?? rule.value}</span>
+                        <span className="truncate">{displayVal || "…"}</span>
                       </button>
                     }
                   >
-                    <div className="space-y-0.5">
-                      {field.options.map((o) => (
-                        <button
-                          key={o.value}
-                          type="button"
-                          onClick={() => updateRuleValue(rule.id, o.value)}
-                          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            {o.dotColor && (
-                              <span
-                                className="h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: o.dotColor }}
-                              />
+                    {field?.options && field.options.length > 0 && rule.operator === "in" ? (
+                      <div className="space-y-1">
+                        {field.options.map((o) => {
+                          const checked = selectedMultiSet.has(o.value);
+                          return (
+                            <button
+                              key={o.value}
+                              type="button"
+                              onClick={() => {
+                                const next = new Set(selectedMultiSet);
+                                if (next.has(o.value)) next.delete(o.value);
+                                else next.add(o.value);
+                                const joined = [...next].join(",");
+                                if (joined) updateRuleValue(rule.id, joined);
+                              }}
+                              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                            >
+                              <span className="inline-flex items-center gap-1.5">
+                                {o.dotColor && (
+                                  <span
+                                    className="h-1.5 w-1.5 rounded-full"
+                                    style={{ backgroundColor: o.dotColor }}
+                                  />
+                                )}
+                                <span>{o.label}</span>
+                              </span>
+                              {checked && (
+                                <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : field?.options && field.options.length > 0 ? (
+                      <div className="space-y-0.5">
+                        {field.options.map((o) => (
+                          <button
+                            key={o.value}
+                            type="button"
+                            onClick={() => {
+                              updateRuleValue(rule.id, o.value);
+                              setEditingRuleId(null);
+                            }}
+                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              {o.dotColor && (
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: o.dotColor }}
+                                />
+                              )}
+                              <span>{o.label}</span>
+                            </span>
+                            {o.value === rule.value && (
+                              <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                             )}
-                            <span>{o.label}</span>
-                          </span>
-                          {o.value === rule.value && (
-                            <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                          )}
-                        </button>
-                      ))}
-                    </div>
+                          </button>
+                        ))}
+                      </div>
+                    ) : rule.operator === "between" ? (
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <ToneInput
+                            type={field?.type === "date" ? "date" : field?.type === "number" ? "number" : "text"}
+                            value={editDraft}
+                            onChange={(e) => setEditDraft(e.target.value)}
+                            placeholder={isZh ? "最小" : "Min"}
+                          />
+                          <ToneInput
+                            type={field?.type === "date" ? "date" : field?.type === "number" ? "number" : "text"}
+                            value={editDraftMax}
+                            onChange={(e) => setEditDraftMax(e.target.value)}
+                            placeholder={isZh ? "最大" : "Max"}
+                          />
+                        </div>
+                        <ToneButton
+                          variant="primary"
+                          size="sm"
+                          className="w-full"
+                          disabled={!editDraft.trim() || !editDraftMax.trim()}
+                          onClick={() => {
+                            updateRuleValue(rule.id, `${editDraft.trim()}..${editDraftMax.trim()}`);
+                            setEditingRuleId(null);
+                          }}
+                        >
+                          {isZh ? "更新区间" : "Apply range"}
+                        </ToneButton>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <ToneInput
+                          type={field?.type === "date" ? "date" : field?.type === "number" ? "number" : "text"}
+                          value={editDraft}
+                          onChange={(e) => setEditDraft(e.target.value)}
+                          placeholder={field?.placeholder ?? (isZh ? "编辑值..." : "Edit value...")}
+                          onKeyDown={(e) => {
+                            if (isImeComposing(e)) return;
+                            if (e.key === "Enter" && editDraft.trim()) {
+                              e.preventDefault();
+                              updateRuleValue(rule.id, editDraft.trim());
+                              setEditingRuleId(null);
+                            }
+                          }}
+                        />
+                        <ToneButton
+                          variant="primary"
+                          size="sm"
+                          disabled={!editDraft.trim()}
+                          onClick={() => {
+                            updateRuleValue(rule.id, editDraft.trim());
+                            setEditingRuleId(null);
+                          }}
+                        >
+                          <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        </ToneButton>
+                      </div>
+                    )}
                   </TonePopover>
-                ) : (
-                  <span className="px-2 py-1 font-medium text-[var(--tone-ink)]">{rule.value}</span>
                 )}
                 <button
                   type="button"
@@ -1067,7 +1707,7 @@ export function ToneFilterBar({
             }
           }}
           align="start"
-          className="w-[272px] p-3"
+          className="w-[292px] p-3"
           trigger={
             <ToneButton variant="outline" size="sm">
               <Filter size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1136,54 +1776,133 @@ export function ToneFilterBar({
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <div
-                style={{ fontSize: "var(--tone-text-xs)" }}
-                className="font-medium text-[var(--tone-ink-muted)]"
-              >
-                {isZh ? "值" : "Value"}
-              </div>
-              {selectedField?.options && selectedField.options.length > 0 ? (
-                <div className="tone-scrollbar max-h-40 space-y-0.5 overflow-y-auto">
-                  {selectedField.options.map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => commitDraftRule(opt.value)}
-                      className="tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+            {draftOp === "is_empty" ? (
+              <ToneButton variant="primary" size="sm" className="w-full" onClick={() => commitDraftRule("")}>
+                <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "添加为空条件" : "Add empty rule"}</span>
+              </ToneButton>
+            ) : (
+              <div className="space-y-1.5">
+                <div
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-medium text-[var(--tone-ink-muted)]"
+                >
+                  {isZh ? "值" : "Value"}
+                </div>
+                {draftOp === "between" ? (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <ToneInput
+                        type={selectedField?.type === "date" ? "date" : selectedField?.type === "number" ? "number" : "text"}
+                        value={draftVal}
+                        onChange={(e) => setDraftVal(e.target.value)}
+                        placeholder={isZh ? "起点" : "From"}
+                      />
+                      <ToneInput
+                        type={selectedField?.type === "date" ? "date" : selectedField?.type === "number" ? "number" : "text"}
+                        value={draftValMax}
+                        onChange={(e) => setDraftValMax(e.target.value)}
+                        placeholder={isZh ? "终点" : "To"}
+                      />
+                    </div>
+                    <ToneButton
+                      variant="primary"
+                      size="sm"
+                      className="w-full"
+                      disabled={!draftVal.trim() || !draftValMax.trim()}
+                      onClick={() => commitDraftRule()}
                     >
-                      {opt.dotColor && (
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: opt.dotColor }}
-                        />
-                      )}
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5">
-                  <ToneInput
-                    value={draftVal}
-                    onChange={(e) => setDraftVal(e.target.value)}
-                    placeholder={
-                      selectedField?.placeholder ?? (isZh ? "输入筛选值..." : "Enter value...")
-                    }
-                    onKeyDown={(e) => {
-                      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        commitDraftRule();
+                      <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <span>{isZh ? "应用区间" : "Add range"}</span>
+                    </ToneButton>
+                  </div>
+                ) : selectedField?.options && selectedField.options.length > 0 && draftOp === "in" ? (
+                  <div className="space-y-2">
+                    <div className="tone-scrollbar max-h-40 space-y-0.5 overflow-y-auto">
+                      {selectedField.options.map((opt) => {
+                        const checked = draftMulti.includes(opt.value);
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() =>
+                              setDraftMulti((prev) =>
+                                prev.includes(opt.value)
+                                  ? prev.filter((v) => v !== opt.value)
+                                  : [...prev, opt.value]
+                              )
+                            }
+                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              {opt.dotColor && (
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: opt.dotColor }}
+                                />
+                              )}
+                              <span>{opt.label}</span>
+                            </span>
+                            {checked && (
+                              <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <ToneButton
+                      variant="primary"
+                      size="sm"
+                      className="w-full"
+                      disabled={draftMulti.length === 0}
+                      onClick={() => commitDraftRule()}
+                    >
+                      {isZh ? `添加 (${draftMulti.length})` : `Apply (${draftMulti.length})`}
+                    </ToneButton>
+                  </div>
+                ) : selectedField?.options && selectedField.options.length > 0 ? (
+                  <div className="tone-scrollbar max-h-40 space-y-0.5 overflow-y-auto">
+                    {selectedField.options.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => commitDraftRule(opt.value)}
+                        className="tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                      >
+                        {opt.dotColor && (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: opt.dotColor }}
+                          />
+                        )}
+                        <span>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <ToneInput
+                      type={selectedField?.type === "date" ? "date" : selectedField?.type === "number" ? "number" : "text"}
+                      value={draftVal}
+                      onChange={(e) => setDraftVal(e.target.value)}
+                      placeholder={
+                        selectedField?.placeholder ?? (isZh ? "输入筛选值..." : "Enter value...")
                       }
-                    }}
-                  />
-                  <ToneButton variant="primary" size="sm" onClick={() => commitDraftRule()}>
-                    <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </ToneButton>
-                </div>
-              )}
-            </div>
+                      onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          commitDraftRule();
+                        }
+                      }}
+                    />
+                    <ToneButton variant="primary" size="sm" onClick={() => commitDraftRule()}>
+                      <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </ToneButton>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </TonePopover>
 
@@ -1592,5 +2311,2393 @@ export function ToneShortcutSheet({
         </div>
       </div>
     </ToneDialog>
+  );
+}
+
+
+/* --- 2.7 ToneShortcutRecorder (Interactive Physical Keycap Recorder) --- */
+
+export interface ToneShortcutRecorderProps {
+  /** Controlled shortcut string, e.g. `"mod+k"` or `"mod+shift+p"` */
+  value?: string;
+  defaultValue?: string;
+  onChange?: (keys: string) => void;
+  /** Existing bindings to detect collisions against */
+  conflictKeys?: ReadonlyArray<string>;
+  onConflict?: (keys: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+const MODIFIER_KEYS = new Set(["Meta", "Control", "Shift", "Alt", "OS", "AltGraph"]);
+
+function normalizeRecordedKey(e: KeyboardEvent, isMac: boolean): string | null {
+  if (MODIFIER_KEYS.has(e.key)) return null;
+  const parts: string[] = [];
+  if (isMac ? e.metaKey : e.ctrlKey) parts.push("mod");
+  else if (isMac ? e.ctrlKey : e.metaKey) parts.push("ctrl");
+  if (e.altKey) parts.push("alt");
+  if (e.shiftKey && e.key.length > 1) parts.push("shift");
+  else if (e.shiftKey && /^[a-zA-Z0-9]$/.test(e.key)) parts.push("shift");
+
+  const token = normalizeKeyToken(e.key);
+  if (!token || token === "dead" || token === "process") return null;
+  parts.push(token);
+  return parts.join("+");
+}
+
+export function ToneShortcutRecorder({
+  value: controlledValue,
+  defaultValue = "",
+  onChange,
+  conflictKeys = [],
+  onConflict,
+  disabled = false,
+  placeholder,
+  locale: localeProp,
+  className = "",
+}: ToneShortcutRecorderProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const { isMac } = useToneShortcutRegistry();
+  const [internalVal, setInternalVal] = React.useState(defaultValue);
+  const [recording, setRecording] = React.useState(false);
+  const [conflict, setConflict] = React.useState<string | null>(null);
+  const buttonRef = React.useRef<HTMLButtonElement | null>(null);
+
+  const currentValue = controlledValue !== undefined ? controlledValue : internalVal;
+
+  const commit = React.useCallback(
+    (next: string) => {
+      if (controlledValue === undefined) setInternalVal(next);
+      onChange?.(next);
+    },
+    [controlledValue, onChange]
+  );
+
+  React.useEffect(() => {
+    if (!recording || disabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Escape") {
+        setRecording(false);
+        setConflict(null);
+        return;
+      }
+      if ((e.key === "Backspace" || e.key === "Delete") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        commit("");
+        setRecording(false);
+        setConflict(null);
+        triggerToneSound("tick");
+        return;
+      }
+      const normalized = normalizeRecordedKey(e, isMac);
+      if (!normalized) return;
+
+      const normalizedLower = normalized.toLowerCase();
+      const hasCollision = conflictKeys.some(
+        (k) => k.trim().toLowerCase() === normalizedLower && normalizedLower !== currentValue.toLowerCase()
+      );
+      if (hasCollision) {
+        setConflict(normalized);
+        onConflict?.(normalized);
+        triggerToneHaptic("error");
+        triggerToneSound("error");
+        return;
+      }
+
+      setConflict(null);
+      commit(normalized);
+      setRecording(false);
+      triggerToneHaptic("selection");
+      triggerToneSound("confirm");
+    };
+
+    const onBlur = () => setRecording(false);
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [recording, disabled, isMac, conflictKeys, currentValue, commit, onConflict]);
+
+  const tokens = currentValue ? formatToneShortcutTokens(currentValue, isMac) : [];
+
+  return (
+    <div className={toneCn("inline-flex flex-col gap-1", className)}>
+      <div
+        className={toneCn(
+          "inline-flex h-9 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 transition-colors",
+          conflict
+            ? "border-[var(--tone-danger)] ring-2 ring-[var(--tone-danger-soft)]"
+            : recording
+              ? "border-[var(--tone-accent)] ring-2 ring-[var(--tone-ring)]"
+              : "border-[var(--tone-border)] hover:border-[var(--tone-border-hover)]",
+          disabled && "cursor-not-allowed opacity-[var(--tone-opacity-disabled)]"
+        )}
+      >
+        <button
+          ref={buttonRef}
+          type="button"
+          disabled={disabled}
+          aria-pressed={recording}
+          onClick={() => {
+            setConflict(null);
+            setRecording((prev) => !prev);
+            triggerToneHaptic("selection");
+          }}
+          className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+        >
+          <Keyboard
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className={recording ? "shrink-0 text-[var(--tone-accent-ink)]" : "shrink-0 text-[var(--tone-ink-faint)]"}
+          />
+          {recording ? (
+            <span
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="truncate font-medium text-[var(--tone-accent-ink)]"
+            >
+              {isZh ? "请按下组合键… (Esc 取消)" : "Press shortcut… (Esc to cancel)"}
+            </span>
+          ) : tokens.length > 0 ? (
+            <span className="inline-flex items-center gap-1">
+              {tokens.map((tok, i) =>
+                tok === "then" ? (
+                  <span
+                    key={`${tok}-${i}`}
+                    style={{ fontSize: "var(--tone-text-2xs)" }}
+                    className="text-[var(--tone-ink-faint)]"
+                  >
+                    {isZh ? "后" : "then"}
+                  </span>
+                ) : (
+                  <ToneKbd key={`${tok}-${i}`}>{tok}</ToneKbd>
+                )
+              )}
+            </span>
+          ) : (
+            <span
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="truncate text-[var(--tone-ink-faint)]"
+            >
+              {placeholder ?? (isZh ? "点击录制快捷键" : "Click to record shortcut")}
+            </span>
+          )}
+        </button>
+
+        {currentValue && !disabled && (
+          <button
+            type="button"
+            aria-label={isZh ? "清除快捷键" : "Clear shortcut"}
+            onClick={() => {
+              commit("");
+              setConflict(null);
+              setRecording(false);
+            }}
+            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          >
+            <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </button>
+        )}
+      </div>
+      {conflict && (
+        <span
+          role="alert"
+          style={{ fontSize: "var(--tone-text-xs)" }}
+          className="text-[var(--tone-danger-ink)]"
+        >
+          {isZh ? `快捷键 ${conflict} 已被占用` : `Shortcut "${conflict}" is already in use`}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* ==========================================================================
+ * 3. SaaS Efficiency Workbench L3 Suite (8 Differentiated Components)
+ *    TonePropertyInspector, ToneMasterDetail, ToneNotificationCenter,
+ *    ToneActivityFeed, ToneKanbanBoard, TonePermissionMatrix,
+ *    ToneApiKeyList, TonePricingTable
+ * ========================================================================== */
+
+/* --- 3.1 TonePropertyInspector (Linear/Figma-Style Click-to-Edit Inspector) --- */
+
+export type TonePropertyFieldKind =
+  | "text"
+  | "number"
+  | "select"
+  | "boolean"
+  | "date"
+  | "tags"
+  | "readonly"
+  | "custom";
+
+export interface TonePropertyFieldOption {
+  value: string;
+  label: string;
+  dotColor?: string;
+}
+
+export interface TonePropertyField {
+  id: string;
+  label: string;
+  kind: TonePropertyFieldKind;
+  value?: unknown;
+  options?: ReadonlyArray<TonePropertyFieldOption>;
+  placeholder?: string;
+  unit?: string;
+  mono?: boolean;
+  dirty?: boolean;
+  render?: () => React.ReactNode;
+}
+
+export interface TonePropertySection {
+  id: string;
+  title: string;
+  defaultOpen?: boolean;
+  fields: ReadonlyArray<TonePropertyField>;
+}
+
+export interface TonePropertyInspectorProps {
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  headerAction?: React.ReactNode;
+  sections: ReadonlyArray<TonePropertySection>;
+  onChange?: (fieldId: string, nextValue: unknown) => void;
+  dirty?: boolean;
+  onSave?: () => void;
+  onReset?: () => void;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function TonePropertyInspector({
+  title,
+  subtitle,
+  headerAction,
+  sections,
+  onChange,
+  dirty = false,
+  onSave,
+  onReset,
+  locale: localeProp,
+  className = "",
+}: TonePropertyInspectorProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const [collapsedSections, setCollapsedSections] = React.useState<Set<string>>(() => {
+    const init = new Set<string>();
+    for (const s of sections) {
+      if (s.defaultOpen === false) init.add(s.id);
+    }
+    return init;
+  });
+  const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [draftText, setDraftText] = React.useState("");
+  const [tagDraft, setTagDraft] = React.useState("");
+
+  const toggleSection = (id: string) => {
+    setCollapsedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const commitInline = (field: TonePropertyField) => {
+    if (field.kind === "number") {
+      const parsed = Number(draftText);
+      if (Number.isFinite(parsed)) onChange?.(field.id, parsed);
+    } else {
+      onChange?.(field.id, draftText);
+    }
+    setEditingId(null);
+  };
+
+  return (
+    <div
+      className={toneCn(
+        "flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+        className
+      )}
+    >
+      {(title || subtitle || headerAction) && (
+        <div className="flex items-start justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3">
+          <div className="min-w-0">
+            {title && (
+              <div
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="truncate font-semibold text-[var(--tone-ink)]"
+              >
+                {title}
+              </div>
+            )}
+            {subtitle && (
+              <div
+                style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
+                className="mt-0.5 truncate text-[var(--tone-ink-faint)]"
+              >
+                {subtitle}
+              </div>
+            )}
+          </div>
+          {headerAction && <div className="shrink-0">{headerAction}</div>}
+        </div>
+      )}
+
+      <div className="tone-scrollbar flex-1 divide-y divide-[var(--tone-border)] overflow-y-auto">
+        {sections.map((section) => {
+          const isOpen = !collapsedSections.has(section.id);
+          return (
+            <div key={section.id} className="min-w-0">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => toggleSection(section.id)}
+                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+              >
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="font-semibold tracking-[0.04em] text-[var(--tone-ink-muted)] uppercase"
+                >
+                  {section.title}
+                </span>
+                <ChevronDown
+                  size={13}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className={toneCn(
+                    "text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
+                    !isOpen && "-rotate-90"
+                  )}
+                />
+              </button>
+
+              {isOpen && (
+                <dl className="space-y-0.5 px-3 pb-3">
+                  {section.fields.map((field) => {
+                    const isEditing = editingId === field.id;
+                    const strVal = field.value === undefined || field.value === null ? "" : String(field.value);
+                    const tags = Array.isArray(field.value) ? (field.value as string[]) : [];
+
+                    return (
+                      <div
+                        key={field.id}
+                        className="group grid grid-cols-[minmax(88px,36%)_minmax(0,1fr)] items-center gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1.5 transition-colors hover:bg-[var(--tone-bg-subtle)]"
+                      >
+                        <dt
+                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          className="flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-muted)]"
+                        >
+                          {field.dirty && (
+                            <span
+                              aria-label={isZh ? "已修改" : "Modified"}
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]"
+                            />
+                          )}
+                          <span className="truncate">{field.label}</span>
+                        </dt>
+
+                        <dd className="min-w-0">
+                          {field.kind === "custom" && field.render ? (
+                            field.render()
+                          ) : field.kind === "boolean" ? (
+                            <div className="flex justify-end">
+                              <ToneSwitch
+                                checked={Boolean(field.value)}
+                                onCheckedChange={(checked) => onChange?.(field.id, checked)}
+                              />
+                            </div>
+                          ) : field.kind === "select" && field.options ? (
+                            <TonePopover
+                              align="end"
+                              className="min-w-[160px] p-1"
+                              trigger={
+                                <button
+                                  type="button"
+                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  className="tone-focus flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-left font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                                >
+                                  {(() => {
+                                    const matched = field.options.find((o) => o.value === strVal);
+                                    return (
+                                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                                        {matched?.dotColor && (
+                                          <span
+                                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                            style={{ backgroundColor: matched.dotColor }}
+                                          />
+                                        )}
+                                        <span className="truncate">
+                                          {matched?.label ?? (strVal || "—")}
+                                        </span>
+                                      </span>
+                                    );
+                                  })()}
+                                  <ChevronDown
+                                    size={11}
+                                    strokeWidth={TONE_ICON_STROKE}
+                                    absoluteStrokeWidth
+                                    className="shrink-0 text-[var(--tone-ink-faint)]"
+                                  />
+                                </button>
+                              }
+                            >
+                              <div className="space-y-0.5">
+                                {field.options.map((opt) => (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() => {
+                                      onChange?.(field.id, opt.value);
+                                      triggerToneHaptic("selection");
+                                    }}
+                                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                                  >
+                                    <span className="inline-flex items-center gap-1.5">
+                                      {opt.dotColor && (
+                                        <span
+                                          className="h-1.5 w-1.5 rounded-full"
+                                          style={{ backgroundColor: opt.dotColor }}
+                                        />
+                                      )}
+                                      <span>{opt.label}</span>
+                                    </span>
+                                    {opt.value === strVal && (
+                                      <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                    )}
+                                  </button>
+                                ))}
+                              </div>
+                            </TonePopover>
+                          ) : field.kind === "tags" ? (
+                            <div className="flex flex-wrap items-center gap-1">
+                              {tags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                                  className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)]"
+                                >
+                                  <span>{tag}</span>
+                                  {onChange && (
+                                    <button
+                                      type="button"
+                                      aria-label={`Remove ${tag}`}
+                                      onClick={() =>
+                                        onChange(
+                                          field.id,
+                                          tags.filter((t) => t !== tag)
+                                        )
+                                      }
+                                      className="cursor-pointer text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+                                    >
+                                      <X size={9} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                    </button>
+                                  )}
+                                </span>
+                              ))}
+                              {onChange && (
+                                <TonePopover
+                                  align="end"
+                                  className="w-48 p-2"
+                                  trigger={
+                                    <button
+                                      type="button"
+                                      aria-label={isZh ? "添加标签" : "Add tag"}
+                                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-dashed border-[var(--tone-border-strong)] text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                                    >
+                                      <Plus size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                                    </button>
+                                  }
+                                >
+                                  <div className="flex items-center gap-1.5">
+                                    <ToneInput
+                                      value={tagDraft}
+                                      onChange={(e) => setTagDraft(e.target.value)}
+                                      placeholder={isZh ? "新标签..." : "New tag..."}
+                                      onKeyDown={(e) => {
+                                        if (isImeComposing(e)) return;
+                                        if (e.key === "Enter" && tagDraft.trim()) {
+                                          e.preventDefault();
+                                          const nextTag = tagDraft.trim();
+                                          if (!tags.includes(nextTag)) {
+                                            onChange(field.id, [...tags, nextTag]);
+                                          }
+                                          setTagDraft("");
+                                        }
+                                      }}
+                                    />
+                                  </div>
+                                </TonePopover>
+                              )}
+                            </div>
+                          ) : field.kind === "readonly" || !onChange ? (
+                            <span
+                              style={{
+                                fontSize: "var(--tone-text-xs)",
+                                fontFamily: field.mono ? "var(--tone-font-mono)" : undefined,
+                              }}
+                              className="tone-tabular block truncate px-2 py-1 text-[var(--tone-ink-secondary)]"
+                            >
+                              {strVal || "—"}
+                              {field.unit ? ` ${field.unit}` : ""}
+                            </span>
+                          ) : isEditing ? (
+                            <input
+                              autoFocus
+                              type={
+                                field.kind === "number"
+                                  ? "number"
+                                  : field.kind === "date"
+                                    ? "date"
+                                    : "text"
+                              }
+                              value={draftText}
+                              onChange={(e) => setDraftText(e.target.value)}
+                              onBlur={() => commitInline(field)}
+                              onKeyDown={(e) => {
+                                if (isImeComposing(e)) return;
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  commitInline(field);
+                                } else if (e.key === "Escape") {
+                                  setEditingId(null);
+                                }
+                              }}
+                              style={{
+                                fontSize: "var(--tone-text-xs)",
+                                fontFamily: field.mono ? "var(--tone-font-mono)" : undefined,
+                              }}
+                              className="tone-focus tone-tabular h-7 w-full rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 text-[var(--tone-ink)] outline-none"
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingId(field.id);
+                                setDraftText(strVal);
+                              }}
+                              style={{
+                                fontSize: "var(--tone-text-xs)",
+                                fontFamily: field.mono ? "var(--tone-font-mono)" : undefined,
+                              }}
+                              className="tone-focus tone-tabular flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-left font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                            >
+                              <span className="truncate">
+                                {strVal ? `${strVal}${field.unit ? ` ${field.unit}` : ""}` : (field.placeholder ?? "—")}
+                              </span>
+                              <Pencil
+                                size={10}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                                className="shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100"
+                              />
+                            </button>
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {dirty && (onSave || onReset) && (
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+          <span
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="text-[var(--tone-ink-muted)]"
+          >
+            {isZh ? "有未保存更改" : "Unsaved changes"}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {onReset && (
+              <ToneButton variant="ghost" size="sm" onClick={onReset}>
+                {isZh ? "重置" : "Reset"}
+              </ToneButton>
+            )}
+            {onSave && (
+              <ToneButton
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  triggerToneHaptic("success");
+                  triggerToneSound("confirm");
+                  onSave();
+                }}
+              >
+                {isZh ? "保存" : "Save"}
+              </ToneButton>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --- 3.2 ToneMasterDetail (Responsive Split-View + j/k Keyboard Nav + Mobile Sheet) --- */
+
+export interface ToneMasterDetailProps {
+  /** Master list pane */
+  master: React.ReactNode;
+  /** Detail view pane (render `null` when nothing is selected) */
+  detail: React.ReactNode;
+  /** Optional third inspector rail on wide desktops */
+  inspector?: React.ReactNode;
+  /** Ordered item IDs for `j` / `k` keyboard navigation */
+  itemIds?: ReadonlyArray<string>;
+  selectedId?: string | null;
+  onSelectId?: (id: string | null) => void;
+  /** Title displayed in mobile detail sheet */
+  mobileDetailTitle?: string;
+  /** Placeholder rendered when `detail` is null/undefined */
+  emptyDetail?: React.ReactNode;
+  defaultRatio?: number;
+  storageKey?: string;
+  enableKeyboardNav?: boolean;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneMasterDetail({
+  master,
+  detail,
+  inspector,
+  itemIds = [],
+  selectedId,
+  onSelectId,
+  mobileDetailTitle,
+  emptyDetail,
+  defaultRatio = 0.36,
+  storageKey,
+  enableKeyboardNav = true,
+  locale: localeProp,
+  className = "",
+}: ToneMasterDetailProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const isMobile = useToneIsMobile();
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!enableKeyboardNav || !onSelectId || itemIds.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableElement(e.target)) return;
+      if (containerRef.current && document.activeElement && !containerRef.current.contains(document.activeElement) && document.activeElement !== document.body) {
+        return;
+      }
+      if (e.key === "j" || e.key === "ArrowDown") {
+        const idx = selectedId ? itemIds.indexOf(selectedId) : -1;
+        const nextIdx = Math.min(itemIds.length - 1, idx + 1);
+        if (itemIds[nextIdx]) {
+          e.preventDefault();
+          onSelectId(itemIds[nextIdx]!);
+        }
+      } else if (e.key === "k" || e.key === "ArrowUp") {
+        const idx = selectedId ? itemIds.indexOf(selectedId) : itemIds.length;
+        const prevIdx = Math.max(0, idx - 1);
+        if (itemIds[prevIdx]) {
+          e.preventDefault();
+          onSelectId(itemIds[prevIdx]!);
+        }
+      } else if (e.key === "Escape" && isMobile && selectedId) {
+        onSelectId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [enableKeyboardNav, isMobile, itemIds, onSelectId, selectedId]);
+
+  const fallbackEmpty = (
+    <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 p-8 text-center">
+      <Columns3 size={20} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="text-[var(--tone-ink-faint)]" />
+      <p style={{ fontSize: "var(--tone-text-sm)" }} className="text-[var(--tone-ink-muted)]">
+        {isZh ? "选择左侧条目查看详情（支持 J / K 切换）" : "Select an item to inspect (use J / K to navigate)"}
+      </p>
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <div
+        ref={containerRef}
+        className={toneCn(
+          "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+          className
+        )}
+      >
+        {master}
+        <ToneSheet
+          open={Boolean(selectedId && detail)}
+          onClose={() => onSelectId?.(null)}
+          side="bottom"
+          title={mobileDetailTitle ?? (isZh ? "详情" : "Details")}
+        >
+          <div className="space-y-4">
+            {detail}
+            {inspector}
+          </div>
+        </ToneSheet>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={containerRef} className={toneCn("min-h-0 min-w-0", className)}>
+      <ToneSplitPane
+        first={master}
+        second={detail ?? emptyDetail ?? fallbackEmpty}
+        third={inspector}
+        defaultRatio={defaultRatio}
+        storageKey={storageKey}
+        collapsible="both"
+        locale={localeProp}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
+/* --- 3.3 ToneNotificationCenter (Liquid Glass Popover / Mobile Sheet Notification Hub) --- */
+
+export type ToneNotificationCategory = "mention" | "system" | "approval" | "update";
+
+export interface ToneNotificationItem {
+  id: string;
+  title: string;
+  body?: string;
+  category: ToneNotificationCategory;
+  timestamp: string;
+  read?: boolean;
+  actor?: string;
+  /** Optional inline quick action (e.g. Approve / Open) */
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
+export interface ToneNotificationCenterProps {
+  items: ReadonlyArray<ToneNotificationItem>;
+  onMarkRead?: (id: string) => void;
+  onMarkAllRead?: () => void;
+  onSelectItem?: (item: ToneNotificationItem) => void;
+  quietHours?: boolean;
+  onQuietHoursChange?: (enabled: boolean) => void;
+  align?: "start" | "center" | "end";
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneNotificationCenter({
+  items,
+  onMarkRead,
+  onMarkAllRead,
+  onSelectItem,
+  quietHours = false,
+  onQuietHoursChange,
+  align = "end",
+  locale: localeProp,
+  className = "",
+}: ToneNotificationCenterProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const isMobile = useToneIsMobile();
+  const [open, setOpen] = React.useState(false);
+  const [tab, setTab] = React.useState<"all" | "unread" | "mention" | "system">("all");
+
+  const unreadCount = items.filter((i) => !i.read).length;
+
+  const filtered = React.useMemo(() => {
+    return items.filter((item) => {
+      if (tab === "unread") return !item.read;
+      if (tab === "mention") return item.category === "mention" || item.category === "approval";
+      if (tab === "system") return item.category === "system" || item.category === "update";
+      return true;
+    });
+  }, [items, tab]);
+
+  const triggerBtn = (
+    <button
+      type="button"
+      onClick={isMobile ? () => setOpen(true) : undefined}
+      aria-label={isZh ? `通知中心 (${unreadCount} 条未读)` : `Notifications (${unreadCount} unread)`}
+      className={toneCn(
+        "tone-focus tone-pressable relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+        className
+      )}
+    >
+      {quietHours ? (
+        <BellOff size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      ) : (
+        <Bell size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      )}
+      {unreadCount > 0 && !quietHours && (
+        <span
+          style={{ fontSize: "var(--tone-text-2xs)" }}
+          className="tone-tabular absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1 font-semibold text-white"
+        >
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      )}
+    </button>
+  );
+
+  const panelBody = (
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <span style={{ fontSize: "var(--tone-text-sm)" }} className="font-semibold text-[var(--tone-ink)]">
+            {isZh ? "通知中心" : "Notifications"}
+          </span>
+          {unreadCount > 0 && (
+            <ToneBadge tone="secondary" className="tone-tabular">
+              {unreadCount}
+            </ToneBadge>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5">
+          {onQuietHoursChange && (
+            <button
+              type="button"
+              onClick={() => onQuietHoursChange(!quietHours)}
+              title={isZh ? "切换勿扰模式" : "Toggle quiet hours"}
+              className={toneCn(
+                "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
+                quietHours
+                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              )}
+            >
+              {quietHours ? (
+                <BellOff size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              ) : (
+                <Bell size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              )}
+            </button>
+          )}
+          {onMarkAllRead && unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                onMarkAllRead();
+                triggerToneSound("confirm");
+              }}
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+            >
+              {isZh ? "全部已读" : "Mark all read"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="border-b border-[var(--tone-border-subtle)] px-3 py-2">
+        <ToneSegmentedControl<"all" | "unread" | "mention" | "system">
+          size="sm"
+          value={tab}
+          onChange={setTab}
+          ariaLabel={isZh ? "筛选通知" : "Filter notifications"}
+          options={[
+            { value: "all", label: isZh ? "全部" : "All" },
+            { value: "unread", label: isZh ? "未读" : "Unread" },
+            { value: "mention", label: isZh ? "提及" : "Mentions" },
+            { value: "system", label: isZh ? "系统" : "System" },
+          ]}
+        />
+      </div>
+
+      <div className="tone-scrollbar max-h-[360px] divide-y divide-[var(--tone-border-subtle)] overflow-y-auto">
+        {filtered.length === 0 ? (
+          <div
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="py-10 text-center text-[var(--tone-ink-muted)]"
+          >
+            {isZh ? "当前分类暂无通知" : "You're all caught up"}
+          </div>
+        ) : (
+          filtered.map((item) => (
+            <div
+              key={item.id}
+              onClick={() => {
+                if (!item.read) onMarkRead?.(item.id);
+                onSelectItem?.(item);
+              }}
+              className={toneCn(
+                "flex cursor-pointer items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-[var(--tone-bg-hover)]",
+                !item.read && "bg-[var(--tone-bg-subtle)]"
+              )}
+            >
+              <div className="relative mt-0.5 shrink-0">
+                {item.actor ? (
+                  <ToneAvatar name={item.actor} size="xs" />
+                ) : (
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+                    <Sparkles size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </span>
+                )}
+                {!item.read && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--tone-accent)] ring-2 ring-[var(--tone-bg-surface)]"
+                  />
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className={toneCn(
+                      "truncate text-[var(--tone-ink)]",
+                      !item.read ? "font-semibold" : "font-medium"
+                    )}
+                  >
+                    {item.title}
+                  </span>
+                  <span
+                    style={{ fontSize: "var(--tone-text-2xs)" }}
+                    className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
+                  >
+                    {item.timestamp}
+                  </span>
+                </div>
+                {item.body && (
+                  <p
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
+                  >
+                    {item.body}
+                  </p>
+                )}
+                {item.actionLabel && item.onAction && (
+                  <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                    <ToneButton
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        item.onAction?.();
+                        if (!item.read) onMarkRead?.(item.id);
+                      }}
+                    >
+                      {item.actionLabel}
+                    </ToneButton>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        {triggerBtn}
+        <ToneSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          side="bottom"
+          title={isZh ? "通知中心" : "Notifications"}
+        >
+          {panelBody}
+        </ToneSheet>
+      </>
+    );
+  }
+
+  return (
+    <TonePopover
+      open={open}
+      onOpenChange={setOpen}
+      align={align}
+      className="w-[360px] overflow-hidden p-0"
+      trigger={triggerBtn}
+    >
+      {panelBody}
+    </TonePopover>
+  );
+}
+
+/* --- 3.4 ToneActivityFeed (Operational Audit & Change Diff Stream) --- */
+
+export interface ToneActivityDiff {
+  field: string;
+  before: string;
+  after: string;
+}
+
+export interface ToneActivityFeedItem {
+  id: string;
+  /** Sticky date group header, e.g. "今天" / "Today" */
+  dateGroup: string;
+  actor: string;
+  action: string;
+  target?: string;
+  scope?: string;
+  tone?: "neutral" | "success" | "warning" | "danger" | "info";
+  timestamp: string;
+  changes?: ReadonlyArray<ToneActivityDiff>;
+  metadata?: Record<string, unknown>;
+}
+
+export interface ToneActivityFeedProps {
+  items: ReadonlyArray<ToneActivityFeedItem>;
+  searchable?: boolean;
+  emptyLabel?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneActivityFeed({
+  items,
+  searchable = false,
+  emptyLabel,
+  locale: localeProp,
+  className = "",
+}: ToneActivityFeedProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const [query, setQuery] = React.useState("");
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const grouped = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? items.filter((item) =>
+          `${item.actor} ${item.action} ${item.target ?? ""} ${item.scope ?? ""}`
+            .toLowerCase()
+            .includes(q)
+        )
+      : items;
+    const map = new Map<string, ToneActivityFeedItem[]>();
+    for (const item of filtered) {
+      const arr = map.get(item.dateGroup) ?? [];
+      arr.push(item);
+      map.set(item.dateGroup, arr);
+    }
+    return [...map.entries()];
+  }, [items, query]);
+
+  return (
+    <div className={toneCn("space-y-3", className)}>
+      {searchable && (
+        <ToneInput
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          clearable
+          onClear={() => setQuery("")}
+          leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
+          placeholder={isZh ? "搜索操作人、动作或目标对象..." : "Filter by actor, action, or target..."}
+        />
+      )}
+
+      {grouped.length === 0 ? (
+        <div
+          style={{ fontSize: "var(--tone-text-xs)" }}
+          className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-10 text-center text-[var(--tone-ink-muted)]"
+        >
+          {emptyLabel ?? (isZh ? "暂无审计活动记录" : "No activity entries")}
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+          {grouped.map(([groupLabel, groupItems]) => (
+            <div key={groupLabel}>
+              <div
+                style={{ fontSize: "var(--tone-text-2xs)" }}
+                className="sticky top-0 z-10 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-1.5 font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase first:border-t-0"
+              >
+                {groupLabel}
+              </div>
+              <div className="divide-y divide-[var(--tone-border-subtle)]">
+                {groupItems.map((item) => {
+                  const hasDetails = Boolean(
+                    (item.changes && item.changes.length > 0) || item.metadata
+                  );
+                  const isOpen = expandedIds.has(item.id);
+                  const badgeTone =
+                    item.tone === "danger"
+                      ? "danger"
+                      : item.tone === "warning"
+                        ? "warning"
+                        : item.tone === "success"
+                          ? "success"
+                          : item.tone === "info"
+                            ? "info"
+                            : "neutral";
+
+                  return (
+                    <div key={item.id} className="px-4 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                          <ToneAvatar name={item.actor} size="xs" />
+                          <div className="min-w-0 flex-1">
+                            <div
+                              style={{ fontSize: "var(--tone-text-sm)" }}
+                              className="flex flex-wrap items-center gap-1.5 text-[var(--tone-ink)]"
+                            >
+                              <span className="font-semibold">{item.actor}</span>
+                              <span className="text-[var(--tone-ink-secondary)]">{item.action}</span>
+                              {item.target && (
+                                <code
+                                  style={{
+                                    fontFamily: "var(--tone-font-mono)",
+                                    fontSize: "var(--tone-text-xs)",
+                                  }}
+                                  className="rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]"
+                                >
+                                  {item.target}
+                                </code>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          {item.scope && (
+                            <ToneBadge variant="plain" tone={badgeTone} dot>
+                              {item.scope}
+                            </ToneBadge>
+                          )}
+                          <span
+                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            className="tone-tabular text-[var(--tone-ink-faint)]"
+                          >
+                            {item.timestamp}
+                          </span>
+                          {hasDetails && (
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              onClick={() => toggleExpand(item.id)}
+                              style={{ fontSize: "var(--tone-text-xs)" }}
+                              className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                            >
+                              <span>{isZh ? (isOpen ? "收起" : "详情") : isOpen ? "Hide" : "Diff"}</span>
+                              <ChevronDown
+                                size={11}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                                className={toneCn("transition-transform", isOpen && "rotate-180")}
+                              />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {hasDetails && isOpen && (
+                        <div className="mt-2.5 ml-8 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
+                          {item.changes && item.changes.length > 0 && (
+                            <div className="space-y-1.5">
+                              {item.changes.map((c, idx) => (
+                                <div
+                                  key={`${c.field}-${idx}`}
+                                  style={{ fontSize: "var(--tone-text-xs)" }}
+                                  className="flex flex-wrap items-center gap-2"
+                                >
+                                  <span
+                                    style={{ fontFamily: "var(--tone-font-mono)" }}
+                                    className="font-medium text-[var(--tone-ink-muted)]"
+                                  >
+                                    {c.field}
+                                  </span>
+                                  <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-danger-ink)] line-through">
+                                    {c.before}
+                                  </span>
+                                  <span className="text-[var(--tone-ink-faint)]">→</span>
+                                  <span className="rounded-[var(--tone-radius-xs)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[var(--tone-success-ink)]">
+                                    {c.after}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {item.metadata && (
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span
+                                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                                  className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                                >
+                                  JSON Context
+                                </span>
+                                <ToneCopyButton
+                                  value={JSON.stringify(item.metadata, null, 2)}
+                                  label={isZh ? "复制" : "Copy"}
+                                  copiedLabel={isZh ? "已复制" : "Copied"}
+                                  size="sm"
+                                  variant="ghost"
+                                />
+                              </div>
+                              <pre
+                                style={{
+                                  fontFamily: "var(--tone-font-mono)",
+                                  fontSize: "var(--tone-text-2xs)",
+                                }}
+                                className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                              >
+                                {JSON.stringify(item.metadata, null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --- 3.5 ToneKanbanBoard (Swimlane Board with WIP Guard, Collapse & Keyboard/Drag Move) --- */
+
+export interface ToneKanbanCard {
+  id: string;
+  columnId: string;
+  code?: string;
+  title: string;
+  description?: string;
+  priority?: "low" | "medium" | "high" | "urgent";
+  assignee?: string;
+  tags?: ReadonlyArray<string>;
+  meta?: React.ReactNode;
+}
+
+export interface ToneKanbanColumn {
+  id: string;
+  title: string;
+  dotColor?: string;
+  wipLimit?: number;
+}
+
+export interface ToneKanbanBoardProps {
+  columns: ReadonlyArray<ToneKanbanColumn>;
+  cards: ReadonlyArray<ToneKanbanCard>;
+  onMoveCard?: (cardId: string, toColumnId: string) => void;
+  onSelectCard?: (card: ToneKanbanCard) => void;
+  onAddCard?: (columnId: string, title: string) => void;
+  selectedCardId?: string | null;
+  density?: "comfortable" | "compact";
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+const KANBAN_PRIORITY_STYLE: Record<
+  NonNullable<ToneKanbanCard["priority"]>,
+  { labelZh: string; labelEn: string; tone: "neutral" | "info" | "warning" | "danger" }
+> = {
+  low: { labelZh: "低", labelEn: "Low", tone: "neutral" },
+  medium: { labelZh: "中", labelEn: "Med", tone: "info" },
+  high: { labelZh: "高", labelEn: "High", tone: "warning" },
+  urgent: { labelZh: "紧急", labelEn: "Urgent", tone: "danger" },
+};
+
+export function ToneKanbanBoard({
+  columns,
+  cards,
+  onMoveCard,
+  onSelectCard,
+  onAddCard,
+  selectedCardId,
+  density = "comfortable",
+  locale: localeProp,
+  className = "",
+}: ToneKanbanBoardProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const [collapsedCols, setCollapsedCols] = React.useState<Set<string>>(() => new Set());
+  const [draggingId, setDraggingId] = React.useState<string | null>(null);
+  const [dropColId, setDropColId] = React.useState<string | null>(null);
+  const [addingColId, setAddingColId] = React.useState<string | null>(null);
+  const [newCardTitle, setNewCardTitle] = React.useState("");
+
+  const toggleCol = (id: string) => {
+    setCollapsedCols((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const moveByDelta = (card: ToneKanbanCard, delta: -1 | 1) => {
+    if (!onMoveCard) return;
+    const idx = columns.findIndex((c) => c.id === card.columnId);
+    const nextCol = columns[idx + delta];
+    if (nextCol) {
+      onMoveCard(card.id, nextCol.id);
+      triggerToneHaptic("selection");
+      triggerToneSound("tick");
+    }
+  };
+
+  const submitAdd = (colId: string) => {
+    const trimmed = newCardTitle.trim();
+    if (!trimmed || !onAddCard) return;
+    onAddCard(colId, trimmed);
+    setNewCardTitle("");
+    setAddingColId(null);
+    triggerToneHaptic("success");
+  };
+
+  return (
+    <div
+      className={toneCn(
+        "tone-scrollbar flex items-stretch gap-3 overflow-x-auto pb-2",
+        className
+      )}
+    >
+      {columns.map((col, colIdx) => {
+        const colCards = cards.filter((c) => c.columnId === col.id);
+        const isCollapsed = collapsedCols.has(col.id);
+        const overWip = col.wipLimit !== undefined && colCards.length > col.wipLimit;
+        const isDropTarget = dropColId === col.id && draggingId !== null;
+
+        if (isCollapsed) {
+          return (
+            <button
+              key={col.id}
+              type="button"
+              onClick={() => toggleCol(col.id)}
+              aria-label={isZh ? `展开列 ${col.title}` : `Expand column ${col.title}`}
+              className="tone-focus flex w-11 shrink-0 cursor-pointer flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-3 text-[var(--tone-ink-muted)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: col.dotColor ?? "var(--tone-ink-faint)" }}
+              />
+              <span
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="tone-tabular font-semibold text-[var(--tone-ink)]"
+              >
+                {colCards.length}
+              </span>
+              <span
+                style={{ fontSize: "var(--tone-text-xs)", writingMode: "vertical-rl" }}
+                className="font-medium tracking-wide"
+              >
+                {col.title}
+              </span>
+            </button>
+          );
+        }
+
+        return (
+          <section
+            key={col.id}
+            aria-label={col.title}
+            onDragOver={(e) => {
+              if (!onMoveCard) return;
+              e.preventDefault();
+              setDropColId(col.id);
+            }}
+            onDragLeave={() => {
+              if (dropColId === col.id) setDropColId(null);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              const cardId = e.dataTransfer.getData("text/plain") || draggingId;
+              if (cardId && onMoveCard) {
+                onMoveCard(cardId, col.id);
+                triggerToneHaptic("selection");
+                triggerToneSound("pop");
+              }
+              setDraggingId(null);
+              setDropColId(null);
+            }}
+            className={toneCn(
+              "flex w-[276px] shrink-0 flex-col rounded-[var(--tone-radius-xl)] border transition-colors",
+              isDropTarget
+                ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]"
+                : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+            )}
+          >
+            {/* Column Header */}
+            <div
+              className={toneCn(
+                "flex items-center justify-between gap-2 rounded-t-[var(--tone-radius-xl)] border-b px-3 py-2.5",
+                overWip
+                  ? "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]"
+                  : "border-[var(--tone-border-subtle)]"
+              )}
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: col.dotColor ?? "var(--tone-ink-faint)" }}
+                />
+                <span
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className="truncate font-semibold text-[var(--tone-ink)]"
+                >
+                  {col.title}
+                </span>
+                <span
+                  style={{ fontSize: "var(--tone-text-xs)", fontFamily: "var(--tone-font-mono)" }}
+                  className={toneCn(
+                    "tone-tabular rounded-[var(--tone-radius-xs)] px-1.5 py-0.5 font-medium",
+                    overWip
+                      ? "text-[var(--tone-warning-ink)]"
+                      : "bg-[var(--tone-bg-muted)] text-[var(--tone-ink-muted)]"
+                  )}
+                >
+                  {colCards.length}
+                  {col.wipLimit !== undefined ? `/${col.wipLimit}` : ""}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-0.5">
+                {overWip && (
+                  <AlertTriangle
+                    size={12}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="mr-1 text-[var(--tone-warning-ink)]"
+                  />
+                )}
+                {onAddCard && (
+                  <button
+                    type="button"
+                    aria-label={isZh ? "新建卡片" : "Add card"}
+                    onClick={() => {
+                      setAddingColId(addingColId === col.id ? null : col.id);
+                      setNewCardTitle("");
+                    }}
+                    className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  >
+                    <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label={isZh ? "折叠列" : "Collapse column"}
+                  onClick={() => toggleCol(col.id)}
+                  className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <PanelLeftClose size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              </div>
+            </div>
+
+            {/* Cards Stack */}
+            <div className="flex flex-1 flex-col gap-2 p-2.5">
+              {addingColId === col.id && onAddCard && (
+                <div className="space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                  <ToneInput
+                    autoFocus
+                    value={newCardTitle}
+                    onChange={(e) => setNewCardTitle(e.target.value)}
+                    placeholder={isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."}
+                    onKeyDown={(e) => {
+                      if (isImeComposing(e)) return;
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        submitAdd(col.id);
+                      } else if (e.key === "Escape") {
+                        setAddingColId(null);
+                      }
+                    }}
+                  />
+                  <div className="flex justify-end gap-1.5">
+                    <ToneButton variant="ghost" size="sm" onClick={() => setAddingColId(null)}>
+                      {isZh ? "取消" : "Cancel"}
+                    </ToneButton>
+                    <ToneButton
+                      variant="primary"
+                      size="sm"
+                      disabled={!newCardTitle.trim()}
+                      onClick={() => submitAdd(col.id)}
+                    >
+                      {isZh ? "添加" : "Add"}
+                    </ToneButton>
+                  </div>
+                </div>
+              )}
+
+              {colCards.map((card) => {
+                const isSelected = selectedCardId === card.id;
+                const isDragging = draggingId === card.id;
+                const pri = card.priority ? KANBAN_PRIORITY_STYLE[card.priority] : null;
+
+                return (
+                  <div
+                    key={card.id}
+                    draggable={Boolean(onMoveCard)}
+                    tabIndex={0}
+                    onDragStart={(e) => {
+                      setDraggingId(card.id);
+                      e.dataTransfer.setData("text/plain", card.id);
+                      e.dataTransfer.effectAllowed = "move";
+                    }}
+                    onDragEnd={() => {
+                      setDraggingId(null);
+                      setDropColId(null);
+                    }}
+                    onClick={() => onSelectCard?.(card)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelectCard?.(card);
+                      } else if (e.key === "ArrowLeft" && (e.altKey || e.shiftKey)) {
+                        e.preventDefault();
+                        moveByDelta(card, -1);
+                      } else if (e.key === "ArrowRight" && (e.altKey || e.shiftKey)) {
+                        e.preventDefault();
+                        moveByDelta(card, 1);
+                      }
+                    }}
+                    className={toneCn(
+                      "group tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] text-left transition-colors",
+                      density === "compact" ? "space-y-1.5 p-2.5" : "space-y-2.5 p-3",
+                      isDragging
+                        ? "tone-glass opacity-75 ring-2 ring-[var(--tone-ring)]"
+                        : isSelected
+                          ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
+                          : "border-[var(--tone-border)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      {card.code ? (
+                        <span
+                          style={{
+                            fontFamily: "var(--tone-font-mono)",
+                            fontSize: "var(--tone-text-2xs)",
+                          }}
+                          className="tone-tabular text-[var(--tone-ink-faint)]"
+                        >
+                          {card.code}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+
+                      <div className="flex items-center gap-1">
+                        {pri && (
+                          <ToneBadge variant="plain" tone={pri.tone} dot>
+                            {isZh ? pri.labelZh : pri.labelEn}
+                          </ToneBadge>
+                        )}
+                        {onMoveCard && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                          >
+                            {colIdx > 0 && (
+                              <button
+                                type="button"
+                                aria-label={isZh ? "移至上一列" : "Move to previous column"}
+                                onClick={() => moveByDelta(card, -1)}
+                                className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              >
+                                <ChevronLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                              </button>
+                            )}
+                            {colIdx < columns.length - 1 && (
+                              <button
+                                type="button"
+                                aria-label={isZh ? "移至下一列" : "Move to next column"}
+                                onClick={() => moveByDelta(card, 1)}
+                                className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              >
+                                <ChevronRight size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="leading-snug font-medium text-[var(--tone-ink)]"
+                    >
+                      {card.title}
+                    </div>
+
+                    {density !== "compact" && card.description && (
+                      <p
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="line-clamp-2 text-[var(--tone-ink-muted)]"
+                      >
+                        {card.description}
+                      </p>
+                    )}
+
+                    {(card.tags?.length || card.assignee || card.meta) && (
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1">
+                          {card.tags?.slice(0, 2).map((tag) => (
+                            <span
+                              key={tag}
+                              style={{ fontSize: "var(--tone-text-2xs)" }}
+                              className="rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                          {card.meta}
+                        </div>
+                        {card.assignee && <ToneAvatar name={card.assignee} size="xs" />}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/* --- 3.6 TonePermissionMatrix (RBAC 2D Matrix with Inherited Locks & Floating Glass Save Bar) --- */
+
+export interface TonePermissionRole {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+export interface TonePermissionResource {
+  id: string;
+  group?: string;
+  label: string;
+  description?: string;
+}
+
+/** Map of `roleId -> resourceId -> boolean` */
+export type TonePermissionMap = Record<string, Record<string, boolean>>;
+
+export interface TonePermissionMatrixProps {
+  roles: ReadonlyArray<TonePermissionRole>;
+  resources: ReadonlyArray<TonePermissionResource>;
+  value: TonePermissionMap;
+  /** Inherited locks: `roleId -> resourceId -> true` (cannot be toggled locally) */
+  inherited?: TonePermissionMap;
+  onChange?: (next: TonePermissionMap) => void;
+  /** When supplied, tracks dirty delta and reveals a Liquid Glass ToneFloatingBar */
+  onSave?: (next: TonePermissionMap) => void;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function TonePermissionMatrix({
+  roles,
+  resources,
+  value,
+  inherited,
+  onChange,
+  onSave,
+  locale: localeProp,
+  className = "",
+}: TonePermissionMatrixProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const [draft, setDraft] = React.useState<TonePermissionMap>(value);
+
+  React.useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  const activeMap = onSave ? draft : value;
+
+  const isInherited = (roleId: string, resId: string) => Boolean(inherited?.[roleId]?.[resId]);
+  const isAllowed = (roleId: string, resId: string) =>
+    isInherited(roleId, resId) || Boolean(activeMap[roleId]?.[resId]);
+
+  const dirtyCount = React.useMemo(() => {
+    if (!onSave) return 0;
+    let count = 0;
+    for (const r of roles) {
+      for (const res of resources) {
+        if (isInherited(r.id, res.id)) continue;
+        if (Boolean(draft[r.id]?.[res.id]) !== Boolean(value[r.id]?.[res.id])) count += 1;
+      }
+    }
+    return count;
+  }, [draft, inherited, onSave, resources, roles, value]);
+
+  const updateMap = (next: TonePermissionMap) => {
+    if (onSave) setDraft(next);
+    else onChange?.(next);
+  };
+
+  const toggleCell = (roleId: string, resId: string) => {
+    if (isInherited(roleId, resId)) return;
+    const prevRole = activeMap[roleId] ?? {};
+    const next: TonePermissionMap = {
+      ...activeMap,
+      [roleId]: { ...prevRole, [resId]: !prevRole[resId] },
+    };
+    updateMap(next);
+    triggerToneHaptic("selection");
+  };
+
+  const toggleRoleColumn = (roleId: string, checked: boolean) => {
+    const prevRole = { ...(activeMap[roleId] ?? {}) };
+    for (const res of resources) {
+      if (!isInherited(roleId, res.id)) prevRole[res.id] = checked;
+    }
+    updateMap({ ...activeMap, [roleId]: prevRole });
+  };
+
+  return (
+    <div className={toneCn("space-y-3", className)}>
+      <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+              <th
+                style={{ fontSize: "var(--tone-text-xs)" }}
+                className="sticky left-0 z-10 min-w-[200px] border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 font-semibold text-[var(--tone-ink-secondary)]"
+              >
+                {isZh ? "资源与权限项" : "Resource / Capability"}
+              </th>
+              {roles.map((role) => {
+                const editableRes = resources.filter((res) => !isInherited(role.id, res.id));
+                const checkedCount = editableRes.filter((res) => isAllowed(role.id, res.id)).length;
+                const allChecked = editableRes.length > 0 && checkedCount === editableRes.length;
+                const someChecked = checkedCount > 0 && !allChecked;
+                return (
+                  <th key={role.id} className="min-w-[110px] px-3 py-2.5 text-center">
+                    <div className="flex flex-col items-center gap-1">
+                      <span
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="font-semibold text-[var(--tone-ink)]"
+                      >
+                        {role.label}
+                      </span>
+                      {editableRes.length > 0 && (
+                        <ToneCheckbox
+                          ariaLabel={isZh ? `全选 ${role.label}` : `Toggle all for ${role.label}`}
+                          checked={allChecked ? true : someChecked ? "indeterminate" : false}
+                          onCheckedChange={(checked) => toggleRoleColumn(role.id, Boolean(checked))}
+                        />
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--tone-border-subtle)]">
+            {resources.map((res) => (
+              <tr key={res.id} className="transition-colors hover:bg-[var(--tone-bg-hover)]">
+                <td className="sticky left-0 z-10 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
+                  <div
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-medium text-[var(--tone-ink)]"
+                  >
+                    {res.label}
+                  </div>
+                  {res.description && (
+                    <div
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className="text-[var(--tone-ink-muted)]"
+                    >
+                      {res.description}
+                    </div>
+                  )}
+                </td>
+                {roles.map((role) => {
+                  const locked = isInherited(role.id, res.id);
+                  const checked = isAllowed(role.id, res.id);
+                  const isDirty =
+                    Boolean(onSave) &&
+                    !locked &&
+                    Boolean(draft[role.id]?.[res.id]) !== Boolean(value[role.id]?.[res.id]);
+                  return (
+                    <td
+                      key={`${role.id}-${res.id}`}
+                      className={toneCn(
+                        "px-3 py-2.5 text-center",
+                        isDirty && "bg-[var(--tone-accent-soft)]"
+                      )}
+                    >
+                      <div className="inline-flex items-center justify-center">
+                        {locked ? (
+                          <span
+                            title={isZh ? "继承自组织策略，不可局部修改" : "Inherited from org policy"}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-faint)]"
+                          >
+                            <Lock size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          </span>
+                        ) : (
+                          <ToneCheckbox
+                            ariaLabel={`${role.label} - ${res.label}`}
+                            checked={checked}
+                            onCheckedChange={() => toggleCell(role.id, res.id)}
+                          />
+                        )}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {onSave && (
+        <div className="flex justify-center">
+          <ToneFloatingBar
+            open={dirtyCount > 0}
+            count={dirtyCount}
+            label={isZh ? "项权限待生效" : "pending changes"}
+            onClear={() => setDraft(value)}
+            locale={localeProp}
+          >
+            <ToneButton
+              variant="ghost"
+              size="sm"
+              onClick={() => setDraft(value)}
+            >
+              <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{isZh ? "撤销" : "Discard"}</span>
+            </ToneButton>
+            <ToneButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                onSave(draft);
+                onChange?.(draft);
+                triggerToneHaptic("success");
+                triggerToneSound("confirm");
+              }}
+            >
+              <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{isZh ? "应用权限" : "Save policy"}</span>
+            </ToneButton>
+          </ToneFloatingBar>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --- 3.7 ToneApiKeyList (Credential Management List with Masking, Rotation & Expiry) --- */
+
+export interface ToneApiKeyItem {
+  id: string;
+  name: string;
+  prefix: string;
+  secret: string;
+  scope: string;
+  lastUsed?: string;
+  expiresAt?: string;
+  status?: "active" | "expiring" | "expired";
+}
+
+export interface ToneApiKeyListProps {
+  items: ReadonlyArray<ToneApiKeyItem>;
+  scopes?: ReadonlyArray<{ value: string; label: string }>;
+  onCreate?: (payload: { name: string; scope: string }) => ToneApiKeyItem | void;
+  onRotate?: (id: string) => void;
+  onRevoke?: (id: string) => void;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneApiKeyList({
+  items,
+  scopes,
+  onCreate,
+  onRotate,
+  onRevoke,
+  locale: localeProp,
+  className = "",
+}: ToneApiKeyListProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const resolvedScopes = scopes ?? [
+    { value: "read-write", label: "read-write" },
+    { value: "read-only", label: "read-only" },
+  ];
+  const [name, setName] = React.useState("");
+  const [scope, setScope] = React.useState(resolvedScopes[0]?.value ?? "read-write");
+  const [revealedIds, setRevealedIds] = React.useState<Set<string>>(() => new Set());
+  const [confirmRevokeId, setConfirmRevokeId] = React.useState<string | null>(null);
+  const [justCreated, setJustCreated] = React.useState<ToneApiKeyItem | null>(null);
+
+  const toggleReveal = (id: string) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || !onCreate) return;
+    const created = onCreate({ name: trimmed, scope });
+    if (created) {
+      setJustCreated(created);
+      setRevealedIds((prev) => new Set(prev).add(created.id));
+    }
+    setName("");
+    triggerToneHaptic("success");
+    triggerToneSound("confirm");
+  };
+
+  return (
+    <div className={toneCn("space-y-3", className)}>
+      {onCreate && (
+        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
+          <div className="min-w-[180px] flex-1">
+            <ToneInput
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              leadingIcon={<KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
+              placeholder={isZh ? "输入密钥用途，例如 Edge CI..." : "Key name, e.g. Edge CI..."}
+            />
+          </div>
+          <div className="w-36">
+            <ToneSelect
+              size="sm"
+              value={scope}
+              onValueChange={setScope}
+              options={resolvedScopes}
+            />
+          </div>
+          <ToneButton type="submit" variant="primary" size="md" disabled={!name.trim()}>
+            <Plus size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{isZh ? "生成密钥" : "Create key"}</span>
+          </ToneButton>
+        </form>
+      )}
+
+      {justCreated && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5">
+          <div className="min-w-0 space-y-0.5">
+            <div
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="font-semibold text-[var(--tone-success-ink)]"
+            >
+              {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
+            </div>
+            <code
+              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+              className="block truncate text-[var(--tone-ink)]"
+            >
+              {justCreated.secret}
+            </code>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ToneCopyButton
+              value={justCreated.secret}
+              label={isZh ? "复制完整密钥" : "Copy secret"}
+              copiedLabel={isZh ? "已复制" : "Copied"}
+              variant="outline"
+              size="sm"
+            />
+            <button
+              type="button"
+              aria-label={isZh ? "关闭提示" : "Dismiss"}
+              onClick={() => setJustCreated(null)}
+              className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        {items.length === 0 ? (
+          <div
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="py-8 text-center text-[var(--tone-ink-muted)]"
+          >
+            {isZh ? "尚未创建 API 密钥" : "No API keys configured"}
+          </div>
+        ) : (
+          items.map((item) => {
+            const revealed = revealedIds.has(item.id);
+            const isConfirming = confirmRevokeId === item.id;
+            return (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="truncate font-medium text-[var(--tone-ink)]"
+                    >
+                      {item.name}
+                    </span>
+                    <ToneBadge tone="secondary">{item.scope}</ToneBadge>
+                    {item.status === "expiring" && (
+                      <ToneBadge variant="plain" tone="warning" dot>
+                        {isZh ? "即将过期" : "Expiring"}
+                      </ToneBadge>
+                    )}
+                    {item.status === "expired" && (
+                      <ToneBadge variant="plain" tone="danger" dot>
+                        {isZh ? "已过期" : "Expired"}
+                      </ToneBadge>
+                    )}
+                  </div>
+                  <div
+                    style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                    className="flex flex-wrap items-center gap-2 text-[var(--tone-ink-muted)]"
+                  >
+                    <span className="truncate">
+                      {revealed ? item.secret : `${item.prefix}••••••••••••`}
+                    </span>
+                    {item.lastUsed && (
+                      <>
+                        <span>·</span>
+                        <span>{item.lastUsed}</span>
+                      </>
+                    )}
+                    {item.expiresAt && (
+                      <>
+                        <span>·</span>
+                        <span>
+                          {isZh ? `到期 ${item.expiresAt}` : `Exp ${item.expiresAt}`}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <ToneButton
+                    variant="ghost"
+                    size="icon"
+                    aria-label={revealed ? (isZh ? "隐藏密钥" : "Hide key") : isZh ? "显示密钥" : "Reveal key"}
+                    onClick={() => toggleReveal(item.id)}
+                  >
+                    {revealed ? (
+                      <EyeOff size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    ) : (
+                      <Eye size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    )}
+                  </ToneButton>
+                  <ToneCopyButton
+                    value={item.secret}
+                    label={isZh ? "复制" : "Copy"}
+                    copiedLabel={isZh ? "已复制" : "Copied"}
+                    variant="outline"
+                    size="sm"
+                  />
+                  {onRotate && (
+                    <ToneButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onRotate(item.id)}
+                    >
+                      <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <span>{isZh ? "轮换" : "Rotate"}</span>
+                    </ToneButton>
+                  )}
+                  {onRevoke &&
+                    (isConfirming ? (
+                      <div className="inline-flex items-center gap-1">
+                        <ToneButton
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            onRevoke(item.id);
+                            setConfirmRevokeId(null);
+                          }}
+                        >
+                          {isZh ? "确认吊销" : "Confirm"}
+                        </ToneButton>
+                        <ToneButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setConfirmRevokeId(null)}
+                        >
+                          {isZh ? "取消" : "Cancel"}
+                        </ToneButton>
+                      </div>
+                    ) : (
+                      <ToneButton
+                        variant="ghost"
+                        size="icon"
+                        aria-label={isZh ? "吊销密钥" : "Revoke key"}
+                        onClick={() => setConfirmRevokeId(item.id)}
+                      >
+                        <Trash2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </ToneButton>
+                    ))}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* --- 3.8 TonePricingTable (Monochrome Rolling Pricing Tiers + Optional Sticky Comparison Matrix) --- */
+
+export interface TonePricingTier {
+  id: string;
+  name: string;
+  description?: string;
+  monthlyPrice: number | string;
+  yearlyPrice?: number | string;
+  unit?: string;
+  badge?: string;
+  featured?: boolean;
+  ctaLabel: string;
+  features: ReadonlyArray<string>;
+}
+
+export interface TonePricingComparisonRow {
+  id: string;
+  label: string;
+  values: Record<string, boolean | string>;
+}
+
+export interface TonePricingTableProps {
+  tiers: ReadonlyArray<TonePricingTier>;
+  billing?: "monthly" | "yearly";
+  defaultBilling?: "monthly" | "yearly";
+  onBillingChange?: (billing: "monthly" | "yearly") => void;
+  yearlySavingsLabel?: string;
+  currencyPrefix?: string;
+  onSelectTier?: (tier: TonePricingTier, billing: "monthly" | "yearly") => void;
+  comparisonRows?: ReadonlyArray<TonePricingComparisonRow>;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function TonePricingTable({
+  tiers,
+  billing: controlledBilling,
+  defaultBilling = "yearly",
+  onBillingChange,
+  yearlySavingsLabel,
+  currencyPrefix = "$",
+  onSelectTier,
+  comparisonRows,
+  locale: localeProp,
+  className = "",
+}: TonePricingTableProps) {
+  const isZh = useToneLocale(localeProp) === "zh";
+  const [internalBilling, setInternalBilling] = React.useState<"monthly" | "yearly">(defaultBilling);
+  const billing = controlledBilling ?? internalBilling;
+
+  const setBilling = (next: "monthly" | "yearly") => {
+    if (controlledBilling === undefined) setInternalBilling(next);
+    onBillingChange?.(next);
+  };
+
+  const hasYearly = tiers.some((t) => t.yearlyPrice !== undefined);
+
+  return (
+    <div className={toneCn("space-y-6", className)}>
+      {hasYearly && (
+        <div className="flex justify-center">
+          <ToneSegmentedControl<"monthly" | "yearly">
+            size="sm"
+            value={billing}
+            onChange={setBilling}
+            ariaLabel={isZh ? "计费周期" : "Billing cycle"}
+            options={[
+              { value: "monthly", label: isZh ? "按月计费" : "Monthly" },
+              {
+                value: "yearly",
+                label: yearlySavingsLabel ?? (isZh ? "按年 −20%" : "Yearly −20%"),
+              },
+            ]}
+          />
+        </div>
+      )}
+
+      <div
+        className={toneCn(
+          "grid grid-cols-1 gap-4",
+          tiers.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"
+        )}
+      >
+        {tiers.map((tier) => {
+          const activePrice =
+            billing === "yearly" && tier.yearlyPrice !== undefined
+              ? tier.yearlyPrice
+              : tier.monthlyPrice;
+
+          return (
+            <div
+              key={tier.id}
+              className={toneCn(
+                "flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border p-6",
+                tier.featured
+                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-lg)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-card)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+              )}
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span style={{ fontSize: "var(--tone-text-base)" }} className="font-semibold">
+                    {tier.name}
+                  </span>
+                  {tier.badge && (
+                    <span
+                      style={{ fontSize: "var(--tone-text-2xs)" }}
+                      className={toneCn(
+                        "inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 py-0.5 font-medium",
+                        tier.featured
+                          ? "bg-[var(--tone-ink-on-primary)]/15 text-[var(--tone-ink-on-primary)]"
+                          : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"
+                      )}
+                    >
+                      {tier.badge}
+                    </span>
+                  )}
+                </div>
+
+                {tier.description && (
+                  <p
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className={tier.featured ? "opacity-80" : "text-[var(--tone-ink-muted)]"}
+                  >
+                    {tier.description}
+                  </p>
+                )}
+
+                <div className="flex items-baseline gap-1">
+                  <span
+                    style={{ fontFamily: "var(--tone-font-sans)" }}
+                    className="tone-tabular text-3xl font-semibold tracking-[-0.03em]"
+                  >
+                    {typeof activePrice === "number" ? (
+                      <ToneRollingNumber value={activePrice} prefix={currencyPrefix} />
+                    ) : (
+                      activePrice
+                    )}
+                  </span>
+                  {tier.unit && (
+                    <span
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className={tier.featured ? "opacity-70" : "text-[var(--tone-ink-faint)]"}
+                    >
+                      {tier.unit}
+                    </span>
+                  )}
+                </div>
+
+                <ul className="space-y-2 border-t border-current/12 pt-4 text-xs">
+                  {tier.features.map((feat) => (
+                    <li key={feat} className="flex items-center gap-2">
+                      <Check
+                        size={13}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        className="shrink-0 opacity-80"
+                      />
+                      <span className={tier.featured ? "opacity-90" : "text-[var(--tone-ink-secondary)]"}>
+                        {feat}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <ToneButton
+                variant={tier.featured ? "secondary" : "outline"}
+                size="md"
+                className="w-full"
+                onClick={() => {
+                  triggerToneHaptic("selection");
+                  triggerToneSound("confirm");
+                  onSelectTier?.(tier, billing);
+                }}
+              >
+                {tier.ctaLabel}
+              </ToneButton>
+            </div>
+          );
+        })}
+      </div>
+
+      {comparisonRows && comparisonRows.length > 0 && (
+        <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                <th
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="sticky left-0 z-10 min-w-[180px] border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 font-semibold text-[var(--tone-ink-secondary)]"
+                >
+                  {isZh ? "功能对比" : "Feature Comparison"}
+                </th>
+                {tiers.map((tier) => (
+                  <th
+                    key={tier.id}
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="min-w-[110px] px-4 py-2.5 text-center font-semibold text-[var(--tone-ink)]"
+                  >
+                    {tier.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--tone-border-subtle)]">
+              {comparisonRows.map((row) => (
+                <tr key={row.id} className="hover:bg-[var(--tone-bg-hover)]">
+                  <td
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="sticky left-0 z-10 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5 font-medium text-[var(--tone-ink)]"
+                  >
+                    {row.label}
+                  </td>
+                  {tiers.map((tier) => {
+                    const val = row.values[tier.id];
+                    return (
+                      <td
+                        key={`${row.id}-${tier.id}`}
+                        style={{ fontSize: "var(--tone-text-xs)" }}
+                        className="tone-tabular px-4 py-2.5 text-center text-[var(--tone-ink-secondary)]"
+                      >
+                        {val === true ? (
+                          <span className="inline-flex items-center justify-center text-[var(--tone-ink)]">
+                            <Check size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          </span>
+                        ) : val === false || val === undefined ? (
+                          <span className="text-[var(--tone-ink-faint)]">—</span>
+                        ) : (
+                          val
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }

@@ -9,10 +9,13 @@ import {
   ToneBadge,
   ToneButton,
   ToneCalendar,
+  ToneCascader,
   ToneCheckbox,
   ToneCheckboxGroup,
+  ToneColorPicker,
   ToneCombobox,
   ToneDatePicker,
+  ToneDateTimePicker,
   ToneField,
   ToneFieldDescription,
   ToneFieldError,
@@ -25,6 +28,7 @@ import {
   ToneInputGroupAddon,
   ToneInputGroupText,
   ToneKbd,
+  ToneMentionInput,
   ToneNumberField,
   ToneOtpInput,
   ToneRadioGroup,
@@ -33,10 +37,17 @@ import {
   ToneSwitch,
   ToneTagInput,
   ToneTextarea,
+  ToneTimePicker,
+  ToneTreeSelect,
+  type ToneCascaderOption,
+  type ToneColorFormat,
+  type ToneMentionItem,
+  type ToneMentionSelection,
+  type ToneTreeSelectNode,
   type ToneUploadFile,
 } from "@registry/systems/brands/tone/primitives";
 import type { Locale } from "@tonenote/core";
-import { Calendar as CalendarIcon, Search, Upload } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Search, Upload } from "lucide-react";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
@@ -270,7 +281,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
         onValueChange={setFrost}
         min={0}
         max={100}
-        label={isZh ? "光学雾度" : "Optical frost"}
+        label={isZh ? "磨砂程度" : "Frost"}
         showValue
         formatValue={(v) => `${v}%`}
       />
@@ -629,6 +640,436 @@ function FilterBarDemo({ locale }: { locale: Locale }) {
           },
         ]}
       />
+    </div>
+  );
+}
+
+function TimePickerDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [time, setTime] = React.useState("09:30");
+  const [showSeconds, setShowSeconds] = React.useState(false);
+  const [use12Hour, setUse12Hour] = React.useState(false);
+
+  const toggleSeconds = () => {
+    setShowSeconds((prev) => {
+      const next = !prev;
+      setTime((cur) => {
+        if (!cur) return cur;
+        if (next && cur.length === 5) return `${cur}:00`;
+        if (!next && cur.length === 8) return cur.slice(0, 5);
+        return cur;
+      });
+      return next;
+    });
+  };
+
+  return (
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "每日备份窗口" : "Daily backup window"}
+        </span>
+        <div className="inline-flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setUse12Hour((v) => !v)}
+            className={[
+              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] transition-colors",
+              use12Hour
+                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                : "border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+            ].join(" ")}
+          >
+            {use12Hour ? "12h" : "24h"}
+          </button>
+          <button
+            type="button"
+            onClick={toggleSeconds}
+            className={[
+              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-0.5 font-mono text-[10px] transition-colors",
+              showSeconds
+                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                : "border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+            ].join(" ")}
+          >
+            {showSeconds ? "HH:mm:ss" : "HH:mm"}
+          </button>
+        </div>
+      </div>
+
+      <ToneTimePicker
+        value={time}
+        onChange={setTime}
+        showSeconds={showSeconds}
+        use12Hour={use12Hour}
+        minuteStep={5}
+        presets={["09:00", "13:30", "18:00", "22:00"]}
+        showNowButton
+        clearable
+        locale={locale}
+      />
+
+      <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        <span>ISO 24h</span>
+        <span className="text-[var(--tone-ink)]">{time || "—"}</span>
+      </div>
+    </div>
+  );
+}
+
+function DateTimePickerDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [dateTime, setDateTime] = React.useState("2026-12-10T14:30");
+
+  return (
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "定时发布生效时间" : "Scheduled publish time"}
+        </span>
+        <ToneBadge tone="neutral" variant="soft">
+          UTC+8
+        </ToneBadge>
+      </div>
+
+      <ToneDateTimePicker
+        value={dateTime}
+        onChange={setDateTime}
+        minuteStep={15}
+        presets={["09:00", "12:00", "14:30", "18:00"]}
+        showNowButton
+        clearable
+        locale={locale}
+      />
+
+      <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        <span>value</span>
+        <span className="text-[var(--tone-ink)]">{dateTime || "—"}</span>
+      </div>
+    </div>
+  );
+}
+
+function TreeSelectDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [multiple, setMultiple] = React.useState(false);
+  const [singleVal, setSingleVal] = React.useState<string>("primitives");
+  const [multiVal, setMultiVal] = React.useState<string[]>(["tokens", "primitives"]);
+
+  const nodes: ToneTreeSelectNode[] = [
+    {
+      value: "core-system",
+      label: isZh ? "核心设计体系" : "Core Design System",
+      selectable: false,
+      children: [
+        { value: "tokens", label: isZh ? "语义令牌" : "Design Tokens", badge: "L0" },
+        { value: "primitives", label: isZh ? "基础原子组件" : "Primitives", badge: "L1" },
+        { value: "glass", label: isZh ? "液态玻璃材质" : "Liquid Glass", badge: "L1" },
+      ],
+    },
+    {
+      value: "slices",
+      label: isZh ? "扩展模块切片" : "Extension Slices",
+      selectable: false,
+      children: [
+        { value: "patterns", label: isZh ? "SaaS 业务套件" : "SaaS Patterns", badge: "L2" },
+        { value: "shells", label: isZh ? "应用框架" : "App Shells", badge: "L2" },
+        { value: "blocks", label: isZh ? "完整页面区块" : "Production Blocks", badge: "L3" },
+      ],
+    },
+  ];
+
+  return (
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "目标所属模块" : "Target module"}
+        </span>
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {[
+            { id: false, label: isZh ? "单选" : "Single" },
+            { id: true, label: isZh ? "多选" : "Multi" },
+          ].map((opt) => (
+            <button
+              key={String(opt.id)}
+              type="button"
+              onClick={() => setMultiple(opt.id)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[11px] font-medium transition-colors",
+                multiple === opt.id
+                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {multiple ? (
+        <ToneTreeSelect
+          nodes={nodes}
+          multiple
+          value={multiVal}
+          onChange={(next) => setMultiVal(Array.isArray(next) ? next : next ? [next] : [])}
+          maxTagCount={2}
+          defaultExpandAll
+          searchable
+          clearable
+          locale={locale}
+        />
+      ) : (
+        <ToneTreeSelect
+          nodes={nodes}
+          value={singleVal}
+          onChange={(next) => setSingleVal(typeof next === "string" ? next : (next[0] ?? ""))}
+          showPath
+          defaultExpandAll
+          searchable
+          clearable
+          locale={locale}
+        />
+      )}
+
+      <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        selected:{" "}
+        <span className="text-[var(--tone-ink)]">
+          {multiple ? JSON.stringify(multiVal) : singleVal || "—"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function CascaderDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [path, setPath] = React.useState<string[]>(["ap", "tokyo", "ap-ne-1a"]);
+  const [trigger, setTrigger] = React.useState<"click" | "hover">("click");
+
+  const options: ToneCascaderOption[] = [
+    {
+      value: "ap",
+      label: isZh ? "亚太地区" : "Asia-Pacific",
+      children: [
+        {
+          value: "tokyo",
+          label: isZh ? "东京" : "Tokyo",
+          children: [
+            { value: "ap-ne-1a", label: "ap-northeast-1a" },
+            { value: "ap-ne-1c", label: "ap-northeast-1c" },
+          ],
+        },
+        {
+          value: "singapore",
+          label: isZh ? "新加坡" : "Singapore",
+          children: [
+            { value: "ap-se-1a", label: "ap-southeast-1a" },
+            { value: "ap-se-1b", label: "ap-southeast-1b" },
+          ],
+        },
+      ],
+    },
+    {
+      value: "eu",
+      label: isZh ? "欧洲地区" : "Europe",
+      children: [
+        {
+          value: "frankfurt",
+          label: isZh ? "法兰克福" : "Frankfurt",
+          children: [
+            { value: "eu-ce-1a", label: "eu-central-1a" },
+            { value: "eu-ce-1b", label: "eu-central-1b" },
+          ],
+        },
+      ],
+    },
+    {
+      value: "us",
+      label: isZh ? "北美地区" : "North America",
+      children: [
+        {
+          value: "virginia",
+          label: isZh ? "弗吉尼亚" : "N. Virginia",
+          children: [{ value: "us-ea-1a", label: "us-east-1a" }],
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "边缘部署可用区" : "Edge availability zone"}
+        </span>
+        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["click", "hover"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setTrigger(mode)}
+              className={[
+                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-[10px] transition-colors",
+                trigger === mode
+                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ToneCascader
+        options={options}
+        value={path}
+        onChange={(next) => setPath(next)}
+        expandTrigger={trigger}
+        clearable
+        locale={locale}
+      />
+
+      <div className="font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        path: <span className="text-[var(--tone-ink)]">{path.length ? path.join(" / ") : "—"}</span>
+      </div>
+    </div>
+  );
+}
+
+function MentionInputDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [text, setText] = React.useState(
+    isZh
+      ? "请 @lin 复核 #tokens 变更，输入 @ # 或 / 唤起联想菜单。"
+      : "Ask @lin to review #tokens changes — type @, #, or / to open suggestions."
+  );
+  const [lastPick, setLastPick] = React.useState<ToneMentionSelection | null>(null);
+
+  const items: ToneMentionItem[] = [
+    {
+      id: "lin",
+      label: "Lin Chen",
+      value: "lin",
+      trigger: "@",
+      group: isZh ? "成员" : "People",
+      description: isZh ? "设计系统负责人" : "Design Systems",
+    },
+    {
+      id: "alex",
+      label: "Alex Rivera",
+      value: "alex",
+      trigger: "@",
+      group: isZh ? "成员" : "People",
+      description: isZh ? "前端架构" : "Frontend Infra",
+    },
+    {
+      id: "tokens",
+      label: "tokens",
+      trigger: "#",
+      group: isZh ? "标签" : "Channels",
+      meta: "L0",
+    },
+    {
+      id: "glass",
+      label: "liquid-glass",
+      trigger: "#",
+      group: isZh ? "标签" : "Channels",
+      meta: "v12",
+    },
+    {
+      id: "assign",
+      label: "assign",
+      trigger: "/",
+      group: isZh ? "快捷指令" : "Commands",
+      description: isZh ? "指派审阅人" : "Assign a reviewer",
+    },
+    {
+      id: "ship",
+      label: "ship",
+      trigger: "/",
+      group: isZh ? "快捷指令" : "Commands",
+      description: isZh ? "标记为可发布" : "Mark ready to ship",
+    },
+  ];
+
+  return (
+    <div className="w-full max-w-md space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "评审评论" : "Review comment"}
+        </span>
+        <div className="flex items-center gap-1">
+          {(["@", "#", "/"] as const).map((t) => (
+            <ToneKbd key={t}>{t}</ToneKbd>
+          ))}
+        </div>
+      </div>
+
+      <ToneMentionInput
+        value={text}
+        onChange={setText}
+        items={items}
+        triggers={["@", "#", "/"]}
+        rows={3}
+        locale={locale}
+        onSelectMention={setLastPick}
+        placeholder={
+          isZh
+            ? "输入 @ 提及成员、# 关联标签或 / 执行命令..."
+            : "Type @ to mention, # to tag, / for commands..."
+        }
+      />
+
+      <div className="flex items-center justify-between font-mono text-[11px] text-[var(--tone-ink-muted)]">
+        <span>{isZh ? "最近插入" : "Last picked"}</span>
+        <span className="text-[var(--tone-ink)]">
+          {lastPick ? `${lastPick.trigger}${lastPick.item.value ?? lastPick.item.label}` : "—"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ColorPickerDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [color, setColor] = React.useState("oklch(0.606 0.214 256.4)");
+  const [format, setFormat] = React.useState<ToneColorFormat>("oklch");
+
+  return (
+    <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "品牌强调色令牌" : "Brand accent token"}
+        </span>
+        <span className="font-mono text-[10px] text-[var(--tone-ink-faint)] uppercase">
+          {format}
+        </span>
+      </div>
+
+      <ToneColorPicker
+        value={color}
+        onChange={setColor}
+        format={format}
+        onFormatChange={setFormat}
+        showAlpha
+        showCopy
+        locale={locale}
+      />
+
+      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="h-4 w-4 shrink-0 rounded-[var(--tone-radius-xs)] border border-[var(--tone-border-strong)]"
+            style={{ backgroundColor: color }}
+          />
+          <span className="truncate font-mono text-[11px] text-[var(--tone-ink)]">{color}</span>
+        </div>
+        <span className="shrink-0 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+          --tone-accent
+        </span>
+      </div>
     </div>
   );
 }
@@ -1305,9 +1746,9 @@ export function Example() {
     nameZh: "日期范围选择",
     exportName: "ToneDateRangePicker",
     category: "form",
-    registryItem: "extensions",
+    registryItem: "patterns",
     keywords: ["range", "period", "preset", "calendar", "日期范围", "区间"],
-    code: `import { ToneDateRangePicker } from "@/components/tone/extensions";
+    code: `import { ToneDateRangePicker } from "@/components/tone/patterns";
 
 export function Example() {
   return (
@@ -1488,10 +1929,10 @@ export function Example() {
     nameZh: "表单项分组",
     exportName: "ToneFieldGroup",
     category: "form",
-    registryItem: "extensions",
+    registryItem: "patterns",
     keywords: ["fieldset", "grid", "columns", "form", "表单分组"],
     wideStage: true,
-    code: `import { ToneFieldGroup } from "@/components/tone/extensions";
+    code: `import { ToneFieldGroup } from "@/components/tone/patterns";
 import { ToneField } from "@/components/ui/field";
 import { ToneInput } from "@/components/ui/input";
 
@@ -1553,10 +1994,10 @@ export function Example() {
     nameZh: "条件筛选条",
     exportName: "ToneFilterBar",
     category: "form",
-    registryItem: "extensions",
+    registryItem: "patterns",
     keywords: ["query", "rules", "views", "faceted", "筛选器", "过滤"],
     wideStage: true,
-    code: `import { ToneFilterBar } from "@/components/tone/extensions";
+    code: `import { ToneFilterBar } from "@/components/tone/patterns";
 
 export function Example() {
   return (
@@ -1597,6 +2038,483 @@ export function Example() {
         <span className="rounded-[var(--tone-radius-pill)] border border-dashed border-[var(--tone-border-strong)] px-2 py-0.5 text-[10px] text-[var(--tone-ink-muted)]">
           + Filter
         </span>
+      </div>
+    ),
+  },
+  {
+    slug: "time-picker",
+    name: "Time Picker",
+    nameZh: "时间选择器",
+    exportName: "ToneTimePicker",
+    category: "form",
+    registryItem: "time-picker",
+    keywords: ["time", "clock", "hour", "minute", "schedule", "时间选择", "时钟"],
+    code: `import { ToneTimePicker } from "@/components/ui/time-picker";
+
+export function Example() {
+  const [time, setTime] = React.useState("09:30");
+  return (
+    <ToneTimePicker
+      value={time}
+      onChange={setTime}
+      minuteStep={5}
+      presets={["09:00", "13:30", "18:00"]}
+      showNowButton
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "受控 24 小时制时间字符串（HH:mm 或 HH:mm:ss）。",
+        descriptionEn: "Controlled 24-hour time string (HH:mm or HH:mm:ss).",
+      },
+      {
+        name: "onChange",
+        type: "(time: string) => void",
+        descriptionZh: "时间变更回调。",
+        descriptionEn: "Callback fired when time changes.",
+      },
+      {
+        name: "showSeconds",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否启用秒列并输出 HH:mm:ss。",
+        descriptionEn: "Include seconds column and output HH:mm:ss.",
+      },
+      {
+        name: "minuteStep",
+        type: "number",
+        defaultValue: "1",
+        descriptionZh: "分钟滚轮步长。",
+        descriptionEn: "Minute selection interval.",
+      },
+      {
+        name: "use12Hour",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "显示 AM/PM 12 小时制视图（底层值仍保持 24h 格式）。",
+        descriptionEn: "Display 12-hour AM/PM controls while preserving 24h string values.",
+      },
+      {
+        name: "presets",
+        type: "ReadonlyArray<ToneTimePreset | string>",
+        descriptionZh: "快捷时间预设按钮。",
+        descriptionEn: "Quick time preset chips.",
+      },
+    ],
+    renderDemo: (locale) => <TimePickerDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="inline-flex h-8 w-36 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[11px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+        <span className="inline-flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
+          <span>09:30</span>
+        </span>
+        <span className="text-[9px] text-[var(--tone-ink-faint)]">24h</span>
+      </div>
+    ),
+  },
+  {
+    slug: "date-time-picker",
+    name: "Date Time Picker",
+    nameZh: "日期时间选择器",
+    exportName: "ToneDateTimePicker",
+    category: "form",
+    registryItem: "time-picker",
+    keywords: ["datetime", "calendar", "timestamp", "schedule", "日期时间", "定时"],
+    code: `import { ToneDateTimePicker } from "@/components/ui/time-picker";
+
+export function Example() {
+  const [value, setValue] = React.useState("2026-12-10T14:30");
+  return (
+    <ToneDateTimePicker
+      value={value}
+      onChange={setValue}
+      minuteStep={15}
+      showNowButton
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "受控 ISO 日期时间字符串（YYYY-MM-DDTHH:mm）。",
+        descriptionEn: "Controlled date-time string (YYYY-MM-DDTHH:mm).",
+      },
+      {
+        name: "onChange",
+        type: "(dateTime: string) => void",
+        descriptionZh: "日期或时间变更回调。",
+        descriptionEn: "Callback fired when date or time changes.",
+      },
+      {
+        name: "minDate",
+        type: "string",
+        descriptionZh: "允许选择的最早日期（YYYY-MM-DD）。",
+        descriptionEn: "Minimum selectable ISO date.",
+      },
+      {
+        name: "maxDate",
+        type: "string",
+        descriptionZh: "允许选择的最晚日期（YYYY-MM-DD）。",
+        descriptionEn: "Maximum selectable ISO date.",
+      },
+      {
+        name: "minuteStep",
+        type: "number",
+        defaultValue: "1",
+        descriptionZh: "时间面板的分钟步长。",
+        descriptionEn: "Minute step in the time column.",
+      },
+      {
+        name: "showSeconds",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否启用秒级精度。",
+        descriptionEn: "Enable seconds selection.",
+      },
+    ],
+    renderDemo: (locale) => <DateTimePickerDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 font-mono text-[10px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+        <CalendarIcon className="h-3 w-3 text-[var(--tone-ink-muted)]" />
+        <span>2026-12-10 14:30</span>
+      </div>
+    ),
+  },
+  {
+    slug: "tree-select",
+    name: "Tree Select",
+    nameZh: "树形选择器",
+    exportName: "ToneTreeSelect",
+    category: "form",
+    registryItem: "tree-select",
+    keywords: ["tree", "hierarchy", "dropdown", "nested", "multi-select", "树形选择", "层级"],
+    code: `import { ToneTreeSelect } from "@/components/ui/tree-select";
+
+export function Example() {
+  return (
+    <ToneTreeSelect
+      defaultValue="primitives"
+      showPath
+      defaultExpandAll
+      nodes={[
+        {
+          value: "core",
+          label: "Core System",
+          selectable: false,
+          children: [
+            { value: "tokens", label: "Tokens", badge: "L0" },
+            { value: "primitives", label: "Primitives", badge: "L1" },
+          ],
+        },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "nodes",
+        type: "ReadonlyArray<ToneTreeSelectNode>",
+        descriptionZh: "树形层级节点数据，支持 badge、icon 与 selectable 控制。",
+        descriptionEn: "Hierarchical tree nodes with optional badge, icon, and selectable flag.",
+      },
+      {
+        name: "value",
+        type: "string | string[]",
+        descriptionZh: "受控选中值（单选为 string，多选为 string[]）。",
+        descriptionEn: "Controlled selected node value(s).",
+      },
+      {
+        name: "multiple",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "开启多选标签模式。",
+        descriptionEn: "Enable multi-select chip mode.",
+      },
+      {
+        name: "searchable",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "内置关键词过滤并自动展开匹配分支。",
+        descriptionEn: "Enable inline search filtering across tree branches.",
+      },
+      {
+        name: "showPath",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "单选时在触发器展示完整祖先路径。",
+        descriptionEn: "Display full ancestor path in the trigger for single selection.",
+      },
+      {
+        name: "maxTagCount",
+        type: "number",
+        defaultValue: "2",
+        descriptionZh: "多选模式下最多展示的标签数，超出折叠为 +N。",
+        descriptionEn: "Max visible chips in multi-select before collapsing to +N.",
+      },
+    ],
+    renderDemo: (locale) => <TreeSelectDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+        <div className="font-medium text-[var(--tone-ink-muted)]">▾ Core System</div>
+        <div className="flex items-center justify-between rounded bg-[var(--tone-bg-selected)] py-0.5 pr-1.5 pl-3 font-medium text-[var(--tone-ink)]">
+          <span>Primitives</span>
+          <span className="font-mono text-[8px] text-[var(--tone-accent-ink)]">L1</span>
+        </div>
+        <div className="pl-3 text-[var(--tone-ink-muted)]">Liquid Glass</div>
+      </div>
+    ),
+  },
+  {
+    slug: "cascader",
+    name: "Cascader",
+    nameZh: "级联选择器",
+    exportName: "ToneCascader",
+    category: "form",
+    registryItem: "tree-select",
+    keywords: ["cascader", "finder", "columns", "region", "path", "级联选择", "多级联动"],
+    code: `import { ToneCascader } from "@/components/ui/tree-select";
+
+export function Example() {
+  return (
+    <ToneCascader
+      defaultValue={["ap", "tokyo", "ap-ne-1a"]}
+      options={[
+        {
+          value: "ap",
+          label: "Asia-Pacific",
+          children: [
+            {
+              value: "tokyo",
+              label: "Tokyo",
+              children: [{ value: "ap-ne-1a", label: "ap-northeast-1a" }],
+            },
+          ],
+        },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "options",
+        type: "ReadonlyArray<ToneCascaderOption>",
+        descriptionZh: "多级嵌套级联选项数组。",
+        descriptionEn: "Nested multi-level cascader options.",
+      },
+      {
+        name: "value",
+        type: "ReadonlyArray<string>",
+        descriptionZh: "受控选中路径值数组。",
+        descriptionEn: "Controlled selected path values.",
+      },
+      {
+        name: "onChange",
+        type: "(path: string[], selectedOptions: ToneCascaderOption[]) => void",
+        descriptionZh: "选择路径变化时的回调，同时返回匹配节点对象。",
+        descriptionEn: "Callback returning selected value path and option objects.",
+      },
+      {
+        name: "expandTrigger",
+        type: '"click" | "hover"',
+        defaultValue: '"click"',
+        descriptionZh: "展开下一级菜单列的交互方式。",
+        descriptionEn: "Interaction that expands child columns.",
+      },
+      {
+        name: "changeOnSelect",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "允许点击非叶子节点时立即提交路径。",
+        descriptionEn: "Allow committing intermediate non-leaf levels on click.",
+      },
+      {
+        name: "separator",
+        type: "string",
+        defaultValue: '" / "',
+        descriptionZh: "触发器路径文本分隔符。",
+        descriptionEn: "Separator rendered between path segments.",
+      },
+    ],
+    renderDemo: (locale) => <CascaderDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="grid w-44 grid-cols-2 divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left text-[9px] shadow-[var(--tone-shadow-xs)]">
+        <div className="space-y-0.5 p-1.5">
+          <div className="flex justify-between rounded bg-[var(--tone-bg-selected)] px-1 py-0.5 font-medium text-[var(--tone-ink)]">
+            <span>Asia</span>
+            <span>›</span>
+          </div>
+          <div className="px-1 py-0.5 text-[var(--tone-ink-muted)]">Europe</div>
+        </div>
+        <div className="space-y-0.5 p-1.5">
+          <div className="rounded bg-[var(--tone-bg-selected)] px-1 py-0.5 font-medium text-[var(--tone-ink)]">
+            Tokyo
+          </div>
+          <div className="px-1 py-0.5 text-[var(--tone-ink-muted)]">Singapore</div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "mention-input",
+    name: "Mention Input",
+    nameZh: "提及输入框",
+    exportName: "ToneMentionInput",
+    category: "form",
+    registryItem: "mention-input",
+    keywords: ["mention", "at", "slash", "autocomplete", "textarea", "提及", "艾特", "斜杠命令"],
+    code: `import { ToneMentionInput } from "@/components/ui/mention-input";
+
+export function Example() {
+  return (
+    <ToneMentionInput
+      triggers={["@", "#", "/"]}
+      items={[
+        { id: "lin", label: "Lin Chen", value: "lin", trigger: "@", description: "Design Systems" },
+        { id: "tokens", label: "tokens", trigger: "#", meta: "L0" },
+        { id: "ship", label: "ship", trigger: "/", description: "Mark ready to ship" },
+      ]}
+      placeholder="Type @ to mention or / for commands..."
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "受控输入文本。",
+        descriptionEn: "Controlled input text.",
+      },
+      {
+        name: "items",
+        type: "ReadonlyArray<ToneMentionItem>",
+        descriptionZh: "静态联想候选项，可按 trigger 区分 @ / # / /。",
+        descriptionEn: "Static suggestion items optionally scoped per trigger character.",
+      },
+      {
+        name: "getItems",
+        type: "(trigger: string, query: string) => ReadonlyArray<ToneMentionItem>",
+        descriptionZh: "动态检索提供函数（优先级高于静态 items）。",
+        descriptionEn: "Dynamic suggestion provider overriding static items.",
+      },
+      {
+        name: "triggers",
+        type: "ReadonlyArray<ToneMentionTrigger>",
+        defaultValue: '["@", "#", "/"]',
+        descriptionZh: "触发浮层联想的前缀字符集合。",
+        descriptionEn: "Trigger characters that open the floating mention menu.",
+      },
+      {
+        name: "onSelectMention",
+        type: "(selection: ToneMentionSelection) => void",
+        descriptionZh: "选中某条联想项后的结构化回调。",
+        descriptionEn: "Structured callback fired when a suggestion is inserted.",
+      },
+      {
+        name: "multiline",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "多行文本域或单行输入框切换。",
+        descriptionEn: "Toggle between textarea and single-line input.",
+      },
+    ],
+    renderDemo: (locale) => <MentionInputDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 space-y-1.5 text-left">
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2 py-1 text-[10px] text-[var(--tone-ink)]">
+          Ask <span className="font-mono text-[var(--tone-accent-ink)]">@lin</span>
+        </div>
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[9px] shadow-[var(--tone-shadow-xs)]">
+          <div className="flex items-center justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
+            <span>@lin</span>
+            <span className="text-[var(--tone-ink-faint)]">Design</span>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "color-picker",
+    name: "Color Picker",
+    nameZh: "颜色选择器",
+    exportName: "ToneColorPicker",
+    category: "form",
+    registryItem: "color-picker",
+    keywords: ["color", "swatch", "oklch", "hex", "rgb", "alpha", "取色器", "颜色选择"],
+    code: `import { ToneColorPicker } from "@/components/ui/color-picker";
+
+export function Example() {
+  const [color, setColor] = React.useState("oklch(0.606 0.214 256.4)");
+  return (
+    <ToneColorPicker
+      value={color}
+      onChange={setColor}
+      defaultFormat="oklch"
+      showAlpha
+      showCopy
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "受控颜色字符串（支持 HEX、RGB/RGBA、OKLCH）。",
+        descriptionEn: "Controlled color string in HEX, RGB/RGBA, or OKLCH.",
+      },
+      {
+        name: "onChange",
+        type: "(color: string) => void",
+        descriptionZh: "颜色变更回调，按当前激活格式输出。",
+        descriptionEn: "Callback fired with the color formatted in the active format.",
+      },
+      {
+        name: "format",
+        type: '"hex" | "rgb" | "oklch"',
+        defaultValue: '"hex"',
+        descriptionZh: "受控色值输出格式标签页。",
+        descriptionEn: "Controlled color format tab.",
+      },
+      {
+        name: "showAlpha",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "是否启用透明度轨道与 Alpha 通道输出。",
+        descriptionEn: "Enable opacity slider and alpha channel output.",
+      },
+      {
+        name: "swatches",
+        type: "ReadonlyArray<string | ToneColorSwatch>",
+        descriptionZh: "快捷预设色板（传空数组可隐藏）。",
+        descriptionEn: "Preset swatch palette (pass empty array to hide).",
+      },
+      {
+        name: "showCopy",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "面板内显示一键复制色值按钮。",
+        descriptionEn: "Show copy color button inside the popover.",
+      },
+    ],
+    renderDemo: (locale) => <ColorPickerDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <span className="h-3.5 w-3.5 rounded-[var(--tone-radius-xs)] bg-[var(--tone-accent)]" />
+            <span className="font-mono text-[10px] text-[var(--tone-ink)]">OKLCH</span>
+          </div>
+          <span className="font-mono text-[9px] text-[var(--tone-ink-faint)]">100%</span>
+        </div>
+        <div className="grid grid-cols-4 gap-1">
+          <span className="h-2.5 rounded-sm bg-[var(--tone-ink)]" />
+          <span className="h-2.5 rounded-sm bg-[var(--tone-accent)]" />
+          <span className="h-2.5 rounded-sm bg-[var(--tone-success)]" />
+          <span className="h-2.5 rounded-sm bg-[var(--tone-warning)]" />
+        </div>
       </div>
     ),
   },

@@ -19,15 +19,18 @@
     "en": "Component System"
   },
   "tagline": {
-    "zh": "高对比中性组件库与设计系统。",
-    "en": "High-contrast neutral component library and design system."
+    "zh": "单一标准空间工艺设计系统：纯白/深黑纸面与中性液态玻璃浮控，支持 Web 组件库与原生 Token 桥接。",
+    "en": "Single-standard spatial craft design system: opaque Zinc paper planes paired with neutral Liquid Glass chrome for Web and native bridges."
   },
   "tags": [
     "tone",
     "liquid-glass",
     "base-ui",
+    "geist",
     "neutral",
     "components",
+    "shells",
+    "patterns",
     "editorial",
     "fluid",
     "blocks",
@@ -44,14 +47,14 @@
   ],
   "signatureTraits": {
     "zh": [
-      "光学液态玻璃内核（Snell 凸面折射 + 3 通道 RGB 微色散 + 水滴放大控件）",
-      "基于 @base-ui/react 无障碍原语与明暗双极高对比中性色阶",
-      "支持 shadcn Registry 单组件按需安装与多平台原生 Token 导出"
+      "纸面内容 × 悬浮液态玻璃二元律：纯白/曜石黑高对比纸面配零色偏中性玻璃操控层",
+      "CJK 优先工程洁癖：Geist + Tone CJK Sans 排印、IME 守卫、排版负号与移动自适应降级",
+      "L0–L4 五层按需架构：79 个原子 UI + 14 个模块切片 + 10 套业务 Blocks，配 iOS 26 / Android / 小程序原生桥接"
     ],
     "en": [
-      "Optical Liquid Glass kernel with Snell refraction, RGB dispersion, and droplet controls",
-      "Built on @base-ui/react accessible primitives with high-contrast neutral tokens",
-      "On-demand shadcn Registry single-component slices and native token exports"
+      "Spatial Material Dualism: opaque Zinc paper planes paired with neutral Liquid Glass floating chrome",
+      "CJK-first engineering: Geist + Tone CJK Sans typography, IME guards, typographic minus, and mobile fallbacks",
+      "L0–L4 5-layer modular architecture: 79 atomic UI primitives, 14 slices, 10 Blocks, and native token/glass bridges"
     ]
   },
   "swatches": [
@@ -73,11 +76,11 @@
     },
     {
       "label": "Dark Surface Card",
-      "hex": "#121215"
+      "hex": "#131316"
     },
     {
       "label": "Dark Popover Elevated",
-      "hex": "#1C1C21"
+      "hex": "#1D1D22"
     },
     {
       "label": "Light Muted Ink",
@@ -125,8 +128,8 @@
       },
       {
         "reference": "Geist Mono Variable + CJK Sans Fallback",
-        "implementation": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Tone CJK Sans\", \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
-        "rationale": "Self-hosted Geist Mono Variable for code, tokens, and tabular metrics with CJK sans fallback."
+        "implementation": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei UI\", \"Noto Sans SC\", monospace",
+        "rationale": "Self-hosted Geist Mono Variable with ss09 slashed zero and unscaled CJK fallback to preserve 2ch tabular code alignment."
       }
     ]
   },

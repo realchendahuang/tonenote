@@ -619,11 +619,11 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
             style={{ fontFamily: "var(--tone-font-mono)" }}
             className="tone-tabular hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[10.5px] text-[var(--tone-ink-muted)] @4xl:inline-block"
           >
-            blur {optics.blurPx}px · Snell {optics.refractionScale}px
+            blur {optics.blurPx}px · {frost}%
           </span>
           <ToneButton variant="outline" size="sm" onClick={handleAutoScrollOptics}>
             <ArrowDownUp size={12} />
-            <span>{isZh ? "滚过折射" : "Scroll"}</span>
+            <span>{isZh ? "滚动预览" : "Scroll"}</span>
           </ToneButton>
         </div>
       </div>
@@ -631,14 +631,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
       {/* Side-by-Side Dual iPhone 26 Showcase — Both Complete Phones Visible Above the Fold at 1440×900 */}
       <div className="grid w-full max-w-[860px] grid-cols-1 place-items-center gap-6 @3xl:grid-cols-2">
         {/* PHONE 1: Architectural Gallery & Spatial Audio — Restrained Editorial Aesthetics */}
-        <PhoneBezel
-          isDark={isDark}
-          label={
-            isZh
-              ? "全幅穿透滚动 · 液态玻璃顶栏与悬浮底栏"
-              : "Full-Bleed Scroll · Liquid Glass Header & TabBar"
-          }
-        >
+        <PhoneBezel isDark={isDark} label={isZh ? "画廊" : "Gallery"}>
           {/* Floating Liquid Glass Header Positioned Cleanly Below Status Bar (y=32..80px) */}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-[32px]">
             <div className="pointer-events-auto">
@@ -801,12 +794,12 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                       className="relative flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-white/10 p-3 text-white shadow-[var(--tone-shadow-xs)]"
                     >
                       <div className="flex items-center justify-between text-[10px] text-white/65">
-                        <span className="font-mono">OPTICS</span>
+                        <span className="font-mono">LENS</span>
                         <span className="h-1.5 w-1.5 rounded-full bg-[#3b9eff]" />
                       </div>
                       <div>
                         <div className="tone-tabular font-mono text-sm font-semibold tracking-tight">
-                          IOR 1.52
+                          35mm f/1.8
                         </div>
                         <div className="mt-1 flex items-end gap-1" aria-hidden="true">
                           {[28, 44, 36, 60, 48, 84, 56].map((h, i) => (
@@ -888,11 +881,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
                   {/* Swipeable Editorial Journal */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between px-0.5 text-[10.5px] text-[var(--tone-ink-faint)]">
-                      <span>
-                        {isZh
-                          ? "左滑条目置顶/归档 · 滚动穿透底栏"
-                          : "Swipe rows · Scroll past dock"}
-                      </span>
+                      <span>{isZh ? "左滑操作" : "Swipe left"}</span>
                       {journal.length < INITIAL_JOURNAL.length && (
                         <button
                           type="button"
@@ -1040,14 +1029,7 @@ function MobileShowcaseInner({ locale, mode }: { locale: Locale; mode?: ColorMod
         </PhoneBezel>
 
         {/* PHONE 2: Apple Maps Daylight / Night Adaptive Explorer + Dynamic Pill + Fluid Glass Tray */}
-        <PhoneBezel
-          isDark={isDark}
-          label={
-            isZh
-              ? "双极自适应地图 · 灵动胶囊与流体托盘"
-              : "Adaptive Maps · Dynamic Pill & Fluid Tray"
-          }
-        >
+        <PhoneBezel isDark={isDark} label={isZh ? "地图" : "Maps"}>
           {/* Native Light/Dark Adaptive Apple Maps Cartography */}
           <AppleMapsVectorBackdrop isDark={isDark} zoom={mapZoom} />
 

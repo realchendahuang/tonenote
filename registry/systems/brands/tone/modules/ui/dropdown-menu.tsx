@@ -5,8 +5,16 @@ import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { resolveBaseUiButtonTrigger, useToneBasePortal } from "../portal";
+import {
+  resolveBaseUiButtonTrigger,
+  triggerToneHaptic,
+  useToneBasePortal,
+  useToneIsMobile,
+  useToneLocale,
+} from "../portal";
+import { ToneButton } from "./button";
 import { ToneKbd } from "./kbd";
+import { ToneSheet } from "./sheet";
 
 export interface ToneDropdownMenuRadioOption {
   value: string;
@@ -20,6 +28,7 @@ export interface ToneDropdownMenuItem {
   type?: "item" | "separator" | "label" | "submenu" | "checkbox" | "radio-group";
   id?: string;
   label?: string;
+  description?: string;
   icon?: React.ReactNode;
   shortcut?: string;
   destructive?: boolean;
@@ -33,6 +42,156 @@ export interface ToneDropdownMenuItem {
   options?: ReadonlyArray<ToneDropdownMenuRadioOption>;
   onSelect?: () => void;
   children?: ReadonlyArray<ToneDropdownMenuItem>;
+}
+
+/**
+ * Shared touch-optimized bottom action sheet renderer for mobile DropdownMenu & ContextMenu.
+ */
+export function renderToneMobileMenuSheetItems(
+  items: ReadonlyArray<ToneDropdownMenuItem>,
+  onClose: () => void,
+  isZh: boolean
+): React.ReactNode {
+  const renderRows = (list: ReadonlyArray<ToneDropdownMenuItem>, depth = 0): React.ReactNode =>
+    list.map((item, idx) => {
+      if (item.type === "separator") {
+        return <div key={item.id ?? `msep-${depth}-${idx}`} className="h-px bg-[var(--tone-border)]" />;
+      }
+      if (item.type === "label") {
+        return (
+          <div
+            key={item.id ?? `mlbl-${depth}-${idx}`}
+            className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]"
+          >
+            {item.label}
+          </div>
+        );
+      }
+      if (item.type === "checkbox") {
+        return (
+          <button
+            key={item.id ?? `mchk-${depth}-${idx}`}
+            type="button"
+            disabled={item.disabled}
+            onClick={() => {
+              if (item.disabled) return;
+              triggerToneHaptic("selection");
+              item.onCheckedChange?.(!item.checked);
+              item.onSelect?.();
+            }}
+            className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
+              <span className="truncate">{item.label}</span>
+            </span>
+            <span
+              className={toneCn(
+                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border",
+                item.checked
+                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                  : "border-[var(--tone-border-strong)]"
+              )}
+            >
+              {item.checked && <Check size={11} strokeWidth={2.2} absoluteStrokeWidth />}
+            </span>
+          </button>
+        );
+      }
+      if (item.type === "radio-group" && item.options && item.options.length > 0) {
+        return (
+          <div key={item.id ?? `mrg-${depth}-${idx}`} className="divide-y divide-[var(--tone-border-subtle)]">
+            {item.label && (
+              <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                {item.label}
+              </div>
+            )}
+            {item.options.map((opt) => {
+              const selected = opt.value === item.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  disabled={Boolean(item.disabled || opt.disabled)}
+                  onClick={() => {
+                    if (item.disabled || opt.disabled) return;
+                    triggerToneHaptic("selection");
+                    item.onValueChange?.(opt.value);
+                    onClose();
+                  }}
+                  className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {opt.icon && <span className="shrink-0 opacity-75">{opt.icon}</span>}
+                    <span className="truncate">{opt.label}</span>
+                  </span>
+                  {selected && (
+                    <Check size={15} strokeWidth={2.2} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink)]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        );
+      }
+      if (item.children && item.children.length > 0) {
+        return (
+          <div key={item.id ?? `msub-${depth}-${idx}`} className="divide-y divide-[var(--tone-border-subtle)]">
+            {item.label && (
+              <div className="bg-[var(--tone-bg-subtle)] px-4 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-faint)]">
+                {item.label}
+              </div>
+            )}
+            {renderRows(item.children, depth + 1)}
+          </div>
+        );
+      }
+      return (
+        <button
+          key={item.id ?? `mitem-${depth}-${idx}`}
+          type="button"
+          disabled={item.disabled}
+          onClick={() => {
+            if (item.disabled) return;
+            if (item.destructive) triggerToneHaptic("warning");
+            onClose();
+            item.onSelect?.();
+          }}
+          style={{
+            color: item.destructive ? "var(--tone-danger-ink)" : "var(--tone-ink)",
+          }}
+          className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[length:var(--tone-text-base)] font-medium transition-colors active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
+            <span className="min-w-0">
+              <span className="block truncate">{item.label}</span>
+              {item.description && (
+                <span className="block truncate text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-muted)]">
+                  {item.description}
+                </span>
+              )}
+            </span>
+          </span>
+        </button>
+      );
+    });
+
+  return (
+    <div className="space-y-2.5">
+      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        {renderRows(items)}
+      </div>
+      <ToneButton
+        variant="outline"
+        size="lg"
+        onClick={onClose}
+        className="tone-tap-highlight-none min-h-[46px] w-full justify-center font-semibold"
+      >
+        {isZh ? "取消" : "Cancel"}
+      </ToneButton>
+    </div>
+  );
 }
 
 export function renderToneBaseMenuItems(
@@ -210,17 +369,72 @@ export function ToneDropdownMenu({
   items,
   align = "end",
   side = "bottom",
+  mobileSheet = true,
+  mobileTitle,
+  forceMobileSheet = false,
+  locale: localeProp,
   className = "",
 }: {
   trigger: React.ReactNode;
   items: ReadonlyArray<ToneDropdownMenuItem>;
   align?: "start" | "end";
   side?: "bottom" | "top";
+  mobileSheet?: boolean;
+  mobileTitle?: string;
+  forceMobileSheet?: boolean;
+  locale?: "zh" | "en";
   className?: string;
 }) {
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
+  const isMobile = useToneIsMobile();
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const useSheet = Boolean(forceMobileSheet || (mobileSheet && isMobile));
+  const [sheetOpen, setSheetOpen] = React.useState(false);
   const triggerSpec = resolveBaseUiButtonTrigger(trigger);
+
+  if (useSheet) {
+    const wrappedTrigger = React.isValidElement(trigger)
+      ? React.cloneElement(trigger as React.ReactElement<{ onClick?: React.MouseEventHandler }>, {
+          onClick: (e: React.MouseEvent) => {
+            const orig = (trigger.props as { onClick?: React.MouseEventHandler }).onClick;
+            orig?.(e);
+            if (!e.defaultPrevented) setSheetOpen(true);
+          },
+        })
+      : (
+          <span
+            role="button"
+            tabIndex={0}
+            onClick={() => setSheetOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setSheetOpen(true);
+              }
+            }}
+            className="inline-flex cursor-pointer"
+          >
+            {trigger}
+          </span>
+        );
+
+    return (
+      <span className={toneCn("inline-flex", className)}>
+        {wrappedTrigger}
+        <ToneSheet
+          side="bottom"
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title={mobileTitle}
+          locale={locale}
+        >
+          {renderToneMobileMenuSheetItems(items, () => setSheetOpen(false), isZh)}
+        </ToneSheet>
+      </span>
+    );
+  }
 
   return (
     <span className={toneCn("inline-flex", className)}>

@@ -1,10 +1,19 @@
 import {
   ToneBarChart,
   ToneBreakdownBar,
+  ToneChartCard,
+  ToneChartSyncProvider,
+  ToneComboChart,
   ToneDonutChart,
+  ToneFunnelChart,
   ToneHeatmapGrid,
   ToneLineAreaChart,
+  ToneMatrixHeatmap,
+  ToneRadialGauge,
   ToneSparkline,
+  type ToneChartCurve,
+  type ToneFunnelStage,
+  type ToneMatrixHeatmapCell,
 } from "@registry/systems/brands/tone/extensions";
 import {
   ToneAvatar,
@@ -263,6 +272,469 @@ const HEATMAP_DATA = Array.from({ length: 84 }, (_, idx) => {
   const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
   return { date: iso, count: (idx * 7 + (idx % 5) * 3) % 14 };
 });
+
+function ComboChartDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [curve, setCurve] = React.useState<ToneChartCurve>("smooth");
+  const [stackedBars, setStackedBars] = React.useState(false);
+
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "月度请求量与转化率双轴对比" : "Monthly Volume vs Conversion Rate"}
+        </span>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+            {(["smooth", "linear", "step"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setCurve(mode)}
+                className={`rounded-[var(--tone-radius-sm)] px-2 py-1 text-xs transition-colors ${
+                  curve === mode
+                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setStackedBars((s) => !s)}
+            className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-xs transition-colors ${
+              stackedBars
+                ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            }`}
+          >
+            {isZh ? "堆叠柱" : "Stacked"}
+          </button>
+        </div>
+      </div>
+      <ToneComboChart
+        height={240}
+        curve={curve}
+        stackedBars={stackedBars}
+        locale={locale}
+        labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+        leftAxisLabel={isZh ? "安装量" : "Installs"}
+        rightAxisLabel={isZh ? "留存 %" : "Ret %"}
+        leftValueFormatter={(v) => `${v}k`}
+        rightValueFormatter={(v) => `${v.toFixed(1)}%`}
+        barSeries={[
+          { id: "cli", label: "CLI", data: [18, 24, 29, 34, 42, 51] },
+          {
+            id: "mcp",
+            label: "MCP",
+            data: [9, 13, 17, 22, 27, 35],
+            colorVar: "var(--tone-chart-2)",
+          },
+        ]}
+        lineSeries={[
+          {
+            id: "retention",
+            label: isZh ? "7 日留存" : "7d Retention",
+            data: [61.2, 64.8, 66.5, 69.1, 72.4, 74.8],
+            colorVar: "var(--tone-chart-3)",
+          },
+        ]}
+        referenceLines={[
+          {
+            axis: "right",
+            value: 70,
+            label: "SLO 70%",
+            dashed: true,
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+const MATRIX_X_LABELS = ["00h", "04h", "08h", "12h", "16h", "20h"];
+const MATRIX_Y_LABELS = ["us-east", "eu-west", "ap-tokyo", "ap-sg"];
+const MATRIX_CELLS: readonly ToneMatrixHeatmapCell[] = [
+  { x: 0, y: 0, value: 18 },
+  { x: 1, y: 0, value: 15 },
+  { x: 2, y: 0, value: 24 },
+  { x: 3, y: 0, value: 38 },
+  { x: 4, y: 0, value: 42 },
+  { x: 5, y: 0, value: 27 },
+  { x: 0, y: 1, value: 21 },
+  { x: 1, y: 1, value: 19 },
+  { x: 2, y: 1, value: 33 },
+  { x: 3, y: 1, value: 46 },
+  { x: 4, y: 1, value: 39 },
+  { x: 5, y: 1, value: 25 },
+  { x: 0, y: 2, value: 29 },
+  { x: 1, y: 2, value: 41 },
+  { x: 2, y: 2, value: 48 },
+  { x: 3, y: 2, value: 26 },
+  { x: 4, y: 2, value: 22 },
+  { x: 5, y: 2, value: 31 },
+  { x: 0, y: 3, value: 24 },
+  { x: 1, y: 3, value: 35 },
+  { x: 2, y: 3, value: 44 },
+  { x: 3, y: 3, value: 31 },
+  { x: 4, y: 3, value: 28 },
+  { x: 5, y: 3, value: 34 },
+];
+
+function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [selected, setSelected] = React.useState<{
+    xLabel: string;
+    yLabel: string;
+    value: number;
+  } | null>(null);
+
+  return (
+    <div className="w-full space-y-2.5">
+      <ToneMatrixHeatmap
+        xLabels={MATRIX_X_LABELS}
+        yLabels={MATRIX_Y_LABELS}
+        cells={MATRIX_CELLS}
+        unitLabel="ms"
+        valueFormatter={(v) => `${v}ms`}
+        locale={locale}
+        onCellClick={(cell) =>
+          setSelected({ xLabel: cell.xLabel, yLabel: cell.yLabel, value: cell.value })
+        }
+      />
+      <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
+        <span>{isZh ? "点击任意单元格查看区域峰值" : "Click any cell to inspect region P95"}</span>
+        <span className="font-mono text-[11px] text-[var(--tone-ink)]">
+          {selected
+            ? `${selected.yLabel} @ ${selected.xLabel} · ${selected.value} ms`
+            : "ap-tokyo @ 08h · 48 ms"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function FunnelChartDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [compare, setCompare] = React.useState(true);
+  const [picked, setPicked] = React.useState<string | null>(null);
+
+  const stages = React.useMemo<ToneFunnelStage[]>(
+    () => [
+      {
+        id: "docs",
+        label: isZh ? "浏览组件文档" : "Docs Visit",
+        value: 18400,
+        compareValue: compare ? 15200 : undefined,
+      },
+      {
+        id: "cli",
+        label: isZh ? "运行 CLI 安装" : "CLI Install",
+        value: 9240,
+        compareValue: compare ? 7180 : undefined,
+      },
+      {
+        id: "preview",
+        label: isZh ? "启动本地预览" : "Local Preview",
+        value: 5610,
+        compareValue: compare ? 4290 : undefined,
+      },
+      {
+        id: "deploy",
+        label: isZh ? "生产构建上线" : "Production Build",
+        value: 2890,
+        compareValue: compare ? 2040 : undefined,
+      },
+    ],
+    [compare, isZh]
+  );
+
+  return (
+    <div className="w-full max-w-lg space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "开发者上手转化漏斗" : "Developer Onboarding Funnel"}
+        </span>
+        <button
+          type="button"
+          onClick={() => setCompare((c) => !c)}
+          className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-xs transition-colors ${
+            compare
+              ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
+          }`}
+        >
+          {isZh ? "对比上月" : "Compare MoM"}
+        </button>
+      </div>
+      <ToneFunnelChart
+        stages={stages}
+        primaryLabel={isZh ? "本月" : "Current"}
+        compareLabel={isZh ? "上月" : "Previous"}
+        locale={locale}
+        onStageClick={(stage) => setPicked(`${stage.label}: ${stage.value.toLocaleString()}`)}
+      />
+      {picked ? (
+        <div className="text-right font-mono text-[11px] text-[var(--tone-ink-muted)]">
+          {picked}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function RadialGaugeDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [variant, setVariant] = React.useState<"semi" | "full">("semi");
+  const [value, setValue] = React.useState(76);
+
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5">
+          {(["semi", "full"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setVariant(v)}
+              className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-xs transition-colors ${
+                variant === v
+                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              {v === "semi" ? (isZh ? "半圆弧" : "Semi") : isZh ? "全圆环" : "Full"}
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5 font-mono">
+          {[42, 76, 93].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setValue(preset)}
+              className={`rounded-[var(--tone-radius-sm)] px-2 py-1 text-xs transition-colors ${
+                value === preset
+                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              {preset}%
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ToneRadialGauge
+        value={value}
+        min={0}
+        max={100}
+        variant={variant}
+        size={196}
+        thickness={14}
+        label={isZh ? "节点 CPU 负载" : "Cluster CPU"}
+        sublabel={
+          value >= 85
+            ? isZh
+              ? "高水位告警"
+              : "Critical load"
+            : value >= 65
+              ? isZh
+                ? "偏高 · 关注扩容"
+                : "Elevated"
+              : isZh
+                ? "运行健康"
+                : "Healthy"
+        }
+        valueFormatter={(v) => `${Math.round(v)}%`}
+        thresholds={[
+          { value: 0, colorVar: "var(--tone-success)" },
+          { value: 65, colorVar: "var(--tone-warning)" },
+          { value: 85, colorVar: "var(--tone-danger)" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function ChartCardDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [windowRange, setWindowRange] = React.useState<"7d" | "30d">("7d");
+  const [exportMsg, setExportMsg] = React.useState<string | null>(null);
+
+  const labels =
+    windowRange === "7d"
+      ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+      : ["W1", "W2", "W3", "W4"];
+  const requests = windowRange === "7d" ? [48, 62, 59, 74, 83, 71, 92] : [310, 385, 422, 496];
+  const cached = windowRange === "7d" ? [38, 51, 49, 63, 71, 62, 81] : [264, 336, 378, 452];
+
+  return (
+    <div className="w-full space-y-2">
+      <ToneChartCard
+        title={isZh ? "边缘网络吞吐" : "Edge Network Throughput"}
+        subtitle={
+          windowRange === "7d"
+            ? isZh
+              ? "过去 7 天 · 按日汇总 (千次)"
+              : "Last 7 days · daily rollup (k)"
+            : isZh
+              ? "过去 30 天 · 按周汇总 (千次)"
+              : "Last 30 days · weekly rollup (k)"
+        }
+        metric={windowRange === "7d" ? "489k" : "1.61M"}
+        delta={windowRange === "7d" ? "+14.2%" : "+22.8%"}
+        deltaTone="success"
+        locale={locale}
+        controls={
+          <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5 font-mono">
+            {(["7d", "30d"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setWindowRange(r)}
+                className={`rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[11px] transition-colors ${
+                  windowRange === r
+                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        }
+        tableData={{
+          headers: [
+            isZh ? "时段" : "Bucket",
+            isZh ? "总请求 (k)" : "Requests (k)",
+            isZh ? "缓存命中 (k)" : "Cached (k)",
+            isZh ? "命中率" : "Hit Rate",
+          ],
+          rows: labels.map((lbl, idx) => [
+            lbl,
+            requests[idx],
+            cached[idx],
+            `${Math.round((cached[idx] / requests[idx]) * 100)}%`,
+          ]),
+        }}
+        onExportCsv={() =>
+          setExportMsg(
+            isZh ? `已导出 ${windowRange}-throughput.csv` : `Exported ${windowRange}-throughput.csv`
+          )
+        }
+        footer={
+          <div className="flex items-center justify-between text-xs text-[var(--tone-ink-muted)]">
+            <span>
+              {isZh
+                ? "点击右上角图标在图表与数据表间即时切换"
+                : "Toggle Chart and Data Table from the header action"}
+            </span>
+            {exportMsg ? (
+              <span className="font-mono text-[var(--tone-success-ink)]">{exportMsg}</span>
+            ) : null}
+          </div>
+        }
+      >
+        <ToneLineAreaChart
+          height={200}
+          labels={labels}
+          locale={locale}
+          series={[
+            { id: "req", label: isZh ? "总请求" : "Requests", data: requests, area: true },
+            { id: "hit", label: isZh ? "缓存命中" : "Cached", data: cached, dashed: true },
+          ]}
+        />
+      </ToneChartCard>
+    </div>
+  );
+}
+
+const SYNC_LABELS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
+
+function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const [activeInfo, setActiveInfo] = React.useState<{ index: number | null; label?: string }>({
+    index: null,
+  });
+
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-[var(--tone-ink-muted)]">
+          {isZh
+            ? "悬停任意图表，另一张同 syncId 图表将同步对齐十字准星"
+            : "Hover either chart to synchronize crosshairs across the shared syncId"}
+        </span>
+        <span className="rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--tone-ink)]">
+          {activeInfo.index !== null
+            ? `sync @ ${activeInfo.label ?? SYNC_LABELS[activeInfo.index]}`
+            : isZh
+              ? "等待悬停..."
+              : "Hover a point"}
+        </span>
+      </div>
+
+      <ToneChartSyncProvider
+        onActiveIndexChange={(index, label) => setActiveInfo({ index, label })}
+      >
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[var(--tone-ink)]">
+                {isZh ? "请求吞吐 (RPS)" : "Throughput (RPS)"}
+              </span>
+              <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                syncId=&quot;edge&quot;
+              </span>
+            </div>
+            <ToneLineAreaChart
+              height={176}
+              syncId="edge"
+              labels={SYNC_LABELS}
+              locale={locale}
+              series={[
+                {
+                  id: "rps",
+                  label: "RPS",
+                  data: [1240, 1480, 1920, 1760, 2140, 2380, 1960],
+                  area: true,
+                },
+              ]}
+            />
+          </div>
+          <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[var(--tone-ink)]">
+                {isZh ? "P95 延迟 (ms)" : "P95 Latency (ms)"}
+              </span>
+              <span className="font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                syncId=&quot;edge&quot;
+              </span>
+            </div>
+            <ToneBarChart
+              height={176}
+              syncId="edge"
+              labels={SYNC_LABELS}
+              locale={locale}
+              valueFormatter={(v) => `${v}ms`}
+              series={[
+                {
+                  id: "p95",
+                  label: "P95",
+                  data: [18, 21, 32, 27, 36, 41, 29],
+                  colorVar: "var(--tone-chart-2)",
+                },
+              ]}
+            />
+          </div>
+        </div>
+      </ToneChartSyncProvider>
+    </div>
+  );
+}
 
 export const DATA_ENTRIES: readonly ComponentDocEntry[] = [
   {
@@ -984,24 +1456,20 @@ export function Example() {
       return (
         <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
           <ToneProse size="sm" className="w-full">
-            <h3>
-              {isZh ? "边缘 SQLite WAL 与双语排版基线" : "Edge SQLite WAL & Bilingual Rhythm"}
-            </h3>
+            <h3>{isZh ? "让界面文字好读、耐看" : "Readable typography out of the box"}</h3>
             <p>
               {isZh
-                ? "在 Cloudflare Durable Objects 中，每个租户独享单写者 SQLite 实例。所有正文采用 14px 字阶与 1.65 光学行高，数值默认开启 tabular-nums 以保障列表垂直齐整。"
-                : "Inside Durable Objects, each workspace owns a single-writer SQLite instance. Body copy uses a 14px baseline with 1.65 line-height and tabular figures for crisp scanning."}
+                ? "正文默认采用 14px 字号与 1.65 行高，在中英文混排和长段落阅读中都能保持清晰舒适；数字默认等宽对齐，方便浏览列表与数据。"
+                : "Body copy defaults to 14px with a 1.65 line height for effortless reading, paired with tabular numbers so lists and metrics line up cleanly."}
             </p>
             <ul>
               <li>
-                {isZh
-                  ? "中文与拉丁字母自动匹配字重平衡与字距约束"
-                  : "Balanced CJK and Latin optical weight alignment"}
+                {isZh ? "中英文混排字重自然均衡，不突兀" : "Balanced weight across bilingual copy"}
               </li>
               <li>
                 {isZh
-                  ? "行内代码 `PRAGMA journal_mode = WAL` 与代码块复用等宽变量"
-                  : "Inline code `PRAGMA journal_mode = WAL` shares mono rhythm"}
+                  ? "行内代码与代码块保持统一等宽节奏"
+                  : "Inline code and blocks share a crisp monospace rhythm"}
               </li>
             </ul>
             <blockquote>
@@ -1397,6 +1865,438 @@ export function Example() {
             { id: "c", label: "Icons", value: 18 },
           ]}
         />
+      </div>
+    ),
+  },
+  {
+    slug: "combo-chart",
+    name: "Combo Chart",
+    nameZh: "柱线组合图",
+    exportName: "ToneComboChart",
+    category: "data",
+    registryItem: "charts",
+    keywords: ["combo", "dual-axis", "bar", "line", "chart", "柱线组合", "双轴图"],
+    wideStage: true,
+    code: `import { ToneComboChart } from "@/components/tone/charts";
+
+export function Example() {
+  return (
+    <ToneComboChart
+      labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+      leftAxisLabel="Installs"
+      rightAxisLabel="Retention"
+      barSeries={[{ id: "cli", label: "CLI", data: [18, 24, 29, 34, 42, 51] }]}
+      lineSeries={[{ id: "ret", label: "7d Ret", data: [61, 65, 67, 69, 72, 75] }]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "labels",
+        type: "ReadonlyArray<string>",
+        descriptionZh: "共享的 X 轴类目刻度。",
+        descriptionEn: "Shared X-axis category labels.",
+      },
+      {
+        name: "barSeries",
+        type: "ReadonlyArray<ToneBarSeries>",
+        descriptionZh: "绑定左侧 Y 轴的柱状图序列。",
+        descriptionEn: "Bar series plotted against the left Y-axis.",
+      },
+      {
+        name: "lineSeries",
+        type: "ReadonlyArray<ToneChartSeries>",
+        descriptionZh: "绑定右侧 Y 轴的折线序列。",
+        descriptionEn: "Line series plotted against the right Y-axis.",
+      },
+      {
+        name: "stackedBars",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否将多组柱图堆叠显示。",
+        descriptionEn: "Stack bar series per category.",
+      },
+      {
+        name: "curve",
+        type: '"smooth" | "linear" | "step"',
+        defaultValue: '"smooth"',
+        descriptionZh: "折线插值曲线类型。",
+        descriptionEn: "Line curve interpolation mode.",
+      },
+    ],
+    renderDemo: (locale) => <ComboChartDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        <svg viewBox="0 0 140 44" className="h-11 w-full" aria-hidden="true">
+          {[16, 22, 26, 30, 36].map((h, i) => (
+            <rect
+              key={i}
+              x={8 + i * 26}
+              y={42 - h}
+              width={14}
+              height={h}
+              rx={2}
+              fill="var(--tone-chart-1)"
+              opacity={0.78}
+            />
+          ))}
+          <polyline
+            fill="none"
+            stroke="var(--tone-chart-3)"
+            strokeWidth={2}
+            points="15,28 41,22 67,19 93,14 119,8"
+          />
+        </svg>
+      </div>
+    ),
+  },
+  {
+    slug: "matrix-heatmap",
+    name: "Matrix Heatmap",
+    nameZh: "二维矩阵热力图",
+    exportName: "ToneMatrixHeatmap",
+    category: "data",
+    registryItem: "charts",
+    keywords: ["matrix", "heatmap", "cohort", "correlation", "grid", "矩阵热力图"],
+    wideStage: true,
+    code: `import { ToneMatrixHeatmap } from "@/components/tone/charts";
+
+export function Example() {
+  return (
+    <ToneMatrixHeatmap
+      xLabels={["00h", "08h", "16h"]}
+      yLabels={["us-east", "ap-tokyo"]}
+      unitLabel="ms"
+      cells={[
+        { x: 0, y: 0, value: 18 },
+        { x: 1, y: 0, value: 24 },
+        { x: 2, y: 0, value: 42 },
+        { x: 0, y: 1, value: 29 },
+        { x: 1, y: 1, value: 48 },
+        { x: 2, y: 1, value: 22 },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "xLabels",
+        type: "ReadonlyArray<string>",
+        descriptionZh: "列方向 X 轴标签。",
+        descriptionEn: "Column X-axis labels.",
+      },
+      {
+        name: "yLabels",
+        type: "ReadonlyArray<string>",
+        descriptionZh: "行方向 Y 轴标签。",
+        descriptionEn: "Row Y-axis labels.",
+      },
+      {
+        name: "cells",
+        type: "ReadonlyArray<ToneMatrixHeatmapCell>",
+        descriptionZh: "单元格坐标与数值集合。",
+        descriptionEn: "Matrix cell coordinate and value records.",
+      },
+      {
+        name: "showValues",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "是否在格子内直接展示等宽数值。",
+        descriptionEn: "Display tabular values directly inside cells.",
+      },
+      {
+        name: "onCellClick",
+        type: "(cell) => void",
+        descriptionZh: "点击任意单元格时的交互回调。",
+        descriptionEn: "Handler fired when a matrix cell is clicked.",
+      },
+    ],
+    renderDemo: (locale) => <MatrixHeatmapDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="grid grid-cols-5 gap-1">
+          {[0.2, 0.45, 0.75, 0.9, 0.35, 0.6, 0.85, 0.3, 0.5, 0.95].map((op, i) => (
+            <span
+              key={i}
+              style={{ opacity: op }}
+              className="h-3.5 rounded-[3px] bg-[var(--tone-chart-1)]"
+            />
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "funnel-chart",
+    name: "Funnel Chart",
+    nameZh: "转化漏斗图",
+    exportName: "ToneFunnelChart",
+    category: "data",
+    registryItem: "charts",
+    keywords: ["funnel", "conversion", "dropoff", "stages", "retention", "漏斗图", "转化率"],
+    code: `import { ToneFunnelChart } from "@/components/tone/charts";
+
+export function Example() {
+  return (
+    <ToneFunnelChart
+      stages={[
+        { id: "visit", label: "Docs Visit", value: 18400, compareValue: 15200 },
+        { id: "cli", label: "CLI Install", value: 9240, compareValue: 7180 },
+        { id: "deploy", label: "Production Build", value: 2890, compareValue: 2040 },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "stages",
+        type: "ReadonlyArray<ToneFunnelStage>",
+        descriptionZh: "漏斗各阶段数值，可选配置 compareValue 展示对比周期。",
+        descriptionEn: "Ordered funnel stages with optional baseline compareValue.",
+      },
+      {
+        name: "showStepRates",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "显示相邻阶段的环比转化率。",
+        descriptionEn: "Display step-to-step conversion rate badges.",
+      },
+      {
+        name: "showOverallRates",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "显示相对首层的累计转化率。",
+        descriptionEn: "Display cumulative conversion percentage from stage one.",
+      },
+      {
+        name: "onStageClick",
+        type: "(stage: ToneFunnelStage, index: number) => void",
+        descriptionZh: "点击阶段条时的回调。",
+        descriptionEn: "Callback fired when a funnel stage is clicked.",
+      },
+    ],
+    renderDemo: (locale) => <FunnelChartDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        {[100, 64, 38, 22].map((w, i) => (
+          <div key={i} className="flex items-center gap-1.5">
+            <span
+              style={{ width: `${w}%`, opacity: 1 - i * 0.16 }}
+              className="h-2 rounded-full bg-[var(--tone-chart-1)]"
+            />
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    slug: "radial-gauge",
+    name: "Radial Gauge",
+    nameZh: "环形仪表盘",
+    exportName: "ToneRadialGauge",
+    category: "data",
+    registryItem: "charts",
+    keywords: ["gauge", "meter", "radial", "slo", "cpu", "threshold", "仪表盘", "半圆图"],
+    code: `import { ToneRadialGauge } from "@/components/tone/charts";
+
+export function Example() {
+  return (
+    <ToneRadialGauge
+      value={76}
+      variant="semi"
+      label="Cluster CPU"
+      valueFormatter={(v) => \`\${Math.round(v)}%\`}
+      thresholds={[
+        { value: 0, colorVar: "var(--tone-success)" },
+        { value: 65, colorVar: "var(--tone-warning)" },
+        { value: 85, colorVar: "var(--tone-danger)" },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "number",
+        descriptionZh: "当前指针数值。",
+        descriptionEn: "Current gauge value.",
+      },
+      {
+        name: "variant",
+        type: '"semi" | "full"',
+        defaultValue: '"semi"',
+        descriptionZh: "半圆弧或全圆环外观。",
+        descriptionEn: "Semi-circle arc or full-circle ring style.",
+      },
+      {
+        name: "thresholds",
+        type: "ReadonlyArray<ToneRadialGaugeThreshold>",
+        descriptionZh: "阈值色阶配置，随数值动态变色。",
+        descriptionEn: "Ordered value thresholds mapping to semantic color tokens.",
+      },
+      {
+        name: "min / max",
+        type: "number",
+        defaultValue: "0 / 100",
+        descriptionZh: "仪表盘量程上下限。",
+        descriptionEn: "Minimum and maximum numeric bounds.",
+      },
+    ],
+    renderDemo: (locale) => <RadialGaugeDemo locale={locale} />,
+    renderThumbnail: () => (
+      <ToneRadialGauge
+        value={76}
+        variant="semi"
+        size={112}
+        thickness={9}
+        showBounds={false}
+        valueFormatter={(v) => `${Math.round(v)}%`}
+        colorVar="var(--tone-warning)"
+      />
+    ),
+  },
+  {
+    slug: "chart-card",
+    name: "Chart Card",
+    nameZh: "分析图卡容器",
+    exportName: "ToneChartCard",
+    category: "data",
+    registryItem: "charts",
+    keywords: ["card", "analytics", "table", "csv", "dashboard", "分析卡片", "图表容器"],
+    wideStage: true,
+    code: `import { ToneChartCard, ToneLineAreaChart } from "@/components/tone/charts";
+
+export function Example() {
+  return (
+    <ToneChartCard
+      title="Edge Throughput"
+      metric="489k"
+      delta="+14.2%"
+      tableData={{
+        headers: ["Day", "Requests"],
+        rows: [["Mon", 48], ["Tue", 62], ["Wed", 59]],
+      }}
+    >
+      <ToneLineAreaChart
+        height={180}
+        labels={["Mon", "Tue", "Wed"]}
+        series={[{ id: "req", label: "Requests", data: [48, 62, 59], area: true }]}
+      />
+    </ToneChartCard>
+  );
+}`,
+    props: [
+      {
+        name: "title",
+        type: "React.ReactNode",
+        descriptionZh: "卡片主标题。",
+        descriptionEn: "Card header title.",
+      },
+      {
+        name: "metric",
+        type: "React.ReactNode",
+        descriptionZh: "顶部汇总大号指标读数。",
+        descriptionEn: "Headline KPI readout.",
+      },
+      {
+        name: "tableData",
+        type: "ToneChartCardTableData",
+        descriptionZh: "传入后自动开启「图表 ↔ 数据表」一键切换按钮。",
+        descriptionEn: "Tabular dataset enabling built-in Chart/Table view toggle.",
+      },
+      {
+        name: "onExportCsv",
+        type: "() => void",
+        descriptionZh: "导出 CSV 回调，传入后在顶栏显示导出按钮。",
+        descriptionEn: "Optional CSV export callback.",
+      },
+      {
+        name: "loading / empty",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "骨架加载态与空状态切换。",
+        descriptionEn: "Built-in skeleton loading and empty states.",
+      },
+    ],
+    renderDemo: (locale) => <ChartCardDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left shadow-[var(--tone-shadow-xs)]">
+        <div className="flex items-center justify-between text-[9px]">
+          <span className="font-semibold text-[var(--tone-ink)]">489k</span>
+          <span className="font-mono text-[var(--tone-ink-faint)]">Chart | Table</span>
+        </div>
+        <div className="mt-1.5">
+          <ToneSparkline data={[48, 62, 59, 74, 83, 92]} variant="area" width={144} height={26} />
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "chart-sync-provider",
+    name: "Chart Sync Provider",
+    nameZh: "多图联动容器",
+    exportName: "ToneChartSyncProvider",
+    category: "data",
+    registryItem: "charts",
+    keywords: ["sync", "crosshair", "linked", "hover", "multi-chart", "多图联动", "同步准星"],
+    wideStage: true,
+    code: `import { ToneBarChart, ToneChartSyncProvider, ToneLineAreaChart } from "@/components/tone/charts";
+
+export function Example() {
+  const labels = ["09:00", "10:00", "11:00", "12:00"];
+  return (
+    <ToneChartSyncProvider>
+      <div className="grid grid-cols-2 gap-3">
+        <ToneLineAreaChart
+          syncId="edge"
+          labels={labels}
+          series={[{ id: "rps", label: "RPS", data: [1240, 1480, 1920, 1760], area: true }]}
+        />
+        <ToneBarChart
+          syncId="edge"
+          labels={labels}
+          series={[{ id: "p95", label: "P95", data: [18, 21, 32, 27] }]}
+        />
+      </div>
+    </ToneChartSyncProvider>
+  );
+}`,
+    props: [
+      {
+        name: "children",
+        type: "React.ReactNode",
+        descriptionZh: "内部包裹多张传入相同 syncId 的 Tone 图表组件。",
+        descriptionEn: "Charts sharing a matching syncId prop.",
+      },
+      {
+        name: "activeIndex",
+        type: "number | null",
+        descriptionZh: "受控的当前联动数据索引。",
+        descriptionEn: "Controlled synchronized hover index.",
+      },
+      {
+        name: "defaultActiveIndex",
+        type: "number | null",
+        defaultValue: "null",
+        descriptionZh: "非受控初始联动索引。",
+        descriptionEn: "Uncontrolled initial active index.",
+      },
+      {
+        name: "onActiveIndexChange",
+        type: "(index: number | null, label?: string, syncId?: string) => void",
+        descriptionZh: "任意子图表悬停索引变化时的同步回调。",
+        descriptionEn: "Callback fired whenever any synced chart updates active index.",
+      },
+    ],
+    renderDemo: (locale) => <ChartSyncProviderDemo locale={locale} />,
+    renderThumbnail: () => (
+      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+        <div className="relative border-r border-dashed border-[var(--tone-accent)] pr-1">
+          <ToneSparkline data={[14, 22, 29, 25]} variant="area" width={66} height={28} />
+        </div>
+        <div className="relative">
+          <ToneSparkline data={[18, 24, 34, 28]} variant="bars" width={66} height={28} />
+        </div>
       </div>
     ),
   },

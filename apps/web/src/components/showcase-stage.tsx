@@ -63,7 +63,7 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
     kind: "registry",
     file: "examples/landing.tsx",
     urlPath: "tone.ui",
-    title: { zh: "产品官网", en: "Landing" },
+    title: { zh: "官网", en: "Landing" },
   },
   {
     id: "workspace",
@@ -77,7 +77,7 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
     kind: "registry",
     file: "examples/content-or-chat.tsx",
     urlPath: "ai.tone.ui/session",
-    title: { zh: "AI 工作台", en: "AI Workbench" },
+    title: { zh: "AI 对话", en: "AI Chat" },
   },
   {
     id: "auth-and-settings",
@@ -91,21 +91,21 @@ export const SHOWCASE_SCENES: readonly ShowcaseSceneMeta[] = [
     kind: "local",
     file: "showcases/issues-showcase.tsx",
     urlPath: "app.tone.ui/issues",
-    title: { zh: "Issue 追踪", en: "Issues" },
+    title: { zh: "任务列表", en: "Issues" },
   },
   {
     id: "docs",
     kind: "local",
     file: "showcases/docs-showcase.tsx",
     urlPath: "docs.tone.ui/spec",
-    title: { zh: "协作文档", en: "Docs" },
+    title: { zh: "文档", en: "Docs" },
   },
   {
     id: "mobile",
     kind: "local",
     file: "showcases/mobile-showcase.tsx",
     urlPath: "mobile.tone.ui",
-    title: { zh: "移动端玻璃", en: "Mobile" },
+    title: { zh: "手机端", en: "Mobile" },
   },
 ];
 
@@ -440,7 +440,7 @@ export function ShowcaseStage({
   }
 
   return (
-    <section aria-label={isZh ? "样板房舞台" : "Showcase stage"} className="space-y-3">
+    <section aria-label={isZh ? "示例预览" : "Example stage"} className="space-y-3">
       {/* Ultra-Slim Unified Stage Bar: Maximum Viewport Height Reserved for Live Showcase */}
       <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
         {/* Row 1: Compact Back Link + Full-Width 7-Scene Navigation (Recessed Track + Elevated Active Pill) */}
@@ -450,11 +450,11 @@ export function ShowcaseStage({
               <button
                 type="button"
                 onClick={onBackToIndex}
-                aria-label={isZh ? "返回全部样板房" : "Back to all showcases"}
+                aria-label={isZh ? "返回全部示例" : "Back to all examples"}
                 className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-xs font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{isZh ? "样板房" : "Showcases"}</span>
+                <span className="hidden sm:inline">{isZh ? "示例" : "Examples"}</span>
               </button>
               <span className="h-3.5 w-px shrink-0 bg-[var(--tone-border)]" aria-hidden="true" />
             </>
@@ -616,12 +616,12 @@ export function ShowcaseStage({
             <button
               type="button"
               onClick={() => openDeliveryFor("tone", deliveryScene)}
-              aria-label={isZh ? "交付 AI" : "Use with AI"}
-              title={isZh ? "交付 AI" : "Use with AI"}
+              aria-label={isZh ? "给 AI 用" : "For AI"}
+              title={isZh ? "给 AI 用" : "For AI"}
               className="tone-surface tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-xs font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">{isZh ? "交付 AI" : "Use with AI"}</span>
+              <span className="hidden md:inline">{isZh ? "给 AI 用" : "For AI"}</span>
             </button>
 
             {/* Single Fullscreen Trigger */}

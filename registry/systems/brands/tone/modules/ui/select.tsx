@@ -1,17 +1,20 @@
 "use client";
 
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { AlertCircle, Check, ChevronDown, X } from "lucide-react";
+import { AlertCircle, Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
 import { mergeRefs, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
-import { ToneDialog } from "./dialog";
+import { useToneFieldContext, useToneFormError } from "./field";
+import { ToneSheet } from "./sheet";
 
 export interface ToneSelectOption {
   value: string;
   label: string;
   group?: string;
+  icon?: React.ReactNode;
+  description?: string;
   disabled?: boolean;
 }
 
@@ -22,7 +25,8 @@ export interface ToneSelectProps {
   options: ReadonlyArray<ToneSelectOption>;
   placeholder?: string;
   disabled?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
+  surface?: "default" | "subtle" | "ghost";
   ariaLabel?: string;
   mobileSheet?: boolean;
   mobileTitle?: string;
@@ -46,15 +50,16 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
     onValueChange,
     options,
     placeholder,
-    disabled = false,
+    disabled: disabledProp,
     size = "md",
+    surface = "default",
     ariaLabel,
     mobileSheet = true,
     mobileTitle,
     forceMobileSheet = false,
-    id,
+    id: idProp,
     name,
-    required,
+    required: requiredProp,
     error,
     locale: localeProp,
     "aria-invalid": ariaInvalidProp,
@@ -67,6 +72,13 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 ) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
+  const fieldCtx = useToneFieldContext();
+  const resolvedName = name ?? fieldCtx?.name;
+  const formError = useToneFormError(resolvedName);
+  const effectiveId = idProp ?? fieldCtx?.controlId;
+  const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+  const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
+  const inheritedError = fieldCtx ? null : formError;
   const resolvedPlaceholder = placeholder ?? (isZh ? "请选择..." : "Select...");
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "选择选项" : "Select option");
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
@@ -91,10 +103,26 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
   const portal = useToneBasePortal(triggerRef);
 
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-  const hasError = Boolean(error) || isAriaInvalid;
-  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+  const hasError =
+    Boolean(error) ||
+    isAriaInvalid ||
+    Boolean(fieldCtx?.invalid) ||
+    Boolean(inheritedError);
+  const errorMessage =
+    typeof error === "string" && error.length > 0
+      ? error
+      : error === false
+        ? null
+        : inheritedError;
   const describedBy =
-    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+    [
+      ariaDescribedbyProp,
+      fieldCtx?.descriptionId,
+      fieldCtx?.errorId,
+      errorMessage ? errorId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const closeMenu = React.useCallback(() => setOpen(false), []);
   const selected = options.find((o) => o.value === value);
@@ -112,26 +140,36 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 
   const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
-    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-3 text-[length:var(--tone-text-caption)] shadow-[var(--tone-shadow-xs)] transition-colors",
-    hasError ? "border-[var(--tone-danger)]" : "border-[var(--tone-border-control)]",
+    "tone-focus flex w-full items-center justify-between gap-2 border px-3 transition-colors",
+    surface === "ghost"
+      ? hasError
+        ? "border-[var(--tone-danger)] bg-transparent shadow-none"
+        : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)]"
+      : surface === "subtle"
+        ? hasError
+          ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
+          : "border-transparent bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]"
+        : hasError
+          ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]"
+          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)]"
-      : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
-    disabled
-      ? "cursor-not-allowed opacity-50"
-      : hasError
-        ? "cursor-pointer"
-        : "cursor-pointer hover:border-[var(--tone-border-hover)]"
+      ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)]"
+      : size === "lg"
+        ? "h-[var(--tone-control-h-lg)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-caption)]",
+    effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
   );
 
   const triggerInner = (
     <>
       <span
-        className={
-          selected ? "truncate text-[var(--tone-ink)]" : "truncate text-[var(--tone-ink-faint)]"
-        }
+        className={toneCn(
+          "flex min-w-0 items-center gap-2 truncate",
+          selected ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+        )}
       >
-        {selected ? selected.label : resolvedPlaceholder}
+        {selected?.icon && <span className="inline-flex shrink-0">{selected.icon}</span>}
+        <span className="truncate">{selected ? selected.label : resolvedPlaceholder}</span>
       </span>
       <ChevronDown
         size={14}
@@ -146,13 +184,13 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 
   return (
     <div className={toneCn("relative inline-block w-full min-w-0", errorMessage && "space-y-1", className)}>
-      {name && (
+      {resolvedName && (
         <input
           type="hidden"
-          name={name}
+          name={resolvedName}
           value={value}
-          disabled={disabled}
-          required={required}
+          disabled={effectiveDisabled}
+          required={effectiveRequired}
         />
       )}
 
@@ -160,7 +198,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
         <>
           <button
             ref={mergeRefs(triggerRef, forwardedRef)}
-            id={id}
+            id={effectiveId}
             type="button"
             role="combobox"
             aria-expanded={open}
@@ -170,10 +208,10 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             aria-labelledby={ariaLabelledbyProp}
             aria-describedby={describedBy}
             aria-invalid={hasError ? true : ariaInvalidProp}
-            aria-required={required || ariaRequiredProp || undefined}
-            disabled={disabled}
+            aria-required={effectiveRequired || ariaRequiredProp || undefined}
+            disabled={effectiveDisabled}
             onClick={() => {
-              if (!disabled) setOpen((v) => !v);
+              if (!effectiveDisabled) setOpen((v) => !v);
             }}
             style={{ fontFamily: "var(--tone-font-sans)" }}
             className={triggerClassName}
@@ -181,7 +219,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             {triggerInner}
           </button>
 
-          <ToneDialog open={open} onClose={closeMenu} title={sheetTitle} locale={locale}>
+          <ToneSheet open={open} onClose={closeMenu} side="bottom" title={sheetTitle} locale={locale}>
             <div id={listboxId} role="listbox" aria-label={sheetTitle} className="space-y-2">
               {groups.map(([groupName, groupOpts]) => (
                 <div key={groupName || "__default"} className="space-y-1">
@@ -212,7 +250,17 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                           opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                         )}
                       >
-                        <span className="truncate">{opt.label}</span>
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          {opt.icon && <span className="inline-flex shrink-0">{opt.icon}</span>}
+                          <span className="min-w-0">
+                            <span className="block truncate">{opt.label}</span>
+                            {opt.description && (
+                              <span className="block truncate text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-muted)]">
+                                {opt.description}
+                              </span>
+                            )}
+                          </span>
+                        </span>
                         {isSelected && (
                           <Check
                             size={16}
@@ -227,7 +275,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                 </div>
               ))}
             </div>
-          </ToneDialog>
+          </ToneSheet>
         </>
       ) : (
         <>
@@ -239,17 +287,17 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
             }}
             open={open}
             onOpenChange={(next) => setOpen(next)}
-            disabled={disabled}
+            disabled={effectiveDisabled}
             modal={false}
           >
             <BaseSelect.Trigger
               ref={mergeRefs(triggerRef, forwardedRef)}
-              id={id}
+              id={effectiveId}
               aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : resolvedAriaLabel}
               aria-labelledby={ariaLabelledbyProp}
               aria-describedby={describedBy}
               aria-invalid={hasError ? true : ariaInvalidProp}
-              aria-required={required || ariaRequiredProp || undefined}
+              aria-required={effectiveRequired || ariaRequiredProp || undefined}
               style={{ fontFamily: "var(--tone-font-sans)" }}
               className={triggerClassName}
             >
@@ -302,7 +350,19 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                   opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                                 )}
                               >
-                                <BaseSelect.ItemText className="truncate">{opt.label}</BaseSelect.ItemText>
+                                <span className="flex min-w-0 items-center gap-2">
+                                  {opt.icon && <span className="inline-flex shrink-0">{opt.icon}</span>}
+                                  <span className="min-w-0">
+                                    <BaseSelect.ItemText className="block truncate">
+                                      {opt.label}
+                                    </BaseSelect.ItemText>
+                                    {opt.description && (
+                                      <span className="block truncate text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-faint)]">
+                                        {opt.description}
+                                      </span>
+                                    )}
+                                  </span>
+                                </span>
                                 <BaseSelect.ItemIndicator className="inline-flex shrink-0 text-[var(--tone-ink)]">
                                   <Check size={13} strokeWidth={2} />
                                 </BaseSelect.ItemIndicator>

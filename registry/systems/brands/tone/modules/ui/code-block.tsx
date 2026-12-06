@@ -1,17 +1,36 @@
 "use client";
 
-import { WrapText } from "lucide-react";
+import { ChevronDown, ChevronUp, WrapText } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneLocale } from "../portal";
+import { TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion, useToneLocale } from "../portal";
 import { ToneCopyButton } from "./copy-button";
 import { ToneTransitionPanel } from "./transition-panel";
 
-export type ToneCodeLanguage = "tsx" | "ts" | "jsx" | "js" | "css" | "bash" | "sh" | "json" | "text";
+export type ToneCodeLanguage =
+  | "tsx"
+  | "ts"
+  | "jsx"
+  | "js"
+  | "css"
+  | "bash"
+  | "sh"
+  | "json"
+  | "python"
+  | "py"
+  | "sql"
+  | "go"
+  | "rust"
+  | "rs"
+  | "swift"
+  | "kotlin"
+  | "kt"
+  | "diff"
+  | "text";
 
 export interface ToneCodeTab {
   id: string;
@@ -19,6 +38,10 @@ export interface ToneCodeTab {
   code: string;
   language?: ToneCodeLanguage;
   highlightLines?: ReadonlyArray<number>;
+  /** 1-based line numbers highlighted as inline diff additions (`+`). */
+  addedLines?: ReadonlyArray<number>;
+  /** 1-based line numbers highlighted as inline diff removals (`−`). */
+  removedLines?: ReadonlyArray<number>;
 }
 
 export interface ToneCodeBlockProps {
@@ -32,11 +55,19 @@ export interface ToneCodeBlockProps {
   language?: ToneCodeLanguage;
   /** 1-based line numbers to highlight with a soft accent gutter bar. */
   highlightLines?: ReadonlyArray<number>;
+  /** 1-based line numbers highlighted as inline diff additions (`+`). */
+  addedLines?: ReadonlyArray<number>;
+  /** 1-based line numbers highlighted as inline diff removals (`−`). */
+  removedLines?: ReadonlyArray<number>;
   showLineNumbers?: boolean;
   /** Enable/disable soft line wrapping toggle (default `false`). */
   defaultWrap?: boolean;
   /** Show wrap toggle control in header (default `true`). */
   showWrapToggle?: boolean;
+  /** Collapse long blocks behind an expand/collapse bar (defaults to `16` visible lines when `true`). */
+  collapsible?: boolean;
+  /** Maximum lines visible before collapsing (automatically enables collapse bar when exceeded). */
+  maxVisibleLines?: number;
   /** Disable built-in zero-dependency syntax highlighting (default `true`). */
   highlight?: boolean;
   locale?: ToneLocale;
@@ -137,10 +168,246 @@ const BASH_KEYWORDS = new Set([
   "dev",
 ]);
 
+const CODE_PY_KEYWORDS = new Set([
+  "def",
+  "class",
+  "return",
+  "import",
+  "from",
+  "as",
+  "if",
+  "elif",
+  "else",
+  "for",
+  "while",
+  "in",
+  "not",
+  "and",
+  "or",
+  "is",
+  "with",
+  "try",
+  "except",
+  "finally",
+  "raise",
+  "yield",
+  "async",
+  "await",
+  "lambda",
+  "pass",
+  "break",
+  "continue",
+  "True",
+  "False",
+  "None",
+  "self",
+]);
+
+const CODE_SQL_KEYWORDS = new Set([
+  "SELECT",
+  "FROM",
+  "WHERE",
+  "INSERT",
+  "INTO",
+  "VALUES",
+  "UPDATE",
+  "SET",
+  "DELETE",
+  "CREATE",
+  "TABLE",
+  "INDEX",
+  "ALTER",
+  "DROP",
+  "JOIN",
+  "LEFT",
+  "RIGHT",
+  "INNER",
+  "OUTER",
+  "ON",
+  "GROUP",
+  "BY",
+  "ORDER",
+  "HAVING",
+  "LIMIT",
+  "OFFSET",
+  "AS",
+  "AND",
+  "OR",
+  "NOT",
+  "NULL",
+  "IS",
+  "IN",
+  "EXISTS",
+  "CASE",
+  "WHEN",
+  "THEN",
+  "ELSE",
+  "END",
+  "DISTINCT",
+  "COUNT",
+  "SUM",
+  "AVG",
+  "MIN",
+  "MAX",
+  "ASC",
+  "DESC",
+  "WITH",
+  "UNION",
+  "RETURNING",
+]);
+
+const CODE_GO_KEYWORDS = new Set([
+  "package",
+  "import",
+  "func",
+  "return",
+  "var",
+  "const",
+  "type",
+  "struct",
+  "interface",
+  "map",
+  "chan",
+  "go",
+  "defer",
+  "select",
+  "case",
+  "default",
+  "if",
+  "else",
+  "for",
+  "range",
+  "switch",
+  "break",
+  "continue",
+  "true",
+  "false",
+  "nil",
+  "err",
+  "error",
+]);
+
+const CODE_RUST_KEYWORDS = new Set([
+  "fn",
+  "let",
+  "mut",
+  "pub",
+  "struct",
+  "enum",
+  "impl",
+  "trait",
+  "for",
+  "in",
+  "while",
+  "loop",
+  "if",
+  "else",
+  "match",
+  "return",
+  "use",
+  "mod",
+  "crate",
+  "super",
+  "self",
+  "Self",
+  "async",
+  "await",
+  "move",
+  "where",
+  "type",
+  "const",
+  "static",
+  "ref",
+  "true",
+  "false",
+  "Some",
+  "None",
+  "Ok",
+  "Err",
+]);
+
+const CODE_SWIFT_KEYWORDS = new Set([
+  "import",
+  "struct",
+  "class",
+  "enum",
+  "protocol",
+  "extension",
+  "func",
+  "var",
+  "let",
+  "return",
+  "if",
+  "else",
+  "guard",
+  "switch",
+  "case",
+  "default",
+  "for",
+  "in",
+  "while",
+  "async",
+  "await",
+  "throws",
+  "try",
+  "catch",
+  "some",
+  "any",
+  "public",
+  "private",
+  "internal",
+  "static",
+  "self",
+  "true",
+  "false",
+  "nil",
+]);
+
+const CODE_KOTLIN_KEYWORDS = new Set([
+  "package",
+  "import",
+  "fun",
+  "val",
+  "var",
+  "class",
+  "data",
+  "sealed",
+  "object",
+  "interface",
+  "override",
+  "private",
+  "public",
+  "internal",
+  "suspend",
+  "return",
+  "if",
+  "else",
+  "when",
+  "for",
+  "in",
+  "while",
+  "try",
+  "catch",
+  "finally",
+  "null",
+  "true",
+  "false",
+  "this",
+  "super",
+  "companion",
+]);
+
 function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): ToneCodeLanguage {
   if (tab?.language) return tab.language;
   if (fallback) return fallback;
   const label = (tab?.label ?? "").toLowerCase();
+  if (label.endsWith(".diff") || label.endsWith(".patch") || label.includes("diff")) return "diff";
+  if (label.endsWith(".py") || label.includes("python")) return "python";
+  if (label.endsWith(".sql") || label.includes("sql")) return "sql";
+  if (label.endsWith(".go") || label.includes("golang")) return "go";
+  if (label.endsWith(".rs") || label.includes("rust")) return "rust";
+  if (label.endsWith(".swift") || label.includes("swift")) return "swift";
+  if (label.endsWith(".kt") || label.endsWith(".kts") || label.includes("kotlin")) return "kotlin";
   if (label.endsWith(".css") || label.includes("css")) return "css";
   if (label.endsWith(".json") || label.includes("json")) return "json";
   if (
@@ -158,14 +425,36 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
     return "tsx";
   }
   const sample = (tab?.code ?? "").trimStart();
+  if (sample.startsWith("diff --git") || /^@@\s+-\d+/.test(sample)) return "diff";
   if (sample.startsWith("{") || sample.startsWith("[")) return "json";
   if (sample.startsWith("--") || sample.startsWith(":root") || sample.startsWith("@import")) return "css";
+  if (/^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|WITH)\b/i.test(sample)) return "sql";
+  if (/^(?:def|class|from\s+\S+\s+import)\b/.test(sample)) return "python";
+  if (/^package\s+\w+/.test(sample) && /\bfunc\b/.test(sample)) return "go";
+  if (/^(?:pub\s+)?fn\s+\w+/.test(sample)) return "rust";
+  if (/^import\s+SwiftUI\b/.test(sample)) return "swift";
+  if (/^(?:@Composable|fun\s+\w+)/.test(sample)) return "kotlin";
   if (/^(?:npx|pnpm|npm|yarn|bun|curl|git)\b/.test(sample)) return "bash";
   return "tsx";
 }
 
 function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
   if (!line || lang === "text") return [{ kind: "plain", text: line || " " }];
+  if (lang === "diff") {
+    if (line.startsWith("@@")) return [{ kind: "type", text: line }];
+    if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ")) {
+      return [{ kind: "comment", text: line }];
+    }
+    return [{ kind: "plain", text: line }];
+  }
+
+  const isPy = lang === "python" || lang === "py";
+  const isSql = lang === "sql";
+  const isGo = lang === "go";
+  const isRust = lang === "rust" || lang === "rs";
+  const isSwift = lang === "swift";
+  const isKotlin = lang === "kotlin" || lang === "kt";
+  const isBash = lang === "bash" || lang === "sh";
 
   const tokens: CodeToken[] = [];
   let i = 0;
@@ -185,11 +474,10 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
     const ch = line[i]!;
     const rest = line.slice(i);
 
-    // Line comments
-    if (
-      (lang === "bash" || lang === "sh" ? ch === "#" : rest.startsWith("//")) ||
-      rest.startsWith("/*")
-    ) {
+    // Line & block comments
+    const isLineComment =
+      (isBash || isPy ? ch === "#" : isSql ? rest.startsWith("--") : rest.startsWith("//"));
+    if (isLineComment || rest.startsWith("/*")) {
       if (rest.startsWith("/*")) {
         const end = rest.indexOf("*/", 2);
         const slice = end >= 0 ? rest.slice(0, end + 2) : rest;
@@ -199,6 +487,23 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
       }
       push("comment", rest);
       break;
+    }
+
+    // Decorators / annotations / Rust attributes
+    if ((isPy || isSwift || isKotlin) && ch === "@") {
+      const decMatch = rest.match(/^@[A-Za-z_][A-Za-z0-9_.]*/);
+      if (decMatch) {
+        push("attr", decMatch[0]);
+        i += decMatch[0].length;
+        continue;
+      }
+    }
+    if (isRust && rest.startsWith("#[")) {
+      const end = rest.indexOf("]");
+      const slice = end >= 0 ? rest.slice(0, end + 1) : rest;
+      push("attr", slice);
+      i += slice.length;
+      continue;
     }
 
     // Strings & template literals
@@ -248,7 +553,7 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
     }
 
     // Bash flags & URLs
-    if (lang === "bash" || lang === "sh") {
+    if (isBash) {
       const urlMatch = rest.match(/^https?:\/\/[^\s"'`]+/);
       if (urlMatch) {
         push("string", urlMatch[0]);
@@ -288,12 +593,33 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
     if (wordMatch) {
       const word = wordMatch[0];
       const nextChar = line[i + word.length];
-      if (lang === "bash" || lang === "sh") {
+      if (isBash) {
         push(BASH_KEYWORDS.has(word) ? "keyword" : "plain", word);
       } else if (lang === "json") {
         push(word === "true" || word === "false" || word === "null" ? "keyword" : "plain", word);
       } else if (lang === "css") {
         push(nextChar === ":" ? "type" : "plain", word);
+      } else if (isSql) {
+        push(CODE_SQL_KEYWORDS.has(word.toUpperCase()) ? "keyword" : "plain", word);
+      } else if (isPy) {
+        push(CODE_PY_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
+      } else if (isGo) {
+        push(CODE_GO_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
+      } else if (isRust) {
+        push(
+          CODE_RUST_KEYWORDS.has(word)
+            ? "keyword"
+            : nextChar === "!"
+              ? "tag"
+              : /^[A-Z]/.test(word)
+                ? "type"
+                : "plain",
+          word
+        );
+      } else if (isSwift) {
+        push(CODE_SWIFT_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
+      } else if (isKotlin) {
+        push(CODE_KOTLIN_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : "plain", word);
       } else if (TS_KEYWORDS.has(word)) {
         push("keyword", word);
       } else if (nextChar === "=" && line[i + word.length + 1] !== "=") {
@@ -323,7 +649,7 @@ function tokenizeCodeLine(line: string, lang: ToneCodeLanguage): CodeToken[] {
 
 /**
  * Multi-tab or single-file precision code viewer with zero-dependency semantic syntax highlighting,
- * line highlighting, tabular line numbers, wrap toggle, and animated copy.
+ * inline diff lines, long-code collapsing, line highlighting, tabular line numbers, wrap toggle, and animated copy.
  */
 export function ToneCodeBlock({
   tabs: tabsProp,
@@ -331,14 +657,19 @@ export function ToneCodeBlock({
   title,
   language,
   highlightLines: rootHighlightLines,
+  addedLines: rootAddedLines,
+  removedLines: rootRemovedLines,
   showLineNumbers = true,
   defaultWrap = false,
   showWrapToggle = true,
+  collapsible = false,
+  maxVisibleLines,
   highlight = true,
   locale: localeProp,
   className = "",
 }: ToneCodeBlockProps) {
   const locale = useToneLocale(localeProp);
+  const reduced = useReducedMotion();
   const isZh = locale === "zh";
   const resolvedTabs = React.useMemo<ReadonlyArray<ToneCodeTab>>(() => {
     if (tabsProp && tabsProp.length > 0) return tabsProp;
@@ -350,14 +681,17 @@ export function ToneCodeBlock({
           code,
           language,
           highlightLines: rootHighlightLines,
+          addedLines: rootAddedLines,
+          removedLines: rootRemovedLines,
         },
       ];
     }
     return [];
-  }, [tabsProp, code, title, language, rootHighlightLines]);
+  }, [tabsProp, code, title, language, rootHighlightLines, rootAddedLines, rootRemovedLines]);
 
   const [activeId, setActiveId] = React.useState(resolvedTabs[0]?.id ?? "");
   const [wrapped, setWrapped] = React.useState(defaultWrap);
+  const [expanded, setExpanded] = React.useState(false);
   const tabId = React.useId();
 
   React.useEffect(() => {
@@ -376,6 +710,21 @@ export function ToneCodeBlock({
     const src = current?.highlightLines ?? rootHighlightLines ?? [];
     return new Set(src);
   }, [current?.highlightLines, rootHighlightLines]);
+  const addedSet = React.useMemo(() => {
+    const src = current?.addedLines ?? rootAddedLines ?? [];
+    return new Set(src);
+  }, [current?.addedLines, rootAddedLines]);
+  const removedSet = React.useMemo(() => {
+    const src = current?.removedLines ?? rootRemovedLines ?? [];
+    return new Set(src);
+  }, [current?.removedLines, rootRemovedLines]);
+
+  const collapseLimit =
+    maxVisibleLines !== undefined ? Math.max(1, maxVisibleLines) : collapsible ? 16 : null;
+  const canCollapse = collapseLimit !== null && lines.length > collapseLimit;
+  const visibleLines = canCollapse && !expanded ? lines.slice(0, collapseLimit) : lines;
+  const hasDiffGutter =
+    addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
 
   return (
     <div className={toneCn("tone-code-surface overflow-hidden", className)}>
@@ -388,7 +737,10 @@ export function ToneCodeBlock({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveId(tab.id)}
+                  onClick={() => {
+                    setActiveId(tab.id);
+                    setExpanded(false);
+                  }}
                   className={toneCn(
                     "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap transition-colors",
                     active
@@ -399,7 +751,7 @@ export function ToneCodeBlock({
                   {active && (
                     <motion.span
                       layoutId={`${tabId}-pill`}
-                      transition={TONE_SPRING_SNAPPY}
+                      transition={reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY}
                       className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-xs)]"
                     />
                   )}
@@ -440,56 +792,117 @@ export function ToneCodeBlock({
       </div>
 
       <ToneTransitionPanel activeKey={current?.id ?? "empty"} direction={1}>
-        <pre
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className={toneCn(
-            "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
-            wrapped ? "overflow-x-hidden" : "overflow-x-auto"
-          )}
-        >
-          <code>
-            {lines.map((line, i) => {
-              const lineNo = i + 1;
-              const isHighlighted = highlightedSet.has(lineNo);
-              const tokens = highlight ? tokenizeCodeLine(line, currentLang) : null;
-              return (
-                <div
-                  key={i}
-                  className={toneCn(
-                    "flex px-3.5",
-                    isHighlighted &&
-                      "border-l-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] pl-3"
-                  )}
-                >
-                  {showLineNumbers && (
-                    <span
-                      className={toneCn(
-                        "tone-tabular mr-4 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
-                        isHighlighted ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-faint)]"
-                      )}
-                    >
-                      {lineNo}
-                    </span>
-                  )}
-                  <span
+        <div className="relative">
+          <pre
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className={toneCn(
+              "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
+              wrapped ? "overflow-x-hidden" : "overflow-x-auto"
+            )}
+          >
+            <code>
+              {visibleLines.map((line, i) => {
+                const lineNo = i + 1;
+                const isAdded =
+                  addedSet.has(lineNo) ||
+                  (currentLang === "diff" && line.startsWith("+") && !line.startsWith("+++"));
+                const isRemoved =
+                  removedSet.has(lineNo) ||
+                  (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
+                const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
+                const tokens = highlight ? tokenizeCodeLine(line, currentLang) : null;
+                return (
+                  <div
+                    key={i}
                     className={toneCn(
-                      "min-w-0 flex-1",
-                      wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
+                      "flex px-3.5",
+                      isAdded &&
+                        "border-l-2 border-[var(--tone-success)] bg-[var(--tone-success-soft)] pl-3",
+                      isRemoved &&
+                        "border-l-2 border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] pl-3",
+                      isHighlighted &&
+                        "border-l-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] pl-3"
                     )}
                   >
-                    {tokens
-                      ? tokens.map((tok, tIdx) => (
-                          <span key={tIdx} style={TOKEN_COLOR_STYLE[tok.kind]}>
-                            {tok.text}
-                          </span>
-                        ))
-                      : line || " "}
-                  </span>
-                </div>
-              );
-            })}
-          </code>
-        </pre>
+                    {showLineNumbers && (
+                      <span
+                        className={toneCn(
+                          "tone-tabular mr-3 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
+                          isAdded
+                            ? "text-[var(--tone-success-ink)]"
+                            : isRemoved
+                              ? "text-[var(--tone-danger-ink)]"
+                              : isHighlighted
+                                ? "text-[var(--tone-accent-ink)]"
+                                : "text-[var(--tone-ink-faint)]"
+                        )}
+                      >
+                        {lineNo}
+                      </span>
+                    )}
+                    {hasDiffGutter && (
+                      <span
+                        aria-hidden="true"
+                        className={toneCn(
+                          "mr-2 inline-block w-3 shrink-0 select-none text-center font-semibold",
+                          isAdded
+                            ? "text-[var(--tone-success-ink)]"
+                            : isRemoved
+                              ? "text-[var(--tone-danger-ink)]"
+                              : "text-transparent"
+                        )}
+                      >
+                        {isAdded ? "+" : isRemoved ? "−" : " "}
+                      </span>
+                    )}
+                    <span
+                      className={toneCn(
+                        "min-w-0 flex-1",
+                        wrapped ? "break-words whitespace-pre-wrap" : "whitespace-pre"
+                      )}
+                    >
+                      {tokens
+                        ? tokens.map((tok, tIdx) => (
+                            <span key={tIdx} style={TOKEN_COLOR_STYLE[tok.kind]}>
+                              {tok.text}
+                            </span>
+                          ))
+                        : line || " "}
+                    </span>
+                  </div>
+                );
+              })}
+            </code>
+          </pre>
+          {canCollapse && !expanded && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-subtle)] to-transparent"
+            />
+          )}
+        </div>
+        {canCollapse && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          >
+            {expanded ? (
+              <>
+                <ChevronUp size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "收起代码" : "Collapse code"}</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>
+                  {isZh ? `展开全部 ${lines.length} 行` : `Show all ${lines.length} lines`}
+                </span>
+              </>
+            )}
+          </button>
+        )}
       </ToneTransitionPanel>
     </div>
   );

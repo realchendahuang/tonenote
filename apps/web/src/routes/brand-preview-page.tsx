@@ -250,7 +250,7 @@ export function BrandPreviewPage({
           scenes={system.scenes}
           activeScene={activeScene}
           getSceneLabel={(id, title) => getCompactSceneLabel(id, title, activeLocale)}
-          backLabel={activeLocale === "zh" ? "返回样板房" : "Back to Showcases"}
+          backLabel={activeLocale === "zh" ? "返回示例" : "Back to Examples"}
           modeHint={modeToggleHint}
           collapsed={hudCollapsed}
           onSetCollapsed={setHudCollapsed}

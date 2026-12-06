@@ -1,143 +1,147 @@
-# ToneNote · 氛围手册
+# Tone UI
 
-> **收藏顶级界面美学，写成 AI 读得懂的氛围手册。**  
-> Curating iconic UI aesthetics into context packs coding agents actually follow (`https://tonenote.chendahuang.com`).
-
----
-
-## 为什么做 ToneNote · 氛围手册？
-
-在 AI Coding 时代（Cursor、Claude Code、Antigravity、Windsurf、v0、Lovable 等），让 AI 写出“能跑的界面”不再困难，难的是写出真正有质感的界面。默认输出往往落入 **AI Slop（廉价感）**：刺眼的紫蓝渐变、生硬圆角、毫无节制的重阴影与混乱的信息密度。
-
-市面上常见的两类解法都只走了一半：
-
-- **纯文字 `DESIGN.md` 清单**：缺少可交互的多场景页面代码范例（Few-shot），AI 仍旧只能照着想象“盲写”布局；
-- **散装组件市场 / 重型 CLI 装包**：零件各自为政拼成“缝合怪”，或者强行往用户老项目里塞模板与覆盖组件，破坏原有结构。
-
-**ToneNote · 氛围手册** 将「审美图鉴」与「AI 设计手册」合二为一，现已收录 **212 套精选设计系统（111 套品牌参考 + 101 套风格主题，1,060 个同源可交互场景，96 套上游开源溯源）**，并内置官方旗舰开源体系 **Tone UI v12.0（`TN-BRAND-111`）**：
-
-1. **分馆清晰的审美展馆（由 Tone UI v12.0 自身驱动）**：
-   - 在 Tone UI v12.0 纯白/深黑高对比内容基底与零配置 3 通道 RGB 色散 Liquid Glass 外壳下，清晰划分 **品牌参考（111 套）** 与 **风格主题（101 套，六大谱系零孤儿）** 两座展馆，支持 `/` 快捷键全站分段检索；
-   - **详情页内联实时调色台（Inline Live Token Tuner）**：在任意设计系统的详情页直接实时微调主色与圆角尺度（`0px`–`20px`），即时联动预览舞台与 4 组 **WCAG 2.1 AA 对比度验算 + 一键自动修正**，一键复制/下载定制后的 `tailwind-v4.css`、`shadcn-theme.css` 或 `tokens.css`；
-   - **展馆双系统快速对比抽屉（Quick Compare Pin Drawer）**：无需跳转独立页，在展馆卡片悬浮轻点即可固定最多 2 套系统，从底部 Tone UI Liquid Glass 悬浮坞一键展开全屏分屏交互对比、并排 Token Diff 与 `[data-theme="a"]` / `[data-theme="b"]` 双主题 CSS 导出。
-2. **给 AI 读的同源上下文包（Context Pack）与全栈跨端直出**：
-   - `pack.json` — 结构化元信息、风格谱系（`cluster`）、字体替代策略、图标/动效规范与 Clean-room / 开源溯源
-   - `SKILL.md` — AI 第一阅读入口（按任务渐进式索引该读哪个页面范例 + 防破版执行流程）
-   - `DESIGN.md` — 深度设计圣经（真实测量色阶、字号字重、表面语法、间距节奏、WCAG AA 对比度规范与 Anti-Slop 红线）
-   - `tokens.css` — 无框架依赖的 CSS 变量与光学材质样式（可选 `?cjk=1` 中英文混排护栏）
-   - **全站 212 套通用 `shadcn/ui` v3 Registry 与多格式 Web 导出** — 任意一套均支持 `npx shadcn@latest add https://tonenote.chendahuang.com/r/<slug>/theme.json` 一键安装，同时提供 **Tailwind CSS v4 (`@theme`)**、**shadcn/ui CSS Variables**、**W3C DTCG 2025.10 (`tokens.json`)** 与 **Figma Variables (`figma-variables.json`)** HTTP 直出
-   - **全站 212 套跨端原生导出** — 边缘直出 **SwiftUI (`Tokens.swift`)**、**Jetpack Compose (`Theme.kt`)** 与 **微信小程序 (`tokens.wxss`)**；Tone UI v12.0 更内置完整 iOS 26 `.glassEffect()`、`ToneSFSymbol` / `ToneMaterialIcon` 与 `ToneHaptics` 原生套件
-   - `primitives.tsx` & `examples/*.tsx` — **网站实时渲染的同一份自包含 React + Tailwind 源码**，100% 所见即所得。
+> **单一标准空间工艺设计系统（`TN-BRAND-111`, v12.0）**  
+> 面向 SaaS 工作台、AI Agent Studio、知识文档与跨形态应用的开源 UI 体系：`React 19 + Tailwind CSS v4 + @base-ui/react + lucide-react + motion/react`（零 Radix UI），搭配 iOS 26 / Android / 小程序原生 Token 与液态玻璃材质桥接。  
+> 官网与文档：`https://tonenote.chendahuang.com`
 
 ---
 
-## 站内栏目与核心体验
+## 核心定位与三大护城河
 
-| 栏目 / 能力              | 路径 / 触发方式                                     | 内容                                                                                                                                                   |
-| :----------------------- | :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **品牌参考**             | `/` (`/$lang`) · `/$lang/brands/$slug`              | **111 套**真实科技产品与开源设计系统净室研读（含旗舰 **Tone UI v12.0**），按行业领域与明暗倾向浏览，提供上游开源协议与 Clean-room 溯源                 |
-| **风格主题**             | `/themes` (`/$lang/themes`) · `/$lang/themes/$slug` | **101 套**艺术流派、材质工艺与复古计算风格，按六大谱系（`retro-computing` / `gaming-scifi` / `print-editorial` / `tactile-optical` / `art-pop` / `calm-organic`）浏览 |
-| **内联实时调色台**       | 任意系统详情页 · 设计规范解剖区                     | 60fps 零重载调优主色与圆角尺度（`0px`–`20px`），实时验算 4 组 **WCAG 2.1 AA 对比度**并支持一键自动修正与定制 CSS 导出                                  |
-| **快速对比悬浮坞**       | 展馆卡片悬浮固定（最多 2 套）                       | 顶部零冗余导航；固定 1–2 套后浮现 Liquid Glass 底部悬浮坞，一键展开全屏同场景分屏交互对比、Token Diff 与双主题 CSS 导出                                |
-| **全屏沉浸预览**         | `/$lang/brands/$slug/preview/$scene`                | 独立视口体验全部 5 个同源交互场景，支持桌面 / 平板 / 手机设备框与明暗/CJK 切换                                                                         |
-| **关于与机器端点**       | `/about` (`/$lang/about`)                           | 氛围手册初心、212 套双馆计数、Tone UI v12.0 入口与全部机器发现端点（`/mcp`、`/llms.txt`、`/api/systems.json`、`/r/tone/registry.json`）               |
+在 AI Coding 与现代产品开发环境中，大多数组件库要么退化为千篇一律的默认模板，要么堆砌海量换肤选项沦为“缝合怪”。**Tone UI** 选择**单一视觉标准**与**克制的空间纪律**，建立三条清晰护城河：
+
+1. **空间材质二元律（Paper Content × Neutral Liquid Glass Chrome）**
+   - **正文内容平面 100% 实色高对比**：基于 14 阶 Zinc 对齐中性灰（`--tone-neutral-0..950`），亮色 `#FFFFFF` 纯白纸面，暗色拉开 5 阶精确高度阶梯（`#09090B` 画布 → `#0C0C0F` 凹槽 → `#111114` 侧栏 → `#131316` 卡片 → `#1D1D22` 浮层 → `#27272A` 弱填充），全色对满足 WCAG 2.1 AA/AAA。
+   - **浮空操控层中性液态玻璃**：仅作用于悬浮顶栏、弹窗、抽屉、浮窗、菜单、通知、灵动胶囊与悬浮输入框；默认采用跨浏览器一致的 CSS `backdrop-filter`（`14px/6px`）+ 45° 纯中性菲涅尔高光边（**默认零 RGB 色散**），桌面 Chromium 独立胶囊/Hero 可显式开启 `optical="refraction"` 渐进增强；内置 `ToneGlassSurfaceContext` 自动防叠玻璃、`data-tone-surface="solid"` 实色退回与全套无障碍媒询降级。
+2. **中英双语 / CJK 优先的工程洁癖**
+   - **Geist + Tone CJK Sans 排印引擎**：`Geist Variable` 搭配内置于 `tokens.css` 的 `Tone CJK Sans`（`size-adjust: 96%` 精准对齐中西文 x-height，零巨型中文 Webfont 阻塞），`Geist Mono Variable` 启用 `ss09` 斜杠零并移出缩放置换以保住代码 `2ch` 严格对齐，另配 `--tone-font-kbd` 修正 `⌘`/`⌥`/`↵` 键帽基线。
+   - **全链条中文交互守卫**：输入框全量内置 `isComposing` 输入法护栏、`formatToneNumber` 输出真正排版减号 `−` 与本地化单位（`万`/`亿`/`万亿`）、`.tone-prose` 中文行高 `1.75` + `40ic` 行宽、`--tone-text-2xs` `10px` 可读性底线与 `20px`（`--tone-text-xl-plus`）字号阶梯。
+3. **跨形态自适应 + AI-Native 协议交付**
+   - **Web 生产级组件库 + 原生端桥接**：Web 端提供完整 React + Base UI 交互组件（`< 768px` 自动将选择器/日期/菜单降级为底部 `ToneSheet`/`ToneActionSheet`，表格降级为描边卡片，内置 `useToneVisualViewport` 虚拟键盘追踪）；原生端同步直出 **iOS 26 `.glassEffect()`（`ToneTokens.swift`）**、**Jetpack Compose（`ToneTheme.kt`，含 `reduceTransparency` 与 Android 12+ `RenderEffect`/Haze 参考）** 与 **微信小程序（`tone.wxss`）** Token 与玻璃材质桥接。
+   - **AI 渐进式发现与合规闭环**：直接暴露 `/r/tone/registry.json`、`/r/tone/manifest.json`（含 L0–L4 分层与 AST 级 Props）、`/r/tone/llms.txt` 与 Remote MCP（`/mcp`，支持 `search_components`、`get_component_spec`、`get_design_tokens`、`audit_ui_compliance`）。
 
 ---
 
-## 多种零门槛接入 AI、Web 与原生端的方式
+## L0–L4 五层组件架构
 
-### 1. 零依赖 CLI（`@tonenote/cli`，推荐本地快速落盘与 Agent 初始化）
+| 层级 | 定位 | Registry 交付形态 | 代表能力 |
+| :--- | :--- | :--- | :--- |
+| **L0 · Foundations** | 令牌、排版、图标、动效与工具底座 | `base.json`、`utils.json`、`portal.json`、`format.json`、`motion.json`、`icons.json` | 14 阶中性灰、P3/OKLCH 渐进广色域、Geist + CJK、`ToneIcon`（1.5px + 32 组原生图标映射）+ 24 个动效图标、opt-in Web Audio 微声学 |
+| **L1 · Atomic Primitives** | 零 Radix 的 Base UI 与空间工艺原子件 | **79 个独立原子 `ui/*.json`** + `avatar.json`、`empty-state.json` | 完整表单/按钮/浮层/导航/反馈/数据原语；含 12 个新增原子件：`ToneSplitButton`、`ToneInlineEdit`、`ToneTimePicker`/`DateTimePicker`、`ToneProgressRing`、`ToneTreeSelect`/`Cascader`、`ToneLightbox`/`ImageCompare`、`ToneMentionInput`、`ToneColorPicker`、`ToneCallout`、`ToneToc`、`ToneRating`、`ToneCarousel` |
+| **L2 · Spatial Chrome & Shells** | 液态玻璃、流体交互与应用级壳层 | `glass.json`、`fluid.json`、`shells.json`、`mobile.json` | `ToneGlass`、`ToneProgressiveBlur`、`ToneScrollHeader`、`ToneFluidTray`、`ToneDynamicPill`、`ToneSelectionToolbar`、`ToneAppShell`（含右侧 `inspector` 与移动抽屉）、`ToneMobileHeader`、`ToneBottomTabBar`、`ToneFloatingDock`、`ToneDesktopTitlebar` |
+| **L3 · Vertical Domain Kits** | 四大垂直业务场景套件 | `patterns.json`、`ai.json`、`ai-stream.json`、`charts.json`、`data-grid.json`、`editorial.json` | **SaaS 工作台**（`PropertyInspector`/`MasterDetail`/`KanbanBoard`/`NotificationCenter`/`ActivityFeed`/`PermissionMatrix`/`ApiKeyList`/`PricingTable`/`FilterBar` v2/`SplitPane`/`ShortcutRecorder`）；**AI Agent Studio**（`ArtifactCanvas`/`ChatThread`/`ToolCallCard`/`ContextTray`/`AgentGraph`/`DiffViewer` v2/`StreamMarkdown`/`InlineReview`）；**数据可视化**（8 阶+色盲友好 `LineArea`/`Bar`/`Combo`/`MatrixHeatmap`/`Funnel`/`RadialGauge`/`ChartSyncProvider` + `VirtualDataGrid` v2）；**品牌与知识库**（`EditorialHero`/`FeatureStage`/`SlashMenu`/`AnnotationThread`/`DocumentHeader`/`BookmarkCard`） |
+| **L4 · Production Blocks** | 数据驱动的端到端业务模板 | `blocks.json`（**10 套业务 Blocks**） | `ToneAuthGlassBlock`、`ToneSettingsWorkspaceBlock`、`ToneAiWorkspaceBlock`、`ToneAnalyticsDashboardBlock`、`ToneEditorialPortalBlock`、`ToneAgentStudioBlock`、`ToneIssueWorkspaceBlock`、`ToneBillingTeamBlock`、`ToneOnboardingWizardBlock`、`ToneKnowledgeDocsBlock` |
 
-无需全局安装、**100% 零第三方依赖**（仅依赖 Node >= 18 内置模块），原子落盘至 `.tonenote/<slug>/` 并自动写入 `.tonenote-lock.json` 追踪版本：
+---
+
+## 快速接入
+
+### 1. shadcn/ui v3 Registry（Web 推荐，按需单文件或切片安装）
 
 ```bash
-# 一键拉取上下文包（含 examples/*.tsx）并幂等写入 AI 规则（绝不覆盖已有规则）
-npx @tonenote/cli init claude --agent cursor,claude --cjk
-npx @tonenote/cli init tone --agent all --cjk
-
-# 拉取全量上下文包、按需筛选场景，或直取 Web / 跨端原生 Token
-npx @tonenote/cli pull claude --cjk --scenes all
-npx @tonenote/cli pull linear --format tailwind --dir ./src/styles/linear
-npx @tonenote/cli pull linear --format native --dir ./tokens/linear   # Tokens.swift + Theme.kt + tokens.wxss
-npx @tonenote/cli pull apple --format swiftui
-
-# 浏览、按六大风格谱系筛选、检索与查看端点
-npx @tonenote/cli list --kind brand --category developer-tool
-npx @tonenote/cli list --kind theme --cluster gaming-scifi
-npx @tonenote/cli search "liquid glass" --cluster tactile-optical
-npx @tonenote/cli info claude
-
-# 检查本地追踪包的新旧状态并一键刷新（保留原有 format / cjk / scenes / origin）
-npx @tonenote/cli status
-npx @tonenote/cli update [slug]
-```
-
-> `tonenote init` 支持自动探测或显式指定 `--agent <cursor|claude|antigravity|windsurf|all>`，通过 `<!-- tonenote:begin --> ... <!-- tonenote:end -->` 标记块安全更新 `.cursor/rules/tonenote-<slug>.mdc`、`CLAUDE.md`、`.agents/skills/tonenote-<slug>/SKILL.md` 与 `.windsurfrules`。
-
-### 2. 全站 212 套 `shadcn/ui` v3 Registry 一键安装
-
-每一套设计系统都具备独立的 shadcn v3 `registry:style` 主题端点，Tone UI v12.0 还提供 12 个细粒度模块化组件切片：
-
-```bash
-# 任意品牌参考或风格主题（全部 212 套通用，支持 ?cjk=1）
-npx shadcn@latest add https://tonenote.chendahuang.com/r/claude/theme.json
-npx shadcn@latest add https://tonenote.chendahuang.com/r/linear/theme.json
-
-# Tone UI v12.0 按需模块化组件包（base / glass / avatar / empty-state / icons / charts / mobile / ai / fluid / editorial / ai-stream / data-grid / blocks / all）
+# 1) 安装 L0 基础令牌与 Tailwind CSS v4 桥接
 npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
-npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/glass.json
-npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/editorial.json
+
+# 2) 按需安装任意单个 L1 原子组件（共 79 个，互不捆绑巨石文件）
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/split-button.json
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/inline-edit.json
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/callout.json
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/toc.json
+
+# 3) 按需安装 14 个模块化切片（L0/L2/L3/L4）
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/glass.json       # 中性液态玻璃 + 渐进边缘模糊
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/fluid.json       # 流体托盘、灵动胶囊与选区浮条
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/shells.json      # 页面应用壳层（AppShell / PageHeader）
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/mobile.json      # 移动端与桌面端壳层
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/patterns.json    # SaaS 工作台模式套件
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/ai.json          # AI Agent Studio 套件
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/ai-stream.json   # Streamdown 流式 Markdown & 行内审批
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/charts.json      # 8 阶 + 色盲友好 SVG 图表
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/data-grid.json   # TanStack 2,000+ 行虚拟网格
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/editorial.json   # 品牌门户与知识编辑套件
+npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/blocks.json      # 10 套生产级业务 Blocks
+# 以及 0 依赖轻量切片：avatar.json / empty-state.json / icons.json，或全量套件 all.json
 ```
 
-### 3. Remote MCP Server v3.1（推荐给 Claude Code / Cursor / Antigravity / Windsurf）
+在项目 `components.json` 中配置命名空间后可直接按 `@tone/<name>` 安装：
 
-连接无状态 Streamable HTTP JSON-RPC 2.0 端点 `https://tonenote.chendahuang.com/mcp`（支持单请求与 JSON-RPC Batch 批量请求）：
+```json
+{
+  "registries": {
+    "@tone": "https://tonenote.chendahuang.com/r/tone/{name}.json"
+  }
+}
+```
 
-- **6 个开箱工具（Tools）**：
-  - `list_design_systems` / `search_design_systems`（支持 `kind` / `category` / `cluster` / `mode` 筛选）
-  - `get_design_system`（完整元信息、色板、开源溯源与端点清单）
-  - `get_design_tokens`（全部 212 套支持 `css` / `tailwind-v4` / `shadcn` / `dtcg` / `figma` / `swiftui` / `compose` / `miniprogram`）
-  - `recommend_design_system`（输入产品简报与目标平台，智能打分推荐 Top-N 匹配系统并附带推荐理由与安装命令）
-  - `audit_ui_compliance`（输入代码/CSS/色对，自动检测未定义 `var(--*)`、硬编码色值、禁用 `transition-all` 及 WCAG 2.1 AA 对比度合规）
-- **MCP Resources（`resources/list` · `resources/read`）**：直接读取 `tonenote://systems` 与 `tonenote://packs/{slug}/{file}`
-- **MCP Prompts（`prompts/list` · `prompts/get`）**：内置 `apply-design-system`、`migrate-to-tone-ui` 与 `audit-ui-compliance` 三套参数化标准提示词
+### 2. 原生端 Token 与玻璃材质桥接（SwiftUI / Compose / 小程序）
 
-### 4. 边缘 HTTP 直出端点（Web、跨端原生、动态 ZIP 与 OG 卡片）
+```bash
+# iOS / macOS SwiftUI（iOS 26 .glassEffect() + 4 档 ToneGlassClarity + ToneSFSymbol + ToneHaptics）
+curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTokens.swift -o ToneTokens.swift
 
-所有端点均在 Cloudflare Workers 边缘运行，支持 `?cjk=1`（文本/CSS 端点）、ETag/304 条件缓存与 CORS：
+# Android Jetpack Compose（Material 3 + LocalToneColors + reduceTransparency + Android 12+ RenderEffect/Haze 参考）
+curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTheme.kt -o ToneTheme.kt
 
-- **AI 上下文与渐进式文档**：`/packs/<slug>/{SKILL.md,DESIGN.md,pack.json,primitives.tsx,examples/<scene>.tsx}`、`/llms.txt`、`/llms-full.txt`
-- **Web 主题与设计令牌**：`/packs/<slug>/{tokens.css,tailwind-v4.css,shadcn-theme.css,tokens.json,figma-variables.json}`
-- **跨端原生导出（212 套全覆盖）**：`/packs/<slug>/native/{Tokens.swift,Theme.kt,tokens.wxss}`（Tone UI 同时提供 `/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}`）
-- **边缘动态 DEFLATE ZIP（带 Cache API 缓存）**：`/packs/<slug>/bundle.zip`
-- **每套系统独立 SVG Open Graph 分享卡**：`/og/<slug>.svg`（1200×630 动态渲染）
+# 微信小程序（page 变量 + @supports 液态玻璃 + 暗黑适配 + .tone-surface-solid 退回）
+curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o tone.wxss
+```
+
+### 3. Remote MCP & 零依赖 CLI（AI Coding Agent 接入）
+
+- **Remote MCP（Streamable HTTP JSON-RPC 2.0）**：`https://tonenote.chendahuang.com/mcp`
+  - 核心组件工具：`search_components`、`get_component_spec`、`get_design_tokens`、`audit_ui_compliance`
+  - 机器索引端点：`/r/tone/llms.txt`、`/r/tone/manifest.json`、`/r/tone/registry.json`、`/packs/tone/SKILL.md`、`/packs/tone/DESIGN.md`
+- **零依赖 CLI（`@tonenote/cli`）**：
+
+```bash
+npx @tonenote/cli init tone --agent all --cjk
+npx @tonenote/cli pull tone --cjk
+npx @tonenote/cli pull tone --format native --dir ./tokens/tone
+```
 
 ---
 
-## 仓库结构（V4 模块化架构）
+## 官网导航与交互体系
+
+主站（`apps/web/`）由 Tone UI 自身 100% 自举驱动，围绕四条核心路径组织：
+
+| 栏目 | 路径 | 内容 |
+| :--- | :--- | :--- |
+| **首页** | `/` (`/$lang`) | 纸面 × 液态玻璃双形态实景工作台、一键安装命令、L0–L4 三大核心入口与原生/AI 端点 |
+| **样式（Foundations）** | `/foundations` | 14 阶中性灰、暗色 5 阶高度、Geist + CJK 字阶、圆角/动效与克制的功能强调色/人体工学预览 |
+| **组件（Components）** | `/components` | 按 L1–L4 心智分层与业务场景筛选浏览全部组件、材质徽标、交互演示、安装命令与 AST Props 表 |
+| **示例（Showcases）** | `/showcases` | 7 套完整可交互全页示例（官网、工作台、AI 对话、登录与设置、任务列表、文档、手机端），支持桌面/平板/手机切换与源码查看 |
+| **关于（About）** | `/about` | 架构栈、开源协议与机器发现端点总览 |
+
+---
+
+## 仓库结构与 ToneNote 扩展归档
+
+本仓库同时承载 **Tone UI（旗舰主线）** 与底层 **ToneNote 212 套历史设计系统上下文归档**（111 品牌参考 + 101 风格主题，仍通过 `/packs/<slug>/*`、`/r/<slug>/theme.json`、`@tonenote/cli` 与 Remote MCP 向后兼容提供服务）：
 
 ```text
 tonenote/
-├── .github/workflows/ci.yml           # 全量门禁 CI（validate:registry --strict、check、typecheck:tsc、build）
-├── specs/
-│   └── system-pack.schema.json        # 设计系统包清单 JSON Schema（含 brands/themes 与六大 cluster 枚举校验）
-├── registry/
-│   ├── README.md                      # Registry 结构、Clean-room 与字体策略规范
-│   └── systems/                       # 212 套设计系统唯一真源
-│       ├── brands/<slug>/             # 111 套品牌参考（TN-BRAND-001..111，tone 含模块化源码 modules/*.tsx）
-│       └── themes/<slug>/             # 101 套风格主题（TN-THEME-001..101，含显式 cluster 字段）
+├── registry/systems/brands/tone/      # Tone UI v12.0 唯一源码真源
+│   ├── tokens.css                     # 全部语义令牌、Tone CJK Sans、液态玻璃与无障碍规则
+│   ├── DESIGN.md / SKILL.md / pack.json
+│   ├── modules/                       # 真实模块化源码
+│   │   ├── ui/*.tsx                   # 79 个独立原子 UI 原语
+│   │   ├── glass.tsx / fluid.tsx / shells.tsx / mobile.tsx
+│   │   ├── patterns.tsx / ai.tsx / ai-stream.tsx / charts.tsx / data-grid.tsx / editorial.tsx
+│   │   └── blocks.tsx                 # 10 套生产级业务 Blocks
+│   └── examples/*.tsx                 # 同源全页业务示例
+├── registry/systems/{brands,themes}/  # 扩展归档：212 套设计系统 Context Pack 真源
 ├── packages/
-│   ├── core/                          # 模块化核心：color.ts / token-extractor.ts / export-tailwind.ts / export-shadcn.ts
-│   │                                  #   / export-native/{swiftui,compose,miniprogram}.ts / dtcg.ts / clusters.ts / pack.ts / zip.ts
-│   └── cli/                           # 零依赖 @tonenote/cli（list / search / info / pull / init / status / update）
+│   ├── core/                          # @tonenote/core（色值/WCAG/Tailwind v4/shadcn/DTCG/Figma/SwiftUI/Compose/WXSS 导出）
+│   └── cli/                           # 零依赖 @tonenote/cli
 ├── scripts/
-│   ├── build-registry.ts              # 按 slug 增量哈希构建 _packs/*、_r/tone/* 与轻量浏览器索引（零预构建 ZIP）
-│   ├── validate-registry.ts           # 严格多维质量门禁（复用 @tonenote/core WCAG 与色值引擎）
-│   ├── smoke-preview.mjs              # 基于 Playwright 的增量桌面/移动端视觉冒烟检查脚本
-│   └── generate-brand-assets.mjs      # 站点图标、Manifest 与品牌资产生成
+│   ├── tone-bundler.ts                # AST 级 Tone UI 组装器与 L0–L4 分层依赖解析
+│   ├── build-registry.ts              # 增量构建 _packs/*、_r/tone/*、manifest.json、llms.txt 与一致性自检
+│   └── validate-registry.ts           # 全仓严格质量与 WCAG 门禁
 └── apps/web/
-    ├── src/                           # Tone UI v12.0 驱动的极简美术馆 SPA（CSS 拆分按需加载、内联调色台、快速对比抽屉）
-    └── worker/                        # 模块化 Hono Edge Worker（lib/shared.ts + routes/{packs,registry,api,mcp,seo}.ts）
+    ├── src/                           # Tone UI 官网 SPA（100% 自举真源组件）
+    └── worker/                        # Cloudflare Workers + Hono 边缘分发与 Remote MCP
 ```
 
 ---
@@ -146,19 +150,17 @@ tonenote/
 
 ```bash
 pnpm install
+pnpm run build:registry
 pnpm run validate:registry -- --strict
 pnpm run check
 pnpm run typecheck:tsc
+pnpm run test
 pnpm run build
 pnpm run dev
-
-# 可选：针对改动或指定设计系统运行桌面 (1440px) 与移动端 (390px) 视觉冒烟检查
-node scripts/smoke-preview.mjs --slug claude
-node scripts/smoke-preview.mjs --changed
 ```
 
 ---
 
 ## License
 
-采用 **MIT License** 开源。所有品牌参考条目均标注为 **Unofficial Clean-room Open-Source Study**（官方原创开源体系 `tone` 为 MIT 原创）：不包含任何原厂商标矢量 Logo 或闭源专有字体二进制文件，所有示例业务文案均为 ToneNote 原创构建。
+采用 **MIT License** 开源。Tone UI（`TN-BRAND-111`）为 MIT 原创设计系统；扩展归档中的第三方品牌参考条目均为 Unofficial Clean-room Open-Source Study，不含任何原厂商标或闭源字体二进制文件。

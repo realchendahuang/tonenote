@@ -6,7 +6,13 @@ import { toneCn } from "../cn";
 import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
 import { useToneFieldContext, useToneFormError } from "./field";
 
-export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export type ToneInputSize = "sm" | "md" | "lg";
+export type ToneInputSurface = "default" | "subtle" | "ghost";
+
+export interface ToneInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+  size?: ToneInputSize;
+  surface?: ToneInputSurface;
+  htmlSize?: number;
   leadingIcon?: React.ReactNode;
   startAdornment?: React.ReactNode;
   trailing?: React.ReactNode;
@@ -21,6 +27,9 @@ export interface ToneInputProps extends React.InputHTMLAttributes<HTMLInputEleme
 
 export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(function ToneInput(
   {
+    size = "md",
+    surface = "default",
+    htmlSize,
     leadingIcon,
     startAdornment,
     trailing,
@@ -152,6 +161,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         <input
           {...rest}
           ref={mergeRefs(innerRef, ref)}
+          size={htmlSize}
           id={effectiveId}
           name={resolvedName}
           disabled={effectiveDisabled}
@@ -168,11 +178,24 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-focus h-[var(--tone-control-h-md)] w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[16px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] sm:text-[length:var(--tone-text-caption)]",
+            "tone-focus w-full min-w-0 border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)]",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
+            size === "sm"
+              ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)] sm:text-[length:var(--tone-text-sm)]"
+              : size === "lg"
+                ? "h-[var(--tone-control-h-lg)] rounded-[var(--tone-radius-md)] sm:text-[length:var(--tone-text-base)]"
+                : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] sm:text-[length:var(--tone-text-caption)]",
+            surface === "ghost"
+              ? hasError
+                ? "border-[var(--tone-danger)] bg-transparent shadow-none"
+                : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-input)]"
+              : surface === "subtle"
+                ? hasError
+                  ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)]"
+                  : "border-transparent bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-input)]"
+                : hasError
+                  ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]"
+                  : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)]",
             resolvedLeading ? "pl-8" : "px-3",
             fallbackPaddingRightClass,
             className

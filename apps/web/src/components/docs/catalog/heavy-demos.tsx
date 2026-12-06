@@ -3,10 +3,15 @@ import {
   ToneStreamMarkdown,
 } from "@registry/systems/brands/tone/modules/ai-stream";
 import {
+  ToneAgentStudioBlock,
   ToneAiWorkspaceBlock,
   ToneAnalyticsDashboardBlock,
   ToneAuthGlassBlock,
+  ToneBillingTeamBlock,
   ToneEditorialPortalBlock,
+  ToneIssueWorkspaceBlock,
+  ToneKnowledgeDocsBlock,
+  ToneOnboardingWizardBlock,
   ToneSettingsWorkspaceBlock,
 } from "@registry/systems/brands/tone/modules/blocks";
 import {
@@ -156,11 +161,51 @@ export function EditorialPortalBlockHeavyDemo({ locale }: { locale: Locale }) {
   );
 }
 
+export function AgentStudioBlockHeavyDemo({ locale }: { locale: Locale }) {
+  return (
+    <div className="w-full min-w-0">
+      <ToneAgentStudioBlock locale={locale} />
+    </div>
+  );
+}
+
+export function IssueWorkspaceBlockHeavyDemo({ locale }: { locale: Locale }) {
+  return (
+    <div className="w-full min-w-0">
+      <ToneIssueWorkspaceBlock locale={locale} />
+    </div>
+  );
+}
+
+export function BillingTeamBlockHeavyDemo({ locale }: { locale: Locale }) {
+  return (
+    <div className="w-full min-w-0">
+      <ToneBillingTeamBlock locale={locale} />
+    </div>
+  );
+}
+
+export function OnboardingWizardBlockHeavyDemo({ locale }: { locale: Locale }) {
+  return (
+    <div className="w-full min-w-0">
+      <ToneOnboardingWizardBlock locale={locale} />
+    </div>
+  );
+}
+
+export function KnowledgeDocsBlockHeavyDemo({ locale }: { locale: Locale }) {
+  return (
+    <div className="w-full min-w-0">
+      <ToneKnowledgeDocsBlock locale={locale} />
+    </div>
+  );
+}
+
 const STREAM_SAMPLE_ZH = `### 流式文档渲染
 
 边缘连接池已切换至 \`WAL\` 单写者模式，跨区域查询延迟显著下降：
 
-- 已生成 \`registry.json\`（87 项资产）
+- 已生成 \`registry.json\`（101 项资产）
 - 已校验 \`manifest.json\`（全量类型安全）
 - 12 区域冷启动 P99 由 \`218 ms\` 降至 \`34 ms\`
 
@@ -172,7 +217,7 @@ const STREAM_SAMPLE_EN = `### Streaming Markdown
 
 Edge connection pools now run single-writer \`WAL\` leases with zero read blocking:
 
-- Compiled \`registry.json\` (87 verified items)
+- Compiled \`registry.json\` (101 verified items)
 - Audited \`manifest.json\` strict prop signatures
 - Reduced 12-region P99 latency from \`218 ms\` to \`34 ms\`
 

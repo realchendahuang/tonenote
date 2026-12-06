@@ -2,10 +2,10 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { type ToneLocale } from "../format";
+import { type ToneLocale, triggerToneSound } from "../format";
 import { ToneIconCopy } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION } from "../motion-tokens";
-import { useReducedMotion, useToneLocale } from "../portal";
+import { triggerToneHaptic, useReducedMotion, useToneLocale } from "../portal";
 import { ToneButton, type ToneButtonSize, type ToneButtonVariant } from "./button";
 
 export function ToneCopyButton({
@@ -14,6 +14,7 @@ export function ToneCopyButton({
   copiedLabel,
   variant = "outline",
   size = "sm",
+  sound = true,
   onCopied,
   locale: localeProp,
   className = "",
@@ -23,6 +24,7 @@ export function ToneCopyButton({
   copiedLabel?: string;
   variant?: ToneButtonVariant;
   size?: ToneButtonSize;
+  sound?: boolean;
   onCopied?: () => void;
   locale?: ToneLocale;
   className?: string;
@@ -44,6 +46,8 @@ export function ToneCopyButton({
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       void navigator.clipboard.writeText(value).catch(() => {});
     }
+    triggerToneHaptic("selection");
+    if (sound) triggerToneSound("confirm");
     setCopied(true);
     onCopied?.();
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);

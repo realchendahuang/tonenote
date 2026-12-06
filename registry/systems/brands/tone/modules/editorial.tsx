@@ -1,12 +1,34 @@
 "use client";
 
-import { ArrowUpRight, Search, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  Globe,
+  MessageSquare,
+  Pencil,
+  RotateCcw,
+  Search,
+  Send,
+  Slash,
+  Sparkles,
+  X,
+} from "lucide-react";
 import * as React from "react";
 import {
+  TONE_ICON_STROKE,
+  ToneAvatar,
   ToneAvatarGroup,
+  ToneBadge,
+  ToneButton,
+  ToneGlass,
   ToneIcon,
+  ToneInput,
+  ToneKbd,
   ToneTransitionPanel,
   formatToneNumber,
+  isImeComposing,
   toneCn,
   triggerToneHaptic,
   triggerToneSound,
@@ -1570,5 +1592,941 @@ export function ToneMarquee({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/* ==========================================================================
+ * Tone UI — Content Reading, Knowledge Base & Light Editing L3 Suite
+ *   ToneSlashMenu, ToneAnnotationThread, ToneDocumentHeader, ToneBookmarkCard
+ * ========================================================================== */
+
+/* --- 10. ToneSlashMenu (Block-Level Liquid Glass Slash Command Palette) --- */
+
+export interface ToneSlashCommandItem {
+  id: string;
+  label: string;
+  description?: string;
+  group?: string;
+  keywords?: ReadonlyArray<string>;
+  icon?: React.ReactNode;
+  shortcut?: string;
+  badge?: string;
+  disabled?: boolean;
+  onSelect?: () => void;
+}
+
+export interface ToneSlashMenuProps {
+  items: ReadonlyArray<ToneSlashCommandItem>;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled search query (when omitted, renders built-in slash search bar) */
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  onSelect?: (item: ToneSlashCommandItem) => void;
+  /** Render inside elevated Liquid Glass chrome (default `"glass"`) or solid card */
+  surface?: "glass" | "solid";
+  /** Show built-in `/ ...` filter header (default `true`) */
+  showSearch?: boolean;
+  /** Optional preview pane beside command list on desktop */
+  showPreview?: boolean;
+  placeholder?: string;
+  emptyLabel?: string;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneSlashMenu({
+  items,
+  open = true,
+  onOpenChange,
+  query: controlledQuery,
+  onQueryChange,
+  onSelect,
+  surface = "glass",
+  showSearch = true,
+  showPreview = false,
+  placeholder,
+  emptyLabel,
+  locale,
+  className = "",
+}: ToneSlashMenuProps) {
+  const activeLocale = useToneLocale(locale);
+  const isZh = activeLocale === "zh";
+  const [internalQuery, setInternalQuery] = React.useState("");
+  const [activeIndex, setActiveIndex] = React.useState(0);
+
+  const query = controlledQuery !== undefined ? controlledQuery : internalQuery;
+  const setQuery = (next: string) => {
+    if (controlledQuery === undefined) setInternalQuery(next);
+    onQueryChange?.(next);
+  };
+
+  const filtered = React.useMemo(() => {
+    const q = query.trim().replace(/^\/+/, "").toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => {
+      const hay = `${item.label} ${item.description ?? ""} ${item.group ?? ""} ${(item.keywords ?? []).join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [items, query]);
+
+  React.useEffect(() => {
+    setActiveIndex(0);
+  }, [query, filtered.length]);
+
+  const grouped = React.useMemo(() => {
+    const map = new Map<string, ToneSlashCommandItem[]>();
+    for (const item of filtered) {
+      const grp = item.group ?? (isZh ? "基础块" : "Basic Blocks");
+      const list = map.get(grp) ?? [];
+      list.push(item);
+      map.set(grp, list);
+    }
+    return [...map.entries()];
+  }, [filtered, isZh]);
+
+  const flatSelectable = React.useMemo(
+    () => grouped.flatMap(([, list]) => list),
+    [grouped]
+  );
+
+  if (!open) return null;
+
+  const activeItem = flatSelectable[activeIndex] ?? flatSelectable[0] ?? null;
+
+  const triggerSelect = (item: ToneSlashCommandItem) => {
+    if (item.disabled) return;
+    triggerToneHaptic("selection");
+    triggerToneSound("tick");
+    item.onSelect?.();
+    onSelect?.(item);
+    onOpenChange?.(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isImeComposing(e)) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (flatSelectable.length > 0) {
+        setActiveIndex((prev) => (prev + 1) % flatSelectable.length);
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (flatSelectable.length > 0) {
+        setActiveIndex((prev) => (prev - 1 + flatSelectable.length) % flatSelectable.length);
+      }
+    } else if (e.key === "Enter") {
+      if (activeItem) {
+        e.preventDefault();
+        triggerSelect(activeItem);
+      }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      onOpenChange?.(false);
+    }
+  };
+
+  const body = (
+    <div
+      role="listbox"
+      aria-label={isZh ? "斜杠块级指令" : "Slash block commands"}
+      onKeyDown={handleKeyDown}
+      className="flex flex-col"
+    >
+      {showSearch && (
+        <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
+          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-xs)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+            <Slash size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </span>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")}
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="min-w-0 flex-1 bg-transparent text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label={isZh ? "清空" : "Clear"}
+              onClick={() => setQuery("")}
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </button>
+          )}
+          <ToneKbd>↵</ToneKbd>
+        </div>
+      )}
+
+      <div className={toneCn("grid", showPreview && activeItem ? "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_180px]" : "grid-cols-1")}>
+        <div className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5">
+          {flatSelectable.length === 0 ? (
+            <div
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className="py-6 text-center text-[var(--tone-ink-muted)]"
+            >
+              {emptyLabel ?? (isZh ? "未找到匹配的块指令" : "No matching commands")}
+            </div>
+          ) : (
+            grouped.map(([group, groupItems]) => (
+              <div key={group} className="space-y-0.5">
+                <div
+                  style={{ fontSize: "var(--tone-text-2xs)" }}
+                  className="px-2 pt-1 pb-0.5 font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+                >
+                  {group}
+                </div>
+                {groupItems.map((item) => {
+                  const flatIdx = flatSelectable.indexOf(item);
+                  const isActive = flatIdx === activeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      disabled={item.disabled}
+                      onMouseEnter={() => setActiveIndex(flatIdx)}
+                      onClick={() => triggerSelect(item)}
+                      className={toneCn(
+                        "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors",
+                        isActive
+                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                        item.disabled && "cursor-not-allowed opacity-45"
+                      )}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {item.icon && (
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]">
+                            {item.icon}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              style={{ fontSize: "var(--tone-text-xs)" }}
+                              className="truncate font-medium text-[var(--tone-ink)]"
+                            >
+                              {item.label}
+                            </span>
+                            {item.badge && <ToneBadge tone="secondary">{item.badge}</ToneBadge>}
+                          </div>
+                          {item.description && !showPreview && (
+                            <div
+                              style={{ fontSize: "var(--tone-text-2xs)" }}
+                              className="truncate text-[var(--tone-ink-muted)]"
+                            >
+                              {item.description}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      {item.shortcut && <ToneKbd>{item.shortcut}</ToneKbd>}
+                    </button>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
+
+        {showPreview && activeItem && (
+          <div className="hidden flex-col justify-between border-l border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 sm:flex">
+            <div className="space-y-1.5">
+              <div
+                style={{ fontSize: "var(--tone-text-2xs)" }}
+                className="font-semibold tracking-[0.04em] text-[var(--tone-ink-faint)] uppercase"
+              >
+                {activeItem.group ?? (isZh ? "指令说明" : "Block")}
+              </div>
+              <div
+                style={{ fontSize: "var(--tone-text-sm)" }}
+                className="font-semibold text-[var(--tone-ink)]"
+              >
+                {activeItem.label}
+              </div>
+              {activeItem.description && (
+                <p
+                  style={{ fontSize: "var(--tone-text-xs)" }}
+                  className="leading-relaxed text-[var(--tone-ink-muted)]"
+                >
+                  {activeItem.description}
+                </p>
+              )}
+            </div>
+            <div
+              style={{ fontSize: "var(--tone-text-2xs)" }}
+              className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2 text-[var(--tone-ink-faint)]"
+            >
+              <span>{isZh ? "回车插入" : "Enter to insert"}</span>
+              <ToneKbd>↵</ToneKbd>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  if (surface === "glass") {
+    return (
+      <ToneGlass
+        variant="elevated"
+        rounded="xl"
+        className={toneCn("w-full max-w-[380px] overflow-hidden", className)}
+      >
+        {body}
+      </ToneGlass>
+    );
+  }
+
+  return (
+    <div
+      data-tone-surface="solid"
+      className={toneCn(
+        "tone-card w-full max-w-[380px] overflow-hidden rounded-[var(--tone-radius-xl)] shadow-[var(--tone-shadow-lg)]",
+        className
+      )}
+    >
+      {body}
+    </div>
+  );
+}
+
+/* --- 11. ToneAnnotationThread (Highlight Comment & Suggestion Review Sidebar) --- */
+
+export interface ToneAnnotationComment {
+  id: string;
+  author: string;
+  body: string;
+  timestamp: string;
+  isAi?: boolean;
+}
+
+export interface ToneAnnotationThreadItem {
+  id: string;
+  /** Highlighted document excerpt anchored to this thread */
+  quote: string;
+  status: "open" | "resolved";
+  /** Optional proposed replacement text (pairs with ToneInlineReview / AI edits) */
+  suggestion?: string;
+  comments: ReadonlyArray<ToneAnnotationComment>;
+}
+
+export interface ToneAnnotationThreadProps {
+  threads: ReadonlyArray<ToneAnnotationThreadItem>;
+  activeThreadId?: string | null;
+  onSelectThread?: (id: string) => void;
+  onReply?: (threadId: string, text: string) => void;
+  onToggleResolve?: (threadId: string, nextStatus: "open" | "resolved") => void;
+  onApplySuggestion?: (threadId: string, suggestion: string) => void;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+export function ToneAnnotationThread({
+  threads,
+  activeThreadId,
+  onSelectThread,
+  onReply,
+  onToggleResolve,
+  onApplySuggestion,
+  locale,
+  className = "",
+}: ToneAnnotationThreadProps) {
+  const activeLocale = useToneLocale(locale);
+  const isZh = activeLocale === "zh";
+  const [filter, setFilter] = React.useState<"open" | "resolved">("open");
+  const [replyDrafts, setReplyDrafts] = React.useState<Record<string, string>>({});
+
+  const visibleThreads = React.useMemo(
+    () => threads.filter((t) => t.status === filter),
+    [threads, filter]
+  );
+
+  const openCount = threads.filter((t) => t.status === "open").length;
+  const resolvedCount = threads.length - openCount;
+
+  const submitReply = (threadId: string) => {
+    const text = (replyDrafts[threadId] ?? "").trim();
+    if (!text || !onReply) return;
+    onReply(threadId, text);
+    setReplyDrafts((prev) => ({ ...prev, [threadId]: "" }));
+    triggerToneHaptic("selection");
+    triggerToneSound("tick");
+  };
+
+  return (
+    <div
+      className={toneCn(
+        "flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+        className
+      )}
+    >
+      {/* Header + Open/Resolved Switch */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <MessageSquare
+            size={13}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="text-[var(--tone-ink-muted)]"
+          />
+          <span style={{ fontSize: "var(--tone-text-xs)" }} className="font-semibold text-[var(--tone-ink)]">
+            {isZh ? "批注" : "Annotations"}
+          </span>
+        </div>
+
+        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5">
+          {(
+            [
+              { id: "open", label: isZh ? "待处理" : "Open", count: openCount },
+              { id: "resolved", label: isZh ? "已解决" : "Resolved", count: resolvedCount },
+            ] as const
+          ).map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                style={{ fontSize: "var(--tone-text-2xs)" }}
+                className={toneCn(
+                  "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-0.5 font-medium transition-colors",
+                  active
+                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                )}
+              >
+                {tab.label} {tab.count}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Thread List */}
+      <div className="tone-scrollbar flex-1 divide-y divide-[var(--tone-border)] overflow-y-auto">
+        {visibleThreads.length === 0 ? (
+          <div
+            style={{ fontSize: "var(--tone-text-xs)" }}
+            className="py-10 text-center text-[var(--tone-ink-muted)]"
+          >
+            {filter === "open"
+              ? isZh
+                ? "暂无待处理批注 · 划选正文即可添加"
+                : "No open annotations · select text to comment"
+              : isZh
+                ? "暂无已解决批注"
+                : "No resolved threads"}
+          </div>
+        ) : (
+          visibleThreads.map((thread) => {
+            const isActive = activeThreadId === thread.id;
+            const draft = replyDrafts[thread.id] ?? "";
+            return (
+              <div
+                key={thread.id}
+                onClick={() => onSelectThread?.(thread.id)}
+                className={toneCn(
+                  "space-y-3 p-3.5 transition-colors",
+                  onSelectThread && "cursor-pointer",
+                  isActive ? "bg-[var(--tone-bg-selected)]" : "hover:bg-[var(--tone-bg-subtle)]"
+                )}
+              >
+                {/* Quoted Anchor + Resolve Control */}
+                <div className="flex items-start justify-between gap-2">
+                  <blockquote
+                    style={{ fontSize: "var(--tone-text-xs)" }}
+                    className="line-clamp-2 min-w-0 flex-1 border-l-2 border-[var(--tone-accent)] pl-2.5 text-[var(--tone-ink-secondary)]"
+                  >
+                    {thread.quote}
+                  </blockquote>
+                  {onToggleResolve && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleResolve(
+                          thread.id,
+                          thread.status === "open" ? "resolved" : "open"
+                        );
+                        triggerToneHaptic("success");
+                      }}
+                      title={
+                        thread.status === "open"
+                          ? isZh
+                            ? "标记已解决"
+                            : "Resolve thread"
+                          : isZh
+                            ? "重新打开"
+                            : "Reopen thread"
+                      }
+                      className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-xs)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                    >
+                      {thread.status === "open" ? (
+                        <CheckCircle2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      ) : (
+                        <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {/* Optional Inline Suggestion Block */}
+                {thread.suggestion && (
+                  <div className="space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        style={{ fontSize: "var(--tone-text-2xs)" }}
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--tone-success-ink)]"
+                      >
+                        <Sparkles size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <span>{isZh ? "建议替换为" : "Suggested replacement"}</span>
+                      </span>
+                      {onApplySuggestion && thread.status === "open" && (
+                        <ToneButton
+                          variant="primary"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onApplySuggestion(thread.id, thread.suggestion!);
+                          }}
+                        >
+                          <Check size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          <span>{isZh ? "采纳" : "Apply"}</span>
+                        </ToneButton>
+                      )}
+                    </div>
+                    <p
+                      style={{ fontSize: "var(--tone-text-xs)" }}
+                      className="text-[var(--tone-ink)]"
+                    >
+                      {thread.suggestion}
+                    </p>
+                  </div>
+                )}
+
+                {/* Comment Entries */}
+                <div className="space-y-2.5">
+                  {thread.comments.map((c) => (
+                    <div key={c.id} className="flex items-start gap-2">
+                      <ToneAvatar name={c.author} size="xs" />
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span
+                            style={{ fontSize: "var(--tone-text-xs)" }}
+                            className="inline-flex items-center gap-1.5 font-semibold text-[var(--tone-ink)]"
+                          >
+                            <span>{c.author}</span>
+                            {c.isAi && <ToneBadge tone="ai">AI</ToneBadge>}
+                          </span>
+                          <span
+                            style={{ fontSize: "var(--tone-text-2xs)" }}
+                            className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
+                          >
+                            {c.timestamp}
+                          </span>
+                        </div>
+                        <p
+                          style={{ fontSize: "var(--tone-text-xs)" }}
+                          className="leading-relaxed text-[var(--tone-ink-secondary)]"
+                        >
+                          {c.body}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Inline Reply Composer */}
+                {onReply && thread.status === "open" && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex items-center gap-1.5 pt-1"
+                  >
+                    <ToneInput
+                      value={draft}
+                      onChange={(e) =>
+                        setReplyDrafts((prev) => ({ ...prev, [thread.id]: e.target.value }))
+                      }
+                      placeholder={isZh ? "回复此批注…" : "Reply to thread…"}
+                      onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          submitReply(thread.id);
+                        }
+                      }}
+                    />
+                    <ToneButton
+                      variant="outline"
+                      size="icon"
+                      disabled={!draft.trim()}
+                      aria-label={isZh ? "发送回复" : "Send reply"}
+                      onClick={() => submitReply(thread.id)}
+                    >
+                      <Send size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </ToneButton>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* --- 12. ToneDocumentHeader (Knowledge Base Header with Inline Title Edit & Collaborators) --- */
+
+export type ToneDocumentStatus = "draft" | "review" | "published" | "verified";
+
+export interface ToneDocumentHeaderProps {
+  title: string;
+  onTitleChange?: (nextTitle: string) => void;
+  subtitle?: string;
+  eyebrow?: React.ReactNode;
+  icon?: React.ReactNode;
+  /** Optional subtle architectural cover banner rendered above the header */
+  cover?: React.ReactNode;
+  status?: ToneDocumentStatus;
+  collaborators?: ReadonlyArray<{ name: string; src?: string }>;
+  updatedAt?: string;
+  readingMinutes?: number;
+  tags?: ReadonlyArray<string>;
+  actions?: React.ReactNode;
+  locale?: "zh" | "en";
+  className?: string;
+}
+
+const DOC_STATUS_META: Record<
+  ToneDocumentStatus,
+  { zh: string; en: string; tone: "neutral" | "warning" | "info" | "success" }
+> = {
+  draft: { zh: "草稿", en: "Draft", tone: "neutral" },
+  review: { zh: "审校中", en: "In Review", tone: "warning" },
+  published: { zh: "已发布", en: "Published", tone: "info" },
+  verified: { zh: "已核验", en: "Verified", tone: "success" },
+};
+
+export function ToneDocumentHeader({
+  title,
+  onTitleChange,
+  subtitle,
+  eyebrow,
+  icon,
+  cover,
+  status,
+  collaborators,
+  updatedAt,
+  readingMinutes,
+  tags,
+  actions,
+  locale,
+  className = "",
+}: ToneDocumentHeaderProps) {
+  const activeLocale = useToneLocale(locale);
+  const isZh = activeLocale === "zh";
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState(title);
+
+  React.useEffect(() => {
+    setDraft(title);
+  }, [title]);
+
+  const commitTitle = () => {
+    const trimmed = draft.trim();
+    if (trimmed && trimmed !== title) {
+      onTitleChange?.(trimmed);
+    } else {
+      setDraft(title);
+    }
+    setEditing(false);
+  };
+
+  const statusMeta = status ? DOC_STATUS_META[status] : null;
+
+  return (
+    <header
+      lang={activeLocale}
+      className={toneCn("space-y-4 border-b border-[var(--tone-border)] pb-6", className)}
+    >
+      {cover && (
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)]">
+          {cover}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 space-y-2.5">
+          {(eyebrow || statusMeta) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {eyebrow && (
+                <span className="tone-eyebrow" lang={activeLocale}>
+                  {eyebrow}
+                </span>
+              )}
+              {statusMeta && (
+                <ToneBadge variant="plain" tone={statusMeta.tone} dot>
+                  {isZh ? statusMeta.zh : statusMeta.en}
+                </ToneBadge>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-start gap-3">
+            {icon && (
+              <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
+                {icon}
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              {onTitleChange && editing ? (
+                <input
+                  autoFocus
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onBlur={commitTitle}
+                  onKeyDown={(e) => {
+                    if (isImeComposing(e)) return;
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitTitle();
+                    } else if (e.key === "Escape") {
+                      setDraft(title);
+                      setEditing(false);
+                    }
+                  }}
+                  style={{ fontSize: "var(--tone-text-2xl)" }}
+                  className="tone-display-heading tone-focus w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 py-0.5 text-[var(--tone-ink)] outline-none"
+                />
+              ) : onTitleChange ? (
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-left"
+                >
+                  <h1
+                    lang={activeLocale}
+                    style={{ fontSize: "var(--tone-text-2xl)" }}
+                    className="tone-display-heading text-[var(--tone-ink)]"
+                  >
+                    {title}
+                  </h1>
+                  <Pencil
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity group-hover:opacity-100"
+                  />
+                </button>
+              ) : (
+                <h1
+                  lang={activeLocale}
+                  style={{ fontSize: "var(--tone-text-2xl)" }}
+                  className="tone-display-heading text-[var(--tone-ink)]"
+                >
+                  {title}
+                </h1>
+              )}
+
+              {subtitle && (
+                <p
+                  style={{ fontSize: "var(--tone-text-base)" }}
+                  className="tone-wrap-phrase mt-1.5 text-[var(--tone-ink-muted)]"
+                >
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+
+      {/* Metadata Strip */}
+      {(collaborators?.length || updatedAt || readingMinutes !== undefined || tags?.length) && (
+        <div
+          style={{ fontSize: "var(--tone-text-xs)" }}
+          className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[var(--tone-ink-muted)]"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {collaborators && collaborators.length > 0 && (
+              <div className="inline-flex items-center gap-2">
+                <ToneAvatarGroup items={collaborators} size="xs" max={4} />
+                <span>
+                  {collaborators[0]?.name}
+                  {collaborators.length > 1
+                    ? isZh
+                      ? ` 等 ${collaborators.length} 人`
+                      : ` +${collaborators.length - 1}`
+                    : ""}
+                </span>
+              </div>
+            )}
+            {updatedAt && (
+              <span className="tone-tabular text-[var(--tone-ink-faint)]">
+                {isZh ? `更新于 ${updatedAt}` : `Updated ${updatedAt}`}
+              </span>
+            )}
+            {readingMinutes !== undefined && (
+              <span className="tone-tabular inline-flex items-center gap-1 text-[var(--tone-ink-faint)]">
+                <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>
+                  {isZh
+                    ? `约 ${formatToneNumber(readingMinutes, { locale: "zh" })} 分钟阅读`
+                    : `${formatToneNumber(readingMinutes, { locale: "en" })} min read`}
+                </span>
+              </span>
+            )}
+          </div>
+
+          {tags && tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {tags.map((tag) => (
+                <ToneBadge key={tag} tone="secondary">
+                  {tag}
+                </ToneBadge>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* --- 13. ToneBookmarkCard (Rich Editorial URL Bookmark Card) --- */
+
+export interface ToneBookmarkCardProps {
+  title: string;
+  url: string;
+  description?: string;
+  domain?: string;
+  meta?: React.ReactNode;
+  thumbnail?: React.ReactNode;
+  thumbnailSrc?: string;
+  compact?: boolean;
+  onClick?: () => void;
+  className?: string;
+}
+
+function extractHostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+export function ToneBookmarkCard({
+  title,
+  url,
+  description,
+  domain,
+  meta,
+  thumbnail,
+  thumbnailSrc,
+  compact = false,
+  onClick,
+  className = "",
+}: ToneBookmarkCardProps) {
+  const host = domain ?? extractHostname(url);
+  const hasMedia = Boolean(thumbnail || thumbnailSrc);
+
+  const inner = (
+    <div className="flex min-w-0 flex-1 items-stretch justify-between gap-4">
+      <div
+        className={toneCn(
+          "flex min-w-0 flex-1 flex-col justify-between gap-2",
+          compact ? "px-3.5 py-2.5" : "px-4 py-3.5"
+        )}
+      >
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5">
+            <span
+              style={{ fontSize: "var(--tone-text-sm)" }}
+              className="truncate font-semibold text-[var(--tone-ink)] group-hover:underline"
+            >
+              {title}
+            </span>
+            <ArrowUpRight
+              size={13}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              className="shrink-0 text-[var(--tone-ink-faint)] transition-colors group-hover:text-[var(--tone-ink)]"
+            />
+          </div>
+          {description && (
+            <p
+              style={{ fontSize: "var(--tone-text-xs)" }}
+              className={toneCn(
+                "leading-relaxed text-[var(--tone-ink-muted)]",
+                compact ? "line-clamp-1" : "line-clamp-2"
+              )}
+            >
+              {description}
+            </p>
+          )}
+        </div>
+
+        <div
+          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-2xs)" }}
+          className="flex items-center gap-2 text-[var(--tone-ink-faint)]"
+        >
+          <Globe size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0" />
+          <span className="truncate">{host}</span>
+          {meta && (
+            <>
+              <span>·</span>
+              <span className="truncate">{meta}</span>
+            </>
+          )}
+        </div>
+      </div>
+
+      {hasMedia && (
+        <div
+          className={toneCn(
+            "hidden shrink-0 overflow-hidden border-l border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] sm:flex sm:items-center sm:justify-center",
+            compact ? "w-28" : "w-40"
+          )}
+        >
+          {thumbnail ?? (
+            <img
+              src={thumbnailSrc}
+              alt={title}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const sharedClass = toneCn(
+    "group tone-card tone-hover-card tone-focus flex w-full overflow-hidden rounded-[var(--tone-radius-xl)] text-left transition-colors",
+    className
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={toneCn(sharedClass, "cursor-pointer")}>
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <a href={url} target="_blank" rel="noreferrer noopener" className={sharedClass}>
+      {inner}
+    </a>
   );
 }

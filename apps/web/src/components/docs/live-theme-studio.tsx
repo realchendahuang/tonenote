@@ -23,20 +23,24 @@ import {
   useHostDarkMode,
 } from "@/components/docs/optical-demo-stage";
 
-// 100% aligned with apps/web/worker/routes/registry.ts TONE_*_PRESETS
+// Aligned 1:1 with Tone UI Single Standard & apps/web/worker/routes/registry.ts
 type ToneAccentKnob = "blue" | "emerald" | "violet" | "amber" | "rose" | "mono";
-type ToneRadiusKnob = "sharp" | "balanced" | "soft";
-type ToneDensityKnob = "micro" | "compact" | "comfortable" | "spacious";
-type ToneSurfaceKnob = "liquid-glass" | "crisp" | "soft-canvas" | "hairline-shadow";
+type ToneFontSizeKnob = "13" | "14" | "15" | "16";
+type ToneDensityKnob = "compact" | "default" | "spacious";
+type ToneSurfaceKnob = "liquid-glass" | "solid";
 type ToneMotionKnob = "fluid" | "crisp" | "instant";
 
 interface AccentModeSpec {
   accent: string;
+  solid: string;
+  solidHover: string;
+  onAccent: string;
   hover: string;
   ink: string;
   soft: string;
   border: string;
   ring: string;
+  selectionBg: string;
 }
 
 const ACCENT_PRESETS: Record<
@@ -55,19 +59,27 @@ const ACCENT_PRESETS: Record<
     swatch: "#0b7fff",
     light: {
       accent: "#0b7fff",
+      solid: "#0066dd",
+      solidHover: "#0055bb",
+      onAccent: "#ffffff",
       hover: "#0066dd",
       ink: "#0066dd",
       soft: "#eff6ff",
       border: "#bfdbfe",
       ring: "rgba(11, 127, 255, 0.28)",
+      selectionBg: "rgba(11, 127, 255, 0.18)",
     },
     dark: {
       accent: "#4099ff",
+      solid: "#4099ff",
+      solidHover: "#60aaff",
+      onAccent: "#09090b",
       hover: "#60aaff",
       ink: "#7dc0ff",
       soft: "rgba(64, 153, 255, 0.14)",
       border: "rgba(64, 153, 255, 0.3)",
       ring: "rgba(64, 153, 255, 0.35)",
+      selectionBg: "rgba(64, 153, 255, 0.28)",
     },
   },
   emerald: {
@@ -76,19 +88,27 @@ const ACCENT_PRESETS: Record<
     swatch: "#059669",
     light: {
       accent: "#059669",
+      solid: "#047857",
+      solidHover: "#065f46",
+      onAccent: "#ffffff",
       hover: "#047857",
       ink: "#047857",
       soft: "#ecfdf5",
       border: "#a7f3d0",
       ring: "rgba(5, 150, 105, 0.28)",
+      selectionBg: "rgba(5, 150, 105, 0.18)",
     },
     dark: {
       accent: "#34d399",
+      solid: "#34d399",
+      solidHover: "#6ee7b7",
+      onAccent: "#09090b",
       hover: "#6ee7b7",
       ink: "#6ee7b7",
       soft: "rgba(52, 211, 153, 0.14)",
       border: "rgba(52, 211, 153, 0.3)",
       ring: "rgba(52, 211, 153, 0.35)",
+      selectionBg: "rgba(52, 211, 153, 0.24)",
     },
   },
   violet: {
@@ -97,19 +117,27 @@ const ACCENT_PRESETS: Record<
     swatch: "#7c3aed",
     light: {
       accent: "#7c3aed",
+      solid: "#6d28d9",
+      solidHover: "#5b21b6",
+      onAccent: "#ffffff",
       hover: "#6d28d9",
       ink: "#6d28d9",
       soft: "#f5f3ff",
       border: "#ddd6fe",
       ring: "rgba(124, 58, 237, 0.28)",
+      selectionBg: "rgba(124, 58, 237, 0.18)",
     },
     dark: {
       accent: "#a78bfa",
+      solid: "#a78bfa",
+      solidHover: "#c4b5fd",
+      onAccent: "#09090b",
       hover: "#c4b5fd",
       ink: "#c4b5fd",
       soft: "rgba(167, 139, 250, 0.14)",
       border: "rgba(167, 139, 250, 0.3)",
       ring: "rgba(167, 139, 250, 0.35)",
+      selectionBg: "rgba(167, 139, 250, 0.24)",
     },
   },
   amber: {
@@ -118,19 +146,27 @@ const ACCENT_PRESETS: Record<
     swatch: "#d97706",
     light: {
       accent: "#d97706",
+      solid: "#b45309",
+      solidHover: "#92400e",
+      onAccent: "#ffffff",
       hover: "#b45309",
       ink: "#b45309",
       soft: "#fffbeb",
       border: "#fde68a",
       ring: "rgba(217, 119, 6, 0.28)",
+      selectionBg: "rgba(217, 119, 6, 0.18)",
     },
     dark: {
       accent: "#fbbf24",
+      solid: "#fbbf24",
+      solidHover: "#fcd34d",
+      onAccent: "#09090b",
       hover: "#fcd34d",
       ink: "#fcd34d",
       soft: "rgba(251, 191, 36, 0.14)",
       border: "rgba(251, 191, 36, 0.3)",
       ring: "rgba(251, 191, 36, 0.35)",
+      selectionBg: "rgba(251, 191, 36, 0.24)",
     },
   },
   rose: {
@@ -139,19 +175,27 @@ const ACCENT_PRESETS: Record<
     swatch: "#e11d48",
     light: {
       accent: "#e11d48",
+      solid: "#be123c",
+      solidHover: "#9f1239",
+      onAccent: "#ffffff",
       hover: "#be123c",
       ink: "#be123c",
       soft: "#fff1f2",
       border: "#fecdd3",
       ring: "rgba(225, 29, 72, 0.28)",
+      selectionBg: "rgba(225, 29, 72, 0.18)",
     },
     dark: {
       accent: "#fb7185",
+      solid: "#fb7185",
+      solidHover: "#fda4af",
+      onAccent: "#09090b",
       hover: "#fda4af",
       ink: "#fda4af",
       soft: "rgba(251, 113, 133, 0.14)",
       border: "rgba(251, 113, 133, 0.3)",
       ring: "rgba(251, 113, 133, 0.35)",
+      selectionBg: "rgba(251, 113, 133, 0.24)",
     },
   },
   mono: {
@@ -160,66 +204,39 @@ const ACCENT_PRESETS: Record<
     swatch: "#27272a",
     light: {
       accent: "#09090b",
+      solid: "#09090b",
+      solidHover: "#27272a",
+      onAccent: "#ffffff",
       hover: "#27272a",
       ink: "#09090b",
       soft: "#f4f4f5",
       border: "#d4d4d8",
       ring: "rgba(9, 9, 11, 0.22)",
+      selectionBg: "rgba(9, 9, 11, 0.14)",
     },
     dark: {
       accent: "#fafafa",
+      solid: "#fafafa",
+      solidHover: "#e4e4e7",
+      onAccent: "#09090b",
       hover: "#e4e4e7",
       ink: "#fafafa",
       soft: "rgba(255, 255, 255, 0.1)",
       border: "rgba(255, 255, 255, 0.22)",
       ring: "rgba(255, 255, 255, 0.28)",
+      selectionBg: "rgba(255, 255, 255, 0.22)",
     },
   },
 };
 
-const RADIUS_PRESETS: Record<
-  ToneRadiusKnob,
-  {
-    xs: string;
-    sm: string;
-    md: string;
-    lg: string;
-    xl: string;
-    x2l: string;
-    labelZh: string;
-    labelEn: string;
-  }
+const FONT_SIZE_PRESETS: Record<
+  ToneFontSizeKnob,
+  { px: string; labelZh: string; labelEn: string }
 > = {
-  sharp: {
-    xs: "2px",
-    sm: "4px",
-    md: "4px",
-    lg: "6px",
-    xl: "8px",
-    x2l: "10px",
-    labelZh: "利落 4px",
-    labelEn: "Sharp 4px",
-  },
-  balanced: {
-    xs: "4px",
-    sm: "6px",
-    md: "8px",
-    lg: "10px",
-    xl: "12px",
-    x2l: "16px",
-    labelZh: "均衡 8px",
-    labelEn: "Balanced 8px",
-  },
-  soft: {
-    xs: "6px",
-    sm: "8px",
-    md: "10px",
-    lg: "14px",
-    xl: "16px",
-    x2l: "20px",
-    labelZh: "柔和 10px",
-    labelEn: "Soft 10px",
-  },
+  "13": { px: "13px", labelZh: "13px 紧凑", labelEn: "13px" },
+  "14": { px: "14px", labelZh: "14px 标准", labelEn: "14px" },
+  "15": { px: "15px", labelZh: "15px 舒适", labelEn: "15px" },
+  "16": { px: "16px", labelZh: "16px 大字", labelEn: "16px" },
 };
 
 const DENSITY_PRESETS: Record<
@@ -228,40 +245,28 @@ const DENSITY_PRESETS: Record<
     rowPy: string;
     cardP: string;
     controlH: string;
-    fontSize: string;
     labelZh: string;
     labelEn: string;
   }
 > = {
-  micro: {
-    rowPy: "4px",
-    cardP: "10px",
-    controlH: "26px",
-    fontSize: "13px",
-    labelZh: "极密",
-    labelEn: "Micro",
-  },
   compact: {
     rowPy: "6px",
     cardP: "14px",
     controlH: "30px",
-    fontSize: "13px",
     labelZh: "紧凑",
     labelEn: "Compact",
   },
-  comfortable: {
+  default: {
     rowPy: "10px",
     cardP: "20px",
     controlH: "36px",
-    fontSize: "14px",
     labelZh: "标准",
-    labelEn: "Comfortable",
+    labelEn: "Default",
   },
   spacious: {
-    rowPy: "14px",
+    rowPy: "12px",
     cardP: "24px",
     controlH: "40px",
-    fontSize: "15px",
     labelZh: "舒展",
     labelEn: "Spacious",
   },
@@ -272,41 +277,21 @@ const SURFACE_PRESETS: Record<
   {
     labelZh: string;
     labelEn: string;
-    light: { bg: string; card: string; shadowXs: string };
-    dark: { bg: string; card: string; shadowXs: string };
+    captionZh: string;
+    captionEn: string;
   }
 > = {
   "liquid-glass": {
     labelZh: "液态玻璃",
     labelEn: "Liquid Glass",
-    light: { bg: "#ffffff", card: "#ffffff", shadowXs: "0 1px 2px rgba(9, 9, 11, 0.04)" },
-    dark: { bg: "#09090b", card: "#121215", shadowXs: "0 1px 2px rgba(0, 0, 0, 0.36)" },
+    captionZh: "默认",
+    captionEn: "Default",
   },
-  crisp: {
-    labelZh: "纯白实色",
-    labelEn: "Crisp Solid",
-    light: { bg: "#ffffff", card: "#ffffff", shadowXs: "0 1px 2px rgba(0, 0, 0, 0.04)" },
-    dark: { bg: "#09090b", card: "#111113", shadowXs: "0 1px 2px rgba(0, 0, 0, 0.36)" },
-  },
-  "soft-canvas": {
-    labelZh: "柔和画布",
-    labelEn: "Soft Canvas",
-    light: { bg: "#f7f7f8", card: "#ffffff", shadowXs: "0 1px 2px rgba(0, 0, 0, 0.03)" },
-    dark: { bg: "#09090b", card: "#141418", shadowXs: "0 1px 2px rgba(0, 0, 0, 0.42)" },
-  },
-  "hairline-shadow": {
-    labelZh: "细线微影",
-    labelEn: "Hairline",
-    light: {
-      bg: "#ffffff",
-      card: "#ffffff",
-      shadowXs: "0 1px 3px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(9, 9, 11, 0.05)",
-    },
-    dark: {
-      bg: "#09090b",
-      card: "#121215",
-      shadowXs: "0 2px 6px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
-    },
+  solid: {
+    labelZh: "纯实色",
+    labelEn: "Solid",
+    captionZh: "无障碍降级",
+    captionEn: "Reduced transparency",
   },
 };
 
@@ -357,21 +342,26 @@ const MOTION_PRESETS: Record<
 
 const GLOBAL_THEME_VARS = [
   "--tone-accent",
+  "--tone-accent-solid",
+  "--tone-accent-solid-hover",
+  "--tone-ink-on-accent",
   "--tone-accent-hover",
   "--tone-accent-ink",
   "--tone-accent-soft",
   "--tone-accent-border",
   "--tone-ring",
+  "--tone-selection-bg",
   "--tone-chart-4",
-  "--tone-radius-xs",
-  "--tone-radius-sm",
-  "--tone-radius-md",
-  "--tone-radius-lg",
-  "--tone-radius-xl",
-  "--tone-radius-2xl",
+  "--tone-ui-font-size",
   "--tone-control-h",
   "--tone-card-p",
   "--tone-row-py",
+  "--tone-dur-instant",
+  "--tone-dur-micro",
+  "--tone-dur-control",
+  "--tone-dur-surface",
+  "--tone-dur-sheet",
+  "--tone-dur-spring",
 ] as const;
 
 function clearGlobalThemeOverrides() {
@@ -380,6 +370,8 @@ function clearGlobalThemeOverrides() {
   for (const key of GLOBAL_THEME_VARS) {
     root.style.removeProperty(key);
   }
+  root.removeAttribute("data-tone-font-size");
+  root.removeAttribute("data-tone-density");
   root.removeAttribute("data-tone-surface");
   root.removeAttribute("data-tone-motion");
 }
@@ -390,8 +382,8 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
   const isDark = useHostDarkMode(hostRef);
 
   const [accent, setAccent] = React.useState<ToneAccentKnob>("blue");
-  const [radius, setRadius] = React.useState<ToneRadiusKnob>("balanced");
-  const [density, setDensity] = React.useState<ToneDensityKnob>("comfortable");
+  const [fontSize, setFontSize] = React.useState<ToneFontSizeKnob>("14");
+  const [density, setDensity] = React.useState<ToneDensityKnob>("default");
   const [surface, setSurface] = React.useState<ToneSurfaceKnob>("liquid-glass");
   const [motionPreset, setMotionPreset] = React.useState<ToneMotionKnob>("fluid");
 
@@ -403,16 +395,15 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
   const [appliedGlobal, setAppliedGlobal] = React.useState(false);
 
   const accentSpec = isDark ? ACCENT_PRESETS[accent].dark : ACCENT_PRESETS[accent].light;
-  const radiusSpec = RADIUS_PRESETS[radius];
+  const fontSizeSpec = FONT_SIZE_PRESETS[fontSize];
   const densitySpec = DENSITY_PRESETS[density];
-  const surfaceSpec = isDark ? SURFACE_PRESETS[surface].dark : SURFACE_PRESETS[surface].light;
   const motionSpec = MOTION_PRESETS[motionPreset];
   const isGlassSurface = surface === "liquid-glass";
 
   const applyToDocument = React.useCallback(
     (cfg: {
       accent: ToneAccentKnob;
-      radius: ToneRadiusKnob;
+      fontSize: ToneFontSizeKnob;
       density: ToneDensityKnob;
       surface: ToneSurfaceKnob;
       motion: ToneMotionKnob;
@@ -421,28 +412,44 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
       if (typeof document === "undefined") return;
       const root = document.documentElement;
       const a = cfg.dark ? ACCENT_PRESETS[cfg.accent].dark : ACCENT_PRESETS[cfg.accent].light;
-      const r = RADIUS_PRESETS[cfg.radius];
       const d = DENSITY_PRESETS[cfg.density];
+      const m = MOTION_PRESETS[cfg.motion];
       root.style.setProperty("--tone-accent", a.accent);
+      root.style.setProperty("--tone-accent-solid", a.solid);
+      root.style.setProperty("--tone-accent-solid-hover", a.solidHover);
+      root.style.setProperty("--tone-ink-on-accent", a.onAccent);
       root.style.setProperty("--tone-accent-hover", a.hover);
       root.style.setProperty("--tone-accent-ink", a.ink);
       root.style.setProperty("--tone-accent-soft", a.soft);
       root.style.setProperty("--tone-accent-border", a.border);
       root.style.setProperty("--tone-ring", a.ring);
+      root.style.setProperty("--tone-selection-bg", a.selectionBg);
       root.style.setProperty("--tone-chart-4", a.accent);
-      root.style.setProperty("--tone-radius-xs", r.xs);
-      root.style.setProperty("--tone-radius-sm", r.sm);
-      root.style.setProperty("--tone-radius-md", r.md);
-      root.style.setProperty("--tone-radius-lg", r.lg);
-      root.style.setProperty("--tone-radius-xl", r.xl);
-      root.style.setProperty("--tone-radius-2xl", r.x2l);
+      root.style.setProperty("--tone-ui-font-size", FONT_SIZE_PRESETS[cfg.fontSize].px);
       root.style.setProperty("--tone-control-h", d.controlH);
       root.style.setProperty("--tone-card-p", d.cardP);
       root.style.setProperty("--tone-row-py", d.rowPy);
-      if (cfg.surface === "liquid-glass") {
-        root.removeAttribute("data-tone-surface");
+      root.style.setProperty("--tone-dur-instant", m.instant);
+      root.style.setProperty("--tone-dur-micro", m.micro);
+      root.style.setProperty("--tone-dur-control", m.control);
+      root.style.setProperty("--tone-dur-surface", m.surface);
+      root.style.setProperty("--tone-dur-sheet", m.sheet);
+      root.style.setProperty("--tone-dur-spring", m.spring);
+
+      if (cfg.fontSize !== "14") {
+        root.setAttribute("data-tone-font-size", cfg.fontSize);
       } else {
+        root.removeAttribute("data-tone-font-size");
+      }
+      if (cfg.density !== "default") {
+        root.setAttribute("data-tone-density", cfg.density);
+      } else {
+        root.removeAttribute("data-tone-density");
+      }
+      if (cfg.surface === "solid") {
         root.setAttribute("data-tone-surface", "solid");
+      } else {
+        root.removeAttribute("data-tone-surface");
       }
       if (cfg.motion !== "fluid") {
         root.setAttribute("data-tone-motion", cfg.motion);
@@ -455,95 +462,121 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
 
   React.useEffect(() => {
     if (!appliedGlobal) return;
-    applyToDocument({ accent, radius, density, surface, motion: motionPreset, dark: isDark });
-  }, [appliedGlobal, accent, radius, density, surface, motionPreset, isDark, applyToDocument]);
+    applyToDocument({ accent, fontSize, density, surface, motion: motionPreset, dark: isDark });
+  }, [appliedGlobal, accent, fontSize, density, surface, motionPreset, isDark, applyToDocument]);
 
   const handleToggleGlobal = React.useCallback(() => {
     if (appliedGlobal) {
       clearGlobalThemeOverrides();
       setAppliedGlobal(false);
     } else {
-      applyToDocument({ accent, radius, density, surface, motion: motionPreset, dark: isDark });
+      applyToDocument({ accent, fontSize, density, surface, motion: motionPreset, dark: isDark });
       setAppliedGlobal(true);
     }
-  }, [appliedGlobal, accent, radius, density, surface, motionPreset, isDark, applyToDocument]);
+  }, [appliedGlobal, accent, fontSize, density, surface, motionPreset, isDark, applyToDocument]);
 
   const handleReset = React.useCallback(() => {
     setAccent("blue");
-    setRadius("balanced");
-    setDensity("comfortable");
+    setFontSize("14");
+    setDensity("default");
     setSurface("liquid-glass");
     setMotionPreset("fluid");
     clearGlobalThemeOverrides();
     setAppliedGlobal(false);
   }, []);
 
-  // Exact match for apps/web/worker/routes/registry.ts GET /r/tone/theme.json
+  // Aligned 1:1 with apps/web/worker/routes/registry.ts GET /r/tone/theme.json
   const themeUrl = React.useMemo(() => {
     const params = new URLSearchParams();
     if (accent !== "blue") params.set("accent", accent);
-    if (radius !== "balanced") params.set("radius", radius);
-    if (density !== "comfortable") params.set("density", density);
+    if (fontSize !== "14") params.set("fontSize", fontSize);
+    if (density !== "default") params.set("density", density);
     if (surface !== "liquid-glass") params.set("surface", surface);
     if (motionPreset !== "fluid") params.set("motion", motionPreset);
     const qs = params.toString();
     return qs
       ? `https://tonenote.chendahuang.com/r/tone/theme.json?${qs}`
       : "https://tonenote.chendahuang.com/r/tone/theme.json";
-  }, [accent, density, motionPreset, radius, surface]);
+  }, [accent, density, fontSize, motionPreset, surface]);
 
   const customCss = React.useMemo(() => {
     const lt = ACCENT_PRESETS[accent].light;
     const dk = ACCENT_PRESETS[accent].dark;
-    return `:root {
+    const htmlAttrs = [
+      fontSize !== "14" ? `data-tone-font-size="${fontSize}"` : null,
+      density !== "default" ? `data-tone-density="${density}"` : null,
+      surface === "solid" ? 'data-tone-surface="solid"' : null,
+      motionPreset !== "fluid" ? `data-tone-motion="${motionPreset}"` : null,
+    ].filter(Boolean);
+    const attrHint =
+      htmlAttrs.length > 0
+        ? `/* Optional <html> attributes: <html ${htmlAttrs.join(" ")}> */\n\n`
+        : "";
+    return `${attrHint}:root {
   --tone-accent: ${lt.accent};
+  --tone-accent-solid: ${lt.solid};
+  --tone-accent-solid-hover: ${lt.solidHover};
+  --tone-ink-on-accent: ${lt.onAccent};
   --tone-accent-hover: ${lt.hover};
   --tone-accent-ink: ${lt.ink};
   --tone-accent-soft: ${lt.soft};
   --tone-accent-border: ${lt.border};
   --tone-ring: ${lt.ring};
-  --tone-radius-md: ${radiusSpec.md};
-  --tone-radius-lg: ${radiusSpec.lg};
-  --tone-radius-xl: ${radiusSpec.xl};
+  --tone-selection-bg: ${lt.selectionBg};
+  --tone-chart-4: ${lt.accent};
+  --tone-ui-font-size: ${fontSizeSpec.px};
   --tone-control-h: ${densitySpec.controlH};
   --tone-card-p: ${densitySpec.cardP};
+  --tone-row-py: ${densitySpec.rowPy};
+  --tone-dur-instant: ${motionSpec.instant};
+  --tone-dur-micro: ${motionSpec.micro};
   --tone-dur-control: ${motionSpec.control};
+  --tone-dur-surface: ${motionSpec.surface};
+  --tone-dur-sheet: ${motionSpec.sheet};
+  --tone-dur-spring: ${motionSpec.spring};
 }
 
-.dark, [data-theme="dark"], [data-tone-mode="dark"] {
+.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"] {
   --tone-accent: ${dk.accent};
+  --tone-accent-solid: ${dk.solid};
+  --tone-accent-solid-hover: ${dk.solidHover};
+  --tone-ink-on-accent: ${dk.onAccent};
   --tone-accent-hover: ${dk.hover};
   --tone-accent-ink: ${dk.ink};
   --tone-accent-soft: ${dk.soft};
   --tone-accent-border: ${dk.border};
   --tone-ring: ${dk.ring};
+  --tone-selection-bg: ${dk.selectionBg};
+  --tone-chart-4: ${dk.accent};
 }`;
-  }, [accent, densitySpec.cardP, densitySpec.controlH, motionSpec.control, radiusSpec]);
+  }, [accent, density, densitySpec, fontSize, fontSizeSpec.px, motionPreset, motionSpec, surface]);
 
   const previewStyle = React.useMemo(
     () =>
       ({
-        "--tone-bg": surfaceSpec.bg,
-        "--tone-bg-card": surfaceSpec.card,
-        "--tone-shadow-xs": surfaceSpec.shadowXs,
         "--tone-accent": accentSpec.accent,
+        "--tone-accent-solid": accentSpec.solid,
+        "--tone-accent-solid-hover": accentSpec.solidHover,
+        "--tone-ink-on-accent": accentSpec.onAccent,
         "--tone-accent-hover": accentSpec.hover,
         "--tone-accent-ink": accentSpec.ink,
         "--tone-accent-soft": accentSpec.soft,
         "--tone-accent-border": accentSpec.border,
         "--tone-ring": accentSpec.ring,
+        "--tone-selection-bg": accentSpec.selectionBg,
         "--tone-chart-4": accentSpec.accent,
-        "--tone-radius-xs": radiusSpec.xs,
-        "--tone-radius-sm": radiusSpec.sm,
-        "--tone-radius-md": radiusSpec.md,
-        "--tone-radius-lg": radiusSpec.lg,
-        "--tone-radius-xl": radiusSpec.xl,
-        "--tone-radius-2xl": radiusSpec.x2l,
+        "--tone-ui-font-size": fontSizeSpec.px,
         "--tone-control-h": densitySpec.controlH,
         "--tone-card-p": densitySpec.cardP,
         "--tone-row-py": densitySpec.rowPy,
+        "--tone-dur-instant": motionSpec.instant,
+        "--tone-dur-micro": motionSpec.micro,
+        "--tone-dur-control": motionSpec.control,
+        "--tone-dur-surface": motionSpec.surface,
+        "--tone-dur-sheet": motionSpec.sheet,
+        "--tone-dur-spring": motionSpec.spring,
       }) as React.CSSProperties,
-    [accentSpec, densitySpec, radiusSpec, surfaceSpec]
+    [accentSpec, densitySpec, fontSizeSpec.px, motionSpec]
   );
 
   const springTransition = React.useMemo(() => {
@@ -571,12 +604,8 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
     >
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/55 px-4 py-3 sm:px-5">
-        <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="min-w-0 truncate text-xs text-[var(--tone-ink-faint)]"
-        >
-          accent={accent} · radius={radius} · density={density} · surface={surface} · motion=
-          {motionPreset}
+        <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
+          {isZh ? "实时预览与导出" : "Live Preview & Export"}
         </span>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -635,7 +664,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
       <div className="grid max-w-full min-w-0 grid-cols-1 gap-6 p-4 sm:p-5 lg:grid-cols-12">
         {/* Controls */}
         <div className="min-w-0 space-y-5 lg:col-span-5">
-          {/* Accent */}
+          {/* 1. Functional Accent */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "强调色" : "Accent"}
@@ -667,36 +696,36 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Radius */}
+          {/* 2. Relative UI Font Size (13–16px) */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "圆角" : "Radius"}
+              {isZh ? "字号" : "Font Size"}
             </span>
-            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
-              {(Object.keys(RADIUS_PRESETS) as ToneRadiusKnob[]).map((r) => (
+            <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
+              {(Object.keys(FONT_SIZE_PRESETS) as ToneFontSizeKnob[]).map((sz) => (
                 <button
-                  key={r}
+                  key={sz}
                   type="button"
-                  onClick={() => setRadius(r)}
+                  onClick={() => setFontSize(sz)}
                   className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    radius === r
+                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border px-1 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                    fontSize === sz
                       ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                       : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
                   ].join(" ")}
                 >
-                  {isZh ? RADIUS_PRESETS[r].labelZh : RADIUS_PRESETS[r].labelEn}
+                  {isZh ? FONT_SIZE_PRESETS[sz].labelZh : FONT_SIZE_PRESETS[sz].labelEn}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Density */}
+          {/* 3. Ergonomic Density (compact / default / spacious) */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
               {isZh ? "密度" : "Density"}
             </span>
-            <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
               {(Object.keys(DENSITY_PRESETS) as ToneDensityKnob[]).map((d) => (
                 <button
                   key={d}
@@ -715,34 +744,10 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Surface */}
+          {/* 4. Motion Rhythm (fluid / crisp / instant) */}
           <div className="min-w-0 space-y-2">
             <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "材质平面" : "Surface"}
-            </span>
-            <div className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
-              {(Object.keys(SURFACE_PRESETS) as ToneSurfaceKnob[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSurface(s)}
-                  className={[
-                    "tone-focus h-7 cursor-pointer rounded-[var(--tone-radius-md)] border px-2 text-xs font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                    surface === s
-                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? SURFACE_PRESETS[s].labelZh : SURFACE_PRESETS[s].labelEn}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Motion */}
-          <div className="min-w-0 space-y-2">
-            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "动效物理" : "Motion"}
+              {isZh ? "动效" : "Motion"}
             </span>
             <div className="grid grid-cols-3 gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1">
               {(Object.keys(MOTION_PRESETS) as ToneMotionKnob[]).map((m) => (
@@ -762,22 +767,58 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
               ))}
             </div>
           </div>
+
+          {/* 5. Single-Standard Surface Mode vs Accessibility Solid Fallback */}
+          <div className="min-w-0 space-y-2">
+            <span className="block text-xs font-medium text-[var(--tone-ink-secondary)]">
+              {isZh ? "材质" : "Surface"}
+            </span>
+            <div className="grid grid-cols-1 gap-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-recessed)] p-1 sm:grid-cols-2">
+              {(Object.keys(SURFACE_PRESETS) as ToneSurfaceKnob[]).map((s) => {
+                const active = surface === s;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSurface(s)}
+                    className={[
+                      "tone-focus flex cursor-pointer flex-col items-start rounded-[var(--tone-radius-md)] border px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)]",
+                      active
+                        ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "border-transparent text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    <span className="text-xs font-medium">
+                      {isZh ? SURFACE_PRESETS[s].labelZh : SURFACE_PRESETS[s].labelEn}
+                    </span>
+                    <span className="mt-0.5 font-mono text-[10px] text-[var(--tone-ink-faint)]">
+                      {isZh ? SURFACE_PRESETS[s].captionZh : SURFACE_PRESETS[s].captionEn}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        {/* Live Architectural Application Preview Canvas (Zero Clipart, Real 5-Axis Response) */}
+        {/* Live Architectural Application Preview Canvas */}
         <div
           style={previewStyle}
+          data-tone-font-size={fontSize}
+          data-tone-density={density !== "default" ? density : undefined}
           data-tone-surface={isGlassSurface ? undefined : "solid"}
           data-tone-motion={motionPreset !== "fluid" ? motionPreset : undefined}
           className="flex max-w-full min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 sm:p-5 lg:col-span-7"
         >
-          {/* Monochrome Architectural Optical Top Strip: Liquid Glass vs Solid Chrome */}
+          {/* Floating Liquid Glass Chrome vs Solid Paper Fallback Strip */}
           <div className="relative h-[88px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
             <ArchitecturalOpticalBackdrop dark={isDark} />
             <div className="relative z-10 flex h-full items-center justify-center px-3.5">
               <ToneGlass
-                frost={20}
+                frost={24}
                 tone={isDark ? "dark" : "light"}
+                refraction={false}
+                dispersion={0}
                 rounded="pill"
                 interactive
                 bezelWidth={14}
@@ -820,20 +861,14 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                               layoutId={`${segId}-pill`}
                               transition={springTransition}
                               style={{
-                                backgroundColor: "var(--tone-accent)",
+                                backgroundColor: "var(--tone-accent-solid)",
                               }}
                               className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
                             />
                           ) : null}
                           <span
-                            className={[
-                              "relative z-10",
-                              active
-                                ? isDark && accent === "mono"
-                                  ? "text-[#09090b]"
-                                  : "text-white"
-                                : "",
-                            ].join(" ")}
+                            style={active ? { color: "var(--tone-ink-on-accent)" } : undefined}
+                            className="relative z-10"
                           >
                             {isZh ? item.zh : item.en}
                           </span>
@@ -846,8 +881,8 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Real Application Preview Card Reflecting Radius, Density, Surface, Accent & Motion */}
-          <ToneCard style={{ boxShadow: surfaceSpec.shadowXs }}>
+          {/* Real Application Preview Card Reflecting Accent, Font Size, Density & Motion */}
+          <ToneCard>
             <ToneCardHeader className="!p-0">
               <div
                 className="flex w-full items-center justify-between gap-2"
@@ -857,13 +892,19 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                 }}
               >
                 <div className="min-w-0">
-                  <ToneCardTitle>{isZh ? "发布灰度策略" : "Canary Rollout"}</ToneCardTitle>
-                  <div className="mt-0.5 font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                  <ToneCardTitle>{isZh ? "工作区设置" : "Workspace Settings"}</ToneCardTitle>
+                  <div className="mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
                     {previewMode === "design"
-                      ? "tokens.css · 14-step Zinc"
+                      ? isZh
+                        ? `字号 ${fontSize}px · ${DENSITY_PRESETS[density].labelZh}密度 · 文本选中色同步`
+                        : `${fontSize}px base · ${DENSITY_PRESETS[density].labelEn} density · synced selection`
                       : previewMode === "code"
-                        ? "registry.json · 87 items"
-                        : "workers.edge · 312 PoPs"}
+                        ? isZh
+                          ? "复制 CSS 变量或 shadcn registry 命令直接使用"
+                          : "Ready to copy as CSS vars or shadcn registry command"
+                        : isZh
+                          ? "一键应用到整个官网即时体验"
+                          : "Apply across the entire site live"}
                   </div>
                 </div>
                 <ToneBadge tone="accent" dot>
@@ -875,7 +916,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
               <div
                 style={{
                   padding: densitySpec.cardP,
-                  fontSize: densitySpec.fontSize,
+                  fontSize: "var(--tone-text-base)",
                 }}
                 className="space-y-3.5"
               >
@@ -885,7 +926,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                   onValueChange={setPreviewLevel}
                   min={0}
                   max={100}
-                  label={isZh ? "放量比例" : "Rollout traffic"}
+                  label={isZh ? "提醒阈值" : "Alert threshold"}
                   showValue
                   formatValue={(v) => `${v}%`}
                 />
@@ -898,7 +939,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
                   <ToneSwitch
                     checked={previewToggle}
                     onCheckedChange={setPreviewToggle}
-                    label={isZh ? "自动同步变量" : "Auto-sync tokens"}
+                    label={isZh ? "自动同步强调色与选中态" : "Sync accent & selection tokens"}
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <ToneButton variant="outline" size="sm">
@@ -914,7 +955,7 @@ export function LiveThemeStudio({ locale }: { locale: Locale }) {
           </ToneCard>
 
           <div className="max-w-full min-w-0">
-            <InstallCommand registryUrl={themeUrl} locale={locale} defaultPm="npm" />
+            <InstallCommand registryUrl={themeUrl} locale={locale} />
           </div>
         </div>
       </div>

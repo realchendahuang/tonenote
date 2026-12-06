@@ -7,6 +7,7 @@ import {
   ToneAgentPlanCard,
   ToneBottomTabBar,
   ToneBreakdownBar,
+  ToneCitationChip,
   ToneDesktopTitlebar,
   ToneDirectoryBar,
   ToneDirectoryHeader,
@@ -28,16 +29,22 @@ import {
   ToneSourcesBar,
   ToneStatusView,
   ToneSwipeRow,
+  ToneTokenMeter,
 } from "../../../../registry/systems/brands/tone/extensions.tsx";
 import {
   ToneInlineReview,
   ToneStreamMarkdown,
 } from "../../../../registry/systems/brands/tone/modules/ai-stream.tsx";
 import {
+  ToneAgentStudioBlock,
   ToneAiWorkspaceBlock,
   ToneAnalyticsDashboardBlock,
   ToneAuthGlassBlock,
+  ToneBillingTeamBlock,
   ToneEditorialPortalBlock,
+  ToneIssueWorkspaceBlock,
+  ToneKnowledgeDocsBlock,
+  ToneOnboardingWizardBlock,
   ToneSettingsWorkspaceBlock,
 } from "../../../../registry/systems/brands/tone/modules/blocks.tsx";
 import {
@@ -61,12 +68,17 @@ import {
   ToneButton,
   ToneButtonGroup,
   ToneCalendar,
+  ToneCallout,
   ToneCard,
+  ToneCarousel,
+  ToneCarouselSlide,
+  ToneCascader,
   ToneCheckbox,
   ToneCheckboxGroup,
   toneCn,
   ToneCodeBlock,
   ToneCollapsible,
+  ToneColorPicker,
   ToneCombobox,
   ToneCommandDialog,
   ToneConfirmDialog,
@@ -88,6 +100,8 @@ import {
   ToneForm,
   ToneGlass,
   ToneHoverCard,
+  ToneImageCompare,
+  ToneInlineEdit,
   ToneInput,
   ToneInputGroup,
   ToneInputGroupAddon,
@@ -95,17 +109,22 @@ import {
   ToneKbd,
   ToneKpiCard,
   ToneLabel,
+  ToneLightbox,
   ToneLocaleProvider,
   ToneMenubar,
+  ToneMentionInput,
   ToneMeter,
+  ToneModelSwitcher,
   ToneNavigationMenu,
   ToneNumberField,
   ToneOtpInput,
   TonePagination,
   TonePortal,
   ToneProgressiveBlur,
+  ToneProgressRing,
   TonePromptComposer,
   ToneRadioGroup,
+  ToneRating,
   ToneRevealItem,
   ToneRollingNumber,
   ToneScrollArea,
@@ -118,6 +137,7 @@ import {
   ToneSlider,
   ToneSoundProvider,
   ToneSpinner,
+  ToneSplitButton,
   ToneStatefulButton,
   ToneStatusView as TonePrimitiveStatusView,
   ToneStepper,
@@ -134,7 +154,9 @@ import {
   ToneTagInput,
   ToneTextarea,
   ToneTimeline,
+  ToneTimePicker,
   ToneToaster,
+  ToneToc,
   ToneToggle,
   ToneToggleGroup,
   ToneToolbar,
@@ -145,7 +167,9 @@ import {
   ToneTooltip,
   ToneTooltipProvider,
   ToneTransitionPanel,
+  ToneTreeSelect,
   ToneTreeView,
+  ToneDateTimePicker,
   triggerToneSound,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
 
@@ -603,8 +627,9 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(regular.blurPx).toBeLessThan(frosted.blurPx);
     expect(frosted.blurPx).toBeLessThan(tinted.blurPx);
     expect(clear.refractionScale).toBeGreaterThan(tinted.refractionScale);
-    expect(clear.dispersionPx).toBeGreaterThan(regular.dispersionPx);
-    expect(regular.dispersionPx).toBeGreaterThan(frosted.dispersionPx);
+    expect(clear.dispersionPx).toBe(0);
+    expect(regular.dispersionPx).toBe(0);
+    expect(frosted.dispersionPx).toBe(0);
     expect(tinted.dispersionPx).toBe(0);
     expect(regular.barBlurPx).toBe(22);
     expect(regular.barTintPercent).toBe(74);
@@ -1812,5 +1837,75 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("至少 2 个标签");
     expect(html).toContain("border-[var(--tone-danger)]");
     expect(html).toContain("hover:bg-[var(--tone-bg-hover)]");
+  });
+
+  it("renders all 12 new L1 UI primitives, Wave 1 percentage fixes, and 5 new L4 business blocks via SSR", () => {
+    const html = renderToStaticMarkup(
+      <ToneLocaleProvider locale="zh">
+        <ToneSplitButton
+          items={[{ id: "draft", label: "存为草稿", onSelect: () => {} }]}
+          onPrimaryClick={() => {}}
+        >
+          发布变更
+        </ToneSplitButton>
+        <ToneInlineEdit defaultValue="核心项目标题" />
+        <ToneTimePicker defaultValue="09:30" />
+        <ToneDateTimePicker defaultValue="2026-12-06T09:30" />
+        <ToneProgressRing value={72} showValue />
+        <ToneTreeSelect
+          nodes={[{ value: "eng", label: "工程", children: [{ value: "fe", label: "前端" }] }]}
+        />
+        <ToneCascader
+          options={[{ value: "cn", label: "中国", children: [{ value: "sh", label: "上海" }] }]}
+        />
+        <ToneLightbox
+          open={false}
+          onClose={() => {}}
+          items={[{ src: "/og-image.png", alt: "Preview" }]}
+        />
+        <ToneImageCompare beforeSrc="/a.png" afterSrc="/b.png" />
+        <ToneMentionInput defaultValue="指派给 @lin" />
+        <ToneColorPicker defaultValue="#0b7fff" />
+        <ToneCallout variant="tip" title="提示">
+          使用语义令牌
+        </ToneCallout>
+        <ToneToc items={[{ id: "intro", title: "概述", level: 2 }]} />
+        <ToneRating defaultValue={4.5} allowHalf />
+        <ToneCarousel>
+          <ToneCarouselSlide>第一帧</ToneCarouselSlide>
+        </ToneCarousel>
+        <ToneModelSwitcher
+          value="claude-sonnet"
+          onValueChange={() => {}}
+          models={[{ value: "claude-sonnet", label: "Claude Sonnet", provider: "Anthropic" }]}
+        />
+        <ToneTokenMeter usedTokens={28_400} maxTokens={128_000} cacheHitRate={0.86} />
+        <ToneCitationChip
+          source={{
+            id: "s1",
+            index: 1,
+            title: "Bench Spec",
+            domain: "docs.tone.dev",
+            excerpt: "Zero drift",
+            confidence: 0.98,
+          }}
+        />
+        <ToneAgentStudioBlock />
+        <ToneIssueWorkspaceBlock />
+        <ToneBillingTeamBlock />
+        <ToneOnboardingWizardBlock />
+        <ToneKnowledgeDocsBlock />
+      </ToneLocaleProvider>
+    );
+
+    expect(html).toContain("发布变更");
+    expect(html).toContain("核心项目标题");
+    expect(html).toContain("72%");
+    expect(html).toContain("使用语义令牌");
+    expect(html).toContain("Claude Sonnet");
+    // Wave 1 percentage normalization: 0.86 -> 86%, 0.98 -> 98% (never 0.86% / 0.98%)
+    expect(html).toContain("86%");
+    expect(html).not.toContain("0.86%");
+    expect(html).not.toContain("0.98%");
   });
 });

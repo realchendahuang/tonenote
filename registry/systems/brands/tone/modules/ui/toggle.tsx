@@ -3,6 +3,7 @@
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
 import { triggerToneHaptic } from "../portal";
 
 export type ToneToggleVariant = "default" | "outline" | "ghost";
@@ -18,6 +19,7 @@ export interface ToneToggleProps {
   size?: ToneToggleSize;
   disabled?: boolean;
   haptic?: boolean;
+  sound?: boolean;
   ariaLabel?: string;
   "aria-label"?: string;
   title?: string;
@@ -40,6 +42,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
     size = "md",
     disabled = false,
     haptic = true,
+    sound = true,
     ariaLabel,
     "aria-label": ariaLabelProp,
     title,
@@ -81,6 +84,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
       aria-label={ariaLabelProp ?? ariaLabel}
       onPressedChange={(next) => {
         if (haptic) triggerToneHaptic("selection");
+        if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
         onPressedChange?.(next);
       }}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}

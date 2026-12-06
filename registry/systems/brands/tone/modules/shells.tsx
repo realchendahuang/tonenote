@@ -1,8 +1,14 @@
 "use client";
 
-import { GitCompareArrows, Keyboard } from "lucide-react";
+import { GitCompareArrows, Keyboard, Menu, PanelRight, X } from "lucide-react";
 import * as React from "react";
-import { ToneScrollHeader, useToneIsMobile } from "../primitives";
+import {
+  TONE_ICON_STROKE,
+  ToneScrollHeader,
+  ToneSheet,
+  useToneIsMobile,
+  useToneLocale,
+} from "../primitives";
 import { ToneBottomTabBar, type ToneBottomTabItem, ToneMobileHeader } from "./mobile";
 
 /* Re-export lightweight helper icons used across AI/composite widgets */
@@ -23,7 +29,7 @@ const SHELL_CONTAINER_VARS: Record<"sm" | "md" | "lg" | "xl", string> = {
 };
 
 export interface ToneAppShellProps {
-  /** Optional desktop sidebar slot (e.g. `<ToneSidebarNav />`). Hidden on `< 768px`. */
+  /** Optional desktop sidebar slot (e.g. `<ToneSidebarNav />`). On `< 768px`, automatically degrades to a left `ToneSheet` drawer unless `mobileSidebarDrawer={false}`. */
   sidebar?: React.ReactNode;
   /** Optional desktop sidebar header slot */
   sidebarHeader?: React.ReactNode;
@@ -33,6 +39,24 @@ export interface ToneAppShellProps {
   sidebarWidth?: number;
   /** Render desktop sidebar in compact icon-rail width */
   sidebarCollapsed?: boolean;
+  /** Automatically expose a mobile left drawer (`ToneSheet`) for the sidebar on `< 768px` (default `true`). */
+  mobileSidebarDrawer?: boolean;
+  /** Optional controlled open state for the mobile sidebar drawer */
+  mobileSidebarOpen?: boolean;
+  /** Optional change handler for the mobile sidebar drawer */
+  onMobileSidebarOpenChange?: (open: boolean) => void;
+  /** Optional title for the mobile sidebar drawer sheet */
+  mobileSidebarTitle?: string;
+  /** Optional right-hand inspector / detail panel slot (desktop `lg:flex`, mobile right `ToneSheet`) */
+  inspector?: React.ReactNode;
+  /** Optional heading rendered inside the inspector header */
+  inspectorTitle?: string;
+  /** Desktop inspector width in px (default `300`) */
+  inspectorWidth?: number;
+  /** Optional controlled open state for the inspector panel (defaults to `true` on desktop, toggleable on mobile) */
+  inspectorOpen?: boolean;
+  /** Optional close handler for the inspector panel */
+  onInspectorClose?: () => void;
   /** Desktop header content wrapped inside sticky `ToneScrollHeader` */
   header?: React.ReactNode;
   /** Mobile `< 768px` title rendered via `ToneMobileHeader` (falls back to `header` if omitted) */
@@ -53,6 +77,8 @@ export interface ToneAppShellProps {
   onMobileTabChange?: (id: string) => void;
   /** Mobile bottom tab bar style (default `"floating"`) */
   mobileTabVariant?: "floating" | "bar";
+  /** Optional explicit id for `<main>` landmark (used by built-in Skip-to-Content link) */
+  mainId?: string;
   /** Main content container max-width constraint (default `"xl"` via `--tone-container-xl`) */
   maxWidth?: "sm" | "md" | "lg" | "xl" | "full";
   /** Apply default page padding tokens to the main content well (default `true`) */
@@ -73,6 +99,15 @@ export function ToneAppShell({
   sidebarFooter,
   sidebarWidth = 240,
   sidebarCollapsed = false,
+  mobileSidebarDrawer = true,
+  mobileSidebarOpen: controlledMobileSidebarOpen,
+  onMobileSidebarOpenChange,
+  mobileSidebarTitle,
+  inspector,
+  inspectorTitle,
+  inspectorWidth = 300,
+  inspectorOpen: controlledInspectorOpen,
+  onInspectorClose,
   header,
   mobileTitle,
   mobileSubtitle,
@@ -83,23 +118,83 @@ export function ToneAppShell({
   activeMobileTabId,
   onMobileTabChange,
   mobileTabVariant = "floating",
+  mainId: mainIdProp,
   maxWidth = "xl",
   padded = true,
   forceMobile,
   contained = false,
-  locale,
+  locale: localeProp,
   className = "",
   mainClassName = "",
   children,
 }: ToneAppShellProps) {
+  const autoMainId = React.useId();
+  const resolvedMainId = mainIdProp ?? `tone-main-${autoMainId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
   const isMobileViewport = useToneIsMobile(768);
   const isMobile = forceMobile ?? isMobileViewport;
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
+  const [internalSidebarOpen, setInternalSidebarOpen] = React.useState(false);
+  const [internalMobileInspectorOpen, setInternalMobileInspectorOpen] = React.useState(false);
+
+  const isSidebarDrawerControlled = controlledMobileSidebarOpen !== undefined;
+  const sidebarDrawerOpen = isSidebarDrawerControlled
+    ? controlledMobileSidebarOpen
+    : internalSidebarOpen;
+  const setSidebarDrawerOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isSidebarDrawerControlled) setInternalSidebarOpen(next);
+      onMobileSidebarOpenChange?.(next);
+    },
+    [isSidebarDrawerControlled, onMobileSidebarOpenChange]
+  );
+
   const hasSidebar = Boolean(sidebar || sidebarHeader || sidebarFooter);
+  const hasInspector = Boolean(inspector);
+  const enableMobileSidebarDrawer = hasSidebar && mobileSidebarDrawer && forceMobile !== false;
   const hasMobileTabs = Boolean(mobileTabs && mobileTabs.length > 0 && onMobileTabChange);
   const resolvedSidebarW = sidebarCollapsed ? 64 : sidebarWidth;
   const showDesktopSidebar = hasSidebar && forceMobile !== true;
   const showMobileBar = hasMobileTabs && forceMobile !== false;
+  const showDesktopInspector =
+    hasInspector && forceMobile !== true && (controlledInspectorOpen ?? true);
+
+  const mobileInspectorOpen =
+    controlledInspectorOpen !== undefined
+      ? Boolean(controlledInspectorOpen && isMobile)
+      : internalMobileInspectorOpen;
+  const closeMobileInspector = React.useCallback(() => {
+    if (controlledInspectorOpen === undefined) {
+      setInternalMobileInspectorOpen(false);
+    }
+    onInspectorClose?.();
+  }, [controlledInspectorOpen, onInspectorClose]);
+
+  const mobileMenuTrigger = enableMobileSidebarDrawer ? (
+    <button
+      type="button"
+      aria-label={isZh ? "打开导航菜单" : "Open navigation menu"}
+      aria-expanded={sidebarDrawerOpen}
+      onClick={() => setSidebarDrawerOpen(true)}
+      className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+    >
+      <Menu size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+    </button>
+  ) : null;
+
+  const mobileInspectorTrigger =
+    hasInspector && controlledInspectorOpen === undefined && forceMobile !== false ? (
+      <button
+        type="button"
+        aria-label={inspectorTitle ?? (isZh ? "打开检查器面板" : "Open inspector panel")}
+        aria-expanded={mobileInspectorOpen}
+        onClick={() => setInternalMobileInspectorOpen(true)}
+        className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+      >
+        <PanelRight size={17} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+      </button>
+    ) : null;
 
   const desktopHeaderNode = header ? (
     <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined}>
@@ -107,18 +202,31 @@ export function ToneAppShell({
     </ToneScrollHeader>
   ) : null;
 
+  const resolvedMobileHeaderLeft =
+    mobileHeaderLeft !== undefined ? mobileHeaderLeft : onMobileBack ? undefined : mobileMenuTrigger;
+  const resolvedMobileHeaderRight =
+    mobileHeaderRight !== undefined ? mobileHeaderRight : mobileInspectorTrigger;
+
   const mobileHeaderNode =
     mobileTitle !== undefined ? (
       <ToneMobileHeader
         title={mobileTitle}
         subtitle={mobileSubtitle}
-        left={mobileHeaderLeft}
-        right={mobileHeaderRight}
+        left={resolvedMobileHeaderLeft}
+        right={resolvedMobileHeaderRight}
         onBack={onMobileBack}
         sticky
         safeTop={!contained}
         locale={locale}
       />
+    ) : enableMobileSidebarDrawer || mobileInspectorTrigger ? (
+      <ToneScrollHeader scrollTargetRef={contained ? scrollRef : undefined}>
+        <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
+          {mobileMenuTrigger}
+          <div className="min-w-0 flex-1">{header}</div>
+          {mobileInspectorTrigger}
+        </div>
+      </ToneScrollHeader>
     ) : (
       desktopHeaderNode
     );
@@ -137,6 +245,14 @@ export function ToneAppShell({
         className,
       ].join(" ")}
     >
+      {/* Accessible Skip-to-Content Landmark Link */}
+      <a
+        href={`#${resolvedMainId}`}
+        className="tone-focus sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[var(--tone-z-toast)] focus:rounded-[var(--tone-radius-md)] focus:bg-[var(--tone-primary)] focus:px-3 focus:py-1.5 focus:text-[length:var(--tone-text-sm)] focus:font-medium focus:text-[var(--tone-ink-on-primary)] focus:shadow-[var(--tone-shadow-md)]"
+      >
+        {isZh ? "跳至主内容" : "Skip to main content"}
+      </a>
+
       {showDesktopSidebar && (
         <aside
           style={{
@@ -187,23 +303,21 @@ export function ToneAppShell({
           desktopHeaderNode
         ) : (
           <>
-            {mobileTitle !== undefined && <div className="md:hidden">{mobileHeaderNode}</div>}
-            {desktopHeaderNode && (
-              <div className={mobileTitle !== undefined ? "hidden md:block" : undefined}>
-                {desktopHeaderNode}
-              </div>
-            )}
+            {mobileHeaderNode && <div className="md:hidden">{mobileHeaderNode}</div>}
+            {desktopHeaderNode && <div className="hidden md:block">{desktopHeaderNode}</div>}
           </>
         )}
 
         <main
+          id={resolvedMainId}
+          tabIndex={-1}
           style={{
             maxWidth: maxWidth === "full" ? undefined : SHELL_CONTAINER_VARS[maxWidth],
             paddingInline: padded ? "var(--tone-page-px)" : undefined,
             paddingTop: padded ? "var(--tone-space-6)" : undefined,
           }}
           className={[
-            "mx-auto w-full min-w-0 flex-1",
+            "mx-auto w-full min-w-0 flex-1 outline-none",
             padded
               ? showMobileBar
                 ? forceMobile === true
@@ -229,6 +343,86 @@ export function ToneAppShell({
           />
         )}
       </div>
+
+      {/* Optional Right Inspector Panel (Desktop) */}
+      {showDesktopInspector && (
+        <aside
+          aria-label={inspectorTitle ?? (isZh ? "检查器" : "Inspector")}
+          style={{
+            width: inspectorWidth,
+            backgroundColor: "var(--tone-bg-surface)",
+          }}
+          className={[
+            forceMobile === false ? "flex" : "hidden lg:flex",
+            contained ? "h-full" : "sticky top-0 h-dvh",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-l border-[var(--tone-border)]",
+          ].join(" ")}
+        >
+          {(inspectorTitle || onInspectorClose) && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
+              <span className="truncate text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
+                {inspectorTitle}
+              </span>
+              {onInspectorClose && (
+                <button
+                  type="button"
+                  aria-label={isZh ? "关闭检查器" : "Close inspector"}
+                  onClick={onInspectorClose}
+                  className="tone-focus tone-pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
+            </div>
+          )}
+          <div
+            style={{ padding: "var(--tone-space-4)" }}
+            className="tone-scrollbar min-h-0 flex-1 overflow-y-auto"
+          >
+            {inspector}
+          </div>
+        </aside>
+      )}
+
+      {/* Mobile Sidebar Left Sheet Fallback */}
+      {enableMobileSidebarDrawer && (
+        <ToneSheet
+          open={sidebarDrawerOpen}
+          onClose={() => setSidebarDrawerOpen(false)}
+          side="left"
+          title={mobileSidebarTitle}
+          contained={contained}
+          locale={locale}
+        >
+          <div className="flex h-full flex-col gap-3">
+            {sidebarHeader && (
+              <div className="shrink-0 border-b border-[var(--tone-border-subtle)] pb-3">
+                {sidebarHeader}
+              </div>
+            )}
+            <div className="min-h-0 flex-1">{sidebar}</div>
+            {sidebarFooter && (
+              <div className="shrink-0 border-t border-[var(--tone-border-subtle)] pt-3">
+                {sidebarFooter}
+              </div>
+            )}
+          </div>
+        </ToneSheet>
+      )}
+
+      {/* Mobile Inspector Right Sheet Fallback */}
+      {hasInspector && forceMobile !== false && (
+        <ToneSheet
+          open={mobileInspectorOpen}
+          onClose={closeMobileInspector}
+          side="right"
+          title={inspectorTitle}
+          contained={contained}
+          locale={locale}
+        >
+          {inspector}
+        </ToneSheet>
+      )}
     </div>
   );
 }

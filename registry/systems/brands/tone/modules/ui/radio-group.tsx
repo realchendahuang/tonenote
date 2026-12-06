@@ -5,10 +5,14 @@ import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
+import { triggerToneHaptic } from "../portal";
+import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneRadioOption<T extends string = string> {
   value: T;
   label: string;
+  description?: string;
   meta?: string;
   icon?: React.ReactNode;
   disabled?: boolean;
@@ -22,6 +26,8 @@ export interface ToneRadioGroupProps<T extends string = string> {
   variant?: "list" | "cards";
   orientation?: "vertical" | "horizontal";
   ariaLabel?: string;
+  haptic?: boolean;
+  sound?: boolean;
   id?: string;
   name?: string;
   disabled?: boolean;
@@ -42,10 +48,12 @@ function ToneRadioGroupInner<T extends string = string>(
     variant = "list",
     orientation = "vertical",
     ariaLabel = "Radio group",
-    id,
+    haptic = true,
+    sound = true,
+    id: idProp,
     name,
-    disabled = false,
-    required,
+    disabled: disabledProp,
+    required: requiredProp,
     error,
     "aria-invalid": ariaInvalidProp,
     "aria-describedby": ariaDescribedbyProp,
@@ -54,6 +62,13 @@ function ToneRadioGroupInner<T extends string = string>(
   }: ToneRadioGroupProps<T>,
   forwardedRef: React.ForwardedRef<HTMLDivElement>
 ) {
+  const fieldCtx = useToneFieldContext();
+  const resolvedName = name ?? fieldCtx?.name;
+  const formError = useToneFormError(resolvedName);
+  const effectiveId = idProp ?? fieldCtx?.controlId;
+  const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+  const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
+  const inheritedError = fieldCtx ? null : formError;
   const errorId = React.useId();
   const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
     () => defaultValue
@@ -62,22 +77,40 @@ function ToneRadioGroupInner<T extends string = string>(
   const value = isControlled ? controlledValue : uncontrolledValue;
 
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-  const hasError = Boolean(error) || isAriaInvalid;
-  const errorMessage = typeof error === "string" && error.length > 0 ? error : null;
+  const hasError =
+    Boolean(error) ||
+    isAriaInvalid ||
+    Boolean(fieldCtx?.invalid) ||
+    Boolean(inheritedError);
+  const errorMessage =
+    typeof error === "string" && error.length > 0
+      ? error
+      : error === false
+        ? null
+        : inheritedError;
   const describedBy =
-    [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+    [
+      ariaDescribedbyProp,
+      fieldCtx?.descriptionId,
+      fieldCtx?.errorId,
+      errorMessage ? errorId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className={toneCn("min-w-0", errorMessage && "space-y-1.5", className)}>
       <BaseRadioGroup
         ref={forwardedRef}
-        id={id}
-        name={name}
+        id={effectiveId}
+        name={resolvedName}
         value={value}
-        disabled={disabled}
-        required={required}
+        disabled={effectiveDisabled}
+        required={effectiveRequired}
         onValueChange={(next) => {
           if (typeof next === "string") {
+            if (haptic) triggerToneHaptic("selection");
+            if (sound) triggerToneSound("tick");
             if (!isControlled) setUncontrolledValue(next as T);
             onValueChange?.(next as T);
           }
@@ -98,7 +131,7 @@ function ToneRadioGroupInner<T extends string = string>(
       >
         {options.map((opt) => {
           const checked = opt.value === value;
-          const itemDisabled = Boolean(disabled || opt.disabled);
+          const itemDisabled = Boolean(effectiveDisabled || opt.disabled);
           if (variant === "cards") {
             return (
               <Radio.Root
@@ -108,7 +141,7 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-colors",
+                  "tone-pressable tone-focus flex w-full items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left transition-colors",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                     : checked
@@ -117,15 +150,22 @@ function ToneRadioGroupInner<T extends string = string>(
                   itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
-                <span className="flex min-w-0 items-center gap-2">
+                <span className="flex min-w-0 items-start gap-2">
                   {opt.icon && (
-                    <span className="shrink-0 text-[var(--tone-ink-muted)]">{opt.icon}</span>
+                    <span className="mt-0.5 shrink-0 text-[var(--tone-ink-muted)]">{opt.icon}</span>
                   )}
-                  <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                    {opt.label}
+                  <span className="min-w-0 space-y-0.5">
+                    <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                      {opt.label}
+                    </span>
+                    {opt.description && (
+                      <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
+                        {opt.description}
+                      </span>
+                    )}
                   </span>
                 </span>
-                <span className="flex shrink-0 items-center gap-2">
+                <span className="mt-0.5 flex shrink-0 items-center gap-2">
                   {opt.meta && (
                     <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                       {opt.meta}
@@ -162,7 +202,8 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-focus inline-flex items-center gap-2 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] font-medium",
+                "tone-focus inline-flex gap-2 rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)] font-medium",
+                opt.description ? "items-start" : "items-center",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
                   : "cursor-pointer text-[var(--tone-ink)]"
@@ -171,6 +212,7 @@ function ToneRadioGroupInner<T extends string = string>(
               <span
                 className={toneCn(
                   "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                  opt.description && "mt-0.5",
                   checked
                     ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
                     : hasError
@@ -186,7 +228,21 @@ function ToneRadioGroupInner<T extends string = string>(
                   )}
                 />
               </span>
-              <span>{opt.label}</span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5">
+                  {opt.icon && (
+                    <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                      {opt.icon}
+                    </span>
+                  )}
+                  <span>{opt.label}</span>
+                </span>
+                {opt.description && (
+                  <span className="block text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-muted)]">
+                    {opt.description}
+                  </span>
+                )}
+              </span>
             </Radio.Root>
           );
         })}

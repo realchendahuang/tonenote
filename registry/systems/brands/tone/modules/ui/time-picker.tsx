@@ -1,0 +1,1069 @@
+"use client";
+
+import { Calendar as CalendarIcon, ChevronDown, Clock, X } from "lucide-react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
+import {
+  triggerToneHaptic,
+  useToneIsMobile,
+  useToneLocale,
+} from "../portal";
+import { ToneButton } from "./button";
+import { ToneCalendar } from "./calendar";
+import { useToneFieldContext, useToneFormError } from "./field";
+import { TonePopover } from "./popover";
+import { ToneSheet } from "./sheet";
+
+export interface ToneTimePreset {
+  label: string;
+  value: string;
+}
+
+export interface ToneTimePickerProps {
+  /** Controlled 24h time string (`HH:mm` or `HH:mm:ss` when `showSeconds` is true). */
+  value?: string;
+  /** Uncontrolled initial time string. */
+  defaultValue?: string;
+  onChange?: (time: string) => void;
+  showSeconds?: boolean;
+  minuteStep?: number;
+  secondStep?: number;
+  use12Hour?: boolean;
+  minTime?: string;
+  maxTime?: string;
+  presets?: ReadonlyArray<ToneTimePreset | string>;
+  showNowButton?: boolean;
+  clearable?: boolean;
+  placeholder?: string;
+  mobileSheet?: boolean;
+  mobileTitle?: string;
+  forceMobileSheet?: boolean;
+  locale?: ToneLocale;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  required?: boolean;
+  error?: string | boolean | null;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  "aria-required"?: React.AriaAttributes["aria-required"];
+  className?: string;
+}
+
+export interface ToneDateTimePickerProps {
+  /** Controlled date-time string (`YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`). */
+  value?: string;
+  /** Uncontrolled initial date-time string. */
+  defaultValue?: string;
+  onChange?: (dateTime: string) => void;
+  minDate?: string;
+  maxDate?: string;
+  isDateDisabled?: (isoDate: string) => boolean;
+  weekStartsOn?: 0 | 1;
+  showSeconds?: boolean;
+  minuteStep?: number;
+  secondStep?: number;
+  use12Hour?: boolean;
+  presets?: ReadonlyArray<ToneTimePreset | string>;
+  showNowButton?: boolean;
+  clearable?: boolean;
+  placeholder?: string;
+  mobileSheet?: boolean;
+  mobileTitle?: string;
+  forceMobileSheet?: boolean;
+  locale?: ToneLocale;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  required?: boolean;
+  error?: string | boolean | null;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+  "aria-labelledby"?: string;
+  "aria-required"?: React.AriaAttributes["aria-required"];
+  className?: string;
+}
+
+interface TimePickerParts {
+  hour: number;
+  minute: number;
+  second: number;
+}
+
+const DEFAULT_TIME_PICKER_PRESETS: ReadonlyArray<string> = [
+  "09:00",
+  "12:00",
+  "14:00",
+  "18:00",
+];
+
+function padTimePickerUnit(n: number): string {
+  return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+}
+
+function parseTimePickerValue(raw?: string): TimePickerParts | null {
+  if (!raw) return null;
+  const match = raw.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const second = match[3] !== undefined ? Number(match[3]) : 0;
+  if (
+    !Number.isFinite(hour) ||
+    !Number.isFinite(minute) ||
+    !Number.isFinite(second) ||
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59 ||
+    second < 0 ||
+    second > 59
+  ) {
+    return null;
+  }
+  return { hour, minute, second };
+}
+
+function formatTimePickerValue(parts: TimePickerParts, showSeconds: boolean): string {
+  const base = `${padTimePickerUnit(parts.hour)}:${padTimePickerUnit(parts.minute)}`;
+  return showSeconds ? `${base}:${padTimePickerUnit(parts.second)}` : base;
+}
+
+function formatTimePickerDisplay(
+  parts: TimePickerParts,
+  showSeconds: boolean,
+  use12Hour: boolean,
+  isZh: boolean
+): string {
+  if (!use12Hour) return formatTimePickerValue(parts, showSeconds);
+  const isPm = parts.hour >= 12;
+  const hour12 = parts.hour % 12 === 0 ? 12 : parts.hour % 12;
+  const period = isZh ? (isPm ? "下午" : "上午") : isPm ? "PM" : "AM";
+  const body = `${padTimePickerUnit(hour12)}:${padTimePickerUnit(parts.minute)}${
+    showSeconds ? `:${padTimePickerUnit(parts.second)}` : ""
+  }`;
+  return isZh ? `${period} ${body}` : `${body} ${period}`;
+}
+
+function timePickerToSeconds(parts: TimePickerParts): number {
+  return parts.hour * 3600 + parts.minute * 60 + parts.second;
+}
+
+function getNowTimePickerParts(minuteStep: number, secondStep: number): TimePickerParts {
+  const now = new Date();
+  const safeMinStep = Math.max(1, Math.min(30, Math.floor(minuteStep)));
+  const safeSecStep = Math.max(1, Math.min(30, Math.floor(secondStep)));
+  return {
+    hour: now.getHours(),
+    minute: Math.floor(now.getMinutes() / safeMinStep) * safeMinStep,
+    second: Math.floor(now.getSeconds() / safeSecStep) * safeSecStep,
+  };
+}
+
+function getTodayDateIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${padTimePickerUnit(now.getMonth() + 1)}-${padTimePickerUnit(now.getDate())}`;
+}
+
+function parseDateTimePickerValue(raw?: string): { date: string; time: TimePickerParts | null } {
+  if (!raw) return { date: "", time: null };
+  const trimmed = raw.trim();
+  const match = trimmed.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{1,2}:\d{2}(?::\d{2})?))?$/);
+  if (!match) return { date: "", time: null };
+  return {
+    date: match[1] ?? "",
+    time: parseTimePickerValue(match[2]),
+  };
+}
+
+function buildTimePickerRange(maxExclusive: number, step: number): number[] {
+  const safeStep = Math.max(1, Math.floor(step));
+  const list: number[] = [];
+  for (let i = 0; i < maxExclusive; i += safeStep) {
+    list.push(i);
+  }
+  return list;
+}
+
+function normalizeTimePickerPresets(
+  presets: ReadonlyArray<ToneTimePreset | string> | undefined,
+  showSeconds: boolean
+): ToneTimePreset[] {
+  const source = presets ?? DEFAULT_TIME_PICKER_PRESETS;
+  const out: ToneTimePreset[] = [];
+  for (const item of source) {
+    const raw = typeof item === "string" ? item : item.value;
+    const parsed = parseTimePickerValue(raw);
+    if (!parsed) continue;
+    out.push({
+      label: typeof item === "string" ? raw : item.label,
+      value: formatTimePickerValue(parsed, showSeconds),
+    });
+  }
+  return out;
+}
+
+interface TimePickerWheelColumnProps {
+  label: string;
+  options: ReadonlyArray<{ value: number; label: string; disabled?: boolean }>;
+  selectedValue: number;
+  onSelect: (value: number) => void;
+  touch: boolean;
+}
+
+function TimePickerWheelColumn({
+  label,
+  options,
+  selectedValue,
+  onSelect,
+  touch,
+}: TimePickerWheelColumnProps) {
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const itemRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
+
+  React.useEffect(() => {
+    const activeEl = itemRefs.current[selectedValue];
+    const container = listRef.current;
+    if (!activeEl || !container) return;
+    const targetTop =
+      activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+    container.scrollTop = Math.max(0, targetTop);
+  }, [selectedValue]);
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <div className="border-b border-[var(--tone-border-subtle)] px-1 py-1 text-center text-[length:var(--tone-text-2xs)] font-medium text-[var(--tone-ink-faint)]">
+        {label}
+      </div>
+      <div
+        ref={listRef}
+        role="listbox"
+        aria-label={label}
+        className={toneCn(
+          "tone-scrollbar tone-overscroll-contain snap-y snap-mandatory overflow-y-auto p-1",
+          touch ? "max-h-[220px]" : "max-h-[192px]"
+        )}
+      >
+        <div className="space-y-0.5">
+          {options.map((opt) => {
+            const active = opt.value === selectedValue;
+            return (
+              <button
+                key={opt.value}
+                ref={(el) => {
+                  itemRefs.current[opt.value] = el;
+                }}
+                type="button"
+                role="option"
+                aria-selected={active}
+                disabled={opt.disabled}
+                onClick={() => {
+                  if (opt.disabled) return;
+                  triggerToneHaptic("selection");
+                  triggerToneSound("tick");
+                  onSelect(opt.value);
+                }}
+                className={toneCn(
+                  "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
+                  touch
+                    ? "h-10 text-[length:var(--tone-text-base)]"
+                    : "h-7 text-[length:var(--tone-text-sm)]",
+                  active
+                    ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  opt.disabled ? "cursor-not-allowed opacity-35" : "cursor-pointer"
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface TimePickerPanelBodyProps {
+  parts: TimePickerParts;
+  showSeconds: boolean;
+  minuteStep: number;
+  secondStep: number;
+  use12Hour: boolean;
+  minTime?: string;
+  maxTime?: string;
+  presets?: ReadonlyArray<ToneTimePreset | string>;
+  showNowButton: boolean;
+  touch: boolean;
+  isZh: boolean;
+  onUpdate: (next: TimePickerParts) => void;
+  onConfirm?: () => void;
+}
+
+function TimePickerPanelBody({
+  parts,
+  showSeconds,
+  minuteStep,
+  secondStep,
+  use12Hour,
+  minTime,
+  maxTime,
+  presets,
+  showNowButton,
+  touch,
+  isZh,
+  onUpdate,
+  onConfirm,
+}: TimePickerPanelBodyProps) {
+  const minParts = React.useMemo(() => parseTimePickerValue(minTime), [minTime]);
+  const maxParts = React.useMemo(() => parseTimePickerValue(maxTime), [maxTime]);
+  const minSec = minParts ? timePickerToSeconds(minParts) : null;
+  const maxSec = maxParts ? timePickerToSeconds(maxParts) : null;
+
+  const isOutOfRange = React.useCallback(
+    (candidate: TimePickerParts) => {
+      const sec = timePickerToSeconds(candidate);
+      if (minSec !== null && sec < minSec) return true;
+      if (maxSec !== null && sec > maxSec) return true;
+      return false;
+    },
+    [minSec, maxSec]
+  );
+
+  const isPm = parts.hour >= 12;
+
+  const hourOptions = React.useMemo(() => {
+    if (use12Hour) {
+      return [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h12) => {
+        const h24 = isPm ? (h12 === 12 ? 12 : h12 + 12) : h12 === 12 ? 0 : h12;
+        const allBlocked =
+          (minSec !== null && h24 * 3600 + 3599 < minSec) ||
+          (maxSec !== null && h24 * 3600 > maxSec);
+        return { value: h24, label: padTimePickerUnit(h12), disabled: allBlocked };
+      });
+    }
+    return buildTimePickerRange(24, 1).map((h) => {
+      const allBlocked =
+        (minSec !== null && h * 3600 + 3599 < minSec) || (maxSec !== null && h * 3600 > maxSec);
+      return { value: h, label: padTimePickerUnit(h), disabled: allBlocked };
+    });
+  }, [use12Hour, isPm, minSec, maxSec]);
+
+  const minuteOptions = React.useMemo(
+    () =>
+      buildTimePickerRange(60, minuteStep).map((m) => ({
+        value: m,
+        label: padTimePickerUnit(m),
+        disabled: isOutOfRange({ hour: parts.hour, minute: m, second: parts.second }),
+      })),
+    [minuteStep, isOutOfRange, parts.hour, parts.second]
+  );
+
+  const secondOptions = React.useMemo(
+    () =>
+      buildTimePickerRange(60, secondStep).map((s) => ({
+        value: s,
+        label: padTimePickerUnit(s),
+        disabled: isOutOfRange({ hour: parts.hour, minute: parts.minute, second: s }),
+      })),
+    [secondStep, isOutOfRange, parts.hour, parts.minute]
+  );
+
+  const normalizedPresets = React.useMemo(
+    () => normalizeTimePickerPresets(presets, showSeconds),
+    [presets, showSeconds]
+  );
+
+  const currentCanonical = formatTimePickerValue(parts, showSeconds);
+
+  return (
+    <div className="space-y-2.5 select-none">
+      {normalizedPresets.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1">
+          {normalizedPresets.map((preset) => {
+            const parsed = parseTimePickerValue(preset.value);
+            if (!parsed) return null;
+            const disabledPreset = isOutOfRange(parsed);
+            const active = currentCanonical === preset.value;
+            return (
+              <button
+                key={preset.value}
+                type="button"
+                disabled={disabledPreset}
+                onClick={() => {
+                  if (disabledPreset) return;
+                  triggerToneHaptic("selection");
+                  triggerToneSound("tick");
+                  onUpdate(parsed);
+                }}
+                className={toneCn(
+                  "tone-tabular tone-focus rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-instant)]",
+                  active
+                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  disabledPreset ? "cursor-not-allowed opacity-40" : "cursor-pointer"
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex divide-x divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <TimePickerWheelColumn
+          label={isZh ? "时" : "Hr"}
+          options={hourOptions}
+          selectedValue={parts.hour}
+          onSelect={(hour) => onUpdate({ ...parts, hour })}
+          touch={touch}
+        />
+        <TimePickerWheelColumn
+          label={isZh ? "分" : "Min"}
+          options={minuteOptions}
+          selectedValue={parts.minute}
+          onSelect={(minute) => onUpdate({ ...parts, minute })}
+          touch={touch}
+        />
+        {showSeconds && (
+          <TimePickerWheelColumn
+            label={isZh ? "秒" : "Sec"}
+            options={secondOptions}
+            selectedValue={parts.second}
+            onSelect={(second) => onUpdate({ ...parts, second })}
+            touch={touch}
+          />
+        )}
+        {use12Hour && (
+          <TimePickerWheelColumn
+            label={isZh ? "时段" : "AM/PM"}
+            options={[
+              { value: 0, label: isZh ? "上午" : "AM" },
+              { value: 1, label: isZh ? "下午" : "PM" },
+            ]}
+            selectedValue={isPm ? 1 : 0}
+            onSelect={(period) => {
+              const nextHour = period === 1 ? (parts.hour % 12) + 12 : parts.hour % 12;
+              onUpdate({ ...parts, hour: nextHour });
+            }}
+            touch={touch}
+          />
+        )}
+      </div>
+
+      {(showNowButton || onConfirm) && (
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2">
+          <span className="tone-tabular text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+            {formatTimePickerDisplay(parts, showSeconds, use12Hour, isZh)}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {showNowButton && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nowParts = getNowTimePickerParts(minuteStep, secondStep);
+                  if (isOutOfRange(nowParts)) return;
+                  triggerToneHaptic("selection");
+                  triggerToneSound("tick");
+                  onUpdate(nowParts);
+                }}
+                className="tone-focus cursor-pointer rounded-[var(--tone-radius-xs)] px-2 py-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-accent-ink)] transition-colors hover:bg-[var(--tone-accent-soft)]"
+              >
+                {isZh ? "此刻" : "Now"}
+              </button>
+            )}
+            {onConfirm && (
+              <ToneButton size="sm" variant="primary" onClick={onConfirm}>
+                {isZh ? "确定" : "Done"}
+              </ToneButton>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Tabular-numeral time picker with Liquid Glass popover columns + quick time capsules on desktop
+ * and tactile bottom `ToneSheet` fallback on mobile viewports.
+ */
+export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePickerProps>(
+  function ToneTimePicker(
+    {
+      value: controlledValue,
+      defaultValue = "",
+      onChange,
+      showSeconds = false,
+      minuteStep = 1,
+      secondStep = 1,
+      use12Hour = false,
+      minTime,
+      maxTime,
+      presets,
+      showNowButton = true,
+      clearable = false,
+      placeholder,
+      mobileSheet = true,
+      mobileTitle,
+      forceMobileSheet = false,
+      locale: localeProp,
+      id: idProp,
+      name: nameProp,
+      disabled: disabledProp = false,
+      required: requiredProp,
+      error: errorProp,
+      "aria-invalid": ariaInvalidProp,
+      "aria-describedby": ariaDescribedbyProp,
+      "aria-labelledby": ariaLabelledbyProp,
+      "aria-required": ariaRequiredProp,
+      className = "",
+    },
+    forwardedRef
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const isMobile = useToneIsMobile();
+    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+
+    const field = useToneFieldContext();
+    const name = nameProp ?? field?.name;
+    const formError = useToneFormError(name);
+    const id = idProp ?? field?.controlId;
+    const disabled = disabledProp || Boolean(field?.disabled);
+    const required = requiredProp ?? field?.required;
+    const autoId = React.useId();
+    const inlineErrorId = `${id ?? autoId}-err`;
+
+    const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const errorMessage =
+      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const hasError =
+      Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
+    const describedBy =
+      [field?.describedBy, ariaDescribedbyProp, errorMessage ? inlineErrorId : undefined]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
+    const isControlled = controlledValue !== undefined;
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
+    const activeValue = isControlled ? controlledValue : uncontrolledValue;
+    const [open, setOpen] = React.useState(false);
+
+    const parsed = React.useMemo(() => parseTimePickerValue(activeValue), [activeValue]);
+    const activeParts: TimePickerParts = parsed ?? { hour: 9, minute: 0, second: 0 };
+
+    const commitParts = (next: TimePickerParts) => {
+      const formatted = formatTimePickerValue(next, showSeconds);
+      if (!isControlled) setUncontrolledValue(formatted);
+      onChange?.(formatted);
+    };
+
+    const handleClear = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (disabled) return;
+      triggerToneHaptic("selection");
+      if (!isControlled) setUncontrolledValue("");
+      onChange?.("");
+    };
+
+    const displayLabel = parsed
+      ? formatTimePickerDisplay(parsed, showSeconds, use12Hour, isZh)
+      : (placeholder ?? (isZh ? "选择时间" : "Select time"));
+    const sheetTitle = mobileTitle ?? (isZh ? "选择时间" : "Select time");
+
+    const triggerButton = (
+      <ToneButton
+        ref={forwardedRef}
+        id={id}
+        disabled={disabled}
+        aria-invalid={hasError ? true : ariaInvalidProp}
+        aria-describedby={describedBy}
+        aria-labelledby={ariaLabelledbyProp}
+        aria-required={required || ariaRequiredProp || undefined}
+        onClick={
+          useSheet
+            ? () => {
+                if (!disabled) setOpen((v) => !v);
+              }
+            : undefined
+        }
+        variant="outline"
+        size="md"
+        className={toneCn(
+          "w-full justify-between gap-2 bg-[var(--tone-bg-input)] font-normal",
+          hasError && "border-[var(--tone-danger)]",
+          className
+        )}
+      >
+        <span className="inline-flex min-w-0 items-center gap-2">
+          <Clock
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="shrink-0 text-[var(--tone-ink-muted)]"
+          />
+          <span
+            className={toneCn(
+              "tone-tabular truncate text-[length:var(--tone-text-caption)]",
+              parsed ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+            )}
+          >
+            {displayLabel}
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1">
+          {clearable && parsed && !disabled && (
+            <span
+              role="button"
+              tabIndex={-1}
+              aria-label={isZh ? "清除时间" : "Clear time"}
+              onClick={handleClear}
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </span>
+          )}
+          <ChevronDown
+            size={13}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className={toneCn(
+              "text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+              open && "rotate-180"
+            )}
+          />
+        </span>
+      </ToneButton>
+    );
+
+    const panelBody = (
+      <TimePickerPanelBody
+        parts={activeParts}
+        showSeconds={showSeconds}
+        minuteStep={minuteStep}
+        secondStep={secondStep}
+        use12Hour={use12Hour}
+        minTime={minTime}
+        maxTime={maxTime}
+        presets={presets}
+        showNowButton={showNowButton}
+        touch={useSheet}
+        isZh={isZh}
+        onUpdate={commitParts}
+        onConfirm={() => setOpen(false)}
+      />
+    );
+
+    return (
+      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+        {name && (
+          <input
+            type="hidden"
+            name={name}
+            value={activeValue}
+            disabled={disabled}
+            required={required}
+          />
+        )}
+        {useSheet ? (
+          <>
+            {triggerButton}
+            <ToneSheet
+              open={disabled ? false : open}
+              onClose={() => setOpen(false)}
+              side="bottom"
+              title={sheetTitle}
+              locale={locale}
+            >
+              {panelBody}
+            </ToneSheet>
+          </>
+        ) : (
+          <TonePopover
+            open={disabled ? false : open}
+            onOpenChange={(next) => {
+              if (!disabled) setOpen(next);
+            }}
+            side="bottom"
+            align="start"
+            className={toneCn("p-3", showSeconds || use12Hour ? "w-[272px]" : "w-[236px]")}
+            trigger={triggerButton}
+          >
+            {panelBody}
+          </TonePopover>
+        )}
+        {errorMessage && !field?.errorMessage && (
+          <p
+            id={inlineErrorId}
+            role="alert"
+            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            {errorMessage}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+ToneTimePicker.displayName = "ToneTimePicker";
+
+/**
+ * Combined date + time picker composing `ToneCalendar` with tabular time scroll columns inside a
+ * Liquid Glass popover on desktop and a bottom `ToneSheet` on mobile viewports.
+ */
+export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTimePickerProps>(
+  function ToneDateTimePicker(
+    {
+      value: controlledValue,
+      defaultValue = "",
+      onChange,
+      minDate,
+      maxDate,
+      isDateDisabled,
+      weekStartsOn,
+      showSeconds = false,
+      minuteStep = 1,
+      secondStep = 1,
+      use12Hour = false,
+      presets,
+      showNowButton = true,
+      clearable = false,
+      placeholder,
+      mobileSheet = true,
+      mobileTitle,
+      forceMobileSheet = false,
+      locale: localeProp,
+      id: idProp,
+      name: nameProp,
+      disabled: disabledProp = false,
+      required: requiredProp,
+      error: errorProp,
+      "aria-invalid": ariaInvalidProp,
+      "aria-describedby": ariaDescribedbyProp,
+      "aria-labelledby": ariaLabelledbyProp,
+      "aria-required": ariaRequiredProp,
+      className = "",
+    },
+    forwardedRef
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const isMobile = useToneIsMobile();
+    const useSheet = Boolean(forceMobileSheet || (isMobile && mobileSheet));
+
+    const field = useToneFieldContext();
+    const name = nameProp ?? field?.name;
+    const formError = useToneFormError(name);
+    const id = idProp ?? field?.controlId;
+    const disabled = disabledProp || Boolean(field?.disabled);
+    const required = requiredProp ?? field?.required;
+    const autoId = React.useId();
+    const inlineErrorId = `${id ?? autoId}-err`;
+
+    const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const errorMessage =
+      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    const hasError =
+      Boolean(errorProp) || Boolean(formError) || Boolean(field?.invalid) || isAriaInvalid;
+    const describedBy =
+      [field?.describedBy, ariaDescribedbyProp, errorMessage ? inlineErrorId : undefined]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
+    const isControlled = controlledValue !== undefined;
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
+    const activeValue = isControlled ? controlledValue : uncontrolledValue;
+    const [open, setOpen] = React.useState(false);
+    const [mobileTab, setMobileTab] = React.useState<"date" | "time">("date");
+
+    const parsed = React.useMemo(() => parseDateTimePickerValue(activeValue), [activeValue]);
+    const currentDate = parsed.date;
+    const currentTime: TimePickerParts = parsed.time ?? { hour: 9, minute: 0, second: 0 };
+
+    const emitValue = (nextDate: string, nextTime: TimePickerParts) => {
+      const resolvedDate = nextDate || getTodayDateIso();
+      const formatted = `${resolvedDate}T${formatTimePickerValue(nextTime, showSeconds)}`;
+      if (!isControlled) setUncontrolledValue(formatted);
+      onChange?.(formatted);
+    };
+
+    const handleClear = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (disabled) return;
+      triggerToneHaptic("selection");
+      if (!isControlled) setUncontrolledValue("");
+      onChange?.("");
+    };
+
+    const displayLabel = currentDate
+      ? `${currentDate} ${formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}`
+      : (placeholder ?? (isZh ? "选择日期与时间" : "Select date & time"));
+    const sheetTitle = mobileTitle ?? (isZh ? "选择日期与时间" : "Select date & time");
+
+    const triggerButton = (
+      <ToneButton
+        ref={forwardedRef}
+        id={id}
+        disabled={disabled}
+        aria-invalid={hasError ? true : ariaInvalidProp}
+        aria-describedby={describedBy}
+        aria-labelledby={ariaLabelledbyProp}
+        aria-required={required || ariaRequiredProp || undefined}
+        onClick={
+          useSheet
+            ? () => {
+                if (!disabled) setOpen((v) => !v);
+              }
+            : undefined
+        }
+        variant="outline"
+        size="md"
+        className={toneCn(
+          "w-full justify-between gap-2 bg-[var(--tone-bg-input)] font-normal",
+          hasError && "border-[var(--tone-danger)]",
+          className
+        )}
+      >
+        <span className="inline-flex min-w-0 items-center gap-2">
+          <CalendarIcon
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="shrink-0 text-[var(--tone-ink-muted)]"
+          />
+          <span
+            className={toneCn(
+              "tone-tabular truncate text-[length:var(--tone-text-caption)]",
+              currentDate ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+            )}
+          >
+            {displayLabel}
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1">
+          {clearable && currentDate && !disabled && (
+            <span
+              role="button"
+              tabIndex={-1}
+              aria-label={isZh ? "清除日期时间" : "Clear date and time"}
+              onClick={handleClear}
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </span>
+          )}
+          <ChevronDown
+            size={13}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className={toneCn(
+              "text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+              open && "rotate-180"
+            )}
+          />
+        </span>
+      </ToneButton>
+    );
+
+    const desktopContent = (
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="w-[262px] shrink-0">
+          <ToneCalendar
+            embedded
+            value={currentDate}
+            onChange={(iso) => emitValue(iso, currentTime)}
+            minDate={minDate}
+            maxDate={maxDate}
+            isDateDisabled={isDateDisabled}
+            weekStartsOn={weekStartsOn}
+            showTodayButton={false}
+            locale={locale}
+          />
+        </div>
+        <div className="w-px self-stretch bg-[var(--tone-border-subtle)] max-sm:hidden" />
+        <div className={toneCn("min-w-0", showSeconds || use12Hour ? "w-[214px]" : "w-[186px]")}>
+          <TimePickerPanelBody
+            parts={currentTime}
+            showSeconds={showSeconds}
+            minuteStep={minuteStep}
+            secondStep={secondStep}
+            use12Hour={use12Hour}
+            presets={presets}
+            showNowButton={showNowButton}
+            touch={false}
+            isZh={isZh}
+            onUpdate={(nextTime) => emitValue(currentDate, nextTime)}
+            onConfirm={() => setOpen(false)}
+          />
+        </div>
+      </div>
+    );
+
+    const mobileContent = (
+      <div className="space-y-3">
+        <div
+          role="tablist"
+          aria-label={isZh ? "切换日期或时间" : "Switch date or time"}
+          className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-muted)] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === "date"}
+            onClick={() => {
+              triggerToneHaptic("selection");
+              setMobileTab("date");
+            }}
+            className={toneCn(
+              "tone-focus tone-tabular flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
+              mobileTab === "date"
+                ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-secondary)]"
+            )}
+          >
+            <CalendarIcon size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{currentDate || (isZh ? "日期" : "Date")}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === "time"}
+            onClick={() => {
+              triggerToneHaptic("selection");
+              setMobileTab("time");
+            }}
+            className={toneCn(
+              "tone-focus tone-tabular flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors",
+              mobileTab === "time"
+                ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-secondary)]"
+            )}
+          >
+            <Clock size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}</span>
+          </button>
+        </div>
+
+        {mobileTab === "date" ? (
+          <ToneCalendar
+            embedded
+            touch
+            value={currentDate}
+            onChange={(iso) => {
+              emitValue(iso, currentTime);
+              setMobileTab("time");
+            }}
+            minDate={minDate}
+            maxDate={maxDate}
+            isDateDisabled={isDateDisabled}
+            weekStartsOn={weekStartsOn}
+            locale={locale}
+            className="mx-auto max-w-[320px]"
+          />
+        ) : (
+          <TimePickerPanelBody
+            parts={currentTime}
+            showSeconds={showSeconds}
+            minuteStep={minuteStep}
+            secondStep={secondStep}
+            use12Hour={use12Hour}
+            presets={presets}
+            showNowButton={showNowButton}
+            touch
+            isZh={isZh}
+            onUpdate={(nextTime) => emitValue(currentDate, nextTime)}
+            onConfirm={() => setOpen(false)}
+          />
+        )}
+      </div>
+    );
+
+    return (
+      <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+        {name && (
+          <input
+            type="hidden"
+            name={name}
+            value={activeValue}
+            disabled={disabled}
+            required={required}
+          />
+        )}
+        {useSheet ? (
+          <>
+            {triggerButton}
+            <ToneSheet
+              open={disabled ? false : open}
+              onClose={() => setOpen(false)}
+              side="bottom"
+              title={sheetTitle}
+              locale={locale}
+              footer={
+                <div className="flex w-full items-center justify-between gap-2">
+                  {showNowButton ? (
+                    <ToneButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        const nowDate = getTodayDateIso();
+                        const nowTime = getNowTimePickerParts(minuteStep, secondStep);
+                        triggerToneHaptic("selection");
+                        emitValue(nowDate, nowTime);
+                      }}
+                    >
+                      {isZh ? "设为此刻" : "Set to now"}
+                    </ToneButton>
+                  ) : (
+                    <span />
+                  )}
+                  <ToneButton variant="primary" size="sm" onClick={() => setOpen(false)}>
+                    {isZh ? "完成" : "Done"}
+                  </ToneButton>
+                </div>
+              }
+            >
+              {mobileContent}
+            </ToneSheet>
+          </>
+        ) : (
+          <TonePopover
+            open={disabled ? false : open}
+            onOpenChange={(next) => {
+              if (!disabled) setOpen(next);
+            }}
+            side="bottom"
+            align="start"
+            className="w-auto max-w-[calc(100vw-16px)] p-3"
+            trigger={triggerButton}
+          >
+            {desktopContent}
+          </TonePopover>
+        )}
+        {errorMessage && !field?.errorMessage && (
+          <p
+            id={inlineErrorId}
+            role="alert"
+            className="text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            {errorMessage}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+ToneDateTimePicker.displayName = "ToneDateTimePicker";
+
+export const TimePicker = ToneTimePicker;
+export type TimePreset = ToneTimePreset;
+export type TimePickerProps = ToneTimePickerProps;
+
+export const DateTimePicker = ToneDateTimePicker;
+export type DateTimePickerProps = ToneDateTimePickerProps;

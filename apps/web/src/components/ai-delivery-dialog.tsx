@@ -1,12 +1,19 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { ToneButton, ToneSwitch } from "@registry/systems/brands/tone/primitives";
+import {
+  TONE_SPRING_SNAPPY,
+  ToneButton,
+  ToneSwitch,
+} from "@registry/systems/brands/tone/primitives";
 import { TONE_UI_VERSION } from "@tonenote/core";
 import { tonenoteGalleryIndex } from "@tonenote/core/gallery";
 import { Check, Copy, Download, ExternalLink, Sparkles, Terminal, X } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { formatShadcnAddCommand, type PackageManager } from "@/components/docs/install-command";
-import { TONE_SPRING_SNAPPY } from "@/components/tone-chrome";
+import {
+  formatShadcnAddCommand,
+  usePackageManagerPreference,
+  type PackageManager,
+} from "@/components/docs/install-command";
 import { getGalleryCopy } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
@@ -21,7 +28,7 @@ export function AiDeliveryDialog() {
   const isZh = locale === "zh";
 
   const [channel, setChannel] = React.useState<DeliveryChannel>("agent");
-  const [pm, setPm] = React.useState<PackageManager>("pnpm");
+  const [pm, setPm] = usePackageManagerPreference("pnpm");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
 
   const system = React.useMemo(
@@ -41,17 +48,22 @@ export function AiDeliveryDialog() {
   if (!system) return null;
 
   const slug = system.slug;
+  const isTone = slug === "tone";
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
   const cjkQuery = cjkEnabled ? "?cjk=1" : "";
   const skillUrl = `${origin}/packs/${slug}/SKILL.md${cjkQuery}`;
-  const llmsUrl = slug === "tone" ? `${origin}/r/tone/llms.txt` : `${origin}/llms.txt`;
+  const llmsUrl = isTone ? `${origin}/r/tone/llms.txt` : `${origin}/llms.txt`;
   const zipUrl = `${origin}/packs/${slug}/bundle.zip${cjkQuery}`;
   const mcpUrl = `${origin}/mcp`;
 
-  const agentPrompt = isZh
-    ? `读取 ${skillUrl}，按 ${system.name.en} 规范实现当前界面。`
-    : `Read ${skillUrl} and apply ${system.name.en} to this codebase.`;
+  const agentPrompt = isTone
+    ? isZh
+      ? `读取 ${skillUrl} 与 ${llmsUrl}，按 Tone UI 规范实现当前界面。`
+      : `Read ${skillUrl} and ${llmsUrl}, then implement this UI with Tone UI.`
+    : isZh
+      ? `读取 ${skillUrl}，按 ${system.name.en} 规范实现当前界面。`
+      : `Read ${skillUrl} and apply ${system.name.en} to this codebase.`;
 
   const mcpConfigJson = JSON.stringify(
     {
@@ -65,41 +77,75 @@ export function AiDeliveryDialog() {
     2
   );
 
-  const baseInstallCmd = formatShadcnAddCommand(`${origin}/r/${slug}/base.json`, pm);
-  const buttonInstallCmd = formatShadcnAddCommand(`${origin}/r/${slug}/button.json`, pm);
+  const baseInstallCmd = formatShadcnAddCommand(
+    isTone ? `${origin}/r/tone/base.json` : `${origin}/r/${slug}/theme.json`,
+    pm
+  );
+  const componentInstallCmd = formatShadcnAddCommand(
+    isTone ? `${origin}/r/tone/glass.json` : `${origin}/r/${slug}/theme.json?cjk=1`,
+    pm
+  );
 
-  const nativeExports = [
-    {
-      label: "SwiftUI (iOS 26)",
-      file: "Tokens.swift",
-      href: `/packs/${slug}/native/Tokens.swift`,
-    },
-    {
-      label: "Jetpack Compose",
-      file: "Theme.kt",
-      href: `/packs/${slug}/native/Theme.kt`,
-    },
-    {
-      label: "WeChat MiniProgram",
-      file: "tokens.wxss",
-      href: `/packs/${slug}/native/tokens.wxss`,
-    },
-    {
-      label: "W3C DTCG Tokens",
-      file: "tokens.json",
-      href: `/packs/${slug}/tokens.json`,
-    },
-    {
-      label: "Design Spec",
-      file: "DESIGN.md",
-      href: `/packs/${slug}/DESIGN.md`,
-    },
-  ] as const;
+  const nativeExports = isTone
+    ? ([
+        {
+          label: "SwiftUI · iOS 26 (.glassEffect Bridge)",
+          file: "/r/tone/native/ToneTokens.swift",
+          href: "/r/tone/native/ToneTokens.swift",
+        },
+        {
+          label: "Jetpack Compose · Android",
+          file: "/r/tone/native/ToneTheme.kt",
+          href: "/r/tone/native/ToneTheme.kt",
+        },
+        {
+          label: isZh ? "微信小程序 · WXSS" : "WeChat MiniProgram · WXSS",
+          file: "/r/tone/native/tone.wxss",
+          href: "/r/tone/native/tone.wxss",
+        },
+        {
+          label: "W3C DTCG Tokens",
+          file: "/packs/tone/tokens.json",
+          href: "/packs/tone/tokens.json",
+        },
+        {
+          label: "Design Spec",
+          file: "/packs/tone/DESIGN.md",
+          href: "/packs/tone/DESIGN.md",
+        },
+      ] as const)
+    : ([
+        {
+          label: "SwiftUI (iOS 26)",
+          file: "Tokens.swift",
+          href: `/packs/${slug}/native/Tokens.swift`,
+        },
+        {
+          label: "Jetpack Compose",
+          file: "Theme.kt",
+          href: `/packs/${slug}/native/Theme.kt`,
+        },
+        {
+          label: isZh ? "微信小程序" : "WeChat MiniProgram",
+          file: "tokens.wxss",
+          href: `/packs/${slug}/native/tokens.wxss`,
+        },
+        {
+          label: "W3C DTCG Tokens",
+          file: "tokens.json",
+          href: `/packs/${slug}/tokens.json`,
+        },
+        {
+          label: "Design Spec",
+          file: "DESIGN.md",
+          href: `/packs/${slug}/DESIGN.md`,
+        },
+      ] as const);
 
   const tabs: ReadonlyArray<{ id: DeliveryChannel; label: string }> = [
-    { id: "agent", label: isZh ? "AI Agent / MCP" : "AI Agent / MCP" },
+    { id: "agent", label: "AI Agent / MCP" },
     { id: "cli", label: "shadcn CLI" },
-    { id: "native", label: isZh ? "原生 & Tokens" : "Native & Tokens" },
+    { id: "native", label: isZh ? "原生桥接 & Tokens" : "Native Bridges" },
   ];
 
   const handleCopy = async (key: string, value: string) => {
@@ -246,8 +292,8 @@ export function AiDeliveryDialog() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-[var(--tone-ink-secondary)]">
                       {isZh
-                        ? "Remote MCP（Cursor / Claude Code）"
-                        : "Remote MCP (Cursor / Claude Code)"}
+                        ? "Remote MCP（Cursor / Claude Code / Windsurf）"
+                        : "Remote MCP (Cursor / Claude Code / Windsurf)"}
                     </span>
                     <button
                       type="button"
@@ -297,12 +343,12 @@ export function AiDeliveryDialog() {
                     })}
                   </div>
                   <a
-                    href={`/r/${slug}/registry.json`}
+                    href={isTone ? "/r/tone/registry.json" : `/r/${slug}/theme.json`}
                     target="_blank"
                     rel="noreferrer"
                     className="tone-focus inline-flex items-center gap-1 rounded font-mono text-[11px] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
                   >
-                    <span>registry.json</span>
+                    <span>{isTone ? "registry.json" : "theme.json"}</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -310,13 +356,25 @@ export function AiDeliveryDialog() {
                 {[
                   {
                     key: "cli-base",
-                    label: isZh ? "基础底座（Tokens + 核心样式）" : "Base Preset (Tokens + Core)",
+                    label: isTone
+                      ? isZh
+                        ? "安装基础 Tokens 与 CSS 规范"
+                        : "Install Base Tokens & Styles"
+                      : isZh
+                        ? "安装主题变量"
+                        : "Install Theme Tokens",
                     cmd: baseInstallCmd,
                   },
                   {
                     key: "cli-comp",
-                    label: isZh ? "按需单组件示例" : "Single Component Example",
-                    cmd: buttonInstallCmd,
+                    label: isTone
+                      ? isZh
+                        ? "按需添加独立切片（如液态玻璃原语）"
+                        : "Add a Modular Slice (e.g. Liquid Glass)"
+                      : isZh
+                        ? "安装主题变量（含 CJK 排印护栏）"
+                        : "Install Theme Tokens (with CJK guardrails)",
+                    cmd: componentInstallCmd,
                   },
                 ].map((block) => (
                   <div key={block.key} className="space-y-1.5">
@@ -362,7 +420,7 @@ export function AiDeliveryDialog() {
                       <span className="block text-[13px] font-medium text-[var(--tone-ink)]">
                         {target.label}
                       </span>
-                      <span className="block font-mono text-[11px] text-[var(--tone-ink-faint)]">
+                      <span className="block truncate font-mono text-[11px] text-[var(--tone-ink-faint)]">
                         {target.file}
                       </span>
                     </div>

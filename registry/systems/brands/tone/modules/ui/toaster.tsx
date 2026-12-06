@@ -2,16 +2,30 @@
 
 import { Loader2, X } from "lucide-react";
 import * as React from "react";
+import { triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal, useIsomorphicLayoutEffect, useToneLocale } from "../portal";
+
+export type ToneToastPosition =
+  | "bottom-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "top-right"
+  | "top-left"
+  | "top-center"
+  | "inline";
 
 export interface ToneToastItem {
   id: string;
   title: string;
+  description?: string;
+  icon?: React.ReactNode;
   tone?: "neutral" | "info" | "success" | "warning" | "destructive";
   action?: { label: string; onClick: () => void };
   duration?: number;
   loading?: boolean;
+  /** Set `false` to mute the optional Web Audio micro-acoustic cue even when globally enabled. */
+  sound?: boolean;
 }
 
 export interface ToneToastPromiseMessages<T = unknown> {
@@ -90,9 +104,17 @@ function createToneToastStore() {
     timers.set(id, { timeoutId, remaining: ms, startedAt: Date.now() });
   };
 
+  const playToastCue = (tone?: ToneToastItem["tone"], sound?: boolean, loading?: boolean) => {
+    if (sound === false || loading) return;
+    if (tone === "success") triggerToneSound("confirm");
+    else if (tone === "destructive") triggerToneSound("error");
+    else triggerToneSound("pop");
+  };
+
   const add = (item: Omit<ToneToastItem, "id">): string => {
     const id = `tone-t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     toasts = [{ ...item, id, mounted: false, removing: false }, ...toasts].slice(0, 6);
+    playToastCue(item.tone, item.sound, item.loading);
     emit();
     if (typeof window !== "undefined") {
       window.requestAnimationFrame(() => {
@@ -111,12 +133,18 @@ function createToneToastStore() {
 
   const update = (id: string, patch: Partial<Omit<ToneToastItem, "id">>) => {
     let found = false;
+    let updatedItem: InternalToast | null = null;
     toasts = toasts.map((t) => {
       if (t.id !== id) return t;
       found = true;
-      return { ...t, ...patch, removing: false };
+      updatedItem = { ...t, ...patch, removing: false };
+      return updatedItem;
     });
     if (!found) return;
+    if (patch.loading === false && updatedItem) {
+      const nextToast = updatedItem as InternalToast;
+      playToastCue(nextToast.tone, nextToast.sound, false);
+    }
     emit();
     if (patch.duration !== undefined) {
       scheduleDismiss(id, patch.duration);
@@ -288,6 +316,8 @@ function ToneToastRow({
   index,
   offset,
   expanded,
+  isTop,
+  isLeft,
   onMeasure,
   onDismiss,
 }: {
@@ -295,6 +325,8 @@ function ToneToastRow({
   index: number;
   offset: number;
   expanded: boolean;
+  isTop: boolean;
+  isLeft: boolean;
   onMeasure: (id: string, height: number) => void;
   onDismiss: (id: string) => void;
 }) {
@@ -309,13 +341,26 @@ function ToneToastRow({
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (el) onMeasure(item.id, el.offsetHeight);
-  }, [item.id, item.title, onMeasure]);
+  }, [item.id, item.title, item.description, onMeasure]);
+
+  const computeTopTransform = () => {
+    if (item.removing) {
+      return `translate3d(${isLeft ? -24 : 24}px, ${offset}px, 0) scale(0.96)`;
+    }
+    if (!item.mounted) {
+      return "translate3d(0, -100%, 0) scale(0.96)";
+    }
+    if (expanded) {
+      return `translate3d(0, ${offset}px, 0) scale(1)`;
+    }
+    return `translate3d(0, ${index * 10}px, 0) scale(${Math.max(0.85, 1 - index * 0.05)})`;
+  };
 
   const resetDrag = () => {
     dragRef.current.active = false;
     if (ref.current) {
       ref.current.style.transition = "";
-      ref.current.style.transform = "";
+      ref.current.style.transform = isTop ? computeTopTransform() : "";
     }
   };
 
@@ -328,6 +373,21 @@ function ToneToastRow({
   }[item.tone ?? "neutral"];
 
   const visible = index < 3;
+  const hasDescription = Boolean(item.description);
+
+  const rowStyle: React.CSSProperties = {
+    "--tone-toast-index": index,
+    "--tone-toast-offset": `${offset}px`,
+    zIndex: 40 - index,
+    ...(isTop
+      ? {
+          top: 0,
+          bottom: "auto",
+          transformOrigin: "top center",
+          transform: computeTopTransform(),
+        }
+      : {}),
+  } as React.CSSProperties;
 
   return (
     <div
@@ -337,13 +397,7 @@ function ToneToastRow({
       data-expanded={expanded ? "true" : "false"}
       data-visible={visible ? "true" : "false"}
       data-removing={item.removing ? "true" : "false"}
-      style={
-        {
-          "--tone-toast-index": index,
-          "--tone-toast-offset": `${offset}px`,
-          zIndex: 40 - index,
-        } as React.CSSProperties
-      }
+      style={rowStyle}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button")) return;
         dragRef.current = { startX: e.clientX, startTime: performance.now(), active: true };
@@ -351,9 +405,17 @@ function ToneToastRow({
       }}
       onPointerMove={(e) => {
         if (!dragRef.current.active || !ref.current) return;
-        const dx = Math.max(-24, e.clientX - dragRef.current.startX);
+        const rawDx = e.clientX - dragRef.current.startX;
+        const dx = isLeft ? Math.min(24, rawDx) : Math.max(-24, rawDx);
+        const yOffset = isTop
+          ? expanded
+            ? offset
+            : index * 10
+          : expanded
+            ? -offset
+            : index * -10;
         ref.current.style.transition = "none";
-        ref.current.style.transform = `translate3d(${dx}px, ${expanded ? -offset : index * -10}px, 0)`;
+        ref.current.style.transform = `translate3d(${dx}px, ${yOffset}px, 0)`;
       }}
       onPointerUp={(e) => {
         if (!dragRef.current.active || !ref.current) return;
@@ -369,29 +431,43 @@ function ToneToastRow({
       className="tone-toast touch-pan-y select-none rounded-[var(--tone-radius-xl)] border px-3.5 py-2.5 text-[var(--tone-ink)]"
     >
       <div
-        className={`flex items-center justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
-          !expanded && index > 0 ? "opacity-0" : "opacity-100"
-        }`}
+        className={`flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
+          hasDescription ? "items-start" : "items-center"
+        } ${!expanded && index > 0 ? "opacity-0" : "opacity-100"}`}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className={`flex min-w-0 gap-2 ${hasDescription ? "items-start" : "items-center"}`}>
           {item.loading ? (
             <Loader2
               size={13}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
               aria-hidden="true"
-              className="tone-spinner shrink-0 text-[var(--tone-ink-muted)]"
+              className={`tone-spinner shrink-0 text-[var(--tone-ink-muted)] ${hasDescription ? "mt-0.5" : ""}`}
             />
+          ) : item.icon ? (
+            <span
+              aria-hidden="true"
+              className={`flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)] ${hasDescription ? "mt-0.5" : ""}`}
+            >
+              {item.icon}
+            </span>
           ) : (
             <span
               aria-hidden="true"
               style={{ backgroundColor: toneDot }}
-              className="h-2 w-2 shrink-0 rounded-full"
+              className={`h-2 w-2 shrink-0 rounded-full ${hasDescription ? "mt-1.5" : ""}`}
             />
           )}
-          <span className="truncate text-[length:var(--tone-text-caption)] font-medium">
-            {item.title}
-          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[length:var(--tone-text-caption)] font-medium">
+              {item.title}
+            </div>
+            {item.description && (
+              <div className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-xs)] leading-snug text-[var(--tone-ink-muted)]">
+                {item.description}
+              </div>
+            )}
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {item.action && (
@@ -420,12 +496,21 @@ function ToneToastRow({
   );
 }
 
+const TONE_TOAST_POSITION_CLASS: Record<Exclude<ToneToastPosition, "inline">, string> = {
+  "bottom-right": "right-4 bottom-[calc(5rem+var(--tone-safe-bottom))]",
+  "bottom-left": "left-4 bottom-[calc(5rem+var(--tone-safe-bottom))]",
+  "bottom-center": "left-1/2 -translate-x-1/2 bottom-[calc(5rem+var(--tone-safe-bottom))]",
+  "top-right": "right-4 top-[calc(1rem+var(--tone-safe-top,0px))]",
+  "top-left": "left-4 top-[calc(1rem+var(--tone-safe-top,0px))]",
+  "top-center": "left-1/2 -translate-x-1/2 top-[calc(1rem+var(--tone-safe-top,0px))]",
+};
+
 export function ToneToaster({
   children,
   position = "bottom-right",
 }: {
   children?: React.ReactNode;
-  position?: "bottom-right" | "inline";
+  position?: ToneToastPosition;
 }) {
   const localStoreRef = React.useRef<ReturnType<typeof createToneToastStore> | null>(null);
   if (position === "inline" && !localStoreRef.current) {
@@ -484,6 +569,9 @@ export function ToneToaster({
     store.resumeAll();
   };
 
+  const isTop = position.startsWith("top-");
+  const isLeft = position.endsWith("-left");
+
   const stackEl = (
     <div
       onMouseEnter={handleEnter}
@@ -505,6 +593,8 @@ export function ToneToaster({
           index={idx}
           offset={offsets[item.id] ?? 0}
           expanded={expanded}
+          isTop={isTop}
+          isLeft={isLeft}
           onMeasure={handleMeasure}
           onDismiss={dismiss}
         />
@@ -520,7 +610,9 @@ export function ToneToaster({
           stackEl
         ) : (
           <TonePortal>
-            <div className="fixed right-4 bottom-[calc(5rem+var(--tone-safe-bottom))] z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))]">
+            <div
+              className={`fixed z-[var(--tone-z-toast)] w-[min(340px,calc(100vw-2rem))] ${TONE_TOAST_POSITION_CLASS[position]}`}
+            >
               {stackEl}
             </div>
           </TonePortal>
@@ -530,3 +622,4 @@ export function ToneToaster({
 }
 
 export const Toaster = ToneToaster;
+export type ToastPosition = ToneToastPosition;

@@ -5,12 +5,14 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { triggerToneSound } from "../format";
 import { triggerToneHaptic } from "../portal";
+import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneSwitchProps {
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   label?: string;
+  description?: string;
   tone?: "primary" | "accent";
   disabled?: boolean;
   haptic?: boolean;
@@ -32,15 +34,16 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     defaultChecked = false,
     onCheckedChange,
     label,
+    description,
     tone = "primary",
-    disabled = false,
+    disabled: disabledProp,
     haptic = true,
     sound = true,
     ariaLabel,
     id: idProp,
     name,
     value,
-    required,
+    required: requiredProp,
     "aria-invalid": ariaInvalidProp,
     "aria-describedby": ariaDescribedbyProp,
     "aria-labelledby": ariaLabelledbyProp,
@@ -48,8 +51,19 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   },
   forwardedRef
 ) {
+  const fieldCtx = useToneFieldContext();
+  const resolvedName = name ?? fieldCtx?.name;
+  const formError = useToneFormError(resolvedName);
   const autoId = React.useId();
-  const switchId = idProp ?? autoId;
+  const switchId = idProp ?? fieldCtx?.controlId ?? autoId;
+  const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+  const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
+  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+  const hasError = isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(!fieldCtx && formError);
+  const describedBy =
+    [ariaDescribedbyProp, fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(" ") ||
+    undefined;
+
   const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean>(defaultChecked);
   const isControlled = controlledChecked !== undefined;
   const checked = isControlled ? controlledChecked : uncontrolledChecked;
@@ -62,14 +76,14 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       id={switchId}
       data-tone={tone}
       checked={checked}
-      disabled={disabled}
-      required={required}
+      disabled={effectiveDisabled}
+      required={effectiveRequired}
       aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : (ariaLabel ?? label ?? "Toggle")}
       aria-labelledby={ariaLabelledbyProp}
-      aria-describedby={ariaDescribedbyProp}
-      aria-invalid={ariaInvalidProp}
+      aria-describedby={describedBy}
+      aria-invalid={hasError ? true : ariaInvalidProp}
       onCheckedChange={(next) => {
-        if (disabled) return;
+        if (effectiveDisabled) return;
         if (haptic) triggerToneHaptic("selection");
         if (sound) triggerToneSound(next ? "toggle-on" : "toggle-off");
         if (!isControlled) setUncontrolledChecked(next);
@@ -81,8 +95,10 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           ? tone === "accent"
             ? "border-[var(--tone-accent)] bg-[var(--tone-accent)]"
             : "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
-          : "border-[var(--tone-border)] bg-[var(--tone-switch-track)] shadow-[inset_0_1px_2px_rgba(9,9,11,0.08)]",
-        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+          : hasError
+            ? "border-[var(--tone-danger)] bg-[var(--tone-switch-track)] shadow-[inset_0_1px_2px_rgba(9,9,11,0.08)]"
+            : "border-[var(--tone-border)] bg-[var(--tone-switch-track)] shadow-[inset_0_1px_2px_rgba(9,9,11,0.08)]",
+        effectiveDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
         !label && className
       )}
     >
@@ -91,8 +107,8 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   );
 
   const hiddenInput =
-    name && checked ? (
-      <input type="hidden" name={name} value={value ?? "on"} disabled={disabled} />
+    resolvedName && checked ? (
+      <input type="hidden" name={resolvedName} value={value ?? "on"} disabled={effectiveDisabled} />
     ) : null;
 
   if (!label) {
@@ -106,19 +122,33 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   }
 
   return (
-    <div className={toneCn("inline-flex min-w-0 items-center gap-2.5", className)}>
+    <div
+      className={toneCn(
+        "inline-flex min-w-0 gap-2.5",
+        description ? "items-start" : "items-center",
+        className
+      )}
+    >
       {hiddenInput}
-      {toggleButton}
+      <span className={description ? "mt-0.5 inline-flex" : "inline-flex"}>{toggleButton}</span>
       <label
         htmlFor={switchId}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className={`truncate text-[length:var(--tone-text-caption)] font-medium select-none ${
-          disabled
+        className={toneCn(
+          "min-w-0 select-none",
+          effectiveDisabled
             ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
             : "cursor-pointer text-[var(--tone-ink)]"
-        }`}
+        )}
       >
-        {label}
+        <span className="block truncate text-[length:var(--tone-text-caption)] font-medium">
+          {label}
+        </span>
+        {description && (
+          <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
+            {description}
+          </span>
+        )}
       </label>
     </div>
   );

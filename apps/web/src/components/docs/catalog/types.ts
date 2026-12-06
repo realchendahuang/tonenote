@@ -7,6 +7,7 @@ export type ComponentCategoryId =
   | "overlay"
   | "navigation"
   | "feedback"
+  | "patterns"
   | "data"
   | "ai"
   | "fluid"
@@ -21,17 +22,18 @@ export interface ComponentCategorySpec {
 }
 
 export const COMPONENT_CATEGORIES: readonly ComponentCategorySpec[] = [
-  { id: "core", labelZh: "基础原语", labelEn: "Core" },
-  { id: "form", labelZh: "表单输入", labelEn: "Forms" },
-  { id: "overlay", labelZh: "浮层弹层", labelEn: "Overlays" },
-  { id: "navigation", labelZh: "导航布局", labelEn: "Navigation" },
-  { id: "feedback", labelZh: "反馈状态", labelEn: "Feedback" },
+  { id: "core", labelZh: "基础组件", labelEn: "Core" },
+  { id: "form", labelZh: "表单", labelEn: "Forms" },
+  { id: "overlay", labelZh: "弹窗与浮层", labelEn: "Overlays" },
+  { id: "navigation", labelZh: "导航", labelEn: "Navigation" },
+  { id: "feedback", labelZh: "提示与状态", labelEn: "Feedback" },
+  { id: "patterns", labelZh: "SaaS 业务套件", labelEn: "SaaS Patterns" },
   { id: "data", labelZh: "数据与图表", labelEn: "Data & Charts" },
-  { id: "ai", labelZh: "AI 套件", labelEn: "AI Suite" },
-  { id: "fluid", labelZh: "流体与玻璃", labelEn: "Glass & Fluid" },
-  { id: "mobile", labelZh: "移动与桌面", labelEn: "Mobile & Desktop" },
-  { id: "editorial", labelZh: "门户编辑", labelEn: "Editorial" },
-  { id: "blocks", labelZh: "业务区块", labelEn: "Blocks" },
+  { id: "ai", labelZh: "AI", labelEn: "AI" },
+  { id: "fluid", labelZh: "玻璃与动效", labelEn: "Glass & Motion" },
+  { id: "mobile", labelZh: "移动端与桌面", labelEn: "Mobile & Desktop" },
+  { id: "editorial", labelZh: "页面模块", labelEn: "Layout" },
+  { id: "blocks", labelZh: "完整区块", labelEn: "Blocks" },
 ] as const;
 
 export interface ComponentPropRow {

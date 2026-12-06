@@ -157,15 +157,11 @@ export function ToneNavigationMenu({
                 style={{ fontFamily: "var(--tone-font-sans)" }}
                 className="tone-chrome-glass tone-popup-motion tone-nav-popup relative overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none"
               >
-                <BaseNavigationMenu.Arrow className="flex transition-[left,transform] duration-200 ease-[var(--tone-ease-out)] data-[side=bottom]:top-[-7px] data-[side=top]:bottom-[-7px] data-[side=top]:rotate-180">
-                  <svg width="16" height="8" viewBox="0 0 16 8" fill="none" aria-hidden="true">
-                    <path
-                      d="M1 8L7.29 1.71C7.68 1.32 8.32 1.32 8.71 1.71L15 8"
-                      fill="var(--tone-bg-popover)"
-                      stroke="var(--tone-border)"
-                      strokeWidth="1"
-                    />
-                  </svg>
+                <BaseNavigationMenu.Arrow className="flex transition-[left,transform] duration-200 ease-[var(--tone-ease-out)] data-[side=bottom]:top-[-5px] data-[side=top]:bottom-[-5px] data-[side=top]:rotate-180">
+                  <span
+                    aria-hidden="true"
+                    className="block h-2.5 w-2.5 rotate-45 rounded-[1.5px] border-t border-l border-[var(--tone-glass-border,var(--tone-border))] bg-[var(--tone-glass-bg-elevated,var(--tone-bg-popover))] backdrop-blur-[12px]"
+                  />
                 </BaseNavigationMenu.Arrow>
                 <ToneGlassSurfaceContext.Provider value={true}>
                   <BaseNavigationMenu.Viewport className="relative overflow-hidden rounded-[inherit]" />

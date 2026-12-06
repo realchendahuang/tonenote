@@ -8,6 +8,7 @@ import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, useReducedMotion, useToneLocale } from "../portal";
+import { useToneFieldContext, useToneFormError } from "./field";
 
 /* ==========================================================================
  * 5.5 Rich Product & Motion Components (10 New High-Craft Exports)
@@ -24,6 +25,7 @@ export interface ToneTagInputProps {
   disabled?: boolean;
   error?: string | boolean | null;
   id?: string;
+  name?: string;
   "aria-label"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
@@ -38,9 +40,10 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
       onChange,
       placeholder,
       maxTags = 12,
-      disabled = false,
+      disabled: disabledProp,
       error,
-      id,
+      id: idProp,
+      name,
       "aria-label": ariaLabelProp,
       "aria-invalid": ariaInvalidProp,
       "aria-describedby": ariaDescribedbyProp,
@@ -52,14 +55,29 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh";
     const reduced = useReducedMotion();
+    const fieldCtx = useToneFieldContext();
+    const resolvedName = name ?? fieldCtx?.name;
+    const formError = useToneFormError(resolvedName);
+    const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+    const effectiveId = idProp ?? fieldCtx?.controlId;
+    const inheritedError = fieldCtx ? null : formError;
     const [draft, setDraft] = React.useState("");
     const [armLast, setArmLast] = React.useState(false);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
-    const hasError = Boolean(error) || isAriaInvalid;
-    const errorMessage = typeof error === "string" && error.length > 0 ? error : undefined;
+    const hasError =
+      Boolean(error) ||
+      isAriaInvalid ||
+      Boolean(fieldCtx?.invalid) ||
+      Boolean(inheritedError);
+    const errorMessage =
+      typeof error === "string" && error.length > 0
+        ? error
+        : error === false
+          ? undefined
+          : (inheritedError ?? undefined);
     const autoId = React.useId();
-    const errorId = `${id ?? autoId}-err`;
+    const errorId = `${effectiveId ?? autoId}-err`;
 
     const setRefs = React.useCallback(
       (node: HTMLInputElement | null) => {
@@ -70,14 +88,19 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
       [forwardedRef]
     );
 
-    const commit = (raw: string) => {
-      if (disabled) return;
-      const clean = raw.trim().replace(/^#/, "");
-      if (!clean || value.length >= maxTags || value.includes(clean)) {
-        setDraft("");
-        return;
+    const commitMany = (rawItems: string[]) => {
+      if (effectiveDisabled) return;
+      const next = [...value];
+      for (const raw of rawItems) {
+        if (next.length >= maxTags) break;
+        const clean = raw.trim().replace(/^#/, "");
+        if (clean && !next.includes(clean)) {
+          next.push(clean);
+        }
       }
-      onChange([...value, clean]);
+      if (next.length !== value.length) {
+        onChange(next);
+      }
       setDraft("");
       setArmLast(false);
       if (typeof window !== "undefined") {
@@ -87,23 +110,41 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
       }
     };
 
+    const commit = (raw: string) => commitMany([raw]);
+
     const describedBy =
-      [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
-      undefined;
+      [
+        ariaDescribedbyProp,
+        fieldCtx?.descriptionId,
+        fieldCtx?.errorId,
+        errorMessage ? errorId : undefined,
+      ]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
     return (
       <div className={toneCn("min-w-0", errorMessage && "space-y-1.5")}>
+        {resolvedName &&
+          value.map((tag) => (
+            <input
+              key={tag}
+              type="hidden"
+              name={resolvedName}
+              value={tag}
+              disabled={effectiveDisabled}
+            />
+          ))}
         <div
           style={{ fontFamily: "var(--tone-font-sans)" }}
           onClick={() => {
-            if (!disabled) inputRef.current?.focus();
+            if (!effectiveDisabled) inputRef.current?.focus();
           }}
           className={toneCn(
             "flex min-h-[var(--tone-control-h-md)] flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] px-2.5 py-1.5 shadow-[var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
             hasError
               ? "border-[var(--tone-danger)]"
               : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-            disabled ? "cursor-not-allowed opacity-50" : "cursor-text",
+            effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-text",
             className
           )}
         >
@@ -136,11 +177,11 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                   <span>{tag}</span>
                   <button
                     type="button"
-                    disabled={disabled}
+                    disabled={effectiveDisabled}
                     aria-label={isZh ? `移除 ${tag}` : `Remove ${tag}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!disabled) onChange(value.filter((t) => t !== tag));
+                      if (!effectiveDisabled) onChange(value.filter((t) => t !== tag));
                     }}
                     className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-xs opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed"
                   >
@@ -152,9 +193,9 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
           </AnimatePresence>
           <input
             ref={setRefs}
-            id={id}
+            id={effectiveId}
             type="text"
-            disabled={disabled}
+            disabled={effectiveDisabled}
             aria-label={ariaLabelProp}
             aria-invalid={hasError ? true : ariaInvalidProp}
             aria-describedby={describedBy}
@@ -163,8 +204,16 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
               setDraft(e.target.value);
               setArmLast(false);
             }}
+            onPaste={(e) => {
+              if (effectiveDisabled) return;
+              const pasted = e.clipboardData.getData("text");
+              if (pasted && /[,;\n]/.test(pasted)) {
+                e.preventDefault();
+                commitMany(pasted.split(/[,;\n]+/));
+              }
+            }}
             onKeyDown={(e) => {
-              if (disabled || isImeComposing(e)) return;
+              if (effectiveDisabled || isImeComposing(e)) return;
               if (e.key === "Enter" || e.key === ",") {
                 e.preventDefault();
                 commit(draft);

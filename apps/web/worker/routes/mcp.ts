@@ -342,7 +342,7 @@ const MCP_PROMPTS = [
   {
     name: "migrate-to-tone-ui",
     description:
-      "Step-by-step migration workflow to adopt Tone UI v12.0 (zero-config Apple Liquid Glass chrome, @base-ui/react primitives, monochrome primary CTAs, and 140+ shadcn v3 registry exports).",
+      "Step-by-step migration workflow to adopt Tone UI v12.0 (Zinc solid paper × neutral Liquid Glass with dispersionPx=0, @base-ui/react primitives, Geist Variable + Geist Mono Variable typography, monochrome primary CTAs, and modular shadcn v3 registry slices).",
     arguments: [
       {
         name: "stack",
@@ -802,7 +802,7 @@ function scoreSystemForBrief(
     if (system.slug === "tone") {
       score += 12;
       rationale.push(
-        `Official Tone UI flagship with native ${platform} exports & 80+ shadcn v3 components`
+        `Official Tone UI flagship with ${platform} native token & glass bridges plus modular shadcn v3 Web components`
       );
     } else if (CROSS_PLATFORM_AFFINITY_SLUGS.has(system.slug)) {
       score += 6;
@@ -1200,11 +1200,18 @@ async function executeMcpTool(
         rationale: entry.rationale,
         shadcnInstallCmd,
         skillUrl: `${origin}/packs/${s.slug}/SKILL.md`,
-        nativeTokens: {
-          swiftui: `${origin}/packs/${s.slug}/native/Tokens.swift`,
-          compose: `${origin}/packs/${s.slug}/native/Theme.kt`,
-          miniprogram: `${origin}/packs/${s.slug}/native/tokens.wxss`,
-        },
+        nativeTokens:
+          s.slug === "tone"
+            ? {
+                swiftui: `${origin}/r/tone/native/ToneTokens.swift`,
+                compose: `${origin}/r/tone/native/ToneTheme.kt`,
+                miniprogram: `${origin}/r/tone/native/tone.wxss`,
+              }
+            : {
+                swiftui: `${origin}/packs/${s.slug}/native/Tokens.swift`,
+                compose: `${origin}/packs/${s.slug}/native/Theme.kt`,
+                miniprogram: `${origin}/packs/${s.slug}/native/tokens.wxss`,
+              },
       };
     });
 
@@ -1591,14 +1598,15 @@ function buildMcpPromptResult(
     const cjkEnabled = getArg("cjk") === "true" || getArg("cjk") === "1";
     const cjkFlag = cjkEnabled ? "?cjk=1" : "";
 
+    const isTone = system.slug === "tone";
     const nativeHint =
       platform === "ios"
-        ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "swiftui" })\` or fetch \`${origin}/packs/${system.slug}/native/Tokens.swift\`.`
+        ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "swiftui" })\` or fetch \`${origin}${isTone ? "/r/tone/native/ToneTokens.swift" : `/packs/${system.slug}/native/Tokens.swift`}\`.`
         : platform === "android"
-          ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "compose" })\` or fetch \`${origin}/packs/${system.slug}/native/Theme.kt\`.`
+          ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "compose" })\` or fetch \`${origin}${isTone ? "/r/tone/native/ToneTheme.kt" : `/packs/${system.slug}/native/Theme.kt`}\`.`
           : platform === "miniprogram"
-            ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "miniprogram" })\` or fetch \`${origin}/packs/${system.slug}/native/tokens.wxss\`.`
-            : `\n3. Install tokens via \`npx shadcn@latest add ${origin}/r/${system.slug}/theme.json\` or fetch \`${origin}/packs/${system.slug}/tokens.css${cjkFlag}\` and \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\`.`;
+            ? `\n3. Call \`get_design_tokens({ slug: "${system.slug}", format: "miniprogram" })\` or fetch \`${origin}${isTone ? "/r/tone/native/tone.wxss" : `/packs/${system.slug}/native/tokens.wxss`}\`.`
+            : `\n3. Install tokens via \`npx shadcn@latest add ${origin}/r/${system.slug}/${isTone ? "base.json" : "theme.json"}\` or fetch \`${origin}/packs/${system.slug}/tokens.css${cjkFlag}\` and \`${origin}/packs/${system.slug}/tailwind-v4.css${cjkFlag}\`.`;
 
     return {
       description: `Apply ${system.name.en} (${system.slug}) design system to ${target}`,
@@ -1636,9 +1644,9 @@ Execution steps:
 1. Fetch Tone UI's entry skill via \`get_system_skill({ slug: "tone", cjk: true })\` and review \`${origin}/r/tone/llms.txt\`.
 2. Install the Tone UI base tokens and modular slices from the shadcn v3 custom registry:
    \`npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/primitives.json\`
-   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`editorial.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native exports: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
+   (Optional modular slices: \`glass.json\`, \`avatar.json\`, \`empty-state.json\`, \`icons.json\`, \`charts.json\`, \`ai.json\`, \`mobile.json\`, \`fluid.json\`, \`editorial.json\`, \`ai-stream.json\`, \`data-grid.json\`, \`blocks.json\`; native token & glass bridges: \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`).
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name })\` to map legacy UI components to Tone UI primitives without bloating context.
-4. Enforce Tone UI v12.0 invariants: pure-white / deep-obsidian canvas, monochrome inverted primary CTAs, zero-config Liquid Glass floating controls, \`@base-ui/react\` primitives, Inter Variable + 1.5px optical icons, and zero \`transition-all\`.
+4. Enforce Tone UI v12.0 invariants: Zinc solid paper for content (#ffffff / #09090b), monochrome inverted primary CTAs, neutral optical Liquid Glass for floating controls (dispersionPx=0 by default, optional optical="refraction", data-tone-surface="solid" fallback), \`@base-ui/react\` primitives, Geist Variable + Geist Mono Variable (ss09 slashed zero) + Tone CJK Sans typography, 1.5px optical icons, and zero \`transition-all\`.
 5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components.`,
           },
         },

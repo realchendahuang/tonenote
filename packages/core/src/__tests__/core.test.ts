@@ -897,13 +897,14 @@ describe("@tonenote/core system pack engine", () => {
     const dtcg = buildDtcgTokens(tone);
     const expectedFontScale: Record<string, number> = {
       "tone-ui-font-size": 14,
-      "tone-text-2xs": 9,
+      "tone-text-2xs": 10,
       "tone-text-xs": 11,
       "tone-text-sm": 12,
       "tone-text-caption": 13,
       "tone-text-base": 14,
       "tone-text-lg": 16,
       "tone-text-xl": 18,
+      "tone-text-xl-plus": 20,
       "tone-text-2xl": 24,
       "tone-text-3xl": 30,
     };
@@ -933,7 +934,7 @@ describe("@tonenote/core system pack engine", () => {
     });
 
     const figma = buildFigmaVariables(tone);
-    expect(figma.typography["tone-text-2xs"]?.$value).toBe(9);
+    expect(figma.typography["tone-text-2xs"]?.$value).toBe(10);
     expect(figma.typography["tone-text-3xl"]?.$value).toBe(30);
 
     // Tone UI v12.0 spatial craft tokens (concentric radius, progressive edge blur, bevels, grid line)
@@ -1074,7 +1075,8 @@ describe("@tonenote/core system pack engine", () => {
     expect(wxss).toContain("--tone-bg: #ffffff;");
     expect(wxss).toContain("--tone-primary: #09090b;");
     expect(wxss).toContain("--tone-accent: #0b7fff;");
-    expect(wxss).toContain("--tone-text-2xs: 9px;");
+    expect(wxss).toContain("--tone-text-2xs: 10px;");
+    expect(wxss).toContain("--tone-text-xl-plus: 20px;");
     expect(wxss).toContain("--tone-text-3xl: 30px;");
     expect(wxss).toContain("--tone-text-display-lg:");
     expect(wxss).toContain("--tone-container-editorial: 1440px;");
@@ -1123,18 +1125,20 @@ describe("@tonenote/core system pack engine", () => {
     const itemNames = registry.items.map((i) => i.name);
 
     const expectedModules: Record<string, { exportName: string; maxBytes: number }> = {
-      glass: { exportName: "export function ToneProgressiveBlur", maxBytes: 46_000 },
-      avatar: { exportName: "export function ToneAvatar", maxBytes: 26_000 },
-      "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 24_000 },
-      icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 48_000 },
-      charts: { exportName: "export function ToneBreakdownBar", maxBytes: 64_000 },
-      mobile: { exportName: "export function ToneFloatingDock", maxBytes: 58_000 },
-      ai: { exportName: "export function ToneReasoningPanel", maxBytes: 75_000 },
-      fluid: { exportName: "export function ToneFluidTray", maxBytes: 42_000 },
-      editorial: { exportName: "export function ToneEditorialHero", maxBytes: 64_000 },
-      "ai-stream": { exportName: "export function ToneStreamMarkdown", maxBytes: 28_000 },
-      "data-grid": { exportName: "export function ToneVirtualDataGrid", maxBytes: 42_000 },
-      blocks: { exportName: "export function ToneEditorialPortalBlock", maxBytes: 78_000 },
+      glass: { exportName: "export function ToneProgressiveBlur", maxBytes: 56_000 },
+      avatar: { exportName: "export function ToneAvatar", maxBytes: 30_000 },
+      "empty-state": { exportName: "export function ToneEmptyIllustration", maxBytes: 32_000 },
+      icons: { exportName: "export const TONE_ANIMATED_ICONS", maxBytes: 56_000 },
+      charts: { exportName: "export function ToneComboChart", maxBytes: 180_000 },
+      mobile: { exportName: "export function ToneFloatingDock", maxBytes: 72_000 },
+      shells: { exportName: "export function ToneAppShell", maxBytes: 32_000 },
+      patterns: { exportName: "export function TonePropertyInspector", maxBytes: 220_000 },
+      ai: { exportName: "export function ToneArtifactCanvas", maxBytes: 220_000 },
+      fluid: { exportName: "export function ToneFluidTray", maxBytes: 72_000 },
+      editorial: { exportName: "export function ToneSlashMenu", maxBytes: 110_000 },
+      "ai-stream": { exportName: "export function ToneStreamMarkdown", maxBytes: 36_000 },
+      "data-grid": { exportName: "export function ToneVirtualDataGrid", maxBytes: 100_000 },
+      blocks: { exportName: "export function ToneAgentStudioBlock", maxBytes: 190_000 },
     };
 
     for (const [mod, spec] of Object.entries(expectedModules)) {

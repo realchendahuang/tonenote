@@ -70,8 +70,8 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
         <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
           {(
             [
-              { id: "architectural", zh: "建筑网格", en: "Studio" },
-              { id: "obsidian", zh: "黑曜暗场", en: "Obsidian" },
+              { id: "architectural", zh: "浅色背景", en: "Light" },
+              { id: "obsidian", zh: "深色背景", en: "Dark" },
             ] as const
           ).map((opt) => (
             <button
@@ -94,7 +94,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           style={{ fontFamily: "var(--tone-font-mono)" }}
           className="tone-tabular text-[11px] text-[var(--tone-ink-muted)]"
         >
-          blur {optics.blurPx}px · Snell {optics.refractionScale}px · RGB ±{optics.dispersionPx}px
+          blur {optics.blurPx}px · {frost}%
         </span>
       </div>
 
@@ -135,7 +135,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
                   isObsidian ? "text-white/50" : "text-[var(--tone-ink-faint)]",
                 ].join(" ")}
               >
-                OPTICAL PLANE · 1.52 ND
+                LIVE PREVIEW
               </div>
               <div className="tone-tabular mt-1 text-3xl font-semibold tracking-[-0.035em]">
                 148,920
@@ -172,8 +172,10 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
                   : "bg-[#09090b] text-white",
               ].join(" ")}
             >
-              <div className="font-mono text-[10px] opacity-70">IOR</div>
-              <div className="tone-tabular mt-0.5 text-sm font-semibold">1.52 nD</div>
+              <div className="text-[10px] opacity-70">{isZh ? "模式" : "MODE"}</div>
+              <div className="tone-tabular mt-0.5 text-sm font-semibold">
+                {isObsidian ? (isZh ? "深色" : "Dark") : isZh ? "浅色" : "Light"}
+              </div>
             </div>
             <div
               className={[
@@ -183,8 +185,8 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
                   : "border-[#bfdbfe] bg-[#eff6ff] text-[#0066dd]",
               ].join(" ")}
             >
-              <div className="font-mono text-[10px] opacity-80">FRESNEL</div>
-              <div className="tone-tabular mt-0.5 text-sm font-semibold">45° Dual</div>
+              <div className="text-[10px] opacity-80">{isZh ? "模糊" : "BLUR"}</div>
+              <div className="tone-tabular mt-0.5 text-sm font-semibold">{optics.blurPx}px</div>
             </div>
             <div
               className={[
@@ -196,15 +198,13 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             >
               <div
                 className={[
-                  "font-mono text-[10px]",
+                  "text-[10px]",
                   isObsidian ? "text-white/55" : "text-[var(--tone-ink-faint)]",
                 ].join(" ")}
               >
-                SPLIT
+                {isZh ? "不透明" : "OPACITY"}
               </div>
-              <div className="tone-tabular mt-0.5 text-sm font-semibold">
-                ±{optics.dispersionPx}px
-              </div>
+              <div className="tone-tabular mt-0.5 text-sm font-semibold">{optics.tintPercent}%</div>
             </div>
           </div>
         </div>
@@ -229,7 +229,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           >
             <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
             <span className="text-xs font-semibold">
-              {isZh ? "拖动透镜观察折射" : "Drag lens to refract"}
+              {isZh ? "拖动试试通透效果" : "Drag to preview glass"}
             </span>
             <span className="tone-tabular font-mono text-[10px] opacity-75">{frost}%</span>
           </ToneGlass>
@@ -268,7 +268,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                       isDarkGlass ? "!border-white/20 !bg-white/10 !text-white/90" : undefined
                     }
                   >
-                    1.52
+                    New
                   </ToneKbd>
                 }
                 className={selected === "optics" ? "ring-1 ring-[var(--tone-accent)]" : ""}
@@ -438,7 +438,7 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-lg space-y-2.5">
       <div className="flex justify-end">
         <ToneButton size="sm" variant="outline" onClick={toggleScroll}>
-          {isZh ? "一键平滑滚动触发凝结" : "Smooth scroll to crystallize"}
+          {isZh ? "点击滚动预览吸顶效果" : "Scroll to preview header"}
         </ToneButton>
       </div>
       <div
@@ -458,10 +458,10 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
         </div>
         <div className="space-y-2 p-4">
           {[
-            { name: "Snell Bezel Map", tag: "1.52 nD", accent: true },
-            { name: "Fresnel Specular Rim", tag: "45° Arc", accent: false },
-            { name: "RGB Chromatic Split", tag: "±1.9px", accent: false },
-            { name: "Reduced Transparency", tag: "Auto", accent: true },
+            { name: isZh ? "首页改版方案" : "Homepage Redesign", tag: "v2.4", accent: true },
+            { name: isZh ? "深色模式细节" : "Dark Mode Polish", tag: "Ready", accent: false },
+            { name: isZh ? "移动端导航优化" : "Mobile Navigation", tag: "Review", accent: false },
+            { name: isZh ? "多语言文案校对" : "Copy & Localization", tag: "Auto", accent: true },
           ].map((row) => (
             <div
               key={row.name}
@@ -784,14 +784,14 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
       >
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
           <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2 text-xs">
-            <span className="font-mono text-[var(--tone-ink-muted)]">optics-spec.md</span>
+            <span className="font-mono text-[var(--tone-ink-muted)]">notes.md</span>
             <ToneBadge tone="accent">{isZh ? "划选正文呼出" : "Select text"}</ToneBadge>
           </div>
           <div className="space-y-2 p-4">
             <p className="text-sm leading-relaxed text-[var(--tone-ink)]">
               {isZh
-                ? "请用鼠标划选这句话中的任意词组，例如「Snell 凸面折射」或「三通道色散」，液态玻璃悬浮操作条会在选区上方弹出。"
-                : "Drag across any phrase such as Snell convex refraction or RGB dispersion to summon the Liquid Glass selection bar."}
+                ? "用鼠标划选这句话里的任意几个字，上方就会自动弹出悬浮操作条，方便快速复制、高亮或向 AI 提问。"
+                : "Select any words in this sentence to open the floating toolbar above for quick copy, highlight, or AI actions."}
             </p>
           </div>
         </div>
@@ -819,27 +819,27 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
   const items = [
     {
       step: "01",
-      title: isZh ? "构建注册表清单" : "Compile Registry",
-      meta: "87 items · 0 warnings",
+      title: isZh ? "准备页面内容" : "Prepare Content",
+      meta: isZh ? "3 个模块已就绪" : "3 modules ready",
       body: isZh
-        ? "自动扫描 tokens.css、Base UI 原语与业务区块并计算内容哈希。"
-        : "Compiles tokens, Base UI primitives, and blocks with deterministic hashing.",
+        ? "挑选需要的组件与配色方案，按项目结构整理好页面布局。"
+        : "Pick the components and theme you need and arrange them for your product.",
     },
     {
       step: "02",
-      title: isZh ? "静态与单测门禁" : "Automated Gates",
-      meta: "84/84 vitest passed",
+      title: isZh ? "预览与检查" : "Preview & Review",
+      meta: isZh ? "桌面 / 移动已通过" : "Desktop & mobile checked",
       body: isZh
-        ? "执行 TypeScript 隔离编译、对比度校验与移动端体积门禁检查。"
-        : "Runs isolated strict typecheck, WCAG contrast audit, and bundle budgets.",
+        ? "在浅色、深色和不同屏幕尺寸下核对文字清晰度与交互反馈。"
+        : "Verify readability and interaction states across light, dark, and mobile screens.",
     },
     {
       step: "03",
-      title: isZh ? "全球边缘发布" : "Edge Deploy",
-      meta: "312 PoPs · 1ms boot",
+      title: isZh ? "发布上线" : "Ship Live",
+      meta: isZh ? "全球节点同步" : "Live worldwide",
       body: isZh
-        ? "同步至 Cloudflare Workers 边缘节点，提供实时 theme.json 动态配方。"
-        : "Ships globally to Cloudflare Workers with live dynamic theme.json endpoints.",
+        ? "确认无误后一键部署，让所有用户第一时间体验最新版本。"
+        : "Deploy in one step so users immediately get the latest experience.",
     },
   ];
 
@@ -1229,7 +1229,12 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
       desc: isZh ? "向左滑动归档或删除" : "Swipe left to archive or delete",
       time: "2m",
     },
-    { id: "2", title: "Optical Refraction PR", desc: "Snell + RGB dispersion", time: "18m" },
+    {
+      id: "2",
+      title: isZh ? "首页文案更新" : "Homepage copy update",
+      desc: isZh ? "向左滑动可归档" : "Swipe left to archive",
+      time: "18m",
+    },
   ];
   const [rows, setRows] = React.useState(initial);
 
@@ -1364,7 +1369,7 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
               ? isZh
                 ? "✓ 已触发全局命令搜索框 (⌘P)"
                 : "✓ Quick command palette triggered (⌘P)"
-              : "export const TONE_GLASS_IOR = 1.52;"}
+              : 'export const appTitle = "Tone Studio";'}
           </div>
           <div className="mt-4 flex items-center justify-between text-[10px] text-[var(--tone-ink-faint)]">
             <span>UTF-8 · TSX</span>
@@ -1392,7 +1397,7 @@ export const FLUID_MOBILE_ENTRIES: readonly ComponentDocEntry[] = [
 export function Example() {
   return (
     <ToneGlass frost={18} rounded="pill" interactive bezelWidth={22} className="px-5 py-2.5">
-      Liquid Glass · 1.52 nD
+      Liquid Glass
     </ToneGlass>
   );
 }`,
@@ -1401,30 +1406,29 @@ export function Example() {
         name: "frost",
         type: "number (0..100)",
         defaultValue: "33",
-        descriptionZh: "连续雾度值，自动插值模糊、透明度、Snell 折射与 RGB 色散。",
-        descriptionEn:
-          "Continuous frost level interpolating blur, tint, Snell scale, and RGB dispersion.",
+        descriptionZh: "磨砂程度（0–100），数值越大越朦胧。",
+        descriptionEn: "Frost level (0–100) controlling blur and translucency.",
       },
       {
         name: "variant",
         type: '"regular" | "clear" | "elevated"',
         defaultValue: '"regular"',
-        descriptionZh: "预设透光与磨砂档位。",
-        descriptionEn: "Preset optical clarity.",
+        descriptionZh: "预设通透与磨砂档位。",
+        descriptionEn: "Preset clarity level.",
       },
       {
         name: "tone",
         type: '"auto" | "light" | "dark"',
         defaultValue: '"auto"',
-        descriptionZh: "自适应或强制亮/暗前景极性。",
-        descriptionEn: "Foreground contrast polarity override.",
+        descriptionZh: "自动或手动指定浅色/深色文字风格。",
+        descriptionEn: "Automatic or manual light/dark foreground style.",
       },
       {
         name: "interactive",
         type: "boolean",
         defaultValue: "false",
-        descriptionZh: "启用指针追光镜面高光与按压微反馈。",
-        descriptionEn: "Enable pointer specular glint and press feedback.",
+        descriptionZh: "启用鼠标悬停高光与按压反馈。",
+        descriptionEn: "Enable pointer highlight and press feedback.",
       },
     ],
     renderDemo: (locale) => <GlassShowcaseDemo locale={locale} />,
@@ -1456,7 +1460,7 @@ import { Sparkles } from "lucide-react";
 
 export function Example() {
   return (
-    <ToneGlassPill variant="clear" interactive icon={<Sparkles className="h-3.5 w-3.5" />} badge="1.52">
+    <ToneGlassPill variant="clear" interactive icon={<Sparkles className="h-3.5 w-3.5" />} badge="New">
       Clear Pill
     </ToneGlassPill>
   );
@@ -1487,7 +1491,7 @@ export function Example() {
       <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
         <ArchitecturalOpticalBackdrop />
         <div className="relative z-10">
-          <ToneGlassPill variant="clear" icon={<Sparkles className="h-3 w-3" />} badge="1.52">
+          <ToneGlassPill variant="clear" icon={<Sparkles className="h-3 w-3" />} badge="New">
             Glass Pill
           </ToneGlassPill>
         </div>
@@ -1708,7 +1712,7 @@ export function Example() {
       {
         name: "status",
         type: '"idle" | "loading" | "success" | "error"',
-        descriptionZh: "胶囊前导图标与微声学反馈状态。",
+        descriptionZh: "胶囊当前的状态样式。",
         descriptionEn: "Operational status.",
       },
       {
@@ -1786,9 +1790,9 @@ export function Example() {
         </ToneGlass>
         <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[10px] text-[var(--tone-ink-muted)]">
           <span className="rounded bg-[var(--tone-accent-soft)] px-1 text-[var(--tone-accent-ink)]">
-            Snell refraction
+            Selected text
           </span>{" "}
-          bezel
+          phrase
         </div>
       </div>
     ),
@@ -2276,7 +2280,7 @@ export function Example() {
           </span>
         </div>
         <div className="px-2.5 py-2 font-mono text-[10px] text-[var(--tone-ink-muted)]">
-          glass.tsx · 1.52 nD
+          index.tsx · Ready
         </div>
       </div>
     ),

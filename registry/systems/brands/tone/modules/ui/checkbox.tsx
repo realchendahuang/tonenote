@@ -3,13 +3,19 @@
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { triggerToneSound } from "../format";
+import { triggerToneHaptic } from "../portal";
+import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneCheckboxProps {
   checked?: boolean | "indeterminate";
   defaultChecked?: boolean | "indeterminate";
   onCheckedChange?: (checked: boolean) => void;
   label?: string;
+  description?: string;
   disabled?: boolean;
+  haptic?: boolean;
+  sound?: boolean;
   ariaLabel?: string;
   id?: string;
   name?: string;
@@ -27,12 +33,15 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     defaultChecked = false,
     onCheckedChange,
     label,
-    disabled = false,
+    description,
+    disabled: disabledProp,
+    haptic = true,
+    sound = true,
     ariaLabel,
     id: idProp,
     name,
     value,
-    required,
+    required: requiredProp,
     "aria-invalid": ariaInvalidProp,
     "aria-describedby": ariaDescribedbyProp,
     "aria-labelledby": ariaLabelledbyProp,
@@ -40,8 +49,19 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
   },
   forwardedRef
 ) {
+  const fieldCtx = useToneFieldContext();
+  const resolvedName = name ?? fieldCtx?.name;
+  const formError = useToneFormError(resolvedName);
   const autoId = React.useId();
-  const id = idProp ?? autoId;
+  const id = idProp ?? fieldCtx?.controlId ?? autoId;
+  const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+  const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
+  const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+  const hasError = isAriaInvalid || Boolean(fieldCtx?.invalid) || Boolean(!fieldCtx && formError);
+  const describedBy =
+    [ariaDescribedbyProp, fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(" ") ||
+    undefined;
+
   const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean | "indeterminate">(
     defaultChecked
   );
@@ -59,15 +79,17 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       id={id}
       checked={isChecked}
       indeterminate={isIndeterminate}
-      disabled={disabled}
-      required={required}
+      disabled={effectiveDisabled}
+      required={effectiveRequired}
       aria-label={ariaLabelledbyProp && !ariaLabel ? undefined : (ariaLabel ?? label ?? "Checkbox")}
       aria-labelledby={ariaLabelledbyProp}
-      aria-describedby={ariaDescribedbyProp}
-      aria-invalid={ariaInvalidProp}
+      aria-describedby={describedBy}
+      aria-invalid={hasError ? true : ariaInvalidProp}
       onCheckedChange={(next) => {
-        if (disabled) return;
+        if (effectiveDisabled) return;
         const nextBool = Boolean(next);
+        if (haptic) triggerToneHaptic("selection");
+        if (sound) triggerToneSound(nextBool ? "toggle-on" : "toggle-off");
         if (!isControlled) setUncontrolledChecked(nextBool);
         onCheckedChange?.(nextBool);
       }}
@@ -75,8 +97,10 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
         "tone-pressable tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-micro)]",
         isActive
           ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] hover:border-[var(--tone-border-hover)]",
-        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+          : hasError
+            ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)]"
+            : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] hover:border-[var(--tone-border-hover)]",
+        effectiveDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
         !label && className
       )}
     >
@@ -107,8 +131,8 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
   );
 
   const hiddenInput =
-    name && isChecked ? (
-      <input type="hidden" name={name} value={value ?? "on"} disabled={disabled} />
+    resolvedName && isChecked ? (
+      <input type="hidden" name={resolvedName} value={value ?? "on"} disabled={effectiveDisabled} />
     ) : null;
 
   if (!label) {
@@ -122,18 +146,32 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
   }
 
   return (
-    <div className={toneCn("inline-flex min-w-0 items-center gap-2", className)}>
+    <div
+      className={toneCn(
+        "inline-flex min-w-0 gap-2",
+        description ? "items-start" : "items-center",
+        className
+      )}
+    >
       {hiddenInput}
-      {box}
+      <span className={description ? "mt-0.5 inline-flex" : "inline-flex"}>{box}</span>
       <label
         htmlFor={id}
-        className={`truncate text-[length:var(--tone-text-caption)] font-medium select-none ${
-          disabled
+        className={toneCn(
+          "min-w-0 select-none",
+          effectiveDisabled
             ? "cursor-not-allowed text-[var(--tone-ink-faint)]"
             : "cursor-pointer text-[var(--tone-ink)]"
-        }`}
+        )}
       >
-        {label}
+        <span className="block truncate text-[length:var(--tone-text-caption)] font-medium">
+          {label}
+        </span>
+        {description && (
+          <span className="block text-[length:var(--tone-text-xs)] leading-relaxed text-[var(--tone-ink-muted)]">
+            {description}
+          </span>
+        )}
       </label>
     </div>
   );

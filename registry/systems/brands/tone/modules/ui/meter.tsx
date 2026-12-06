@@ -6,6 +6,13 @@ import { toneCn } from "../cn";
 
 export type ToneMeterTone = "neutral" | "accent" | "success" | "warning" | "danger" | "auto";
 
+export interface ToneMeterThreshold {
+  /** Scalar value along `[min, max]` where the precision threshold tick is placed. */
+  value: number;
+  tone?: Exclude<ToneMeterTone, "auto">;
+  label?: string;
+}
+
 export interface ToneMeterProps {
   value: number;
   min?: number;
@@ -16,12 +23,17 @@ export interface ToneMeterProps {
   formatValue?: (value: number, percent: number) => string;
   tone?: ToneMeterTone;
   size?: "sm" | "md";
+  /** Optional discrete segment count (2–24) creating etched hardware-gauge tick slots along the track. */
+  segments?: number;
+  /** Optional threshold ticks (e.g. warning at 70%, hard quota at 90%) rendered with precision markers. */
+  thresholds?: ReadonlyArray<ToneMeterThreshold>;
   ariaLabel?: string;
   className?: string;
 }
 
 /**
- * Accessible scalar measurement gauge backed by `@base-ui/react/meter` with semantic or threshold-aware fills.
+ * Accessible scalar measurement gauge backed by `@base-ui/react/meter` with semantic or threshold-aware fills,
+ * optional discrete segment ticks, and precision quota threshold markers.
  */
 export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(function ToneMeter(
   {
@@ -34,6 +46,8 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
     formatValue,
     tone = "neutral",
     size = "md",
+    segments,
+    thresholds,
     ariaLabel,
     className = "",
   },
@@ -61,6 +75,21 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
   };
 
   const trackHeight = size === "sm" ? "h-1.5" : "h-2";
+  const segmentCount =
+    segments !== undefined && Number.isFinite(segments)
+      ? Math.max(2, Math.min(24, Math.round(segments)))
+      : 0;
+  const normalizedThresholds = React.useMemo(
+    () =>
+      (thresholds ?? [])
+        .map((t) => ({
+          ...t,
+          pct: Math.min(100, Math.max(0, ((t.value - min) / safeSpan) * 100)),
+        }))
+        .filter((t) => t.pct > 0 && t.pct < 100),
+    [thresholds, min, safeSpan]
+  );
+  const labeledThresholds = normalizedThresholds.filter((t) => Boolean(t.label));
 
   return (
     <BaseMeter.Root
@@ -92,17 +121,63 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
             ))}
         </div>
       )}
-      <BaseMeter.Track
-        className={toneCn(
-          "relative w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]",
-          trackHeight
+      <div className="relative w-full">
+        <BaseMeter.Track
+          className={toneCn(
+            "relative w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]",
+            segmentCount > 0 && "rounded-[var(--tone-radius-xs)]",
+            trackHeight
+          )}
+        >
+          <BaseMeter.Indicator
+            style={{ backgroundColor: fillVar[resolvedTone] }}
+            className={toneCn(
+              "h-full transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+              segmentCount > 0 ? "rounded-[var(--tone-radius-xs)]" : "rounded-[var(--tone-radius-pill)]"
+            )}
+          />
+          {segmentCount > 0 && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {Array.from({ length: segmentCount - 1 }, (_, i) => (
+                <span
+                  key={i}
+                  style={{ left: `${((i + 1) / segmentCount) * 100}%` }}
+                  className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--tone-bg-card)]"
+                />
+              ))}
+            </div>
+          )}
+        </BaseMeter.Track>
+        {normalizedThresholds.length > 0 && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            {normalizedThresholds.map((t, idx) => (
+              <span
+                key={`${t.value}-${idx}`}
+                title={t.label}
+                style={{
+                  left: `${t.pct}%`,
+                  backgroundColor: fillVar[t.tone ?? "neutral"],
+                }}
+                className="absolute -inset-y-[2px] w-[1.5px] -translate-x-1/2 rounded-full ring-1 ring-[var(--tone-bg-card)]"
+              />
+            ))}
+          </div>
         )}
-      >
-        <BaseMeter.Indicator
-          style={{ backgroundColor: fillVar[resolvedTone] }}
-          className="h-full rounded-[var(--tone-radius-pill)] transition-[width,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
-        />
-      </BaseMeter.Track>
+      </div>
+      {labeledThresholds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-end gap-3 text-[length:var(--tone-text-2xs)] text-[var(--tone-ink-faint)]">
+          {labeledThresholds.map((t, idx) => (
+            <span key={`${t.value}-${idx}`} className="tone-tabular inline-flex items-center gap-1">
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: fillVar[t.tone ?? "neutral"] }}
+                className="h-1.5 w-1.5 rounded-full"
+              />
+              <span>{t.label}</span>
+            </span>
+          ))}
+        </div>
+      )}
     </BaseMeter.Root>
   );
 });
@@ -112,3 +187,4 @@ ToneMeter.displayName = "ToneMeter";
 export const Meter = ToneMeter;
 export type MeterProps = ToneMeterProps;
 export type MeterTone = ToneMeterTone;
+export type MeterThreshold = ToneMeterThreshold;

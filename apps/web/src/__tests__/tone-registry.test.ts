@@ -30,6 +30,8 @@ const EXPECTED_JSON_FILES = [
   "icons.json",
   "charts.json",
   "mobile.json",
+  "shells.json",
+  "patterns.json",
   "ai.json",
   "fluid.json",
   "editorial.json",
@@ -48,6 +50,8 @@ const TSX_REGISTRY_ITEMS = [
   "icons",
   "charts",
   "mobile",
+  "shells",
+  "patterns",
   "ai",
   "fluid",
   "editorial",
@@ -56,31 +60,22 @@ const TSX_REGISTRY_ITEMS = [
   "blocks",
 ] as const;
 
-const SINGLE_UI_COMPONENT_ITEMS = [
-  "alert",
-  "badge",
-  "button",
-  "card",
-  "checkbox",
-  "dialog",
-  "dropdown-menu",
-  "field",
-  "input",
-  "kbd",
-  "popover",
-  "progress",
-  "radio-group",
-  "select",
-  "separator",
-  "skeleton",
-  "slider",
-  "switch",
-  "tabs",
-  "textarea",
-  "tooltip",
+const NEW_WAVE1_UI_COMPONENT_ITEMS = [
+  "split-button",
+  "inline-edit",
+  "time-picker",
+  "progress-ring",
+  "tree-select",
+  "lightbox",
+  "mention-input",
+  "color-picker",
+  "callout",
+  "toc",
+  "rating",
+  "carousel",
 ] as const;
 
-const SINGLE_UI_LIB_ITEMS = ["utils", "portal", "format"] as const;
+const SINGLE_UI_LIB_ITEMS = ["utils", "portal", "format", "motion"] as const;
 
 const NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
 
@@ -198,6 +193,8 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       icons: ["motion"],
       charts: ["motion"],
       mobile: ["lucide-react", "motion"],
+      shells: ["lucide-react"],
+      patterns: ["lucide-react", "motion"],
       ai: ["lucide-react", "motion"],
       fluid: ["lucide-react", "motion"],
       editorial: ["lucide-react"],
@@ -258,7 +255,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(tokensCss).toContain('[data-tone-surface="solid"].tone-glass');
   });
 
-  it("enforces v10 quality gates: zero transition-all, safe SVG backdrop UA check, zero v9 ToneThemeKnobs, and /brands/tone homepage", () => {
+  it("enforces v12 quality gates: zero transition-all, safe SVG backdrop UA/a11y check, zero v9 ToneThemeKnobs, and canonical homepage", () => {
     for (const itemName of TSX_REGISTRY_ITEMS) {
       const content = getTsxContent(itemName);
       expect(content, `${itemName}.json must not contain transition-all`).not.toMatch(
@@ -281,9 +278,14 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       const helperMatch = code.match(
         /function isChromiumSvgBackdropSupported\(\): boolean \{[\s\S]*?\n\}/
       );
+      const restrictedMatch = code.match(
+        /function isGlassOpticsRestricted\(\): boolean \{[\s\S]*?\n\}/
+      );
       const fnMatch = code.match(/function canUseToneSvgBackdrop\(\): boolean \{[\s\S]*?\n\}/);
       expect(fnMatch, `${label} must define canUseToneSvgBackdrop()`).not.toBeNull();
-      const combinedTs = [helperMatch?.[0] ?? "", fnMatch?.[0] ?? ""].filter(Boolean).join("\n");
+      const combinedTs = [helperMatch?.[0] ?? "", restrictedMatch?.[0] ?? "", fnMatch?.[0] ?? ""]
+        .filter(Boolean)
+        .join("\n");
 
       // Behaviorally evaluate the extracted UA detector against iOS Chrome vs Desktop Chrome
       const jsFnSource = ts.transpileModule(combinedTs, {
@@ -291,12 +293,24 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       }).outputText;
       const runWithUa = (
         userAgent: string,
-        opts: { reducedTransparency?: boolean; platform?: string; maxTouchPoints?: number } = {}
+        opts: {
+          reducedTransparency?: boolean;
+          prefersContrast?: boolean;
+          forcedColors?: boolean;
+          platform?: string;
+          maxTouchPoints?: number;
+        } = {}
       ): boolean =>
         Boolean(
           runInNewContext(`${jsFnSource}\ncanUseToneSvgBackdrop();`, {
             window: {
-              matchMedia: () => ({ matches: Boolean(opts.reducedTransparency) }),
+              matchMedia: (query: string) => ({
+                matches:
+                  (query.includes("prefers-reduced-transparency") &&
+                    Boolean(opts.reducedTransparency)) ||
+                  (query.includes("prefers-contrast") && Boolean(opts.prefersContrast)) ||
+                  (query.includes("forced-colors") && Boolean(opts.forcedColors)),
+              }),
             },
             navigator: {
               userAgent,
@@ -340,6 +354,20 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
         ),
         `${label} must respect prefers-reduced-transparency`
       ).toBe(false);
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          { prefersContrast: true }
+        ),
+        `${label} must respect prefers-contrast: more`
+      ).toBe(false);
+      expect(
+        runWithUa(
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          { forcedColors: true }
+        ),
+        `${label} must respect forced-colors: active`
+      ).toBe(false);
     }
 
     // Zero v9 ToneThemeKnobs leftovers in extensions.json and manifest.json
@@ -350,7 +378,8 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(manifestRaw).not.toContain("ToneThemeKnobs");
 
     const registryIndex = readRegistryJson<RegistryIndexDoc>("registry.json");
-    expect(registryIndex.homepage).toContain("/brands/tone");
+    expect(registryIndex.homepage).toBe("https://tonenote.chendahuang.com");
+    expect(registryIndex.items.length).toBeGreaterThanOrEqual(101);
   });
 
   it("assigns modular installCommands in manifest.json for lightweight sub-packages", () => {
@@ -365,8 +394,19 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       ["ToneAnimatedIcon", "icons.json"],
       ["ToneLineAreaChart", "charts.json"],
       ["ToneBreakdownBar", "charts.json"],
+      ["ToneComboChart", "charts.json"],
+      ["ToneChartCard", "charts.json"],
       ["ToneDesktopTitlebar", "mobile.json"],
+      ["ToneAppShell", "shells.json"],
+      ["TonePageHeader", "shells.json"],
+      ["ToneSettingsSection", "shells.json"],
+      ["ToneFilterBar", "patterns.json"],
+      ["ToneSplitPane", "patterns.json"],
+      ["TonePropertyInspector", "patterns.json"],
+      ["ToneKanbanBoard", "patterns.json"],
       ["ToneDiffViewer", "ai.json"],
+      ["ToneArtifactCanvas", "ai.json"],
+      ["ToneAgentGraph", "ai.json"],
       ["ToneFluidTray", "fluid.json"],
       ["ToneDynamicPill", "fluid.json"],
       ["ToneSelectionToolbar", "fluid.json"],
@@ -379,6 +419,8 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       ["ToneShowcaseCard", "editorial.json"],
       ["ToneActionTile", "editorial.json"],
       ["ToneMarquee", "editorial.json"],
+      ["ToneSlashMenu", "editorial.json"],
+      ["ToneAnnotationThread", "editorial.json"],
       ["ToneStreamMarkdown", "ai-stream.json"],
       ["ToneInlineReview", "ai-stream.json"],
       ["ToneVirtualDataGrid", "data-grid.json"],
@@ -387,9 +429,27 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       ["ToneAiWorkspaceBlock", "blocks.json"],
       ["ToneAnalyticsDashboardBlock", "blocks.json"],
       ["ToneEditorialPortalBlock", "blocks.json"],
+      ["ToneAgentStudioBlock", "blocks.json"],
+      ["ToneIssueWorkspaceBlock", "blocks.json"],
+      ["ToneBillingTeamBlock", "blocks.json"],
+      ["ToneOnboardingWizardBlock", "blocks.json"],
+      ["ToneKnowledgeDocsBlock", "blocks.json"],
+      ["ToneSplitButton", "split-button.json"],
+      ["ToneInlineEdit", "inline-edit.json"],
+      ["ToneTimePicker", "time-picker.json"],
+      ["ToneProgressRing", "progress-ring.json"],
+      ["ToneTreeSelect", "tree-select.json"],
+      ["ToneLightbox", "lightbox.json"],
+      ["ToneMentionInput", "mention-input.json"],
+      ["ToneColorPicker", "color-picker.json"],
+      ["ToneCallout", "callout.json"],
+      ["ToneToc", "toc.json"],
+      ["ToneRating", "rating.json"],
+      ["ToneCarousel", "carousel.json"],
     ];
 
     expect(manifest.version).toBe("12.0.0");
+    expect(manifest.components.length).toBeGreaterThanOrEqual(400);
 
     for (const [componentName, expectedPkgFile] of expectedModularMap) {
       const entry = byName.get(componentName);
@@ -432,7 +492,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(wxss).toContain(".tone-progressive-blur-bottom");
   });
 
-  it("strictly compiles all 14 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
+  it("strictly compiles all 16 extracted TSX registry items via TypeScript with 0 diagnostics", () => {
     const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-registry-tsc-")));
     try {
       symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
@@ -484,17 +544,36 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     }
   }, 30_000);
 
-  it("emits all 20 single-component UI JSON items and strictly compiles them with @/* path mapping", () => {
+  it("emits all 79+ single-component UI JSON items and strictly compiles them with @/* path mapping", () => {
     const tmpDir = realpathSync(mkdtempSync(join(tmpdir(), "tone-single-ui-tsc-")));
     try {
       symlinkSync(WEB_NODE_MODULES, join(tmpDir, "node_modules"), "dir");
 
+      const registryIndex = readRegistryJson<RegistryIndexDoc>("registry.json");
+      const modularUiPrereqs = ["glass", "icons", "avatar", "empty-state"] as const;
+      const singleUiComponentItems = registryIndex.items
+        .filter(
+          (item) =>
+            item.type === "registry:ui" &&
+            item.files.some((f) => f.path.startsWith("components/ui/"))
+        )
+        .map((item) => item.name);
+
+      expect(singleUiComponentItems.length).toBeGreaterThanOrEqual(79);
+      for (const newItem of NEW_WAVE1_UI_COMPONENT_ITEMS) {
+        expect(
+          singleUiComponentItems,
+          `registry.json missing new Wave 1 atomic UI item: ${newItem}`
+        ).toContain(newItem);
+      }
+
       const entryFiles: string[] = [];
       const allSingleItems = [
         ...SINGLE_UI_LIB_ITEMS,
-        "glass",
-        ...SINGLE_UI_COMPONENT_ITEMS,
-      ] as const;
+        ...modularUiPrereqs,
+        ...singleUiComponentItems,
+      ];
+      const singleUiSet = new Set(singleUiComponentItems);
 
       for (const itemName of allSingleItems) {
         const raw = readRegistryText(`${itemName}.json`);
@@ -507,7 +586,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
 
         for (const file of doc.files) {
           if (typeof file.content !== "string") continue;
-          if ((SINGLE_UI_COMPONENT_ITEMS as readonly string[]).includes(itemName)) {
+          if (singleUiSet.has(itemName)) {
             expect(
               file.content.startsWith('"use client";'),
               `${itemName}.json must start with "use client";`

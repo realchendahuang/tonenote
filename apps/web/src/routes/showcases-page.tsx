@@ -32,7 +32,7 @@ export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
       const meta = getShowcaseSceneMeta(activeScene);
       document.title = `${meta.title[locale]} · Tone UI`;
     } else {
-      document.title = isZh ? "样板房 · Tone UI" : "Showcases · Tone UI";
+      document.title = isZh ? "示例 ｜ Tone UI" : "Examples — Tone UI";
     }
   }, [activeScene, hasInitialScene, isZh, locale]);
 
@@ -80,16 +80,18 @@ export function ShowcasesPage({ initialScene }: { initialScene?: string }) {
   // Overview view: /{locale}/showcases — sleek minimal header, 85%+ viewport for the stage
   return (
     <div className="space-y-3.5">
-      <header className="flex items-baseline justify-between gap-4 border-b border-[var(--tone-border)] pb-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-3xl">
-          {isZh ? "样板房" : "Showcases"}
-        </h1>
-        <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--tone-ink-muted)]"
-        >
-          {SHOWCASE_SCENES.length} {isZh ? "场景" : "scenes"}
-        </span>
+      <header className="flex items-center justify-between gap-4 border-b border-[var(--tone-border)] pb-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--tone-ink)] sm:text-3xl">
+            {isZh ? "示例" : "Examples"}
+          </h1>
+          <span
+            style={{ fontFamily: "var(--tone-font-mono)" }}
+            className="tone-tabular rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--tone-ink-muted)]"
+          >
+            {SHOWCASE_SCENES.length}
+          </span>
+        </div>
       </header>
 
       <ShowcaseStage

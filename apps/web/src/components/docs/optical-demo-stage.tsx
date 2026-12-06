@@ -378,12 +378,10 @@ export function ArchitecturalOpticalBackdrop({
         }}
         className="absolute inset-0"
       />
-      {/* High-contrast geometric typography rule for clear Snell refraction */}
+      {/* Subtle geometric backdrop markings */}
       <div className="absolute inset-x-3 top-2.5 flex items-center justify-between font-mono text-[8px] tracking-[0.1em] uppercase">
-        <span className={dark ? "text-white/35" : "text-[var(--tone-ink-faint)]"}>
-          TONE · 1.52 ND
-        </span>
-        <span className={dark ? "text-sky-400/75" : "text-[var(--tone-accent)]"}>OPTICS</span>
+        <span className={dark ? "text-white/35" : "text-[var(--tone-ink-faint)]"}>TONE UI</span>
+        <span className={dark ? "text-sky-400/75" : "text-[var(--tone-accent)]"}>PREVIEW</span>
       </div>
       <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
         <div className="flex items-end gap-1">
@@ -393,7 +391,11 @@ export function ArchitecturalOpticalBackdrop({
               style={{ height: `${h}px` }}
               className={[
                 "w-1.5 rounded-t-[2px]",
-                idx === 3 ? "bg-[#0b7fff]" : dark ? "bg-white/25" : "bg-[var(--tone-ink)]/20",
+                idx === 3
+                  ? "bg-[var(--tone-accent)]"
+                  : dark
+                    ? "bg-white/25"
+                    : "bg-[var(--tone-ink)]/20",
               ].join(" ")}
             />
           ))}
@@ -404,7 +406,7 @@ export function ArchitecturalOpticalBackdrop({
             dark ? "text-white/22" : "text-[var(--tone-ink)]/14",
           ].join(" ")}
         >
-          45° FRESNEL
+          GLASS
         </span>
       </div>
     </div>
@@ -610,8 +612,8 @@ export function OpticalDemoStage({
           <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
             {(
               [
-                { id: "architectural", zh: "建筑网格", en: "Studio" },
-                { id: "obsidian", zh: "黑曜暗场", en: "Obsidian" },
+                { id: "architectural", zh: "浅色背景", en: "Light" },
+                { id: "obsidian", zh: "深色背景", en: "Dark" },
               ] as const
             ).map((opt) => (
               <button
@@ -658,7 +660,7 @@ export function OpticalDemoStage({
                 className="tone-focus inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 text-[11px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ArrowDownUp className="h-3 w-3" />
-                <span>{isZh ? "滚动穿透" : "Scroll"}</span>
+                <span>{isZh ? "滚动预览" : "Scroll"}</span>
               </button>
             ) : null}
           </div>
@@ -666,6 +668,7 @@ export function OpticalDemoStage({
       ) : null}
 
       <div
+        data-tone-mode={isObsidian ? "dark" : undefined}
         style={{
           backgroundImage: isObsidian
             ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)"
@@ -734,7 +737,7 @@ export function OpticalDemoStage({
                       className={[
                         "w-2.5 rounded-t-[3px]",
                         i === 3 || i === 7
-                          ? "bg-[#0b7fff]"
+                          ? "bg-[var(--tone-accent)]"
                           : isObsidian
                             ? i % 2 === 0
                               ? "bg-white/80"
@@ -772,14 +775,7 @@ export function OpticalDemoStage({
                   <div className="font-mono text-[10px] opacity-70">HKG-01</div>
                   <div className="tone-tabular mt-0.5 text-sm font-semibold">18 ms</div>
                 </div>
-                <div
-                  className={[
-                    "rounded-[var(--tone-radius-lg)] border px-3 py-2.5",
-                    isObsidian
-                      ? "border-sky-400/30 bg-[#0b7fff]/18 text-sky-200"
-                      : "border-[#bfdbfe] bg-[#eff6ff] text-[#0066dd]",
-                  ].join(" ")}
-                >
+                <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-3 py-2.5 text-[var(--tone-accent-ink)]">
                   <div className="font-mono text-[10px] opacity-80">NRT-04</div>
                   <div className="tone-tabular mt-0.5 text-sm font-semibold">99.98%</div>
                 </div>
@@ -820,7 +816,7 @@ export function OpticalDemoStage({
                         className={[
                           "h-2 w-2 rounded-full",
                           node.accent
-                            ? "bg-[#0b7fff]"
+                            ? "bg-[var(--tone-accent)]"
                             : isObsidian
                               ? "bg-white/75"
                               : "bg-[#09090b]",
@@ -840,7 +836,7 @@ export function OpticalDemoStage({
                           className={[
                             "h-full rounded-full",
                             node.accent
-                              ? "bg-[#0b7fff]"
+                              ? "bg-[var(--tone-accent)]"
                               : isObsidian
                                 ? "bg-white/80"
                                 : "bg-[#09090b]",

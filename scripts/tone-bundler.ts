@@ -9,6 +9,8 @@ export type ToneModularSliceName =
   | "icons"
   | "charts"
   | "mobile"
+  | "shells"
+  | "patterns"
   | "ai"
   | "fluid"
   | "editorial"
@@ -16,15 +18,20 @@ export type ToneModularSliceName =
   | "data-grid"
   | "blocks";
 
+export type ToneArchitectureLayer = "L0" | "L1" | "L2" | "L3" | "L4";
+
 export interface ToneModularSliceArtifact {
   title: string;
   description: string;
+  layer: ToneArchitectureLayer;
   type: "registry:ui" | "registry:component" | "registry:block" | "registry:lib";
   fileType?: "registry:ui" | "registry:component" | "registry:lib";
   target: string;
   path: string;
   dependencies: string[];
   registryDependencies: string[];
+  /** Minimal atomic registry items (base + lib/* + ui/*) inferred via AST for lightweight installs */
+  atomicRegistryDependencies?: string[];
   content: string;
 }
 
@@ -62,7 +69,7 @@ interface BundleOptions {
   trailer?: string;
 }
 
-const PRIMITIVES_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
+const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
   { file: "cn.ts" },
   { file: "format.ts" },
   { file: "motion-tokens.ts" },
@@ -71,75 +78,91 @@ const PRIMITIVES_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "avatar.tsx" },
   { file: "empty-state.tsx" },
   { file: "portal.tsx" },
-  { file: "ui/field.tsx" },
-  { file: "ui/button.tsx" },
-  { file: "ui/badge.tsx" },
-  { file: "ui/card.tsx" },
-  { file: "ui/input.tsx" },
-  { file: "ui/textarea.tsx" },
-  { file: "ui/separator.tsx" },
-  { file: "ui/kbd.tsx" },
-  { file: "ui/skeleton.tsx" },
-  { file: "ui/spinner.tsx" },
-  { file: "ui/label.tsx" },
-  { file: "ui/alert.tsx" },
-  { file: "ui/banner.tsx" },
-  { file: "ui/progress.tsx" },
-  { file: "ui/meter.tsx" },
-  { file: "ui/checkbox.tsx" },
-  { file: "ui/checkbox-group.tsx" },
-  { file: "ui/radio-group.tsx" },
-  { file: "ui/switch.tsx" },
-  { file: "ui/slider.tsx" },
-  { file: "ui/toggle.tsx" },
-  { file: "ui/toggle-group.tsx" },
-  { file: "ui/toolbar.tsx" },
-  { file: "ui/tabs.tsx" },
-  { file: "ui/segmented-control.tsx" },
-  { file: "ui/dialog.tsx" },
-  { file: "ui/confirm-dialog.tsx" },
-  { file: "ui/sheet.tsx" },
-  { file: "ui/drawer.tsx" },
-  { file: "ui/select.tsx" },
-  { file: "ui/combobox.tsx" },
-  { file: "ui/popover.tsx" },
-  { file: "ui/tooltip.tsx" },
-  { file: "ui/hover-card.tsx" },
-  { file: "ui/dropdown-menu.tsx" },
-  { file: "ui/context-menu.tsx" },
-  { file: "ui/menubar.tsx" },
-  { file: "ui/navigation-menu.tsx" },
-  { file: "ui/command-dialog.tsx" },
-  { file: "ui/toaster.tsx" },
-  { file: "ui/copy-button.tsx" },
-  { file: "ui/transition-panel.tsx" },
-  { file: "ui/animated-list.tsx" },
-  { file: "ui/rolling-number.tsx" },
-  { file: "ui/kpi-card.tsx" },
-  { file: "ui/otp-input.tsx" },
-  { file: "ui/tag-input.tsx" },
-  { file: "ui/number-field.tsx" },
-  { file: "ui/input-group.tsx" },
-  { file: "ui/button-group.tsx" },
-  { file: "ui/form.tsx" },
-  { file: "ui/calendar.tsx" },
-  { file: "ui/date-picker.tsx" },
-  { file: "ui/breadcrumb.tsx" },
-  { file: "ui/pagination.tsx" },
-  { file: "ui/collapsible.tsx" },
-  { file: "ui/accordion.tsx" },
-  { file: "ui/stepper.tsx" },
-  { file: "ui/timeline.tsx" },
-  { file: "ui/file-dropzone.tsx" },
-  { file: "ui/tree-view.tsx" },
-  { file: "ui/code-block.tsx" },
-  { file: "ui/status-view.tsx" },
-  { file: "ui/table.tsx" },
-  { file: "ui/descriptions.tsx" },
-  { file: "ui/scroll-area.tsx" },
-  { file: "ui/aspect-ratio.tsx" },
-  { file: "primitives-core.tsx" },
 ];
+
+const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
+  "field",
+  "button",
+  "badge",
+  "card",
+  "input",
+  "textarea",
+  "separator",
+  "kbd",
+  "skeleton",
+  "spinner",
+  "label",
+  "alert",
+  "banner",
+  "callout",
+  "progress",
+  "progress-ring",
+  "meter",
+  "rating",
+  "checkbox",
+  "checkbox-group",
+  "radio-group",
+  "switch",
+  "slider",
+  "toggle",
+  "toggle-group",
+  "toolbar",
+  "tabs",
+  "segmented-control",
+  "dialog",
+  "confirm-dialog",
+  "sheet",
+  "drawer",
+  "select",
+  "combobox",
+  "popover",
+  "tooltip",
+  "hover-card",
+  "dropdown-menu",
+  "context-menu",
+  "menubar",
+  "navigation-menu",
+  "command-dialog",
+  "toaster",
+  "copy-button",
+  "transition-panel",
+  "animated-list",
+  "rolling-number",
+  "kpi-card",
+  "otp-input",
+  "tag-input",
+  "number-field",
+  "input-group",
+  "button-group",
+  "split-button",
+  "inline-edit",
+  "form",
+  "calendar",
+  "date-picker",
+  "time-picker",
+  "breadcrumb",
+  "pagination",
+  "collapsible",
+  "accordion",
+  "stepper",
+  "timeline",
+  "file-dropzone",
+  "tree-view",
+  "tree-select",
+  "code-block",
+  "status-view",
+  "table",
+  "descriptions",
+  "scroll-area",
+  "aspect-ratio",
+  "lightbox",
+  "mention-input",
+  "color-picker",
+  "toc",
+  "carousel",
+];
+
+const PRIMITIVES_CORE_SUFFIX: ReadonlyArray<BundleModuleEntry> = [{ file: "primitives-core.tsx" }];
 
 const EXTENSIONS_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "patterns.tsx" },
@@ -150,6 +173,85 @@ const EXTENSIONS_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "fluid.tsx" },
   { file: "editorial.tsx" },
 ];
+
+function isPrimitiveSubmoduleImport(specifier: string): boolean {
+  return (
+    specifier === "../primitives" ||
+    specifier === "./cn" ||
+    specifier === "./format" ||
+    specifier === "./motion-tokens" ||
+    specifier === "./glass" ||
+    specifier === "./icons" ||
+    specifier === "./avatar" ||
+    specifier === "./empty-state" ||
+    specifier === "./portal" ||
+    specifier.startsWith("./ui/")
+  );
+}
+
+function resolvePrimitivesModuleEntries(modulesDir: string): BundleModuleEntry[] {
+  const discovered = listToneUiComponentNames(modulesDir);
+  const discoveredSet = new Set(discovered);
+  const priorityIndex = new Map<string, number>();
+  PRIMITIVES_UI_PRIORITY_ORDER.forEach((name, idx) => priorityIndex.set(name, idx));
+
+  const uiNames = [...discovered].sort((a, b) => {
+    const ai = priorityIndex.get(a);
+    const bi = priorityIndex.get(b);
+    if (ai !== undefined && bi !== undefined) return ai - bi;
+    if (ai !== undefined) return -1;
+    if (bi !== undefined) return 1;
+    return a.localeCompare(b);
+  });
+
+  // Topological sort on sibling `./*` imports within modules/ui so every UI primitive
+  // is emitted after the siblings it depends on (works for all 79+ current and future UI files).
+  const siblingDeps = new Map<string, string[]>();
+  for (const name of uiNames) {
+    const src = readFileSync(join(modulesDir, "ui", `${name}.tsx`), "utf-8");
+    const sf = ts.createSourceFile(
+      `${name}.tsx`,
+      src,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    );
+    const deps: string[] = [];
+    for (const stmt of sf.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+      const spec = stmt.moduleSpecifier.text;
+      if (spec.startsWith("./")) {
+        const sibling = spec.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
+        if (discoveredSet.has(sibling) && sibling !== name) {
+          deps.push(sibling);
+        }
+      }
+    }
+    siblingDeps.set(name, deps);
+  }
+
+  const orderedUiNames: string[] = [];
+  const state = new Map<string, "visiting" | "done">();
+  const visit = (name: string) => {
+    const s = state.get(name);
+    if (s === "done" || s === "visiting") return;
+    state.set(name, "visiting");
+    for (const dep of siblingDeps.get(name) ?? []) {
+      visit(dep);
+    }
+    state.set(name, "done");
+    orderedUiNames.push(name);
+  };
+  for (const name of uiNames) {
+    visit(name);
+  }
+
+  return [
+    ...PRIMITIVES_CORE_PREFIX,
+    ...orderedUiNames.map((name) => ({ file: `ui/${name}.tsx` })),
+    ...PRIMITIVES_CORE_SUFFIX,
+  ];
+}
 
 const SHOWCASE_DEFAULT_EXPORT_TRAILER = `/* ==========================================================================
  * 6. Default Export: Lazy Component Workbench (Extracted to ./showcase.tsx)
@@ -514,7 +616,7 @@ export function assembleTonePrimitives(
 ): string {
   return bundleToneModules({
     modulesDir,
-    entries: PRIMITIVES_MODULE_ORDER,
+    entries: resolvePrimitivesModuleEntries(modulesDir),
     headerComment: options.includeShowcaseDefault ? ASSEMBLED_FILE_BANNER : undefined,
     trailer: options.includeShowcaseDefault ? SHOWCASE_DEFAULT_EXPORT_TRAILER : undefined,
   });
@@ -529,12 +631,7 @@ export function assembleToneExtensions(
     entries: EXTENSIONS_MODULE_ORDER,
     headerComment: options.includeBanner ? ASSEMBLED_FILE_BANNER : undefined,
     rewriteImport(specifier) {
-      if (
-        specifier === "../primitives" ||
-        specifier === "./cn" ||
-        specifier === "./format" ||
-        specifier === "./motion-tokens"
-      ) {
+      if (isPrimitiveSubmoduleImport(specifier)) {
         return "./primitives";
       }
       return undefined;
@@ -542,11 +639,134 @@ export function assembleToneExtensions(
   });
 }
 
+function buildPrimitiveSymbolToRegistryItemMap(modulesDir: string): Map<string, string> {
+  const symbolMap = new Map<string, string>();
+  const registerFile = (relPath: string, itemName: string) => {
+    const fullPath = join(modulesDir, relPath);
+    if (!existsSync(fullPath)) return;
+    const src = readFileSync(fullPath, "utf-8");
+    const kind = relPath.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+    const sf = ts.createSourceFile(relPath, src, ts.ScriptTarget.Latest, true, kind);
+    for (const stmt of sf.statements) {
+      const hasExport =
+        ts.canHaveModifiers(stmt) &&
+        Boolean(ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+      if (!hasExport) continue;
+      for (const name of getStatementDeclaredNames(stmt)) {
+        symbolMap.set(name, itemName);
+      }
+    }
+  };
+
+  registerFile("cn.ts", "utils");
+  registerFile("portal.tsx", "portal");
+  registerFile("format.ts", "format");
+  registerFile("motion-tokens.ts", "motion");
+  registerFile("glass.tsx", "glass");
+  registerFile("icons.tsx", "icons");
+  registerFile("avatar.tsx", "avatar");
+  registerFile("empty-state.tsx", "empty-state");
+  for (const uiName of listToneUiComponentNames(modulesDir)) {
+    registerFile(`ui/${uiName}.tsx`, uiName);
+  }
+  return symbolMap;
+}
+
+function collectSliceAtomicDependencies(
+  modulesDir: string,
+  entryFile: string,
+  baseUrl: string,
+  symbolMap: ReadonlyMap<string, string>,
+  extraSliceDeps: ReadonlyArray<string> = []
+): { atomicDeps: string[]; hasMonolithFallback: boolean; siblingSlices: string[] } {
+  const fullPath = join(modulesDir, entryFile);
+  if (!existsSync(fullPath)) {
+    return { atomicDeps: [`${baseUrl}/base.json`], hasMonolithFallback: false, siblingSlices: [] };
+  }
+  const src = readFileSync(fullPath, "utf-8");
+  const sf = ts.createSourceFile(entryFile, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const atomicItems = new Set<string>(["base", ...extraSliceDeps]);
+  const siblingSlices = new Set<string>();
+  let hasMonolithFallback = false;
+
+  const knownSlices = new Set<string>([
+    "glass",
+    "avatar",
+    "empty-state",
+    "icons",
+    "charts",
+    "mobile",
+    "shells",
+    "patterns",
+    "ai",
+    "fluid",
+    "editorial",
+    "ai-stream",
+    "data-grid",
+    "blocks",
+  ]);
+
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+    const spec = stmt.moduleSpecifier.text;
+    if (spec === "../primitives") {
+      const bindings = stmt.importClause?.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const el of bindings.elements) {
+          const sym = (el.propertyName ?? el.name).text;
+          const mapped = symbolMap.get(sym);
+          if (mapped) {
+            atomicItems.add(mapped);
+          } else {
+            hasMonolithFallback = true;
+          }
+        }
+      }
+    } else if (spec === "./cn") {
+      atomicItems.add("utils");
+    } else if (spec === "./portal") {
+      atomicItems.add("portal");
+    } else if (spec === "./format") {
+      atomicItems.add("format");
+    } else if (spec === "./motion-tokens") {
+      atomicItems.add("motion");
+    } else if (spec.startsWith("./ui/")) {
+      const uiName = spec.slice(5).replace(/\.(?:tsx?|mts|cts)$/, "");
+      atomicItems.add(uiName);
+    } else if (spec.startsWith("./")) {
+      const sibling = spec.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "");
+      if (knownSlices.has(sibling)) {
+        siblingSlices.add(sibling);
+        atomicItems.add(sibling);
+      }
+    }
+  }
+
+  if (hasMonolithFallback) {
+    atomicItems.add("primitives");
+  }
+
+  const atomicDeps = [...atomicItems]
+    .sort((a, b) => (a === "base" ? -1 : b === "base" ? 1 : a.localeCompare(b)))
+    .map((item) => `${baseUrl}/${item}.json`);
+
+  return {
+    atomicDeps,
+    hasMonolithFallback,
+    siblingSlices: [...siblingSlices].sort((a, b) => a.localeCompare(b)),
+  };
+}
+
+function rewritePrimitivesOnly(specifier: string): string | undefined {
+  return isPrimitiveSubmoduleImport(specifier) ? "./primitives" : undefined;
+}
+
 export function buildToneModularSlicesFromModules(
   modulesDir: string,
   canonicalOrigin: string
 ): Record<ToneModularSliceName, ToneModularSliceArtifact> {
   const baseUrl = `${canonicalOrigin}/r/tone`;
+  const symbolMap = buildPrimitiveSymbolToRegistryItemMap(modulesDir);
 
   const glassContent = bundleToneModules({
     modulesDir,
@@ -610,62 +830,56 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
   const mobileContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "mobile.tsx" }],
-    rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
-      return undefined;
-    },
+    rewriteImport: rewritePrimitivesOnly,
+  });
+
+  const shellsContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "shells.tsx" }],
+    rewriteImport: rewritePrimitivesOnly,
+  });
+
+  const patternsContent = bundleToneModules({
+    modulesDir,
+    entries: [{ file: "patterns.tsx" }],
+    rewriteImport: rewritePrimitivesOnly,
   });
 
   const aiContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "ai.tsx" }],
-    rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
-      return undefined;
-    },
+    rewriteImport: rewritePrimitivesOnly,
   });
 
   const fluidContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "fluid.tsx" }],
-    rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
-      return undefined;
-    },
+    rewriteImport: rewritePrimitivesOnly,
   });
 
   const editorialContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "editorial.tsx" }],
-    rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
-      return undefined;
-    },
+    rewriteImport: rewritePrimitivesOnly,
   });
 
   const aiStreamContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "ai-stream.tsx" }],
-    rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
-      return undefined;
-    },
+    rewriteImport: rewritePrimitivesOnly,
   });
 
   const dataGridContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "data-grid.tsx" }],
-    rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
-      return undefined;
-    },
+    rewriteImport: rewritePrimitivesOnly,
   });
 
   const blocksContent = bundleToneModules({
     modulesDir,
     entries: [{ file: "blocks.tsx" }],
     rewriteImport(specifier) {
-      if (specifier === "../primitives") return "./primitives";
+      if (isPrimitiveSubmoduleImport(specifier)) return "./primitives";
       if (
         specifier === "./ai" ||
         specifier === "./charts" ||
@@ -681,132 +895,259 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
     },
   });
 
+  const mobileAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "mobile.tsx",
+    baseUrl,
+    symbolMap
+  );
+  const shellsAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "shells.tsx",
+    baseUrl,
+    symbolMap
+  );
+  const patternsAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "patterns.tsx",
+    baseUrl,
+    symbolMap
+  );
+  const aiAnalysis = collectSliceAtomicDependencies(modulesDir, "ai.tsx", baseUrl, symbolMap);
+  const fluidAnalysis = collectSliceAtomicDependencies(modulesDir, "fluid.tsx", baseUrl, symbolMap);
+  const editorialAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "editorial.tsx",
+    baseUrl,
+    symbolMap
+  );
+  const aiStreamAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "ai-stream.tsx",
+    baseUrl,
+    symbolMap
+  );
+  const dataGridAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "data-grid.tsx",
+    baseUrl,
+    symbolMap
+  );
+  const blocksAnalysis = collectSliceAtomicDependencies(
+    modulesDir,
+    "blocks.tsx",
+    baseUrl,
+    symbolMap,
+    ["ai-stream", "data-grid"]
+  );
+
+  const mergeRegDeps = (baseDeps: string[], siblingSlices: string[]): string[] => {
+    const out = new Set<string>(baseDeps);
+    for (const s of siblingSlices) {
+      out.add(`${baseUrl}/${s}.json`);
+    }
+    return [...out];
+  };
+
   return {
     glass: {
       title: "Tone UI Liquid Glass, Progressive Blur & Scroll Header",
       description:
-        "Lightweight standalone Apple Liquid Glass & progressive edge blur primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, useToneGlassGlint, useToneLiquidRefraction).",
+        "Lightweight standalone Apple Liquid Glass & progressive edge blur primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, useToneGlassGlint, useToneLiquidRefraction) with neutral default optics and opt-in refraction.",
+      layer: "L2",
       type: "registry:ui",
       path: "components/tone/glass.tsx",
       target: "src/components/tone/glass.tsx",
       dependencies: [],
       registryDependencies: [`${baseUrl}/base.json`],
+      atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: glassContent,
     },
     avatar: {
       title: "Tone UI Architectural SVG Avatar",
       description:
-        "Zero-dependency deterministic soft-tint architectural SVG avatars and ambient discs (ToneAvatar, ToneAvatarGroup) with CJK last-2-char initials.",
+        "Zero-dependency deterministic soft-tint architectural SVG avatars and ambient discs (ToneAvatar, ToneAvatarGroup) with CJK last-2-char initials and squircle/circle shapes.",
+      layer: "L1",
       type: "registry:ui",
       path: "components/tone/avatar.tsx",
       target: "src/components/tone/avatar.tsx",
       dependencies: [],
       registryDependencies: [`${baseUrl}/base.json`],
+      atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: avatarContent,
     },
     "empty-state": {
       title: "Tone UI Empty State Illustrations",
       description:
         "Minimalist pure-SVG empty, search, inbox, error, offline, forbidden, and not-found state illustrations (ToneEmptyIllustration, ToneEmptyState).",
+      layer: "L1",
       type: "registry:ui",
       path: "components/tone/empty-state.tsx",
       target: "src/components/tone/empty-state.tsx",
       dependencies: [],
       registryDependencies: [`${baseUrl}/base.json`],
+      atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: emptyStateContent,
     },
     icons: {
       title: "Tone UI Unified 1.5px Icons & 24 Animated SVG Icons",
       description:
-        "Optical 1.5px icon primitives (ToneIcon, TONE_ICON_STROKE, TONE_ICON_SIZES, TONE_NATIVE_ICON_MAP) plus 24 spring-driven micro-interaction SVG icons (ToneAnimatedIcon, TONE_ANIMATED_ICONS, ToneIcon*).",
+        "Optical 1.5px icon primitives (ToneIcon, TONE_ICON_STROKE, TONE_ICON_SIZES, TONE_NATIVE_ICON_MAP) plus 24 reduced-motion-aware spring SVG icons (ToneAnimatedIcon, TONE_ANIMATED_ICONS, ToneIcon*).",
+      layer: "L0",
       type: "registry:ui",
       path: "components/tone/icons.tsx",
       target: "src/components/tone/icons.tsx",
       dependencies: ["motion"],
       registryDependencies: [`${baseUrl}/base.json`],
+      atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: iconsContent,
     },
     charts: {
-      title: "Tone UI 8-Step Neutral SVG Charts",
+      title: "Tone UI 8-Step Neutral & Colorblind-Safe SVG Charts",
       description:
-        "Zero-chart-library SVG data visualizations (ToneLineAreaChart, ToneBarChart, ToneSparkline, ToneDonutChart, ToneHeatmapGrid, ToneBreakdownBar) driven by --tone-chart-1..8.",
+        "Zero-chart-library SVG data visualizations (ToneLineAreaChart, ToneBarChart, ToneComboChart, ToneSparkline, ToneDonutChart, ToneHeatmapGrid, ToneMatrixHeatmap, ToneFunnelChart, ToneRadialGauge, ToneBreakdownBar, ToneChartSyncProvider, ToneChartCard).",
+      layer: "L3",
       type: "registry:component",
       path: "components/tone/charts.tsx",
       target: "src/components/tone/charts.tsx",
       dependencies: ["motion"],
       registryDependencies: [`${baseUrl}/base.json`],
+      atomicRegistryDependencies: [`${baseUrl}/base.json`],
       content: chartsContent,
     },
     mobile: {
       title: "Tone UI Mobile & Desktop Glass Shells",
       description:
         "Cross-platform navigation and gesture shells (ToneMobileHeader, ToneBottomTabBar, ToneFloatingDock, ToneActionSheet, ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar).",
+      layer: "L2",
       type: "registry:component",
       path: "components/tone/mobile.tsx",
       target: "src/components/tone/mobile.tsx",
       dependencies: ["lucide-react", "motion"],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        mobileAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: mobileAnalysis.atomicDeps,
       content: mobileContent,
+    },
+    shells: {
+      title: "Tone UI Page Layout Shells",
+      description:
+        "Responsive desktop/mobile application shells (ToneAppShell with inspector slot and mobile sheet drawer, TonePageHeader, ToneSettingsSection).",
+      layer: "L2",
+      type: "registry:component",
+      path: "components/tone/shells.tsx",
+      target: "src/components/tone/shells.tsx",
+      dependencies: ["lucide-react"],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`, `${baseUrl}/mobile.json`],
+        shellsAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: shellsAnalysis.atomicDeps,
+      content: shellsContent,
+    },
+    patterns: {
+      title: "Tone UI SaaS Operations & Workspace Patterns",
+      description:
+        "High-density SaaS workflow patterns (ToneSplitPane, ToneDateRangePicker, ToneFilterBar, ToneShortcutProvider, ToneShortcutSheet, ToneShortcutRecorder, TonePropertyInspector, ToneMasterDetail, ToneNotificationCenter, ToneActivityFeed, ToneKanbanBoard, TonePermissionMatrix, ToneApiKeyList, TonePricingTable).",
+      layer: "L3",
+      type: "registry:component",
+      path: "components/tone/patterns.tsx",
+      target: "src/components/tone/patterns.tsx",
+      dependencies: ["lucide-react", "motion"],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        patternsAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: patternsAnalysis.atomicDeps,
+      content: patternsContent,
     },
     ai: {
       title: "Tone UI AI Agent Workbench Suite",
       description:
-        "Production AI workbench blocks (ToneReasoningPanel, ToneCitationChip, ToneSourcesBar, ToneDiffViewer, ToneAgentTree, ToneTokenMeter, ToneAgentPlanCard).",
+        "Production AI Agent studio components (ToneReasoningPanel, ToneCitationChip, ToneSourcesBar, ToneDiffViewer, ToneAgentTree, ToneAgentGraph, ToneTokenMeter, ToneContextTray, ToneAgentPlanCard, ToneArtifactCanvas, ToneChatThread, ToneToolCallCard).",
+      layer: "L3",
       type: "registry:component",
       path: "components/tone/ai.tsx",
       target: "src/components/tone/ai.tsx",
       dependencies: ["lucide-react", "motion"],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        aiAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: aiAnalysis.atomicDeps,
       content: aiContent,
     },
     fluid: {
       title: "Tone UI Fluid Single-Surface Interactions",
       description:
-        "Family-style single-surface height-morphing tray, Dynamic Island state pill, and floating text selection toolbar (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar).",
+        "Portal-isolated Family-style single-surface height-morphing tray, Dynamic Island state pill with queue/progress, and floating text selection toolbar (ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar).",
+      layer: "L2",
       type: "registry:component",
       path: "components/tone/fluid.tsx",
       target: "src/components/tone/fluid.tsx",
       dependencies: ["lucide-react", "motion"],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        fluidAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: fluidAnalysis.atomicDeps,
       content: fluidContent,
     },
     editorial: {
-      title: "Tone UI Brand, Portal & Editorial Showcase Primitives",
+      title: "Tone UI Brand Portal, Editorial & Knowledge Suite",
       description:
-        "Architectural brand website and community portal primitives (ToneEditorialHero, ToneEditorialSection, ToneIndexedList, ToneFeatureStage, ToneDirectoryHeader, ToneDirectoryBar, ToneShowcaseCard, ToneActionTile, ToneMarquee) powered by fluid Display typography tokens.",
+        "Architectural brand portal and knowledge editing primitives (ToneEditorialHero, ToneEditorialSection, ToneIndexedList, ToneFeatureStage, ToneDirectoryHeader, ToneDirectoryBar, ToneShowcaseCard, ToneActionTile, ToneMarquee, ToneSlashMenu, ToneAnnotationThread, ToneDocumentHeader, ToneBookmarkCard).",
+      layer: "L3",
       type: "registry:component",
       path: "components/tone/editorial.tsx",
       target: "src/components/tone/editorial.tsx",
       dependencies: ["lucide-react"],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        editorialAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: editorialAnalysis.atomicDeps,
       content: editorialContent,
     },
     "ai-stream": {
       title: "Tone UI AI Streaming Markdown & Inline Review",
       description:
-        "Zero-flicker streaming Markdown renderer powered by Streamdown plus inline AI diff review banner (ToneStreamMarkdown, ToneInlineReview).",
+        "Zero-flicker streaming Markdown renderer powered by Streamdown with citation hooks plus inline AI diff review banner (ToneStreamMarkdown, ToneInlineReview).",
+      layer: "L3",
       type: "registry:component",
       path: "components/tone/ai-stream.tsx",
       target: "src/components/tone/ai-stream.tsx",
       dependencies: ["lucide-react", "motion", "streamdown"],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        aiStreamAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: aiStreamAnalysis.atomicDeps,
       content: aiStreamContent,
     },
     "data-grid": {
       title: "Tone UI Virtualized Data Grid",
       description:
-        "2,000+ row virtualized data grid powered by @tanstack/react-table v9 and @tanstack/react-virtual with sorting, global filter, column resizing, sticky pinning, and mobile cards (ToneVirtualDataGrid).",
+        "2,000+ row virtualized data grid powered by @tanstack/react-table v9 and @tanstack/react-virtual with row selection, floating batch actions, column visibility, column filters, expandable rows, sticky pinning, and mobile cards (ToneVirtualDataGrid).",
+      layer: "L3",
       type: "registry:component",
       path: "components/tone/data-grid.tsx",
       target: "src/components/tone/data-grid.tsx",
       dependencies: ["@tanstack/react-table", "@tanstack/react-virtual", "lucide-react"],
-      registryDependencies: [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+      registryDependencies: mergeRegDeps(
+        [`${baseUrl}/base.json`, `${baseUrl}/primitives.json`],
+        dataGridAnalysis.siblingSlices
+      ),
+      atomicRegistryDependencies: dataGridAnalysis.atomicDeps,
       content: dataGridContent,
     },
     blocks: {
       title: "Tone UI Production Business Blocks",
       description:
-        "Five end-to-end production business templates: Liquid Glass auth flow, ergonomic settings workspace, AI streaming workspace, virtualized analytics dashboard, and brand editorial portal (ToneAuthGlassBlock, ToneSettingsWorkspaceBlock, ToneAiWorkspaceBlock, ToneAnalyticsDashboardBlock, ToneEditorialPortalBlock).",
+        "Ten end-to-end data-driven production business templates: Auth Glass, Settings Workspace, AI Workspace, Analytics Dashboard, Editorial Portal, Agent Studio, Issue Workspace, Billing & Team, Onboarding Wizard, and Knowledge Docs.",
+      layer: "L4",
       type: "registry:block",
       fileType: "registry:component",
       path: "components/tone/blocks.tsx",
@@ -819,6 +1160,7 @@ function useToneLocale(locale?: ToneLocale): ToneLocale {
         `${baseUrl}/ai-stream.json`,
         `${baseUrl}/data-grid.json`,
       ],
+      atomicRegistryDependencies: blocksAnalysis.atomicDeps,
       content: blocksContent,
     },
   };
@@ -875,10 +1217,20 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     description:
       "Standalone interactive monthly calendar (ToneCalendar / Calendar) with bilingual labels, min/max guards, and keyboard grid navigation.",
   },
+  callout: {
+    title: "Tone UI Callout",
+    description:
+      "Semantic knowledge-base callout block (ToneCallout / Callout) supporting note, tip, important, warning, caution, and quote tones with optional collapsible disclosure.",
+  },
   card: {
     title: "Tone UI Card",
     description:
-      "Opaque neutral surface card family (ToneCard / Card, CardHeader, CardTitle, CardContent, CardFooter).",
+      "Opaque neutral surface card family (ToneCard / Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter) with concentric radius host support.",
+  },
+  carousel: {
+    title: "Tone UI Carousel",
+    description:
+      "Native CSS Scroll Snap carousel (ToneCarousel / Carousel) with floating Liquid Glass navigation arrows, pagination dots, keyboard support, and optional autoplay.",
   },
   checkbox: {
     title: "Tone UI Checkbox",
@@ -899,6 +1251,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Collapsible",
     description:
       "Accessible Base UI collapsible disclosure panel (ToneCollapsible / Collapsible) with height-morphing transition.",
+  },
+  "color-picker": {
+    title: "Tone UI Color Picker",
+    description:
+      "Wide-gamut color picker (ToneColorPicker / ColorPicker) with checkered opacity preview, 2D canvas, hue/alpha sliders, HEX/RGB/OKLCH readout, swatches, and EyeDropper support.",
   },
   combobox: {
     title: "Tone UI Combobox",
@@ -980,6 +1337,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     description:
       "Composite prefix/suffix input wrapper (ToneInputGroup / InputGroup, ToneInputGroupAddon, ToneInputGroupText).",
   },
+  "inline-edit": {
+    title: "Tone UI Inline Edit",
+    description:
+      "Click-to-edit inline text primitive (ToneInlineEdit / InlineEdit) with zero-jitter paper rest state, IME composition safety, Enter/Escape handling, and single/multiline modes.",
+  },
   kbd: {
     title: "Tone UI Kbd",
     description: "Monospace keyboard shortcut keycap primitive (ToneKbd / Kbd).",
@@ -993,6 +1355,16 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Label",
     description:
       "Accessible form label primitive (ToneLabel / Label) with required asterisk, optional hint, and disabled state.",
+  },
+  lightbox: {
+    title: "Tone UI Lightbox & Image Compare",
+    description:
+      "Portal-isolated full-screen media lightbox (ToneLightbox / Lightbox) with Liquid Glass HUD plus Before/After hairline comparison slider (ToneImageCompare / ImageCompare).",
+  },
+  "mention-input": {
+    title: "Tone UI Mention Input",
+    description:
+      "Trigger-aware mention and command input (ToneMentionInput / MentionInput) supporting @, #, and / floating Liquid Glass suggestion menus with full IME composition guards.",
   },
   menubar: {
     title: "Tone UI Menubar",
@@ -1032,12 +1404,22 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   progress: {
     title: "Tone UI Progress",
     description:
-      "Reduced-motion-aware progress bar (ToneProgress / Progress) powered by motion/react and semantic tones.",
+      "Reduced-motion-aware progress bar (ToneProgress / Progress) powered by motion/react with indeterminate mode and semantic tones.",
+  },
+  "progress-ring": {
+    title: "Tone UI Progress Ring",
+    description:
+      "Calibrated 1.5px optical circular progress ring (ToneProgressRing / ProgressRing) with xs–lg sizes, indeterminate spin, semantic tones, and centered tabular readout.",
   },
   "radio-group": {
     title: "Tone UI Radio Group",
     description:
       "Accessible Base UI radio group (ToneRadioGroup / RadioGroup) with list/cards variants, forwardRef, name, disabled, and error state.",
+  },
+  rating: {
+    title: "Tone UI Rating",
+    description:
+      "Monochrome 1.5px geometric rating control (ToneRating / Rating) with half-step precision, radiogroup keyboard navigation, and tactile haptic cues.",
   },
   "rolling-number": {
     title: "Tone UI Rolling Number",
@@ -1082,6 +1464,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     description:
       "Precision SVG loading indicator (ToneSpinner / Spinner) with optical stroke calibration and bilingual status semantics.",
   },
+  "split-button": {
+    title: "Tone UI Split Button",
+    description:
+      "Primary action button paired with a hairline-divided Liquid Glass dropdown menu (ToneSplitButton / SplitButton) and mobile bottom-sheet fallback.",
+  },
   "status-view": {
     title: "Tone UI Status View",
     description:
@@ -1122,6 +1509,16 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     description:
       "Vertical chronological activity timeline (ToneTimeline / Timeline) with semantic status dots and timestamps.",
   },
+  "time-picker": {
+    title: "Tone UI Time & Date-Time Picker",
+    description:
+      "Tabular time selector and combined calendar date-time picker (ToneTimePicker / TimePicker, ToneDateTimePicker / DateTimePicker) with Liquid Glass popover and mobile sheet fallback.",
+  },
+  toc: {
+    title: "Tone UI Table of Contents",
+    description:
+      "ScrollSpy in-page table of contents (ToneToc / Toc) with rail and floating variants, active spring indicator, auto heading scan, and sticky mobile glass drawer trigger.",
+  },
   toaster: {
     title: "Tone UI Toaster",
     description:
@@ -1151,6 +1548,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Transition Panel",
     description:
       "Height-morphing view transition panel (ToneTransitionPanel / TransitionPanel) with directional slide motion.",
+  },
+  "tree-select": {
+    title: "Tone UI Tree Select & Cascader",
+    description:
+      "Hierarchical tree selector and Finder-style multi-column cascader (ToneTreeSelect / TreeSelect, ToneCascader / Cascader) with Liquid Glass popup and mobile sheet drilldown.",
   },
   "tree-view": {
     title: "Tone UI Tree View",
@@ -1199,6 +1601,7 @@ export function buildToneUiComponentItems(
       title: "Tone UI Class Merge Utilities (cn / toneCn)",
       description:
         "Zero-dependency conflict-aware Tailwind class merger exporting both shadcn `cn` and `toneCn`.",
+      layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/utils.ts",
@@ -1215,6 +1618,7 @@ export function buildToneUiComponentItems(
       title: "Tone UI Scoped Portal, Locale & A11y Helpers",
       description:
         "Shared scope-aware portal, locale provider, reduced-motion, haptic, and dialog accessibility hooks for Tone UI components.",
+      layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-portal.tsx",
@@ -1231,6 +1635,7 @@ export function buildToneUiComponentItems(
       title: "Tone UI Number Formatter & Micro-Acoustics",
       description:
         "Zero-dependency typographic number formatter (`formatToneNumber`) and opt-in Web Audio cues (`triggerToneSound`).",
+      layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-format.ts",
@@ -1247,6 +1652,7 @@ export function buildToneUiComponentItems(
       title: "Tone UI Spring & Easing Motion Tokens",
       description:
         "Calibrated physics spring constants (`TONE_SPRING_SNAPPY`, `TONE_SPRING_GENTLE`, `TONE_SPRING_TACTILE`, `TONE_SPRING_FLUID`) and cubic-bezier curves.",
+      layer: "L0",
       type: "registry:lib",
       fileType: "registry:lib",
       path: "lib/tone-motion.ts",
@@ -1333,6 +1739,7 @@ export function buildToneUiComponentItems(
     items[name] = {
       title: meta.title,
       description: meta.description,
+      layer: "L1",
       type: "registry:ui",
       fileType: "registry:ui",
       path: `components/ui/${name}.tsx`,

@@ -4,24 +4,91 @@ import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneGlassSurfaceContext } from "../glass";
-import { useToneBasePortal } from "../portal";
-import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
+import { triggerToneHaptic, useToneBasePortal, useToneIsMobile, useToneLocale } from "../portal";
+import {
+  renderToneBaseMenuItems,
+  renderToneMobileMenuSheetItems,
+  type ToneDropdownMenuItem,
+} from "./dropdown-menu";
+import { ToneSheet } from "./sheet";
 
 /**
  * 10. ToneContextMenu — Right-click cursor-anchored menu backed by `@base-ui/react/context-menu`,
- * with safe-triangle submenus, keyboard typeahead, roving tabindex, and viewport clamping.
+ * with safe-triangle submenus, keyboard typeahead, roving tabindex, viewport clamping,
+ * and automatic mobile long-press / contextmenu bottom `ToneSheet` action sheet fallback.
  */
 export function ToneContextMenu({
   items,
   children,
+  mobileSheet = true,
+  mobileTitle,
+  forceMobileSheet = false,
+  locale: localeProp,
   className = "",
 }: {
   items: ReadonlyArray<ToneDropdownMenuItem>;
   children: React.ReactNode;
+  mobileSheet?: boolean;
+  mobileTitle?: string;
+  forceMobileSheet?: boolean;
+  locale?: "zh" | "en";
   className?: string;
 }) {
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
   const portal = useToneBasePortal();
+  const isMobile = useToneIsMobile();
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh";
+  const useSheet = Boolean(forceMobileSheet || (mobileSheet && isMobile));
+  const [sheetOpen, setSheetOpen] = React.useState(false);
+  const longPressTimerRef = React.useRef<number | null>(null);
+
+  const clearLongPress = React.useCallback(() => {
+    if (longPressTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearLongPress, [clearLongPress]);
+
+  if (useSheet) {
+    return (
+      <>
+        <div
+          onContextMenu={(e) => {
+            e.preventDefault();
+            triggerToneHaptic("impact-light");
+            setSheetOpen(true);
+          }}
+          onTouchStart={() => {
+            clearLongPress();
+            if (typeof window !== "undefined") {
+              longPressTimerRef.current = window.setTimeout(() => {
+                triggerToneHaptic("impact-medium");
+                setSheetOpen(true);
+              }, 420);
+            }
+          }}
+          onTouchMove={clearLongPress}
+          onTouchEnd={clearLongPress}
+          onTouchCancel={clearLongPress}
+          className={toneCn("relative", className)}
+        >
+          {children}
+        </div>
+        <ToneSheet
+          side="bottom"
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title={mobileTitle}
+          locale={locale}
+        >
+          {renderToneMobileMenuSheetItems(items, () => setSheetOpen(false), isZh)}
+        </ToneSheet>
+      </>
+    );
+  }
 
   return (
     <BaseContextMenu.Root>
@@ -33,8 +100,8 @@ export function ToneContextMenu({
         <div
           data-tone-portal-layer="true"
           {...portal.attrs}
-              className={portal.className || undefined}
-              style={{
+          className={portal.className || undefined}
+          style={{
             display: "contents",
             ...(portal.inlineVars as React.CSSProperties),
           }}

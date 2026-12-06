@@ -1,56 +1,137 @@
 "use client";
 
-import { ChevronRight, FileCode2 } from "lucide-react";
+import { Check, ChevronRight, FileCode2, Minus } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE, ToneIconFolder } from "../icons";
-import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TONE_EASE_DRAWER, TONE_EASE_OUT, TONE_REDUCED_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { useReducedMotion } from "../portal";
 
 /**
- * 6. ToneTreeView — ZCode / IDE file tree with animated folder morph, WAI-ARIA treeitem semantics & keyboard navigation.
+ * 6. ToneTreeView — General-purpose & IDE file tree with custom icons, controlled expansion,
+ * optional multi-select checkboxes, WAI-ARIA treeitem semantics & keyboard navigation.
  */
 export interface ToneTreeNode {
   id: string;
   label: string;
-  kind: "folder" | "file";
+  /** Optional node kind (`"folder" | "file"` for file-tree mode; inferred from `children` in default mode). */
+  kind?: "folder" | "file";
+  icon?: React.ReactNode;
   badge?: string;
+  disabled?: boolean;
   children?: ReadonlyArray<ToneTreeNode>;
+}
+
+export interface ToneTreeViewProps {
+  nodes: ReadonlyArray<ToneTreeNode>;
+  selectedId?: string;
+  onSelect?: (id: string) => void;
+  /** Visual variant: `"files"` (monospace IDE file tree) or `"default"` (sans-serif org/taxonomy tree). */
+  variant?: "default" | "files";
+  /** Controlled expanded node IDs. */
+  expandedIds?: ReadonlyArray<string>;
+  defaultExpanded?: ReadonlyArray<string>;
+  onExpandedChange?: (ids: string[]) => void;
+  /** Enable multi-select checkboxes with parent/child cascade. */
+  checkable?: boolean;
+  checkedIds?: ReadonlyArray<string>;
+  defaultCheckedIds?: ReadonlyArray<string>;
+  onCheckedChange?: (ids: string[]) => void;
+  className?: string;
+}
+
+function collectTreeDescendantIds(node: ToneTreeNode): string[] {
+  const ids = [node.id];
+  if (node.children) {
+    for (const child of node.children) {
+      ids.push(...collectTreeDescendantIds(child));
+    }
+  }
+  return ids;
 }
 
 export function ToneTreeView({
   nodes,
   selectedId,
   onSelect,
+  variant,
+  expandedIds: controlledExpandedIds,
   defaultExpanded = [],
+  onExpandedChange,
+  checkable = false,
+  checkedIds: controlledCheckedIds,
+  defaultCheckedIds = [],
+  onCheckedChange,
   className = "",
-}: {
-  nodes: ReadonlyArray<ToneTreeNode>;
-  selectedId?: string;
-  onSelect?: (id: string) => void;
-  defaultExpanded?: ReadonlyArray<string>;
-  className?: string;
-}) {
-  const [expanded, setExpanded] = React.useState<Record<string, boolean>>(() =>
-    Object.fromEntries(defaultExpanded.map((id) => [id, true]))
+}: ToneTreeViewProps) {
+  const reduced = useReducedMotion();
+  const springTx = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_SNAPPY;
+
+  // Preserve monospace IDE file-tree styling by default when nodes specify `kind: "folder"|"file"`.
+  const resolvedVariant: "default" | "files" =
+    variant ??
+    (nodes.some((n) => n.kind === "folder" || n.kind === "file") ? "files" : "default");
+
+  const [uncontrolledExpanded, setUncontrolledExpanded] = React.useState<string[]>(() => [
+    ...defaultExpanded,
+  ]);
+  const isExpandedControlled = controlledExpandedIds !== undefined;
+  const activeExpandedList = isExpandedControlled ? controlledExpandedIds : uncontrolledExpanded;
+  const expandedSet = React.useMemo(() => new Set(activeExpandedList), [activeExpandedList]);
+
+  const setExpandedFor = React.useCallback(
+    (id: string, open: boolean) => {
+      const next = open
+        ? Array.from(new Set([...activeExpandedList, id]))
+        : activeExpandedList.filter((item) => item !== id);
+      if (!isExpandedControlled) setUncontrolledExpanded(next);
+      onExpandedChange?.(next);
+    },
+    [activeExpandedList, isExpandedControlled, onExpandedChange]
   );
+
+  const [uncontrolledChecked, setUncontrolledChecked] = React.useState<string[]>(() => [
+    ...defaultCheckedIds,
+  ]);
+  const isCheckedControlled = controlledCheckedIds !== undefined;
+  const activeCheckedList = isCheckedControlled ? controlledCheckedIds : uncontrolledChecked;
+  const checkedSet = React.useMemo(() => new Set(activeCheckedList), [activeCheckedList]);
+
+  const toggleCheckNode = React.useCallback(
+    (node: ToneTreeNode) => {
+      if (node.disabled) return;
+      const subtree = collectTreeDescendantIds(node);
+      const allChecked = subtree.every((id) => checkedSet.has(id));
+      const next = allChecked
+        ? activeCheckedList.filter((id) => !subtree.includes(id))
+        : Array.from(new Set([...activeCheckedList, ...subtree]));
+      if (!isCheckedControlled) setUncontrolledChecked(next);
+      onCheckedChange?.(next);
+    },
+    [activeCheckedList, checkedSet, isCheckedControlled, onCheckedChange]
+  );
+
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
   const treeId = React.useId();
+
+  const isBranchNode = (node: ToneTreeNode) =>
+    node.kind === "folder" || Boolean(node.children && node.children.length > 0);
 
   const visibleEntries = React.useMemo(() => {
     const out: Array<{ node: ToneTreeNode; parentId: string | null }> = [];
     const walk = (list: ReadonlyArray<ToneTreeNode>, parentId: string | null) => {
       for (const node of list) {
         out.push({ node, parentId });
-        if (node.kind === "folder" && expanded[node.id] && node.children?.length) {
+        if (isBranchNode(node) && expandedSet.has(node.id) && node.children?.length) {
           walk(node.children, node.id);
         }
       }
     };
     walk(nodes, null);
     return out;
-  }, [nodes, expanded]);
+  }, [nodes, expandedSet]);
 
   const handleTreeKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -81,18 +162,18 @@ export function ToneTreeView({
       const last = visibleEntries[visibleEntries.length - 1];
       if (last) focusNode(last.node.id);
     } else if (e.key === "ArrowRight") {
-      if (node.kind === "folder") {
+      if (isBranchNode(node)) {
         e.preventDefault();
-        if (!expanded[node.id]) {
-          setExpanded((prev) => ({ ...prev, [node.id]: true }));
+        if (!expandedSet.has(node.id)) {
+          setExpandedFor(node.id, true);
         } else if (node.children && node.children.length > 0) {
           focusNode(node.children[0]!.id);
         }
       }
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      if (node.kind === "folder" && expanded[node.id]) {
-        setExpanded((prev) => ({ ...prev, [node.id]: false }));
+      if (isBranchNode(node) && expandedSet.has(node.id)) {
+        setExpandedFor(node.id, false);
       } else if (parentId) {
         focusNode(parentId);
       }
@@ -105,17 +186,34 @@ export function ToneTreeView({
     parentId: string | null
   ) =>
     list.map((node) => {
-      const isFolder = node.kind === "folder";
-      const isOpen = Boolean(expanded[node.id]);
+      const isBranch = isBranchNode(node);
+      const isOpen = expandedSet.has(node.id);
       const isSelected = selectedId === node.id;
       const isHovered = hoveredId === node.id;
+
+      let checkState: "checked" | "indeterminate" | "unchecked" = "unchecked";
+      if (checkable) {
+        const descendants = collectTreeDescendantIds(node);
+        const count = descendants.filter((id) => checkedSet.has(id)).length;
+        if (count === descendants.length) checkState = "checked";
+        else if (count > 0) checkState = "indeterminate";
+      }
 
       return (
         <div
           key={node.id}
           role="treeitem"
-          aria-expanded={isFolder ? isOpen : undefined}
+          aria-expanded={isBranch ? isOpen : undefined}
           aria-selected={isSelected}
+          aria-checked={
+            checkable
+              ? checkState === "checked"
+                ? true
+                : checkState === "indeterminate"
+                  ? "mixed"
+                  : false
+              : undefined
+          }
           aria-level={depth + 1}
         >
           <button
@@ -123,56 +221,101 @@ export function ToneTreeView({
               itemRefs.current[node.id] = el;
             }}
             type="button"
-            onMouseEnter={() => setHoveredId(node.id)}
+            disabled={node.disabled}
+            onMouseEnter={() => {
+              if (!node.disabled) setHoveredId(node.id);
+            }}
             onKeyDown={(e) => handleTreeKeyDown(e, node, parentId)}
             onClick={() => {
-              if (isFolder) {
-                setExpanded((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
+              if (node.disabled) return;
+              if (isBranch) {
+                setExpandedFor(node.id, !isOpen);
               }
               onSelect?.(node.id);
             }}
             style={{ paddingLeft: `${depth * 14 + 8}px` }}
             className={toneCn(
-              "tone-pressable tone-focus relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
+              "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
               isSelected
                 ? "font-medium text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+              node.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
             )}
           >
             {isSelected && (
               <motion.span
                 layoutId={`${treeId}-sel`}
-                transition={TONE_SPRING_SNAPPY}
+                transition={springTx}
                 className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
               />
             )}
             {isHovered && !isSelected && (
               <motion.span
                 layoutId={`${treeId}-hover`}
-                transition={TONE_SPRING_SNAPPY}
+                transition={springTx}
                 className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
               />
             )}
             <span className="relative z-10 flex min-w-0 items-center gap-1.5">
-              {isFolder ? (
-                <>
-                  <motion.span
-                    animate={{ rotate: isOpen ? 90 : 0 }}
-                    transition={TONE_SPRING_SNAPPY}
-                    className="inline-flex text-[var(--tone-ink-faint)]"
-                  >
-                    <ChevronRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </motion.span>
-                  <ToneIconFolder size={14} active={isOpen} className="text-[var(--tone-ink-muted)]" />
-                </>
+              {isBranch ? (
+                <motion.span
+                  animate={{ rotate: isOpen ? 90 : 0 }}
+                  transition={springTx}
+                  className="inline-flex shrink-0 text-[var(--tone-ink-faint)]"
+                >
+                  <ChevronRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </motion.span>
               ) : (
-                <>
-                  <span className="inline-block w-3" />
-                  <FileCode2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth className="shrink-0 text-[var(--tone-ink-faint)]" />
-                </>
+                <span className="inline-block w-3 shrink-0" />
               )}
+
+              {checkable && (
+                <span
+                  role="checkbox"
+                  aria-checked={
+                    checkState === "checked"
+                      ? true
+                      : checkState === "indeterminate"
+                        ? "mixed"
+                        : false
+                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleCheckNode(node);
+                  }}
+                  className={toneCn(
+                    "inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                    checkState !== "unchecked"
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]"
+                  )}
+                >
+                  {checkState === "checked" && <Check size={10} strokeWidth={2.2} />}
+                  {checkState === "indeterminate" && <Minus size={10} strokeWidth={2.2} />}
+                </span>
+              )}
+
+              {node.icon !== undefined ? (
+                <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">{node.icon}</span>
+              ) : resolvedVariant === "files" ? (
+                isBranch ? (
+                  <ToneIconFolder size={14} active={isOpen} className="text-[var(--tone-ink-muted)]" />
+                ) : (
+                  <FileCode2
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="shrink-0 text-[var(--tone-ink-faint)]"
+                  />
+                )
+              ) : null}
+
               <span
-                style={{ fontFamily: "var(--tone-font-mono)" }}
+                style={
+                  resolvedVariant === "files"
+                    ? { fontFamily: "var(--tone-font-mono)" }
+                    : { fontFamily: "var(--tone-font-sans)" }
+                }
                 className="truncate text-[length:var(--tone-text-sm)]"
               >
                 {node.label}
@@ -186,20 +329,33 @@ export function ToneTreeView({
           </button>
 
           <AnimatePresence initial={false}>
-            {isFolder && isOpen && node.children && node.children.length > 0 && (
+            {isBranch && isOpen && node.children && node.children.length > 0 && (
               <motion.div
                 key={`${node.id}-branch`}
                 role="group"
-                initial={{ height: 0, opacity: 0 }}
+                initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
-                exit={{
-                  height: 0,
-                  opacity: 0,
-                  transition: { duration: 0.14, ease: TONE_EASE_OUT },
-                }}
-                transition={{ duration: 0.22, ease: TONE_EASE_DRAWER }}
-                className="overflow-hidden"
+                exit={
+                  reduced
+                    ? { opacity: 0, transition: TONE_REDUCED_TRANSITION }
+                    : {
+                        height: 0,
+                        opacity: 0,
+                        transition: { duration: 0.14, ease: TONE_EASE_OUT },
+                      }
+                }
+                transition={
+                  reduced
+                    ? TONE_REDUCED_TRANSITION
+                    : { duration: 0.22, ease: TONE_EASE_DRAWER }
+                }
+                className="relative overflow-hidden"
               >
+                <span
+                  aria-hidden="true"
+                  style={{ left: `${depth * 14 + 13}px` }}
+                  className="pointer-events-none absolute top-0.5 bottom-1.5 w-px bg-[var(--tone-border-subtle)]"
+                />
                 {renderNodes(node.children, depth + 1, node.id)}
               </motion.div>
             )}
@@ -212,6 +368,7 @@ export function ToneTreeView({
     <LayoutGroup id={treeId}>
       <div
         role="tree"
+        aria-multiselectable={checkable || undefined}
         onMouseLeave={() => setHoveredId(null)}
         className={toneCn(
           "space-y-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5",
@@ -226,3 +383,4 @@ export function ToneTreeView({
 
 export const TreeView = ToneTreeView;
 export type TreeNode = ToneTreeNode;
+export type TreeViewProps = ToneTreeViewProps;

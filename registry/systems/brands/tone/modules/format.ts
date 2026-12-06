@@ -8,9 +8,19 @@ export interface ToneNumberFormatOptions {
   percent?: boolean;
   fallback?: string;
   asciiMinus?: boolean;
+  signDisplay?: "auto" | "always" | "exceptZero" | "never";
 }
 
 function resolveCurrencySymbol(intlLocale: string, currency: string): string {
+  const holder = resolveCurrencySymbol as typeof resolveCurrencySymbol & {
+    _cache?: Map<string, string>;
+  };
+  const cache = (holder._cache ??= new Map<string, string>());
+  const cacheKey = `${intlLocale}|${currency}`;
+  const cached = cache.get(cacheKey);
+  if (cached !== undefined) return cached;
+
+  let symbol: string;
   try {
     const part = new Intl.NumberFormat(intlLocale, {
       style: "currency",
@@ -19,16 +29,24 @@ function resolveCurrencySymbol(intlLocale: string, currency: string): string {
     })
       .formatToParts(0)
       .find((p) => p.type === "currency");
-    return part?.value ?? currency;
+    symbol = part?.value ?? currency;
   } catch {
-    return `${currency} `;
+    symbol = `${currency} `;
   }
+  if (cache.size >= 64) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(cacheKey, symbol);
+  return symbol;
 }
 
 /**
  * Precision tabular number formatter:
+ * - Cached `Intl.NumberFormat` instances for high-frequency grids & charts
  * - Emits true typographic minus `−` (`\u2212`) by default (opt into ASCII `-` via `asciiMinus: true`)
- * - Deterministic localized compact notation (`万`/`亿` in zh, `K`/`M`/`B` in en)
+ * - Deterministic localized compact notation (`万`/`亿`/`万亿` in zh, `K`/`M`/`B`/`T` in en) with rounding carry-over
+ * - Optional `signDisplay` (`"auto" | "always" | "exceptZero" | "never"`)
  * - Safe em-dash `—` fallback for `null`, `undefined`, `NaN`, or `±Infinity`
  */
 export function formatToneNumber(
@@ -40,12 +58,30 @@ export function formatToneNumber(
     return fallback;
   }
 
+  const holder = formatToneNumber as typeof formatToneNumber & {
+    _nf?: Map<string, Intl.NumberFormat>;
+  };
+  const nfCache = (holder._nf ??= new Map<string, Intl.NumberFormat>());
+  const getFormatter = (intlLocale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat => {
+    const key = `${intlLocale}|${opts.style ?? "decimal"}|${opts.currency ?? ""}|${opts.currencyDisplay ?? ""}|${opts.minimumFractionDigits ?? ""}|${opts.maximumFractionDigits ?? ""}`;
+    const hit = nfCache.get(key);
+    if (hit) return hit;
+    const fmt = new Intl.NumberFormat(intlLocale, opts);
+    if (nfCache.size >= 128) {
+      const oldest = nfCache.keys().next().value;
+      if (oldest !== undefined) nfCache.delete(oldest);
+    }
+    nfCache.set(key, fmt);
+    return fmt;
+  };
+
   const locale = options?.locale ?? "zh";
   const intlLocale = locale === "zh" ? "zh-CN" : "en-US";
   const isNegative = value < 0;
   const abs = Math.abs(value);
   const minus = options?.asciiMinus ? "-" : "\u2212";
   const decimals = options?.decimals;
+  const signDisplay = options?.signDisplay ?? "auto";
 
   let formatted: string;
 
@@ -54,38 +90,62 @@ export function formatToneNumber(
       decimals !== undefined
         ? { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }
         : { style: "percent", maximumFractionDigits: 2 };
-    formatted = new Intl.NumberFormat(intlLocale, pctOpts).format(abs);
+    formatted = getFormatter(intlLocale, pctOpts).format(abs);
   } else if (options?.compact) {
-    let scaled = abs;
-    let suffix = "";
-    if (locale === "zh") {
-      if (abs >= 1e8) {
-        scaled = abs / 1e8;
-        suffix = "亿";
-      } else if (abs >= 1e4) {
-        scaled = abs / 1e4;
-        suffix = "万";
-      }
-    } else {
-      if (abs >= 1e9) {
-        scaled = abs / 1e9;
-        suffix = "B";
-      } else if (abs >= 1e6) {
-        scaled = abs / 1e6;
-        suffix = "M";
-      } else if (abs >= 1e3) {
-        scaled = abs / 1e3;
-        suffix = "K";
+    const tiers: ReadonlyArray<{ threshold: number; suffix: string }> =
+      locale === "zh"
+        ? [
+            { threshold: 1, suffix: "" },
+            { threshold: 1e4, suffix: "万" },
+            { threshold: 1e8, suffix: "亿" },
+            { threshold: 1e12, suffix: "万亿" },
+          ]
+        : [
+            { threshold: 1, suffix: "" },
+            { threshold: 1e3, suffix: "K" },
+            { threshold: 1e6, suffix: "M" },
+            { threshold: 1e9, suffix: "B" },
+            { threshold: 1e12, suffix: "T" },
+          ];
+
+    let tierIdx = 0;
+    for (let i = tiers.length - 1; i > 0; i -= 1) {
+      if (abs >= tiers[i]!.threshold) {
+        tierIdx = i;
+        break;
       }
     }
 
+    // Carry over rounding boundaries (e.g. 999.96 -> 1K, 9999.9 -> 1万, 999,990 -> 1M)
+    let scaled = abs / tiers[tierIdx]!.threshold;
+    let maxFrac =
+      decimals !== undefined
+        ? decimals
+        : tiers[tierIdx]!.suffix
+          ? scaled >= 100
+            ? 0
+            : 1
+          : 2;
+
+    while (tierIdx < tiers.length - 1) {
+      const nextRatio = tiers[tierIdx + 1]!.threshold / tiers[tierIdx]!.threshold;
+      const factor = 10 ** maxFrac;
+      const rounded = Math.round((scaled + Number.EPSILON) * factor) / factor;
+      if (rounded >= nextRatio) {
+        tierIdx += 1;
+        scaled = abs / tiers[tierIdx]!.threshold;
+        maxFrac = decimals !== undefined ? decimals : scaled >= 100 ? 0 : 1;
+      } else {
+        break;
+      }
+    }
+
+    const suffix = tiers[tierIdx]!.suffix;
     const numOpts: Intl.NumberFormatOptions =
       decimals !== undefined
         ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
-        : suffix
-          ? { maximumFractionDigits: scaled >= 100 ? 0 : 1 }
-          : { maximumFractionDigits: 2 };
-    const body = `${new Intl.NumberFormat(intlLocale, numOpts).format(scaled)}${suffix}`;
+        : { maximumFractionDigits: maxFrac };
+    const body = `${getFormatter(intlLocale, numOpts).format(scaled)}${suffix}`;
     formatted = options.currency ? `${resolveCurrencySymbol(intlLocale, options.currency)}${body}` : body;
   } else if (options?.currency) {
     try {
@@ -97,23 +157,29 @@ export function formatToneNumber(
           ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
           : {}),
       };
-      formatted = new Intl.NumberFormat(intlLocale, curOpts).format(abs);
+      formatted = getFormatter(intlLocale, curOpts).format(abs);
     } catch {
       const numOpts: Intl.NumberFormatOptions =
         decimals !== undefined
           ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
           : { maximumFractionDigits: 2 };
-      formatted = `${options.currency} ${new Intl.NumberFormat(intlLocale, numOpts).format(abs)}`;
+      formatted = `${options.currency} ${getFormatter(intlLocale, numOpts).format(abs)}`;
     }
   } else {
     const numOpts: Intl.NumberFormatOptions =
       decimals !== undefined
         ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
         : { maximumFractionDigits: 3 };
-    formatted = new Intl.NumberFormat(intlLocale, numOpts).format(abs);
+    formatted = getFormatter(intlLocale, numOpts).format(abs);
   }
 
-  return isNegative && /[1-9]/.test(formatted) ? `${minus}${formatted}` : formatted;
+  const isNonZero = /[1-9]/.test(formatted);
+  if (signDisplay === "never") return formatted;
+  if (isNegative && isNonZero) return `${minus}${formatted}`;
+  if (!isNegative && (signDisplay === "always" || (signDisplay === "exceptZero" && isNonZero))) {
+    return `+${formatted}`;
+  }
+  return formatted;
 }
 
 export type ToneSoundKind = "tick" | "toggle-on" | "toggle-off" | "confirm" | "error" | "pop";
@@ -127,6 +193,9 @@ export interface ToneSoundOptions {
 
 let toneSoundEnabled = false;
 let toneAudioCtx: AudioContext | null = null;
+let toneLastSoundMs = 0;
+
+const TONE_SOUND_COOLDOWN_MS = 25;
 
 /** Returns whether optional Tone UI Web Audio micro-acoustics are enabled (default `false`). */
 export function isToneSoundEnabled(): boolean {
@@ -150,9 +219,41 @@ const TONE_SOUND_PROFILES: Record<
   pop: [480, 780, 0.012, 0.034, "sine"],
 };
 
+function playToneAudioCue(ctx: AudioContext, kind: ToneSoundKind, vol: number): void {
+  const [startHz, endHz, dur, baseGain, wave] = TONE_SOUND_PROFILES[kind];
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const peak = Math.min(0.08, baseGain * vol);
+
+  osc.type = wave;
+  osc.frequency.setValueAtTime(startHz, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, endHz), now + dur);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(peak, now + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+  osc.onended = () => {
+    try {
+      osc.disconnect();
+      gain.disconnect();
+    } catch {
+      // Ignore already-disconnected nodes.
+    }
+  };
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.004);
+}
+
 /**
  * Zero-asset Web Audio micro-acoustic cue (8–24ms low-saturation synthesis).
- * SSR-safe, silent by default until `setToneSoundEnabled(true)`, and respects `prefers-reduced-motion`.
+ * SSR-safe, silent by default until `setToneSoundEnabled(true)`, 25ms polyphony throttle,
+ * awaits suspended `AudioContext.resume()` to avoid swallowing the first gesture,
+ * and respects `prefers-reduced-motion`.
  */
 export function triggerToneSound(
   kind: ToneSoundKind = "tick",
@@ -165,6 +266,12 @@ export function triggerToneSound(
   const vol = Math.max(0, Math.min(1, options?.volume ?? 1));
   if (vol <= 0) return false;
 
+  const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (!options?.force && nowMs - toneLastSoundMs < TONE_SOUND_COOLDOWN_MS) {
+    return false;
+  }
+  toneLastSoundMs = nowMs;
+
   try {
     const AudioCtor =
       window.AudioContext ??
@@ -176,27 +283,18 @@ export function triggerToneSound(
     }
     const ctx = toneAudioCtx;
     if (ctx.state === "suspended") {
-      void ctx.resume().catch(() => {});
+      void ctx
+        .resume()
+        .then(() => {
+          if (ctx.state === "running") {
+            playToneAudioCue(ctx, kind, vol);
+          }
+        })
+        .catch(() => {});
+      return true;
     }
 
-    const [startHz, endHz, dur, baseGain, wave] = TONE_SOUND_PROFILES[kind];
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const peak = Math.min(0.08, baseGain * vol);
-
-    osc.type = wave;
-    osc.frequency.setValueAtTime(startHz, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endHz), now + dur);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.004);
+    playToneAudioCue(ctx, kind, vol);
     return true;
   } catch {
     return false;

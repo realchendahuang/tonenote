@@ -14,14 +14,14 @@ export const GALLERY_COPY = {
       themesDocTitle: "Tone UI",
     },
     nav: {
-      overview: "概览",
-      foundations: "设计系统",
-      components: "组件库",
-      showcases: "样板房",
+      overview: "首页",
+      foundations: "样式",
+      components: "组件",
+      showcases: "示例",
       about: "关于",
     },
     actions: {
-      useWithAi: "交付 AI",
+      useWithAi: "给 AI 用",
       fullscreen: "全屏",
       inspectSpec: "详情",
       officialSite: "官方网站",
@@ -231,8 +231,8 @@ export const GALLERY_COPY = {
     notFound: {
       eyebrow: "404",
       title: "页面不存在",
-      cta: "概览",
-      ctaThemes: "组件库",
+      cta: "回首页",
+      ctaThemes: "看组件",
     },
   },
   en: {
@@ -242,14 +242,14 @@ export const GALLERY_COPY = {
       themesDocTitle: "Tone UI",
     },
     nav: {
-      overview: "Overview",
-      foundations: "Foundations",
+      overview: "Home",
+      foundations: "Styles",
       components: "Components",
-      showcases: "Showcases",
+      showcases: "Examples",
       about: "About",
     },
     actions: {
-      useWithAi: "Use with AI",
+      useWithAi: "For AI",
       fullscreen: "Fullscreen",
       inspectSpec: "Detail",
       officialSite: "Official Site",
@@ -459,7 +459,7 @@ export const GALLERY_COPY = {
     notFound: {
       eyebrow: "404",
       title: "Page not found",
-      cta: "Overview",
+      cta: "Home",
       ctaThemes: "Components",
     },
   },

@@ -2,12 +2,12 @@
 @source not "../__tests__";
 @source "../../../../registry/systems/brands/tone";
 
-@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tn-mode="dark"], [data-tn-mode="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));
 
 /* ==========================================================================
- * Self-Hosted Variable Fonts (Geist + Geist Mono) & Calibrated CJK Fallback
+ * Self-Hosted Variable Fonts (Geist + Geist Mono)
  * - Served from local edge /fonts/*.woff2 (0 external CDN blocking, full OpenType)
- * - Tone CJK Sans applies 96% size-adjust to harmonize CJK cap-height with Geist
+ * - Metric-calibrated "Tone CJK Sans" fallback is defined directly in tokens.css
  * ========================================================================== */
 
 @font-face {
@@ -40,40 +40,6 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("/fonts/geist-mono-variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Tone CJK Sans";
-  font-style: normal;
-  font-weight: 400;
-  size-adjust: 96%;
-  src:
-    local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"),
-    local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"), local("MiSans Regular"),
-    local("MiSans"), local("Hiragino Sans GB W3"), local("Hiragino Sans GB"),
-    local("Noto Sans SC Regular"), local("Noto Sans SC"), local("Microsoft YaHei UI");
-}
-
-@font-face {
-  font-family: "Tone CJK Sans";
-  font-style: normal;
-  font-weight: 500;
-  size-adjust: 96%;
-  src:
-    local("PingFangSC-Medium"), local("PingFang SC Medium"), local("HarmonyOS Sans SC Medium"),
-    local("MiSans Medium"), local("Hiragino Sans GB W3"), local("Noto Sans SC Medium"),
-    local("Microsoft YaHei UI");
-}
-
-@font-face {
-  font-family: "Tone CJK Sans";
-  font-style: normal;
-  font-weight: 600 900;
-  size-adjust: 96%;
-  src:
-    local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("HarmonyOS Sans SC Bold"),
-    local("MiSans Demibold"), local("Hiragino Sans GB W6"), local("Noto Sans SC Bold"),
-    local("Microsoft YaHei UI Bold");
 }
 
 /* ==========================================================================
@@ -121,8 +87,9 @@ html {
   background-color: var(--tone-bg);
   color: var(--tone-ink);
   font-family: var(--tone-font-sans);
-  font-optical-sizing: auto;
-  font-feature-settings: "calt", "ss01";
+  font-feature-settings: "ss03", "ss05";
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

@@ -154,9 +154,9 @@ function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
       return `    <g transform="translate(${x}, 418)">
       <rect width="${cardWidth}" height="122" rx="14" fill="${subtleSurface}" stroke="${borderColor}" stroke-width="1.2" />
       <rect x="8" y="8" width="${cardWidth - 16}" height="64" rx="10" fill="${escapeXml(sw.hex)}" stroke="${borderColor}" stroke-opacity="0.45" stroke-width="1" />
-      <text x="16" y="46" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="${escapeXml(swText)}" opacity="0.92">${hexUpper}</text>
-      <text x="14" y="96" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="${escapeXml(inkHex)}">${label}</text>
-      <text x="14" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="${escapeXml(mutedInkHex)}">${hexUpper}</text>
+      <text x="16" y="46" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="${escapeXml(swText)}" opacity="0.92">${hexUpper}</text>
+      <text x="14" y="96" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="${escapeXml(inkHex)}">${label}</text>
+      <text x="14" y="112" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="${escapeXml(mutedInkHex)}">${hexUpper}</text>
     </g>`;
     })
     .join("\n");
@@ -164,12 +164,12 @@ function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
   const taglineSvg = taglineLines
     .map(
       (line, idx) =>
-        `  <text x="64" y="${(zhName ? 326 : 292) + idx * 34}" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="23" font-weight="400" fill="${escapeXml(mutedInkHex)}">${escapeXml(line)}</text>`
+        `  <text x="64" y="${(zhName ? 326 : 292) + idx * 34}" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="23" font-weight="400" fill="${escapeXml(mutedInkHex)}">${escapeXml(line)}</text>`
     )
     .join("\n");
 
   const zhSvg = zhName
-    ? `  <text x="64" y="280" font-family="'PingFang SC', 'Noto Sans SC', Inter, sans-serif" font-size="28" font-weight="500" fill="${escapeXml(mutedInkHex)}">${escapeXml(zhName)}</text>`
+    ? `  <text x="64" y="280" font-family="'PingFang SC', 'Noto Sans SC', 'Geist', sans-serif" font-size="28" font-weight="500" fill="${escapeXml(mutedInkHex)}">${escapeXml(zhName)}</text>`
     : "";
 
   const routeSegment = system.kind === "theme" ? "themes" : "brands";
@@ -197,15 +197,15 @@ function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
   <g transform="translate(64, 58)">
     <rect width="140" height="36" rx="18" fill="${escapeXml(badgeBg)}" stroke="${escapeXml(borderColor)}" stroke-width="1" />
     <circle cx="20" cy="18" r="5" fill="${escapeXml(accentHex)}" />
-    <text x="35" y="23" font-family="Geist, Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="${escapeXml(inkHex)}">Tone UI</text>
+    <text x="35" y="23" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="${escapeXml(inkHex)}">Tone UI</text>
   </g>
 
   <g transform="translate(620, 58)" text-anchor="end">
-    <text x="516" y="23" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="${escapeXml(mutedInkHex)}">${escapeXml(system.id)}  ·  ${escapeXml(kindLabel)}  ·  ${escapeXml(taxonomyLabel)}  ·  ${escapeXml(polarityLabel)}</text>
+    <text x="516" y="23" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="${escapeXml(mutedInkHex)}">${escapeXml(system.id)}  ·  ${escapeXml(kindLabel)}  ·  ${escapeXml(taxonomyLabel)}  ·  ${escapeXml(polarityLabel)}</text>
   </g>
 
   <!-- Hero Title & Tagline -->
-  <text x="64" y="226" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="${titleFontSize}" font-weight="700" letter-spacing="-0.03em" fill="${escapeXml(inkHex)}">${escapeXml(enName)}</text>
+  <text x="64" y="226" font-family="'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="${titleFontSize}" font-weight="700" letter-spacing="-0.03em" fill="${escapeXml(inkHex)}">${escapeXml(enName)}</text>
 ${zhSvg}
 ${taglineSvg}
 
@@ -214,8 +214,8 @@ ${swatchCards}
 
   <!-- Footer -->
   <line x1="64" y1="564" x2="1136" y2="564" stroke="${escapeXml(borderColor)}" stroke-width="1" />
-  <text x="64" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">tonenote.chendahuang.com/${escapeXml(routeSegment)}/${escapeXml(system.slug)}</text>
-  <text x="1136" y="592" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="${escapeXml(mutedInkHex)}">SKILL.md · DESIGN.md · tokens.css · shadcn v3 · SwiftUI / Compose / WXSS</text>
+  <text x="64" y="592" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">tonenote.chendahuang.com/${escapeXml(routeSegment)}/${escapeXml(system.slug)}</text>
+  <text x="1136" y="592" text-anchor="end" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="${escapeXml(mutedInkHex)}">SKILL.md · DESIGN.md · tokens.css · shadcn v3 · SwiftUI / Compose / WXSS</text>
 </svg>
 `;
 }
@@ -288,11 +288,11 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Foundations — Tone UI" : "设计系统 ｜ Tone UI",
+      title: locale === "en" ? "Foundations — Tone UI" : "基础规范 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI design tokens, typography, color, surfaces, and motion."
-          : "Tone UI 设计系统：语义色阶、字体、圆角、材质与动效。",
+          ? "Tone UI L0 foundations: 14-step Zinc ladder, Geist Variable + Tone CJK Sans typography, neutral Liquid Glass, concentric radii & spring physics."
+          : "Tone UI L0 基础规范：14 阶 Zinc 中性色、Geist + CJK 字阶、中性液态玻璃、同心圆角与弹簧动效。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -308,11 +308,11 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Components — Tone UI" : "组件库 ｜ Tone UI",
+      title: locale === "en" ? "Components — Tone UI" : "组件 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI React components with live previews and shadcn CLI installation."
-          : "Tone UI React 组件库：实时预览与 shadcn CLI 按需安装。",
+          ? "Tone UI L1–L4 React component library built on @base-ui/react & Tailwind CSS v4 with live previews and shadcn CLI install."
+          : "Tone UI L1–L4 分层组件库：基于 @base-ui/react 与 Tailwind CSS v4，支持按业务场景筛选与 shadcn CLI 安装。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -331,7 +331,7 @@ export function resolvePageMeta(url: URL): PageMeta {
       htmlLang,
       ogLocale,
       title:
-        locale === "en" ? `${compName} — Components | Tone UI` : `${compName} — 组件库 ｜ Tone UI`,
+        locale === "en" ? `${compName} — Components | Tone UI` : `${compName} — 组件 ｜ Tone UI`,
       description:
         locale === "en"
           ? `Live preview, install command, and Props API for Tone UI ${compName}.`
@@ -359,15 +359,15 @@ export function resolvePageMeta(url: URL): PageMeta {
         title:
           locale === "en"
             ? sceneId
-              ? `${sceneId} Showcase — Tone UI`
-              : "Showcases — Tone UI"
+              ? `${sceneId} Example — Tone UI`
+              : "Examples — Tone UI"
             : sceneId
-              ? `${sceneId} 样板房 ｜ Tone UI`
-              : "样板房 ｜ Tone UI",
+              ? `${sceneId} 示例 ｜ Tone UI`
+              : "示例 ｜ Tone UI",
         description:
           locale === "en"
-            ? "7 interactive Tone UI reference showcases across viewports."
-            : "Tone UI 7 套多视口交互样板房与源码检视。",
+            ? "7 interactive Tone UI page examples across desktop and mobile."
+            : "Tone UI 7 个桌面与移动端页面示例。",
         canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
         zhAlternateUrl,
         enAlternateUrl,
@@ -384,11 +384,11 @@ export function resolvePageMeta(url: URL): PageMeta {
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Showcases — Tone UI" : "样板房 ｜ Tone UI",
+      title: locale === "en" ? "Examples — Tone UI" : "示例 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Interactive Tone UI reference showcases across viewports."
-          : "Tone UI 多视口交互样板房与源码检视。",
+          ? "Interactive Tone UI page examples across viewports."
+          : "Tone UI 交互页面示例。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -447,8 +447,8 @@ export function resolvePageMeta(url: URL): PageMeta {
       title: locale === "en" ? "About — Tone UI" : "关于 ｜ Tone UI",
       description:
         locale === "en"
-          ? "Tone UI specification, license, and open endpoints."
-          : "Tone UI 技术规格、开源协议与开放端点。",
+          ? "Tone UI production Web component library with iOS 26, Android & MiniProgram native token and glass material bridges."
+          : "Tone UI Web 生产级组件库，配套 iOS 26 / Android / 小程序原生 Token 与玻璃材质桥接。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -467,8 +467,8 @@ export function resolvePageMeta(url: URL): PageMeta {
       title: "Tone UI",
       description:
         locale === "en"
-          ? "Tone UI component library and design system."
-          : "Tone UI 组件库与设计系统。",
+          ? "Single-standard Zinc Paper × Neutral Liquid Glass Web component library with Geist + CJK typography, shadcn CLI, Remote MCP & native token bridges."
+          : "Tone UI 单一标准界面组件库：Zinc 实色纸面 × 浮空液态玻璃、Geist + CJK 排印、桌面与移动自适应，直出 shadcn CLI 与 Remote MCP。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -562,8 +562,11 @@ seoRouter.get("/llms.txt", (c) => {
   - Tools: \`list_design_systems\`, \`search_design_systems\`, \`recommend_design_system\`, \`audit_ui_compliance\`, \`get_system_skill\`, \`get_system_file\`, \`get_design_tokens\`, \`search_components\`, \`get_component_spec\`
   - Resources: \`tonenote://systems\`, \`tonenote://packs/{slug}/{file}\`
   - Prompts: \`apply-design-system\`, \`migrate-to-tone-ui\`, \`audit-ui-compliance\`
-- **Universal shadcn v3 Theme Registry (All 212 Systems)**: \`npx shadcn@latest add ${origin}/r/<slug>/theme.json\` · Tone UI Full Registry: ${origin}/r/tone/registry.json · Compact AI Guide: ${origin}/r/tone/llms.txt
-- **Universal Cross-Platform Native Exports (All 212 Systems)**: \`${origin}/packs/<slug>/native/{Tokens.swift,Theme.kt,tokens.wxss}\`
+- **Tone UI Flagship Single Standard (\`tone\`)**: Zinc solid paper × neutral Liquid Glass (\`dispersionPx=0\`), Geist Variable + Geist Mono Variable + Tone CJK Sans, \`@base-ui/react\` + Tailwind CSS v4
+  - shadcn v3 Registry: ${origin}/r/tone/registry.json · Manifest: ${origin}/r/tone/manifest.json · Compact AI Guide: ${origin}/r/tone/llms.txt
+  - Native Token & Glass Bridges (iOS 26 / Android / MiniProgram): \`${origin}/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}\`
+- **Universal shadcn v3 Theme Registry (All 212 Systems)**: \`npx shadcn@latest add ${origin}/r/<slug>/theme.json\`
+- **Universal Cross-Platform Native Token Bridges (All 212 Systems)**: \`${origin}/packs/<slug>/native/{Tokens.swift,Theme.kt,tokens.wxss}\`
 - **Filterable Systems Catalog JSON**: ${origin}/api/systems?q=&kind=brand|theme&mode=light|dark&category=&cluster=
 - **Per-System Dynamic SVG OG Cards**: \`${origin}/og/<slug>.svg\`
 - **Full Expanded Index (all scene URLs)**: ${origin}/llms-full.txt
@@ -606,7 +609,7 @@ seoRouter.get("/llms-full.txt", (c) => {
 - shadcn v3 Theme Registry JSON: ${origin}/r/${slug}/theme.json
 - W3C DTCG 2025.10 Tokens: ${origin}/packs/${slug}/tokens.json
 - Figma Variables JSON: ${origin}/packs/${slug}/figma-variables.json
-- Native Exports: ${origin}/packs/${slug}/native/Tokens.swift | ${origin}/packs/${slug}/native/Theme.kt | ${origin}/packs/${slug}/native/tokens.wxss
+- Native Token Bridges: ${slug === "tone" ? `${origin}/r/tone/native/ToneTokens.swift | ${origin}/r/tone/native/ToneTheme.kt | ${origin}/r/tone/native/tone.wxss` : `${origin}/packs/${slug}/native/Tokens.swift | ${origin}/packs/${slug}/native/Theme.kt | ${origin}/packs/${slug}/native/tokens.wxss`}
 - Signature Primitives: ${origin}/packs/${slug}/primitives.tsx
 - Dynamic OG Card SVG: ${origin}/og/${slug}.svg
 - Full Archive ZIP: ${origin}/packs/${slug}/bundle.zip

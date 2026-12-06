@@ -1,0 +1,469 @@
+"use client";
+
+import { Check, Loader2, Pencil, X } from "lucide-react";
+import * as React from "react";
+import { toneCn } from "../cn";
+import { type ToneLocale, triggerToneSound } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
+import { isImeComposing, triggerToneHaptic, useToneLocale } from "../portal";
+
+export type ToneInlineEditSize = "sm" | "md" | "lg" | "display";
+
+export interface ToneInlineEditProps {
+  /** Controlled text value. */
+  value?: string;
+  /** Uncontrolled initial text value. */
+  defaultValue?: string;
+  /** Invoked on every draft change while editing. */
+  onChange?: (value: string) => void;
+  /** Invoked when the user commits an edit (supports async save with spinner lock). */
+  onSave?: (value: string) => void | Promise<void>;
+  /** Invoked when the user cancels editing via Escape or Cancel button. */
+  onCancel?: () => void;
+  /** Invoked whenever editing mode toggles. */
+  onEditingChange?: (editing: boolean) => void;
+  /** Optional validator returning an inline error message to block commit. */
+  validate?: (value: string) => string | null | undefined;
+  /** Enable multi-line textarea editing (default `false`). */
+  multiline?: boolean;
+  /** Initial rows when `multiline` is `true` (default `3`). */
+  rows?: number;
+  /** In multiline mode, commit on plain Enter instead of Cmd/Ctrl+Enter (default `false`). */
+  submitOnEnter?: boolean;
+  /** Commit edits when focus leaves the input (default `true`). */
+  submitOnBlur?: boolean;
+  /** Show inline confirm & cancel icon buttons while editing (default `true`). */
+  showControls?: boolean;
+  /** Show subtle 1.5px pencil affordance on hover/focus (default `true`). */
+  showEditIcon?: boolean;
+  /** Trim leading/trailing whitespace on commit (default `true`). */
+  trim?: boolean;
+  /** Allow committing an empty string (default `true`). */
+  allowEmpty?: boolean;
+  /** Select all input text when entering edit mode (default `false`). */
+  selectAllOnFocus?: boolean;
+  size?: ToneInlineEditSize;
+  placeholder?: string;
+  emptyText?: string;
+  maxLength?: number;
+  disabled?: boolean;
+  readOnly?: boolean;
+  id?: string;
+  name?: string;
+  "aria-label"?: string;
+  "aria-describedby"?: string;
+  locale?: ToneLocale;
+  className?: string;
+  displayClassName?: string;
+  inputClassName?: string;
+}
+
+const INLINE_EDIT_SIZE_CLASS: Record<ToneInlineEditSize, string> = {
+  sm: "text-[length:var(--tone-text-sm)] leading-[var(--tone-leading-snug)] px-1.5 py-0.5",
+  md: "text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-normal)] px-2 py-1",
+  lg: "text-[length:var(--tone-text-lg)] leading-[var(--tone-leading-snug)] font-semibold tracking-[var(--tone-tracking-tight)] px-2 py-1",
+  display:
+    "text-[length:var(--tone-text-2xl)] leading-[var(--tone-leading-tight)] font-semibold tracking-[var(--tone-tracking-tighter)] px-2.5 py-1",
+};
+
+const INLINE_EDIT_ICON_SIZE: Record<ToneInlineEditSize, number> = {
+  sm: 12,
+  md: 13,
+  lg: 15,
+  display: 16,
+};
+
+/**
+ * Click-to-edit inline text primitive:
+ * - Rest state is pure paper with hover tint + 1.5px pencil cue and zero baseline jitter
+ * - Active state matches exact typography & padding metrics, with full CJK IME composition guards
+ * - Supports single-line and multi-line editing, sync/async save, validation, and optional confirm/cancel buttons
+ */
+export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditProps>(
+  function ToneInlineEdit(
+    {
+      value: controlledValue,
+      defaultValue = "",
+      onChange,
+      onSave,
+      onCancel,
+      onEditingChange,
+      validate,
+      multiline = false,
+      rows = 3,
+      submitOnEnter = false,
+      submitOnBlur = true,
+      showControls = true,
+      showEditIcon = true,
+      trim = true,
+      allowEmpty = true,
+      selectAllOnFocus = false,
+      size = "md",
+      placeholder,
+      emptyText,
+      maxLength,
+      disabled = false,
+      readOnly = false,
+      id,
+      name,
+      "aria-label": ariaLabelProp,
+      "aria-describedby": ariaDescribedbyProp,
+      locale: localeProp,
+      className = "",
+      displayClassName = "",
+      inputClassName = "",
+    },
+    ref
+  ) {
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh";
+    const autoId = React.useId();
+    const controlId = id ?? `tone-inline-edit-${autoId}`;
+    const errorId = `${controlId}-err`;
+
+    const isControlled = controlledValue !== undefined;
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
+    const committedValue = isControlled ? controlledValue : uncontrolledValue;
+
+    const [editing, setEditing] = React.useState(false);
+    const [draft, setDraft] = React.useState(committedValue);
+    const [saving, setSaving] = React.useState(false);
+    const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+
+    const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
+    const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+    const skipBlurCommitRef = React.useRef(false);
+
+    React.useEffect(() => {
+      if (!editing) {
+        setDraft(committedValue);
+      }
+    }, [committedValue, editing]);
+
+    const setEditingState = React.useCallback(
+      (next: boolean) => {
+        setEditing(next);
+        onEditingChange?.(next);
+      },
+      [onEditingChange]
+    );
+
+    const startEditing = React.useCallback(() => {
+      if (disabled || readOnly || saving) return;
+      setDraft(committedValue);
+      setErrorMessage(null);
+      setEditingState(true);
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          const el = multiline ? textareaRef.current : inputRef.current;
+          if (!el) return;
+          el.focus();
+          if (selectAllOnFocus) {
+            el.select();
+          } else {
+            const len = el.value.length;
+            el.setSelectionRange(len, len);
+          }
+        });
+      }
+    }, [disabled, readOnly, saving, committedValue, setEditingState, multiline, selectAllOnFocus]);
+
+    const cancelEditing = React.useCallback(() => {
+      if (saving) return;
+      skipBlurCommitRef.current = true;
+      setDraft(committedValue);
+      setErrorMessage(null);
+      setEditingState(false);
+      onCancel?.();
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          skipBlurCommitRef.current = false;
+          triggerRef.current?.focus();
+        });
+      }
+    }, [saving, committedValue, setEditingState, onCancel]);
+
+    const commitEditing = React.useCallback(async () => {
+      if (saving) return;
+      const candidate = trim ? draft.trim() : draft;
+
+      if (!allowEmpty && candidate.length === 0) {
+        setErrorMessage(isZh ? "内容不能为空" : "Value cannot be empty");
+        return;
+      }
+      if (validate) {
+        const validationErr = validate(candidate);
+        if (validationErr) {
+          setErrorMessage(validationErr);
+          return;
+        }
+      }
+
+      setErrorMessage(null);
+      if (candidate === committedValue) {
+        setEditingState(false);
+        return;
+      }
+
+      try {
+        const result = onSave?.(candidate);
+        if (result && typeof (result as Promise<void>).then === "function") {
+          setSaving(true);
+          await result;
+        }
+        if (!isControlled) setUncontrolledValue(candidate);
+        triggerToneHaptic("selection");
+        triggerToneSound("confirm");
+        setEditingState(false);
+      } catch (err) {
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : isZh
+              ? "保存失败，请重试"
+              : "Failed to save";
+        setErrorMessage(msg);
+      } finally {
+        setSaving(false);
+      }
+    }, [
+      saving,
+      trim,
+      draft,
+      allowEmpty,
+      isZh,
+      validate,
+      committedValue,
+      onSave,
+      isControlled,
+      setEditingState,
+    ]);
+
+    const handleKeyDown = (
+      e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => {
+      if (isImeComposing(e)) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cancelEditing();
+        return;
+      }
+      if (e.key === "Enter") {
+        if (!multiline) {
+          e.preventDefault();
+          void commitEditing();
+        } else if (submitOnEnter ? !e.shiftKey : e.metaKey || e.ctrlKey) {
+          e.preventDefault();
+          void commitEditing();
+        }
+      }
+    };
+
+    const resolvedEmpty = emptyText ?? placeholder ?? (isZh ? "点击输入内容..." : "Click to edit...");
+    const hasValue = committedValue.length > 0;
+    const describedBy =
+      [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
+      undefined;
+    const iconPx = INLINE_EDIT_ICON_SIZE[size];
+
+    return (
+      <div
+        ref={ref}
+        style={{ fontFamily: "var(--tone-font-sans)" }}
+        className={toneCn("min-w-0", multiline ? "block w-full" : "inline-block max-w-full", className)}
+      >
+        {name && <input type="hidden" name={name} value={committedValue} disabled={disabled} />}
+
+        {editing ? (
+          <div
+            className={toneCn(
+              "min-w-0",
+              multiline ? "flex w-full flex-col gap-1.5" : "inline-flex max-w-full items-center gap-1.5"
+            )}
+          >
+            {multiline ? (
+              <textarea
+                ref={textareaRef}
+                id={controlId}
+                rows={rows}
+                value={draft}
+                maxLength={maxLength}
+                disabled={saving}
+                placeholder={placeholder}
+                aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
+                aria-invalid={errorMessage ? true : undefined}
+                aria-describedby={describedBy}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setDraft(next);
+                  if (errorMessage) setErrorMessage(null);
+                  onChange?.(next);
+                }}
+                onKeyDown={handleKeyDown}
+                onBlur={() => {
+                  if (submitOnBlur && !skipBlurCommitRef.current) {
+                    void commitEditing();
+                  }
+                }}
+                className={toneCn(
+                  "tone-scrollbar w-full min-w-0 resize-y rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-focus)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                  errorMessage ? "border-[var(--tone-danger)]" : "border-[var(--tone-accent)]",
+                  INLINE_EDIT_SIZE_CLASS[size],
+                  inputClassName
+                )}
+              />
+            ) : (
+              <input
+                ref={inputRef}
+                id={controlId}
+                type="text"
+                value={draft}
+                maxLength={maxLength}
+                disabled={saving}
+                placeholder={placeholder}
+                aria-label={ariaLabelProp ?? (isZh ? "编辑内容" : "Edit text")}
+                aria-invalid={errorMessage ? true : undefined}
+                aria-describedby={describedBy}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setDraft(next);
+                  if (errorMessage) setErrorMessage(null);
+                  onChange?.(next);
+                }}
+                onKeyDown={handleKeyDown}
+                onBlur={() => {
+                  if (submitOnBlur && !skipBlurCommitRef.current) {
+                    void commitEditing();
+                  }
+                }}
+                className={toneCn(
+                  "min-w-[120px] flex-1 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-focus)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                  errorMessage ? "border-[var(--tone-danger)]" : "border-[var(--tone-accent)]",
+                  INLINE_EDIT_SIZE_CLASS[size],
+                  inputClassName
+                )}
+              />
+            )}
+
+            {showControls && (
+              <div
+                className={toneCn(
+                  "flex shrink-0 items-center gap-1",
+                  multiline && "justify-between"
+                )}
+              >
+                {multiline && (
+                  <span className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-faint)]">
+                    {submitOnEnter
+                      ? isZh
+                        ? "Enter 保存 · Shift+Enter 换行"
+                        : "Enter to save · Shift+Enter newline"
+                      : isZh
+                        ? "⌘/Ctrl+Enter 保存 · Esc 取消"
+                        : "⌘/Ctrl+Enter to save · Esc cancel"}
+                  </span>
+                )}
+                <div className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={isZh ? "保存" : "Save"}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => void commitEditing()}
+                    className="tone-pressable tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] transition-colors hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {saving ? (
+                      <Loader2
+                        size={13}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        className="tone-spinner"
+                      />
+                    ) : (
+                      <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={isZh ? "取消" : "Cancel"}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={cancelEditing}
+                    className="tone-pressable tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <button
+            ref={triggerRef}
+            id={controlId}
+            type="button"
+            disabled={disabled}
+            aria-label={
+              ariaLabelProp
+                ? `${ariaLabelProp}: ${hasValue ? committedValue : resolvedEmpty}`
+                : isZh
+                  ? `点击编辑：${hasValue ? committedValue : resolvedEmpty}`
+                  : `Click to edit: ${hasValue ? committedValue : resolvedEmpty}`
+            }
+            aria-describedby={describedBy}
+            onClick={startEditing}
+            className={toneCn(
+              "tone-focus group inline-flex max-w-full items-start gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent bg-transparent text-left transition-colors duration-[var(--tone-dur-micro)]",
+              multiline ? "w-full whitespace-pre-wrap" : "items-center",
+              disabled
+                ? "cursor-not-allowed opacity-50"
+                : readOnly
+                  ? "cursor-default"
+                  : "cursor-text hover:bg-[var(--tone-bg-hover)]",
+              INLINE_EDIT_SIZE_CLASS[size],
+              displayClassName
+            )}
+          >
+            <span
+              className={toneCn(
+                "min-w-0 flex-1 break-words",
+                hasValue ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+              )}
+            >
+              {hasValue ? committedValue : resolvedEmpty}
+            </span>
+            {showEditIcon && !disabled && !readOnly && (
+              <Pencil
+                size={iconPx}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+                className={toneCn(
+                  "shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100",
+                  multiline && "mt-1"
+                )}
+              />
+            )}
+          </button>
+        )}
+
+        {errorMessage && (
+          <p
+            id={errorId}
+            role="alert"
+            className="mt-1 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            {errorMessage}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+ToneInlineEdit.displayName = "ToneInlineEdit";
+
+export const InlineEdit = ToneInlineEdit;
+export type InlineEditSize = ToneInlineEditSize;
+export type InlineEditProps = ToneInlineEditProps;

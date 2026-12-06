@@ -14,12 +14,22 @@ export function ToneHoverCard({
   children,
   side = "bottom",
   align = "start",
+  sideOffset = 8,
+  delay = 160,
+  closeDelay = 140,
+  open,
+  onOpenChange,
   className = "",
 }: {
   trigger: React.ReactNode;
   children: React.ReactNode;
-  side?: "top" | "bottom";
-  align?: "start" | "end";
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  delay?: number;
+  closeDelay?: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   className?: string;
 }) {
   const insideGlass = React.useContext(ToneGlassSurfaceContext);
@@ -29,13 +39,13 @@ export function ToneHoverCard({
   return (
     <span className="inline-flex">
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BasePreviewCard.Root>
+      <BasePreviewCard.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
         {triggerEl ? (
-          <BasePreviewCard.Trigger delay={160} closeDelay={140} render={triggerEl} />
+          <BasePreviewCard.Trigger delay={delay} closeDelay={closeDelay} render={triggerEl} />
         ) : (
           <BasePreviewCard.Trigger
-            delay={160}
-            closeDelay={140}
+            delay={delay}
+            closeDelay={closeDelay}
             render={<span className="inline-flex" />}
           >
             {trigger}
@@ -45,8 +55,8 @@ export function ToneHoverCard({
           <div
             data-tone-portal-layer="true"
             {...portal.attrs}
-              className={portal.className || undefined}
-              style={{
+            className={portal.className || undefined}
+            style={{
               display: "contents",
               ...(portal.inlineVars as React.CSSProperties),
             }}
@@ -54,7 +64,7 @@ export function ToneHoverCard({
             <BasePreviewCard.Positioner
               side={side}
               align={align}
-              sideOffset={8}
+              sideOffset={sideOffset}
               collisionPadding={8}
               style={{ zIndex: "var(--tone-z-popover, 60)" }}
             >

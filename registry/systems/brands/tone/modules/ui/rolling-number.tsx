@@ -3,8 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { formatToneNumber, type ToneLocale } from "../format";
 import { TONE_REDUCED_TRANSITION, TONE_SPRING_FLUID } from "../motion-tokens";
-import { useReducedMotion } from "../portal";
+import { useReducedMotion, useToneLocale } from "../portal";
 
 interface ToneRollingToken {
   key: string;
@@ -24,21 +25,56 @@ function tokenizeRollingNumber(rawNumeric: string, asciiMinus: boolean): ToneRol
     body = body.slice(1);
   }
 
-  const dotIdx = body.indexOf(".");
-  const intPart = dotIdx >= 0 ? body.slice(0, dotIdx) : body;
-  const fracPart = dotIdx >= 0 ? body.slice(dotIdx + 1) : "";
+  const firstDigitIdx = body.search(/\d/);
+  if (firstDigitIdx < 0) {
+    const occ = new Map<string, number>();
+    for (let i = 0; i < body.length; i += 1) {
+      const ch = body[i]!;
+      const count = occ.get(ch) ?? 0;
+      occ.set(ch, count + 1);
+      tokens.push({ key: `txt-${ch}-${count}`, char: ch });
+    }
+    return tokens;
+  }
+
+  let lastDigitIdx = body.length - 1;
+  while (lastDigitIdx > firstDigitIdx && !/\d/.test(body[lastDigitIdx]!)) {
+    lastDigitIdx -= 1;
+  }
+
+  const leading = body.slice(0, firstDigitIdx);
+  const core = body.slice(firstDigitIdx, lastDigitIdx + 1);
+  const trailing = body.slice(lastDigitIdx + 1);
+
+  if (leading) {
+    const leadOcc = new Map<string, number>();
+    for (let i = 0; i < leading.length; i += 1) {
+      const ch = leading[i]!;
+      const count = leadOcc.get(ch) ?? 0;
+      leadOcc.set(ch, count + 1);
+      tokens.push({ key: `lead-${ch}-${count}`, char: ch });
+    }
+  }
+
+  const dotIdx = core.indexOf(".");
+  const intPart = dotIdx >= 0 ? core.slice(0, dotIdx) : core;
+  const fracPart = dotIdx >= 0 ? core.slice(dotIdx + 1) : "";
 
   // Key integer digits & group separators right-to-left from the decimal boundary
   // so 99 -> 100 or 999 -> 1,000 smoothly inserts new leading columns without disturbing lower places.
   let intDigitPos = 0;
   const intTokens: ToneRollingToken[] = [];
+  const sepOcc = new Map<string, number>();
   for (let i = intPart.length - 1; i >= 0; i -= 1) {
     const ch = intPart[i]!;
     if (ch >= "0" && ch <= "9") {
       intTokens.push({ key: `int-${intDigitPos}`, char: ch, digit: Number(ch) });
       intDigitPos += 1;
     } else {
-      intTokens.push({ key: `sep-${intDigitPos}-${ch}`, char: ch });
+      const sepKey = `${intDigitPos}-${ch}`;
+      const count = sepOcc.get(sepKey) ?? 0;
+      sepOcc.set(sepKey, count + 1);
+      intTokens.push({ key: `sep-${sepKey}-${count}`, char: ch });
     }
   }
   intTokens.reverse();
@@ -56,14 +92,40 @@ function tokenizeRollingNumber(rawNumeric: string, asciiMinus: boolean): ToneRol
     }
   }
 
+  if (trailing) {
+    const trailOcc = new Map<string, number>();
+    for (let i = 0; i < trailing.length; i += 1) {
+      const ch = trailing[i]!;
+      const count = trailOcc.get(ch) ?? 0;
+      trailOcc.set(ch, count + 1);
+      tokens.push({ key: `trail-${ch}-${count}`, char: ch });
+    }
+  }
+
   return tokens;
 }
 
 const ROLLING_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
+export interface ToneRollingNumberProps {
+  value: number | string;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  asciiMinus?: boolean;
+  locale?: ToneLocale;
+  compact?: boolean;
+  currency?: string;
+  percent?: boolean;
+  signDisplay?: "auto" | "always" | "exceptZero" | "never";
+  fallback?: string;
+  className?: string;
+}
+
 /**
  * NumberFlow-grade per-digit vertical drum cylinder with smooth column-width interpolation,
- * typographic minus `−` (`\u2212`), decimal & thousand-separator anchoring, and tabular-nums parity.
+ * unified `formatToneNumber` locale/compact/currency/percent support, typographic minus `−` (`\u2212`),
+ * decimal & thousand-separator anchoring, and tabular-nums parity.
  */
 export function ToneRollingNumber({
   value,
@@ -71,35 +133,31 @@ export function ToneRollingNumber({
   suffix = "",
   decimals,
   asciiMinus = false,
+  locale: localeProp,
+  compact = false,
+  currency,
+  percent = false,
+  signDisplay = "auto",
+  fallback = "—",
   className = "",
-}: {
-  value: number | string;
-  prefix?: string;
-  suffix?: string;
-  decimals?: number;
-  asciiMinus?: boolean;
-  className?: string;
-}) {
+}: ToneRollingNumberProps) {
   const reduced = useReducedMotion();
+  const locale = useToneLocale(localeProp);
 
   const { formatted, signToken, bodyTokens } = React.useMemo(() => {
-    let rawNumeric: string;
-    if (typeof value === "string") {
-      rawNumeric = value;
-    } else if (!Number.isFinite(value)) {
-      rawNumeric = "—";
-    } else {
-      const abs = Math.abs(value);
-      const body =
-        decimals !== undefined
-          ? abs.toLocaleString("en-US", {
-              minimumFractionDigits: decimals,
-              maximumFractionDigits: decimals,
-            })
-          : abs.toLocaleString("en-US");
-      const neg = value < 0 && /[1-9]/.test(body);
-      rawNumeric = neg ? `${asciiMinus ? "-" : "\u2212"}${body}` : body;
-    }
+    const rawNumeric =
+      typeof value === "string"
+        ? value
+        : formatToneNumber(value, {
+            locale,
+            compact,
+            decimals,
+            currency,
+            percent,
+            asciiMinus,
+            signDisplay,
+            fallback,
+          });
 
     const numTokens = tokenizeRollingNumber(rawNumeric, asciiMinus);
     const hasSign = numTokens[0]?.key === "sign";
@@ -111,7 +169,19 @@ export function ToneRollingNumber({
       signToken: sTok,
       bodyTokens: restToks,
     };
-  }, [value, prefix, suffix, decimals, asciiMinus]);
+  }, [
+    value,
+    prefix,
+    suffix,
+    decimals,
+    asciiMinus,
+    locale,
+    compact,
+    currency,
+    percent,
+    signDisplay,
+    fallback,
+  ]);
 
   const springTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_SPRING_FLUID;
 

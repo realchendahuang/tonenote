@@ -60,96 +60,107 @@ export function GlobalCommandMenu() {
       COMPONENT_CATEGORIES.map((c) => [c.id, isZh ? c.labelZh : c.labelEn])
     );
 
-    const pagesGroup = isZh ? "页面 · Pages" : "Pages";
-    const foundationsGroup = isZh ? "设计系统 · Foundations" : "Foundations";
-    const showcasesGroup = isZh ? "样板房 · Showcases" : "Showcases";
-    const actionsGroup = isZh ? "快捷操作 · Actions" : "Actions";
+    const pagesGroup = isZh ? "页面" : "Pages";
+    const foundationsGroup = isZh ? "样式" : "Styles";
+    const showcasesGroup = isZh ? "示例" : "Examples";
+    const actionsGroup = isZh ? "快捷操作" : "Actions";
 
     const baseItems: ToneCommandItem[] = [
       {
         id: "page-overview",
         group: pagesGroup,
-        label: isZh ? "概览 · Overview" : "Overview · 概览",
+        label: isZh ? "首页" : "Home",
         hint: `/${locale}`,
-        keywords: ["home", "index", "landing"],
+        keywords: ["home", "index", "landing", "overview", "首页", "概览"],
         onSelect: () => navigateHref(getLocalizedHomeRoute(locale)),
       },
       {
         id: "page-foundations",
         group: pagesGroup,
-        label: isZh ? "设计系统 · Foundations" : "Foundations · 设计系统",
+        label: isZh ? "样式" : "Styles",
         hint: `/${locale}/foundations`,
-        keywords: ["tokens", "color", "typography", "radius", "motion", "theme"],
+        keywords: [
+          "styles",
+          "foundations",
+          "tokens",
+          "color",
+          "typography",
+          "radius",
+          "motion",
+          "theme",
+          "样式",
+          "设计系统",
+        ],
         onSelect: () => navigateHref(getLocalizedFoundationsRoute(locale)),
       },
       {
         id: "page-components",
         group: pagesGroup,
         label: isZh
-          ? `组件库全览 (${COMPONENT_CATALOG.length}) · Components`
-          : `All Components (${COMPONENT_CATALOG.length}) · 组件库`,
+          ? `全部组件 (${COMPONENT_CATALOG.length})`
+          : `All Components (${COMPONENT_CATALOG.length})`,
         hint: `/${locale}/components`,
-        keywords: ["ui", "primitives", "catalog", "gallery"],
+        keywords: ["ui", "components", "catalog", "gallery", "组件", "组件库"],
         onSelect: () => navigateHref(getLocalizedComponentsRoute(locale)),
       },
       {
         id: "page-showcases",
         group: pagesGroup,
-        label: isZh ? "样板房 · Showcases" : "Showcases · 样板房",
+        label: isZh ? "示例" : "Examples",
         hint: `/${locale}/showcases`,
-        keywords: ["examples", "demos", "preview"],
+        keywords: ["examples", "showcases", "demos", "preview", "示例", "样板房"],
         onSelect: () => navigateHref(getLocalizedShowcasesRoute(locale)),
       },
       {
         id: "page-about",
         group: pagesGroup,
-        label: isZh ? "关于 · About" : "About · 关于",
+        label: isZh ? "关于" : "About",
         hint: `/${locale}/about`,
-        keywords: ["endpoints", "mcp", "llms", "registry", "mit"],
+        keywords: ["about", "endpoints", "mcp", "llms", "registry", "mit", "关于"],
         onSelect: () => navigateHref(getLocalizedAboutRoute(locale)),
       },
-      // Foundation anchors
+      // Style anchors
       ...[
         {
+          id: "surfaces",
+          zh: "毛玻璃",
+          en: "Glass",
+          keywords: ["glass", "frost", "blur", "opaque", "毛玻璃", "液态玻璃"],
+        },
+        {
           id: "color",
-          zh: "色彩与 Token",
-          en: "Color & Tokens",
-          keywords: ["palette", "zinc", "semantic", "chart"],
+          zh: "色彩",
+          en: "Color",
+          keywords: ["palette", "zinc", "semantic", "chart", "色彩", "配色"],
         },
         {
           id: "typography",
-          zh: "字体标尺",
+          zh: "字体",
           en: "Typography",
-          keywords: ["font", "scale", "geist", "cjk", "mono"],
+          keywords: ["font", "scale", "geist", "cjk", "mono", "字体", "排版"],
         },
         {
           id: "radius",
-          zh: "圆角、阴影与间距",
-          en: "Radius, Elevation & Spacing",
-          keywords: ["shadow", "border"],
-        },
-        {
-          id: "surfaces",
-          zh: "液态玻璃与材质",
-          en: "Liquid Glass & Surfaces",
-          keywords: ["frost", "blur", "opaque"],
+          zh: "圆角与间距",
+          en: "Spacing & Radius",
+          keywords: ["radius", "shadow", "border", "sound", "圆角", "间距"],
         },
         {
           id: "motion",
-          zh: "弹簧动效",
-          en: "Motion Physics",
-          keywords: ["spring", "snappy", "tactile", "fluid"],
+          zh: "动效",
+          en: "Motion",
+          keywords: ["spring", "motion", "animation", "动效"],
         },
         {
           id: "theme",
-          zh: "在线主题调色台",
-          en: "Live Theme Studio",
-          keywords: ["accent", "density", "customize"],
+          zh: "调主题",
+          en: "Theme",
+          keywords: ["theme", "accent", "density", "customize", "主题"],
         },
       ].map((sec) => ({
         id: `foundation-${sec.id}`,
         group: foundationsGroup,
-        label: isZh ? `${sec.zh} · ${sec.en}` : `${sec.en} · ${sec.zh}`,
+        label: isZh ? sec.zh : sec.en,
         hint: `#${sec.id}`,
         keywords: sec.keywords,
         onSelect: () => {
@@ -159,54 +170,54 @@ export function GlobalCommandMenu() {
           }, 80);
         },
       })),
-      // Showcases (7 reference scenes)
+      // Examples (7 reference scenes)
       ...[
         {
           slug: "landing",
-          zh: "产品官网",
+          zh: "官网",
           en: "Landing",
-          keywords: ["homepage", "marketing", "hero", "editorial"],
+          keywords: ["homepage", "marketing", "hero", "官网"],
         },
         {
           slug: "workspace",
           zh: "工作台",
           en: "Workspace",
-          keywords: ["dashboard", "table", "analytics"],
+          keywords: ["dashboard", "table", "analytics", "工作台"],
         },
         {
           slug: "content-or-chat",
           zh: "AI 对话",
           en: "AI Chat",
-          keywords: ["assistant", "stream", "agent", "diff"],
+          keywords: ["assistant", "stream", "agent", "diff", "AI"],
         },
         {
           slug: "auth-and-settings",
           zh: "登录与设置",
           en: "Auth & Settings",
-          keywords: ["login", "preferences", "otp"],
+          keywords: ["login", "preferences", "otp", "登录", "设置"],
         },
         {
           slug: "issues",
-          zh: "研发工单",
+          zh: "任务列表",
           en: "Issues",
-          keywords: ["linear", "tracker", "kanban", "filter", "issues"],
+          keywords: ["linear", "tracker", "kanban", "filter", "issues", "任务"],
         },
         {
           slug: "docs",
-          zh: "知识库文档",
+          zh: "文档",
           en: "Docs",
-          keywords: ["knowledge", "base", "wiki", "toc", "prose", "docs"],
+          keywords: ["knowledge", "base", "wiki", "toc", "prose", "docs", "文档"],
         },
         {
           slug: "mobile",
-          zh: "移动与桌面端",
-          en: "Mobile & Desktop",
-          keywords: ["ios", "dock", "swipe", "sheet", "titlebar", "mobile"],
+          zh: "手机端",
+          en: "Mobile",
+          keywords: ["ios", "dock", "swipe", "sheet", "mobile", "手机"],
         },
       ].map((sc) => ({
         id: `showcase-${sc.slug}`,
         group: showcasesGroup,
-        label: isZh ? `${sc.zh} · ${sc.en}` : `${sc.en} · ${sc.zh}`,
+        label: isZh ? sc.zh : sc.en,
         hint: sc.slug,
         keywords: sc.keywords,
         onSelect: () => navigateHref(`/${locale}/showcases/${sc.slug}`),
@@ -218,9 +229,9 @@ export function GlobalCommandMenu() {
       return {
         id: `comp-${entry.slug}`,
         group: isZh ? `组件 · ${catLabel}` : `Components · ${catLabel}`,
-        label: `${entry.name} · ${entry.nameZh}`,
+        label: isZh ? `${entry.name} · ${entry.nameZh}` : entry.name,
         hint: entry.exportName,
-        keywords: [entry.slug, ...entry.keywords],
+        keywords: [entry.slug, entry.nameZh, ...entry.keywords],
         onSelect: () => navigateHref(`/${locale}/components/${entry.slug}`),
       };
     });
@@ -232,19 +243,19 @@ export function GlobalCommandMenu() {
         label:
           mode === "dark"
             ? isZh
-              ? "切换到浅色模式 · Light Mode"
-              : "Switch to Light Mode · 浅色"
+              ? "切换到浅色模式"
+              : "Switch to Light Mode"
             : isZh
-              ? "切换到暗色模式 · Dark Mode"
-              : "Switch to Dark Mode · 暗色",
-        keywords: ["theme", "dark", "light", "polarity"],
+              ? "切换到深色模式"
+              : "Switch to Dark Mode",
+        keywords: ["theme", "dark", "light", "浅色", "深色", "暗色"],
         onSelect: toggleMode,
       },
       {
         id: "action-toggle-locale",
         group: actionsGroup,
-        label: isZh ? "切换为 English · Switch Language" : "切换为简体中文 · Switch Language",
-        keywords: ["zh", "en", "i18n", "language"],
+        label: isZh ? "切换为 English" : "Switch to 简体中文",
+        keywords: ["zh", "en", "i18n", "language", "语言"],
         onSelect: () => setLocale(isZh ? "en" : "zh"),
       },
     ];
@@ -259,7 +270,7 @@ export function GlobalCommandMenu() {
       items={items}
       locale={locale}
       triggerSource={triggerSource}
-      placeholder={isZh ? "搜索组件、Token、页面..." : "Search components, tokens, pages..."}
+      placeholder={isZh ? "搜索组件、样式或页面..." : "Search components, styles, pages..."}
     />
   );
 }
